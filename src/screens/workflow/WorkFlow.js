@@ -1716,10 +1716,18 @@ const sections =  workflows.map((workflow) => ({
     <View style={styles.container}>
       <SectionList
         sections={sections}
-        keyExtractor={(item, index) => item + index}
+        keyExtractor={(item, index) => item?.work_order_workflow_id + index}
+        // keyExtractor={(item, index) => {
+        //   console.log(index,"sectionListIndex999tttt")
+        //   console.log(item,"sectionListIndex999tttt")
+        //   return `${index}`;
+        // }}
+
+
+        
         renderItem={({ item: it, index }) => {
           console.log(it, "mainData999999");
-          
+
           const steps = it?.Workflows_steps || [];
         
           return (
@@ -1824,20 +1832,45 @@ const sections =  workflows.map((workflow) => ({
           )
           :
           (
-            
-            <TouchableOpacity
+            <View
+            style={{backgroundColor:'white'}}
+            >
+ <TouchableOpacity
             onPress={() => {toggleSection(it?.id)}}
-            style={{
-                      // backgroundColor: 'rgba(220, 220, 220, 0.9)',
-                      backgroundColor: 'white',
-                      marginHorizontal:5,
-                      borderBottomLeftRadius:5,
-                      borderBottomRightRadius:5,
-                      borderTopRightRadius:5,
-                      borderTopLeftRadius:5,
-                      marginBottom:5,
-                      minHeight:it?.workFlowData?.workflow_name.length > 15 ? 80 : 0
-            }}>
+            key={it?.id}
+            // style={{
+            //           // backgroundColor: 'rgba(220, 220, 220, 0.9)',
+            //           backgroundColor: 'white',
+            //           marginHorizontal:5,
+            //           borderBottomLeftRadius:5,
+            //           borderBottomRightRadius:5,
+            //           borderTopRightRadius:5,
+            //           borderTopLeftRadius:5,
+            //           marginBottom:5,
+            //           minHeight:it?.workFlowData?.workflow_name.length > 15 ? 80 : 0
+            // }}
+            
+               style={{
+                backgroundColor: 'white',
+                padding: 10,
+                borderRadius: 10,
+                minHeight:it?.workFlowData?.workflow_name.length > 10 ? 100 : 0,
+                // Slight separation via shadow or border
+                borderBottomWidth: 1,
+                borderColor: '#ddd',
+            
+                // Optional: subtle shadow (iOS/Android compatible)
+                shadowColor: '#000',
+                shadowOffset: { width: 0, height: 1 },
+                shadowOpacity: 0.1,
+                shadowRadius: 2,
+                elevation: 2, // Android shadow
+                width: '98%',
+                marginLeft:4,
+                marginBottom:5
+      }}
+
+            >
                     <View>
                           <View style={WorkFlowStyles.wfnameStyle}>
                             <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
@@ -2037,6 +2070,8 @@ const sections =  workflows.map((workflow) => ({
                           </View>
                         </View>
               </TouchableOpacity>
+            </View>
+           
           );
         }}
 
@@ -2236,6 +2271,6 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   container: {
-    
+    marginTop:3
   },
 });
