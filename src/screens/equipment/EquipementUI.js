@@ -59,6 +59,7 @@ import {
 } from '@google/generative-ai';
 import DocumentScanner from 'react-native-document-scanner-plugin';
 import {saveUserInLocalStorageAsync} from '../../services/LocalStorage';
+import { selectAllEquipmentTypes, selectAllManufactureTypes } from './components/EquipDropDownAPI';
 
 let previousDate = new Date();
 let previousWarrentyDate = new Date();
@@ -112,7 +113,15 @@ const EquipementUI = ({
     {status: 'Inactive', statusId: 0},
   ];
   const [selectedStatus, setselectedStatus] = useState(statusArray[0]);
-
+  const [equipmentLocationHeights, setEquipmentLocationHeights] = React.useState(
+    equipLoc !== undefined ? equipLoc?.length : 36,
+  );
+  const [equipmentModelHeights, setEquipmentModelHeights] = React.useState(
+    equipModel !== undefined ? equipModel?.length : 36,
+  );
+  const [equipmentSerialHeights, setEquipmentSerialHeights] = React.useState(
+    equipSeqNo !== undefined ? equipSeqNo?.length : 36,
+  );
   const orientation = HandleModeChange();
 
   const handleDateConfirm = dateVal => {
@@ -307,8 +316,10 @@ const EquipementUI = ({
   }, [setInputObject]);
 
   const getEquipTypeandManufacture = React.useCallback(async () => {
-    setEquipTypeArr(equipement_type);
-    setManfArr(manufacture_type);
+    const manfacturers = await selectAllManufactureTypes();
+    const equiptypes = await selectAllEquipmentTypes();
+    setEquipTypeArr(equiptypes);
+    setManfArr(manfacturers);
 
     if (data?.equipObj) {
       setGetData(data?.equipObj);
@@ -805,8 +816,13 @@ const EquipementUI = ({
                       )}>
                       <View style={EquipmentUiStyles.textinputIcon}>
                         <TextInput
-                          placeholderTextColor={Colors.Placeholder}
-                          style={[EquipmentUiStyles.eqptIdView(fontSize)]}
+                          style={[
+                            EquipmentUiStyles.eqptIdView(
+                              fontSize,
+                            ),
+                            {height: equipmentLocationHeights},
+                          ]}
+                          multiline={true}
                           placeholder={
                             equipementUI_keys.EquipLocation_Placeholder
                           }
@@ -818,6 +834,15 @@ const EquipementUI = ({
                             );
                             setHighlightedFields(higlitField);
                             setEquipLoc(text);
+                          }}
+                          onContentSizeChange={e => {
+                            if (equipLoc?.length > 40) {
+                              setEquipmentLocationHeights(
+                                17 + e.nativeEvent.contentSize.height,
+                              );
+                            } else {
+                              setEquipmentLocationHeights(36);
+                            }
                           }}
                         />
                       </View>
@@ -889,8 +914,10 @@ const EquipementUI = ({
                     )}>
                     <View style={EquipmentUiStyles.textinputIcon}>
                       <TextInput
-                        placeholderTextColor={Colors.Placeholder}
-                        style={[EquipmentUiStyles.eqptIdView(fontSize)]}
+                        style={[EquipmentUiStyles.eqptIdView(fontSize),
+                          {height: equipmentModelHeights}
+                        ]}
+                        multiline={true}
                         placeholder={equipementUI_keys.ModelNumber_Placeholder}
                         value={model || String(equipModel)}
                         onChangeText={text => {
@@ -900,6 +927,15 @@ const EquipementUI = ({
                           setHighlightedFields(higlitField);
                           setEquipModel(text);
                           setModel(text);
+                        }}
+                        onContentSizeChange={e => {
+                          if (equipModel?.length > 40) {
+                            setEquipmentModelHeights(
+                              17 + e.nativeEvent.contentSize.height,
+                            );
+                          } else {
+                            setEquipmentModelHeights(36);
+                          }
                         }}
                       />
                     </View>
@@ -926,8 +962,10 @@ const EquipementUI = ({
                     )}>
                     <View style={EquipmentUiStyles.textinputIcon}>
                       <TextInput
-                        placeholderTextColor={Colors.Placeholder}
-                        style={[EquipmentUiStyles.eqptIdView(fontSize)]}
+                        style={[EquipmentUiStyles.eqptIdView(fontSize),
+                          {height: equipmentSerialHeights}
+                        ]}
+                        multiline={true}
                         placeholder={equipementUI_keys.SerialNumber_Placeholder}
                         value={serial || String(equipSeqNo)}
                         onChangeText={text => {
@@ -937,6 +975,15 @@ const EquipementUI = ({
                           setHighlightedFields(higlitField);
                           setEquipSeqNo(text);
                           setSerial(text);
+                        }}
+                        onContentSizeChange={e => {
+                          if (equipSeqNo?.length > 40) {
+                            setEquipmentSerialHeights(
+                              17 + e.nativeEvent.contentSize.height,
+                            );
+                          } else {
+                            setEquipmentSerialHeights(36);
+                          }
                         }}
                       />
                     </View>

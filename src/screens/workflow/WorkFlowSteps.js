@@ -271,7 +271,25 @@ const WorkFlowSteps = ({
     Item.resallowNote = true;
     setlocaldbnotes(Item.notes.workorder_workflow_step_notes);
   };
-
+  const testMobileNumber = (number) => {
+    const content = (number === null || number === undefined) ? '' : number;
+    const phoneRegex =
+      /^(?:\+\d{1,2}\s?)?(?:\d{1,3}[-\s]?)?(?:\(\d{3}\)|\d{3})[-\s]?\d{3}[-\s]?\d{4}$/;
+    if (content?.trim() !== '' && !phoneRegex.test(content)) {
+      return false;
+    }else{
+      return true;
+    }
+  }
+  const testEmail = (email) => {
+    const content = (email === null || email === undefined) ? '' : email;
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (content?.trim() !== '' && !emailRegex.test(content)) {
+      return false;
+    }else{
+      return true;
+    }
+  }
   const executeInBackground = async (
     item,
     inpObj,
@@ -289,7 +307,17 @@ const WorkFlowSteps = ({
       if (dataFlag) {
         const uuidNo = await generateUuidGlobal();
         updateStepComplete(item?.workorder_step_id, false, uuidNo);
-        item.step_complete = 1;
+        
+        if(item?.numeric_unit === 'Phone number input'){
+          const res = testMobileNumber(item?.content_note);
+         res === true && (item.step_complete = 1);
+        }
+        else if(item?.numeric_unit === 'Email input'){
+          const res = testEmail(item?.content_note);
+         res === true && (item.step_complete = 1);
+        }else{
+          item.step_complete = 1;
+        }
       }
       const result = areAllCompeted(it);
       updateSoftCheck(result);
@@ -1078,7 +1106,17 @@ const WorkFlowSteps = ({
     if (dataFlag) {
       const uuidNo = await generateUuidGlobal();
       updateStepComplete(item?.workorder_step_id, false, uuidNo);
-      item.step_complete = 1;
+
+      if(item?.numeric_unit === 'Phone number input'){
+        const res = testMobileNumber(item?.content_note);
+       res === true && (item.step_complete = 1);
+      }
+      else if(item?.numeric_unit === 'Email input'){
+        const res = testEmail(item?.content_note);
+       res === true && (item.step_complete = 1);
+      }else{
+        item.step_complete = 1;
+      }
     }
     const result = areAllCompeted(it);
     updateSoftCheck(result);
@@ -1137,7 +1175,19 @@ const WorkFlowSteps = ({
         const uuidNo = await generateUuiduuidv4(); // Generate UUID inside setTimeout
         await updateStepComplete(item?.workorder_step_id, false, uuidNo);
       } catch (error) {}
-      item.step_complete = 1;
+      
+      if(item?.numeric_unit === 'Phone number input'){
+        const res = testMobileNumber(item?.content_note);
+       res === true && (item.step_complete = 1);
+      }
+      else if(item?.numeric_unit === 'Email input'){
+        const res = testEmail(item?.content_note);
+       res === true && (item.step_complete = 1);
+      }else{
+        item.step_complete = 1;
+      }
+      // item.step_complete = 1;
+
     }
     const result = areAllCompeted(it);
     updateSoftCheck(result);
@@ -1444,7 +1494,16 @@ const WorkFlowSteps = ({
         isConnected: isConnected,
       })
     ) {
-      item.step_complete = 1;
+      if(item?.numeric_unit === 'Phone number input'){
+        const res = testMobileNumber(item?.content_note);
+       res === true && (item.step_complete = 1);
+      }
+      else if(item?.numeric_unit === 'Email input'){
+        const res = testEmail(item?.content_note);
+       res === true && (item.step_complete = 1);
+      }else{
+        item.step_complete = 1;
+      }
     }
     const result = areAllCompeted(it);
     updateSoftCheck(result);
@@ -1474,7 +1533,17 @@ const WorkFlowSteps = ({
     ) {
       const uuidNo = await generateUuiduuidv4();
       updateStepComplete(item?.workorder_step_id, false, uuidNo);
-      item.step_complete = 1;
+
+      if(item?.numeric_unit === 'Phone number input'){
+        const res = testMobileNumber(item?.content_note);
+       res === true && (item.step_complete = 1);
+      }
+      else if(item?.numeric_unit === 'Email input'){
+        const res = testEmail(item?.content_note);
+       res === true && (item.step_complete = 1);
+      }else{
+        item.step_complete = 1;
+      }
     }
     const result = areAllCompeted(it);
     updateSoftCheck(result);
@@ -3954,7 +4023,7 @@ const WorkFlowSteps = ({
                         onBlur={() => debouncedAddInputFunction(item, text, '')}
                         numberOfLines={1} // Ensures that text doesn't wrap
                         textAlign="left" // Align text to the left
-                        maxLength={50} // Optionally set max length for placeholder
+                        maxLength={item?.numeric_unit === 'Phone number input' ? 12 : 50} // Optionally set max length for placeholder
                       />
 
                       {genericFieldError.phoneNumber?.length > 0 && (

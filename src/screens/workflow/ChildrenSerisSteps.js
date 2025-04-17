@@ -46,6 +46,7 @@ import {
   mappingsMeasurement,
   notesTagsTypes,
   WINDOWHEIGHT,
+  inputErrors,
 } from '../../utils/constants';
 import {OriginalandCompressedModal} from '../workorder/modals/wolistimagemodal/OriginalandCompressedModal';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
@@ -263,6 +264,25 @@ const ChildrenSerisSteps = ({
     Item.resallowNote = true;
     setlocaldbnotes(Item.notes.workorder_workflow_step_notes);
   };
+  const testMobileNumber = (number) => {
+    const content = (number === null || number === undefined) ? '' : number;
+    const phoneRegex =
+      /^(?:\+\d{1,2}\s?)?(?:\d{1,3}[-\s]?)?(?:\(\d{3}\)|\d{3})[-\s]?\d{3}[-\s]?\d{4}$/;
+    if (content?.trim() !== '' && !phoneRegex.test(content)) {
+      return false;
+    }else{
+      return true;
+    }
+  }
+  const testEmail = (email) => {
+    const content = (email === null || email === undefined) ? '' : email;
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (content?.trim() !== '' && !emailRegex.test(content)) {
+      return false;
+    }else{
+      return true;
+    }
+  }
 
   const executeInBackground = async (item, inpObj) => {
     try {
@@ -276,7 +296,17 @@ const ChildrenSerisSteps = ({
         })
       ) {
         updateStepComplete(item?.workorder_step_id, false);
-        item.step_complete = 1;
+        if(item?.numeric_unit === 'Phone number input'){
+          const res = testMobileNumber(item?.content_note);
+         res === true && (item.step_complete = 1);
+        }
+        else if(item?.numeric_unit === 'Email input'){
+          const res = testEmail(item?.content_note);
+         res === true && (item.step_complete = 1);
+        }else{
+          item.step_complete = 1;
+        }
+        // item.step_complete = 1;
       }
 
       if (res.success) {
@@ -489,7 +519,17 @@ const ChildrenSerisSteps = ({
       })
     ) {
       updateStepComplete(item?.workorder_step_id, false);
-      item.step_complete = 1;
+      if(item?.numeric_unit === 'Phone number input'){
+        const res = testMobileNumber(item?.content_note);
+       res === true && (item.step_complete = 1);
+      }
+      else if(item?.numeric_unit === 'Email input'){
+        const res = testEmail(item?.content_note);
+       res === true && (item.step_complete = 1);
+      }else{
+        item.step_complete = 1;
+      }
+      // item.step_complete = 1;
     }
     setContentState(true);
     setWorkOrderAttachments(item?.attachment_list);
@@ -543,7 +583,17 @@ const ChildrenSerisSteps = ({
       })
     ) {
       updateStepComplete(item?.workorder_step_id, false);
-      item.step_complete = 1;
+      if(item?.numeric_unit === 'Phone number input'){
+        const res = testMobileNumber(item?.content_note);
+       res === true && (item.step_complete = 1);
+      }
+      else if(item?.numeric_unit === 'Email input'){
+        const res = testEmail(item?.content_note);
+       res === true && (item.step_complete = 1);
+      }else{
+        item.step_complete = 1;
+      }
+      // item.step_complete = 1;
     }
     item.resallowAttachment = true;
     setContentState(true);
@@ -618,7 +668,7 @@ const ChildrenSerisSteps = ({
           phoneNumber: '',
         }));
         errors = false;
-        input = formatPhoneNumber(input);
+        // input = formatPhoneNumber(input);
       }
     }
     if (
@@ -904,7 +954,17 @@ const ChildrenSerisSteps = ({
       })
     ) {
       updateStepComplete(item?.workorder_step_id, false);
-      item.step_complete = 1;
+      if(item?.numeric_unit === 'Phone number input'){
+        const res = testMobileNumber(item?.content_note);
+       res === true && (item.step_complete = 1);
+      }
+      else if(item?.numeric_unit === 'Email input'){
+        const res = testEmail(item?.content_note);
+       res === true && (item.step_complete = 1);
+      }else{
+        item.step_complete = 1;
+      }
+      // item.step_complete = 1;
     }
     await backwardworkflowfun(item);
   };
@@ -2957,43 +3017,42 @@ const ChildrenSerisSteps = ({
                               ),
                             );
 
-                            // debouncedAddInputFunction(item, Inpttext, '');
-                          }}
-                          value={item.content_note}
-                          // onEndEditing={() => addinputFunction(item, text, '')}
-                          placeholder={
-                            item?.numeric_type === 'General Fields'
-                              ? item?.numeric_unit === 'Email input'
-                                ? 'Enter mail'
-                                : item?.numeric_unit === 'Phone number input'
-                                ? 'Enter phone number'
-                                : 'Enter value'
-                              : 'Enter value'
-                          }
-                          keyboardType={
-                            item?.numeric_type === 'General Fields' &&
-                            (item?.numeric_unit === 'Text Input' ||
-                              item?.numeric_unit === 'Email input')
-                              ? 'default'
-                              : 'number-pad'
-                          }
-                          placeholderTextColor="#CCCCCC"
-                          onBlur={() =>
-                            debouncedAddInputFunction(item, text, '')
-                          }
-                        />
-                        {genericFieldError.phoneNumber?.length > 0 && (
-                          <Text style={{color: 'red'}}>
-                            {genericFieldError.phoneNumber}
-                          </Text>
-                        )}
-                        {genericFieldError.email?.length > 0 && (
-                          <Text style={{color: 'red'}}>
-                            {genericFieldError.email}
-                          </Text>
-                        )}
-                      </View>
-                    )}
+                                  // debouncedAddInputFunction(item, Inpttext, '');
+                                }}
+                                value={item.content_note}
+                                // onEndEditing={() => addinputFunction(item, text, '')}
+                                placeholder={
+                                  item?.numeric_type === 'General Fields'
+                                    ? item?.numeric_unit === 'Email input'
+                                      ? 'Enter mail'
+                                      : item?.numeric_unit === 'Phone number input'
+                                        ? 'Enter phone number'
+                                        : 'Enter value'
+                                    : 'Enter value'
+                                }
+                                keyboardType={
+                                  item?.numeric_type === 'General Fields' &&
+                                    (item?.numeric_unit === 'Text Input' ||
+                                      item?.numeric_unit === 'Email input')
+                                    ? 'default'
+                                    : 'number-pad'
+                                }
+                                placeholderTextColor="#CCCCCC"
+                                onBlur={() => debouncedAddInputFunction(item, text, '')}
+                                maxLength={item?.numeric_unit === 'Phone number input' ? 12 : 50}
+                              />
+                              {genericFieldError.phoneNumber?.length > 0 && (
+                                <Text style={{ color: 'red' }}>
+                                  {genericFieldError.phoneNumber}
+                                </Text>
+                              )}
+                              {genericFieldError.email?.length > 0 && (
+                                <Text style={{ color: 'red' }}>
+                                  {genericFieldError.email}
+                                </Text>
+                              )}
+                            </View>
+                          )}
                   </View>
                   {(item?.numeric_type === 'Area' ||
                     item?.numeric_type === 'Volume') && (
@@ -3028,7 +3087,8 @@ const ChildrenSerisSteps = ({
                       style={{
                         marginLeft: item?.numeric_type === 'Text Field' ? 5 : 0,
                       }}>
-                      {item?.numeric_type === 'Area' ||
+                        {item?.numeric_type !== 'General Fields' &&
+                      (item?.numeric_type === 'Area' ||
                       item?.numeric_type === 'Volume' ? (
                         <View
                           style={{
@@ -3068,7 +3128,7 @@ const ChildrenSerisSteps = ({
                             {item.numeric_unit}
                           </Text>
                         </View>
-                      )}
+                      ))}
                     </TouchableOpacity>
                   </View>
                 </View>
