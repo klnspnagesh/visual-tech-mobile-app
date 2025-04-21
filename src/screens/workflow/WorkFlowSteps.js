@@ -1903,6 +1903,8 @@ const WorkFlowSteps = ({
         const originalFileName = 'original_' + item.name;
         const originalFilePath = `${folderPath}/${originalFileName}`;
 
+        // const newFileName = 'original_' + `${wostepid}_${item.name}`;
+
         const newFileName = 'original_' + `${wostepid}_${item.name}`;
         const newFilePath = `${folderPath}/${newFileName}`;
 
@@ -1911,16 +1913,12 @@ const WorkFlowSteps = ({
           console.warn(`Original file does not exist: ${originalFilePath}`);
           return;
         }
-
         const newFileExists = await RNFS.exists(newFilePath);
-
-        if (newFileExists) {
-          await RNFS.unlink(newFilePath); // Remove the existing file
-        }
-
-        const originalBase64 = await RNFS.readFile(originalFilePath, 'base64');
+        if (!newFileExists) {
+          // await RNFS.unlink(newFilePath); // Remove the existing file
+          const originalBase64 = await RNFS.readFile(originalFilePath, 'base64');
         await RNFS.writeFile(newFilePath, originalBase64, 'base64');
-
+        }
         const existingPdfDoc = await PDFDocument.load(
           await RNFS.readFile(newFilePath, 'base64')
         );
