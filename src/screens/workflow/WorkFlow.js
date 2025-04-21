@@ -426,6 +426,23 @@ const WorkFlow = ({
 
   const handleCheckbox = async item => {
     const AttachContentRules = [];
+    let valid_email = true;
+    let valid_phoneNumber = true;
+    const content = (item?.content_note === null || item?.content_note === undefined) ? '' : item?.content_note;
+    if(item?.numeric_type === 'General Fields' && item?.numeric_unit === 'Phone number input'){
+      const phoneRegex =
+      /^(?:\+\d{1,2}\s?)?(?:\d{1,3}[-\s]?)?(?:\(\d{3}\)|\d{3})[-\s]?\d{3}[-\s]?\d{4}$/;
+    if (content?.trim() !== '' && !phoneRegex.test(content)) {
+      valid_phoneNumber = false; 
+    }
+    }
+    if (
+      item?.numeric_type === 'General Fields' && item?.numeric_unit === 'Email input'){
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (content.trim() !== '' && !emailRegex.test(content)) {
+        valid_email = false;
+      }
+    }
 
     if (item.type === ContentTypes.CREATESERIES && item?.children.length > 0) {
       const incompleteChildren = item?.children?.filter(
@@ -444,11 +461,13 @@ const WorkFlow = ({
       }
       await itemValidation(item, AttachContentRules);
     } else {
-      await itemValidation(item, AttachContentRules);
+      await itemValidation(item, AttachContentRules,valid_email,valid_phoneNumber);
     }
 
     setErrorMsg(AttachContentRules);
-
+    if( valid_email === false || valid_phoneNumber === false){
+     if(item?.step_complete !== 1){ return;}
+    }
     if (AttachContentRules.length === 0) {
       // Toggle the step_complete value
       const updatedItem = {
@@ -464,7 +483,7 @@ const WorkFlow = ({
     }
   };
 
-  const itemValidation = async (item, AttachContentRules) => {
+  const itemValidation = async (item, AttachContentRules,valid_email,valid_phoneNumber) => {
     if (item?.step_required === true) {
       if (
         item.note_required === 1 &&
@@ -481,7 +500,8 @@ const WorkFlow = ({
         (item.type === EquipmentWorkFlows_Values.Add_Input_Field &&
           item.content_note === '') ||
         (item.type === EquipmentWorkFlows_Values.Add_Input_Field &&
-          item.content_note === null)
+          item.content_note === null) ||
+        (valid_email === false || valid_phoneNumber === false)
       ) {
         setErrorMsgVisible(!ErrorMsgVisible);
         AttachContentRules.push(EquipmentWorkFlows_Values.Value_Required);
@@ -1656,7 +1676,7 @@ const WorkFlow = ({
                       <TouchableOpacity onPress={() => toggleIconExpand(it)}>
                         <View style={WorkFlowStyles.wfnameStyle}>
                           <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
-                            <View>
+                            <View style={{justifyContent:'center',alignItems:'center'}}>
                               <TouchableOpacity
                                 onPress={() => {
                                   setRequiredStepExistModalVisible(true);

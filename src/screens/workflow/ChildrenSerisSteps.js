@@ -46,6 +46,7 @@ import {
   mappingsMeasurement,
   notesTagsTypes,
   WINDOWHEIGHT,
+  inputErrors,
 } from '../../utils/constants';
 import {OriginalandCompressedModal} from '../workorder/modals/wolistimagemodal/OriginalandCompressedModal';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
@@ -249,6 +250,8 @@ const ChildrenSerisSteps = ({
   const [loading, setLoading] = useState(false);
   const [deleteModal, setDeleteModal] = React.useState(false);
   const [attachmentItem, setAttachmentItem] = React.useState({});
+  const [seperateTimeModalIsVisible, setSeperateTimeModalIsVisible] =
+    React.useState(false);
 
   NetInfo.fetch().then(state => {
     if (state.isConnected === false) {
@@ -263,6 +266,25 @@ const ChildrenSerisSteps = ({
     Item.resallowNote = true;
     setlocaldbnotes(Item.notes.workorder_workflow_step_notes);
   };
+  const testMobileNumber = number => {
+    const content = number === null || number === undefined ? '' : number;
+    const phoneRegex =
+      /^(?:\+\d{1,2}\s?)?(?:\d{1,3}[-\s]?)?(?:\(\d{3}\)|\d{3})[-\s]?\d{3}[-\s]?\d{4}$/;
+    if (content?.trim() !== '' && !phoneRegex.test(content)) {
+      return false;
+    } else {
+      return true;
+    }
+  };
+  const testEmail = email => {
+    const content = email === null || email === undefined ? '' : email;
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (content?.trim() !== '' && !emailRegex.test(content)) {
+      return false;
+    } else {
+      return true;
+    }
+  };
 
   const executeInBackground = async (item, inpObj) => {
     try {
@@ -276,7 +298,16 @@ const ChildrenSerisSteps = ({
         })
       ) {
         updateStepComplete(item?.workorder_step_id, false);
-        item.step_complete = 1;
+        if (item?.numeric_unit === 'Phone number input') {
+          const res = testMobileNumber(item?.content_note);
+          res === true && (item.step_complete = 1);
+        } else if (item?.numeric_unit === 'Email input') {
+          const res = testEmail(item?.content_note);
+          res === true && (item.step_complete = 1);
+        } else {
+          item.step_complete = 1;
+        }
+        // item.step_complete = 1;
       }
 
       if (res.success) {
@@ -489,7 +520,16 @@ const ChildrenSerisSteps = ({
       })
     ) {
       updateStepComplete(item?.workorder_step_id, false);
-      item.step_complete = 1;
+      if (item?.numeric_unit === 'Phone number input') {
+        const res = testMobileNumber(item?.content_note);
+        res === true && (item.step_complete = 1);
+      } else if (item?.numeric_unit === 'Email input') {
+        const res = testEmail(item?.content_note);
+        res === true && (item.step_complete = 1);
+      } else {
+        item.step_complete = 1;
+      }
+      // item.step_complete = 1;
     }
     setContentState(true);
     setWorkOrderAttachments(item?.attachment_list);
@@ -543,7 +583,16 @@ const ChildrenSerisSteps = ({
       })
     ) {
       updateStepComplete(item?.workorder_step_id, false);
-      item.step_complete = 1;
+      if (item?.numeric_unit === 'Phone number input') {
+        const res = testMobileNumber(item?.content_note);
+        res === true && (item.step_complete = 1);
+      } else if (item?.numeric_unit === 'Email input') {
+        const res = testEmail(item?.content_note);
+        res === true && (item.step_complete = 1);
+      } else {
+        item.step_complete = 1;
+      }
+      // item.step_complete = 1;
     }
     item.resallowAttachment = true;
     setContentState(true);
@@ -618,7 +667,7 @@ const ChildrenSerisSteps = ({
           phoneNumber: '',
         }));
         errors = false;
-        input = formatPhoneNumber(input);
+        // input = formatPhoneNumber(input);
       }
     }
     if (
@@ -754,6 +803,15 @@ const ChildrenSerisSteps = ({
         // }
       });
     } catch (error) {}
+  };
+
+  const selectedSeperateTimeFun = date => {
+    const formattedTime = moment(date).format('hh:mm A');
+
+    item.content_note = formattedTime;
+
+    addinputFunction(item, formattedTime, '');
+    setSeperateTimeModalIsVisible(false);
   };
 
   const handleRadioButtonPress = async choiceId => {
@@ -904,7 +962,16 @@ const ChildrenSerisSteps = ({
       })
     ) {
       updateStepComplete(item?.workorder_step_id, false);
-      item.step_complete = 1;
+      if (item?.numeric_unit === 'Phone number input') {
+        const res = testMobileNumber(item?.content_note);
+        res === true && (item.step_complete = 1);
+      } else if (item?.numeric_unit === 'Email input') {
+        const res = testEmail(item?.content_note);
+        res === true && (item.step_complete = 1);
+      } else {
+        item.step_complete = 1;
+      }
+      // item.step_complete = 1;
     }
     await backwardworkflowfun(item);
   };
@@ -1672,11 +1739,11 @@ const ChildrenSerisSteps = ({
                           )}
                         </Text>
                       </View>
-                      <View style={{marginBottom: 4}}>
+                      {/* <View style={{marginBottom: 4}}>
                         <Text style={ChildSerisStepsStyles.StepType(fontSize)}>
                           {item.type}
                         </Text>
-                      </View>
+                      </View> */}
                     </View>
                   </View>
                 </View>
@@ -1896,11 +1963,11 @@ const ChildrenSerisSteps = ({
                           )}
                         </Text>
                       </View>
-                      <View style={{marginBottom: 4}}>
+                      {/* <View style={{marginBottom: 4}}>
                         <Text style={ChildSerisStepsStyles.StepType(fontSize)}>
                           {item.type}
                         </Text>
-                      </View>
+                      </View> */}
                     </View>
                   </View>
                 </View>
@@ -2981,6 +3048,11 @@ const ChildrenSerisSteps = ({
                           onBlur={() =>
                             debouncedAddInputFunction(item, text, '')
                           }
+                          maxLength={
+                            item?.numeric_unit === 'Phone number input'
+                              ? 12
+                              : 50
+                          }
                         />
                         {genericFieldError.phoneNumber?.length > 0 && (
                           <Text style={{color: 'red'}}>
@@ -3028,47 +3100,48 @@ const ChildrenSerisSteps = ({
                       style={{
                         marginLeft: item?.numeric_type === 'Text Field' ? 5 : 0,
                       }}>
-                      {item?.numeric_type === 'Area' ||
-                      item?.numeric_type === 'Volume' ? (
-                        <View
-                          style={{
-                            height: 30,
-                            width: 'auto',
-                            paddingHorizontal: 8,
-                            borderWidth: 1,
-                            borderColor: Colors.bgColor,
-                            borderRadius: 8,
-                            justifyContent: JustifyContentProps.CONTENTCENTER,
-                          }}>
-                          <Text
+                      {item?.numeric_type !== 'General Fields' &&
+                        (item?.numeric_type === 'Area' ||
+                        item?.numeric_type === 'Volume' ? (
+                          <View
                             style={{
-                              textAlign: 'center',
-                              fontSize: increaseFontSize(
-                                FontsValues.SEMISMALL,
-                                fontSize,
-                              ),
+                              height: 30,
+                              width: 'auto',
+                              paddingHorizontal: 8,
+                              borderWidth: 1,
+                              borderColor: Colors.bgColor,
+                              borderRadius: 8,
+                              justifyContent: JustifyContentProps.CONTENTCENTER,
                             }}>
-                            {item.numeric_unit}
-                          </Text>
-                        </View>
-                      ) : (
-                        <View
-                          style={
-                            ChildrenworkflowStyles.customTextInputsecsound
-                          }>
-                          <Text
-                            style={{
-                              textAlign: 'center',
-                              letterSpacing: 0.5,
-                              fontSize: increaseFontSize(
-                                FontsValues.SEMISMALL,
-                                fontSize,
-                              ),
-                            }}>
-                            {item.numeric_unit}
-                          </Text>
-                        </View>
-                      )}
+                            <Text
+                              style={{
+                                textAlign: 'center',
+                                fontSize: increaseFontSize(
+                                  FontsValues.SEMISMALL,
+                                  fontSize,
+                                ),
+                              }}>
+                              {item.numeric_unit}
+                            </Text>
+                          </View>
+                        ) : (
+                          <View
+                            style={
+                              ChildrenworkflowStyles.customTextInputsecsound
+                            }>
+                            <Text
+                              style={{
+                                textAlign: 'center',
+                                letterSpacing: 0.5,
+                                fontSize: increaseFontSize(
+                                  FontsValues.SEMISMALL,
+                                  fontSize,
+                                ),
+                              }}>
+                              {item.numeric_unit}
+                            </Text>
+                          </View>
+                        ))}
                     </TouchableOpacity>
                   </View>
                 </View>
@@ -3205,11 +3278,11 @@ const ChildrenSerisSteps = ({
                           />
                         </TouchableOpacity>
                       </View>
-                      <View style={{marginBottom: 4}}>
+                      {/* <View style={{marginBottom: 4}}>
                         <Text style={ChildSerisStepsStyles.StepType(fontSize)}>
                           {item.type}
                         </Text>
-                      </View>
+                      </View> */}
                     </View>
                   </View>
                 </View>
@@ -3766,11 +3839,11 @@ const ChildrenSerisSteps = ({
                           )}
                         </Text>
                       </View>
-                      <View style={{marginBottom: 4}}>
+                      {/* <View style={{marginBottom: 4}}>
                         <Text style={ChildSerisStepsStyles.StepType(fontSize)}>
                           {item.type}
                         </Text>
-                      </View>
+                      </View> */}
                     </View>
                   </View>
                 </View>
@@ -4058,11 +4131,11 @@ const ChildrenSerisSteps = ({
                           )}
                         </Text>
                       </View>
-                      <View style={{marginBottom: 4}}>
+                      {/* <View style={{marginBottom: 4}}>
                         <Text style={ChildSerisStepsStyles.StepType(fontSize)}>
                           {item.type}
                         </Text>
-                      </View>
+                      </View> */}
                     </View>
                   </View>
                 </View>
@@ -4411,11 +4484,11 @@ const ChildrenSerisSteps = ({
                           </Text>
                         </View>
                       </View>
-                      <View style={{marginBottom: 4}}>
+                      {/* <View style={{marginBottom: 4}}>
                         <Text style={ChildSerisStepsStyles.StepType(fontSize)}>
                           {item.type}
                         </Text>
-                      </View>
+                      </View> */}
                     </View>
                   </View>
                 </View>
@@ -4982,12 +5055,12 @@ const ChildrenSerisSteps = ({
                             )}
                           </Text>
                         </View>
-                        <View style={{marginBottom: 4}}>
+                        {/* <View style={{marginBottom: 4}}>
                           <Text
                             style={ChildSerisStepsStyles.StepType(fontSize)}>
                             {item.type}
                           </Text>
-                        </View>
+                        </View> */}
                       </View>
                     </View>
                   </View>
@@ -5271,6 +5344,7 @@ const ChildrenSerisSteps = ({
           takePicture={takePicture}
           switchCameraFun={switchCameraFun}
           cameraFlip={cameraSwitch}
+          setcameraSwitch={setcameraSwitch}
         />
       )}
       {videoModalVisible && (
@@ -5355,6 +5429,20 @@ const ChildrenSerisSteps = ({
         handleNoteModal={() => setNoteModalVisible(false)}
         editNoteForStepSoftReload={editNoteForStepSoftReload}
       />
+      <DateTimePickerModal
+        isVisible={seperateTimeModalIsVisible}
+        mode={'time'}
+        onConfirm={selectedSeperateTimeFun}
+        display="clock"
+        // themeVariant="light"
+        onCancel={() => {
+          // removeLocalDateAndTimeKey('selectedEndTime');
+          item.content_note = '';
+          addinputFunction(item, '', '');
+          setSeperateTimeModalIsVisible(false);
+        }}
+      />
+
       <AttachmentDeleteModal
         AttachmentCloseModal={AttachmentCloseModal}
         deleteModal={deleteModal}

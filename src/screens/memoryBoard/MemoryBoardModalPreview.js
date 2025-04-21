@@ -336,7 +336,8 @@ const MemoryBoardModalPreview = ({
                       placeholder="Please enter description."
                       value={description}
                       onChangeText={handleChange}
-                      style={styles.textInput}
+                      maxLength={200}
+                      // style={styles.textInput}
                     />
                     <Text style={styles.remainingCount}>
                       {remainingChars}/{maxChars}
@@ -593,7 +594,8 @@ const MemoryBoardModalPreview = ({
                       placeholder="Please enter description."
                       value={description}
                       onChangeText={handleChange}
-                      style={styles.textInput}
+                      maxLength={200}
+                      // style={styles.textInput}
                     />
                     <Text style={styles.remainingCount}>
                       {remainingChars}/{maxChars}
@@ -833,7 +835,8 @@ const MemoryBoardModalPreview = ({
                       placeholder="Please enter description."
                       value={description}
                       onChangeText={handleChange}
-                      style={styles.textInput}
+                      maxLength={200}
+                      // style={styles.textInput}
                     />
                     <Text style={styles.remainingCount}>
                       {remainingChars}/{maxChars}
@@ -1071,7 +1074,8 @@ const MemoryBoardModalPreview = ({
                       placeholder="Please enter description."
                       value={description}
                       onChangeText={handleChange}
-                      style={styles.textInput}
+                      maxLength={200}
+                      // style={styles.textInput}
                     />
                     <Text style={styles.remainingCount}>
                       {remainingChars}/{maxChars}

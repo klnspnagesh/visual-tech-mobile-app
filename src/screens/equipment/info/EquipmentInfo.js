@@ -358,11 +358,10 @@ const EquipmentInfo = ({route, navigation}) => {
             {infoExpanded === true && (
               <View>
                 <View style={styles.EquipViewInfo}>
-                  {/* Row 1: ID */}
                   <View style={styles.row}>
-                    <Text style={styles.labelText(fontSize)}>{'ID :'}</Text>
+                    <Text style={styles.labelText(fontSize)}>{'Model :'}</Text>
                     <Text style={styles.valueText(fontSize)}>
-                      {equiObject?.unit_reference}
+                      {equiObject?.model_number}
                     </Text>
                     <View style={styles.rightAlignedContainer}>
                       <Text
@@ -375,9 +374,9 @@ const EquipmentInfo = ({route, navigation}) => {
 
                   {/* Row 2: Model */}
                   <View style={styles.row}>
-                    <Text style={styles.labelText(fontSize)}>{'Model :'}</Text>
+                    <Text style={styles.labelText(fontSize)}>{'Serial :'}</Text>
                     <Text style={styles.valueText(fontSize)}>
-                      {equiObject?.model_number}
+                      {equiObject?.serial_number}
                     </Text>
                     <View style={styles.rightAlignedContainer}>
                       <Text style={styles.requiredStyles(fontSize)}>
@@ -388,9 +387,11 @@ const EquipmentInfo = ({route, navigation}) => {
 
                   {/* Row 3: Serial */}
                   <View style={styles.row}>
-                    <Text style={styles.labelText(fontSize)}>{'Serial :'}</Text>
+                    <Text style={styles.labelText(fontSize)}>
+                      {'Installed :'}
+                    </Text>
                     <Text style={styles.valueText(fontSize)}>
-                      {equiObject?.serial_number}
+                      {moment(equiObject?.installed_date).format('MM/DD/YY')}
                     </Text>
                     <View style={styles.rightAlignedContainer}>
                       <Text style={styles.requiredStyles(fontSize)}>
@@ -400,14 +401,7 @@ const EquipmentInfo = ({route, navigation}) => {
                   </View>
 
                   {/* Row 4: Installed Date */}
-                  <View style={styles.row}>
-                    <Text style={styles.labelText(fontSize)}>
-                      {'Installed :'}
-                    </Text>
-                    <Text style={styles.valueText(fontSize)}>
-                      {moment(equiObject?.installed_date).format('MM/DD/YY')}
-                    </Text>
-                  </View>
+                  <View style={styles.row}></View>
 
                   {/* Row 5: Warranty Date */}
                   <View style={styles.row}>

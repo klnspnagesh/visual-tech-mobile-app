@@ -952,6 +952,20 @@ const CreateContactModal = ({
           </TouchableOpacity>
         </Modal>
       )}
+      <AttachPickerContactModal
+        handleAttachPickerModal={() => setSelectedDocPickerModalVisible(false)}
+        handleAttachPickerCloseModal={selectedDocPickerModalVisible}
+        handleimg={handleimgChange}
+        handleNextPageNavigation={handleTakeaPhoto}
+      />
+      <CameraModal
+        handleCameraModal={() => setcameraModalVisible(false)}
+        handleCameraCloseModal={cameraModalVisible}
+        takePicture={takePicture}
+        switchCameraFun={switchCameraFun}
+        cameraFlip={cameraSwitch}
+        setcameraSwitch={setcameraSwitch}
+      />
     </View>
   );
 };

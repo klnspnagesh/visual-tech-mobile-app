@@ -8,6 +8,10 @@ import {
   TextInput,
   ScrollView,
   Image,
+  KeyboardAvoidingView,
+  Platform,
+  TouchableWithoutFeedback,
+  Keyboard,
 } from 'react-native';
 import {
   FlexProps,
@@ -320,6 +324,7 @@ const CustomerEditScreen = ({route, navigation}) => {
         customerData,
         custAdditionalFields,
       );
+
       if (custRes.success) {
         navigation.goBack();
         setSpinnerSave(false);

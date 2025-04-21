@@ -18,13 +18,21 @@ export const EquipmentStyles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.white,
   },
-  equipView: {
+  equipViewDetails: {
     marginTop: 5,
     justifyContent: 'center',
     alignItems: 'center',
     alignSelf: 'center',
     width: '100%',
     paddingHorizontal: 6,
+  },
+  equipView: {
+    marginTop: 5,
+    justifyContent: 'center',
+    alignItems: 'center',
+    alignSelf: 'center',
+    width: '100%',
+    // paddingHorizontal: 6,
   },
   collapseHeaderIconTxtView: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -180,9 +188,9 @@ export const EquipmentStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPRO,
     marginLeft: 5,
     letterSpacing: 1,
-    width: 60,
+    // width: 60,
   }),
-  modelView: {flexDirection: FlexProps.DIRECTIONROW, marginRight: 45},
+  modelView: {flexDirection: FlexProps.DIRECTIONROW,},
   modelText: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPRO,
@@ -194,7 +202,7 @@ export const EquipmentStyles = StyleSheet.create({
     marginLeft: 5,
     letterSpacing: 1,
     color: 'gray',
-    width: 60,
+    // width: 60,
   }),
   tagsBottomMargin: {marginTop: 7},
   imageIconView: {flexDirection: FlexProps.DIRECTIONROW},
