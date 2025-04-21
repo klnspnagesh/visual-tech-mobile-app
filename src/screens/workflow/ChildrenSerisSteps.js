@@ -252,6 +252,9 @@ const ChildrenSerisSteps = ({
   const [attachmentItem, setAttachmentItem] = React.useState({});
   const [seperateTimeModalIsVisible, setSeperateTimeModalIsVisible] =
     React.useState(false);
+  const [selectedSepTime, setSelectedSepTime] = React.useState(new Date());
+  const [selectedStartTime, setSelectedStartTime] = React.useState(new Date());
+  const [selectedEndTime, setSelectedEndTime] = React.useState(new Date());
 
   NetInfo.fetch().then(state => {
     if (state.isConnected === false) {
@@ -809,7 +812,7 @@ const ChildrenSerisSteps = ({
     const formattedTime = moment(date).format('hh:mm A');
 
     item.content_note = formattedTime;
-
+    setSelectedSepTime(date);
     addinputFunction(item, formattedTime, '');
     setSeperateTimeModalIsVisible(false);
   };
@@ -1032,6 +1035,7 @@ const ChildrenSerisSteps = ({
       selectedStartTime: formattedTime.split(' '),
     });
     item.content_note = stringify;
+    setSelectedStartTime(date);
     addinputFunction(item, stringify, '');
     setStartTimeModalIsVisible(false);
   };
@@ -1046,6 +1050,7 @@ const ChildrenSerisSteps = ({
       selectedEndTime: formattedTime,
     });
     item.content_note = stringify;
+    setSelectedEndTime(date);
     addinputFunction(item, stringify, '');
     setEndTimeModalIsVisible(false);
   };
@@ -5365,9 +5370,16 @@ const ChildrenSerisSteps = ({
         isVisible={startTimeModalIsVisible}
         mode={'time'}
         onConfirm={selectedStartTimeFun}
+        date={
+          localDateAndTime?.selectedStartDate &&
+          !isNaN(new Date(localDateAndTime.selectedStartDate[0]))
+            ? moment(localDateAndTime.selectedStartDate[0], ['hh:mm']).toDate()
+            : selectedStartTime
+        }
         display="spinner"
         themeVariant="light"
         onCancel={() => {
+          setSelectedStartTime(new Date());
           removeLocalDateAndTimeKey('selectedStartTime');
           setStartTimeModalIsVisible(false);
         }}
@@ -5375,10 +5387,17 @@ const ChildrenSerisSteps = ({
       <DateTimePickerModal
         isVisible={endTimeModalIsVisible}
         mode={'time'}
+        date={
+          localDateAndTime?.selectedEndTime &&
+          !isNaN(new Date(localDateAndTime.selectedEndTime[0]))
+            ? moment(localDateAndTime.selectedEndTime[0], ['hh:mm']).toDate()
+            : selectedEndTime
+        }
         onConfirm={selectedEndTimeFun}
         display="spinner"
         themeVariant="light"
         onCancel={() => {
+          setSelectedEndTime(new Date());
           removeLocalDateAndTimeKey('selectedEndTime');
           setEndTimeModalIsVisible(false);
         }}
@@ -5432,12 +5451,18 @@ const ChildrenSerisSteps = ({
       <DateTimePickerModal
         isVisible={seperateTimeModalIsVisible}
         mode={'time'}
+        date={
+          item.content_note !== ''
+            ? moment(item.content_note, ['hh:mm A']).toDate()
+            : selectedSepTime
+        }
         onConfirm={selectedSeperateTimeFun}
         display="clock"
         // themeVariant="light"
         onCancel={() => {
           // removeLocalDateAndTimeKey('selectedEndTime');
           item.content_note = '';
+          setSelectedSepTime(new Date());
           addinputFunction(item, '', '');
           setSeperateTimeModalIsVisible(false);
         }}

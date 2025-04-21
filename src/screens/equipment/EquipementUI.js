@@ -9,6 +9,7 @@ import {
   FlatList,
   Alert,
   ActivityIndicator,
+  Modal,
 } from 'react-native';
 import React, {useEffect, useState} from 'react';
 import EquipmentInfoStyles from './info/EquipmentInfoStyles';
@@ -694,7 +695,9 @@ const EquipementUI = ({
           <ActivityIndicator size="large" color={Colors.blue7} />
         </View>
       )}
-      <ScrollView automaticallyAdjustKeyboardInsets={true}>
+      <ScrollView
+        automaticallyAdjustKeyboardInsets={true}
+        keyboardShouldPersistTaps="always">
         <View pointerEvents={editable === false ? 'none' : 'auto'}>
           <TouchableOpacity onPress={() => funExpand('INFOVIEW')}>
             <View style={styles.addViewStyle}>
@@ -781,7 +784,7 @@ const EquipementUI = ({
                     />
 
                     {showEqTypeDropdown && (
-                      <View style={[styles.dropdowns, {maxHeight: 200}]}>
+                      <View style={[styles.dropdowns]}>
                         <FlatList
                           data={filteredEquipTypes}
                           keyExtractor={(item, index) => index.toString()}
@@ -1433,7 +1436,7 @@ const styles = StyleSheet.create({
     // justifyContent: 'center',
     // alignItems: 'center',
     // borderBottomWidth: 1,
-    // borderBottomColor: Colors.TXTINPT,
+    borderBottomColor: Colors.TXTINPT,
   }),
   addInputStyle: (emptyRequiredFields, field, fontSize) => ({
     fontFamily: FontsFamily.SOFIAPROREGULAR,
@@ -1485,8 +1488,8 @@ const styles = StyleSheet.create({
     // backgroundColor: 'red',
   }),
   dropdowns: {
-    position: 'absolute',
-    marginTop: 40,
+    position: 'relative',
+    // marginTop: 40,
     // top: 60 + 12 + 5, // adjust if needed based on your layout
     // left: 16,
     // right: 16,
@@ -1494,6 +1497,7 @@ const styles = StyleSheet.create({
     width: '100%',
     borderRadius: 8,
     backgroundColor: '#fff',
+    overflow: 'hidden',
     // borderColor: '#ccc',
     // borderWidth: 1,
     zIndex: 999, // 💡 make sure it’s above other elements

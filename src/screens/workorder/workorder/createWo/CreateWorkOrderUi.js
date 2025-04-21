@@ -300,6 +300,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
           defaultDropDownValues.default_work_order_type,
         browse_type: workOrderData?.browse_type,
       };
+      console.log(createWorkOrderData, 'asdkfjsldkfjlsdj');
       const res = await createWorkOrderasync(createWorkOrderData, uuid, route);
       return res;
     } catch (error) {
@@ -640,8 +641,11 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                   workOrderDetails.scheduled_time,
                   'HH:mm:ss',
                 );
+                previousTime = moment(workOrderDetails.scheduled_time, [
+                  'hh:mm A',
+                ]).toDate();
                 // Format the parsed time to 'hh:mm'
-                const formattedTime = parsedTime.format('hh:mm a');
+                const formattedTime = parsedTime.local().format('hh:mm a');
 
                 setWorkOrderData(prevWorkOrderData => ({
                   ...prevWorkOrderData,
@@ -1133,23 +1137,24 @@ const CreateWorkOrderUi = ({route, navigation}) => {
 
   const scheduledTimeFun = () => {
     if (!workOrderData?.scheduled_time) {
-      const now = new Date();
-      const hour = now.getHours();
-      const minute = now.getMinutes();
+      // const now = new Date();
+      // const hour = now.getHours();
+      // const minute = now.getMinutes();
 
-      const roundedMinute = Math.floor(minute / 10) * 10;
+      // const roundedMinute = Math.floor(minute / 10) * 10;
 
-      const roundedDate = new Date(now);
-      roundedDate.setMinutes(roundedMinute);
-      roundedDate.setSeconds(0);
-      roundedDate.setMilliseconds(0);
+      // const roundedDate = new Date(now);
+      // roundedDate.setMinutes(roundedMinute);
+      // roundedDate.setSeconds(0);
+      // roundedDate.setMilliseconds(0);
 
-      const formattedTime = roundedDate.toTimeString().split(' ')[0];
+      // const formattedTime = roundedDate.toTimeString().split(' ')[0];
 
-      const times = convertTo12HourFormat(formattedTime);
-      const suffix = hour >= 12 ? 'PM' : 'AM';
-      const finalTime = `${times} ${suffix}`;
-
+      // const times = convertTo12HourFormat(formattedTime);
+      // const suffix = hour >= 12 ? 'PM' : 'AM';
+      // const finalTime = `${times} ${suffix}`;
+      const finalTime = moment().format('hh:mm A');
+      console.log(finalTime, 'finaltime');
       setWorkOrderData(prev => ({
         ...prev,
         scheduled_time: finalTime,
@@ -1211,6 +1216,10 @@ const CreateWorkOrderUi = ({route, navigation}) => {
 
   return (
     <SafeAreaView style={{flex: 1, backgroundColor: 'white'}}>
+      {console.log(
+        workOrderData.scheduled_time,
+        'workOrderData.scheduled_time',
+      )}
       <View style={CreateWoUiStyles.mainView}>
         <TouchableOpacity onPress={() => setVisible(true)}>
           <View style={CreateWoUiStyles.emailIcon}>
@@ -2422,11 +2431,11 @@ const CreateWorkOrderUi = ({route, navigation}) => {
         onCancel={() => handleDatePickerModal()}
         minimumDate={new Date()}
       />
-
       <DateTimePickerModal
         isVisible={timePickerStatus}
         modalPropsIOS={{supportedOrientations: ['portrait', 'landscape']}}
         mode={Strings.TIME}
+        is24Hour={false}
         date={new Date(previousTime)}
         onConfirm={handleTimeConfirm}
         onCancel={() => handleTimePickerModal()}

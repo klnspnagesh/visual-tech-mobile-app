@@ -12,7 +12,6 @@ import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
-  Platform,
 } from 'react-native';
 import React, {useEffect, useState} from 'react';
 import {
@@ -545,11 +544,12 @@ const CreateContactModal = ({
   };
   const handleTakeaPhoto = () => {
     setcameraModalVisible(!cameraModalVisible);
-    // setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
+    setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
   };
 
   return (
     <View>
+      {console.log(cameraModalVisible, 'akdsjflksdjflksjdfkl')}
       <Modal
         animationType="fade"
         transparent={true}
@@ -850,19 +850,17 @@ const CreateContactModal = ({
           handleimg={handleimgChange}
           handleNextPageNavigation={handleTakeaPhoto}
         />
-
-        {cameraModalVisible && (
-          <CameraModal
-            handleCameraModal={() => {
-              setcameraModalVisible(false);
-              setSelectedDocPickerModalVisible(false);
-            }} // Handle camera modal close
-            handleCameraCloseModal={cameraModalVisible} // Directly passing visibility state here
-            takePicture={takePicture}
-            switchCameraFun={switchCameraFun}
-            cameraFlip={cameraSwitch}
-          />
-        )}
+        <CameraModal
+          handleCameraModal={() => {
+            setcameraModalVisible(false);
+            setSelectedDocPickerModalVisible(false);
+          }} // Handle camera modal close
+          handleCameraCloseModal={cameraModalVisible} // Directly passing visibility state here
+          takePicture={takePicture}
+          switchCameraFun={switchCameraFun}
+          cameraFlip={cameraSwitch}
+          setcameraSwitch={setcameraSwitch}
+        />
       </Modal>
 
       {/* camera modal  */}
@@ -952,20 +950,6 @@ const CreateContactModal = ({
           </TouchableOpacity>
         </Modal>
       )}
-      <AttachPickerContactModal
-        handleAttachPickerModal={() => setSelectedDocPickerModalVisible(false)}
-        handleAttachPickerCloseModal={selectedDocPickerModalVisible}
-        handleimg={handleimgChange}
-        handleNextPageNavigation={handleTakeaPhoto}
-      />
-      <CameraModal
-        handleCameraModal={() => setcameraModalVisible(false)}
-        handleCameraCloseModal={cameraModalVisible}
-        takePicture={takePicture}
-        switchCameraFun={switchCameraFun}
-        cameraFlip={cameraSwitch}
-        setcameraSwitch={setcameraSwitch}
-      />
     </View>
   );
 };

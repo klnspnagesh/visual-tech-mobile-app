@@ -25,9 +25,6 @@ import {
 } from '../../utils/Values';
 import {Orientation} from 'react-native-video';
 
-export const DEFAULT_PHOTO_HEIGHT = 960;
-export const DEFAULT_PHOTO_WIDTH = 1280;
-
 const CameraModal = ({
   handleCameraModal,
   handleCameraCloseModal,
@@ -42,18 +39,20 @@ const CameraModal = ({
   const [loading, setLoading] = useState(false);
 
   const devices = useCameraDevices();
-  const {hasPermission} = useCameraPermission();
-  // const format = useCameraFormat(device, [
-  //   {
-  //     photoResolution: 'max',
-  //     photoHdr: true,
-  //     // autoFocusSystem: 'contrast-detection',
-  //     // iso: 'max',
-  //     enableDepthData: true,
-  //     // photoAspectRatio: 1,
-  //   }, // use max resolution possible.
-  // ]);
   const device = cameraFlip ? devices[1] : devices[0];
+
+  const {hasPermission} = useCameraPermission();
+  const format = useCameraFormat(device, [
+    {fps: 60},
+    {autoFocusSystem: 'phase-detection'},
+
+    {
+      photoResolution: 'max',
+    },
+    {
+      videoResolution: 'max',
+    },
+  ]);
 
   const capturePhoto = async () => {
     if (cameraRef.current) {
@@ -115,8 +114,8 @@ const CameraModal = ({
             <TouchableOpacity
               style={styles.capture}
               onPress={() => {
-                handleCameraModal();
                 setcameraSwitch(false);
+                handleCameraModal();
               }}>
               <Text style={styles.cancelbutton(fontSize)}>
                 {Strings.CANCEL}

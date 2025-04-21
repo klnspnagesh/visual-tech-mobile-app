@@ -186,6 +186,7 @@ const TopEquipTabsNavigation = ({route, navigation}) => {
             fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
             height: 40,
             marginHorizontal: 0,
+            marginTop: 10,
           },
           tabBarScrollEnabled: false,
           tabBarItemStyle: {

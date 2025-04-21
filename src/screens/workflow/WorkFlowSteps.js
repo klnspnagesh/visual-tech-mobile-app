@@ -137,6 +137,7 @@ const WorkFlowSteps = ({
   areAllCompeted,
   updateSoftCheck,
 }) => {
+  console.log(item.content_note, 'afdfvhbrjnryjn');
   const [startTimeModalIsVisible, setStartTimeModalIsVisible] =
     React.useState(false);
   const [endTimeModalIsVisible, setEndTimeModalIsVisible] =
@@ -149,6 +150,8 @@ const WorkFlowSteps = ({
   const [seperateTimeModalIsVisible, setSeperateTimeModalIsVisible] =
     React.useState(false);
   const [selectedSepTime, setSelectedSepTime] = React.useState(new Date());
+  const [selectedStartTime, setSelectedStartTime] = React.useState(new Date());
+  const [selectedEndTime, setSelectedEndTime] = React.useState(new Date());
   // const [localDateAndTime, setLocalDateAndTime] = React.useState(
   //   (item?.numeric_type === 'Date/Time' || item?.numeric_type === 'Date') &&
   //     item?.numeric_unit !== 'Day of the week selection' &&
@@ -168,6 +171,7 @@ const WorkFlowSteps = ({
       ? item?.content_note
       : '',
   );
+  console.log(localDateAndTime, 'localDateAndTimelocalDateAndTime');
   const [selectedDay, setSelectedDay] = useState(
     (item?.numeric_type === 'Date/Time' || item?.numeric_type === 'Date') &&
       item?.numeric_unit === 'Day of the week selection' &&
@@ -1611,6 +1615,7 @@ const WorkFlowSteps = ({
       selectedStartTime: formattedTime.split(' '),
     });
     item.content_note = stringify;
+    setSelectedStartTime(date);
     addinputFunction(item, stringify, '');
     setStartTimeModalIsVisible(false);
   };
@@ -1625,6 +1630,7 @@ const WorkFlowSteps = ({
       selectedEndTime: formattedTime,
     });
     item.content_note = stringify;
+    setSelectedEndTime(date);
     addinputFunction(item, stringify, '');
     setEndTimeModalIsVisible(false);
   };
@@ -3450,7 +3456,14 @@ const WorkFlowSteps = ({
                         marginTop: 3,
                       }}>
                       <TouchableOpacity
-                        onPress={() => setStartTimeModalIsVisible(true)}>
+                        onPress={() => {
+                          console.log(
+                            item.content_note,
+                            'akjfsdjfksdjf',
+                            localDateAndTime,
+                          );
+                          setStartTimeModalIsVisible(true);
+                        }}>
                         <View
                           style={{
                             height: 45,
@@ -6502,9 +6515,16 @@ const WorkFlowSteps = ({
         isVisible={startTimeModalIsVisible}
         mode={'time'}
         onConfirm={selectedStartTimeFun}
+        date={
+          localDateAndTime?.selectedStartDate &&
+          !isNaN(new Date(localDateAndTime.selectedStartDate[0]))
+            ? moment(localDateAndTime.selectedStartDate[0], ['hh:mm']).toDate()
+            : selectedStartTime
+        }
         // display="clock"
         // themeVariant="light"
         onCancel={() => {
+          setSelectedStartTime(new Date());
           removeLocalDateAndTimeKey('selectedStartTime');
           setStartTimeModalIsVisible(false);
         }}
@@ -6513,9 +6533,16 @@ const WorkFlowSteps = ({
         isVisible={endTimeModalIsVisible}
         mode={'time'}
         onConfirm={selectedEndTimeFun}
+        date={
+          localDateAndTime?.selectedEndTime &&
+          !isNaN(new Date(localDateAndTime.selectedEndTime[0]))
+            ? moment(localDateAndTime.selectedEndTime[0], ['hh:mm']).toDate()
+            : selectedEndTime
+        }
         // display="clock"
         themeVariant="light"
         onCancel={() => {
+          setSelectedEndTime(new Date());
           removeLocalDateAndTimeKey('selectedEndTime');
           setEndTimeModalIsVisible(false);
         }}
@@ -6553,7 +6580,11 @@ const WorkFlowSteps = ({
       <DateTimePickerModal
         isVisible={seperateTimeModalIsVisible}
         mode={'time'}
-        date={selectedSepTime}
+        date={
+          item.content_note !== ''
+            ? moment(item.content_note, ['hh:mm A']).toDate()
+            : selectedSepTime
+        }
         onConfirm={selectedSeperateTimeFun}
         display="spinner"
         // themeVariant="light"

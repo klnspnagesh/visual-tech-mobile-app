@@ -282,6 +282,7 @@ const DetailHeaderModal = ({
         inpObj.filename,
         data.base64Compressed,
       );
+
       let attachmentData = {
         ...inpObj,
         thumbnail: `data:${inpObj.file_type};base64,${data.base64Compressed}`,
