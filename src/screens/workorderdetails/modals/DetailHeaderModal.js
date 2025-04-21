@@ -540,6 +540,7 @@ const DetailHeaderModal = ({
         takePicture={takePicture}
         switchCameraFun={switchCameraFun}
         cameraFlip={cameraSwitch}
+        setcameraSwitch={setcameraSwitch}
       />
       <VideoModal
         handleVideoModal={() => setvideoModalVisible(false)}

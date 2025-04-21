@@ -83,12 +83,7 @@ export const WoDetailsStyles = StyleSheet.create({
     width: increaseIconSize(IconSizes.SEMISMALL, iconSize),
     marginRight: 10,
   }),
-  calluserImg: iconSize => ({
-    marginTop: 3,
-    height: increaseIconSize(IconSizes.SEMISMALL, iconSize),
-    width: increaseIconSize(IconSizes.SEMISMALL, iconSize),
-    marginRight: 10,
-  }),
+
   callusericonImg: iconSize => ({
     height: increaseIconSize(IconSizes.SMALL, iconSize),
     width: increaseIconSize(IconSizes.SMALL, iconSize),
@@ -572,7 +567,7 @@ export const WoDetailsStyles = StyleSheet.create({
     marginLeft: 5,
     width: (WINDOWWIDTH * 90) / 100,
   }),
-  NotesDetailItemTextView: (fontSize,orientation) => ({
+  NotesDetailItemTextView: (fontSize, orientation) => ({
     fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     fontStyle: FontWeight.NORMAL,
@@ -832,6 +827,7 @@ export const WoDetailsStyles = StyleSheet.create({
     marginLeft: 5,
     height: increaseIconSize(IconSizes.SMALL, iconSize),
     width: increaseIconSize(IconSizes.SMALL, iconSize),
+    resizeMode: 'contain',
   }),
   newVectorEqptIcon: iconSize => ({
     marginTop: 5,
@@ -839,6 +835,7 @@ export const WoDetailsStyles = StyleSheet.create({
     marginLeft: 12,
     height: increaseIconSize(IconSizes.SMALL, iconSize),
     width: increaseIconSize(IconSizes.SMALL, iconSize),
+    resizeMode: 'contain',
   }),
   newPencilIcon: IconSize => ({
     height: increaseIconSize(IconSizes.SMALL, IconSize),
@@ -913,6 +910,13 @@ export const WoDetailsStyles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     color: Colors.shadow,
     paddingLeft: 5,
+    marginTop: 5,
+  }),
+  collapseNotesDetails: fontSize => ({
+    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    color: Colors.shadow,
+    paddingLeft: 8,
     marginTop: 5,
   }),
   forwardArrowView: {marginTop: 5, height: 20, marginLeft: 5},

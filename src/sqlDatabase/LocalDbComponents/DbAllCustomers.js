@@ -5,7 +5,6 @@ export const localdbAllCustomers = async () => {
   try {
     const allCustomers = await getCustomersOnlineAsync();
 
-
     const totalCustomers = allCustomers?.data?.[0]?.objects;
 
     if (!totalCustomers || !Array.isArray(totalCustomers)) {
@@ -58,10 +57,9 @@ export const localdbAllCustomers = async () => {
           },
           (tx, error) => {
             return false;
-          }
+          },
         );
       });
     });
-  } catch (error) {
-  }
+  } catch (error) {}
 };

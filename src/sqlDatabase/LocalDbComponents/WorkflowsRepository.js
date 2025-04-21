@@ -11,6 +11,7 @@ import RNFetchBlob from 'rn-fetch-blob';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import {generateUuiduuidv4} from '../../services/Uuid';
 import Strings from '../../utils/Strings';
+import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 
 export const countByServiceOrderId = async id => {
   try {
@@ -438,9 +439,9 @@ export const getWorkOrderStepsBasedOnWorkflowId2 =
 
 export const updateStepComplete = async (work_order_step_id, flag, uuid_id) => {
   const uuidNo = await generateUuiduuidv4();
-
+  if (InternetConnectionCheck) {
   await workflowUpDateStep(0, work_order_step_id, flag ? 0 : 1, uuidNo);
-
+  }
   return new Promise((resolve, reject) => {
     db.transaction(
       tx => {

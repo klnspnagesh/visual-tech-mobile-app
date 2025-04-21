@@ -13,6 +13,7 @@ import RNFetchBlob from 'rn-fetch-blob';
 import {addTransactionInUUID} from '../../services/uuidOperations';
 import {insertTransactionFun, UpdateTransactionFun} from './CommonTransaction';
 import Environment from '../../config/Environment';
+import { Alert } from 'react-native';
 
 const selectAttachmentByWoWfId =
   'SELECT count(*) FROM attachment WHERE reference_type = ? AND reference_id = ? AND filename = ?';
@@ -52,116 +53,113 @@ const insertattachmentlistFn = async (
     throw error;
   }
 };
-export const insertOrUpdateAttachment = async (
-  attachment,
-  handleAttachmentTable,
-) => {
+export const insertOrUpdateAttachment = async (attachment, handleAttachmentTable) => {
   return new Promise((resolve, reject) => {
-    db.transaction(
-      tx => {
-        // First, check if the record exists using the id
-        tx.executeSql(
-          `SELECT * FROM attachment WHERE id = ?`,
-          [attachment?.id],
-          (_, resultSetById) => {
-            // Check if a record exists with the same reference_id and file_name
-            tx.executeSql(
-              `SELECT * FROM attachment WHERE reference_id = ? AND file_name = ?`,
-              [attachment?.reference_id, attachment?.filename],
-              (_, resultSetByRefAndName) => {
-                if (resultSetByRefAndName.rows.length > 0) {
-                  resolve(false); // Record with the same reference_id and file_name exists, skip
-                  return;
-                }
+    db.transaction(tx => {
+      tx.executeSql(
+        `SELECT * FROM attachment WHERE reference_id = ? AND file_name = ?`,
+        [Number(attachment?.reference_id), attachment?.filename],
+        (_, resultSet) => {
+          if (resultSet.rows.length > 0) {
+            console.log('Record already exists with same reference_id and file_name');
+            resolve(false);
+            return;
+          }
 
-                if (resultSetById.rows.length > 0) {
-                  // If the record exists (by ID), update it
-                  tx.executeSql(
-                    `
-                      UPDATE attachment
-                      SET work_order_id = ?, 
-                          path_url = ?, 
-                          original_path_url = ?, 
-                          type = ?, 
-                          file_name = ?, 
-                          file_type = ?, 
-                          created_by = ?, 
-                          modified_by = ?, 
-                          created_date = ?, 
-                          modified_date = ?, 
-                          reference_type = ?, 
-                          reference_id = ?, 
-                          uuid_id = ?
-                      WHERE id = ?
-                    `,
-                    [
-                      attachment?.work_order_id,
-                      attachment?.file_path,
-                      attachment?.original_file_path,
-                      attachment?.file_type,
-                      attachment?.filename,
-                      attachment?.file_type,
-                      attachment?.created_by,
-                      attachment?.modified_by,
-                      attachment?.created_date,
-                      attachment?.modified_date,
-                      attachment?.reference_type,
-                      attachment?.reference_id,
-                      attachment?.uuid_uuid,
-                      attachment?.id, // Only update where id matches
-                    ],
-                    (_, resultSetUpdate) => {
-                      if (resultSetUpdate.rowsAffected > 0) {
-                        resolve('updated');
-                        handleAttachmentTable();
-                      } else {
-                        resolve(false);
-                      }
-                    },
-                    (_, errorUpdate) => reject(errorUpdate),
-                  );
-                } else {
-                  // If the record doesn't exist (by ID), insert it
-                  tx.executeSql(
-                    `
-                      INSERT INTO attachment 
-                      (id, work_order_id, path_url, original_path_url, type, file_name, file_type, reference_type, reference_id, uuid_id)
-                      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                    `,
-                    [
-                      attachment?.uuid_uuid,
-                      attachment?.work_order_id,
-                      attachment?.file_path,
-                      attachment?.original_file_path,
-                      attachment?.file_type,
-                      attachment?.filename,
-                      attachment?.file_type,
-                      attachment?.reference_type,
-                      attachment?.reference_id,
-                      attachment?.uuid_uuid,
-                    ],
-                    (_, resultSetInsert) => {
-                      if (resultSetInsert.rowsAffected > 0) {
-                        resolve('inserted');
-                      } else {
-                        resolve(false);
-                      }
-                    },
-                    (_, errorInsert) => reject(errorInsert),
-                  );
-                }
-              },
-              (_, errorRefAndName) => reject(errorRefAndName),
-            );
-          },
-          (_, errorById) => reject(errorById),
-        );
-      },
-      error => reject(error),
-      () => {},
-    );
+          const updateQuery = `
+            UPDATE attachment
+            SET work_order_id = ?, 
+                path_url = ?, 
+                original_path_url = ?, 
+                type = ?, 
+                file_name = ?, 
+                file_type = ?, 
+                reference_type = ?, 
+                uuid_id = ?
+            WHERE reference_id = ? AND file_name = ?
+          `;
+
+          const updateParams = [
+            attachment?.work_order_id,
+            attachment?.file_path,
+            attachment?.original_file_path,
+            attachment?.file_type,
+            attachment?.filename,
+            attachment?.file_type,
+            attachment?.reference_type,
+            attachment?.uuid_uuid,
+            Number(attachment?.reference_id),
+            attachment?.filename,
+          ];
+
+          tx.executeSql(
+            updateQuery,
+            updateParams,
+            (_, updateResult) => {
+              if (updateResult.rowsAffected > 0) {
+                console.log('Record updated successfully');
+                handleAttachmentTable();
+                resolve('updated');
+              } else {
+                const insertQuery = `
+                  INSERT INTO attachment 
+                  (id, work_order_id, path_url, original_path_url, type, file_name, file_type, reference_type, reference_id, uuid_id)
+                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                `;
+
+                const insertParams = [
+                  attachment?.uuid_uuid,
+                  attachment?.work_order_id,
+                  attachment?.file_path,
+                  attachment?.original_file_path,
+                  attachment?.file_type,
+                  attachment?.filename,
+                  attachment?.file_type,
+                  attachment?.reference_type,
+                  attachment?.reference_id,
+                  attachment?.uuid_uuid,
+                ];
+
+                tx.executeSql(
+                  insertQuery,
+                  insertParams,
+                  (_, insertResult) => {
+                    if (insertResult.rowsAffected > 0) {
+                      console.log('Record inserted successfully');
+                      Alert.alert('Data inserted');
+                      resolve('inserted');
+                    } else {
+                      console.warn('Insert operation completed, but no rows were affected.');
+                      resolve(false);
+                    }
+                  },
+                  (_, insertError) => {
+                    console.error('Insert error:', insertError);
+                    reject(insertError);
+                  }
+                );
+              }
+            },
+            (_, updateError) => {
+              console.error('Update error:', updateError);
+              reject(updateError);
+            }
+          );
+        },
+        (_, selectError) => {
+          console.error('Select error:', selectError);
+          reject(selectError);
+        }
+      );
+    },
+    transactionError => {
+      console.error('Transaction error:', transactionError);
+      reject(transactionError);
+    });
   });
 };
+
+
 
 export const updateAttachment = async (
   attachment,

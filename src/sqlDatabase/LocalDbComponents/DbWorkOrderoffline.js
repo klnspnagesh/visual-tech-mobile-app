@@ -48,6 +48,7 @@ async function fetchWorkOrders(workorder) {
 async function fetchCustomerDetails(customerId) {
   try {
     const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+
     return new Promise((resolve, reject) => {
       db.transaction(
         tx => {
@@ -59,6 +60,7 @@ async function fetchCustomerDetails(customerId) {
               for (let i = 0; i < res.rows.length; i++) {
                 customers.push(res.rows.item(i));
               }
+
               resolve(customers[0]);
             },
             (_, error) => {

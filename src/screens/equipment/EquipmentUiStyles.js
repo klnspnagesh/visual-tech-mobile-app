@@ -204,7 +204,7 @@ const EquipmentUiStyles = StyleSheet.create({
     letterSpacing: 0.5,
     color: Colors.black,
     fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
-    paddingHorizontal: 5,
+    paddingHorizontal: 8,
   }),
   headingcustText: (fontSize,orientation) => ({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,

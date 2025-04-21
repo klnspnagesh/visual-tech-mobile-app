@@ -23,6 +23,7 @@ import {SafeAreaView} from 'react-native-safe-area-context';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import Strings from '../../utils/Strings';
 import {getCustomerDataFromDb} from '../../utils/CustomerNameById';
+import useIsConnected from '../../components/atoms/useIsConnected';
 
 const CreateEQHeader = ({
   route,
@@ -35,6 +36,8 @@ const CreateEQHeader = ({
   const {fontSize, iconSize} = useFontSize();
   const [custNameFromdb, setcustNameFromdb] = React.useState('');
   let orientation = HandleModeChange();
+
+  const isConnected = useIsConnected();
 
   const getcustName = async () => {
     try {
@@ -49,6 +52,7 @@ const CreateEQHeader = ({
   React.useEffect(() => {
     getcustName();
   }, []);
+
   return (
     <SafeAreaView style={{width: '100%'}}>
       <View style={styles.headerDetails(orientation)}>
@@ -63,10 +67,54 @@ const CreateEQHeader = ({
               />
             </TouchableOpacity>
           </View>
+
           <View style={styles.titleView}>
             <Text style={styles.titleColor(fontSize)}>
-              {title ? title : route?.equipObj?.equipment_type}
+              <Text style={styles.titleColor(fontSize)}>
+                {title ? (
+                  title
+                ) : route?.equipObj?.equipment_type ? (
+                  <>
+                    {route.equipObj.equipment_type}
+                    {route?.equipObj?.unit_reference?.trim() ? (
+                      <Text style={{fontSize: 15, marginBottom: 2}}>
+                        {''} ({route.equipObj.unit_reference})
+                      </Text>
+                    ) : null}
+                  </>
+                ) : null}
+              </Text>
             </Text>
+
+            {/* <View style={{marginTop: 3}}>
+              {isConnected ? (
+                <Text
+                  numberOfLines={1}
+                  style={{
+                    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+                    fontWeight: 'bold',
+                  }}>
+                  {' '}
+                  (
+                  {route?.equipObj?.unit_reference
+                    ? route?.equipObj?.unit_reference
+                    : route?.equipObj?.interfacenumber}
+                  )
+                </Text>
+              ) : (
+                <View>
+                  {route?.params?.interfacenumber && (
+                    <Text
+                      style={{
+                        fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+                        fontWeight: 'bold',
+                      }}>
+                      ({route?.params?.interfacenumber})
+                    </Text>
+                  )}
+                </View>
+              )}
+            </View> */}
           </View>
           <View style={styles.rightSideView(orientation)}>
             <View style={styles.rightSideIconButton}>
@@ -89,7 +137,7 @@ const CreateEQHeader = ({
                 </TouchableOpacity>
               ) : (
                 <View style={styles.saveLoader}>
-                <WorkflowSaveLoader />
+                  <WorkflowSaveLoader />
                 </View>
               )}
             </View>
@@ -146,6 +194,7 @@ const styles = StyleSheet.create({
     marginLeft: 5,
   },
   titleView: {
+    flexDirection: 'row',
     width: '75%',
     alignItems: 'center',
     alignSelf: 'center',
@@ -201,7 +250,7 @@ const styles = StyleSheet.create({
   saveLoader: {
     flex: 1,
     marginTop: 3,
-    marginRight:10,
+    marginRight: 10,
   },
   filterMainTop: {flexDirection: FlexProps.DIRECTIONROW},
   rightSideView: orientation => ({

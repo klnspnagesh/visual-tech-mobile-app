@@ -304,6 +304,7 @@ const MediaAddModal = ({mediamodalVisible, handleCloseModal, item}) => {
         takePicture={takePicture}
         switchCameraFun={switchCameraFun}
         cameraFlip={cameraSwitch}
+        setcameraSwitch={setcameraSwitch}
       />
     </View>
   );

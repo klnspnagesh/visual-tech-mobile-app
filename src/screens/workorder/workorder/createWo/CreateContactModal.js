@@ -919,6 +919,7 @@ const CreateContactModal = ({
         takePicture={takePicture}
         switchCameraFun={switchCameraFun}
         cameraFlip={cameraSwitch}
+        setcameraSwitch={setcameraSwitch}
       />
     </View>
   );

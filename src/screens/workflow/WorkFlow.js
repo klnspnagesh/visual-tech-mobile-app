@@ -1736,12 +1736,6 @@ const sections =  workflows.map((workflow) => ({
       <SectionList
         sections={sections}
         keyExtractor={(item, index) => item?.work_order_workflow_id + index}
-        // keyExtractor={(item, index) => {
-        //   console.log(index,"sectionListIndex999tttt")
-        //   console.log(item,"sectionListIndex999tttt")
-        //   return `${index}`;
-        // }}
-
 
         
         renderItem={({ item: it, index }) => {

@@ -1370,6 +1370,7 @@ export const customerEditFunAsync = async (customerData, addtionalFields) => {
         zip_code: '',
         customer_additional_fields: addtionalFields,
       };
+
       const token = await getUserFromStorageAsync(TOKEN);
       await RNFetchBlob.config({
         trusty: true,

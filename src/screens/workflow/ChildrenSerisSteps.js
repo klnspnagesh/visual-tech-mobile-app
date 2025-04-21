@@ -250,8 +250,9 @@ const ChildrenSerisSteps = ({
   const [loading, setLoading] = useState(false);
   const [deleteModal, setDeleteModal] = React.useState(false);
   const [attachmentItem, setAttachmentItem] = React.useState({});
-  const { setSelectedList} = useWorkflowContext();
-
+  const [seperateTimeModalIsVisible, setSeperateTimeModalIsVisible] =
+    React.useState(false);
+    
   NetInfo.fetch().then(state => {
     if (state.isConnected === false) {
       setinternetConnection(state.isConnected);
@@ -805,6 +806,15 @@ const ChildrenSerisSteps = ({
         // }
       });
     } catch (error) {}
+  };
+
+  const selectedSeperateTimeFun = date => {
+    const formattedTime = moment(date).format('hh:mm A');
+
+    item.content_note = formattedTime;
+
+    addinputFunction(item, formattedTime, '');
+    setSeperateTimeModalIsVisible(false);
   };
 
   const handleRadioButtonPress = async choiceId => {
@@ -1752,11 +1762,11 @@ const ChildrenSerisSteps = ({
                           )}
                         </Text>
                       </View>
-                      <View style={{marginBottom: 4}}>
+                      {/* <View style={{marginBottom: 4}}>
                         <Text style={ChildSerisStepsStyles.StepType(fontSize)}>
                           {item.type}
                         </Text>
-                      </View>
+                      </View> */}
                     </View>
                   </View>
                 </View>
@@ -1976,11 +1986,11 @@ const ChildrenSerisSteps = ({
                           )}
                         </Text>
                       </View>
-                      <View style={{marginBottom: 4}}>
+                      {/* <View style={{marginBottom: 4}}>
                         <Text style={ChildSerisStepsStyles.StepType(fontSize)}>
                           {item.type}
                         </Text>
-                      </View>
+                      </View> */}
                     </View>
                   </View>
                 </View>
@@ -3285,11 +3295,11 @@ const ChildrenSerisSteps = ({
                           />
                         </TouchableOpacity>
                       </View>
-                      <View style={{marginBottom: 4}}>
+                      {/* <View style={{marginBottom: 4}}>
                         <Text style={ChildSerisStepsStyles.StepType(fontSize)}>
                           {item.type}
                         </Text>
-                      </View>
+                      </View> */}
                     </View>
                   </View>
                 </View>
@@ -3846,11 +3856,11 @@ const ChildrenSerisSteps = ({
                           )}
                         </Text>
                       </View>
-                      <View style={{marginBottom: 4}}>
+                      {/* <View style={{marginBottom: 4}}>
                         <Text style={ChildSerisStepsStyles.StepType(fontSize)}>
                           {item.type}
                         </Text>
-                      </View>
+                      </View> */}
                     </View>
                   </View>
                 </View>
@@ -4138,11 +4148,11 @@ const ChildrenSerisSteps = ({
                           )}
                         </Text>
                       </View>
-                      <View style={{marginBottom: 4}}>
+                      {/* <View style={{marginBottom: 4}}>
                         <Text style={ChildSerisStepsStyles.StepType(fontSize)}>
                           {item.type}
                         </Text>
-                      </View>
+                      </View> */}
                     </View>
                   </View>
                 </View>
@@ -4491,11 +4501,11 @@ const ChildrenSerisSteps = ({
                           </Text>
                         </View>
                       </View>
-                      <View style={{marginBottom: 4}}>
+                      {/* <View style={{marginBottom: 4}}>
                         <Text style={ChildSerisStepsStyles.StepType(fontSize)}>
                           {item.type}
                         </Text>
-                      </View>
+                      </View> */}
                     </View>
                   </View>
                 </View>
@@ -5062,12 +5072,12 @@ const ChildrenSerisSteps = ({
                             )}
                           </Text>
                         </View>
-                        <View style={{marginBottom: 4}}>
+                        {/* <View style={{marginBottom: 4}}>
                           <Text
                             style={ChildSerisStepsStyles.StepType(fontSize)}>
                             {item.type}
                           </Text>
-                        </View>
+                        </View> */}
                       </View>
                     </View>
                   </View>
@@ -5349,6 +5359,7 @@ const ChildrenSerisSteps = ({
         takePicture={takePicture}
         switchCameraFun={switchCameraFun}
         cameraFlip={cameraSwitch}
+        setcameraSwitch={setcameraSwitch}
       />
       <VideoModal
         handleVideoModal={() => setvideoModalVisible(false)}
@@ -5427,6 +5438,20 @@ const ChildrenSerisSteps = ({
         handleNoteModal={() => setNoteModalVisible(false)}
         editNoteForStepSoftReload={editNoteForStepSoftReload}
       />
+      <DateTimePickerModal
+        isVisible={seperateTimeModalIsVisible}
+        mode={'time'}
+        onConfirm={selectedSeperateTimeFun}
+        display="clock"
+        // themeVariant="light"
+        onCancel={() => {
+          // removeLocalDateAndTimeKey('selectedEndTime');
+          item.content_note = '';
+          addinputFunction(item, '', '');
+          setSeperateTimeModalIsVisible(false);
+        }}
+      />
+
       <AttachmentDeleteModal
         AttachmentCloseModal={AttachmentCloseModal}
         deleteModal={deleteModal}

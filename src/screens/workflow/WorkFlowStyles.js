@@ -127,6 +127,7 @@ export const WorkFlowStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     paddingHorizontal: 13,
+    alignItems: 'center',
   },
   wflabel: {
     flexDirection: FlexProps.DIRECTIONROW,

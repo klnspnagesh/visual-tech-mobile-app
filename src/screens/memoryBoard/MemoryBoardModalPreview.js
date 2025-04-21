@@ -151,7 +151,10 @@ const MemoryBoardModalPreview = ({
 
   React.useEffect(() => {
     if (preview && preview.type === 'WORKORDER') {
-      getMemoryInfoPreview(preview?.id ? preview.id : preview.reference_id, notesTagsTypes.work_order);
+      getMemoryInfoPreview(
+        preview?.id ? preview.id : preview.reference_id,
+        notesTagsTypes.work_order,
+      );
     } else if (preview && preview.type === 'WORKFLOW') {
       getMemoryInfoPreview(
         preview?.work_order_workflow_id
@@ -271,14 +274,14 @@ const MemoryBoardModalPreview = ({
                     padding: 10,
                     borderRadius: 8,
                     width: '96%',
-                    minHeight: WINDOWHEIGHT * 0.35,
+                    minHeight: WINDOWHEIGHT * 0.38,
                     marginVertical: isKeyboardVisible ? '12%' : '65%',
                     alignSelf: 'center',
                     justifyContent: 'center',
                   }}>
                   <View style={styles.settingstxtView}>
                     <View style={{flexDirection: 'row'}}>
-                    <Text style={styles.headertext(fontSize)}>
+                      <Text style={styles.headertext(fontSize)}>
                         {preview?.name} #{''}
                         {preview?.interfacenumber
                           ? preview?.interfacenumber
@@ -317,7 +320,8 @@ const MemoryBoardModalPreview = ({
                       placeholder="Please enter description."
                       value={description}
                       onChangeText={handleChange}
-                      style={styles.textInput}
+                      maxLength={200}
+                      // style={styles.textInput}
                     />
                     <Text style={styles.remainingCount}>
                       {remainingChars}/{maxChars}
@@ -557,7 +561,8 @@ const MemoryBoardModalPreview = ({
                       placeholder="Please enter description."
                       value={description}
                       onChangeText={handleChange}
-                      style={styles.textInput}
+                      maxLength={200}
+                      // style={styles.textInput}
                     />
                     <Text style={styles.remainingCount}>
                       {remainingChars}/{maxChars}
@@ -797,7 +802,8 @@ const MemoryBoardModalPreview = ({
                       placeholder="Please enter description."
                       value={description}
                       onChangeText={handleChange}
-                      style={styles.textInput}
+                      maxLength={200}
+                      // style={styles.textInput}
                     />
                     <Text style={styles.remainingCount}>
                       {remainingChars}/{maxChars}
@@ -1036,7 +1042,8 @@ const MemoryBoardModalPreview = ({
                       placeholder="Please enter description."
                       value={description}
                       onChangeText={handleChange}
-                      style={styles.textInput}
+                      maxLength={200}
+                      // style={styles.textInput}
                     />
                     <Text style={styles.remainingCount}>
                       {remainingChars}/{maxChars}
@@ -1360,7 +1367,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     textAlignVertical: 'top',
   },
- 
+
   remainingCount: {
     position: 'absolute',
     bottom: 6,

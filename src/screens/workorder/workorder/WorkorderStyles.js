@@ -536,7 +536,7 @@ const Workorderstyles = StyleSheet.create({
     resizeMode: 'cover',
     borderRadius: 5,
   }),
-  namenumView: {flexDirection: FlexProps.DIRECTIONROW, width: '50%'},
+  namenumView: {flexDirection: FlexProps.DIRECTIONROW, width: '55%'},
   newView: {
     height: 50,
     justifyContent: JustifyContentProps.FLEXEND,
