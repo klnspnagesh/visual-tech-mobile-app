@@ -110,9 +110,9 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
     await insertTransactionFun(
       'attachment',
       'Add',
-      0, // Zero
+      0,
       inpObj?.isConnected,
-      inpObj?.uuid_uuid, // Client-UUID
+      inpObj?.uuid_uuid,
       requestUrl,
       JSON.stringify(inpObj),
       inpObj?.isConnected,
@@ -120,19 +120,35 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
 
     const transId = await getTransactionIdFun(inpObj?.uuid_uuid);
     await UpdateTransactionIdInUUID(
-      transId[0]?.transaction_id, // Client-TransactionId
+      transId[0]?.transaction_id,
       inpObj?.uuid_uuid,
     );
+
+    console.log(inpObj, 'inpObjdataa');
 
     UpdatedDBStatus = await insertOrUpdateAttachment(
       inpObj,
       handleAttachmentTable,
     );
-
-    const res = await RNFetchBlob.config({
-      trusty: true,
-    })
-      .fetch(
+    console.log('UpdatedDBStatus',UpdatedDBStatus);
+    console.log('Starting RNFetchBlob fetch...');
+    // 🔒 Separated try-catch for the fetch block
+    let res = null;
+    try {
+      console.log(inpObj,'Before RNFetchBlob fetch');
+      const newObj = {
+        file_type: inpObj.file_type,
+        filename: inpObj.filename,
+        content: inpObj.content,
+        work_order_id: Number(inpObj.work_order_id),
+        reference_id: Number(inpObj.reference_id),
+        reference_type: inpObj.reference_type,
+        uuid_uuid: inpObj.uuid_uuid,
+      };
+      console.log(newObj,'newObjDATA');
+      const response = await RNFetchBlob.config({
+        trusty: true,
+      }).fetch(
         APIMETHODS.POST,
         requestUrl,
         {
@@ -140,12 +156,20 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
           Accept: ACCEPT,
           Authorization: `Bearer ${token}`,
         },
-        JSON.stringify(inpObj),
-      )
-      .then(resp => resp.json())
-      .then(resJson => {
-        return resJson;
-      });
+        JSON.stringify(newObj)
+      );
+    
+      console.log('RNFetchBlob raw response received:', response);
+    
+      const resJson = await response.json();
+      console.log('Parsed JSON from response:', resJson);
+    
+      res = resJson;
+    } catch (fetchError) {
+      console.error('Error during RNFetchBlob fetch:', fetchError.message || fetchError);
+      return false;
+    }
+    
 
     if (res?.success) {
       await updateAttachment(
@@ -156,19 +180,19 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
 
       await UpdateTransactionFun(
         inpObj?.isConnected,
-        res?.data?.attachment?.attachResponses != null &&
-          res?.data?.attachment?.attachResponses?.attachment_id != null
+        res?.data?.attachment?.attachResponses?.attachment_id != null
           ? Number(res?.data?.attachment?.attachResponses?.attachment_id)
-          : 0, // zero
-        inpObj?.uuid_uuid, // Client-TransactionId
+          : 0,
+        inpObj?.uuid_uuid,
         res?.data ? JSON.stringify(res?.data) : null,
       );
 
       await UpdateTransactionInUUID(
         res?.data?.attachment,
-        transId[0]?.transaction_id, // Client-TransactionId
+        transId[0]?.transaction_id,
         inpObj?.uuid_uuid,
       );
+
       return res;
     } else if (
       UpdatedDBStatus === 'inserted' ||
@@ -178,8 +202,12 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
     } else {
       return false;
     }
-  } catch (error) {}
+  } catch (error) {
+    console.error('PostAttachMediaAsync Error:', error);
+    return false;
+  }
 };
+
 
 export const UpdateWorkorderstep = async inpObj => {
   try {
