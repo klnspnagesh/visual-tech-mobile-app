@@ -51,10 +51,7 @@ export const localdbAllCustomers = async () => {
             item.state || '',
             item.zip_code || '',
           ],
-          (_tx, results) => {
-            // Optional success callback
-            // console.log('Insert/Update success', results);
-          },
+          (_tx, results) => {},
           (tx, error) => {
             return false;
           },

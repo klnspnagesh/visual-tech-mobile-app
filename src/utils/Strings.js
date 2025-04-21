@@ -96,6 +96,7 @@ export default {
   WORKFLOW: 'Workflows',
   LIBRARY: 'Library',
   MEDIA: 'Media',
+  WOWORKFLOWS: 'workflows',
   MEDIACENTER2: 'Media Center',
   OPENLIBRARY: 'Open Library',
   CLOSE: 'Close',

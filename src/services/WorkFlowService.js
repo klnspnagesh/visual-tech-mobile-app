@@ -124,18 +124,14 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
       inpObj?.uuid_uuid,
     );
 
-    console.log(inpObj, 'inpObjdataa');
-
     UpdatedDBStatus = await insertOrUpdateAttachment(
       inpObj,
       handleAttachmentTable,
     );
-    console.log('UpdatedDBStatus',UpdatedDBStatus);
-    console.log('Starting RNFetchBlob fetch...');
+
     // 🔒 Separated try-catch for the fetch block
     let res = null;
     try {
-      console.log(inpObj,'Before RNFetchBlob fetch');
       const newObj = {
         file_type: inpObj.file_type,
         filename: inpObj.filename,
@@ -145,7 +141,7 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
         reference_type: inpObj.reference_type,
         uuid_uuid: inpObj.uuid_uuid,
       };
-      console.log(newObj,'newObjDATA');
+
       const response = await RNFetchBlob.config({
         trusty: true,
       }).fetch(
@@ -156,20 +152,19 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
           Accept: ACCEPT,
           Authorization: `Bearer ${token}`,
         },
-        JSON.stringify(newObj)
+        JSON.stringify(newObj),
       );
-    
-      console.log('RNFetchBlob raw response received:', response);
-    
+
       const resJson = await response.json();
-      console.log('Parsed JSON from response:', resJson);
-    
+
       res = resJson;
     } catch (fetchError) {
-      console.error('Error during RNFetchBlob fetch:', fetchError.message || fetchError);
+      console.error(
+        'Error during RNFetchBlob fetch:',
+        fetchError.message || fetchError,
+      );
       return false;
     }
-    
 
     if (res?.success) {
       await updateAttachment(
@@ -207,7 +202,6 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
     return false;
   }
 };
-
 
 export const UpdateWorkorderstep = async inpObj => {
   try {
@@ -1292,7 +1286,6 @@ export const workflowUpDateStep = async (
   type,
   uuid,
 ) => {
-
   try {
     await addTransactionInUUID('', uuid);
     const token = await getUserFromStorageAsync(TOKEN);

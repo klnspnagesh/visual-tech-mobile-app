@@ -278,3 +278,31 @@ export const equipmentDelete = async (eqid, woid) => {
       .catch(_err => {});
   }
 };
+
+export const updateWoWfEquipment = async (sono, woWfId, equipment_id) => {
+  console.log(sono, woWfId, equipment_id, 'testInput');
+
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const res = await RNFetchBlob.config({
+      trusty: true,
+    })
+      .fetch(
+        APIMETHODS.PUT,
+        Environment.ninePackUrl +
+          `/equipment/equipments/${sono}/${woWfId}/${equipment_id}`,
+        {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `Bearer ${token}`,
+        },
+      )
+      .then(resp => resp.json())
+      .then(resJson => {
+        console.log(resJson, 'lineOutput');
+        return resJson;
+      })
+      .catch(_err => {});
+    return res;
+  } catch (error) {}
+};
