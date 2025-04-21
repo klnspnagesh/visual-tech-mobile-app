@@ -1412,6 +1412,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                     <View
                       style={{
                         height: (WINDOWHEIGHT * 38) / 100,
+                        paddingBottom:12
                       }}>
                       <GestureHandlerRootView style={{flex: 1}}>
                         <DraggableFlatList

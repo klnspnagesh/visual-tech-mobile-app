@@ -1731,7 +1731,7 @@ const sections =  workflows.map((workflow) => ({
     //   refreshControl={
     //     <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
     //   }>
-    <View style={{flex: 1}} onLayout={handleLayout}>
+    <View style={{flex: 1,backgroundColor:'white'}} onLayout={handleLayout}>
     <View style={styles.container}>
       <SectionList
         sections={sections}
@@ -1756,6 +1756,7 @@ const sections =  workflows.map((workflow) => ({
                 alignItems: 'center',
                 width: '100%',
                 paddingHorizontal: 5,
+                backgroundColor:'white'
               }}
             >
               {(steps.length > 0 ? steps.sort((a, b) => a.line_number - b.line_number) : [{}])
@@ -1873,7 +1874,7 @@ const sections =  workflows.map((workflow) => ({
                 backgroundColor: 'white',
                 padding: 10,
                 borderRadius: 10,
-                minHeight:it?.workFlowData?.workflow_name.length > 10 ? 100 : 0,
+                minHeight:it?.workFlowData?.workflow_name.length > 5 ? 100 : 0,
                 // Slight separation via shadow or border
                 borderBottomWidth: 1,
                 borderColor: '#ddd',
@@ -2096,7 +2097,7 @@ const sections =  workflows.map((workflow) => ({
 
         ListFooterComponent={(()=>{
            return(
-            <>
+            <View>
              {(workflows?.length === 0 && initialLoading === false) 
              ?
                   <View style={WorkFlowStyles.noWorkFlowsView}>
@@ -2128,7 +2129,7 @@ const sections =  workflows.map((workflow) => ({
               <Loader />
             </View>
              }
-            </>
+            </View>
 
            );
         })}
@@ -2290,6 +2291,6 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   container: {
-    marginTop:3
+    marginTop:5
   },
 });
