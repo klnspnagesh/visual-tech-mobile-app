@@ -436,7 +436,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             }
           });
         });
-
+        saveUserInLocalStorageAsync(initialExpandedSteps, 'expandedSteps');
         setExpandedSteps(initialExpandedSteps);
         setSelectedOptions([]);
       });
@@ -546,7 +546,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                       );
 
                       if (addedWorkflow?.length > 0) {
-                        const initialExpandedSteps = {};
+                        const initialExpandedSteps = {...expandedSteps};
                         updatedWorkflows?.forEach(workflow => {
                           workflow?.Workflows_steps?.forEach(step => {
                             if (step?.children?.length > 0) {

@@ -685,7 +685,6 @@ const WorkFlow = ({
         setWWflowsMain([]);
       }
       const expSteps = await getUserFromStorageAsync('expandedSteps');
-      console.log(expSteps, 'expandedSteps');
       const initialExpandedSteps = {...expandedSteps};
       response[0]?.forEach(workflow => {
         workflow?.Workflows_steps?.forEach(step => {
@@ -1667,6 +1666,7 @@ const WorkFlow = ({
     //     <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
     //   }>
     <View style={{flex: 1}} onLayout={handleLayout}>
+      {console.log(expandedSteps, 'expandedStepsexpandedSteps')}
       <ScrollView
         ref={scrollViewRef}
         showsVerticalScrollIndicator={false}
