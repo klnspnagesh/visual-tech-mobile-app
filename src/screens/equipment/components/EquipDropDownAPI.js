@@ -43,11 +43,11 @@ export const localEquipAndManufactureTypes = async manufactureTypes => {
             return resJson;
           })
           .catch(_err => {});
-        await equipmentAssignArr(res.data[0]?.objects);
-        await manufactureAssignArr(res.data[1]?.objects);
+        // await equipmentAssignArr(res.data[0]?.objects);
+        // await manufactureAssignArr(res.data[1]?.objects);
 
-        // await equipmentAssignArr([])
         await insertOrReplaceBulkObjects(res.data);
+        return res;
       }
     } catch (error) {
       throw error;

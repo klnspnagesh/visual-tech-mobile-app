@@ -147,6 +147,9 @@ const WorkFlowSteps = ({
   const [isNoteModalVisible, setNoteModalVisible] = React.useState(false);
   const [seperateTimeModalIsVisible, setSeperateTimeModalIsVisible] =
     React.useState(false);
+    const [selectedSepTime, setSelectedSepTime] = React.useState(new Date());
+    const [selectedStartTime, setSelectedStartTime] = React.useState(new Date());
+    const [selectedEndTime, setSelectedEndTime] = React.useState(new Date());
 
   // const [localDateAndTime, setLocalDateAndTime] = React.useState(
   //   (item?.numeric_type === 'Date/Time' || item?.numeric_type === 'Date') &&
@@ -1290,6 +1293,9 @@ const WorkFlowSteps = ({
         errors = false;
       }
     }
+    if(input.trim()?.length <= 0){
+      errors = true;
+    }
     if (errors === false) {
       const uuidNo = await generateUuidGlobal();
       addinputFunction(item, input, extra, uuidNo);
@@ -1344,7 +1350,7 @@ const WorkFlowSteps = ({
               'UPDATE work_order_workflow_step SET content_note = ?, choice_result = ? WHERE work_order_workflow_step_id = ?',
               [contentNote, choiceResult, inputitem.workorder_step_id],
               null,
-              (_, error) => console.log('SQL update error:', error),
+              (_, error) => {},
             );
           });
         } catch (bgError) {}
@@ -1364,7 +1370,6 @@ const WorkFlowSteps = ({
       const result = areAllCompeted(it); // Optionally throttle this call
       updateSoftCheck(result);
     } catch (error) {
-      console.log('addinputFunction error:', error);
     }
   };
 
@@ -1600,6 +1605,7 @@ const WorkFlowSteps = ({
       selectedStartTime: formattedTime.split(' '),
     });
     item.content_note = stringify;
+    setSelectedStartTime(date);
     addinputFunction(item, stringify, '');
     setStartTimeModalIsVisible(false);
   };
@@ -1614,6 +1620,7 @@ const WorkFlowSteps = ({
       selectedEndTime: formattedTime,
     });
     item.content_note = stringify;
+    setSelectedEndTime(date);
     addinputFunction(item, stringify, '');
     setEndTimeModalIsVisible(false);
   };
@@ -1622,6 +1629,7 @@ const WorkFlowSteps = ({
     const formattedTime = moment(date).format('hh:mm A');
 
     item.content_note = formattedTime;
+    setSelectedSepTime(date);
 
     addinputFunction(item, formattedTime, '');
     setSeperateTimeModalIsVisible(false);
@@ -6491,10 +6499,17 @@ const WorkFlowSteps = ({
       <DateTimePickerModal
         isVisible={startTimeModalIsVisible}
         mode={'time'}
+        date={
+          localDateAndTime?.selectedStartDate &&
+          !isNaN(new Date(localDateAndTime.selectedStartDate[0]))
+            ? moment(localDateAndTime.selectedStartDate[0], ['hh:mm']).toDate()
+            : selectedStartTime
+        }
         onConfirm={selectedStartTimeFun}
         display="clock"
         // themeVariant="light"
         onCancel={() => {
+          setSelectedStartTime(new Date());
           removeLocalDateAndTimeKey('selectedStartTime');
           setStartTimeModalIsVisible(false);
         }}
@@ -6502,10 +6517,16 @@ const WorkFlowSteps = ({
       <DateTimePickerModal
         isVisible={endTimeModalIsVisible}
         mode={'time'}
+        date={
+          localDateAndTime?.selectedEndTime &&
+          !isNaN(new Date(localDateAndTime.selectedEndTime[0]))
+            ? moment(localDateAndTime.selectedEndTime[0], ['hh:mm']).toDate()
+            : selectedEndTime
+        }
         onConfirm={selectedEndTimeFun}
-        display="spinner"
         themeVariant="light"
         onCancel={() => {
+          setSelectedEndTime(new Date());
           removeLocalDateAndTimeKey('selectedEndTime');
           setEndTimeModalIsVisible(false);
         }}
@@ -6538,12 +6559,19 @@ const WorkFlowSteps = ({
       <DateTimePickerModal
         isVisible={seperateTimeModalIsVisible}
         mode={'time'}
+        date={
+          item.content_note !== ''
+           && item.content_note !== null
+            ? moment(item.content_note, ['hh:mm A']).toDate()
+            : selectedSepTime
+        }
         onConfirm={selectedSeperateTimeFun}
         display="clock"
         // themeVariant="light"
         onCancel={() => {
           // removeLocalDateAndTimeKey('selectedEndTime');
           item.content_note = '';
+          setSelectedSepTime(new Date());
           addinputFunction(item, '', '');
           setSeperateTimeModalIsVisible(false);
         }}

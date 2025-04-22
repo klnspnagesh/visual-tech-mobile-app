@@ -280,13 +280,14 @@ const WorkFlow = ({
 
   const uuid = useUuid();
 
-  const toggleStep = (work_order_workflow_id, hasChildren) => {
+  const toggleStep = async (work_order_workflow_id, hasChildren) => {
     if (hasChildren) {
       const newSteps = {
         ...expandedSteps,
         [work_order_workflow_id]: !expandedSteps[work_order_workflow_id],
       };
       setExpandedSteps(newSteps);
+      await saveUserInLocalStorageAsync(newSteps, 'expandedSteps');
       // setExpandedSteps(prevState => ({
       //   ...prevState,
       //   [work_order_workflow_id]: !prevState[work_order_workflow_id],
@@ -690,11 +691,13 @@ const WorkFlow = ({
         setWWflowsMain([]);
       }
 
-      const initialExpandedSteps = {};
+      const expSteps = await getUserFromStorageAsync('expandedSteps');
+      const initialExpandedSteps = {...expandedSteps};
       response[0]?.forEach(workflow => {
         workflow?.Workflows_steps?.forEach(step => {
           if (step?.children?.length > 0) {
-            initialExpandedSteps[step.work_order_workflow_id] = true;
+            initialExpandedSteps[step.work_order_workflow_id] =
+              expSteps[step.work_order_workflow_id];
           }
         });
       });

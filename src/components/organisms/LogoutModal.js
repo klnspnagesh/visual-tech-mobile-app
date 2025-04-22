@@ -65,11 +65,11 @@ const LogoutModal = ({handlePswdModal, handleModal, navigation, when}) => {
         handleCloseLogoutModal();
         handleHideResetPin();
       } else {
-        db.transaction(tx => {
-          dropqueries.forEach(query => {
-            tx.executeSql(query, [], (_, _resultSet) => {});
-          });
-        });
+        // db.transaction(tx => {
+        //   dropqueries.forEach(query => {
+        //     tx.executeSql(query, [], (_, _resultSet) => {});
+        //   });
+        // });
 
         setTimeout(() => {
           LogoutNavigation({

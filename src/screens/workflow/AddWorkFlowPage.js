@@ -32,7 +32,7 @@ import {
   insertWorkflowData,
   workflowApiCall,
 } from '../../services/WorkFlowService';
-import {getUserFromStorageAsync} from '../../services/LocalStorage';
+import {getUserFromStorageAsync, saveUserInLocalStorageAsync} from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
 import {
   getTransactionIdFun,
@@ -83,7 +83,7 @@ import {GestureHandlerRootView} from 'react-native-gesture-handler';
 import Environment from '../../config/Environment';
 
 const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
-  const {workflows, setworkflows, setExpandedSteps} = useTabData();
+  const {workflows, setworkflows, setExpandedSteps, expandedSteps} = useTabData();
   const {fontSize, iconSize} = useFontSize();
   EslintIssues && iconSize;
   const {sono} = route?.params;
@@ -400,7 +400,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
       // Online: Call insertData
       insertData(selectedWorkflows, sono, user, Today, updatedWorkflows).then(
         () => {
-          let initialExpandedSteps = {};
+          let initialExpandedSteps = {...expandedSteps};
           updatedWorkflows?.forEach(workflow => {
             workflow?.Workflows_steps?.forEach(step => {
               if (step?.children?.length > 0) {
@@ -408,6 +408,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               }
             });
           });
+          saveUserInLocalStorageAsync(initialExpandedSteps, 'expandedSteps');
           setExpandedSteps(initialExpandedSteps);
           setSelectedOptions([]);
         },
@@ -421,7 +422,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
         Today,
         updatedWorkflows,
       ).then(() => {
-        let initialExpandedSteps = {};
+        let initialExpandedSteps = {...expandedSteps};
         updatedWorkflows?.forEach(workflow => {
           workflow?.Workflows_steps?.forEach(step => {
             if (step?.children?.length > 0) {
@@ -429,6 +430,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             }
           });
         });
+        saveUserInLocalStorageAsync(initialExpandedSteps, 'expandedSteps');
         setExpandedSteps(initialExpandedSteps);
         setSelectedOptions([]);
       });
@@ -536,6 +538,19 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                       );
 
                       if (addedWorkflow?.length > 0) {
+                        const initialExpandedSteps = {...expandedSteps};
+                        updatedWorkflows?.forEach(workflow => {
+                          workflow?.Workflows_steps?.forEach(step => {
+                            if (step?.children?.length > 0) {
+                              initialExpandedSteps[
+                                step.work_order_workflow_id
+                              ] = true;
+                            }
+                          });
+                        });
+ 
+                        setExpandedSteps(initialExpandedSteps);
+ 
                         updatedWorkflows.push(addedWorkflow[0]);
                       }
                     } catch (err) {}

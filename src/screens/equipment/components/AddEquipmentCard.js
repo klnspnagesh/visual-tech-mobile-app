@@ -48,7 +48,6 @@ const AddEquipmentCard = ({
            WHERE work_order_workflow_id = ?`,
           [item?.equipment_id, woWfId],
           (tx, updateResults) => {
-            console.log(updateResults, 'lineugsad');
             resolve({
               success: true,
               message: `workflow updated`,
