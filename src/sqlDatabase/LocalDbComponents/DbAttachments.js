@@ -65,9 +65,6 @@ export const insertOrUpdateAttachment = async (
           [Number(attachment?.reference_id), attachment?.filename],
           (_, resultSet) => {
             if (resultSet.rows.length > 0) {
-              console.log(
-                'Record already exists with same reference_id and file_name',
-              );
               resolve(false);
               return;
             }
@@ -103,7 +100,6 @@ export const insertOrUpdateAttachment = async (
               updateParams,
               (_, updateResult) => {
                 if (updateResult.rowsAffected > 0) {
-                  console.log('Record updated successfully');
                   handleAttachmentTable();
                   resolve('updated');
                 } else {
@@ -131,8 +127,6 @@ export const insertOrUpdateAttachment = async (
                     insertParams,
                     (_, insertResult) => {
                       if (insertResult.rowsAffected > 0) {
-                        // console.log('Record inserted successfully');
-                        // Alert.alert('Data inserted');
                         resolve('inserted');
                       } else {
                         console.warn(

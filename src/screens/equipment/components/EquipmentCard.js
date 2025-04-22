@@ -41,7 +41,7 @@ import {ReadFilesFromLocalStorage} from '../../../services/LocalDeviceStorage';
 import {useTabData} from '../../../navigation/CreateTopTabContext/TabDataContext';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import {DeleteAttachmnetById} from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
-import { FontsFamily } from '../../../utils/Values';
+import {FontsFamily} from '../../../utils/Values';
 
 const EquipmentCard = ({
   item,
@@ -504,19 +504,28 @@ const EquipmentCard = ({
               </TouchableOpacity>
             </View>
           </View>
-          <View style={{
-            width: '100%',
-            justifyContent: 'flex-end',
-            flexDirection: 'row'
-          }}>
-            <View style={{ width: '50%', }}>
-              <Text style={{ fontFamily: FontsFamily.SOFIAPROMEDIUM }}>{item?.model_number}</Text>
-            </View>
-            <View style={{
-              width: '50%',
-              alignItems: 'flex-end',
+          <View
+            style={{
+              width: '100%',
+              justifyContent: 'flex-end',
+              flexDirection: 'row',
             }}>
-              <Text style={{ textAlign: 'right', alignSelf: 'stretch', fontFamily: FontsFamily.SOFIAPROMEDIUM }}>
+            <View style={{width: '50%'}}>
+              <Text style={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}>
+                {item?.model_number}
+              </Text>
+            </View>
+            <View
+              style={{
+                width: '50%',
+                alignItems: 'flex-end',
+              }}>
+              <Text
+                style={{
+                  textAlign: 'right',
+                  alignSelf: 'stretch',
+                  fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                }}>
                 {item?.serial_number}
               </Text>
             </View>

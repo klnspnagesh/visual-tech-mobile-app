@@ -430,9 +430,7 @@ const WorkFlowSteps = ({
         );
         setcameraModalVisible(false);
         setSelectedDocPickerModalVisible(false);
-      } catch (error) {
-        console.log(error, 'adsjfksdjflksdjf');
-      }
+      } catch (error) {}
     }
   };
 
@@ -1360,9 +1358,7 @@ const WorkFlowSteps = ({
               (_, error) => console.log('SQL update error:', error),
             );
           });
-        } catch (bgError) {
-          console.log('Background update failed:', bgError);
-        }
+        } catch (bgError) {}
       })();
 
       // ✅ Step validation logic
@@ -1925,6 +1921,8 @@ const WorkFlowSteps = ({
         const originalFileName = 'original_' + item.name;
         const originalFilePath = `${folderPath}/${originalFileName}`;
 
+        // const newFileName = 'original_' + `${wostepid}_${item.name}`;
+
         const newFileName = 'original_' + `${wostepid}_${item.name}`;
         const newFilePath = `${folderPath}/${newFileName}`;
 
@@ -1933,16 +1931,15 @@ const WorkFlowSteps = ({
           console.warn(`Original file does not exist: ${originalFilePath}`);
           return;
         }
-
         const newFileExists = await RNFS.exists(newFilePath);
-
-        if (newFileExists) {
-          await RNFS.unlink(newFilePath); // Remove the existing file
+        if (!newFileExists) {
+          // await RNFS.unlink(newFilePath); // Remove the existing file
+          const originalBase64 = await RNFS.readFile(
+            originalFilePath,
+            'base64',
+          );
+          await RNFS.writeFile(newFilePath, originalBase64, 'base64');
         }
-
-        const originalBase64 = await RNFS.readFile(originalFilePath, 'base64');
-        await RNFS.writeFile(newFilePath, originalBase64, 'base64');
-
         const existingPdfDoc = await PDFDocument.load(
           await RNFS.readFile(newFilePath, 'base64'),
         );
@@ -5149,7 +5146,7 @@ const WorkFlowSteps = ({
                   key={i}
                   onPress={async () => {
                     const uuidNo = await generateUuidGlobal();
-                    handleRadioButtonPress(obj.choice_id, uuidNo);
+                    handleRadioButtonPress(obj?.choice_id, uuidNo);
                   }}>
                   <RadioButton labelVertical={true} key={i}>
                     <RadioButtonInput
@@ -5158,7 +5155,7 @@ const WorkFlowSteps = ({
                       isSelected={obj.choice_id === Number(item.choice_result)}
                       onPress={async () => {
                         const uuidNo = await generateUuidGlobal();
-                        handleRadioButtonPress(obj.choice_id, uuidNo);
+                        handleRadioButtonPress(obj?.choice_id, uuidNo);
                       }}
                       borderWidth={1}
                       buttonInnerColor={Colors.black3}
