@@ -461,15 +461,38 @@ const EquipDynamicHeader = ({
               />
             </TouchableOpacity>
           </View>
-
           <View style={styles.titleView}>
-            <Text style={styles.titleColor(fontSize)}>
-              {route?.params?.equipmentName
-                ? route?.params?.equipmentName
-                : 'Equipment'}
-            </Text>
-          </View>
+            <View
+              style={{
+                flexDirection: 'row',
+                width: '80%',
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}>
+              <View>
+                <Text style={styles.titleColor(fontSize)} numberOfLines={1}>
+                  {route?.params?.equipmentName
+                    ? route?.params?.equipmentName
+                    : 'Equipment'}{' '}
+                </Text>
+              </View>
 
+              <View style={{marginTop: 1}}>
+                <View>
+                  {route?.params?.equipObj?.unit_reference && (
+                    <Text
+                      numberOfLines={1}
+                      style={{
+                        fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+                        fontWeight: 'bold',
+                      }}>
+                      ({route?.params?.equipObj?.unit_reference})
+                    </Text>
+                  )}
+                </View>
+              </View>
+            </View>
+          </View>
           <View style={styles.cameraIcon}>
             <View>
               {route?.pageName === 'equipmentList' ? (
@@ -500,8 +523,8 @@ const EquipDynamicHeader = ({
                     <Image
                       source={require('../../assets/Images/Addimg.png')}
                       style={{
-                        width: 16,
-                        height: 16,
+                        width: 12,
+                        height: 12,
                         marginBottom: 7,
                         resizeMode: 'contain',
                       }}
@@ -528,9 +551,8 @@ const EquipDynamicHeader = ({
                   <Image
                     source={require('../../assets/Images/Addimg.png')}
                     style={{
-                      width: 15,
-                      height: 15,
-
+                      width: 14,
+                      height: 14,
                       resizeMode: 'contain',
                     }}
                   />
@@ -623,6 +645,7 @@ const EquipDynamicHeader = ({
           takePicture={takePicture}
           switchCameraFun={switchCameraFun}
           cameraFlip={cameraSwitch}
+          setcameraSwitch={setcameraSwitch}
         />
       )}
     </View>
@@ -652,9 +675,12 @@ const styles = StyleSheet.create({
   },
   cameraIcon: {
     flexDirection: FlexProps.DIRECTIONROW,
-    width: '10%',
-    alignSelf: 'flex-end',
-    justifyContent: 'flex-end',
+    // width: '8%',
+    justifyContent: 'center',
+    alignItems: 'center',
+    // backgroundColor: 'violet',
+    // alignSelf: 'flex-end',
+    // justifyContent: 'flex-end',
   },
   eqinfoDetailsText: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
@@ -671,11 +697,13 @@ const styles = StyleSheet.create({
     color: Colors.black3,
     fontSize: increaseFontSize(FontsValues.SEMILARGE, fontSize),
     fontWeight: FontWeight.BOLD,
+    // backgroundColor: 'red',
+    // width: (WINDOWWIDTH * 50) / 100,
   }),
   backButtonIcon: iconSize => ({
     marginTop: 2,
-    width: increaseIconSize(IconSizes.SMALL, iconSize),
-    height: increaseIconSize(IconSizes.SMALL, iconSize),
+    width: increaseIconSize(IconSizes.MEDIUM, iconSize),
+    height: increaseIconSize(IconSizes.MEDIUM, iconSize),
   }),
   headerDetails: {
     marginTop: 40,
@@ -705,7 +733,10 @@ const styles = StyleSheet.create({
     resizeMode: 'contain',
   }),
   backButtonView: {
-    width: '5%',
+    // width: '8%',
+    justifyContent: 'center',
+    alignItems: 'center',
+    // backgroundColor: 'orange',
   },
   rightIcon: {
     marginBottom: 5,

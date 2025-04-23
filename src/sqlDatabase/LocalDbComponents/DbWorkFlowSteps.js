@@ -52,7 +52,9 @@ export const localdbStepSummary = async stepsSummary => {
                       item.integration_field,
                       item.notification_contacts,
                       item.template,
-                      item.master_form_field,
+                      Array.isArray(item.master_form_field)
+                        ? JSON.stringify(item?.master_form_field)
+                        : '',
                       Array.isArray(item.master_form)
                         ? JSON.stringify(item?.master_form)
                         : '',
@@ -92,7 +94,10 @@ export const localdbStepSummary = async stepsSummary => {
                       item.integration_field,
                       item.notification_contacts,
                       item.template,
-                      item.master_form_field,
+
+                      Array.isArray(item.master_form_field)
+                        ? JSON.stringify(item?.master_form_field)
+                        : '',
                       Array.isArray(item.master_form)
                         ? JSON.stringify(item?.master_form)
                         : '',
@@ -107,8 +112,7 @@ export const localdbStepSummary = async stepsSummary => {
                       } else {
                       }
                     },
-                    (_tx, error) => {
-                    },
+                    (_tx, error) => {},
                   );
                 }
               },
@@ -127,14 +131,27 @@ const verifyData = workflowStepId => {
       [workflowStepId],
       (_tx, results) => {
         if (results.rows.length > 0) {
+          const step = results.rows.item(0);
+
+          // Optional: try parsing if it's a string
+          if (typeof step.master_form_field === 'string') {
+            try {
+              const parsed = JSON.parse(step.master_form_field);
+            } catch (err) {
+              console.error('Error parsing master_form_field:', err.message);
+            }
+          }
         } else {
+          console.warn('No workflow step found for ID:', workflowStepId);
         }
       },
       (_tx, error) => {
+        console.error('SQL error:', error);
       },
     );
   });
 };
+
 export const getWoWorkFlowsCount = async () => {
   try {
     return await new Promise((resolve, reject) => {

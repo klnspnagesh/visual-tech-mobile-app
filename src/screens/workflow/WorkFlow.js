@@ -277,13 +277,14 @@ const WorkFlow = ({
 
   const uuid = useUuid();
 
-  const toggleStep = (work_order_workflow_id, hasChildren) => {
+  const toggleStep = async (work_order_workflow_id, hasChildren) => {
     if (hasChildren) {
       const newSteps = {
         ...expandedSteps,
         [work_order_workflow_id]: !expandedSteps[work_order_workflow_id],
       };
       setExpandedSteps(newSteps);
+      await saveUserInLocalStorageAsync(newSteps, 'expandedSteps');
       // setExpandedSteps(prevState => ({
       //   ...prevState,
       //   [work_order_workflow_id]: !prevState[work_order_workflow_id],
@@ -428,16 +429,24 @@ const WorkFlow = ({
     const AttachContentRules = [];
     let valid_email = true;
     let valid_phoneNumber = true;
-    const content = (item?.content_note === null || item?.content_note === undefined) ? '' : item?.content_note;
-    if(item?.numeric_type === 'General Fields' && item?.numeric_unit === 'Phone number input'){
+    const content =
+      item?.content_note === null || item?.content_note === undefined
+        ? ''
+        : item?.content_note;
+    if (
+      item?.numeric_type === 'General Fields' &&
+      item?.numeric_unit === 'Phone number input'
+    ) {
       const phoneRegex =
-      /^(?:\+\d{1,2}\s?)?(?:\d{1,3}[-\s]?)?(?:\(\d{3}\)|\d{3})[-\s]?\d{3}[-\s]?\d{4}$/;
-    if (content?.trim() !== '' && !phoneRegex.test(content)) {
-      valid_phoneNumber = false; 
-    }
+        /^(?:\+\d{1,2}\s?)?(?:\d{1,3}[-\s]?)?(?:\(\d{3}\)|\d{3})[-\s]?\d{3}[-\s]?\d{4}$/;
+      if (content?.trim() !== '' && !phoneRegex.test(content)) {
+        valid_phoneNumber = false;
+      }
     }
     if (
-      item?.numeric_type === 'General Fields' && item?.numeric_unit === 'Email input'){
+      item?.numeric_type === 'General Fields' &&
+      item?.numeric_unit === 'Email input'
+    ) {
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
       if (content.trim() !== '' && !emailRegex.test(content)) {
         valid_email = false;
@@ -461,12 +470,19 @@ const WorkFlow = ({
       }
       await itemValidation(item, AttachContentRules);
     } else {
-      await itemValidation(item, AttachContentRules,valid_email,valid_phoneNumber);
+      await itemValidation(
+        item,
+        AttachContentRules,
+        valid_email,
+        valid_phoneNumber,
+      );
     }
 
     setErrorMsg(AttachContentRules);
-    if( valid_email === false || valid_phoneNumber === false){
-     if(item?.step_complete !== 1){ return;}
+    if (valid_email === false || valid_phoneNumber === false) {
+      if (item?.step_complete !== 1) {
+        return;
+      }
     }
     if (AttachContentRules.length === 0) {
       // Toggle the step_complete value
@@ -483,7 +499,12 @@ const WorkFlow = ({
     }
   };
 
-  const itemValidation = async (item, AttachContentRules,valid_email,valid_phoneNumber) => {
+  const itemValidation = async (
+    item,
+    AttachContentRules,
+    valid_email,
+    valid_phoneNumber,
+  ) => {
     if (item?.step_required === true) {
       if (
         item.note_required === 1 &&
@@ -501,7 +522,8 @@ const WorkFlow = ({
           item.content_note === '') ||
         (item.type === EquipmentWorkFlows_Values.Add_Input_Field &&
           item.content_note === null) ||
-        (valid_email === false || valid_phoneNumber === false)
+        valid_email === false ||
+        valid_phoneNumber === false
       ) {
         setErrorMsgVisible(!ErrorMsgVisible);
         AttachContentRules.push(EquipmentWorkFlows_Values.Value_Required);
@@ -662,16 +684,16 @@ const WorkFlow = ({
         setworkflows([]);
         setWWflowsMain([]);
       }
-
-      const initialExpandedSteps = {};
+      const expSteps = await getUserFromStorageAsync('expandedSteps');
+      const initialExpandedSteps = {...expandedSteps};
       response[0]?.forEach(workflow => {
         workflow?.Workflows_steps?.forEach(step => {
           if (step?.children?.length > 0) {
-            initialExpandedSteps[step.work_order_workflow_id] = true;
+            initialExpandedSteps[step.work_order_workflow_id] =
+              expSteps[step.work_order_workflow_id];
           }
         });
       });
-      console.log(initialExpandedSteps, 'aldkfjlksdj');
       setExpandedSteps(initialExpandedSteps);
       setLoading(false);
       setInitialLoading(false);
@@ -1644,6 +1666,7 @@ const WorkFlow = ({
     //     <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
     //   }>
     <View style={{flex: 1}} onLayout={handleLayout}>
+      {console.log(expandedSteps, 'expandedStepsexpandedSteps')}
       <ScrollView
         ref={scrollViewRef}
         showsVerticalScrollIndicator={false}
@@ -1676,7 +1699,11 @@ const WorkFlow = ({
                       <TouchableOpacity onPress={() => toggleIconExpand(it)}>
                         <View style={WorkFlowStyles.wfnameStyle}>
                           <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
-                            <View>
+                            <View
+                              style={{
+                                justifyContent: 'center',
+                                alignItems: 'center',
+                              }}>
                               <TouchableOpacity
                                 onPress={() => {
                                   setRequiredStepExistModalVisible(true);

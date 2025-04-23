@@ -64,6 +64,7 @@ const CreateEquipment = ({route, navigation}) => {
       field =>
         obj[field] === undefined || obj[field] === null || obj[field] === '',
     );
+
     const emptyFields = obj?.equipmentAdditionalField?.filter(
       field => field.required && !field.value,
     );
@@ -72,6 +73,7 @@ const CreateEquipment = ({route, navigation}) => {
       const missingFieldNames = missingFields.map(
         field => fieldDisplayNames[field] || field,
       );
+
       setHighlightedFields(missingFieldNames);
       setEmptyRequiredFields(emptyFields.map(field => field.field_id));
       return false;
@@ -124,6 +126,7 @@ const CreateEquipment = ({route, navigation}) => {
     const user = await getUserFromStorageAsync(Strings.TECH_ID);
     const {sono, work_order_workflow_id} = route?.params;
     let inpObj = {...equipObj};
+
     inpObj = {
       ...equipObj,
       type: route?.params?.type,
@@ -152,12 +155,14 @@ const CreateEquipment = ({route, navigation}) => {
         setSpinnerSave(false);
         return;
       }
+
       const resOfAddEquip = await addEquipmentFun(
         user,
         sono,
         work_order_workflow_id,
         inpObj,
       );
+
       if (resOfAddEquip.success) {
         const item = resOfAddEquip?.data;
         //add code

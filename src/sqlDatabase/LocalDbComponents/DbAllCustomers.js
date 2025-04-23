@@ -5,7 +5,6 @@ export const localdbAllCustomers = async () => {
   try {
     const allCustomers = await getCustomersOnlineAsync();
 
-
     const totalCustomers = allCustomers?.data?.[0]?.objects;
 
     if (!totalCustomers || !Array.isArray(totalCustomers)) {
@@ -52,16 +51,12 @@ export const localdbAllCustomers = async () => {
             item.state || '',
             item.zip_code || '',
           ],
-          (_tx, results) => {
-            // Optional success callback
-            // console.log('Insert/Update success', results);
-          },
+          (_tx, results) => {},
           (tx, error) => {
             return false;
-          }
+          },
         );
       });
     });
-  } catch (error) {
-  }
+  } catch (error) {}
 };

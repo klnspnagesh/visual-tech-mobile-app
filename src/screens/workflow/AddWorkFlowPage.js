@@ -33,7 +33,10 @@ import {
   insertWorkflowData,
   workflowApiCall,
 } from '../../services/WorkFlowService';
-import {getUserFromStorageAsync} from '../../services/LocalStorage';
+import {
+  getUserFromStorageAsync,
+  saveUserInLocalStorageAsync,
+} from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
 import {
   getTransactionIdFun,
@@ -85,7 +88,8 @@ import Environment from '../../config/Environment';
 import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 
 const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
-  const {workflows, setworkflows, setExpandedSteps} = useTabData();
+  const {workflows, setworkflows, setExpandedSteps, expandedSteps} =
+    useTabData();
   const {fontSize, iconSize} = useFontSize();
   EslintIssues && iconSize;
   const {sono} = route?.params;
@@ -402,7 +406,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
       // Online: Call insertData
       insertData(selectedWorkflows, sono, user, Today, updatedWorkflows).then(
         () => {
-          let initialExpandedSteps = {};
+          let initialExpandedSteps = {...expandedSteps};
           updatedWorkflows?.forEach(workflow => {
             workflow?.Workflows_steps?.forEach(step => {
               if (step?.children?.length > 0) {
@@ -410,6 +414,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               }
             });
           });
+          saveUserInLocalStorageAsync(initialExpandedSteps, 'expandedSteps');
           setExpandedSteps(initialExpandedSteps);
           setSelectedOptions([]);
         },
@@ -423,7 +428,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
         Today,
         updatedWorkflows,
       ).then(() => {
-        let initialExpandedSteps = {};
+        let initialExpandedSteps = {...expandedSteps};
         updatedWorkflows?.forEach(workflow => {
           workflow?.Workflows_steps?.forEach(step => {
             if (step?.children?.length > 0) {
@@ -431,6 +436,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             }
           });
         });
+        saveUserInLocalStorageAsync(initialExpandedSteps, 'expandedSteps');
         setExpandedSteps(initialExpandedSteps);
         setSelectedOptions([]);
       });
@@ -540,7 +546,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                       );
 
                       if (addedWorkflow?.length > 0) {
-                        const initialExpandedSteps = {};
+                        const initialExpandedSteps = {...expandedSteps};
                         updatedWorkflows?.forEach(workflow => {
                           workflow?.Workflows_steps?.forEach(step => {
                             if (step?.children?.length > 0) {
@@ -1227,7 +1233,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               </View>
             ) : (
               <View style={{width: 28}}>
-              <WorkflowSaveLoader />
+                <WorkflowSaveLoader />
               </View>
             )}
           </View>

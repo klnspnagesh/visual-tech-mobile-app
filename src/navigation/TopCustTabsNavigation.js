@@ -205,7 +205,7 @@ const TopCustTabsNavigation = ({route, navigation}) => {
             },
             tabBarIndicatorStyle: {
               backgroundColor: Colors.LibText,
-              width: Dimensions.get(Varaitions.WINDOW).width / 4,
+              // width: Dimensions.get(Varaitions.WINDOW).width / 4,
             },
             tabBarStyle: {
               elevation: 0,

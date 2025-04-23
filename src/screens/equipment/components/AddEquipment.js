@@ -60,7 +60,6 @@ const AddEquipment = ({route, navigation}) => {
     });
   }, [route?.params?.custNo]);
 
-
   React.useEffect(() => {
     getCustomerEquipmentList();
   }, [getCustomerEquipmentList]);
@@ -102,7 +101,7 @@ const AddEquipment = ({route, navigation}) => {
         equipObj: item,
         type: 'Add',
         refreshnewEquipment: refreshnewEquipment,
-        screen:'Duplicate_Equipment',
+        screen: 'Duplicate_Equipment',
       },
     });
   };
@@ -112,6 +111,10 @@ const AddEquipment = ({route, navigation}) => {
       item={item}
       fontSize={fontSize}
       handleEqipCard={handleEqipCard}
+      pageName={route?.params?.pageName}
+      woWfId={route?.params?.work_order_workflow_id}
+      navigation={navigation}
+      sono={route?.params?.sono}
     />
   );
 

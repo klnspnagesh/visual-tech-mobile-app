@@ -43,14 +43,17 @@ export const localEquipAndManufactureTypes = async manufactureTypes => {
             return resJson;
           })
           .catch(_err => {});
-          await equipmentAssignArr([])
+        await equipmentAssignArr(res.data[0]?.objects);
+        await manufactureAssignArr(res.data[1]?.objects);
+
+        // await equipmentAssignArr([])
         await insertOrReplaceBulkObjects(res.data);
       }
     } catch (error) {
       throw error;
     }
   } else {
-    await manufactureAssignArr([])
+    await manufactureAssignArr([]);
     await insertOrReplaceBulkObjects(manufactureTypes);
   }
 };
@@ -72,12 +75,14 @@ export const selectAllEquipmentTypes = async () => {
               equipmentTypesArr.push(results.rows.item(i));
             }
             await equipmentAssignArr(equipmentTypesArr);
-            equipmentTypesArr = equipmentTypesArr?.filter(it => it?.equipment_type_name?.trim() !== '');
+            equipmentTypesArr = equipmentTypesArr?.filter(
+              it => it?.equipment_type_name?.trim() !== '',
+            );
             equipmentTypesArr = equipmentTypesArr?.sort((a, b) =>
               a?.equipment_type_name
                 ?.trim()
                 .localeCompare(b?.equipment_type_name?.trim()),
-            )
+            );
             resolve(equipmentTypesArr);
           },
           error => {
@@ -110,10 +115,14 @@ export const selectAllManufactureTypes = async () => {
               manufactureTypesArr.push(results.rows.item(i));
             }
             await manufactureAssignArr(manufactureTypesArr);
-            manufactureTypesArr = manufactureTypesArr?.filter(it => it?.manufacturer_name?.trim() !== '');
+            manufactureTypesArr = manufactureTypesArr?.filter(
+              it => it?.manufacturer_name?.trim() !== '',
+            );
             manufactureTypesArr = manufactureTypesArr?.sort((a, b) =>
-              a?.manufacturer_name?.trim().localeCompare(b?.manufacturer_name?.trim()),
-            )
+              a?.manufacturer_name
+                ?.trim()
+                .localeCompare(b?.manufacturer_name?.trim()),
+            );
             resolve(manufactureTypesArr);
           },
           error => {
@@ -145,7 +154,9 @@ export const selectAllStatus = async () => {
             for (let i = 0; i < len; i++) {
               allStatusArr.push(results.rows.item(i));
             }
-            allStatusArr = allStatusArr?.sort((a,b)=>a?.status?.trim().localeCompare(b?.status?.trim()))
+            allStatusArr = allStatusArr?.sort((a, b) =>
+              a?.status?.trim().localeCompare(b?.status?.trim()),
+            );
             resolve(allStatusArr);
           },
           error => {
@@ -179,7 +190,11 @@ export const selectAllCallTypes = async () => {
             for (let i = 0; i < len; i++) {
               allCallTypesArr.push(results.rows.item(i));
             }
-            allCallTypesArr = allCallTypesArr?.sort((a,b)=>a?.call_type_code?.trim().localeCompare(b?.call_type_code?.trim()))
+            allCallTypesArr = allCallTypesArr?.sort((a, b) =>
+              a?.call_type_code
+                ?.trim()
+                .localeCompare(b?.call_type_code?.trim()),
+            );
             resolve(allCallTypesArr);
           },
           error => {
@@ -214,7 +229,11 @@ export const selectAllWorkOrderTypes = async () => {
               allWorkOrderTypesArr.push(results.rows.item(i));
             }
             await allWorkOrderTypesAssignArr(allWorkOrderTypesArr);
-            allWorkOrderTypesArr = allWorkOrderTypesArr?.sort((a,b)=>a?.work_order_type_code?.trim().localeCompare(b?.work_order_type_code?.trim()))
+            allWorkOrderTypesArr = allWorkOrderTypesArr?.sort((a, b) =>
+              a?.work_order_type_code
+                ?.trim()
+                .localeCompare(b?.work_order_type_code?.trim()),
+            );
             resolve(allWorkOrderTypesArr);
           },
           error => {

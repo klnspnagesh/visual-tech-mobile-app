@@ -39,6 +39,7 @@ export const WoDetailsStyles = StyleSheet.create({
   infoImg: iconSize => ({
     height: increaseIconSize(IconSizes.SMALL, iconSize),
     width: increaseIconSize(IconSizes.SMALL, iconSize),
+    resizeMode: 'contain',
   }),
   locImg: iconSize => ({
     height: increaseIconSize(IconSizes.SMALL, iconSize),
@@ -64,11 +65,13 @@ export const WoDetailsStyles = StyleSheet.create({
   mainSub: {
     flexDirection: FlexProps.DIRECTIONROW,
     marginLeft: 8,
+    alignItems: 'center',
   },
   collapseHeaderView: {marginTop: 5},
   collapseHeaderIconTxtView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
+    alignItems: 'center',
   },
   eventStyle: {justifyContent: JustifyContentProps.CONTENTCENTER},
   chevronUpIcon: {marginLeft: 5, marginTop: 8},
@@ -76,6 +79,7 @@ export const WoDetailsStyles = StyleSheet.create({
   iconTxtView: {
     flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
+    alignItems: 'center',
   },
   calluserImg: iconSize => ({
     marginTop: 3,
@@ -83,12 +87,7 @@ export const WoDetailsStyles = StyleSheet.create({
     width: increaseIconSize(IconSizes.SEMISMALL, iconSize),
     marginRight: 10,
   }),
-  calluserImg: iconSize => ({
-    marginTop: 3,
-    height: increaseIconSize(IconSizes.SEMISMALL, iconSize),
-    width: increaseIconSize(IconSizes.SEMISMALL, iconSize),
-    marginRight: 10,
-  }),
+
   callusericonImg: iconSize => ({
     height: increaseIconSize(IconSizes.SMALL, iconSize),
     width: increaseIconSize(IconSizes.SMALL, iconSize),
@@ -124,7 +123,7 @@ export const WoDetailsStyles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     color: Colors.shadow,
     paddingLeft: paddingValues.PADDING_5,
-    marginTop: 3,
+    // marginTop: 3,
   }),
   OpenPageStyle: {
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
@@ -572,7 +571,7 @@ export const WoDetailsStyles = StyleSheet.create({
     marginLeft: 5,
     width: (WINDOWWIDTH * 90) / 100,
   }),
-  NotesDetailItemTextView: (fontSize,orientation) => ({
+  NotesDetailItemTextView: (fontSize, orientation) => ({
     fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     fontStyle: FontWeight.NORMAL,
@@ -828,28 +827,28 @@ export const WoDetailsStyles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
   },
   newVectorIcon: iconSize => ({
-    marginTop: 5,
-    marginLeft: 0,
+    marginLeft: 9,
     height: increaseIconSize(IconSizes.SMALL, iconSize),
     width: increaseIconSize(IconSizes.SMALL, iconSize),
+    resizeMode: 'contain',
   }),
   newVectorEqptIcon: iconSize => ({
-    marginTop: 5,
-    // marginLeft: 8,
-    marginLeft: 12,
+    marginLeft: 9,
     height: increaseIconSize(IconSizes.SMALL, iconSize),
     width: increaseIconSize(IconSizes.SMALL, iconSize),
+    resizeMode: 'contain',
   }),
   newPencilIcon: IconSize => ({
     height: increaseIconSize(IconSizes.SMALL, IconSize),
     width: increaseIconSize(IconSizes.SMALL, IconSize),
-    marginTop: 5,
-    marginLeft: 8,
+    marginLeft: 9,
+    resizeMode: 'contain',
   }),
   DetailsStyles: {
     flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
+    alignItems: 'center',
   },
   iconsView: {marginTop: 4, marginRight: 4},
 
@@ -894,10 +893,10 @@ export const WoDetailsStyles = StyleSheet.create({
     borderRadius: 5,
   },
   chatImg: iconSize => ({
-    marginTop: 5.5,
     height: increaseIconSize(IconSizes.SMALL, iconSize),
     width: increaseIconSize(IconSizes.SMALL, iconSize),
-    marginLeft: 8,
+    marginLeft: 9,
+    resizeMode: 'contain',
   }),
   Notes: {
     flex: 1,
@@ -912,8 +911,15 @@ export const WoDetailsStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     color: Colors.shadow,
-    paddingLeft: 8,
+    paddingLeft: 5,
     marginTop: 1,
+  }),
+  collapseNotesDetails: fontSize => ({
+    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    color: Colors.shadow,
+    paddingLeft: 8,
+    marginTop: 5,
   }),
   forwardArrowView: {marginTop: 5, height: 20, marginLeft: 5},
 });

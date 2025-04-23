@@ -124,10 +124,10 @@ const AddMemoryBoardNote = ({
           InpObj?.reference_type,
           InpObj?.work_order_id,
         );
-
+        console.log(InpObj, 'sdfjkalfgjgk', flag);
         if (!flag) {
           const result = await addMemoryBoardNoteAsync(InpObj, uuidNo);
-
+          console.log('afjlksdhohgowrnjffvhnflag');
           if (result?.success) {
             !workflow && setIsInMemoryBoardState();
             workflow && savePushInMemoryBoard(InpObj?.reference_id);
@@ -141,6 +141,7 @@ const AddMemoryBoardNote = ({
             );
           }
         } else {
+          console.log('afjlksdhohgowrnjffvhn');
           Alert.alert('Warning', 'This memory board note already exists.');
         }
       } else {
@@ -148,6 +149,7 @@ const AddMemoryBoardNote = ({
         Alert.alert('Error', 'Please enter a description.');
       }
     } catch (error) {
+      console.log(error, 'afjsdlkfjsdlkfj');
       setLoading(false);
     }
   };

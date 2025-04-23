@@ -1500,7 +1500,10 @@ const WorkOrderDetails = ({route, navigation}) => {
                         />
                       </TouchableOpacity>
                       <View>
-                        <Text style={WoDetailsStyles.collapseNotes(fontSize)}>
+                        <Text
+                          style={WoDetailsStyles.collapseNotesDetails(
+                            fontSize,
+                          )}>
                           {Strings.NOTES}{' '}
                           {serviceOrderNotes &&
                             serviceOrderNotes.length > 0 &&
@@ -1762,7 +1765,7 @@ const styles = StyleSheet.create({
     height: increaseIconSize(IconSizes.SMALL, iconSize),
     width: increaseIconSize(IconSizes.SMALL, iconSize),
     marginLeft: 8,
-    marginTop: 2,
+    resizeMode: 'contain',
   }),
   mboardImg: iconSize => ({
     height: increaseIconSize(IconSizes.SMALL, iconSize),

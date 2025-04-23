@@ -936,7 +936,6 @@ const CustInfo = ({route, navigation, data}) => {
                           });
                         }}>
                         <Image
-                          resizeMode="contain"
                           source={require('../../../assets/Images/EditIcon.png')}
                           style={styles.notesPencilIcon(iconSize)}
                         />
@@ -1102,9 +1101,11 @@ export default CustInfo;
 
 const styles = StyleSheet.create({
   notesPencilIcon: iconSize => ({
-    height: increaseIconSize(IconSizes.SEMISMALL, iconSize),
-    width: increaseIconSize(IconSizes.SEMISMALL, iconSize),
+    height: increaseIconSize(IconSizes.SMALL, iconSize),
+    width: increaseIconSize(IconSizes.SMALL, iconSize),
     marginTop: 5,
+    marginLeft: 9,
+    resizeMode: 'contain',
   }),
   editIconStyle: iconSize => ({
     height: increaseIconSize(IconSizes.SEMISMALL, iconSize),

@@ -41,6 +41,7 @@ import {ReadFilesFromLocalStorage} from '../../../services/LocalDeviceStorage';
 import {useTabData} from '../../../navigation/CreateTopTabContext/TabDataContext';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import {DeleteAttachmnetById} from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
+import {FontsFamily} from '../../../utils/Values';
 
 const EquipmentCard = ({
   item,
@@ -398,7 +399,7 @@ const EquipmentCard = ({
     } catch (error) {}
   };
   return (
-    <View style={EquipmentStyles.equipView}>
+    <View style={EquipmentStyles.equipViewDetails}>
       <TouchableOpacity
         style={{width: '100%', alignItems: 'center'}}
         onPress={() => {
@@ -503,24 +504,28 @@ const EquipmentCard = ({
               </TouchableOpacity>
             </View>
           </View>
-          <View style={{flexDirection: 'row', justifyContent: 'space-between'}}>
-            <View style={EquipmentStyles.modelView}>
-              {/* <Text style={EquipmentStyles.modelText(fontSize)}>
-                Model No # :
-              </Text> */}
-              <Text
-                numberOfLines={1}
-                style={EquipmentStyles.modelTextVal(fontSize)}>
+          <View
+            style={{
+              width: '100%',
+              justifyContent: 'flex-end',
+              flexDirection: 'row',
+            }}>
+            <View style={{width: '50%'}}>
+              <Text style={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}>
                 {item?.model_number}
               </Text>
             </View>
-            <View style={EquipmentStyles.eqSnoView}>
-              {/* <Text style={EquipmentStyles.serNoText(fontSize)}>
-                Serial No # :
-              </Text> */}
+            <View
+              style={{
+                width: '50%',
+                alignItems: 'flex-end',
+              }}>
               <Text
-                numberOfLines={1}
-                style={EquipmentStyles.serNoValText(fontSize)}>
+                style={{
+                  textAlign: 'right',
+                  alignSelf: 'stretch',
+                  fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                }}>
                 {item?.serial_number}
               </Text>
             </View>
