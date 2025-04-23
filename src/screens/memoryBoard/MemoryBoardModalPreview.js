@@ -337,7 +337,7 @@ const MemoryBoardModalPreview = ({
                       value={description}
                       onChangeText={handleChange}
                       maxLength={200}
-                      // style={styles.textInput}
+                      style={{paddingLeft: 10}}
                     />
                     <Text style={styles.remainingCount}>
                       {remainingChars}/{maxChars}
@@ -595,7 +595,7 @@ const MemoryBoardModalPreview = ({
                       value={description}
                       onChangeText={handleChange}
                       maxLength={200}
-                      // style={styles.textInput}
+                      style={{paddingLeft: 10}}
                     />
                     <Text style={styles.remainingCount}>
                       {remainingChars}/{maxChars}
@@ -836,7 +836,7 @@ const MemoryBoardModalPreview = ({
                       value={description}
                       onChangeText={handleChange}
                       maxLength={200}
-                      // style={styles.textInput}
+                      style={{paddingLeft: 10}}
                     />
                     <Text style={styles.remainingCount}>
                       {remainingChars}/{maxChars}
@@ -1075,7 +1075,7 @@ const MemoryBoardModalPreview = ({
                       value={description}
                       onChangeText={handleChange}
                       maxLength={200}
-                      // style={styles.textInput}
+                      style={{paddingLeft: 10}}
                     />
                     <Text style={styles.remainingCount}>
                       {remainingChars}/{maxChars}

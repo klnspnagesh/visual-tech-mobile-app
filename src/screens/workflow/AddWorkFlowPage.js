@@ -1274,7 +1274,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               keyboardShouldPersistTaps="handled"
               contentContainerStyle={{flexGrow: 1}}>
               {orientation ? (
-                <ScrollView>
+                <View>
                   <View
                     style={{
                       height:
@@ -1355,9 +1355,9 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                       </View>
                     </View>
                   </View>
-                </ScrollView>
+                </View>
               ) : (
-                <ScrollView scrollEnabled={false} nestedScrollEnabled={true}>
+                <View>
                   <View
                     style={{
                       height:
@@ -1375,6 +1375,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                       onEndReachedThreshold={0}
                       onScroll={handleScroll}
                       nestedScrollEnabled={true}
+                      keyboardShouldPersistTaps="always"
                     />
                     {combinedWorkflowsRef.current.length > 0 ? (
                       <View style={{padding: 10}} />
@@ -1432,13 +1433,13 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                             }
                             onDragEnd={onDragEnd}
                             style={{flexGrow: 1}}
-                            keyboardShouldPersistTaps="handled"
+                            keyboardShouldPersistTaps="always"
                           />
                         </GestureHandlerRootView>
                       </View>
                     </View>
                   </View>
-                </ScrollView>
+                </View>
               )}
             </KeyboardAwareScrollView>
           </View>

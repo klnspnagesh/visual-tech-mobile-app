@@ -1500,10 +1500,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                         />
                       </TouchableOpacity>
                       <View>
-                        <Text
-                          style={WoDetailsStyles.collapseNotesDetails(
-                            fontSize,
-                          )}>
+                        <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
                           {Strings.NOTES}{' '}
                           {serviceOrderNotes &&
                             serviceOrderNotes.length > 0 &&

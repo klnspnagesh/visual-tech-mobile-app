@@ -316,10 +316,7 @@ const styles = StyleSheet.create({
     height: 45,
   }),
   borderLine: orientation => ({
-    width:
-      orientation === Varaitions.LANDSCAPE
-        ? Dimensions.get(Varaitions.WINDOW).width
-        : WINDOWWIDTH,
+    width: orientation === Varaitions.LANDSCAPE ? '100%' : WINDOWWIDTH,
     height: 2,
     backgroundColor: Colors.blue7,
   }),

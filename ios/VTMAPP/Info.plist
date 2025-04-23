@@ -65,7 +65,6 @@
 	<string>This app uses speech recognition to convert your spoken words into text.</string>
 	<key>UIAppFonts</key>
 	<array>
-		<string></string>
 		<string>SofiaProBold.ttf</string>
 		<string>SofiaProMedium.ttf</string>
 		<string>SofiaProRegular.ttf</string>

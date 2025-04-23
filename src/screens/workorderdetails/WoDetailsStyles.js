@@ -350,7 +350,7 @@ export const WoDetailsStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     flexWrap: JustifyContentProps.WRAP,
     width: WINDOWWIDTH,
-    // backgroundColor: 'red',
+    //
   }),
   descriptiontechview: {
     flex: 1,
@@ -587,7 +587,6 @@ export const WoDetailsStyles = StyleSheet.create({
     letterSpacing: LettersSpacing.EMSMALLWide,
     color: Colors.details,
     marginLeft: 5,
-    backgroundColor: 'red',
   }),
   IconNoteView: {
     flex: 1,
@@ -901,6 +900,7 @@ export const WoDetailsStyles = StyleSheet.create({
   Notes: {
     flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
+    alignItems: 'center',
   },
   communicationadd: {
     alignSelf: alignProps.ITEMSCENTER,
@@ -918,8 +918,8 @@ export const WoDetailsStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     color: Colors.shadow,
-    paddingLeft: 8,
-    marginTop: 5,
+    paddingLeft: 6,
+    alignItems: 'center',
   }),
   forwardArrowView: {marginTop: 5, height: 20, marginLeft: 5},
 });
