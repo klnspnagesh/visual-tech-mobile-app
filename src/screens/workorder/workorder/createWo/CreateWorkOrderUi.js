@@ -1035,7 +1035,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   const renderItemPartNum = (item, index, _isSelected) => {
     return (
       <View key={index} style={EquipmentInfoStyles.dropdownItem(orientation)}>
-        <Text style={{color: 'black'}}>{item.work_order_type_code}</Text>
+        <Text style={{color: Colors.black}}>{item.work_order_type_code}</Text>
       </View>
     );
   };
@@ -1055,7 +1055,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   const renderStatusType = (item, index, _isSelected) => {
     return (
       <View key={index} style={EquipmentInfoStyles.dropdownItem(orientation)}>
-        <Text style={{color: 'black'}}>{item.status}</Text>
+        <Text style={{color: Colors.black}}>{item.status}</Text>
       </View>
     );
   };
@@ -1063,7 +1063,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   const renderCallType = (item, index, _isSelected) => {
     return (
       <View key={index} style={EquipmentInfoStyles.dropdownItem(orientation)}>
-        <Text style={{color: 'black'}}>{item?.call_type_code}</Text>
+        <Text style={{color: Colors.black}}>{item?.call_type_code}</Text>
       </View>
     );
   };
@@ -1154,7 +1154,6 @@ const CreateWorkOrderUi = ({route, navigation}) => {
       // const suffix = hour >= 12 ? 'PM' : 'AM';
       // const finalTime = `${times} ${suffix}`;
       const finalTime = moment().format('hh:mm A');
-      console.log(finalTime, 'finaltime');
       setWorkOrderData(prev => ({
         ...prev,
         scheduled_time: finalTime,
@@ -1328,7 +1327,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                   placeholder={
                                     createworkorderUI_keys.Select_Placeholder
                                   }
-                                  placeholderTextColor={Colors.Placeholder}
+                                  placeholderTextColor={Colors.black}
                                   value={String(customername)}
                                   onContentSizeChange={e => {
                                     if (customername?.length > 0) {
@@ -1392,7 +1391,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                 placeholder={
                                   createworkorderUI_keys.Name_Placeholder
                                 }
-                                placeholderTextColor={Colors.Placeholder}
+                                placeholderTextColor={Colors.black}
                                 value={workOrderData?.name}
                                 maxLength={500}
                                 onChangeText={text => {
@@ -1459,7 +1458,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                   placeholder={
                                     createworkorderUI_keys.Address_Placeholder
                                   }
-                                  placeholderTextColor={Colors.Placeholder}
+                                  placeholderTextColor={Colors.black}
                                   editable={false}
                                   multiline={true}
                                   value={String(workOrderData.address)}
@@ -1523,7 +1522,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                   placeholder={
                                     createworkorderUI_keys.customer_Placeholder
                                   }
-                                  placeholderTextColor={Colors.Placeholder}
+                                  placeholderTextColor={Colors.black}
                                   value={
                                     workOrderData.scheduled
                                       ? convertToDateFormat(
@@ -1584,6 +1583,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                   placeholder={
                                     createworkorderUI_keys.Time_Placeholder
                                   }
+                                  placeholderTextColor={Colors.black}
                                   value={
                                     workOrderData.scheduled_time
                                       ? convertTo12HourFormat(
@@ -1649,6 +1649,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                 ? WorkOrderTypeObj.work_order_type_code.toLowerCase()
                                 : createworkorderUI_keys.Select_WoType
                             }
+                            placeholderTextColor={Colors.black}
                             onChange={item => {
                               setWorkOrderTypeObj(item);
                               setWorkOrderData(prev => ({
@@ -1737,6 +1738,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                               StatusTypeObj?.status ||
                               createworkorderUI_keys.Select_WoStatus
                             }
+                            placeholderTextColor={Colors.black}
                             onChange={item => {
                               setStatusTypeObj(item);
                               setWorkOrderData(prev => ({
@@ -1796,6 +1798,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                               // // dropdownWoObject.callType ||
                               createworkorderUI_keys.Select_WoCallType
                             }
+                            placeholderTextColor={Colors.black}
                             onChange={item => {
                               setCallTypeObj(item);
                               setWorkOrderData(prev => ({
@@ -1847,7 +1850,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                 placeholder={
                                   createworkorderUI_keys.Reason_Placeholder
                                 }
-                                placeholderTextColor={Colors.Placeholder}
+                                placeholderTextColor={Colors.black}
                                 value={String(workOrderData?.reason)}
                                 onChangeText={text => {
                                   setWorkOrderData(prev => ({
@@ -1898,7 +1901,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                 placeholder={
                                   createworkorderUI_keys.Description_Placeholder
                                 }
-                                placeholderTextColor={Colors.Placeholder}
+                                placeholderTextColor={Colors.black}
                                 value={String(workOrderData?.description)}
                                 onChangeText={text => {
                                   setWorkOrderData(prev => ({
@@ -2312,6 +2315,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                             placeholder={getPlaceholder(
                                               item.control_type,
                                             )}
+                                            placeholderTextColor={Colors.black}
                                             keyboardType={getKeyboardType(
                                               item.control_type,
                                             )}
@@ -2346,7 +2350,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                                   marginRight: 8,
                                                   color: item?.value
                                                     ? '#000'
-                                                    : '#6e6e6e',
+                                                    : Colors.black,
                                                 }}>
                                                 {' '}
                                                 {/* Add margin for spacing */}

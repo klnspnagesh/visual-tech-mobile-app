@@ -31,7 +31,6 @@ export const UseSocketInit = onUpdateEvent => {
 
       socketRef.current.on('updateEvent', async data => {
 
-        console.log(data,'DataWorkflow');
         if (
           ['workflow', 'workflow_step', 'workflow_step_choice'].includes(
             data[0]?.tableName,

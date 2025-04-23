@@ -284,7 +284,6 @@ export const equipmentDelete = async (eqid, woid) => {
 };
 
 export const updateWoWfEquipment = async (sono, woWfId, equipment_id) => {
-  console.log(sono, woWfId, equipment_id, 'testInput');
 
   try {
     const token = await getUserFromStorageAsync(TOKEN);
@@ -303,7 +302,6 @@ export const updateWoWfEquipment = async (sono, woWfId, equipment_id) => {
       )
       .then(resp => resp.json())
       .then(resJson => {
-        console.log(resJson, 'lineOutput');
         return resJson;
       })
       .catch(_err => {});

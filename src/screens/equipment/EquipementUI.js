@@ -502,6 +502,7 @@ const EquipementUI = ({
                   ? 'Select Date'
                   : 'Enter Value'
               }
+              placeholderTextColor={Colors.black}
               keyboardType={
                 item.control_type === 'numeric'
                   ? 'numeric'
@@ -540,7 +541,7 @@ const EquipementUI = ({
                 <Text
                   style={{
                     marginRight: 8,
-                    color: item?.value ? Colors.black : '#6e6e6e',
+                    color: Colors.black,
                   }}>
                   {' '}
                   {/* Add margin for spacing */}
@@ -759,7 +760,8 @@ const EquipementUI = ({
                         highlightedFields,
                         equipementUI_keys.Equipment_Type,
                       )}
-                      placeholder={equipementUI_keys.Equipment_Type}
+                      placeholder={equipementUI_keys.EquipType_Placeholder}
+                      placeholderTextColor={Colors.black}
                       value={equipType?.equipment_type_name || equipType}
                       onChangeText={item => {
                         const higlitField = highlightedFields.filter(
@@ -842,6 +844,7 @@ const EquipementUI = ({
                           placeholder={
                             equipementUI_keys.EquipLocation_Placeholder
                           }
+                          placeholderTextColor={Colors.black}
                           value={equipLoc}
                           onChangeText={text => {
                             const higlitField = highlightedFields.filter(
@@ -886,6 +889,7 @@ const EquipementUI = ({
                         equipementUI_keys.Equipment_Manufacturer,
                       )}
                       placeholder={equipementUI_keys.Manufacturer_Placeholder}
+                      placeholderTextColor={Colors.black}
                       value={manufactureID?.manufacturer_name || manufactureID}
                       onChangeText={item => {
                         const higlitField = highlightedFields.filter(
@@ -968,6 +972,7 @@ const EquipementUI = ({
                         multiline={true}
                         maxLength={50}
                         placeholder={equipementUI_keys.ModelNumber_Placeholder}
+                        placeholderTextColor={Colors.black}
                         value={model || String(equipModel)}
                         onChangeText={text => {
                           const higlitField = highlightedFields.filter(
@@ -1019,6 +1024,7 @@ const EquipementUI = ({
                         multiline={true}
                         maxLength={50}
                         placeholder={equipementUI_keys.SerialNumber_Placeholder}
+                        placeholderTextColor={Colors.black}
                         value={serial || String(equipSeqNo)}
                         onChangeText={text => {
                           const higlitField = highlightedFields.filter(
@@ -1069,6 +1075,7 @@ const EquipementUI = ({
                           },
                         ]}
                         placeholder={equipementUI_keys.Note_Placeholder}
+                        placeholderTextColor={Colors.black}
                         value={equipNote}
                         multiline={true}
                         onContentSizeChange={e =>
@@ -1124,6 +1131,7 @@ const EquipementUI = ({
                         style={EquipmentUiStyles.eqptIdView(fontSize)}
                         editable={false}
                         placeholder={'Select Install Date'}
+                        placeholderTextColor={Colors.black}
                         value={convertToDateFormat(String(installDate))}
                         onChangeText={() => {
                           const higlitField = highlightedFields.filter(
@@ -1177,6 +1185,7 @@ const EquipementUI = ({
                         style={EquipmentUiStyles.eqptIdView(fontSize)}
                         editable={false}
                         placeholder={'Select Warranty Date'}
+                        placeholderTextColor={Colors.black}
                         value={convertToDateFormat(String(warrantyDate))}
                         onChangeText={() => {
                           const higlitField = highlightedFields.filter(
@@ -1228,6 +1237,7 @@ const EquipementUI = ({
                       valueField={'status'}
                       value={selectedStatus}
                       placeholder={'status'}
+                      placeholderTextColor={Colors.black}
                       onChange={item => {
                         const higlitField = highlightedFields.filter(
                           it => it !== equipementUI_keys.Equipment_Status,

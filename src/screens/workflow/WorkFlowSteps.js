@@ -152,6 +152,7 @@ const WorkFlowSteps = ({
   const [selectedSepTime, setSelectedSepTime] = React.useState(new Date());
   const [selectedStartTime, setSelectedStartTime] = React.useState(new Date());
   const [selectedEndTime, setSelectedEndTime] = React.useState(new Date());
+
   // const [localDateAndTime, setLocalDateAndTime] = React.useState(
   //   (item?.numeric_type === 'Date/Time' || item?.numeric_type === 'Date') &&
   //     item?.numeric_unit !== 'Day of the week selection' &&
@@ -1301,6 +1302,9 @@ const WorkFlowSteps = ({
         errors = false;
       }
     }
+    if (input.trim()?.length <= 0) {
+      errors = true;
+    }
     if (errors === false) {
       const uuidNo = await generateUuidGlobal();
       addinputFunction(item, input, extra, uuidNo);
@@ -1355,7 +1359,7 @@ const WorkFlowSteps = ({
               'UPDATE work_order_workflow_step SET content_note = ?, choice_result = ? WHERE work_order_workflow_step_id = ?',
               [contentNote, choiceResult, inputitem.workorder_step_id],
               null,
-              (_, error) => console.log('SQL update error:', error),
+              (_, error) => {},
             );
           });
         } catch (bgError) {}
@@ -1374,9 +1378,7 @@ const WorkFlowSteps = ({
       const trimmedContent = inputitem?.content_note?.trim() ?? '';
       const result = areAllCompeted(it); // Optionally throttle this call
       updateSoftCheck(result);
-    } catch (error) {
-      console.log('addinputFunction error:', error);
-    }
+    } catch (error) {}
   };
 
   const handleRadioButtonPress = async (choiceId, uuidNo) => {
@@ -6511,15 +6513,13 @@ const WorkFlowSteps = ({
       <DateTimePickerModal
         isVisible={startTimeModalIsVisible}
         mode={'time'}
-        onConfirm={selectedStartTimeFun}
         date={
           localDateAndTime?.selectedStartDate &&
           !isNaN(new Date(localDateAndTime.selectedStartDate[0]))
             ? moment(localDateAndTime.selectedStartDate[0], ['hh:mm']).toDate()
             : selectedStartTime
         }
-        // display="clock"
-        // themeVariant="light"
+        onConfirm={selectedStartTimeFun}
         onCancel={() => {
           setSelectedStartTime(new Date());
           removeLocalDateAndTimeKey('selectedStartTime');
@@ -6529,14 +6529,13 @@ const WorkFlowSteps = ({
       <DateTimePickerModal
         isVisible={endTimeModalIsVisible}
         mode={'time'}
-        onConfirm={selectedEndTimeFun}
         date={
           localDateAndTime?.selectedEndTime &&
           !isNaN(new Date(localDateAndTime.selectedEndTime[0]))
             ? moment(localDateAndTime.selectedEndTime[0], ['hh:mm']).toDate()
             : selectedEndTime
         }
-        // display="clock"
+        onConfirm={selectedEndTimeFun}
         themeVariant="light"
         onCancel={() => {
           setSelectedEndTime(new Date());
@@ -6578,7 +6577,7 @@ const WorkFlowSteps = ({
         isVisible={seperateTimeModalIsVisible}
         mode={'time'}
         date={
-          item.content_note !== ''
+          item.content_note !== '' && item.content_note !== null
             ? moment(item.content_note, ['hh:mm A']).toDate()
             : selectedSepTime
         }

@@ -693,6 +693,9 @@ const ChildrenSerisSteps = ({
         errors = false;
       }
     }
+    if (input.trim()?.length <= 0) {
+      errors = true;
+    }
     if (errors === false) {
       const uuidNo = await generateUuidGlobal();
       await addinputFunction(item, input, extra, uuidNo);
@@ -5369,7 +5372,6 @@ const ChildrenSerisSteps = ({
       <DateTimePickerModal
         isVisible={startTimeModalIsVisible}
         mode={'time'}
-        onConfirm={selectedStartTimeFun}
         date={
           localDateAndTime?.selectedStartDate &&
           !isNaN(new Date(localDateAndTime.selectedStartDate[0]))
@@ -5377,6 +5379,7 @@ const ChildrenSerisSteps = ({
             : selectedStartTime
         }
         display="spinner"
+        onConfirm={selectedStartTimeFun}
         themeVariant="light"
         onCancel={() => {
           setSelectedStartTime(new Date());
@@ -5394,7 +5397,6 @@ const ChildrenSerisSteps = ({
             : selectedEndTime
         }
         onConfirm={selectedEndTimeFun}
-        display="spinner"
         themeVariant="light"
         onCancel={() => {
           setSelectedEndTime(new Date());
@@ -5452,7 +5454,7 @@ const ChildrenSerisSteps = ({
         isVisible={seperateTimeModalIsVisible}
         mode={'time'}
         date={
-          item.content_note !== ''
+          item.content_note !== '' && item.content_note !== null
             ? moment(item.content_note, ['hh:mm A']).toDate()
             : selectedSepTime
         }

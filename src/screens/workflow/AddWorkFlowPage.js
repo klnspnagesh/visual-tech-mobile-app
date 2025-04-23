@@ -558,6 +558,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                         });
 
                         setExpandedSteps(initialExpandedSteps);
+
                         updatedWorkflows.push(addedWorkflow[0]);
                       }
                     } catch (err) {}
