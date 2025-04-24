@@ -508,15 +508,7 @@ const PdfComView = ({ route, navigation }) => {
 
             case 'workflow':
               let masterFieldName = '';
-              if (
-                ['Yes', 'No', 'Selections Only'].includes(field.step_type_field)
-              ) {
-
-                masterFieldName = field.field_name;
-              }
-              else {
-                masterFieldName = field.name;
-              }
+              masterFieldName = field.name;
 
               const matchedStep = workflowSteps.find(step => {
                 let masterformArr = [];

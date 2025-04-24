@@ -37,6 +37,7 @@ import {
   EquipmentWorkFlows_Values,
   notesTagsTypes,
   Status,
+  Varaitions,
   WINDOWHEIGHT,
 } from '../../utils/constants';
 import WorkFlowSteps from './WorkFlowSteps';
@@ -55,7 +56,6 @@ import {
 } from '../../services/LocalStorage';
 import EquipmentCard from '../equipment/components/EquipmentCard';
 import woresponse, {
-  fetchWOEquipmentDetails,
   getIncompleteStepsByWorkOrderAndWorkflow,
   woFlowResponse,
   woresponseNonComplited,
@@ -82,7 +82,7 @@ import {
 import MemoryBoardModalPreview from '../memoryBoard/MemoryBoardModalPreview';
 import db from '../../sqlDatabase/SqliteMainDb';
 import TagItems from '../workorder/workorder/tags/TagItems';
-import {generateUuiduuidv4, useUuid} from '../../services/Uuid';
+import {useUuid} from '../../services/Uuid';
 import ChildrenSerisSteps from './ChildrenSerisSteps';
 import OverlayLoader from '../../utils/OverlayLoader';
 import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
@@ -91,6 +91,7 @@ import {getModifiedWoByDate} from '../../services/AuthService';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
 import {getAttachmentDetailsByFilename} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 import {useWebSocket} from '../WebSocket/WebSocketContext';
+import {HandleModeChange} from '../../utils/OrientationChange';
 const MBOARD_ICON = require('../../assets/Images/MBoardimg.png');
 const FADE_DURATION = 100; // in ms
 const FADE_OUT_DELAY = 1000; // in ms
@@ -207,7 +208,7 @@ const WorkFlow = ({
 
   const [contentHeight, setContentHeight] = useState(0);
   const [containerHeight, setContainerHeight] = useState(0);
-
+  const orientation = HandleModeChange();
   const isScrollable = contentHeight > containerHeight;
 
   const indicatorHeight = isScrollable
@@ -1747,7 +1748,13 @@ const WorkFlow = ({
                                 </View>
                               </TouchableOpacity>
                             </View>
-                            <View style={{width: (WINDOWHEIGHT * 30) / 100}}>
+                            <View
+                              style={{
+                                width:
+                                  orientation === Varaitions.LANDSCAPE
+                                    ? (WINDOWHEIGHT * 75) / 100
+                                    : (WINDOWHEIGHT * 32) / 100,
+                              }}>
                               <Text
                                 numberOfLines={2}
                                 style={WorkFlowStyles.workflownameView(
@@ -2067,12 +2074,15 @@ const WorkFlow = ({
                   pointerEvents={
                     jobStatus === Status.COMPLETED ? Status.NONE : Status.AUTO
                   }>
-                  <TouchableOpacity
-                    onPress={() =>
-                      setWorkFlowStatusModalVisible(!workFlowStatusModalVisible)
-                    }>
-                    <View style={WorkFlowStyles.cmpltBtnMainView}>
-                      <View style={WorkFlowStyles.cmpltBtnSubView}>
+                  <View style={WorkFlowStyles.cmpltBtnMainView}>
+                    <View style={WorkFlowStyles.cmpltBtnSubView}>
+                      <TouchableOpacity
+                        onPress={() =>
+                          setWorkFlowStatusModalVisible(
+                            !workFlowStatusModalVisible,
+                          )
+                        }
+                        style={{flexDirection: FlexProps.DIRECTIONROW}}>
                         <Image
                           source={require('../../assets/Images/UnFilledDoc.png')}
                           style={styles.UnFilledDoc(iconSize)}
@@ -2081,9 +2091,9 @@ const WorkFlow = ({
                           style={WorkFlowStyles.dropdownStatusTxt(fontSize)}>
                           {'Update Work Order Status'}
                         </Text>
-                      </View>
+                      </TouchableOpacity>
                     </View>
-                  </TouchableOpacity>
+                  </View>
 
                   <View style={WorkFlowStyles.bottomView} />
                 </View>

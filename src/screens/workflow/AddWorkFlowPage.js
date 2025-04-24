@@ -624,7 +624,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
         const requestUrl =
           Environment.ninePackUrl +
           '/workorder_workflow/addWorkflowSumamryUuid';
-
         for (const data of selOptions) {
           let request_body = {
             device_local_db_id: 2,
@@ -1236,7 +1235,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               </View>
             ) : (
               <View style={{width: 28}}>
-              <WorkflowSaveLoader />
+                <WorkflowSaveLoader />
               </View>
             )}
           </View>

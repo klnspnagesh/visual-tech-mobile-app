@@ -262,6 +262,8 @@ export const SMALLAUDIO = 'audio';
 export const DYNAMICHEADER = 'dynamicheader';
 export const FONTINCREASERANGE = 2;
 export const FONTDECREASERANGE = -2;
+export const FONTINCREASERANGEPIXEL = 3;
+export const FONTDECREASERANGEPIXEL = -3;
 export const CustomTextInput_Values = {
   width80: '80%',
   width90: '90%',

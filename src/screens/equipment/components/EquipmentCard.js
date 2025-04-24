@@ -19,6 +19,7 @@ import {
   APPLICATIONSLASH,
   notesTagsTypes,
   PDF,
+  Varaitions,
   WINDOWWIDTH,
 } from '../../../utils/constants';
 import {getEquiptagDetails} from '../../../sqlDatabase/LocalDbComponents/DbTags';
@@ -446,7 +447,10 @@ const EquipmentCard = ({
           <View style={EquipmentStyles.eqptMainView}>
             <View
               style={{
-                width: (WINDOWWIDTH * 60) / 100,
+                width:
+                  orientation === Varaitions.LANDSCAPE
+                    ? '85%'
+                    : (WINDOWWIDTH * 65) / 100,
               }}>
               <Text
                 style={EquipmentStyles.EqHeaderText(fontSize)}

@@ -4,7 +4,7 @@ import {Platform} from 'react-native';
 import { uuidv4 } from 'react-native-compressor';
 
 export const Uuid = () => {
-  const [uuid, setUUid] = useState('');
+  const [uuid, setUuid] = useState('');
   useEffect(() => {
     fetchData();
   }, []);
@@ -22,7 +22,7 @@ export const Uuid = () => {
       res = res.replace(/-/g, '');
     }
 
-    setUUid(`${res}${day}${month}${year}${hours}${minutes}${seconds}`);
+    setUuid(`${res}${day}${month}${year}${hours}${minutes}${seconds}`);
   };
   return uuid;
 };

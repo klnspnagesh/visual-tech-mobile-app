@@ -287,7 +287,7 @@ const styles = StyleSheet.create({
 
   remainStepsSub: {
     height: 30,
-    width: (WINDOWWIDTH * 55) / 100,
+    width: (WINDOWWIDTH * 62) / 100,
     borderWidth: 1,
     borderColor: Colors.gray4,
     borderBottomWidth: 3,
