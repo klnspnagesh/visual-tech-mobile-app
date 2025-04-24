@@ -240,6 +240,7 @@ export const UpdateAppModal = {
   MARGINTOP5: '5%',
   MARGINTOP35: '35%',
   MARGINTOP45: '45%',
+  MARGINTOP65: '65%',
   MARGINTOP10: '10%',
   MARGINTOP_12: '-12%',
   MARGINBOTTOM10: '10%',

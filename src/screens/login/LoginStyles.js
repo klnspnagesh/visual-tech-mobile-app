@@ -127,9 +127,9 @@ const Loginstyles = StyleSheet.create({
     fontWeight: '400',
   }),
 
-  inputStyle: fontSize => ({
+  inputStyle: (fontSize, flag)=> ({
     paddingVertical: 0,
-    paddingHorizontal: 0,
+    paddingHorizontal: flag ? 5 : 0,
     color: Colors.gray_7,
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
@@ -381,6 +381,16 @@ const Loginstyles = StyleSheet.create({
       orientation === Varaitions.LANDSCAPE
         ? UpdateAppModal.MARGNTOP25
         : UpdateAppModal.MARGINTOP45,
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontStyle: FontStyle.NORMAL,
+  }),
+  resetcopyRight: (orientation, fontSize) => ({
+    alignSelf: alignProps.ITEMSCENTER,
+    color: Colors.grey12,
+    marginTop:
+      orientation === Varaitions.LANDSCAPE
+        ? UpdateAppModal.MARGNTOP25
+        : UpdateAppModal.MARGINTOP65,
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     fontStyle: FontStyle.NORMAL,
   }),
