@@ -372,6 +372,7 @@ const PdfComView = ({ route, navigation }) => {
       let stepp = workflowSteps.find(item => item.workflow_step_id === step);
       let master_form = stepp['master_form'];
       let masterformArr = JSON.parse(master_form);
+      console.log(masterformArr,'masterformArrdataaa');
       const mappingsFields = [];
       for (let master_form_id of masterformArr) {
         const mappings = await new Promise((resolve, reject) => {
@@ -419,7 +420,7 @@ const PdfComView = ({ route, navigation }) => {
             reason: 'pdf_mapping_fields must be an array.',
           };
         }
-
+        console.log(pdfMappingFields,'PdfupdatedText');
         for (const field of pdfMappingFields) {
           let fieldValue = '';
 
@@ -430,86 +431,87 @@ const PdfComView = ({ route, navigation }) => {
           let data;
           let key = field?.field_name;
           let value = updatedText;
-
+          console.log(updatedText,field,'PdfupdatedText');
           switch (field?.table_name) {
-            case 'customer':
-              let customerId = customerData.customer_id;
-              let conditions = {
-                customer_id: customerId,
-              }; // Use 'key' here
-              data = await frameWhereCondition(conditions);
-              await updateRecord(
-                field?.table_name,
-                field?.field_name,
-                updatedText,
-                data?.whereCondition,
-                data?.whereArgs,
-              );
-              break;
+            // case 'customer':
+            //   let customerId = customerData.customer_id;
+            //   let conditions = {
+            //     customer_id: customerId,
+            //   }; // Use 'key' here
+            //   data = await frameWhereCondition(conditions);
+            //   await updateRecord(
+            //     field?.table_name,
+            //     field?.field_name,
+            //     updatedText,
+            //     data?.whereCondition,
+            //     data?.whereArgs,
+            //   );
+            //   break;
 
-            case 'work_order':
-              let woid = workOrder.work_order_id;
-              let workconditions = {
-                work_order_id: woid,
-              };
-              data = await frameWhereCondition(workconditions);
+            // case 'work_order':
+            //   let woid = workOrder.work_order_id;
+            //   let workconditions = {
+            //     work_order_id: woid,
+            //   };
+            //   data = await frameWhereCondition(workconditions);
 
-              await updateRecord(
-                field?.table_name,
-                field?.field_name,
-                updatedText,
-                data?.whereCondition,
-                data?.whereArgs,
-              );
-              break;
+            //   await updateRecord(
+            //     field?.table_name,
+            //     field?.field_name,
+            //     updatedText,
+            //     data?.whereCondition,
+            //     data?.whereArgs,
+            //   );
+            //   break;
 
-            case 'contact':
-              let contactconditiions = {
-                contact_id: contactData?.contact_id,
-              };
-              data = await frameWhereCondition(contactconditiions);
-              await updateRecord(
-                field?.table_name,
-                field?.field_name,
-                updatedText,
-                data?.whereCondition,
-                data?.whereArgs,
-              );
-              break;
+            // case 'contact':
+            //   let contactconditiions = {
+            //     contact_id: contactData?.contact_id,
+            //   };
+            //   data = await frameWhereCondition(contactconditiions);
+            //   await updateRecord(
+            //     field?.table_name,
+            //     field?.field_name,
+            //     updatedText,
+            //     data?.whereCondition,
+            //     data?.whereArgs,
+            //   );
+            //   break;
 
-            case 'assignment':
-              let assignmentconditiions = {
-                technician_code: assignmentData?.technician_code,
-              };
-              data = await frameWhereCondition(assignmentconditiions);
-              await updateRecord(
-                field?.table_name,
-                field?.field_name,
-                updatedText,
-                data?.whereCondition,
-                data?.whereArgs,
-              );
-              break;
+            // case 'assignment':
+            //   let assignmentconditiions = {
+            //     technician_code: assignmentData?.technician_code,
+            //   };
+            //   data = await frameWhereCondition(assignmentconditiions);
+            //   await updateRecord(
+            //     field?.table_name,
+            //     field?.field_name,
+            //     updatedText,
+            //     data?.whereCondition,
+            //     data?.whereArgs,
+            //   );
+            //   break;
 
-            case 'sponsor':
-              let sponsorconditiions = {
-                sponsor_id: sponsorData?.sponsor_id,
-              };
-              data = await frameWhereCondition(sponsorconditiions);
+            // case 'sponsor':
+            //   let sponsorconditiions = {
+            //     sponsor_id: sponsorData?.sponsor_id,
+            //   };
+            //   data = await frameWhereCondition(sponsorconditiions);
 
-              await updateRecord(
-                field?.table_name,
-                field.field_name,
-                updatedText,
-                data?.whereCondition,
-                data?.whereArgs,
-              );
-              break;
+            //   await updateRecord(
+            //     field?.table_name,
+            //     field.field_name,
+            //     updatedText,
+            //     data?.whereCondition,
+            //     data?.whereArgs,
+            //   );
+            //   break;
 
             case 'workflow':
+             console.log('workflow','workflowdataa')
               let masterFieldName = '';
               masterFieldName = field.name;
-
+              console.log(masterFieldName,'masterFieldNamedataaa');
               const matchedStep = workflowSteps.find(step => {
                 let masterformArr = [];
                 try {
@@ -532,6 +534,8 @@ const PdfComView = ({ route, navigation }) => {
               const woStep = workOrderWorkflowStep.find(
                 step => step.workflow_step_id === stepId,
               );
+
+              console.log(masterFieldName,stepId,woStep,'masterField');
               // Update conditions to use 'key'
               if (field.step_type_field === 'Input Value') {
                 if (updatedText !='') {
@@ -630,9 +634,10 @@ const PdfComView = ({ route, navigation }) => {
               else if (
                 ['Yes', 'No', 'Selections Only'].includes(field?.step_type_field)
               ) {
-
+                console.log(field?.name,updatedText,masterFieldName,'TotalDatass');
                 if (field?.step_type_field === 'Yes' || field?.step_type_field === 'No') {
                   if (updatedText === 'checked') {
+                    
                     let choices;
                     if (['Yes', 'No'].includes(field?.step_type_field)) {
                       choices = choicesRes.find(
@@ -650,7 +655,7 @@ const PdfComView = ({ route, navigation }) => {
                       );
                     }
 
-                    if (woStep && choices) {
+                    if (woStep && choices ) {
                       if (updatedText === 'checked') {
                         const updatedObject = {
                           ...woStep,
@@ -755,38 +760,49 @@ const PdfComView = ({ route, navigation }) => {
     // Dynamically construct the WHERE condition
     let whereClause = '';
     let whereArgsArray = [];
-
-    // Check if whereCondition is an object, then convert it to SQL WHERE condition
-    if (typeof whereCondition === 'object') {
-      const whereKeys = Object.keys(whereCondition);
-      whereClause = whereKeys.map(key => `${key} = ?`).join(' AND ');
-      whereArgsArray = whereKeys.map(key => whereCondition[key]);
-    } else {
-      whereClause = whereCondition;
-      whereArgsArray = whereArgs;
-    }
-
-    return new Promise((resolve, reject) => {
+  
+    try {
+      // If whereCondition is an object, build WHERE clause dynamically
+      if (typeof whereCondition === 'object') {
+        const whereKeys = Object.keys(whereCondition);
+        whereClause = whereKeys.map(key => `${key} = ?`).join(' AND ');
+        whereArgsArray = whereKeys.map(key => whereCondition[key]);
+      } else {
+        // Use provided string condition and args
+        whereClause = whereCondition;
+        whereArgsArray = whereArgs;
+      }
+  
       const query = `UPDATE ${tableName} SET ${fieldName} = ? WHERE ${whereClause};`;
-      db.transaction(tx => {
-        tx.executeSql(
-          query,
-          [value, ...whereArgsArray], // Bind value and where condition arguments
-          (_tx, results) => {
-            if (results.rowsAffected > 0) {
-              resolve({ success: true, message: 'Record updated successfully.' });
-            } else {
-              resolve({ success: false, message: 'No rows were updated.' });
+  
+      return new Promise((resolve, reject) => {
+        db.transaction(tx => {
+          tx.executeSql(
+            query,
+            [value, ...whereArgsArray], // Bind value and where condition arguments
+            (_tx, results) => {
+              if (results.rowsAffected > 0) {
+                resolve({ success: true, message: 'Record updated successfully.' });
+              } else {
+                resolve({ success: false, message: 'No rows were updated.' });
+              }
+            },
+            (tx, error) => {
+              // Log with stack trace for line number
+              console.error(`SQL Error: ${error.message}\nStack Trace:\n${new Error().stack}`);
+              reject({ success: false, message: error.message });
             }
-          },
-          error => {
-            reject({ success: false, message: error.message });
-          },
-        );
+          );
+        });
       });
-    });
+  
+    } catch (error) {
+      // Catch any other errors outside the transaction
+      console.error(`Unexpected Error: ${error.message}\nStack Trace:\n${new Error().stack}`);
+      return { success: false, message: 'An unexpected error occurred.' };
+    }
   };
-
+  
   const updatePdfInputdata = async (inputitem, addInput, inputFrom, uuidNO) => {
    
     try {
