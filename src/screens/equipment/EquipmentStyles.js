@@ -151,6 +151,7 @@ export const EquipmentStyles = StyleSheet.create({
   }),
   eqptMainView: {
     marginTop: 5,
+    width: '100%',
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: alignProps.SPACEBETWEEN,
   },
@@ -163,14 +164,14 @@ export const EquipmentStyles = StyleSheet.create({
     marginBottom: 5,
     justifyContent: 'center',
     paddingHorizontal: 5,
-    width: orientation === Varaitions.LANDSCAPE ? '98%' : '98%',
+    width: orientation === Varaitions.LANDSCAPE ? '98%' : '100%',
   }),
   EqHeaderText: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
     color: 'black',
     letterSpacing: 0.5,
     fontFamily: FontsFamily.SOFIAPROBOLD,
-    width: 170,
+    // width: 170,
   }),
   eqCardRowView: {
     flexDirection: 'row',
@@ -190,7 +191,7 @@ export const EquipmentStyles = StyleSheet.create({
     letterSpacing: 1,
     // width: 60,
   }),
-  modelView: {flexDirection: FlexProps.DIRECTIONROW,},
+  modelView: {flexDirection: FlexProps.DIRECTIONROW},
   modelText: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPRO,

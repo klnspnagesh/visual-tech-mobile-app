@@ -1220,7 +1220,12 @@ const WorkOrderDetails = ({route, navigation}) => {
                                 ? `${contactDisplayObj?.first_name || ''} ${
                                     contactDisplayObj?.last_name || ''
                                   }`.trim()
-                                : contactDisplayObj?.name}
+                                : contactDisplayObj?.name &&
+                                  !contactDisplayObj.name
+                                    .toLowerCase()
+                                    .includes('null')
+                                ? contactDisplayObj.name
+                                : ''}
                             </Text>
 
                             {WoData?.WorkOrderDetails &&

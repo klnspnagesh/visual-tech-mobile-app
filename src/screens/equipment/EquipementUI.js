@@ -60,10 +60,6 @@ import {
 } from '@google/generative-ai';
 import DocumentScanner from 'react-native-document-scanner-plugin';
 import {saveUserInLocalStorageAsync} from '../../services/LocalStorage';
-import {
-  selectAllEquipmentTypes,
-  selectAllManufactureTypes,
-} from './components/EquipDropDownAPI';
 
 let previousDate = new Date();
 let previousWarrentyDate = new Date();
@@ -86,20 +82,16 @@ const EquipementUI = ({
   const equipObject = data?.equipObj && CommonEquipObj(data?.equipObj);
   const paramsObj = params;
   const [equipID, setEquipID] = useState(0);
-  const [unitReference, setunitReference] = useState(0);
   const [equipLoc, setEquipLoc] = useState('');
   const [equipModel, setEquipModel] = useState('');
   const [equipSeqNo, setEquipSeqNo] = useState('');
   const [addtionalFields, setAdditionalFields] = useState([]);
   const [equipTypeArr, setEquipTypeArr] = useState([]);
-  const [showDropdown, setShowDropdown] = useState(false);
 
-  const [searchText, setSearchText] = useState('');
 
   const [showEqTypeDropdown, setshowEqTypeDropdown] = useState(false);
   const [showManufactureDropdown, setshowManufactureDropdown] = useState(false);
 
-  const [filteredData, setFilteredData] = useState(manfArr); // Default to all data
 
   const [manfArr, setManfArr] = useState([]);
   const [equipNote, setEquipNote] = useState(equipObject?.note || '');
@@ -129,12 +121,13 @@ const EquipementUI = ({
   ];
   const [selectedStatus, setselectedStatus] = useState(statusArray[0]);
   const [equipmentLocationHeights, setEquipmentLocationHeights] =
-    React.useState(equipLoc !== undefined ? equipLoc?.length : 36);
+    React.useState(equipLoc?.length ?? 36);
+    
   const [equipmentModelHeights, setEquipmentModelHeights] = React.useState(
-    equipModel !== undefined ? equipModel?.length : 36,
+    equipModel?.length ?? 36,
   );
   const [equipmentSerialHeights, setEquipmentSerialHeights] = React.useState(
-    equipSeqNo !== undefined ? equipSeqNo?.length : 36,
+    equipSeqNo?.length ?? 36,
   );
   const orientation = HandleModeChange();
 

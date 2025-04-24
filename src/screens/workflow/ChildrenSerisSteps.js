@@ -4308,8 +4308,18 @@ const ChildrenSerisSteps = ({
                           labelWrapStyle={{}}
                           label="testing"
                         />
-
-                        {obj.response === 'Yes' ? (
+                        {orientation === Varaitions.LANDSCAPE ? (
+                          <Text style={WorkFlowStyles.onelineText(fontSize)}>
+                            {obj.response}
+                          </Text>
+                        ) : (
+                          <View style={WorkFlowStyles.selectedView}>
+                            <Text style={WorkFlowStyles.yesSelected(fontSize)}>
+                              {obj.response}
+                            </Text>
+                          </View>
+                        )}
+                        {/* {obj.response === 'Yes' ? (
                           orientation === Varaitions.LANDSCAPE ? (
                             <Text
                               style={ChildrenworkflowStyles.onelineText(
@@ -4345,7 +4355,7 @@ const ChildrenSerisSteps = ({
                               No
                             </Text>
                           </View>
-                        )}
+                        )} */}
                       </RadioButton>
                     </View>
                   </TouchableOpacity>
@@ -4648,6 +4658,7 @@ const ChildrenSerisSteps = ({
                             work_order_workflow_id: item.work_order_workflow_id,
                             workorder_step_id: item.workorder_step_id,
                             type: 'Add',
+                            interfacenumber: route?.params?.interfacenumber,
                             refreshnewEquipment: refreshnewEquipment,
                           },
                         })

@@ -89,7 +89,7 @@ const DeleteTagModal = ({
               <View style={WorkFlowModalStyles.DelTAGmodalView}>
                 <View style={WorkFlowModalStyles.completeWoView}>
                   <Text style={WorkFlowModalStyles.deletetagTxt(fontSize)}>
-                    {Strings.DELETEDESC}
+                    {Strings.DELETEDESC1}
                   </Text>
                   <View>
                     <ScrollView
@@ -99,7 +99,7 @@ const DeleteTagModal = ({
                           orientation === Varaitions.LANDSCAPE ? '80%' : 'auto',
                       }}>
                       <Text style={WorkFlowModalStyles.deletetagname(fontSize)}>
-                        {tagname.name}
+                        {tagname?.name ? tagname?.name : tagname?.tag_data}
                         <Text style={{color: Colors.black}}> ?</Text>
                       </Text>
                     </ScrollView>
