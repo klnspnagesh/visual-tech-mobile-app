@@ -5,8 +5,6 @@ export const localdbStepSummary = async stepsSummary => {
   let workOrderStepsSummary = {};
   if (stepsSummary === undefined) {
     workOrderStepsSummary = await getStepsSummary();
-
-    console.log(workOrderStepsSummary,'workOrderStepsSummary');
   } else {
     workOrderStepsSummary = {
       data: {
@@ -96,7 +94,7 @@ export const localdbStepSummary = async stepsSummary => {
                       item.integration_field,
                       item.notification_contacts,
                       item.template,
-                      
+
                       Array.isArray(item.master_form_field)
                         ? JSON.stringify(item?.master_form_field)
                         : '',
@@ -114,8 +112,7 @@ export const localdbStepSummary = async stepsSummary => {
                       } else {
                       }
                     },
-                    (_tx, error) => {
-                    },
+                    (_tx, error) => {},
                   );
                 }
               },
@@ -135,16 +132,11 @@ const verifyData = workflowStepId => {
       (_tx, results) => {
         if (results.rows.length > 0) {
           const step = results.rows.item(0);
-          console.log('Full step result:', step);
-
-          console.log('Raw step.master_form_field:', step.master_form_field);
-          console.log('Type of step.master_form_field:', typeof step.master_form_field);
 
           // Optional: try parsing if it's a string
           if (typeof step.master_form_field === 'string') {
             try {
               const parsed = JSON.parse(step.master_form_field);
-              console.log('Parsed master_form_field:', parsed);
             } catch (err) {
               console.error('Error parsing master_form_field:', err.message);
             }

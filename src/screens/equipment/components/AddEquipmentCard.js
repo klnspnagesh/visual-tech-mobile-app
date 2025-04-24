@@ -12,24 +12,75 @@ import {
 import Colors from '../../../utils/Colors';
 import {useFontSize} from '../../../components/FontSizeContext';
 import {WINDOWWIDTH} from '../../../utils/constants';
+import db from '../../../sqlDatabase/SqliteMainDb';
+import Strings from '../../../utils/Strings';
+import {useTabData} from '../../../navigation/CreateTopTabContext/TabDataContext';
+import {updateWoWfEquipment} from '../../../services/EquipmentServices';
+import InternetConnectionCheck from '../../../components/molecules/InternetConnectionCheck';
 
-const AddEquipmentCard = ({item, handleEqipCard}) => {
+const AddEquipmentCard = ({
+  item,
+  handleEqipCard,
+  pageName,
+  woWfId,
+  navigation,
+  sono,
+}) => {
   const eqItem = CommonEquipObj(item);
   const {fontSize} = useFontSize();
+
+  const {saveFlagForTabRender} = useTabData();
+
+  const handlewfEqpt = async item => {
+    const isConnected = await InternetConnectionCheck();
+    if (isConnected) {
+      const resOfUpdateWoWfEquip = await updateWoWfEquipment(
+        sono,
+        woWfId,
+        item?.equipment_id,
+      );
+    }
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          `UPDATE work_order_workflow 
+           SET equipment_id = ? 
+           WHERE work_order_workflow_id = ?`,
+          [item?.equipment_id, woWfId],
+          (tx, updateResults) => {
+            resolve({
+              success: true,
+              message: `workflow updated`,
+            });
+
+            saveFlagForTabRender(true);
+            navigation.goBack();
+          },
+          (tx, error) => {
+            reject({
+              success: false,
+              message: 'Failed to update workflow',
+              error,
+            });
+          },
+        );
+      });
+    });
+  };
+
   return (
     <TouchableOpacity
       style={styles.equipCard}
-      onPress={() => handleEqipCard(item)}>
+      onPress={() =>
+        pageName === Strings.WOWORKFLOWS
+          ? handlewfEqpt(item)
+          : handleEqipCard(item)
+      }>
       <Text style={styles.equipName(fontSize)}>
         {eqItem?.name?.equipment_type_name} {'  '}
         {eqItem?.manufacturer_code}
       </Text>
-      <View
-        style={{
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-          paddingHorizontal: 5,
-        }}>
+      <View style={styles.modalNum}>
         <View style={{width: (WINDOWWIDTH * 47) / 100}}>
           <Text> {eqItem?.model_number}</Text>
         </View>
@@ -57,6 +108,11 @@ const styles = StyleSheet.create({
     borderColor: Colors.TXTINPT,
     borderRadius: 5,
     marginTop: 8,
+  },
+  modalNum: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
+    paddingHorizontal: 5,
   },
   secondLine: {
     flexDirection: FlexProps.DIRECTIONROW,

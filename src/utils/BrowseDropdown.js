@@ -119,7 +119,7 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPRO,
     marginHorizontal: 8,
     alignItems: 'center',
-    color: '#6e6e6e',
+    color: Colors.black,
   }),
   selectedTextStyle: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),

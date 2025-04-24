@@ -68,7 +68,7 @@ const PdfComView = ({ route, navigation }) => {
   const initialize = async () => {
     try {
       const result = await ComPDFKit.init_(
-        'dueMW+21tn4qk++laZlyH0477qEaiTEAcIZOwb2MK0nvlx2Ma9z0hd8tLT/ouH2l2dfEtab6PNZMqtHorPk/rla/Rdkrrbvw6g5hfKqlPFIaXTUEmuzUvmFAkQt12EA1HfXv2I8DygDQNTjnd8E/LrC3SqMihEHT2YZNtpfhlesAQ+bW4Ytv6rxNoljQXNv+3/WrxKmB0DhFUfBGdIs3MPE6A9U/gqVI4bWNMZVgJA+LW48PO5XQ+c5wf5F26acrumW/MeKmSqmY6c4NRTlVjznzndktpZ36LtSwzqmMkqoBZvO0eKO4LeN3o2xLT3nU0MQkdU+5RymAGdt2/y8FPGu0lH1oY17eVN2TRW5amzq6yHdbumV7yD3uDoNyv1yNFeu/qwJCXwfQSMrEkYBArjp4SHChYx8u/oF5JQrFiq/DnaVTj93oOdnGa3il6PSre4Xo4UCt7xVXRRmpGhsepGYXK7+h2F8qVRgQFykDUiWK6iUs5LvtizjQo7zSgMst4YdoNhfCV/x7M8LoFXyjIZOoyuvojwaOoRV5T4NIaEgG0Z0AwqRzMd38wpXiQDeyG95pqnSVAGJBXa4B+I1KENbW9DWqn+4PK3vXv245koSR0vAwPLqpxtHu+C6tGcuQVZFBsI1J09OUazLGhVTOjPt2JW7dJZtnkk/Shi3pwoZyn14LVDaRyeTwaq9gMmhOAhxyCMBxMdC0GCfL5eVMPbQInAzP7miltqn2pQssUjUZIza+mxVMtFjDit1ypxm7JXHYTwgfOO8UC/fGMC3aQBMuax8dgdpd3zPcom/tKyljvuSQeDkPEhDXJhI07gXOYI8j1E9fUdjLpAsvfLYak8WXGtOcWp3U4o5zeycLXe8=',
+        'sKvXU6EV7F/ZF9mKD5Y/A0tQYEHqJ04mGrzsbeeP4598D8ZVNKvxHEvQ7WAADd2MpxSal2wm1xX/rxi389GqDC3GarRUn8kU4ZsQgQtnrIeJiLAIms8abIsvc5SnZILgJbTmK2oFD8q5j9JifS+jvoyYAkH0r1yfbjkbOea/8ekmk4u26J248pGm2mpykyXWblbwrlq1Kc6/oGUp21oOZ8rz7Yx9KTzRiR8PPlly3KwvL+60X0I5aPoSa3NN6VYXmAot97qe4h5YUhDf7tEl6xVdO43ci3guwFRHst/Vm9TsCxnaQfYZdtC2rxqvmQoELZhDLGNV+EaysAUYw+PVxGu0lH1oY17eVN2TRW5amzq6yHdbumV7yD3uDoNyv1yNFeu/qwJCXwfQSMrEkYBArvnVZ/Io1y8IpdxnOoKIfGM/CC/8Nmr2NOUoMiHJ26ZpuRmnTrNXdxGY3egqwI6BO2YXK7+h2F8qVRgQFykDUiWK6iUs5LvtizjQo7zSgMstrtSlnt4/iRzuZW0RZBxmKpua10MWG8FiARh13KT5FuMG0Z0AwqRzMd38wpXiQDeyG95pqnSVAGJBXa4B+I1KENbW9DWqn+4PK3vXv245koSR0vAwPLqpxtHu+C6tGcuQVZFBsI1J09OUazLGhVTOjPt2JW7dJZtnkk/Shi3pwoZyn14LVDaRyeTwaq9gMmhOAhxyCMBxMdC0GCfL5eVMPbQInAzP7miltqn2pQssUjUZIza+mxVMtFjDit1ypxm7JXHYTwgfOO8UC/fGMC3aQBMuax8dgdpd3zPcom/tKyljvuSQeDkPEhDXJhI07gXOYI8j1E9fUdjLpAsvfLYak8WXGtOcWp3U4o5zeycLXe8=',
       );
       setIsInitialized(true);
     } catch (error) { }
@@ -171,7 +171,7 @@ const PdfComView = ({ route, navigation }) => {
       );
   
       const pdfData = pdfMapping?.data?.[0];
-      const fileName = `original_${selectedStep?.workorder_step_id}_${pdfData?.name}`;
+      const fileName = `${selectedStep?.workorder_step_id}_${pdfData?.name}`;
       const pdfContent = pdfData?.pdf || '';
   
       setPdfMap(pdfMapping?.success);
@@ -801,7 +801,6 @@ const PdfComView = ({ route, navigation }) => {
       if (inputFrom === 'dropdown') {
         inputitem.choice_result = addInput;
       }
-     
         const res = await UpdateWorkorderstep({
           workorder_step_id: Number(inputitem?.work_order_workflow_step_id),
           workorder_id: Number(inputitem?.work_order_id),
@@ -810,13 +809,9 @@ const PdfComView = ({ route, navigation }) => {
           choice_result: inputFrom === 'dropdown' ? addInput : '',
           uuid_id: uuidNO,
         });
-
-     
-   
     } catch (error) { }
   };
   const addinputFunction = async (inputitem, addInput, inputFrom, uuidNO) => {
-
     try {
       if (inputFrom === 'dropdown') {
         inputitem.choice_result = addInput;
@@ -901,7 +896,6 @@ const PdfComView = ({ route, navigation }) => {
       </SafeAreaView>
     );
   }
-
   return (
     <SafeAreaView style={{ flex: 1 }}>
       {loading && <OverlayLoader visible={true} />}
@@ -924,7 +918,6 @@ const PdfComView = ({ route, navigation }) => {
     </SafeAreaView>
   );
 };
-
 const styles = StyleSheet.create({
   appBar: {
     height: 56,

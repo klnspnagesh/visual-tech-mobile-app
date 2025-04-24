@@ -165,7 +165,7 @@ const CustomerEditScreen = ({route, navigation}) => {
               <Text
                 style={{
                   marginRight: 8,
-                  color: item?.value ? '#000' : '#6e6e6e',
+                  color: Colors.black,
                 }}>
                 {' '}
                 {/* Add margin for spacing */}
@@ -192,12 +192,13 @@ const CustomerEditScreen = ({route, navigation}) => {
           </View>
         ) : (
           <TextInput
-            style={styles.addInputStyle(
+            style={styles.custAddInputStyle(
               validationErrors[item.name],
               item,
               fontSize,
             )}
             placeholder={'Enter Text'}
+            placeholderTextColor={Colors.black}
             value={item?.value}
             onChangeText={text => onChangeTextHandler(text, item)}
           />
@@ -444,6 +445,7 @@ const CustomerEditScreen = ({route, navigation}) => {
                       <TextInput
                         style={EquipmentUiStyles.eqptIdViewCustomer(fontSize)}
                         placeholder={'Please enter customer name'}
+                        placeholderTextColor={Colors.black}
                         value={customerData?.name}
                         onChangeText={text => {
                           validationErrors.name = false;
@@ -479,6 +481,7 @@ const CustomerEditScreen = ({route, navigation}) => {
                         <TextInput
                           style={[EquipmentUiStyles.eqptIdView(fontSize)]}
                           placeholder={'Please enter phone number'}
+                          placeholderTextColor={Colors.black}
                           keyboardType="number-pad"
                           value={customerData?.telephone}
                           onChangeText={text => {
@@ -516,6 +519,7 @@ const CustomerEditScreen = ({route, navigation}) => {
                       <TextInput
                         style={[EquipmentUiStyles.eqptIdView(fontSize)]}
                         placeholder={'Please enter email'}
+                        placeholderTextColor={Colors.black}
                         value={customerData?.email}
                         onChangeText={text => {
                           validationErrors.email = false;
@@ -548,6 +552,7 @@ const CustomerEditScreen = ({route, navigation}) => {
                       <TextInput
                         style={[EquipmentUiStyles.eqptIdView(fontSize)]}
                         placeholder={'Please enter address'}
+                        placeholderTextColor={Colors.black}
                         value={customerData?.address}
                         onChangeText={text => {
                           validationErrors.address = false;
@@ -793,6 +798,22 @@ const styles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     letterSpacing: 0.14,
     color: Colors.details,
+    width: '62%',
+    height: 36,
+    borderRadius: 8,
+    paddingLeft: 10,
+    paddingVertical: 0,
+    borderWidth: 1,
+    borderColor:
+      field?.required && emptyRequiredFields
+        ? Colors.requiredRed
+        : Colors.TXTINPT,
+  }),
+  custAddInputStyle: (emptyRequiredFields, field, fontSize) => ({
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    letterSpacing: 0.14,
+    color: Colors.black,
     width: '62%',
     height: 36,
     borderRadius: 8,
