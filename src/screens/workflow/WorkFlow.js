@@ -1714,7 +1714,7 @@ const toggleSection = (id) => {
   }));
 };
 
-console.log(expandedSections,"testContext999t")
+console.log(workflows,"testContext999t")
 
 const sections =  workflows.map((workflow) => ({
   title: workflow?.workflow_name,
@@ -1757,10 +1757,12 @@ const sections =  workflows.map((workflow) => ({
                 .map((item, idx) => {
                   const hasChildren = item?.children?.length > 0;
                   console.log(hasChildren,"ftghbyguhbghb9999ttttt")
+                  console.log(item,"ftghbyguhbghb9999ttttt")
+                  console.log(idx,"ftghbyguhbghb9999ttttt")
         
                   return (
                     <View
-                      key={item?.name || `empty-step-${idx}`}
+                      key={idx}
                       style={{
                         paddingHorizontal: 5,
                         width: '100%',
@@ -1838,6 +1840,7 @@ const sections =  workflows.map((workflow) => ({
         }}
         
         renderSectionHeader={({ section:it ,index}) =>{
+          console.log(it,"checkdata999t")
           return initialLoading ?
           (
             <View style={WorkFlowStyles.loaderStyle}>
@@ -1868,8 +1871,9 @@ const sections =  workflows.map((workflow) => ({
                 backgroundColor: 'white',
                 padding: 10,
                 borderRadius: 10,
-                minHeight:it?.workFlowData?.workflow_name.length > 5 ? 100 : 0,
+                // minHeight:it?.workFlowData?.workflow_name.length > 5 ? 100 : 0,
                 // Slight separation via shadow or border
+                height:100,
                 borderBottomWidth: 1,
                 borderColor: '#ddd',
             
@@ -1881,11 +1885,11 @@ const sections =  workflows.map((workflow) => ({
                 elevation: 2, // Android shadow
                 width: '98%',
                 marginLeft:4,
-                marginBottom:5
+                marginBottom:5,
       }}
 
             >
-                    <View>
+
                           <View style={WorkFlowStyles.wfnameStyle}>
                             <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
                               <View>
@@ -2014,7 +2018,7 @@ const sections =  workflows.map((workflow) => ({
                               )}
                             </View>
                           </View>
-                        </View>
+                        
                         <View style={WorkFlowStyles.workorderLabelView}>
                           <View>
                             <Text style={WorkFlowStyles.labelText(fontSize)}>
@@ -2285,6 +2289,6 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   container: {
-    marginTop:5
+    marginTop:5,
   },
 });

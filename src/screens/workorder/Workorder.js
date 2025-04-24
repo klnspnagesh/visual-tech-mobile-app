@@ -1,5 +1,5 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
-import {SafeAreaView} from 'react-native';
+import {Platform, SafeAreaView, TouchableOpacity} from 'react-native';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import Header from '../../components/molecules/Header';
 import WorkorderList from '../workorder/workorder/WorkorderList';
@@ -45,6 +45,8 @@ import {configureBackgroundFetch} from '../../services/BackGroundService';
 import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 import {EventRegister} from 'react-native-event-listeners';
 import {useWebSocket} from '../WebSocket/WebSocketContext';
+import DeviceInfo from 'react-native-device-info';
+import { Text } from 'react-native-gesture-handler';
 
 const Workorder = ({navigation, route}) => {
   const {resetState} = useTabData();
@@ -78,7 +80,53 @@ const Workorder = ({navigation, route}) => {
 
   useEffect(() => {
     selectUUID();
+    generateRandomString();
+    generateUuid();
   }, [route]);
+
+  const generateUuid = async () => {
+    let id = await DeviceInfo.getUniqueId();
+    if (Platform.OS === 'ios') {
+      id = id.replace(/-/g, '');
+    }
+  
+    const now = new Date();
+    const parts = [
+      now.getDate().toString().padStart(2, '0'),
+      (now.getMonth() + 1).toString().padStart(2, '0'),
+      now.getFullYear().toString().slice(-2),
+      now.getHours().toString().padStart(2, '0'),
+      now.getMinutes().toString().padStart(2, '0'),
+      now.getSeconds().toString().padStart(2, '0'),
+      now.getMilliseconds().toString().padStart(3, '0'),
+    ];
+  
+    const timestamp = parts.join('');
+    let combined = (id + timestamp).replace(/-/g, '');
+  
+    // Ensure exactly 32 characters
+    if (combined.length > 32) {
+      combined = combined.slice(0, 32);
+    } else if (combined.length < 32) {
+      const randomDigit = Math.floor(Math.random() * 10);
+      combined = combined.padEnd(32,`${randomDigit}`);
+    }
+  console.log(combined,"lllllllllll98765456789")
+  console.log(combined.length,"lllllllllll98765456789")
+    return combined;
+  };
+
+  const  generateRandomString = () => {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+    let result = '';
+    for (let i = 0; i < 32; i++) {
+    result += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    console.log(result,"vgcftyuhjgcfyth9999ttttt")
+    return result;
+  }
+
+  
 
   const selectUUID = async () => {
     return new Promise((resolve, reject) => {
@@ -88,12 +136,12 @@ const Workorder = ({navigation, route}) => {
 
       db.transaction(tx => {
         tx.executeSql(
-          'SELECT * FROM Transactions',
+          // 'SELECT * FROM Transactions',
           // 'SELECT * FROM work_order',
           // 'SELECT * FROM work_order_workflow',
           // 'SELECT * FROM work_order_workflow_step WHERE work_order_workflow_id = ?',
           // 'SELECT * FROM work_order_workflow_step WHERE work_order_workflow_step_id = ?',
-          // 'SELECT * FROM work_order_workflow_step',
+          'SELECT * FROM work_order_workflow_step',
           // 'SELECT * FROM note',
           // 'SELECT * FROM tag',
           // 'SELECT * FROM equipment',

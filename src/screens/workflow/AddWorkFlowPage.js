@@ -188,25 +188,56 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   }, [trigger]);
 
   const generateUuid = async () => {
-    const now = new Date();
-    const year = now.getFullYear();
-    const month = now.getMonth() + 1;
-    const day = now.getDate();
-    const hours = now.getHours();
-    const minutes = now.getMinutes();
-    const seconds = now.getSeconds();
-    const milliseconds = now.getMilliseconds();
-    let res = await DeviceInfo.getUniqueId();
+    // const now = new Date();
+    // const year = now.getFullYear();
+    // const month = now.getMonth() + 1;
+    // const day = now.getDate();
+    // const hours = now.getHours();
+    // const minutes = now.getMinutes();
+    // const seconds = now.getSeconds();
+    // const milliseconds = now.getMilliseconds();
+    // let res = await DeviceInfo.getUniqueId();
 
-    if (Platform.OS === 'ios') {
-      res = res.replace(/-/g, '');
-    }
+    // if (Platform.OS === 'ios') {
+    //   res = res.replace(/-/g, '');
+    // }
 
-    // UUID format: device id, dd-mm-yy, hr-min-sec-milliseconds
-    const uuid = `${res}${day}${month}${year}${hours}${minutes}${seconds}${milliseconds}`;
-    setUuidNum(uuid);
+    // // UUID format: device id, dd-mm-yy, hr-min-sec-milliseconds
+    // const uuid = `${res}${day}${month}${year}${hours}${minutes}${seconds}${milliseconds}`;
+    // setUuidNum(uuid);
 
-    return uuid;
+    // return uuid;
+
+
+        let id = await DeviceInfo.getUniqueId();
+        if (Platform.OS === 'ios') {
+          id = id.replace(/-/g, '');
+        }
+      
+        const now = new Date();
+        const parts = [
+          now.getDate().toString().padStart(2, '0'),
+          (now.getMonth() + 1).toString().padStart(2, '0'),
+          now.getFullYear().toString().slice(-2),
+          now.getHours().toString().padStart(2, '0'),
+          now.getMinutes().toString().padStart(2, '0'),
+          now.getSeconds().toString().padStart(2, '0'),
+          now.getMilliseconds().toString().padStart(3, '0'),
+        ];
+      
+        const timestamp = parts.join('');
+        let combined = (id + timestamp).replace(/-/g, '');
+      
+        // Ensure exactly 32 characters
+        if (combined.length > 32) {
+          combined = combined.slice(0, 32);
+        } else if (combined.length < 32) {
+          const randomDigit = Math.floor(Math.random() * 10);
+          combined = combined.padEnd(32,`${randomDigit}`);
+        }
+      console.log(combined,"lllllllllll98765456789")
+      console.log(combined.length,"lllllllllll98765456789")
+        return combined;
   };
 
   async function getNotesAndAttachmentsInfo(previousSeleceted) {
