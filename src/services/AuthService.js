@@ -141,27 +141,26 @@ export const loginUserDataAsync = async () => {
 
 export const resetPasswordApi = async (email, newName) => {
   try {
+    const requestUrl = Environment.ninePackUrl + `/auth/invite`;
     const token = await getUserFromStorageAsync(TOKEN);
-    const response = await fetch(
-      `https://vtapi-qa.azurewebsites.net/auth/invite`,
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          email_id: email,
-          password: newName,
-        }),
+    const response = await fetch(requestUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': CONTENT_TYPE,
+        Accept: ACCEPT,
+        Authorization: `Bearer ${token}`,
       },
-    );
+      body: JSON.stringify({
+        email_id: email,
+        password: newName,
+      }),
+    });
 
     if (!response.ok) {
       const errorDetails = await response.json();
       throw new Error(errorDetails.reason || 'Something went wrong!');
     }
+
     return await response.json();
   } catch (error) {
     throw error;
@@ -170,7 +169,7 @@ export const resetPasswordApi = async (email, newName) => {
 
 export const forgetPasswordAPI = async userEmail => {
   const url = Environment.ninePackUrl + `/auth/forgotPassword`;
-  const headers = {'Content-Type': 'application/json'};
+  const headers = {'Content-Type': CONTENT_TYPE};
   const body = JSON.stringify({
     email_id_or_user_name_or_phone_number: userEmail.toLowerCase(),
   });

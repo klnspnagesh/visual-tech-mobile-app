@@ -134,6 +134,7 @@ import {
   addTransactionInUUID,
   UpdateTransactionIdInUUID,
 } from '../../services/uuidOperations';
+import EquipmentCard from '../equipment/components/EquipmentCard';
 
 let debounceTimer;
 
@@ -6106,10 +6107,6 @@ const WorkFlowSteps = ({
                 </View>
               ) : (
                 <View style={{ marginBottom: 10 }}>
-                  <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>
-                    Content :
-                  </Text>
-
                   <View style={WorkFlowStyles.reconizeFromCamView}>
                     <TouchableOpacity
                       onPress={() =>

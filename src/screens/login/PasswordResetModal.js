@@ -12,6 +12,7 @@ import {LogoutNavigation} from '../../navigation/SubNavigation';
 import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
 import {UseAppContext} from '../AppContextLogin/LoginAppContext';
+import { FontsFamily } from '../../utils/Values';
 
 const PasswordResetModal = ({visible, closeModal, navigation, TechEmail}) => {
   const state = UseAppContext();
@@ -67,7 +68,7 @@ const styles = StyleSheet.create({
     width: '85%',
     backgroundColor: 'white',
     borderRadius: 10,
-    padding: 20,
+     padding: 10,
     shadowColor: '#000',
     shadowOffset: {width: 0, height: 2},
     shadowOpacity: 0.25,
@@ -78,7 +79,6 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 18,
     fontWeight: 'bold',
-    marginBottom: 15,
     textAlign: 'left',
     color: Colors.black,
   },
@@ -86,7 +86,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#555',
     textAlign: 'left',
-    marginBottom: 20,
+    fontFamily:FontsFamily.SOFIAPROMEDIUM,
     lineHeight: 20, // Adds better readability
   },
   button: {
@@ -95,14 +95,20 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     justifyContent: 'center',
     backgroundColor: Colors.white,
-    paddingVertical: 12,
-    paddingHorizontal: 20,
-    borderRadius: 5,
-    borderWidth: 0.2,
+     paddingVertical: 8,
+    paddingHorizontal: 10,
+    borderRadius: 10,
+    // borderWidth: 0.2,
+  
+    marginTop:8,
+     borderWidth: 1,
+        borderColor: Colors.gray4,
+        borderBottomWidth: 3,
   },
   buttonText: {
     color: Colors.black2,
     fontSize: 14,
     marginRight: 5,
+    fontFamily:FontsFamily.SOFIAPROMEDIUM,
   },
 });

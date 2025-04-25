@@ -972,9 +972,13 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     );
     const updater = flag ? setPreviousSelecetedWorkflows : setselectedWorkFlow;
     updater(prevWorkflows => {
-      return prevWorkflows.map(workflow => {
+      return prevWorkflows.map((workflow, index) => {
         if (workflow.uuid_id === uuidid) {
-          return {...workflow, [flag ? 'notes' : 'note']: note};
+          return {
+            ...workflow,
+            [flag ? 'notes' : 'note']: note,
+            line_number: index + 1,
+          };
         }
         return workflow;
       });

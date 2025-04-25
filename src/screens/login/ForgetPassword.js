@@ -21,6 +21,7 @@ import {SubNavigation} from '../../navigation/SubNavigation';
 import {UseAppContext} from '../AppContextLogin/LoginAppContext';
 import {LOGIN, Varaitions} from '../../utils/constants';
 import CustomButton from '../../components/atoms/CustomButton';
+import PasswordResetModal from './PasswordResetModal';
 
 const ForgetPassword = ({navigation}) => {
   const state = UseAppContext();
@@ -30,9 +31,11 @@ const ForgetPassword = ({navigation}) => {
   const {fontSize} = useFontSize();
   const [username, setUsername] = React.useState('');
   const [userEmail, setUserEmail] = React.useState('');
+  const [resetEmail, setResetEmail] = React.useState('');
   const [isValid, setisValid] = React.useState(false);
   const orientation = HandleModeChange();
   const [emailError, setEmailError] = React.useState('');
+  const [isModalVisible, setIsModalVisible] = React.useState(false); 
 
   const [loading, setLoading] = React.useState(false);
 
@@ -67,6 +70,14 @@ const ForgetPassword = ({navigation}) => {
     setisValid(false);
   };
 
+  const handleOpenModal = () => {
+    setIsModalVisible(true);
+  };
+
+  const handleCloseModal = () => {
+    setIsModalVisible(false); 
+  };
+
   const handleSendPress = async () => {
     setisValid(true);
     const trimmedUsername = username.trim();
@@ -88,15 +99,17 @@ const ForgetPassword = ({navigation}) => {
     setLoading(true);
     try {
       const response = await forgetPasswordAPI(userEmail);
+      setResetEmail(response?.data);
       handleClearPassword();
-      SubNavigation({
-        to: LOGIN,
-        params: '',
-        navigation: navigation,
-      });
+      // SubNavigation({
+      //   to: LOGIN,
+      //   params: '',
+      //   navigation: navigation,
+      // });
       handleHideResetPin();
+      handleOpenModal()
 
-      Alert.alert(response.reason);
+      // Alert.alert(response.reason);
     } catch (error) {
       setEmailError(error.message);
     } finally {
@@ -196,6 +209,12 @@ const ForgetPassword = ({navigation}) => {
           </View>
         </View>
       </KeyboardAvoidingView>
+      <PasswordResetModal
+        visible={isModalVisible}
+        closeModal={handleCloseModal}
+        navigation={navigation}
+        TechEmail={resetEmail || userEmail}
+      />
     </ScrollView>
   );
 };
