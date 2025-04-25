@@ -372,7 +372,6 @@ const PdfComView = ({ route, navigation }) => {
       let stepp = workflowSteps.find(item => item.workflow_step_id === step);
       let master_form = stepp['master_form'];
       let masterformArr = JSON.parse(master_form);
-      console.log(masterformArr,'masterformArrdataaa');
       const mappingsFields = [];
       for (let master_form_id of masterformArr) {
         const mappings = await new Promise((resolve, reject) => {
@@ -420,7 +419,6 @@ const PdfComView = ({ route, navigation }) => {
             reason: 'pdf_mapping_fields must be an array.',
           };
         }
-        console.log(pdfMappingFields,'PdfupdatedText');
         for (const field of pdfMappingFields) {
           let fieldValue = '';
 
@@ -431,7 +429,6 @@ const PdfComView = ({ route, navigation }) => {
           let data;
           let key = field?.field_name;
           let value = updatedText;
-          console.log(updatedText,field,'PdfupdatedText');
           switch (field?.table_name) {
             // case 'customer':
             //   let customerId = customerData.customer_id;
@@ -508,10 +505,8 @@ const PdfComView = ({ route, navigation }) => {
             //   break;
 
             case 'workflow':
-             console.log('workflow','workflowdataa')
               let masterFieldName = '';
               masterFieldName = field.name;
-              console.log(masterFieldName,'masterFieldNamedataaa');
               const matchedStep = workflowSteps.find(step => {
                 let masterformArr = [];
                 try {
@@ -535,7 +530,6 @@ const PdfComView = ({ route, navigation }) => {
                 step => step.workflow_step_id === stepId,
               );
 
-              console.log(masterFieldName,stepId,woStep,'masterField');
               // Update conditions to use 'key'
               if (field.step_type_field === 'Input Value') {
                 if (updatedText !='') {
@@ -634,7 +628,6 @@ const PdfComView = ({ route, navigation }) => {
               else if (
                 ['Yes', 'No', 'Selections Only'].includes(field?.step_type_field)
               ) {
-                console.log(field?.name,updatedText,masterFieldName,'TotalDatass');
                 if (field?.step_type_field === 'Yes' || field?.step_type_field === 'No') {
                   if (updatedText === 'checked') {
                     
