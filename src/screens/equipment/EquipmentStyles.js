@@ -11,7 +11,7 @@ import {
   increaseFontSize,
   increaseIconSize,
 } from '../../utils/Values';
-import {Varaitions} from '../../utils/constants';
+import {Varaitions, WINDOWWIDTH} from '../../utils/constants';
 
 export const EquipmentStyles = StyleSheet.create({
   mainView: {
@@ -165,6 +165,7 @@ export const EquipmentStyles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 5,
     width: orientation === Varaitions.LANDSCAPE ? '98%' : '100%',
+    minWidth: (WINDOWWIDTH * 90) / 100,
   }),
   EqHeaderText: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),

@@ -12,6 +12,7 @@ import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import {generateUuiduuidv4} from '../../services/Uuid';
 import Strings from '../../utils/Strings';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
+import Environment from '../../config/Environment';
 
 export const countByServiceOrderId = async id => {
   try {
@@ -639,6 +640,8 @@ export const getRequiredNonCompletedWorkflowSteps = (
 
 export const updateWorkflowNote = async (workOrderId, woWorkflowId, note) => {
   try {
+    const requestUrl =
+      Environment.ninePackUrl + '/workorder_workflow/upDateWorkflowNote';
     const token = await getUserFromStorageAsync(TOKEN);
     const requestBody = {
       workOrderId: workOrderId,
@@ -648,7 +651,7 @@ export const updateWorkflowNote = async (workOrderId, woWorkflowId, note) => {
     const res = await RNFetchBlob.config({trusty: true})
       .fetch(
         APIMETHODS.POST,
-        'https://dev-api.9packsoftware.com/workorder_workflow/upDateWorkflowNote',
+        requestUrl,
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
@@ -663,7 +666,7 @@ export const updateWorkflowNote = async (workOrderId, woWorkflowId, note) => {
       .catch(err => {
         throw err;
       });
-
+      
     return res;
   } catch (error) {
     throw error;
