@@ -135,6 +135,7 @@ import {
   addTransactionInUUID,
   UpdateTransactionIdInUUID,
 } from '../../services/uuidOperations';
+import EquipmentCard from '../equipment/components/EquipmentCard';
 
 let debounceTimer;
 
@@ -154,7 +155,7 @@ const WorkFlowSteps = ({
   forwardworkflowfun,
   areAllCompeted,
   updateSoftCheck,
-  equipmentUpdate
+  equipmentUpdate,
 }) => {
   console.log(item.content_note, 'afdfvhbrjnryjn');
   const [startTimeModalIsVisible, setStartTimeModalIsVisible] =
@@ -5965,7 +5966,7 @@ const WorkFlowSteps = ({
                     // }
                     activeOpacity={0.8}>
                     <View style={WorkFlowStyles.checkmarkView}>
-                      {item?.step_complete === 1  ? (
+                      {item?.step_complete === 1 ? (
                         <Icon
                           name={IconNames.CHECKMARK}
                           size={increaseIconSize(IconSizes.SMALL, iconSize)}
@@ -6129,7 +6130,7 @@ const WorkFlowSteps = ({
                             jobStatus: route.params.jobStatus,
                             custNo: route.params.custNo,
                             customerName: route.params.customerName,
-                             work_order_workflow_id: item.work_order_workflow_id,
+                            work_order_workflow_id: item.work_order_workflow_id,
                             workorder_step_id: item.workorder_step_id,
                             pageName: 'workflows',
                             interfacenumber: route.params.interfacenumber,

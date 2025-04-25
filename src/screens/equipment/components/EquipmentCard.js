@@ -54,9 +54,10 @@ const EquipmentCard = ({
   pageName,
   equipmentUpdate,
   referencetype,
- work_order_workflow_id
+  work_order_workflow_id,
 }) => {
-  const workorderworkflowid = work_order_workflow_id || mBoardProps?.work_order_workflow_id
+  const workorderworkflowid =
+    work_order_workflow_id || mBoardProps?.work_order_workflow_id;
   const {fontSize, iconSize} = useFontSize();
   const newBuildRoute = route?.params?.params?.route
     ? route?.params?.params?.route
@@ -248,7 +249,7 @@ const EquipmentCard = ({
     getWoEquipmentAttachments();
   }, [getWoEquipmentAttachments]);
 
-  const deleteEquipmentByIdLocal = (EquipmentId, workOrderWorkflowId)  => {
+  const deleteEquipmentByIdLocal = (EquipmentId, workOrderWorkflowId) => {
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
@@ -328,7 +329,9 @@ const EquipmentCard = ({
     try {
       setEquipDeleteProgress(true);
       const uuidNo = await generateUuidGlobal();
-      const ids = await getAttachmentsEquipment(Math.trunc(eqpDeleteItem?.equipment_id));
+      const ids = await getAttachmentsEquipment(
+        Math.trunc(eqpDeleteItem?.equipment_id),
+      );
       if (ids?.length > 0) {
         for (let i = 0; i < ids?.length; i++) {
           await DeleteAttachmnetById(isConnected, uuidNo, ids[i]);
@@ -339,7 +342,10 @@ const EquipmentCard = ({
         eqpDeleteItem?.equipment_id,
         eqpDeleteItem?.work_order_id,
       );
-      await deleteEquipmentByIdLocal(Math.trunc(eqpDeleteItem?.equipment_id), Math.trunc(workorderworkflowid));
+      await deleteEquipmentByIdLocal(
+        Math.trunc(eqpDeleteItem?.equipment_id),
+        Math.trunc(workorderworkflowid),
+      );
       equipmentUpdate(eqpDeleteItem?.equipment_id);
       // saveFlagForTabRender(true);
       setEquipDeleteProgress(false);
@@ -416,7 +422,7 @@ const EquipmentCard = ({
               interfacenumber: route?.params?.interfacenumber
                 ? route?.params?.interfacenumber
                 : null,
-                work_order_workflow_id: workorderworkflowid
+              work_order_workflow_id: workorderworkflowid,
             },
           });
         }}
