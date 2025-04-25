@@ -91,6 +91,7 @@ import {getModifiedWoByDate} from '../../services/AuthService';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
 import {getAttachmentDetailsByFilename} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 import {useWebSocket} from '../WebSocket/WebSocketContext';
+import { deleteWorkflowEquipFun } from '../equipment/workflows/workflowEquipUtils';
 import {HandleModeChange} from '../../utils/OrientationChange';
 const MBOARD_ICON = require('../../assets/Images/MBoardimg.png');
 const FADE_DURATION = 100; // in ms
@@ -121,6 +122,7 @@ const WorkFlow = ({
     resetFlagForTabRender,
     expandedSteps,
     setExpandedSteps,
+    setWorkOrderList
   } = useTabData();
 
   const {
@@ -390,8 +392,16 @@ const WorkFlow = ({
                     ? step.attachment_list?.length > 0
                     : true;
 
-                stepComplete =
+                    const newStepComplete =
                   allChildrenComplete && isNoteValid && isImageValid ? 1 : 0;
+                if (stepComplete !== newStepComplete) {
+                  const updatedStep = {...step, step_complete: newStepComplete};
+                  completeNonRequiredwoStep(
+                    updatedStep,
+                    stepComplete === 1
+                  );
+                }
+                stepComplete = newStepComplete;
 
                 isNoteValidFlag = isNoteValid;
                 isImageValidFlag = isImageValid;
@@ -427,9 +437,9 @@ const WorkFlow = ({
 
       return updatedWorkflows;
     });
-  };
+  }; 
 
-  const handleCheckbox = async item => {
+  const handleCheckbox = async (item, specificflow) => {
     const AttachContentRules = [];
     let valid_email = true;
     let valid_phoneNumber = true;
@@ -472,14 +482,9 @@ const WorkFlow = ({
           `Series Steps are incomplete:\n${incompleteSteps}`,
         );
       }
-      await itemValidation(item, AttachContentRules);
+      await itemValidation(item, AttachContentRules, specificflow);
     } else {
-      await itemValidation(
-        item,
-        AttachContentRules,
-        valid_email,
-        valid_phoneNumber,
-      );
+      await itemValidation(item, AttachContentRules,specificflow, valid_email,valid_phoneNumber);
     }
 
     setErrorMsg(AttachContentRules);
@@ -503,12 +508,7 @@ const WorkFlow = ({
     }
   };
 
-  const itemValidation = async (
-    item,
-    AttachContentRules,
-    valid_email,
-    valid_phoneNumber,
-  ) => {
+  const itemValidation = async (item, AttachContentRules,specificflow,valid_email,valid_phoneNumber ) => {
     if (item?.step_required === true) {
       if (
         item.note_required === 1 &&
@@ -546,7 +546,7 @@ const WorkFlow = ({
         AttachContentRules.push(EquipmentWorkFlows_Values.Attachment_Required);
       } else if (
         item.type === EquipmentWorkFlows_Values.Create_Equipment &&
-        item.content_note === ''
+        specificflow?.Equipments.length === 0
       ) {
         setErrorMsgVisible(!ErrorMsgVisible);
         AttachContentRules.push(EquipmentWorkFlows_Values.Value_Required);
@@ -1344,24 +1344,20 @@ const WorkFlow = ({
   };
 
   const backwardworkflowfun = async workflow => {
-    await setworkflows(prevWorkflows => {
-      const updatedWorkflows = prevWorkflows?.map((workflowObject, index) => {
+    setworkflows(prevWorkflows => {
+      const updatedWorkflows = prevWorkflows.map((workflowObject, index) => {
         if (
           workflowObject.workflow_id.toString() ===
           workflow.workflow_id.toString()
         ) {
           const updateStepsWithChildren = steps => {
             return steps.map(step => {
-              if (step.children && step.children.length > 0) {
-                // Recursively update children
-                const updatedChildren = updateStepsWithChildren(step.children);
+              let updatedChildren = step.children || [];
+              let stepComplete = step.step_complete;
 
-                // Check if any child step_complete is 0
-                const anyChildIncomplete = updatedChildren.some(
-                  child => child.step_complete === 0,
-                );
+              if (updatedChildren.length > 0) {
+                updatedChildren = updateStepsWithChildren(updatedChildren);
 
-                // Ensure the parent only becomes 1 if all children are 1
                 const allChildrenComplete = updatedChildren.every(
                   child => child.step_complete === 1,
                 );
@@ -1375,14 +1371,18 @@ const WorkFlow = ({
                     ? step.attachment_list?.length > 0
                     : true;
 
-                // Final step_complete logic
-                const finalStepComplete =
+                const newStepComplete =
                   allChildrenComplete && isNoteValid && isImageValid ? 1 : 0;
+
+                if (stepComplete !== newStepComplete) {
+                  const updatedStep = {...step, step_complete: stepComplete};
+                  completeNonRequiredwoStep(updatedStep, stepComplete === 1);
+                }
 
                 return {
                   ...step,
-                  step_complete: finalStepComplete,
-                  children: updatedChildren, // Updated children
+                  step_complete: newStepComplete,
+                  children: updatedChildren,
                 };
               }
 
@@ -1406,15 +1406,14 @@ const WorkFlow = ({
 
                 return {
                   ...step,
-                  step_complete: finalStepComplete, // Update step_complete from workflow
+                  step_complete: finalStepComplete,
                 };
               }
 
-              return step; // Leave unchanged if no children and no match
+              return step;
             });
           };
 
-          // Update Workflows_steps for this workflowObject
           const updatedSteps = updateStepsWithChildren(
             workflowObject.Workflows_steps,
           );
@@ -1423,14 +1422,12 @@ const WorkFlow = ({
             ...workflowObject,
             Workflows_steps: updatedSteps,
           };
-          // Call allStepCompleted for this specific workflow object
 
           areAllCompeted(updatedWorkflowObject, index);
 
-          return updatedWorkflowObject; // Return the updated workflow object
+          return updatedWorkflowObject;
         }
 
-        // Return unchanged workflows that do not match the incoming workflow parameter
         return workflowObject;
       });
 
@@ -1463,7 +1460,7 @@ const WorkFlow = ({
     }
   };
 
-  function areAllNonRequiredStepsCompleted(workflow) {
+   function areAllNonRequiredStepsCompleted(workflow) {
     return !(
       workflow.Workflows_steps.filter(
         step => !step?.step_required && step?.step_complete === 0,
@@ -1618,7 +1615,7 @@ const WorkFlow = ({
     });
   };
 
-  const handleCreateButton = item => {
+  const handleCreateButton = (item, work_order_workflow_id) => {
     SubNavigation({
       to: CREATEEQUIPMENT,
       navigation: navigation,
@@ -1630,7 +1627,7 @@ const WorkFlow = ({
         pageName: 'workflows',
         interfacenumber: route.params.interfacenumber,
         customerDesc: route.params.customerDesc,
-        work_order_workflow_id: 0,
+        work_order_workflow_id: work_order_workflow_id || 0,
         workorder_step_id: 0,
         equipObj: item[0],
         type: 'Edit',
@@ -1651,18 +1648,12 @@ const WorkFlow = ({
       setRefreshing(false);
     }
   };
+
+
   const equipmentUpdate = equipId => {
-    const updatedWorkflows = workflows.map(item => {
-      const filteredEquipments = item?.Equipments?.filter(
-        it => it?.equipment_id !== equipId,
-      );
-      return {
-        ...item,
-        Equipments: filteredEquipments || [],
-      };
-    });
-    setworkflows(updatedWorkflows);
+    deleteWorkflowEquipFun(equipId, setworkflows, setWorkOrderList, sono, internetConnection, areAllCompeted)
   };
+  
   return (
     // <ScrollView
     //   showsVerticalScrollIndicator={true}
@@ -1776,7 +1767,7 @@ const WorkFlow = ({
                                 {it?.Equipments?.length > 0 ? (
                                   <TouchableOpacity
                                     onPress={() =>
-                                      handleCreateButton(it?.Equipments)
+                                      handleCreateButton(it?.Equipments, it?.work_order_workflow_id,)
                                     }>
                                     <Image
                                       source={require('../../assets/Images/EditEqptimg.png')}
@@ -1922,6 +1913,7 @@ const WorkFlow = ({
                                 route={route}
                                 equipmentUpdate={equipmentUpdate}
                                 referencetype={'workflows'}
+                                work_order_workflow_id={it?.work_order_workflow_id}
                               />
                             ))}
                           </View>
@@ -2001,6 +1993,7 @@ const WorkFlow = ({
                                       updateSoftCheck={value =>
                                         updateSoftCheck(index, value)
                                       }
+                                      equipmentUpdate={equipmentUpdate}
                                     />
                                   </TouchableOpacity>
                                   {/* Children Series Steps (Expanded/Collapsed) */}
@@ -2053,6 +2046,7 @@ const WorkFlow = ({
                                               backwardworkflowfun={
                                                 backwardworkflowfun
                                               }
+                                              equipmentUpdate={equipmentUpdate}
                                             />
                                             <View
                                               style={WorkFlowStyles.labelGap}

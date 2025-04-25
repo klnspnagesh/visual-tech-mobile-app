@@ -63,6 +63,9 @@ export const WorkFlowStyles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
   },
   addedEquip: {height: 30},
+  addedEquipCard: {
+    minHeight: (WINDOWHEIGHT * 10) / 100,
+  },
   collapseHeaderView: {},
   collapseHeaderIconTxtView: {
     flexDirection: FlexProps.DIRECTIONROW,

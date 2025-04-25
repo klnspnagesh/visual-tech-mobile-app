@@ -18,7 +18,7 @@
     "release-live": "cross-env MY_ENV=production ./android/gradlew.bat -p android assembleRelease"
   },
   "dependencies": {
-    "@compdfkit_pdf_sdk/react_native": "^2.3.0-beta.1",
+    "@compdfkit_pdf_sdk/react_native": "^2.3.0",
     "@google/generative-ai": "^0.22.0",
     "@openspacelabs/react-native-zoomable-view": "^2.1.6",
     "@react-native-async-storage/async-storage": "^2.1.0",

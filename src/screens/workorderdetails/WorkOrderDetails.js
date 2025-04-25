@@ -93,6 +93,7 @@ import CHAT_DETAILS from '../../assets/Images/Chatbubbleimg.png';
 import CUSTOMER_DETAILS from '../../assets/Images/contactsimg.png';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import {convertToBase64} from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
+import { deleteWorkflowEquipFun } from '../equipment/workflows/workflowEquipUtils';
 
 const WorkOrderDetails = ({route, navigation}) => {
   const {
@@ -161,6 +162,7 @@ const WorkOrderDetails = ({route, navigation}) => {
     setworkodrDetailsTags,
     selectedItem,
     setSelectedItem,
+    setworkflows
   } = useTabData();
   const {getFlagForSocketRender, resetFlagForSocketRender} = useWebSocket();
 
@@ -773,10 +775,8 @@ const WorkOrderDetails = ({route, navigation}) => {
     return targetObj;
   }
   const equipmentUpdate = equipId => {
-    let temp_list = workOrderList?.filter(
-      item => item?.equipment_id !== equipId,
-    );
-    setWorkOrderList(temp_list);
+   const internetConnection =  NetInfo.fetch().then(state => state.isConnected)
+    deleteWorkflowEquipFun(equipId, setworkflows, setWorkOrderList, sono, internetConnection, null);
   };
   return (
     <ScrollView
@@ -1411,7 +1411,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                                   workorder_step_id: 0,
                                   type: 'Add',
                                   refreshnewEquipment: refreshnewEquipment,
-                                  pageName: route?.params?.pageName,
+                                  pageName: route?.params?.pageName ? route?.params?.pageName  :  'workorder',
                                 },
                               });
                             }
@@ -1437,7 +1437,7 @@ const WorkOrderDetails = ({route, navigation}) => {
 
               {WoData?.WorkOrderDetails && workOrderList?.length > 0 ? (
                 <View>
-                  {(workOrderList?.slice(0, 3) || []).map((item, index) => (
+                  {(workOrderList?.slice(-3) || []).reverse().map((item, index) => (
                     <EquipmentCard
                       key={index}
                       item={item}
@@ -1457,7 +1457,10 @@ const WorkOrderDetails = ({route, navigation}) => {
                         interfacenumber:
                           WoData?.WorkOrderDetails?.interfacenumber,
                         WoData: WoData,
+                        work_order_workflow_id:
+                        route?.params?.work_order_workflow_id || 0,
                       }}
+                      pageName={'workorder'}
                       equipmentUpdate={equipmentUpdate}
                     />
                   ))}

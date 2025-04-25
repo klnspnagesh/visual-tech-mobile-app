@@ -110,7 +110,7 @@ export const checkStepRules = ({
   // Content validity check based on item type (only relevant when step_required is true)
   const isContentValid =
     (item.type === ContentTypes.NUMERIC && item.content_note) ||
-    (item.type === ContentTypes.CREATEEQUIPMENT && item.content_note) ||
+    (item.type === ContentTypes.CREATEEQUIPMENT && it?.Equipments.length > 0) ||
     (item.type === ContentTypes.CONTENT_TYPE &&
       item.attachment_list?.length > 0) ||
     (item.type === ContentTypes.COMPLETEFORM &&

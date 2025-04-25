@@ -96,7 +96,7 @@ export const getWorkflowEquipmentsOnWorkorderWorkflowId =
             (tx2, results) => {
               if (results.rows.length > 0) {
                 const equipmentId = results.rows.item(0)?.equipment_id;
-                resolve(equipmentId && equipmentId !== '0'); // Return true if valid
+                resolve(equipmentId); // Return true if valid
               } else {
                 resolve(false); // No matching record found
               }

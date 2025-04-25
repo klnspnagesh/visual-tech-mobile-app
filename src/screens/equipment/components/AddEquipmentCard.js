@@ -17,6 +17,7 @@ import Strings from '../../../utils/Strings';
 import {useTabData} from '../../../navigation/CreateTopTabContext/TabDataContext';
 import {updateWoWfEquipment} from '../../../services/EquipmentServices';
 import InternetConnectionCheck from '../../../components/molecules/InternetConnectionCheck';
+import { createWorkflowEquipFun } from '../workflows/workflowEquipUtils';
 
 const AddEquipmentCard = ({
   item,
@@ -25,13 +26,18 @@ const AddEquipmentCard = ({
   woWfId,
   navigation,
   sono,
+  globalProcessing,
+  setGlobalProcessing,
 }) => {
   const eqItem = CommonEquipObj(item);
   const {fontSize} = useFontSize();
 
-  const {saveFlagForTabRender} = useTabData();
+  const {setworkflows} = useTabData();
 
   const handlewfEqpt = async item => {
+    if (globalProcessing) return;
+    setGlobalProcessing(true);
+
     const isConnected = await InternetConnectionCheck();
     if (isConnected) {
       const resOfUpdateWoWfEquip = await updateWoWfEquipment(
@@ -40,6 +46,8 @@ const AddEquipmentCard = ({
         item?.equipment_id,
       );
     }
+
+    await createWorkflowEquipFun(setworkflows,undefined,  woWfId, item, sono, isConnected)
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
@@ -53,8 +61,9 @@ const AddEquipmentCard = ({
               message: `workflow updated`,
             });
 
-            saveFlagForTabRender(true);
+               // saveFlagForTabRender(true);
             navigation.goBack();
+            setGlobalProcessing(false);
           },
           (tx, error) => {
             reject({
@@ -62,6 +71,7 @@ const AddEquipmentCard = ({
               message: 'Failed to update workflow',
               error,
             });
+            setGlobalProcessing(false);
           },
         );
       });
@@ -71,10 +81,11 @@ const AddEquipmentCard = ({
   return (
     <TouchableOpacity
       style={styles.equipCard}
-      onPress={() =>
+      disabled={globalProcessing} 
+      onPress={async () =>
         pageName === Strings.WOWORKFLOWS
-          ? handlewfEqpt(item)
-          : handleEqipCard(item)
+          ? await handlewfEqpt(item)
+          : await handleEqipCard(item)
       }>
       <Text style={styles.equipName(fontSize)}>
         {eqItem?.name?.equipment_type_name} {'  '}

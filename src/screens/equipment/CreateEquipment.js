@@ -20,10 +20,13 @@ import {generateUuidGlobal, Uuid} from '../../services/Uuid';
 import db from '../../sqlDatabase/SqliteMainDb';
 import useIsConnected from '../../components/atoms/useIsConnected';
 import {storeLocalDeviceAttachments} from '../../services/LocalDeviceStorage';
-import {PostAttachMediaAsync} from '../../services/WorkFlowService';
+import {PostAttachMediaAsync, UpdateWorkorderstep} from '../../services/WorkFlowService';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
+import { createWorkflowEquipFun } from './workflows/workflowEquipUtils';
 
 const CreateEquipment = ({route, navigation}) => {
+
   const [equipObj, setEquipObj] = React.useState({});
   const [highlightedFields, setHighlightedFields] = React.useState([]);
   const [isVisible, setVisible] = React.useState(false);
@@ -36,6 +39,7 @@ const CreateEquipment = ({route, navigation}) => {
   const [internetConnection, setinternetConnection] = React.useState(true);
   const uuid = Uuid();
   const isConnected = useIsConnected();
+  const {setworkflows, setWorkOrderList} = useTabData();
 
   useEffect(() => {
     setCusNo(route?.params?.custNo);
@@ -93,6 +97,8 @@ const CreateEquipment = ({route, navigation}) => {
 
     getId();
   }, [route]);
+
+
 
   const getClientID = async equipmentData => {
     return new Promise((resolve, reject) => {
@@ -164,6 +170,8 @@ const CreateEquipment = ({route, navigation}) => {
       if (resOfAddEquip.success) {
         const item = resOfAddEquip?.data;
         //add code
+       await createWorkflowEquipFun(setworkflows,setWorkOrderList, work_order_workflow_id, item, sono, internetConnection)
+        
         const EquipmentImage = await getUserFromStorageAsync(
           Strings.EQUIPMENTIMAGE,
         );
@@ -216,7 +224,7 @@ const CreateEquipment = ({route, navigation}) => {
             sono: route?.params?.sono,
             pageName: route?.params?.pageName
               ? route?.params?.pageName
-              : 'workorder',
+              : 'workflows',
             interfacenumber: route?.params?.interfacenumber
               ? route?.params?.interfacenumber
               : interFaceNo,

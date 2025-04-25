@@ -1141,10 +1141,10 @@
   resolved "https://registry.npmjs.org/@bcoe/v8-coverage/-/v8-coverage-0.2.3.tgz"
   integrity sha512-0hYQ8SB4Db5zvZB4axdMHGwEaQjkZzFjQiN9LVYvIFB2nSUHW9tYpxWriPrWDASIxiaXax83REcLxuSdnGPZtw==
 
-"@compdfkit_pdf_sdk/react_native@^2.3.0-beta.1":
-  version "2.3.0-beta.1"
-  resolved "https://registry.npmjs.org/@compdfkit_pdf_sdk/react_native/-/react_native-2.3.0-beta.1.tgz"
-  integrity sha512-iS/JzYQ3H7Ny6wGqdIkebBz9CKPGJwANTkebCDXJi5vTTTkFK4X6C1nQrQfgXprtgJXLmJuNtWZjqKylOtELuA==
+"@compdfkit_pdf_sdk/react_native@^2.3.0":
+  version "2.3.0"
+  resolved "https://registry.npmjs.org/@compdfkit_pdf_sdk/react_native/-/react_native-2.3.0.tgz"
+  integrity sha512-30xyyNqq+T/VxDflAkV1HtWbL00PraLPYJ2BcSUi/gYmw6lA3yCvElZlrAZCW7Aw8rg4lpk6nqaHveVnZYuEQw==
   dependencies:
     deprecated-react-native-prop-types "*"
 
@@ -6557,6 +6557,11 @@ lighthouse-logger@^1.0.0:
     debug "^2.6.9"
     marky "^1.2.2"
 
+lightningcss-win32-x64-msvc@1.27.0:
+  version "1.27.0"
+  resolved "https://registry.npmjs.org/lightningcss-win32-x64-msvc/-/lightningcss-win32-x64-msvc-1.27.0.tgz"
+  integrity sha512-/OJLj94Zm/waZShL8nB5jsNj3CfNATLCTyFxZyouilfTmSoLDX7VlVAmhPHoZWVFp4vdmoiEbPEYC8HID3m6yw==
+
 lightningcss@~1.27.0:
   version "1.27.0"
   resolved "https://registry.npmjs.org/lightningcss/-/lightningcss-1.27.0.tgz"
@@ -8145,10 +8150,10 @@ react-native-video@^6.8.2:
   resolved "https://registry.npmjs.org/react-native-video/-/react-native-video-6.9.1.tgz"
   integrity sha512-JwQPp4+tp2a+hy59KEqKTxW7GtPZtd95sKeFedbz7ywIcRbjyaT2Zy97OuCSbbpI+1xmSMp74CH8R9ooG3VesQ==
 
-react-native-vision-camera@^4.6.3:
-  version "4.6.3"
-  resolved "https://registry.npmjs.org/react-native-vision-camera/-/react-native-vision-camera-4.6.3.tgz"
-  integrity sha512-fVHww4cNFrxvMYOlUZcjl3iYmR3vcUtvLZKW9NHlKZ3o4zsspwYjbw2vheZvHrHtJ30OrE3N2NFqT6CxgPvRCw==
+react-native-vision-camera@^4.6.4:
+  version "4.6.4"
+  resolved "https://registry.npmjs.org/react-native-vision-camera/-/react-native-vision-camera-4.6.4.tgz"
+  integrity sha512-d998uTHsGJ9bTlsClgT37RK1sK7ZQekv5y6ylynds3vmdK6YbFQJUoi2cvMrFN4dp9qvSlCjEfwekjMIz3guQA==
 
 react-native-webview@*, react-native-webview@^13.12.5:
   version "13.13.1"
