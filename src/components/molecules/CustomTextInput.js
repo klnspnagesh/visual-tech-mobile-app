@@ -10,6 +10,7 @@ import {
 } from '../../utils/Values';
 import {CustomTextInput_Values} from '../../utils/constants';
 import {useFontSize} from '../FontSizeContext';
+import Strings from '../../utils/Strings';
 
 const CustomTextInput = ({
   placeholder,
@@ -67,7 +68,7 @@ const CustomTextInput = ({
         <Icon
           name={pwdIcon}
           size={increaseIconSize(pwdSize, iconSize)}
-          style={styles.iconStyle}
+          style={styles.iconStyle(placeholder)}
           color={pwdIconColor}
           onPress={handlePwdSecure}
         />
@@ -90,10 +91,11 @@ const styles = StyleSheet.create({
     width: increaseIconSize(IconSizes.SMALL, iconSize),
     marginTop: CustomTextInput_Values.imagestyle_marginTop,
   }),
-  iconStyle: {
+  iconStyle: placeholder => ({
     marginTop: CustomTextInput_Values.iconStyle_marginTop,
+    marginLeft: placeholder === Strings.CONFIRMOLDPASSWORD && 20,
     color: Colors.black2,
-  },
+  }),
 
   imagestyleUserIcon: iconSize => ({
     height: increaseIconSize(IconSizes.LARGE, iconSize),

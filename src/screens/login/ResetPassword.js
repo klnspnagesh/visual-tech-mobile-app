@@ -217,6 +217,27 @@ const ResetPassword = ({navigation}) => {
     });
   };
 
+  const renderCancel = () =>{
+    return(
+      <TouchableOpacity
+      onPress={() => {
+        try {
+          SubNavigation({
+            to: BOTTOM_TAB_NAVIGATION,
+            params: '',
+            navigation: navigation,
+          });
+        } catch (error) {
+        }
+      }}>
+      <CustomText
+        txtStyle={LoginStyles.cancelButton(orientation, fontSize)}
+        text={Strings.CANCEL}
+      />
+    </TouchableOpacity>
+    )
+  }
+
   const renderSubmitContent = () => {
     return (
       <>
@@ -232,7 +253,7 @@ const ResetPassword = ({navigation}) => {
               <CustomTextInput
                 style={LoginStyles.customTIResetstyle(fontSize)}
                 placeholder={Strings.CONFIRMOLDPASSWORD}
-                inputStyle={LoginStyles.inputStyle(fontSize)}
+                inputStyle={LoginStyles.inputStyle(fontSize, true)}
                 onChangeText={text => {
                   userVerifyRef.current.newName = text;
                   if (text.length > 0) {
@@ -240,7 +261,7 @@ const ResetPassword = ({navigation}) => {
                   }
                   setisValid(false);
                 }}
-                imageurl={require('../../assets/Images/lock1.png')}
+                imageurl={require('../../assets/Images/lock_main.png')}
                 secureText={pwdEye}
                 pwdIcon={pwdEye === false ? Strings.EYE : Strings.EYE_OFF}
                 pwdSize={20}
@@ -251,20 +272,20 @@ const ResetPassword = ({navigation}) => {
           </View>
         </View>
 
-        <View style={{width: '100%'}}>
+        <View style={{width: '100%', position: 'relative'}}>
+          {loading && (
+            <View style={{position: 'absolute', left: 0, top: 0}}>
+              {renderCancel()}
+            </View>
+          )}
+
           <View
             style={{
               width: '100%',
               justifyContent: 'center',
               alignItems: 'center',
             }}>
-            {loading ? (
-              <ActivityIndicator
-                size="large"
-                color={Colors.blue7}
-                style={{marginTop: 4}}
-              />
-            ) : (
+            {!loading ? (
               <View style={LoginStyles.forgotsigninbutton(orientation)}>
                 <CustomButton
                   btnStyle={LoginStyles.customButton}
@@ -273,6 +294,12 @@ const ResetPassword = ({navigation}) => {
                   onClick={handleSendPress}
                 />
               </View>
+            ) : (
+              <ActivityIndicator
+                size="large"
+                color={Colors.blue7}
+                style={{marginTop: 4}}
+              />
             )}
           </View>
         </View>
@@ -298,7 +325,7 @@ const ResetPassword = ({navigation}) => {
                 inputStyle={LoginStyles.inputStyle(fontSize)}
                 value={newPassword}
                 onChangeText={handlePasswordChange}
-                imageurl={require('../../assets/Images/lock1.png')}
+                imageurl={require('../../assets/Images/lock_main.png')}
                 secureText={pwdEye}
                 pwdIcon={pwdEye === false ? Strings.EYE : Strings.EYE_OFF}
                 pwdSize={20}
@@ -313,7 +340,7 @@ const ResetPassword = ({navigation}) => {
                 inputStyle={LoginStyles.inputStyle(fontSize)}
                 value={confirmPassword}
                 onChangeText={handleConfirmPasswordChange}
-                imageurl={require('../../assets/Images/lock1.png')}
+                imageurl={require('../../assets/Images/lock_main.png')}
                 secureText={pwdEyeConfirm}
                 pwdIcon={
                   pwdEyeConfirm === false ? Strings.EYE : Strings.EYE_OFF
@@ -334,7 +361,7 @@ const ResetPassword = ({navigation}) => {
                 <View style={LoginStyles.signinbutton}>
                   <CustomButton
                     btnStyle={LoginStyles.customButton}
-                    text={'Reset Password'}
+                    text={Strings.RESETPASSWORD}
                     textStyle={LoginStyles.buttonText(fontSize)}
                     onClick={handleChangePassword}
                   />
@@ -363,7 +390,7 @@ const ResetPassword = ({navigation}) => {
           <View style={LoginStyles.bodyfogetContainer}>
             <CustomText
               txtStyle={LoginStyles.forgotText(fontSize)}
-              text={'Change Password'}
+              text={Strings.CHANGEPSWD}
             />
           </View>
           <View />
@@ -386,25 +413,13 @@ const ResetPassword = ({navigation}) => {
           {changePWDpage ? renderSendContent() : renderSubmitContent()}
 
           <View>
-            <TouchableOpacity
-              onPress={() => {
-                try {
-                  SubNavigation({
-                    to: BOTTOM_TAB_NAVIGATION,
-                    params: '',
-                    navigation: navigation,
-                  });
-                } catch (error) {
-                  // Optionally, show a toast or alert to inform the user of the error
-                }
-              }}>
-              <CustomText
-                txtStyle={LoginStyles.cancelButton(orientation, fontSize)}
-                text={Strings.CANCEL}
-              />
-            </TouchableOpacity>
+            {!loading && (
+              <>
+                {renderCancel()}
+              </>
+            )}
             <CustomText
-              txtStyle={LoginStyles.copyRight(orientation, fontSize)}
+              txtStyle={LoginStyles.resetcopyRight(orientation, fontSize)}
               text={Strings.COPYRIGHT}
             />
           </View>
