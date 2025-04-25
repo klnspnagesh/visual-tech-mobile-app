@@ -125,20 +125,17 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   const orientation = HandleModeChange();
 
   const [inputHeights, setInputHeights] = React.useState(
-    workOrderData?.description !== undefined
-      ? workOrderData?.description?.length
-      : 36,
+    workOrderData?.description?.length ?? 36,
   );
   const [customerInputHeights, setCustomerInputHeights] = React.useState(
-    customername !== undefined ? customername?.length : 36,
+    customername?.length ?? 36,
   );
-  const [addressinputHeights, setAddressInputHeights] = React.useState(
-    workOrderData?.address !== undefined ? workOrderData?.address?.length : 36,
+  const [addressInputHeights, setAddressInputHeights] = React.useState(
+    workOrderData?.address?.length ?? 36,
   );
   const [inputnameHeights, setInputnameHeights] = React.useState(
-    workOrderData?.name !== undefined ? workOrderData?.name?.length : 36,
+    workOrderData?.name?.length ?? 36,
   );
-
   const {
     handleTimePickerModal,
     timePickerStatus,
@@ -299,7 +296,6 @@ const CreateWorkOrderUi = ({route, navigation}) => {
           defaultDropDownValues.default_work_order_type,
         browse_type: workOrderData?.browse_type,
       };
-      console.log(createWorkOrderData, 'asdkfjsldkfjlsdj');
       const res = await createWorkOrderasync(createWorkOrderData, uuid, route);
       return res;
     } catch (error) {
@@ -335,7 +331,6 @@ const CreateWorkOrderUi = ({route, navigation}) => {
 
   const getSelectedFieldDate = () => {
     const rawValue = getAddFields?.[selectedAddFieldDate?.index]?.value;
-    console.log(rawValue, 'alkjdflksdjf');
     if (rawValue) {
       const parsedDate = new Date(rawValue);
       return isNaN(parsedDate) ? new Date() : parsedDate;
@@ -875,7 +870,6 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   };
 
   const ValidationsFun = async () => {
-    console.log(workOrderData, 'ValidationsFun', defaultDropDownValues);
     setSpinnerSave(true);
     let Errormsg = 0;
     if (!customername) {
@@ -1088,11 +1082,6 @@ const CreateWorkOrderUi = ({route, navigation}) => {
       } catch (error) {}
     };
     fetchData();
-    // return () => {
-    //   // This function is called when the component unmounts or re-renders
-    //   previousDate = new Date();
-    //   previousTime = moment(new Date()).toDate();
-    // };
   }, []);
 
   const convertToDateFormat = date => {
@@ -1215,10 +1204,6 @@ const CreateWorkOrderUi = ({route, navigation}) => {
 
   return (
     <SafeAreaView style={{flex: 1, backgroundColor: 'white'}}>
-      {console.log(
-        workOrderData.scheduled_time,
-        'workOrderData.scheduled_time',
-      )}
       <View style={CreateWoUiStyles.mainView}>
         <TouchableOpacity onPress={() => setVisible(true)}>
           <View style={CreateWoUiStyles.emailIcon}>
@@ -1439,7 +1424,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                           <View
                             style={CreateWoUiStyles.custdiscInputView(
                               validationErrors.address_Err,
-                              addressinputHeights,
+                              addressInputHeights,
                               orientation,
                             )}>
                             <View style={CreateWoUiStyles.textinputIcon}>
@@ -1450,7 +1435,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                       fontSize,
                                     ),
                                     {
-                                      height: addressinputHeights,
+                                      height: addressInputHeights,
                                       paddingTop: 10,
                                     },
                                     CreateWoUiStyles.textInput,
@@ -2440,7 +2425,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
         modalPropsIOS={{supportedOrientations: ['portrait', 'landscape']}}
         mode={Strings.TIME}
         is24Hour={false}
-        date={prevTime}
+        date={new Date(prevTime)}
         onConfirm={handleTimeConfirm}
         onCancel={() => handleTimePickerModal()}
       />
@@ -2470,7 +2455,6 @@ const CreateWorkOrderUi = ({route, navigation}) => {
         onConfirm={handleAddDateConfirm}
         onCancel={() => handleAddFieldDateModal()}
       />
-      {console.log(getSelectedFieldDate(), 'ajfpiwelklgnv')}
       <CreateContactModal
         handleModalContact={() => {
           setCreateContactModal(false);

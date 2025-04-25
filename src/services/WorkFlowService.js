@@ -733,6 +733,32 @@ export const workflowApiCall = async (
   }
 };
 
+
+export const WorkFlowlineAdd = async inpObj => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const res = await RNFetchBlob.config({
+      trusty: true,
+    })
+      .fetch(
+        APIMETHODS.POST,
+        Environment.ninePackUrl + '/workorder_workflow/updateLineNumberforWorkflow',
+        {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `Bearer ${token}`,
+        },
+        JSON.stringify(inpObj),
+      )
+      .then(resp => resp.json())
+      .then(resJson => {
+        return resJson;
+      });
+    return res;
+  } catch (error) {}
+};
+
+
 export const insertWorkflowData = (dataArray, steps) => {
   return new Promise((resolve, reject) => {
     let updatedWorkflows = []; // Initialize the updatedWorkflows array

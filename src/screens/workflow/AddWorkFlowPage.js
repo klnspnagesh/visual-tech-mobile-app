@@ -32,6 +32,7 @@ import {
   deleteWorkFlowAsync,
   insertWorkflowData,
   workflowApiCall,
+  WorkFlowlineAdd,
 } from '../../services/WorkFlowService';
 import {
   getUserFromStorageAsync,
@@ -88,8 +89,13 @@ import Environment from '../../config/Environment';
 import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 
 const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
-  const {workflows, setworkflows, setExpandedSteps, expandedSteps} =
-    useTabData();
+  const {
+    workflows,
+    setworkflows,
+    setExpandedSteps,
+    expandedSteps,
+    setWorkOrderList,
+  } = useTabData();
   const {fontSize, iconSize} = useFontSize();
   EslintIssues && iconSize;
   const {sono} = route?.params;
@@ -107,6 +113,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   const [previousSelecetedWorkflows, setPreviousSelecetedWorkflows] =
     React.useState([]);
   const [dummyState, setDummyState] = React.useState(false);
+  const [newdragarray, setnewdragarray] = React.useState([]);
 
   const [previousSelecetedWorkflows2, setPreviousSelecetedWorkflows2] =
     React.useState([]);
@@ -226,19 +233,20 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
           getChoiceResultBasedOnWOrderWorkflowId(work_order_workflow_id),
           getWorkflowEquipmentsOnWorkorderWorkflowId(work_order_workflow_id),
         ]);
-
         const isAttachContent =
           notesCount > 0 ||
           attachmentsCount > 0 ||
           contentNoteValue ||
           choiceResultValue ||
-          equipmentResultValue;
+          (equipmentResultValue && equipmentResultValue !== '0');
+
         return {
           label,
           work_order_workflow_id,
           note,
           workflow_id,
           isAttachContent,
+          equipmentResultValue,
         };
       }),
     );
@@ -346,7 +354,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     getSpecificWorkFlows();
   }, [getSpecificWorkFlows]);
 
-  const updateLineNumbers = (combined, updated) => {
+  const updateLineNumbers = async (combined, updated) => {
     combined.forEach(combinedItem => {
       const matchingItem = updated.find(
         updatedItem =>
@@ -357,6 +365,19 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
         matchingItem.line_number = combinedItem.line_number;
       }
     });
+
+    if (newdragarray.length > 0) {
+      const mappedlineArr = newdragarray.map((it, index) => ({
+        wo_workflow_id: it.work_order_workflow_id,
+        line_number: index + 1,
+      }));
+
+      const inplineObj = {
+        wo_workflow_id_and_line_number_array: mappedlineArr,
+      };
+
+      await WorkFlowlineAdd(inplineObj);
+    }
   };
 
   const PostWorkFlows = async () => {
@@ -481,7 +502,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             line_numbers: [],
           },
         };
-        console.log(request_body, 'aklsdjfweioru');
         for (const lines of filteredLines) {
           const lines_object = {
             work_order_workflow_id: lines.work_order_workflow_id,
@@ -529,7 +549,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               isConnected,
               transId,
             );
-            console.log(response, 'alkdsfjpiweutwelgh');
             if (response?.success === true) {
               try {
                 const result = await insertWorkflowData(
@@ -631,7 +650,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
         const requestUrl =
           Environment.ninePackUrl +
           '/workorder_workflow/addWorkflowSumamryUuid';
-
         for (const data of selOptions) {
           let request_body = {
             device_local_db_id: 2,
@@ -721,7 +739,8 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   const forEachRemoveWorkflows = React.useCallback(
     async (rec, uuidNo) => {
       try {
-        const {workflow_id, work_order_workflow_id} = rec || {};
+        const {workflow_id, work_order_workflow_id, equipmentResultValue} =
+          rec || {};
         if (!workflow_id || !work_order_workflow_id) {
           return;
         }
@@ -746,7 +765,11 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
           deleteWorkOrderStepsBasedOnWorkOrderWorkflowId(
             work_order_workflow_id,
           ),
-          deleteWorkorderWorkflowBasedOnId(work_order_workflow_id),
+          deleteWorkorderWorkflowBasedOnId(
+            work_order_workflow_id,
+            equipmentResultValue,
+            setWorkOrderList,
+          ),
 
           deleteWorkorderWorkflowBasedOnIdTag(work_order_workflow_id),
         ]).catch(_error => {});
@@ -1174,6 +1197,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     );
     setselectedWorkFlow(newSelectedWorkflows);
     combinedWorkflowsRef.current = updatedData;
+    setnewdragarray(updatedData);
 
     dragOccurredRef.current = true;
     setDummyState(prev => !prev);

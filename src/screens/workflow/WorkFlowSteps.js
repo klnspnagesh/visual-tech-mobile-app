@@ -14,6 +14,7 @@ import {
   Button,
   Keyboard,
   useColorScheme,
+  Pressable,
 } from 'react-native';
 import {useIsFocused} from '@react-navigation/native';
 import {WorkFlowStyles} from './WorkFlowStyles';
@@ -47,6 +48,7 @@ import {
   notesTagsTypes,
   PDFCOMVIEW,
   inputErrors,
+  ADDEQUIPMENT,
 } from '../../utils/constants';
 import {OriginalandCompressedModal} from '../workorder/modals/wolistimagemodal/OriginalandCompressedModal';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
@@ -59,7 +61,11 @@ import {SubNavigation} from '../../navigation/SubNavigation';
 import {WorkflowLatestStyles} from './WorkflowLatestStyles';
 import RNFS from 'react-native-fs';
 import db from '../../sqlDatabase/SqliteMainDb';
-import {UpdateWorkorderstep} from '../../services/WorkFlowService';
+import {
+  insertWorkflowData,
+  UpdateWorkorderstep,
+  workflowApiCall,
+} from '../../services/WorkFlowService';
 import {Video} from 'react-native-compressor';
 import FileViewer from 'react-native-file-viewer';
 import useIsConnected from '../../components/atoms/useIsConnected';
@@ -117,6 +123,18 @@ import REDADDPENCIL from '../../assets/Images/red-add-pencil.png';
 import REDEDITPENCIL from '../../assets/Images/EditIcon.png';
 import {checkWorkOrderAttachmentExists} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 import {HandleModeChange} from '../../utils/OrientationChange';
+import YesOrNoModal from './WorkFlowModals/YesOrNoModal';
+import generateUuid from '../../services/generateUuid';
+import {
+  getTransactionIdFun,
+  insertTransactionFun,
+} from '../../sqlDatabase/LocalDbComponents/CommonTransaction';
+import {woFlowResponse} from '../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
+import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
+import {
+  addTransactionInUUID,
+  UpdateTransactionIdInUUID,
+} from '../../services/uuidOperations';
 
 let debounceTimer;
 
@@ -136,8 +154,8 @@ const WorkFlowSteps = ({
   forwardworkflowfun,
   areAllCompeted,
   updateSoftCheck,
+  equipmentUpdate,
 }) => {
-  console.log(item.content_note, 'afdfvhbrjnryjn');
   const [startTimeModalIsVisible, setStartTimeModalIsVisible] =
     React.useState(false);
   const [endTimeModalIsVisible, setEndTimeModalIsVisible] =
@@ -149,6 +167,10 @@ const WorkFlowSteps = ({
   const [isNoteModalVisible, setNoteModalVisible] = React.useState(false);
   const [seperateTimeModalIsVisible, setSeperateTimeModalIsVisible] =
     React.useState(false);
+  const [showYesModal, setShowYesModal] = useState(false);
+  const [wfAddYesNoLoading, setwfAddYesNoLoading] = useState(false);
+
+  const {setworkflows, workflows} = useTabData();
   const [selectedSepTime, setSelectedSepTime] = React.useState(new Date());
   const [selectedStartTime, setSelectedStartTime] = React.useState(new Date());
   const [selectedEndTime, setSelectedEndTime] = React.useState(new Date());
@@ -172,7 +194,6 @@ const WorkFlowSteps = ({
       ? item?.content_note
       : '',
   );
-  console.log(localDateAndTime, 'localDateAndTimelocalDateAndTime');
   const [selectedDay, setSelectedDay] = useState(
     (item?.numeric_type === 'Date/Time' || item?.numeric_type === 'Date') &&
       item?.numeric_unit === 'Day of the week selection' &&
@@ -248,6 +269,8 @@ const WorkFlowSteps = ({
   const [addedEquipment, setaddedEquipment] = React.useState(
     itemEquipmets !== undefined ? itemEquipmets[0] : {},
   );
+  const [progress, setProgress] = React.useState(0);
+  const [selectedYesNoResponse, setSelectedYesNoResponse] = useState(null);
   const [noteState, setNoteState] = React.useState(false);
   const [contentState, setContentState] = React.useState(
     item?.attachment_list?.length > 0 ? true : false,
@@ -985,9 +1008,7 @@ const WorkFlowSteps = ({
     }
   }
 
-  const setChooseYear = selectedYear => {
-    console.log(selectedYear, 'adfjlksdjflksd');
-  };
+  const setChooseYear = selectedYear => {};
   const frameWhereCondition = async conditions => {
     const keys = Object.keys(conditions);
 
@@ -1601,6 +1622,181 @@ const WorkFlowSteps = ({
       return 'Enter Value';
     }
   }
+  const getWorkflowById = workflow_id => {
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          'SELECT * FROM work_flows WHERE workflow_id = ?',
+          [workflow_id],
+          (txSelect, results) => {
+            if (results.rows.length > 0) {
+              resolve(results.rows.item(0));
+            } else {
+              resolve(null);
+            }
+          },
+          (txError, error) => {
+            reject(error);
+          },
+        );
+      });
+    });
+  };
+
+  const processWorkflowRecords = (workflowRecords, workflows) => {
+    const uniqueRecords = workflowRecords.filter(
+      record =>
+        !workflows.some(
+          workflow => workflow.workflow_id === record.workflow_id,
+        ),
+    );
+
+    if (uniqueRecords.length === 0) {
+      return;
+    }
+
+    uniqueRecords.forEach(record => {});
+
+    return uniqueRecords;
+  };
+
+  const insertWorkFlowForYes = async choiceId => {
+    try {
+      let workFlowsString = await getResponseWorkflow(choiceId);
+
+      const workflowIds = workFlowsString
+        ? workFlowsString[0].response_workflow_id
+            .split(',')
+            .map(id => id.trim())
+            .filter(id => id)
+        : '';
+
+      const workflowRecords = await Promise.all(
+        workflowIds.map(id => getWorkflowById(id)),
+      );
+      const wfFilterRecords = processWorkflowRecords(
+        workflowRecords,
+        workflows,
+      );
+
+      setwfAddYesNoLoading(true);
+
+      let request_body = {
+        device_local_db_id: 2,
+        device_id: 12,
+        action: 'post',
+        uuid: await generateUuid(),
+        reference_type: notesTagsTypes.work_order_work_flow,
+        data: {
+          workorder_id: sono,
+          workflows: [],
+          line_numbers: [],
+        },
+      };
+
+      wfFilterRecords.forEach(workflow => {
+        request_body.data.workflows.push({
+          workflow_id: workflow.workflow_id,
+          label: workflow.workflow_name || '',
+          note: workflow.note,
+          line_number: workflow.line_number,
+        });
+      });
+
+      const transId = await getTransactionIdFun(request_body?.uuid);
+
+      if (isConnected) {
+        const response = await workflowApiCall(
+          request_body,
+          request_body?.uuid,
+          isConnected,
+          transId,
+        );
+
+        if (response?.success === true) {
+          const result = await insertWorkflowData(
+            response?.workflow?.workflowData,
+            response?.workflow?.workflowData,
+          );
+
+          setworkflows(prev => {
+            const lastLineNumber =
+              prev.length > 0
+                ? Math.max(...prev.map(wf => wf?.line_number || 0))
+                : 0;
+
+            const updatedNewWorkflows = result?.updatedWorkflows?.map(
+              (wf, index) => ({
+                ...wf,
+                line_number: lastLineNumber + index + 1,
+              }),
+            );
+
+            return [...prev, ...updatedNewWorkflows];
+          });
+
+          setwfAddYesNoLoading(false);
+          return result;
+        }
+      } else {
+        const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+        const result = await addWorkflowSummaryFromUuid(
+          request_body,
+          {id: techcode, sponsor: loggedInSponsor},
+          sono,
+          selOptions,
+        );
+
+        await Promise.all(
+          result?.workflowData.map(async workflowData => {
+            try {
+              const addedWorkflow = await woFlowResponse(
+                sono,
+                workflowData?.work_order_workflow_id,
+              );
+              if (addedWorkflow?.length > 0) {
+                updatedWorkflows.push(addedWorkflow[0]);
+              }
+            } catch (err) {
+              console.error('Offline workflow error:', err);
+            }
+          }),
+        );
+
+        setwfAddYesNoLoading(false);
+        return result;
+      }
+    } catch (err) {
+      setwfAddYesNoLoading(false);
+      throw err;
+    }
+  };
+
+  const getResponseWorkflow = async workflow_step_choice_id => {
+    return new Promise((resolve, reject) => {
+      try {
+        db.transaction(tx => {
+          tx.executeSql(
+            'SELECT response_workflow_id FROM workflow_step_choice WHERE workflow_step_choice_id = ?',
+            [workflow_step_choice_id],
+            (txSelect, results) => {
+              const data = [];
+              for (let i = 0; i < results.rows.length; i++) {
+                data.push(results.rows.item(i));
+              }
+
+              resolve(data);
+            },
+            (txError, error) => {
+              reject(error);
+            },
+          );
+        });
+      } catch (err) {
+        reject(err);
+      }
+    });
+  };
 
   const selectedStartTimeFun = date => {
     const formattedTime = moment(date).format('hh:mm A');
@@ -2277,6 +2473,26 @@ const WorkFlowSteps = ({
           });
         }),
       ]);
+      const equipmentData = await new Promise((resolve, reject) => {
+        db.transaction(tx => {
+          tx.executeSql(
+            `SELECT e.*
+             FROM work_order_workflow wow
+             INNER JOIN equipment e ON wow.equipment_id = e.equipment_id
+             WHERE wow.work_order_workflow_id = ? 
+             LIMIT 1`,
+            [workorder_workflow_id],
+            (_, result) => {
+              if (result.rows.length > 0) {
+                resolve(result.rows.item(0));
+              } else {
+                resolve(null);
+              }
+            },
+            error => reject(error),
+          );
+        });
+      });
 
       let stepp = workflowSteps.find(item => item.workflow_step_id === step);
       let master_form = stepp['master_form'];
@@ -2350,16 +2566,20 @@ const WorkFlowSteps = ({
             case 'sponsor':
               fieldValue = sponsorData?.[field.field_name] ?? null;
               break;
+            case 'equipment':
+              fieldValue = equipmentData?.[field.field_name] ?? null;
+              break;
             case 'workflow':
               let masterFieldName = '';
-              if (
-                ['Yes', 'No', 'Selections Only'].includes(field.step_type_field)
-              ) {
-                masterFieldName = field.field_name;
-              } else {
-                masterFieldName = field.name;
-              }
-
+              // if (
+              //   ['Yes', 'No', 'Selections Only'].includes(field.step_type_field)
+              // )
+              // {
+              //   masterFieldName = field.field_name;
+              // } else {
+              //   masterFieldName = field.name;
+              // }
+              masterFieldName = field.name;
               const matchedStep = workflowSteps.find(step => {
                 let masterformArr = [];
                 try {
@@ -2426,7 +2646,10 @@ const WorkFlowSteps = ({
                   // }
                   if (woStep && choices) {
                     if (['Yes', 'No'].includes(field.step_type_field)) {
-                      if (choices) {
+                      if (
+                        choices &&
+                        field.step_type_field === choices.response
+                      ) {
                         fieldValue = 'Checked';
                       } else {
                         fieldValue = '';
@@ -3456,11 +3679,6 @@ const WorkFlowSteps = ({
                       }}>
                       <TouchableOpacity
                         onPress={() => {
-                          console.log(
-                            item.content_note,
-                            'akjfsdjfksdjf',
-                            localDateAndTime,
-                          );
                           setStartTimeModalIsVisible(true);
                         }}>
                         <View
@@ -5158,6 +5376,8 @@ const WorkFlowSteps = ({
                       onPress={async () => {
                         const uuidNo = await generateUuidGlobal();
                         handleRadioButtonPress(obj?.choice_id, uuidNo);
+                        insertWorkFlowForYes(obj.choice_id);
+                        setShowYesModal(true);
                       }}
                       borderWidth={1}
                       buttonInnerColor={Colors.black3}
@@ -5448,7 +5668,13 @@ const WorkFlowSteps = ({
                     key={i}
                     onPress={async () => {
                       const uuidNo = await generateUuidGlobal();
+
                       handleRadioYesNoButtonPress(obj.choice_id, uuidNo);
+
+                      setSelectedYesNoResponse(obj.response);
+
+                      insertWorkFlowForYes(obj.choice_id);
+                      setShowYesModal(true);
                     }}>
                     <View style={WorkFlowStyles.yesRadiobtn(orientation)}>
                       <RadioButton labelVertical={true} key={i}>
@@ -5461,6 +5687,11 @@ const WorkFlowSteps = ({
                           onPress={async () => {
                             const uuidNo = await generateUuidGlobal();
                             handleRadioYesNoButtonPress(obj.choice_id, uuidNo);
+
+                            setSelectedYesNoResponse(obj.response);
+
+                            insertWorkFlowForYes(obj.choice_id);
+                            setShowYesModal(true);
                           }}
                           borderWidth={1}
                           buttonInnerColor={Colors.black3}
@@ -5482,30 +5713,14 @@ const WorkFlowSteps = ({
                           labelWrapStyle={{}}
                           label="testing"
                         />
-
-                        {obj.response === 'Yes' ? (
-                          orientation === Varaitions.LANDSCAPE ? (
-                            <Text style={WorkFlowStyles.onelineText(fontSize)}>
-                              {' '}
-                              Yes
-                            </Text>
-                          ) : (
-                            <View style={WorkFlowStyles.selectedView}>
-                              <Text
-                                style={WorkFlowStyles.yesSelected(fontSize)}>
-                                Yes
-                              </Text>
-                            </View>
-                          )
-                        ) : orientation === Varaitions.LANDSCAPE ? (
+                        {orientation === Varaitions.LANDSCAPE ? (
                           <Text style={WorkFlowStyles.onelineText(fontSize)}>
-                            {' '}
-                            No
+                            {obj.response}
                           </Text>
                         ) : (
                           <View style={WorkFlowStyles.selectedView}>
                             <Text style={WorkFlowStyles.yesSelected(fontSize)}>
-                              No
+                              {obj.response}
                             </Text>
                           </View>
                         )}
@@ -5732,7 +5947,7 @@ const WorkFlowSteps = ({
                   </View>
 
                   <TouchableOpacity
-                    onPress={() => handleCheckbox(item)}
+                    onPress={() => handleCheckbox(item, it)}
                     // disabled={
                     //   checkStepRules({item: item, isConnected: isConnected}) ===
                     //   true
@@ -5866,11 +6081,27 @@ const WorkFlowSteps = ({
               )}
             </ScrollView>
             <View style={WorkFlowStyles.scanView}>
-              {addedEquipment?.equipment_id ? (
-                <View style={WorkFlowStyles.addedEquip}>
-                  <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>
-                    Added Equipment
-                  </Text>
+              <Text
+                style={[
+                  WorkflowLatestStyles.instructionStyle(fontSize),
+                  {marginBottom: 10},
+                ]}>
+                Content :
+              </Text>
+              {it?.Equipments.length > 0 ? (
+                <View style={WorkFlowStyles.addedEquipCard}>
+                  {it?.Equipments?.map((item, eindex) => (
+                    <EquipmentCard
+                      key={eindex}
+                      item={item}
+                      index={eindex}
+                      navigation={navigation}
+                      route={route}
+                      equipmentUpdate={equipmentUpdate}
+                      referencetype={'workflows'}
+                      work_order_workflow_id={it?.work_order_workflow_id}
+                    />
+                  ))}
                 </View>
               ) : (
                 <View style={{marginBottom: 10}}>
@@ -5882,7 +6113,7 @@ const WorkFlowSteps = ({
                     <TouchableOpacity
                       onPress={() =>
                         SubNavigation({
-                          to: CREATEEQUIPMENT,
+                          to: ADDEQUIPMENT,
                           navigation: navigation,
                           params: {
                             sono: route.params.sono,
@@ -5891,6 +6122,9 @@ const WorkFlowSteps = ({
                             customerName: route.params.customerName,
                             work_order_workflow_id: item.work_order_workflow_id,
                             workorder_step_id: item.workorder_step_id,
+                            pageName: 'workflows',
+                            interfacenumber: route.params.interfacenumber,
+                            customerDesc: route.params.customerDesc,
                             type: 'Add',
                             refreshnewEquipment: refreshnewEquipment,
                           },
@@ -5907,7 +6141,7 @@ const WorkFlowSteps = ({
                         </Text>
                       </View>
                     </TouchableOpacity>
-                    <TouchableOpacity
+                    {/* <TouchableOpacity
                     // onPress={() => {
                     //   recognizeFromCamera(item);
                     // }}
@@ -5922,7 +6156,7 @@ const WorkFlowSteps = ({
                           Scan Data Plate
                         </Text>
                       </View>
-                    </TouchableOpacity>
+                    </TouchableOpacity> */}
                   </View>
                 </View>
               )}
@@ -6207,7 +6441,8 @@ const WorkFlowSteps = ({
                           style={WorkflowLatestStyles.nameTextView(
                             orientation,
                           )}>
-                          <Text style={WorkflowLatestStyles.StepName(fontSize)}>
+                          <Text
+                            style={WorkflowLatestStyles.StepImgName(fontSize)}>
                             {item.name}
                             {item?.step_required && (
                               <Text style={WorkFlowStyles.required(fontSize)}>
@@ -6509,6 +6744,12 @@ const WorkFlowSteps = ({
           cameraFlip={videoSwitch}
         />
       )}
+      <YesOrNoModal
+        visible={showYesModal}
+        onClose={() => setShowYesModal(false)}
+        selectedResponse={selectedYesNoResponse}
+        yesNoLoader={wfAddYesNoLoading}
+      />
 
       <DateTimePickerModal
         isVisible={startTimeModalIsVisible}

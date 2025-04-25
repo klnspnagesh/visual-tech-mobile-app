@@ -346,7 +346,7 @@ const Login = ({navigation, EsLintIssues}) => {
                       setPassword(text);
                       setisvalid(false);
                     }}
-                    imageurl={require('../../assets/Images/lock1.png')}
+                    imageurl={require('../../assets/Images/lock_main.png')}
                     secureText={pwdEye}
                     pwdIcon={pwdEye === false ? Strings.EYE : Strings.EYE_OFF}
                     pwdSize={20}

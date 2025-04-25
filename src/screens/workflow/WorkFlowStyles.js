@@ -63,6 +63,9 @@ export const WorkFlowStyles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
   },
   addedEquip: {height: 30},
+  addedEquipCard: {
+    minHeight: (WINDOWHEIGHT * 10) / 100,
+  },
   collapseHeaderView: {},
   collapseHeaderIconTxtView: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -144,13 +147,14 @@ export const WorkFlowStyles = StyleSheet.create({
   descTagTxt: fontSize => ({
     color: Colors.white,
     fontSize: increaseFontSize(FontsValues.VERYSMALL, fontSize),
-    marginTop: 4,
+    textAlign: 'center',
+    // marginTop: 4,
     marginLeft: 3,
   }),
   tagImg: iconSize => ({
     height: increaseIconSize(13, iconSize),
     width: increaseIconSize(13, iconSize),
-    marginTop: 4,
+    marginTop: 2,
     marginLeft: 4,
   }),
   titlemainView: {
@@ -677,6 +681,6 @@ export const WorkFlowStyles = StyleSheet.create({
     backgroundColor: Colors.bgColor,
     borderRadius: 4,
     width:
-      orientation === Varaitions.LANDSCAPE ? (WINDOWWIDTH * 70) / 100 : '98%',
+      orientation === Varaitions.LANDSCAPE ? (WINDOWWIDTH * 50) / 100 : '98%',
   }),
 });

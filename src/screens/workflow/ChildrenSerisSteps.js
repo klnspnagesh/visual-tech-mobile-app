@@ -46,6 +46,7 @@ import {
   mappingsMeasurement,
   notesTagsTypes,
   WINDOWHEIGHT,
+  ADDEQUIPMENT,
   inputErrors,
 } from '../../utils/constants';
 import {OriginalandCompressedModal} from '../workorder/modals/wolistimagemodal/OriginalandCompressedModal';
@@ -112,6 +113,7 @@ import AttachmentDeleteModal from '../workorder/modals/wolistimagemodal/Attachme
 import {checkWorkOrderAttachmentExists} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import {WorkFlowStyles} from './WorkFlowStyles';
+import EquipmentCard from '../equipment/components/EquipmentCard';
 
 const USER_ICON = require('../../assets/Images/image_add_overlay.png');
 const GALLERY = require('../../assets/Images/gallery.png');
@@ -138,6 +140,7 @@ const ChildrenSerisSteps = ({
   EsLintIssues,
   forwardworkflowfun,
   backwardworkflowfun,
+  equipmentUpdate
 }) => {
   const [startTimeModalIsVisible, setStartTimeModalIsVisible] =
     React.useState(false);
@@ -4308,8 +4311,18 @@ const ChildrenSerisSteps = ({
                           labelWrapStyle={{}}
                           label="testing"
                         />
-
-                        {obj.response === 'Yes' ? (
+                        {orientation === Varaitions.LANDSCAPE ? (
+                          <Text style={WorkFlowStyles.onelineText(fontSize)}>
+                            {obj.response}
+                          </Text>
+                        ) : (
+                          <View style={WorkFlowStyles.selectedView}>
+                            <Text style={WorkFlowStyles.yesSelected(fontSize)}>
+                              {obj.response}
+                            </Text>
+                          </View>
+                        )}
+                        {/* {obj.response === 'Yes' ? (
                           orientation === Varaitions.LANDSCAPE ? (
                             <Text
                               style={ChildrenworkflowStyles.onelineText(
@@ -4345,7 +4358,7 @@ const ChildrenSerisSteps = ({
                               No
                             </Text>
                           </View>
-                        )}
+                        )} */}
                       </RadioButton>
                     </View>
                   </TouchableOpacity>
@@ -4581,7 +4594,7 @@ const ChildrenSerisSteps = ({
                   )} */}
 
                   <TouchableOpacity
-                    onPress={() => handleCheckbox(item)}
+                    onPress={() => handleCheckbox(item, it)}
                     activeOpacity={0.8}>
                     <View style={ChildrenworkflowStyles.checkmarkView}>
                       {item?.step_complete === 1 ? (
@@ -4620,25 +4633,31 @@ const ChildrenSerisSteps = ({
             </View>
 
             <View style={ChildrenworkflowStyles.scanView}>
-              {addedEquipment?.equipment_id ? (
-                <View style={ChildrenworkflowStyles.addedEquip}>
-                  <Text
-                    style={ChildSerisStepsStyles.instructionStyle(fontSize)}>
-                    Added Equipment
-                  </Text>
+              <Text style={[ChildSerisStepsStyles.instructionStyle(fontSize)]}>
+                Content :
+              </Text>
+              {it?.Equipments.length > 0 ? (
+                <View style={ChildrenworkflowStyles.addedEquipCard}>
+                  {it?.Equipments?.map((item, eindex) => (
+                    <EquipmentCard
+                      key={eindex}
+                      item={item}
+                      index={eindex}
+                      navigation={navigation}
+                      route={route}
+                      equipmentUpdate={equipmentUpdate}
+                      referencetype={'workflows'}
+                      work_order_workflow_id={it?.work_order_workflow_id}
+                    />
+                  ))}
                 </View>
               ) : (
                 <View>
-                  <Text
-                    style={ChildSerisStepsStyles.instructionStyle(fontSize)}>
-                    Content :
-                  </Text>
-
                   <View style={ChildrenworkflowStyles.reconizeFromCamView}>
                     <TouchableOpacity
                       onPress={() =>
                         SubNavigation({
-                          to: CREATEEQUIPMENT,
+                          to: ADDEQUIPMENT,
                           navigation: navigation,
                           params: {
                             sono: route.params.sono,
@@ -4647,7 +4666,11 @@ const ChildrenSerisSteps = ({
                             customerName: route.params.customerName,
                             work_order_workflow_id: item.work_order_workflow_id,
                             workorder_step_id: item.workorder_step_id,
+                            pageName: 'workflows',
+                            interfacenumber: route.params.interfacenumber,
+                            customerDesc: route.params.customerDesc,
                             type: 'Add',
+                            interfacenumber: route?.params?.interfacenumber,
                             refreshnewEquipment: refreshnewEquipment,
                           },
                         })

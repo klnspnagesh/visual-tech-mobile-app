@@ -147,7 +147,7 @@ const EquipDynamicHeader = ({
         customerName: params?.customerName
           ? params?.customerName
           : params?.custName,
-        work_order_workflow_id: 0,
+        work_order_workflow_id: params?.work_order_workflow_id || 0,
         workorder_step_id: 0,
         equipObj: route?.params?.equipObj,
         pageName: params?.pageName,
@@ -233,68 +233,62 @@ const EquipDynamicHeader = ({
   };
 
   const handleBackButton = () => {
-    const params = route?.route ? route?.route?.params : route?.params;
-    if (params?.pageName) {
-      if (params?.pageName === 'workorder') {
-        saveFlagForTabRender(true);
-        // EventRegister.emit('SHOW_EQUIP_DETAILS',true);
+    const params = route?.route?.params || route?.params;
+    const pageName = params?.pageName;
+  
+    if (!pageName) {
+      navigation.goBack();
+      return;
+    }
+  
+    const nestedParams = route?.params?.route?.params || {};
+    const custItem = route?.params?.custItem;
+  
+    switch (pageName) {
+      case 'workorder':
+        if (Object.keys(nestedParams).length > 0) {
+          SubNavigation({
+            to: TOP_TABS_NAVIGATION,
+            screen: Strings.DETAILS,
+            params: {
+              ...nestedParams,
+              woObject: custItem,
+            },
+            navigation,
+          });
+        } else {
+          navigation.goBack();
+        }
+        break;
+  
+      case 'workflows':
         SubNavigation({
           to: TOP_TABS_NAVIGATION,
-          screen: Strings.DETAILS,
           params: {
-            sono: route?.params?.route?.params?.sono,
-            interfacenumber: route?.params?.route?.params?.interfacenumber,
-            custNo: route?.params?.route?.params?.custNo,
-            customerName: route?.params?.route?.params?.customerName,
-            customerDesc: route?.params?.route?.params?.customerDesc,
-            jobStatus: route?.params?.route?.params?.jobStatus,
-            woObject: route?.params?.custItem,
-          },
-          navigation: navigation,
-        });
-      } else if (route?.params?.pageName === 'workflows') {
-        saveFlagForTabRender(true);
-        SubNavigation({
-          to: TOP_TABS_NAVIGATION,
-          params: {
-            sono: route?.params?.route?.params?.sono,
-            interfacenumber: route?.params?.route?.params?.interfacenumber,
-            custNo: route?.params?.route?.params?.custNo,
-            customerName: route?.params?.route?.params?.customerName,
-            customerDesc: route?.params?.route?.params?.customerDesc,
-            jobStatus: route?.params?.route?.params?.jobStatus,
+            ...nestedParams,
             screen: WORK_FLOW,
           },
-          navigation: navigation,
+          navigation,
         });
-        // EventRegister.emit('SHOW_EQUIP_DETAILS',true);
-      } else if (params?.pageName === 'Customer') {
+        break;
+  
+      case 'Customer':
         navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
           screen: Strings.TITLECUSTEQUIPMENTS,
-
           custItem: getCustItem(params, route),
-          wonum: params?.route?.wonum
-            ? params?.route?.wonum
-            : route?.params?.route?.params?.sono,
-          status: params?.route?.status
-            ? params?.route?.status
-            : route?.params?.route?.params?.jobStatus,
-          interfacenumber: params?.route?.interfacenumber
-            ? params?.route?.interfacenumber
-            : route?.params?.route?.params?.interfacenumber,
-          custName: params?.route?.custName
-            ? params?.route?.custName
-            : route?.params?.route?.params?.customerName,
+          wonum: params?.route?.wonum || nestedParams?.sono,
+          status: params?.route?.status || nestedParams?.jobStatus,
+          interfacenumber: params?.route?.interfacenumber || nestedParams?.interfacenumber,
+          custName: params?.route?.custName || nestedParams?.customerName,
           pageName: 'Customer',
         });
-      } else {
+        break;
+  
+      default:
         navigation.goBack();
-      }
-    } else {
-      navigation.goBack();
     }
   };
-
+  
   const handleAttachModal = () => {
     setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
   };

@@ -54,7 +54,14 @@ const WorkFlowAttachments = ({
   };
 
   const handleImageIndex = activeIndex => {
-    setImageindex(activeIndex);
+    if (media[activeIndex]?.file_type?.includes('application')) {
+      setImageModalVisible(false);
+      showPdfFun(media[activeIndex]);
+    } else {
+      setImageindex(activeIndex);
+      SetWoImage(media[activeIndex]);
+      setimagedata(media);
+    }
   };
 
   React.useEffect(() => {
@@ -83,7 +90,7 @@ const WorkFlowAttachments = ({
   return (
     <View>
       <View style={styles.mainView}>
-        {imagedata?.slice(0, 6).map(it =>
+        {imagedata?.slice(0, 6).map((it, index) =>
           it?.thumbnail?.includes('application/') ? (
             <View>
               {it?.thumbnail?.includes('application/pdf') && (
@@ -126,7 +133,7 @@ const WorkFlowAttachments = ({
               {it?.thumbnail?.includes('video/') ? (
                 <TouchableOpacity
                   key={it.ID}
-                  onPress={() => NavigateToImage(it)}
+                  onPress={() => NavigateToImage(it, index)}
                   onLongPress={() => HandleAttachmentDeleteModal(it)}>
                   <Image
                     source={require('../../assets/Images/videoimage.png')}
@@ -158,7 +165,7 @@ const WorkFlowAttachments = ({
                   ) : (
                     <TouchableOpacity
                       key={it.ID}
-                      onPress={() => NavigateToImage(it)}
+                      onPress={() => NavigateToImage(it, index)}
                       onLongPress={() => HandleAttachmentDeleteModal(it)}>
                       <Image
                         source={
@@ -208,7 +215,7 @@ const WorkFlowAttachments = ({
           <View style={Workorderstyles.expandimagetagView}>
             {chunkArray(imagedata?.slice(6), 6).map((chunk, rowIndex) => (
               <View key={rowIndex} style={Workorderstyles.secondimgExpanded}>
-                {chunk.map(it =>
+                {chunk.map((it, index) =>
                   it?.thumbnail?.includes('application/') ? (
                     <View>
                       {it?.thumbnail?.includes('application/pdf') && (
@@ -250,7 +257,7 @@ const WorkFlowAttachments = ({
                       {it?.thumbnail?.includes('video/') ? (
                         <TouchableOpacity
                           key={it.ID}
-                          onPress={() => NavigateToImage(it)}
+                          onPress={() => NavigateToImage(it, index)}
                           onLongPress={() => HandleAttachmentDeleteModal(it)}>
                           <Image
                             source={require('../../assets/Images/videoimage.png')}
@@ -274,7 +281,7 @@ const WorkFlowAttachments = ({
                           ) : (
                             <TouchableOpacity
                               key={it.ID}
-                              onPress={() => NavigateToImage(it)}
+                              onPress={() => NavigateToImage(it, index)}
                               onLongPress={() =>
                                 HandleAttachmentDeleteModal(it)
                               }>
