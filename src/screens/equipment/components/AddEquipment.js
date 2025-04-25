@@ -25,6 +25,7 @@ const AddEquipment = ({route, navigation}) => {
   const {sono} = route?.params;
   const {fontSize, iconSize} = useFontSize();
   const [equipList, setEquipList] = React.useState([]);
+  const [globalProcessing, setGlobalProcessing] = React.useState(false); // Shared processing state
   let orientation = HandleModeChange();
 
   const uiBackHandler = () => {
@@ -101,7 +102,8 @@ const AddEquipment = ({route, navigation}) => {
         equipObj: item,
         type: 'Add',
         refreshnewEquipment: refreshnewEquipment,
-        screen: 'Duplicate_Equipment',
+        screen:'Duplicate_Equipment',
+        pageName: route?.params?.pageName,
       },
     });
   };
@@ -115,6 +117,8 @@ const AddEquipment = ({route, navigation}) => {
       woWfId={route?.params?.work_order_workflow_id}
       navigation={navigation}
       sono={route?.params?.sono}
+      globalProcessing={globalProcessing}
+      setGlobalProcessing={setGlobalProcessing} 
     />
   );
 

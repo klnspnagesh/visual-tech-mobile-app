@@ -48,6 +48,7 @@ import {
   notesTagsTypes,
   PDFCOMVIEW,
   inputErrors,
+  ADDEQUIPMENT,
 } from '../../utils/constants';
 import {OriginalandCompressedModal} from '../workorder/modals/wolistimagemodal/OriginalandCompressedModal';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
@@ -153,6 +154,7 @@ const WorkFlowSteps = ({
   forwardworkflowfun,
   areAllCompeted,
   updateSoftCheck,
+  equipmentUpdate
 }) => {
   console.log(item.content_note, 'afdfvhbrjnryjn');
   const [startTimeModalIsVisible, setStartTimeModalIsVisible] =
@@ -5954,7 +5956,7 @@ const WorkFlowSteps = ({
                   </View>
 
                   <TouchableOpacity
-                    onPress={() => handleCheckbox(item)}
+                    onPress={() => handleCheckbox(item, it)}
                     // disabled={
                     //   checkStepRules({item: item, isConnected: isConnected}) ===
                     //   true
@@ -5963,7 +5965,7 @@ const WorkFlowSteps = ({
                     // }
                     activeOpacity={0.8}>
                     <View style={WorkFlowStyles.checkmarkView}>
-                      {item?.step_complete === 1 ? (
+                      {item?.step_complete === 1  ? (
                         <Icon
                           name={IconNames.CHECKMARK}
                           size={increaseIconSize(IconSizes.SMALL, iconSize)}
@@ -6088,11 +6090,27 @@ const WorkFlowSteps = ({
               )}
             </ScrollView>
             <View style={WorkFlowStyles.scanView}>
-              {addedEquipment?.equipment_id ? (
-                <View style={WorkFlowStyles.addedEquip}>
-                  <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>
-                    Added Equipment
-                  </Text>
+              <Text
+                style={[
+                  WorkflowLatestStyles.instructionStyle(fontSize),
+                  {marginBottom: 10},
+                ]}>
+                Content :
+              </Text>
+              {it?.Equipments.length > 0 ? (
+                <View style={WorkFlowStyles.addedEquipCard}>
+                  {it?.Equipments?.map((item, eindex) => (
+                    <EquipmentCard
+                      key={eindex}
+                      item={item}
+                      index={eindex}
+                      navigation={navigation}
+                      route={route}
+                      equipmentUpdate={equipmentUpdate}
+                      referencetype={'workflows'}
+                      work_order_workflow_id={it?.work_order_workflow_id}
+                    />
+                  ))}
                 </View>
               ) : (
                 <View style={{marginBottom: 10}}>
@@ -6104,17 +6122,19 @@ const WorkFlowSteps = ({
                     <TouchableOpacity
                       onPress={() =>
                         SubNavigation({
-                          to: CREATEEQUIPMENT,
+                          to: ADDEQUIPMENT,
                           navigation: navigation,
                           params: {
                             sono: route.params.sono,
                             jobStatus: route.params.jobStatus,
                             custNo: route.params.custNo,
                             customerName: route.params.customerName,
-                            work_order_workflow_id: item.work_order_workflow_id,
+                             work_order_workflow_id: item.work_order_workflow_id,
                             workorder_step_id: item.workorder_step_id,
+                            pageName: 'workflows',
+                            interfacenumber: route.params.interfacenumber,
+                            customerDesc: route.params.customerDesc,
                             type: 'Add',
-                            interfacenumber: route?.params?.interfacenumber,
                             refreshnewEquipment: refreshnewEquipment,
                           },
                         })
@@ -6130,7 +6150,7 @@ const WorkFlowSteps = ({
                         </Text>
                       </View>
                     </TouchableOpacity>
-                    <TouchableOpacity
+                    {/* <TouchableOpacity
                     // onPress={() => {
                     //   recognizeFromCamera(item);
                     // }}
@@ -6145,7 +6165,7 @@ const WorkFlowSteps = ({
                           Scan Data Plate
                         </Text>
                       </View>
-                    </TouchableOpacity>
+                    </TouchableOpacity> */}
                   </View>
                 </View>
               )}

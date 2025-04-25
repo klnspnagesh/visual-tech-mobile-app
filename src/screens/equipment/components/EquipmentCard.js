@@ -54,7 +54,9 @@ const EquipmentCard = ({
   pageName,
   equipmentUpdate,
   referencetype,
+ work_order_workflow_id
 }) => {
+  const workorderworkflowid = work_order_workflow_id || mBoardProps?.work_order_workflow_id
   const {fontSize, iconSize} = useFontSize();
   const newBuildRoute = route?.params?.params?.route
     ? route?.params?.params?.route
@@ -245,7 +247,8 @@ const EquipmentCard = ({
   React.useEffect(() => {
     getWoEquipmentAttachments();
   }, [getWoEquipmentAttachments]);
-  const deleteEquipmentByIdLocal = EquipmentId => {
+
+  const deleteEquipmentByIdLocal = (EquipmentId, workOrderWorkflowId)  => {
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
@@ -254,36 +257,17 @@ const EquipmentCard = ({
           (tx, deleteResults) => {
             const equipmentDeleted = deleteResults.rowsAffected > 0;
             tx.executeSql(
-              'SELECT work_order_workflow_id FROM work_order_workflow WHERE equipment_id = ?',
-              [EquipmentId],
-              (tx, selectResults) => {
-                if (selectResults.rows.length > 0) {
-                  const workOrderWorkflowId =
-                    selectResults.rows.item(0).work_order_workflow_id;
-
-                  tx.executeSql(
-                    `UPDATE work_order_workflow 
-                   SET equipment_id = ? 
-                   WHERE work_order_workflow_id = ?`,
-                    [0, workOrderWorkflowId],
-                    (tx, updateResults) => {
-                      resolve({
-                        success: true,
-                        message: `Equipment ${
-                          equipmentDeleted ? 'deleted and' : 'not found but'
-                        } workflow updated`,
-                      });
-                    },
-                    (tx, error) => ({}),
-                  );
-                } else {
-                  resolve({
-                    success: equipmentDeleted,
-                    message: equipmentDeleted
-                      ? 'Equipment deleted successfully'
-                      : 'Equipment not found, no workflow update needed',
-                  });
-                }
+              `UPDATE work_order_workflow 
+             SET equipment_id = ? 
+             WHERE work_order_workflow_id = ?`,
+              ['', workOrderWorkflowId],
+              (tx, updateResults) => {
+                resolve({
+                  success: true,
+                  message: `Equipment ${
+                    equipmentDeleted ? 'deleted and' : 'not found but'
+                  } workflow updated`,
+                });
               },
               (tx, error) => ({}),
             );
@@ -344,20 +328,20 @@ const EquipmentCard = ({
     try {
       setEquipDeleteProgress(true);
       const uuidNo = await generateUuidGlobal();
-      const ids = await getAttachmentsEquipment(eqpDeleteItem?.equipment_id);
+      const ids = await getAttachmentsEquipment(Math.trunc(eqpDeleteItem?.equipment_id));
       if (ids?.length > 0) {
         for (let i = 0; i < ids?.length; i++) {
           await DeleteAttachmnetById(isConnected, uuidNo, ids[i]);
         }
       }
-      await deleteAttachmentsEquipment(eqpDeleteItem?.equipment_id);
+      await deleteAttachmentsEquipment(Math.trunc(eqpDeleteItem?.equipment_id));
       await equipmentDelete(
         eqpDeleteItem?.equipment_id,
         eqpDeleteItem?.work_order_id,
       );
-      await deleteEquipmentByIdLocal(eqpDeleteItem?.equipment_id);
+      await deleteEquipmentByIdLocal(Math.trunc(eqpDeleteItem?.equipment_id), Math.trunc(workorderworkflowid));
       equipmentUpdate(eqpDeleteItem?.equipment_id);
-      saveFlagForTabRender(true);
+      // saveFlagForTabRender(true);
       setEquipDeleteProgress(false);
       setEqpDeleteModalVisible(false);
     } catch (error) {}
@@ -432,6 +416,7 @@ const EquipmentCard = ({
               interfacenumber: route?.params?.interfacenumber
                 ? route?.params?.interfacenumber
                 : null,
+                work_order_workflow_id: workorderworkflowid
             },
           });
         }}
