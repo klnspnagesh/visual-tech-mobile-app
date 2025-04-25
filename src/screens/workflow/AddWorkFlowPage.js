@@ -739,12 +739,27 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   const forEachRemoveWorkflows = React.useCallback(
     async (rec, uuidNo) => {
       try {
-        const {workflow_id, work_order_workflow_id, equipmentResultValue} =
-          rec || {};
-        if (!workflow_id || !work_order_workflow_id) {
+        const {
+          workflow_id: rawWorkflowId,
+          work_order_workflow_id: rawWorkOrderWorkflowId,
+          equipmentResultValue,
+        } = rec || {};
+
+        if (!rawWorkflowId || !rawWorkOrderWorkflowId) {
           return;
         }
-        deleteWorkFlowAsync(workflow_id, sono, uuidNo, isConnected);
+
+        const workflow_id = Math.trunc(rawWorkflowId);
+        const work_order_workflow_id = Math.trunc(rawWorkOrderWorkflowId);
+
+        deleteWorkFlowAsync(
+          workflow_id,
+          work_order_workflow_id,
+          sono,
+          uuidNo,
+          isConnected,
+        );
+
         await DeleteOfflineCreatedWorkflow(
           workflow_id,
           sono,
@@ -773,7 +788,9 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
 
           deleteWorkorderWorkflowBasedOnIdTag(work_order_workflow_id),
         ]).catch(_error => {});
-      } catch (error) {}
+      } catch (error) {
+        // Optionally handle/log the error here
+      }
     },
     [internetConnection, sono],
   );

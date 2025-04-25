@@ -135,6 +135,7 @@ import {
   addTransactionInUUID,
   UpdateTransactionIdInUUID,
 } from '../../services/uuidOperations';
+import EquipmentCard from '../equipment/components/EquipmentCard';
 
 let debounceTimer;
 
@@ -6750,7 +6751,6 @@ const WorkFlowSteps = ({
         selectedResponse={selectedYesNoResponse}
         yesNoLoader={wfAddYesNoLoading}
       />
-
       <DateTimePickerModal
         isVisible={startTimeModalIsVisible}
         mode={'time'}
