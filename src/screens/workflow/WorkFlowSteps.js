@@ -114,11 +114,8 @@ import PENCIL from '../../assets/Images/pencil_filled_add.png';
 import EDIT_ICON from '../../assets/Images/EditIcon.png';
 import REDADDPENCIL from '../../assets/Images/red-add-pencil.png';
 import REDEDITPENCIL from '../../assets/Images/EditIcon.png';
-<<<<<<< HEAD
 import { TouchableWithoutFeedback } from 'react-native-gesture-handler';
 import { useWorkflowContext } from './WorkflowContext';
-=======
->>>>>>> Feature
 import {checkWorkOrderAttachmentExists} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 import {HandleModeChange} from '../../utils/OrientationChange';
 
@@ -5162,11 +5159,7 @@ const WorkFlowSteps = ({
                   key={i}
                   onPress={async() => {
                     const uuidNo = await generateUuidGlobal();
-<<<<<<< HEAD
-                    handleRadioButtonPress(obj.choice_id,uuidNo)
-=======
                     handleRadioButtonPress(obj?.choice_id, uuidNo);
->>>>>>> Feature
                   }}>
                   <RadioButton labelVertical={true} key={i}>
                     <RadioButtonInput
@@ -5175,11 +5168,7 @@ const WorkFlowSteps = ({
                       isSelected={obj.choice_id === Number(item.choice_result)}
                       onPress={async () => {
                         const uuidNo = await generateUuidGlobal();
-<<<<<<< HEAD
-                        handleRadioButtonPress(obj.choice_id,uuidNo)
-=======
                         handleRadioButtonPress(obj?.choice_id, uuidNo);
->>>>>>> Feature
                       }}
                       borderWidth={1}
                       buttonInnerColor={Colors.black3}

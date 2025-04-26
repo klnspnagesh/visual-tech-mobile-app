@@ -1895,9 +1895,9 @@ const sections =  workflows.map((workflow) => ({
                 backgroundColor: 'white',
                 padding: 10,
                 borderRadius: 10,
-                // minHeight:it?.workFlowData?.workflow_name.length > 5 ? 100 : 0,
+                minHeight:it?.workFlowData?.workflow_name.length > 5 ? 100 : 0,
                 // Slight separation via shadow or border
-                height:100,
+                // height:100,
                 borderBottomWidth: 1,
                 borderColor: '#ddd',
             

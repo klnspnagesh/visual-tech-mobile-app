@@ -916,7 +916,7 @@ export const WoDetailsStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     color: Colors.shadow,
-    paddingLeft: 8,
+    paddingLeft: 5,
     marginTop: 5,
   }),
   forwardArrowView: {marginTop: 5, height: 20, marginLeft: 5},

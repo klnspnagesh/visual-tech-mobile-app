@@ -184,6 +184,7 @@ export const addEquipmentFun = async (
       equip_name: getEquipType(equipment_type)?.equipment_code,
       manufacture: getManufType(manufacturer_id)?.manufacturer_code,
       equipmentAdditionalField,
+      uuid_id: uuid_id,
     };
 
     if (
