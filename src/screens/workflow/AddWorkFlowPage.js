@@ -431,7 +431,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
           updatedWorkflows?.forEach(workflow => {
             workflow?.Workflows_steps?.forEach(step => {
               if (step?.children?.length > 0) {
-                initialExpandedSteps[step.work_order_workflow_id] = true;
+                initialExpandedSteps[step.workorder_step_id] = true;
               }
             });
           });
@@ -453,7 +453,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
         updatedWorkflows?.forEach(workflow => {
           workflow?.Workflows_steps?.forEach(step => {
             if (step?.children?.length > 0) {
-              initialExpandedSteps[step.work_order_workflow_id] = true;
+              initialExpandedSteps[step.workorder_step_id] = true;
             }
           });
         });
