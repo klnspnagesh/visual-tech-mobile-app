@@ -136,6 +136,7 @@ import {
   UpdateTransactionIdInUUID,
 } from '../../services/uuidOperations';
 import EquipmentCard from '../equipment/components/EquipmentCard';
+import CustomCalendarModal from './WorkFlowModals/CustomCalendarModal';
 
 let debounceTimer;
 
@@ -289,6 +290,8 @@ const WorkFlowSteps = ({
   const [deleteModal, setDeleteModal] = React.useState(false);
   const [attachmentItem, setAttachmentItem] = React.useState({});
 
+  const [calendarModalVisible, setCalendarModalVisible] = useState(false);
+  const maxInputRef = React.useRef(null);
   NetInfo.fetch().then(state => {
     if (state.isConnected === false) {
       setinternetConnection(state.isConnected);
@@ -1261,6 +1264,18 @@ const WorkFlowSteps = ({
         )}`;
       }
     }
+    if (
+      newitem?.numeric_type === 'General Fields' &&
+      newitem?.numeric_unit === 'Max/Min input'
+    ) {
+      const parts = (newitem?.content_note || '').split('-');
+
+      if (inputType === 'min') {
+        input = `${input}-${parts[1] || ''}`;
+      } else if (inputType === 'max') {
+        input = `${parts[0] || ''}-${input}`;
+      }
+    }
     newitem.content_note = input;
     setText(input);
     // if (inputType === 'Enter Email') {
@@ -1328,6 +1343,23 @@ const WorkFlowSteps = ({
         errors = false;
       }
     }
+    if (
+      item?.numeric_type === 'General Fields' &&
+      item?.numeric_unit === 'Max/Min input'
+    ) {
+      if (extra === 'min' && input.trim()?.length > 0) {
+        maxInputRef.current?.focus();
+      }
+      const parts = (item?.content_note || '').split('-');
+      if (parts[0]?.trim()?.length > 0 && parts[1]?.trim()?.length > 0) {
+        const min = parseFloat(parts[0]);
+        const max = parseFloat(parts[1]);
+        if (max < min) {
+          Alert.alert('Max value is greater than Min Value');
+          return;
+        }
+      }
+    }
     if (input.trim()?.length <= 0) {
       errors = true;
     }
@@ -1392,18 +1424,32 @@ const WorkFlowSteps = ({
       })();
 
       // ✅ Step validation logic
-      const uuidNo = await generateUuidGlobal();
-      const stepComplete = NonRequiredStepRules(item) ? 1 : 0;
+      const shouldValidate =
+        inputitem?.numeric_unit !== 'Max/Min input' ||
+        (inputitem?.numeric_type === 'General Fields' &&
+          inputitem?.numeric_unit === 'Max/Min input' &&
+          (() => {
+            const parts = (inputitem?.content_note || '').split('-');
+            return parts[0]?.trim()?.length > 0 && parts[1]?.trim()?.length > 0;
+          })());
+      if (shouldValidate) {
+        const uuidNo = await generateUuidGlobal();
+        const stepComplete = NonRequiredStepRules(item) ? 1 : 0;
 
-      await updateStepComplete(item?.workorder_step_id, !stepComplete, uuidNo);
-      item.step_complete = stepComplete;
+        await updateStepComplete(
+          item?.workorder_step_id,
+          !stepComplete,
+          uuidNo,
+        );
+        item.step_complete = stepComplete;
 
-      setSoftRelaodCheck(prev => !prev); // Consider conditionally triggering if needed
+        setSoftRelaodCheck(prev => !prev); // Consider conditionally triggering if needed
 
-      // ✅ Trigger soft check only if needed
-      const trimmedContent = inputitem?.content_note?.trim() ?? '';
-      const result = areAllCompeted(it); // Optionally throttle this call
-      updateSoftCheck(result);
+        // ✅ Trigger soft check only if needed
+        const trimmedContent = inputitem?.content_note?.trim() ?? '';
+        const result = areAllCompeted(it); // Optionally throttle this call
+        updateSoftCheck(result);
+      }
     } catch (error) {}
   };
 
@@ -1853,6 +1899,33 @@ const WorkFlowSteps = ({
       ...localDateAndTime,
       selectedStartDate: formattedDate,
     });
+    item.content_note = stringify;
+    addinputFunction(item, stringify, '');
+    setStartDateModalIsVisible(false);
+  };
+
+  const selectedMonthDayYear = (allDays, day, month, year) => {
+    let stringify;
+
+    if (item?.numeric_unit === 'Month/Day/Year') {
+      stringify = `${month}/${day}/${year}`;
+    } else if (item?.numeric_unit === 'Day/Month/Year') {
+      stringify = `${day}/${month}/${year}`;
+    } else if (
+      item?.numeric_unit === 'Day of the week' ||
+      item?.numeric_unit === 'Day of the week selection'
+    ) {
+      stringify = `${day}`;
+    } else if (item?.numeric_unit === 'Month') {
+      stringify = `${month}`;
+    } else if (item?.numeric_unit === 'Month/Year') {
+      stringify = `${month}/${year}`;
+    } else if (item?.numeric_unit === 'Year') {
+      stringify = `${year}`;
+    } else if (item?.numeric_unit === 'Day') {
+      stringify = `${allDays}`;
+    }
+
     item.content_note = stringify;
     addinputFunction(item, stringify, '');
     setStartDateModalIsVisible(false);
@@ -3161,37 +3234,31 @@ const WorkFlowSteps = ({
                           marginTop: 5,
                         }}></View>
 
-                      <Dropdown
-                        data={days}
-                        labelField="label"
-                        valueField="value"
-                        placeholder="Input Date (Weekday)"
-                        value={selectedDay}
-                        onChange={i => {
-                          setSelectedDay(i.value);
-                          addinputFunction(item, i.value, '');
-                        }}
-                        style={{
-                          width: (WINDOWWIDTH * 90) / 100,
-                          borderWidth: 1,
-                          borderColor: Colors.bgColor,
-                          borderRadius: 8,
-                          height: 36,
-                        }}
-                        placeholderStyle={{
-                          marginHorizontal: 10,
-                          fontSize: 15,
-                          letterSpacing: 0.5,
-                          fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                        }}
-                        selectedTextStyle={{
-                          marginHorizontal: 10,
-                          fontSize: 15,
-                          letterSpacing: 0.5,
-                          fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                        }}
-                        renderItem={renderDay}
-                      />
+                      <TouchableOpacity
+                        onPress={() => setCalendarModalVisible(true)}>
+                        <View
+                          style={{
+                            height: 37,
+                            width: (WINDOWWIDTH * 90) / 100,
+                            borderWidth: 1,
+                            backgroundColor: 'white',
+                            justifyContent: 'center',
+                            borderColor: '#ccc',
+                            borderRadius: 8,
+                          }}>
+                          <Text
+                            style={{
+                              marginHorizontal: 10,
+                              fontSize: 15,
+                              letterSpacing: 0.5,
+                              fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                            }}>
+                            {item?.content_note
+                              ? item?.content_note
+                              : 'Input Date (Weekday)'}
+                          </Text>
+                        </View>
+                      </TouchableOpacity>
                     </View>
                   </View>
                 )}
@@ -3208,94 +3275,116 @@ const WorkFlowSteps = ({
                           marginTop: 5,
                         }}></View>
 
-                      <Dropdown
-                        data={months}
-                        labelField="label"
-                        valueField="value"
-                        placeholder="Select months"
-                        value={selectedMonth}
-                        onChange={i => {
-                          setSelectedMonth(i.value);
-                          addinputFunction(item, i.value, '');
-                        }}
-                        style={{
-                          width: (WINDOWWIDTH * 90) / 100,
-                          borderWidth: 1,
-                          borderColor: Colors.bgColor,
-                          borderRadius: 8,
-                          height: 34,
-                        }}
-                        placeholderStyle={{
-                          marginHorizontal: 10,
-                          fontSize: 15,
-                          letterSpacing: 0.5,
-                          fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                        }}
-                        selectedTextStyle={{
-                          marginHorizontal: 10,
-                          fontSize: 15,
-                          letterSpacing: 0.5,
-                          fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                        }}
-                        renderItem={renderMonth}
-                      />
+                      <TouchableOpacity
+                        onPress={() => setCalendarModalVisible(true)}>
+                        <View
+                          style={{
+                            height: 37,
+                            width: (WINDOWWIDTH * 90) / 100,
+                            borderWidth: 1,
+                            backgroundColor: 'white',
+                            justifyContent: 'center',
+                            borderColor: '#ccc',
+                            borderRadius: 8,
+                          }}>
+                          <Text
+                            style={{
+                              marginHorizontal: 10,
+                              fontSize: 15,
+                              letterSpacing: 0.5,
+                              fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                            }}>
+                            {item?.content_note
+                              ? item?.content_note
+                              : 'Select Month'}
+                          </Text>
+                        </View>
+                      </TouchableOpacity>
                     </View>
                   </View>
                 )}
               {(item?.numeric_type === 'Date/Time' ||
                 item?.numeric_type === 'Date') &&
-                (item?.numeric_unit === 'Year' ||
-                  item?.numeric_unit === 'Month/Year') && (
+              item?.numeric_unit === 'Month/Year' ? (
+                <View>
                   <View>
-                    <View>
-                      <View
-                        style={{
-                          flexDirection: 'row',
-                          alignItems: 'center',
-                          marginTop: 3,
-                        }}>
-                        <TouchableOpacity
-                          onPress={() => setStartDateModalIsVisible(true)}>
-                          <View
+                    <View
+                      style={{
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        marginTop: 3,
+                      }}>
+                      <TouchableOpacity
+                        onPress={() => setCalendarModalVisible(true)}>
+                        <View
+                          style={{
+                            height: 37,
+                            width: (WINDOWWIDTH * 90) / 100,
+                            borderWidth: 1,
+                            backgroundColor: 'white',
+                            justifyContent: 'center',
+                            borderColor: '#ccc',
+                            borderRadius: 8,
+                          }}>
+                          <Text
                             style={{
-                              height: 37,
-                              width: (WINDOWWIDTH * 90) / 100,
-                              borderWidth: 1,
-                              backgroundColor: 'white',
-                              justifyContent: 'center',
-                              borderColor: Colors.bgColor,
-                              borderRadius: 8,
+                              marginHorizontal: 10,
+                              fontSize: 15,
+                              letterSpacing: 0.5,
+                              fontFamily: FontsFamily.SOFIAPROMEDIUM,
                             }}>
-                            {localDateAndTime?.selectedStartDate ? (
-                              <Text
-                                style={{
-                                  marginHorizontal: 10,
-                                  fontSize: 15,
-                                  letterSpacing: 0.5,
-                                  fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                                }}>
-                                {moment(
-                                  localDateAndTime?.selectedStartDate,
-                                  'M/D/Y',
-                                ).format(formatDateUnit2(item?.numeric_unit))}
-                              </Text>
-                            ) : (
-                              <Text
-                                style={{
-                                  marginHorizontal: 10,
-                                  fontSize: 15,
-                                  letterSpacing: 0.5,
-                                  fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                                }}>
-                                Input Date ({item?.numeric_unit})
-                              </Text>
-                            )}
-                          </View>
-                        </TouchableOpacity>
-                      </View>
+                            {item?.content_note
+                              ? item?.content_note
+                              : `Input Date (${item?.numeric_unit})`}
+                          </Text>
+                        </View>
+                      </TouchableOpacity>
                     </View>
                   </View>
-                )}
+                </View>
+              ) : item?.numeric_unit === 'Year' ? (
+                <View>
+                  <View>
+                    <View
+                      style={{
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        marginTop: 3,
+                      }}>
+                      <TouchableOpacity
+                        onPress={() => setCalendarModalVisible(true)}>
+                        <View
+                          style={{
+                            height: 37,
+                            width: (WINDOWWIDTH * 90) / 100,
+                            borderWidth: 1,
+                            backgroundColor: 'white',
+                            justifyContent: 'center',
+                            borderColor: '#ccc',
+                            borderRadius: 8,
+                          }}>
+                          <Text
+                            style={{
+                              marginHorizontal: 10,
+                              fontSize: 15,
+                              letterSpacing: 0.5,
+                              fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                            }}>
+                            {item?.content_note
+                              ? item?.content_note
+                              : `Input Date (${item?.numeric_unit})`}
+                          </Text>
+                        </View>
+                      </TouchableOpacity>
+                    </View>
+                    {/* Second Line */}
+
+                    {/* Third Line */}
+                  </View>
+                </View>
+              ) : (
+                ''
+              )}
 
               {(item?.numeric_type === 'Date/Time' ||
                 item?.numeric_type === 'Date') &&
@@ -3309,37 +3398,31 @@ const WorkFlowSteps = ({
                           marginTop: 5,
                         }}></View>
 
-                      <Dropdown
-                        data={daysOfMonth}
-                        labelField="label"
-                        valueField="value"
-                        placeholder="Select day"
-                        value={selectedDaysOfMonth}
-                        onChange={i => {
-                          setSelectedDaysOfMonth(i.value);
-                          addinputFunction(item, i.value, '');
-                        }}
-                        style={{
-                          width: (WINDOWWIDTH * 90) / 100,
-                          borderWidth: 1,
-                          borderColor: Colors.bgColor,
-                          borderRadius: 8,
-                          height: 36,
-                        }}
-                        placeholderStyle={{
-                          marginHorizontal: 10,
-                          fontSize: 15,
-                          letterSpacing: 0.5,
-                          fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                        }}
-                        selectedTextStyle={{
-                          marginHorizontal: 10,
-                          fontSize: 15,
-                          letterSpacing: 0.5,
-                          fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                        }}
-                        renderItem={renderDaysOfMonth}
-                      />
+                      <TouchableOpacity
+                        onPress={() => setCalendarModalVisible(true)}>
+                        <View
+                          style={{
+                            height: 37,
+                            width: (WINDOWWIDTH * 90) / 100,
+                            borderWidth: 1,
+                            backgroundColor: 'white',
+                            justifyContent: 'center',
+                            borderColor: '#ccc',
+                            borderRadius: 8,
+                          }}>
+                          <Text
+                            style={{
+                              marginHorizontal: 10,
+                              fontSize: 15,
+                              letterSpacing: 0.5,
+                              fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                            }}>
+                            {item?.content_note
+                              ? item?.content_note
+                              : 'Select Day'}
+                          </Text>
+                        </View>
+                      </TouchableOpacity>
                     </View>
                   </View>
                 )}
@@ -4407,6 +4490,65 @@ const WorkFlowSteps = ({
                           // }
                         />
                       </TouchableOpacity>
+                    </View>
+                  ) : item?.numeric_type === 'General Fields' &&
+                    item?.numeric_unit === 'Max/Min input' ? (
+                    <View style={{flexDirection: 'row', gap: 12}}>
+                      {/* Min Input */}
+                      <View
+                        style={{flexDirection: 'row', alignItems: 'center'}}>
+                        <Text style={{marginRight: 2}}>Min:</Text>
+                        <TextInput
+                          style={WorkFlowStyles.maxtxtInptStyle(true)}
+                          placeholder="Enter Min Value"
+                          placeholderTextColor="#CCCCCC"
+                          keyboardType="number-pad"
+                          onChangeText={text =>
+                            handleTextChange(text, item, 'min')
+                          }
+                          onBlur={() =>
+                            debouncedAddInputFunction(item, text, 'min')
+                          }
+                          value={(item?.content_note || '').split('-')[0] || ''}
+                          maxLength={50}
+                          numberOfLines={1}
+                          textAlign="left"
+                        />
+                      </View>
+                      <View
+                        style={{flexDirection: 'row', alignItems: 'center'}}>
+                        <Text style={{marginRight: 2}}>Max:</Text>
+                        <TextInput
+                          ref={maxInputRef}
+                          style={[
+                            WorkFlowStyles.maxtxtInptStyle(true),
+                            {
+                              opacity:
+                                (item?.content_note || '').split('-')[0]?.trim()
+                                  ?.length > 0
+                                  ? 1
+                                  : 0.5,
+                            },
+                          ]}
+                          placeholder="Enter Max Value"
+                          placeholderTextColor="#CCCCCC"
+                          keyboardType="number-pad"
+                          onChangeText={text =>
+                            handleTextChange(text, item, 'max')
+                          }
+                          onBlur={() =>
+                            debouncedAddInputFunction(item, text, 'max')
+                          }
+                          value={(item?.content_note || '').split('-')[1] || ''}
+                          editable={
+                            (item?.content_note || '').split('-')[0]?.trim()
+                              ?.length > 0
+                          }
+                          maxLength={50}
+                          numberOfLines={1}
+                          textAlign="left"
+                        />
+                      </View>
                     </View>
                   ) : (
                     <View>
@@ -6866,6 +7008,16 @@ const WorkFlowSteps = ({
         selectedWorkflowstepItem={selectedWorkflowstepItem}
         handleNoteModal={() => setNoteModalVisible(false)}
         editNoteForStepSoftReload={editNoteForStepSoftReload}
+      />
+      <CustomCalendarModal
+        visible={calendarModalVisible}
+        onClose={() => setCalendarModalVisible(false)}
+        onConfirm={(allDays, day, month, year) =>
+          selectedMonthDayYear(allDays, day, month, year)
+        }
+        numericUnit={item?.numeric_unit}
+        numericType={item?.numeric_type}
+        content={item?.content_note}
       />
     </View>
   );
