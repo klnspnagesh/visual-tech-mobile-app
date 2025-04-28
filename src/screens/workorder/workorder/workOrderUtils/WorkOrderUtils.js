@@ -1,4 +1,5 @@
 import {Buffer} from 'buffer';
+import {Platform} from 'react-native';
 
 export const convertToBase64 = hexString => {
   if (!hexString || typeof hexString !== 'string') {
@@ -12,7 +13,8 @@ export const convertToBase64 = hexString => {
     let binaryString = Buffer.from(cleanHex, 'hex').toString('base64');
 
     // Trim unnecessary padding
-    binaryString = binaryString.replace(/=*$/, '');
+    binaryString =
+      Platform.OS === 'ios' ? binaryString : binaryString.replace(/=*$/, '');
 
     // Fix malformed base64 prefix
     if (/^dataimage\/[a-zA-Z]+base64/.test(binaryString)) {

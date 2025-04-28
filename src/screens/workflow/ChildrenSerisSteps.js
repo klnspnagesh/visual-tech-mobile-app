@@ -33,7 +33,6 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import AttachPickerModal from './WorkFlowModals/AttachPickerModal';
 import Colors from '../../utils/Colors';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
-
 import {checkStepRules} from './CheckStepRules';
 import {
   ContentTypes,

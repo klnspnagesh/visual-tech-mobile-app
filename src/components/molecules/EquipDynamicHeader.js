@@ -6,6 +6,7 @@ import {
   StyleSheet,
   Image,
   Alert,
+  Pressable,
 } from 'react-native';
 import {
   FontsValues,
@@ -235,15 +236,15 @@ const EquipDynamicHeader = ({
   const handleBackButton = () => {
     const params = route?.route?.params || route?.params;
     const pageName = params?.pageName;
-  
+
     if (!pageName) {
       navigation.goBack();
       return;
     }
-  
+
     const nestedParams = route?.params?.route?.params || {};
     const custItem = route?.params?.custItem;
-  
+
     switch (pageName) {
       case 'workorder':
         if (Object.keys(nestedParams).length > 0) {
@@ -260,7 +261,7 @@ const EquipDynamicHeader = ({
           navigation.goBack();
         }
         break;
-  
+
       case 'workflows':
         SubNavigation({
           to: TOP_TABS_NAVIGATION,
@@ -271,24 +272,25 @@ const EquipDynamicHeader = ({
           navigation,
         });
         break;
-  
+
       case 'Customer':
         navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
           screen: Strings.TITLECUSTEQUIPMENTS,
           custItem: getCustItem(params, route),
           wonum: params?.route?.wonum || nestedParams?.sono,
           status: params?.route?.status || nestedParams?.jobStatus,
-          interfacenumber: params?.route?.interfacenumber || nestedParams?.interfacenumber,
+          interfacenumber:
+            params?.route?.interfacenumber || nestedParams?.interfacenumber,
           custName: params?.route?.custName || nestedParams?.customerName,
           pageName: 'Customer',
         });
         break;
-  
+
       default:
         navigation.goBack();
     }
   };
-  
+
   const handleAttachModal = () => {
     setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
   };
@@ -491,7 +493,12 @@ const EquipDynamicHeader = ({
             <View>
               {route?.pageName === 'equipmentList' ? (
                 <View style={styles.Addbutton}>
-                  <TouchableOpacity
+                  <Pressable
+                    style={({pressed}) => ({
+                      paddingHorizontal: 5,
+                      paddingVertical: 5,
+                      opacity: pressed ? 0.4 : 1,
+                    })}
                     onPress={() => {
                       SubNavigation({
                         to: CREATEEQUIPMENT,
@@ -517,13 +524,12 @@ const EquipDynamicHeader = ({
                     <Image
                       source={require('../../assets/Images/Addimg.png')}
                       style={{
-                        width: 12,
-                        height: 12,
-                        marginBottom: 7,
+                        width: IconSizes.SEMISMALL,
+                        height: IconSizes.SEMISMALL,
                         resizeMode: 'contain',
                       }}
                     />
-                  </TouchableOpacity>
+                  </Pressable>
                 </View>
               ) : (
                 route?.params?.status !== 'Completed' &&
@@ -541,12 +547,14 @@ const EquipDynamicHeader = ({
             </View>
             <View style={{marginBottom: 5}}>
               {libraryProp && (
-                <TouchableOpacity onPress={handleAttachModal}>
+                <TouchableOpacity
+                  onPress={handleAttachModal}
+                  style={{paddingHorizontal: 5, paddingVertical: 5}}>
                   <Image
                     source={require('../../assets/Images/Addimg.png')}
                     style={{
-                      width: 14,
-                      height: 14,
+                      width: 18,
+                      height: 18,
                       resizeMode: 'contain',
                     }}
                   />
