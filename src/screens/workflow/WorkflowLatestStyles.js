@@ -46,6 +46,8 @@ export const WorkflowLatestStyles = StyleSheet.create({
       orientation === Varaitions.LANDSCAPE
         ? WINDOWWIDTH
         : (WINDOWWIDTH * 55) / 100,
+    // backgroundColor: 'red',
+    // marginTop: 12,
   }),
   StepName: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
@@ -53,6 +55,14 @@ export const WorkflowLatestStyles = StyleSheet.create({
     color: Colors.black3,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     marginTop: 5,
+  }),
+
+  StepImgName: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+    fontWeight: FontWeight.BOLD,
+    color: Colors.black3,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    marginTop: 12,
   }),
   instructionStyle: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),

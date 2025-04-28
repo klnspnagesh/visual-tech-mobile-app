@@ -1,5 +1,5 @@
-import { useRef, useEffect, useCallback } from 'react';
-import { io } from 'socket.io-client';
+import {useRef, useEffect, useCallback} from 'react';
+import {io} from 'socket.io-client';
 import Environment from '../../config/Environment';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
 
@@ -21,8 +21,7 @@ export const UseSocketInit = onUpdateEvent => {
         timeout: 10000,
       });
 
-
-      socketRef.current.on('connect', () => { });
+      socketRef.current.on('connect', () => {});
 
       socketRef.current.emit('join', `device-${token}`);
 
@@ -30,7 +29,6 @@ export const UseSocketInit = onUpdateEvent => {
       let batchTimer = null; // Timer to delay saving batched records
 
       socketRef.current.on('updateEvent', async data => {
-
         if (
           ['workflow', 'workflow_step', 'workflow_step_choice'].includes(
             data[0]?.tableName,
@@ -67,7 +65,7 @@ export const UseSocketInit = onUpdateEvent => {
         }
       });
 
-      socketRef.current.on('disconnect', () => { });
+      socketRef.current.on('disconnect', () => {});
     },
     [onUpdateEvent],
   );
@@ -86,5 +84,5 @@ export const UseSocketInit = onUpdateEvent => {
     };
   }, [disconnectSocket]);
 
-  return { initializeSocket, disconnectSocket };
+  return {initializeSocket, disconnectSocket};
 };

@@ -14,6 +14,7 @@ import {useFontSize} from '../../../components/FontSizeContext';
 import CustomButton from '../../../components/atoms/CustomButton';
 import Colors from '../../../utils/Colors';
 import {HandleModeChange} from '../../../utils/OrientationChange';
+import PropTypes from 'prop-types';
 
 const EquipmentDeleteModal = ({
   eqpDeletemodalVisible,
@@ -44,13 +45,13 @@ const EquipmentDeleteModal = ({
                   </Text>
                   <View>
                     <Text style={WorkFlowModalStyles.deletetagname(fontSize)}>
-                      Equipment Type: {DeleteItem.equipment_type}
+                      Equipment Type: {DeleteItem?.equipment_type}
                     </Text>
                     <Text style={WorkFlowModalStyles.deletetagname(fontSize)}>
-                      Model: {DeleteItem.model_number}
+                      Model: {DeleteItem?.model_number}
                     </Text>
                     <Text style={WorkFlowModalStyles.deletetagname(fontSize)}>
-                      Serial: {DeleteItem.serial_number}
+                      Serial: {DeleteItem?.serial_number}
                       <Text style={{color: Colors.black}}> ?</Text>
                     </Text>
                   </View>
@@ -105,3 +106,15 @@ const ErrorModalStyles = StyleSheet.create({
     transform: [{rotate: '45deg'}],
   }),
 });
+
+EquipmentDeleteModal.propTypes = {
+  eqpDeletemodalVisible: PropTypes.bool,
+  HandleModalClose: PropTypes.func,
+  HandleEquipdelete: PropTypes.func,
+  DeleteItem: PropTypes.shape({
+    equipment_type: PropTypes.string,
+    model_number: PropTypes.string,
+    serial_number: PropTypes.string,
+  }),
+  equipDeleteProgress: PropTypes.bool,
+};

@@ -43,6 +43,9 @@ export const ChildrenworkflowStyles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
   },
   addedEquip: {height: 30},
+  addedEquipCard: {
+    minHeight: (WINDOWHEIGHT * 10) / 100,
+  },
   collapseHeaderView: {},
   collapseHeaderIconTxtView: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -650,6 +653,6 @@ export const ChildrenworkflowStyles = StyleSheet.create({
     backgroundColor: Colors.bgColor,
     borderRadius: 4,
     width:
-      orientation === Varaitions.LANDSCAPE ? (WINDOWWIDTH * 70) / 100 : '98%',
+      orientation === Varaitions.LANDSCAPE ? (WINDOWWIDTH * 50) / 100 : '98%',
   }),
 });

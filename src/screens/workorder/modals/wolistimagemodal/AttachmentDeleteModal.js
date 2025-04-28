@@ -10,7 +10,6 @@ import {
 import CustomButton from '../../../../components/atoms/CustomButton';
 import Strings from '../../../../utils/Strings';
 import {WorkFlowModalStyles} from '../../../workflow/WorkFlowModals/WorkFlowModalStyles';
-import Colors from '../../../../utils/Colors';
 import {ModalPositions} from '../../../../utils/Values';
 import {useFontSize} from '../../../../components/FontSizeContext';
 import {generateUuidGlobal} from '../../../../services/Uuid';
@@ -50,8 +49,8 @@ const AttachmentDeleteModal = ({
       attachName,
     );
     const uuidNo = await generateUuidGlobal();
-    const res1 = await DeleteAttachmnetById(isConnected, uuidNo, response?.id);
-    const res2 = await DeleteAttachmentFromDb(
+    await DeleteAttachmnetById(isConnected, uuidNo, response?.id);
+    await DeleteAttachmentFromDb(
       response?.id,
       attachmentItem?.reference_type,
       attachmentItem?.reference_id,

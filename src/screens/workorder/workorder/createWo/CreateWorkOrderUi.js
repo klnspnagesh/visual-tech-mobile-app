@@ -74,7 +74,6 @@ import AI_ICON from '../../../../assets/Images/AI.png';
 import {convertToBase64} from '../workOrderUtils/WorkOrderUtils';
 
 let previousDate = new Date();
-let previousTime = new Date();
 
 const CreateWorkOrderUi = ({route, navigation}) => {
   console.log(route, 'CreateWorkOrderUiroute999t');
@@ -127,20 +126,18 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   const orientation = HandleModeChange();
 
   const [inputHeights, setInputHeights] = React.useState(
-    workOrderData?.description !== undefined
-      ? workOrderData?.description?.length
-      : 36,
+    workOrderData?.description?.length ?? 36,
   );
   const [customerInputHeights, setCustomerInputHeights] = React.useState(
-    customername !== undefined ? customername?.length : 36,
+    customername?.length ?? 36,
   );
-  const [addressinputHeights, setAddressInputHeights] = React.useState(
-    workOrderData?.address !== undefined ? workOrderData?.address?.length : 36,
+  const [addressInputHeights, setAddressInputHeights] = React.useState(
+    workOrderData?.address?.length ?? 36,
   );
   const [inputnameHeights, setInputnameHeights] = React.useState(
-    workOrderData?.name !== undefined ? workOrderData?.name?.length : 36,
+    workOrderData?.name?.length ?? 36,
   );
-
+  const [prevTime, setPrevTime] = useState(new Date());
   const {
     handleTimePickerModal,
     timePickerStatus,
@@ -638,9 +635,10 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                   workOrderDetails.scheduled_time,
                   'HH:mm:ss',
                 );
-                previousTime = moment(workOrderDetails.scheduled_time, [
+                const previousTime = moment(workOrderDetails.scheduled_time, [
                   'hh:mm A',
                 ]).toDate();
+                setPrevTime(previousTime);
                 // Format the parsed time to 'hh:mm'
                 const formattedTime = parsedTime.local().format('hh:mm a');
 
@@ -753,7 +751,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
       ...prev,
       scheduled_time: formattedTime,
     }));
-    previousTime = date;
+    setPrevTime(date);
     handleTimePickerModal();
   };
 
@@ -1084,12 +1082,6 @@ const CreateWorkOrderUi = ({route, navigation}) => {
       } catch (error) {}
     };
     fetchData();
-
-    return () => {
-      // This function is called when the component unmounts or re-renders
-      previousDate = new Date();
-      previousTime = new Date();
-    };
   }, []);
 
   const convertToDateFormat = date => {
@@ -1431,7 +1423,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                           <View
                             style={CreateWoUiStyles.custdiscInputView(
                               validationErrors.address_Err,
-                              addressinputHeights,
+                              addressInputHeights,
                               orientation,
                             )}>
                             <View style={CreateWoUiStyles.textinputIcon}>
@@ -1441,7 +1433,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                     CreateWoUiStyles.custEquipNbrInput(
                                       fontSize,
                                     ),
-                                    {height: addressinputHeights},
+                                    {height: addressInputHeights},
                                     CreateWoUiStyles.textInput,
                                   ]}
                                   placeholder={
@@ -2408,7 +2400,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
         modalPropsIOS={{supportedOrientations: ['portrait', 'landscape']}}
         mode={Strings.TIME}
         is24Hour={false}
-        date={new Date(previousTime)}
+        date={new Date(prevTime)}
         onConfirm={handleTimeConfirm}
         onCancel={() => handleTimePickerModal()}
       />
