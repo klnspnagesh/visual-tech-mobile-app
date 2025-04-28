@@ -2296,6 +2296,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                               CreateWoUiStyles.custEquipNbrInput(
                                                 fontSize,
                                               ),
+                                              {paddingTop: 8},
                                             ]}
                                             placeholder={getPlaceholder(
                                               item.control_type,

@@ -280,7 +280,7 @@ const MemoryBoardModalPreview = ({
                     backgroundColor: 'white',
                     padding: 10, // Padding on all sides
                     borderRadius: 5,
-                    width: '96%', // Keeps width consistent
+                    width: '90%', // Keeps width consistent
                     minHeight:
                       orientation === Varaitions.LANDSCAPE
                         ? WINDOWWIDTH * 0.3
@@ -330,7 +330,11 @@ const MemoryBoardModalPreview = ({
                     </Text>
                   </View>
 
-                  <View style={styles.memorycontainer}>
+                  <View
+                    style={[
+                      styles.memorycontainer,
+                      {height: isKeyboardVisible ? '25%' : '50%'},
+                    ]}>
                     <TextInput
                       multiline
                       placeholder="Please enter description."
@@ -588,7 +592,11 @@ const MemoryBoardModalPreview = ({
                     </Text>
                   </View>
 
-                  <View style={styles.memorycontainer}>
+                  <View
+                    style={[
+                      styles.memorycontainer,
+                      {height: isKeyboardVisible ? '25%' : '50%'},
+                    ]}>
                     <TextInput
                       multiline
                       placeholder="Please enter description."
@@ -829,7 +837,11 @@ const MemoryBoardModalPreview = ({
                       Serial # : {preview?.serial_number}
                     </Text>
                   </View>
-                  <View style={styles.memorycontainer}>
+                  <View
+                    style={[
+                      styles.memorycontainer,
+                      {height: isKeyboardVisible ? '25%' : '50%'},
+                    ]}>
                     <TextInput
                       multiline
                       placeholder="Please enter description."
@@ -1068,7 +1080,11 @@ const MemoryBoardModalPreview = ({
                     </Text>
                   </View>
 
-                  <View style={styles.memorycontainer}>
+                  <View
+                    style={[
+                      styles.memorycontainer,
+                      {height: isKeyboardVisible ? '25%' : '50%'},
+                    ]}>
                     <TextInput
                       multiline
                       placeholder="Please enter description."
@@ -1301,7 +1317,7 @@ const styles = StyleSheet.create({
     borderColor: Colors.gray4,
     borderRadius: 8,
     marginTop: 5,
-    height: '50%',
+    // height: '50%',
     minWidth: '96%',
   },
 
