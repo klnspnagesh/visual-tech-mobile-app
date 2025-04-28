@@ -33,7 +33,7 @@ export const WorkFlowModalStyles = StyleSheet.create({
     backgroundColor: Colors.modalbgColor,
   },
   searchInput: {
-    height: 35,
+    height: 38,
     width: '100%',
   },
   wfaddHeadermodalfirst: {

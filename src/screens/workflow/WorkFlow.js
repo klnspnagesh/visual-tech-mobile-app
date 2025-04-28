@@ -280,11 +280,11 @@ const WorkFlow = ({
 
   const uuid = useUuid();
 
-  const toggleStep = async (work_order_workflow_id, hasChildren) => {
+  const toggleStep = async (workorder_step_id, hasChildren) => {
     if (hasChildren) {
       const newSteps = {
         ...expandedSteps,
-        [work_order_workflow_id]: !expandedSteps[work_order_workflow_id],
+        [workorder_step_id]: !expandedSteps[workorder_step_id],
       };
       setExpandedSteps(newSteps);
       await saveUserInLocalStorageAsync(newSteps, 'expandedSteps');
@@ -699,8 +699,8 @@ const WorkFlow = ({
       response[0]?.forEach(workflow => {
         workflow?.Workflows_steps?.forEach(step => {
           if (step?.children?.length > 0) {
-            initialExpandedSteps[step.work_order_workflow_id] =
-              expSteps[step.work_order_workflow_id];
+            initialExpandedSteps[step.workorder_step_id] =
+              expSteps[step.workorder_step_id];
           }
         });
       });
@@ -1967,7 +1967,7 @@ const WorkFlow = ({
                                       hasChildren
                                         ? () =>
                                             toggleStep(
-                                              it?.work_order_workflow_id,
+                                              item?.workorder_step_id,
                                               hasChildren,
                                             )
                                         : null
@@ -2013,9 +2013,7 @@ const WorkFlow = ({
 
                                   {/* Children Series Steps (Expanded/Collapsed) */}
                                   {hasChildren &&
-                                    expandedSteps[
-                                      item?.work_order_workflow_id
-                                    ] && (
+                                    expandedSteps[item?.workorder_step_id] && (
                                       <View>
                                         {item?.children.map(childItem => (
                                           <View
