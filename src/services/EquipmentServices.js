@@ -40,7 +40,7 @@ export const addEquipmentFun = async (
   inpObj,
 ) => {
   try {
-    await addTransactionInUUID(inpObj, inpObj?.uuid_id);
+    await addTransactionInUUID(inpObj, isConnected ? inpObj?.uuid_id : inpObj?.equipment_id);
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
     let res = {};
 
@@ -62,7 +62,7 @@ export const addEquipmentFun = async (
       device_local_db_id: 2, //client side transaction id
       device_id: referenceType?.device_id,
       action: action?.POST,
-      uuid: updatedRest?.uuid_id,
+      uuid: isConnected ? updatedRest?.uuid_id :  inpObj?.equipment_id,
       reference_type:referenceType?.EQUIPMENT,
       data: updatedRest,
     };
@@ -74,7 +74,7 @@ export const addEquipmentFun = async (
       inpObj.type === 'Add' ? 'Add' : 'Edit',
       0, //TODO: index id must  decide based on future requirement
       false,
-      updatedRest?.uuid_id, // Client-UUID
+      isConnected ? updatedRest?.uuid_id :  inpObj?.equipment_id, // Client-UUID
       requestUrl,
       JSON.stringify(obj),
       isConnected,
@@ -184,7 +184,7 @@ export const addEquipmentFun = async (
       equip_name: getEquipType(equipment_type)?.equipment_code,
       manufacture: getManufType(manufacturer_id)?.manufacturer_code,
       equipmentAdditionalField,
-      uuid_id: uuid_id,
+      uuid_id:isConnected ? uuid_id : equipment_id ,
     };
 
     if (

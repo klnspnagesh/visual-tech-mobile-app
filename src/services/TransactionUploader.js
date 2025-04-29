@@ -115,14 +115,32 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
             : transactionType?.TYPE_EDIT_EQUIPMENT);
     } else if (transactions[0].table_name === tableName?.tags) {
       const jsonData = await JSON.parse(transactions[0].transaction_data);
+      // bodyData = {
+      //   device_local_db_id: transactions[0].transaction_id,
+      //   device_id: referenceType?.device_id,
+      //   action: action.POST,
+      //   uuid: transactions[0].client_id,
+      //   reference_type:referenceType.TAG,
+      //   data: jsonData,
+      // };
+
+      console.log('jsonData9999tttttt', jsonData);
+
       bodyData = {
         device_local_db_id: transactions[0].transaction_id,
         device_id: referenceType?.device_id,
-        action: action.POST,
+        action: action?.POST,
         uuid: transactions[0].client_id,
-        reference_type:referenceType.TAG,
-        data: jsonData,
+        reference_type: jsonData?.referenceType,
+        data: {
+          work_order_id: jsonData?.work_order_id,
+          referenceType: jsonData?.referenceType,
+          referenceId: jsonData?.referenceId,
+          name: jsonData?.name,
+          color: jsonData?.color,
+        },
       };
+
       (clientUuid = await transactions[0].client_id),
         (transType =
           transactions[0].transaction_type === transactionType?.TYPE_ADD

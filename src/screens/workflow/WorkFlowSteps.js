@@ -2782,7 +2782,7 @@ const WorkFlowSteps = ({
   console.log('item999tttt',selectedList );
   console.log('item999tttt',setSelectedList );
   return (
-    <TouchableWithoutFeedback
+    <View
      key={item.workorder_step_id}
       pointerEvents={jobStatus === 'Completed' ? 'none' : 'auto'}>
       <View key={item.workorder_step_id}>
