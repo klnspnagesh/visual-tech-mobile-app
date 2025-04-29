@@ -280,7 +280,7 @@ const MemoryBoardModalPreview = ({
                     backgroundColor: 'white',
                     padding: 10, // Padding on all sides
                     borderRadius: 5,
-                    width: '90%', // Keeps width consistent
+                    width: orientation === Varaitions.LANDSCAPE ? '90%' : '96%', // Keeps width consistent
                     minHeight:
                       orientation === Varaitions.LANDSCAPE
                         ? WINDOWWIDTH * 0.3
@@ -288,7 +288,7 @@ const MemoryBoardModalPreview = ({
                     marginVertical: isKeyboardVisible
                       ? orientation === Varaitions.LANDSCAPE
                         ? '0%'
-                        : '12%'
+                        : '25%'
                       : orientation === Varaitions.LANDSCAPE
                       ? '5%'
                       : '65%', // Controls vertical position
@@ -333,7 +333,13 @@ const MemoryBoardModalPreview = ({
                   <View
                     style={[
                       styles.memorycontainer,
-                      {height: isKeyboardVisible ? '25%' : '50%'},
+                      {
+                        height: isKeyboardVisible
+                          ? orientation === Varaitions.LANDSCAPE
+                            ? '25%'
+                            : '50%'
+                          : '50%',
+                      },
                     ]}>
                     <TextInput
                       multiline
@@ -543,7 +549,7 @@ const MemoryBoardModalPreview = ({
                     backgroundColor: 'white',
                     padding: 10, // Padding on all sides
                     borderRadius: 8,
-                    width: '96%', // Keeps width consistent
+                    width: orientation === Varaitions.LANDSCAPE ? '90%' : '96%', // Keeps width consistent
                     minHeight:
                       orientation === Varaitions.LANDSCAPE
                         ? WINDOWWIDTH * 0.3
@@ -551,7 +557,7 @@ const MemoryBoardModalPreview = ({
                     marginVertical: isKeyboardVisible
                       ? orientation === Varaitions.LANDSCAPE
                         ? '0%'
-                        : '20%'
+                        : '25%'
                       : orientation === Varaitions.LANDSCAPE
                       ? '5%'
                       : '65%', // Controls vertical position
@@ -595,7 +601,14 @@ const MemoryBoardModalPreview = ({
                   <View
                     style={[
                       styles.memorycontainer,
-                      {height: isKeyboardVisible ? '25%' : '50%'},
+                      {
+                        height:
+                          orientation === Varaitions.LANDSCAPE
+                            ? isKeyboardVisible
+                              ? '25%'
+                              : '50%'
+                            : '50%',
+                      },
                     ]}>
                     <TextInput
                       multiline
@@ -785,13 +798,21 @@ const MemoryBoardModalPreview = ({
               {preview?.type === 'EQUIPMENT' && (
                 <View
                   style={{
-                    borderWidth: 1,
                     backgroundColor: 'white',
-                    padding: 5, // Padding on all sides
-                    borderRadius: 5,
-                    width: '96%', // Keeps width consistent
-                    minHeight: WINDOWHEIGHT * 0.38, // Ensures fixed height
-                    marginVertical: isKeyboardVisible ? '10%' : '50%', // Controls vertical position
+                    padding: 10, // Padding on all sides
+                    borderRadius: 8,
+                    width: orientation === Varaitions.LANDSCAPE ? '90%' : '96%', // Keeps width consistent
+                    minHeight:
+                      orientation === Varaitions.LANDSCAPE
+                        ? WINDOWWIDTH * 0.5
+                        : WINDOWHEIGHT * 0.38, // Ensures fixed height
+                    marginVertical: isKeyboardVisible
+                      ? orientation === Varaitions.LANDSCAPE
+                        ? '0%'
+                        : '25%'
+                      : orientation === Varaitions.LANDSCAPE
+                      ? '-5%'
+                      : '65%', // Controls vertical position
                     alignSelf: 'center', // Centers the modal
                     justifyContent: 'center', // Evenly distributes content
                   }}>
@@ -800,7 +821,6 @@ const MemoryBoardModalPreview = ({
                       <Text
                         style={styles.headertextid(fontSize)}
                         numberOfLines={1}>
-                        {' '}
                         {preview?.equipment_type}/
                         {preview?.manufacturer?.manufacturer_name
                           ? preview?.manufacturer?.manufacturer_name
@@ -840,7 +860,14 @@ const MemoryBoardModalPreview = ({
                   <View
                     style={[
                       styles.memorycontainer,
-                      {height: isKeyboardVisible ? '25%' : '50%'},
+                      {
+                        height:
+                          orientation === Varaitions.LANDSCAPE
+                            ? isKeyboardVisible
+                              ? '25%'
+                              : '35%'
+                            : '50%',
+                      },
                     ]}>
                     <TextInput
                       multiline
@@ -1028,13 +1055,21 @@ const MemoryBoardModalPreview = ({
               {preview?.type === 'CUSTOMER' && (
                 <View
                   style={{
-                    borderWidth: 1,
                     backgroundColor: 'white',
                     padding: 10, // Padding on all sides
-                    borderRadius: 5,
-                    width: '96%', // Keeps width consistent
-                    minHeight: WINDOWHEIGHT * 0.3, // Ensures fixed height
-                    marginVertical: isKeyboardVisible ? '10%' : '65%', // Controls vertical position
+                    borderRadius: 8,
+                    width: orientation === Varaitions.LANDSCAPE ? '90%' : '96%', // Keeps width consistent
+                    minHeight:
+                      orientation === Varaitions.LANDSCAPE
+                        ? WINDOWWIDTH * 0.5
+                        : WINDOWHEIGHT * 0.38, // Ensures fixed height
+                    marginVertical: isKeyboardVisible
+                      ? orientation === Varaitions.LANDSCAPE
+                        ? '0%'
+                        : '25%'
+                      : orientation === Varaitions.LANDSCAPE
+                      ? '5%'
+                      : '65%', // Controls vertical position
                     alignSelf: 'center', // Centers the modal
                     justifyContent: 'center', // Evenly distributes content
                   }}>
@@ -1083,7 +1118,14 @@ const MemoryBoardModalPreview = ({
                   <View
                     style={[
                       styles.memorycontainer,
-                      {height: isKeyboardVisible ? '25%' : '50%'},
+                      {
+                        height:
+                          orientation === Varaitions.LANDSCAPE
+                            ? isKeyboardVisible
+                              ? '20%'
+                              : '35%'
+                            : '50%',
+                      },
                     ]}>
                     <TextInput
                       multiline
@@ -1286,7 +1328,7 @@ const styles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
     letterSpacing: LettersSpacing.EMSMALLWide,
     color: Colors.black3,
-    paddingHorizontal: 3,
+    // paddingHorizontal: 3,
     maxWidth: 250,
     fontFamily: FontsFamily.SOFIAPROBOLD,
   }),

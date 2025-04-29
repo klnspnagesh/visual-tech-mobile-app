@@ -145,7 +145,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     justifyContent: JustifyContentProps.FLEXEND,
-    width: WINDOWWIDTH,
+    // width: WINDOWWIDTH,
   },
   capture: {
     borderRadius: 10,
