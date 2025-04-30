@@ -358,57 +358,60 @@ const WoList = ({item, params, navigation}) => {
               </View>
             </View>
 
-            <View style={Workorderstyles.addressView}>
-              <CustomText
-                txtStyle={Workorderstyles.reqDate(fontSize)}
-                text={`${
-                  item?.Customer?.address?.street_1
-                    ? `${item.Customer.address.street_1}, `
-                    : ''
-                }${
-                  item?.Customer?.address?.city
-                    ? `${item.Customer.address.city}, `
-                    : ''
-                }${
-                  item?.Customer?.address?.state
-                    ? `${item.Customer.address.state}, `
-                    : ''
-                }${
-                  item?.Customer?.address?.zip
-                    ? `${item.Customer.address.zip}`
-                    : ''
-                }`}
-              />
-            </View>
-
-            <View style={Workorderstyles.statusMainView}>
-              <View style={Workorderstyles.reqDate}>
-                <View style={{flexDirection: 'row'}}>
+            {(item?.Customer?.address?.street_1?.trim().length > 0 ||
+              item?.Customer?.address?.city?.trim().length > 0 ||
+              item?.Customer?.address?.state?.trim().length > 0 ||
+              item?.Customer?.address?.zip?.trim().length > 0) && (
+                <View style={Workorderstyles.addressView}>
                   <CustomText
                     txtStyle={Workorderstyles.reqDate(fontSize)}
-                    // text={moment
-                    //   .utc(item?.Technician[0]?.scheduled_time, 'HH:mm:ss')
-                    //   .local()
-                    //   .format('h:mm A')
-                    //   .replace(':00', '')}
-                    text={moment(
-                      item?.Technician[0]?.scheduled_time,
-                      'HH:mm:ss',
-                    )
-                      .local()
-                      .format('h:mm A')
-                      .replace(':00', '')}
-                  />
-                  <View>
-                    <Text style={Workorderstyles.reqONDate(fontSize)}>on</Text>
-                  </View>
-                  <CustomText
-                    txtStyle={Workorderstyles.reqDate(fontSize)}
-                    // text={convertUtcToLocalDate(item?.Technician[0]?.scheduled)}
-                    text={item?.Technician[0]?.scheduled}
+                    text={`${item?.Customer?.address?.street_1
+                        ? `${item.Customer.address.street_1}, `
+                        : ''
+                      }${item?.Customer?.address?.city
+                        ? `${item.Customer.address.city}, `
+                        : ''
+                      }${item?.Customer?.address?.state
+                        ? `${item.Customer.address.state}, `
+                        : ''
+                      }${item?.Customer?.address?.zip
+                        ? `${item.Customer.address.zip}`
+                        : ''
+                      }`}
                   />
                 </View>
-              </View>
+              )}
+
+            <View style={Workorderstyles.statusMainView}>
+              {(item?.Technician[0]?.scheduled_time?.trim().length > 0 || item?.Technician[0]?.scheduled?.trim().length > 0) && (
+                <View style={Workorderstyles.reqDate}>
+                  <View style={{ flexDirection: 'row' }}>
+                    <CustomText
+                      txtStyle={Workorderstyles.reqDate(fontSize)}
+                      // text={moment
+                      //   .utc(item?.Technician[0]?.scheduled_time, 'HH:mm:ss')
+                      //   .local()
+                      //   .format('h:mm A')
+                      //   .replace(':00', '')}
+                      text={moment(
+                        item?.Technician[0]?.scheduled_time,
+                        'HH:mm:ss',
+                      )
+                        .local()
+                        .format('h:mm A')
+                        .replace(':00', '')}
+                    />
+                    <View>
+                      <Text style={Workorderstyles.reqONDate(fontSize)}>on</Text>
+                    </View>
+                    <CustomText
+                      txtStyle={Workorderstyles.reqDate(fontSize)}
+                      // text={convertUtcToLocalDate(item?.Technician[0]?.scheduled)}
+                      text={item?.Technician[0]?.scheduled}
+                    />
+                  </View>
+                </View>
+              )}
 
               <View style={Workorderstyles.threeIconsRow}>
                 {item?.contact_id === undefined ||
@@ -533,6 +536,7 @@ const WoList = ({item, params, navigation}) => {
                           interfacenumber: item?.interfacenumber,
                           custNo: item?.Customer?.id,
                           customerName: item?.Customer?.name,
+                          equipmentId: '',
                           customerDesc: item?.Customer?.description,
                           jobStatus: item?.status,
                           pageName: 'equipment',

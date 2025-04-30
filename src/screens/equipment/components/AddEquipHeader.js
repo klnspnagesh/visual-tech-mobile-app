@@ -1,4 +1,4 @@
-import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import {ActivityIndicator, Image, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import React from 'react';
 import {
   FlexProps,
@@ -15,11 +15,20 @@ import Colors from '../../../utils/Colors';
 import {useFontSize} from '../../../components/FontSizeContext';
 import Strings from '../../../utils/Strings';
 
-const AddEquipHeader = ({uiBackHandler, route}) => {
+
+const AddEquipHeader = ({
+  uiBackHandler,
+  route,
+  handleAddEquipmentSave,
+  bulkSave,
+  pageName,
+  }) => {
   const {fontSize, iconSize} = useFontSize();
+  const SaveIcon = require('../../../assets/Images/saveLarge.png');
   return (
     <View style={styles.container}>
       <View style={styles.threeViews}>
+      <View style={styles.leftView(pageName)}>
         <TouchableOpacity onPress={uiBackHandler}>
           <Icon
             name={Strings.ARROWBACK}
@@ -28,9 +37,27 @@ const AddEquipHeader = ({uiBackHandler, route}) => {
             style={styles.backbutton(iconSize)}
           />
         </TouchableOpacity>
-        <View style={styles.titleView}>
+        </View>
+        <View style={styles.titleView(pageName)}>
           <Text style={styles.titleColor(fontSize)}>{'Add Equipment'}</Text>
         </View>
+        {pageName === 'workorder' &&
+        <View style={styles.saveView}>
+          {bulkSave === true ? (
+            <View style={styles.preogressINdicator}>
+            <ActivityIndicator
+              size="small"
+              color={Colors.blue7}
+            />
+            </View>
+          ) : (
+            <TouchableOpacity onPress={() => { handleAddEquipmentSave(); }}>
+              <Image source={SaveIcon}
+              />
+            </TouchableOpacity>
+          )}
+        </View>
+        }
       </View>
       <View style={styles.subTitleView}>
         <Text numberOfLines={1} style={styles.subtitleColor(fontSize)}>
@@ -59,10 +86,19 @@ const styles = StyleSheet.create({
     paddingHorizontal: 5,
     marginTop: 1,
   },
-  titleView: {
-    width: '98%',
+  leftView: pageName => ({
+    width: pageName === 'workorder' ? '20%' : '5%',
+    alignItems: 'flex-start',
+  }),
+  
+  titleView: pageName => ({
+    width: pageName === 'workorder' ? '60%' : '95%',
     justifyContent: 'center',
     alignItems: 'center',
+  }),
+  saveView: {
+    width: '20%',
+    alignItems: 'flex-end',
   },
   backbutton: iconSize => ({
     marginTop: 2,
@@ -88,4 +124,8 @@ const styles = StyleSheet.create({
     alignSelf: Status.AUTO,
     marginVertical: 2,
   },
+  preogressINdicator: {
+    marginRight: 5,
+    marginTop: 3,
+  }
 });

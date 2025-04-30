@@ -199,6 +199,7 @@ const WorkOrderDetails = ({route, navigation}) => {
   const [communicationEnable, setCommunicationenable] = useState(false);
   const [customerAllContactsList, setcustomerAllContactsList] =
     React.useState('');
+  const [equipList, setEquipList] = React.useState(0);
   const {handleIconStatusShow} = UseAppContext();
   const {dispatch} = WorkOrderUseContext();
   const state = WorkOrderUseContext();
@@ -778,6 +779,32 @@ const WorkOrderDetails = ({route, navigation}) => {
    const internetConnection =  NetInfo.fetch().then(state => state.isConnected)
     deleteWorkflowEquipFun(equipId, setworkflows, setWorkOrderList, sono, internetConnection, null);
   };
+  React.useEffect(() => {
+    getCustomerEquipmentList();
+  }, [getCustomerEquipmentList]);
+  const getCustomerEquipmentList = () => {
+    return new Promise((resolve, reject) => {
+      db.transaction(
+        tx => {
+          tx.executeSql(
+            'SELECT COUNT(*) as count FROM equipment WHERE customer_id = ?',
+            [custNo],
+            (_, results) => {
+              if (results.rows.length > 0) {
+                const equipmentCount = results.rows.item(0).count;
+                setEquipList(equipmentCount);
+              } else {
+              }
+            },
+            (_, error) => {
+              console.error('Error executing query:', error);
+            },
+          );
+        },
+        [custNo],
+      );
+    });
+  };
   return (
     <ScrollView
       style={WoDetailsStyles.mainView}
@@ -1351,7 +1378,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                             id: id,
                             isCameraIconNotRequiard: true,
                             route: newRoute,
-                            pageName: 'equipmentList',
+                            pageName: 'equipment',
                           },
                           navigation: navigation,
                         });
@@ -1377,7 +1404,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                       {createEqpenable === true && (
                         <TouchableOpacity
                           onPress={() => {
-                            if (workOrderList.length > 0) {
+                            if (workOrderList?.length > 0 || equipList > 0) {
                               SubNavigation({
                                 to: ADDEQUIPMENT,
                                 navigation: navigation,

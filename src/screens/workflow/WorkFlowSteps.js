@@ -186,15 +186,20 @@ const WorkFlowSteps = ({
   //     : '',
   // );
 
-  const [localDateAndTime, setLocalDateAndTime] = React.useState(
-    (item?.numeric_type === 'Date/Time' || item?.numeric_type === 'Date') &&
+  const [localDateAndTime, setLocalDateAndTime] = React.useState(() => {
+    const isValid =
+      (item?.numeric_type === 'Date/Time' || item?.numeric_type === 'Date') &&
       item?.numeric_unit !== 'Day of the week selection' &&
       item?.numeric_unit !== 'Month' &&
       item?.numeric_unit !== 'Day' &&
-      typeof item?.content_note === 'string'
-      ? item?.content_note
-      : '',
-  );
+      typeof item?.content_note === 'string';
+  
+    try {
+      return isValid ? JSON.parse(item?.content_note) : {};
+    } catch (e) {
+      return {};
+    }
+  });
   const [selectedDay, setSelectedDay] = useState(
     (item?.numeric_type === 'Date/Time' || item?.numeric_type === 'Date') &&
     item?.numeric_unit === 'Day of the week selection' &&
@@ -1348,9 +1353,7 @@ const WorkFlowSteps = ({
          }
       }
     }
-    if (input.trim()?.length <= 0) {
-      errors = true;
-    }
+
     if (errors === false) {
       const uuidNo = await generateUuidGlobal();
       addinputFunction(item, input, extra, uuidNo);
@@ -1378,6 +1381,7 @@ const WorkFlowSteps = ({
   }, []);
 
   const addinputFunction = async (inputitem, addInput, inputFrom, uuidNO) => {
+
     try {
       const isDropdown = inputFrom === 'dropdown';
       const contentNote = isDropdown ? '' : addInput;
@@ -1912,7 +1916,6 @@ const WorkFlowSteps = ({
     
     item.content_note = stringify;
     addinputFunction(item, stringify, '');
-    setStartDateModalIsVisible(false);
   };
 
   const selectedEndDateFun = date => {

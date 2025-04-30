@@ -114,6 +114,7 @@ import {checkWorkOrderAttachmentExists} from '../../sqlDatabase/LocalDbComponent
 import {HandleModeChange} from '../../utils/OrientationChange';
 import {WorkFlowStyles} from './WorkFlowStyles';
 import EquipmentCard from '../equipment/components/EquipmentCard';
+import CustomCalendarModal from './WorkFlowModals/CustomCalendarModal';
 
 const USER_ICON = require('../../assets/Images/image_add_overlay.png');
 const GALLERY = require('../../assets/Images/gallery.png');
@@ -160,13 +161,20 @@ const ChildrenSerisSteps = ({
 
   const isConnected = useIsConnected();
 
-  const [localDateAndTime, setLocalDateAndTime] = React.useState(
-    (item?.numeric_type === 'Date/Time' || item?.numeric_type === 'Date') &&
+  const [localDateAndTime, setLocalDateAndTime] = React.useState(() => {
+    const isValid =
+      (item?.numeric_type === 'Date/Time' || item?.numeric_type === 'Date') &&
       item?.numeric_unit !== 'Day of the week selection' &&
       item?.numeric_unit !== 'Month' &&
       item?.numeric_unit !== 'Day' &&
-      item?.content_note,
-  );
+      typeof item?.content_note === 'string';
+  
+    try {
+      return isValid ? JSON.parse(item?.content_note) : {};
+    } catch (e) {
+      return {};
+    }
+  });
   const [selectedDay, setSelectedDay] = useState(
     (item?.numeric_type === 'Date/Time' || item?.numeric_type === 'Date') &&
       item?.numeric_unit === 'Day of the week selection' &&
@@ -728,9 +736,7 @@ const ChildrenSerisSteps = ({
         }
       }
     }
-    if(input.trim()?.length <= 0){
-      errors = true;
-    }
+
     if (errors === false) {
       const uuidNo = await generateUuidGlobal();
       await addinputFunction(item, input, extra, uuidNo);
@@ -1145,7 +1151,6 @@ const ChildrenSerisSteps = ({
     
     item.content_note = stringify;
     addinputFunction(item, stringify, '');
-    setStartDateModalIsVisible(false);
   };
 
   const selectedEndDateFun = date => {

@@ -313,7 +313,6 @@ export const workorderListAsync = async workOrderNum => {
     SponsorId: Sponsor,
     WoNo: Number(workOrderNum) ? Number(workOrderNum) : 0,
   };
-console.log(inpObj,'inpObjdata');
   try {
     const token = await getUserFromStorageAsync(TOKEN);
 
@@ -472,11 +471,9 @@ export const getModifiedWoByDate = async workOrderNum => {
 
 export const getmaintenanceData = async () => {
   const loginTime = await getUserFromStorageAsync(Strings.FORMATTEDLOGINDATE);
-
   let formattedLoginDateTime = moment(loginTime, 'YYYY-MM-DD HH:mm:ss').format(
     'DD-MM-YY',
   );
-
   try {
     const token = await getUserFromStorageAsync(TOKEN);
 
