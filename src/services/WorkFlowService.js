@@ -108,7 +108,7 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
 
     await addTransactionInUUID(inpObj, inpObj?.uuid_uuid);
 
-    await insertTransactionFun(
+    const results = await insertTransactionFun(
       'attachment',
       'Add',
       0,
@@ -119,6 +119,7 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
       inpObj?.isConnected,
     );
 
+    
     const transId = await getTransactionIdFun(inpObj?.uuid_uuid);
     await UpdateTransactionIdInUUID(
       transId[0]?.transaction_id,
@@ -129,6 +130,11 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
       inpObj,
       handleAttachmentTable,
     );
+
+    if (results.rowsAffected > 0) {
+      console.log('INSERT INTO Transactions Success:', results,UpdatedDBStatus);
+      await selectUUID();
+    }
 
     // 🔒 Separated try-catch for the fetch block
     let res = null;
@@ -202,6 +208,32 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
     console.error('PostAttachMediaAsync Error:', error);
     return false;
   }
+};
+
+const selectUUID = async () => {
+  console.log('selectUUID called');
+  return new Promise((resolve, reject) => {
+    const handleSuccess = (_, {rows}) => resolve(rows.raw());
+    const handleError = (_, error) =>
+      reject(new Error(error.message || 'Database query failed'));
+
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT * FROM Transactions',
+          // 'SELECT * FROM work_order',
+          // 'SELECT * FROM attachment',
+        [],
+        (_, {rows}) => {
+          const data = rows.raw();
+          console.log(data, 'mian999t');
+          resolve(data);
+        },
+        (_, error) => {
+          reject(error);
+        },
+      );
+    });
+  });
 };
 
 export const UpdateWorkorderstep = async inpObj => {

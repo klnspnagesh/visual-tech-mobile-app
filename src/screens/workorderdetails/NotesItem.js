@@ -52,6 +52,7 @@ const NotesItem = ({
   customerName,
   handleinstantNotePush,
   handleCustomerSelectedNoteId,
+  index
 }) => {
   const {fontSize, iconSize} = useFontSize();
   const [notesViewExpanded] = useState(true);
@@ -115,7 +116,7 @@ const orientation = HandleModeChange();
   return (
     <View>
       <View
-        key={item?.id}
+        key={index}
         style={[
           WoDetailsStyles.NotesDisplayMainView,
           selectedNoteId === item?.note_id && styles.SelectedNote,

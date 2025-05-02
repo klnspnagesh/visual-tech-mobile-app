@@ -1644,7 +1644,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                   extraData={serviceOrderNotes}
                   keyExtractor={item => item.id}
                   initialNumToRender={serviceOrderNotes?.length}
-                  renderItem={({item}) => (
+                  renderItem={({item,index}) => (
                     <NotesItem
                       item={item}
                       params={route.params}
@@ -1658,6 +1658,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                       handleinstantNotePush={handleinstantNotePush}
                       numberOfLinesTwo={true}
                       noteIdUrl={item.sono}
+                      index={index}
                     />
                   )}
                   keyboardShouldPersistTaps="always"

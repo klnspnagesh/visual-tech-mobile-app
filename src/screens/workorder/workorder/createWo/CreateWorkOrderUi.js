@@ -298,7 +298,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
         work_order_type:
           workOrderData?.work_order_type ||
           defaultDropDownValues.default_work_order_type,
-        browse_type: workOrderData?.browse_type,
+        browse_type: workOrderData?.browse_type || '',
       };
 
       const res = await createWorkOrderasync(createWorkOrderData, uuid, route);
@@ -628,8 +628,6 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                 //   workOrderDetails.scheduled_time,
                 //   'HH:mm:ssZ',
                 // );
-
-                console.log(workOrderDetails,"kjhgcfxdty7uhjfyuhgcdtfyghvgtfyh999t")
 
                 const parsedTime = moment(
                   workOrderDetails.scheduled_time,

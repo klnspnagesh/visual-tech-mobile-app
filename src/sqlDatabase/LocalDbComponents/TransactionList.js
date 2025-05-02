@@ -183,9 +183,9 @@ export default function TransactionList({item}) {
             </View>
             <View style={{justifyContent: 'center', alignItems: 'center'}}>
               <Text style={styles.transactionDataValue(fontSize)}>
-                {item.table_name === 'attachment'
-                  ? item.transaction_data.substring(0, 100)
-                  : item.transaction_data}
+                {item?.table_name === 'attachment'
+                  ? item?.transaction_data.substring(0, 100)
+                  : item?.transaction_data}
               </Text>
             </View>
           </View>

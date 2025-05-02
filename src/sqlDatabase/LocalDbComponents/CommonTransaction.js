@@ -30,6 +30,14 @@ export const insertTransactionFun = (
   transaction_data,
   exchangeId,
 ) => {
+  console.log(tablename,"insertTransactionFuntablename",typeof tablename);
+  console.log(type,"insertTransactionFunType",typeof type);
+  console.log(indexId,"insertTransactionFunindexId",typeof indexId);
+  console.log(serversync,"insertTransactionFunserversync",typeof serversync);
+  console.log(clientId,"insertTransactionFunclientId",typeof clientId);
+  console.log(requestUri,"insertTransactionFunrequestUri",typeof requestUri);
+  console.log(transaction_data,"insertTransactionFuntransaction_data",typeof transaction_data);
+  console.log(exchangeId,"insertTransactionFunexchangeId",typeof exchangeId);
   const priorityValc = typeData => {
     switch (typeData) {
       case 'Add':
@@ -63,9 +71,11 @@ export const insertTransactionFun = (
         ],
         (tx, results) => {
           resolve(results); // Resolve the promise with the results
+          console.log('INSERT INTO Transactions Success',results); // Reject the promise with the error
         },
         error => {
-          reject(error); // Reject the promise with the error
+          reject(error);
+          console.log('INSERT INTO Transactions Error',error) // Reject the promise with the error
         },
       );
     });
