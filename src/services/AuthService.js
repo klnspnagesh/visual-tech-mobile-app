@@ -342,7 +342,7 @@ export const workorderListAsync = async workOrderNum => {
 };
 const getFormattedDate = () => {
   const now = new Date();
-  const pad = (n) => n.toString().padStart(2, '0');
+  const pad = n => n.toString().padStart(2, '0');
   const year = now.getFullYear();
   const month = pad(now.getMonth() + 1); // Months are 0-based
   const day = pad(now.getDate());
@@ -471,15 +471,12 @@ export const getModifiedWoByDate = async workOrderNum => {
 
 export const getmaintenanceData = async () => {
   const loginTime = await getUserFromStorageAsync(Strings.FORMATTEDLOGINDATE);
-  let formattedLoginDateTime = moment(loginTime, 'YYYY-MM-DD HH:mm:ss').format(
-    'DD-MM-YY',
-  );
   try {
     const token = await getUserFromStorageAsync(TOKEN);
 
     const response = await fetch(
       Environment.ninePackUrl +
-        `/maintenance/getMaintainenceListByModifiedDate/${formattedLoginDateTime}`,
+        `/maintenance/getMaintainenceListByModifiedDate/${loginTime}`,
       {
         method: APIMETHODS.GET,
         headers: {

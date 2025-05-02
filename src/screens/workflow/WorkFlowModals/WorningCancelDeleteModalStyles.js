@@ -25,7 +25,7 @@ export const WorningCancelDeleteModalStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
   },
   modalView: {
-    margin: 20,
+    // margin: 20,
     backgroundColor: Colors.white,
     marginTop: 10,
     shadowColor: Colors.shadow,

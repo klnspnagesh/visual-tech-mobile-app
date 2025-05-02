@@ -91,7 +91,7 @@ const CameraModal = ({
             enableZoomGesture={true}
             lowLightBoost={true}
             enableDepthData={true}
-            enableHighQualityPhotos={true}  
+            enableHighQualityPhotos={true}
             photoQualityBalance="quality"
           />
           <View style={styles.flipIconView}>
@@ -110,7 +110,7 @@ const CameraModal = ({
             </TouchableOpacity>
             <TouchableOpacity
               style={styles.capture}
-              onPress={()=>{
+              onPress={() => {
                 handleCameraModal();
                 setcameraSwitch(false);
               }}>
@@ -142,7 +142,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     justifyContent: JustifyContentProps.FLEXEND,
-    width: WINDOWWIDTH,
   },
   capture: {
     borderRadius: 10,

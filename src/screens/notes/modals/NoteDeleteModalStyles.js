@@ -75,6 +75,15 @@ export const NoteDeleteStyles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROREGULAR,
   }),
+  custdescTxtdelStyle: fontSize => ({
+    letterSpacing: LettersSpacing.NORMAL,
+    paddingHorizontal: paddingValues.PADDING_10,
+    marginTop: 10,
+    color: Colors.red,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    textAlign: 'center',
+  }),
   ImageGallerytxt3: fontSize => ({
     color: Colors.black3,
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,

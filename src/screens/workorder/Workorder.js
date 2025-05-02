@@ -143,7 +143,7 @@ const Workorder = ({navigation, route}) => {
 
     const timestamp = Date.now();
     const formattedLoginDate = moment(timestamp)
-      .utc()
+      .local()
       .format('YYYY-MM-DD HH:mm:ssZ');
 
     await saveUserInLocalStorageAsync(1, 'DownloadCount');

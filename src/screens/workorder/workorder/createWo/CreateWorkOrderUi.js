@@ -49,7 +49,12 @@ import {WorkOrderUseContext} from './CreateWorkOrderContext/WorkOrderContext';
 import {WoDetailsStyles} from '../../../workorderdetails/WoDetailsStyles';
 import WorkflowSaveLoader from '../../../workflow/WorkFlowModals/WorkflowSaveLoader';
 
-import {IconSizes, increaseIconSize} from '../../../../utils/Values';
+import {
+  FontsValues,
+  IconSizes,
+  increaseFontSize,
+  increaseIconSize,
+} from '../../../../utils/Values';
 import {Uuid} from '../../../../services/Uuid';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
 import {HandleModeChange} from '../../../../utils/OrientationChange';
@@ -2320,6 +2325,12 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                               <Text
                                                 style={{
                                                   marginRight: 8,
+                                                  marginTop: 2,
+
+                                                  fontSize: increaseFontSize(
+                                                    FontsValues.SMALL,
+                                                    fontSize,
+                                                  ),
                                                   color: item?.value
                                                     ? '#000'
                                                     : Colors.black,

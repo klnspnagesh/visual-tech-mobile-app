@@ -107,17 +107,23 @@ const EquipmentCannotBeSavedModal = ({
                 <View>
                   <Text
                     numberOfLines={1}
-                    style={EquipmentCannotBeSavedModalStyles.custdescTxtStyle}>
+                    style={EquipmentCannotBeSavedModalStyles.custdescTxtStyle(
+                      fontSize,
+                    )}>
                     {Strings.ECONNOTBESAVEDDESC1}
                   </Text>
                   <Text
                     numberOfLines={1}
-                    style={EquipmentCannotBeSavedModalStyles.custdescTxtStyle2}>
+                    style={EquipmentCannotBeSavedModalStyles.custdescTxtStyle2(
+                      fontSize,
+                    )}>
                     {Strings.ECONNOTBESAVEDDESC2}
                   </Text>
                   <Text
                     numberOfLines={1}
-                    style={EquipmentCannotBeSavedModalStyles.custdescTxtStyle3}>
+                    style={EquipmentCannotBeSavedModalStyles.custdescTxtStyle3(
+                      fontSize,
+                    )}>
                     {Strings.ECONNOTBESAVEDDESC3}
                   </Text>
                 </View>

@@ -12,6 +12,7 @@ import {
   alignProps,
   FontsFamily,
   FontsValues,
+  increaseFontSize,
   increaseIconSize,
   ModalPositions,
 } from '../../../../utils/Values';
@@ -30,7 +31,7 @@ const CloseImg = require('../../../../assets/Images/CloseOverlay.png');
 const SharingOptionsModal = ({visible, close, url, item}) => {
   const [qrModal, setQRModal] = useState(false);
   const [isCopied, setIsCopied] = useState(false);
-  const {iconSize} = useFontSize();
+  const {iconSize, fontSize} = useFontSize();
   const [toastVisible, setToastVisible] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
 
@@ -70,7 +71,7 @@ const SharingOptionsModal = ({visible, close, url, item}) => {
                     justifyContent: 'space-between',
                   }}>
                   <View>
-                    <Text style={styles.textStyleHeading}>Share</Text>
+                    <Text style={styles.textStyleHeading(fontSize)}>Share</Text>
                   </View>
 
                   <TouchableOpacity onPress={close}>
@@ -85,7 +86,9 @@ const SharingOptionsModal = ({visible, close, url, item}) => {
                     onPress={() => handleCopyToClipboard(url)}
                     style={styles.textclipStyle}>
                     <View>
-                      <Text style={styles.SharelinkTextinput}>{url}</Text>
+                      <Text style={styles.SharelinkTextinput(fontSize)}>
+                        {url}
+                      </Text>
                     </View>
                     {/* <TextInput
                       editable={false}
@@ -113,7 +116,7 @@ const SharingOptionsModal = ({visible, close, url, item}) => {
                       source={require('../../../../assets/Images/Shareimg.png')}
                       style={Workorderstyles.unCollapseIconshareFigma(iconSize)}
                     />
-                    <Text style={styles.textStyle}>Quick Share</Text>
+                    <Text style={styles.textStyle(fontSize)}>Quick Share</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
                     style={styles.btnView}
@@ -122,7 +125,9 @@ const SharingOptionsModal = ({visible, close, url, item}) => {
                       source={require('../../../../assets/Images/qrimage.jpeg')}
                       style={Workorderstyles.unCollapseIconshareFigma(iconSize)}
                     />
-                    <Text style={styles.textStyle}>Generate QR Code</Text>
+                    <Text style={styles.textStyle(fontSize)}>
+                      Generate QR Code
+                    </Text>
                   </TouchableOpacity>
                 </View>
               </View>
@@ -167,7 +172,7 @@ const styles = StyleSheet.create({
     padding: 10,
     justifyContent: 'space-around',
   },
-  SharelinkTextinput: {
+  SharelinkTextinput: fontSize => ({
     width: '98%',
     paddingHorizontal: 5,
     height: 'auto',
@@ -175,9 +180,10 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 5,
     padding: 3,
+    fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
     // textAlign: 'center',
     // textAlignVertical: 'center',
-  },
+  }),
   textclipStyle: {
     width: '92%',
     // height: 40,
@@ -193,7 +199,7 @@ const styles = StyleSheet.create({
   clipboardIcon: {},
   buttonsView: {
     flexDirection: 'row',
-    width: '95%',
+    width: '97%',
     alignSelf: 'center',
     justifyContent: 'space-between',
     marginTop: 5,
@@ -210,17 +216,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderRadius: 8,
   },
-  textStyle: {
+  textStyle: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     color: 'black',
-  },
+    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
+  }),
 
-  textStyleHeading: {
+  textStyleHeading: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-    fontSize: FontsValues.SEMIMEDIUM,
+    fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
     letterSpacing: 0.5,
     color: 'black',
-  },
+  }),
   closeImg: iconSize => ({
     height: increaseIconSize(20, iconSize),
     width: increaseIconSize(20, iconSize),

@@ -33,7 +33,10 @@ import {
   workflowApiCall,
   WorkFlowlineAdd,
 } from '../../services/WorkFlowService';
-import {getUserFromStorageAsync, saveUserInLocalStorageAsync} from '../../services/LocalStorage';
+import {
+  getUserFromStorageAsync,
+  saveUserInLocalStorageAsync,
+} from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
 import {
   getTransactionIdFun,
@@ -84,7 +87,13 @@ import {GestureHandlerRootView} from 'react-native-gesture-handler';
 import Environment from '../../config/Environment';
 
 const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
-  const {workflows, setworkflows, setExpandedSteps, expandedSteps, setWorkOrderList} = useTabData();
+  const {
+    workflows,
+    setworkflows,
+    setExpandedSteps,
+    expandedSteps,
+    setWorkOrderList,
+  } = useTabData();
   const {fontSize, iconSize} = useFontSize();
   EslintIssues && iconSize;
   const {sono} = route?.params;
@@ -222,19 +231,19 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
           getWorkflowEquipmentsOnWorkorderWorkflowId(work_order_workflow_id),
         ]);
         const isAttachContent =
-        notesCount > 0 ||
-        attachmentsCount > 0 ||
-        contentNoteValue ||
-        choiceResultValue ||
-        (equipmentResultValue && equipmentResultValue !== '0')
-        
+          notesCount > 0 ||
+          attachmentsCount > 0 ||
+          contentNoteValue ||
+          choiceResultValue ||
+          (equipmentResultValue && equipmentResultValue !== '0');
+
         return {
           label,
           work_order_workflow_id,
           note,
           workflow_id,
           isAttachContent,
-          equipmentResultValue
+          equipmentResultValue,
         };
       }),
     );
@@ -359,11 +368,11 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
         wo_workflow_id: it.work_order_workflow_id,
         line_number: index + 1,
       }));
-  
+
       const inplineObj = {
         wo_workflow_id_and_line_number_array: mappedlineArr,
       };
-  
+
       await WorkFlowlineAdd(inplineObj);
     }
   };
@@ -419,7 +428,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
           updatedWorkflows?.forEach(workflow => {
             workflow?.Workflows_steps?.forEach(step => {
               if (step?.children?.length > 0) {
-                initialExpandedSteps[step.work_order_workflow_id] = true;
+                initialExpandedSteps[step?.workorder_step_id] = true;
               }
             });
           });
@@ -441,7 +450,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
         updatedWorkflows?.forEach(workflow => {
           workflow?.Workflows_steps?.forEach(step => {
             if (step?.children?.length > 0) {
-              initialExpandedSteps[step.work_order_workflow_id] = true;
+              initialExpandedSteps[step?.workorder_step_id] = true;
             }
           });
         });
@@ -558,14 +567,14 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                           workflow?.Workflows_steps?.forEach(step => {
                             if (step?.children?.length > 0) {
                               initialExpandedSteps[
-                                step.work_order_workflow_id
+                                step?.step.workorder_step_id
                               ] = true;
                             }
                           });
                         });
- 
+
                         setExpandedSteps(initialExpandedSteps);
- 
+
                         updatedWorkflows.push(addedWorkflow[0]);
                       }
                     } catch (err) {}
@@ -730,7 +739,8 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   const forEachRemoveWorkflows = React.useCallback(
     async (rec, uuidNo) => {
       try {
-        const {workflow_id, work_order_workflow_id, equipmentResultValue} = rec || {};
+        const {workflow_id, work_order_workflow_id, equipmentResultValue} =
+          rec || {};
         if (!workflow_id || !work_order_workflow_id) {
           return;
         }
@@ -761,7 +771,11 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
           deleteWorkOrderStepsBasedOnWorkOrderWorkflowId(
             work_order_workflow_id,
           ),
-          deleteWorkorderWorkflowBasedOnId(work_order_workflow_id, equipmentResultValue, setWorkOrderList),
+          deleteWorkorderWorkflowBasedOnId(
+            work_order_workflow_id,
+            equipmentResultValue,
+            setWorkOrderList,
+          ),
 
           deleteWorkorderWorkflowBasedOnIdTag(work_order_workflow_id),
         ]).catch(_error => {});

@@ -511,6 +511,7 @@ export const WoListImageModal = ({
                                 //   AttachmentDimensions.AttachmentDimensions
                                 // }
                                 style={{
+                                  resizeMode: 'contain',
                                   height:
                                     orientation === Varaitions.LANDSCAPE
                                       ? '100%'
@@ -633,7 +634,7 @@ export const WoListImageModal = ({
                   borderRadius: 8,
                   borderBottomWidth: 3,
 
-                   backgroundColor: Colors.white,
+                  backgroundColor: Colors.white,
                 }}>
                 <View>
                   <View

@@ -257,7 +257,7 @@ const WorkFlowAttachments = ({
                       {it?.thumbnail?.includes('video/') ? (
                         <TouchableOpacity
                           key={it.ID}
-                          onPress={() => NavigateToImage(it, index)}
+                          onPress={() => NavigateToImage(it, index + 6)}
                           onLongPress={() => HandleAttachmentDeleteModal(it)}>
                           <Image
                             source={require('../../assets/Images/videoimage.png')}
@@ -281,7 +281,7 @@ const WorkFlowAttachments = ({
                           ) : (
                             <TouchableOpacity
                               key={it.ID}
-                              onPress={() => NavigateToImage(it, index)}
+                              onPress={() => NavigateToImage(it, index + 6)}
                               onLongPress={() =>
                                 HandleAttachmentDeleteModal(it)
                               }>

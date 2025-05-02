@@ -242,6 +242,41 @@ export async function fetchEquipmentDetails(workorderId) {
   }
 }
 
+// async function fetchWorkOrderWorkflowDetails(workorderId) {
+//   try {
+//     const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+//     return new Promise((resolve, reject) => {
+//       db.transaction(
+//         tx => {
+//           tx.executeSql(
+//             'SELECT * FROM work_order_workflow WHERE work_order_id=? AND sponsor_id=?',
+//             [workorderId, loggedInSponsor],
+//             async (_, res) => {
+//               const woWorkflowResponse = [];
+//               for (let i = 0; i < res.rows.length; i++) {
+//                 woWorkflowResponse.push(res.rows.item(i));
+//               }
+
+//               resolve(woWorkflowResponse);
+//             },
+//             (_, error) => {
+//               reject(error);
+//             },
+//           );
+//         },
+//         error => {
+//           reject(error);
+//         },
+//         () => {
+//           // Transaction completed successfully if needed
+//         },
+//       );
+//     });
+//   } catch (error) {
+//     throw error;
+//   }
+// }
+
 async function fetchWorkOrderWorkflowDetails(workorderId) {
   try {
     const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
@@ -249,14 +284,16 @@ async function fetchWorkOrderWorkflowDetails(workorderId) {
       db.transaction(
         tx => {
           tx.executeSql(
-            'SELECT * FROM work_order_workflow WHERE work_order_id=? AND sponsor_id=?',
+            `SELECT wo_wf.*, wf.*
+             FROM work_order_workflow wo_wf
+             INNER JOIN work_Flows wf ON wo_wf.workflow_id = wf.workflow_id
+             WHERE wo_wf.work_order_id = ? AND wo_wf.sponsor_id = ?`,
             [workorderId, loggedInSponsor],
             async (_, res) => {
               const woWorkflowResponse = [];
               for (let i = 0; i < res.rows.length; i++) {
                 woWorkflowResponse.push(res.rows.item(i));
               }
-
               resolve(woWorkflowResponse);
             },
             (_, error) => {
@@ -266,9 +303,6 @@ async function fetchWorkOrderWorkflowDetails(workorderId) {
         },
         error => {
           reject(error);
-        },
-        () => {
-          // Transaction completed successfully if needed
         },
       );
     });

@@ -10,6 +10,7 @@ import {
   JustifyContentProps,
   alignProps,
   ToggleSwitchPositions,
+  increaseFontSize,
 } from '../../../utils/Values';
 import {WINDOWHEIGHT, WINDOWWIDTH} from '../../../utils/constants';
 
@@ -27,7 +28,7 @@ export const EquipmentCannotBeSavedModalStyles = StyleSheet.create({
     // marginTop: 10,
     shadowColor: Colors.shadow,
     height: (WINDOWHEIGHT * 17) / 100,
-    width: (WINDOWWIDTH * 95) / 100,
+    width: (WINDOWWIDTH * 97) / 100,
     justifyContent: 'center',
 
     borderRadius: 8,
@@ -37,30 +38,31 @@ export const EquipmentCannotBeSavedModalStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
-  custdescTxtStyle: {
+  custdescTxtStyle: fontSize => ({
+    // letterSpacing: LettersSpacing.NORMAL,
+    paddingHorizontal: 10,
+    color: Colors.black3,
+    fontSize: increaseFontSize(FontsValues.FONTSIZE13, fontSize),
+    fontFamily: FontsFamily.SOFIAPRO,
+    textAlign: alignProps.ITEMSCENTER,
+    // flexWrap: 'wrap',
+  }),
+  custdescTxtStyle2: fontSize => ({
     letterSpacing: LettersSpacing.NORMAL,
     paddingHorizontal: 10,
     color: Colors.black3,
-    fontSize: FontsValues.SMALL,
+    fontSize: increaseFontSize(FontsValues.FONTSIZE13, fontSize),
     fontFamily: FontsFamily.SOFIAPRO,
     textAlign: alignProps.ITEMSCENTER,
-  },
-  custdescTxtStyle2: {
+  }),
+  custdescTxtStyle3: fontSize => ({
     letterSpacing: LettersSpacing.NORMAL,
     paddingHorizontal: 10,
     color: Colors.black3,
-    fontSize: FontsValues.SMALL,
+    fontSize: increaseFontSize(FontsValues.FONTSIZE13, fontSize),
     fontFamily: FontsFamily.SOFIAPRO,
     textAlign: alignProps.ITEMSCENTER,
-  },
-  custdescTxtStyle3: {
-    letterSpacing: LettersSpacing.NORMAL,
-    paddingHorizontal: 10,
-    color: Colors.black3,
-    fontSize: FontsValues.SMALL,
-    fontFamily: FontsFamily.SOFIAPRO,
-    textAlign: alignProps.ITEMSCENTER,
-  },
+  }),
   ImageGallerytxt: {
     paddingHorizontal: 3,
     color: Colors.black3,
