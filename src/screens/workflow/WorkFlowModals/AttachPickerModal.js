@@ -179,7 +179,7 @@ const AttachPickerModal = ({
       } else {
         let img = {
           thumbnail: `data:${inpObj.file_type};base64,${inpObj.content}`,
-          thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content_original}`,
+          // thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content_original}`,
           'thumbnail-name': inpObj.filename,
           filename: inpObj?.filename,
           file_path: item?.fileCopyUri,

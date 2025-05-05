@@ -77,6 +77,7 @@ import CONTACT_ICON from '../../../../assets/Images/contactsimg.png';
 import ADD_MAIN from '../../../../assets/Images/Addimg.png';
 import AI_ICON from '../../../../assets/Images/AI.png';
 import {convertToBase64} from '../workOrderUtils/WorkOrderUtils';
+import { insertWorkflowData } from '../../../../services/WorkFlowService';
 
 let previousDate = new Date();
 
@@ -304,8 +305,21 @@ const CreateWorkOrderUi = ({route, navigation}) => {
       };
 
       const res = await createWorkOrderasync(createWorkOrderData, uuid, route);
-
+      // console.log(res,'kjkjhj>>>>>>')
+//       const autoWkflwData = res?.data?.workOrderResponse?.data?.autoworkflows;
+    
+//  console.log(autoWkflwData,'test>>>>>>>')
+      
+//       let result = null; // Initialize result variable
+      
+//       if (autoWkflwData.length > 0) {
+//         result = await insertWorkflowData(autoWkflwData);
+//         console.log(result,'resultresult>>>>>')
+//       }
+      
+    
       return res;
+      
     } catch (error) {
       setSpinnerSave(false);
       if (customerContact?.contact_id === undefined) {

@@ -216,7 +216,22 @@ const EquipmentLibrary = ({route, navigation}) => {
   };
   const TotalAttachmentsFilter = attachId => {
     try {
+
+      const currentIndex = eqptWoAttachments.findIndex(item =>
+        item?.attachment_id?.toString() === attachId.toString() ||
+        item?.id?.toString() === attachId.toString()
+      );
+      const isLastAttachment = currentIndex === eqptWoAttachments.length - 1;
+      const nextIndex = isLastAttachment ? 0 : currentIndex;
+  
+      if (isLastAttachment) {
+        handleImageIndex(nextIndex);
+      }
       let attachments = eqptWoAttachments.filter(item => item?.id !== attachId);
+      if (!attachments.length) {
+        setImageModalVisible(false)
+      }
+      setGalleryAttachments(attachments)
       seteqptWoAttachments(attachments);
     } catch (error) {}
   };
@@ -348,6 +363,7 @@ const EquipmentLibrary = ({route, navigation}) => {
         SetActiveObject={SetWoImage}
         Index={imageindex}
         handleImageIndex={handleImageIndex}
+        HandleAttachmentDeleteModal={HandleAttachmentDeleteModal}
       />
       <AttachmentDeleteModal
         AttachmentCloseModal={AttachmentCloseModal}

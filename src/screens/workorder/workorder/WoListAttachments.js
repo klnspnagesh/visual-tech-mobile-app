@@ -187,14 +187,30 @@ const WoListAttachments = ({
   };
   const TotalAttachmentsFilter = attachId => {
     try {
-      const filteredAttachments = wolistImages?.data
+      const currentIndex = woAttachments.findIndex(item =>
+        item?.attachment_id?.toString() === attachId.toString() ||
+        item?.id?.toString() === attachId.toString()
+      );
+
+      const isLastAttachment = currentIndex === woAttachments.length - 1;
+      const nextIndex = isLastAttachment ? 0 : currentIndex;
+  
+      if (isLastAttachment) {
+        handleImageIndex(nextIndex);
+      }
+
+      const filteredAttachments = woAttachments
         ? wolistImages.data.filter(
             item =>
               item?.attachment_id?.toString() !== attachId?.toString() &&
               item?.id?.toString() !== attachId?.toString(),
           )
         : [];
+        setWOAttachments(filteredAttachments);
       const attach_count = filteredAttachments?.length;
+      if (!attach_count) {
+        setImageModalVisible(false)
+      }
       HandleAttachCount(attach_count);
       setwolistImages({...wolistImages, data: filteredAttachments});
     } catch (error) {}
@@ -439,6 +455,7 @@ const WoListAttachments = ({
         SetActiveObject={SetWoImage}
         Index={imageindex}
         handleImageIndex={handleImageIndex}
+        HandleAttachmentDeleteModal={HandleAttachmentDeleteModal}
       />
       <AttachmentDeleteModal
         AttachmentCloseModal={AttachmentCloseModal}

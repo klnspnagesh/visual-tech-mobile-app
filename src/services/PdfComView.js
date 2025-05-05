@@ -200,7 +200,7 @@ const PdfComView = ({route, navigation}) => {
 
       const mediaPayload = {
         thumbnail: `data:${attachmentPayload.file_type};base64,${attachmentPayload.content}`,
-        thumbnail_original: `data:${attachmentPayload.file_type};base64,${attachmentPayload.content_original}`,
+        // thumbnail_original: `data:${attachmentPayload.file_type};base64,${attachmentPayload.content_original}`,
         'thumbnail-name': attachmentPayload.filename,
         filename: attachmentPayload.filename,
         file_path: `file://${filedPath}`,

@@ -1683,7 +1683,6 @@ const WorkFlow = ({
       areAllCompeted,
     );
   };
-
   return (
     // <ScrollView
     //   showsVerticalScrollIndicator={true}
