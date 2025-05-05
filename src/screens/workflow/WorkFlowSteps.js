@@ -280,6 +280,8 @@ const WorkFlowSteps = ({
   const [selectedWorkflowstepItem, setselectedWorkflowstepItem] = useState('');
   const [deleteModal, setDeleteModal] = React.useState(false);
   const [attachmentItem, setAttachmentItem] = React.useState({});
+  const [showwoListModal, setShowWoListModal] = React.useState(false);
+  const [activeAttachment, setActiveAttachment] = React.useState('');
 
   const [calendarModalVisible, setCalendarModalVisible] = useState(false);
   const maxInputRef = React.useRef(null);
@@ -415,7 +417,7 @@ const WorkFlowSteps = ({
           ...inpObj,
           thumbnail: `data:${inpObj.file_type};base64,${data.base64Compressed}`,
           'thumbnail-name': inpObj.filename,
-          thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content}`,
+          // thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content}`,
           attachment_name: inpObj.filename,
           file_path: localfileattachmentscompressed,
           original_file_path: localfileattachmentsoriginal,
@@ -1299,7 +1301,9 @@ const WorkFlowSteps = ({
           ...prev,
           phoneNumber: inputErrors?.phoneNumberInput,
         }));
-        errors = true;
+        errors = false;
+        input = '';
+        item.content_note = '';
       } else {
         setGenericFieldError(prev => ({
           ...prev,
@@ -1319,7 +1323,9 @@ const WorkFlowSteps = ({
           ...prev,
           email: inputErrors?.emailInput,
         }));
-        errors = true;
+        errors = false;
+        input = '';
+        item.content_note = '';
       } else {
         setGenericFieldError(prev => ({
           ...prev,
@@ -1503,34 +1509,77 @@ const WorkFlowSteps = ({
     updateSoftCheck(result);
     setlocaldbnotes(afterDeleteNote);
     setIsNoteDeleteState(true);
-    forwardworkflowfun(it);
+    // forwardworkflowfun(it);
   };
 
-  const deleteAttachment = async attachId => {
-    const afterDeleteNote = workOrderAttachments.filter(item =>
-      item?.attachment_id
-        ? item.attachment_id.toString() !== attachId.toString()
-        : item?.id?.toString() !== attachId.toString(),
-    );
+  const deleteAttachment = useCallback(
+    attachId => {
+      const currentIndex = workOrderAttachments.findIndex(
+        item =>
+          item?.attachment_id?.toString() === attachId.toString() ||
+          item?.id?.toString() === attachId.toString(),
+      );
 
-    const updatedNotes =
-      item?.attachment_list.filter(item =>
+      const afterDeleteNote = workOrderAttachments.filter(item =>
         item?.attachment_id
           ? item.attachment_id.toString() !== attachId.toString()
           : item?.id?.toString() !== attachId.toString(),
-      ) || [];
+      );
 
-    item.attachment_list = [...updatedNotes];
+      const updatedNotes =
+        item?.attachment_list.filter(item =>
+          item?.attachment_id
+            ? item.attachment_id.toString() !== attachId.toString()
+            : item?.id?.toString() !== attachId.toString(),
+        ) || [];
 
-    if (item?.image_required === 1 && item.attachment_list?.length === 0) {
-      updateStepComplete(item?.workorder_step_id, true);
-      item.step_complete = 0;
-    }
+      item.attachment_list = [...updatedNotes];
 
-    const result = areAllCompeted(it);
-    updateSoftCheck(result);
-    setWorkOrderAttachments([...afterDeleteNote]);
-    forwardworkflowfun(it);
+      if (item?.image_required === 1 && item.attachment_list?.length === 0) {
+        updateStepComplete(item?.workorder_step_id, true);
+        item.step_complete = 0;
+      }
+      if (item?.attachment_list?.length === 0) {
+        setShowWoListModal(false);
+        setActiveAttachment(null);
+      } else {
+        const nextIndex =
+          currentIndex >= afterDeleteNote.length
+            ? currentIndex - 1
+            : currentIndex;
+
+        setActiveAttachment(nextIndex);
+      }
+      console.log(it, 'item>>>>>>>');
+      const result = areAllCompeted(it);
+      // updateSoftCheck(result);
+      setWorkOrderAttachments([...afterDeleteNote]);
+      // forwardworkflowfun(it);
+    },
+    [workOrderAttachments],
+  );
+
+  const showWoListFun = flag => {
+    flag ? setShowWoListModal(true) : setShowWoListModal(false);
+  };
+
+  const renderWorkFlowAttachments = () => {
+    return (
+      <View style={WorkFlowStyles.attachmentView}>
+        <View key={workOrderAttachments}>
+          <WorkFlowAttachments
+            showwoListModal={showwoListModal}
+            key={workOrderAttachments}
+            media={workOrderAttachments}
+            route={route}
+            showPdfFun={showPdfFun}
+            showWoListFun={showWoListFun}
+            deleteAttachment={deleteAttachment}
+            activeAttachment={activeAttachment}
+          />
+        </View>
+      </View>
+    );
   };
 
   const editNoteForStepSoftReload = async (
@@ -3096,17 +3145,7 @@ const WorkFlowSteps = ({
             )}
 
             <ScrollView>
-              <View style={WorkFlowStyles.attachmentView}>
-                <View key={workOrderAttachments}>
-                  <WorkFlowAttachments
-                    key={workOrderAttachments}
-                    media={workOrderAttachments}
-                    route={route}
-                    showPdfFun={showPdfFun}
-                    deleteAttachment={deleteAttachment}
-                  />
-                </View>
-              </View>
+              {renderWorkFlowAttachments()}
               {imageViewExpanded && workOrderAttachments.length > 1 && (
                 <View style={Workorderstyles.mainexpandimagetagView}>
                   {chunkArray(workOrderAttachments.slice(5), 5).map(
@@ -4864,17 +4903,7 @@ const WorkFlowSteps = ({
 
             <View>
               <ScrollView>
-                <View style={WorkFlowStyles.attachmentView}>
-                  <View key={workOrderAttachments}>
-                    <WorkFlowAttachments
-                      key={workOrderAttachments}
-                      media={workOrderAttachments}
-                      route={route}
-                      showPdfFun={showPdfFun}
-                      deleteAttachment={deleteAttachment}
-                    />
-                  </View>
-                </View>
+                {renderWorkFlowAttachments()}
                 {imageViewExpanded && workOrderAttachments.length > 1 && (
                   <View style={Workorderstyles.mainexpandimagetagView}>
                     {chunkArray(workOrderAttachments.slice(5), 5).map(
@@ -5185,17 +5214,7 @@ const WorkFlowSteps = ({
               ''
             )}
             <ScrollView>
-              <View style={WorkFlowStyles.attachmentView}>
-                <View key={workOrderAttachments}>
-                  <WorkFlowAttachments
-                    key={workOrderAttachments}
-                    media={workOrderAttachments}
-                    route={route}
-                    showPdfFun={showPdfFun}
-                    deleteAttachment={deleteAttachment}
-                  />
-                </View>
-              </View>
+              {renderWorkFlowAttachments()}
               {imageViewExpanded && workOrderAttachments.length > 1 && (
                 <View style={Workorderstyles.mainexpandimagetagView}>
                   {chunkArray(workOrderAttachments.slice(5), 5).map(
@@ -5400,17 +5419,7 @@ const WorkFlowSteps = ({
             )}
 
             <ScrollView>
-              <View style={WorkFlowStyles.attachmentView}>
-                <View key={workOrderAttachments}>
-                  <WorkFlowAttachments
-                    key={workOrderAttachments}
-                    media={workOrderAttachments}
-                    route={route}
-                    showPdfFun={showPdfFun}
-                    deleteAttachment={deleteAttachment}
-                  />
-                </View>
-              </View>
+              {renderWorkFlowAttachments()}
               {imageViewExpanded && workOrderAttachments.length > 1 && (
                 <View style={Workorderstyles.expandimagetagView}>
                   {chunkArray(workOrderAttachments.slice(5), 5).map(
@@ -5735,17 +5744,7 @@ const WorkFlowSteps = ({
 
             <View>
               <ScrollView>
-                <View style={WorkFlowStyles.attachmentView}>
-                  <View key={workOrderAttachments}>
-                    <WorkFlowAttachments
-                      key={workOrderAttachments}
-                      media={workOrderAttachments}
-                      route={route}
-                      showPdfFun={showPdfFun}
-                      deleteAttachment={deleteAttachment}
-                    />
-                  </View>
-                </View>
+                {renderWorkFlowAttachments()}
                 {imageViewExpanded && workOrderAttachments.length > 1 && (
                   <View style={Workorderstyles.mainexpandimagetagView}>
                     {chunkArray(workOrderAttachments.slice(5), 5).map(
@@ -6041,17 +6040,7 @@ const WorkFlowSteps = ({
               ''
             )}
             <ScrollView>
-              <View style={WorkFlowStyles.attachmentView}>
-                <View key={workOrderAttachments}>
-                  <WorkFlowAttachments
-                    key={workOrderAttachments}
-                    media={workOrderAttachments}
-                    route={route}
-                    showPdfFun={showPdfFun}
-                    deleteAttachment={deleteAttachment}
-                  />
-                </View>
-              </View>
+              {renderWorkFlowAttachments()}
               {imageViewExpanded && workOrderAttachments.length > 1 && (
                 <View style={Workorderstyles.mainexpandimagetagView}>
                   {chunkArray(workOrderAttachments.slice(5), 5).map(
@@ -6303,17 +6292,7 @@ const WorkFlowSteps = ({
               ''
             )}
             <ScrollView>
-              <View style={WorkFlowStyles.attachmentView}>
-                <View key={workOrderAttachments}>
-                  <WorkFlowAttachments
-                    key={workOrderAttachments}
-                    media={workOrderAttachments}
-                    route={route}
-                    showPdfFun={showPdfFun}
-                    deleteAttachment={deleteAttachment}
-                  />
-                </View>
-              </View>
+              {renderWorkFlowAttachments()}
               {imageViewExpanded && workOrderAttachments.length > 1 && (
                 <View style={Workorderstyles.mainexpandimagetagView}>
                   {chunkArray(workOrderAttachments.slice(5), 5).map(
@@ -6635,17 +6614,7 @@ const WorkFlowSteps = ({
                 ''
               )}
               <ScrollView>
-                <View style={WorkFlowStyles.attachmentView}>
-                  <View key={workOrderAttachments}>
-                    <WorkFlowAttachments
-                      key={workOrderAttachments}
-                      media={workOrderAttachments}
-                      route={route}
-                      showPdfFun={showPdfFun}
-                      deleteAttachment={deleteAttachment}
-                    />
-                  </View>
-                </View>
+                {renderWorkFlowAttachments()}
                 {imageViewExpanded && workOrderAttachments.length > 1 && (
                   <View style={Workorderstyles.mainexpandimagetagView}>
                     {chunkArray(workOrderAttachments.slice(5), 5).map(
@@ -6886,17 +6855,7 @@ const WorkFlowSteps = ({
               )}
 
               <ScrollView>
-                <View style={WorkFlowStyles.attachmentView}>
-                  <View key={workOrderAttachments}>
-                    <WorkFlowAttachments
-                      key={workOrderAttachments}
-                      media={workOrderAttachments}
-                      route={route}
-                      showPdfFun={showPdfFun}
-                      deleteAttachment={deleteAttachment}
-                    />
-                  </View>
-                </View>
+                {renderWorkFlowAttachments()}
 
                 {imageViewExpanded && workOrderAttachments.length > 1 && (
                   <View style={Workorderstyles.mainexpandimagetagView}>
@@ -7030,62 +6989,90 @@ const WorkFlowSteps = ({
       <DateTimePickerModal
         isVisible={startTimeModalIsVisible}
         mode={'time'}
-        date={
-          localDateAndTime?.selectedStartDate &&
-          !isNaN(new Date(localDateAndTime.selectedStartDate[0]))
-            ? moment(localDateAndTime.selectedStartDate[0], ['hh:mm']).toDate()
-            : selectedStartTime
-        }
+        date={(() => {
+          const timeStr = localDateAndTime?.selectedStartTime?.[0];
+          if (timeStr) {
+            const parsedTime = moment(timeStr, 'hh:mm');
+            return parsedTime.isValid() ? parsedTime.toDate() : new Date();
+          }
+          return new Date();
+        })()}
         onConfirm={selectedStartTimeFun}
         onCancel={() => {
-          setSelectedStartTime(new Date());
-          removeLocalDateAndTimeKey('selectedStartTime');
+          // setSelectedStartTime(new Date());
+          // removeLocalDateAndTimeKey('selectedStartTime');
           setStartTimeModalIsVisible(false);
         }}
       />
       <DateTimePickerModal
         isVisible={endTimeModalIsVisible}
         mode={'time'}
-        date={
-          localDateAndTime?.selectedEndTime &&
-          !isNaN(new Date(localDateAndTime.selectedEndTime[0]))
-            ? moment(localDateAndTime.selectedEndTime[0], ['hh:mm']).toDate()
-            : selectedEndTime
-        }
+        date={(() => {
+          const timeStr = localDateAndTime?.selectedEndTime?.[0];
+          if (timeStr) {
+            const parsedTime = moment(timeStr, 'hh:mm');
+            return parsedTime.isValid() ? parsedTime.toDate() : new Date();
+          }
+          return new Date();
+        })()}
         onConfirm={selectedEndTimeFun}
         themeVariant="light"
         onCancel={() => {
-          setSelectedEndTime(new Date());
-          removeLocalDateAndTimeKey('selectedEndTime');
+          // setSelectedEndTime(new Date());
+          // removeLocalDateAndTimeKey('selectedEndTime');
           setEndTimeModalIsVisible(false);
         }}
       />
       <DateTimePickerModal
         isVisible={startDateModalIsVisible}
         mode={'date'}
-        date={
-          localDateAndTime?.selectedStartDate &&
-          !isNaN(new Date(localDateAndTime.selectedStartDate))
-            ? new Date(localDateAndTime.selectedStartDate)
-            : new Date()
-        }
+        date={(() => {
+          try {
+            if (item.content_note && item.content_note !== null) {
+              const parsedDate = moment(
+                localDateAndTime.selectedStartDate,
+                'M/D/Y',
+              );
+              return parsedDate.isValid() ? parsedDate.toDate() : new Date();
+            } else {
+              return new Date();
+            }
+          } catch (e) {
+            return new Date();
+          }
+        })()}
         // onConfirm={selectedStartDateFun}
         onConfirm={selectedStartDateFun}
         display="inline"
         themeVariant="light"
         onCancel={() => {
-          removeLocalDateAndTimeKey('selectedStartDate');
+          // removeLocalDateAndTimeKey('selectedStartDate');
           setStartDateModalIsVisible(false);
         }}
       />
       <DateTimePickerModal
         isVisible={endDateModalIsVisible}
         mode={'date'}
+        date={(() => {
+          try {
+            if (item.content_note && item.content_note !== null) {
+              const parsedDate = moment(
+                localDateAndTime.selectedEndDate,
+                'M/D/Y',
+              );
+              return parsedDate.isValid() ? parsedDate.toDate() : new Date();
+            } else {
+              return new Date();
+            }
+          } catch (e) {
+            return new Date();
+          }
+        })()}
         onConfirm={selectedEndDateFun}
         display="inline"
         // themeVariant="light"
         onCancel={() => {
-          removeLocalDateAndTimeKey('selectedEndDate');
+          // removeLocalDateAndTimeKey('selectedEndDate');
           setEndDateModalIsVisible(false);
         }}
       />
@@ -7102,9 +7089,10 @@ const WorkFlowSteps = ({
         display="spinner"
         // themeVariant="light"
         onCancel={() => {
-          item.content_note = '';
-          setSelectedSepTime(new Date());
-          addinputFunction(item, '', '');
+          // removeLocalDateAndTimeKey('selectedEndTime');
+          // item.content_note = '';
+          // setSelectedSepTime(new Date());
+          // addinputFunction(item, '', '');
           setSeperateTimeModalIsVisible(false);
         }}
       />

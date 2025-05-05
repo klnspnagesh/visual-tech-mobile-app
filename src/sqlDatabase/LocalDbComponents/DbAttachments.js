@@ -242,9 +242,9 @@ export const getAttachmentDetails = async (
                     thumbnail: `data:${
                       results.rows.item(i).file_type
                     };base64,${content_type_compressed}`,
-                    thumbnail_original: `data:${
-                      results.rows.item(i).file_type
-                    };base64,${content_type_original}`,
+                    // thumbnail_original: `data:${
+                    //   results.rows.item(i).file_type
+                    // };base64,${content_type_original}`,
                     attachment_id: results.rows.item(i).id,
                   });
                 }
@@ -302,9 +302,9 @@ export const getAttachmentDetailsByFilename = async (
                     thumbnail: `data:${
                       results.rows.item(i).file_type
                     };base64,${content_type_compressed}`,
-                    thumbnail_original: `data:${
-                      results.rows.item(i).file_type
-                    };base64,${content_type_original}`,
+                    // thumbnail_original: `data:${
+                    //   results.rows.item(i).file_type
+                    // };base64,${content_type_original}`,
                     attachment_id: results.rows.item(i).id,
                   });
                 }
@@ -412,9 +412,9 @@ export const getWorkOrderAttachments = async work_order_id => {
                     thumbnail: `data:${
                       results.rows.item(i).file_type
                     };base64,${content_type_compressed}`,
-                    thumbnail_original: `data:${
-                      results.rows.item(i).file_type
-                    };base64,${content_type_original}`,
+                    // thumbnail_original: `data:${
+                    //   results.rows.item(i).file_type
+                    // };base64,${content_type_original}`,
                   });
                 }
               }

@@ -215,7 +215,7 @@ const CreateEquipment = ({route, navigation}) => {
             id: uuidNo,
             thumbnail: `data:'image/jpg';base64,${EquipmentImage}`,
             'thumbnail-name': item.equipment_id + item.equipment_type + '.jpg',
-            thumbnail_original: `data:'image/jpg';base64,${EquipmentImage}`,
+            // thumbnail_original: `data:'image/jpg';base64,${EquipmentImage}`,
             attachment_name: item.equipment_id + item.equipment_type + '.jpg',
             file_path: localfileattachmentscompressed,
             original_file_path: localfileattachmentsoriginal,

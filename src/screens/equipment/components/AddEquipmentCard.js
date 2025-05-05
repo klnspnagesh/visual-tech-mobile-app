@@ -32,6 +32,8 @@ const AddEquipmentCard = ({
   sono,
   globalProcessing,
   setGlobalProcessing,
+  backWardItem,
+  backwardworkflowfun,
   type,
   addToCurrentEquipments,
   removeFromCurrentEquipments,
@@ -54,6 +56,10 @@ const AddEquipmentCard = ({
         woWfId,
         item?.equipment_id,
       );
+    }
+    if (backWardItem && 'step_complete' in backWardItem) {
+      const updatedBackWardItem = { ...backWardItem, step_complete: 1 };
+      backwardworkflowfun(updatedBackWardItem);
     }
 
     await createWorkflowEquipFun(setworkflows, setWorkOrderList,  woWfId, item, sono, isConnected)

@@ -50,23 +50,23 @@ export const OriginalandCompressedModal = ({
   const custNum = activeObject?.customer_id;
   const woId = activeObject?.workorder_id;
   const eqptId =
-    activeObject?.equipment_id !== null ? activeObject.equipment_id : 0;
+    activeObject?.equipment_id !== null ? activeObject?.equipment_id : 0;
   const user = activeObject?.technician_id;
   const wowf_id =
-    activeObject?.workorder_workflow_id || activeObject.woworkflowid;
-  const wos_id = activeObject?.workorder_step_id || activeObject.wostepid;
+    activeObject?.workorder_workflow_id || activeObject?.woworkflowid;
+  const wos_id = activeObject?.workorder_step_id || activeObject?.wostepid;
   const getImageSizes = React.useCallback(async () => {
-    const Original_URLPath = await RNFetchBlob.base64.decode(
-      activeObject?.thumbnail_original?.split(',').pop(),
-    );
+    // const Original_URLPath = await RNFetchBlob.base64.decode(
+    //   activeObject?.thumbnail_original.split(',').pop(),
+    // );
     const Compressed_URLPath = await RNFetchBlob.base64.decode(
       activeObject?.thumbnail?.split(',').pop(),
     );
-    const Original_SizeMB = Original_URLPath.length / (1024 * 1024);
-    setOriginalFileMB(Original_SizeMB);
+    // const Original_SizeMB = Original_URLPath.length / (1024 * 1024);
+    // setOriginalFileMB(Original_SizeMB);
     const Compressed_SizeMB = Compressed_URLPath.length / (1024 * 1024);
     setCompressedFileMB(Compressed_SizeMB);
-  }, [activeObject.thumbnail, activeObject.thumbnail_original]);
+  }, [activeObject?.thumbnail]);
 
   const getWoAttachments = React.useCallback(async () => {
     setLoading(true);
@@ -141,7 +141,7 @@ export const OriginalandCompressedModal = ({
   <source src="${
     workOrderAttachImage?.attachment
       ? workOrderAttachImage?.attachment
-      : activeObject.thumbnail
+      : activeObject?.thumbnail
   }" type="video/mp4">
         Your browser does not support the video tag.
   </video>
@@ -238,7 +238,7 @@ export const OriginalandCompressedModal = ({
                               source={{
                                 uri: workOrderAttachImage?.attachment
                                   ? workOrderAttachImage?.attachment
-                                  : activeObject.thumbnail,
+                                  : activeObject?.thumbnail,
                               }}
                               resizeMode={
                                 AttachmentDimensions.AttachmentDimensions

@@ -260,6 +260,8 @@ const AddEquipment = ({route, navigation}) => {
       setGlobalProcessing={setGlobalProcessing} 
       type={'custEpmnt'}
       addToCurrentEquipments={addToCurrentEquipments}
+      backWardItem={route?.params?.backWardItem}
+      backwardworkflowfun= {route?.params?.backwardworkflowfun}
     />
   );
 

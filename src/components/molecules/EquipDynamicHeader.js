@@ -442,7 +442,7 @@ const EquipDynamicHeader = ({
         ...inpObj,
         thumbnail: `data:${inpObj.file_type};base64,${data.base64Compressed}`,
         'thumbnail-name': inpObj.filename,
-        thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content}`,
+        // thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content}`,
         attachment_name: inpObj.filename,
         file_path: localfileattachmentscompressed,
         original_file_path: localfileattachmentsoriginal,

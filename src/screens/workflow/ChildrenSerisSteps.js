@@ -288,6 +288,8 @@ const ChildrenSerisSteps = ({
   const [attachmentItem, setAttachmentItem] = React.useState({});
   const [seperateTimeModalIsVisible, setSeperateTimeModalIsVisible] =
     React.useState(false);
+  const [showwoListModal, setShowWoListModal] = React.useState(false);
+  const [activeAttachment, setActiveAttachment] = React.useState('');
   const [calendarModalVisible, setCalendarModalVisible] = useState(false);
   const maxInputRef = React.useRef(null);
 
@@ -406,7 +408,7 @@ const ChildrenSerisSteps = ({
         ...inpObj,
         thumbnail: `data:${inpObj.file_type};base64,${data.base64Compressed}`,
         'thumbnail-name': inpObj.filename,
-        thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content}`,
+        // thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content}`,
         attachment_name: inpObj.filename,
         file_path: localfileattachmentscompressed,
         original_file_path: localfileattachmentsoriginal,
@@ -953,59 +955,75 @@ const ChildrenSerisSteps = ({
     }
     setlocaldbnotes(afterDeleteNote);
     setIsNoteDeleteState(true);
-    forwardworkflowfun(it);
+    // forwardworkflowfun(it);
     await backwardworkflowfun(item);
   };
 
-  // const deleteAttachment = async attachId => {
-  //   const afterDeleteNote = workOrderAttachments.filter(item =>
-  //     item?.attachment_id
-  //       ? item.attachment_id.toString() !== attachId.toString()
-  //       : item?.id?.toString() !== attachId.toString(),
-  //   );
-
-  //   const updatedNotes =
-  //     item?.attachment_list.filter(item =>
-  //       item?.attachment_id
-  //         ? item.attachment_id.toString() !== attachId.toString()
-  //         : item?.id?.toString() !== attachId.toString(),
-  //     ) || [];
-  //   item.attachment_list = updatedNotes;
-
-  //   if (item?.image_required === 1) {
-  //     updateStepComplete(item?.workorder_step_id, true);
-  //     item.step_complete = 0;
-  //   }
-  //   setWorkOrderAttachments(afterDeleteNote);
-  //   setIsNoteDeleteState(true);
-  //   forwardworkflowfun(it);
-  //   await backwardworkflowfun(item);
-  // };
-
-  const deleteAttachment = async attachId => {
+ const deleteAttachment =  useCallback(async(attachId) => {
+    const currentIndex = workOrderAttachments.findIndex(item =>
+      item?.attachment_id?.toString() === attachId.toString() ||
+      item?.id?.toString() === attachId.toString()
+    );
+  
     const afterDeleteNote = workOrderAttachments.filter(item =>
       item?.attachment_id
         ? item.attachment_id.toString() !== attachId.toString()
         : item?.id?.toString() !== attachId.toString(),
     );
-
+  
     const updatedNotes =
-      item?.attachment_list.filter(item =>
-        item?.attachment_id
-          ? item.attachment_id.toString() !== attachId.toString()
-          : item?.id?.toString() !== attachId.toString(),
-      ) || [];
-
+     item?.attachment_list.filter(item =>
+      item?.attachment_id
+        ? item.attachment_id.toString() !== attachId.toString()
+        : item?.id?.toString() !== attachId.toString(),
+    ) || [];
+  
     item.attachment_list = [...updatedNotes];
-
+  
     if (item?.image_required === 1 && item.attachment_list?.length === 0) {
       updateStepComplete(item?.workorder_step_id, true);
       item.step_complete = 0;
     }
+  
+    if (item?.attachment_list?.length === 0) {
+      setShowWoListModal(false);
+      setActiveAttachment(null); 
+    } else {
+      const nextIndex = currentIndex >= afterDeleteNote.length
+        ? currentIndex - 1
+        : currentIndex;
+      setActiveAttachment(nextIndex); 
+    }
+  
     setWorkOrderAttachments([...afterDeleteNote]);
-    await forwardworkflowfun(it);
+    // await forwardworkflowfun(it);
     await backwardworkflowfun(item);
-  };
+  }, [workOrderAttachments]);
+  
+
+const showWoListFun = (flag) => {
+  flag ? setShowWoListModal(true) :  setShowWoListModal(false)
+}
+
+
+const renderWorkFlowAttachments = () => {
+  return (
+    <View style={ChildrenworkflowStyles.attachmentView}>
+      <View key={workOrderAttachments}>
+        <WorkFlowAttachments
+            showwoListModal={showwoListModal}
+            key={workOrderAttachments}
+            media={workOrderAttachments}
+            route={route}
+            showPdfFun={showPdfFun}
+            showWoListFun={showWoListFun}
+            deleteAttachment={deleteAttachment}
+            activeAttachment={activeAttachment}
+        />
+    </View>
+  </View>
+  );
+};
 
   const editNoteForStepSoftReload = async (
     target,
@@ -2263,18 +2281,7 @@ const ChildrenSerisSteps = ({
             )}
 
             <ScrollView>
-              <View style={ChildrenworkflowStyles.attachmentView}>
-                <View key={workOrderAttachments}>
-                  <WorkFlowAttachments
-                    key={workOrderAttachments}
-                    media={workOrderAttachments}
-                    route={route}
-                    showPdfFun={showPdfFun}
-                    deleteAttachment={deleteAttachment}
-                  />
-                </View>
-              </View>
-
+            {renderWorkFlowAttachments()}
               {imageViewExpanded && workOrderAttachments.length > 1 && (
                 <View style={Workorderstyles.mainexpandimagetagView}>
                   {chunkArray(workOrderAttachments.slice(5), 5).map(
@@ -3642,17 +3649,7 @@ const ChildrenSerisSteps = ({
 
             <View>
               <ScrollView>
-                <View style={ChildrenworkflowStyles.attachmentView}>
-                  <View key={workOrderAttachments}>
-                    <WorkFlowAttachments
-                      key={workOrderAttachments}
-                      media={workOrderAttachments}
-                      route={route}
-                      showPdfFun={showPdfFun}
-                      deleteAttachment={deleteAttachment}
-                    />
-                  </View>
-                </View>
+              {renderWorkFlowAttachments()}
                 {imageViewExpanded && workOrderAttachments.length > 1 && (
                   <View style={Workorderstyles.mainexpandimagetagView}>
                     {chunkArray(workOrderAttachments.slice(5), 5).map(
@@ -3962,17 +3959,7 @@ const ChildrenSerisSteps = ({
             )}
 
             <ScrollView>
-              <View style={ChildrenworkflowStyles.attachmentView}>
-                <View key={workOrderAttachments}>
-                  <WorkFlowAttachments
-                    key={workOrderAttachments}
-                    media={workOrderAttachments}
-                    route={route}
-                    showPdfFun={showPdfFun}
-                    deleteAttachment={deleteAttachment}
-                  />
-                </View>
-              </View>
+            {renderWorkFlowAttachments()}
               {imageViewExpanded && workOrderAttachments.length > 1 && (
                 <View style={Workorderstyles.mainexpandimagetagView}>
                   {chunkArray(workOrderAttachments.slice(5), 5).map(
@@ -4176,17 +4163,7 @@ const ChildrenSerisSteps = ({
             )}
 
             <ScrollView>
-              <View style={ChildrenworkflowStyles.attachmentView}>
-                <View key={workOrderAttachments}>
-                  <WorkFlowAttachments
-                    key={workOrderAttachments}
-                    media={workOrderAttachments}
-                    route={route}
-                    showPdfFun={showPdfFun}
-                    deleteAttachment={deleteAttachment}
-                  />
-                </View>
-              </View>
+            {renderWorkFlowAttachments()}
               {imageViewExpanded && workOrderAttachments.length > 1 && (
                 <View style={Workorderstyles.expandimagetagView}>
                   {chunkArray(workOrderAttachments.slice(5), 5).map(
@@ -4509,17 +4486,7 @@ const ChildrenSerisSteps = ({
 
             <View>
               <ScrollView>
-                <View style={ChildrenworkflowStyles.attachmentView}>
-                  <View key={workOrderAttachments}>
-                    <WorkFlowAttachments
-                      key={workOrderAttachments}
-                      media={workOrderAttachments}
-                      route={route}
-                      showPdfFun={showPdfFun}
-                      deleteAttachment={deleteAttachment}
-                    />
-                  </View>
-                </View>
+              {renderWorkFlowAttachments()}
                 {imageViewExpanded && workOrderAttachments.length > 1 && (
                   <View style={Workorderstyles.mainexpandimagetagView}>
                     {chunkArray(workOrderAttachments.slice(5), 5).map(
@@ -4861,17 +4828,7 @@ const ChildrenSerisSteps = ({
               ''
             )}
             <ScrollView>
-              <View style={ChildrenworkflowStyles.attachmentView}>
-                <View key={workOrderAttachments}>
-                  <WorkFlowAttachments
-                    key={workOrderAttachments}
-                    media={workOrderAttachments}
-                    route={route}
-                    showPdfFun={showPdfFun}
-                    deleteAttachment={deleteAttachment}
-                  />
-                </View>
-              </View>
+            {renderWorkFlowAttachments()}
               {imageViewExpanded && workOrderAttachments.length > 1 && (
                 <View style={Workorderstyles.mainexpandimagetagView}>
                   {chunkArray(workOrderAttachments.slice(5), 5).map(
@@ -5127,6 +5084,8 @@ const ChildrenSerisSteps = ({
                             type: 'Add',
                             interfacenumber: route?.params?.interfacenumber,
                             refreshnewEquipment: refreshnewEquipment,
+                            backWardItem: item,
+                            backwardworkflowfun: backwardworkflowfun
                           },
                         })
                       }>
@@ -5217,17 +5176,7 @@ const ChildrenSerisSteps = ({
               ''
             )}
             <ScrollView>
-              <View style={ChildrenworkflowStyles.attachmentView}>
-                <View key={workOrderAttachments}>
-                  <WorkFlowAttachments
-                    key={workOrderAttachments}
-                    media={workOrderAttachments}
-                    route={route}
-                    showPdfFun={showPdfFun}
-                    deleteAttachment={deleteAttachment}
-                  />
-                </View>
-              </View>
+            {renderWorkFlowAttachments()}
               {imageViewExpanded && workOrderAttachments.length > 1 && (
                 <View style={Workorderstyles.mainexpandimagetagView}>
                   {chunkArray(workOrderAttachments.slice(5), 5).map(
@@ -5717,17 +5666,7 @@ const ChildrenSerisSteps = ({
                 ''
               )}
               <ScrollView>
-                <View style={ChildrenworkflowStyles.attachmentView}>
-                  <View key={workOrderAttachments}>
-                    <WorkFlowAttachments
-                      key={workOrderAttachments}
-                      media={workOrderAttachments}
-                      route={route}
-                      showPdfFun={showPdfFun}
-                      deleteAttachment={deleteAttachment}
-                    />
-                  </View>
-                </View>
+              {renderWorkFlowAttachments()}
                 {imageViewExpanded && workOrderAttachments.length > 1 && (
                   <View style={Workorderstyles.mainexpandimagetagView}>
                     {chunkArray(workOrderAttachments.slice(5), 5).map(
@@ -5861,17 +5800,21 @@ const ChildrenSerisSteps = ({
         isVisible={startTimeModalIsVisible}
         mode={'time'}
         date={
-          localDateAndTime?.selectedStartDate &&
-          !isNaN(new Date(localDateAndTime.selectedStartDate[0]))
-            ? moment(localDateAndTime.selectedStartDate[0], ['hh:mm']).toDate()
-            : selectedStartTime
+          (() => {
+            const timeStr = localDateAndTime?.selectedStartTime?.[0];
+            if (timeStr) {
+              const parsedTime = moment(timeStr, 'hh:mm');
+              return parsedTime.isValid() ? parsedTime.toDate() : new Date();
+            }
+            return new Date();
+          })()
         }
         display="spinner"
         onConfirm={selectedStartTimeFun}
         themeVariant="light"
         onCancel={() => {
-          setSelectedStartTime(new Date());
-          removeLocalDateAndTimeKey('selectedStartTime');
+          // setSelectedStartTime(new Date());
+          // removeLocalDateAndTimeKey('selectedStartTime');
           setStartTimeModalIsVisible(false);
         }}
       />
@@ -5879,27 +5822,47 @@ const ChildrenSerisSteps = ({
         isVisible={endTimeModalIsVisible}
         mode={'time'}
         date={
-          localDateAndTime?.selectedEndTime &&
-          !isNaN(new Date(localDateAndTime.selectedEndTime[0]))
-            ? moment(localDateAndTime.selectedEndTime[0], ['hh:mm']).toDate()
-            : selectedEndTime
+          (() => {
+            const timeStr = localDateAndTime?.selectedEndTime?.[0];
+            if (timeStr) {
+              const parsedTime = moment(timeStr, 'hh:mm');
+              return parsedTime.isValid() ? parsedTime.toDate() : new Date();
+            }
+            return new Date();
+          })()
         }
         onConfirm={selectedEndTimeFun}
         themeVariant="light"
         onCancel={() => {
-          setSelectedEndTime(new Date());
-          removeLocalDateAndTimeKey('selectedEndTime');
+          // setSelectedEndTime(new Date());
+          // removeLocalDateAndTimeKey('selectedEndTime');
           setEndTimeModalIsVisible(false);
         }}
       />
       <DateTimePickerModal
         isVisible={startDateModalIsVisible}
         mode={'date'}
+        date={
+          (() => {
+            try {
+              if (
+                item.content_note && item.content_note !== null
+              ) {
+                const parsedDate = moment(localDateAndTime.selectedStartDate, 'M/D/Y');
+                return parsedDate.isValid() ? parsedDate.toDate() : new Date();
+              } else {
+                return new Date();
+              }
+            } catch (e) {
+              return new Date();
+            }
+          })()
+        }
         onConfirm={selectedStartDateFun}
         display="inline"
         themeVariant="light"
         onCancel={() => {
-          removeLocalDateAndTimeKey('selectedStartDate');
+          // removeLocalDateAndTimeKey('selectedStartDate');
 
           setStartDateModalIsVisible(false);
         }}
@@ -5907,11 +5870,27 @@ const ChildrenSerisSteps = ({
       <DateTimePickerModal
         isVisible={endDateModalIsVisible}
         mode={'date'}
+        date={
+          (() => {
+            try {
+              if (
+                item.content_note && item.content_note !== null
+              ) {
+                const parsedDate = moment(localDateAndTime.selectedEndDate, 'M/D/Y');
+                return parsedDate.isValid() ? parsedDate.toDate() : new Date();
+              } else {
+                return new Date();
+              }
+            } catch (e) {
+              return new Date();
+            }
+          })()
+        }
         onConfirm={selectedEndDateFun}
         display="inline"
         themeVariant="light"
         onCancel={() => {
-          removeLocalDateAndTimeKey('selectedEndDate');
+          // removeLocalDateAndTimeKey('selectedEndDate');
 
           setEndDateModalIsVisible(false);
         }}
@@ -5958,9 +5937,9 @@ const ChildrenSerisSteps = ({
         // themeVariant="light"
         onCancel={() => {
           // removeLocalDateAndTimeKey('selectedEndTime');
-          item.content_note = '';
-          setSelectedSepTime(new Date());
-          addinputFunction(item, '', '');
+          // item.content_note = '';
+          // setSelectedSepTime(new Date());
+          // addinputFunction(item, '', '');
           setSeperateTimeModalIsVisible(false);
         }}
       />
