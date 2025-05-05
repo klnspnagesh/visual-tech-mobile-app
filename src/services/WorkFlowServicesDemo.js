@@ -149,7 +149,7 @@ async function addWorkflow(data, token, uuid, sono) {
             sponsor_id: token.sponsor,
             work_order_id: sono,
             workflow_step_id: step.workflow_step_id,
-            content_note: step.step_type,
+            content_note: '',
             workflow_id: workflow?.workflow_id,
             line_number: 0,
             work_order_workflow_id: workflow?.uuid_id,
