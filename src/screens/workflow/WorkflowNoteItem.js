@@ -136,6 +136,7 @@ const WorkflowNoteItem = ({
                   }
                   size={increaseIconSize(IconSizes.SMALL, iconSize)}
                   color={Colors.shadow}
+                  style={{marginTop: 4}}
                 />
                 <View style={styles.itemTitle}>
                   <Text

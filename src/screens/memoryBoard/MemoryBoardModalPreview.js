@@ -84,10 +84,6 @@ const MemoryBoardModalPreview = ({
   const [isRemoveProgress, setisRemoveProgress] = React.useState(false);
   const IsConnected = useIsConnected();
 
-  const [memoryBoardeditNote, setMemoryBoardeditNote] = React.useState({
-    note: preview?.note ? preview?.note : memoryBoardNote?.note,
-  });
-
   const [isKeyboardVisible, setKeyboardVisible] = React.useState(false);
 
   React.useEffect(() => {
@@ -110,16 +106,20 @@ const MemoryBoardModalPreview = ({
       keyboardDidHideListener.remove();
     };
   }, []);
-  const handleChange = text => {
-    setDescription(text);
-    setDescriptionError(false);
-  };
 
-  const handlenoteChange = text => {
-    setMemoryBoardeditNote({
-      ...memoryBoardeditNote,
-      note: text,
-    });
+  const handleChange = text => {
+    if (text.length > 200) {
+      text = text.slice(0, 200);
+      setDescription(text);
+      setDescriptionError(true);
+      Alert.alert(
+        'Character Limit Exceeded',
+        'You can only enter up to 200 characters.',
+      );
+    } else {
+      setDescription(text);
+      setDescriptionError(false);
+    }
   };
 
   const getMemoryInfoPreview = React.useCallback(
@@ -143,6 +143,7 @@ const MemoryBoardModalPreview = ({
 
               setmemoryBoardNote(mNote);
             } else {
+              /* empty */
             }
           },
           (_, error) => {},
@@ -186,13 +187,13 @@ const MemoryBoardModalPreview = ({
       let res = await findAndRemoveIfExists(woId, recentViewId);
 
       if (res) {
-        let apiRes = await deleteMemoryBoardNoteAsync(
+        await deleteMemoryBoardNoteAsync(
           woId,
           recentViewId,
           IsConnected,
           uuidNo,
         );
-        let res1 = await UpdateTransactionsForDelete(recentViewId);
+        await UpdateTransactionsForDelete(recentViewId);
 
         setIsInMemoryBoardState;
 

@@ -13,8 +13,6 @@ import {
   Platform,
   Button,
   Keyboard,
-  useColorScheme,
-  Pressable,
 } from 'react-native';
 import {useIsFocused} from '@react-navigation/native';
 import {WorkFlowStyles} from './WorkFlowStyles';
@@ -22,7 +20,6 @@ import Strings from '../../utils/Strings';
 import {Dropdown} from 'react-native-element-dropdown';
 
 import {
-  FlexProps,
   FontWeight,
   FontsFamily,
   FontsValues,
@@ -37,7 +34,7 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import AttachPickerModal from './WorkFlowModals/AttachPickerModal';
 import Colors from '../../utils/Colors';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
-import {checkChildrenStepRules, checkStepRules} from './CheckStepRules';
+import {checkStepRules} from './CheckStepRules';
 import {
   ContentTypes,
   DocumentPickerTabs,
@@ -62,6 +59,7 @@ import {WorkflowLatestStyles} from './WorkflowLatestStyles';
 import RNFS from 'react-native-fs';
 import db from '../../sqlDatabase/SqliteMainDb';
 import {
+  deleteWorkFlowAsync,
   insertWorkflowData,
   UpdateWorkorderstep,
   workflowApiCall,
@@ -78,10 +76,7 @@ const defaultPickerOptions = {
   height: DEFAULT_HEIGHT,
   width: DEFAULT_WITH,
 };
-import {
-  PostAttachMediaAsync,
-  getWorkFlowsAsync,
-} from '../../services/WorkFlowService';
+import {PostAttachMediaAsync} from '../../services/WorkFlowService';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import RadioForm, {
   RadioButton,
@@ -125,18 +120,14 @@ import {checkWorkOrderAttachmentExists} from '../../sqlDatabase/LocalDbComponent
 import {HandleModeChange} from '../../utils/OrientationChange';
 import YesOrNoModal from './WorkFlowModals/YesOrNoModal';
 import generateUuid from '../../services/generateUuid';
-import {
-  getTransactionIdFun,
-  insertTransactionFun,
-} from '../../sqlDatabase/LocalDbComponents/CommonTransaction';
+import {getTransactionIdFun} from '../../sqlDatabase/LocalDbComponents/CommonTransaction';
 import {woFlowResponse} from '../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
 import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
-import {
-  addTransactionInUUID,
-  UpdateTransactionIdInUUID,
-} from '../../services/uuidOperations';
 import EquipmentCard from '../equipment/components/EquipmentCard';
 import CustomCalendarModal from './WorkFlowModals/CustomCalendarModal';
+import RemoveYesNoWorkFlows from './WorkFlowModals/RemoveYesNoWorkFlows';
+import {deleteWorkorderWorkflowBasedOnId} from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
+import {CommunicationStatusModalStyle} from '../communication/modals/CommunicationStatusModal/CommunicationStatusModalStyle';
 
 let debounceTimer;
 
@@ -170,6 +161,7 @@ const WorkFlowSteps = ({
   const [seperateTimeModalIsVisible, setSeperateTimeModalIsVisible] =
     React.useState(false);
   const [showYesModal, setShowYesModal] = useState(false);
+  const [removeautomationWfModal, setremoveautomationWfModal] = useState(false);
   const [wfAddYesNoLoading, setwfAddYesNoLoading] = useState(false);
 
   const {setworkflows, workflows} = useTabData();
@@ -187,15 +179,20 @@ const WorkFlowSteps = ({
   //     : '',
   // );
 
-  const [localDateAndTime, setLocalDateAndTime] = React.useState(
-    (item?.numeric_type === 'Date/Time' || item?.numeric_type === 'Date') &&
+  const [localDateAndTime, setLocalDateAndTime] = React.useState(() => {
+    const isValid =
+      (item?.numeric_type === 'Date/Time' || item?.numeric_type === 'Date') &&
       item?.numeric_unit !== 'Day of the week selection' &&
       item?.numeric_unit !== 'Month' &&
       item?.numeric_unit !== 'Day' &&
-      typeof item?.content_note === 'string'
-      ? item?.content_note
-      : '',
-  );
+      typeof item?.content_note === 'string';
+
+    try {
+      return isValid ? JSON.parse(item?.content_note) : {};
+    } catch (e) {
+      return {};
+    }
+  });
   const [selectedDay, setSelectedDay] = useState(
     (item?.numeric_type === 'Date/Time' || item?.numeric_type === 'Date') &&
       item?.numeric_unit === 'Day of the week selection' &&
@@ -209,12 +206,6 @@ const WorkFlowSteps = ({
       item?.content_note,
   );
 
-  const [selectedDaysOfMonth, setSelectedDaysOfMonth] = useState(
-    (item?.numeric_type === 'Date/Time' || item?.numeric_type === 'Date') &&
-      item?.numeric_unit === 'Day' &&
-      item?.content_note &&
-      item?.content_note,
-  );
   const [selectedNoteId2, setSelectedNoteId2] = React.useState(null);
   const [userId, setUserId] = React.useState('');
   const [softRelaodCheck, setSoftRelaodCheck] = React.useState(false);
@@ -245,6 +236,7 @@ const WorkFlowSteps = ({
 
   let orientation = HandleModeChange();
 
+  const [isRemoving, setIsRemoving] = React.useState(false);
   const [isDatePickerVisible, setDatePickerVisibility] = React.useState(false);
   const [
     OriginalAndCompressedModalVisible,
@@ -266,12 +258,13 @@ const WorkFlowSteps = ({
   const [cameraModalVisible, setcameraModalVisible] = React.useState(false);
   const [videoModalVisible, setvideoModalVisible] = React.useState(false);
   const [RecVideo, setRecVideo] = React.useState(false);
+  const [removeUuid, setremoveUuid] = React.useState('');
+  const [removeStepChoice, setremoveStepChoice] = React.useState('');
 
   const [text, setText] = React.useState('');
   const [addedEquipment, setaddedEquipment] = React.useState(
     itemEquipmets !== undefined ? itemEquipmets[0] : {},
   );
-  const [progress, setProgress] = React.useState(0);
   const [selectedYesNoResponse, setSelectedYesNoResponse] = useState(null);
   const [noteState, setNoteState] = React.useState(false);
   const [contentState, setContentState] = React.useState(
@@ -452,10 +445,7 @@ const WorkFlowSteps = ({
           uri: photo.path,
         };
 
-        const res = await PostAttachmentMedia(
-          reqBody,
-          DocumentPickerTabs.IMAGE,
-        );
+        await PostAttachmentMedia(reqBody, DocumentPickerTabs.IMAGE);
         setcameraModalVisible(false);
         setSelectedDocPickerModalVisible(false);
       } catch (error) {}
@@ -879,7 +869,7 @@ const WorkFlowSteps = ({
               const woStep = workOrderWorkflowStep.find(
                 step => step.workflow_step_id === stepId,
               );
-              // Update conditions to use 'key'
+
               if (field.step_type_field === 'Input Value') {
                 let Inputconditiions = {
                   work_order_workflow_step_id:
@@ -1207,7 +1197,6 @@ const WorkFlowSteps = ({
       } else {
         item.step_complete = 1;
       }
-      // item.step_complete = 1;
     }
     const result = areAllCompeted(it);
     updateSoftCheck(result);
@@ -1356,9 +1345,7 @@ const WorkFlowSteps = ({
         }
       }
     }
-    if (input.trim()?.length <= 0) {
-      errors = true;
-    }
+
     if (errors === false) {
       const uuidNo = await generateUuidGlobal();
       addinputFunction(item, input, extra, uuidNo);
@@ -1460,8 +1447,10 @@ const WorkFlowSteps = ({
     );
   };
 
+  //for check and unchecks
   const handleRadioYesNoButtonPress = async (choiceId, uuidNo) => {
     const isAlreadySelected = selectedYesNoChoiceId === choiceId;
+    console.log(isAlreadySelected, 'isAlreadySelected>>>>>>>');
     setSelectedYesNoChoiceId(isAlreadySelected ? '' : choiceId);
     await addinputFunction(
       item,
@@ -1470,6 +1459,14 @@ const WorkFlowSteps = ({
       uuidNo,
     );
   };
+
+  // const handleRadioYesNoButtonPress = async (choiceId, uuidNo) => {
+  //   // Only act if the choice is not already selected
+  //   if (selectedYesNoChoiceId !== choiceId) {
+  //     setSelectedYesNoChoiceId(choiceId);
+  //     await addinputFunction(item, choiceId, 'dropdown', uuidNo);
+  //   }
+  // };
 
   const removeNoteForStep = async (
     noteId,
@@ -1690,6 +1687,33 @@ const WorkFlowSteps = ({
     });
   };
 
+  const getWorkorderworkflowById = workflow_id => {
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          'SELECT * FROM work_order_workflow WHERE workflow_id = ?',
+          [workflow_id],
+          (txSelect, results) => {
+            if (results.rows.length > 0) {
+              const workflowData = results.rows.item(0);
+
+              resolve(workflowData);
+            } else {
+              resolve(null);
+            }
+          },
+          (txError, error) => {
+            console.error(
+              `Error executing query for workflow ID: ${workflow_id}`,
+              error,
+            );
+            reject(error); // Reject with error
+          },
+        );
+      });
+    });
+  };
+
   const processWorkflowRecords = (workflowRecords, workflows) => {
     const uniqueRecords = workflowRecords.filter(
       record =>
@@ -1699,7 +1723,7 @@ const WorkFlowSteps = ({
     );
 
     if (uniqueRecords.length === 0) {
-      return;
+      return false;
     }
 
     uniqueRecords.forEach(record => {});
@@ -1708,6 +1732,7 @@ const WorkFlowSteps = ({
   };
 
   const insertWorkFlowForYes = async choiceId => {
+    setwfAddYesNoLoading(true);
     try {
       let workFlowsString = await getResponseWorkflow(choiceId);
 
@@ -1726,7 +1751,7 @@ const WorkFlowSteps = ({
         workflows,
       );
 
-      setwfAddYesNoLoading(true);
+      wfFilterRecords && setShowYesModal(true);
 
       let request_body = {
         device_local_db_id: 2,
@@ -1811,6 +1836,7 @@ const WorkFlowSteps = ({
         );
 
         setwfAddYesNoLoading(false);
+        console.log(result, 'lineaokjkhkj>>>>>>');
         return result;
       }
     } catch (err) {
@@ -1924,7 +1950,6 @@ const WorkFlowSteps = ({
 
     item.content_note = stringify;
     addinputFunction(item, stringify, '');
-    setStartDateModalIsVisible(false);
   };
 
   const selectedEndDateFun = date => {
@@ -2152,7 +2177,6 @@ const WorkFlowSteps = ({
         item => item?.uuid === checkBoxName,
       );
 
-      // const dropdown = form.getDropdown(checkBoxName);
       checkBoxObj.select(matchedItem.value);
     },
     [],
@@ -2780,6 +2804,115 @@ const WorkFlowSteps = ({
   const AttachmentCloseModal = () => {
     setDeleteModal(false);
   };
+
+  // const handleYesNoPress = async (obj, item) => {
+  //   const uuidNo = await generateUuiduuidv4();
+  //   handleRadioYesNoButtonPress(obj.choice_id, uuidNo);
+  //   if (obj.response === 'Yes' || obj.response === 'No') {
+  //     setSelectedYesNoResponse(obj.response);
+  //     insertWorkFlowForYes(obj.choice_id);
+  //     // Disable the radio button after selection
+  //   } else {
+  //     setremoveUuid(uuidNo);
+  //     setremoveStepChoice(item.step_choice);
+  //     setremoveautomationWfModal(true);
+  //   }
+  // };
+
+  const handleYesNoPress = async (obj, item) => {
+    const uuidNo = await generateUuiduuidv4();
+    handleRadioYesNoButtonPress(obj.choice_id, uuidNo);
+    console.log(obj, 'objobj>>>>>>');
+    if (obj.response === 'Yes') {
+      setSelectedYesNoResponse('Yes');
+      insertWorkFlowForYes(obj.choice_id);
+    } else if (obj.response === 'No') {
+      setSelectedYesNoResponse('No');
+    } else {
+      // let workFlowsString = await getResponseWorkflow(obj.choice_id);
+      // const isAlreadySelected = selectedYesNoChoiceId === obj.choice_id;
+      // console.log(
+      //   workFlowsString,
+      //   'selectedYesNoResponseselectedYesNoResponse>>>>>>',
+      // );
+      // if (!isAlreadySelected && obj.response_workflow_id.length === 0) {
+      setremoveUuid(uuidNo);
+      setremoveStepChoice(item.step_choice);
+      setremoveautomationWfModal(true);
+      // }
+    }
+  };
+
+  //fornew
+  // const handleYesNoPress = async (obj, item) => {
+  //   const uuidNo = await generateUuiduuidv4();
+  //   handleRadioYesNoButtonPress(obj.choice_id, uuidNo);
+  //   if (obj.response === 'Yes') {
+  //     setSelectedYesNoResponse('Yes');
+  //     insertWorkFlowForYes(obj.choice_id);
+  //     // Optional: Disable the radio button for 'Yes'
+  //   } else if (obj.response === 'No') {
+  //     setSelectedYesNoResponse('No');
+  //     insertWorkFlowForYes(obj.choice_id); // Use a separate function if needed for 'No'
+  //     // Optional: Disable the radio button for 'No'
+  //   } else {
+  //     // For 'Other' or anything else
+  //     setremoveUuid(uuidNo);
+  //     setremoveStepChoice(item.step_choice);
+  //     setremoveautomationWfModal(true);
+  //   }
+  // };
+
+  const removeAutomationWorkFlows = async (removeItem, uuidNo) => {
+    setIsRemoving(true);
+    const yesOnly = removeItem.filter(item => item.response === 'Yes');
+    const removingWorkflowIds = yesOnly
+      .map(item => item.response_workflow_id)
+      .filter(Boolean) // removes null/undefined/empty strings
+      .flatMap(id => id.split(',').map(i => i.trim()));
+
+    if (removingWorkflowIds?.length === 0) {
+      Alert.alert('No workflows found to delete.');
+      return;
+    }
+
+    const woWfRecords = await Promise.all(
+      removingWorkflowIds.map(id => getWorkorderworkflowById(id)),
+    );
+
+    let updatedWorkflows = [...workflows];
+
+    for (const workflowId of removingWorkflowIds) {
+      const matchingRecord = woWfRecords.find(
+        record => String(record.workflow_id) === String(workflowId),
+      );
+
+      if (matchingRecord) {
+        const workOrderWorkflowId = matchingRecord.work_order_workflow_id;
+
+        await deleteWorkFlowAsync(
+          workflowId,
+          workOrderWorkflowId,
+          sono,
+          uuidNo,
+          isConnected,
+        );
+
+        updatedWorkflows = updatedWorkflows.filter(
+          item =>
+            item.work_order_workflow_id.toString() !==
+            workOrderWorkflowId.toString(),
+        );
+
+        await deleteWorkorderWorkflowBasedOnId(workOrderWorkflowId, 0, false);
+      } else {
+      }
+    }
+    setremoveautomationWfModal(false);
+    setIsRemoving(false);
+    setworkflows(updatedWorkflows);
+  };
+
   return (
     <View
       key={item.name}
@@ -2901,6 +3034,10 @@ const WorkFlowSteps = ({
                   <View style={styles.attachContentFlex}>
                     <Text
                       style={{
+                        fontSize: increaseFontSize(
+                          FontsValues.FONTSIZE13,
+                          fontSize,
+                        ),
                         fontFamily: FontsFamily.ROBOTO,
                         fontWeight: FontWeight.WEIGHT_300,
                       }}>
@@ -3156,7 +3293,7 @@ const WorkFlowSteps = ({
 
             <View>
               <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>
-                Content :
+                Content : {item?.numeric_type} {item?.numeric_unit}
               </Text>
               {(item?.numeric_type === 'Date/Time' ||
                 item?.numeric_type === 'Date') &&
@@ -3336,6 +3473,9 @@ const WorkFlowSteps = ({
                         </View>
                       </TouchableOpacity>
                     </View>
+                    {/* Second Line */}
+
+                    {/* Third Line */}
                   </View>
                 </View>
               ) : item?.numeric_unit === 'Year' ? (
@@ -4992,7 +5132,12 @@ const WorkFlowSteps = ({
                       borderColor: 'black',
                       borderWidth: 1,
                     }}>
-                    <Text style={{color: 'black', letterSpacing: 0.5}}>
+                    <Text
+                      style={{
+                        color: 'black',
+                        letterSpacing: 0.5,
+                        fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+                      }}>
                       View Form
                     </Text>
                   </View>
@@ -5363,7 +5508,8 @@ const WorkFlowSteps = ({
                     <View>
                       <View
                         style={WorkflowLatestStyles.nameTextView(orientation)}>
-                        <Text style={WorkflowLatestStyles.StepName(fontSize)}>
+                        <Text
+                          style={WorkflowLatestStyles.StepImgName(fontSize)}>
                           {item.name}
                           {item?.step_required && (
                             <Text style={WorkFlowStyles.required(fontSize)}>
@@ -5518,9 +5664,9 @@ const WorkFlowSteps = ({
                       isSelected={obj.choice_id === Number(item.choice_result)}
                       onPress={async () => {
                         const uuidNo = await generateUuidGlobal();
+
                         handleRadioButtonPress(obj?.choice_id, uuidNo);
                         insertWorkFlowForYes(obj.choice_id);
-                        setShowYesModal(true);
                       }}
                       borderWidth={1}
                       buttonInnerColor={Colors.black3}
@@ -5809,16 +5955,7 @@ const WorkFlowSteps = ({
                 .map((obj, i) => (
                   <TouchableOpacity
                     key={i}
-                    onPress={async () => {
-                      const uuidNo = await generateUuidGlobal();
-
-                      handleRadioYesNoButtonPress(obj.choice_id, uuidNo);
-
-                      setSelectedYesNoResponse(obj.response);
-
-                      insertWorkFlowForYes(obj.choice_id);
-                      setShowYesModal(true);
-                    }}>
+                    onPress={() => handleYesNoPress(obj, item)}>
                     <View style={WorkFlowStyles.yesRadiobtn(orientation)}>
                       <RadioButton labelVertical={true} key={i}>
                         <RadioButtonInput
@@ -5827,15 +5964,7 @@ const WorkFlowSteps = ({
                           isSelected={
                             obj.choice_id === Number(item.choice_result)
                           }
-                          onPress={async () => {
-                            const uuidNo = await generateUuidGlobal();
-                            handleRadioYesNoButtonPress(obj.choice_id, uuidNo);
-
-                            setSelectedYesNoResponse(obj.response);
-
-                            insertWorkFlowForYes(obj.choice_id);
-                            setShowYesModal(true);
-                          }}
+                          onPress={() => handleYesNoPress(obj, item)}
                           borderWidth={1}
                           buttonInnerColor={Colors.black3}
                           buttonOuterColor={
@@ -6513,6 +6642,7 @@ const WorkFlowSteps = ({
                       media={workOrderAttachments}
                       route={route}
                       showPdfFun={showPdfFun}
+                      deleteAttachment={deleteAttachment}
                     />
                   </View>
                 </View>
@@ -6889,6 +7019,14 @@ const WorkFlowSteps = ({
         selectedResponse={selectedYesNoResponse}
         yesNoLoader={wfAddYesNoLoading}
       />
+      <RemoveYesNoWorkFlows
+        uuidNO={removeUuid}
+        removeItem={removeStepChoice}
+        RemoveWfModal={removeautomationWfModal}
+        onModalClose={() => setremoveautomationWfModal(false)}
+        removeAutomationWorkFlows={removeAutomationWorkFlows}
+        loading={isRemoving}
+      />
       <DateTimePickerModal
         isVisible={startTimeModalIsVisible}
         mode={'time'}
@@ -6964,7 +7102,6 @@ const WorkFlowSteps = ({
         display="spinner"
         // themeVariant="light"
         onCancel={() => {
-          // removeLocalDateAndTimeKey('selectedEndTime');
           item.content_note = '';
           setSelectedSepTime(new Date());
           addinputFunction(item, '', '');

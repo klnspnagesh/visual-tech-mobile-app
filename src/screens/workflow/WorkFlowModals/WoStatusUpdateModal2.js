@@ -307,7 +307,16 @@ const WoStatusUpdateModal2 = ({
                               color={Colors.black}
                               style={styles.iconStyle}
                             />
-                            <Text style={{width: 90}}>{item.status}</Text>
+                            <Text
+                              style={{
+                                width: 90,
+                                fontSize: increaseFontSize(
+                                  FontsValues.SMALL,
+                                  fontSize,
+                                ),
+                              }}>
+                              {item.status}
+                            </Text>
                           </TouchableOpacity>
                         </View>
                       ))}
@@ -336,7 +345,9 @@ const WoStatusUpdateModal2 = ({
                       <View>
                         <View style={styles.cancelView}>
                           <View style={styles.rowStyle}>
-                            <Text style={styles.cancelTxt}>Cancel</Text>
+                            <Text style={styles.cancelTxt(fontSize)}>
+                              Cancel
+                            </Text>
                             <Icon
                               name={IconNames.CLOSE}
                               size={increaseIconSize(
@@ -360,7 +371,7 @@ const WoStatusUpdateModal2 = ({
                             />
                           ) : (
                             <View style={{flexDirection: 'row'}}>
-                              <Text style={styles.changeStatusText}>
+                              <Text style={styles.changeStatusText(fontSize)}>
                                 Change Status
                               </Text>
                               <Image
@@ -440,7 +451,7 @@ const styles = StyleSheet.create({
   cancelView: {
     // backgroundColor: Colors.bgColor,
     height: 38,
-    width: 80,
+    width: 90,
     borderRadius: 5,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
@@ -466,11 +477,12 @@ const styles = StyleSheet.create({
   settingstxtView: {
     padding: 8,
   },
-  cancelTxt: {
-    fontSize: 14,
+  cancelTxt: fontSize => ({
+    // fontSize: 14,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: Colors.black,
     fontFamily: FontsFamily.SOFIAPROBOLD,
-  },
+  }),
   statusupdatemodalView: orientation => ({
     backgroundColor: Colors.white,
     shadowColor: Colors.shadow,
@@ -486,14 +498,14 @@ const styles = StyleSheet.create({
   closebtn: {
     borderRadius: 5,
     marginLeft: 8,
-    marginTop: 2,
+    marginTop: 3,
   },
 
-  changeStatusText: {
+  changeStatusText: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: 14,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: Colors.black,
-  },
+  }),
   centeredView: {
     flex: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,

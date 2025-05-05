@@ -91,12 +91,13 @@ export const createWorkOrderasync = async (
       const responseData = await response.json();
 
       if (responseData?.success === true) {
-        await createandUpdateWoFn(
+        const ooo = await createandUpdateWoFn(
           responseData?.data?.workOrderResponse?.data,
           createWorkOrderData.scheduled,
           createWorkOrderData.scheduled_time,
           createWorkOrderData.technician_code,
         );
+
         await UpdateTransactionFun(
           responseData?.data?.workOrderResponse?.data != null ? true : false,
           responseData?.data?.workOrderResponse != null &&

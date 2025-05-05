@@ -1,5 +1,4 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
-import {Platform} from 'react-native';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import Header from '../../components/molecules/Header';
 import WorkorderList from '../workorder/workorder/WorkorderList';
@@ -148,7 +147,7 @@ const Workorder = ({navigation, route}) => {
 
     const timestamp = Date.now();
     const formattedLoginDate = moment(timestamp)
-      .utc()
+      .local()
       .format('YYYY-MM-DD HH:mm:ssZ');
 
     await saveUserInLocalStorageAsync(1, 'DownloadCount');
@@ -165,8 +164,7 @@ const Workorder = ({navigation, route}) => {
       const network = await InternetConnectionCheck();
       if (network && (downloadcount < 1 || downloadcount === undefined)) {
         const res = await initialworkorderListAsync();
-        console.log(res, 'filterWorkOrdersByDateRange');
-        await saveUserInLocalStorageAsync(1, 'DownloadCount');
+        // await saveUserInLocalStorageAsync(1, 'DownloadCount');
         const workorder = [];
         res?.data.map(async workOrder => {
           workOrder.attachments_count > 0 && workorder.push(workOrder?.id);

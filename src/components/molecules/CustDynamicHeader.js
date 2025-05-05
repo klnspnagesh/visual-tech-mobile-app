@@ -22,7 +22,7 @@ import {
 import {HandleModeChange} from '../../utils/OrientationChange';
 import Icon from 'react-native-vector-icons/Ionicons';
 
-import {notesTagsTypes, Varaitions, WINDOWWIDTH} from '../../utils/constants';
+import {CREATEEQUIPMENT, notesTagsTypes, Varaitions, WINDOWWIDTH} from '../../utils/constants';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
 
@@ -51,7 +51,9 @@ const CustDynamicHeader = ({route, navigation, title}) => {
       navigation: navigation,
     });
   };
-
+  const refreshnewEquipment = () => {
+    navigation.goBack();
+  };
   const custData = () => {
     db.transaction(tx => {
       tx.executeSql(
@@ -148,6 +150,41 @@ const CustDynamicHeader = ({route, navigation, title}) => {
                             style={{color: Colors.black}}
                           />
                         </TouchableOpacity>
+                      ) : title === Strings.TITLECUSTEQUIPMENTS ? (
+                              <TouchableOpacity
+                                onPress={() => {
+                                  SubNavigation({
+                                    to: CREATEEQUIPMENT,
+                                    navigation: navigation,
+                                    params: {
+                                      equipment_id: 0,
+                                      sono: 0,
+                                      jobStatus: route?.status,
+                                      custNo: route?.custItem,
+                                      customerName: route?.custName,
+                                      interfacenumber:
+                                        route?.interfacenumber,
+                                      customerDesc: route?.customerDesc,
+                                      work_order_workflow_id:
+                                        0,
+                                      workorder_step_id: 0,
+                                      type: 'Add',
+                                      refreshnewEquipment: refreshnewEquipment,
+                                      pageName: 'Customer',
+                                    },
+                                  });
+                                }}>
+                                <Image
+                                  source={require('../../assets/Images/Addimg.png')}
+                                  style={{
+                                    width: 15,
+                                    height: 19,
+                                    padding: 9,
+                                    // marginBottom: 7,
+                                    resizeMode: 'contain',
+                                  }}
+                                />
+                              </TouchableOpacity>
                       ) : (
                         ''
                       )}

@@ -166,7 +166,7 @@ const RequiredStepsExistModal = ({...props}) => {
                             <Icon
                               name={IconNames.SAVE}
                               size={increaseIconSize(
-                                FontsValues.VERYSMALL,
+                                FontsValues.SMALL,
                                 iconSize,
                               )}
                               color={Colors.INBLACK}
@@ -181,10 +181,7 @@ const RequiredStepsExistModal = ({...props}) => {
                           </Text>
                           <Icon
                             name={IconNames.SAVE}
-                            size={increaseIconSize(
-                              FontsValues.VERYSMALL,
-                              iconSize,
-                            )}
+                            size={increaseIconSize(FontsValues.SMALL, iconSize)}
                             color={Colors.G979797}
                             style={styles.confirmIconStyles}
                           />

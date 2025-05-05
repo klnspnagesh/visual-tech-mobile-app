@@ -23,6 +23,7 @@ import {
   CREATEEQUIPMENT,
   ENTERPIN,
   DocumentPickerTabs,
+  EQUIPMENT,
   Status,
   TOP_TABS_NAVIGATION,
   WORK_FLOW,
@@ -286,6 +287,24 @@ const EquipDynamicHeader = ({
         });
         break;
 
+      case 'equipment':
+        SubNavigation({
+          to: EQUIPMENT,
+          params: {
+            woId: route?.params?.sono,
+            custId: route?.params?.custNo,
+            sono: route?.params?.sono,
+            interfacenumber: route?.params?.interfacenumber,
+            jobStatus: route?.params?.status,
+            custNo: route?.params?.custNo,
+            customerName: route?.params?.custName,
+            equipmentId: '',
+            pageName: 'equipment',
+          },
+          navigation: navigation,
+        });
+        break;
+
       default:
         navigation.goBack();
     }
@@ -491,7 +510,8 @@ const EquipDynamicHeader = ({
           </View>
           <View style={styles.cameraIcon}>
             <View>
-              {route?.pageName === 'equipmentList' ? (
+              {route?.pageName === 'equipmentList' ||
+              route?.pageName === 'equipment' ? (
                 <View style={styles.Addbutton}>
                   <Pressable
                     style={({pressed}) => ({
@@ -505,19 +525,22 @@ const EquipDynamicHeader = ({
                         navigation: navigation,
                         params: {
                           equipment_id: 0,
-                          sono: route?.route?.params?.sono,
-                          jobStatus: route?.route?.params?.jobStatus,
-                          custNo: route?.route?.params?.custNo,
-                          customerName: route?.route?.params?.customerName,
+                          sono: route?.sono,
+                          jobStatus: route?.jobStatus,
+                          custNo: route?.custNo,
+                          customerName: route?.customerName,
                           interfacenumber:
-                            route?.route?.params?.interfacenumber,
-                          customerDesc: route?.route?.params?.customerDesc,
+                            route?.route?.params?.interfacenumber ||
+                            route?.interfacenumber,
+                          customerDesc:
+                            route?.route?.params?.customerDesc ||
+                            route?.customerDesc,
                           work_order_workflow_id:
                             route?.route?.params?.work_order_workflow_id || 0,
                           workorder_step_id: 0,
                           type: 'Add',
                           refreshnewEquipment: refreshnewEquipment,
-                          pageName: route?.route?.params?.pageName,
+                          pageName: route?.pageName,
                         },
                       });
                     }}>
@@ -526,6 +549,8 @@ const EquipDynamicHeader = ({
                       style={{
                         width: IconSizes.SEMISMALL,
                         height: IconSizes.SEMISMALL,
+                        padding: 8,
+                        marginRight: 7,
                         resizeMode: 'contain',
                       }}
                     />

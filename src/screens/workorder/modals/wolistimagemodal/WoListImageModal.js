@@ -514,6 +514,7 @@ export const WoListImageModal = ({
                                 //   AttachmentDimensions.AttachmentDimensions
                                 // }
                                 style={{
+                                  resizeMode: 'contain',
                                   height:
                                     orientation === Varaitions.LANDSCAPE
                                       ? '100%'

@@ -94,7 +94,7 @@ import CHAT_DETAILS from '../../assets/Images/Chatbubbleimg.png';
 import CUSTOMER_DETAILS from '../../assets/Images/contactsimg.png';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import {convertToBase64} from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
-import { deleteWorkflowEquipFun } from '../equipment/workflows/workflowEquipUtils';
+import {deleteWorkflowEquipFun} from '../equipment/workflows/workflowEquipUtils';
 
 const WorkOrderDetails = ({route, navigation}) => {
   const {
@@ -163,13 +163,14 @@ const WorkOrderDetails = ({route, navigation}) => {
     setworkodrDetailsTags,
     selectedItem,
     setSelectedItem,
-    setworkflows
+    setworkflows,
   } = useTabData();
   const {getFlagForSocketRender, resetFlagForSocketRender} = useWebSocket();
 
   const [initialLoading, setInitialLoading] = useState(!WoData);
 
   const [additionalFields, setAdditionalFields] = React.useState(false);
+  const [equipList, setEquipList] = React.useState(0);
 
   const [AddMemoryBoardModalVisible, setAddMemoryBoardModalVisible] =
     useState(false);
@@ -200,6 +201,7 @@ const WorkOrderDetails = ({route, navigation}) => {
   const [communicationEnable, setCommunicationenable] = useState(false);
   const [customerAllContactsList, setcustomerAllContactsList] =
     React.useState('');
+
   const {handleIconStatusShow} = UseAppContext();
   const {dispatch} = WorkOrderUseContext();
   const state = WorkOrderUseContext();
@@ -267,32 +269,6 @@ const WorkOrderDetails = ({route, navigation}) => {
     } finally {
       setRefreshing(false);
     }
-  };
-
-  const getCount = (workOrderId, stepComplete) => {
-    return new Promise((resolve, reject) => {
-      db.transaction(tx => {
-        let sqlQuery =
-          'SELECT COUNT(*) AS count FROM work_order_step WHERE work_order_id = ?';
-        const params = [workOrderId];
-
-        if (stepComplete) {
-          sqlQuery += ' AND step_complete = ?';
-          params.push(1);
-        }
-        tx.executeSql(
-          sqlQuery,
-          params,
-          (_tx2, results) => {
-            const count = results.rows.item(0).count;
-            resolve(count);
-          },
-          error => {
-            reject(error);
-          },
-        );
-      });
-    });
   };
 
   const funExpand = item => {
@@ -777,8 +753,41 @@ const WorkOrderDetails = ({route, navigation}) => {
     return targetObj;
   }
   const equipmentUpdate = equipId => {
-   const internetConnection =  NetInfo.fetch().then(state => state.isConnected)
-    deleteWorkflowEquipFun(equipId, setworkflows, setWorkOrderList, sono, internetConnection, null);
+    const internetConnection = NetInfo.fetch().then(state => state.isConnected);
+    deleteWorkflowEquipFun(
+      equipId,
+      setworkflows,
+      setWorkOrderList,
+      sono,
+      internetConnection,
+      null,
+    );
+  };
+  React.useEffect(() => {
+    getCustomerEquipmentList();
+  }, [getCustomerEquipmentList]);
+  const getCustomerEquipmentList = () => {
+    return new Promise((resolve, reject) => {
+      db.transaction(
+        tx => {
+          tx.executeSql(
+            'SELECT COUNT(*) as count FROM equipment WHERE customer_id = ?',
+            [custNo],
+            (_, results) => {
+              if (results.rows.length > 0) {
+                const equipmentCount = results.rows.item(0).count;
+                setEquipList(equipmentCount);
+              } else {
+              }
+            },
+            (_, error) => {
+              console.error('Error executing query:', error);
+            },
+          );
+        },
+        [custNo],
+      );
+    });
   };
   return (
     <ScrollView
@@ -1353,7 +1362,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                             id: id,
                             isCameraIconNotRequiard: true,
                             route: newRoute,
-                            pageName: 'equipmentList',
+                            pageName: 'equipment',
                           },
                           navigation: navigation,
                         });
@@ -1379,7 +1388,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                       {createEqpenable === true && (
                         <TouchableOpacity
                           onPress={() => {
-                            if (workOrderList.length > 0) {
+                            if (workOrderList?.length > 0 || equipList > 0) {
                               SubNavigation({
                                 to: ADDEQUIPMENT,
                                 navigation: navigation,
@@ -1413,7 +1422,9 @@ const WorkOrderDetails = ({route, navigation}) => {
                                   workorder_step_id: 0,
                                   type: 'Add',
                                   refreshnewEquipment: refreshnewEquipment,
-                                  pageName: route?.params?.pageName ? route?.params?.pageName  :  'workorder',
+                                  pageName: route?.params?.pageName
+                                    ? route?.params?.pageName
+                                    : 'workorder',
                                 },
                               });
                             }
@@ -1439,33 +1450,36 @@ const WorkOrderDetails = ({route, navigation}) => {
 
               {WoData?.WorkOrderDetails && workOrderList?.length > 0 ? (
                 <View>
-                  {(workOrderList?.slice(-3) || []).reverse().map((item, index) => (
-                    <EquipmentCard
-                      key={index}
-                      item={item}
-                      index={index}
-                      woViewExpanded
-                      handlerClick={handlerClick}
-                      handlerLongClick={handlerLongClick}
-                      navigation={navigation}
-                      woId={sono}
-                      uId={id}
-                      route={route}
-                      mBoardProps={{
-                        sono: WoData?.WorkOrderDetails?.id,
-                        custNo: WoData?.WorkOrderDetails?.Customer?.id,
-                        customerName: WoData?.WorkOrderDetails?.Customer?.name,
-                        customerDesc: WoData?.WorkOrderDetails?.description,
-                        interfacenumber:
-                          WoData?.WorkOrderDetails?.interfacenumber,
-                        WoData: WoData,
-                        work_order_workflow_id:
-                        route?.params?.work_order_workflow_id || 0,
-                      }}
-                      pageName={'workorder'}
-                      equipmentUpdate={equipmentUpdate}
-                    />
-                  ))}
+                  {(workOrderList?.slice(-3) || [])
+                    .reverse()
+                    .map((item, index) => (
+                      <EquipmentCard
+                        key={index}
+                        item={item}
+                        index={index}
+                        woViewExpanded
+                        handlerClick={handlerClick}
+                        handlerLongClick={handlerLongClick}
+                        navigation={navigation}
+                        woId={sono}
+                        uId={id}
+                        route={route}
+                        mBoardProps={{
+                          sono: WoData?.WorkOrderDetails?.id,
+                          custNo: WoData?.WorkOrderDetails?.Customer?.id,
+                          customerName:
+                            WoData?.WorkOrderDetails?.Customer?.name,
+                          customerDesc: WoData?.WorkOrderDetails?.description,
+                          interfacenumber:
+                            WoData?.WorkOrderDetails?.interfacenumber,
+                          WoData: WoData,
+                          work_order_workflow_id:
+                            route?.params?.work_order_workflow_id || 0,
+                        }}
+                        pageName={'workorder'}
+                        equipmentUpdate={equipmentUpdate}
+                      />
+                    ))}
                 </View>
               ) : (
                 <Text style={WoDetailsStyles.noeqptTxt(fontSize)}>

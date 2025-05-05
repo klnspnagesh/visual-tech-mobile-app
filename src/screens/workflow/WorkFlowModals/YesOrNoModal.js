@@ -15,11 +15,7 @@ import {HandleModeChange} from '../../../utils/OrientationChange';
 const YesOrNoModal = ({visible, onClose, yesNoLoader}) => {
   const orientation = HandleModeChange();
   return (
-    <Modal
-      visible={visible}
-      transparent={true}
-      animationType="slide"
-      onRequestClose={onClose}>
+    <Modal visible={visible} transparent={true} onRequestClose={onClose}>
       <View style={styles.modalOverlay}>
         <View style={styles.modalContent(orientation)}>
           <Text style={styles.modalText}>
@@ -65,7 +61,6 @@ const styles = StyleSheet.create({
   closeButton: {
     alignSelf: 'flex-end',
     padding: 10,
-    marginTop: 10,
   },
   closeText: {
     fontSize: 16,
@@ -75,7 +70,6 @@ const styles = StyleSheet.create({
     height: (WINDOWHEIGHT * 16) / 100,
     borderRadius: 10,
     width: orientation === Varaitions.LANDSCAPE ? '50%' : '90%',
-    // width: '90%',
   }),
   modalText: {
     padding: 10,

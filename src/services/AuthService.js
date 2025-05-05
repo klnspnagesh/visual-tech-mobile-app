@@ -307,12 +307,11 @@ export const workorderListAsync = async workOrderNum => {
 
   const inpObj = {
     TechCode: Tech_Id,
-    TechDate: TechncianDate,
+    TechDate: getFormattedDate(),
     CallingType: 'TechCall',
     SponsorId: Sponsor,
     WoNo: Number(workOrderNum) ? Number(workOrderNum) : 0,
   };
-
   try {
     const token = await getUserFromStorageAsync(TOKEN);
 
@@ -340,18 +339,26 @@ export const workorderListAsync = async workOrderNum => {
     throw error; // Propagate the error
   }
 };
+const getFormattedDate = () => {
+  const now = new Date();
+  const pad = n => n.toString().padStart(2, '0');
+  const year = now.getFullYear();
+  const month = pad(now.getMonth() + 1); // Months are 0-based
+  const day = pad(now.getDate());
 
+  return `${year}-${month}-${day}`;
+};
 export const initialworkorderListAsync = async workOrderNum => {
   const ViewLimitStatus = await getUserFromStorageAsync(Strings.VIEWLIMIT);
   const Tech_Id = await getUserFromStorageAsync(Strings.TECH_ID);
   const Sponsor = await getUserFromStorageAsync(Strings.SPONSOR);
 
-  const TechncianDate = getDateRelativeToToday(ViewLimitStatus);
+  // const TechncianDate = getDateRelativeToToday(ViewLimitStatus);
   // const TechncianDate = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
   const inpObj = {
     TechCode: Tech_Id,
-    TechDate: TechncianDate,
+    TechDate: getFormattedDate(),
     WoNo: workOrderNum ? workOrderNum : 0,
   };
   try {
@@ -376,6 +383,7 @@ export const initialworkorderListAsync = async workOrderNum => {
     }
 
     const responseData = await response.json();
+
     return responseData;
   } catch (error) {
     throw error;
@@ -462,17 +470,12 @@ export const getModifiedWoByDate = async workOrderNum => {
 
 export const getmaintenanceData = async () => {
   const loginTime = await getUserFromStorageAsync(Strings.FORMATTEDLOGINDATE);
-
-  let formattedLoginDateTime = moment(loginTime, 'YYYY-MM-DD HH:mm:ss').format(
-    'DD-MM-YY',
-  );
-
   try {
     const token = await getUserFromStorageAsync(TOKEN);
 
     const response = await fetch(
       Environment.ninePackUrl +
-        `/maintenance/getMaintainenceListByModifiedDate/${formattedLoginDateTime}`,
+        `/maintenance/getMaintainenceListByModifiedDate/${loginTime}`,
       {
         method: APIMETHODS.GET,
         headers: {

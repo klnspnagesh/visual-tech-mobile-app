@@ -30,6 +30,7 @@ import {
 import Strings from '../utils/Strings';
 import Environment from '../config/Environment';
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
+import DeviceInfo from 'react-native-device-info';
 
 export const addEquipmentFun = async (
   technician,
@@ -306,5 +307,47 @@ export const updateWoWfEquipment = async (sono, woWfId, equipment_id) => {
       })
       .catch(_err => {});
     return res;
+  } catch (error) {}
+};
+
+export const handleBulkEquipmentSaveDelete = async (action,uuidNo,woId,eqipIds) => {
+
+  try {
+    const deviceToken = await DeviceInfo.getUniqueId();
+    const obj = {
+      device_local_db_id: 2,
+      device_id: deviceToken,
+      action: action,
+      uuid: uuidNo,
+      work_order_id: woId,
+      equipments: eqipIds,
+    };
+    let res = {};
+    const requestUrl = `${Environment.ninePackUrl}/equipment/equipmentsinsertanddelete`;
+    const isConnected = await NetInfo.fetch().then(state => state.isConnected);
+
+    const token = await getUserFromStorageAsync(TOKEN);
+    if (isConnected) {
+      res = await RNFetchBlob.config({
+        trusty: true,
+      })
+        .fetch(
+          APIMETHODS.POST,
+          requestUrl,
+          {
+            'Content-Type': CONTENT_TYPE,
+            Accept: ACCEPT,
+            Authorization: `${BEARER_VALUE} ${token}`,
+          },
+
+          JSON.stringify(obj),
+        )
+        .then(resp => resp.json())
+        .then(async resJson => {
+          return resJson;
+        })
+        .catch(_err => {});
+    }
+
   } catch (error) {}
 };
