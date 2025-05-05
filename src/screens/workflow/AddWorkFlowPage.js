@@ -461,6 +461,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     }
 
     updateLineNumbers(combinedWorkflowsRef.current, updatedWorkflows);
+
     setworkflows(updatedWorkflows);
   };
 
@@ -553,6 +554,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                   response?.workflow?.workflowData,
                   response?.workflow?.workflowData,
                 );
+
                 await Promise.all(
                   response?.workflow?.workflowData?.map(async workflowData => {
                     try {
@@ -567,7 +569,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                           workflow?.Workflows_steps?.forEach(step => {
                             if (step?.children?.length > 0) {
                               initialExpandedSteps[
-                                step?.step.workorder_step_id
+                                step?.workorder_step_id
                               ] = true;
                             }
                           });
@@ -882,17 +884,19 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
       type: 'selected',
       line_number: combinedWorkflowsRef.current.length + 1,
     };
-    
-    combinedWorkflowsRef.current.push(option); 
 
-    combinedWorkflowsRef.current = combinedWorkflowsRef.current.map((workflow, index) => ({
-      ...workflow,
-      line_number: index + 1,
-    }));
+    combinedWorkflowsRef.current.push(option);
+
+    combinedWorkflowsRef.current = combinedWorkflowsRef.current.map(
+      (workflow, index) => ({
+        ...workflow,
+        line_number: index + 1,
+      }),
+    );
     setselectedWorkFlow(prevSelectedWorkflows => [
       ...prevSelectedWorkflows,
       option,
-    ]); 
+    ]);
 
     setSelectedOptions(prevOptions => [...prevOptions, option]);
     setWorkflowIsOnWorkOrderModalVisible(false);
@@ -969,18 +973,20 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     setWillBeRemovedWorkflows(prev => [...prev, ...removedWorkflowsArr]);
   }, []);
   const addNoteToWorkflow2 = (_workflowId, note, flag, uuidid) => {
-    combinedWorkflowsRef.current = combinedWorkflowsRef.current.map((workflow, index) => ({
-      ...workflow,
-      line_number: index + 1,
-      ...(workflow.uuid_id === uuidid && { [flag ? 'notes' : 'note']: note }),
-    }));
+    combinedWorkflowsRef.current = combinedWorkflowsRef.current.map(
+      (workflow, index) => ({
+        ...workflow,
+        line_number: index + 1,
+        ...(workflow.uuid_id === uuidid && {[flag ? 'notes' : 'note']: note}),
+      }),
+    );
     const updater = flag ? setPreviousSelecetedWorkflows : setselectedWorkFlow;
     updater(prevWorkflows => {
       return prevWorkflows.map(workflow => {
         if (workflow.uuid_id === uuidid) {
           return {
             ...workflow,
-            [flag ? 'notes' : 'note']: note
+            [flag ? 'notes' : 'note']: note,
           };
         }
         return workflow;
@@ -1004,12 +1010,16 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
 
   function updateNotesByWorkflowId(workOrderWorkflowId, newNotes) {
     updateNotes(workOrderWorkflowId, newNotes);
-    combinedWorkflowsRef.current = combinedWorkflowsRef.current.map((workflow, index) => ({
-      ...workflow,
-      line_number: index + 1,
-      ...(workflow.work_order_workflow_id === workOrderWorkflowId && { note: newNotes }),
-    }));
-    
+    combinedWorkflowsRef.current = combinedWorkflowsRef.current.map(
+      (workflow, index) => ({
+        ...workflow,
+        line_number: index + 1,
+        ...(workflow.work_order_workflow_id === workOrderWorkflowId && {
+          note: newNotes,
+        }),
+      }),
+    );
+
     setPreviousSelecetedWorkflows(prevWorkflows =>
       prevWorkflows.map(workflow =>
         workflow.work_order_workflow_id === workOrderWorkflowId
