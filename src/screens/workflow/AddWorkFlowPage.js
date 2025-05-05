@@ -237,8 +237,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
           const randomDigit = Math.floor(Math.random() * 10);
           combined = combined.padEnd(32,`${randomDigit}`);
         }
-      console.log(combined,"lllllllllll98765456789")
-      console.log(combined.length,"lllllllllll98765456789")
         return combined;
   };
 
@@ -260,19 +258,18 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
           getWorkflowEquipmentsOnWorkorderWorkflowId(work_order_workflow_id),
         ]);
         const isAttachContent =
-        notesCount > 0 ||
-        attachmentsCount > 0 ||
+        (notesCount > 0  && notesCount !== 0 ) ||
+        (attachmentsCount > 0 &&  attachmentsCount !== 0 ) ||
         contentNoteValue ||
         choiceResultValue ||
-        (equipmentResultValue && equipmentResultValue !== '0')
-        
+        (equipmentResultValue && equipmentResultValue !== '0');
         return {
           label,
           work_order_workflow_id,
           note,
           workflow_id,
           isAttachContent,
-          equipmentResultValue
+          equipmentResultValue,
         };
       }),
     );

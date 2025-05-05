@@ -35,6 +35,7 @@ export const countByServiceOrderId = async id => {
 };
 
 export const getContentNoteBasedOnWOrderWorkflowId = async id => {
+  console.log(id, 'getContentNoteBasedOnWOrderWorkflowId999t');
   try {
     return await new Promise((resolve, reject) => {
       db.transaction(tx => {
@@ -44,7 +45,10 @@ export const getContentNoteBasedOnWOrderWorkflowId = async id => {
           (tx2, results) => {
             let contentNoteRes = false;
             for (let i = 0; i < results.rows.length; i++) {
-              if (results.rows.item(i)?.content_note?.length > 0) {
+              console.log(results.rows.item(i), 'results.rows.item(i)999t',id);
+            if(results.rows.item(i)?.content_note === 'Add Input Field'){
+              contentNoteRes = false;
+            }else if (results.rows.item(i)?.content_note?.length > 0) {
                 contentNoteRes = true;
               }
             }
@@ -114,6 +118,7 @@ export const getWorkflowEquipmentsOnWorkorderWorkflowId =
   };
 
 export async function fetchBasicWorkflowsInfoByServiceOrderId(id) {
+  console.log(id, 'id999T');
   try {
     const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
     return new Promise((resolve, reject) => {
@@ -132,6 +137,7 @@ export async function fetchBasicWorkflowsInfoByServiceOrderId(id) {
                 for (let i = 0; i < res.rows.length; i++) {
                   woWorkflowResponse.push(res.rows.item(i));
                 }
+                console.log(woWorkflowResponse, 'woWorkflowResponse999T')
                 resolve(woWorkflowResponse);
               } catch (error) {
                 reject(`Error processing results: ${error.message}`);
@@ -336,6 +342,7 @@ export const addNoteByIdsInLocal = async res => {
 export const getNoteCountBasedOnWorkOrderWorkflowId =
   async work_order_workflow_id => {
     try {
+      console.log(work_order_workflow_id, 'work_order_workflow_id999t');
       const count = await new Promise((resolve, reject) => {
         db.transaction(tx => {
           tx.executeSql(

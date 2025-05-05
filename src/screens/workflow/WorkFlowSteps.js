@@ -274,8 +274,6 @@ const WorkFlowSteps = ({
     itemEquipmets !== undefined ? itemEquipmets[0] : {},
   );
 
-  console.log(addedEquipment,"rdtyughctfyghvctfyghvcdtfyghv9999ttttt")
-  console.log(it,"rdtyughctfyghvctfyghvcdtfyghv9999ttttt")
   const [progress, setProgress] = React.useState(0);
   const [selectedYesNoResponse, setSelectedYesNoResponse] = useState(null);
   const [noteState, setNoteState] = React.useState(false);
@@ -1463,8 +1461,6 @@ const WorkFlowSteps = ({
   };
 
   const handleRadioYesNoButtonPress = async  ( choiceId , uuidNo) => {
-    console.log(choiceId,"handleRadioYesNoButtonPress999t")
-    console.log(uuidNo,"handleRadioYesNoButtonPress999t")
     const isAlreadySelected = selectedYesNoChoiceId === choiceId;
     setSelectedYesNoChoiceId(isAlreadySelected ? '' : choiceId);
     await addinputFunction(
@@ -2778,9 +2774,6 @@ const WorkFlowSteps = ({
     setDeleteModal(false);
   };
   
-  console.log(item,"stepsseriescheck999t")
-  console.log('item999tttt',selectedList );
-  console.log('item999tttt',setSelectedList );
   return (
     <View
      key={item.workorder_step_id}
@@ -4457,7 +4450,12 @@ const WorkFlowSteps = ({
                             keyboardType="number-pad"
                             onChangeText={text => handleTextChange(text, item, 'min')}
                             onBlur={() => debouncedAddInputFunction(item, text, 'min')}
-                            value={(item?.content_note || '').split('-')[0] || ''}
+                            // value={(item?.content_note || '').split('-')[0] || ''}
+                            value={
+                              item?.content_note !== 'Add Input Field' && item?.content_note !== 'Enter value'
+                              ? (item?.content_note || '').split('-')[0] 
+                              : ''
+                            }
                             maxLength={50}
                             numberOfLines={1}
                             textAlign="left"
@@ -4478,7 +4476,12 @@ const WorkFlowSteps = ({
                               keyboardType="number-pad"
                               onChangeText={text => handleTextChange(text, item, 'max')}
                               onBlur={() => debouncedAddInputFunction(item, text, 'max')}
-                              value={(item?.content_note || '').split('-')[1] || ''}
+                              // value={(item?.content_note || '').split('-')[1] || ''}
+                              value={
+                                item?.content_note !== 'Add Input Field' && item?.content_note !== 'Enter value'
+                                ? (item?.content_note || '').split('-')[1]
+                                : ''
+                              }
                               editable={(item?.content_note || '').split('-')[0]?.trim()?.length > 0}
                               maxLength={50}
                               numberOfLines={1}
