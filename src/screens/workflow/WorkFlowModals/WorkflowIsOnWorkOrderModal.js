@@ -55,14 +55,22 @@ const WorkflowIsOnWorkOrderModal = ({
                     style={WorkflowIsOnWorkOrderModalStyles.custdescTxtStyle(
                       fontSize,
                     )}>
-                    {'This workflow is already on the work order. Are you'}
+                    {'This workflow is already on the work order.'}
+                  </Text>
+
+                  <Text
+                    numberOfLines={1}
+                    style={WorkflowIsOnWorkOrderModalStyles.custdescTxtStyle(
+                      fontSize,
+                    )}>
+                    {'Are you sure you would like to'}
                   </Text>
                   <Text
                     numberOfLines={1}
                     style={WorkflowIsOnWorkOrderModalStyles.custdescTxtStyle2(
                       fontSize,
                     )}>
-                    {'sure you would like to add this workflow again?'}
+                    {'add this workflow again?'}
                   </Text>
                 </View>
                 <View>

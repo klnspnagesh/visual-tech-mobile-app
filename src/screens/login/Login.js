@@ -196,7 +196,6 @@ const Login = ({navigation, EsLintIssues}) => {
           internetConnection ? password : storedPswd,
           0,
         );
-
         if (internetConnection) {
           if (res.success === true) {
             // await saveUserInLocalStorageAsync(

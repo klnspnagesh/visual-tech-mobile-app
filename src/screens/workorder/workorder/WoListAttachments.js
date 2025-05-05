@@ -202,14 +202,30 @@ const WoListAttachments = ({
   };
   const TotalAttachmentsFilter = attachId => {
     try {
-      const filteredAttachments = wolistImages?.data
+      const currentIndex = woAttachments.findIndex(item =>
+        item?.attachment_id?.toString() === attachId.toString() ||
+        item?.id?.toString() === attachId.toString()
+      );
+
+      const isLastAttachment = currentIndex === woAttachments.length - 1;
+      const nextIndex = isLastAttachment ? 0 : currentIndex;
+  
+      if (isLastAttachment) {
+        handleImageIndex(nextIndex);
+      }
+
+      const filteredAttachments = woAttachments
         ? wolistImages.data.filter(
             item =>
               item?.attachment_id?.toString() !== attachId?.toString() &&
               item?.id?.toString() !== attachId?.toString(),
           )
         : [];
+        setWOAttachments(filteredAttachments);
       const attach_count = filteredAttachments?.length;
+      if (!attach_count) {
+        setImageModalVisible(false)
+      }
       HandleAttachCount(attach_count);
       setwolistImages({...wolistImages, data: filteredAttachments});
     } catch (error) {}
@@ -265,7 +281,7 @@ const WoListAttachments = ({
             {it?.file_type?.includes(PICK_MEDIA.EXCEL) && (
               <TouchableOpacity
                 key={it.ID}
-                onPress={() => showPdfFun(it)}
+                onPress={() => showPdfFun(it, index)}
                 onLongPress={() => HandleAttachmentDeleteModal(it)}>
                 <Image
                   source={require('../../../assets/Images/excel.png')}
@@ -330,15 +346,17 @@ const WoListAttachments = ({
               rowIndex * 6 + 6,
             );
             const isLastRow = rowIndex === numRows - 1;
-
+            const globalIndex = firstRow.length + rowIndex * 6;
             return (
               <View key={rowIndex} style={styles.row}>
                 {rowItems.map((it, index) => (
-                  <TouchableOpacity key={index} onPress={() => showPdfFun(it)}>
+                  <TouchableOpacity
+                    key={index}
+                    onPress={() => showPdfFun(it, globalIndex + index)}>
                     {it?.file_type?.includes(PICK_MEDIA.IMAGE) && (
                       <TouchableOpacity
                         key={index}
-                        onPress={() => showPdfFun(it)}
+                        onPress={() => showPdfFun(it, globalIndex + index)}
                         onLongPress={() => HandleAttachmentDeleteModal(it)}>
                         <Image
                           key={it?.id}
@@ -356,7 +374,7 @@ const WoListAttachments = ({
                     {it?.file_type?.includes(PICK_MEDIA.PDF) && (
                       <TouchableOpacity
                         key={index}
-                        onPress={() => showPdfFun(it)}
+                        onPress={() => showPdfFun(it, globalIndex + index)}
                         onLongPress={() => HandleAttachmentDeleteModal(it)}>
                         <Image
                           source={require('../../../assets/Images/pdfimg.jpg')}
@@ -368,7 +386,7 @@ const WoListAttachments = ({
                     {it?.file_type?.includes(PICK_MEDIA.MSWORD) && (
                       <TouchableOpacity
                         key={index}
-                        onPress={() => showPdfFun(it)}
+                        onPress={() => showPdfFun(it, globalIndex + index)}
                         onLongPress={() => HandleAttachmentDeleteModal(it)}>
                         <Image
                           source={require('../../../assets/Images/word.png')}
@@ -380,7 +398,7 @@ const WoListAttachments = ({
                     {it?.file_type?.includes(PICK_MEDIA.EXCEL) && (
                       <TouchableOpacity
                         key={index}
-                        onPress={() => showPdfFun(it)}
+                        onPress={() => showPdfFun(it, globalIndex + index)}
                         onLongPress={() => HandleAttachmentDeleteModal(it)}>
                         <Image
                           source={require('../../../assets/Images/excel.png')}
@@ -392,7 +410,7 @@ const WoListAttachments = ({
                     {it?.file_type?.includes(PICK_MEDIA.VIDEO) && (
                       <TouchableOpacity
                         key={index}
-                        onPress={() => showPdfFun(it)}
+                        onPress={() => showPdfFun(it, globalIndex + index)}
                         onLongPress={() => HandleAttachmentDeleteModal(it)}>
                         <Image
                           source={require('../../../assets/Images/videoimage.png')}
@@ -404,7 +422,7 @@ const WoListAttachments = ({
                     {it?.file_type?.includes(PICK_MEDIA.AUDIO) && (
                       <TouchableOpacity
                         key={index}
-                        onPress={() => showPdfFun(it)}
+                        onPress={() => showPdfFun(it, globalIndex + index)}
                         onLongPress={() => HandleAttachmentDeleteModal(it)}>
                         <Image
                           source={require('../../../assets/Images/audio.png')}
@@ -416,7 +434,7 @@ const WoListAttachments = ({
                     {it?.file_type?.includes(PICK_MEDIA.TEXT) && (
                       <TouchableOpacity
                         key={index}
-                        onPress={() => showPdfFun(it)}
+                        onPress={() => showPdfFun(it, globalIndex + index)}
                         onLongPress={() => HandleAttachmentDeleteModal(it)}>
                         <Image
                           source={require('../../../assets/Images/Notes.png')}
@@ -452,6 +470,7 @@ const WoListAttachments = ({
         SetActiveObject={SetWoImage}
         Index={imageindex}
         handleImageIndex={handleImageIndex}
+        HandleAttachmentDeleteModal={HandleAttachmentDeleteModal}
       />
       <AttachmentDeleteModal
         AttachmentCloseModal={AttachmentCloseModal}

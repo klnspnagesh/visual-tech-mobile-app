@@ -20,7 +20,7 @@ import Colors from '../../../utils/Colors';
 import NetInfo from '@react-native-community/netinfo';
 import {useFontSize} from '../../../components/FontSizeContext';
 import {generateUuidGlobal} from '../../../services/Uuid';
-import { WorkOrderUseContext } from '../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
+import {WorkOrderUseContext} from '../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 
 const WorkflowNoteDeleteModal = ({onClose, ...props}) => {
   const [internetConnection, setinternetConnection] = React.useState(true);
@@ -31,11 +31,7 @@ const WorkflowNoteDeleteModal = ({onClose, ...props}) => {
     setinternetConnection(!state.isConnected);
   });
 
-  const decisionMaking = async (
-    noteId,
-    referenceId,
-    referenceType,
-  ) => {
+  const decisionMaking = async (noteId, referenceId, referenceType) => {
     const uuidNo = await generateUuidGlobal();
     let res = await deleteNoteAsync(noteId, uuidNo);
     let res2 = await deleteNoteOffline(noteId);
@@ -54,8 +50,7 @@ const WorkflowNoteDeleteModal = ({onClose, ...props}) => {
       transparent={true}
       propagateSwipe={true}
       visible={props.props3}>
-      <TouchableOpacity
-        style={WorkFlowModalStyles.modalfirst}>
+      <TouchableOpacity style={WorkFlowModalStyles.modalfirst}>
         <View style={WorkFlowModalStyles.centeredView}>
           <TouchableWithoutFeedback style={WorkFlowModalStyles.pswdmodalView}>
             <View style={WorkFlowModalStyles.DelTAGmodalView}>
@@ -67,10 +62,10 @@ const WorkflowNoteDeleteModal = ({onClose, ...props}) => {
                   <Text style={WorkFlowModalStyles.deletetagname}>
                     <Text
                       numberOfLines={2}
-                      style={NoteDelete2Styles.custdescTxtStyle(fontSize)}>
+                      style={NoteDelete2Styles.custdescTxtdelStyle(fontSize)}>
                       {'    ' + props.content}
                     </Text>
-                    <Text style={{color: Colors.red}}> ?</Text>
+                    <Text style={{color: Colors.red, marginBottom: 2}}> ?</Text>
                   </Text>
                 </View>
               </View>

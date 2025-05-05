@@ -89,10 +89,8 @@ const EquipementUI = ({
   const [addtionalFields, setAdditionalFields] = useState([]);
   const [equipTypeArr, setEquipTypeArr] = useState([]);
 
-
   const [showEqTypeDropdown, setshowEqTypeDropdown] = useState(false);
   const [showManufactureDropdown, setshowManufactureDropdown] = useState(false);
-
 
   const [manfArr, setManfArr] = useState([]);
   const [equipNote, setEquipNote] = useState(equipObject?.note || '');
@@ -123,7 +121,7 @@ const EquipementUI = ({
   const [selectedStatus, setselectedStatus] = useState(statusArray[0]);
   const [equipmentLocationHeights, setEquipmentLocationHeights] =
     React.useState(equipLoc?.length ?? 36);
-    
+
   const [equipmentModelHeights, setEquipmentModelHeights] = React.useState(
     equipModel?.length ?? 36,
   );
@@ -446,7 +444,13 @@ const EquipementUI = ({
         <View
           style={{flexDirection: 'row', paddingHorizontal: 10, width: '30%'}}>
           <View style={{width: 100, marginLeft: 4, flexDirection: 'row'}}>
-            <Text>{item?.packcolumn}: </Text>
+            <Text
+              style={{
+                fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+                color: Colors.black,
+              }}>
+              {item?.packcolumn}:{' '}
+            </Text>
             <View>
               {item?.required ? (
                 <Text style={{color: 'red'}}>*</Text>
@@ -526,11 +530,16 @@ const EquipementUI = ({
                   width: '100%',
                   // width: orientation === Varaitions.LANDSCAPE ? '98%' : '98%',
                 }}>
-                <Icon name="calendar" size={18} color="gray" />
+                <Icon
+                  name="calendar"
+                  size={increaseIconSize(IconSizes.LITTLESMALL, iconSize)}
+                  color="gray"
+                />
                 <Text
                   style={{
                     marginRight: 8,
                     color: Colors.black,
+                    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
                   }}>
                   {' '}
                   {/* Add margin for spacing */}
@@ -747,10 +756,20 @@ const EquipementUI = ({
 
                   <View style={{marginTop: 2}}>
                     <TextInput
-                      style={styles.inputSearchStyle(
-                        highlightedFields,
-                        equipementUI_keys.Equipment_Type,
-                      )}
+                      style={[
+                        styles.inputSearchStyle(
+                          highlightedFields,
+                          equipementUI_keys.Equipment_Type,
+                        ),
+                        {
+                          fontSize: increaseFontSize(
+                            FontsValues.SMALL,
+                            fontSize,
+                          ),
+                          color: Colors.black,
+                          paddingVertical: 0,
+                        },
+                      ]}
                       placeholder={equipementUI_keys.EquipType_Placeholder}
                       placeholderTextColor={Colors.black}
                       value={equipType?.equipment_type_name || equipType}
@@ -828,7 +847,15 @@ const EquipementUI = ({
                         <TextInput
                           style={[
                             EquipmentUiStyles.eqptIdView(fontSize),
-                            {height: equipmentLocationHeights},
+                            {
+                              height: equipmentLocationHeights,
+                              fontSize: increaseFontSize(
+                                FontsValues.SMALL,
+                                fontSize,
+                              ),
+                              color: Colors.black,
+                              paddingVertical: 0,
+                            },
                           ]}
                           multiline={true}
                           placeholder={
@@ -874,10 +901,20 @@ const EquipementUI = ({
 
                   <View style={{marginTop: 2}}>
                     <TextInput
-                      style={styles.inputSearchStyle(
-                        highlightedFields,
-                        equipementUI_keys.Equipment_Manufacturer,
-                      )}
+                      style={[
+                        styles.inputSearchStyle(
+                          highlightedFields,
+                          equipementUI_keys.Equipment_Manufacturer,
+                        ),
+                        {
+                          fontSize: increaseFontSize(
+                            FontsValues.SMALL,
+                            fontSize,
+                          ),
+                          color: Colors.black,
+                          paddingVertical: 0,
+                        },
+                      ]}
                       placeholder={equipementUI_keys.Manufacturer_Placeholder}
                       placeholderTextColor={Colors.black}
                       value={manufactureID?.manufacturer_name || manufactureID}
@@ -900,6 +937,10 @@ const EquipementUI = ({
                         setshowManufactureDropdown(true);
                         setFilteredManufacturers(manfArr);
                       }}
+                      multiline={false}
+                      scrollEnabled={false}
+                      numberOfLines={1} // 👈 Add this
+                      ellipsizeMode="tail" // 👈 Add this
                     />
 
                     {showManufactureDropdown && (
@@ -957,6 +998,14 @@ const EquipementUI = ({
                         style={[
                           EquipmentUiStyles.eqptIdView(fontSize),
                           {height: equipmentModelHeights},
+                          {
+                            fontSize: increaseFontSize(
+                              FontsValues.SMALL,
+                              fontSize,
+                            ),
+                            color: Colors.black,
+                            paddingVertical: 0,
+                          },
                         ]}
                         multiline={true}
                         maxLength={50}
@@ -1008,6 +1057,14 @@ const EquipementUI = ({
                         style={[
                           EquipmentUiStyles.eqptIdView(fontSize),
                           {height: equipmentSerialHeights},
+                          {
+                            fontSize: increaseFontSize(
+                              FontsValues.SMALL,
+                              fontSize,
+                            ),
+                            color: Colors.black,
+                            paddingVertical: 0,
+                          },
                         ]}
                         multiline={true}
                         maxLength={50}
@@ -1058,6 +1115,13 @@ const EquipementUI = ({
                           EquipmentUiStyles.eqptIdView(fontSize),
                           {
                             height: equipNote?.length > 0 ? inputHeight : 36,
+
+                            fontSize: increaseFontSize(
+                              FontsValues.SMALL,
+                              fontSize,
+                            ),
+                            color: Colors.black,
+                            paddingVertical: 0,
                           },
                         ]}
                         placeholder={equipementUI_keys.Note_Placeholder}
@@ -1113,7 +1177,10 @@ const EquipementUI = ({
                       pointerEvents="none"
                       style={{...EquipmentUiStyles.textinputIcon}}>
                       <TextInput
-                        style={EquipmentUiStyles.eqptIdView(fontSize)}
+                        style={[
+                          EquipmentUiStyles.eqptIdView(fontSize),
+                          {paddingVertical: 0},
+                        ]}
                         editable={false}
                         placeholder={'Select Install Date'}
                         placeholderTextColor={Colors.black}
@@ -1166,7 +1233,10 @@ const EquipementUI = ({
                       pointerEvents="none"
                       style={EquipmentUiStyles.textinputIcon}>
                       <TextInput
-                        style={EquipmentUiStyles.eqptIdView(fontSize)}
+                        style={[
+                          EquipmentUiStyles.eqptIdView(fontSize),
+                          {paddingVertical: 0},
+                        ]}
                         editable={false}
                         placeholder={'Select Warranty Date'}
                         placeholderTextColor={Colors.black}
@@ -1457,6 +1527,9 @@ const styles = StyleSheet.create({
     borderColor: highlightedFields?.includes(field)
       ? Colors.requiredRed
       : Colors.TXTINPT,
+    paddingVertical: 0,
+    // fontSize: 16, // 👈 Increase font size for both text and placeholder
+    // textAlignVertical: 'center', // 👈 Make sure text is vertically centered
   }),
 
   fullScreenCamera: {

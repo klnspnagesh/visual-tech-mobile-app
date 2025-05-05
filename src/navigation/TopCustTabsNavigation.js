@@ -12,11 +12,11 @@ import {
   increaseIconSize,
   IconSizes,
 } from '../utils/Values';
-import {Dimensions, SafeAreaView, StyleSheet, Image, Text} from 'react-native';
+import {SafeAreaView, StyleSheet, Image, Text} from 'react-native';
 import CustDynamicHeader from '../components/molecules/CustDynamicHeader';
 import Colors from '../utils/Colors';
 import CustEquipments from '../screens/customer/equipments/CustEquipments';
-import {Status, Varaitions} from '../utils/constants';
+import {Status} from '../utils/constants';
 import {useFontSize} from '../components/FontSizeContext';
 import {useIsFocused} from '@react-navigation/native';
 
@@ -63,6 +63,12 @@ const renderCustEquipments = (route, navigation, info) => (
 
 const CustomTabLabel = (label, focused, fontSize) => (
   <Text style={styles.customLabelStyle(focused, fontSize)}>{label}</Text>
+);
+
+const CustomWoTabLabel = (label, focused, fontSize) => (
+  <Text style={styles.customWoLabelStyle(focused, fontSize)}>
+    {fontSize > 1.5 ? 'WO' : label}
+  </Text>
 );
 
 const TopCustTabsNavigation = ({route, navigation}) => {
@@ -225,7 +231,7 @@ const TopCustTabsNavigation = ({route, navigation}) => {
             tabBarIcon: ({focused}) =>
               handleBIcon(focused, Strings.TITLECUSTSETTINGS, iconSize),
             tabBarLabel: ({focused}) =>
-              CustomTabLabel(Strings.TITLECUSTSETTINGS, focused, fontSize),
+              CustomWoTabLabel(Strings.TITLECUSTSETTINGS, focused, fontSize),
           }}
           listeners={() => setTitle(Strings.TITLECUSTSETTINGS)}
         />
@@ -265,6 +271,17 @@ const styles = StyleSheet.create({
     width: increaseIconSize(IconSizes.SMALL, iconSize),
   }),
   customLabelStyle: (focused, fontSize) => ({
+    textTransform: Status.NONE,
+    fontFamily: focused ? FontsFamily.SOFIAPROBOLD : FontsFamily.SOFIAPRO,
+    fontSize: focused
+      ? increaseFontSize(FontsValues.MINISMALL, fontSize)
+      : increaseFontSize(FontsValues.SEMISMALL, fontSize),
+    height: 40,
+    marginTop: 6,
+    color: focused ? Colors.black : Colors.black,
+  }),
+
+  customWoLabelStyle: (focused, fontSize) => ({
     textTransform: Status.NONE,
     fontFamily: focused ? FontsFamily.SOFIAPROBOLD : FontsFamily.SOFIAPRO,
     fontSize: focused

@@ -91,7 +91,7 @@ import {getModifiedWoByDate} from '../../services/AuthService';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
 import {getAttachmentDetailsByFilename} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 import {useWebSocket} from '../WebSocket/WebSocketContext';
-import { deleteWorkflowEquipFun } from '../equipment/workflows/workflowEquipUtils';
+import {deleteWorkflowEquipFun} from '../equipment/workflows/workflowEquipUtils';
 import {HandleModeChange} from '../../utils/OrientationChange';
 const MBOARD_ICON = require('../../assets/Images/MBoardimg.png');
 const FADE_DURATION = 100; // in ms
@@ -122,7 +122,7 @@ const WorkFlow = ({
     resetFlagForTabRender,
     expandedSteps,
     setExpandedSteps,
-    setWorkOrderList
+    setWorkOrderList,
   } = useTabData();
 
   const {
@@ -283,11 +283,26 @@ const WorkFlow = ({
 
   const uuid = useUuid();
 
-  const toggleStep = async (work_order_workflow_id, hasChildren) => {
+  // const toggleStep = async (work_order_workflow_id, hasChildren) => {
+  //   if (hasChildren) {
+  //     const newSteps = {
+  //       ...expandedSteps,
+  //       [work_order_workflow_id]: !expandedSteps[work_order_workflow_id],
+  //     };
+  //     setExpandedSteps(newSteps);
+  //     await saveUserInLocalStorageAsync(newSteps, 'expandedSteps');
+  //     // setExpandedSteps(prevState => ({
+  //     //   ...prevState,
+  //     //   [work_order_workflow_id]: !prevState[work_order_workflow_id],
+  //     // }));
+  //   }
+  // };
+
+  const toggleStep = async (workorder_step_id, hasChildren) => {
     if (hasChildren) {
       const newSteps = {
         ...expandedSteps,
-        [work_order_workflow_id]: !expandedSteps[work_order_workflow_id],
+        [workorder_step_id]: !expandedSteps[workorder_step_id],
       };
       setExpandedSteps(newSteps);
       await saveUserInLocalStorageAsync(newSteps, 'expandedSteps');
@@ -392,14 +407,11 @@ const WorkFlow = ({
                     ? step.attachment_list?.length > 0
                     : true;
 
-                    const newStepComplete =
+                const newStepComplete =
                   allChildrenComplete && isNoteValid && isImageValid ? 1 : 0;
                 if (stepComplete !== newStepComplete) {
                   const updatedStep = {...step, step_complete: newStepComplete};
-                  completeNonRequiredwoStep(
-                    updatedStep,
-                    stepComplete === 1
-                  );
+                  completeNonRequiredwoStep(updatedStep, stepComplete === 1);
                 }
                 stepComplete = newStepComplete;
 
@@ -437,7 +449,7 @@ const WorkFlow = ({
 
       return updatedWorkflows;
     });
-  }; 
+  };
 
   const handleCheckbox = async (item, specificflow) => {
     const AttachContentRules = [];
@@ -484,7 +496,13 @@ const WorkFlow = ({
       }
       await itemValidation(item, AttachContentRules, specificflow);
     } else {
-      await itemValidation(item, AttachContentRules,specificflow, valid_email,valid_phoneNumber);
+      await itemValidation(
+        item,
+        AttachContentRules,
+        specificflow,
+        valid_email,
+        valid_phoneNumber,
+      );
     }
 
     setErrorMsg(AttachContentRules);
@@ -508,7 +526,13 @@ const WorkFlow = ({
     }
   };
 
-  const itemValidation = async (item, AttachContentRules,specificflow,valid_email,valid_phoneNumber ) => {
+  const itemValidation = async (
+    item,
+    AttachContentRules,
+    specificflow,
+    valid_email,
+    valid_phoneNumber,
+  ) => {
     if (item?.step_required === true) {
       if (
         item.note_required === 1 &&
@@ -697,8 +721,8 @@ const WorkFlow = ({
       response[0]?.forEach(workflow => {
         workflow?.Workflows_steps?.forEach(step => {
           if (step?.children?.length > 0) {
-            initialExpandedSteps[step.work_order_workflow_id] =
-              expSteps[step.work_order_workflow_id];
+            initialExpandedSteps[step.workorder_step_id] =
+              expSteps[step.workorder_step_id];
           }
         });
       });
@@ -1460,7 +1484,7 @@ const WorkFlow = ({
     }
   };
 
-   function areAllNonRequiredStepsCompleted(workflow) {
+  function areAllNonRequiredStepsCompleted(workflow) {
     return !(
       workflow.Workflows_steps.filter(
         step => !step?.step_required && step?.step_complete === 0,
@@ -1649,11 +1673,16 @@ const WorkFlow = ({
     }
   };
 
-
   const equipmentUpdate = equipId => {
-    deleteWorkflowEquipFun(equipId, setworkflows, setWorkOrderList, sono, internetConnection, areAllCompeted)
+    deleteWorkflowEquipFun(
+      equipId,
+      setworkflows,
+      setWorkOrderList,
+      sono,
+      internetConnection,
+      areAllCompeted,
+    );
   };
-  
   return (
     // <ScrollView
     //   showsVerticalScrollIndicator={true}
@@ -1767,7 +1796,10 @@ const WorkFlow = ({
                                 {it?.Equipments?.length > 0 ? (
                                   <TouchableOpacity
                                     onPress={() =>
-                                      handleCreateButton(it?.Equipments, it?.work_order_workflow_id,)
+                                      handleCreateButton(
+                                        it?.Equipments,
+                                        it?.work_order_workflow_id,
+                                      )
                                     }>
                                     <Image
                                       source={require('../../assets/Images/EditEqptimg.png')}
@@ -1913,7 +1945,9 @@ const WorkFlow = ({
                                 route={route}
                                 equipmentUpdate={equipmentUpdate}
                                 referencetype={'workflows'}
-                                work_order_workflow_id={it?.work_order_workflow_id}
+                                work_order_workflow_id={
+                                  it?.work_order_workflow_id
+                                }
                               />
                             ))}
                           </View>
@@ -1953,7 +1987,7 @@ const WorkFlow = ({
                                       hasChildren
                                         ? () =>
                                             toggleStep(
-                                              it?.work_order_workflow_id,
+                                              item?.workorder_step_id,
                                               hasChildren,
                                             )
                                         : null
@@ -1998,9 +2032,7 @@ const WorkFlow = ({
                                   </TouchableOpacity>
                                   {/* Children Series Steps (Expanded/Collapsed) */}
                                   {hasChildren &&
-                                    expandedSteps[
-                                      item?.work_order_workflow_id
-                                    ] && (
+                                    expandedSteps[item?.workorder_step_id] && (
                                       <View>
                                         {item?.children.map(childItem => (
                                           <View

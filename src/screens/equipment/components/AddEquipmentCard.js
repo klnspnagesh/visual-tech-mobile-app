@@ -18,6 +18,10 @@ import {useTabData} from '../../../navigation/CreateTopTabContext/TabDataContext
 import {updateWoWfEquipment} from '../../../services/EquipmentServices';
 import InternetConnectionCheck from '../../../components/molecules/InternetConnectionCheck';
 import { createWorkflowEquipFun } from '../workflows/workflowEquipUtils';
+import Icon from 'react-native-vector-icons/Ionicons';
+import { generateUuiduuidv4 } from '../../../services/Uuid';
+import { getTransactionIdFun } from '../../../sqlDatabase/LocalDbComponents/CommonTransaction';
+import { getUserFromStorageAsync } from '../../../services/LocalStorage';
 
 const AddEquipmentCard = ({
   item,
@@ -28,16 +32,23 @@ const AddEquipmentCard = ({
   sono,
   globalProcessing,
   setGlobalProcessing,
+  backWardItem,
+  backwardworkflowfun,
+  type,
+  addToCurrentEquipments,
+  removeFromCurrentEquipments,
 }) => {
   const eqItem = CommonEquipObj(item);
   const {fontSize} = useFontSize();
 
-  const {setworkflows} = useTabData();
+  const {setworkflows, setWorkOrderList} = useTabData();
 
   const handlewfEqpt = async item => {
     if (globalProcessing) return;
     setGlobalProcessing(true);
-
+    const uuidNo = await generateUuiduuidv4();
+    const transId = await getTransactionIdFun(uuidNo);
+    const userId = await getUserFromStorageAsync(Strings.TECH_ID);
     const isConnected = await InternetConnectionCheck();
     if (isConnected) {
       const resOfUpdateWoWfEquip = await updateWoWfEquipment(
@@ -46,8 +57,12 @@ const AddEquipmentCard = ({
         item?.equipment_id,
       );
     }
+    if (backWardItem && 'step_complete' in backWardItem) {
+      const updatedBackWardItem = { ...backWardItem, step_complete: 1 };
+      backwardworkflowfun(updatedBackWardItem);
+    }
 
-    await createWorkflowEquipFun(setworkflows,undefined,  woWfId, item, sono, isConnected)
+    await createWorkflowEquipFun(setworkflows, setWorkOrderList,  woWfId, item, sono, isConnected)
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
@@ -56,6 +71,35 @@ const AddEquipmentCard = ({
            WHERE work_order_workflow_id = ?`,
           [item?.equipment_id, woWfId],
           (tx, updateResults) => {
+            if(updateResults.rowsAffected > 0){
+              db.transaction(tx => {
+                tx.executeSql(
+                  `SELECT * FROM work_order_equipment WHERE equipment_id = ? AND work_order_id = ?`,
+                  [item?.equipment_id,sono],
+                  (tx, selectResults) => {
+                    if(selectResults.rows.length <= 0){
+                      db.transaction(tx => {
+                        tx.executeSql(
+                          `INSERT INTO work_order_equipment (equipment_id, work_order_id, sponsor_id, created_date, modified_date, created_by, modified_by ,transaction_id)
+                           VALUES (?, ?, ?, ?, ?, ?, ? , ?)`,
+                          [
+                            item?.equipment_id,
+                            sono,
+                            item?.sponsor_id,
+                            item?.created_date || 'not available',
+                            '',
+                            userId,
+                            0,
+                            transId,
+                          ],
+                          (tx, insertResults) => {}
+                        )}
+                      )
+                    }
+                  }
+                )}
+              )
+            }
             resolve({
               success: true,
               message: `workflow updated`,
@@ -79,18 +123,41 @@ const AddEquipmentCard = ({
   };
 
   return (
+    <View style={{flex: 1}}>
     <TouchableOpacity
       style={styles.equipCard}
       disabled={globalProcessing} 
-      onPress={async () =>
-        pageName === Strings.WOWORKFLOWS
-          ? await handlewfEqpt(item)
-          : await handleEqipCard(item)
-      }>
-      <Text style={styles.equipName(fontSize)}>
-        {eqItem?.name?.equipment_type_name} {'  '}
+      onPress={async () => {
+        if (pageName === 'workorder') {
+          if (type === 'custEpmnt') {
+            addToCurrentEquipments(item);
+          }
+        } else {
+          if (pageName === Strings.WOWORKFLOWS) {
+            await handlewfEqpt(item);
+          } else {
+            await handleEqipCard(item);
+          }
+        }
+      }}
+      >
+        <View style={{flexDirection: 'row',justifyContent: 'space-between'}}>
+        <Text style={styles.equipName(fontSize)}>
+        {eqItem?.equipment_type} {'  '}
         {eqItem?.manufacturer_code}
       </Text>
+          {type === 'woEpmnt' && (
+            <TouchableOpacity onPress={()=>{removeFromCurrentEquipments(item)}}>
+            <Icon
+              name={'trash'}
+              size={20}
+              color={Colors.black} // optional, depends on your design
+            />
+            </TouchableOpacity>
+          )}
+
+        </View>
+      
       <View style={styles.modalNum}>
         <View style={{width: (WINDOWWIDTH * 47) / 100}}>
           <Text> {eqItem?.model_number}</Text>
@@ -104,6 +171,7 @@ const AddEquipmentCard = ({
         </View>
       </View>
     </TouchableOpacity>
+    </View>
   );
 };
 
@@ -111,7 +179,7 @@ export default AddEquipmentCard;
 
 const styles = StyleSheet.create({
   equipCard: {
-    width: '98%',
+    width: '100%',
     height: 'auto',
     padding: 5,
     borderWidth: 1,
@@ -119,6 +187,7 @@ const styles = StyleSheet.create({
     borderColor: Colors.TXTINPT,
     borderRadius: 5,
     marginTop: 8,
+    marginHorizontal: -4,
   },
   modalNum: {
     flexDirection: FlexProps.DIRECTIONROW,

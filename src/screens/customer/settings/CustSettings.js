@@ -55,7 +55,7 @@ const CustSettings = ({route, navigation, data}) => {
               ?.toString()
               .toLowerCase()
               .includes(lowercaseText) || // Search by work_order_id
-              item?.interface_number?.toLowerCase().includes(lowercaseText) ||
+            item?.interface_number?.toLowerCase().includes(lowercaseText) ||
             item?.description?.toLowerCase().includes(lowercaseText) || // Search by description
             item?.name?.toLowerCase().includes(lowercaseText), // Search by name
         )
@@ -187,7 +187,7 @@ const CustSettings = ({route, navigation, data}) => {
                       <View>
                         <CustomText
                           numberOfLines={1}
-                          txtStyle={styles.woNameText(fontSize)}
+                          txtStyle={styles.woNameText(fontSize, orientation)}
                           text={item.name + ' #' + item?.interface_number}
                         />
                       </View>
@@ -229,13 +229,16 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     paddingVertical: 4,
   },
-  woNameText: fontSize => ({
+  woNameText: (fontSize, orientation) => ({
     fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
     color: Colors.black2,
     letterSpacing: LettersSpacing.NORMAL,
     marginLeft: 5,
     fontFamily: FontsFamily.SOFIAPROBOLD,
-    width: (WINDOWWIDTH * 50) / 100,
+    width:
+      orientation === Varaitions.LANDSCAPE
+        ? (WINDOWWIDTH * 80) / 100
+        : (WINDOWWIDTH * 50) / 100,
   }),
   woCustNameandstatusView: {
     paddingHorizontal: 5,

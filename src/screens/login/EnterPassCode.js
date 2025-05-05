@@ -1,4 +1,4 @@
-import React, {useState, useEffect} from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -6,48 +6,52 @@ import {
   StyleSheet,
   BackHandler,
   StatusBar,
-  ScrollView,
+  ScrollView
+  
 } from 'react-native';
-import {CodeField} from 'react-native-confirmation-code-field';
-import {LogoutNavigation, SubNavigation} from '../../navigation/SubNavigation';
+import { CodeField } from 'react-native-confirmation-code-field';
+import { LogoutNavigation, SubNavigation } from '../../navigation/SubNavigation';
 import LoginHeader from '../../components/organisms/LoginHeader';
 import {
   getLoginTimeStampStorageAsync,
   getUserFromStorageAsync,
+  saveUserInLocalStorageAsync,
 } from '../../services/LocalStorage';
-import {useFontSize} from '../../components/FontSizeContext';
+import { useFontSize } from '../../components/FontSizeContext';
 import {
   FontsValues,
   increaseFontSize,
   JustifyContentProps,
 } from '../../utils/Values';
-import {UseAppContext} from '../AppContextLogin/LoginAppContext';
-import {TOKEN, Varaitions} from '../../utils/constants';
+import { UseAppContext } from '../AppContextLogin/LoginAppContext';
+import { TOKEN, Varaitions } from '../../utils/constants';
 import Strings from '../../utils/Strings';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {getmaintenanceData, loginAsync} from '../../services/AuthService';
-import {insertWorkFlowlistFn} from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
-import {localdbStepSummary} from '../../sqlDatabase/LocalDbComponents/DbWorkFlowSteps';
+import { getmaintenanceData, loginAsync } from '../../services/AuthService';
+import { insertWorkFlowlistFn } from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
+import { localdbStepSummary } from '../../sqlDatabase/LocalDbComponents/DbWorkFlowSteps';
 import localdbStepChoice from '../../sqlDatabase/LocalDbComponents/DbWorkFlowStepChoice';
-import {localEquipAndManufactureTypes} from '../equipment/components/EquipDropDownAPI';
-import {localdbSponsor} from '../../sqlDatabase/LocalDbComponents/DbSponsor';
-import {localdbSponsorMaintanance} from '../../sqlDatabase/LocalDbComponents/DbSponsorMaintenance';
+import { localEquipAndManufactureTypes } from '../equipment/components/EquipDropDownAPI';
+import { localdbSponsor } from '../../sqlDatabase/LocalDbComponents/DbSponsor';
+import { localdbSponsorMaintanance } from '../../sqlDatabase/LocalDbComponents/DbSponsorMaintenance';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import db from '../../sqlDatabase/SqliteMainDb';
-import {dropqueries} from '../../sqlDatabase/Script.json';
+import { dropqueries } from '../../sqlDatabase/Script.json';
 import Colors from '../../utils/Colors';
 import { HandleModeChange } from '../../utils/OrientationChange';
+import DeviceInfo from 'react-native-device-info';
+import LocationService from '../../services/LocationService';
 
-const EnterPassCode = ({navigation, route}) => {
+const EnterPassCode = ({ navigation, route }) => {
   const {
     handleClearPassword,
     handleShowResetPin,
     resetPin,
     handleUsePasswordLogin,
     handleUsePasswordLoginHide,
-  } = UseAppContext(); 
+  } = UseAppContext();
   const orientation = HandleModeChange();
-  const {fontSize, iconSize} = useFontSize();
+  const { fontSize, iconSize } = useFontSize();
   const [value, setValue] = useState('');
   const [isVerified, setIsVerified] = useState(false);
   const [isPinSet, setIsPinSet] = useState(false); // To check if Pin is already set
@@ -123,6 +127,7 @@ const EnterPassCode = ({navigation, route}) => {
           if (value.length === codeLength) {
             if (storedPassCode.length > 0 && value === storedPassCode) {
               try {
+                await saveUserInLocalStorageAsync(0, 'DownloadCount');
                 setStoredPin(value);
                 setIsPinSet(true);
                 setShowNewPinMessage(true);
@@ -133,7 +138,7 @@ const EnterPassCode = ({navigation, route}) => {
                   navigation: navigation,
                 });
                 setValue('');
-              } catch (error) {}
+              } catch (error) { }
             } else {
               if (attempts === 2) {
                 if (storedPassCode.length > 0) {
@@ -145,7 +150,7 @@ const EnterPassCode = ({navigation, route}) => {
                 } else {
                   db.transaction(tx => {
                     dropqueries.forEach(query => {
-                      tx.executeSql(query, [], (_, resultSet) => {});
+                      tx.executeSql(query, [], (_, resultSet) => { });
                     });
                   });
                   LogoutNavigation({
@@ -157,8 +162,7 @@ const EnterPassCode = ({navigation, route}) => {
               } else {
                 setAttempts(prevAttemts => prevAttemts + 1);
                 setSubterrTxt(
-                  `Invalid Pin, please try again. ${
-                    3 - (attempts + 1)
+                  `Invalid Pin, please try again. ${3 - (attempts + 1)
                   } Remaining.`,
                 );
               }
@@ -179,7 +183,7 @@ const EnterPassCode = ({navigation, route}) => {
                   params: storedUser,
                   navigation: navigation,
                 });
-              } catch (error) {}
+              } catch (error) { }
             } else {
               if (attempts === 2) {
                 await AsyncStorage.removeItem(Strings.PASSCODE);
@@ -190,8 +194,7 @@ const EnterPassCode = ({navigation, route}) => {
               } else {
                 setAttempts(prevAttemts => prevAttemts + 1);
                 setSubterrTxt(
-                  `Invalid Pin, please try again. ${
-                    3 - (attempts + 1)
+                  `Invalid Pin, please try again. ${3 - (attempts + 1)
                   } Remaining.`,
                 );
                 setIsPinSet(false); // Reset Pin set flag, prompting the user to set a new Pin
@@ -240,7 +243,7 @@ const EnterPassCode = ({navigation, route}) => {
     ];
 
     return (
-      <View style={{marginTop: 5}}>
+      <View style={{ marginTop: 5 }}>
         {rows.map((row, rowIndex) => (
           <View
             key={rowIndex}
@@ -262,12 +265,12 @@ const EnterPassCode = ({navigation, route}) => {
                   borderWidth: 2, // Add a border
                   borderColor: 'gray', // Set border color
                   shadowColor: '#000',
-                  shadowOffset: {width: 0, height: 4},
+                  shadowOffset: { width: 0, height: 4 },
                   shadowOpacity: 0.2,
                   shadowRadius: 5,
                 }}
                 onPress={() => setValue(prev => prev + num.toString())}>
-                <Text style={{fontSize: 24, color: '#000', fontWeight: 'bold'}}>
+                <Text style={{ fontSize: 24, color: '#000', fontWeight: 'bold' }}>
                   {num}
                 </Text>
               </TouchableOpacity>
@@ -280,46 +283,65 @@ const EnterPassCode = ({navigation, route}) => {
 
   const refreshTokenFunction = async () => {
     try {
+     
       const network = await InternetConnectionCheck();
       const user = await getUserFromStorageAsync(Strings.EMPID);
       const pswd = await getUserFromStorageAsync(Strings.PSWD);
       const company_Id = await getUserFromStorageAsync(Strings.SPONSOR);
 
       if (user && pswd && company_Id) {
-        const res = await loginAsync(user, pswd, company_Id);
-
+       
+        const deviceToken = await DeviceInfo.getUniqueId();
+        const location = await LocationService.getCurrentLocation();
+        const deviceName = await DeviceInfo.getDeviceName();
+       
+        const inpObj = {
+          name: deviceName,
+          device_id: deviceToken,
+          longitude: location['longitude'],
+          latitude: location['latitude'],
+        };
+       
+        const res = await loginAsync(user, pswd, company_Id, inpObj);
+        console.log(res, 'resdataaaa')
+        //await saveUserInLocalStorageAsync(1, 'DownloadCount');
         if (network && res.success === true) {
-          const maintenanceData = await getmaintenanceData();
+          //const maintenanceData = await getmaintenanceData();
+          // console.log(maintenanceData,'maintenanceData>>')
+          
+
+          const downloadcount = await getUserFromStorageAsync('DownloadCount');
 
           // Execute these methods in the background
           Promise.all([
-            insertWorkFlowlistFn(maintenanceData?.workflows),
-            localdbStepSummary(maintenanceData?.workflowSteps),
-            localdbStepChoice(maintenanceData?.workflowStepsChoices),
-            localEquipAndManufactureTypes(maintenanceData?.maintenanceData),
+            // insertWorkFlowlistFn(),
+            // localdbStepSummary(),
+            // localdbStepChoice(),
+            // localEquipAndManufactureTypes(),
             localdbSponsor(),
             localdbSponsorMaintanance(),
           ])
-            .then(() => {})
+            .then(() => { })
             .catch(error => {
             });
         }
 
         // Proceed with navigation immediately
-        if (res.user_name === user && res.password === pswd) {
-          SubNavigation({
-            to: Strings.HOMEPAGE,
-            params: user,
-            navigation: navigation,
-          });
-        }
+        // if (res.user_name === user && res.password === pswd) {
+
+        //   SubNavigation({
+        //     to: Strings.HOMEPAGE,
+        //     params: user,
+        //     navigation: navigation,
+        //   });
+        // }
       }
     } catch (error) {
     }
   };
 
   return (
-    <ScrollView style={{flex: 1}} scrollEnabled={orientation === Varaitions.LANDSCAPE}>
+    <ScrollView style={{ flex: 1 }} scrollEnabled={orientation === Varaitions.LANDSCAPE}>
       {/* LoginHeader at the top */}
       <StatusBar
         translucent={true}
@@ -329,11 +351,11 @@ const EnterPassCode = ({navigation, route}) => {
       <View style={{
         height: 600,
       }}>
-      <LoginHeader />
+        <LoginHeader />
       </View>
       {/* Pin-related UI below */}
       {verifyFailed ? (
-        <View style={{marginTop: -350}}>
+        <View style={{ marginTop: -350 }}>
           <Text style={styles.PinCodeTextTitle(fontSize)}>
             {errText}
           </Text>
@@ -355,7 +377,7 @@ const EnterPassCode = ({navigation, route}) => {
         </View>
       ) : (
         <View>
-          <View style={{marginTop: -350}}>
+          <View style={{ marginTop: -350 }}>
             <Text style={styles.PinCodeTextTitle(fontSize)}>
               {errText}
             </Text>
@@ -372,7 +394,7 @@ const EnterPassCode = ({navigation, route}) => {
                 alignItems: 'center',
               }}
               keyboardType="number-pad"
-              renderCell={({index, symbol, isFocused}) => (
+              renderCell={({ index, symbol, isFocused }) => (
                 <Text
                   key={index}
                   style={{

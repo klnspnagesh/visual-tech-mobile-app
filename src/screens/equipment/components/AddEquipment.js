@@ -20,13 +20,23 @@ import {fetchEquipmentDetails} from '../../../sqlDatabase/LocalDbComponents/DbWo
 import {HandleModeChange} from '../../../utils/OrientationChange';
 import AddEquipmentCard from './AddEquipmentCard';
 import db from '../../../sqlDatabase/SqliteMainDb';
+import { generateUuidGlobal, generateUuiduuidv4 } from '../../../services/Uuid';
+import { insertWorkorderEquipment } from '../../../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
+import { getTransactionIdFun } from '../../../sqlDatabase/LocalDbComponents/CommonTransaction';
+import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
+import { handleBulkEquipmentSaveDelete } from '../../../services/EquipmentServices';
 
 const AddEquipment = ({route, navigation}) => {
   const {sono} = route?.params;
   const {fontSize, iconSize} = useFontSize();
   const [equipList, setEquipList] = React.useState([]);
+  const [woEquipList, setWoEquipList] = React.useState([]);
+  const [removedEquip, setRemovedEquip] = React.useState([]);
+  const [bulkSave, setBulkSave] = React.useState(false);
   const [globalProcessing, setGlobalProcessing] = React.useState(false); // Shared processing state
   let orientation = HandleModeChange();
+
+    const { setWorkOrderList} = useTabData();
 
   const uiBackHandler = () => {
     navigation.goBack();
@@ -42,29 +52,158 @@ const AddEquipment = ({route, navigation}) => {
   // }, [sono]);
 
   const getCustomerEquipmentList = React.useCallback(async () => {
+    const isWorkOrder = route?.params?.pageName !== 'workorder';
+  
+    const query = isWorkOrder
+      ? `SELECT * FROM equipment WHERE customer_id = ?`
+      : `SELECT * FROM equipment 
+          WHERE customer_id = ? 
+          AND equipment_id NOT IN (
+            SELECT equipment_id FROM work_order_equipment WHERE work_order_id = ?
+          )`;
+  
+    const params = isWorkOrder
+      ? [route?.params?.custNo]
+      : [route?.params?.custNo, route?.params?.sono];
+  
     db.transaction(tx => {
       tx.executeSql(
-        'SELECT * FROM equipment WHERE customer_id=?',
-        [route?.params?.custNo],
+        query,
+        params,
         (_, results) => {
           if (results.rows.length > 0) {
-            let eqptAllData = [];
+            const eqptAllData = [];
             for (let i = 0; i < results.rows.length; i++) {
               eqptAllData.push(results.rows.item(i));
             }
             setEquipList(eqptAllData);
           } else {
+            setEquipList([]);
           }
         },
-        (_, error) => {},
+        (_, error) => {
+        }
       );
     });
-  }, [route?.params?.custNo]);
+  }, [route?.params?.pageName, route?.params?.custNo, route?.params?.sono]);
+
+
+  const getWoEquipmentList = React.useCallback(async () => {
+   const res = await fetchEquipmentDetails(route?.params?.sono)
+   setWoEquipList(res);
+  }, [route?.params?.sono]);
 
   React.useEffect(() => {
     getCustomerEquipmentList();
+    getWoEquipmentList()
   }, [getCustomerEquipmentList]);
 
+  const updateWorkorderEquipment = async (woId, eqipIds) => {
+    if (!eqipIds?.length) return;
+  
+    try {
+      const placeholders = eqipIds.map(() => '?').join(',');
+      const query = `DELETE FROM work_order_equipment WHERE work_order_id = ? AND equipment_id IN (${placeholders})`;
+  
+      const values = [woId, ...eqipIds];
+
+      db.transaction(tx => {
+        tx.executeSql(
+          query,
+          values,
+          (_tx, results) => {
+            if (results.rowsAffected > 0) {
+              resolve(true);
+            }
+          },
+          (_err, error) => {
+            resolve(false);
+          }
+        );
+      });
+    } catch (error) {
+    }
+  };
+
+  const addToCurrentEquipments = (item) => {
+    const updated_customerEquipments = equipList?.filter((it) =>
+      it?.equipment_id !== item?.equipment_id
+    )
+    const updated_currentEquipments = [...woEquipList, item];
+    setWoEquipList(updated_currentEquipments);
+    setEquipList(updated_customerEquipments);
+
+  };
+
+  const removeFromCurrentEquipments = (item) => {
+    const updated_currentEquipments = woEquipList?.filter((it) =>
+      it?.equipment_id !== item?.equipment_id
+    )
+    if(item?.work_order_id && !removedEquip?.some(it => it?.equipment_id === item?.equipment_id)){
+      setRemovedEquip([...removedEquip,item]);
+    }
+    setEquipList([...equipList,item])
+    setWoEquipList(updated_currentEquipments);
+  };
+
+  const handleAddEquipmentSave = async () => {
+    setBulkSave(true);
+    try {
+      const updated_removedEquip = removedEquip?.filter((item)=>
+        !woEquipList?.some((it)=>it?.equipment_id === item?.equipment_id)
+      );
+      if (updated_removedEquip?.length > 0) {
+
+        const eqipIds = updated_removedEquip?.map(it => it?.equipment_id)
+        const uuidNo = await generateUuiduuidv4();
+        await handleBulkEquipmentSaveDelete(
+          'delete',
+          uuidNo,
+          route?.params?.sono,
+          eqipIds,
+        );
+        await updateWorkorderEquipment(route?.params?.sono, eqipIds);
+      }
+      const filtered_list = woEquipList?.filter((item) => !item?.work_order_id)
+
+      if (filtered_list?.length > 0) {
+        const eqipIds = filtered_list?.map(it => it?.equipment_id)
+        const uuidNo = await generateUuiduuidv4();
+        const transId = await getTransactionIdFun(uuidNo);
+        await handleBulkEquipmentSaveDelete(
+          'post',
+          uuidNo,
+          route?.params?.sono,
+          eqipIds,
+        );
+        for (let i = 0; i < filtered_list?.length; i++) {
+          await insertWorkorderEquipment(filtered_list[i], route?.params?.sono, transId);
+        }
+      }
+
+      if (updated_removedEquip?.length > 0 || filtered_list?.length > 0) {
+        setWorkOrderList(prevArr => {
+          let updatedList = prevArr;
+      
+          if (updated_removedEquip?.length > 0) {
+            updatedList = updatedList.filter(
+              item => !updated_removedEquip.some(it => it?.equipment_id === item?.equipment_id)
+            );
+          }
+      
+          if (filtered_list?.length > 0) {
+            updatedList = [...updatedList, ...filtered_list];
+          }
+          return updatedList;
+        });
+      }
+
+      navigation.goBack();
+      setBulkSave(false);
+    } catch (err) {
+    }
+  };
+  
   const handleCreateButton = () => {
     SubNavigation({
       to: CREATEEQUIPMENT,
@@ -119,12 +258,38 @@ const AddEquipment = ({route, navigation}) => {
       sono={route?.params?.sono}
       globalProcessing={globalProcessing}
       setGlobalProcessing={setGlobalProcessing} 
+      type={'custEpmnt'}
+      addToCurrentEquipments={addToCurrentEquipments}
+      backWardItem={route?.params?.backWardItem}
+      backwardworkflowfun= {route?.params?.backwardworkflowfun}
+    />
+  );
+
+  const renderWoEquipItem = ({item}) => (
+    <AddEquipmentCard
+      item={item}
+      fontSize={fontSize}
+      handleEqipCard={handleEqipCard}
+      pageName={route?.params?.pageName}
+      woWfId={route?.params?.work_order_workflow_id}
+      navigation={navigation}
+      sono={route?.params?.sono}
+      globalProcessing={globalProcessing}
+      setGlobalProcessing={setGlobalProcessing} 
+      type={'woEpmnt'}
+      removeFromCurrentEquipments={removeFromCurrentEquipments}
     />
   );
 
   return (
     <SafeAreaView style={styles.container}>
-      <AddEquipHeader uiBackHandler={uiBackHandler} route={route} />
+      <AddEquipHeader
+        uiBackHandler={uiBackHandler}
+        route={route}
+        handleAddEquipmentSave={handleAddEquipmentSave}
+        bulkSave={bulkSave}
+        pageName={route?.params.pageName}
+      />
       <View style={{height: 37, marginTop: 10}}>
         <TouchableOpacity
           onPress={handleCreateButton}
@@ -140,18 +305,65 @@ const AddEquipment = ({route, navigation}) => {
           </View>
         </TouchableOpacity>
       </View>
+      {route?.params.pageName !== 'workorder' &&
       <View>
         <Text style={styles.descTextView(fontSize)}>
           Select a piece of equipment from below to use on this work order.
         </Text>
       </View>
-      <FlatList
-        data={equipList}
-        keyExtractor={item => {
-          Number(item.equipment_id);
-        }}
-        renderItem={renderEquipItem}
-      />
+      }
+
+      {/* woequipment */}
+      {route?.params.pageName === 'workorder' &&
+      <View>
+        <Text style={styles.equipListHeading(fontSize)}>Current Equipments:</Text>
+      </View>
+      }
+      {route?.params.pageName === 'workorder' &&
+        <View style={{
+          maxHeight: '30%',
+          marginBottom: 10,
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}>
+          {woEquipList?.length > 0 ?
+            (<FlatList
+              data={woEquipList}
+              keyExtractor={item => {
+                Number(item.equipment_id);
+              }}
+              renderItem={renderWoEquipItem}
+            />) :
+            (
+              <Text style={styles.noListHeading(fontSize)}>No Current Equipments found</Text>
+            )}
+        </View>
+      }
+      {route?.params.pageName === 'workorder' &&
+        <View>
+          <Text style={styles.equipListHeading(fontSize)} >Customer Equipments:</Text>
+        </View>
+      }
+      <View
+        style={{
+          // flex:1,
+          maxHeight: route?.params.pageName === 'workorder' ? '70%' : '82%',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}>
+        {equipList?.length > 0 ?
+          (<FlatList
+            data={equipList}
+            keyExtractor={item => {
+              Number(item.equipment_id);
+            }}
+            renderItem={renderEquipItem}
+            contentContainerStyle={{ paddingBottom: 180 }}
+          />) : (
+            route?.params.pageName === 'workorder' &&
+            <Text style={styles.noListHeading(fontSize)}>No Customer Equipments found</Text>
+          )}
+      </View>
     </SafeAreaView>
   );
 };
@@ -174,6 +386,12 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     marginLeft: 5,
     marginTop: 5,
+  },
+  equipmentView : {
+    maxHeight:'30%',
+    marginBottom: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   container: {height: '100%', width: '100%'},
   bodyTextStyle: fontSize => ({
@@ -207,5 +425,21 @@ const styles = StyleSheet.create({
     letterSpacing: 0.2,
     paddingHorizontal: 10,
     textAlign: 'center',
+  }),
+  equipListHeading: fontSize => ({
+    color: Colors.blue7,
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    paddingHorizontal: 5,
+    textDecorationLine:'underline',
+    letterSpacing: 0.5,
+  }),
+  noListHeading: fontSize => ({
+    color: Colors.black,
+    fontSize: 15,
+    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    paddingHorizontal: 5,
+    letterSpacing: 0.5,
+
   }),
 });

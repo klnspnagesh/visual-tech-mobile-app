@@ -333,14 +333,14 @@ export const WoDetailsStyles = StyleSheet.create({
     marginLeft: 4,
   },
   descriptionView: {
-    flex: 1,
+    // flex: 1,
     marginTop: 4,
     // paddingHorizontal: 11,
     flexDirection: FlexProps.DIRECTIONROW,
     flexWrap: JustifyContentProps.WRAP,
   },
   descriptionViewText: orientation => ({
-    flex: 1,
+    // flex: 1,
     marginTop: 4,
     // paddingHorizontal: 11,
     flexDirection: FlexProps.DIRECTIONROW,

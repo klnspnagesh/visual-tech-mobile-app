@@ -762,7 +762,6 @@ export const workflowApiCall = async (
   }
 };
 
-
 export const WorkFlowlineAdd = async inpObj => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
@@ -771,7 +770,8 @@ export const WorkFlowlineAdd = async inpObj => {
     })
       .fetch(
         APIMETHODS.POST,
-        Environment.ninePackUrl + '/workorder_workflow/updateLineNumberforWorkflow',
+        Environment.ninePackUrl +
+          '/workorder_workflow/updateLineNumberforWorkflow',
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
@@ -786,7 +786,6 @@ export const WorkFlowlineAdd = async inpObj => {
     return res;
   } catch (error) {}
 };
-
 
 export const insertWorkflowData = (dataArray, steps) => {
   return new Promise((resolve, reject) => {

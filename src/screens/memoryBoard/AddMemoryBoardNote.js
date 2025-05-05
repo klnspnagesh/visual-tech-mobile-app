@@ -205,17 +205,17 @@ const AddMemoryBoardNote = ({
                   </Text>
                 </View>
                 <View style={styles.memorycontainer}>
-                    <TextInput
-                      multiline
-                      placeholder="Please enter description."
-                      value={description}
-                      onChangeText={handleChange}
-                      // style={styles.textInput}
-                    />
-                    <Text style={styles.remainingCount}>
-                      {remainingChars}/{maxChars}
-                    </Text>
-                  </View>
+                  <TextInput
+                    multiline
+                    placeholder="Please enter description."
+                    value={description}
+                    onChangeText={handleChange}
+                    // style={styles.textInput}
+                  />
+                  <Text style={styles.remainingCount}>
+                    {remainingChars}/{maxChars}
+                  </Text>
+                </View>
 
                 <View>
                   <View style={styles.buttons}>
@@ -258,7 +258,7 @@ const AddMemoryBoardNote = ({
                       imageStyle={{
                         height: 18,
                         width: 18,
-                        marginLeft: 1,
+                        // marginLeft: 1,
                         marginLeft: 3,
                       }}
                     />
@@ -409,12 +409,12 @@ const styles = StyleSheet.create({
     paddingLeft: 10,
     paddingRight: 10,
     paddingBottom: 14, // give bottom space for the character counter
-    
+
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     fontSize: 14,
     textAlignVertical: 'top',
   },
- 
+
   remainingCount: {
     position: 'absolute',
     bottom: 6,

@@ -65,9 +65,9 @@ export const createWorkflowEquipFun = async (
               const finalStepComplete = isNoteValid && isImageValid ? 1 : 0;
               completeNonRequiredwoStep(
                 step,
-                finalStepComplete === 1,
+                finalStepComplete !== 1,
                 sono,
-                internetConnection,
+                internetConnection
               );
               return {...step, step_complete: finalStepComplete};
             }

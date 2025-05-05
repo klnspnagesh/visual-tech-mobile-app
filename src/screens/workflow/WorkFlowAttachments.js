@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import {View, TouchableOpacity, Image, StyleSheet} from 'react-native';
 import {WorkFlowStyles} from './WorkFlowStyles';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
@@ -21,6 +21,9 @@ const WorkFlowAttachments = ({
   route,
   showPdfFun,
   deleteAttachment,
+  showwoListModal,
+  showWoListFun,
+  activeAttachment
 }) => {
   const {fontSize, iconSize} = useFontSize();
   const CustNo = route.params.custNo;
@@ -35,6 +38,14 @@ const WorkFlowAttachments = ({
     OriginalAndCompressedModalVisible,
     setOriginalAndCompressedModalVisible,
   ] = React.useState(false);
+  
+
+  const isWfModalOpen = showwoListModal || ImageModalVisible;
+
+  useEffect(() => {
+    handleImageIndex(activeAttachment)
+  }, [activeAttachment]);
+  
 
   function chunkArray(arr, size) {
     const chunkedArr = [];
@@ -48,10 +59,24 @@ const WorkFlowAttachments = ({
   }
 
   const NavigateToImage = (it, index) => {
+    if (showwoListModal != null) {
+      showWoListFun(true);
+    } else {
     setImageModalVisible(true);
+    }
     setImageindex(index);
     SetWoImage(it);
   };
+  
+
+  const closeModal = () => {
+    if (showwoListModal) {
+      showWoListFun(false);
+    } else {
+      setImageModalVisible(false); 
+    }
+  };
+  
 
   const handleImageIndex = activeIndex => {
     if (media[activeIndex]?.file_type?.includes('application')) {
@@ -60,15 +85,15 @@ const WorkFlowAttachments = ({
     } else {
       setImageindex(activeIndex);
       SetWoImage(media[activeIndex]);
-      setimagedata(media);
+      // setimagedata(media);
     }
   };
 
-  React.useEffect(() => {
-    if (data && Object.keys(data).length > 0) {
-      setimagedata(prevImageData => [...prevImageData, data]);
-    }
-  }, [data, media]);
+  // React.useEffect(() => {
+  //   if (data && Object.keys(data).length > 0) {
+  //     setimagedata(prevImageData => [...prevImageData, data]);
+  //   }
+  // }, [data, media]);
 
   const HandleAttachmentDeleteModal = item => {
     setDeleteModal(true);
@@ -90,7 +115,7 @@ const WorkFlowAttachments = ({
   return (
     <View>
       <View style={styles.mainView}>
-        {imagedata?.slice(0, 6).map((it, index) =>
+        {media?.slice(0, 6).map((it, index) =>
           it?.thumbnail?.includes('application/') ? (
             <View>
               {it?.thumbnail?.includes('application/pdf') && (
@@ -200,7 +225,7 @@ const WorkFlowAttachments = ({
           ),
         )}
         <View>
-          {imagedata?.length > 5 && !imageViewExpanded && (
+          {media?.length > 5 && !imageViewExpanded && (
             <TouchableOpacity onPress={() => setimageViewExpanded(true)}>
               <Image
                 source={require('../../assets/Images/elipsehorizontal.png')}
@@ -211,9 +236,9 @@ const WorkFlowAttachments = ({
         </View>
       </View>
       <View>
-        {imageViewExpanded && imagedata?.length > 1 && (
+        {imageViewExpanded && media?.length > 1 && (
           <View style={Workorderstyles.expandimagetagView}>
-            {chunkArray(imagedata?.slice(6), 6).map((chunk, rowIndex) => (
+            {chunkArray(media?.slice(6), 6).map((chunk, rowIndex) => (
               <View key={rowIndex} style={Workorderstyles.secondimgExpanded}>
                 {chunk.map((it, index) =>
                   it?.thumbnail?.includes('application/') ? (
@@ -257,7 +282,7 @@ const WorkFlowAttachments = ({
                       {it?.thumbnail?.includes('video/') ? (
                         <TouchableOpacity
                           key={it.ID}
-                          onPress={() => NavigateToImage(it, index)}
+                          onPress={() => NavigateToImage(it, index + 6)}
                           onLongPress={() => HandleAttachmentDeleteModal(it)}>
                           <Image
                             source={require('../../assets/Images/videoimage.png')}
@@ -281,7 +306,7 @@ const WorkFlowAttachments = ({
                           ) : (
                             <TouchableOpacity
                               key={it.ID}
-                              onPress={() => NavigateToImage(it, index)}
+                              onPress={() => NavigateToImage(it, index + 6)}
                               onLongPress={() =>
                                 HandleAttachmentDeleteModal(it)
                               }>
@@ -313,14 +338,15 @@ const WorkFlowAttachments = ({
       </View>
 
       <WoListImageModal
-        ImageModal={() => setImageModalVisible(false)}
-        handleImage={ImageModalVisible}
+        ImageModal={closeModal}
+        handleImage={isWfModalOpen}
         activeObject={WoImage}
         customerNum={CustNo}
         workOrderAttachments={media}
         SetActiveObject={SetWoImage}
         Index={imageindex}
         handleImageIndex={handleImageIndex}
+        HandleAttachmentDeleteModal={HandleAttachmentDeleteModal}
       />
       <AttachmentDeleteModal
         AttachmentCloseModal={AttachmentCloseModal}
@@ -343,7 +369,15 @@ const WorkFlowAttachments = ({
   );
 };
 
-export default WorkFlowAttachments;
+const areEqual = (prevProps, nextProps) => {
+  return (
+    JSON.stringify(prevProps.media) === JSON.stringify(nextProps.media) &&
+    prevProps.route === nextProps.route &&
+    prevProps.showwoListModal === nextProps.showwoListModal
+  );
+};
+
+export default React.memo(WorkFlowAttachments, areEqual);
 const styles = StyleSheet.create({
   mainView: {flexDirection: FlexProps.DIRECTIONROW, padding: 3},
   pdfwordIcon: iconSize => ({
