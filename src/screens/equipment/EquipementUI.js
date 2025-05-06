@@ -99,7 +99,6 @@ const EquipementUI = ({
   const [Loading, setLoading] = React.useState(false);
   const [equipType, setEquipType] = useState({});
   const [manufactureID, setManfactureID] = useState({});
-  const [inputHeight, setInputHeight] = useState(0);
   const IsConnected = useIsConnected();
   const [model, setModel] = React.useState('');
   const [serial, setSerial] = React.useState('');
@@ -121,7 +120,7 @@ const EquipementUI = ({
   const [selectedStatus, setselectedStatus] = useState(statusArray[0]);
   const [equipmentLocationHeights, setEquipmentLocationHeights] =
     React.useState(equipLoc?.length ?? 36);
-
+  const [inputHeight, setInputHeight] = useState( equipNote?.length ?? 36,);
   const [equipmentModelHeights, setEquipmentModelHeights] = React.useState(
     equipModel?.length ?? 36,
   );
@@ -1113,9 +1112,8 @@ const EquipementUI = ({
                       <TextInput
                         style={[
                           EquipmentUiStyles.eqptIdView(fontSize),
+                            {height: inputHeight},
                           {
-                            height: equipNote?.length > 0 ? inputHeight : 36,
-
                             fontSize: increaseFontSize(
                               FontsValues.SMALL,
                               fontSize,
@@ -1128,9 +1126,15 @@ const EquipementUI = ({
                         placeholderTextColor={Colors.black}
                         value={equipNote}
                         multiline={true}
-                        onContentSizeChange={e =>
-                          setInputHeight(e.nativeEvent.contentSize.height)
-                        }
+                        onContentSizeChange={e => {
+                          if (equipNote?.length > 50) {
+                            setInputHeight(
+                              0 + e.nativeEvent.contentSize.height,
+                            );
+                          } else {
+                            setInputHeight(36);
+                          }
+                        }}
                         onChangeText={text => {
                           if (text.length > 480) {
                             Alert.alert(

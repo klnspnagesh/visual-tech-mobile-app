@@ -308,7 +308,6 @@ const CreateWorkOrderUi = ({route, navigation}) => {
       };
 
       const res = await createWorkOrderasync(createWorkOrderData, uuid, route);
-      // console.log(res,'kjkjhj>>>>>>')
 //       const autoWkflwData = res?.data?.workOrderResponse?.data?.autoworkflows;
     
 //  console.log(autoWkflwData,'test>>>>>>>')

@@ -407,7 +407,7 @@ const EquipmentCard = ({
               pageName:
                 route?.params?.pageName === 'equipment'
                   ? route?.params?.pageName
-                  : pageName,
+                  : pageName || route?.pageName,
               // sono: woId,
               sono: woId || route?.params?.sono,
               mBoardProps,
