@@ -1296,7 +1296,6 @@ const WorkFlowSteps = ({
         }));
         errors = false;
         input = '';
-        item.content_note = '';
       } else {
         setGenericFieldError(prev => ({
           ...prev,
@@ -1318,7 +1317,6 @@ const WorkFlowSteps = ({
         }));
         errors = false;
         input = '';
-        item.content_note = '';
       } else {
         setGenericFieldError(prev => ({
           ...prev,
@@ -1416,7 +1414,24 @@ const WorkFlowSteps = ({
           })());
       if (shouldValidate) {
         const uuidNo = await generateUuidGlobal();
-        const stepComplete = NonRequiredStepRules(item) ? 1 : 0;
+
+        let isValid = true;
+
+        if (item?.numeric_unit === 'Phone number input') {
+          isValid = testMobileNumber(inputitem?.content_note);
+        } else if (item?.numeric_unit === 'Email input') {
+          isValid = testEmail(inputitem?.content_note);
+        }
+
+        // const stepComplete = NonRequiredStepRules(item) ? 1 : 0;
+
+        const stepComplete =
+          (item?.numeric_unit === 'Phone number input' || item?.numeric_unit === 'Email input') && item?.content_note?.trim()?.length > 0
+            ? isValid
+              ? NonRequiredStepRules(item) ? 1 : 0
+              : 0
+            : NonRequiredStepRules(item) ? 1 : 0;
+
 
         await updateStepComplete(
           item?.workorder_step_id,
@@ -1449,7 +1464,6 @@ const WorkFlowSteps = ({
   //for check and unchecks
   const handleRadioYesNoButtonPress = async (choiceId, uuidNo) => {
     const isAlreadySelected = selectedYesNoChoiceId === choiceId;
-    console.log(isAlreadySelected, 'isAlreadySelected>>>>>>>');
     setSelectedYesNoChoiceId(isAlreadySelected ? '' : choiceId);
     await addinputFunction(
       item,
@@ -1540,7 +1554,6 @@ const WorkFlowSteps = ({
   
       setActiveAttachment(nextIndex); 
     }
-  console.log(it, 'item>>>>>>>')
     const result = areAllCompeted(it);
     // updateSoftCheck(result);
     setWorkOrderAttachments([...afterDeleteNote]);
@@ -1878,7 +1891,6 @@ const renderWorkFlowAttachments = () => {
         );
 
         setwfAddYesNoLoading(false);
-        console.log(result, 'lineaokjkhkj>>>>>>');
         return result;
       }
     } catch (err) {
@@ -2863,7 +2875,6 @@ const renderWorkFlowAttachments = () => {
   const handleYesNoPress = async (obj, item) => {
     const uuidNo = await generateUuiduuidv4();
     handleRadioYesNoButtonPress(obj.choice_id, uuidNo);
-    console.log(obj, 'objobj>>>>>>');
     if (obj.response === 'Yes') {
       setSelectedYesNoResponse('Yes');
       insertWorkFlowForYes(obj.choice_id);

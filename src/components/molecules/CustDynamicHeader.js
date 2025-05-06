@@ -22,7 +22,7 @@ import {
 import {HandleModeChange} from '../../utils/OrientationChange';
 import Icon from 'react-native-vector-icons/Ionicons';
 
-import {CREATEEQUIPMENT, notesTagsTypes, Varaitions, WINDOWWIDTH} from '../../utils/constants';
+import {CREATEEQUIPMENT,TOP_TABS_NAVIGATION, notesTagsTypes, Varaitions, WINDOWWIDTH} from '../../utils/constants';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
 
@@ -103,7 +103,20 @@ const CustDynamicHeader = ({route, navigation, title}) => {
           <View style={styles.backButtonView}>
             <TouchableOpacity
               onPress={() => {
-                navigation.goBack();
+                  SubNavigation({
+                    to: TOP_TABS_NAVIGATION,
+                    screen: Strings.DETAILS,
+                    params: {
+                      sono: route?.wonum,
+                      interfacenumber: route?.interfacenumber,
+                      custNo: route?.custItem,
+                      customerName: route?.custName,
+                      customerDesc: route?.customerDesc,
+                      jobStatus: route?.status,
+                      woObject: route?.custItem,
+                    },
+                    navigation: navigation,
+                  });
               }}>
               <Image
                 source={require(BackArrow)}

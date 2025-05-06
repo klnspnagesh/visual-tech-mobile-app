@@ -240,9 +240,8 @@ const EquipDynamicHeader = ({
       return;
     }
   
-    const nestedParams = route?.params?.route?.params || {};
+    const nestedParams = route?.params?.route || {};
     const custItem = route?.params?.custItem;
-  
     switch (pageName) {
       case 'workorder':
         if (Object.keys(nestedParams).length > 0) {
@@ -274,7 +273,7 @@ const EquipDynamicHeader = ({
       case 'Customer':
         navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
           screen: Strings.TITLECUSTEQUIPMENTS,
-          custItem: getCustItem(params, route),
+          custItem: params?.custNo || params?.custItem,
           wonum: params?.route?.wonum || nestedParams?.sono,
           status: params?.route?.status || nestedParams?.jobStatus,
           interfacenumber: params?.route?.interfacenumber || nestedParams?.interfacenumber,
