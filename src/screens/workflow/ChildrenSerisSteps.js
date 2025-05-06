@@ -712,7 +712,8 @@ const ChildrenSerisSteps = ({
           ...prev,
           phoneNumber: inputErrors?.phoneNumberInput,
         }));
-        errors = true;
+        errors = false;
+        input = '';
       } else {
         setGenericFieldError(prev => ({
           ...prev,
@@ -733,7 +734,8 @@ const ChildrenSerisSteps = ({
           ...prev,
           email: inputErrors?.emailInput,
         }));
-        errors = true;
+        errors = false;
+        input = '';
       } else {
         setGenericFieldError(prev => ({
           ...prev,
@@ -865,18 +867,51 @@ const ChildrenSerisSteps = ({
 
         if (shouldValidate) {
           const uuidNo = await generateUuidGlobal();
-          // if (item?.step_complete === 0) {
-          if (NonRequiredStepRules(item)) {
-            updateStepComplete(item?.workorder_step_id, false, uuidNo);
-            item.step_complete = 1;
-            setSoftRelaodCheck(!softRelaodCheck);
-            await backwardworkflowfun(item);
-          } else {
-            updateStepComplete(item?.workorder_step_id, true, uuidNo);
-            item.step_complete = 0;
-            setSoftRelaodCheck(!softRelaodCheck);
-            await backwardworkflowfun(item);
-          }
+
+          let isValid = true;
+
+        if (item?.numeric_unit === 'Phone number input') {
+          isValid = testMobileNumber(inputitem?.content_note);
+        } else if (item?.numeric_unit === 'Email input') {
+          isValid = testEmail(inputitem?.content_note);
+        }
+
+
+        const isPhoneOrEmail = item?.numeric_unit === 'Phone number input' || item?.numeric_unit === 'Email input';
+        const hasContent = item?.content_note?.trim()?.length > 0;
+        
+        const shouldMarkComplete = isPhoneOrEmail && hasContent
+          ? isValid
+            ? NonRequiredStepRules(item)
+            : false
+          : NonRequiredStepRules(item);
+        
+        if (shouldMarkComplete) {
+          await updateStepComplete(item?.workorder_step_id, false, uuidNo);
+          item.step_complete = 1;
+          setSoftRelaodCheck(!softRelaodCheck);
+          await backwardworkflowfun(item);
+        } else {
+          await updateStepComplete(item?.workorder_step_id, true, uuidNo);
+          item.step_complete = 0;
+          setSoftRelaodCheck(!softRelaodCheck);
+          await backwardworkflowfun(item);
+        }
+
+
+          // if (NonRequiredStepRules(item)) {
+          //   updateStepComplete(item?.workorder_step_id, false, uuidNo);
+          //   item.step_complete = 1;
+          //   setSoftRelaodCheck(!softRelaodCheck);
+          //   await backwardworkflowfun(item);
+          // } else {
+          //   updateStepComplete(item?.workorder_step_id, true, uuidNo);
+          //   item.step_complete = 0;
+          //   setSoftRelaodCheck(!softRelaodCheck);
+          //   await backwardworkflowfun(item);
+          // }
+
+
           // } else if (!addInput) {
           //   updateStepComplete(item?.workorder_step_id, true, uuidNo);
           //   item.step_complete = 0;

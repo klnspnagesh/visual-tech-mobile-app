@@ -131,6 +131,7 @@ export default {
   TAG: 'tag',
   TAGS: 'TAG',
   EQUIPMENTS: 'Equipment',
+  EQUIPMENT_WORKORDERS: 'Equipment Workorders',
   SEARCHEQUIPMENT: 'Search Equipment',
   NOTES: 'Notes',
   COMMUNICATION: 'Communication',

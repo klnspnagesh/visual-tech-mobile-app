@@ -448,15 +448,17 @@ const EquipmentWorkFlows = ({
                       to: TOP_TABS_NAVIGATION,
                       screen: Strings.DETAILS,
                       params: {
-                        sono: it.work_order_id,
-                        interfacenumber: it.interface_number,
-                        custNo: it.customer_id,
-                        customerName:
-                          route?.params?.route?.customerName ||
-                          route?.params?.custName ||
-                          custNameFromdb?.name,
-                        jobStatus: it.status,
-                        screen: Strings.EQUIPMENTS,
+                        equipmentName: route?.params?.equipmentName,
+                        equipmentId: route?.params?.equipmentId,
+                        id: route?.params?.id,
+                        sono: route?.params?.sono,
+                        interfacenumber: route?.params?.interfacenumber,
+                        custNo: route?.params?.custNo,
+                        customerName: route?.params?.custName,
+                        jobStatus: route?.params?.status,
+                        screen: Strings.EQUIPMENT_WORKORDERS,
+                        equipObj: route?.params?.equipObj,
+                        pageName: route?.params?.pageName,
                       },
                       navigation: navigation,
                     });

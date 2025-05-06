@@ -32,6 +32,7 @@ import {
   Status,
   Varaitions,
   notesTagsTypes,
+  TOP_CUST_TABS_NAVIGATION,
 } from '../../utils/constants';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import Colors from '../../utils/Colors';
@@ -151,11 +152,48 @@ const DynamicHeader = ({
           <TouchableOpacity
             onPress={() => {
               if (
-                route.screen === Strings.CUSTOMER ||
-                route.screen === Strings.EQUIPMENTS
+                route.screen === Strings.CUSTOMER
               ) {
-                navigation.goBack();
-              } else {
+                navigation.navigate(TOP_CUST_TABS_NAVIGATION, {
+                  screen: 'Work Orders',
+                  custItem: route?.custNo,
+                  wonum: route.sono,
+                  status: route.jobStatus,
+                  interfacenumber: route.interfacenumber,
+                  custName: route.customerName,
+                  params: {
+                    screen: 'Work Orders',
+                    custItem: route?.custNo,
+                    wonum: route.sono,
+                    status: route.jobStatus,
+                    interfacenumber: route.interfacenumber,
+                    custName: route.customerName,
+                  },
+                  navigation: navigation,
+                });
+              }else if (route.screen === Strings.EQUIPMENT_WORKORDERS){
+                SubNavigation({
+                  to: Strings.TOP_EQUIP_TABS_NAVIGATION,
+                  navigation: navigation,
+                  params: {
+                    screen: 'Work Orders',
+                    custItem: route?.custNo,
+                    equipmentName: route?.equipmentName,
+                    equipmentId: route?.equipmentId,
+                    id: route?.id,
+                    route: {...route, screen: ''},
+                    equipObj: route?.equipObj,
+                    editable: false,
+                    sono: route?.sono,
+                    pageName: route?.pageName,
+                    interfacenumber: route?.interfacenumber,
+                    customerDesc: route?.customerDesc,
+                    jobStatus: route?.jobStatus,
+                    custName: route?.customerName,
+                  },
+                });
+              }
+               else {
                 navigation.navigate('BottomtabsNavigation', {
                   screen: 'work order',
                   params: {},
