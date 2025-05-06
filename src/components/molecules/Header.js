@@ -39,6 +39,7 @@ import {useFontSize} from '../FontSizeContext';
 import {getTransactions} from '../../services/DbInteractor';
 import useIsConnected from '../atoms/useIsConnected';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
+import db from '../../sqlDatabase/SqliteMainDb';
 const SettingsIcon = require('../../assets/Images/settings.png');
 const SyncImg = require('../../assets/Images/syncImg.png');
 const GlobalSearchIcon = require('../../assets/Images/Gsearchimg.png');
@@ -73,6 +74,7 @@ const Header = ({
   const [createWOEnable, setCreateWOEnable] = useState(false);
   const [bgDownloadLoader, setBgDwonloadLoader] = useState(false);
   const [shouldFetch, setShouldFetch] = useState(true);
+  const [isLoader,setIsLoader] = useState(false);
 
   useEffect(() => {
     setDetails(data);
@@ -93,50 +95,75 @@ const Header = ({
   }, []);
 
 
-  const getTransData = async () => {
-    const data = await getTransactions();
+  const getTransData = async (setIsLoader) => {
+    const data = await getTransactions(setIsLoader);
     setTransData(data);
     return data;
   };
 
+const getTransactions = (setIsLoader) => {
+    //TODO: select Top(1)
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          `SELECT * FROM transactions WHERE server_sync = 0`,
+          [],
+          (_tx, results) => {
+            const transactions = [];
+            for (let i = 0; i < results.rows.length; i++) {
+              transactions.push(results.rows.item(i));
+            }
+            resolve(transactions);
+            setIsLoader(true);
+          },
+          error => {
+            reject(error);
+          },
+        );
+      });
+    });
+  };
 
 
-  // useEffect(() => {
-  //   const timer = setTimeout(async () => {
-  //     const data = await getTransData();
-  //     console.log(data, 'setTimeoutdata999t');
-  //     setTransData(data);
-  //   }, 10000);
-
-  //   // Cleanup function
-  //   return () => {
-  //     clearTimeout(timer);
-  //   };
-  // }, [IsConnected, isFocused,transData]);
 
   useEffect(() => {
-    if (!shouldFetch) return;
-  
     const timer = setTimeout(async () => {
-      const data = await getTransData();
-      if (Array.isArray(data) && data.length === 0) {
-        setShouldFetch(false);
-        return;
-      }
-  
+      const data = await getTransData(setIsLoader);
       setTransData(data);
     }, 10000);
-  
+
+    // Cleanup function
     return () => {
       clearTimeout(timer);
     };
-  }, [IsConnected, isFocused, transData, shouldFetch]);
+  }, [IsConnected, isFocused,isLoader]);
 
-  useEffect(() => {
-    if (!shouldFetch && Array.isArray(transData) && transData.length > 0) {
-      setShouldFetch(true);
-    }
-  }, [transData]);
+
+  // useEffect(() => {
+  //   if (!shouldFetch) return;
+  
+  //   const timer = setTimeout(async () => {
+  //     const data = await getTransData();
+  //     if (Array.isArray(data) && data.length === 0) {
+  //       setShouldFetch(false);
+  //       return;
+  //     }
+  
+  //     setTransData(data);
+  //   }, 10000);
+  
+  //   return () => {
+  //     clearTimeout(timer);
+  //   };
+  // }, [IsConnected, isFocused, transData, shouldFetch]);
+
+
+  // useEffect(() => {
+  //   if (!shouldFetch && Array.isArray(transData) && transData.length > 0) {
+  //     setShouldFetch(true);
+  //   }
+  // }, [transData, shouldFetch]);
+  
 
 
 
