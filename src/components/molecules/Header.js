@@ -72,15 +72,13 @@ const Header = ({
   const IsConnected = useIsConnected();
   const [createWOEnable, setCreateWOEnable] = useState(false);
   const [bgDownloadLoader, setBgDwonloadLoader] = useState(false);
+  const [shouldFetch, setShouldFetch] = useState(true);
 
   useEffect(() => {
     setDetails(data);
   }, [isFocused, data]);
 
-  const getTransData = async () => {
-    const data = await getTransactions();
-    setTransData(data);
-  };
+
 
   React.useEffect(() => {
     const showInst = EventRegister.addEventListener(
@@ -94,16 +92,53 @@ const Header = ({
     };
   }, []);
 
-  useEffect(() => {
-    const timer = setTimeout(async () => {
-      await getTransData();
-    }, 10000);
 
-    // Cleanup function
+  const getTransData = async () => {
+    const data = await getTransactions();
+    setTransData(data);
+    return data;
+  };
+
+
+
+  // useEffect(() => {
+  //   const timer = setTimeout(async () => {
+  //     const data = await getTransData();
+  //     console.log(data, 'setTimeoutdata999t');
+  //     setTransData(data);
+  //   }, 10000);
+
+  //   // Cleanup function
+  //   return () => {
+  //     clearTimeout(timer);
+  //   };
+  // }, [IsConnected, isFocused,transData]);
+
+  useEffect(() => {
+    if (!shouldFetch) return;
+  
+    const timer = setTimeout(async () => {
+      const data = await getTransData();
+      if (Array.isArray(data) && data.length === 0) {
+        setShouldFetch(false);
+        return;
+      }
+  
+      setTransData(data);
+    }, 10000);
+  
     return () => {
       clearTimeout(timer);
     };
-  }, [IsConnected, isFocused]);
+  }, [IsConnected, isFocused, transData, shouldFetch]);
+
+  useEffect(() => {
+    if (!shouldFetch && Array.isArray(transData) && transData.length > 0) {
+      setShouldFetch(true);
+    }
+  }, [transData]);
+
+
 
   React.useEffect(() => {
     const checkInternetConnection = async () => {

@@ -47,6 +47,7 @@ import {EventRegister} from 'react-native-event-listeners';
 import {useWebSocket} from '../WebSocket/WebSocketContext';
 import DeviceInfo from 'react-native-device-info';
 import { Text } from 'react-native-gesture-handler';
+import { Platform } from 'react-native';
 
 const Workorder = ({navigation, route}) => {
   const {resetState} = useTabData();
@@ -137,11 +138,11 @@ const Workorder = ({navigation, route}) => {
       db.transaction(tx => {
         tx.executeSql(
           // 'SELECT * FROM Transactions',
-          // 'SELECT * FROM work_order',
+          'SELECT * FROM work_order',
           // 'SELECT * FROM work_order_workflow',
           // 'SELECT * FROM work_order_workflow_step WHERE work_order_workflow_id = ?',
           // 'SELECT * FROM work_order_workflow_step WHERE work_order_workflow_step_id = ?',
-          'SELECT * FROM work_order_workflow_step',
+          // 'SELECT * FROM work_order_workflow_step',
           // 'SELECT * FROM workflow_step',
           // 'SELECT * FROM note',
           // 'SELECT * FROM tag',
