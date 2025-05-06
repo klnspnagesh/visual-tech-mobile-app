@@ -1539,21 +1539,26 @@ const WorkFlowSteps = ({
     attachId => {
       const currentIndex = workOrderAttachments.findIndex(
         item =>
-          item?.attachment_id?.toString() === attachId.toString() ||
-          item?.id?.toString() === attachId.toString(),
+          Math.trunc(item?.attachment_id)?.toString() ===
+            Math.trunc(attachId).toString() ||
+          Math.trunc(item?.id)?.toString() === Math.trunc(attachId).toString(),
       );
 
       const afterDeleteNote = workOrderAttachments.filter(item =>
         item?.attachment_id
-          ? item.attachment_id.toString() !== attachId.toString()
-          : item?.id?.toString() !== attachId.toString(),
+          ? Math.trunc(item?.attachment_id).toString() !==
+            Math.trunc(attachId).toString()
+          : Math.trunc(item?.id)?.toString() !==
+            Math.trunc(attachId).toString(),
       );
 
       const updatedNotes =
         item?.attachment_list.filter(item =>
           item?.attachment_id
-            ? item.attachment_id.toString() !== attachId.toString()
-            : item?.id?.toString() !== attachId.toString(),
+            ? Math.trunc(item?.attachment_id).toString() !==
+              Math.trunc(attachId).toString()
+            : Math.trunc(item?.id)?.toString() !==
+              Math.trunc(attachId).toString(),
         ) || [];
 
       item.attachment_list = [...updatedNotes];
@@ -1573,7 +1578,6 @@ const WorkFlowSteps = ({
 
         setActiveAttachment(nextIndex);
       }
-      console.log(it, 'item>>>>>>>');
       const result = areAllCompeted(it);
       // updateSoftCheck(result);
       setWorkOrderAttachments([...afterDeleteNote]);
@@ -1590,7 +1594,7 @@ const WorkFlowSteps = ({
     return (
       <View style={WorkFlowStyles.attachmentView}>
         <View key={workOrderAttachments}>
-          <WorkFlowAttahments
+          <WorkFlowAttachments
             showwoListMocdal={showwoListModal}
             key={workOrderAttachments}
             media={workOrderAttachments}

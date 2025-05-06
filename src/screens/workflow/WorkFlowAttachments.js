@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, {useEffect} from 'react';
 import {View, TouchableOpacity, Image, StyleSheet} from 'react-native';
 import {WorkFlowStyles} from './WorkFlowStyles';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
@@ -23,7 +23,7 @@ const WorkFlowAttachments = ({
   deleteAttachment,
   showwoListModal,
   showWoListFun,
-  activeAttachment
+  activeAttachment,
 }) => {
   const {fontSize, iconSize} = useFontSize();
   const CustNo = route.params.custNo;
@@ -38,14 +38,12 @@ const WorkFlowAttachments = ({
     OriginalAndCompressedModalVisible,
     setOriginalAndCompressedModalVisible,
   ] = React.useState(false);
-  
 
   const isWfModalOpen = showwoListModal || ImageModalVisible;
 
   useEffect(() => {
-    handleImageIndex(activeAttachment)
+    handleImageIndex(activeAttachment);
   }, [activeAttachment]);
-  
 
   function chunkArray(arr, size) {
     const chunkedArr = [];
@@ -62,21 +60,20 @@ const WorkFlowAttachments = ({
     if (showwoListModal != null) {
       showWoListFun(true);
     } else {
-    setImageModalVisible(true);
+      setImageModalVisible(true);
     }
     setImageindex(index);
     SetWoImage(it);
   };
-  
 
   const closeModal = () => {
+    console.log('dgjndngdnkf>>>>>>');
     if (showwoListModal) {
       showWoListFun(false);
     } else {
-      setImageModalVisible(false); 
+      setImageModalVisible(false);
     }
   };
-  
 
   const handleImageIndex = activeIndex => {
     if (media[activeIndex]?.file_type?.includes('application')) {
@@ -96,6 +93,7 @@ const WorkFlowAttachments = ({
   // }, [data, media]);
 
   const HandleAttachmentDeleteModal = item => {
+    console.log(item, 'item>>>>>');
     setDeleteModal(true);
     setAttachmentItem(item);
   };
@@ -104,14 +102,19 @@ const WorkFlowAttachments = ({
   };
   const TotalAttachmentsFilter = attachId => {
     try {
-      let attachments = imagedata?.filter(item =>
-        item?.attachment_id
-          ? item?.attachment_id.toString() !== attachId.toString()
-          : item?.id?.toString() !== attachId.toString(),
+      const normalizeId = id => (id ? Math.trunc(id).toString() : null);
+
+      let attachments = imagedata?.filter(
+        item =>
+          ![normalizeId(item?.attachment_id), normalizeId(item?.id)].includes(
+            normalizeId(attachId),
+          ),
       );
+
       setimagedata(attachments);
     } catch (error) {}
   };
+
   return (
     <View>
       <View style={styles.mainView}>
@@ -324,7 +327,9 @@ const WorkFlowAttachments = ({
               </View>
             ))}
             {imageViewExpanded === true && (
-              <TouchableOpacity onPress={() => setimageViewExpanded(false)} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
+              <TouchableOpacity
+                onPress={() => setimageViewExpanded(false)}
+                hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
                 <Icon
                   name={IconNames.CHEVRONUPOUTLINE}
                   size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
@@ -347,8 +352,6 @@ const WorkFlowAttachments = ({
         Index={imageindex}
         handleImageIndex={handleImageIndex}
         HandleAttachmentDeleteModal={HandleAttachmentDeleteModal}
-      />
-      <AttachmentDeleteModal
         AttachmentCloseModal={AttachmentCloseModal}
         deleteModal={deleteModal}
         attachmentItem={attachmentItem}

@@ -216,22 +216,22 @@ const EquipmentLibrary = ({route, navigation}) => {
   };
   const TotalAttachmentsFilter = attachId => {
     try {
-
-      const currentIndex = eqptWoAttachments.findIndex(item =>
-        item?.attachment_id?.toString() === attachId.toString() ||
-        item?.id?.toString() === attachId.toString()
+      const currentIndex = eqptWoAttachments.findIndex(
+        item =>
+          item?.attachment_id?.toString() === attachId.toString() ||
+          item?.id?.toString() === attachId.toString(),
       );
       const isLastAttachment = currentIndex === eqptWoAttachments.length - 1;
       const nextIndex = isLastAttachment ? 0 : currentIndex;
-  
+
       if (isLastAttachment) {
         handleImageIndex(nextIndex);
       }
       let attachments = eqptWoAttachments.filter(item => item?.id !== attachId);
       if (!attachments.length) {
-        setImageModalVisible(false)
+        setImageModalVisible(false);
       }
-      setGalleryAttachments(attachments)
+      setGalleryAttachments(attachments);
       seteqptWoAttachments(attachments);
     } catch (error) {}
   };
@@ -364,8 +364,6 @@ const EquipmentLibrary = ({route, navigation}) => {
         Index={imageindex}
         handleImageIndex={handleImageIndex}
         HandleAttachmentDeleteModal={HandleAttachmentDeleteModal}
-      />
-      <AttachmentDeleteModal
         AttachmentCloseModal={AttachmentCloseModal}
         deleteModal={deleteModal}
         attachmentItem={attachmentItem}

@@ -46,6 +46,7 @@ import SoundPlayer from 'react-native-sound-player';
 import {ProgressBar} from '@react-native-community/progress-bar-android';
 import {EquipmentCannotBeSavedModalStyles} from '../../../equipment/modals/EquipmentCannotBeSavedModalStyles';
 import Toast from '../../../../utils/Toast';
+import AttachmentDeleteModal from './AttachmentDeleteModal';
 const closeImg = '../../../../assets/Images/CloseOverlay.png';
 
 const bookImg = '../../../../assets/Images/bookmark.png';
@@ -60,7 +61,13 @@ export const WoListImageModal = ({
   libProps,
   navigation,
   mediaButtonFlag,
-  HandleAttachmentDeleteModal
+  HandleAttachmentDeleteModal,
+  AttachmentCloseModal,
+  deleteModal,
+  attachmentItem,
+  TotalAttachmentsFilter,
+  specificStepItem,
+  deleteAttachment,
 }) => {
   const {fontSize, iconSize} = useFontSize();
 
@@ -755,6 +762,14 @@ export const WoListImageModal = ({
           </View>
         </View>
       </View>
+      <AttachmentDeleteModal
+        AttachmentCloseModal={AttachmentCloseModal}
+        deleteModal={deleteModal}
+        attachmentItem={attachmentItem}
+        TotalAttachmentsFilter={TotalAttachmentsFilter}
+        specificStepItem={specificStepItem}
+        deleteAttachment={deleteAttachment}
+      />
       <Toast visible={toastVisible} message={toastMessage} />
     </Modal>
   );
