@@ -98,6 +98,7 @@ const CameraModal = ({
             enableDepthData={true}
             enableHighQualityPhotos={true}
             photoQualityBalance="quality"
+            outputOrientation="preview"
           />
           <View style={styles.flipIconView}>
             <Icon
