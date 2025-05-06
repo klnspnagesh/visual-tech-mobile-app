@@ -22,7 +22,12 @@ import {
 import {HandleModeChange} from '../../utils/OrientationChange';
 import Icon from 'react-native-vector-icons/Ionicons';
 
-import {CREATEEQUIPMENT, notesTagsTypes, Varaitions, WINDOWWIDTH} from '../../utils/constants';
+import {
+  CREATEEQUIPMENT,
+  notesTagsTypes,
+  Varaitions,
+  WINDOWWIDTH,
+} from '../../utils/constants';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
 
@@ -78,7 +83,6 @@ const CustDynamicHeader = ({route, navigation, title}) => {
     custData();
   }, []);
 
-
   const expandAllCustomersHandle = async () => {
     setcollapsableValue(!collapsableValue);
     EventRegister.emit('EXPANDED_ALL_CUSTOMERS', collapsableValue);
@@ -94,123 +98,123 @@ const CustDynamicHeader = ({route, navigation, title}) => {
   const handleNewStatusPush = _newStatus => {};
 
   return (
-      <View>
-        <View style={styles.subView}>
-          <View style={styles.backButtonView}>
-            <TouchableOpacity
-              onPress={() => {
-                navigation.goBack();
-              }}>
-              <Image
-                source={require(BackArrow)}
-                style={styles.backbutton(iconSize)}
-              />
-            </TouchableOpacity>
-          </View>
-          <View style={styles.titileView}>
-            {customerTotalData?.map(item => (
-              <View
-                style={{
-                  flex: 1,
-                  flexDirection: FlexProps.DIRECTIONROW,
-                  justifyContent: 'space-between',
-                }}>
-                <View style={styles.custTitleView(orientation)}>
-                  <TouchableOpacity onPress={() => expandAllCustomersHandle()}>
-                    <View style={styles.nameView(orientation)}>
-                      <Text numberOfLines={1} style={styles.title1(fontSize)}>
-                        {item.name}
-                      </Text>
-                      <Text numberOfLines={1} style={styles.title2(fontSize)}>
-                        {' '}
-                        ({item.customer_id})
-                      </Text>
-                    </View>
-                  </TouchableOpacity>
-                </View>
-                <View style={styles.rightSideView(orientation)}>
-                  {route?.status === 'COMPL' ? (
-                    ''
-                  ) : (
-                    <View>
-                      {title === Strings.TITLECUSTINFO ? (
-                        <TouchableOpacity onPress={handleIconPress} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
-                          <Icon
-                            name={'pencil'}
-                            size={increaseIconSize(IconSizes.SMALL, iconSize)}
-                            color={Colors.shadow}
-                            style={{height: 24, width: 24}}
-                          />
-                        </TouchableOpacity>
-                      ) : title === 'Library' ? (
-                        <TouchableOpacity onPress={() => getActionOnHeader()}>
-                          <Icon
-                            name={IconNames.Add}
-                            size={increaseIconSize(IconSizes.SMALL, iconSize)}
-                            style={{color: Colors.black}}
-                          />
-                        </TouchableOpacity>
-                      ) : title === Strings.TITLECUSTEQUIPMENTS ? (
-                              <TouchableOpacity
-                                onPress={() => {
-                                  SubNavigation({
-                                    to: CREATEEQUIPMENT,
-                                    navigation: navigation,
-                                    params: {
-                                      equipment_id: 0,
-                                      sono: 0,
-                                      jobStatus: route?.status,
-                                      custNo: route?.custItem,
-                                      customerName: route?.custName,
-                                      interfacenumber:
-                                        route?.interfacenumber,
-                                      customerDesc: route?.customerDesc,
-                                      work_order_workflow_id:
-                                        0,
-                                      workorder_step_id: 0,
-                                      type: 'Add',
-                                      refreshnewEquipment: refreshnewEquipment,
-                                      pageName: 'Customer',
-                                    },
-                                  });
-                                }}>
-                                <Image
-                                  source={require('../../assets/Images/Addimg.png')}
-                                  style={{
-                                    width: 15,
-                                    height: 19,
-                                    padding: 9,
-                                    // marginBottom: 7,
-                                    resizeMode: 'contain',
-                                  }}
-                                />
-                              </TouchableOpacity>
-                      ) : (
-                        ''
-                      )}
-                    </View>
-                  )}
-                </View>
-              </View>
-            ))}
-          </View>
+    <View>
+      <View style={styles.subView}>
+        <View style={styles.backButtonView}>
+          <TouchableOpacity
+            onPress={() => {
+              navigation.goBack();
+            }}>
+            <Image
+              source={require(BackArrow)}
+              style={styles.backbutton(iconSize)}
+            />
+          </TouchableOpacity>
         </View>
-        <View style={styles.borderLine(orientation)} />
-        <DetailHeaderModal
-          handleWorkFlowHeaderModal={() => setDetailsHeaderModalVisable(false)}
-          handleWorkflowHeaderCloseModal={detailsHeaderModalVisable}
-          navigation={navigation}
-          route={route}
-          isFocused={isFocused}
-          isSearch={Strings.GLOBALSEARCH}
-          handleNewStatusPush={handleNewStatusPush}
-          title={title}
-          reference_id={route?.custItem}
-          reference_type={notesTagsTypes.customer}
-          wonum={route?.wonum}
-          attachmentPicker={attachmentPicker}
-        />
+        <View style={styles.titileView}>
+          {customerTotalData?.map(item => (
+            <View
+              style={{
+                flex: 1,
+                flexDirection: FlexProps.DIRECTIONROW,
+                justifyContent: 'space-between',
+              }}>
+              <View style={styles.custTitleView(orientation)}>
+                <TouchableOpacity onPress={() => expandAllCustomersHandle()}>
+                  <View style={styles.nameView(orientation)}>
+                    <Text numberOfLines={1} style={styles.title1(fontSize)}>
+                      {item.name}
+                    </Text>
+                    <Text numberOfLines={1} style={styles.title2(fontSize)}>
+                      {' '}
+                      ({item.customer_id})
+                    </Text>
+                  </View>
+                </TouchableOpacity>
+              </View>
+              <View style={styles.rightSideView(orientation)}>
+                {route?.status === 'COMPL' ? (
+                  ''
+                ) : (
+                  <View>
+                    {title === Strings.TITLECUSTINFO ? (
+                      <TouchableOpacity
+                        onPress={handleIconPress}
+                        hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
+                        <Icon
+                          name={'pencil'}
+                          size={increaseIconSize(IconSizes.SMALL, iconSize)}
+                          color={Colors.shadow}
+                          style={{height: 24, width: 24}}
+                        />
+                      </TouchableOpacity>
+                    ) : title === 'Library' ? (
+                      <TouchableOpacity onPress={() => getActionOnHeader()}>
+                        <Icon
+                          name={IconNames.Add}
+                          size={increaseIconSize(IconSizes.SMALL, iconSize)}
+                          style={{color: Colors.black}}
+                        />
+                      </TouchableOpacity>
+                    ) : title === Strings.TITLECUSTEQUIPMENTS ? (
+                      <TouchableOpacity
+                        onPress={() => {
+                          SubNavigation({
+                            to: CREATEEQUIPMENT,
+                            navigation: navigation,
+                            params: {
+                              equipment_id: 0,
+                              sono: 0,
+                              jobStatus: route?.status,
+                              custNo: route?.custItem,
+                              customerName: route?.custName,
+                              interfacenumber: route?.interfacenumber,
+                              customerDesc: route?.customerDesc,
+                              work_order_workflow_id: 0,
+                              workorder_step_id: 0,
+                              type: 'Add',
+                              refreshnewEquipment: refreshnewEquipment,
+                              pageName: 'Customer',
+                            },
+                          });
+                        }}>
+                        <Image
+                          source={require('../../assets/Images/Addimg.png')}
+                          style={{
+                            width: 15,
+                            height: 19,
+                            padding: 9,
+                            // marginBottom: 7,
+                            resizeMode: 'contain',
+                          }}
+                        />
+                      </TouchableOpacity>
+                    ) : (
+                      ''
+                    )}
+                  </View>
+                )}
+              </View>
+            </View>
+          ))}
+        </View>
       </View>
+      <View style={styles.borderLine(orientation)} />
+      <DetailHeaderModal
+        handleWorkFlowHeaderModal={() => setDetailsHeaderModalVisable(false)}
+        handleWorkflowHeaderCloseModal={detailsHeaderModalVisable}
+        navigation={navigation}
+        route={route}
+        isFocused={isFocused}
+        isSearch={Strings.GLOBALSEARCH}
+        handleNewStatusPush={handleNewStatusPush}
+        title={title}
+        reference_id={route?.custItem}
+        reference_type={notesTagsTypes.customer}
+        wonum={route?.wonum}
+        attachmentPicker={attachmentPicker}
+      />
+    </View>
   );
 };
 export default CustDynamicHeader;

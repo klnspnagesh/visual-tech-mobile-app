@@ -826,13 +826,13 @@ export const WoDetailsStyles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
   },
   newVectorIcon: iconSize => ({
-    marginLeft: 9,
-    height: increaseIconSize(IconSizes.SMALL, iconSize),
-    width: increaseIconSize(IconSizes.SMALL, iconSize),
+    marginLeft: 8,
+    height: increaseIconSize(IconSizes.MEDIUM, iconSize),
+    width: increaseIconSize(IconSizes.MEDIUM, iconSize),
     resizeMode: 'contain',
   }),
   newVectorEqptIcon: iconSize => ({
-    marginLeft: 9,
+    marginLeft: 10,
     height: increaseIconSize(IconSizes.SMALL, iconSize),
     width: increaseIconSize(IconSizes.SMALL, iconSize),
     resizeMode: 'contain',

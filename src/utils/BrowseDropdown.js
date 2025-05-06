@@ -131,11 +131,9 @@ const styles = StyleSheet.create({
   }),
   dropdown: dropdownError => ({
     height: 36,
-    flex: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     borderRadius: 7,
     alignItems: alignProps.ITEMSCENTER,
-    marginTop: 5,
     borderWidth: 1,
     width: '100%',
     borderColor: dropdownError ? Colors.requiredRed : Colors.TXTINPT,

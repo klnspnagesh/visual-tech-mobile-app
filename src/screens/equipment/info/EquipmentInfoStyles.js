@@ -816,10 +816,10 @@ const EquipmentInfoStyles = StyleSheet.create({
     // borderBottomColor: Colors.TXTINPT,
   }),
   browsedropdownItem: orientation => ({
-    padding: 8,
+    // padding: 8,
     // paddingHorizontal: 10,
     borderWidth: 1,
-    marginTop: 4,
+    // marginTop: 4,
     width:
       orientation === Varaitions.LANDSCAPE ? '100%' : (WINDOWWIDTH * 63) / 100,
     // alignSelf: 'center',

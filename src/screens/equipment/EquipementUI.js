@@ -61,8 +61,6 @@ import {
 import DocumentScanner from 'react-native-document-scanner-plugin';
 import {saveUserInLocalStorageAsync} from '../../services/LocalStorage';
 
-let previousDate = new Date();
-let previousWarrentyDate = new Date();
 const EquipementUI = ({
   data,
   params,
@@ -87,7 +85,8 @@ const EquipementUI = ({
   const [equipSeqNo, setEquipSeqNo] = useState('');
   const [addtionalFields, setAdditionalFields] = useState([]);
   const [equipTypeArr, setEquipTypeArr] = useState([]);
-
+  const [previousDate, setPreviousDate] = useState(new Date());
+  const [previousWarrentyDate, setPreviousWarrentyDate] = useState(new Date());
   const [showEqTypeDropdown, setshowEqTypeDropdown] = useState(false);
   const [showManufactureDropdown, setshowManufactureDropdown] = useState(false);
 
@@ -136,7 +135,7 @@ const EquipementUI = ({
     const day = String(date.getDate()).padStart(2, '0');
     const formattedDate = `${year}-${month}-${day}`;
     setInstallDate(formattedDate);
-    previousDate = dateVal;
+    setPreviousDate(dateVal);
     handleDatePickerModal();
     const higlitField = highlightedFields.filter(
       it => it !== equipementUI_keys.Install_Date,
@@ -152,7 +151,7 @@ const EquipementUI = ({
     const day = String(date.getDate()).padStart(2, '0');
     const formattedDate = `${year}-${month}-${day}`;
     setWarrantyDate(formattedDate);
-    previousWarrentyDate = dateVal;
+    setPreviousWarrentyDate(dateVal);
     handleDatePickerModalWarranty();
     const higlitField = highlightedFields.filter(
       it => it !== equipementUI_keys.Warranty_Date,
@@ -310,11 +309,6 @@ const EquipementUI = ({
 
   React.useEffect(() => {
     setInputObject();
-    return () => {
-      // This function is called when the component unmounts or re-renders
-      previousDate = new Date();
-      previousWarrentyDate = new Date();
-    };
   }, [setInputObject]);
 
   const getEquipTypeandManufacture = React.useCallback(async () => {
@@ -366,7 +360,6 @@ const EquipementUI = ({
     if (Object.keys(getData)?.length === 0) {
       try {
         const filteredRes = res.filter(item => item?.name?.length > 0);
-
         setAdditionalFields(filteredRes);
       } catch (error) {}
     } else {
@@ -437,6 +430,7 @@ const EquipementUI = ({
   };
 
   const renderItemFun = ({item, index}) => {
+    console.log(item.value, 'asdhfklsdfl');
     return (
       <View style={styles.addItemViewStyle}>
         <View
@@ -447,7 +441,7 @@ const EquipementUI = ({
                 fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
                 color: Colors.black,
               }}>
-              {item?.packcolumn}:{' '}
+              {item?.name}:{' '}
             </Text>
             <View>
               {item?.required ? (
@@ -463,11 +457,7 @@ const EquipementUI = ({
             <View
               style={{
                 marginLeft: 10,
-                // marginTop: 4,
-                width:
-                  orientation === Varaitions.LANDSCAPE
-                    ? (WINDOWHEIGHT * 58) / 100
-                    : (WINDOWWIDTH * 64) / 100,
+                width: orientation === Varaitions.LANDSCAPE ? '65%' : '65%',
               }}>
               <BrowseDropdown
                 browseData={item}
@@ -528,7 +518,8 @@ const EquipementUI = ({
                 style={{
                   flexDirection: 'row',
                   height: 'auto',
-                  marginTop: 5,
+                  alignItems: 'center',
+                  // marginTop: 5,
                   // backgroundColor: 'red',
                   width: '100%',
                   // width: orientation === Varaitions.LANDSCAPE ? '98%' : '98%',
@@ -610,6 +601,7 @@ const EquipementUI = ({
         Alert.alert('Scanner Error', error.message || 'ERROR.');
       } finally {
         openCamera = false;
+        setLoading(false);
       }
     };
 
@@ -619,14 +611,36 @@ const EquipementUI = ({
   }, [openCamera]);
   const recognizeText = async (base64Image, _uri) => {
     try {
-      const serialNumberRegex =
-        /\b(?:S\/N|SERIAL\s*(?:NO\.?|NUMBER|#)?|SERIAL\s*#?)\s*[:\-]?\s*([A-Z0-9\-]+)/i;
+      const typeRegex =
+        /\b(?:Type|Equipment\s*Type|Device\s*Type)\s*[:\-]?\s*([A-Za-z0-9\s\-]+)/i;
 
       const modelRegex =
-        /\b(?:MODEL|MODEL\s*NO\.?|MODEL\s*NUMBER|MOD\.?\s*NO\.?|M\/N)\s*[:\-]?\s*([A-Z0-9\-]+)/i;
+        /\b(?:Model|Model\s*No\.?|Model\s*Number|Mod\.?\s*No\.?|M\/N)\s*[:\-]?\s*([A-Z0-9\-]+)/i;
+
+      const serialNumberRegex =
+        /\b(?:S\/N|Serial\s*(?:No\.?|Number|#)?|Serial\s*#?)\s*[:\-]?\s*([A-Z0-9\-]+)/i;
 
       const locationRegex =
-        /\b(?:Location|LOC|Manufactured\s*In|Assembled\s*In|Made\s*In)\s*[:\-]?\s*([A-Za-z0-9\s\-.,]+)/i;
+        /\b(?:Location|LOC|Installed\s*At|Manufactured\s*In|Assembled\s*In|Made\s*In)\s*[:\-]?\s*([A-Za-z0-9\s\-.,]+)/i;
+
+      const manufacturerRegex =
+        /\b(?:Manufacturer|MFR|Produced\s*By|Made\s*By)\s*[:\-]?\s*([A-Za-z0-9\s\-.,&]+)/i;
+
+      const installDateRegex =
+        /\b(?:Install\s*Date|Installed\s*On|Installation\s*Date)\s*[:\-]?\s*(\d{2,4}[-/]\d{1,2}[-/]\d{1,4})/i;
+
+      const warrantyDateRegex =
+        /\b(?:Warranty\s*(?:Until|End|Expiry\s*Date|Expires\s*On)?)\s*[:\-]?\s*(\d{2,4}[-/]\d{1,2}[-/]\d{1,4})/i;
+
+      const noteRegex =
+        /\b(?:Note|Remarks|Comments?)\s*[:\-]?\s*([A-Za-z0-9\s\-.,]+)/i;
+
+      const extraFieldRegexes = [
+        /\b(?:Extra\s*Field\s*1|Field\s*1)\s*[:\-]?\s*([A-Za-z0-9\s\-.,]+)/i,
+        /\b(?:Extra\s*Field\s*2|Field\s*2)\s*[:\-]?\s*([A-Za-z0-9\s\-.,]+)/i,
+        /\b(?:Extra\s*Field\s*3|Field\s*3)\s*[:\-]?\s*([A-Za-z0-9\s\-.,]+)/i,
+        /\b(?:Extra\s*Field\s*4|Field\s*4)\s*[:\-]?\s*([A-Za-z0-9\s\-.,]+)/i,
+      ];
       const safetySettings = [
         {
           category: HarmCategory.HARM_CATEGORY_HARASSMENT,
@@ -653,14 +667,60 @@ const EquipementUI = ({
             mimeType: 'image/jpg',
           },
         };
-        const prompt =
-          'Extract the following details from the equipment label plate: **Model Number, Serial Number, Location, and Manufacturer**. ' +
-          'The **Location** refers to any mention of where the equipment is installed, stored, or used (e.g., city, state, facility name, or address). ' +
-          'The **Manufacturer** refers to the company that produced the equipment. ' +
-          'Return the extracted information as a **valid JSON object** with these exact keys: ' +
-          '{"Model Number": "<value>", "Serial Number": "<value>", "Location": "<value>", "Manufacturer": "<value>"}. ' +
-          'If any value is missing, attempt to infer it from nearby text. If still not found, set it as "". ' +
-          'Do not include any extra text, explanations, or code block markers.';
+
+        // Construct the full prompt with the formatted additionalFields
+        const prompt = `Extract the following details from the equipment label plate:
+
+        **Primary Fields to Extract:**
+        - Type (e.g., Air Conditioner, Generator, etc.)
+        - Model Number
+        - Serial Number
+        - Location (exactly where the equipment is manufactured, installed, stored, or used, e.g., city, room number, building, etc.)
+        - Manufacturer
+        - Install Date (if no Install Date is found, but a Manufacture Date is present, use it instead)
+        - Warranty Date (when the warranty expires)
+        - Note (any relevant extra information)
+        
+        **Additional Fields to Search and Extract (if available):**
+        - Volts (e.g., volts, volt, V)
+        - Phase
+        - Frequency (e.g., Hz, hertz)
+        - Amperage (e.g., amps, current, A)
+        
+        **Format Dates as MM/DD/YYYY.**
+        If only month and year are provided (e.g., 03/2004), assume the first day of the month (e.g., 03/01/2004).
+        If only a year is provided (e.g., 2022), assume January 1st (e.g., 01/01/2022).
+        
+        If any field is missing or undetected, return it as an empty string '""' instead of 'null'.
+        
+        Return the extracted data as a JSON object with this exact structure:
+        
+        {
+          "Type": "<value>",
+          "Model Number": "<value>",
+          "Serial Number": "<value>",
+          "Location": "<value>",
+          "Manufacturer": "<value>",
+          "Install Date": "<value>",
+          "Warranty Date": "<value>",
+          "Note": "<value>",
+          "AdditionalFields": [
+            {
+              "field_id": 1,
+              "control_type": "Character" | "Numeric" | "Text",
+              "name": "extra_field_1",
+              "value": "<value or preserved value>",
+              "required": false,
+              "order": 1,
+              "active": true,
+              "browse": 0 | 90,
+              "browsecheck": false | true,
+              "packcolumn": "<normalized_field_label>"
+            },
+            ...
+          ]
+        }`;
+
         const result = await generativeModel.generateContent([
           prompt,
           imageData,
@@ -670,8 +730,75 @@ const EquipementUI = ({
         const cleanedJsonString = resultJsonString
           .trim()
           .replace(/^```json|```$/g, '');
-
         const resultObject = JSON.parse(cleanedJsonString);
+
+        setEquipNote(resultObject['Note']);
+        setEquipLoc(resultObject['Location']);
+
+        // Step 1: Define related keywords for flexible matching
+        const targetKeywordsMap = {
+          volts: ['volts', 'volt', 'v'],
+          phase: ['phase'],
+          hz: ['hz', 'hertz', 'frequency'],
+          amps: ['amps', 'amperage', 'a', 'current'],
+        };
+
+        // Step 2: Create reverse keyword-to-canonical mapping
+        const keywordToCanonical = {};
+        Object.entries(targetKeywordsMap).forEach(([canonical, keywords]) => {
+          keywords.forEach(keyword => {
+            keywordToCanonical[keyword.toLowerCase()] = canonical;
+          });
+        });
+
+        // Step 3: Create a lookup from the extracted additional fields
+        const extractedMap = {};
+        resultObject['AdditionalFields'].forEach(field => {
+          const normalizedKey = (field.packcolumn || '').toLowerCase();
+          const canonicalKey = keywordToCanonical[normalizedKey];
+          const isAllowedType =
+            field.control_type === 'Character' ||
+            field.control_type === 'Numeric';
+
+          if (
+            canonicalKey &&
+            isAllowedType &&
+            field.value &&
+            field.value.trim() !== ''
+          ) {
+            extractedMap[canonicalKey] = field.value.trim();
+          }
+        });
+
+        // Step 4: Merge extracted values into existing additional fields
+        const mergedAdditionalFields = addtionalFields.map(field => {
+          const key = (field.packcolumn || '').toLowerCase();
+          const canonicalKey = keywordToCanonical[key] || key;
+
+          const isTarget =
+            Object.keys(targetKeywordsMap).includes(canonicalKey);
+          const isAllowedType =
+            field.control_type === 'Character' ||
+            field.control_type === 'Numeric';
+          const isEmpty = !field.value || field.value.trim() === '';
+
+          if (
+            isTarget &&
+            isAllowedType &&
+            isEmpty &&
+            extractedMap[canonicalKey]
+          ) {
+            return {
+              ...field,
+              value: extractedMap[canonicalKey],
+            };
+          } else {
+            return field;
+          }
+        });
+
+        setAdditionalFields(mergedAdditionalFields);
+
         Object.entries(resultObject).forEach(([key, value]) => {
           if (modelRegex.test(key)) {
             setEquipModel(value);
@@ -689,7 +816,6 @@ const EquipementUI = ({
       } catch (error) {}
     } catch (error) {}
   };
-
   return (
     <View style={EquipmentInfoStyles.container}>
       {Loading && (
@@ -712,37 +838,6 @@ const EquipementUI = ({
           </TouchableOpacity>
           {InfoViewExpanded === true && (
             <View>
-              {/* <View>
-                {equipID !== 0 && (
-                  <View style={EquipmentUiStyles.EquipView(orientation)}>
-                    <View>
-                      <Text style={EquipmentUiStyles.headingText(fontSize)}>
-                        {equipementUI_keys.Equipment_ID}
-                        <Text
-                          style={EquipmentUiStyles.requiredStyles(fontSize)}>
-                          {' '}
-                          *
-                        </Text>
-                      </Text>
-                    </View>
-
-                    <View
-                      style={EquipmentUiStyles.custnameInputView(orientation)}>
-                      <View style={EquipmentUiStyles.textinputIcon}>
-                        <TextInput
-                    
-                          style={EquipmentUiStyles.eqptIdView(fontSize)}
-                          editable={false}
-                          placeholder={equipementUI_keys.EquipID_Placeholder}
-                          value={equipObject?.unit_reference}
-                          // onChangeText={text => setEquipID(text)}
-                        />
-                      </View>
-                    </View>
-                  </View>
-                )}
-              </View> */}
-
               <View>
                 <View style={EquipmentUiStyles.EquipView(orientation)}>
                   <View>
@@ -855,7 +950,7 @@ const EquipementUI = ({
                                 fontSize,
                               ),
                               color: Colors.black,
-                              paddingVertical: 0,
+                              paddingTop: 10,
                             },
                           ]}
                           multiline={true}
@@ -913,7 +1008,6 @@ const EquipementUI = ({
                             fontSize,
                           ),
                           color: Colors.black,
-                          paddingVertical: 0,
                         },
                       ]}
                       placeholder={equipementUI_keys.Manufacturer_Placeholder}
@@ -1005,7 +1099,6 @@ const EquipementUI = ({
                               fontSize,
                             ),
                             color: Colors.black,
-                            paddingVertical: 0,
                           },
                         ]}
                         multiline={true}
@@ -1064,7 +1157,6 @@ const EquipementUI = ({
                               fontSize,
                             ),
                             color: Colors.black,
-                            paddingVertical: 0,
                           },
                         ]}
                         multiline={true}
@@ -1123,7 +1215,6 @@ const EquipementUI = ({
                               fontSize,
                             ),
                             color: Colors.black,
-                            paddingVertical: 0,
                           },
                         ]}
                         placeholder={equipementUI_keys.Note_Placeholder}
@@ -1165,7 +1256,6 @@ const EquipementUI = ({
                       </Text>
                     </Text>
                   </View>
-
                   <TouchableOpacity
                     onPress={() => {
                       handleDatePickerModal();
@@ -1540,6 +1630,8 @@ const styles = StyleSheet.create({
       : Colors.TXTINPT,
     minHeight: 34,
     flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'center',
   }),
 
   dropdown: (highlightedFields, field) => ({
@@ -1592,7 +1684,7 @@ const styles = StyleSheet.create({
     height: 38,
     borderRadius: 5,
     borderWidth: 1,
-    paddingHorizontal: 10,
+    paddingHorizontal: 5,
     borderColor: highlightedFields?.includes(field)
       ? Colors.requiredRed
       : Colors.TXTINPT,
