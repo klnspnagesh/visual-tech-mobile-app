@@ -60,10 +60,6 @@ import {
 } from '@google/generative-ai';
 import DocumentScanner from 'react-native-document-scanner-plugin';
 import {saveUserInLocalStorageAsync} from '../../services/LocalStorage';
-import {
-  selectAllEquipmentTypes,
-  selectAllManufactureTypes,
-} from './components/EquipDropDownAPI';
 
 let previousDate = new Date();
 let previousWarrentyDate = new Date();
@@ -86,20 +82,14 @@ const EquipementUI = ({
   const equipObject = data?.equipObj && CommonEquipObj(data?.equipObj);
   const paramsObj = params;
   const [equipID, setEquipID] = useState(0);
-  const [unitReference, setunitReference] = useState(0);
   const [equipLoc, setEquipLoc] = useState('');
   const [equipModel, setEquipModel] = useState('');
   const [equipSeqNo, setEquipSeqNo] = useState('');
   const [addtionalFields, setAdditionalFields] = useState([]);
   const [equipTypeArr, setEquipTypeArr] = useState([]);
-  const [showDropdown, setShowDropdown] = useState(false);
-
-  const [searchText, setSearchText] = useState('');
 
   const [showEqTypeDropdown, setshowEqTypeDropdown] = useState(false);
   const [showManufactureDropdown, setshowManufactureDropdown] = useState(false);
-
-  const [filteredData, setFilteredData] = useState(manfArr); // Default to all data
 
   const [manfArr, setManfArr] = useState([]);
   const [equipNote, setEquipNote] = useState(equipObject?.note || '');
@@ -129,12 +119,13 @@ const EquipementUI = ({
   ];
   const [selectedStatus, setselectedStatus] = useState(statusArray[0]);
   const [equipmentLocationHeights, setEquipmentLocationHeights] =
-    React.useState(equipLoc !== undefined ? equipLoc?.length : 36);
+    React.useState(equipLoc?.length ?? 36);
+
   const [equipmentModelHeights, setEquipmentModelHeights] = React.useState(
-    equipModel !== undefined ? equipModel?.length : 36,
+    equipModel?.length ?? 36,
   );
   const [equipmentSerialHeights, setEquipmentSerialHeights] = React.useState(
-    equipSeqNo !== undefined ? equipSeqNo?.length : 36,
+    equipSeqNo?.length ?? 36,
   );
   const orientation = HandleModeChange();
 
@@ -451,7 +442,13 @@ const EquipementUI = ({
         <View
           style={{flexDirection: 'row', paddingHorizontal: 10, width: '30%'}}>
           <View style={{width: 100, marginLeft: 4, flexDirection: 'row'}}>
-            <Text>{item?.packcolumn}: </Text>
+            <Text
+              style={{
+                fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+                color: Colors.black,
+              }}>
+              {item?.packcolumn}:{' '}
+            </Text>
             <View>
               {item?.required ? (
                 <Text style={{color: 'red'}}>*</Text>
@@ -481,7 +478,6 @@ const EquipementUI = ({
             </View>
           ) : (
             <TextInput
-              placeholderTextColor={Colors.Placeholder}
               style={styles.addInputStyle(
                 emptyRequiredFields,
                 item?.field_id,
@@ -502,6 +498,7 @@ const EquipementUI = ({
                   ? 'Select Date'
                   : 'Enter Value'
               }
+              placeholderTextColor={Colors.black}
               keyboardType={
                 item.control_type === 'numeric'
                   ? 'numeric'
@@ -536,11 +533,16 @@ const EquipementUI = ({
                   width: '100%',
                   // width: orientation === Varaitions.LANDSCAPE ? '98%' : '98%',
                 }}>
-                <Icon name="calendar" size={18} color="gray" />
+                <Icon
+                  name="calendar"
+                  size={increaseIconSize(IconSizes.LITTLESMALL, iconSize)}
+                  color="gray"
+                />
                 <Text
                   style={{
                     marginRight: 8,
-                    color: item?.value ? Colors.black : '#6e6e6e',
+                    color: Colors.black,
+                    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
                   }}>
                   {' '}
                   {/* Add margin for spacing */}
@@ -728,7 +730,7 @@ const EquipementUI = ({
                       style={EquipmentUiStyles.custnameInputView(orientation)}>
                       <View style={EquipmentUiStyles.textinputIcon}>
                         <TextInput
-                          placeholderTextColor={Colors.Placeholder}
+                    
                           style={EquipmentUiStyles.eqptIdView(fontSize)}
                           editable={false}
                           placeholder={equipementUI_keys.EquipID_Placeholder}
@@ -755,11 +757,22 @@ const EquipementUI = ({
 
                   <View style={{marginTop: 2}}>
                     <TextInput
-                      style={styles.inputSearchStyle(
-                        highlightedFields,
-                        equipementUI_keys.Equipment_Type,
-                      )}
-                      placeholder={equipementUI_keys.Equipment_Type}
+                      style={[
+                        styles.inputSearchStyle(
+                          highlightedFields,
+                          equipementUI_keys.Equipment_Type,
+                        ),
+                        {
+                          fontSize: increaseFontSize(
+                            FontsValues.SMALL,
+                            fontSize,
+                          ),
+                          color: Colors.black,
+                          paddingVertical: 0,
+                        },
+                      ]}
+                      placeholder={equipementUI_keys.EquipType_Placeholder}
+                      placeholderTextColor={Colors.black}
                       value={equipType?.equipment_type_name || equipType}
                       onChangeText={item => {
                         const higlitField = highlightedFields.filter(
@@ -835,13 +848,21 @@ const EquipementUI = ({
                         <TextInput
                           style={[
                             EquipmentUiStyles.eqptIdView(fontSize),
-                            {height: equipmentLocationHeights},
+                            {
+                              height: equipmentLocationHeights,
+                              fontSize: increaseFontSize(
+                                FontsValues.SMALL,
+                                fontSize,
+                              ),
+                              color: Colors.black,
+                              paddingVertical: 0,
+                            },
                           ]}
-                          placeholderTextColor={Colors.Placeholder}
                           multiline={true}
                           placeholder={
                             equipementUI_keys.EquipLocation_Placeholder
                           }
+                          placeholderTextColor={Colors.black}
                           value={equipLoc}
                           onChangeText={text => {
                             const higlitField = highlightedFields.filter(
@@ -881,11 +902,22 @@ const EquipementUI = ({
 
                   <View style={{marginTop: 2}}>
                     <TextInput
-                      style={styles.inputSearchStyle(
-                        highlightedFields,
-                        equipementUI_keys.Equipment_Manufacturer,
-                      )}
+                      style={[
+                        styles.inputSearchStyle(
+                          highlightedFields,
+                          equipementUI_keys.Equipment_Manufacturer,
+                        ),
+                        {
+                          fontSize: increaseFontSize(
+                            FontsValues.SMALL,
+                            fontSize,
+                          ),
+                          color: Colors.black,
+                          paddingVertical: 0,
+                        },
+                      ]}
                       placeholder={equipementUI_keys.Manufacturer_Placeholder}
+                      placeholderTextColor={Colors.black}
                       value={manufactureID?.manufacturer_name || manufactureID}
                       onChangeText={item => {
                         const higlitField = highlightedFields.filter(
@@ -906,6 +938,10 @@ const EquipementUI = ({
                         setshowManufactureDropdown(true);
                         setFilteredManufacturers(manfArr);
                       }}
+                      multiline={false}
+                      scrollEnabled={false}
+                      numberOfLines={1} // 👈 Add this
+                      ellipsizeMode="tail" // 👈 Add this
                     />
 
                     {showManufactureDropdown && (
@@ -963,11 +999,19 @@ const EquipementUI = ({
                         style={[
                           EquipmentUiStyles.eqptIdView(fontSize),
                           {height: equipmentModelHeights},
+                          {
+                            fontSize: increaseFontSize(
+                              FontsValues.SMALL,
+                              fontSize,
+                            ),
+                            color: Colors.black,
+                            paddingVertical: 0,
+                          },
                         ]}
-                        placeholderTextColor={Colors.Placeholder}
                         multiline={true}
                         maxLength={50}
                         placeholder={equipementUI_keys.ModelNumber_Placeholder}
+                        placeholderTextColor={Colors.black}
                         value={model || String(equipModel)}
                         onChangeText={text => {
                           const higlitField = highlightedFields.filter(
@@ -1014,11 +1058,19 @@ const EquipementUI = ({
                         style={[
                           EquipmentUiStyles.eqptIdView(fontSize),
                           {height: equipmentSerialHeights},
+                          {
+                            fontSize: increaseFontSize(
+                              FontsValues.SMALL,
+                              fontSize,
+                            ),
+                            color: Colors.black,
+                            paddingVertical: 0,
+                          },
                         ]}
-                        placeholderTextColor={Colors.Placeholder}
                         multiline={true}
                         maxLength={50}
                         placeholder={equipementUI_keys.SerialNumber_Placeholder}
+                        placeholderTextColor={Colors.black}
                         value={serial || String(equipSeqNo)}
                         onChangeText={text => {
                           const higlitField = highlightedFields.filter(
@@ -1060,15 +1112,22 @@ const EquipementUI = ({
                     )}>
                     <View style={EquipmentUiStyles.textinputIcon}>
                       <TextInput
-                        placeholderTextColor={Colors.Placeholder}
                         style={[
                           EquipmentUiStyles.eqptIdView(fontSize),
                           {
                             height:
                               equipNote?.length > 0 ? 18 + inputHeight : 36,
+
+                            fontSize: increaseFontSize(
+                              FontsValues.SMALL,
+                              fontSize,
+                            ),
+                            color: Colors.black,
+                            paddingVertical: 0,
                           },
                         ]}
                         placeholder={equipementUI_keys.Note_Placeholder}
+                        placeholderTextColor={Colors.black}
                         value={equipNote}
                         multiline={true}
                         onContentSizeChange={e =>
@@ -1120,10 +1179,13 @@ const EquipementUI = ({
                       pointerEvents="none"
                       style={{...EquipmentUiStyles.textinputIcon}}>
                       <TextInput
-                        placeholderTextColor={Colors.Placeholder}
-                        style={EquipmentUiStyles.eqptIdView(fontSize)}
+                        style={[
+                          EquipmentUiStyles.eqptIdView(fontSize),
+                          {paddingVertical: 0},
+                        ]}
                         editable={false}
                         placeholder={'Select Install Date'}
+                        placeholderTextColor={Colors.black}
                         value={convertToDateFormat(String(installDate))}
                         onChangeText={() => {
                           const higlitField = highlightedFields.filter(
@@ -1173,10 +1235,13 @@ const EquipementUI = ({
                       pointerEvents="none"
                       style={EquipmentUiStyles.textinputIcon}>
                       <TextInput
-                        placeholderTextColor={Colors.Placeholder}
-                        style={EquipmentUiStyles.eqptIdView(fontSize)}
+                        style={[
+                          EquipmentUiStyles.eqptIdView(fontSize),
+                          {paddingVertical: 0},
+                        ]}
                         editable={false}
                         placeholder={'Select Warranty Date'}
+                        placeholderTextColor={Colors.black}
                         value={convertToDateFormat(String(warrantyDate))}
                         onChangeText={() => {
                           const higlitField = highlightedFields.filter(
@@ -1228,6 +1293,7 @@ const EquipementUI = ({
                       valueField={'status'}
                       value={selectedStatus}
                       placeholder={'status'}
+                      placeholderTextColor={Colors.black}
                       onChange={item => {
                         const higlitField = highlightedFields.filter(
                           it => it !== equipementUI_keys.Equipment_Status,
@@ -1530,6 +1596,9 @@ const styles = StyleSheet.create({
     borderColor: highlightedFields?.includes(field)
       ? Colors.requiredRed
       : Colors.TXTINPT,
+    paddingVertical: 0,
+    // fontSize: 16, // 👈 Increase font size for both text and placeholder
+    // textAlignVertical: 'center', // 👈 Make sure text is vertically centered
   }),
 
   fullScreenCamera: {

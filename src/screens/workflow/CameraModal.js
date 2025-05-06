@@ -93,7 +93,9 @@ const CameraModal = ({
             isActive={true}
             format={format}
             photo={true}
-            enableZoomGesture
+            enableZoomGesture={true}
+            lowLightBoost={true}
+            enableDepthData={true}
             enableHighQualityPhotos={true}
             photoQualityBalance="quality"
           />
@@ -145,7 +147,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     justifyContent: JustifyContentProps.FLEXEND,
-    width: WINDOWWIDTH,
   },
   capture: {
     borderRadius: 10,

@@ -14,6 +14,7 @@ import LoginHeader from '../../components/organisms/LoginHeader';
 import {
   getLoginTimeStampStorageAsync,
   getUserFromStorageAsync,
+  saveUserInLocalStorageAsync,
 } from '../../services/LocalStorage';
 import {useFontSize} from '../../components/FontSizeContext';
 import {
@@ -36,7 +37,9 @@ import InternetConnectionCheck from '../../components/molecules/InternetConnecti
 import db from '../../sqlDatabase/SqliteMainDb';
 import {dropqueries} from '../../sqlDatabase/Script.json';
 import Colors from '../../utils/Colors';
-import { HandleModeChange } from '../../utils/OrientationChange';
+import {HandleModeChange} from '../../utils/OrientationChange';
+import DeviceInfo from 'react-native-device-info';
+import LocationService from '../../services/LocationService';
 
 const EnterPassCode = ({navigation, route}) => {
   const {
@@ -45,7 +48,7 @@ const EnterPassCode = ({navigation, route}) => {
     resetPin,
     handleUsePasswordLogin,
     handleUsePasswordLoginHide,
-  } = UseAppContext(); 
+  } = UseAppContext();
   const orientation = HandleModeChange();
   const {fontSize, iconSize} = useFontSize();
   const [value, setValue] = useState('');
@@ -123,6 +126,7 @@ const EnterPassCode = ({navigation, route}) => {
           if (value.length === codeLength) {
             if (storedPassCode.length > 0 && value === storedPassCode) {
               try {
+                await saveUserInLocalStorageAsync(0, 'DownloadCount');
                 setStoredPin(value);
                 setIsPinSet(true);
                 setShowNewPinMessage(true);
@@ -205,8 +209,7 @@ const EnterPassCode = ({navigation, route}) => {
             setValue(value);
           }
         }
-      } catch (error) {
-      }
+      } catch (error) {}
     };
 
     handlePinCodeText();
@@ -286,61 +289,73 @@ const EnterPassCode = ({navigation, route}) => {
       const company_Id = await getUserFromStorageAsync(Strings.SPONSOR);
 
       if (user && pswd && company_Id) {
-        const res = await loginAsync(user, pswd, company_Id);
+        const deviceToken = await DeviceInfo.getUniqueId();
+        const location = await LocationService.getCurrentLocation();
+        const deviceName = await DeviceInfo.getDeviceName();
 
+        const inpObj = {
+          name: deviceName,
+          device_id: deviceToken,
+          longitude: location['longitude'],
+          latitude: location['latitude'],
+        };
+
+        const res = await loginAsync(user, pswd, company_Id, inpObj);
+        console.log(res, 'resdataaaa');
+        //await saveUserInLocalStorageAsync(1, 'DownloadCount');
         if (network && res.success === true) {
-          const maintenanceData = await getmaintenanceData();
+          //const maintenanceData = await getmaintenanceData();
+          // console.log(maintenanceData,'maintenanceData>>')
+
+          const downloadcount = await getUserFromStorageAsync('DownloadCount');
 
           // Execute these methods in the background
           Promise.all([
-            insertWorkFlowlistFn(maintenanceData?.workflows),
-            localdbStepSummary(maintenanceData?.workflowSteps),
-            localdbStepChoice(maintenanceData?.workflowStepsChoices),
-            localEquipAndManufactureTypes(maintenanceData?.maintenanceData),
+            // insertWorkFlowlistFn(),
+            // localdbStepSummary(),
+            // localdbStepChoice(),
+            // localEquipAndManufactureTypes(),
             localdbSponsor(),
             localdbSponsorMaintanance(),
           ])
             .then(() => {})
-            .catch(error => {
-            });
+            .catch(error => {});
         }
 
         // Proceed with navigation immediately
-        if (res.user_name === user && res.password === pswd) {
-          SubNavigation({
-            to: Strings.HOMEPAGE,
-            params: user,
-            navigation: navigation,
-          });
-        }
-        console.log('refreshTokenFunctionnSubNavigation', res);
+        // if (res.user_name === user && res.password === pswd) {
+
+        //   SubNavigation({
+        //     to: Strings.HOMEPAGE,
+        //     params: user,
+        //     navigation: navigation,
+        //   });
+        // }
       }
-    } catch (error) {
-    }
+    } catch (error) {}
   };
 
   return (
-    <ScrollView style={{flex: 1}} scrollEnabled={orientation === Varaitions.LANDSCAPE}>
+    <ScrollView
+      style={{flex: 1}}
+      scrollEnabled={orientation === Varaitions.LANDSCAPE}>
       {/* LoginHeader at the top */}
       <StatusBar
         translucent={true}
         backgroundColor={Colors.blue7}
         barStyle={Strings.DARKCONTENT}
       />
-      <View style={{
-        height: 600,
-      }}>
-      <LoginHeader />
+      <View
+        style={{
+          height: 600,
+        }}>
+        <LoginHeader />
       </View>
       {/* Pin-related UI below */}
       {verifyFailed ? (
         <View style={{marginTop: -350}}>
-          <Text style={styles.PinCodeTextTitle(fontSize)}>
-            {errText}
-          </Text>
-          <Text style={styles.PinCodeTextSubTitle(fontSize)}>
-            {suberrText}
-          </Text>
+          <Text style={styles.PinCodeTextTitle(fontSize)}>{errText}</Text>
+          <Text style={styles.PinCodeTextSubTitle(fontSize)}>{suberrText}</Text>
           <TouchableOpacity
             onPress={() =>
               LogoutNavigation({
@@ -357,9 +372,7 @@ const EnterPassCode = ({navigation, route}) => {
       ) : (
         <View>
           <View style={{marginTop: -350}}>
-            <Text style={styles.PinCodeTextTitle(fontSize)}>
-              {errText}
-            </Text>
+            <Text style={styles.PinCodeTextTitle(fontSize)}>{errText}</Text>
             <Text style={styles.PinCodeTextSubTitle(fontSize)}>
               {suberrText}
             </Text>

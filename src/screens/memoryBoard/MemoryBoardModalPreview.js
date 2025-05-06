@@ -84,10 +84,6 @@ const MemoryBoardModalPreview = ({
   const [isRemoveProgress, setisRemoveProgress] = React.useState(false);
   const IsConnected = useIsConnected();
 
-  const [memoryBoardeditNote, setMemoryBoardeditNote] = React.useState({
-    note: preview?.note ? preview?.note : memoryBoardNote?.note,
-  });
-
   const [isKeyboardVisible, setKeyboardVisible] = React.useState(false);
 
   React.useEffect(() => {
@@ -110,16 +106,20 @@ const MemoryBoardModalPreview = ({
       keyboardDidHideListener.remove();
     };
   }, []);
-  const handleChange = text => {
-    setDescription(text);
-    setDescriptionError(false);
-  };
 
-  const handlenoteChange = text => {
-    setMemoryBoardeditNote({
-      ...memoryBoardeditNote,
-      note: text,
-    });
+  const handleChange = text => {
+    if (text.length > 200) {
+      text = text.slice(0, 200);
+      setDescription(text);
+      setDescriptionError(true);
+      Alert.alert(
+        'Character Limit Exceeded',
+        'You can only enter up to 200 characters.',
+      );
+    } else {
+      setDescription(text);
+      setDescriptionError(false);
+    }
   };
 
   const getMemoryInfoPreview = React.useCallback(
@@ -143,6 +143,7 @@ const MemoryBoardModalPreview = ({
 
               setmemoryBoardNote(mNote);
             } else {
+              /* empty */
             }
           },
           (_, error) => {},
@@ -186,13 +187,13 @@ const MemoryBoardModalPreview = ({
       let res = await findAndRemoveIfExists(woId, recentViewId);
 
       if (res) {
-        let apiRes = await deleteMemoryBoardNoteAsync(
+        await deleteMemoryBoardNoteAsync(
           woId,
           recentViewId,
           IsConnected,
           uuidNo,
         );
-        let res1 = await UpdateTransactionsForDelete(recentViewId);
+        await UpdateTransactionsForDelete(recentViewId);
 
         setIsInMemoryBoardState;
 
@@ -280,7 +281,7 @@ const MemoryBoardModalPreview = ({
                     backgroundColor: 'white',
                     padding: 10, // Padding on all sides
                     borderRadius: 5,
-                    width: '96%', // Keeps width consistent
+                    width: orientation === Varaitions.LANDSCAPE ? '90%' : '96%', // Keeps width consistent
                     minHeight:
                       orientation === Varaitions.LANDSCAPE
                         ? WINDOWWIDTH * 0.3
@@ -288,7 +289,7 @@ const MemoryBoardModalPreview = ({
                     marginVertical: isKeyboardVisible
                       ? orientation === Varaitions.LANDSCAPE
                         ? '0%'
-                        : '12%'
+                        : '25%'
                       : orientation === Varaitions.LANDSCAPE
                       ? '5%'
                       : '65%', // Controls vertical position
@@ -330,14 +331,24 @@ const MemoryBoardModalPreview = ({
                     </Text>
                   </View>
 
-                  <View style={styles.memorycontainer}>
+                  <View
+                    style={[
+                      styles.memorycontainer,
+                      {
+                        height: isKeyboardVisible
+                          ? orientation === Varaitions.LANDSCAPE
+                            ? '25%'
+                            : '50%'
+                          : '50%',
+                      },
+                    ]}>
                     <TextInput
                       multiline
                       placeholder="Please enter description."
                       value={description}
                       onChangeText={handleChange}
                       maxLength={200}
-                      // style={styles.textInput}
+                      style={{paddingLeft: 10}}
                     />
                     <Text style={styles.remainingCount}>
                       {remainingChars}/{maxChars}
@@ -539,7 +550,7 @@ const MemoryBoardModalPreview = ({
                     backgroundColor: 'white',
                     padding: 10, // Padding on all sides
                     borderRadius: 8,
-                    width: '96%', // Keeps width consistent
+                    width: orientation === Varaitions.LANDSCAPE ? '90%' : '96%', // Keeps width consistent
                     minHeight:
                       orientation === Varaitions.LANDSCAPE
                         ? WINDOWWIDTH * 0.3
@@ -547,7 +558,7 @@ const MemoryBoardModalPreview = ({
                     marginVertical: isKeyboardVisible
                       ? orientation === Varaitions.LANDSCAPE
                         ? '0%'
-                        : '20%'
+                        : '25%'
                       : orientation === Varaitions.LANDSCAPE
                       ? '5%'
                       : '65%', // Controls vertical position
@@ -588,14 +599,25 @@ const MemoryBoardModalPreview = ({
                     </Text>
                   </View>
 
-                  <View style={styles.memorycontainer}>
+                  <View
+                    style={[
+                      styles.memorycontainer,
+                      {
+                        height:
+                          orientation === Varaitions.LANDSCAPE
+                            ? isKeyboardVisible
+                              ? '25%'
+                              : '50%'
+                            : '50%',
+                      },
+                    ]}>
                     <TextInput
                       multiline
                       placeholder="Please enter description."
                       value={description}
                       onChangeText={handleChange}
                       maxLength={200}
-                      // style={styles.textInput}
+                      style={{paddingLeft: 10}}
                     />
                     <Text style={styles.remainingCount}>
                       {remainingChars}/{maxChars}
@@ -777,13 +799,21 @@ const MemoryBoardModalPreview = ({
               {preview?.type === 'EQUIPMENT' && (
                 <View
                   style={{
-                    borderWidth: 1,
                     backgroundColor: 'white',
-                    padding: 5, // Padding on all sides
-                    borderRadius: 5,
-                    width: '96%', // Keeps width consistent
-                    minHeight: WINDOWHEIGHT * 0.38, // Ensures fixed height
-                    marginVertical: isKeyboardVisible ? '10%' : '50%', // Controls vertical position
+                    padding: 10, // Padding on all sides
+                    borderRadius: 8,
+                    width: orientation === Varaitions.LANDSCAPE ? '90%' : '96%', // Keeps width consistent
+                    minHeight:
+                      orientation === Varaitions.LANDSCAPE
+                        ? WINDOWWIDTH * 0.5
+                        : WINDOWHEIGHT * 0.38, // Ensures fixed height
+                    marginVertical: isKeyboardVisible
+                      ? orientation === Varaitions.LANDSCAPE
+                        ? '0%'
+                        : '25%'
+                      : orientation === Varaitions.LANDSCAPE
+                      ? '-5%'
+                      : '65%', // Controls vertical position
                     alignSelf: 'center', // Centers the modal
                     justifyContent: 'center', // Evenly distributes content
                   }}>
@@ -792,7 +822,6 @@ const MemoryBoardModalPreview = ({
                       <Text
                         style={styles.headertextid(fontSize)}
                         numberOfLines={1}>
-                        {' '}
                         {preview?.equipment_type}/
                         {preview?.manufacturer?.manufacturer_name
                           ? preview?.manufacturer?.manufacturer_name
@@ -829,14 +858,25 @@ const MemoryBoardModalPreview = ({
                       Serial # : {preview?.serial_number}
                     </Text>
                   </View>
-                  <View style={styles.memorycontainer}>
+                  <View
+                    style={[
+                      styles.memorycontainer,
+                      {
+                        height:
+                          orientation === Varaitions.LANDSCAPE
+                            ? isKeyboardVisible
+                              ? '25%'
+                              : '35%'
+                            : '50%',
+                      },
+                    ]}>
                     <TextInput
                       multiline
                       placeholder="Please enter description."
                       value={description}
                       onChangeText={handleChange}
                       maxLength={200}
-                      // style={styles.textInput}
+                      style={{paddingLeft: 10}}
                     />
                     <Text style={styles.remainingCount}>
                       {remainingChars}/{maxChars}
@@ -1016,13 +1056,21 @@ const MemoryBoardModalPreview = ({
               {preview?.type === 'CUSTOMER' && (
                 <View
                   style={{
-                    borderWidth: 1,
                     backgroundColor: 'white',
                     padding: 10, // Padding on all sides
-                    borderRadius: 5,
-                    width: '96%', // Keeps width consistent
-                    minHeight: WINDOWHEIGHT * 0.3, // Ensures fixed height
-                    marginVertical: isKeyboardVisible ? '10%' : '65%', // Controls vertical position
+                    borderRadius: 8,
+                    width: orientation === Varaitions.LANDSCAPE ? '90%' : '96%', // Keeps width consistent
+                    minHeight:
+                      orientation === Varaitions.LANDSCAPE
+                        ? WINDOWWIDTH * 0.5
+                        : WINDOWHEIGHT * 0.38, // Ensures fixed height
+                    marginVertical: isKeyboardVisible
+                      ? orientation === Varaitions.LANDSCAPE
+                        ? '0%'
+                        : '25%'
+                      : orientation === Varaitions.LANDSCAPE
+                      ? '5%'
+                      : '65%', // Controls vertical position
                     alignSelf: 'center', // Centers the modal
                     justifyContent: 'center', // Evenly distributes content
                   }}>
@@ -1068,14 +1116,25 @@ const MemoryBoardModalPreview = ({
                     </Text>
                   </View>
 
-                  <View style={styles.memorycontainer}>
+                  <View
+                    style={[
+                      styles.memorycontainer,
+                      {
+                        height:
+                          orientation === Varaitions.LANDSCAPE
+                            ? isKeyboardVisible
+                              ? '20%'
+                              : '35%'
+                            : '50%',
+                      },
+                    ]}>
                     <TextInput
                       multiline
                       placeholder="Please enter description."
                       value={description}
                       onChangeText={handleChange}
                       maxLength={200}
-                      // style={styles.textInput}
+                      style={{paddingLeft: 10}}
                     />
                     <Text style={styles.remainingCount}>
                       {remainingChars}/{maxChars}
@@ -1270,7 +1329,7 @@ const styles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
     letterSpacing: LettersSpacing.EMSMALLWide,
     color: Colors.black3,
-    paddingHorizontal: 3,
+    // paddingHorizontal: 3,
     maxWidth: 250,
     fontFamily: FontsFamily.SOFIAPROBOLD,
   }),
@@ -1301,7 +1360,7 @@ const styles = StyleSheet.create({
     borderColor: Colors.gray4,
     borderRadius: 8,
     marginTop: 5,
-    height: '50%',
+    // height: '50%',
     minWidth: '96%',
   },
 

@@ -213,7 +213,7 @@ const AddMemoryBoardNote = ({
                     placeholder="Please enter description."
                     value={description}
                     onChangeText={handleChange}
-                    style={styles.textInput}
+                    style={{padding: 8}}
                   />
                   <Text style={styles.remainingCount}>
                     {remainingChars}/{maxChars}
@@ -261,7 +261,8 @@ const AddMemoryBoardNote = ({
                       imageStyle={{
                         height: 18,
                         width: 18,
-                        marginLeft: 1,
+                        // marginLeft: 1,
+                        marginLeft: 3,
                       }}
                     />
                   </View>
@@ -410,7 +411,7 @@ const styles = StyleSheet.create({
     // margin: 8,
     paddingLeft: 10,
     paddingRight: 10,
-    // paddingBottom: 14, // give bottom space for the character counter
+    paddingBottom: 14, // give bottom space for the character counter
 
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     fontSize: 14,

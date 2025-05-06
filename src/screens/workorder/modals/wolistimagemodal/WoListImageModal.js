@@ -60,6 +60,7 @@ export const WoListImageModal = ({
   libProps,
   navigation,
   mediaButtonFlag,
+  HandleAttachmentDeleteModal
 }) => {
   const {fontSize, iconSize} = useFontSize();
 
@@ -86,6 +87,13 @@ export const WoListImageModal = ({
       setLoading(false);
     }
   }, [handleImage]);
+
+  // React.useEffect(() => {
+  //   console.log()
+  //   if (workOrderAttachments?.length === o) {
+  //     ImageModal()
+  //   }
+  // }, [workOrderAttachments]);
 
   React.useEffect(() => {
     if (!loading) {
@@ -346,27 +354,40 @@ export const WoListImageModal = ({
                 ? (WINDOWHEIGHT * 90) / 100
                 : WINDOWWIDTH,
           }}>
-          <View
-            style={{
-              flex: 1,
-              flexDirection: 'row',
-              justifyContent: 'space-between',
-            }}>
-            <View style={{padding: 10}}>
-              <Text style={WoListImgModalStyles.ImageGallerytxt(fontSize)}>
-                {Strings.IMAGEGALLERY}
-              </Text>
-            </View>
-
-            <TouchableOpacity onPress={ImageModal}>
-              <View style={{padding: 10}}>
-                <Image
-                  source={require(closeImg)}
-                  resizeMode={AttachmentDimensions.RESIZEMODE}
-                  style={WoListImgModalStyles.closeIcon(iconSize)}
-                />
+          <View style={WoListImgModalStyles.attachmentView}>
+            <View style={WoListImgModalStyles.headerRow}>
+              <View style={WoListImgModalStyles.padding}>
+                <Text style={WoListImgModalStyles.ImageGallerytxt(fontSize)}>
+                  {Strings.IMAGEGALLERY}
+                </Text>
               </View>
-            </TouchableOpacity>
+
+              <View style={WoListImgModalStyles.buttonRow}>
+                {/* Delete Button */}
+                {typeof HandleAttachmentDeleteModal === 'function' && (
+                  <TouchableOpacity
+                    style={WoListImgModalStyles.padding}
+                    onPress={() => HandleAttachmentDeleteModal(activeObject)}>
+                    <Icon
+                      name={IconNames.TRASH}
+                      size={increaseIconSize(IconSizes.SMALL, iconSize)}
+                      style={WoListImgModalStyles.iconStyle}
+                    />
+                  </TouchableOpacity>
+                )}
+
+                {/* Close Button */}
+                <TouchableOpacity
+                  style={WoListImgModalStyles.padding}
+                  onPress={ImageModal}>
+                  <Image
+                    source={require(closeImg)}
+                    resizeMode={AttachmentDimensions.RESIZEMODE}
+                    style={WoListImgModalStyles.closeIcon(iconSize)}
+                  />
+                </TouchableOpacity>
+              </View>
+            </View>
           </View>
         </View>
         <View style={WoListImgModalStyles.mainView}>
@@ -514,6 +535,7 @@ export const WoListImageModal = ({
                                 //   AttachmentDimensions.AttachmentDimensions
                                 // }
                                 style={{
+                                  resizeMode: 'contain',
                                   height:
                                     orientation === Varaitions.LANDSCAPE
                                       ? '100%'

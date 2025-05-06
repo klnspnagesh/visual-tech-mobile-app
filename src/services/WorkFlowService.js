@@ -320,6 +320,12 @@ export const deleteWorkFlowAsync = async (
   uuidNo,
   isConnected,
 ) => {
+  console.log(
+    workflow_id,
+    work_order_workflow_id,
+    sono,
+    '>>>>>deleteWorkFlowAsync',
+  );
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const requestUrl =
@@ -731,6 +737,31 @@ export const workflowApiCall = async (
     // Log the error and return or rethrow it as needed
     throw error; // Re-throw if you want the caller function to handle it
   }
+};
+
+export const WorkFlowlineAdd = async inpObj => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const res = await RNFetchBlob.config({
+      trusty: true,
+    })
+      .fetch(
+        APIMETHODS.POST,
+        Environment.ninePackUrl +
+          '/workorder_workflow/updateLineNumberforWorkflow',
+        {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `Bearer ${token}`,
+        },
+        JSON.stringify(inpObj),
+      )
+      .then(resp => resp.json())
+      .then(resJson => {
+        return resJson;
+      });
+    return res;
+  } catch (error) {}
 };
 
 export const insertWorkflowData = (dataArray, steps) => {

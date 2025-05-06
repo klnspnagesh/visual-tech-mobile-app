@@ -6,6 +6,7 @@ import {
   StyleSheet,
   Image,
   Alert,
+  Pressable,
 } from 'react-native';
 import {
   FontsValues,
@@ -22,6 +23,7 @@ import {
   CREATEEQUIPMENT,
   ENTERPIN,
   DocumentPickerTabs,
+  EQUIPMENT,
   Status,
   TOP_TABS_NAVIGATION,
   WORK_FLOW,
@@ -147,7 +149,7 @@ const EquipDynamicHeader = ({
         customerName: params?.customerName
           ? params?.customerName
           : params?.custName,
-        work_order_workflow_id: 0,
+        work_order_workflow_id: params?.work_order_workflow_id || 0,
         workorder_step_id: 0,
         equipObj: route?.params?.equipObj,
         pageName: params?.pageName,
@@ -233,65 +235,78 @@ const EquipDynamicHeader = ({
   };
 
   const handleBackButton = () => {
-    const params = route?.route ? route?.route?.params : route?.params;
-    if (params?.pageName) {
-      if (params?.pageName === 'workorder') {
-        saveFlagForTabRender(true);
-        // EventRegister.emit('SHOW_EQUIP_DETAILS',true);
+    const params = route?.route?.params || route?.params;
+    const pageName = params?.pageName;
+
+    if (!pageName) {
+      navigation.goBack();
+      return;
+    }
+
+    const nestedParams = route?.params?.route?.params || {};
+    const custItem = route?.params?.custItem;
+
+    switch (pageName) {
+      case 'workorder':
+        if (Object.keys(nestedParams).length > 0) {
+          SubNavigation({
+            to: TOP_TABS_NAVIGATION,
+            screen: Strings.DETAILS,
+            params: {
+              ...nestedParams,
+              woObject: custItem,
+            },
+            navigation,
+          });
+        } else {
+          navigation.goBack();
+        }
+        break;
+
+      case 'workflows':
         SubNavigation({
           to: TOP_TABS_NAVIGATION,
-          screen: Strings.DETAILS,
           params: {
-            sono: route?.params?.route?.params?.sono,
-            interfacenumber: route?.params?.route?.params?.interfacenumber,
-            custNo: route?.params?.route?.params?.custNo,
-            customerName: route?.params?.route?.params?.customerName,
-            customerDesc: route?.params?.route?.params?.customerDesc,
-            jobStatus: route?.params?.route?.params?.jobStatus,
-            woObject: route?.params?.custItem,
-          },
-          navigation: navigation,
-        });
-      } else if (route?.params?.pageName === 'workflows') {
-        saveFlagForTabRender(true);
-        SubNavigation({
-          to: TOP_TABS_NAVIGATION,
-          params: {
-            sono: route?.params?.route?.params?.sono,
-            interfacenumber: route?.params?.route?.params?.interfacenumber,
-            custNo: route?.params?.route?.params?.custNo,
-            customerName: route?.params?.route?.params?.customerName,
-            customerDesc: route?.params?.route?.params?.customerDesc,
-            jobStatus: route?.params?.route?.params?.jobStatus,
+            ...nestedParams,
             screen: WORK_FLOW,
           },
-          navigation: navigation,
+          navigation,
         });
-        // EventRegister.emit('SHOW_EQUIP_DETAILS',true);
-      } else if (params?.pageName === 'Customer') {
+        break;
+
+      case 'Customer':
         navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
           screen: Strings.TITLECUSTEQUIPMENTS,
-
           custItem: getCustItem(params, route),
-          wonum: params?.route?.wonum
-            ? params?.route?.wonum
-            : route?.params?.route?.params?.sono,
-          status: params?.route?.status
-            ? params?.route?.status
-            : route?.params?.route?.params?.jobStatus,
-          interfacenumber: params?.route?.interfacenumber
-            ? params?.route?.interfacenumber
-            : route?.params?.route?.params?.interfacenumber,
-          custName: params?.route?.custName
-            ? params?.route?.custName
-            : route?.params?.route?.params?.customerName,
+          wonum: params?.route?.wonum || nestedParams?.sono,
+          status: params?.route?.status || nestedParams?.jobStatus,
+          interfacenumber:
+            params?.route?.interfacenumber || nestedParams?.interfacenumber,
+          custName: params?.route?.custName || nestedParams?.customerName,
           pageName: 'Customer',
         });
-      } else {
+        break;
+
+      case 'equipment':
+        SubNavigation({
+          to: EQUIPMENT,
+          params: {
+            woId: route?.params?.sono,
+            custId: route?.params?.custNo,
+            sono: route?.params?.sono,
+            interfacenumber: route?.params?.interfacenumber,
+            jobStatus: route?.params?.status,
+            custNo: route?.params?.custNo,
+            customerName: route?.params?.custName,
+            equipmentId: '',
+            pageName: 'equipment',
+          },
+          navigation: navigation,
+        });
+        break;
+
+      default:
         navigation.goBack();
-      }
-    } else {
-      navigation.goBack();
     }
   };
 
@@ -427,7 +442,7 @@ const EquipDynamicHeader = ({
         ...inpObj,
         thumbnail: `data:${inpObj.file_type};base64,${data.base64Compressed}`,
         'thumbnail-name': inpObj.filename,
-        thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content}`,
+        // thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content}`,
         attachment_name: inpObj.filename,
         file_path: localfileattachmentscompressed,
         original_file_path: localfileattachmentsoriginal,
@@ -495,41 +510,51 @@ const EquipDynamicHeader = ({
           </View>
           <View style={styles.cameraIcon}>
             <View>
-              {route?.pageName === 'equipmentList' ? (
+              {route?.pageName === 'equipmentList' ||
+              route?.pageName === 'equipment' ? (
                 <View style={styles.Addbutton}>
-                  <TouchableOpacity
+                  <Pressable
+                    style={({pressed}) => ({
+                      paddingHorizontal: 5,
+                      paddingVertical: 5,
+                      opacity: pressed ? 0.4 : 1,
+                    })}
                     onPress={() => {
                       SubNavigation({
                         to: CREATEEQUIPMENT,
                         navigation: navigation,
                         params: {
                           equipment_id: 0,
-                          sono: route?.route?.params?.sono,
-                          jobStatus: route?.route?.params?.jobStatus,
-                          custNo: route?.route?.params?.custNo,
-                          customerName: route?.route?.params?.customerName,
+                          sono: route?.sono,
+                          jobStatus: route?.jobStatus,
+                          custNo: route?.custNo,
+                          customerName: route?.customerName,
                           interfacenumber:
-                            route?.route?.params?.interfacenumber,
-                          customerDesc: route?.route?.params?.customerDesc,
+                            route?.route?.params?.interfacenumber ||
+                            route?.interfacenumber,
+                          customerDesc:
+                            route?.route?.params?.customerDesc ||
+                            route?.customerDesc,
                           work_order_workflow_id:
                             route?.route?.params?.work_order_workflow_id || 0,
                           workorder_step_id: 0,
                           type: 'Add',
                           refreshnewEquipment: refreshnewEquipment,
-                          pageName: route?.route?.params?.pageName,
+                          pageName: route?.pageName,
                         },
                       });
                     }}>
                     <Image
                       source={require('../../assets/Images/Addimg.png')}
                       style={{
-                        width: 12,
-                        height: 12,
-                        marginBottom: 7,
+                        width: IconSizes.SEMISMALL,
+                        height: IconSizes.SEMISMALL,
+                        padding: 8,
+                        marginRight: 7,
                         resizeMode: 'contain',
                       }}
                     />
-                  </TouchableOpacity>
+                  </Pressable>
                 </View>
               ) : (
                 route?.params?.status !== 'Completed' &&
@@ -547,12 +572,14 @@ const EquipDynamicHeader = ({
             </View>
             <View style={{marginBottom: 5}}>
               {libraryProp && (
-                <TouchableOpacity onPress={handleAttachModal}>
+                <TouchableOpacity
+                  onPress={handleAttachModal}
+                  style={{paddingHorizontal: 5, paddingVertical: 5}}>
                   <Image
                     source={require('../../assets/Images/Addimg.png')}
                     style={{
-                      width: 14,
-                      height: 14,
+                      width: 18,
+                      height: 18,
                       resizeMode: 'contain',
                     }}
                   />

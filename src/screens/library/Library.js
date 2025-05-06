@@ -238,8 +238,23 @@ const Library = ({route, navigation}) => {
       let attachments = galleryAttachments?.filter(
         item => item?.attachment_id !== attachId && item?.id !== attachId,
       );
+      const currentIndex = galleryAttachments.findIndex(item =>
+        item?.attachment_id?.toString() === attachId.toString() ||
+        item?.id?.toString() === attachId.toString()
+      );
+      const isLastAttachment = currentIndex === galleryAttachments.length - 1;
+      const nextIndex = isLastAttachment ? 0 : currentIndex;
+  
+      if (isLastAttachment) {
+        handleImageIndex(nextIndex);
+      }
       setGalleryAttachments(attachments);
-    } catch (error) {}
+      if (!attachments.length) {
+        setImageModalVisible(false)
+      }
+    } catch (error) {
+      console.error("Error in TotalAttachmentsFilter:", error);
+    }
   };
   return (
     <View style={LibraryStyles.mainView}>
@@ -536,6 +551,7 @@ const Library = ({route, navigation}) => {
         SetActiveObject={SetWoImage}
         Index={imageindex}
         handleImageIndex={handleImageIndex}
+        HandleAttachmentDeleteModal={HandleAttachmentDeleteModal}
       />
       <AttachmentDeleteModal
         AttachmentCloseModal={AttachmentCloseModal}

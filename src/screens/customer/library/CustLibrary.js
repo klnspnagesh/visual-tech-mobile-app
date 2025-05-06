@@ -196,9 +196,25 @@ const CustLibrary = ({route, navigation, data}) => {
   };
   const TotalAttachmentsFilter = attachId => {
     try {
+
+      const currentIndex = customerAttachments.findIndex(item =>
+        item?.attachment_id?.toString() === attachId.toString() ||
+        item?.id?.toString() === attachId.toString()
+      );
+      const isLastAttachment = currentIndex === customerAttachments.length - 1;
+      const nextIndex = isLastAttachment ? 0 : currentIndex;
+  
+      if (isLastAttachment) {
+        handleImageIndex(nextIndex);
+      }
+
       let attachments = customerAttachments?.filter(
         item => item?.id !== attachId,
       );
+      if (!attachments.length) {
+        setImageModalVisible(false)
+      }
+      setGalleryAttachments(attachments);
       setcustomerAttachments(attachments);
     } catch (error) {}
   };
@@ -391,6 +407,7 @@ const CustLibrary = ({route, navigation, data}) => {
         SetActiveObject={SetWoImage}
         Index={imageindex}
         handleImageIndex={handleImageIndex}
+        HandleAttachmentDeleteModal={HandleAttachmentDeleteModal}
       />
       <AttachmentDeleteModal
         AttachmentCloseModal={AttachmentCloseModal}

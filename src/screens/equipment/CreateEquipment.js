@@ -21,9 +21,14 @@ import db from '../../sqlDatabase/SqliteMainDb';
 import useIsConnected from '../../components/atoms/useIsConnected';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {storeLocalDeviceAttachments} from '../../services/LocalDeviceStorage';
-import {PostAttachMediaAsync} from '../../services/WorkFlowService';
+import {
+  PostAttachMediaAsync,
+  UpdateWorkorderstep,
+} from '../../services/WorkFlowService';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {SubNavigation} from '../../navigation/SubNavigation';
+import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
+import {createWorkflowEquipFun} from './workflows/workflowEquipUtils';
 
 const CreateEquipment = ({route, navigation}) => {
   const [equipObj, setEquipObj] = React.useState({});
@@ -38,6 +43,7 @@ const CreateEquipment = ({route, navigation}) => {
   const [internetConnection, setinternetConnection] = React.useState(true);
   const uuid = Uuid();
   const isConnected = useIsConnected();
+  const {setworkflows, setWorkOrderList} = useTabData();
 
   useEffect(() => {
     setCusNo(route?.params?.custNo);
@@ -144,7 +150,12 @@ const CreateEquipment = ({route, navigation}) => {
     ) {
       return;
     }
-    await createEquipFun(inpObj, user, sono, work_order_workflow_id);
+    await createEquipFun(
+      inpObj,
+      user,
+      sono,
+      Math.trunc(work_order_workflow_id),
+    );
   };
 
   const createEquipFun = React.useCallback(
@@ -166,6 +177,15 @@ const CreateEquipment = ({route, navigation}) => {
       if (resOfAddEquip.success) {
         const item = resOfAddEquip?.data;
         //add code
+        await createWorkflowEquipFun(
+          setworkflows,
+          setWorkOrderList,
+          work_order_workflow_id,
+          item,
+          sono,
+          internetConnection,
+        );
+
         const EquipmentImage = await getUserFromStorageAsync(
           Strings.EQUIPMENTIMAGE,
         );
@@ -195,7 +215,7 @@ const CreateEquipment = ({route, navigation}) => {
             id: uuidNo,
             thumbnail: `data:'image/jpg';base64,${EquipmentImage}`,
             'thumbnail-name': item.equipment_id + item.equipment_type + '.jpg',
-            thumbnail_original: `data:'image/jpg';base64,${EquipmentImage}`,
+            // thumbnail_original: `data:'image/jpg';base64,${EquipmentImage}`,
             attachment_name: item.equipment_id + item.equipment_type + '.jpg',
             file_path: localfileattachmentscompressed,
             original_file_path: localfileattachmentsoriginal,
@@ -220,7 +240,7 @@ const CreateEquipment = ({route, navigation}) => {
             sono: route?.params?.sono,
             pageName: route?.params?.pageName
               ? route?.params?.pageName
-              : 'workorder',
+              : 'workflows',
             interfacenumber: route?.params?.interfacenumber
               ? route?.params?.interfacenumber
               : interFaceNo,

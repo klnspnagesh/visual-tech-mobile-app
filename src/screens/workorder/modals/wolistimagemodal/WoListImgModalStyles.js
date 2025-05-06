@@ -122,4 +122,22 @@ export const WoListImgModalStyles = StyleSheet.create({
     alignSelf: alignProps.ITEMSCENTER,
     padding: paddingValues.PADDING_2,
   },
+   attachmentView: {
+    flex: 1,
+  },
+  headerRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  buttonRow: {
+    flexDirection: 'row',
+  },
+  padding: {
+    padding: 10,
+  },
+  iconStyle: {
+    marginRight: -5,
+    color: Colors.black3,
+    marginBottom: 2,
+  },
 });

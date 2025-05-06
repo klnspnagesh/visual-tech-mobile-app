@@ -23,7 +23,9 @@ import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
 import {
   ENTERPASSCODE,
+  equipmentAssignArr,
   FORGET_PASSWORD,
+  manufactureAssignArr,
   TOKEN_EXP_TIME,
   Varaitions,
 } from '../../utils/constants';
@@ -146,7 +148,12 @@ const Login = ({navigation, EsLintIssues}) => {
       await insertWorkFlowlistFn();
       await localdbStepSummary();
       await UserData();
-
+      localEquipAndManufactureTypes(undefined)
+      .then(res => {
+        equipmentAssignArr(res.data[0]?.objects);
+        manufactureAssignArr(res.data[1]?.objects);
+      })
+      .catch({});
       // const val = await getUserFromStorageAsync('pin_login');
       // await saveUserInLocalStorageAsync(String(val), Strings.PASSCODE);
       // if (String(val).length > 0 && val !== null) {
@@ -163,7 +170,7 @@ const Login = ({navigation, EsLintIssues}) => {
       // }
       Promise.all([
         localdbAllTechnicians(),
-        localEquipAndManufactureTypes(undefined),
+        // localEquipAndManufactureTypes(undefined),
         localdbStepChoice(undefined),
         localdbAllCustomers(),
         localdbSponsor(),
@@ -189,7 +196,6 @@ const Login = ({navigation, EsLintIssues}) => {
           internetConnection ? password : storedPswd,
           0,
         );
-
         if (internetConnection) {
           if (res.success === true) {
             // await saveUserInLocalStorageAsync(
@@ -339,7 +345,7 @@ const Login = ({navigation, EsLintIssues}) => {
                       setPassword(text);
                       setisvalid(false);
                     }}
-                    imageurl={require('../../assets/Images/lock1.png')}
+                    imageurl={require('../../assets/Images/lock_main.png')}
                     secureText={pwdEye}
                     pwdIcon={pwdEye === false ? Strings.EYE : Strings.EYE_OFF}
                     pwdSize={20}

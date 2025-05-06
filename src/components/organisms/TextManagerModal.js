@@ -8,6 +8,7 @@ import {
   View,
   Image,
 } from 'react-native';
+import DeviceInfo from 'react-native-device-info';
 import CustomText from '../atoms/CustomText';
 import CustomButton from '../atoms/CustomButton';
 import Colors from '../../utils/Colors';
@@ -27,19 +28,21 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import {useFontSize} from '../FontSizeContext';
 import {
   FONTDECREASERANGE,
+  FONTDECREASERANGEPIXEL,
   FONTINCREASERANGE,
+  FONTINCREASERANGEPIXEL,
   WINDOWHEIGHT,
   WINDOWWIDTH,
   textManagerModalValues,
 } from '../../utils/constants';
 import Strings from '../../utils/Strings';
-
+ 
 const SaveIcon = require('../../assets/Images/saveLarge.png');
 const CancelIcon = require('../../assets/Images/AddMain.png');
 const DecreaseIcon = require('../../assets/Images/Arrow_drop_down.png');
 const LogoIcon = require('../../assets/Images/SpacingFrame.png');
 const IncreaseIcon = require('../../assets/Images/Arrow_drop_up.png');
-
+ 
 const TextManagerModal = ({handlePswdModal, handleModal}) => {
   const {
     fontSize,
@@ -48,10 +51,21 @@ const TextManagerModal = ({handlePswdModal, handleModal}) => {
     updateIconSize,
     fontChnageSaveFun,
   } = useFontSize();
-
+ 
   const [fontSizeChange, setFontSizeChange] = useState(0);
   const [iconSizeChange, setIconSizeChange] = useState(0);
-
+ 
+  const [deviceName, setDeviceName] = useState('');
+ 
+  React.useEffect(() => {
+    const getDeviceName = async () => {
+      const name = await DeviceInfo.getDeviceName();
+      setDeviceName(name);
+    };
+ 
+    getDeviceName();
+  }, []);
+ 
   const handleCancel = () => {
     updateFontSize(fontSize - fontSizeChange);
     updateIconSize(iconSize - iconSizeChange);
@@ -59,7 +73,7 @@ const TextManagerModal = ({handlePswdModal, handleModal}) => {
     setIconSizeChange(0); // Reset tracking state
     handlePswdModal(); // Close the modal
   };
-
+ 
   const handleSaveButton = () => {
     fontChnageSaveFun();
     setFontSizeChange(0); // Reset tracking state
@@ -68,30 +82,54 @@ const TextManagerModal = ({handlePswdModal, handleModal}) => {
   };
 
   const handleIncreaseFont = () => {
-    if (fontSize < FONTINCREASERANGE) {
-      updateFontSize(fontSize + 0.5);
-      setFontSizeChange(fontSizeChange + 0.5);
+    const increment = 0.5;
+    const isPixelDevice = deviceName.toLowerCase().includes('pixel');
+    const maxFontSize = isPixelDevice
+      ? FONTINCREASERANGEPIXEL
+      : FONTINCREASERANGE;
+ 
+    if (fontSize < maxFontSize) {
+      updateFontSize(fontSize + increment);
+      setFontSizeChange(fontSizeChange + increment);
     }
   };
 
   const handleIncreaseIcon = () => {
-    if (iconSize < FONTINCREASERANGE) {
-      updateIconSize(iconSize + 0.5);
-      setIconSizeChange(iconSizeChange + 0.5);
+    const increment = 0.5;
+    const isPixelDevice = deviceName.toLowerCase().includes('pixel');
+    const maxIconSize = isPixelDevice
+      ? FONTINCREASERANGEPIXEL
+      : FONTINCREASERANGE;
+ 
+    if (iconSize < maxIconSize) {
+      updateIconSize(iconSize + increment);
+      setIconSizeChange(iconSizeChange + increment);
     }
   };
 
   const handleDecreaseFont = () => {
-    if (fontSize > FONTDECREASERANGE) {
-      updateFontSize(fontSize - 0.5);
-      setFontSizeChange(fontSizeChange - 0.5);
+    const decrement = 0.5;
+    const isPixelDevice = deviceName.toLowerCase().includes('pixel');
+    const minFontSize = isPixelDevice
+      ? FONTDECREASERANGEPIXEL
+      : FONTDECREASERANGE;
+ 
+    if (fontSize > minFontSize) {
+      updateFontSize(fontSize - decrement);
+      setFontSizeChange(fontSizeChange - decrement);
     }
   };
 
   const handleDecreaseIcon = () => {
-    if (iconSize > FONTDECREASERANGE) {
-      updateIconSize(iconSize - 0.5);
-      setIconSizeChange(iconSizeChange - 0.5);
+    const decrement = 0.5;
+    const isPixelDevice = deviceName.toLowerCase().includes('pixel');
+    const minIconSize = isPixelDevice
+      ? FONTDECREASERANGEPIXEL
+      : FONTDECREASERANGE;
+ 
+    if (iconSize > minIconSize) {
+      updateIconSize(iconSize - decrement);
+      setIconSizeChange(iconSizeChange - decrement);
     }
   };
 

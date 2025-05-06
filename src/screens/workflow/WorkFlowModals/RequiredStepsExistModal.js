@@ -166,7 +166,7 @@ const RequiredStepsExistModal = ({...props}) => {
                             <Icon
                               name={IconNames.SAVE}
                               size={increaseIconSize(
-                                FontsValues.VERYSMALL,
+                                FontsValues.SMALL,
                                 iconSize,
                               )}
                               color={Colors.INBLACK}
@@ -181,10 +181,7 @@ const RequiredStepsExistModal = ({...props}) => {
                           </Text>
                           <Icon
                             name={IconNames.SAVE}
-                            size={increaseIconSize(
-                              FontsValues.VERYSMALL,
-                              iconSize,
-                            )}
+                            size={increaseIconSize(FontsValues.SMALL, iconSize)}
                             color={Colors.G979797}
                             style={styles.confirmIconStyles}
                           />
@@ -288,7 +285,7 @@ const styles = StyleSheet.create({
 
   remainStepsSub: {
     height: 30,
-    width: (WINDOWWIDTH * 55) / 100,
+    width: (WINDOWWIDTH * 62) / 100,
     borderWidth: 1,
     borderColor: Colors.gray4,
     borderBottomWidth: 3,

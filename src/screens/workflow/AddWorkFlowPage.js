@@ -32,6 +32,7 @@ import {
   deleteWorkFlowAsync,
   insertWorkflowData,
   workflowApiCall,
+  WorkFlowlineAdd,
 } from '../../services/WorkFlowService';
 import {
   getUserFromStorageAsync,
@@ -88,8 +89,13 @@ import Environment from '../../config/Environment';
 import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 
 const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
-  const {workflows, setworkflows, setExpandedSteps, expandedSteps} =
-    useTabData();
+  const {
+    workflows,
+    setworkflows,
+    setExpandedSteps,
+    expandedSteps,
+    setWorkOrderList,
+  } = useTabData();
   const {fontSize, iconSize} = useFontSize();
   EslintIssues && iconSize;
   const {sono} = route?.params;
@@ -107,6 +113,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   const [previousSelecetedWorkflows, setPreviousSelecetedWorkflows] =
     React.useState([]);
   const [dummyState, setDummyState] = React.useState(false);
+  const [newdragarray, setnewdragarray] = React.useState([]);
 
   const [previousSelecetedWorkflows2, setPreviousSelecetedWorkflows2] =
     React.useState([]);
@@ -226,19 +233,20 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
           getChoiceResultBasedOnWOrderWorkflowId(work_order_workflow_id),
           getWorkflowEquipmentsOnWorkorderWorkflowId(work_order_workflow_id),
         ]);
-
         const isAttachContent =
           notesCount > 0 ||
           attachmentsCount > 0 ||
           contentNoteValue ||
           choiceResultValue ||
-          equipmentResultValue;
+          (equipmentResultValue && equipmentResultValue !== '0');
+
         return {
           label,
           work_order_workflow_id,
           note,
           workflow_id,
           isAttachContent,
+          equipmentResultValue,
         };
       }),
     );
@@ -346,7 +354,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     getSpecificWorkFlows();
   }, [getSpecificWorkFlows]);
 
-  const updateLineNumbers = (combined, updated) => {
+  const updateLineNumbers = async (combined, updated) => {
     combined.forEach(combinedItem => {
       const matchingItem = updated.find(
         updatedItem =>
@@ -357,6 +365,19 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
         matchingItem.line_number = combinedItem.line_number;
       }
     });
+
+    if (newdragarray.length > 0) {
+      const mappedlineArr = newdragarray.map((it, index) => ({
+        wo_workflow_id: it.work_order_workflow_id,
+        line_number: index + 1,
+      }));
+
+      const inplineObj = {
+        wo_workflow_id_and_line_number_array: mappedlineArr,
+      };
+
+      await WorkFlowlineAdd(inplineObj);
+    }
   };
 
   const PostWorkFlows = async () => {
@@ -410,7 +431,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
           updatedWorkflows?.forEach(workflow => {
             workflow?.Workflows_steps?.forEach(step => {
               if (step?.children?.length > 0) {
-                initialExpandedSteps[step.work_order_workflow_id] = true;
+                initialExpandedSteps[step.workorder_step_id] = true;
               }
             });
           });
@@ -432,7 +453,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
         updatedWorkflows?.forEach(workflow => {
           workflow?.Workflows_steps?.forEach(step => {
             if (step?.children?.length > 0) {
-              initialExpandedSteps[step.work_order_workflow_id] = true;
+              initialExpandedSteps[step.workorder_step_id] = true;
             }
           });
         });
@@ -443,6 +464,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     }
 
     updateLineNumbers(combinedWorkflowsRef.current, updatedWorkflows);
+
     setworkflows(updatedWorkflows);
   };
 
@@ -481,7 +503,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             line_numbers: [],
           },
         };
-        console.log(request_body, 'aklsdjfweioru');
         for (const lines of filteredLines) {
           const lines_object = {
             work_order_workflow_id: lines.work_order_workflow_id,
@@ -529,7 +550,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               isConnected,
               transId,
             );
-            console.log(response, 'alkdsfjpiweutwelgh');
             if (response?.success === true) {
               try {
                 const result = await insertWorkflowData(
@@ -551,13 +571,14 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                           workflow?.Workflows_steps?.forEach(step => {
                             if (step?.children?.length > 0) {
                               initialExpandedSteps[
-                                step.work_order_workflow_id
+                                step?.workorder_step_id
                               ] = true;
                             }
                           });
                         });
 
                         setExpandedSteps(initialExpandedSteps);
+
                         updatedWorkflows.push(addedWorkflow[0]);
                       }
                     } catch (err) {}
@@ -630,7 +651,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
         const requestUrl =
           Environment.ninePackUrl +
           '/workorder_workflow/addWorkflowSumamryUuid';
-
         for (const data of selOptions) {
           let request_body = {
             device_local_db_id: 2,
@@ -720,11 +740,27 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   const forEachRemoveWorkflows = React.useCallback(
     async (rec, uuidNo) => {
       try {
-        const {workflow_id, work_order_workflow_id} = rec || {};
-        if (!workflow_id || !work_order_workflow_id) {
+        const {
+          workflow_id: rawWorkflowId,
+          work_order_workflow_id: rawWorkOrderWorkflowId,
+          equipmentResultValue,
+        } = rec || {};
+
+        if (!rawWorkflowId || !rawWorkOrderWorkflowId) {
           return;
         }
-        deleteWorkFlowAsync(workflow_id, sono, uuidNo, isConnected);
+
+        const workflow_id = Math.trunc(rawWorkflowId);
+        const work_order_workflow_id = Math.trunc(rawWorkOrderWorkflowId);
+
+        deleteWorkFlowAsync(
+          workflow_id,
+          work_order_workflow_id,
+          sono,
+          uuidNo,
+          isConnected,
+        );
+
         await DeleteOfflineCreatedWorkflow(
           workflow_id,
           sono,
@@ -745,11 +781,17 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
           deleteWorkOrderStepsBasedOnWorkOrderWorkflowId(
             work_order_workflow_id,
           ),
-          deleteWorkorderWorkflowBasedOnId(work_order_workflow_id),
+          deleteWorkorderWorkflowBasedOnId(
+            work_order_workflow_id,
+            equipmentResultValue,
+            setWorkOrderList,
+          ),
 
           deleteWorkorderWorkflowBasedOnIdTag(work_order_workflow_id),
         ]).catch(_error => {});
-      } catch (error) {}
+      } catch (error) {
+        // Optionally handle/log the error here
+      }
     },
     [internetConnection, sono],
   );
@@ -853,23 +895,18 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
       line_number: combinedWorkflowsRef.current.length + 1,
     };
 
-    const isSelected = combinedWorkflowsRef.current.some(
-      selectedOption => selectedOption.workflow_id === option.workflow_id,
-    );
+    combinedWorkflowsRef.current.push(option);
 
-    if (isSelected) {
-      combinedWorkflowsRef.current = [...combinedWorkflowsRef.current, option];
-      setselectedWorkFlow(prevSelectedWorkflows => [
-        ...prevSelectedWorkflows,
-        option,
-      ]);
-    } else {
-      combinedWorkflowsRef.current = [...combinedWorkflowsRef.current, option];
-      setselectedWorkFlow(prevSelectedWorkflows => [
-        ...prevSelectedWorkflows,
-        option,
-      ]);
-    }
+    combinedWorkflowsRef.current = combinedWorkflowsRef.current.map(
+      (workflow, index) => ({
+        ...workflow,
+        line_number: index + 1,
+      }),
+    );
+    setselectedWorkFlow(prevSelectedWorkflows => [
+      ...prevSelectedWorkflows,
+      option,
+    ]);
 
     setSelectedOptions(prevOptions => [...prevOptions, option]);
     setWorkflowIsOnWorkOrderModalVisible(false);
@@ -946,18 +983,20 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   }, []);
   const addNoteToWorkflow2 = (_workflowId, note, flag, uuidid) => {
     combinedWorkflowsRef.current = combinedWorkflowsRef.current.map(
-      workflow => {
-        if (workflow.uuid_id === uuidid) {
-          return {...workflow, [flag ? 'notes' : 'note']: note};
-        }
-        return workflow;
-      },
+      (workflow, index) => ({
+        ...workflow,
+        line_number: index + 1,
+        ...(workflow.uuid_id === uuidid && {[flag ? 'notes' : 'note']: note}),
+      }),
     );
     const updater = flag ? setPreviousSelecetedWorkflows : setselectedWorkFlow;
     updater(prevWorkflows => {
       return prevWorkflows.map(workflow => {
         if (workflow.uuid_id === uuidid) {
-          return {...workflow, [flag ? 'notes' : 'note']: note};
+          return {
+            ...workflow,
+            [flag ? 'notes' : 'note']: note,
+          };
         }
         return workflow;
       });
@@ -980,11 +1019,16 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
 
   function updateNotesByWorkflowId(workOrderWorkflowId, newNotes) {
     updateNotes(workOrderWorkflowId, newNotes);
-    combinedWorkflowsRef.current = combinedWorkflowsRef.current.map(workflow =>
-      workflow.work_order_workflow_id === workOrderWorkflowId
-        ? {...workflow, note: newNotes}
-        : workflow,
+    combinedWorkflowsRef.current = combinedWorkflowsRef.current.map(
+      (workflow, index) => ({
+        ...workflow,
+        line_number: index + 1,
+        ...(workflow.work_order_workflow_id === workOrderWorkflowId && {
+          note: newNotes,
+        }),
+      }),
     );
+
     setPreviousSelecetedWorkflows(prevWorkflows =>
       prevWorkflows.map(workflow =>
         workflow.work_order_workflow_id === workOrderWorkflowId
@@ -1173,6 +1217,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     );
     setselectedWorkFlow(newSelectedWorkflows);
     combinedWorkflowsRef.current = updatedData;
+    setnewdragarray(updatedData);
 
     dragOccurredRef.current = true;
     setDummyState(prev => !prev);
@@ -1273,7 +1318,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               keyboardShouldPersistTaps="handled"
               contentContainerStyle={{flexGrow: 1}}>
               {orientation ? (
-                <ScrollView>
+                <View>
                   <View
                     style={{
                       height:
@@ -1354,9 +1399,9 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                       </View>
                     </View>
                   </View>
-                </ScrollView>
+                </View>
               ) : (
-                <ScrollView scrollEnabled={false} nestedScrollEnabled={true}>
+                <View>
                   <View
                     style={{
                       height:
@@ -1374,6 +1419,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                       onEndReachedThreshold={0}
                       onScroll={handleScroll}
                       nestedScrollEnabled={true}
+                      keyboardShouldPersistTaps="always"
                     />
                     {combinedWorkflowsRef.current.length > 0 ? (
                       <View style={{padding: 10}} />
@@ -1431,13 +1477,13 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                             }
                             onDragEnd={onDragEnd}
                             style={{flexGrow: 1}}
-                            keyboardShouldPersistTaps="handled"
+                            keyboardShouldPersistTaps="always"
                           />
                         </GestureHandlerRootView>
                       </View>
                     </View>
                   </View>
-                </ScrollView>
+                </View>
               )}
             </KeyboardAwareScrollView>
           </View>

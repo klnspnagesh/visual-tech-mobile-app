@@ -75,11 +75,12 @@ const LogoutModal = ({
         ModalVisible();
         handleHideResetPin();
       } else {
-        db.transaction(tx => {
-          dropqueries.forEach(query => {
-            tx.executeSql(query, [], (_, _resultSet) => {});
-          });
-        });
+        // db.transaction(tx => {
+        //   dropqueries.forEach(query => {
+        //     tx.executeSql(query, [], (_, _resultSet) => {});
+        //   });
+        // });
+
         setTimeout(() => {
           handlePswdModal();
           ModalVisible();

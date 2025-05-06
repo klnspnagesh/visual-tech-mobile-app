@@ -49,7 +49,14 @@ export const TabDataProvider = ({children}) => {
   };
 
   const setWorkOrderList = workOrderList => {
-    dispatch({type: 'SET_WORK_ORDER_LIST', payload: workOrderList});
+    if (typeof workOrderList === 'function') {
+      dispatch({
+        type: 'SET_WORK_ORDER_LIST',
+        payload: workOrderList(state.workOrderList),
+      });
+    } else {
+      dispatch({ type: 'SET_WORK_ORDER_LIST', payload: workOrderList });
+    }
   };
   const setSelectedItem = selectedItem => {
     dispatch({type: 'SET_SELECTED_ITEM', payload: selectedItem});

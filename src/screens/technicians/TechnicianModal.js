@@ -53,11 +53,7 @@ const TechnicianModal = ({...props}) => {
             <View style={CustomerModalStyles.customerviewAlign1(orientation)}>
               <View style={CustomerModalStyles.customerviewAlign2(orientation)}>
                 <View style={CustomerModalStyles.viewAlign3(orientation)}>
-                  <View
-                    style={[
-                      CustomerModalStyles.fisrtView(orientation),
-                      {marginLeft: 15},
-                    ]}>
+                  <View style={[CustomerModalStyles.fisrtView(orientation)]}>
                     <Image
                       source={CustomerImg}
                       resizeMode={AttachmentDimensions.AttachmentDimensions}
@@ -69,10 +65,7 @@ const TechnicianModal = ({...props}) => {
                     />
                   </View>
 
-                  <View
-                    style={{
-
-                    }}>
+                  <View style={{}}>
                     <TouchableOpacity onPress={props.props}>
                       <Image
                         source={require(Close)}

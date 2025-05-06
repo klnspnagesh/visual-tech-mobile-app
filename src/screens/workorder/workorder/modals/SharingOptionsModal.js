@@ -12,6 +12,7 @@ import {
   alignProps,
   FontsFamily,
   FontsValues,
+  increaseFontSize,
   increaseIconSize,
   ModalPositions,
 } from '../../../../utils/Values';
@@ -30,7 +31,7 @@ const CloseImg = require('../../../../assets/Images/CloseOverlay.png');
 const SharingOptionsModal = ({visible, close, url, item}) => {
   const [qrModal, setQRModal] = useState(false);
   const [isCopied, setIsCopied] = useState(false);
-  const {iconSize} = useFontSize();
+  const {iconSize, fontSize} = useFontSize();
   const [toastVisible, setToastVisible] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
 
@@ -53,93 +54,99 @@ const SharingOptionsModal = ({visible, close, url, item}) => {
   };
 
   return (
-    <Modal
-      animationType={ModalPositions.FADE}
-      supportedOrientations={['portrait', 'landscape']}
-      transparent={true}
-      propagateSwipe={true}
-      visible={visible}
-      onRequestClose={close}>
-      <TouchableOpacity style={styles.maindateView} onPress={close}>
-        <TouchableWithoutFeedback>
-          <View style={styles.mainView}>
-            <View style={styles.modalView}>
-              <View
-                style={{
-                  flexDirection: 'row',
-                  justifyContent: 'space-between',
-                }}>
-                <View>
-                  <Text style={styles.textStyleHeading}>Share</Text>
-                </View>
-
-                <TouchableOpacity onPress={close}>
-                  <CustomIcon
-                    imageUrl={CloseImg}
-                    imageStyle={styles.closeImg(iconSize)}
-                  />
-                </TouchableOpacity>
-              </View>
-              <View style={styles.copyContainer}>
-                <TouchableOpacity
-                  onPress={() => handleCopyToClipboard(url)}
-                  style={styles.textclipStyle}>
+    <View>
+      <Modal
+        supportedOrientations={['portrait', 'landscape']}
+        animationType={ModalPositions.FADE}
+        transparent={true}
+        propagateSwipe={true}
+        visible={visible}
+        onRequestClose={close}>
+        <TouchableOpacity style={styles.maindateView} onPress={close}>
+          <TouchableWithoutFeedback>
+            <View style={styles.mainView}>
+              <View style={styles.modalView}>
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    justifyContent: 'space-between',
+                  }}>
                   <View>
-                    <Text style={styles.SharelinkTextinput}>{url}</Text>
+                    <Text style={styles.textStyleHeading(fontSize)}>Share</Text>
                   </View>
-                  {/* <TextInput
+
+                  <TouchableOpacity onPress={close}>
+                    <CustomIcon
+                      imageUrl={CloseImg}
+                      imageStyle={styles.closeImg(iconSize)}
+                    />
+                  </TouchableOpacity>
+                </View>
+                <View style={styles.copyContainer}>
+                  <TouchableOpacity
+                    onPress={() => handleCopyToClipboard(url)}
+                    style={styles.textclipStyle}>
+                    <View>
+                      <Text style={styles.SharelinkTextinput(fontSize)}>
+                        {url}
+                      </Text>
+                    </View>
+                    {/* <TextInput
                       editable={false}
                       value={url}
                       // style={styles.SharelinkTextinput}
                       style={[styles.SharelinkTextinput]}
                     /> */}
-                </TouchableOpacity>
-                <TouchableOpacity
-                  onPress={() => handleCopyToClipboard(url)}
-                  style={{alignSelf: 'center'}}>
-                  <Icon
-                    name={isCopied ? 'check-circle' : 'content-copy'}
-                    size={24}
-                    color={isCopied ? 'green' : 'black'}
-                    style={styles.clipboardIcon}
-                  />
-                </TouchableOpacity>
-              </View>
-              <View style={styles.buttonsView}>
-                <TouchableOpacity
-                  style={styles.btnView}
-                  onPress={() => shareFun(item)}>
-                  <Image
-                    source={require('../../../../assets/Images/Shareimg.png')}
-                    style={Workorderstyles.unCollapseIconshareFigma(iconSize)}
-                  />
-                  <Text style={styles.textStyle}>Quick Share</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={styles.btnView}
-                  onPress={generateQRFun}>
-                  <Image
-                    source={require('../../../../assets/Images/qrimage.jpeg')}
-                    style={Workorderstyles.unCollapseIconshareFigma(iconSize)}
-                  />
-                  <Text style={styles.textStyle}>Generate QR Code</Text>
-                </TouchableOpacity>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    onPress={() => handleCopyToClipboard(url)}
+                    style={{alignSelf: 'center'}}>
+                    <Icon
+                      name={isCopied ? 'check-circle' : 'content-copy'}
+                      size={24}
+                      color={isCopied ? 'green' : 'black'}
+                      style={styles.clipboardIcon}
+                    />
+                  </TouchableOpacity>
+                </View>
+                <View style={styles.buttonsView}>
+                  <TouchableOpacity
+                    style={styles.btnView}
+                    onPress={() => shareFun(item)}>
+                    <Image
+                      source={require('../../../../assets/Images/Shareimg.png')}
+                      style={Workorderstyles.unCollapseIconshareFigma(iconSize)}
+                    />
+                    <Text style={styles.textStyle(fontSize)}>Quick Share</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={styles.btnView}
+                    onPress={generateQRFun}>
+                    <Image
+                      source={require('../../../../assets/Images/qrimage.jpeg')}
+                      style={Workorderstyles.unCollapseIconshareFigma(iconSize)}
+                    />
+                    <Text style={styles.textStyle(fontSize)}>
+                      Generate QR Code
+                    </Text>
+                  </TouchableOpacity>
+                </View>
               </View>
             </View>
-          </View>
-        </TouchableWithoutFeedback>
-      </TouchableOpacity>
-      <Toast visible={toastVisible} message={toastMessage} />
-      {url.length > 0 && (
-        <QRGenerateModal
-          isVisible={qrModal}
-          requestClose={() => setQRModal(false)}
-          url={url}
-          close={close}
-          showToast={showToast}
-        />
-      )}
-    </Modal>
+          </TouchableWithoutFeedback>
+        </TouchableOpacity>
+        <Toast visible={toastVisible} message={toastMessage} />
+        {url.length > 0 && (
+          <QRGenerateModal
+            isVisible={qrModal}
+            requestClose={() => setQRModal(false)}
+            url={url}
+            close={close}
+            showToast={showToast}
+          />
+        )}
+      </Modal>
+    </View>
   );
 };
 
@@ -166,17 +173,18 @@ const styles = StyleSheet.create({
     padding: 10,
     justifyContent: 'space-around',
   },
-  SharelinkTextinput: {
-    width: '90%',
+  SharelinkTextinput: fontSize => ({
+    width: '98%',
     paddingHorizontal: 5,
     height: 'auto',
     borderColor: '#ccc',
     borderWidth: 1,
     borderRadius: 5,
     padding: 3,
+    fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
     // textAlign: 'center',
     // textAlignVertical: 'center',
-  },
+  }),
   textclipStyle: {
     width: '92%',
   },
@@ -189,7 +197,7 @@ const styles = StyleSheet.create({
   clipboardIcon: {},
   buttonsView: {
     flexDirection: 'row',
-    width: '95%',
+    width: '97%',
     alignSelf: 'center',
     justifyContent: 'space-between',
     marginTop: 5,
@@ -206,17 +214,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderRadius: 8,
   },
-  textStyle: {
+  textStyle: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     color: 'black',
-  },
+    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
+  }),
 
-  textStyleHeading: {
+  textStyleHeading: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-    fontSize: FontsValues.SEMIMEDIUM,
+    fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
     letterSpacing: 0.5,
     color: 'black',
-  },
+  }),
   closeImg: iconSize => ({
     height: increaseIconSize(20, iconSize),
     width: increaseIconSize(20, iconSize),

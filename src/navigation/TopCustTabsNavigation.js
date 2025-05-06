@@ -23,7 +23,7 @@ import {
 import CustDynamicHeader from '../components/molecules/CustDynamicHeader';
 import Colors from '../utils/Colors';
 import CustEquipments from '../screens/customer/equipments/CustEquipments';
-import {Status, Varaitions} from '../utils/constants';
+import {Status} from '../utils/constants';
 import {useFontSize} from '../components/FontSizeContext';
 import {useIsFocused} from '@react-navigation/native';
 
@@ -70,6 +70,12 @@ const renderCustEquipments = (route, navigation, info) => (
 
 const CustomTabLabel = (label, focused, fontSize) => (
   <Text style={styles.customLabelStyle(focused, fontSize)}>{label}</Text>
+);
+
+const CustomWoTabLabel = (label, focused, fontSize) => (
+  <Text style={styles.customWoLabelStyle(focused, fontSize)}>
+    {fontSize > 1.5 ? 'WO' : label}
+  </Text>
 );
 
 const TopCustTabsNavigation = ({route, navigation}) => {
@@ -181,87 +187,85 @@ const TopCustTabsNavigation = ({route, navigation}) => {
   };
 
   return (
-    <SafeAreaView style={{flex: 1}}>
-      <View style={styles.MainView}>
-        <CustDynamicHeader
-          title={_title}
-          route={route.params}
-          navigation={navigation}
-          reload={''}
-        />
+    <SafeAreaView style={styles.MainView}>
+      <CustDynamicHeader
+        title={_title}
+        route={route.params}
+        navigation={navigation}
+        reload={''}
+      />
 
-        <Tab.Navigator
-          initialRouteName={
-            route.params?.screenName ? Strings.WORKFLOW : Strings.DETAILS
-          }
-          lazy={true}
-          unmountOnBlur={true}
-          screenOptions={{
-            tabBarScrollEnabled: false,
-            tabBarItemStyle: {
-              flexDirection: FlexProps.DIRECTIONROW,
-              height: 34,
-              alignItems: 'center',
-            },
-            tabBarIndicatorStyle: {
-              backgroundColor: Colors.LibText,
-              // width: Dimensions.get(Varaitions.WINDOW).width / 4,
-            },
-            tabBarStyle: {
-              elevation: 0,
-              shadowOpacity: 0,
-            },
-            tabBarIconStyle: {
-              height: 40,
-            },
-          }}>
-          <Tab.Screen
-            name={Strings.TITLECUSTINFO}
-            component={CustInfoComponent}
-            options={{
-              tabBarIcon: ({focused}) =>
-                handleBIcon(focused, Strings.TITLECUSTINFO, iconSize),
-              tabBarLabel: ({focused}) =>
-                CustomTabLabel('Details', focused, fontSize),
-            }}
-            listeners={() => setTitle(Strings.TITLECUSTINFO)}
-          />
-          <Tab.Screen
-            name={Strings.TITLECUSTSETTINGS}
-            component={CustWorkOrderComponent}
-            options={{
-              tabBarIcon: ({focused}) =>
-                handleBIcon(focused, Strings.TITLECUSTSETTINGS, iconSize),
-              tabBarLabel: ({focused}) =>
-                CustomTabLabel(Strings.TITLECUSTSETTINGS, focused, fontSize),
-            }}
-            listeners={() => setTitle(Strings.TITLECUSTSETTINGS)}
-          />
-          <Tab.Screen
-            name={Strings.TITLECUSTEQUIPMENTS}
-            component={CustEquipmentComponent}
-            options={{
-              tabBarIcon: ({focused}) =>
-                handleBIcon(focused, Strings.TITLECUSTEQUIPMENTS, iconSize),
-              tabBarLabel: ({focused}) =>
-                CustomTabLabel(Strings.TITLECUSTEQUIPMENTS, focused, fontSize),
-            }}
-            listeners={() => setTitle(Strings.TITLECUSTEQUIPMENTS)}
-          />
-          <Tab.Screen
-            name={Strings.TITLELIBRARY}
-            component={CustLibraryComponent}
-            options={{
-              headerShown: false,
-              tabBarIcon: ({focused}) =>
-                handleBIcon(focused, Strings.TITLELIBRARY, iconSize),
-              tabBarLabel: ({focused}) =>
-                CustomTabLabel(Strings.TITLELIBRARY, focused, fontSize),
-            }}
-            listeners={() => setTitle(Strings.TITLELIBRARY)}
-          />
-        </Tab.Navigator>
-      </View>
+      <Tab.Navigator
+        initialRouteName={
+          route.params?.screenName ? Strings.WORKFLOW : Strings.DETAILS
+        }
+        lazy={true}
+        unmountOnBlur={true}
+        screenOptions={{
+          tabBarScrollEnabled: false,
+          tabBarItemStyle: {
+            flexDirection: FlexProps.DIRECTIONROW,
+            height: 34,
+            alignItems: 'center',
+          },
+          tabBarIndicatorStyle: {
+            backgroundColor: Colors.LibText,
+            // width: Dimensions.get(Varaitions.WINDOW).width / 4,
+          },
+          tabBarStyle: {
+            elevation: 0,
+            shadowOpacity: 0,
+          },
+          tabBarIconStyle: {
+            height: 40,
+          },
+        }}>
+        <Tab.Screen
+          name={Strings.TITLECUSTINFO}
+          component={CustInfoComponent}
+          options={{
+            tabBarIcon: ({focused}) =>
+              handleBIcon(focused, Strings.TITLECUSTINFO, iconSize),
+            tabBarLabel: ({focused}) =>
+              CustomTabLabel('Details', focused, fontSize),
+          }}
+          listeners={() => setTitle(Strings.TITLECUSTINFO)}
+        />
+        <Tab.Screen
+          name={Strings.TITLECUSTSETTINGS}
+          component={CustWorkOrderComponent}
+          options={{
+            tabBarIcon: ({focused}) =>
+              handleBIcon(focused, Strings.TITLECUSTSETTINGS, iconSize),
+            tabBarLabel: ({focused}) =>
+              CustomWoTabLabel(Strings.TITLECUSTSETTINGS, focused, fontSize),
+          }}
+          listeners={() => setTitle(Strings.TITLECUSTSETTINGS)}
+        />
+        <Tab.Screen
+          name={Strings.TITLECUSTEQUIPMENTS}
+          component={CustEquipmentComponent}
+          options={{
+            tabBarIcon: ({focused}) =>
+              handleBIcon(focused, Strings.TITLECUSTEQUIPMENTS, iconSize),
+            tabBarLabel: ({focused}) =>
+              CustomTabLabel(Strings.TITLECUSTEQUIPMENTS, focused, fontSize),
+          }}
+          listeners={() => setTitle(Strings.TITLECUSTEQUIPMENTS)}
+        />
+        <Tab.Screen
+          name={Strings.TITLELIBRARY}
+          component={CustLibraryComponent}
+          options={{
+            headerShown: false,
+            tabBarIcon: ({focused}) =>
+              handleBIcon(focused, Strings.TITLELIBRARY, iconSize),
+            tabBarLabel: ({focused}) =>
+              CustomTabLabel(Strings.TITLELIBRARY, focused, fontSize),
+          }}
+          listeners={() => setTitle(Strings.TITLELIBRARY)}
+        />
+      </Tab.Navigator>
     </SafeAreaView>
   );
 };
@@ -274,6 +278,17 @@ const styles = StyleSheet.create({
     width: increaseIconSize(IconSizes.SMALL, iconSize),
   }),
   customLabelStyle: (focused, fontSize) => ({
+    textTransform: Status.NONE,
+    fontFamily: focused ? FontsFamily.SOFIAPROBOLD : FontsFamily.SOFIAPRO,
+    fontSize: focused
+      ? increaseFontSize(FontsValues.MINISMALL, fontSize)
+      : increaseFontSize(FontsValues.SEMISMALL, fontSize),
+    height: 40,
+    marginTop: 6,
+    color: focused ? Colors.black : Colors.black,
+  }),
+
+  customWoLabelStyle: (focused, fontSize) => ({
     textTransform: Status.NONE,
     fontFamily: focused ? FontsFamily.SOFIAPROBOLD : FontsFamily.SOFIAPRO,
     fontSize: focused

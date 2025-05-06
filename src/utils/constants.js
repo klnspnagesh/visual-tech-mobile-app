@@ -262,6 +262,8 @@ export const SMALLAUDIO = 'audio';
 export const DYNAMICHEADER = 'dynamicheader';
 export const FONTINCREASERANGE = 2;
 export const FONTDECREASERANGE = -2;
+export const FONTINCREASERANGEPIXEL = 3;
+export const FONTDECREASERANGEPIXEL = -3;
 export const CustomTextInput_Values = {
   width80: '80%',
   width90: '90%',
@@ -360,7 +362,7 @@ export const equipementUI_keys = {
   EquipID_Placeholder: 'Please enter ID.',
   EquipName_Placeholder: 'Input Equipment Name',
   Equipment_Type: 'Type',
-  EquipType_Placeholder: 'Select type.',
+  EquipType_Placeholder: 'Please select type.',
   EquipDropdownlabel: 'equipment_type_name',
   EquipDropdownvalue: 'equipment_code',
   Manufacturelabel: 'manufacturer_name',
@@ -769,3 +771,14 @@ export const inputErrors = {
   phoneNumberInput: 'Please enter a valid phone number',
   emailInput: 'Please enter a valid email',
 };
+
+export const daysOfWeek = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+export const monthsOfYear = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December'
+];
+export const daysOfMonth = [
+  '1', '2', '3', '4', '5', '6', '7', '8', '9', '10',
+  '11', '12', '13', '14', '15', '16', '17', '18', '19', '20',
+  '21', '22', '23', '24', '25', '26', '27', '28', '29', '30', '31'
+];
