@@ -669,7 +669,7 @@ const EquipementUI = ({
 
         // Construct the full prompt with the formatted additionalFields
         const prompt = `Extract the following details from the equipment label plate:
-
+ 
         **Primary Fields to Extract:**
         - Type (e.g., Air Conditioner, Generator, etc.)
         - Model Number

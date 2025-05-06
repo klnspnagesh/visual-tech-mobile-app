@@ -408,6 +408,7 @@ const EquipmentCard = ({
                   ? route?.params?.pageName
                   : pageName || route?.pageName,
               // sono: woId,
+              from_screen: route?.params?.from_screen,
               sono: woId || route?.params?.sono,
               mBoardProps,
               status: route?.params?.jobStatus
@@ -421,6 +422,8 @@ const EquipmentCard = ({
                 : route?.params?.custItem,
               interfacenumber: route?.params?.interfacenumber
                 ? route?.params?.interfacenumber
+                : route?.params?.route?.params?.interfacenumber
+                ? route?.params?.route?.params?.interfacenumber
                 : null,
               work_order_workflow_id: workorderworkflowid,
             },

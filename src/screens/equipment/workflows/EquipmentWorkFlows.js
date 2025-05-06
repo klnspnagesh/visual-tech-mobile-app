@@ -459,6 +459,7 @@ const EquipmentWorkFlows = ({
                         screen: Strings.EQUIPMENT_WORKORDERS,
                         equipObj: route?.params?.equipObj,
                         pageName: route?.params?.pageName,
+                        from_screen: route?.params?.from_screen,
                       },
                       navigation: navigation,
                     });

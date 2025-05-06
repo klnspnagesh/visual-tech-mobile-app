@@ -161,7 +161,6 @@ const CreateEquipment = ({route, navigation}) => {
   const createEquipFun = React.useCallback(
     async (inpObj, user, sono, work_order_workflow_id) => {
       const isValidationPassed = validateNotNull(inpObj, equipRequiredFields);
-
       if (!isValidationPassed) {
         setSpinnerSave(false);
         return;

@@ -148,13 +148,13 @@ export const WorkFlowStyles = StyleSheet.create({
     color: Colors.white,
     fontSize: increaseFontSize(FontsValues.VERYSMALL, fontSize),
     textAlign: 'center',
-    // marginTop: 4,
+    marginTop: 4,
     marginLeft: 3,
   }),
   tagImg: iconSize => ({
     height: increaseIconSize(13, iconSize),
     width: increaseIconSize(13, iconSize),
-    marginTop: 2,
+    marginTop: 5,
     marginLeft: 4,
   }),
   titlemainView: {

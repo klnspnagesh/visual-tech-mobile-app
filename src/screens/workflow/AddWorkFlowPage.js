@@ -566,7 +566,8 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                       );
 
                       if (addedWorkflow?.length > 0) {
-                        const initialExpandedSteps = {...expandedSteps};
+                        let initialExpandedSteps = {...expandedSteps};
+
                         updatedWorkflows?.forEach(workflow => {
                           workflow?.Workflows_steps?.forEach(step => {
                             if (step?.children?.length > 0) {
@@ -576,10 +577,9 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                             }
                           });
                         });
+                        updatedWorkflows.push(addedWorkflow[0]);
 
                         setExpandedSteps(initialExpandedSteps);
-
-                        updatedWorkflows.push(addedWorkflow[0]);
                       }
                     } catch (err) {}
                   }),
@@ -965,7 +965,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
       )
       .map((item, index) => ({
         ...item,
-        line_number: combined.length + 1 + index,
+        line_number: index + 1,
       }));
 
     // Find the removed workflows
