@@ -77,7 +77,7 @@ import CONTACT_ICON from '../../../../assets/Images/contactsimg.png';
 import ADD_MAIN from '../../../../assets/Images/Addimg.png';
 import AI_ICON from '../../../../assets/Images/AI.png';
 import {convertToBase64} from '../workOrderUtils/WorkOrderUtils';
-import { insertWorkflowData } from '../../../../services/WorkFlowService';
+import {insertWorkflowData} from '../../../../services/WorkFlowService';
 
 let previousDate = new Date();
 
@@ -236,14 +236,11 @@ const CreateWorkOrderUi = ({route, navigation}) => {
 
     const CombinedScheduledTime = moment(
       `${workOrderData.scheduled_time}`,
-      'hh:mm',
+      'HH:mm A',
     );
 
     const utcScheduledTime = CombinedScheduledTime;
-    // const formattedscheduledTime = utcScheduledTime.utc().format('HH:mm');
     const formattedscheduledTime = utcScheduledTime.format('HH:mm');
-
-    // const formattedscheduledTime = utcScheduledTime.format('hh:mm A');
 
     try {
       const createWorkOrderData = {
@@ -303,22 +300,16 @@ const CreateWorkOrderUi = ({route, navigation}) => {
           defaultDropDownValues.default_work_order_type,
         browse_type: workOrderData?.browse_type,
       };
-
       const res = await createWorkOrderasync(createWorkOrderData, uuid, route);
-//       const autoWkflwData = res?.data?.workOrderResponse?.data?.autoworkflows;
-    
-//  console.log(autoWkflwData,'test>>>>>>>')
-      
-//       let result = null; // Initialize result variable
-      
-//       if (autoWkflwData.length > 0) {
-//         result = await insertWorkflowData(autoWkflwData);
-//         console.log(result,'resultresult>>>>>')
-//       }
-      
-    
+
+      const autoWkflwData = res?.data?.workOrderResponse?.data?.autoworkflows;
+      let result = null;
+
+      autoWkflwData?.flatMap(async innerArray => {
+        await insertWorkflowData(innerArray);
+      });
+
       return res;
-      
     } catch (error) {
       setSpinnerSave(false);
       if (customerContact?.contact_id === undefined) {
@@ -997,7 +988,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
           ...prevState,
           [item.field_id]: true,
         }));
-        setModalErrors(prevState => [...prevState, item?.packcolumn]);
+        setModalErrors(prevState => [...prevState, item?.name]);
         Errormsg = Errormsg + 1;
       }
     });
@@ -2228,18 +2219,18 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                           ?.map((item, index) => (
                             <View
                               ref={ref => {
-                                fieldRefs.current[item.packcolumn] = ref;
+                                fieldRefs.current[item?.name] = ref;
                               }}
                               key={item?.field_id}
                               style={CreateWoUiStyles.addFields}>
                               <View style={CreateWoUiStyles.addFieldsSubView}>
                                 <View style={CreateWoUiStyles.extraFields}>
-                                  {item?.packcolumn && (
+                                  {item?.name && (
                                     <Text
                                       style={CreateWoUiStyles.extrafieldText(
                                         fontSize,
                                       )}>
-                                      {item?.packcolumn}
+                                      {item?.name}
                                     </Text>
                                   )}
                                 </View>

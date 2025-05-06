@@ -355,8 +355,8 @@ const WorkFlow = ({
 
       const updatedWorkflows = prevWorkflows.map((workflowObject, index) => {
         if (
-          workflowObject.workflow_id.toString() ===
-          workflow.workflow_id.toString()
+          workflowObject.work_order_workflow_id.toString() ===
+          workflow.work_order_workflow_id.toString()
         ) {
           const updateStepsWithChildren = steps => {
             return steps.map(step => {
@@ -369,8 +369,8 @@ const WorkFlow = ({
 
               let stepComplete = step.step_complete;
               if (
-                step.workflow_step_id.toString() ===
-                workflow.workflow_step_id.toString()
+                step.workorder_step_id.toString() ===
+                workflow.workorder_step_id.toString()
               ) {
                 const isNoteValid =
                   step.note_required === 1
@@ -1371,8 +1371,8 @@ const WorkFlow = ({
     setworkflows(prevWorkflows => {
       const updatedWorkflows = prevWorkflows.map((workflowObject, index) => {
         if (
-          workflowObject.workflow_id.toString() ===
-          workflow.workflow_id.toString()
+          workflowObject.work_order_workflow_id.toString() ===
+          workflow.work_order_workflow_id.toString()
         ) {
           const updateStepsWithChildren = steps => {
             return steps.map(step => {
@@ -1411,8 +1411,8 @@ const WorkFlow = ({
               }
 
               if (
-                step.workflow_step_id.toString() ===
-                workflow.workflow_step_id.toString()
+                step.workorder_step_id.toString() ===
+                workflow.workorder_step_id.toString()
               ) {
                 const isNoteValid =
                   step.note_required === 1
@@ -1942,7 +1942,7 @@ const WorkFlow = ({
                                 item={item}
                                 index={eindex}
                                 navigation={navigation}
-                                route={{...route,pageName: 'workflows'}}
+                                route={{...route, pageName: 'workflows'}}
                                 equipmentUpdate={equipmentUpdate}
                                 referencetype={'workflows'}
                                 work_order_workflow_id={

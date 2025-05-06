@@ -448,7 +448,7 @@ const EquipementUI = ({
                 fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
                 color: Colors.black,
               }}>
-              {item?.packcolumn}:{' '}
+              {item?.name}:{' '}
             </Text>
             <View>
               {item?.required ? (
@@ -614,15 +614,36 @@ const EquipementUI = ({
   }, [openCamera]);
   const recognizeText = async (base64Image, _uri) => {
     try {
-      const serialNumberRegex =
-        /\b(?:S\/N|SERIAL\s*(?:NO\.?|NUMBER|#)?|SERIAL\s*#?)\s*[:\-]?\s*([A-Z0-9\-]+)/i;
+      const typeRegex =
+        /\b(?:Type|Equipment\s*Type|Device\s*Type)\s*[:\-]?\s*([A-Za-z0-9\s\-]+)/i;
 
       const modelRegex =
-        /\b(?:MODEL|MODEL\s*NO\.?|MODEL\s*NUMBER|MOD\.?\s*NO\.?|M\/N)\s*[:\-]?\s*([A-Z0-9\-]+)/i;
+        /\b(?:Model|Model\s*No\.?|Model\s*Number|Mod\.?\s*No\.?|M\/N)\s*[:\-]?\s*([A-Z0-9\-]+)/i;
+
+      const serialNumberRegex =
+        /\b(?:S\/N|Serial\s*(?:No\.?|Number|#)?|Serial\s*#?)\s*[:\-]?\s*([A-Z0-9\-]+)/i;
 
       const locationRegex =
-        /\b(?:Location|LOC|Manufactured\s*In|Assembled\s*In|Made\s*In)\s*[:\-]?\s*([A-Za-z0-9\s\-.,]+)/i;
+        /\b(?:Location|LOC|Installed\s*At|Manufactured\s*In|Assembled\s*In|Made\s*In)\s*[:\-]?\s*([A-Za-z0-9\s\-.,]+)/i;
 
+      const manufacturerRegex =
+        /\b(?:Manufacturer|MFR|Produced\s*By|Made\s*By)\s*[:\-]?\s*([A-Za-z0-9\s\-.,&]+)/i;
+
+      const installDateRegex =
+        /\b(?:Install\s*Date|Installed\s*On|Installation\s*Date)\s*[:\-]?\s*(\d{2,4}[-/]\d{1,2}[-/]\d{1,4})/i;
+
+      const warrantyDateRegex =
+        /\b(?:Warranty\s*(?:Until|End|Expiry\s*Date|Expires\s*On)?)\s*[:\-]?\s*(\d{2,4}[-/]\d{1,2}[-/]\d{1,4})/i;
+
+      const noteRegex =
+        /\b(?:Note|Remarks|Comments?)\s*[:\-]?\s*([A-Za-z0-9\s\-.,]+)/i;
+
+      const extraFieldRegexes = [
+        /\b(?:Extra\s*Field\s*1|Field\s*1)\s*[:\-]?\s*([A-Za-z0-9\s\-.,]+)/i,
+        /\b(?:Extra\s*Field\s*2|Field\s*2)\s*[:\-]?\s*([A-Za-z0-9\s\-.,]+)/i,
+        /\b(?:Extra\s*Field\s*3|Field\s*3)\s*[:\-]?\s*([A-Za-z0-9\s\-.,]+)/i,
+        /\b(?:Extra\s*Field\s*4|Field\s*4)\s*[:\-]?\s*([A-Za-z0-9\s\-.,]+)/i,
+      ];
       const safetySettings = [
         {
           category: HarmCategory.HARM_CATEGORY_HARASSMENT,
@@ -642,7 +663,6 @@ const EquipementUI = ({
         model: GEMINI_VERSION,
         safetySettings: safetySettings,
       });
-
       try {
         const imageData = {
           inlineData: {
@@ -651,14 +671,58 @@ const EquipementUI = ({
           },
         };
 
-        const prompt =
-          'Extract the following details from the equipment label plate: **Model Number, Serial Number, Location, and Manufacturer**. ' +
-          'The **Location** refers to any mention of where the equipment is installed, stored, or used (e.g., city, state, facility name, or address). ' +
-          'The **Manufacturer** refers to the company that produced the equipment. ' +
-          'Return the extracted information as a **valid JSON object** with these exact keys: ' +
-          '{"Model Number": "<value>", "Serial Number": "<value>", "Location": "<value>", "Manufacturer": "<value>"}. ' +
-          'If any value is missing, attempt to infer it from nearby text. If still not found, set it as "". ' +
-          'Do not include any extra text, explanations, or code block markers.';
+        // Construct the full prompt with the formatted additionalFields
+        const prompt = `Extract the following details from the equipment label plate:
+ 
+        **Primary Fields to Extract:**
+        - Type (e.g., Air Conditioner, Generator, etc.)
+        - Model Number
+        - Serial Number
+        - Location (exactly where the equipment is manufactured, installed, stored, or used, e.g., city, room number, building, etc.)
+        - Manufacturer
+        - Install Date (if no Install Date is found, but a Manufacture Date is present, use it instead)
+        - Warranty Date (when the warranty expires)
+        - Note (any relevant extra information)
+        
+        **Additional Fields to Search and Extract (if available):**
+        - Volts (e.g., volts, volt, V)
+        - Phase
+        - Frequency (e.g., Hz, hertz)
+        - Amperage (e.g., amps, current, A)
+        
+        **Format Dates as MM/DD/YYYY.**
+        If only month and year are provided (e.g., 03/2004), assume the first day of the month (e.g., 03/01/2004).
+        If only a year is provided (e.g., 2022), assume January 1st (e.g., 01/01/2022).
+        
+        If any field is missing or undetected, return it as an empty string '""' instead of 'null'.
+        
+        Return the extracted data as a JSON object with this exact structure:
+        
+        {
+          "Type": "<value>",
+          "Model Number": "<value>",
+          "Serial Number": "<value>",
+          "Location": "<value>",
+          "Manufacturer": "<value>",
+          "Install Date": "<value>",
+          "Warranty Date": "<value>",
+          "Note": "<value>",
+          "AdditionalFields": [
+            {
+              "field_id": 1,
+              "control_type": "Character" | "Numeric" | "Text",
+              "name": "extra_field_1",
+              "value": "<value or preserved value>",
+              "required": false,
+              "order": 1,
+              "active": true,
+              "browse": 0 | 90,
+              "browsecheck": false | true,
+              "packcolumn": "<normalized_field_label>"
+            },
+            ...
+          ]
+        }`;
 
         const result = await generativeModel.generateContent([
           prompt,
@@ -669,15 +733,80 @@ const EquipementUI = ({
         const cleanedJsonString = resultJsonString
           .trim()
           .replace(/^```json|```$/g, '');
-
         const resultObject = JSON.parse(cleanedJsonString);
+
+        setEquipNote(resultObject['Note']);
+        setEquipLoc(resultObject['Location']);
+
+        // Step 1: Define related keywords for flexible matching
+        const targetKeywordsMap = {
+          volts: ['volts', 'volt', 'v'],
+          phase: ['phase'],
+          hz: ['hz', 'hertz', 'frequency'],
+          amps: ['amps', 'amperage', 'a', 'current'],
+        };
+
+        // Step 2: Create reverse keyword-to-canonical mapping
+        const keywordToCanonical = {};
+        Object.entries(targetKeywordsMap).forEach(([canonical, keywords]) => {
+          keywords.forEach(keyword => {
+            keywordToCanonical[keyword.toLowerCase()] = canonical;
+          });
+        });
+
+        // Step 3: Create a lookup from the extracted additional fields
+        const extractedMap = {};
+        resultObject['AdditionalFields'].forEach(field => {
+          const normalizedKey = (field.packcolumn || '').toLowerCase();
+          const canonicalKey = keywordToCanonical[normalizedKey];
+          const isAllowedType =
+            field.control_type === 'Character' ||
+            field.control_type === 'Numeric';
+
+          if (
+            canonicalKey &&
+            isAllowedType &&
+            field.value &&
+            field.value.trim() !== ''
+          ) {
+            extractedMap[canonicalKey] = field.value.trim();
+          }
+        });
+
+        // Step 4: Merge extracted values into existing additional fields
+        const mergedAdditionalFields = addtionalFields.map(field => {
+          const key = (field.packcolumn || '').toLowerCase();
+          const canonicalKey = keywordToCanonical[key] || key;
+
+          const isTarget =
+            Object.keys(targetKeywordsMap).includes(canonicalKey);
+          const isAllowedType =
+            field.control_type === 'Character' ||
+            field.control_type === 'Numeric';
+          const isEmpty = !field.value || field.value.trim() === '';
+
+          if (
+            isTarget &&
+            isAllowedType &&
+            isEmpty &&
+            extractedMap[canonicalKey]
+          ) {
+            return {
+              ...field,
+              value: extractedMap[canonicalKey],
+            };
+          } else {
+            return field;
+          }
+        });
+
+        setAdditionalFields(mergedAdditionalFields);
 
         Object.entries(resultObject).forEach(([key, value]) => {
           if (modelRegex.test(key)) {
             setEquipModel(value);
             setModel(value);
           }
-
           if (serialNumberRegex.test(key)) {
             setEquipSeqNo(value);
             setSerial(value);

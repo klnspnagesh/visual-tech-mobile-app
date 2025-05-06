@@ -245,6 +245,14 @@ const WoList = ({item, params, navigation}) => {
     );
   }, [item?.attachments]);
 
+  const scheduledTime = Array.isArray(item?.Technician)
+    ? item?.Technician[0].scheduled_time
+    : item?.Technician?.scheduled_time || '';
+
+  const scheduledDate = Array.isArray(item?.Technician)
+    ? item?.Technician[0].scheduled
+    : item?.Technician?.scheduled || '';
+
   return (
     <View style={Workorderstyles.listPageMainView}>
       <TouchableHighlight
@@ -362,30 +370,35 @@ const WoList = ({item, params, navigation}) => {
               item?.Customer?.address?.city?.trim().length > 0 ||
               item?.Customer?.address?.state?.trim().length > 0 ||
               item?.Customer?.address?.zip?.trim().length > 0) && (
-                <View style={Workorderstyles.addressView}>
-                  <CustomText
-                    txtStyle={Workorderstyles.reqDate(fontSize)}
-                    text={`${item?.Customer?.address?.street_1
-                        ? `${item.Customer.address.street_1}, `
-                        : ''
-                      }${item?.Customer?.address?.city
-                        ? `${item.Customer.address.city}, `
-                        : ''
-                      }${item?.Customer?.address?.state
-                        ? `${item.Customer.address.state}, `
-                        : ''
-                      }${item?.Customer?.address?.zip
-                        ? `${item.Customer.address.zip}`
-                        : ''
-                      }`}
-                  />
-                </View>
-              )}
+              <View style={Workorderstyles.addressView}>
+                <CustomText
+                  txtStyle={Workorderstyles.reqDate(fontSize)}
+                  text={`${
+                    item?.Customer?.address?.street_1
+                      ? `${item.Customer.address.street_1}, `
+                      : ''
+                  }${
+                    item?.Customer?.address?.city
+                      ? `${item.Customer.address.city}, `
+                      : ''
+                  }${
+                    item?.Customer?.address?.state
+                      ? `${item.Customer.address.state}, `
+                      : ''
+                  }${
+                    item?.Customer?.address?.zip
+                      ? `${item.Customer.address.zip}`
+                      : ''
+                  }`}
+                />
+              </View>
+            )}
 
             <View style={Workorderstyles.statusMainView}>
-              {(item?.Technician[0]?.scheduled_time?.trim().length > 0 || item?.Technician[0]?.scheduled?.trim().length > 0) && (
+              {(scheduledTime?.trim().length > 0 ||
+                scheduledDate.trim().length > 0) && (
                 <View style={Workorderstyles.reqDate}>
-                  <View style={{ flexDirection: 'row' }}>
+                  <View style={{flexDirection: 'row'}}>
                     <CustomText
                       txtStyle={Workorderstyles.reqDate(fontSize)}
                       // text={moment
@@ -393,21 +406,20 @@ const WoList = ({item, params, navigation}) => {
                       //   .local()
                       //   .format('h:mm A')
                       //   .replace(':00', '')}
-                      text={moment(
-                        item?.Technician[0]?.scheduled_time,
-                        'HH:mm:ss',
-                      )
+                      text={moment(scheduledTime, 'HH:mm:ss')
                         .local()
                         .format('h:mm A')
                         .replace(':00', '')}
                     />
                     <View>
-                      <Text style={Workorderstyles.reqONDate(fontSize)}>on</Text>
+                      <Text style={Workorderstyles.reqONDate(fontSize)}>
+                        on
+                      </Text>
                     </View>
                     <CustomText
                       txtStyle={Workorderstyles.reqDate(fontSize)}
                       // text={convertUtcToLocalDate(item?.Technician[0]?.scheduled)}
-                      text={item?.Technician[0]?.scheduled}
+                      text={scheduledDate}
                     />
                   </View>
                 </View>
