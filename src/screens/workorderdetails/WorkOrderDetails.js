@@ -1361,6 +1361,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                             isCameraIconNotRequiard: true,
                             route: newRoute,
                             pageName: 'equipment',
+                            from_screen : 'workorder details',
                           },
                           navigation: navigation,
                         });

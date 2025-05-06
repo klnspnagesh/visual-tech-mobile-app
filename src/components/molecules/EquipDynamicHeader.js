@@ -233,15 +233,18 @@ const EquipDynamicHeader = ({
 
   const handleBackButton = () => {
     const params = route?.route?.params || route?.params;
-    const pageName = params?.pageName;
-  
+    let pageName = params?.pageName;
+
+    if (route?.from_screen === 'workorder details') {
+      pageName = 'workorder';
+    }
     if (!pageName) {
       navigation.goBack();
       return;
     }
-  
-    const nestedParams = route?.params?.route || {};
-    const custItem = route?.params?.custItem;
+    const nestedParams = route?.params?.route || route?.params || route || {};
+    const custItem = route?.params?.custItem || route?.params?.custNo || route?.custNo;
+
     switch (pageName) {
       case 'workorder':
         if (Object.keys(nestedParams).length > 0) {
@@ -287,14 +290,15 @@ const EquipDynamicHeader = ({
           to: EQUIPMENT,
           params: {
             woId: route?.params?.sono,
-            custId: route?.params?.custNo,
+            custId: route?.params?.custNo || route?.params?.custItem,
             sono: route?.params?.sono,
             interfacenumber: route?.params?.interfacenumber,
-            jobStatus: route?.params?.status,
-            custNo: route?.params?.custNo,
+            jobStatus: route?.params?.status || route?.params?.jobStatus,
+            custNo: route?.params?.custNo || route?.params?.custItem,
             customerName: route?.params?.custName,
             equipmentId: '',
             pageName: 'equipment',
+            from_screen: route?.params?.from_screen,
           },
           navigation: navigation,
         });

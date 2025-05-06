@@ -1286,6 +1286,10 @@ const WorkFlowSteps = ({
       item?.numeric_type === 'General Fields' &&
       item?.numeric_unit === 'Phone number input'
     ) {
+      if (input.length > 12) {
+        input = input.slice(0, 12);
+        item.content_note = input;
+      }
       const phoneRegex =
         /^(?:\+\d{1,2}\s?)?(?:\d{1,3}[-\s]?)?(?:\(\d{3}\)|\d{3})[-\s]?\d{3}[-\s]?\d{4}$/;
 
@@ -4771,7 +4775,7 @@ const renderWorkFlowAttachments = () => {
                             : 'Enter value'
                         }
                         placeholderTextColor="#CCCCCC"
-                        onBlur={() => debouncedAddInputFunction(item, text, '')}
+                        onBlur={() => debouncedAddInputFunction(item, item?.content_note, '')}
                         numberOfLines={1} // Ensures that text doesn't wrap
                         textAlign="left" // Align text to the left
                         maxLength={
