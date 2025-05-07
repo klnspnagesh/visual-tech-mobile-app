@@ -103,6 +103,20 @@ const CustDynamicHeader = ({route, navigation, title}) => {
           <View style={styles.backButtonView}>
             <TouchableOpacity
               onPress={() => {
+                if(route?.from_screen === Strings.WORKORDERLIST || route?.params?.from_screen === Strings.WORKORDERLIST){
+                  navigation.navigate('BottomtabsNavigation', {
+                    screen: 'work order',
+                    params: {},
+                    navigation: navigation,
+                  });
+                }else if(route?.from_screen === Strings.FILEROOM || route?.params?.from_screen === Strings.FILEROOM){
+                  navigation.navigate('BottomtabsNavigation', {
+                    screen: Strings.MEDIACENTER,
+                    params: {},
+                    navigation: navigation,
+                  });
+                }
+                else{
                   SubNavigation({
                     to: TOP_TABS_NAVIGATION,
                     screen: Strings.DETAILS,
@@ -117,6 +131,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
                     },
                     navigation: navigation,
                   });
+                }
               }}>
               <Image
                 source={require(BackArrow)}

@@ -282,6 +282,7 @@ const EquipDynamicHeader = ({
           interfacenumber: params?.route?.interfacenumber || nestedParams?.interfacenumber,
           custName: params?.route?.custName || nestedParams?.customerName,
           pageName: 'Customer',
+          from_screen: route?.params?.from_screen,
         });
         break;
 

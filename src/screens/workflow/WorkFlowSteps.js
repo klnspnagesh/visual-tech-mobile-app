@@ -126,6 +126,7 @@ import CustomCalendarModal from './WorkFlowModals/CustomCalendarModal';
 import RemoveYesNoWorkFlows from './WorkFlowModals/RemoveYesNoWorkFlows';
 import {deleteWorkorderWorkflowBasedOnId} from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import {CommunicationStatusModalStyle} from '../communication/modals/CommunicationStatusModal/CommunicationStatusModalStyle';
+import ShowMessageModal from './WorkFlowModals/ShowMessageModal';
 
 let debounceTimer;
 
@@ -280,9 +281,12 @@ const WorkFlowSteps = ({
   const [attachmentItem, setAttachmentItem] = React.useState({});
   const [showwoListModal, setShowWoListModal] = React.useState(false);
   const [activeAttachment, setActiveAttachment] = React.useState('');
+  const [showMessage, setShowMessage] = React.useState('');
+  const [messageModalVisible, setMessageModalVisible] = React.useState(false);
 
   const [calendarModalVisible, setCalendarModalVisible] = useState(false);
   const maxInputRef = React.useRef(null);
+  const minInputRef = React.useRef(null);
   NetInfo.fetch().then(state => {
     if (state.isConnected === false) {
       setinternetConnection(state.isConnected);
@@ -1333,15 +1337,22 @@ const WorkFlowSteps = ({
       item?.numeric_type === 'General Fields' &&
       item?.numeric_unit === 'Max/Min input'
     ) {
-      if (extra === 'min' && input.trim()?.length > 0) {
+      const parts = (item?.content_note || '').split('-');
+      const min = parseFloat(parts[0]);
+      const max = parseFloat(parts[1]);
+
+      if (extra === 'min' && parts[1]?.trim()?.length <= 0) {
         maxInputRef.current?.focus();
       }
-      const parts = (item?.content_note || '').split('-');
+      if(extra === 'max' && parts[0]?.trim()?.length <= 0){
+        minInputRef.current?.focus();
+      }
+
       if (parts[0]?.trim()?.length > 0 && parts[1]?.trim()?.length > 0) {
-        const min = parseFloat(parts[0]);
-        const max = parseFloat(parts[1]);
+
         if (max < min) {
-          Alert.alert('Max value is greater than Min Value');
+          setShowMessage('Max value must be greater than min value.');
+          setMessageModalVisible(true);
           return;
         }
       }
@@ -1408,33 +1419,50 @@ const WorkFlowSteps = ({
       })();
 
       // ✅ Step validation logic
-      const shouldValidate =
-        inputitem?.numeric_unit !== 'Max/Min input' ||
-        (inputitem?.numeric_type === 'General Fields' &&
-          inputitem?.numeric_unit === 'Max/Min input' &&
-          (() => {
-            const parts = (inputitem?.content_note || '').split('-');
-            return parts[0]?.trim()?.length > 0 && parts[1]?.trim()?.length > 0;
-          })());
-      if (shouldValidate) {
+
         const uuidNo = await generateUuidGlobal();
 
-        let isValid = true;
-
-        if (item?.numeric_unit === 'Phone number input') {
-          isValid = testMobileNumber(inputitem?.content_note);
-        } else if (item?.numeric_unit === 'Email input') {
-          isValid = testEmail(inputitem?.content_note);
-        }
 
         // const stepComplete = NonRequiredStepRules(item) ? 1 : 0;
 
-        const stepComplete =
-          (item?.numeric_unit === 'Phone number input' || item?.numeric_unit === 'Email input') && item?.content_note?.trim()?.length > 0
-            ? isValid
-              ? NonRequiredStepRules(item) ? 1 : 0
-              : 0
-            : NonRequiredStepRules(item) ? 1 : 0;
+        let stepComplete;
+
+        if (
+          item?.numeric_type === 'General Fields' &&
+          item?.numeric_unit === 'Max/Min input'
+        ) {
+          const parts = (item?.content_note || '').split('-');
+          const hasBothParts =
+            parts[0]?.trim()?.length > 0 && parts[1]?.trim()?.length > 0;
+
+          stepComplete = hasBothParts ? (NonRequiredStepRules(item) ? 1 : 0) : 0;
+        }
+        else if (
+          item?.numeric_unit === 'Phone number input' ||
+          item?.numeric_unit === 'Email input'
+        ) {
+          let isValid = true;
+
+          if (item?.numeric_unit === 'Phone number input') {
+            isValid = testMobileNumber(inputitem?.content_note);
+          } else if (item?.numeric_unit === 'Email input') {
+            isValid = testEmail(inputitem?.content_note);
+          }
+
+          stepComplete =
+            item?.content_note?.trim()?.length > 0
+              ? isValid
+                ? NonRequiredStepRules(item)
+                  ? 1
+                  : 0
+                : 0
+              : NonRequiredStepRules(item)
+                ? 1
+                : 0;
+        }
+        else {
+          stepComplete = NonRequiredStepRules(item) ? 1 : 0;
+        }
 
 
         await updateStepComplete(
@@ -1450,7 +1478,6 @@ const WorkFlowSteps = ({
         const trimmedContent = inputitem?.content_note?.trim() ?? '';
         const result = areAllCompeted(it); // Optionally throttle this call
         updateSoftCheck(result);
-      }
     } catch (error) {}
   };
 
@@ -4679,6 +4706,7 @@ const renderWorkFlowAttachments = () => {
                         style={{flexDirection: 'row', alignItems: 'center'}}>
                         <Text style={{marginRight: 2}}>Min:</Text>
                         <TextInput
+                        ref={minInputRef}
                           style={WorkFlowStyles.maxtxtInptStyle(true)}
                           placeholder="Enter Min Value"
                           placeholderTextColor="#CCCCCC"
@@ -4687,7 +4715,7 @@ const renderWorkFlowAttachments = () => {
                             handleTextChange(text, item, 'min')
                           }
                           onBlur={() =>
-                            debouncedAddInputFunction(item, text, 'min')
+                            debouncedAddInputFunction(item, item?.content_note, 'min')
                           }
                           value={(item?.content_note || '').split('-')[0] || ''}
                           maxLength={50}
@@ -4702,13 +4730,6 @@ const renderWorkFlowAttachments = () => {
                           ref={maxInputRef}
                           style={[
                             WorkFlowStyles.maxtxtInptStyle(true),
-                            {
-                              opacity:
-                                (item?.content_note || '').split('-')[0]?.trim()
-                                  ?.length > 0
-                                  ? 1
-                                  : 0.5,
-                            },
                           ]}
                           placeholder="Enter Max Value"
                           placeholderTextColor="#CCCCCC"
@@ -4717,13 +4738,9 @@ const renderWorkFlowAttachments = () => {
                             handleTextChange(text, item, 'max')
                           }
                           onBlur={() =>
-                            debouncedAddInputFunction(item, text, 'max')
+                            debouncedAddInputFunction(item, item?.content_note, 'max')
                           }
                           value={(item?.content_note || '').split('-')[1] || ''}
-                          editable={
-                            (item?.content_note || '').split('-')[0]?.trim()
-                              ?.length > 0
-                          }
                           maxLength={50}
                           numberOfLines={1}
                           textAlign="left"
@@ -7152,6 +7169,14 @@ const renderWorkFlowAttachments = () => {
         numericUnit={item?.numeric_unit}
         numericType={item?.numeric_type}
         content={item?.content_note}
+      />
+      <ShowMessageModal
+        handleMessageModal={() =>{
+          setMessageModalVisible(false);
+          setShowMessage('');
+        }}
+        messageModalVisible={messageModalVisible}
+        showMessage={showMessage}
       />
     </View>
   );
