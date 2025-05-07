@@ -437,12 +437,12 @@ export const getwoAttachmentDetails = async work_order_id => {
   });
 };
 
-function formatDate(date) {
-  const month = String(date.getUTCMonth() + 1).padStart(2, '0');
-  const day = String(date.getUTCDate()).padStart(2, '0');
-  const year = date.getUTCFullYear();
-  return `${year}-${month}-${day}`;
-}
+// function formatDate(date) {
+//   const month = String(date.getUTCMonth() + 1).padStart(2, '0');
+//   const day = String(date.getUTCDate()).padStart(2, '0');
+//   const year = date.getUTCFullYear();
+//   return `${year}-${month}-${day}`;
+// }
 
 export async function fetchWoListBasedOnTech(techcode, sponsor) {
   try {

@@ -670,7 +670,7 @@ const WorkOrderDetails = ({route, navigation}) => {
       getEnablevalues();
       checkAndUpdateData();
       checkMemoryBoard();
-      getWorkOrdersDetails();
+      // getWorkOrdersDetails();
     }, [getWorkOrdersDetails, checkAndUpdateData]),
   );
 
@@ -1365,7 +1365,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                             isCameraIconNotRequiard: true,
                             route: newRoute,
                             pageName: 'equipment',
-                            from_screen : 'workorder details',
+                            from_screen: 'workorder details',
                           },
                           navigation: navigation,
                         });
