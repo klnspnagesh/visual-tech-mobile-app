@@ -20,13 +20,15 @@ import {generateUuidGlobal, Uuid} from '../../services/Uuid';
 import db from '../../sqlDatabase/SqliteMainDb';
 import useIsConnected from '../../components/atoms/useIsConnected';
 import {storeLocalDeviceAttachments} from '../../services/LocalDeviceStorage';
-import {PostAttachMediaAsync, UpdateWorkorderstep} from '../../services/WorkFlowService';
+import {
+  PostAttachMediaAsync,
+  UpdateWorkorderstep,
+} from '../../services/WorkFlowService';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
-import { createWorkflowEquipFun } from './workflows/workflowEquipUtils';
+import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
+import {createWorkflowEquipFun} from './workflows/workflowEquipUtils';
 
 const CreateEquipment = ({route, navigation}) => {
-
   const [equipObj, setEquipObj] = React.useState({});
   const [highlightedFields, setHighlightedFields] = React.useState([]);
   const [isVisible, setVisible] = React.useState(false);
@@ -98,8 +100,6 @@ const CreateEquipment = ({route, navigation}) => {
     getId();
   }, [route]);
 
-
-
   const getClientID = async equipmentData => {
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
@@ -154,7 +154,6 @@ const CreateEquipment = ({route, navigation}) => {
   const createEquipFun = React.useCallback(
     async (inpObj, user, sono, work_order_workflow_id) => {
       const isValidationPassed = validateNotNull(inpObj, equipRequiredFields);
-
       if (!isValidationPassed) {
         setSpinnerSave(false);
         return;
@@ -170,8 +169,15 @@ const CreateEquipment = ({route, navigation}) => {
       if (resOfAddEquip.success) {
         const item = resOfAddEquip?.data;
         //add code
-       await createWorkflowEquipFun(setworkflows,setWorkOrderList, work_order_workflow_id, item, sono, internetConnection)
-        
+        await createWorkflowEquipFun(
+          setworkflows,
+          setWorkOrderList,
+          work_order_workflow_id,
+          item,
+          sono,
+          internetConnection,
+        );
+
         const EquipmentImage = await getUserFromStorageAsync(
           Strings.EQUIPMENTIMAGE,
         );

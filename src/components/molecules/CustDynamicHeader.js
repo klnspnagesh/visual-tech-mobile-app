@@ -160,13 +160,12 @@ const CustDynamicHeader = ({route, navigation, title}) => {
                           />
                         </TouchableOpacity>
                       ) : title === 'Library' ? (
-                        <TouchableOpacity onPress={() => getActionOnHeader()}>
-                          <Icon
-                            name={IconNames.Add}
-                            size={increaseIconSize(IconSizes.SMALL, iconSize)}
-                            style={{color: Colors.black}}
-                          />
-                        </TouchableOpacity>
+                            <TouchableOpacity onPress={() => getActionOnHeader()}>
+                              <Image
+                                source={require('../../assets/Images/Addimg.png')}
+                                style={styles.customerPlusIcon}
+                              />
+                            </TouchableOpacity>
                       ) : title === Strings.TITLECUSTEQUIPMENTS ? (
                               <TouchableOpacity
                                 onPress={() => {
@@ -193,13 +192,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
                                 }}>
                                 <Image
                                   source={require('../../assets/Images/Addimg.png')}
-                                  style={{
-                                    width: 15,
-                                    height: 19,
-                                    padding: 9,
-                                    // marginBottom: 7,
-                                    resizeMode: 'contain',
-                                  }}
+                                  style={styles.customerPlusIcon}
                                 />
                               </TouchableOpacity>
                       ) : (
@@ -321,4 +314,11 @@ const styles = StyleSheet.create({
     height: 40,
     width: 40,
   }),
+  customerPlusIcon: {
+    width: 15,
+    height: 19,
+    padding: 9,
+    // marginBottom: 7,
+    resizeMode: 'contain',
+  },
 });

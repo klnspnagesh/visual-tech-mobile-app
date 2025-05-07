@@ -789,66 +789,98 @@ export const WorkFlowlineAdd = async inpObj => {
 
 export const insertWorkflowData = (dataArray, steps) => {
   return new Promise((resolve, reject) => {
-    let updatedWorkflows = []; // Initialize the updatedWorkflows array
-    db.transaction(tx => {
-      // Directly map dataArray and execute SQL inside the map
-      const promises = dataArray?.map(data => {
-        return new Promise((resolve, reject) => {
-          tx.executeSql(
-            'INSERT INTO work_order_workflow(workflow_id, work_order_workflow_id, work_order_id, sponsor_id, label_workflow, note, created_by, created_date, exchangeId, line_number) VALUES (?,?,?,?,?,?,?,?,?,?)',
-            [
-              data?.WoWorkflow?.workflow_id,
-              data?.WoWorkflow?.work_order_workflow_id,
-              data?.WoWorkflow?.work_order_id,
-              data?.WoWorkflow?.sponsor_id,
-              data?.WoWorkflow?.label_workflow,
-              data?.WoWorkflow?.note || null,
-              data?.WoWorkflow?.created_by,
-              data?.WoWorkflow?.created_date,
-              true,
-              data?.WoWorkflow?.line_number,
-            ],
-            (tx, result) => {
-              if (result.rowsAffected > 0) {
-                insertWorkOrderStepData(data?.Steps)
-                  .then(async () => {
-                    const addedWorkflow = await woFlowResponse(
-                      data?.WoWorkflow?.work_order_id,
-                      data?.WoWorkflow?.work_order_workflow_id,
-                    );
+    try {
+      let updatedWorkflows = [];
 
-                    // If addedWorkflow has data, push it to updatedWorkflows
-                    if (addedWorkflow?.length > 0) {
-                      updatedWorkflows.push(addedWorkflow[0]);
+      db.transaction(tx => {
+        try {
+          const promises = dataArray?.map(data => {
+            return new Promise((resolve, reject) => {
+              try {
+                tx.executeSql(
+                  'INSERT INTO work_order_workflow(workflow_id, work_order_workflow_id, work_order_id, sponsor_id, label_workflow, note, created_by, created_date, exchangeId, line_number) VALUES (?,?,?,?,?,?,?,?,?,?)',
+                  [
+                    data?.WoWorkflow?.workflow_id
+                      ? data?.WoWorkflow?.workflow_id
+                      : data?.workflow_id,
+                    data?.WoWorkflow?.work_order_workflow_id
+                      ? data?.WoWorkflow?.work_order_workflow_id
+                      : data?.work_order_workflow_id,
+                    data?.WoWorkflow?.work_order_id
+                      ? data?.WoWorkflow?.work_order_id
+                      : data?.work_order_id,
+                    data?.WoWorkflow?.sponsor_id
+                      ? data?.WoWorkflow?.sponsor_id
+                      : data?.sponsor_id,
+                    data?.WoWorkflow?.label_workflow
+                      ? data?.WoWorkflow?.label_workflow
+                      : data?.label_workflow,
+                    data?.WoWorkflow?.note
+                      ? data?.WoWorkflow?.note
+                      : data?.note,
+                    data?.WoWorkflow?.created_by
+                      ? data?.WoWorkflow?.created_by
+                      : data?.created_by,
+                    data?.WoWorkflow?.created_date
+                      ? data?.WoWorkflow?.created_date
+                      : data?.created_date,
+                    true,
+                    data?.WoWorkflow?.line_number
+                      ? data?.WoWorkflow?.line_number
+                      : data?.line_number,
+                  ],
+                  (tx, result) => {
+                    if (result.rowsAffected > 0) {
+                      insertWorkOrderStepData(data?.Steps)
+                        .then(async () => {
+                          const addedWorkflow = await woFlowResponse(
+                            data?.WoWorkflow?.work_order_id
+                              ? data?.WoWorkflow?.work_order_id
+                              : data?.work_order_id,
+                            data?.WoWorkflow?.work_order_workflow_id
+                              ? data?.WoWorkflow?.work_order_workflow_id
+                              : data?.work_order_workflow_id,
+                          );
+
+                          if (addedWorkflow?.length > 0) {
+                            updatedWorkflows.push(addedWorkflow[0]);
+                          }
+                          resolve('Workflow inserted successfully');
+                        })
+                        .catch(error => {
+                          reject(error);
+                        });
+                    } else {
+                      reject('No rows were affected by the insert operation.');
                     }
-                    resolve('Workflow inserted successfully');
-                  })
-                  .catch(error => {
+                  },
+                  (tx, error) => {
                     reject(error);
-                  });
-              } else {
-                reject('No rows were affected by the insert operation.');
+                  },
+                );
+              } catch (innerErr) {
+                reject(innerErr);
               }
-            },
-            (tx, error) => {
-              reject(error);
-            },
-          );
-        });
-      });
-
-      // Wait for all insert operations to complete
-      Promise.all(promises)
-        .then(() => {
-          resolve({
-            message: 'All data inserted successfully!',
-            updatedWorkflows,
+            });
           });
-        })
-        .catch(err => {
-          reject(err);
-        });
-    });
+
+          Promise.all(promises)
+            .then(() => {
+              resolve({
+                message: 'All data inserted successfully!',
+                updatedWorkflows,
+              });
+            })
+            .catch(err => {
+              reject(err);
+            });
+        } catch (txErr) {
+          reject(txErr);
+        }
+      });
+    } catch (outerErr) {
+      reject(outerErr);
+    }
   });
 };
 

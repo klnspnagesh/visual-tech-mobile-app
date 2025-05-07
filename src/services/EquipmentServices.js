@@ -126,6 +126,7 @@ export const addEquipmentFun = async (
           } else {
             // TODO : Ideally we should Update Transactions table for failure case also with error msg
           }
+
           return resJson;
         })
         .catch(_err => {});
@@ -285,7 +286,6 @@ export const equipmentDelete = async (eqid, woid) => {
 };
 
 export const updateWoWfEquipment = async (sono, woWfId, equipment_id) => {
-
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const res = await RNFetchBlob.config({
@@ -310,8 +310,12 @@ export const updateWoWfEquipment = async (sono, woWfId, equipment_id) => {
   } catch (error) {}
 };
 
-export const handleBulkEquipmentSaveDelete = async (action,uuidNo,woId,eqipIds) => {
-
+export const handleBulkEquipmentSaveDelete = async (
+  action,
+  uuidNo,
+  woId,
+  eqipIds,
+) => {
   try {
     const deviceToken = await DeviceInfo.getUniqueId();
     const obj = {
@@ -348,6 +352,5 @@ export const handleBulkEquipmentSaveDelete = async (action,uuidNo,woId,eqipIds) 
         })
         .catch(_err => {});
     }
-
   } catch (error) {}
 };

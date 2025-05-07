@@ -177,6 +177,7 @@ const DynamicHeader = ({
                     editable: false,
                     sono: route?.sono,
                     pageName: route?.pageName,
+                    from_screen: route?.from_screen,
                     interfacenumber: route?.interfacenumber,
                     customerDesc: route?.customerDesc,
                     jobStatus: route?.jobStatus,

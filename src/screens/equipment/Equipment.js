@@ -331,7 +331,9 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
                         woId={woId}
                         uId={uId}
                         route={route}
-                        pageName={pageName}
+                        pageName={pageName || route?.params?.pageName}
+                        from_screen={route?.params?.from_screen}
+                        interfacenumber={route?.params?.interfacenumber || route?.params?.route?.params?.interfacenumber}
                         mBoardProps={{
                           sono: WoData?.WorkOrderDetails?.id,
                           interfacenumber:
@@ -372,7 +374,8 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
                         woId={woId}
                         uId={uId}
                         route={route}
-                        pageName={pageName}
+                        pageName={pageName || route?.params?.pageName}
+                        from_screen={route?.params?.from_screen}
                         mBoardProps={{
                           sono: WoData?.WorkOrderDetails?.id,
                           interfacenumber:

@@ -139,12 +139,17 @@ const CustomCalendarModal = ({
         default:
           break;
       }
+    }else{
+      setYear(currentYear.toString());
+      setDay(currentDayOfWeek);
+      setMonth(currentMonth);
+      setAllDays(currentDayOfMonth);
     }
   };
   
   useEffect(() => {
     initializeValuesFromContent(content, numericUnit);
-  }, [content, numericUnit]);
+  }, [visible, content, numericUnit]);
 
   return (
     <Modal animationType="slide" transparent visible={visible}>
