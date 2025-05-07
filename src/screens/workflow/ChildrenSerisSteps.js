@@ -48,6 +48,7 @@ import {
   WINDOWHEIGHT,
   ADDEQUIPMENT,
   inputErrors,
+  PDFCOMVIEW,
 } from '../../utils/constants';
 import {OriginalandCompressedModal} from '../workorder/modals/wolistimagemodal/OriginalandCompressedModal';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
@@ -1391,11 +1392,9 @@ const ChildrenSerisSteps = ({
     return base64Data;
   }
   const HandleUpdateFields = (textObj, textName, field_values) => {
-    if (!textObj || !field_values) return;
-
     const isValidField =
-      textObj?.constructor?.name === 't' ||
-      textObj?.constructor?.name === 'PDFTextField';
+      textObj?.constructor?.name === 'PDFTextField' ||
+      textObj?.constructor?.name === 't';
 
     if (!isValidField) return;
 
@@ -1403,105 +1402,171 @@ const ChildrenSerisSteps = ({
       ?.find(item => item?.uuid === textName)
       ?.value?.toString();
 
-    if (updatedText) {
-      textObj.setText(updatedText);
-    }
+    textObj.setText(updatedText); // Update the text field value
+
+    // Ensure the text field remains editable
+    textObj.enableEditing();
   };
 
-  const HandleUpdateCheckBox = useCallback((exObj, exName, data) => {
-    if (!exObj || !data) return;
+  const HandleUpdateCheckBox = useCallback(
+    (checkBoxObj, checkBoxName, field_values) => {
+      if (!checkBoxObj || !field_values) return;
 
-    const isValidCheckBox =
-      exObj.constructor?.name === 'PDFCheckBox' ||
-      exObj.constructor?.name === 't';
+      const isValidCheckBox =
+        checkBoxObj.constructor?.name === 'PDFCheckBox' ||
+        checkBoxObj.constructor?.name === 't';
 
-    if (!isValidCheckBox) return;
+      if (!isValidCheckBox) return;
 
-    const matchedItem = data?.find(item => item?.uuid === exName);
+      const matchedItem = field_values?.find(
+        item => item?.uuid === checkBoxName,
+      );
 
-    if (matchedItem?.value === 'Checked') {
-      exObj.check();
-    }
-  }, []);
+      if (matchedItem?.value === 'Checked') {
+        checkBoxObj.check(); // Check the checkbox
+      } else {
+        checkBoxObj.uncheck(); // Uncheck if not checked
+      }
 
-  const onFormSubmit = async (stepId, woworkflowId, workFlowId) => {
+      // Ensure the checkbox remains editable
+      checkBoxObj.enableEditing();
+    },
+    [],
+  );
+  const Handledropdown = useCallback(
+    (checkBoxObj, checkBoxName, field_values) => {
+      if (!checkBoxObj || !field_values) return;
+
+      const isValidCheckBox =
+        checkBoxObj.constructor?.name === 'PDFDropdown' ||
+        checkBoxObj.constructor?.name === 't';
+
+      if (!isValidCheckBox) return;
+
+      const matchedItem = field_values?.find(
+        item => item?.uuid === checkBoxName,
+      );
+
+      checkBoxObj.select(matchedItem.value);
+    },
+    [],
+  );
+
+  const onFormSubmit = (
+    stepId,
+    woworkflowId,
+    workFlowId,
+    wostepid,
+    selectedstep,
+  ) => {
     setLoading(true);
 
-    try {
-      const response = await getPdfmapping_fields(
-        sono,
-        stepId,
-        woworkflowId,
-        workFlowId,
-      );
+    setTimeout(async () => {
+      try {
+        const response = await getPdfmapping_fields(
+          sono,
+          stepId,
+          woworkflowId,
+          workFlowId,
+        );
 
-      if (!response?.success || !response?.data?.length) {
-        return;
-      }
+        if (!response?.success || !response?.data?.length) {
+          return;
+        }
 
-      const folderName = 'ninepack';
-      const fileName = 'original_' + response.data[0].name;
+        const folderName = 'ninepack';
+        const item = response.data[0];
+        const externalDir = RNFS.ExternalDirectoryPath;
+        const folderPath = `${externalDir}/${folderName}`;
 
-      const externalDir = RNFS.ExternalDirectoryPath;
-      const folderPath = `${externalDir}/${folderName}`;
-      const filePath = `${folderPath}/${fileName}`;
+        const originalFileName = 'original_' + item.name;
+        const originalFilePath = `${folderPath}/${originalFileName}`;
 
-      // Check if the file exists
-      const fileExists = await RNFS.exists(filePath);
-      if (!fileExists) {
-        return;
-      }
+        // const newFileName = 'original_' + `${wostepid}_${item.name}`;
 
-      // Load the existing PDF from file system
-      const existingPdfDoc = await PDFDocument.load(
-        await RNFS.readFile(filePath, 'base64'),
-      );
-      const form = existingPdfDoc.getForm();
+        const newFileName = 'original_' + `${wostepid}_${item.name}`;
+        const newFilePath = `${folderPath}/${newFileName}`;
 
-      // Loop through the fields and update them with the new values
-      for (const item of response.data) {
-        form.getFields().forEach(field => {
-          const fieldName = field.getName();
-          const fieldType = field.constructor.name;
+        const originalExists = await RNFS.exists(originalFilePath);
+        if (!originalExists) {
+          console.warn(`Original file does not exist: ${originalFilePath}`);
+          return;
+        }
+        const newFileExists = await RNFS.exists(newFilePath);
+        if (!newFileExists) {
+          // await RNFS.unlink(newFilePath); // Remove the existing file
+          const originalBase64 = await RNFS.readFile(
+            originalFilePath,
+            'base64',
+          );
+          await RNFS.writeFile(newFilePath, originalBase64, 'base64');
+        }
+        const existingPdfDoc = await PDFDocument.load(
+          await RNFS.readFile(newFilePath, 'base64'),
+        );
+        const form = existingPdfDoc.getForm();
 
-          try {
-            if (fieldType === 'PDFTextField') {
-              HandleUpdateFields(
-                form.getTextField(fieldName),
-                fieldName,
-                item?.field_values,
-              );
-            } else if (fieldType === 'PDFCheckBox') {
-              HandleUpdateCheckBox(
-                form.getCheckBox(fieldName),
-                fieldName,
-                item?.field_values,
-              );
+        for (const item of response.data) {
+          form.getFields().forEach(field => {
+            const fieldName = field.getName();
+            const fieldType = field.constructor.name;
+
+            try {
+              if (fieldType === 'PDFTextField') {
+                HandleUpdateFields(
+                  form.getTextField(fieldName),
+                  fieldName,
+                  item?.field_values,
+                );
+              } else if (fieldType === 'PDFCheckBox') {
+                HandleUpdateCheckBox(
+                  form.getCheckBox(fieldName),
+                  fieldName,
+                  item?.field_values,
+                );
+              } else if (fieldType === 'PDFDropdown') {
+                Handledropdown(
+                  form.getDropdown(fieldName),
+                  fieldName,
+                  item?.field_values,
+                );
+              }
+
+              const acroField = field.getAcroField();
+              acroField.setFlag('ReadOnly', false);
+            } catch (error) {
+              // Handle field errors if needed
             }
-            const acroField = field.getAcroField();
-            acroField.setFlag('ReadOnly', false); // Make sure it's editable
-          } catch (error) {}
+          });
+        }
+
+        const updatedPdfBytes = await existingPdfDoc.save({
+          useObjectStreams: false,
+          defaultUpdateAppearances: true,
         });
+
+        const updatedPdfBase64 =
+          Buffer.from(updatedPdfBytes).toString('base64');
+        await RNFetchBlob.fs.writeFile(newFilePath, updatedPdfBase64, 'base64');
+
+        SubNavigation({
+          to: PDFCOMVIEW,
+          navigation: navigation,
+          params: {
+            filePath: newFilePath,
+            workorder: sono,
+            workflow_step_id: stepId,
+            workorder_workflow: woworkflowId,
+            workflow_id: workFlowId,
+            item: selectedstep,
+          },
+        });
+      } catch (error) {
+        console.error('Error in onFormSubmit:', error);
+      } finally {
+        setLoading(false);
       }
-
-      // Save the modified PDF
-      const updatedPdfBytes = await existingPdfDoc.save({
-        useObjectStreams: false,
-        defaultUpdateAppearances: true,
-      });
-
-      // Convert the updated PDF bytes to base64
-      const updatedPdfBase64 = Buffer.from(updatedPdfBytes).toString('base64');
-
-      // Save the updated PDF back to the same path
-      await RNFetchBlob.fs.writeFile(filePath, updatedPdfBase64, 'base64');
-
-      // Open the updated PDF with the "Open with" dialog
-      await FileViewer.open(filePath);
-    } catch (error) {
-    } finally {
-      setLoading(false);
-    }
+    }, 500);
   };
 
   async function getPdfmapping_fields(
@@ -1573,9 +1638,9 @@ const ChildrenSerisSteps = ({
               [techCode ? techCode : 0],
               (_, result) => {
                 if (result.rows.length > 0) {
-                  resolve(result.rows.item(0));
+                  resolve(result.rows.item(0)); // Contact found
                 } else {
-                  resolve(null);
+                  resolve(null); // No contact found, resolve with null instead of rejecting
                 }
               },
               (_, err) => reject(err),
@@ -1589,9 +1654,9 @@ const ChildrenSerisSteps = ({
               [sponsor_id ? sponsor_id : 0],
               (_, result) => {
                 if (result.rows.length > 0) {
-                  resolve(result.rows.item(0));
+                  resolve(result.rows.item(0)); // Contact found
                 } else {
-                  resolve(null);
+                  resolve(null); // No contact found, resolve with null instead of rejecting
                 }
               },
               (_, err) => reject(err),
@@ -1609,9 +1674,9 @@ const ChildrenSerisSteps = ({
               [workOrder.customer_id ? workOrder.customer_id : 0],
               (_, result) => {
                 if (result.rows.length > 0) {
-                  resolve(result.rows.item(0));
+                  resolve(result.rows.item(0)); // Contact found
                 } else {
-                  resolve(null);
+                  resolve(null); // No contact found, resolve with null instead of rejecting
                 }
               },
               error => reject(error),
@@ -1636,7 +1701,6 @@ const ChildrenSerisSteps = ({
         }),
       ]);
 
-      // Fetch choices and notes data in parallel
       const [choicesRes, noteSummary] = await Promise.all([
         new Promise((resolve, reject) => {
           db.transaction(tx => {
@@ -1671,10 +1735,31 @@ const ChildrenSerisSteps = ({
           });
         }),
       ]);
+      const equipmentData = await new Promise((resolve, reject) => {
+        db.transaction(tx => {
+          tx.executeSql(
+            `SELECT e.*
+             FROM work_order_workflow wow
+             INNER JOIN equipment e ON wow.equipment_id = e.equipment_id
+             WHERE wow.work_order_workflow_id = ? 
+             LIMIT 1`,
+            [workorder_workflow_id],
+            (_, result) => {
+              if (result.rows.length > 0) {
+                resolve(result.rows.item(0));
+              } else {
+                resolve(null);
+              }
+            },
+            error => reject(error),
+          );
+        });
+      });
 
       let stepp = workflowSteps.find(item => item.workflow_step_id === step);
       let master_form = stepp['master_form'];
       let masterformArr = JSON.parse(master_form);
+
       const mappingsFields = [];
       for (let master_form_id of masterformArr) {
         const mappings = await new Promise((resolve, reject) => {
@@ -1723,7 +1808,6 @@ const ChildrenSerisSteps = ({
             reason: 'pdf_mapping_fields must be an array.',
           };
         }
-
         for (const field of pdfMappingFields) {
           let fieldValue = '';
           const fieldName = field?.name || field;
@@ -1744,64 +1828,101 @@ const ChildrenSerisSteps = ({
             case 'sponsor':
               fieldValue = sponsorData?.[field.field_name] ?? null;
               break;
+            case 'equipment':
+              fieldValue = equipmentData?.[field.field_name] ?? null;
+              break;
             case 'workflow':
-              let masterFieldName =
-                field.step_type_field !== 'Input Value'
-                  ? field.name.replace(/_[^_]*$/, '')
-                  : field.name;
+              let masterFieldName = '';
+              // if (
+              //   ['Yes', 'No', 'Selections Only'].includes(field.step_type_field)
+              // )
+              // {
+              //   masterFieldName = field.field_name;
+              // } else {
+              //   masterFieldName = field.name;
+              // }
+              masterFieldName = field.name;
+              const matchedStep = workflowSteps.find(step => {
+                let masterformArr = [];
+                try {
+                  if (typeof step.master_form_field === 'string') {
+                    masterformArr = JSON.parse(step.master_form_field);
+                  } else if (Array.isArray(step.master_form_field)) {
+                    masterformArr = JSON.parse(step.master_form_field);
+                  } else if (
+                    typeof step.master_form_field === 'object' &&
+                    step.master_form_field !== null
+                  ) {
+                    // Already an object but not in an array
+                    masterformArr = [step.master_form_field];
+                  }
+                } catch (e) {}
+                return (
+                  Array.isArray(masterformArr) &&
+                  masterformArr.some(f => f.field_name === masterFieldName)
+                );
+              });
 
-              const matchedStep = workflowSteps.find(
-                step => step.master_form_field === masterFieldName,
-              );
               const stepId = matchedStep ? matchedStep.workflow_step_id : null;
-
               const woStep = workOrderWorkflowStep.find(
                 step => step.workflow_step_id === stepId,
               );
-              if (
-                field.step_type_field === 'Input Value' &&
-                woStep?.content_note
-              ) {
-                fieldValue = woStep.content_note;
-              } else if (field.step_type_field === 'Comment') {
-                let note;
-                if (woStep) {
-                  note = noteSummary?.find(
-                    note =>
-                      String(note.reference_id) ===
-                      String(woStep?.work_order_workflow_step_id),
-                  );
-                }
-                fieldValue = note?.note;
-              } else if (
-                ['Yes', 'No', 'Selections Only'].includes(field.step_type_field)
-              ) {
-                let choices;
-                if (['Yes', 'No'].includes(field?.step_type_field)) {
+              if (matchedStep) {
+                if (
+                  field.step_type_field === 'Input Value' &&
+                  woStep?.content_note
+                ) {
+                  fieldValue = woStep.content_note;
+                } else if (field.step_type_field === 'Comment') {
+                  let note;
+                  if (woStep) {
+                    note = noteSummary?.find(
+                      note =>
+                        String(note.reference_id) ===
+                        String(woStep?.work_order_workflow_step_id),
+                    );
+                  }
+                  fieldValue = note?.note;
+                } else if (field.step_type === 'Check Box') {
+                  fieldValue = woStep?.step_complete === 1 ? 'Checked' : '';
+                } else if (
+                  ['Yes', 'No', 'Selections Only'].includes(
+                    field.step_type_field,
+                  )
+                ) {
+                  let choices;
+                  // if (['Yes', 'No'].includes(field?.step_type_field)) {
+                  //   choices = choicesRes.find(
+                  //     choic =>
+                  //       choic.workflow_step_id === stepId &&
+                  //       choic.response === field?.step_type_field,
+                  //   );
+                  // } else {
                   choices = choicesRes.find(
                     choic =>
                       choic.workflow_step_id === stepId &&
-                      choic.response === field?.step_type_field,
+                      choic.workflow_step_choice_id ===
+                        Number(woStep.choice_result),
                   );
-                } else {
-                  const parts = field.name.split('_');
-                  const optionPart = parts.pop();
-                  choices = choicesRes.find(
-                    choic =>
-                      choic.workflow_step_id === stepId &&
-                      choic.response === optionPart,
-                  );
-                }
 
-                if (woStep && choices) {
-                  const choiceId = Number(woStep.choice_result);
-                  fieldValue =
-                    choices.workflow_step_choice_id === choiceId
-                      ? 'Checked'
-                      : '';
+                  // }
+                  if (woStep && choices) {
+                    if (['Yes', 'No'].includes(field.step_type_field)) {
+                      if (
+                        choices &&
+                        field.step_type_field === choices.response
+                      ) {
+                        fieldValue = 'Checked';
+                      } else {
+                        fieldValue = '';
+                      }
+                    } else {
+                      fieldValue = choices ? choices.response : '';
+                    }
+                  }
                 }
+                break;
               }
-              break;
           }
 
           field.value = fieldValue;
@@ -3962,6 +4083,8 @@ const ChildrenSerisSteps = ({
                     item?.workflow_step_id,
                     item?.work_order_workflow_id,
                     item?.workflow_id,
+                    item?.workorder_step_id,
+                    item,
                   )
                 }>
                 <View

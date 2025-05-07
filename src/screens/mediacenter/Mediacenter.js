@@ -192,7 +192,7 @@ const Mediacenter = ({route, navigation}) => {
   const onRefresh = async editedNote => {
     setmemoryBoardNote(prevNotes =>
       prevNotes.map(note =>
-        note.recent_view_id === editedNote.recent_view_id
+        Number(note.recent_view_id) === editedNote.recent_view_id
           ? {...note, ...editedNote}
           : note,
       ),
