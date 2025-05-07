@@ -387,32 +387,63 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     getSpecificWorkFlows();
   }, [getSpecificWorkFlows]);
 
+  // const updateLineNumbers = async (combined, updated) => {
+  //   console.log(combined, 'combined99t');
+  //   console.log(updated, 'updated99t');
+  //   combined.forEach(combinedItem => {
+  //     const matchingItem = updated.find(
+  //       updatedItem =>
+  //         updatedItem.work_order_workflow_id ===
+  //         combinedItem.work_order_workflow_id ||
+  //         updatedItem.work_order_workflow_id === combinedItem.uuid_id,
+  //     );
+  //     console.log(matchingItem, 'matchingItem99t');
+  //     if (matchingItem) {
+  //       matchingItem.line_number = combinedItem.line_number;
+  //     }
+  //   });
+
+  //   if (newdragarray.length > 0) {
+  //     const mappedlineArr = newdragarray.map((it, index) => ({
+  //       wo_workflow_id: it.work_order_workflow_id,
+  //       line_number: index + 1,
+  //     }));
+
+  //     const inplineObj = {
+  //       wo_workflow_id_and_line_number_array: mappedlineArr,
+  //     };
+
+  //     await WorkFlowlineAdd(inplineObj);
+  //   }
+  // };
+
+
   const updateLineNumbers = async (combined, updated) => {
     combined.forEach(combinedItem => {
-      const matchingItem = updated.find(
-        updatedItem =>
-          updatedItem.work_order_workflow_id ===
-          combinedItem.work_order_workflow_id,
+      const matchingItem = updated.find(updatedItem =>
+        updatedItem.work_order_workflow_id === combinedItem.work_order_workflow_id ||
+        (combinedItem.uuid_id && updatedItem.work_order_workflow_id === combinedItem.uuid_id)
       );
+
       if (matchingItem) {
         matchingItem.line_number = combinedItem.line_number;
       }
     });
-
-    if (newdragarray.length > 0) {
+    // Ensure newdragarray exists and is an array
+    if (Array.isArray(newdragarray) && newdragarray.length > 0) {
       const mappedlineArr = newdragarray.map((it, index) => ({
         wo_workflow_id: it.work_order_workflow_id,
         line_number: index + 1,
       }));
-
+  
       const inplineObj = {
         wo_workflow_id_and_line_number_array: mappedlineArr,
       };
-
+  
       await WorkFlowlineAdd(inplineObj);
     }
   };
-
+  
   const PostWorkFlows = async () => {
     let updatedWorkflows = [...workflows];
     const user = await getUserFromStorageAsync(Strings.EMPID);

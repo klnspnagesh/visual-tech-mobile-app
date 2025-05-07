@@ -75,6 +75,7 @@ const Header = ({
   const [bgDownloadLoader, setBgDwonloadLoader] = useState(false);
   const [shouldFetch, setShouldFetch] = useState(true);
   const [isLoader,setIsLoader] = useState(false);
+  const [syncData,setSyncData] = useState(false);
 
   useEffect(() => {
     setDetails(data);
@@ -101,6 +102,14 @@ const Header = ({
     return data;
   };
 
+  useEffect(()=>{
+     if(syncData){
+      getTransData();
+      setSyncData(false);
+     }
+  },[syncData])
+
+
 const getTransactions = (setIsLoader) => {
     //TODO: select Top(1)
     return new Promise((resolve, reject) => {
@@ -110,6 +119,11 @@ const getTransactions = (setIsLoader) => {
           [],
           (_tx, results) => {
             const transactions = [];
+            if (results.rows.length > 1){
+              setSyncData(true);
+            }else{
+              setSyncData(false);
+            }
             for (let i = 0; i < results.rows.length; i++) {
               transactions.push(results.rows.item(i));
             }
@@ -125,10 +139,12 @@ const getTransactions = (setIsLoader) => {
   };
 
 
-
   useEffect(() => {
     const timer = setTimeout(async () => {
       const data = await getTransData(setIsLoader);
+      if(data.length > 0){
+        setSyncData(true);
+      }
       setTransData(data);
     }, 10000);
 
@@ -136,7 +152,7 @@ const getTransactions = (setIsLoader) => {
     return () => {
       clearTimeout(timer);
     };
-  }, [IsConnected, isFocused,isLoader]);
+  }, [IsConnected, isFocused,isLoader,syncData]);
 
 
   // useEffect(() => {

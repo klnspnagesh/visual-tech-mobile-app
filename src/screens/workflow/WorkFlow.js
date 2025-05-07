@@ -1683,6 +1683,8 @@ const WorkFlow = ({
       areAllCompeted,
     );
   };
+
+
   return (
     // <ScrollView
     //   showsVerticalScrollIndicator={true}
@@ -1714,7 +1716,7 @@ const WorkFlow = ({
                 {loading && <OverlayLoader visible={true} />}
 
                 {[...workflows]
-                  .sort((a, b) => a.line_number - b.line_number)
+                  .sort((a, b) => a.work_order_workflow_id - b.work_order_workflow_id)
                   .map((it, index) => (
                     <View
                       key={it?.workflow_id}

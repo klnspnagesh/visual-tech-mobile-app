@@ -856,7 +856,6 @@ const WorkOrderDetails = ({route, navigation}) => {
 //       });
 //     }, []);
 
-    console.log("wodetails999", workorderDetailsPosition);
 
   return (
     <ScrollView
@@ -1612,7 +1611,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                         />
 
                           </View>
-              
+
                       </TouchableOpacity>
                       <View>
                         <Text
@@ -1653,7 +1652,11 @@ const WorkOrderDetails = ({route, navigation}) => {
               {serviceOrderNotes?.length > 0 ? (
                 <FlatList
                   data={serviceOrderNotes
-                    ?.sort((a, b) => b.note_id - a.note_id)
+                    ?.sort((a, b) => {
+                      const aValue = typeof a.note_id === 'string' ? a.note_id : String(a.note_id);
+                      const bValue = typeof b.note_id === 'string' ? b.note_id : String(b.note_id);
+                      return bValue.localeCompare(aValue);
+                    })
                     .slice(0, 3)}
                   extraData={serviceOrderNotes}
                   keyExtractor={item => item.id}
