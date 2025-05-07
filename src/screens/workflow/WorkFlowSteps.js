@@ -128,6 +128,7 @@ import CustomCalendarModal from './WorkFlowModals/CustomCalendarModal';
 import RemoveYesNoWorkFlows from './WorkFlowModals/RemoveYesNoWorkFlows';
 import {deleteWorkorderWorkflowBasedOnId} from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import {CommunicationStatusModalStyle} from '../communication/modals/CommunicationStatusModal/CommunicationStatusModalStyle';
+import ShowMessageModal from './WorkFlowModals/ShowMessageModal';
 
 let debounceTimer;
 
@@ -282,9 +283,12 @@ const WorkFlowSteps = ({
   const [attachmentItem, setAttachmentItem] = React.useState({});
   const [showwoListModal, setShowWoListModal] = React.useState(false);
   const [activeAttachment, setActiveAttachment] = React.useState('');
+  const [showMessage, setShowMessage] = React.useState('');
+  const [messageModalVisible, setMessageModalVisible] = React.useState(false);
 
   const [calendarModalVisible, setCalendarModalVisible] = useState(false);
   const maxInputRef = React.useRef(null);
+  const minInputRef = React.useRef(null);
   NetInfo.fetch().then(state => {
     if (state.isConnected === false) {
       setinternetConnection(state.isConnected);
@@ -1287,8 +1291,16 @@ const WorkFlowSteps = ({
   };
 
   const debouncedAddInputFunction = async (item, text, extra) => {
+    if (item?.content_note === null) {
+      return;
+    }
     let errors = false;
     let input = text;
+
+    if (item?.content_note?.trim() === '') {
+      item.content_note = '';
+      input = '';
+    }
     if (
       item?.numeric_type === 'General Fields' &&
       item?.numeric_unit === 'Phone number input'
@@ -1340,15 +1352,21 @@ const WorkFlowSteps = ({
       item?.numeric_type === 'General Fields' &&
       item?.numeric_unit === 'Max/Min input'
     ) {
-      if (extra === 'min' && input.trim()?.length > 0) {
+      const parts = (item?.content_note || '').split('-');
+      const min = parseFloat(parts[0]);
+      const max = parseFloat(parts[1]);
+
+      if (extra === 'min' && parts[1]?.trim()?.length <= 0) {
         maxInputRef.current?.focus();
       }
-      const parts = (item?.content_note || '').split('-');
+      if (extra === 'max' && parts[0]?.trim()?.length <= 0) {
+        minInputRef.current?.focus();
+      }
+
       if (parts[0]?.trim()?.length > 0 && parts[1]?.trim()?.length > 0) {
-        const min = parseFloat(parts[0]);
-        const max = parseFloat(parts[1]);
         if (max < min) {
-          Alert.alert('Max value is greater than Min Value');
+          setShowMessage('Max value must be greater than min value.');
+          setMessageModalVisible(true);
           return;
         }
       }
@@ -1415,17 +1433,26 @@ const WorkFlowSteps = ({
       })();
 
       // ✅ Step validation logic
-      const shouldValidate =
-        inputitem?.numeric_unit !== 'Max/Min input' ||
-        (inputitem?.numeric_type === 'General Fields' &&
-          inputitem?.numeric_unit === 'Max/Min input' &&
-          (() => {
-            const parts = (inputitem?.content_note || '').split('-');
-            return parts[0]?.trim()?.length > 0 && parts[1]?.trim()?.length > 0;
-          })());
-      if (shouldValidate) {
-        const uuidNo = await generateUuidGlobal();
 
+      const uuidNo = await generateUuidGlobal();
+
+      // const stepComplete = NonRequiredStepRules(item) ? 1 : 0;
+
+      let stepComplete;
+
+      if (
+        item?.numeric_type === 'General Fields' &&
+        item?.numeric_unit === 'Max/Min input'
+      ) {
+        const parts = (item?.content_note || '').split('-');
+        const hasBothParts =
+          parts[0]?.trim()?.length > 0 && parts[1]?.trim()?.length > 0;
+
+        stepComplete = hasBothParts ? (NonRequiredStepRules(item) ? 1 : 0) : 0;
+      } else if (
+        item?.numeric_unit === 'Phone number input' ||
+        item?.numeric_unit === 'Email input'
+      ) {
         let isValid = true;
 
         if (item?.numeric_unit === 'Phone number input') {
@@ -1434,11 +1461,7 @@ const WorkFlowSteps = ({
           isValid = testEmail(inputitem?.content_note);
         }
 
-        // const stepComplete = NonRequiredStepRules(item) ? 1 : 0;
-
-        const stepComplete =
-          (item?.numeric_unit === 'Phone number input' ||
-            item?.numeric_unit === 'Email input') &&
+        stepComplete =
           item?.content_note?.trim()?.length > 0
             ? isValid
               ? NonRequiredStepRules(item)
@@ -1448,21 +1471,19 @@ const WorkFlowSteps = ({
             : NonRequiredStepRules(item)
             ? 1
             : 0;
-
-        await updateStepComplete(
-          item?.workorder_step_id,
-          !stepComplete,
-          uuidNo,
-        );
-        item.step_complete = stepComplete;
-
-        setSoftRelaodCheck(prev => !prev); // Consider conditionally triggering if needed
-
-        // ✅ Trigger soft check only if needed
-        const trimmedContent = inputitem?.content_note?.trim() ?? '';
-        const result = areAllCompeted(it); // Optionally throttle this call
-        updateSoftCheck(result);
+      } else {
+        stepComplete = NonRequiredStepRules(item) ? 1 : 0;
       }
+
+      await updateStepComplete(item?.workorder_step_id, !stepComplete, uuidNo);
+      item.step_complete = stepComplete;
+
+      setSoftRelaodCheck(prev => !prev); // Consider conditionally triggering if needed
+
+      // ✅ Trigger soft check only if needed
+      const trimmedContent = inputitem?.content_note?.trim() ?? '';
+      const result = areAllCompeted(it); // Optionally throttle this call
+      updateSoftCheck(result);
     } catch (error) {}
   };
 
@@ -1595,7 +1616,7 @@ const WorkFlowSteps = ({
       <View style={WorkFlowStyles.attachmentView}>
         <View key={workOrderAttachments}>
           <WorkFlowAttachments
-            showwoListMocdal={showwoListModal}
+            showwoListModal={showwoListModal}
             key={workOrderAttachments}
             media={workOrderAttachments}
             route={route}
@@ -2359,7 +2380,7 @@ const WorkFlowSteps = ({
         const updatedPdfBase64 =
           Buffer.from(updatedPdfBytes).toString('base64');
         await RNFetchBlob.fs.writeFile(newFilePath, updatedPdfBase64, 'base64');
-
+        console.log(newFilePath, 'newFilePath>>>>>>');
         SubNavigation({
           to: PDFCOMVIEW,
           navigation: navigation,
@@ -3032,6 +3053,50 @@ const WorkFlowSteps = ({
                 </View>
 
                 <View style={WorkFlowStyles.nameStyle}>
+                  {item?.image_required ? (
+                    <TouchableOpacity onPress={handleAttachModal}>
+                      {item.attachment_list.length === 0 ? (
+                        <View style={WorkFlowStyles.userIconView}>
+                          <Image
+                            source={REQ_IMG}
+                            style={WorkFlowStyles.usericon(iconSize)}
+                          />
+                        </View>
+                      ) : (
+                        <View style={WorkFlowStyles.userIconView}>
+                          <Image
+                            source={REQ_IMAGE}
+                            style={
+                              item.attachment_list.length > 0
+                                ? WorkFlowStyles.usericonadd(iconSize)
+                                : WorkFlowStyles.usericon(iconSize)
+                            }
+                          />
+                        </View>
+                      )}
+                    </TouchableOpacity>
+                  ) : (
+                    <TouchableOpacity onPress={handleAttachModal}>
+                      {(item.attachment_list.length, '')}
+                      {item.attachment_list.length === 0 ? (
+                        <View style={WorkFlowStyles.userIconView}>
+                          <Image
+                            source={USER_ICON}
+                            style={WorkFlowStyles.usericon(iconSize)}
+                          />
+                        </View>
+                      ) : (
+                        <View style={WorkFlowStyles.userIconView}>
+                          <View style={WorkFlowStyles.userIconView}>
+                            <Image
+                              source={GALLERY}
+                              style={WorkFlowStyles.usericonadd(iconSize)}
+                            />
+                          </View>
+                        </View>
+                      )}
+                    </TouchableOpacity>
+                  )}
                   <View>
                     {localdbnotes?.length === 0 ? (
                       <TouchableOpacity
@@ -3098,36 +3163,6 @@ const WorkFlowSteps = ({
                 </Text>
               </View>
             )}
-
-            <View>
-              <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>
-                Content :
-              </Text>
-            </View>
-            <TouchableOpacity onPress={handleAttachModal}>
-              <View style={styles.attachContentMain}>
-                <View style={styles.attachContentSub}>
-                  <View style={styles.attachContentFlex}>
-                    <Text
-                      style={{
-                        fontSize: increaseFontSize(
-                          FontsValues.FONTSIZE13,
-                          fontSize,
-                        ),
-                        fontFamily: FontsFamily.ROBOTO,
-                        fontWeight: FontWeight.WEIGHT_300,
-                      }}>
-                      Attach Content
-                    </Text>
-
-                    <Image
-                      source={require('../../assets/Images/new-plus.png')}
-                      style={styles.newplusImg(iconSize)}
-                    />
-                  </View>
-                </View>
-              </View>
-            </TouchableOpacity>
 
             {localdbnotes?.length > 0 && (
               <View>
@@ -4696,6 +4731,7 @@ const WorkFlowSteps = ({
                         style={{flexDirection: 'row', alignItems: 'center'}}>
                         <Text style={{marginRight: 2}}>Min:</Text>
                         <TextInput
+                          ref={minInputRef}
                           style={WorkFlowStyles.maxtxtInptStyle(true)}
                           placeholder="Enter Min Value"
                           placeholderTextColor="#CCCCCC"
@@ -4704,7 +4740,11 @@ const WorkFlowSteps = ({
                             handleTextChange(text, item, 'min')
                           }
                           onBlur={() =>
-                            debouncedAddInputFunction(item, text, 'min')
+                            debouncedAddInputFunction(
+                              item,
+                              item?.content_note,
+                              'min',
+                            )
                           }
                           value={(item?.content_note || '').split('-')[0] || ''}
                           maxLength={50}
@@ -4717,16 +4757,7 @@ const WorkFlowSteps = ({
                         <Text style={{marginRight: 2}}>Max:</Text>
                         <TextInput
                           ref={maxInputRef}
-                          style={[
-                            WorkFlowStyles.maxtxtInptStyle(true),
-                            {
-                              opacity:
-                                (item?.content_note || '').split('-')[0]?.trim()
-                                  ?.length > 0
-                                  ? 1
-                                  : 0.5,
-                            },
-                          ]}
+                          style={[WorkFlowStyles.maxtxtInptStyle(true)]}
                           placeholder="Enter Max Value"
                           placeholderTextColor="#CCCCCC"
                           keyboardType="number-pad"
@@ -4734,13 +4765,13 @@ const WorkFlowSteps = ({
                             handleTextChange(text, item, 'max')
                           }
                           onBlur={() =>
-                            debouncedAddInputFunction(item, text, 'max')
+                            debouncedAddInputFunction(
+                              item,
+                              item?.content_note,
+                              'max',
+                            )
                           }
                           value={(item?.content_note || '').split('-')[1] || ''}
-                          editable={
-                            (item?.content_note || '').split('-')[0]?.trim()
-                              ?.length > 0
-                          }
                           maxLength={50}
                           numberOfLines={1}
                           textAlign="left"
@@ -4784,14 +4815,20 @@ const WorkFlowSteps = ({
                         placeholder={
                           item?.numeric_type === 'General Fields'
                             ? item?.numeric_unit === 'Email input'
-                              ? 'Enter mail'
+                              ? 'Enter E-mail'
                               : item?.numeric_unit === 'Phone number input'
                               ? 'Enter phone number'
                               : 'Enter value'
                             : 'Enter value'
                         }
                         placeholderTextColor="#CCCCCC"
-                        onBlur={() => debouncedAddInputFunction(item, item?.content_note, '')}
+                        onBlur={() =>
+                          debouncedAddInputFunction(
+                            item,
+                            item?.content_note,
+                            '',
+                          )
+                        }
                         numberOfLines={1} // Ensures that text doesn't wrap
                         textAlign="left" // Align text to the left
                         maxLength={
@@ -6447,10 +6484,15 @@ const WorkFlowSteps = ({
               <View style={WorkFlowStyles.mainItemView}>
                 <View style={WorkflowLatestStyles.ImageNameView}>
                   <View style={WorkFlowStyles.titleSubView}>
-                    <Image
-                      source={require('../../assets/Images/Check_Box_4K.png')}
+                    <Icon
+                      name={IconNames.CHECKMARK}
+                      size={increaseIconSize(IconSizes.LARGE, iconSize)}
                       style={WorkFlowStyles.titleAttachCheckImgView(iconSize)}
                     />
+                    {/* <Image
+                      source={require('../../assets/Images/Check_Box_4K.png')}
+                      style={WorkFlowStyles.titleAttachCheckImgView(iconSize)}
+                    /> */}
 
                     <View>
                       <View
@@ -7161,6 +7203,14 @@ const WorkFlowSteps = ({
         numericUnit={item?.numeric_unit}
         numericType={item?.numeric_type}
         content={item?.content_note}
+      />
+      <ShowMessageModal
+        handleMessageModal={() => {
+          setMessageModalVisible(false);
+          setShowMessage('');
+        }}
+        messageModalVisible={messageModalVisible}
+        showMessage={showMessage}
       />
     </View>
   );

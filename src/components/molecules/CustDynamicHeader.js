@@ -99,117 +99,130 @@ const CustDynamicHeader = ({route, navigation, title}) => {
 
   return (
     <View>
-      <View style={styles.subView}>
-        <View style={styles.backButtonView}>
-          <TouchableOpacity
-            onPress={() => {
-              SubNavigation({
-                to: TOP_TABS_NAVIGATION,
-                screen: Strings.DETAILS,
-                params: {
-                  sono: route?.wonum,
-                  interfacenumber: route?.interfacenumber,
-                  custNo: route?.custItem,
-                  customerName: route?.custName,
-                  customerDesc: route?.customerDesc,
-                  jobStatus: route?.status,
-                  woObject: route?.custItem,
-                },
-                navigation: navigation,
-              });
-            }}>
-            <Image
-              source={require(BackArrow)}
-              style={styles.backbutton(iconSize)}
-            />
-          </TouchableOpacity>
-        </View>
-        <View style={styles.titileView}>
-          {customerTotalData?.map(item => (
-            <View
-              style={{
-                flex: 1,
-                flexDirection: FlexProps.DIRECTIONROW,
-                justifyContent: 'space-between',
+      <View>
+        <View style={styles.subView}>
+          <View style={styles.backButtonView}>
+            <TouchableOpacity
+              onPress={() => {
+                if (
+                  route?.from_screen === Strings.WORKORDERLIST ||
+                  route?.params?.from_screen === Strings.WORKORDERLIST
+                ) {
+                  navigation.navigate('BottomtabsNavigation', {
+                    screen: 'work order',
+                    params: {},
+                    navigation: navigation,
+                  });
+                } else if (
+                  route?.from_screen === Strings.FILEROOM ||
+                  route?.params?.from_screen === Strings.FILEROOM
+                ) {
+                  navigation.navigate('BottomtabsNavigation', {
+                    screen: Strings.MEDIACENTER,
+                    params: {},
+                    navigation: navigation,
+                  });
+                } else {
+                  SubNavigation({
+                    to: TOP_TABS_NAVIGATION,
+                    screen: Strings.DETAILS,
+                    params: {
+                      sono: route?.wonum,
+                      interfacenumber: route?.interfacenumber,
+                      custNo: route?.custItem,
+                      customerName: route?.custName,
+                      customerDesc: route?.customerDesc,
+                      jobStatus: route?.status,
+                      woObject: route?.custItem,
+                    },
+                    navigation: navigation,
+                  });
+                }
               }}>
-              <View style={styles.custTitleView(orientation)}>
-                <TouchableOpacity onPress={() => expandAllCustomersHandle()}>
-                  <View style={styles.nameView(orientation)}>
-                    <Text numberOfLines={1} style={styles.title1(fontSize)}>
-                      {item.name}
-                    </Text>
-                    <Text numberOfLines={1} style={styles.title2(fontSize)}>
-                      {' '}
-                      ({item.customer_id})
-                    </Text>
-                  </View>
-                </TouchableOpacity>
+              <Image
+                source={require(BackArrow)}
+                style={styles.backbutton(iconSize)}
+              />
+            </TouchableOpacity>
+          </View>
+          <View style={styles.titileView}>
+            {customerTotalData?.map(item => (
+              <View
+                style={{
+                  flex: 1,
+                  flexDirection: FlexProps.DIRECTIONROW,
+                  justifyContent: 'space-between',
+                }}>
+                <View style={styles.custTitleView(orientation)}>
+                  <TouchableOpacity onPress={() => expandAllCustomersHandle()}>
+                    <View style={styles.nameView(orientation)}>
+                      <Text numberOfLines={1} style={styles.title1(fontSize)}>
+                        {item.name}
+                      </Text>
+                      <Text numberOfLines={1} style={styles.title2(fontSize)}>
+                        {' '}
+                        ({item.customer_id})
+                      </Text>
+                    </View>
+                  </TouchableOpacity>
+                </View>
+                <View style={styles.rightSideView(orientation)}>
+                  {route?.status === 'COMPL' ? (
+                    ''
+                  ) : (
+                    <View>
+                      {title === Strings.TITLECUSTINFO ? (
+                        <TouchableOpacity onPress={handleIconPress}>
+                          <Icon
+                            name={'pencil'}
+                            size={increaseIconSize(IconSizes.SMALL, iconSize)}
+                            color={Colors.shadow}
+                            style={{height: 24, width: 24}}
+                          />
+                        </TouchableOpacity>
+                      ) : title === 'Library' ? (
+                        <TouchableOpacity onPress={() => getActionOnHeader()}>
+                          <Image
+                            source={require('../../assets/Images/Addimg.png')}
+                            style={styles.customerPlusIcon}
+                          />
+                        </TouchableOpacity>
+                      ) : title === Strings.TITLECUSTEQUIPMENTS ? (
+                        <TouchableOpacity
+                          onPress={() => {
+                            SubNavigation({
+                              to: CREATEEQUIPMENT,
+                              navigation: navigation,
+                              params: {
+                                equipment_id: 0,
+                                sono: 0,
+                                jobStatus: route?.status,
+                                custNo: route?.custItem,
+                                customerName: route?.custName,
+                                interfacenumber: route?.interfacenumber,
+                                customerDesc: route?.customerDesc,
+                                work_order_workflow_id: 0,
+                                workorder_step_id: 0,
+                                type: 'Add',
+                                refreshnewEquipment: refreshnewEquipment,
+                                pageName: 'Customer',
+                              },
+                            });
+                          }}>
+                          <Image
+                            source={require('../../assets/Images/Addimg.png')}
+                            style={styles.customerPlusIcon}
+                          />
+                        </TouchableOpacity>
+                      ) : (
+                        ''
+                      )}
+                    </View>
+                  )}
+                </View>
               </View>
-              <View style={styles.rightSideView(orientation)}>
-                {route?.status === 'COMPL' ? (
-                  ''
-                ) : (
-                  <View>
-                    {title === Strings.TITLECUSTINFO ? (
-                      <TouchableOpacity
-                        onPress={handleIconPress}
-                        hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
-                        <Icon
-                          name={'pencil'}
-                          size={increaseIconSize(IconSizes.SMALL, iconSize)}
-                          color={Colors.shadow}
-                          style={{height: 24, width: 24}}
-                        />
-                      </TouchableOpacity>
-                    ) : title === 'Library' ? (
-                      <TouchableOpacity onPress={() => getActionOnHeader()}>
-                        <Icon
-                          name={IconNames.Add}
-                          size={increaseIconSize(IconSizes.SMALL, iconSize)}
-                          style={{color: Colors.black}}
-                        />
-                      </TouchableOpacity>
-                    ) : title === Strings.TITLECUSTEQUIPMENTS ? (
-                      <TouchableOpacity
-                        onPress={() => {
-                          SubNavigation({
-                            to: CREATEEQUIPMENT,
-                            navigation: navigation,
-                            params: {
-                              equipment_id: 0,
-                              sono: 0,
-                              jobStatus: route?.status,
-                              custNo: route?.custItem,
-                              customerName: route?.custName,
-                              interfacenumber: route?.interfacenumber,
-                              customerDesc: route?.customerDesc,
-                              work_order_workflow_id: 0,
-                              workorder_step_id: 0,
-                              type: 'Add',
-                              refreshnewEquipment: refreshnewEquipment,
-                              pageName: 'Customer',
-                            },
-                          });
-                        }}>
-                        <Image
-                          source={require('../../assets/Images/Addimg.png')}
-                          style={{
-                            width: 15,
-                            height: 19,
-                            padding: 9,
-                            // marginBottom: 7,
-                            resizeMode: 'contain',
-                          }}
-                        />
-                      </TouchableOpacity>
-                    ) : (
-                      ''
-                    )}
-                  </View>
-                )}
-              </View>
-            </View>
-          ))}
+            ))}
+          </View>
         </View>
       </View>
       <View style={styles.borderLine(orientation)} />
@@ -320,4 +333,11 @@ const styles = StyleSheet.create({
     height: 40,
     width: 40,
   }),
+  customerPlusIcon: {
+    width: 15,
+    height: 19,
+    padding: 9,
+    // marginBottom: 7,
+    resizeMode: 'contain',
+  },
 });

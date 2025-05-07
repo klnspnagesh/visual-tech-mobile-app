@@ -424,6 +424,8 @@ const EquipmentCard = ({
                 ? route?.params?.interfacenumber
                 : route?.params?.route?.params?.interfacenumber
                 ? route?.params?.route?.params?.interfacenumber
+                : route?.params?.interface_number
+                ? route?.params?.interface_number
                 : null,
               work_order_workflow_id: workorderworkflowid,
             },

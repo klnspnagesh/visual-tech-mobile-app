@@ -670,6 +670,7 @@ const WorkOrderDetails = ({route, navigation}) => {
       getEnablevalues();
       checkAndUpdateData();
       checkMemoryBoard();
+      getWorkOrdersDetails();
     }, [getWorkOrdersDetails, checkAndUpdateData]),
   );
 
@@ -1358,6 +1359,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                             jobStatus: route?.params?.jobStatus,
                             custNo: route?.params?.custNo,
                             customerName: route?.params?.customerName,
+                            interfacenumber: route?.params?.interfacenumber,
                             equipmentId: '',
                             id: id,
                             isCameraIconNotRequiard: true,

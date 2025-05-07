@@ -2,6 +2,7 @@ import React, {useState, useEffect, useRef} from 'react';
 import {StyleSheet, Text, Alert, Platform} from 'react-native';
 import DocumentPicker from 'react-native-document-picker';
 import {ComPDFKit, CPDFReaderView} from '@compdfkit_pdf_sdk/react_native';
+import RNFetchBlob from 'rn-fetch-blob';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {PDFDocument} from 'pdf-lib';
 import RNFS from 'react-native-fs';
@@ -106,16 +107,20 @@ const PdfComView = ({route, navigation}) => {
 
   const onPageChanged = pageIndex => {};
 
-  const saveDocument = () => {
+  const saveDocument = async () => {
+    // const result = await readerRef.current?.save();
+
     setLoading(true);
-    updateDatabaseFields();
+    setTimeout(async () => {
+      await updateDatabaseFields();
+    }, 5000);
   };
 
   const extractFieldsFromPdfBase64 = async filePath => {
     try {
       // Step 1: Load the PDF document from the file path
       const existingPdfDoc = await PDFDocument.load(
-        await RNFS.readFile(filePath, 'base64'),
+        await RNFetchBlob.fs.readFile(filePath, 'base64'),
       );
 
       // Step 2: Extract the form from the PDF
@@ -163,6 +168,7 @@ const PdfComView = ({route, navigation}) => {
       setLoading(true);
 
       const uuid = await generateUuiduuidv4();
+
       const extractedFields = await extractFieldsFromPdfBase64(filedPath);
 
       const pdfMapping = await updatePdfmapping_fields(

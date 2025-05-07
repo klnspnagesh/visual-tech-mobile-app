@@ -275,21 +275,54 @@ async function findByUserName(userName, password) {
 export const getDateRelativeToToday = viewLimitStatus => {
   switch (viewLimitStatus) {
     case 1:
-      return 'Today';
+      return 'today';
     case 2:
-      return 'Today and Tomorrow'; // Format as YYYY-MM-DD
+      return 'today and tomorrow'; // Format as YYYY-MM-DD
     case 3:
-      return 'Today and Future';
+      return 'today and future';
     case 4:
-      return 'Today and Next Call';
+      return 'current and next call';
     case 5:
-      return 'Today and Next Two Upcoming Calls';
+      return 'current and next two upcoming calls';
     case 6:
-      return 'Today and Next Three Upcoming Calls';
+      return 'current and next three upcoming calls';
     default:
-      return 'Today'; // Default to Today if unexpected value
+      return 'today'; // Default to Today if unexpected value
   }
 };
+
+// switch (view_limit_name.toLowerCase()) {
+//   case 'today':
+//     startDate = formatDate(baseDate);
+//     endDate = formatDate(baseDate);
+//     break;
+
+//   case 'today and future':
+//     startDate = formatDate(baseDate);
+//     endDate = formatDate(addDays(baseDate, 365));
+//     break;
+
+//   case 'today and tomorrow':
+//   case 'current and next call':
+//     startDate = formatDate(baseDate);
+//     endDate = formatDate(addDays(baseDate, 1));
+//     break;
+
+//   case 'current and next two upcoming calls':
+//     startDate = formatDate(baseDate);
+//     endDate = formatDate(addDays(baseDate, 2));
+//     break;
+
+//   case 'current and next three upcoming calls':
+//     startDate = formatDate(baseDate);
+//     endDate = formatDate(addDays(baseDate, 3));
+//     break;
+
+//   default:
+//     startDate = formatDate(baseDate);
+//     endDate = formatDate(baseDate);
+//     break;
+// }
 
 export const workorderListAsync = async workOrderNum => {
   const ViewLimitStatus = await getUserFromStorageAsync(Strings.VIEWLIMIT);

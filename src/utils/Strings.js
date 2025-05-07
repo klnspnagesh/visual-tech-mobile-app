@@ -78,6 +78,7 @@ export default {
     'Just a moment, we are loading your content',
   //............wolist.............//
   WORKORDERS: 'Work Orders',
+  WORKORDERLIST: 'workorder_list',
   DATE: 'Date',
   DATERANGE: 'Date Range',
   WORKORDERNAME: 'Work Order #',

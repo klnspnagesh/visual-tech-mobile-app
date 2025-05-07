@@ -98,16 +98,17 @@ export const getwoworkflowstep = async (sono, work_order_workflow_id) => {
   }
 };
 
-export const getwoworkflowstepNon = (
+export const getwoworkflowstepNon = async (
   sono,
   work_order_workflow_id,
   stepChoice,
 ) => {
+  const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
   return new Promise((resolve, reject) => {
     db.transaction(function (tx) {
       tx.executeSql(
-        'SELECT * FROM work_order_workflow_step wostep inner join workflow_step step on wostep.workflow_step_id = step.workflow_step_id WHERE wostep.work_order_id=? AND wostep.work_order_workflow_id=? and wostep.step_complete=? ORDER BY wostep.workflow_step_id ASC',
-        [sono, work_order_workflow_id, stepChoice],
+        'SELECT * FROM work_order_workflow_step wostep inner join workflow_step step on wostep.workflow_step_id = step.workflow_step_id WHERE wostep.work_order_id=? AND wostep.work_order_workflow_id=? and wostep.step_complete=? AND sponsor_id=? ORDER BY wostep.line_number ASC',
+        [sono, work_order_workflow_id, stepChoice, loggedInSponsor],
         (_tx, RES) => {
           const workordersteparray = [];
           for (let i = 0; i < RES.rows.length; i++) {
@@ -124,16 +125,17 @@ export const getwoworkflowstepNon = (
   });
 };
 
-export const getRequiredNonCompletedWorkflowSteps = (
+export const getRequiredNonCompletedWorkflowSteps = async (
   sono,
   work_order_workflow_id,
   stepChoice,
   steprequired,
 ) => {
+  const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
   return new Promise((resolve, reject) => {
     db.transaction(function (tx) {
       tx.executeSql(
-        'SELECT * FROM work_order_workflow_step wostep INNER JOIN workflow_step step ON wostep.workflow_step_id = step.workflow_step_id WHERE wostep.work_order_id = ? AND wostep.work_order_workflow_id = ? AND wostep.step_complete = ? AND (step.step_required = ? OR step.note_required = ? OR step.image_required = ?) ORDER BY CAST(wostep.work_order_workflow_step_id AS INTEGER) ASC',
+        'SELECT * FROM work_order_workflow_step wostep INNER JOIN workflow_step step ON wostep.workflow_step_id = step.workflow_step_id WHERE wostep.work_order_id = ? AND wostep.work_order_workflow_id = ? AND wostep.step_complete = ? AND (step.step_required = ? OR step.note_required = ? OR step.image_required = ?) AND sponsor_id=? ORDER BY CAST(wostep.line_number AS INTEGER) ASC',
         [
           sono,
           work_order_workflow_id,
@@ -141,6 +143,7 @@ export const getRequiredNonCompletedWorkflowSteps = (
           steprequired,
           steprequired,
           steprequired,
+          loggedInSponsor,
         ],
         (_tx, RES) => {
           const workordersteparray = [];
@@ -505,7 +508,7 @@ const woresponse = async sono => {
             resallowCustomerView: true,
             step_complete: wostepitem?.step_complete || 0,
             series_number: workflowstepsres[0].series_number, //added newly
-            line_number: workflowstepsres[0].line_number, //added newly
+            line_number: wostepitem?.line_number, //added newly
           });
         });
 
@@ -1077,7 +1080,7 @@ export const getIncompleteStepsByWorkOrderAndWorkflow = async (
             notesTagsTypes.work_order_work_flow, //reftype
             workOrderID,
           );
-          
+
           workorderWorkflowResponse.push({
             workflow_id: workflows.workflow_id,
             sponsor_id: workflows.sponsor_id,

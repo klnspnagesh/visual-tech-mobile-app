@@ -178,6 +178,8 @@ const CustSettings = ({route, navigation, data}) => {
                         customerDesc: item.description,
                         jobStatus: item.status,
                         screen: Strings.CUSTOMER,
+                        from_screen: route?.params?.from_screen,
+                        route: route?.params,
                       },
                       navigation: navigation,
                     });
