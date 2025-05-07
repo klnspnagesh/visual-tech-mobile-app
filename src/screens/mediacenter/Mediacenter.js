@@ -126,7 +126,6 @@ const Mediacenter = ({route, navigation}) => {
             }
             setLoading(true);
             const filteredData = memoryNoteData;
-
             let res = await fetchSingeResultSet(filteredData);
             setmemoryBoardNote(res);
             setLoading(false);
@@ -192,7 +191,7 @@ const Mediacenter = ({route, navigation}) => {
   const onRefresh = async editedNote => {
     setmemoryBoardNote(prevNotes =>
       prevNotes.map(note =>
-        Number(note.recent_view_id) === editedNote.recent_view_id
+        Math.trunc(note.recent_view_id) === editedNote.recent_view_id
           ? {...note, ...editedNote}
           : note,
       ),
