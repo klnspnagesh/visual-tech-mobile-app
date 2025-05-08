@@ -1356,6 +1356,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                             jobStatus: route?.params?.jobStatus,
                             custNo: route?.params?.custNo,
                             customerName: route?.params?.customerName,
+                            interfacenumber: route?.params?.interfacenumber,
                             equipmentId: '',
                             id: id,
                             isCameraIconNotRequiard: true,
@@ -1462,7 +1463,13 @@ const WorkOrderDetails = ({route, navigation}) => {
                         navigation={navigation}
                         woId={sono}
                         uId={id}
-                        route={route}
+                        route={{
+                          ...route,
+                          params: {
+                            ...route?.params,
+                            pageName: 'workorder',
+                          },
+                        }}
                         mBoardProps={{
                           sono: WoData?.WorkOrderDetails?.id,
                           custNo: WoData?.WorkOrderDetails?.Customer?.id,

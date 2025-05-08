@@ -54,7 +54,7 @@ export const WorkflowLatestStyles = StyleSheet.create({
     fontWeight: FontWeight.BOLD,
     color: Colors.black3,
     fontFamily: FontsFamily.SOFIAPROBOLD,
-    marginTop: 5,
+    marginTop: 8,
   }),
 
   StepImgName: fontSize => ({

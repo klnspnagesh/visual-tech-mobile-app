@@ -60,7 +60,7 @@ export const WoListImageModal = ({
   libProps,
   navigation,
   mediaButtonFlag,
-  HandleAttachmentDeleteModal
+  HandleAttachmentDeleteModal,
 }) => {
   const {fontSize, iconSize} = useFontSize();
 
@@ -495,7 +495,7 @@ export const WoListImageModal = ({
                               height:
                                 orientation === Varaitions.LANDSCAPE
                                   ? (WINDOWHEIGHT * 30) / 100
-                                  : (WINDOWHEIGHT * 90) / 100,
+                                  : (WINDOWHEIGHT * 86) / 100,
                               width:
                                 orientation === Varaitions.LANDSCAPE
                                   ? (WINDOWWIDTH * 90) / 100

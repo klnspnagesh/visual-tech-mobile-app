@@ -147,41 +147,60 @@ const DynamicHeader = ({
               ) {
                 navigation.navigate(TOP_CUST_TABS_NAVIGATION, {
                   screen: 'Work Orders',
-                  custItem: route?.custNo,
-                  wonum: route.sono,
-                  status: route.jobStatus,
-                  interfacenumber: route.interfacenumber,
-                  custName: route.customerName,
+                  custItem: route?.route?.custItem,
+                  wonum: route?.route?.wonum,
+                  status: route?.route?.status,
+                  interfacenumber: route?.route?.interfacenumber || route?.route?.interface_number,
+                  custName: route?.route?.custName,
                   params: {
                     screen: 'Work Orders',
-                    custItem: route?.custNo,
-                    wonum: route.sono,
-                    status: route.jobStatus,
-                    interfacenumber: route.interfacenumber,
-                    custName: route.customerName,
+                    custItem: route?.route?.custItem,
+                    wonum: route?.route?.wonum,
+                    status: route?.route?.status,
+                    interfacenumber: route?.route?.interfacenumber || route?.route?.interface_number,
+                    custName: route?.route?.custName,
+                    from_screen: route?.from_screen,
                   },
                   navigation: navigation,
                 });
+                // navigation.navigate(TOP_CUST_TABS_NAVIGATION, {
+                //   screen: 'Work Orders',
+                //   custItem: route?.custNo,
+                //   wonum: route.sono,
+                //   status: route.jobStatus,
+                //   interfacenumber: route.interfacenumber,
+                //   custName: route.customerName,
+                //   params: {
+                //     screen: 'Work Orders',
+                //     custItem: route?.custNo,
+                //     wonum: route.sono,
+                //     status: route.jobStatus,
+                //     interfacenumber: route.interfacenumber,
+                //     custName: route.customerName,
+                //     from_screen: route?.from_screen,
+                //   },
+                //   navigation: navigation,
+                // });
               }else if (route.screen === Strings.EQUIPMENT_WORKORDERS){
                 SubNavigation({
                   to: Strings.TOP_EQUIP_TABS_NAVIGATION,
                   navigation: navigation,
                   params: {
                     screen: 'Work Orders',
-                    custItem: route?.custNo,
-                    equipmentName: route?.equipmentName,
-                    equipmentId: route?.equipmentId,
-                    id: route?.id,
-                    route: {...route, screen: ''},
-                    equipObj: route?.equipObj,
+                    custItem: route?.route?.custNo || route?.route?.custItem,
+                    equipmentName: route?.route?.equipmentName,
+                    equipmentId: route?.route?.equipmentId,
+                    id: route?.route?.id,
+                    route: {...route?.route, screen: ''},
+                    equipObj: route?.route?.equipObj,
                     editable: false,
-                    sono: route?.sono,
-                    pageName: route?.pageName,
+                    sono: route?.route?.sono,
+                    pageName: route?.route?.pageName,
                     from_screen: route?.from_screen,
-                    interfacenumber: route?.interfacenumber,
-                    customerDesc: route?.customerDesc,
-                    jobStatus: route?.jobStatus,
-                    custName: route?.customerName,
+                    interfacenumber: route?.route?.interfacenumber,
+                    customerDesc: route?.route?.customerDesc,
+                    jobStatus: route?.route?.status,
+                    custName: route?.route?.custName,
                   },
                 });
               }
@@ -305,7 +324,7 @@ const DynamicHeader = ({
             <Text
               numberOfLines={1}
               style={styles.custName(orientation, fontSize)}>
-              {route?.customerName}
+              {route?.customerName || route?.custName}
             </Text>
           </TouchableOpacity>
         </View>

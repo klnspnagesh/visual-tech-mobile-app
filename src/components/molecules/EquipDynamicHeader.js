@@ -254,11 +254,14 @@ const EquipDynamicHeader = ({
             params: {
               ...nestedParams,
               woObject: custItem,
+              custNo: route?.params?.custItem || route?.params?.custNo,
             },
             navigation,
           });
+          route?.params?.screen === 'Work Orders' && saveFlagForTabRender(true);
         } else {
           navigation.goBack();
+          route?.params?.screen === 'Work Orders' && saveFlagForTabRender(true);
         }
         break;
   
@@ -282,6 +285,7 @@ const EquipDynamicHeader = ({
           interfacenumber: params?.route?.interfacenumber || nestedParams?.interfacenumber,
           custName: params?.route?.custName || nestedParams?.customerName,
           pageName: 'Customer',
+          from_screen: route?.params?.from_screen,
         });
         break;
 
