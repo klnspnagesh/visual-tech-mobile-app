@@ -19,7 +19,9 @@ import Environment from '../config/Environment';
 export const getWorkorderDetailsasync = async (sono, user, custNo) => {
   try {
     // Check if there is an internet connection
-    const res = {WorkOrderDetails: await fetchDetails(user, sono, custNo)};
+    const res = {
+      WorkOrderDetails: await fetchDetails(user, Number(sono), custNo),
+    };
     return res;
   } catch (error) {
     throw error;

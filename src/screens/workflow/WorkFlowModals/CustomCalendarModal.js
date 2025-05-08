@@ -41,7 +41,7 @@ const ScrollPicker = ({
                 index:
                   type === 'Years' ? (index === 0 ? index : index - 1) : index,
                 animated: true,
-                viewPosition: type === 'Years' ? 2 : 0, // center the item, safer
+                viewPosition: type === 'Years' ? 2.5 : 0.0, // center item safely
               });
             } catch (error) {
               console.warn('scrollToIndex failed', error);
@@ -154,7 +154,7 @@ const CustomCalendarModal = ({
         default:
           break;
       }
-    }else{
+    } else {
       setYear(currentYear.toString());
       setDay(currentDayOfWeek);
       setMonth(currentMonth);

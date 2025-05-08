@@ -372,15 +372,24 @@ export const workorderListAsync = async workOrderNum => {
     throw error; // Propagate the error
   }
 };
-const getFormattedDate = () => {
-  const now = new Date();
-  const pad = n => n.toString().padStart(2, '0');
-  const year = now.getFullYear();
-  const month = pad(now.getMonth() + 1); // Months are 0-based
-  const day = pad(now.getDate());
 
+function getFormattedDate() {
+  const date = new Date();
+  const month = String(date.getUTCMonth() + 1).padStart(2, '0');
+  const day = String(date.getUTCDate()).padStart(2, '0');
+  const year = date.getUTCFullYear();
   return `${year}-${month}-${day}`;
-};
+}
+
+// const getFormattedDate = () => {
+//   const now = new Date();
+//   const pad = n => n.toString().padStart(2, '0');
+//   const year = now.getFullYear();
+//   const month = pad(now.getMonth() + 1); // Months are 0-based
+//   const day = pad(now.getDate());
+
+//   return `${year}-${month}-${day}`;
+// };
 export const initialworkorderListAsync = async workOrderNum => {
   const ViewLimitStatus = await getUserFromStorageAsync(Strings.VIEWLIMIT);
   const Tech_Id = await getUserFromStorageAsync(Strings.TECH_ID);

@@ -785,11 +785,6 @@ Return the extracted data as a JSON object with this exact structure:
 
   return (
     <View style={EquipmentInfoStyles.container}>
-      {Loading && (
-        <View style={{justifyContent: 'center', alignItems: 'center'}}>
-          <ActivityIndicator size="large" color={Colors.blue7} />
-        </View>
-      )}
       <ScrollView
         automaticallyAdjustKeyboardInsets={true}
         keyboardShouldPersistTaps="always">
@@ -1390,6 +1385,25 @@ Return the extracted data as a JSON object with this exact structure:
           )}
           <View style={EquipmentInfoStyles.buttonSubView} />
         </View>
+        {Loading && (
+          <View
+            style={{
+              flex: 1,
+              justifyContent: 'center',
+              alignItems: 'center',
+              backgroundColor: 'rgba(0, 0, 0, 0.5)',
+            }}>
+            <View
+              style={{
+                backgroundColor: Colors.white,
+                padding: 20,
+                borderRadius: 10,
+                alignItems: 'center',
+              }}>
+              <ActivityIndicator size="large" color={Colors.blue7} />
+            </View>
+          </View>
+        )}
         <DateTimePickerModal
           isVisible={datePickerModalVisible}
           modalPropsIOS={{supportedOrientations: ['portrait', 'landscape']}}

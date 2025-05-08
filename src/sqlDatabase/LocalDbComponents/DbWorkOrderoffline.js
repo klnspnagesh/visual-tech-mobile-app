@@ -11,6 +11,7 @@ import {notesTagsTypes} from '../../utils/constants';
 import {generateUuiduuidv4} from '../../services/Uuid';
 
 async function fetchWorkOrders(workorder) {
+  console.log(typeof workorder, 'alkdfhljdhf???');
   try {
     const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
     return new Promise((resolve, reject) => {
@@ -18,7 +19,7 @@ async function fetchWorkOrders(workorder) {
         tx => {
           tx.executeSql(
             'SELECT * FROM work_order WHERE work_order_id=?',
-            [workorder],
+            [Number(workorder)],
             async (_, res) => {
               const woDetails = [];
               for (let i = 0; i < res.rows.length; i++) {
@@ -651,7 +652,6 @@ export async function fetchDetails(_techcode, workorder, customer) {
       getwoAttachmentDetails(workorder),
       getWoAdditionalFieldsAync(workorder),
     ]);
-
     const wotechnician =
       woDetails.length > 0
         ? await fetchTechnicians(woDetails[0].technician_code, workorder)

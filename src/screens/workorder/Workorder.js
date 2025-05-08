@@ -177,7 +177,6 @@ const Workorder = ({navigation, route}) => {
         const techId = await getUserFromStorageAsync(Strings.TECH_ID);
         const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
         const Wores = await fetchWoList(techId, loggedInSponsor);
-
         setWorkOrderList(Wores.WorkOrderList);
         setWoListforFilter(Wores.WorkOrderList);
         if (Wores?.WorkOrderList?.length > 0) {
