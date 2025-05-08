@@ -258,11 +258,14 @@ const EquipDynamicHeader = ({
             params: {
               ...nestedParams,
               woObject: custItem,
+              custNo: route?.params?.custItem || route?.params?.custNo,
             },
             navigation,
           });
+          route?.params?.screen === 'Work Orders' && saveFlagForTabRender(true);
         } else {
           navigation.goBack();
+          route?.params?.screen === 'Work Orders' && saveFlagForTabRender(true);
         }
         break;
 

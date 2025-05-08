@@ -184,7 +184,7 @@ const TopEquipTabsNavigation = ({route, navigation}) => {
             fontFamily: FontsFamily.SOFIAPROBOLD,
             letterSpacing: LettersSpacing.NORMAL,
             fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-            height: 40,
+            height: 35,
             marginHorizontal: 0,
             marginTop: 10,
           },

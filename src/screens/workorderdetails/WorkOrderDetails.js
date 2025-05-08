@@ -1466,7 +1466,13 @@ const WorkOrderDetails = ({route, navigation}) => {
                         navigation={navigation}
                         woId={sono}
                         uId={id}
-                        route={route}
+                        route={{
+                          ...route,
+                          params: {
+                            ...route?.params,
+                            pageName: 'workorder',
+                          },
+                        }}
                         mBoardProps={{
                           sono: WoData?.WorkOrderDetails?.id,
                           custNo: WoData?.WorkOrderDetails?.Customer?.id,

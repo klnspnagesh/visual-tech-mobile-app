@@ -678,6 +678,7 @@ const EquipementUI = ({
 
         const dynamicPrompt = `
 Extract the following details from the equipment label plate:
+ 
 **Primary Fields to Extract:**
 - Type (e.g., Air Conditioner, Generator, etc.)
 - Model Number
@@ -687,18 +688,18 @@ Extract the following details from the equipment label plate:
 - Install Date (if no Install Date is found, but a Manufacture Date is present, use it instead)
 - Warranty Date (when the warranty expires)
 - Note (any relevant extra information)
-
+ 
 **Additional Fields to Search and Extract (if available):**
 ${additionalFieldNames}
-
+ 
 **Format Dates as MM/DD/YYYY.**
 If only month and year are provided (e.g., 03/2004), assume the first day of the month (e.g., 03/01/2004).
 If only a year is provided (e.g., 2022), assume January 1st (e.g., 01/01/2022).
-
+ 
 If any field is missing or undetected, return it as an empty string '""' instead of 'null'.
-
+ 
 Return the extracted data as a JSON object with this exact structure:
-
+ 
 {
   "Type": "<value>",
   "Model Number": "<value>",
