@@ -33,6 +33,7 @@ import {SafeAreaView} from 'react-native-safe-area-context';
 import {EventRegister} from 'react-native-event-listeners';
 import DetailHeaderModal from '../../screens/workorderdetails/modals/DetailHeaderModal';
 import {useIsFocused} from '@react-navigation/native';
+import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
 const BackArrow = '../../assets/Images/backArroweimg.png';
 
 const CustDynamicHeader = ({route, navigation, title}) => {
@@ -44,6 +45,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
   const isFocused = useIsFocused();
   const orientation = HandleModeChange();
   const {fontSize, iconSize} = useFontSize();
+  const {saveFlagForTabRender} = useTabData();
   const handleIconPress = () => {
     SubNavigation({
       to: 'CustomerEditScreen',
@@ -103,6 +105,20 @@ const CustDynamicHeader = ({route, navigation, title}) => {
           <View style={styles.backButtonView}>
             <TouchableOpacity
               onPress={() => {
+                if(route?.from_screen === Strings.WORKORDERLIST || route?.params?.from_screen === Strings.WORKORDERLIST){
+                  navigation.navigate('BottomtabsNavigation', {
+                    screen: 'work order',
+                    params: {},
+                    navigation: navigation,
+                  });
+                }else if(route?.from_screen === Strings.FILEROOM || route?.params?.from_screen === Strings.FILEROOM){
+                  navigation.navigate('BottomtabsNavigation', {
+                    screen: Strings.MEDIACENTER,
+                    params: {},
+                    navigation: navigation,
+                  });
+                }
+                else{
                   SubNavigation({
                     to: TOP_TABS_NAVIGATION,
                     screen: Strings.DETAILS,
@@ -117,6 +133,8 @@ const CustDynamicHeader = ({route, navigation, title}) => {
                     },
                     navigation: navigation,
                   });
+                  saveFlagForTabRender(true);
+                }
               }}>
               <Image
                 source={require(BackArrow)}

@@ -10,6 +10,7 @@ import {
   equipement_type,
   manufacture_type,
   referenceType,
+  notesTagsTypes,
 } from '../utils/constants';
 import {getUserFromStorageAsync} from './LocalStorage';
 import NetInfo from '@react-native-community/netinfo';
@@ -320,9 +321,10 @@ export const handleBulkEquipmentSaveDelete = async (
     const deviceToken = await DeviceInfo.getUniqueId();
     const obj = {
       device_local_db_id: 2,
-      device_id: deviceToken,
+      device_id: 1,
       action: action,
       uuid: uuidNo,
+      reference_type: notesTagsTypes.equipment,
       work_order_id: woId,
       equipments: eqipIds,
     };

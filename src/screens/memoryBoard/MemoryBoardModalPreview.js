@@ -1174,6 +1174,7 @@ const MemoryBoardModalPreview = ({
                               status: 'To Do',
                               interfacenumber: preview?.work_order_id,
                               custName: preview?.customer_name,
+                              from_screen: Strings.FILEROOM,
                             });
                             handleCancelButton();
                           }}

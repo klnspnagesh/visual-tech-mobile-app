@@ -616,28 +616,28 @@ const EquipementUI = ({
     try {
       const typeRegex =
         /\b(?:Type|Equipment\s*Type|Device\s*Type)\s*[:\-]?\s*([A-Za-z0-9\s\-]+)/i;
-
+ 
       const modelRegex =
         /\b(?:Model|Model\s*No\.?|Model\s*Number|Mod\.?\s*No\.?|M\/N)\s*[:\-]?\s*([A-Z0-9\-]+)/i;
-
+ 
       const serialNumberRegex =
         /\b(?:S\/N|Serial\s*(?:No\.?|Number|#)?|Serial\s*#?)\s*[:\-]?\s*([A-Z0-9\-]+)/i;
-
+ 
       const locationRegex =
         /\b(?:Location|LOC|Installed\s*At|Manufactured\s*In|Assembled\s*In|Made\s*In)\s*[:\-]?\s*([A-Za-z0-9\s\-.,]+)/i;
-
+ 
       const manufacturerRegex =
         /\b(?:Manufacturer|MFR|Produced\s*By|Made\s*By)\s*[:\-]?\s*([A-Za-z0-9\s\-.,&]+)/i;
-
+ 
       const installDateRegex =
         /\b(?:Install\s*Date|Installed\s*On|Installation\s*Date)\s*[:\-]?\s*(\d{2,4}[-/]\d{1,2}[-/]\d{1,4})/i;
-
+ 
       const warrantyDateRegex =
         /\b(?:Warranty\s*(?:Until|End|Expiry\s*Date|Expires\s*On)?)\s*[:\-]?\s*(\d{2,4}[-/]\d{1,2}[-/]\d{1,4})/i;
-
+ 
       const noteRegex =
         /\b(?:Note|Remarks|Comments?)\s*[:\-]?\s*([A-Za-z0-9\s\-.,]+)/i;
-
+ 
       const extraFieldRegexes = [
         /\b(?:Extra\s*Field\s*1|Field\s*1)\s*[:\-]?\s*([A-Za-z0-9\s\-.,]+)/i,
         /\b(?:Extra\s*Field\s*2|Field\s*2)\s*[:\-]?\s*([A-Za-z0-9\s\-.,]+)/i,
@@ -670,138 +670,105 @@ const EquipementUI = ({
             mimeType: 'image/jpg',
           },
         };
-
-        // Construct the full prompt with the formatted additionalFields
-        const prompt = `Extract the following details from the equipment label plate:
  
-        **Primary Fields to Extract:**
-        - Type (e.g., Air Conditioner, Generator, etc.)
-        - Model Number
-        - Serial Number
-        - Location (exactly where the equipment is manufactured, installed, stored, or used, e.g., city, room number, building, etc.)
-        - Manufacturer
-        - Install Date (if no Install Date is found, but a Manufacture Date is present, use it instead)
-        - Warranty Date (when the warranty expires)
-        - Note (any relevant extra information)
-        
-        **Additional Fields to Search and Extract (if available):**
-        - Volts (e.g., volts, volt, V)
-        - Phase
-        - Frequency (e.g., Hz, hertz)
-        - Amperage (e.g., amps, current, A)
-        
-        **Format Dates as MM/DD/YYYY.**
-        If only month and year are provided (e.g., 03/2004), assume the first day of the month (e.g., 03/01/2004).
-        If only a year is provided (e.g., 2022), assume January 1st (e.g., 01/01/2022).
-        
-        If any field is missing or undetected, return it as an empty string '""' instead of 'null'.
-        
-        Return the extracted data as a JSON object with this exact structure:
-        
-        {
-          "Type": "<value>",
-          "Model Number": "<value>",
-          "Serial Number": "<value>",
-          "Location": "<value>",
-          "Manufacturer": "<value>",
-          "Install Date": "<value>",
-          "Warranty Date": "<value>",
-          "Note": "<value>",
-          "AdditionalFields": [
-            {
-              "field_id": 1,
-              "control_type": "Character" | "Numeric" | "Text",
-              "name": "extra_field_1",
-              "value": "<value or preserved value>",
-              "required": false,
-              "order": 1,
-              "active": true,
-              "browse": 0 | 90,
-              "browsecheck": false | true,
-              "packcolumn": "<normalized_field_label>"
-            },
-            ...
-          ]
-        }`;
-
+        // Construct the full prompt with the formatted additionalFields
+        // Step 1: Generate prompt based on dynamic additional fields
+        const additionalFieldNames = addtionalFields
+          .map(
+            field =>
+              `- ${field.name}: Search for this value even if labeled differently on the plate (e.g., abbreviation, unit, or synonym). In the output, always use this exact string for the 'name' field.`,
+          )
+          .join('\n');
+ 
+        const dynamicPrompt = `
+Extract the following details from the equipment label plate:
+ 
+**Primary Fields to Extract:**
+- Type (e.g., Air Conditioner, Generator, etc.)
+- Model Number
+- Serial Number
+- Location (exactly where the equipment is manufactured, installed, stored, or used, e.g., city, room number, building, etc.)
+- Manufacturer
+- Install Date (if no Install Date is found, but a Manufacture Date is present, use it instead)
+- Warranty Date (when the warranty expires)
+- Note (any relevant extra information)
+ 
+**Additional Fields to Search and Extract (if available):**
+${additionalFieldNames}
+ 
+**Format Dates as MM/DD/YYYY.**
+If only month and year are provided (e.g., 03/2004), assume the first day of the month (e.g., 03/01/2004).
+If only a year is provided (e.g., 2022), assume January 1st (e.g., 01/01/2022).
+ 
+If any field is missing or undetected, return it as an empty string '""' instead of 'null'.
+ 
+Return the extracted data as a JSON object with this exact structure:
+ 
+{
+  "Type": "<value>",
+  "Model Number": "<value>",
+  "Serial Number": "<value>",
+  "Location": "<value>",
+  "Manufacturer": "<value>",
+  "Install Date": "<value>",
+  "Warranty Date": "<value>",
+  "Note": "<value>",
+  "AdditionalFields": [
+    {
+      "field_id": 1,
+      "control_type": "Character" | "Numeric" | "Text",
+      "name": "extra_field_1",
+      "value": "<value or preserved value>",
+      "required": false,
+      "order": 1,
+      "active": true,
+      "browse": 0 | 90,
+      "browsecheck": false | true,
+      "packcolumn": "<normalized_field_label>"
+    }
+  ]
+}
+`;
+ 
         const result = await generativeModel.generateContent([
-          prompt,
+          dynamicPrompt,
           imageData,
         ]);
-
+ 
         const resultJsonString = result.response.text();
         const cleanedJsonString = resultJsonString
           .trim()
           .replace(/^```json|```$/g, '');
         const resultObject = JSON.parse(cleanedJsonString);
-
+ 
         setEquipNote(resultObject['Note']);
         setEquipLoc(resultObject['Location']);
-
-        // Step 1: Define related keywords for flexible matching
-        const targetKeywordsMap = {
-          volts: ['volts', 'volt', 'v'],
-          phase: ['phase'],
-          hz: ['hz', 'hertz', 'frequency'],
-          amps: ['amps', 'amperage', 'a', 'current'],
-        };
-
-        // Step 2: Create reverse keyword-to-canonical mapping
-        const keywordToCanonical = {};
-        Object.entries(targetKeywordsMap).forEach(([canonical, keywords]) => {
-          keywords.forEach(keyword => {
-            keywordToCanonical[keyword.toLowerCase()] = canonical;
-          });
-        });
-
-        // Step 3: Create a lookup from the extracted additional fields
+ 
+        // Step 4.1: Build extracted map
         const extractedMap = {};
         resultObject['AdditionalFields'].forEach(field => {
-          const normalizedKey = (field.packcolumn || '').toLowerCase();
-          const canonicalKey = keywordToCanonical[normalizedKey];
-          const isAllowedType =
-            field.control_type === 'Character' ||
-            field.control_type === 'Numeric';
-
-          if (
-            canonicalKey &&
-            isAllowedType &&
-            field.value &&
-            field.value.trim() !== ''
-          ) {
-            extractedMap[canonicalKey] = field.value.trim();
+          const key = (field?.name || '').toLowerCase();
+          const value = (field.value || '').trim();
+          if (value) {
+            extractedMap[key] = value;
           }
         });
-
-        // Step 4: Merge extracted values into existing additional fields
+ 
+        // Step 4.2: Merge into existing additionalFields
         const mergedAdditionalFields = addtionalFields.map(field => {
-          const key = (field.packcolumn || '').toLowerCase();
-          const canonicalKey = keywordToCanonical[key] || key;
-
-          const isTarget =
-            Object.keys(targetKeywordsMap).includes(canonicalKey);
-          const isAllowedType =
-            field.control_type === 'Character' ||
-            field.control_type === 'Numeric';
+          const key = (field?.name || '').toLowerCase();
           const isEmpty = !field.value || field.value.trim() === '';
-
-          if (
-            isTarget &&
-            isAllowedType &&
-            isEmpty &&
-            extractedMap[canonicalKey]
-          ) {
+ 
+          if (isEmpty && extractedMap[key]) {
             return {
               ...field,
-              value: extractedMap[canonicalKey],
+              value: extractedMap[key],
             };
-          } else {
-            return field;
           }
+ 
+          return field;
         });
-
         setAdditionalFields(mergedAdditionalFields);
-
         Object.entries(resultObject).forEach(([key, value]) => {
           if (modelRegex.test(key)) {
             setEquipModel(value);
@@ -819,6 +786,7 @@ const EquipementUI = ({
       } catch (error) {}
     } catch (error) {}
   };
+ 
 
   return (
     <View style={EquipmentInfoStyles.container}>

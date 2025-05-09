@@ -256,6 +256,7 @@ const CustomerModal = ({
                         navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
                           screen: 'INFO_CUSTOMER',
                           pageName: 'Customer',
+                          from_screen: Strings.WORKORDERLIST,
                           custItem,
                           wonum,
                           status,
