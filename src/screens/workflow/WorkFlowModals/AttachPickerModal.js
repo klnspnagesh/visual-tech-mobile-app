@@ -54,7 +54,7 @@ const AttachPickerModal = ({
   wonum,
   attachmentPicker,
 }) => {
-  const {sono, custNo} = route?.params;
+  const {sono, custNo} = route?.params ? route?.params : route;
 
   const {fontSize, iconSize} = useFontSize();
   const [selectedDocument] = React.useState({});
@@ -134,6 +134,7 @@ const AttachPickerModal = ({
           item.fileCopyUri.includes('.txt')
             ? item.fileCopyUri
             : item.uri,
+
         technician: typeof user === 'string' ? user : JSON.parse(user),
         customer: custNo,
         workorder: sono,
@@ -185,6 +186,7 @@ const AttachPickerModal = ({
           file_path: item?.fileCopyUri,
           original_file_path: item?.fileCopyUri,
           file_type: inpObj?.file_type,
+          attachment_type: inpObj?.file_type,
           ...inpObj,
         };
         mediapicker === 'true' && handleMediaImg(inpObj);

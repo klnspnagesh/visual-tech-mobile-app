@@ -11,7 +11,7 @@ import {
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 import {useFontSize} from '../../../components/FontSizeContext';
-import {WINDOWWIDTH} from '../../../utils/constants';
+import {Varaitions, WINDOWHEIGHT, WINDOWWIDTH} from '../../../utils/constants';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import Strings from '../../../utils/Strings';
 import {useTabData} from '../../../navigation/CreateTopTabContext/TabDataContext';
@@ -22,6 +22,7 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import {generateUuiduuidv4} from '../../../services/Uuid';
 import {getTransactionIdFun} from '../../../sqlDatabase/LocalDbComponents/CommonTransaction';
 import {getUserFromStorageAsync} from '../../../services/LocalStorage';
+import {HandleModeChange} from '../../../utils/OrientationChange';
 
 const AddEquipmentCard = ({
   item,
@@ -40,7 +41,7 @@ const AddEquipmentCard = ({
 }) => {
   const eqItem = CommonEquipObj(item);
   const {fontSize} = useFontSize();
-
+  let orientation = HandleModeChange();
   const {setworkflows, setWorkOrderList} = useTabData();
 
   const handlewfEqpt = async item => {
@@ -130,9 +131,9 @@ const AddEquipmentCard = ({
   };
 
   return (
-    <View style={{flex: 1}}>
+    <View style={{flex: 1, width: '100%'}}>
       <TouchableOpacity
-        style={styles.equipCard}
+        style={styles.equipCard(orientation)}
         disabled={globalProcessing}
         onPress={async () => {
           if (pageName === 'workorder') {
@@ -147,7 +148,11 @@ const AddEquipmentCard = ({
             }
           }
         }}>
-        <View style={{flexDirection: 'row', justifyContent: 'space-between'}}>
+        <View
+          style={{
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+          }}>
           <Text style={styles.equipName(fontSize)}>
             {eqItem?.equipment_type} {'  '}
             {eqItem?.manufacturer_code}
@@ -174,6 +179,7 @@ const AddEquipmentCard = ({
             style={{
               width: (WINDOWWIDTH * 47) / 100,
               alignItems: 'flex-end',
+              paddingHorizontal: 5,
             }}>
             <Text>{eqItem?.serial_number}</Text>
           </View>
@@ -186,8 +192,8 @@ const AddEquipmentCard = ({
 export default AddEquipmentCard;
 
 const styles = StyleSheet.create({
-  equipCard: {
-    width: '100%',
+  equipCard: orientation => ({
+    width: orientation === Varaitions.LANDSCAPE ? '100%' : '100%',
     height: 'auto',
     padding: 5,
     borderWidth: 1,
@@ -196,7 +202,7 @@ const styles = StyleSheet.create({
     borderRadius: 5,
     marginTop: 8,
     marginHorizontal: -4,
-  },
+  }),
   modalNum: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
