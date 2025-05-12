@@ -789,7 +789,10 @@ Return the extracted data as a JSON object with this exact structure:
  
 
   return (
-    <View style={EquipmentInfoStyles.container}>
+    <View style={[EquipmentInfoStyles.container,
+       {backgroundColor:showEqTypeDropdown || showManufactureDropdown ? "rgba(0,0,0,0.05)" : "#fff"}
+
+    ]}>
       {Loading && (
         <View style={{justifyContent: 'center', alignItems: 'center'}}>
           <ActivityIndicator size="large" color={Colors.blue7} />
@@ -850,7 +853,7 @@ Return the extracted data as a JSON object with this exact structure:
                     </Text>
                   </View>
 
-                  <View style={{marginTop: 2}}>
+                  <View style={{marginTop: 2,borderRadius: 5, backgroundColor:showEqTypeDropdown && "#fff"}}>
                     <TextInput
                       style={[
                         styles.inputSearchStyle(
@@ -877,6 +880,7 @@ Return the extracted data as a JSON object with this exact structure:
                         setHighlightedFields(higlitField);
 
                         setEquipType(item);
+                        setshowManufactureDropdown(false);
                         setshowEqTypeDropdown(true);
                         const filtered = equipTypeArr.filter(eq =>
                           eq.equipment_type_name
@@ -886,13 +890,14 @@ Return the extracted data as a JSON object with this exact structure:
                         setFilteredEquipTypes(filtered);
                       }}
                       onFocus={() => {
+                        setshowManufactureDropdown(false);
                         setshowEqTypeDropdown(true);
                         setFilteredEquipTypes(equipTypeArr);
                       }}
                     />
 
                     {showEqTypeDropdown && (
-                      <View style={[styles.dropdowns, {maxHeight: 200}]}>
+                      <View style={styles.dropdowns}>
                         <FlatList
                           data={filteredEquipTypes}
                           keyExtractor={(item, index) => index.toString()}
@@ -995,7 +1000,7 @@ Return the extracted data as a JSON object with this exact structure:
                     </Text>
                   </View>
 
-                  <View style={{marginTop: 2}}>
+                  <View style={{marginTop: 2,borderRadius: 5, backgroundColor:showManufactureDropdown && "#fff"}}>
                     <TextInput
                       style={[
                         styles.inputSearchStyle(
@@ -1021,6 +1026,7 @@ Return the extracted data as a JSON object with this exact structure:
 
                         setHighlightedFields(higlitField);
                         setManfactureID(item);
+                        setshowEqTypeDropdown(false)
                         setshowManufactureDropdown(true);
                         const filtered = manfArr.filter(manufacturer =>
                           manufacturer.manufacturer_name
@@ -1030,6 +1036,7 @@ Return the extracted data as a JSON object with this exact structure:
                         setFilteredManufacturers(filtered);
                       }}
                       onFocus={() => {
+                        setshowEqTypeDropdown(false)
                         setshowManufactureDropdown(true);
                         setFilteredManufacturers(manfArr);
                       }}
@@ -1599,7 +1606,9 @@ const styles = StyleSheet.create({
     // borderColor: '#ccc',
     // borderWidth: 1,
     zIndex: 999, // 💡 make sure it’s above other elements
-    // elevation: 10, // 💡 Android support
+    // elevation: 10, // 💡 Android support,
+    borderTopLeftRadius:0,
+    borderTopRightRadius:0
   },
   input: {
     borderWidth: 1,
