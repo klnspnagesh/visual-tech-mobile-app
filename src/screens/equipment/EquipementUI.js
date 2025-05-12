@@ -9,6 +9,8 @@ import {
   FlatList,
   Alert,
   ActivityIndicator,
+  Keyboard,
+  Pressable
 } from 'react-native';
 import React, {useEffect, useState} from 'react';
 import EquipmentInfoStyles from './info/EquipmentInfoStyles';
@@ -486,6 +488,7 @@ const EquipementUI = ({
               )}
               multiline={true}
               paddingVertical={6}
+              onFocus={closeCustomDropDownsHandler}
               textAlign="left"
               textAlignVertical="top"
               placeholder={
@@ -787,8 +790,17 @@ Return the extracted data as a JSON object with this exact structure:
     } catch (error) {}
   };
  
+  useEffect(()=>{
+closeCustomDropDownsHandler()
+  },[datePickerModalVisible, warrantyDatePickerModalVisible])
+
+const closeCustomDropDownsHandler = () => {
+setshowEqTypeDropdown(false);
+setshowManufactureDropdown(false)
+}
 
   return (
+    <Pressable onPress={closeCustomDropDownsHandler} style={{flex:1}}>
     <View style={[EquipmentInfoStyles.container,
        {backgroundColor:showEqTypeDropdown || showManufactureDropdown ? "rgba(0,0,0,0.05)" : "#fff"}
 
@@ -798,7 +810,7 @@ Return the extracted data as a JSON object with this exact structure:
           <ActivityIndicator size="large" color={Colors.blue7} />
         </View>
       )}
-      <ScrollView automaticallyAdjustKeyboardInsets={true}>
+      <ScrollView automaticallyAdjustKeyboardInsets={true} keyboardShouldPersistTaps={"handled"}>
         <View pointerEvents={editable === false ? 'none' : 'auto'}>
           <TouchableOpacity onPress={() => funExpand('INFOVIEW')}>
             <View style={styles.addViewStyle}>
@@ -900,6 +912,7 @@ Return the extracted data as a JSON object with this exact structure:
                       <View style={styles.dropdowns}>
                         <FlatList
                           data={filteredEquipTypes}
+                          keyboardShouldPersistTaps={"handled"}
                           keyExtractor={(item, index) => index.toString()}
                           renderItem={({item}) => (
                             <TouchableOpacity
@@ -908,10 +921,11 @@ Return the extracted data as a JSON object with this exact structure:
                                 const higlitField = highlightedFields.filter(
                                   it => it !== equipementUI_keys.Equipment_Type,
                                 );
-
+                                
                                 setHighlightedFields(higlitField);
                                 setEquipType(item); // Set the object
                                 setshowEqTypeDropdown(false);
+                                Keyboard.dismiss();
                               }}>
                               <Text style={{borderBottomColor: Colors.gray4}}>
                                 {item.equipment_type_name}
@@ -958,6 +972,7 @@ Return the extracted data as a JSON object with this exact structure:
                               paddingVertical: 0,
                             },
                           ]}
+                          onFocus={closeCustomDropDownsHandler}
                           multiline={true}
                           placeholder={
                             equipementUI_keys.EquipLocation_Placeholder
@@ -1050,6 +1065,8 @@ Return the extracted data as a JSON object with this exact structure:
                       <View style={styles.dropdowns}>
                         <FlatList
                           data={filteredManufacturers}
+                          keyboardShouldPersistTaps={"handled"}
+                          removeClippedSubviews={false}
                           keyExtractor={(item, index) => index.toString()}
                           renderItem={({item}) => (
                             <TouchableOpacity
@@ -1063,6 +1080,7 @@ Return the extracted data as a JSON object with this exact structure:
                                 setHighlightedFields(higlitField);
                                 setManfactureID(item); // set full object
                                 setshowManufactureDropdown(false);
+                                Keyboard.dismiss()
                               }}>
                               <Text style={{borderBottomColor: Colors.gray4}}>
                                 {item.manufacturer_name}
@@ -1112,6 +1130,7 @@ Return the extracted data as a JSON object with this exact structure:
                         ]}
                         multiline={true}
                         maxLength={50}
+                        onFocus={closeCustomDropDownsHandler}
                         placeholder={equipementUI_keys.ModelNumber_Placeholder}
                         placeholderTextColor={Colors.black}
                         value={model || String(equipModel)}
@@ -1157,6 +1176,7 @@ Return the extracted data as a JSON object with this exact structure:
                     )}>
                     <View style={EquipmentUiStyles.textinputIcon}>
                       <TextInput
+                      onFocus={closeCustomDropDownsHandler}
                         style={[
                           EquipmentUiStyles.eqptIdView(fontSize),
                           {height: equipmentSerialHeights},
@@ -1214,6 +1234,7 @@ Return the extracted data as a JSON object with this exact structure:
                     )}>
                     <View style={EquipmentUiStyles.textinputIcon}>
                       <TextInput
+                      onFocus={closeCustomDropDownsHandler}
                         style={[
                           EquipmentUiStyles.eqptIdView(fontSize),
                             {height: inputHeight},
@@ -1462,6 +1483,7 @@ Return the extracted data as a JSON object with this exact structure:
         />
       </ScrollView>
     </View>
+    </Pressable>
   );
 };
 
