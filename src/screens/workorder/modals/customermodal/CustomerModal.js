@@ -122,8 +122,8 @@ const CustomerModal = ({
                           : customerItem?.contact?.first_name &&
                             customerItem?.contact?.last_name
                           ? `${customerItem.contact.first_name} ${customerItem.contact.last_name}`
-                          : customerItem?.primaryContact[0]?.name
-                          ? customerItem.primaryContact[0].name
+                          : prcontname?.name
+                          ? prcontname?.name
                           : ''
                       }
                     />
@@ -139,7 +139,7 @@ const CustomerModal = ({
                     </TouchableOpacity>
                   </View>
                 </View>
-                {prcontname?.note?.trim().length > 0 && (
+                {prcontname?.note?.trim()?.length > 0 && (
                   <View
                     style={{
                       paddingHorizontal: 15,

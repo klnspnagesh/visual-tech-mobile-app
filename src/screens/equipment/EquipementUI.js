@@ -126,6 +126,7 @@ const EquipementUI = ({
     equipSeqNo?.length ?? 36,
   );
   const orientation = HandleModeChange();
+  const [modalVisible, setModalVisible] = useState(false);
 
   const handleDateConfirm = dateVal => {
     const date = new Date(dateVal);

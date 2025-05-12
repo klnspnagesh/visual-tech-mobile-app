@@ -670,6 +670,7 @@ const WorkOrderDetails = ({route, navigation}) => {
       getEnablevalues();
       checkAndUpdateData();
       checkMemoryBoard();
+      // getWorkOrdersDetails();
     }, [getWorkOrdersDetails, checkAndUpdateData]),
   );
 

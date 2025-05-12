@@ -1268,13 +1268,15 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             </View>
             {!spinnerSave ? (
               <View style={{width: 25, marginRight: 3}}>
-                <TouchableOpacity onPress={handleButtonClick}>
-                  <Icon
-                    name={'save'}
-                    size={increaseIconSize(IconSizes.ICONFIGMA, iconSize)}
-                    color={'black'}
-                  />
-                </TouchableOpacity>
+                {specificWorkFlow?.length > 0 && (
+                  <TouchableOpacity onPress={handleButtonClick}>
+                    <Icon
+                      name={'save'}
+                      size={increaseIconSize(IconSizes.ICONFIGMA, iconSize)}
+                      color={'black'}
+                    />
+                  </TouchableOpacity>
+                )}
               </View>
             ) : (
               <View style={{width: 28}}>
@@ -1285,14 +1287,15 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
           <View
             style={[NotesStyles.bottomLine, {borderBottomColor: Colors.blue7}]}
           />
-          <View>
-            <View style={styles.contentView}>
-              <Text style={styles.contentText1(fontSize)}>
-                Please select which work you would like to see. The workflow
-                will display below.
-              </Text>
-            </View>
-            {specificWorkFlow?.length > 0 && (
+          {specificWorkFlow?.length > 0 && (
+            <View>
+              <View style={styles.contentView}>
+                <Text style={styles.contentText1(fontSize)}>
+                  Please select which work you would like to see. The workflow
+                  will display below.
+                </Text>
+              </View>
+
               <View style={styles.searchView}>
                 <View style={styles.workflowsearch}>
                   <Icon
@@ -1309,8 +1312,8 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                   />
                 </View>
               </View>
-            )}
-          </View>
+            </View>
+          )}
           <View pointerEvents={spinnerSave ? 'none' : 'auto'} style={{flex: 1}}>
             <KeyboardAwareScrollView
               extraScrollHeight={100} // Adjust scroll height
@@ -1318,7 +1321,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               keyboardShouldPersistTaps="handled"
               contentContainerStyle={{flexGrow: 1}}>
               {orientation ? (
-                <View>
+                <ScrollView>
                   <View
                     style={{
                       height:
@@ -1327,16 +1330,22 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                           : WINDOWHEIGHT,
                       position: 'relative',
                     }}>
-                    <FlatList
-                      ref={scrollViewRef}
-                      data={filteredWorkflows}
-                      renderItem={renderWoAddItem}
-                      keyExtractor={item => item?.workflow_id?.toString()}
-                      onEndReached={handleEndReached}
-                      onEndReachedThreshold={0}
-                      onScroll={handleScroll}
-                      nestedScrollEnabled={true}
-                    />
+                    {specificWorkFlow.length > 0 ? (
+                      <FlatList
+                        ref={scrollViewRef}
+                        data={filteredWorkflows}
+                        renderItem={renderWoAddItem}
+                        keyExtractor={item => item?.workflow_id?.toString()}
+                        onEndReached={handleEndReached}
+                        onEndReachedThreshold={0}
+                        onScroll={handleScroll}
+                        nestedScrollEnabled={true}
+                      />
+                    ) : (
+                      <Text style={{textAlign: 'center', padding: 20}}>
+                        {Strings.NOWORKFLOW}
+                      </Text>
+                    )}
                     {combinedWorkflowsRef.current.length > 0 ? (
                       <View style={{padding: 0}} />
                     ) : (
@@ -1399,9 +1408,9 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                       </View>
                     </View>
                   </View>
-                </View>
+                </ScrollView>
               ) : (
-                <View>
+                <ScrollView scrollEnabled={false} nestedScrollEnabled={true}>
                   <View
                     style={{
                       height:
@@ -1410,17 +1419,22 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                           : WINDOWHEIGHT,
                       position: 'relative',
                     }}>
-                    <FlatList
-                      ref={scrollViewRef}
-                      data={filteredWorkflows}
-                      renderItem={renderWoAddItem}
-                      keyExtractor={item => item?.workflow_id?.toString()}
-                      onEndReached={handleEndReached}
-                      onEndReachedThreshold={0}
-                      onScroll={handleScroll}
-                      nestedScrollEnabled={true}
-                      keyboardShouldPersistTaps="always"
-                    />
+                    {specificWorkFlow.length > 0 ? (
+                      <FlatList
+                        ref={scrollViewRef}
+                        data={filteredWorkflows}
+                        renderItem={renderWoAddItem}
+                        keyExtractor={item => item?.workflow_id?.toString()}
+                        onEndReached={handleEndReached}
+                        onEndReachedThreshold={0}
+                        onScroll={handleScroll}
+                        nestedScrollEnabled={true}
+                      />
+                    ) : (
+                      <Text style={{textAlign: 'center', padding: 20}}>
+                        {Strings.NOWORKFLOW}
+                      </Text>
+                    )}
                     {combinedWorkflowsRef.current.length > 0 ? (
                       <View style={{padding: 10}} />
                     ) : (
@@ -1483,7 +1497,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                       </View>
                     </View>
                   </View>
-                </View>
+                </ScrollView>
               )}
             </KeyboardAwareScrollView>
           </View>

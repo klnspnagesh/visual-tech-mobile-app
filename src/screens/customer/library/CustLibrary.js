@@ -22,6 +22,7 @@ import {
   getAttachmentDetailsByFilename,
   getAttachmentDetailsByFilenameForCustomer,
 } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
+import {EventRegister} from 'react-native-event-listeners';
 
 const CustLibrary = ({route, navigation, data}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -113,6 +114,21 @@ const CustLibrary = ({route, navigation, data}) => {
     route?.params?.wonum,
     ContextData.attachmentTableUpdate,
   ]);
+
+  React.useEffect(() => {
+    const showInst = EventRegister.addEventListener(
+      'EventListener for Customer Library add',
+      newStatus => {
+        setcustomerAttachments(previous => [
+          ...previous, // Keep all the existing objects
+          newStatus, // Add the new object
+        ]);
+      },
+    );
+    return () => {
+      EventRegister.removeEventListener(showInst);
+    };
+  }, []);
 
   React.useEffect(() => {
     const {fetchFlag, workOrderData} = getFlagForSocketRender();
@@ -271,7 +287,7 @@ const CustLibrary = ({route, navigation, data}) => {
                               APPLICATIONSLASH,
                             ) && (
                               <View style={{flex: 1, paddingHorizontal: 3}}>
-                                {attachment?.attachment_type.includes(
+                                {attachment?.attachment_type?.includes(
                                   'image',
                                 ) ? (
                                   <Image
@@ -286,7 +302,7 @@ const CustLibrary = ({route, navigation, data}) => {
                                       iconSize,
                                     )}
                                   />
-                                ) : attachment?.attachment_type.includes(
+                                ) : attachment?.attachment_type?.includes(
                                     'video',
                                   ) ? (
                                   <Image
@@ -310,7 +326,7 @@ const CustLibrary = ({route, navigation, data}) => {
                                       },
                                     ]}
                                   />
-                                ) : attachment?.attachment_type.includes(
+                                ) : attachment?.attachment_type?.includes(
                                     'audio',
                                   ) ? (
                                   <Image
@@ -373,8 +389,8 @@ const CustLibrary = ({route, navigation, data}) => {
               {customerAttachments?.length > 0 && (
                 <View style={Workorderstyles.apiImage}>
                   {customerAttachments.map((docAttachItem, index) => (
-                    <View style={Workorderstyles.mediaimageLeft} key={index}>
-                      {docAttachItem.attachment_type.startsWith(
+                    <View style={{paddingHorizontal: 0.3}} key={index}>
+                      {docAttachItem.attachment_type?.startsWith(
                         'application/pdf',
                       ) && (
                         <TouchableOpacity

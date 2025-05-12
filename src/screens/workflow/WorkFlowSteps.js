@@ -2380,7 +2380,6 @@ const WorkFlowSteps = ({
         const updatedPdfBase64 =
           Buffer.from(updatedPdfBytes).toString('base64');
         await RNFetchBlob.fs.writeFile(newFilePath, updatedPdfBase64, 'base64');
-        console.log(newFilePath, 'newFilePath>>>>>>');
         SubNavigation({
           to: PDFCOMVIEW,
           navigation: navigation,

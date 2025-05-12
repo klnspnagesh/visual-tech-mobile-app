@@ -250,6 +250,7 @@ export default {
   CALENDER: 'Calender',
   PHOTOSCREEN: 'Photoscreen',
   NOWORKFLOWS: 'No Workflows.',
+  NOWORKFLOW: 'No workflows available.',
   NORELATEDSTEPS: 'There are no Related Steps',
   ADD_MEM_SEARCH: 'Type a name or number.',
   SUPPORT_CHAT: 'Support Chat',
