@@ -429,7 +429,6 @@ const EquipementUI = ({
   };
 
   const renderItemFun = ({item, index}) => {
-    console.log(item.value, 'asdhfklsdfl');
     return (
       <View style={styles.addItemViewStyle}>
         <View
@@ -738,8 +737,24 @@ Return the extracted data as a JSON object with this exact structure:
         const resultObject = JSON.parse(cleanedJsonString);
 
         setEquipNote(resultObject['Note']);
-        setEquipLoc(resultObject['Location']);
 
+        setEquipLoc(resultObject['Location']);
+        const keysToRemove = [];
+
+        if (resultObject['Note'].length > 0) {
+          keysToRemove.push(equipementUI_keys.Note);
+        }
+
+        if (resultObject['Location'].length > 0) {
+          keysToRemove.push(equipementUI_keys.Equipment_Loacation);
+        }
+
+        if (keysToRemove.length > 0) {
+          const updatedHighlightedFields = highlightedFields.filter(
+            it => !keysToRemove.includes(it),
+          );
+          setHighlightedFields(updatedHighlightedFields);
+        }
         // Step 4.1: Build extracted map
         const extractedMap = {};
         resultObject['AdditionalFields'].forEach(field => {
@@ -753,18 +768,40 @@ Return the extracted data as a JSON object with this exact structure:
         // Step 4.2: Merge into existing additionalFields
         const mergedAdditionalFields = addtionalFields.map(field => {
           const key = (field?.name || '').toLowerCase();
-          const isEmpty = !field.value || field.value.trim() === '';
+          const newValue = extractedMap[key];
 
-          if (isEmpty && extractedMap[key]) {
+          // Always update from extractedMap if a new value exists
+          if (newValue) {
             return {
               ...field,
-              value: extractedMap[key],
+              value: newValue,
             };
           }
 
           return field;
         });
+        if (emptyRequiredFields.length > 0) {
+          const updatedEmptyFields = mergedAdditionalFields.reduce(
+            (acc, field) => {
+              const id = field?.field_id;
+              if (field?.required) {
+                if (!field?.value || field.value === '') {
+                  // Add if it's not already in the list
+                  if (!acc.includes(id)) acc.push(id);
+                } else {
+                  // Remove if it exists and field has value
+                  acc = acc.filter(it => it !== id);
+                }
+              }
+              return acc;
+            },
+            [...emptyRequiredFields],
+          ); // clone to avoid mutating state directly
+
+          setEmptyRequiredFields(updatedEmptyFields);
+        }
         setAdditionalFields(mergedAdditionalFields);
+
         Object.entries(resultObject).forEach(([key, value]) => {
           if (modelRegex.test(key)) {
             setEquipModel(value);
@@ -785,6 +822,11 @@ Return the extracted data as a JSON object with this exact structure:
 
   return (
     <View style={EquipmentInfoStyles.container}>
+      {Loading && (
+        <View style={{justifyContent: 'center', alignItems: 'center'}}>
+          <ActivityIndicator size="large" color={Colors.blue7} />
+        </View>
+      )}
       <ScrollView
         automaticallyAdjustKeyboardInsets={true}
         keyboardShouldPersistTaps="always">
@@ -1385,25 +1427,6 @@ Return the extracted data as a JSON object with this exact structure:
           )}
           <View style={EquipmentInfoStyles.buttonSubView} />
         </View>
-        {Loading && (
-          <View
-            style={{
-              flex: 1,
-              justifyContent: 'center',
-              alignItems: 'center',
-              backgroundColor: 'rgba(0, 0, 0, 0.5)',
-            }}>
-            <View
-              style={{
-                backgroundColor: Colors.white,
-                padding: 20,
-                borderRadius: 10,
-                alignItems: 'center',
-              }}>
-              <ActivityIndicator size="large" color={Colors.blue7} />
-            </View>
-          </View>
-        )}
         <DateTimePickerModal
           isVisible={datePickerModalVisible}
           modalPropsIOS={{supportedOrientations: ['portrait', 'landscape']}}

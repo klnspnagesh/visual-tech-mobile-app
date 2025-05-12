@@ -523,8 +523,6 @@ const EquipDynamicHeader = ({
                 <View style={styles.Addbutton}>
                   <Pressable
                     style={({pressed}) => ({
-                      paddingHorizontal: 5,
-                      paddingVertical: 5,
                       opacity: pressed ? 0.4 : 1,
                     })}
                     onPress={() => {
@@ -557,8 +555,6 @@ const EquipDynamicHeader = ({
                       style={{
                         width: IconSizes.SEMISMALL,
                         height: IconSizes.SEMISMALL,
-                        padding: 8,
-                        marginRight: 7,
                         resizeMode: 'contain',
                       }}
                     />
@@ -578,11 +574,12 @@ const EquipDynamicHeader = ({
                 )
               )}
             </View>
-            <View style={{marginBottom: 5}}>
+            <View style={{paddingHorizontal: 5}}>
               {libraryProp && (
                 <TouchableOpacity
                   onPress={handleAttachModal}
-                  style={{paddingHorizontal: 5, paddingVertical: 5}}>
+                  // style={{paddingHorizontal: 5}}
+                >
                   <Image
                     source={require('../../assets/Images/Addimg.png')}
                     style={{
@@ -702,6 +699,7 @@ const styles = StyleSheet.create({
   eqinfoDetails: {
     flexDirection: 'row',
     marginLeft: 5,
+    marginTop: 5,
     justifyContent: 'space-between',
   },
   titleView: {
@@ -710,7 +708,7 @@ const styles = StyleSheet.create({
   },
   cameraIcon: {
     flexDirection: FlexProps.DIRECTIONROW,
-    // width: '8%',
+    width: '5%',
     justifyContent: 'center',
     alignItems: 'center',
     // backgroundColor: 'violet',
@@ -737,19 +735,18 @@ const styles = StyleSheet.create({
   }),
   backButtonIcon: iconSize => ({
     marginTop: 2,
-    width: increaseIconSize(IconSizes.MEDIUM, iconSize),
-    height: increaseIconSize(IconSizes.MEDIUM, iconSize),
+    width: increaseIconSize(IconSizes.LARGE, iconSize),
+    height: increaseIconSize(IconSizes.LARGE, iconSize),
   }),
   headerDetails: {
     marginTop: 40,
   },
   threeViews: _orientation => ({
     width: '100%',
-
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     paddingHorizontal: 5,
-    marginTop: 1,
+    marginTop: 5,
   }),
   filterMain: {
     marginTop: 2,

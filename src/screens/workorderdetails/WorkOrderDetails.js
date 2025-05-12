@@ -323,10 +323,10 @@ const WorkOrderDetails = ({route, navigation}) => {
       db.transaction(tx => {
         tx.executeSql(
           'SELECT * FROM assignment where work_order_id=?',
-          [sono],
+          [Number(sono)],
           (_, {rows}) => {
             const data = rows.raw();
-
+            console.log(data, 'alkfjlksdjf>>>>');
             setwoScheduledDate(data[0]);
           },
           (_, error) => {
@@ -1064,6 +1064,11 @@ const WorkOrderDetails = ({route, navigation}) => {
                         {woDetails?.call_type_code}
                       </Text>
                     </View>
+                  )}
+                  {console.log(
+                    woScheduledDate?.scheduled,
+                    'akfjskdj>>>',
+                    woScheduledDate?.scheduled_time,
                   )}
                   {woScheduledDate?.scheduled && (
                     <View style={WoDetailsStyles.servicedateView}>

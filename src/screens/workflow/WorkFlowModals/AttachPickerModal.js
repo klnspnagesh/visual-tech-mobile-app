@@ -54,7 +54,6 @@ const AttachPickerModal = ({
   wonum,
   attachmentPicker,
 }) => {
-  console.log(reference_id, 'reference_idAttachPickerModal');
   const {sono, custNo} = route?.params;
 
   const {fontSize, iconSize} = useFontSize();

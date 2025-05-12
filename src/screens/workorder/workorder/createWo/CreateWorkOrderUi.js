@@ -1022,6 +1022,8 @@ const CreateWorkOrderUi = ({route, navigation}) => {
             jobStatus: res?.data?.workOrderResponse?.data?.status || 'No Staus',
             cookies: res?.data?.workOrderResponse?.data?.cookies || '',
             woObject: workOrderData,
+            route: route?.params?.route ? route?.params?.route : {},
+            screen: route?.params?.screen ? route?.params?.screen : '',
           },
           navigation: navigation,
         });
