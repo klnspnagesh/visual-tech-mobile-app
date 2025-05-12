@@ -21,7 +21,7 @@ import Strings from '../utils/Strings';
 import {Varaitions, WINDOWWIDTH} from '../utils/constants';
 import {useFontSize} from '../components/FontSizeContext';
 import {useIsFocused} from '@react-navigation/native';
-
+ 
 const FilledDoc = '../assets/Images/docfilled.png';
 const UnFilledDoc = '../assets/Images/docunfilled.png';
 const FilledWrench = '../assets/Images/FilledDocument.png';
@@ -30,7 +30,7 @@ const FilledLibrary = '../assets/Images/bookshelf.png';
 const UnFilledLibrary = '../assets/Images/Library.png';
 const FilledNotes = '../assets/Images/Notes.png';
 const UnFilledNotes = '../assets/Images/UnFilledNotes.png';
-
+ 
 const Tab = createMaterialTopTabNavigator();
 const renderEquipmentInfo = (route, navigation) => (
   <EquipmentInfo
@@ -59,11 +59,11 @@ const TopEquipTabsNavigation = ({route, navigation}) => {
   const [scrName, setScrName] = React.useState(false);
   const [orientation, setOrientation] = React.useState(null);
   const [libraryProp, setlibraryProp] = React.useState('');
-
+ 
   const EquipmentInfoComponent = () => {
     const isFocused = useIsFocused();
     const [shouldRender, setShouldRender] = React.useState(false);
-
+ 
     React.useEffect(() => {
       if (isFocused) {
         setShouldRender(true);
@@ -71,14 +71,14 @@ const TopEquipTabsNavigation = ({route, navigation}) => {
         setShouldRender(false);
       }
     }, [isFocused]);
-
+ 
     return shouldRender ? renderEquipmentInfo(route, navigation) : null;
   };
-
+ 
   const EquipmentWorkOrdersComponent = () => {
     const isFocused = useIsFocused();
     const [shouldRender, setShouldRender] = React.useState(false);
-
+ 
     React.useEffect(() => {
       if (isFocused) {
         setShouldRender(true);
@@ -86,14 +86,14 @@ const TopEquipTabsNavigation = ({route, navigation}) => {
         setShouldRender(false);
       }
     }, [isFocused]);
-
+ 
     return shouldRender ? renderEquipmentWorkFlows(route, navigation) : null;
   };
-
+ 
   const EquipmentLibraryComponent = () => {
     const isFocused = useIsFocused();
     const [shouldRender, setShouldRender] = React.useState(false);
-
+ 
     React.useEffect(() => {
       if (isFocused) {
         setShouldRender(true);
@@ -103,10 +103,10 @@ const TopEquipTabsNavigation = ({route, navigation}) => {
         setlibraryProp('');
       }
     }, [isFocused]);
-
+ 
     return shouldRender ? renderEquipmentLibrary(route, navigation) : null;
   };
-
+ 
   const handleBIcon = (focused, tabName) => {
     switch (tabName) {
       case Strings.EQUIPMENT_INFO:
@@ -141,7 +141,7 @@ const TopEquipTabsNavigation = ({route, navigation}) => {
         return null;
     }
   };
-
+ 
   const getOrientation = () => {
     const {width, height} = Dimensions.get(Varaitions.WINDOW);
     if (width > height) {
@@ -150,7 +150,7 @@ const TopEquipTabsNavigation = ({route, navigation}) => {
       setOrientation(Varaitions.PORTRAIT);
     }
   };
-
+ 
   React.useEffect(() => {
     const onOrientationChange = () => {
       getOrientation();
@@ -160,7 +160,7 @@ const TopEquipTabsNavigation = ({route, navigation}) => {
     // Initial orientation check
     getOrientation();
   }, [orientation]);
-
+ 
   return (
     <SafeAreaView style={styles.MainView}>
       <EquipDynamicHeader
@@ -172,7 +172,7 @@ const TopEquipTabsNavigation = ({route, navigation}) => {
         scrName={scrName}
         libraryProp={libraryProp}
       />
-
+ 
       <Tab.Navigator
         initialRouteName={
           route.params?.screenName
@@ -221,7 +221,7 @@ const TopEquipTabsNavigation = ({route, navigation}) => {
           }}
           listeners={() => setScrName(true)}
         />
-
+ 
         <Tab.Screen
           name={'Work Orders'}
           component={EquipmentWorkOrdersComponent}
@@ -232,7 +232,7 @@ const TopEquipTabsNavigation = ({route, navigation}) => {
           }}
           listeners={() => setScrName(false)}
         />
-
+ 
         <Tab.Screen
           name={'Library'}
           component={() => EquipmentLibraryComponent(route, navigation)}
@@ -274,3 +274,4 @@ const styles = StyleSheet.create({
     height: increaseIconSize(IconSizes.SMALL, iconSize),
   }),
 });
+ 

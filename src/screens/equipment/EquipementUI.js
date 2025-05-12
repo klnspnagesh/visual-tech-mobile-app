@@ -122,7 +122,7 @@ const EquipementUI = ({
   const [selectedStatus, setselectedStatus] = useState(statusArray[0]);
   const [equipmentLocationHeights, setEquipmentLocationHeights] =
     React.useState(equipLoc?.length ?? 36);
-  const [inputHeight, setInputHeight] = useState( equipNote?.length ?? 36,);
+  const [inputHeight, setInputHeight] = useState(equipNote?.length ?? 36);
   const [equipmentModelHeights, setEquipmentModelHeights] = React.useState(
     equipModel?.length ?? 36,
   );
@@ -130,6 +130,7 @@ const EquipementUI = ({
     equipSeqNo?.length ?? 36,
   );
   const orientation = HandleModeChange();
+  const [modalVisible, setModalVisible] = useState(false);
 
   const handleDateConfirm = dateVal => {
     const date = new Date(dateVal);
@@ -619,28 +620,28 @@ const EquipementUI = ({
     try {
       const typeRegex =
         /\b(?:Type|Equipment\s*Type|Device\s*Type)\s*[:\-]?\s*([A-Za-z0-9\s\-]+)/i;
- 
+
       const modelRegex =
         /\b(?:Model|Model\s*No\.?|Model\s*Number|Mod\.?\s*No\.?|M\/N)\s*[:\-]?\s*([A-Z0-9\-]+)/i;
- 
+
       const serialNumberRegex =
         /\b(?:S\/N|Serial\s*(?:No\.?|Number|#)?|Serial\s*#?)\s*[:\-]?\s*([A-Z0-9\-]+)/i;
- 
+
       const locationRegex =
         /\b(?:Location|LOC|Installed\s*At|Manufactured\s*In|Assembled\s*In|Made\s*In)\s*[:\-]?\s*([A-Za-z0-9\s\-.,]+)/i;
- 
+
       const manufacturerRegex =
         /\b(?:Manufacturer|MFR|Produced\s*By|Made\s*By)\s*[:\-]?\s*([A-Za-z0-9\s\-.,&]+)/i;
- 
+
       const installDateRegex =
         /\b(?:Install\s*Date|Installed\s*On|Installation\s*Date)\s*[:\-]?\s*(\d{2,4}[-/]\d{1,2}[-/]\d{1,4})/i;
- 
+
       const warrantyDateRegex =
         /\b(?:Warranty\s*(?:Until|End|Expiry\s*Date|Expires\s*On)?)\s*[:\-]?\s*(\d{2,4}[-/]\d{1,2}[-/]\d{1,4})/i;
- 
+
       const noteRegex =
         /\b(?:Note|Remarks|Comments?)\s*[:\-]?\s*([A-Za-z0-9\s\-.,]+)/i;
- 
+
       const extraFieldRegexes = [
         /\b(?:Extra\s*Field\s*1|Field\s*1)\s*[:\-]?\s*([A-Za-z0-9\s\-.,]+)/i,
         /\b(?:Extra\s*Field\s*2|Field\s*2)\s*[:\-]?\s*([A-Za-z0-9\s\-.,]+)/i,
@@ -673,7 +674,7 @@ const EquipementUI = ({
             mimeType: 'image/jpg',
           },
         };
- 
+
         // Construct the full prompt with the formatted additionalFields
         // Step 1: Generate prompt based on dynamic additional fields
         const additionalFieldNames = addtionalFields
@@ -682,7 +683,7 @@ const EquipementUI = ({
               `- ${field.name}: Search for this value even if labeled differently on the plate (e.g., abbreviation, unit, or synonym). In the output, always use this exact string for the 'name' field.`,
           )
           .join('\n');
- 
+
         const dynamicPrompt = `
 Extract the following details from the equipment label plate:
  
@@ -732,21 +733,37 @@ Return the extracted data as a JSON object with this exact structure:
   ]
 }
 `;
- 
+
         const result = await generativeModel.generateContent([
           dynamicPrompt,
           imageData,
         ]);
- 
+
         const resultJsonString = result.response.text();
         const cleanedJsonString = resultJsonString
           .trim()
           .replace(/^```json|```$/g, '');
         const resultObject = JSON.parse(cleanedJsonString);
- 
+
         setEquipNote(resultObject['Note']);
-        setEquipLoc(resultObject['Location']);
  
+        setEquipLoc(resultObject['Location']);
+        const keysToRemove = [];
+ 
+        if (resultObject['Note'].length > 0) {
+          keysToRemove.push(equipementUI_keys.Note);
+        }
+ 
+        if (resultObject['Location'].length > 0) {
+          keysToRemove.push(equipementUI_keys.Equipment_Loacation);
+        }
+ 
+        if (keysToRemove.length > 0) {
+          const updatedHighlightedFields = highlightedFields.filter(
+            it => !keysToRemove.includes(it),
+          );
+          setHighlightedFields(updatedHighlightedFields);
+        }
         // Step 4.1: Build extracted map
         const extractedMap = {};
         resultObject['AdditionalFields'].forEach(field => {
@@ -756,22 +773,44 @@ Return the extracted data as a JSON object with this exact structure:
             extractedMap[key] = value;
           }
         });
- 
+
         // Step 4.2: Merge into existing additionalFields
         const mergedAdditionalFields = addtionalFields.map(field => {
           const key = (field?.name || '').toLowerCase();
-          const isEmpty = !field.value || field.value.trim() === '';
+          const newValue = extractedMap[key];
  
-          if (isEmpty && extractedMap[key]) {
+          // Always update from extractedMap if a new value exists
+          if (newValue) {
             return {
               ...field,
-              value: extractedMap[key],
+              value: newValue,
             };
           }
- 
+
           return field;
         });
+        if (emptyRequiredFields.length > 0) {
+          const updatedEmptyFields = mergedAdditionalFields.reduce(
+            (acc, field) => {
+              const id = field?.field_id;
+              if (field?.required) {
+                if (!field?.value || field.value === '') {
+                  // Add if it's not already in the list
+                  if (!acc.includes(id)) acc.push(id);
+                } else {
+                  // Remove if it exists and field has value
+                  acc = acc.filter(it => it !== id);
+                }
+              }
+              return acc;
+            },
+            [...emptyRequiredFields],
+          ); // clone to avoid mutating state directly
+ 
+          setEmptyRequiredFields(updatedEmptyFields);
+        }
         setAdditionalFields(mergedAdditionalFields);
+ 
         Object.entries(resultObject).forEach(([key, value]) => {
           if (modelRegex.test(key)) {
             setEquipModel(value);
@@ -1237,7 +1276,7 @@ setshowManufactureDropdown(false)
                       onFocus={closeCustomDropDownsHandler}
                         style={[
                           EquipmentUiStyles.eqptIdView(fontSize),
-                            {height: inputHeight},
+                          {height: inputHeight},
                           {
                             fontSize: increaseFontSize(
                               FontsValues.SMALL,

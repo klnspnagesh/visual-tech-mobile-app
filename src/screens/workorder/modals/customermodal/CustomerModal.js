@@ -62,6 +62,9 @@ const CustomerModal = ({
     updateCommunication();
   }, []);
   const isTablet = DeviceInfo.isTablet();
+  const prcontname = Array.isArray(customerItem?.primaryContact) && customerItem.primaryContact[0]?.contact_id > 0
+  ? customerItem.primaryContact[0]
+  : customerItem?.contact;
   return (
     <Modal
       animationType={ModalPositions.FADE}
@@ -116,6 +119,8 @@ const CustomerModal = ({
                           : customerItem?.contact?.first_name &&
                             customerItem?.contact?.last_name
                           ? `${customerItem.contact.first_name} ${customerItem.contact.last_name}`
+                          : prcontname?.name
+                          ? prcontname?.name
                           : ''
                       }
                     />
@@ -131,14 +136,14 @@ const CustomerModal = ({
                     </TouchableOpacity>
                   </View>
                 </View>
-                {customerItem?.contact?.note?.trim().length > 0 && (
+                {(prcontname?.note?.trim()?.length > 0) && (
                   <View
                     style={{
                       paddingHorizontal: 15,
                     }}>
                     <Text
                       style={{fontSize: 14, fontFamily: FontsFamily.SOFIAPRO}}>
-                      {customerItem?.contact?.note}
+                      {prcontname?.note}
                     </Text>
                   </View>
                 )}

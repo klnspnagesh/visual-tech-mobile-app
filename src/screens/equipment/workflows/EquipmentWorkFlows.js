@@ -280,7 +280,7 @@ const EquipmentWorkFlows = ({
     setLoading(true);
     const equipId = route?.params?.equipmentId;
     const res = await fetchEquipmentDetails(equipId);
-    
+
     setworkflows(res);
     setworkflowsFilter(res);
     setLoading(false);

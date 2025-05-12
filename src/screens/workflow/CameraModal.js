@@ -1,5 +1,5 @@
-import React, {useState, useRef} from 'react';
-import {View, Modal, TouchableOpacity, Text, StyleSheet} from 'react-native';
+import React, { useState, useRef } from 'react';
+import { View, Modal, TouchableOpacity, Text, StyleSheet } from 'react-native';
 import {
   Camera,
   useCameraDevices,
@@ -9,9 +9,11 @@ import {
 import Icon from 'react-native-vector-icons/Ionicons';
 import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
-import {WINDOWWIDTH} from '../../utils/constants';
+import { WINDOWWIDTH } from '../../utils/constants';
 import Loader from '../../utils/Loader';
-import {useFontSize} from '../../components/FontSizeContext';
+import { useFontSize } from '../../components/FontSizeContext';
+import Exif from 'react-native-exif';
+import ImageResizer from 'react-native-image-resizer';
 import {
   FlexProps,
   FontsValues,
@@ -22,7 +24,7 @@ import {
   increaseFontSize,
   increaseIconSize,
 } from '../../utils/Values';
-import {Orientation} from 'react-native-video';
+import { Orientation } from 'react-native-video';
 
 const CameraModal = ({
   handleCameraModal,
@@ -33,12 +35,12 @@ const CameraModal = ({
   scandata,
   setcameraSwitch,
 }) => {
-  const {fontSize, iconSize} = useFontSize();
+  const { fontSize, iconSize } = useFontSize();
   const cameraRef = useRef(null);
   const [loading, setLoading] = useState(false);
 
   const devices = useCameraDevices();
-  const {hasPermission} = useCameraPermission();
+  const { hasPermission } = useCameraPermission();
   // const format = useCameraFormat(device, [
   //   {
   //     photoResolution: 'max',
@@ -55,15 +57,29 @@ const CameraModal = ({
     if (cameraRef.current) {
       try {
         setLoading(true);
-
-        const photo = await cameraRef.current.takeSnapshot({
+        const photo = await cameraRef.current.takePhoto({
           qualityPrioritization: 'quality',
           flash: 'off',
-          enableShutterSound: false,
-          quality: 100,
+          enableShutterSound: false,  
         });
+        Exif.getExif(photo.path)
+          .then(exifData => {
+            ImageResizer.createResizedImage(photo.path, exifData?.ImageWidth, exifData?.ImageHeight, 'JPEG', 100, 0) // 0 = no forced rotation
+              .then(async resizedImage => {
+                const imageData = {
+                  path: resizedImage?.uri,
+                  name: resizedImage?.name,
+                  size: resizedImage?.size
+                }
+                await takePicture(imageData);
+                // use resizedImage.uri which has correct orientation
+              })
+              .catch(err => {
+              });
+          })
+          .catch(error => {
+          });
 
-        await takePicture(photo);
       } catch (error) {
       } finally {
         setLoading(false);
@@ -88,11 +104,11 @@ const CameraModal = ({
             device={device}
             isActive={true}
             photo={true}
-            enableZoomGesture={true}
-            lowLightBoost={true}
+            enableZoomGesture={true}           
             enableDepthData={true}
             enableHighQualityPhotos={true}
             photoQualityBalance="quality"
+            outputOrientation="preview"
           />
           <View style={styles.flipIconView}>
             <Icon
