@@ -384,7 +384,9 @@ const EquipmentCard = ({
   const TotalAttachmentsFilter = attachId => {
     try {
       let attachments = eqptWoAttachments?.filter(
-        item => item?.attachment_id !== attachId && item?.id !== attachId,
+        item =>
+          Math.trunc(item?.attachment_id) !== Math.trunc(attachId) &&
+          Math.trunc(item?.id) !== Math.trunc(attachId),
       );
       seteqptWoAttachments(attachments);
     } catch (error) {}
@@ -530,7 +532,6 @@ const EquipmentCard = ({
               </Text>
             </View>
           </View>
-
           {cardViewExpanded === true && (
             <View>
               <ScrollView
@@ -581,7 +582,6 @@ const EquipmentCard = ({
               ))}
           </View>
           <View style={EquipmentStyles.tagsBottomMargin} />
-
           <ColorModal
             handlecolorModal={() => setColorModalVisible(false)}
             handleCloseModal={ColorModalVisible}
@@ -595,7 +595,6 @@ const EquipmentCard = ({
             equipmentTag={true}
             referenceType={notesTagsTypes.equipment}
           />
-
           {MemoryBoardPreview && (
             <MemoryBoardModalPreview
               ModalVisible={() => setMemoryBoardPreview(false)}
@@ -630,13 +629,15 @@ const EquipmentCard = ({
             tagname={DeleteTag}
             tagupdate={value => tagUpdated(value)}
           />
-          <EquipmentDeleteModal
-            HandleEquipdelete={HandleEquipdelete}
-            HandleModalClose={() => setEqpDeleteModalVisible(false)}
-            DeleteItem={eqpDeleteItem}
-            eqpDeletemodalVisible={eqpDeletemodalVisible}
-            equipDeleteProgress={equipDeleteProgress}
-          />
+          {eqpDeletemodalVisible && (
+            <EquipmentDeleteModal
+              HandleEquipdelete={HandleEquipdelete}
+              HandleModalClose={() => setEqpDeleteModalVisible(false)}
+              DeleteItem={eqpDeleteItem}
+              eqpDeletemodalVisible={eqpDeletemodalVisible}
+              equipDeleteProgress={equipDeleteProgress}
+            />
+          )}
           <TagNameModal
             handleTagNameModal={() => setTagNameModalVisible(false)}
             handleTagNameCloseModal={TagNameModalVisible}
@@ -644,7 +645,6 @@ const EquipmentCard = ({
             tagfullname={TagFullName}
             workordernum={Wonum}
           />
-
           <AddMemoryBoardNote
             ModalVisible={() => setAddMemoryBoardModalVisible(false)}
             handleModal={AddMemoryBoardModalVisible}
@@ -657,7 +657,6 @@ const EquipmentCard = ({
             EQUIPMENTID={eqItem.equipment_id}
             setIsInMemoryBoardState={() => setIsInMemoryBoard(true)}
           />
-
           <WoListImageModal
             ImageModal={() => seteqptImageModalVisible(false)}
             handleImage={eqptImageModalVisible}
@@ -666,6 +665,11 @@ const EquipmentCard = ({
             SetActiveObject={setSelectedEqpImage}
             Index={imageindex}
             handleImageIndex={handleImageIndex}
+            AttachmentCloseModal={AttachmentCloseModal}
+            deleteModal={deleteModal}
+            attachmentItem={attachmentItem}
+            TotalAttachmentsFilter={TotalAttachmentsFilter}
+            specificStepItem={attachmentItem?.reference_id}
           />
           <AttachmentDeleteModal
             AttachmentCloseModal={AttachmentCloseModal}
