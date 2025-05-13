@@ -135,7 +135,7 @@ const EquipDynamicHeader = ({
   };
 
   const handleCreateButton = () => {
-    const params = route?.route ? route?.route?.params : route?.params;
+    const params = route?.route?.params || route?.params;
 
     SubNavigation({
       to: CREATEEQUIPMENT,
@@ -152,6 +152,7 @@ const EquipDynamicHeader = ({
         workorder_step_id: 0,
         equipObj: route?.params?.equipObj,
         pageName: params?.pageName,
+        from_screen: params?.from_screen,
         refreshnewEquipment: refreshnewEquipment,
 
         type: 'Edit',
@@ -237,6 +238,9 @@ const EquipDynamicHeader = ({
 
     if (route?.from_screen === 'workorder details') {
       pageName = 'workorder';
+    }
+    if (route?.params?.from_screen === 'File Room') {
+      pageName = '';
     }
     if (!pageName) {
       navigation.goBack();
