@@ -1,6 +1,6 @@
 import React from 'react';
 
-import {View, Text, TouchableOpacity, StyleSheet} from 'react-native';
+import {View, Text, TouchableOpacity, StyleSheet, Alert} from 'react-native';
 import {
   FontsValues,
   FontsFamily,
@@ -88,7 +88,13 @@ const CreateEQHeader = ({
         <View style={styles.rightSideView(orientation)}>
           <View style={styles.rightSideIconButton}>
             <TouchableOpacity
-              onPress={handleScanDataFun}
+              onPress={() => {
+                if (!isConnected) {
+                  Alert.alert('Network unavailable');
+                } else {
+                  handleScanDataFun();
+                }
+              }}
               style={styles.rightSideViewStyle}>
               <Image
                 source={require('../../assets/Images/Cameraimg.png')}

@@ -606,7 +606,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   INNER JOIN assignment a
     ON wo.work_order_id = a.work_order_id
   WHERE wo.work_order_id = ?`,
-          [route?.params?.sono],
+          [Math.trunc(route?.params?.sono)],
           async (_txn, results) => {
             const technicianIds = [];
             try {

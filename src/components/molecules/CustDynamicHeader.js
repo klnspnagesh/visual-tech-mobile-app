@@ -508,7 +508,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
           cameraFlip={videoSwitch}
         />
       </View>
-      <View style={styles.borderLine(orientation)} />
+      {/* <View style={styles.borderLine(orientation)} /> */}
     </View>
   );
 };

@@ -79,19 +79,7 @@ const EquipmentInfo = ({route, navigation}) => {
       ? route?.params?.params?.equipObj
       : route?.params?.equipObj,
   );
-  console.log(data, 'lakjfiwwghalfg', route?.params);
   const equiObject = CommonEquipObj(data);
-
-  const funExpand = item => {
-    switch (item) {
-      case 'Info':
-        setinfoExpanded(!infoExpanded);
-        break;
-
-      default:
-        break;
-    }
-  };
 
   useEffect(() => {
     const gettagDetails = async () => {
@@ -99,7 +87,7 @@ const EquipmentInfo = ({route, navigation}) => {
         db.transaction(tx => {
           tx.executeSql(
             'SELECT * FROM tag WHERE work_order_id = ? AND reference_id = ?  AND reference_type=11',
-            [sono, data?.equipment_id],
+            [Math.trunc(sono), Math.trunc(data?.equipment_id)],
             (_, results) => {
               let tagsArray = [];
               for (let i = 0; i < results.rows.length; i++) {
@@ -117,11 +105,6 @@ const EquipmentInfo = ({route, navigation}) => {
     };
     gettagDetails();
   }, [data?.equipment_id, sono, route, isFocused]);
-
-  const getManufType = key => {
-    return manufacture_type?.find(item => item?.manufacturer_id === key)
-      ?.manufacturer_code;
-  };
 
   const getAdditionalFieldsFun = React.useCallback(async () => {
     const res = await equipAdditionalFieldFun();
