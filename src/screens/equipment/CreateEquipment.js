@@ -233,13 +233,14 @@ const CreateEquipment = ({route, navigation}) => {
             equipmentId: item?.equipment_id,
             custNo: route?.params?.custNo ? route?.params?.custNo : cusNo,
             id: item?.id,
-            route: route,
+            route: route?.params?.route || route?.params || route || {},
             equipObj: item,
             editable: false,
             sono: route?.params?.sono,
             pageName: route?.params?.pageName
               ? route?.params?.pageName
               : 'workflows',
+            from_screen: route?.params?.from_screen,
             interfacenumber: route?.params?.interfacenumber
               ? route?.params?.interfacenumber
               : interFaceNo,

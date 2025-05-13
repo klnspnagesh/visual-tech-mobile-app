@@ -4,6 +4,7 @@ import Header from '../../components/molecules/Header';
 import WorkorderList from '../workorder/workorder/WorkorderList';
 import Search from './search/Search';
 import {
+  getCustOriginalEquip,
   getUpdatedWorkOrdersData,
   initialworkorderListAsync,
   workorderListAsync,
@@ -137,7 +138,7 @@ const Workorder = ({navigation, route}) => {
     }, [getWorkOrdersList]),
   );
 
-  const startBackgroundTask = async workorders => {
+  const startBackgroundTask = async (workorders, resList) => {
     EventRegister.emit('LASTWORKORDER', true);
 
     const res = await workorderListAsync();
@@ -155,6 +156,16 @@ const Workorder = ({navigation, route}) => {
       formattedLoginDate,
       Strings.FORMATTEDLOGINDATE,
     );
+    if (resList?.data) {
+      const uniqueCustomerData = resList?.data.filter((item, index, self) =>
+        self.findIndex(obj => obj.Customer?.id === item.Customer?.id) === index
+      );
+      for (const customerItem of uniqueCustomerData) {
+        const custData = await getCustOriginalEquip([customerItem]); 
+        await insertOrReplaceBulkObjects(custData);
+      }
+    }
+    
   };
 
   const filterWorkOrdersByDateRange = useCallback(async () => {
@@ -172,7 +183,7 @@ const Workorder = ({navigation, route}) => {
         setWorkOrderList(res?.data);
         setWoListforFilter(res?.data);
         setLoading(false);
-        startBackgroundTask(workorder);
+        startBackgroundTask(workorder, res);
       } else {
         const techId = await getUserFromStorageAsync(Strings.TECH_ID);
         const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);

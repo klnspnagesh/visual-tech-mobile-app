@@ -1024,6 +1024,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
             woObject: workOrderData,
             route: route?.params?.route ? route?.params?.route : {},
             screen: route?.params?.screen ? route?.params?.screen : '',
+            from_screen: route?.params?.from_screen,
           },
           navigation: navigation,
         });
@@ -1644,7 +1645,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                             maxHeight={250}
                             placeholder={
                               WorkOrderTypeObj?.work_order_type_code?.trim()
-                                ? WorkOrderTypeObj.work_order_type_code.toLowerCase()
+                                ? WorkOrderTypeObj.work_order_type_code
                                 : createworkorderUI_keys.Select_WoType
                             }
                             placeholderTextColor={Colors.black}

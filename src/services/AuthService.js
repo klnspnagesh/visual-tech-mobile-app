@@ -1180,3 +1180,40 @@ export const getSpecificUserDetails = id => {
     });
   });
 };
+
+
+
+
+export const getCustOriginalEquip = async (customerData) => {
+  try {
+    if (!Array.isArray(customerData) || customerData.length === 0) {
+      console.warn("Invalid or empty customer data.");
+      return null;
+    }
+
+    const customerId = customerData[0]?.Customer?.id;
+    if (!customerId) {
+      console.warn("Customer ID not found.");
+      return null;
+    }
+
+    const token = await getUserFromStorageAsync(TOKEN);
+    const headers = {
+      'Content-Type': CONTENT_TYPE,
+      Accept: ACCEPT,
+      Authorization: `Bearer ${token}`,
+    };
+
+    const url = `${Environment.middleWareUrl}/VTSEquipment/EquipmentsByCustomerId/?customer_id=${customerId}&reference_type=0`;
+    const response = await fetch(url, { method: APIMETHODS.GET, headers });
+
+    if (!response.ok) {
+      throw new Error(`${Req_Failed_Status} ${response.status}`);
+    }
+
+    return await response.json();
+  } catch (error) {
+    console.error("Error fetching customer equipment:", error);
+    return null;
+  }
+};
