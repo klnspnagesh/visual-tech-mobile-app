@@ -220,7 +220,7 @@ const WoListAttachments = ({
       {/* First Row with 6 attachments + Ellipsis if more exist */}
       <View style={styles.row}>
         {firstRow?.map((it, index) => (
-          <View>
+          <View key={it?.id || index}>
             {it?.file_type?.includes(PICK_MEDIA.IMAGE) && (
               <TouchableOpacity
                 key={index}

@@ -3625,12 +3625,14 @@ const ChildrenSerisSteps = ({
                             placeholder="Enter Min Value"
                             placeholderTextColor="#CCCCCC"
                             keyboardType="number-pad"
-                            onChangeText={text =>
-                              handleTextChange(text, item, 'min')
-                            }
-                            onBlur={() =>
-                              debouncedAddInputFunction(item, item?.content_note, 'min')
-                            }
+                            onChangeText={text =>{
+                              const sanitizedText = text.replace(/[^0-9]/g, '');
+                              handleTextChange(sanitizedText, item, 'min')
+                            }}
+                            onBlur={() =>{
+                              const sanitizedText = item?.content_note.replace(/[^0-9]/g, '');
+                              debouncedAddInputFunction(item, sanitizedText, 'min')
+                            }}
                             value={
                               (item?.content_note || '').split('-')[0] || ''
                             }
@@ -3650,12 +3652,14 @@ const ChildrenSerisSteps = ({
                             placeholder="Enter Max Value"
                             placeholderTextColor="#CCCCCC"
                             keyboardType="number-pad"
-                            onChangeText={text =>
-                              handleTextChange(text, item, 'max')
-                            }
-                            onBlur={() =>
-                              debouncedAddInputFunction(item, item?.content_note, 'max')
-                            }
+                            onChangeText={text =>{
+                              const sanitizedText = text.replace(/[^0-9]/g, '');
+                              handleTextChange(sanitizedText, item, 'max')
+                            }}
+                            onBlur={() =>{
+                              const sanitizedText = item?.content_note.replace(/[^0-9]/g, '');
+                              debouncedAddInputFunction(item, sanitizedText, 'max')
+                            }}
                             value={
                               (item?.content_note || '').split('-')[1] || ''
                             }
@@ -3677,18 +3681,26 @@ const ChildrenSerisSteps = ({
                           ]}
                           disableFullscreenUI={true}
                           editable={true}
-                          onChangeText={Inpttext => {
-                            handleTextChange(
-                              Inpttext,
-                              item,
-                              getShorterForm(
-                                item?.numeric_type,
-                                item?.numeric_unit,
-                              ),
-                            );
+                                onChangeText={Inpttext => {
+                                  const isNumberPad =
+                                    item?.numeric_type !== 'General Fields' ||
+                                    (item?.numeric_type === 'General Fields' &&
+                                      item?.numeric_unit !== 'Text Input' &&
+                                      item?.numeric_unit !== 'Email input');
 
-                            // debouncedAddInputFunction(item, Inpttext, '');
-                          }}
+                                  const sanitizedText = isNumberPad
+                                    ? Inpttext.replace(/[^0-9]/g, '')
+                                    : Inpttext;
+                                  handleTextChange(
+                                    sanitizedText,
+                                    item,
+                                    getShorterForm(
+                                      item?.numeric_type,
+                                      item?.numeric_unit,
+                                    ),
+                                  );
+                                  // debouncedAddInputFunction(item, Inpttext, '');
+                                }}
                           value={item.content_note}
                           // onEndEditing={() => addinputFunction(item, text, '')}
                           placeholder={
@@ -3708,13 +3720,22 @@ const ChildrenSerisSteps = ({
                               : 'number-pad'
                           }
                           placeholderTextColor="#CCCCCC"
-                          onBlur={() =>
+                          onBlur={() =>{
+                            const isNumberPad =
+                              item?.numeric_type !== 'General Fields' ||
+                              (item?.numeric_type === 'General Fields' &&
+                                item?.numeric_unit !== 'Text Input' &&
+                                item?.numeric_unit !== 'Email input');
+
+                            const sanitizedText = isNumberPad
+                              ? item?.content_note.replace(/[^0-9]/g, '')
+                              : item?.content_note;    
                             debouncedAddInputFunction(
                               item,
-                              item?.content_note,
+                              sanitizedText,
                               '',
                             )
-                          }
+                          }}
                           maxLength={
                             item?.numeric_unit === 'Phone number input'
                               ? 12

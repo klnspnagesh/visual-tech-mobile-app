@@ -941,6 +941,7 @@ const MemoryBoardModalPreview = ({
                                   mBoardProps,
                                   status: 'To Do',
                                   pageName: route?.params?.pageName,
+                                  from_screen: Strings.FILEROOM,
                                   interfacenumber: mBoardProps?.interfacenumber,
                                   customerDesc: mBoardProps?.customerDesc,
                                   custName: mBoardProps?.customerName,

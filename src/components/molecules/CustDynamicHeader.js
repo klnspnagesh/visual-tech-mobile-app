@@ -78,7 +78,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
   const handleIconPress = () => {
     SubNavigation({
       to: 'CustomerEditScreen',
-      params: {custNo: route?.custItem},
+      params: {custNo: route?.custItem, ...route},
       navigation: navigation,
     });
   };
@@ -453,6 +453,8 @@ const CustDynamicHeader = ({route, navigation, title}) => {
                                 type: 'Add',
                                 refreshnewEquipment: refreshnewEquipment,
                                 pageName: 'Customer',
+                                route: route,
+                                from_screen: route?.from_screen,
                               },
                             });
                           }}>
