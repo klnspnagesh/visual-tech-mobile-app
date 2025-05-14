@@ -41,6 +41,20 @@ export const originalImageCompressFun = async filepath => {
   return {base64_original: base64Content_original, compressedUri: filepath};
 };
 
+
+// export const originalImageCompressFun = async filepath => {
+//   const compressedUri = await Image.compress(filepath, {
+//     compressionMethod: 'manual',
+//     quality: 0.8, // Adjust from 0.1 to 0.8 for best results
+//   });
+
+//   const base64Content = await RNFS.readFile(compressedUri, 'base64');
+//   return {
+//     base64_original: base64Content,
+//     compressedUri,
+//   };
+// };
+
 export const compressVideoFun = async filepath => {
   const result = await Video.compress(filepath, {
     compressionMethod: 'manual',

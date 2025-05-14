@@ -102,6 +102,17 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
   try {
     let UpdatedDBStatus;
     const token = await getUserFromStorageAsync(TOKEN);
+    const newObj = {
+        file_type: inpObj.file_type,
+        filename: inpObj.filename,
+        content: inpObj.content,
+       work_order_id: isNaN(Number(inpObj.work_order_id)) ? String(inpObj.work_order_id) : Number(inpObj.work_order_id),
+       reference_id: isNaN(Number(inpObj.reference_id)) ? String(inpObj.reference_id) : Number(inpObj.reference_id),
+        reference_type: inpObj.reference_type,
+        uuid_uuid: inpObj.uuid_uuid,
+      };
+
+      console.log(newObj,"PostAttachMediaAsync999t")
 
     const requestUrl =
       Environment.ninePackUrl + '/attachment/AddAttachmentUUID';
@@ -115,7 +126,7 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
       inpObj?.isConnected,
       inpObj?.uuid_uuid,
       requestUrl,
-      JSON.stringify(inpObj),
+      JSON.stringify(newObj),
       inpObj?.isConnected,
     );
 
@@ -139,16 +150,6 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
     // 🔒 Separated try-catch for the fetch block
     let res = null;
     try {
-      const newObj = {
-        file_type: inpObj.file_type,
-        filename: inpObj.filename,
-        content: inpObj.content,
-        work_order_id: Number(inpObj.work_order_id),
-        reference_id: Number(inpObj.reference_id),
-        reference_type: inpObj.reference_type,
-        uuid_uuid: inpObj.uuid_uuid,
-      };
-
       const response = await RNFetchBlob.config({
         trusty: true,
       }).fetch(
