@@ -98,7 +98,6 @@ export const getSpecificWorkFlowsAsync = async () => {
 };
 
 export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
-  console.log(inpObj,"inputPostAttachMediaAsync")
   try {
     let UpdatedDBStatus;
     const token = await getUserFromStorageAsync(TOKEN);
@@ -112,7 +111,6 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
         uuid_uuid: inpObj.uuid_uuid,
       };
 
-      console.log(newObj,"PostAttachMediaAsync999t")
 
     const requestUrl =
       Environment.ninePackUrl + '/attachment/AddAttachmentUUID';
