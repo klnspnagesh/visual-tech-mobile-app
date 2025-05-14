@@ -75,7 +75,7 @@ const CustomerModal = ({
       ? customerItem.primaryContact[0]
       : customerItem?.contact &&
         customerItem?.contact?.name !== null &&
-        !customerItem?.contact?.name.includes('null')
+        !customerItem?.contact?.name?.includes('null')
       ? customerItem?.contact
       : {};
 

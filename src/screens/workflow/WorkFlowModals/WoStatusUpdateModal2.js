@@ -287,8 +287,8 @@ const WoStatusUpdateModal2 = ({
                         flexDirection: 'row', // Align items horizontally
                         flexWrap: 'wrap',
                       }}>
-                      {allStatus?.map(item => (
-                        <View>
+                      {allStatus?.map((item,index) => (
+                        <View key={index}>
                           <TouchableOpacity
                             style={{
                               flexDirection: 'row', // Ensure icons and text are in a row

@@ -334,11 +334,11 @@ const DynamicHeader = ({
               resetState();
               navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
                 screen: 'INFO_CUSTOMER',
-                custItem: route?.custNo,
-                wonum: route.sono,
-                status: route.jobStatus,
-                interfacenumber: route.interfacenumber,
-                custName: route.customerName,
+                custItem: route?.custNo || route?.custId,
+                wonum: route?.sono,
+                status: route?.jobStatus,
+                interfacenumber: route?.interfacenumber,
+                custName: route?.customerName,
               });
             }}>
             <Text
