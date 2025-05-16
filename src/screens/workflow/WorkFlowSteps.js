@@ -348,7 +348,6 @@ const WorkFlowSteps = ({
         }
       }
       const result = areAllCompeted(it);
-      updateSoftCheck(result);
 
       if (res.success) {
         return true;
@@ -1131,7 +1130,6 @@ const WorkFlowSteps = ({
       }
     }
     const result = areAllCompeted(it);
-    updateSoftCheck(result);
     setContentState(true);
     setWorkOrderAttachments(item?.attachment_list);
     setSelectedDocPickerModalVisible(false);
@@ -1198,7 +1196,6 @@ const WorkFlowSteps = ({
       }
     }
     const result = areAllCompeted(it);
-    updateSoftCheck(result);
     item.resallowAttachment = true;
     setContentState(true);
     setcameraModalVisible(false);
@@ -1352,12 +1349,11 @@ const WorkFlowSteps = ({
       if (extra === 'min' && parts[1]?.trim()?.length <= 0) {
         maxInputRef.current?.focus();
       }
-      if(extra === 'max' && parts[0]?.trim()?.length <= 0){
+      if (extra === 'max' && parts[0]?.trim()?.length <= 0) {
         minInputRef.current?.focus();
       }
 
       if (parts[0]?.trim()?.length > 0 && parts[1]?.trim()?.length > 0) {
-
         if (max < min) {
           setShowMessage('Max value must be greater than min value.');
           setMessageModalVisible(true);
@@ -1428,64 +1424,54 @@ const WorkFlowSteps = ({
 
       // ✅ Step validation logic
 
-        const uuidNo = await generateUuidGlobal();
+      const uuidNo = await generateUuidGlobal();
 
+      // const stepComplete = NonRequiredStepRules(item) ? 1 : 0;
 
-        // const stepComplete = NonRequiredStepRules(item) ? 1 : 0;
+      let stepComplete;
 
-        let stepComplete;
+      if (
+        item?.numeric_type === 'General Fields' &&
+        item?.numeric_unit === 'Max/Min input'
+      ) {
+        const parts = (item?.content_note || '').split('-');
+        const hasBothParts =
+          parts[0]?.trim()?.length > 0 && parts[1]?.trim()?.length > 0;
 
-        if (
-          item?.numeric_type === 'General Fields' &&
-          item?.numeric_unit === 'Max/Min input'
-        ) {
-          const parts = (item?.content_note || '').split('-');
-          const hasBothParts =
-            parts[0]?.trim()?.length > 0 && parts[1]?.trim()?.length > 0;
+        stepComplete = hasBothParts ? (NonRequiredStepRules(item) ? 1 : 0) : 0;
+      } else if (
+        item?.numeric_unit === 'Phone number input' ||
+        item?.numeric_unit === 'Email input'
+      ) {
+        let isValid = true;
 
-          stepComplete = hasBothParts ? (NonRequiredStepRules(item) ? 1 : 0) : 0;
+        if (item?.numeric_unit === 'Phone number input') {
+          isValid = testMobileNumber(inputitem?.content_note);
+        } else if (item?.numeric_unit === 'Email input') {
+          isValid = testEmail(inputitem?.content_note);
         }
-        else if (
-          item?.numeric_unit === 'Phone number input' ||
-          item?.numeric_unit === 'Email input'
-        ) {
-          let isValid = true;
 
-          if (item?.numeric_unit === 'Phone number input') {
-            isValid = testMobileNumber(inputitem?.content_note);
-          } else if (item?.numeric_unit === 'Email input') {
-            isValid = testEmail(inputitem?.content_note);
-          }
-
-          stepComplete =
-            item?.content_note?.trim()?.length > 0
-              ? isValid
-                ? NonRequiredStepRules(item)
-                  ? 1
-                  : 0
-                : 0
-              : NonRequiredStepRules(item)
+        stepComplete =
+          item?.content_note?.trim()?.length > 0
+            ? isValid
+              ? NonRequiredStepRules(item)
                 ? 1
-                : 0;
-        }
-        else {
-          stepComplete = NonRequiredStepRules(item) ? 1 : 0;
-        }
+                : 0
+              : 0
+            : NonRequiredStepRules(item)
+            ? 1
+            : 0;
+      } else {
+        stepComplete = NonRequiredStepRules(item) ? 1 : 0;
+      }
 
+      await updateStepComplete(item?.workorder_step_id, !stepComplete, uuidNo);
+      item.step_complete = stepComplete;
 
-        await updateStepComplete(
-          item?.workorder_step_id,
-          !stepComplete,
-          uuidNo,
-        );
-        item.step_complete = stepComplete;
+      setSoftRelaodCheck(prev => !prev);
 
-        setSoftRelaodCheck(prev => !prev); // Consider conditionally triggering if needed
-
-        // ✅ Trigger soft check only if needed
         const trimmedContent = inputitem?.content_note?.trim() ?? '';
         const result = areAllCompeted(it); // Optionally throttle this call
-        updateSoftCheck(result);
     } catch (error) {}
   };
 
@@ -1552,57 +1538,51 @@ const WorkFlowSteps = ({
       item.step_complete = 0;
     }
     const result = areAllCompeted(it);
-    updateSoftCheck(result);
     setlocaldbnotes(afterDeleteNote);
     setIsNoteDeleteState(true);
     // forwardworkflowfun(it);
   };
 
-  const deleteAttachment = useCallback(
-    attachId => {
-      const currentIndex = workOrderAttachments.findIndex(
-        item =>
-          item?.attachment_id?.toString() === attachId.toString() ||
-          item?.id?.toString() === attachId.toString(),
-      );
-
-      const afterDeleteNote = workOrderAttachments.filter(item =>
-        item?.attachment_id
-          ? item.attachment_id.toString() !== attachId.toString()
-          : item?.id?.toString() !== attachId.toString(),
-      );
-
-      const updatedNotes =
-        item?.attachment_list.filter(item =>
-          item?.attachment_id
-            ? item.attachment_id.toString() !== attachId.toString()
-            : item?.id?.toString() !== attachId.toString(),
-        ) || [];
-
-      item.attachment_list = [...updatedNotes];
-
-      if (item?.image_required === 1 && item.attachment_list?.length === 0) {
-        updateStepComplete(item?.workorder_step_id, true);
-        item.step_complete = 0;
-      }
-      if (item?.attachment_list?.length === 0) {
-        setShowWoListModal(false);
-        setActiveAttachment(null);
-      } else {
-        const nextIndex =
-          currentIndex >= afterDeleteNote.length
-            ? currentIndex - 1
-            : currentIndex;
-
-        setActiveAttachment(nextIndex);
-      }
-      const result = areAllCompeted(it);
-      // updateSoftCheck(result);
-      setWorkOrderAttachments([...afterDeleteNote]);
-      // forwardworkflowfun(it);
-    },
-    [workOrderAttachments],
-  );
+  const deleteAttachment = useCallback((attachId) => {
+    const currentIndex = workOrderAttachments.findIndex(item =>
+      item?.attachment_id?.toString() === attachId.toString() ||
+      item?.id?.toString() === attachId.toString()
+    );
+  
+    const afterDeleteNote = workOrderAttachments.filter(item =>
+      item?.attachment_id
+        ? item.attachment_id.toString() !== attachId.toString()
+        : item?.id?.toString() !== attachId.toString(),
+    );
+  
+    const updatedNotes =
+     item?.attachment_list.filter(item =>
+      item?.attachment_id
+        ? item.attachment_id.toString() !== attachId.toString()
+        : item?.id?.toString() !== attachId.toString(),
+    ) || [];
+  
+    item.attachment_list = [...updatedNotes];
+  
+    if (item?.image_required === 1 && item.attachment_list?.length === 0) {
+      updateStepComplete(item?.workorder_step_id, true);
+      item.step_complete = 0;
+    }
+    if (item?.attachment_list?.length === 0) {
+      setShowWoListModal(false);
+      setActiveAttachment(null); 
+    } else {
+      const nextIndex = currentIndex >= afterDeleteNote.length
+        ? currentIndex - 1
+        : currentIndex;
+  
+      setActiveAttachment(nextIndex); 
+    }
+    const result = areAllCompeted(it);
+    setWorkOrderAttachments([...afterDeleteNote]);
+    // forwardworkflowfun(it);
+  }, [workOrderAttachments]);
+  
 
   const showWoListFun = flag => {
     flag ? setShowWoListModal(true) : setShowWoListModal(false);
@@ -1658,7 +1638,6 @@ const WorkFlowSteps = ({
       }
     }
     const result = areAllCompeted(it);
-    updateSoftCheck(result);
   };
 
   const addNoteForStepSoftReload = async res => {
@@ -1697,7 +1676,6 @@ const WorkFlowSteps = ({
       }
     }
     const result = areAllCompeted(it);
-    updateSoftCheck(result);
   };
 
   React.useEffect(() => {
@@ -2384,7 +2362,6 @@ const WorkFlowSteps = ({
             workflow_id: workFlowId,
             item: selectedstep,
             areAllCompeted,
-            updateSoftCheck,
           },
         });
       } catch (error) {
@@ -2483,7 +2460,6 @@ const WorkFlowSteps = ({
   //         workflow_id: workFlowId,
   //         item: item,
   //         areAllCompeted,
-  //         updateSoftCheck,
   //       },
   //     });
   //     // Open the updated PDF with the "Open with" dialog
@@ -4727,17 +4703,26 @@ const WorkFlowSteps = ({
                         style={{flexDirection: 'row', alignItems: 'center'}}>
                         <Text style={{marginRight: 2}}>Min:</Text>
                         <TextInput
-                        ref={minInputRef}
+                          ref={minInputRef}
                           style={WorkFlowStyles.maxtxtInptStyle(true)}
                           placeholder="Enter Min Value"
                           placeholderTextColor="#CCCCCC"
                           keyboardType="number-pad"
-                          onChangeText={text =>
-                            handleTextChange(text, item, 'min')
-                          }
-                          onBlur={() =>
-                            debouncedAddInputFunction(item, item?.content_note, 'min')
-                          }
+                          onChangeText={text => {
+                            const sanitizedText = text?.replace(/[^0-9]/g, '');
+                            handleTextChange(sanitizedText, item, 'min');
+                          }}
+                          onBlur={() => {
+                            const sanitizedText = item?.content_note?.replace(
+                              /[^0-9]/g,
+                              '',
+                            );
+                            debouncedAddInputFunction(
+                              item,
+                              sanitizedText,
+                              'min',
+                            );
+                          }}
                           value={(item?.content_note || '').split('-')[0] || ''}
                           maxLength={50}
                           numberOfLines={1}
@@ -4749,18 +4734,25 @@ const WorkFlowSteps = ({
                         <Text style={{marginRight: 2}}>Max:</Text>
                         <TextInput
                           ref={maxInputRef}
-                          style={[
-                            WorkFlowStyles.maxtxtInptStyle(true),
-                          ]}
+                          style={[WorkFlowStyles.maxtxtInptStyle(true)]}
                           placeholder="Enter Max Value"
                           placeholderTextColor="#CCCCCC"
                           keyboardType="number-pad"
-                          onChangeText={text =>
-                            handleTextChange(text, item, 'max')
-                          }
-                          onBlur={() =>
-                            debouncedAddInputFunction(item, item?.content_note, 'max')
-                          }
+                          onChangeText={text => {
+                            const sanitizedText = text?.replace(/[^0-9]/g, '');
+                            handleTextChange(sanitizedText, item, 'max');
+                          }}
+                          onBlur={() => {
+                            const sanitizedText = item?.content_note?.replace(
+                              /[^0-9]/g,
+                              '',
+                            );
+                            debouncedAddInputFunction(
+                              item,
+                              sanitizedText,
+                              'max',
+                            );
+                          }}
                           value={(item?.content_note || '').split('-')[1] || ''}
                           maxLength={50}
                           numberOfLines={1}
@@ -4781,8 +4773,16 @@ const WorkFlowSteps = ({
                         disableFullscreenUI={true}
                         editable={true}
                         onChangeText={Inpttext => {
+                          const isNumberPad =
+                            item?.numeric_type !== 'General Fields' ||
+                            (item?.numeric_type === 'General Fields' &&
+                              item?.numeric_unit !== 'Text Input' &&
+                              item?.numeric_unit !== 'Email input');
+                          const sanitizedText = isNumberPad
+                            ? Inpttext?.replace(/[^0-9]/g, '')
+                            : Inpttext;
                           handleTextChange(
-                            Inpttext,
+                            sanitizedText,
                             item,
                             getShorterForm(
                               item?.numeric_type,
@@ -4813,13 +4813,21 @@ const WorkFlowSteps = ({
                             : 'Enter value'
                         }
                         placeholderTextColor="#CCCCCC"
-                        onBlur={() =>
-                          debouncedAddInputFunction(
-                            item,
-                            item?.content_note,
-                            '',
-                          )
-                        }
+                        onBlur={() => {
+                          const isPhoneInput =
+                            item?.numeric_unit === 'Phone number input';
+                          const isNumberPad =
+                            item?.numeric_type !== 'General Fields' ||
+                            (item?.numeric_type === 'General Fields' &&
+                              item?.numeric_unit !== 'Text Input' &&
+                              item?.numeric_unit !== 'Email input');
+                          const sanitizedText = isNumberPad
+                            ? isPhoneInput
+                              ? item?.content_note?.replace(/[^0-9-]/g, '')
+                              : item?.content_note?.replace(/[^0-9]/g, '')
+                            : item?.content_note;
+                          debouncedAddInputFunction(item, sanitizedText, '');
+                        }}
                         numberOfLines={1} // Ensures that text doesn't wrap
                         textAlign="left" // Align text to the left
                         maxLength={
@@ -7197,7 +7205,7 @@ const WorkFlowSteps = ({
         content={item?.content_note}
       />
       <ShowMessageModal
-        handleMessageModal={() =>{
+        handleMessageModal={() => {
           setMessageModalVisible(false);
           setShowMessage('');
         }}

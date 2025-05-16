@@ -1111,7 +1111,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                   justifyContent: 'center',
                 }}
                 multiline={true}
-                placeholder={'Input Note'}
+                placeholder={item?.note ? item?.note : 'Input Note'}
                 placeholderTextColor={Colors.TXTINPT}
                 value={item?.note}
                 onChangeText={newNotes =>
@@ -1177,7 +1177,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                   justifyContent: 'center',
                 }}
                 multiline={true}
-                placeholder={'Input Note'}
+                placeholder={item?.note ? item?.note : 'Input Note'}
                 placeholderTextColor={Colors.TXTINPT}
                 value={item?.note}
                 onChangeText={e =>
@@ -1305,7 +1305,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               </View>
             </View>
           )}
-        <View pointerEvents={spinnerSave ? 'none' : 'auto'} style={{flex: 1}}>
+          <View pointerEvents={spinnerSave ? 'none' : 'auto'} style={{flex: 1}}>
             {orientation ? (
               <ScrollView>
                 <View
@@ -1316,22 +1316,22 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                         : WINDOWHEIGHT,
                     position: 'relative',
                   }}>
-                {specificWorkFlow.length > 0 ? (
-                  <FlatList
-                    ref={scrollViewRef}
-                    data={filteredWorkflows}
-                    renderItem={renderWoAddItem}
-                    keyExtractor={item => item?.workflow_id?.toString()}
-                    onEndReached={handleEndReached}
-                    onEndReachedThreshold={0}
-                    onScroll={handleScroll}
-                    nestedScrollEnabled={true}
-                  />
-                ) : (
-                  <Text style={{textAlign: 'center', padding: 20}}>
-                    {Strings.NOWORKFLOW}
-                  </Text>
-                )}
+                  {specificWorkFlow.length > 0 ? (
+                    <FlatList
+                      ref={scrollViewRef}
+                      data={filteredWorkflows}
+                      renderItem={renderWoAddItem}
+                      keyExtractor={item => item?.workflow_id?.toString()}
+                      onEndReached={handleEndReached}
+                      onEndReachedThreshold={0}
+                      onScroll={handleScroll}
+                      nestedScrollEnabled={true}
+                    />
+                  ) : (
+                    <Text style={{textAlign: 'center', padding: 20}}>
+                      {Strings.NOWORKFLOW}
+                    </Text>
+                  )}
                   {combinedWorkflowsRef.current.length > 0 ? (
                     <View style={{padding: 0}} />
                   ) : (
@@ -1404,22 +1404,22 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                         : WINDOWHEIGHT,
                     position: 'relative',
                   }}>
-                {specificWorkFlow.length > 0 ? (
-                  <FlatList
-                    ref={scrollViewRef}
-                    data={filteredWorkflows}
-                    renderItem={renderWoAddItem}
-                    keyExtractor={item => item?.workflow_id?.toString()}
-                    onEndReached={handleEndReached}
-                    onEndReachedThreshold={0}
-                    onScroll={handleScroll}
-                    nestedScrollEnabled={true}
-                  />
-                ) : (
-                  <Text style={{textAlign: 'center', padding: 20}}>
-                    {Strings.NOWORKFLOW}
-                  </Text>
-                )}
+                  {specificWorkFlow.length > 0 ? (
+                    <FlatList
+                      ref={scrollViewRef}
+                      data={filteredWorkflows}
+                      renderItem={renderWoAddItem}
+                      keyExtractor={item => item?.workflow_id?.toString()}
+                      onEndReached={handleEndReached}
+                      onEndReachedThreshold={0}
+                      onScroll={handleScroll}
+                      nestedScrollEnabled={true}
+                    />
+                  ) : (
+                    <Text style={{textAlign: 'center', padding: 20}}>
+                      {Strings.NOWORKFLOW}
+                    </Text>
+                  )}
                   {combinedWorkflowsRef.current.length > 0 ? (
                     <View style={{padding: 10}} />
                   ) : (

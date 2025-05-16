@@ -62,9 +62,28 @@ const CustomerModal = ({
     updateCommunication();
   }, []);
   const isTablet = DeviceInfo.isTablet();
-  const prcontname = Array.isArray(customerItem?.primaryContact) && customerItem.primaryContact[0]?.contact_id > 0
-  ? customerItem.primaryContact[0]
-  : customerItem?.contact;
+  const primaryContact_note =
+    Array.isArray(customerItem?.primaryContact) &&
+    customerItem?.primaryContact[0]?.note !== null &&
+    !customerItem.primaryContact[0]?.note?.includes('null')
+      ? customerItem?.primaryContact[0]
+      : customerItem?.contact &&
+        customerItem?.contact?.note !== null &&
+        !customerItem?.contact?.note?.includes('null')
+      ? customerItem?.contact
+      : {};
+
+  const primaryContact_name =
+    Array.isArray(customerItem?.primaryContact) &&
+    customerItem.primaryContact[0]?.name !== null &&
+    !customerItem.primaryContact[0]?.name?.includes('null')
+      ? customerItem.primaryContact[0]
+      : customerItem?.contact &&
+        customerItem?.contact?.name !== null &&
+        !customerItem?.contact?.name?.includes('null')
+      ? customerItem?.contact
+      : {};
+
   return (
     <Modal
       animationType={ModalPositions.FADE}
@@ -114,13 +133,8 @@ const CustomerModal = ({
                         orientation,
                       )}
                       text={
-                        customerItem?.contact?.name
-                          ? customerItem.contact.name
-                          : customerItem?.contact?.first_name &&
-                            customerItem?.contact?.last_name
-                          ? `${customerItem.contact.first_name} ${customerItem.contact.last_name}`
-                          : prcontname?.name
-                          ? prcontname?.name
+                        primaryContact_name?.name
+                          ? primaryContact_name?.name
                           : ''
                       }
                     />
@@ -136,14 +150,14 @@ const CustomerModal = ({
                     </TouchableOpacity>
                   </View>
                 </View>
-                {(prcontname?.note?.trim()?.length > 0) && (
+                {primaryContact_note?.note?.trim()?.length > 0 && (
                   <View
                     style={{
                       paddingHorizontal: 15,
                     }}>
                     <Text
                       style={{fontSize: 14, fontFamily: FontsFamily.SOFIAPRO}}>
-                      {prcontname?.note}
+                      {primaryContact_note?.note}
                     </Text>
                   </View>
                 )}

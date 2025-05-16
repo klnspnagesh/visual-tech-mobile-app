@@ -54,6 +54,7 @@ const EquipmentCannotBeSavedModal = ({
         screen: Strings.EQUIPMENT_INFO,
         navigation: navigation,
         params: {
+          custNo: route?.params?.custNo,
           equipmentName: equipObj?.equipment_type,
           equipmentId: equipObj?.equipment_id,
           id: equipObj?.id,
@@ -72,6 +73,7 @@ const EquipmentCannotBeSavedModal = ({
           custName: route?.params?.custName
             ? route?.params?.custName
             : route.params.customerName,
+          route: route?.params,
         },
       });
     } else {

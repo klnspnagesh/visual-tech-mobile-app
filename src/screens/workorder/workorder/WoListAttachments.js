@@ -7,8 +7,11 @@ import FileViewer from 'react-native-file-viewer';
 import {useFontSize} from '../../../components/FontSizeContext';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {
+  getMediaOriginalImg,
+  getRefAllMedia,
   getWoOriginalImages,
   getWoThumbnails,
+  originalWoDownLoadAttachments,
 } from '../../../services/AuthService';
 import {storeLocalDeviceAttachments} from '../../../services/LocalDeviceStorage';
 import {insertAttachment} from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
@@ -49,7 +52,7 @@ const WoListAttachments = ({
       };
       setwolistImages(res);
     } else {
-      fetchImagesapi(data.id);
+      await fetchImagesapi(data.id);
     }
   }, [attachmentList, data.id]);
 
@@ -87,27 +90,7 @@ const WoListAttachments = ({
     } catch (error) {}
   };
 
-  const originalWoDownLoadAttachments = async (inputList, woId) => {
-    try {
-      for (const attachment of inputList) {
-        const localFileThumbnail = await storeLocalDeviceAttachments(
-          attachment.filename,
-          attachment.thumbnail_content,
-        );
-
-        const localFileOriginal = await storeLocalDeviceAttachments(
-          'original_' + attachment.filename,
-          attachment.content,
-        );
-
-        const attachmentsUpload = await insertAttachment(
-          attachment,
-          localFileThumbnail,
-          localFileOriginal,
-        );
-      }
-    } catch (error) {}
-  };
+  
 
   const getAttachementsFromLocalDB = work_order_id => {
     return new Promise((resolve, reject) => {
@@ -220,7 +203,7 @@ const WoListAttachments = ({
       {/* First Row with 6 attachments + Ellipsis if more exist */}
       <View style={styles.row}>
         {firstRow?.map((it, index) => (
-          <View>
+          <View key={it?.id || index}>
             {it?.file_type?.includes(PICK_MEDIA.IMAGE) && (
               <TouchableOpacity
                 key={index}
