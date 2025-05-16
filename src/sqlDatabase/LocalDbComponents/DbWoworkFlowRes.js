@@ -106,31 +106,48 @@ export const getwoworkflowstepNon = async (
   work_order_workflow_id,
   stepChoice,
 ) => {
-  const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
-  return new Promise((resolve, reject) => {
-    db.transaction(function (tx) {
-      tx.executeSql(
-        'SELECT * FROM work_order_workflow_step wostep inner join workflow_step step on wostep.workflow_step_id = step.workflow_step_id WHERE wostep.work_order_id=? AND wostep.work_order_workflow_id=? and wostep.step_complete=? AND sponsor_id=? ORDER BY wostep.line_number ASC',
-        [
-          Number(sono),
-          Number(work_order_workflow_id),
-          stepChoice,
-          Number(loggedInSponsor),
-        ],
-        (_tx, RES) => {
-          const workordersteparray = [];
-          for (let i = 0; i < RES.rows.length; i++) {
-            workordersteparray.push(RES.rows.item(i));
-          }
+  try {
+    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
 
-          resolve(workordersteparray); // Resolve the promise with the data
-        },
-        (_tx, error) => {
-          reject(error); // Reject the promise if there's an error
-        },
-      );
+    return new Promise((resolve, reject) => {
+      db.transaction(function (tx) {
+        try {
+          tx.executeSql(
+            'SELECT * FROM work_order_workflow_step wostep inner join workflow_step step on wostep.workflow_step_id = step.workflow_step_id WHERE wostep.work_order_id=? AND wostep.work_order_workflow_id=? and wostep.step_complete=? AND wostep.sponsor_id=? ORDER BY wostep.line_number ASC',
+            [
+              Number(sono),
+              Number(work_order_workflow_id),
+              stepChoice,
+              Number(loggedInSponsor),
+            ],
+            (_tx, RES) => {
+              if (!RES.rows || RES.rows.length === 0) {
+                console.warn('No matching records found.');
+                resolve([]);
+                return;
+              }
+
+              const workordersteparray = [];
+              for (let i = 0; i < RES.rows.length; i++) {
+                workordersteparray.push(RES.rows.item(i));
+              }
+
+              resolve(workordersteparray);
+            },
+            (_tx, error) => {
+              reject(error);
+            },
+          );
+        } catch (err) {
+          console.error('Unexpected error in transaction:', err);
+          reject(err);
+        }
+      });
     });
-  });
+  } catch (error) {
+    console.error('General function error:', error);
+    throw error;
+  }
 };
 
 export const getRequiredNonCompletedWorkflowSteps = async (
@@ -139,34 +156,94 @@ export const getRequiredNonCompletedWorkflowSteps = async (
   stepChoice,
   steprequired,
 ) => {
-  const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
-  return new Promise((resolve, reject) => {
-    db.transaction(function (tx) {
-      tx.executeSql(
-        'SELECT * FROM work_order_workflow_step wostep INNER JOIN workflow_step step ON wostep.workflow_step_id = step.workflow_step_id WHERE wostep.work_order_id = ? AND wostep.work_order_workflow_id = ? AND wostep.step_complete = ? AND (step.step_required = ? OR step.note_required = ? OR step.image_required = ?) AND sponsor_id=? ORDER BY CAST(wostep.line_number AS INTEGER) ASC',
-        [
+  try {
+    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        const query = `
+          SELECT DISTINCT wostep.*, step.*
+          FROM work_order_workflow_step wostep
+          INNER JOIN workflow_step step ON wostep.workflow_step_id = step.workflow_step_id
+          WHERE wostep.work_order_id = ?
+            AND wostep.work_order_workflow_id = ?
+            AND wostep.sponsor_id = ?
+            AND (
+              -- Incomplete required steps
+              (
+                wostep.step_complete = ?
+                AND (
+                  step.step_required = ?
+                  OR step.note_required = ?
+                  OR step.image_required = ?
+                )
+              )
+              OR
+              -- Parent 'Create Series' steps (matched by series_number)
+              (
+                step.step_type = 'Create Series'
+                AND EXISTS (
+                  SELECT 1
+                  FROM work_order_workflow_step w
+                  INNER JOIN workflow_step s ON w.workflow_step_id = s.workflow_step_id
+                  WHERE s.series_number = step.series_number
+                    AND w.work_order_id = ?
+                    AND w.work_order_workflow_id = ?
+                    AND w.sponsor_id = ?
+                    AND w.step_complete = ?
+                    AND (
+                      s.step_required = ?
+                      OR s.note_required = ?
+                      OR s.image_required = ?
+                    )
+                )
+              )
+            )
+          ORDER BY CAST(wostep.line_number AS INTEGER) ASC
+        `;
+
+        const params = [
+          // Main filter
           Number(sono),
           Number(work_order_workflow_id),
-          stepChoice,
-          steprequired,
-          steprequired,
-          steprequired,
           Number(loggedInSponsor),
-        ],
-        (_tx, RES) => {
-          const workordersteparray = [];
-          for (let i = 0; i < RES.rows.length; i++) {
-            workordersteparray.push(RES.rows.item(i));
-          }
 
-          resolve(workordersteparray); // Resolve the promise with the data
-        },
-        (_tx, error) => {
-          reject(error); // Reject the promise if there's an error
-        },
-      );
+          // Incomplete step condition
+          Number(stepChoice),
+          Number(steprequired),
+          Number(steprequired),
+          Number(steprequired),
+
+          // Subquery for Create Series match
+          Number(sono),
+          Number(work_order_workflow_id),
+          Number(loggedInSponsor),
+          Number(stepChoice),
+          Number(steprequired),
+          Number(steprequired),
+          Number(steprequired),
+        ];
+
+        tx.executeSql(
+          query,
+          params,
+          (_tx, RES) => {
+            const results = [];
+            for (let i = 0; i < RES.rows.length; i++) {
+              results.push(RES.rows.item(i));
+            }
+            resolve(results);
+          },
+          (_tx, error) => {
+            console.error('SQL execution error:', error);
+            reject(error);
+          },
+        );
+      });
     });
-  });
+  } catch (error) {
+    console.error('Function error:', error);
+    throw error;
+  }
 };
 
 export const getworkflows = async workflow_id => {
@@ -907,7 +984,7 @@ export const woresponseNonComplited = async (sono, stepCompleted) => {
             workflow_team_id_list: workflows.team_id_list,
             workflow_category: workflows.category,
             work_order_label: woworkflowitem.label,
-            workflow_note: woworkflowitem.notes,
+            workflow_note: woworkflowitem.note,
             isInMemoryBoard: flag,
             // eslint-disable-next-line no-undef
             tags: workflowtagdetails.map(tagdetail => ({

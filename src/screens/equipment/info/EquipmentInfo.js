@@ -214,11 +214,11 @@ const EquipmentInfo = ({route, navigation}) => {
                     width:
                       orientation === Varaitions.LANDSCAPE
                         ? (WINDOWHEIGHT * 25) / 100
-                        : (WINDOWWIDTH * 50) / 100,
+                        : (WINDOWWIDTH * 40) / 100,
                     fontFamily: FontsFamily.SOFIAPROMEDIUM,
                     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
                   }}>
-                  {item?.packcolumn}
+                  {item?.name} {''}:
                   {item.required === true ? (
                     <View style={{paddingHorizontal: 3}}>
                       <Text style={{color: 'red'}}>*</Text>
@@ -229,7 +229,6 @@ const EquipmentInfo = ({route, navigation}) => {
                 </Text>
               </View>
               <View style={{flexDirection: 'row'}}>
-                <Text>:</Text>
                 <Text
                   style={{
                     width: '75%',

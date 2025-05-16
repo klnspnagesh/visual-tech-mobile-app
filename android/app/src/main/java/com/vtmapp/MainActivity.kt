@@ -1,4 +1,4 @@
-package com.vtmapp
+package com.VisualTech
  
 import android.os.Bundle
 import com.facebook.react.ReactActivity
@@ -8,7 +8,7 @@ import com.facebook.react.defaults.DefaultReactActivityDelegate
 import androidx.appcompat.app.AppCompatDelegate
  
 class MainActivity : ReactActivity() {
-  override fun getMainComponentName(): String = "VTMAPP"
+  override fun getMainComponentName(): String = "VisualTech"
  
   override fun createReactActivityDelegate(): ReactActivityDelegate =
       DefaultReactActivityDelegate(this, mainComponentName, fabricEnabled)

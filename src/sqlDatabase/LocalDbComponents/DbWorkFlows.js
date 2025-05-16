@@ -19,7 +19,7 @@ export const insertWorkFlowlistFn = async workflows => {
     };
   }
 
-  const workflowPromises = workflowres.data.workflow.map(
+  const workflowPromises = workflowres?.data?.workflow.map(
     async (item, index) => {
       return new Promise(async (resolve, reject) => {
         try {
@@ -28,15 +28,16 @@ export const insertWorkFlowlistFn = async workflows => {
               'SELECT * FROM work_Flows where workflow_id=? ',
               [Number(item.workflow_id)],
               (innertx, results) => {
-                if (results.rows.length === 0) {
+                if (results?.rows.length === 0) {
                   tx.executeSql(
-                    'INSERT INTO work_Flows(workflow_id,sponsor_id,workflow_name,local_id,server_id) VALUES (?,?,?,?,?)',
+                    'INSERT INTO work_Flows(workflow_id,sponsor_id,workflow_name,local_id,server_id,note) VALUES (?,?,?,?,?,?)',
                     [
-                      item.workflow_id,
-                      item.sponsor_id,
-                      item.workflow_name,
+                      item?.workflow_id,
+                      item?.sponsor_id,
+                      item?.workflow_name,
                       0,
                       0,
+                      item?.note,
                     ],
                     async (_tx, txresults) => {
                       resolve(txresults);
@@ -44,8 +45,8 @@ export const insertWorkFlowlistFn = async workflows => {
                   );
                 } else {
                   tx.executeSql(
-                    'UPDATE  work_Flows SET workflow_name=? WHERE workflow_id=?',
-                    [item.workflow_name, item.workflow_id],
+                    'UPDATE  work_Flows SET workflow_name=?, note=? WHERE workflow_id=?',
+                    [item?.workflow_name, item?.note, item?.workflow_id],
                     async (_tx, txresults) => {
                       resolve(txresults);
                     },

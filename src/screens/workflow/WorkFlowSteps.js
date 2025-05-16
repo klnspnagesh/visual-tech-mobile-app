@@ -4736,11 +4736,11 @@ const WorkFlowSteps = ({
                           placeholderTextColor="#CCCCCC"
                           keyboardType="number-pad"
                           onChangeText={text => {
-                            const sanitizedText = text.replace(/[^0-9]/g, '');
+                            const sanitizedText = text?.replace(/[^0-9]/g, '');
                             handleTextChange(sanitizedText, item, 'min');
                           }}
                           onBlur={() => {
-                            const sanitizedText = item?.content_note.replace(
+                            const sanitizedText = item?.content_note?.replace(
                               /[^0-9]/g,
                               '',
                             );
@@ -4766,11 +4766,11 @@ const WorkFlowSteps = ({
                           placeholderTextColor="#CCCCCC"
                           keyboardType="number-pad"
                           onChangeText={text => {
-                            const sanitizedText = text.replace(/[^0-9]/g, '');
+                            const sanitizedText = text?.replace(/[^0-9]/g, '');
                             handleTextChange(sanitizedText, item, 'max');
                           }}
                           onBlur={() => {
-                            const sanitizedText = item?.content_note.replace(
+                            const sanitizedText = item?.content_note?.replace(
                               /[^0-9]/g,
                               '',
                             );
@@ -4805,7 +4805,7 @@ const WorkFlowSteps = ({
                               item?.numeric_unit !== 'Text Input' &&
                               item?.numeric_unit !== 'Email input');
                           const sanitizedText = isNumberPad
-                            ? Inpttext.replace(/[^0-9]/g, '')
+                            ? Inpttext?.replace(/[^0-9]/g, '')
                             : Inpttext;
                           handleTextChange(
                             sanitizedText,
@@ -4840,13 +4840,17 @@ const WorkFlowSteps = ({
                         }
                         placeholderTextColor="#CCCCCC"
                         onBlur={() => {
+                          const isPhoneInput =
+                            item?.numeric_unit === 'Phone number input';
                           const isNumberPad =
                             item?.numeric_type !== 'General Fields' ||
                             (item?.numeric_type === 'General Fields' &&
                               item?.numeric_unit !== 'Text Input' &&
                               item?.numeric_unit !== 'Email input');
                           const sanitizedText = isNumberPad
-                            ? item?.content_note.replace(/[^0-9]/g, '')
+                            ? isPhoneInput
+                              ? item?.content_note?.replace(/[^0-9-]/g, '')
+                              : item?.content_note?.replace(/[^0-9]/g, '')
                             : item?.content_note;
                           debouncedAddInputFunction(item, sanitizedText, '');
                         }}

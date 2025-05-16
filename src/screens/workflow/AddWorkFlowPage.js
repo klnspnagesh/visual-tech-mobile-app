@@ -1120,7 +1120,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                   justifyContent: 'center',
                 }}
                 multiline={true}
-                placeholder={'Input Note'}
+                placeholder={item?.note ? item?.note : 'Input Note'}
                 placeholderTextColor={Colors.TXTINPT}
                 value={item?.note}
                 onChangeText={newNotes =>
@@ -1186,7 +1186,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                   justifyContent: 'center',
                 }}
                 multiline={true}
-                placeholder={'Input Note'}
+                placeholder={item?.note ? item?.note : 'Input Note'}
                 placeholderTextColor={Colors.TXTINPT}
                 value={item?.note}
                 onChangeText={e =>
