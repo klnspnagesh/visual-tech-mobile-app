@@ -59,7 +59,7 @@ const CustLibrary = ({route, navigation, data}) => {
   };
 
   const showPdfFun = async dataObj => {
-    if (dataObj.file_type.includes(PDF)) {
+    if (dataObj?.file_type.includes(PDF)) {
       FileViewer.open(dataObj?.original_file_path)
         .then(() => {})
         .catch(error => {});
@@ -71,7 +71,8 @@ const CustLibrary = ({route, navigation, data}) => {
       tx.executeSql(
         `SELECT *
          FROM attachment
-         WHERE reference_id = ? OR work_order_id = ?`,
+         WHERE reference_id = ? OR work_order_id = ?
+         GROUP BY reference_id, file_name`,
         [route?.params?.custItem, route?.params?.wonum],
         (_, results) => {
           if (results.rows.length > 0) {
@@ -98,17 +99,15 @@ const CustLibrary = ({route, navigation, data}) => {
               });
             }
             setcustomerAttachments(custAttachments);
-            setLoading(false);
-          } else {
-            setLoading(false);
           }
+          setLoading(false);
         },
         (_, error) => {
+          console.log('Error fetching grouped attachments:', error);
           setLoading(false);
         },
       );
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     route?.params?.custItem,
     route?.params?.wonum,
@@ -179,7 +178,7 @@ const CustLibrary = ({route, navigation, data}) => {
   }
 
   const NavigateToImage = (attachment, fullIndex) => {
-    if (attachment.file_type?.startsWith('application/')) {
+    if (attachment?.file_type?.startsWith('application/')) {
       showPdfFun(attachment);
     } else {
       setImageModalVisible(true);
@@ -196,11 +195,11 @@ const CustLibrary = ({route, navigation, data}) => {
   };
 
   const galleryCount = customerAttachments.filter(
-    attachment => !attachment.file_type.startsWith('application/'),
+    attachment => !attachment?.file_type?.startsWith('application/'),
   ).length;
 
   const documentCount = customerAttachments.filter(attachment =>
-    attachment.file_type.startsWith('application/'),
+    attachment?.file_type?.startsWith('application/'),
   ).length;
 
   const HandleAttachmentDeleteModal = item => {
@@ -211,11 +210,12 @@ const CustLibrary = ({route, navigation, data}) => {
     setDeleteModal(false);
   };
   const TotalAttachmentsFilter = attachId => {
+    if (!attachId) return;
+    const normalizedId = attachId?.toString();
     try {
-      const currentIndex = customerAttachments.findIndex(
-        item =>
-          item?.attachment_id?.toString() === attachId.toString() ||
-          item?.id?.toString() === attachId.toString(),
+      const currentIndex = customerAttachments.findIndex(item =>
+        item?.attachment_id?.toString() === normalizedId ||
+        item?.id?.toString() === normalizedId
       );
       const isLastAttachment = currentIndex === customerAttachments.length - 1;
       const nextIndex = isLastAttachment ? 0 : currentIndex;
@@ -225,7 +225,9 @@ const CustLibrary = ({route, navigation, data}) => {
       }
 
       let attachments = customerAttachments?.filter(
-        item => item?.id !== attachId,
+        item =>
+          item?.attachment_id?.toString() !== normalizedId &&
+          item?.id?.toString() !== normalizedId,
       );
       if (!attachments.length) {
         setImageModalVisible(false);
@@ -283,7 +285,7 @@ const CustLibrary = ({route, navigation, data}) => {
                             onLongPress={() =>
                               HandleAttachmentDeleteModal(attachment)
                             }>
-                            {!attachment.file_type.startsWith(
+                            {!attachment?.file_type.startsWith(
                               APPLICATIONSLASH,
                             ) && (
                               <View style={{flex: 1, paddingHorizontal: 3}}>
@@ -388,9 +390,9 @@ const CustLibrary = ({route, navigation, data}) => {
             <View style={Workorderstyles.newViewTop}>
               {customerAttachments?.length > 0 && (
                 <View style={Workorderstyles.apiImage}>
-                  {customerAttachments.map((docAttachItem, index) => (
+                  {customerAttachments?.map((docAttachItem, index) => (
                     <View style={{paddingHorizontal: 0.3}} key={index}>
-                      {docAttachItem.attachment_type?.startsWith(
+                      {docAttachItem?.attachment_type?.startsWith(
                         'application/pdf',
                       ) && (
                         <TouchableOpacity
@@ -399,7 +401,7 @@ const CustLibrary = ({route, navigation, data}) => {
                             HandleAttachmentDeleteModal(docAttachItem)
                           }>
                           <Image
-                            key={docAttachItem.id}
+                            key={docAttachItem?.id}
                             source={PdfIcon}
                             style={Workorderstyles.mediaImageStyle(iconSize)}
                           />

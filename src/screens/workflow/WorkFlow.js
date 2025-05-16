@@ -718,7 +718,8 @@ const WorkFlow = ({
 
       const expSteps = await getUserFromStorageAsync('expandedSteps');
       const initialExpandedSteps = {...expandedSteps};
-      response[0]?.forEach(workflow => {
+      response[0]?.forEach((workflow, index) => {
+        const result = areAllCompeted(workflow, index);
         workflow?.Workflows_steps?.forEach(step => {
           if (step?.children?.length > 0) {
             initialExpandedSteps[step.workorder_step_id] =
@@ -730,13 +731,6 @@ const WorkFlow = ({
 
       setLoading(false);
       setInitialLoading(false);
-
-      if (response?.length > 0) {
-        response[0].forEach((workflow, index) => {
-          const result = areAllCompeted(workflow, index);
-          updateSoftCheck(index, result);
-        });
-      }
     } catch (error) {
       setLoading(false);
       setInitialLoading(false);
@@ -1061,9 +1055,9 @@ const WorkFlow = ({
       }
       triggerApiIfNeeded();
     } else {
-      workflows.forEach((workflow, index) => {
+      const updatedWorkflows = await sortWorkflowsAsync(workflows);
+      updatedWorkflows.forEach((workflow, index) => {
         const result = areAllCompeted(workflow, index);
-        updateSoftCheck(index, result);
       });
     }
 
@@ -1280,7 +1274,10 @@ const WorkFlow = ({
           setWorkflowIds(extractIds(workflowRes));
 
           setworkflows(workflowRes[0]);
-          setSoftRefersh(false);
+          workflowRes[0].forEach((workflow, index) => {
+            areAllCompeted(workflow, index);
+             });
+          // setSoftRefersh(false);
         } else if (type === 'all') {
           const WwflowsRes = [];
           const woresult = await woresponse(sono);
@@ -1295,19 +1292,24 @@ const WorkFlow = ({
 
             WwflowsRes.push(workflowRes[0]);
           }
-
           const updateWorkflows = WwflowsRes.flat();
           setworkflows(updateWorkflows);
-          setSoftRefersh(false);
+          updateWorkflows.forEach((workflow, index) => {
+            areAllCompeted(workflow, index);
+             });
+          // setSoftRefersh(false);
         } else if (type === 'header' && val === true) {
           await getWoResponse();
         } else if (type === 'header' && val === false) {
           await woresponseNonComplited(sono, false)
             .then(woresult => {
               setworkflows(woresult[0]);
+              woresult[0].forEach((workflow, index) => {
+             areAllCompeted(workflow, index);
+              });
             })
             .catch(_error => {});
-          setSoftRefersh(false);
+          // setSoftRefersh(false);
         } else {
           /* empty */
         }
@@ -1459,27 +1461,22 @@ const WorkFlow = ({
     });
   };
 
-  const updateSoftCheck = (key, value) => {
-    setSoftCheckMap(prevState => ({...prevState, [key]: value}));
+  const updateSoftCheck = (workflowId, value) => {
+    setSoftCheckMap(prevState => ({ ...prevState, [workflowId]: value }));
   };
-
   const areAllCompeted = (workflow, index) => {
     if (softRefersh) {
       const softCheckValue = workflow.Workflows_steps.every(step => {
-        // Check if step is completed
         const isStepCompleted = step?.step_complete === 1;
-
-        // Check if all children of this step are completed
         const areChildrenCompleted =
           step?.children?.every(child => child?.step_complete === 1) ?? true;
-        // Return true if both the step and its children are completed
         return isStepCompleted && areChildrenCompleted;
       });
-
-      updateSoftCheck(index, softCheckValue);
+  
+      updateSoftCheck(workflow?.work_order_workflow_id, softCheckValue);
       return softCheckValue;
     } else {
-      updateSoftCheck(index, false);
+      updateSoftCheck(workflow?.work_order_workflow_id, false);
       return false;
     }
   };
@@ -1742,10 +1739,10 @@ const WorkFlow = ({
                                   );
                                   setWorkflowsCounts(it.work_order_workflow_id);
                                 }}
-                                disabled={softCheckMap[index]}
+                                disabled={softCheckMap[it.work_order_workflow_id]}
                                 activeOpacity={0.8}>
                                 <View style={WorkFlowStyles.checkmarkView}>
-                                  {softCheckMap[index] ? (
+                                  {softCheckMap[it.work_order_workflow_id] ? (
                                     <Icon
                                       name={IconNames.CHECKMARK}
                                       size={increaseIconSize(
@@ -2021,11 +2018,7 @@ const WorkFlow = ({
                                         forciblyCompletesFalse
                                       }
                                       wWfId={it?.work_order_workflow_id}
-                                      areAllCompeted={workflow =>
-                                        areAllCompeted(workflow, index)
-                                      }
-                                      updateSoftCheck={value =>
-                                        updateSoftCheck(index, value)
+                                      areAllCompeted={areAllCompeted
                                       }
                                       equipmentUpdate={equipmentUpdate}
                                     />
@@ -2034,7 +2027,11 @@ const WorkFlow = ({
                                   {hasChildren &&
                                     expandedSteps[item?.workorder_step_id] && (
                                       <View>
-                                        {item?.children.map(childItem => (
+                                        {item?.children?.sort(
+                                            (a, b) =>
+                                              a.line_number - b.line_number,
+                                          )
+                                          .map(childItem => (
                                           <View
                                             key={childItem?.name}
                                             style={{
