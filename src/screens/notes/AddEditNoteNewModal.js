@@ -553,6 +553,7 @@ const AddEditNoteNewModal = ({
                       margin: 8,
                     }}
                     onChangeText={text => setDiscription(text)}
+                    editable={!noteLoading}
                   />
                 </View>
               </View>

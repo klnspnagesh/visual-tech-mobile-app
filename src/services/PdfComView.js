@@ -37,7 +37,6 @@ const PdfComView = ({route, navigation}) => {
     workflow_id,
     item: selectedStep,
     areAllCompeted,
-    updateSoftCheck,
   } = route.params;
   const uuid_id = useUuid();
   const isConnected = useIsConnected();

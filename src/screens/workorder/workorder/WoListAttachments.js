@@ -7,8 +7,11 @@ import FileViewer from 'react-native-file-viewer';
 import {useFontSize} from '../../../components/FontSizeContext';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {
+  getMediaOriginalImg,
+  getRefAllMedia,
   getWoOriginalImages,
   getWoThumbnails,
+  originalWoDownLoadAttachments,
 } from '../../../services/AuthService';
 import {storeLocalDeviceAttachments} from '../../../services/LocalDeviceStorage';
 import {insertAttachment} from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
@@ -49,7 +52,7 @@ const WoListAttachments = ({
       };
       setwolistImages(res);
     } else {
-      fetchImagesapi(data.id);
+      await fetchImagesapi(data.id);
     }
   }, [attachmentList, data.id]);
 
@@ -85,32 +88,6 @@ const WoListAttachments = ({
         } catch (bgError) {}
       })();
     } catch (error) {}
-  };
-
-  const originalWoDownLoadAttachments = async (inputList, woId) => {
-    try {
-      for (let i = 0; i < inputList.length; i++) {
-        const attachment = inputList[i];
-
-        const localFileThumbnail = await storeLocalDeviceAttachments(
-          attachment.filename,
-          attachment.thumbnail_content,
-        );
-
-        const localFileOriginal = await storeLocalDeviceAttachments(
-          'original_' + attachment.filename,
-          attachment.content,
-        );
-
-        const result = await insertAttachment(
-          attachment,
-          localFileThumbnail,
-          localFileOriginal,
-        );
-      }
-    } catch (error) {
-      console.error('Error in originalWoDownLoadAttachments:', error);
-    }
   };
 
   const getAttachementsFromLocalDB = work_order_id => {

@@ -359,7 +359,7 @@ const EquipmentLibrary = ({route, navigation}) => {
         ImageModal={() => setImageModalVisible(false)}
         handleImage={ImageModalVisible}
         activeObject={WoImage}
-        workOrderAttachments={galleryAttachments}
+        workOrderAttachments={eqptWoAttachments}
         SetActiveObject={SetWoImage}
         Index={imageindex}
         handleImageIndex={handleImageIndex}

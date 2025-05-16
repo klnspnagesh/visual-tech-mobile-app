@@ -233,25 +233,46 @@ const Library = ({route, navigation}) => {
   const AttachmentCloseModal = () => {
     setDeleteModal(false);
   };
-  const TotalAttachmentsFilter = attachId => {
-    try {
-      let attachments = galleryAttachments?.filter(
-        item => item?.attachment_id !== attachId && item?.id !== attachId,
-      );
-      const currentIndex = galleryAttachments.findIndex(
-        item =>
-          item?.attachment_id?.toString() === attachId.toString() ||
-          item?.id?.toString() === attachId.toString(),
-      );
-      const isLastAttachment = currentIndex === galleryAttachments.length - 1;
-      const nextIndex = isLastAttachment ? 0 : currentIndex;
 
-      if (isLastAttachment) {
+  const TotalAttachmentsFilter = attachId => {
+    if (!attachId) return;
+
+    const normalizedId = attachId?.toString();
+
+    try {
+      const filterAttachments = attachments =>
+        (attachments || []).filter(
+          item =>
+            item?.attachment_id?.toString() !== normalizedId &&
+            item?.id?.toString() !== normalizedId,
+        );
+
+      const updatedGalleryAttachments = filterAttachments(galleryAttachments);
+      const updatedDocAttachments = filterAttachments(docAttachments);
+
+      if (updatedGalleryAttachments.length !== galleryAttachments?.length) {
+        setGalleryAttachments(updatedGalleryAttachments);
+      }
+      if (updatedDocAttachments.length !== docAttachments?.length) {
+        setDocAttachments(updatedDocAttachments);
+      }
+
+      const currentIndex = updatedGalleryAttachments.findIndex(
+        item =>
+          item?.attachment_id?.toString() === normalizedId ||
+          item?.id?.toString() === normalizedId,
+      );
+
+      if (currentIndex !== -1) {
+        const nextIndex =
+          currentIndex === updatedGalleryAttachments.length - 1
+            ? 0
+            : currentIndex + 1;
         handleImageIndex(nextIndex);
       }
-      setGalleryAttachments(attachments);
-      if (!attachments.length) {
-        setImageModalVisible(false);
+
+      if (!updatedGalleryAttachments.length) {
+        setTimeout(() => setImageModalVisible(false), 100);
       }
     } catch (error) {
       console.error('Error in TotalAttachmentsFilter:', error);
