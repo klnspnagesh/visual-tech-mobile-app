@@ -506,6 +506,7 @@ export const WoListImageModal = ({
                               // backgroundColor: 'red',
                             }}>
                             <ReactNativeZoomableView
+                              key={ activeObject?.id || activeObject?.attachment_id}
                               maxZoom={30}
                               // Give these to the zoomable view so it can apply the boundaries around the actual content.
                               // Need to make sure the content is actually centered and the width and height are

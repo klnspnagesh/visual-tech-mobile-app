@@ -107,7 +107,7 @@ const EquipmentCard = ({
 
   const getEquipmentTags = React.useCallback(async () => {
     const TagsList = await getEquiptagDetails(
-      item?.work_order_id,
+      woId || route?.params?.sono,
       item?.equipment_id,
     );
 
@@ -383,9 +383,27 @@ const EquipmentCard = ({
   };
   const TotalAttachmentsFilter = attachId => {
     try {
-      let attachments = eqptWoAttachments?.filter(
-        item => item?.attachment_id !== attachId && item?.id !== attachId,
+
+      const currentIndex = eqptWoAttachments.findIndex(item =>
+        item?.attachment_id?.toString() === attachId.toString() ||
+        item?.id?.toString() === attachId.toString()
       );
+      const isLastAttachment = currentIndex === eqptWoAttachments.length - 1;
+      const nextIndex = isLastAttachment ? 0 : currentIndex;
+  
+      if (isLastAttachment) {
+        handleImageIndex(nextIndex);
+      }
+
+      const normalizedId = attachId?.toString();
+      const attachments = eqptWoAttachments?.filter(
+        item => item?.attachment_id?.toString() !== normalizedId &&
+                item?.id?.toString() !== normalizedId
+      );
+      
+      if (!attachments.length) {
+        seteqptImageModalVisible(false)
+      }
       seteqptWoAttachments(attachments);
     } catch (error) {}
   };
@@ -666,6 +684,7 @@ const EquipmentCard = ({
             SetActiveObject={setSelectedEqpImage}
             Index={imageindex}
             handleImageIndex={handleImageIndex}
+            HandleAttachmentDeleteModal={HandleAttachmentDeleteModal}
           />
           <AttachmentDeleteModal
             AttachmentCloseModal={AttachmentCloseModal}

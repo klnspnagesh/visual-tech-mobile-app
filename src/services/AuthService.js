@@ -34,6 +34,8 @@ import db from '../sqlDatabase/SqliteMainDb';
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
 import moment from 'moment';
 import Environment from '../config/Environment';
+import { storeLocalDeviceAttachments } from './LocalDeviceStorage';
+import { insertAttachment } from '../sqlDatabase/LocalDbComponents/DbAttachments';
 
 export const loginAsync = async (username, password, companyId, inpObj) => {
   const network = await InternetConnectionCheck();
@@ -373,6 +375,35 @@ export const workorderListAsync = async workOrderNum => {
     throw error; // Propagate the error
   }
 };
+
+
+export const getRefAllMedia = async (refId) => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const response = await fetch(
+      Environment.middleWareUrl +
+        `/maintenance/AttachmentsByReferenceId?reference_id=${refId}`,
+      {
+        method: APIMETHODS.GET,
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+      },
+    );
+
+    if (!response.ok) {
+      throw new Error('Network response was not ok');
+    }
+    const responseData = await response.json();
+ return responseData;
+  } catch (err) {
+    return err;
+  }
+};
+ 
+
 const getFormattedDate = () => {
   const now = new Date();
   const pad = n => n.toString().padStart(2, '0');
@@ -1042,6 +1073,33 @@ export const getWoOriginalImages = async woNo => {
   }
 };
 
+export const getMediaOriginalImg = async id => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const headers = {
+      'Content-Type': CONTENT_TYPE,
+      Accept: ACCEPT,
+      Authorization: `Bearer ${token}`,
+    };
+
+    let url =
+      Environment.ninePackUrl +
+      `/attachment/getbyattachment_id/${Number(id)}`;
+    const response = await fetch(url, {
+      method: APIMETHODS.GET,
+      headers: headers,
+    });
+
+    if (!response.ok) {
+      throw new Error(Req_Failed_Status + response.status);
+    }
+    const responseJson = await response.json();
+    return responseJson;
+  } catch (error) {
+    throw error;
+  }
+};
+
 export const WolistdownloadAttachmentsAsync = async woNo => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
@@ -1171,6 +1229,27 @@ export const getSpecificUserDetails = id => {
 };
 
 
+export const originalWoDownLoadAttachments = async (inputList, woId) => {
+  try {
+    for (const attachment of inputList) {
+      const localFileThumbnail = await storeLocalDeviceAttachments(
+        attachment.filename,
+        attachment.thumbnail_content,
+      );
+
+      const localFileOriginal = await storeLocalDeviceAttachments(
+        'original_' + attachment.filename,
+        attachment.content,
+      );
+
+      const attachmentsUpload = await insertAttachment(
+        attachment,
+        localFileThumbnail,
+        localFileOriginal,
+      );
+    }
+  } catch (error) {}
+};
 
 
 export const getCustOriginalEquip = async (customerData) => {
