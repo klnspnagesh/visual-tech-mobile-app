@@ -303,7 +303,6 @@ const EnterPassCode = ({ navigation, route }) => {
         };
        
         const res = await loginAsync(user, pswd, company_Id, inpObj);
-        console.log(res, 'resdataaaa')
         //await saveUserInLocalStorageAsync(1, 'DownloadCount');
         if (network && res.success === true) {
           //const maintenanceData = await getmaintenanceData();

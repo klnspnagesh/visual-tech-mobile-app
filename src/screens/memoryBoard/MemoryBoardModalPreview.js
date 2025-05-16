@@ -562,7 +562,7 @@ const MemoryBoardModalPreview = ({
                       placeholder="Please enter description."
                       value={description}
                       onChangeText={handleChange}
-                      maxLength={200}
+                      // maxLength={200}
                       // style={styles.textInput}
                     />
                     <Text style={styles.remainingCount}>
@@ -803,7 +803,7 @@ const MemoryBoardModalPreview = ({
                       placeholder="Please enter description."
                       value={description}
                       onChangeText={handleChange}
-                      maxLength={200}
+                      // maxLength={200}
                       // style={styles.textInput}
                     />
                     <Text style={styles.remainingCount}>
@@ -941,6 +941,7 @@ const MemoryBoardModalPreview = ({
                                   mBoardProps,
                                   status: 'To Do',
                                   pageName: route?.params?.pageName,
+                                  from_screen: Strings.FILEROOM,
                                   interfacenumber: mBoardProps?.interfacenumber,
                                   customerDesc: mBoardProps?.customerDesc,
                                   custName: mBoardProps?.customerName,
@@ -1043,7 +1044,7 @@ const MemoryBoardModalPreview = ({
                       placeholder="Please enter description."
                       value={description}
                       onChangeText={handleChange}
-                      maxLength={200}
+                      // maxLength={200}
                       // style={styles.textInput}
                     />
                     <Text style={styles.remainingCount}>

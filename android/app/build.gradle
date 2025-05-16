@@ -20,13 +20,13 @@ android {
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
-    namespace "com.vtmapp"
+    namespace "com.VisualTech"
     defaultConfig {
-        applicationId "com.vtmapp"
+        applicationId "com.VisualTech"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 20250407
-        versionName "20250407"
+        versionCode 20250515
+        versionName "20250515"
     }
 
     packagingOptions {

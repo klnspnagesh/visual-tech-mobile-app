@@ -1396,6 +1396,7 @@ export const customerEditFunAsync = async (customerData, addtionalFields) => {
       customerData,
       addtionalFields,
     );
+
     return {success: true, data: updateCustomerInLDB};
   } catch (error) {}
 };

@@ -142,22 +142,24 @@ const DynamicHeader = ({
         <View style={styles.backButtonView}>
           <TouchableOpacity
             onPress={() => {
-              if (
-                route.screen === Strings.CUSTOMER
-              ) {
+              if (route.screen === Strings.CUSTOMER) {
                 navigation.navigate(TOP_CUST_TABS_NAVIGATION, {
                   screen: 'Work Orders',
                   custItem: route?.route?.custItem,
                   wonum: route?.route?.wonum,
                   status: route?.route?.status,
-                  interfacenumber: route?.route?.interfacenumber || route?.route?.interface_number,
+                  interfacenumber:
+                    route?.route?.interfacenumber ||
+                    route?.route?.interface_number,
                   custName: route?.route?.custName,
                   params: {
                     screen: 'Work Orders',
                     custItem: route?.route?.custItem,
                     wonum: route?.route?.wonum,
                     status: route?.route?.status,
-                    interfacenumber: route?.route?.interfacenumber || route?.route?.interface_number,
+                    interfacenumber:
+                      route?.route?.interfacenumber ||
+                      route?.route?.interface_number,
                     custName: route?.route?.custName,
                     from_screen: route?.from_screen,
                   },
@@ -181,7 +183,7 @@ const DynamicHeader = ({
                 //   },
                 //   navigation: navigation,
                 // });
-              }else if (route.screen === Strings.EQUIPMENT_WORKORDERS){
+              } else if (route.screen === Strings.EQUIPMENT_WORKORDERS) {
                 SubNavigation({
                   to: Strings.TOP_EQUIP_TABS_NAVIGATION,
                   navigation: navigation,
@@ -203,8 +205,7 @@ const DynamicHeader = ({
                     custName: route?.route?.custName,
                   },
                 });
-              }
-               else {
+              } else {
                 navigation.navigate('BottomtabsNavigation', {
                   screen: 'work order',
                   params: {},
@@ -314,11 +315,11 @@ const DynamicHeader = ({
               resetState();
               navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
                 screen: 'INFO_CUSTOMER',
-                custItem: route?.custNo,
-                wonum: route.sono,
-                status: route.jobStatus,
-                interfacenumber: route.interfacenumber,
-                custName: route.customerName,
+                custItem: route?.custNo || route?.custId,
+                wonum: route?.sono,
+                status: route?.jobStatus,
+                interfacenumber: route?.interfacenumber,
+                custName: route?.customerName,
               });
             }}>
             <Text

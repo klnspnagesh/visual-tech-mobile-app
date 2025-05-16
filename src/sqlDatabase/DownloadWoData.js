@@ -26,7 +26,6 @@ const insertOrReplaceBulkObjects = async tableData => {
                   sql: insertOrReplaceQuery,
                   args: Object.values(object),
                 }));
-
                 // Execute queries in batch
                 await executeBatch(tx, queries);
               }

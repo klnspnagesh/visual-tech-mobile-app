@@ -1,5 +1,5 @@
-import React, {useEffect} from 'react';
-import {createMaterialTopTabNavigator} from '@react-navigation/material-top-tabs';
+import React, { useEffect } from 'react';
+import { createMaterialTopTabNavigator } from '@react-navigation/material-top-tabs';
 import CustInfo from '../screens/customer/info/CustInfo';
 import CustLibrary from '../screens/customer/library/CustLibrary';
 import CustSettings from '../screens/customer/settings/CustSettings';
@@ -12,13 +12,13 @@ import {
   increaseIconSize,
   IconSizes,
 } from '../utils/Values';
-import {SafeAreaView, StyleSheet, Image, Text} from 'react-native';
+import { SafeAreaView, StyleSheet, Image, Text } from 'react-native';
 import CustDynamicHeader from '../components/molecules/CustDynamicHeader';
 import Colors from '../utils/Colors';
 import CustEquipments from '../screens/customer/equipments/CustEquipments';
-import {Status} from '../utils/constants';
-import {useFontSize} from '../components/FontSizeContext';
-import {useIsFocused} from '@react-navigation/native';
+import { Status } from '../utils/constants';
+import { useFontSize } from '../components/FontSizeContext';
+import { useIsFocused } from '@react-navigation/native';
 
 const FilledDoc = '../assets/Images/docfilled.png';
 const UnFilledDoc = '../assets/Images/docunfilled.png';
@@ -71,73 +71,117 @@ const CustomWoTabLabel = (label, focused, fontSize) => (
   </Text>
 );
 
-const TopCustTabsNavigation = ({route, navigation}) => {
-  const {fontSize, iconSize} = useFontSize();
+const TopCustTabsNavigation = ({ route, navigation }) => {
+  const { fontSize, iconSize } = useFontSize();
   const [_title, setTitle] = React.useState(
     route?.params?.custItem?.Customer?.name,
   );
 
   const [info, setInfo] = React.useState('');
 
-  const CustInfoComponent = () => {
+  const MemoCustInfoComponent = React.memo(({ route, navigation, info }) => {
     const isFocused = useIsFocused();
     const [shouldRender, setShouldRender] = React.useState(false);
 
     useEffect(() => {
-      if (isFocused) {
-        setShouldRender(true);
-      } else {
-        setShouldRender(false);
-      }
+      setShouldRender(isFocused);
     }, [isFocused]);
 
     return shouldRender ? renderCustInfo(route, navigation, info) : null;
-  };
+  });
 
-  const CustWorkOrderComponent = () => {
+  const MemoCustWorkOrderComponent = React.memo(({ route, navigation, info }) => {
     const isFocused = useIsFocused();
     const [shouldRender, setShouldRender] = React.useState(false);
 
     useEffect(() => {
-      if (isFocused) {
-        setShouldRender(true);
-      } else {
-        setShouldRender(false);
-      }
+      setShouldRender(isFocused);
     }, [isFocused]);
 
     return shouldRender ? renderSettings(route, navigation, info) : null;
-  };
+  });
 
-  const CustEquipmentComponent = () => {
+  const MemoCustEquipmentComponent = React.memo(({ route, navigation, info }) => {
     const isFocused = useIsFocused();
     const [shouldRender, setShouldRender] = React.useState(false);
 
     useEffect(() => {
-      if (isFocused) {
-        setShouldRender(true);
-      } else {
-        setShouldRender(false);
-      }
+      setShouldRender(isFocused);
     }, [isFocused]);
 
     return shouldRender ? renderCustEquipments(route, navigation, info) : null;
-  };
+  });
 
-  const CustLibraryComponent = () => {
+  const MemoCustLibraryComponent = React.memo(({ route, navigation, info }) => {
     const isFocused = useIsFocused();
     const [shouldRender, setShouldRender] = React.useState(false);
 
     useEffect(() => {
-      if (isFocused) {
-        setShouldRender(true);
-      } else {
-        setShouldRender(false);
-      }
+      setShouldRender(isFocused);
     }, [isFocused]);
 
     return shouldRender ? renderCustLibrary(route, navigation, info) : null;
-  };
+  });
+
+  // const CustInfoComponent = () => {
+  //   const isFocused = useIsFocused();
+  //   const [shouldRender, setShouldRender] = React.useState(false);
+
+  //   useEffect(() => {
+  //     if (isFocused) {
+  //       setShouldRender(true);
+  //     } else {
+  //       setShouldRender(false);
+  //     }
+  //   }, [isFocused]);
+
+  //   return shouldRender ? renderCustInfo(route, navigation, info) : null;
+  // };
+
+  // const CustWorkOrderComponent = () => {
+  //   const isFocused = useIsFocused();
+  //   const [shouldRender, setShouldRender] = React.useState(false);
+
+  //   useEffect(() => {
+  //     if (isFocused) {
+  //       setShouldRender(true);
+  //     } else {
+  //       setShouldRender(false);
+  //     }
+  //   }, [isFocused]);
+
+  //   return shouldRender ? renderSettings(route, navigation, info) : null;
+  // };
+
+  // const CustEquipmentComponent = () => {
+  //   const isFocused = useIsFocused();
+  //   const [shouldRender, setShouldRender] = React.useState(false);
+
+  //   useEffect(() => {
+  //     if (isFocused) {
+  //       setShouldRender(true);
+  //     } else {
+  //       setShouldRender(false);
+  //     }
+  //   }, [isFocused]);
+
+  //   return shouldRender ? renderCustEquipments(route, navigation, info) : null;
+  // };
+
+  // const CustLibraryComponent = () => {
+  //   const isFocused = useIsFocused();
+  //   const [shouldRender, setShouldRender] = React.useState(false);
+
+  //   useEffect(() => {
+  //     if (isFocused) {
+  //       setShouldRender(true);
+  //     } else {
+  //       setShouldRender(false);
+  //     }
+  //   }, [isFocused]);
+
+  //   return shouldRender ? renderCustLibrary(route, navigation, info) : null;
+  // };
 
   const handleBIcon = (focused, tabName, iconSize) => {
     switch (tabName) {
@@ -215,45 +259,56 @@ const TopCustTabsNavigation = ({route, navigation}) => {
         }}>
         <Tab.Screen
           name={Strings.TITLECUSTINFO}
-          component={CustInfoComponent}
+          children={() => (
+            <MemoCustInfoComponent route={route} navigation={navigation} info={info} />
+          )}
           options={{
-            tabBarIcon: ({focused}) =>
+            tabBarIcon: ({ focused }) =>
               handleBIcon(focused, Strings.TITLECUSTINFO, iconSize),
-            tabBarLabel: ({focused}) =>
+            tabBarLabel: ({ focused }) =>
               CustomTabLabel('Details', focused, fontSize),
           }}
           listeners={() => setTitle(Strings.TITLECUSTINFO)}
         />
+
         <Tab.Screen
           name={Strings.TITLECUSTSETTINGS}
-          component={CustWorkOrderComponent}
+          children={() => (
+            <MemoCustWorkOrderComponent route={route} navigation={navigation} info={info} />
+          )}
           options={{
-            tabBarIcon: ({focused}) =>
+            tabBarIcon: ({ focused }) =>
               handleBIcon(focused, Strings.TITLECUSTSETTINGS, iconSize),
-            tabBarLabel: ({focused}) =>
+            tabBarLabel: ({ focused }) =>
               CustomWoTabLabel(Strings.TITLECUSTSETTINGS, focused, fontSize),
           }}
           listeners={() => setTitle(Strings.TITLECUSTSETTINGS)}
         />
+
         <Tab.Screen
           name={Strings.TITLECUSTEQUIPMENTS}
-          component={CustEquipmentComponent}
+          children={() => (
+            <MemoCustEquipmentComponent route={route} navigation={navigation} info={info} />
+          )}
           options={{
-            tabBarIcon: ({focused}) =>
+            tabBarIcon: ({ focused }) =>
               handleBIcon(focused, Strings.TITLECUSTEQUIPMENTS, iconSize),
-            tabBarLabel: ({focused}) =>
+            tabBarLabel: ({ focused }) =>
               CustomTabLabel(Strings.TITLECUSTEQUIPMENTS, focused, fontSize),
           }}
           listeners={() => setTitle(Strings.TITLECUSTEQUIPMENTS)}
         />
+
         <Tab.Screen
           name={Strings.TITLELIBRARY}
-          component={CustLibraryComponent}
+          children={() => (
+            <MemoCustLibraryComponent route={route} navigation={navigation} info={info} />
+          )}
           options={{
             headerShown: false,
-            tabBarIcon: ({focused}) =>
+            tabBarIcon: ({ focused }) =>
               handleBIcon(focused, Strings.TITLELIBRARY, iconSize),
-            tabBarLabel: ({focused}) =>
+            tabBarLabel: ({ focused }) =>
               CustomTabLabel(Strings.TITLELIBRARY, focused, fontSize),
           }}
           listeners={() => setTitle(Strings.TITLELIBRARY)}

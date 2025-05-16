@@ -1354,12 +1354,11 @@ const WorkFlowSteps = ({
       if (extra === 'min' && parts[1]?.trim()?.length <= 0) {
         maxInputRef.current?.focus();
       }
-      if(extra === 'max' && parts[0]?.trim()?.length <= 0){
+      if (extra === 'max' && parts[0]?.trim()?.length <= 0) {
         minInputRef.current?.focus();
       }
 
       if (parts[0]?.trim()?.length > 0 && parts[1]?.trim()?.length > 0) {
-
         if (max < min) {
           setShowMessage('Max value must be greater than min value.');
           setMessageModalVisible(true);
@@ -1430,64 +1429,56 @@ const WorkFlowSteps = ({
 
       // ✅ Step validation logic
 
-        const uuidNo = await generateUuidGlobal();
+      const uuidNo = await generateUuidGlobal();
 
+      // const stepComplete = NonRequiredStepRules(item) ? 1 : 0;
 
-        // const stepComplete = NonRequiredStepRules(item) ? 1 : 0;
+      let stepComplete;
 
-        let stepComplete;
+      if (
+        item?.numeric_type === 'General Fields' &&
+        item?.numeric_unit === 'Max/Min input'
+      ) {
+        const parts = (item?.content_note || '').split('-');
+        const hasBothParts =
+          parts[0]?.trim()?.length > 0 && parts[1]?.trim()?.length > 0;
 
-        if (
-          item?.numeric_type === 'General Fields' &&
-          item?.numeric_unit === 'Max/Min input'
-        ) {
-          const parts = (item?.content_note || '').split('-');
-          const hasBothParts =
-            parts[0]?.trim()?.length > 0 && parts[1]?.trim()?.length > 0;
+        stepComplete = hasBothParts ? (NonRequiredStepRules(item) ? 1 : 0) : 0;
+      } else if (
+        item?.numeric_unit === 'Phone number input' ||
+        item?.numeric_unit === 'Email input'
+      ) {
+        let isValid = true;
 
-          stepComplete = hasBothParts ? (NonRequiredStepRules(item) ? 1 : 0) : 0;
+        if (item?.numeric_unit === 'Phone number input') {
+          isValid = testMobileNumber(inputitem?.content_note);
+        } else if (item?.numeric_unit === 'Email input') {
+          isValid = testEmail(inputitem?.content_note);
         }
-        else if (
-          item?.numeric_unit === 'Phone number input' ||
-          item?.numeric_unit === 'Email input'
-        ) {
-          let isValid = true;
 
-          if (item?.numeric_unit === 'Phone number input') {
-            isValid = testMobileNumber(inputitem?.content_note);
-          } else if (item?.numeric_unit === 'Email input') {
-            isValid = testEmail(inputitem?.content_note);
-          }
-
-          stepComplete =
-            item?.content_note?.trim()?.length > 0
-              ? isValid
-                ? NonRequiredStepRules(item)
-                  ? 1
-                  : 0
-                : 0
-              : NonRequiredStepRules(item)
+        stepComplete =
+          item?.content_note?.trim()?.length > 0
+            ? isValid
+              ? NonRequiredStepRules(item)
                 ? 1
-                : 0;
-        }
-        else {
-          stepComplete = NonRequiredStepRules(item) ? 1 : 0;
-        }
+                : 0
+              : 0
+            : NonRequiredStepRules(item)
+            ? 1
+            : 0;
+      } else {
+        stepComplete = NonRequiredStepRules(item) ? 1 : 0;
+      }
 
+      await updateStepComplete(item?.workorder_step_id, !stepComplete, uuidNo);
+      item.step_complete = stepComplete;
 
-        await updateStepComplete(
-          item?.workorder_step_id,
-          !stepComplete,
-          uuidNo,
-        );
-        item.step_complete = stepComplete;
+      setSoftRelaodCheck(prev => !prev); // Consider conditionally triggering if needed
 
-        setSoftRelaodCheck(prev => !prev); // Consider conditionally triggering if needed
-
-        // ✅ Trigger soft check only if needed
-        const trimmedContent = inputitem?.content_note?.trim() ?? '';
-        const result = areAllCompeted(it); // Optionally throttle this call
-        updateSoftCheck(result);
+      // ✅ Trigger soft check only if needed
+      const trimmedContent = inputitem?.content_note?.trim() ?? '';
+      const result = areAllCompeted(it); // Optionally throttle this call
+      updateSoftCheck(result);
     } catch (error) {}
   };
 
@@ -2377,7 +2368,6 @@ const WorkFlowSteps = ({
         const updatedPdfBase64 =
           Buffer.from(updatedPdfBytes).toString('base64');
         await RNFetchBlob.fs.writeFile(newFilePath, updatedPdfBase64, 'base64');
-        console.log(newFilePath, 'newFilePath>>>>>>');
         SubNavigation({
           to: PDFCOMVIEW,
           navigation: navigation,
@@ -4732,17 +4722,26 @@ const WorkFlowSteps = ({
                         style={{flexDirection: 'row', alignItems: 'center'}}>
                         <Text style={{marginRight: 2}}>Min:</Text>
                         <TextInput
-                        ref={minInputRef}
+                          ref={minInputRef}
                           style={WorkFlowStyles.maxtxtInptStyle(true)}
                           placeholder="Enter Min Value"
                           placeholderTextColor="#CCCCCC"
                           keyboardType="number-pad"
-                          onChangeText={text =>
-                            handleTextChange(text, item, 'min')
-                          }
-                          onBlur={() =>
-                            debouncedAddInputFunction(item, item?.content_note, 'min')
-                          }
+                          onChangeText={text => {
+                            const sanitizedText = text?.replace(/[^0-9]/g, '');
+                            handleTextChange(sanitizedText, item, 'min');
+                          }}
+                          onBlur={() => {
+                            const sanitizedText = item?.content_note?.replace(
+                              /[^0-9]/g,
+                              '',
+                            );
+                            debouncedAddInputFunction(
+                              item,
+                              sanitizedText,
+                              'min',
+                            );
+                          }}
                           value={(item?.content_note || '').split('-')[0] || ''}
                           maxLength={50}
                           numberOfLines={1}
@@ -4754,18 +4753,25 @@ const WorkFlowSteps = ({
                         <Text style={{marginRight: 2}}>Max:</Text>
                         <TextInput
                           ref={maxInputRef}
-                          style={[
-                            WorkFlowStyles.maxtxtInptStyle(true),
-                          ]}
+                          style={[WorkFlowStyles.maxtxtInptStyle(true)]}
                           placeholder="Enter Max Value"
                           placeholderTextColor="#CCCCCC"
                           keyboardType="number-pad"
-                          onChangeText={text =>
-                            handleTextChange(text, item, 'max')
-                          }
-                          onBlur={() =>
-                            debouncedAddInputFunction(item, item?.content_note, 'max')
-                          }
+                          onChangeText={text => {
+                            const sanitizedText = text?.replace(/[^0-9]/g, '');
+                            handleTextChange(sanitizedText, item, 'max');
+                          }}
+                          onBlur={() => {
+                            const sanitizedText = item?.content_note?.replace(
+                              /[^0-9]/g,
+                              '',
+                            );
+                            debouncedAddInputFunction(
+                              item,
+                              sanitizedText,
+                              'max',
+                            );
+                          }}
                           value={(item?.content_note || '').split('-')[1] || ''}
                           maxLength={50}
                           numberOfLines={1}
@@ -4786,8 +4792,16 @@ const WorkFlowSteps = ({
                         disableFullscreenUI={true}
                         editable={true}
                         onChangeText={Inpttext => {
+                          const isNumberPad =
+                            item?.numeric_type !== 'General Fields' ||
+                            (item?.numeric_type === 'General Fields' &&
+                              item?.numeric_unit !== 'Text Input' &&
+                              item?.numeric_unit !== 'Email input');
+                          const sanitizedText = isNumberPad
+                            ? Inpttext?.replace(/[^0-9]/g, '')
+                            : Inpttext;
                           handleTextChange(
-                            Inpttext,
+                            sanitizedText,
                             item,
                             getShorterForm(
                               item?.numeric_type,
@@ -4818,13 +4832,21 @@ const WorkFlowSteps = ({
                             : 'Enter value'
                         }
                         placeholderTextColor="#CCCCCC"
-                        onBlur={() =>
-                          debouncedAddInputFunction(
-                            item,
-                            item?.content_note,
-                            '',
-                          )
-                        }
+                        onBlur={() => {
+                          const isPhoneInput =
+                            item?.numeric_unit === 'Phone number input';
+                          const isNumberPad =
+                            item?.numeric_type !== 'General Fields' ||
+                            (item?.numeric_type === 'General Fields' &&
+                              item?.numeric_unit !== 'Text Input' &&
+                              item?.numeric_unit !== 'Email input');
+                          const sanitizedText = isNumberPad
+                            ? isPhoneInput
+                              ? item?.content_note?.replace(/[^0-9-]/g, '')
+                              : item?.content_note?.replace(/[^0-9]/g, '')
+                            : item?.content_note;
+                          debouncedAddInputFunction(item, sanitizedText, '');
+                        }}
                         numberOfLines={1} // Ensures that text doesn't wrap
                         textAlign="left" // Align text to the left
                         maxLength={
@@ -7202,7 +7224,7 @@ const WorkFlowSteps = ({
         content={item?.content_note}
       />
       <ShowMessageModal
-        handleMessageModal={() =>{
+        handleMessageModal={() => {
           setMessageModalVisible(false);
           setShowMessage('');
         }}

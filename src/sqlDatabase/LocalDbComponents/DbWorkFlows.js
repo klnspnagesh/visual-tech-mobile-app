@@ -5,7 +5,7 @@ import {
   getwoWorkflowStepSummary,
 } from '../../services/WorkFlowService';
 import {notesTagsTypes} from '../../utils/constants';
-import { deleteWorkflowEquipFun } from '../../screens/equipment/workflows/workflowEquipUtils';
+import {deleteWorkflowEquipFun} from '../../screens/equipment/workflows/workflowEquipUtils';
 
 export const insertWorkFlowlistFn = async workflows => {
   let workflowres = {};
@@ -19,7 +19,7 @@ export const insertWorkFlowlistFn = async workflows => {
     };
   }
 
-  const workflowPromises = workflowres.data.workflow.map(
+  const workflowPromises = workflowres?.data?.workflow.map(
     async (item, index) => {
       return new Promise(async (resolve, reject) => {
         try {
@@ -28,15 +28,16 @@ export const insertWorkFlowlistFn = async workflows => {
               'SELECT * FROM work_Flows where workflow_id=? ',
               [item.workflow_id],
               (innertx, results) => {
-                if (results.rows.length === 0) {
+                if (results?.rows.length === 0) {
                   tx.executeSql(
-                    'INSERT INTO work_Flows(workflow_id,sponsor_id,workflow_name,local_id,server_id) VALUES (?,?,?,?,?)',
+                    'INSERT INTO work_Flows(workflow_id,sponsor_id,workflow_name,local_id,server_id,note) VALUES (?,?,?,?,?,?)',
                     [
-                      item.workflow_id,
-                      item.sponsor_id,
-                      item.workflow_name,
+                      item?.workflow_id,
+                      item?.sponsor_id,
+                      item?.workflow_name,
                       0,
                       0,
+                      item?.note,
                     ],
                     async (_tx, txresults) => {
                       resolve(txresults);
@@ -44,8 +45,8 @@ export const insertWorkFlowlistFn = async workflows => {
                   );
                 } else {
                   tx.executeSql(
-                    'UPDATE  work_Flows SET workflow_name=? WHERE workflow_id=?',
-                    [item.workflow_name, item.workflow_id],
+                    'UPDATE  work_Flows SET workflow_name=?, note=? WHERE workflow_id=?',
+                    [item?.workflow_name, item?.note, item?.workflow_id],
                     async (_tx, txresults) => {
                       resolve(txresults);
                     },
@@ -200,22 +201,22 @@ export const deleteWorkorderWorkflowsData = async work_order_workflow_id => {
                       },
                       (____tx, tagserror) => {
                         reject(false);
-                      }
+                      },
                     );
                   },
                   (___tx, noteserror) => {
                     reject(false);
-                  }
+                  },
                 );
               },
               (__steptx, error) => {
                 reject(false);
-              }
+              },
             );
           },
           (_tx, attachmenterror) => {
             reject(false);
-          }
+          },
         );
       });
     } catch (error) {
@@ -223,10 +224,6 @@ export const deleteWorkorderWorkflowsData = async work_order_workflow_id => {
     }
   });
 };
-
-
-
-
 
 export const deleteWorkorderWorkflowsData2 = async work_order_workflow_id => {
   return new Promise(async (resolve, reject) => {
@@ -260,8 +257,11 @@ export const deleteWorkorderWorkflowsData2 = async work_order_workflow_id => {
   });
 };
 
-export const deleteWorkorderWorkflowBasedOnId = async (work_order_workflow_id, equipId, setWorkOrderList) => {
-  
+export const deleteWorkorderWorkflowBasedOnId = async (
+  work_order_workflow_id,
+  equipId,
+  setWorkOrderList,
+) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       // First delete from work_order_workflow
@@ -277,36 +277,46 @@ export const deleteWorkorderWorkflowBasedOnId = async (work_order_workflow_id, e
                 [equipId],
                 (_tx, equipResults) => {
                   if (equipResults.rowsAffected > 0) {
-                    resolve({ success: true });
+                    resolve({success: true});
                   } else {
-                    reject(new Error('No equipment rows affected by deletion.'));
+                    reject(
+                      new Error('No equipment rows affected by deletion.'),
+                    );
                   }
                 },
                 (_, error) => {
                   reject(error);
                   return true;
-                }
+                },
               );
-              deleteWorkflowEquipFun(equipId, null, setWorkOrderList, null, null, null);
+              deleteWorkflowEquipFun(
+                equipId,
+                null,
+                setWorkOrderList,
+                null,
+                null,
+                null,
+              );
             } else {
               // If no equipment deletion needed
-              resolve({ success: true });
+              resolve({success: true});
             }
           } else {
-            reject(new Error('No workorder_workflow rows affected by deletion.'));
+            reject(
+              new Error('No workorder_workflow rows affected by deletion.'),
+            );
           }
         },
         (_, error) => {
           reject(error);
           return true;
-        }
+        },
       );
     });
   });
 };
 
-
-  export const deleteWorkorderWorkflowBasedOnIdTag =
+export const deleteWorkorderWorkflowBasedOnIdTag =
   async work_order_workflow_id => {
     return new Promise((resolve, reject) => {
       db.transaction(tx => {

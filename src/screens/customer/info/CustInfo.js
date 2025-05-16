@@ -236,6 +236,7 @@ const CustInfo = ({route, navigation, data}) => {
     setEquipTags(renameTagArr);
 
     const res = await getcustomerWoAdditionalFieldsAync();
+
     if (route?.params?.custItem) {
       db.transaction(tx => {
         tx.executeSql(
@@ -247,10 +248,12 @@ const CustInfo = ({route, navigation, data}) => {
                 const CustomerDetails = results.rows.item(0);
                 const updatedFields = res?.map((field, i) => {
                   const fieldName = 'extra_field_' + (i + 1);
+
                   const updatedValue =
                     CustomerDetails[fieldName] || field.value;
                   return {...field, value: updatedValue};
                 });
+
                 setcustomerAdditionalFields(updatedFields);
               }
             } catch (error) {}
@@ -259,6 +262,7 @@ const CustInfo = ({route, navigation, data}) => {
         );
       });
     }
+
     setcustomerAdditionalFields(res);
 
     setLoading(false);
