@@ -73,6 +73,7 @@ const DetailHeaderModal = ({
   const [custName, setCustName] = React.useState('');
   const [custId, setCustId] = React.useState('');
   const [custDesc, setCustDesc] = React.useState('');
+  const [cameraLoading, setcameraLoading] = React.useState(false);
   const [cameraSwitch, setcameraSwitch] = React.useState(false);
   const [workFlowStatusModalVisible, setWorkFlowStatusModalVisible] =
     React.useState(false);
@@ -220,17 +221,16 @@ const DetailHeaderModal = ({
     conpanyId,
   ) => {
     try {
-      setcameraModalVisible(false);
-      setvideoModalVisible(false);
-      handleWorkFlowHeaderModal();
-
       const res = await PostAttachMediaAsync(inpObj, handleAttachmentTable);
       let tempInpObj = {
         ...inpObj,
         id: res?.data?.attachment?.attachResponses?.attachment_id,
       };
       EventRegister.emit('EventListener for Library add', tempInpObj);
-
+      setcameraModalVisible(false);
+      setvideoModalVisible(false);
+      setcameraLoading(false);
+      handleWorkFlowHeaderModal();
       if (res.success) {
         return true;
       } else {
@@ -513,6 +513,8 @@ const DetailHeaderModal = ({
           switchCameraFun={switchCameraFun}
           cameraFlip={cameraSwitch}
           setcameraSwitch={setcameraSwitch}
+          loading={cameraLoading}
+          setloading={setcameraLoading}
         />
         <VideoModal
           handleVideoModal={() => {

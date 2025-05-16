@@ -34,12 +34,24 @@ const CameraModal = ({
   cameraFlip,
   scandata,
   setcameraSwitch,
+  loading,
+  setloading,
 }) => {
   const {fontSize, iconSize} = useFontSize();
   const cameraRef = useRef(null);
-  const [loading, setLoading] = useState(false);
+  // const [loading, setLoading] = useState(false);
 
   const devices = useCameraDevices();
+  // const format = useCameraFormat(device, [
+  //   {
+  //     photoResolution: 'max',
+  //     photoHdr: true,
+  //     // autoFocusSystem: 'contrast-detection',
+  //     // iso: 'max',
+  //     enableDepthData: true,
+  //     // photoAspectRatio: 1,
+  //   }, // use max resolution possible.
+  // ]);
   const device = cameraFlip ? devices[1] : devices[0];
   const {hasPermission} = useCameraPermission();
   const format = useCameraFormat(device, [
@@ -53,7 +65,7 @@ const CameraModal = ({
   const capturePhoto = async () => {
     if (cameraRef.current) {
       try {
-        setLoading(true);
+        setloading(true);
         const photo = await cameraRef.current.takePhoto({
           qualityPrioritization: 'quality',
           flash: 'off',
@@ -84,7 +96,6 @@ const CameraModal = ({
       } catch (error) {
         console.error('Error capturing photo:', error);
       } finally {
-        setLoading(false);
         setcameraSwitch(false);
       }
     }

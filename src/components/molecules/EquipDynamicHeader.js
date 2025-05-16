@@ -68,7 +68,7 @@ const EquipDynamicHeader = ({
 }) => {
   const {saveFlagForTabRender} = useTabData();
   const {fontSize, iconSize} = useFontSize();
-
+  const [cameraLoading, setcameraLoading] = React.useState(false);
   const [attachpickerRoute, setattachpickerRoute] = React.useState({
     params: {sono: route?.params?.sono, eqptId: route?.params?.equipmentId},
   });
@@ -375,7 +375,7 @@ const EquipDynamicHeader = ({
       setvideoModalVisible(false);
       console.log(inpObj, 'asdsjfsdjflsdj');
       EventRegister.emit('EventListener for Equipment Library add', inpObj);
-
+      setcameraLoading(false);
       const res = await PostAttachMediaAsync(inpObj);
 
       if (res.success) {
@@ -682,6 +682,8 @@ const EquipDynamicHeader = ({
           switchCameraFun={switchCameraFun}
           cameraFlip={cameraSwitch}
           setcameraSwitch={setcameraSwitch}
+          loading={cameraLoading}
+          setloading={setcameraLoading}
         />
       )}
     </View>
