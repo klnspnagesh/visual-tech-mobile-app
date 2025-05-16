@@ -539,6 +539,7 @@ const AddEditNoteNewModal = ({
                     placeholder="Please enter description."
                     value={discription}
                     onChangeText={text => setDiscription(text)}
+                    editable={!noteLoading}
                   />
                 </View>
               </View>
