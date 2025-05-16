@@ -696,132 +696,14 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     });
   };
 
-  // const insertDataOffline = async (
-  //   selOptions,
-  //   wono,
-  //   _user,
-  //   _Today,
-  //   updatedWorkflows,
-  // ) => {
-  //   const techcode = await getUserFromStorageAsync(Strings.EMPID);
-  //   const filteredLines = combinedWorkflowsRef.current
-  //     .filter(item => item.work_order_workflow_id && item.line_number)
-  //     .map(item => ({
-  //       work_order_workflow_id: item.work_order_workflow_id,
-  //       line_number: item.line_number,
-  //     }));
-
-  //   bulkUpdateUsers(filteredLines);
-
-  //   return new Promise(async (resolve, reject) => {
-  //     try {
-  //       const requestUrl =
-  //         Environment.ninePackUrl +
-  //         '/workorder_workflow/addWorkflowSumamryUuid';
-  //       for (const data of selOptions) {
-  //         let request_body = {
-  //           device_local_db_id: 2,
-  //           device_id: referenceType?.device_id,
-  //           action:action?.POST,
-  //           uuid: await generateUuid(), // or use data?.uuid_id if needed
-  //           reference_type: referenceType?.WORK_FLOW,
-  //           data: {
-  //             workorder_id: wono,
-  //             workflows: [],
-  //             line_numbers: [],
-  //           },
-  //         };
-
-  //         // Add line numbers for the current workflow
-  //         for (const lines of filteredLines) {
-  //           const lines_object = {
-  //             work_order_workflow_id: lines.work_order_workflow_id,
-  //             line_number: lines?.line_number,
-  //           };
-
-  //           request_body.data.line_numbers.push(lines_object);
-  //         }
-
-  //         // Add the current workflow to request_body
-  //         const workflow_object = {
-  //           workflow_id: data?.workflow_id,
-  //           label: data?.workflow_name,
-  //           note: data?.note,
-  //           line_number: data?.line_number,
-  //         };
-  //         request_body.data.workflows.push(workflow_object);
-
-  //         await addTransactionInUUID(request_body, data?.uuid_id);
-  //         await insertTransactionFun(
-  //           'work_order_workflow',
-  //           'Add',
-  //           0,
-  //           false,
-  //           data?.uuid_id,
-  //           requestUrl,
-  //           JSON.stringify(request_body),
-  //           isConnected,
-  //         );
-
-  //         const transId = await getTransactionIdFun(data?.uuid_id);
-  //         request_body.device_local_db_id = transId[0].transaction_id;
-  //         await UpdateTransactionIdInUUID(
-  //           transId[0].transaction_id,
-  //           data?.uuid_id,
-  //         );
-
-  //         await UpdateReqBodyInTransaction(transId[0].transaction_id,JSON.stringify(request_body));
-
-  //         try {
-  //           const result = await addWorkflowSummaryFromUuid(
-  //             request_body,
-  //             {id: techcode, sponsor: 1},
-  //             sono,
-  //             selOptions,
-  //             data?.uuid_id,
-  //           );
-
-  //           await Promise.all(
-  //             result?.workflowData.map(async workflowData => {
-  //               try {
-  //                 const addedWorkflow = await woFlowResponse(
-  //                   sono,
-  //                   workflowData?.work_order_workflow_id,
-  //                 );
-
-  //                 if (addedWorkflow?.length > 0) {
-  //                   updatedWorkflows.push(addedWorkflow[0]);
-  //                 }
-  //               } catch (err) {}
-  //             }),
-  //           );
-  //         } catch (err) {
-  //           reject(err);
-  //         }
-  //       }
-
-  //       setSpinnerSave(false);
-  //       navigation.goBack();
-  //       resolve('All operations completed successfully.');
-  //     } catch (error) {
-  //       reject(error);
-  //     }
-  //   });
-  // };
-
-
-
-const insertDataOffline = async (
-  selOptions,
-  wono,
-  _user,
-  _Today,
-  updatedWorkflows,
-) => {
-  try {
+  const insertDataOffline = async (
+    selOptions,
+    wono,
+    _user,
+    _Today,
+    updatedWorkflows,
+  ) => {
     const techcode = await getUserFromStorageAsync(Strings.EMPID);
-    console.log('Tech code fetched:', techcode);
-
     const filteredLines = combinedWorkflowsRef.current
       .filter(item => item.work_order_workflow_id && item.line_number)
       .map(item => ({
@@ -829,130 +711,248 @@ const insertDataOffline = async (
         line_number: item.line_number,
       }));
 
-    console.log('Filtered line items:', filteredLines);
-    Alert.alert('Debug Info', 'Filtered workflow lines prepared');
+    bulkUpdateUsers(filteredLines);
 
-    await  bulkUpdateUsers(filteredLines);
-    console.log('bulkUpdateUsers called');
-    Alert.alert('Debug Info', 'bulkUpdateUsers executed');
-
-    const requestUrl =
-      Environment.ninePackUrl + '/workorder_workflow/addWorkflowSumamryUuid';
-    console.log('Request URL:', requestUrl);
-
-    for (const data of selOptions) {
-      console.log('Processing workflow:', data?.workflow_name);
-      const uuid = await generateUuid();
-
-      let request_body = {
-        device_local_db_id: 2,
-        device_id: referenceType?.device_id,
-        action: action?.POST,
-        uuid: uuid,
-        reference_type: referenceType?.WORK_FLOW,
-        data: {
-          workorder_id: wono,
-          workflows: [],
-          line_numbers: [],
-        },
-      };
-
-      for (const lines of filteredLines) {
-        request_body.data.line_numbers.push({
-          work_order_workflow_id: lines.work_order_workflow_id,
-          line_number: lines?.line_number,
-        });
-      }
-
-      request_body.data.workflows.push({
-        workflow_id: data?.workflow_id,
-        label: data?.workflow_name,
-        note: data?.note,
-        line_number: data?.line_number,
-      });
-
-      console.log('Prepared request body:', request_body);
-      Alert.alert('Debug Info', `Request body ready for ${data?.workflow_name}`);
-
-      await addTransactionInUUID(request_body, data?.uuid_id);
-      console.log('Transaction added in UUID');
-
-      await insertTransactionFun(
-        'work_order_workflow',
-        'Add',
-        0,
-        false,
-        data?.uuid_id,
-        requestUrl,
-        JSON.stringify(request_body),
-        isConnected,
-      );
-      console.log('Transaction inserted');
-
-      const transId = await getTransactionIdFun(data?.uuid_id);
-      console.log('Transaction ID fetched:', transId);
-
-      request_body.device_local_db_id = transId[0].transaction_id;
-
-      await UpdateTransactionIdInUUID(transId[0].transaction_id, data?.uuid_id);
-      console.log('Transaction ID updated in UUID');
-
-      await UpdateReqBodyInTransaction(
-        transId[0].transaction_id,
-        JSON.stringify(request_body)
-      );
-      console.log('Request body updated in transaction');
-
+    return new Promise(async (resolve, reject) => {
       try {
-          const loggedInSponsor = await getUserFromStorageAsync(
-                Strings.SPONSOR,
-              );
-              console.log(loggedInSponsor, 'loggedInSponsor999t');
-        const result = await addWorkflowSummaryFromUuid(
-          request_body,
-          { id: techcode, sponsor: loggedInSponsor },
-          sono,
-          selOptions,
-          data?.uuid_id,
-        );
-        console.log('Workflow summary response received:', result);
-        Alert.alert('Success', `Workflow summary saved: ${data?.workflow_name}`);
+        const requestUrl =
+          Environment.ninePackUrl +
+          '/workorder_workflow/addWorkflowSumamryUuid';
+        for (const data of selOptions) {
+          let request_body = {
+            device_local_db_id: 2,
+            device_id: referenceType?.device_id,
+            action:action?.POST,
+            uuid: await generateUuid(), // or use data?.uuid_id if needed
+            reference_type: referenceType?.WORK_FLOW,
+            data: {
+              workorder_id: wono,
+              workflows: [],
+              line_numbers: [],
+            },
+          };
 
-        await Promise.all(
-          result?.workflowData.map(async workflowData => {
-            try {
-              const addedWorkflow = await woFlowResponse(
-                sono,
-                workflowData?.work_order_workflow_id,
-              );
-              console.log('Workflow response for added item:', addedWorkflow);
+          // Add line numbers for the current workflow
+          for (const lines of filteredLines) {
+            const lines_object = {
+              work_order_workflow_id: lines.work_order_workflow_id,
+              line_number: lines?.line_number,
+            };
 
-              if (addedWorkflow?.length > 0) {
-                updatedWorkflows.push(addedWorkflow[0]);
-              }
-            } catch (err) {
-              console.error('Error fetching added workflow data:', err);
-            }
-          }),
-        );
-      } catch (err) {
-        console.error('Error in addWorkflowSummaryFromUuid:', err);
-        Alert.alert('Error', `Workflow submission failed: ${data?.workflow_name}`);
-        throw err;
+            request_body.data.line_numbers.push(lines_object);
+          }
+
+          // Add the current workflow to request_body
+          const workflow_object = {
+            workflow_id: data?.workflow_id,
+            label: data?.workflow_name,
+            note: data?.note,
+            line_number: data?.line_number,
+          };
+          request_body.data.workflows.push(workflow_object);
+
+          await addTransactionInUUID(request_body, data?.uuid_id);
+          await insertTransactionFun(
+            'work_order_workflow',
+            'Add',
+            0,
+            false,
+            data?.uuid_id,
+            requestUrl,
+            JSON.stringify(request_body),
+            isConnected,
+          );
+
+          const transId = await getTransactionIdFun(data?.uuid_id);
+          request_body.device_local_db_id = transId[0].transaction_id;
+          await UpdateTransactionIdInUUID(
+            transId[0].transaction_id,
+            data?.uuid_id,
+          );
+
+          await UpdateReqBodyInTransaction(transId[0].transaction_id,JSON.stringify(request_body));
+
+          try {
+            const result = await addWorkflowSummaryFromUuid(
+              request_body,
+              {id: techcode, sponsor: 1},
+              sono,
+              selOptions,
+              data?.uuid_id,
+            );
+
+            await Promise.all(
+              result?.workflowData.map(async workflowData => {
+                try {
+                  const addedWorkflow = await woFlowResponse(
+                    sono,
+                    workflowData?.work_order_workflow_id,
+                  );
+
+                  if (addedWorkflow?.length > 0) {
+                    updatedWorkflows.push(addedWorkflow[0]);
+                  }
+                } catch (err) {}
+              }),
+            );
+          } catch (err) {
+            reject(err);
+          }
+        }
+
+        setSpinnerSave(false);
+        navigation.goBack();
+        resolve('All operations completed successfully.');
+      } catch (error) {
+        reject(error);
       }
-    }
+    });
+  };
 
-    setSpinnerSave(false);
-    navigation.goBack();
-    console.log('All workflows processed and UI updated');
-    Alert.alert('Success', 'All operations completed successfully.');
-    return 'All operations completed successfully.';
-  } catch (error) {
-    console.error('insertDataOffline error:', error);
-    Alert.alert('Error', `Failed to save offline workflows: ${error.message}`);
-    throw error;
-  }
-};
+
+
+// const insertDataOffline = async (
+//   selOptions,
+//   wono,
+//   _user,
+//   _Today,
+//   updatedWorkflows,
+// ) => {
+//   try {
+//     const techcode = await getUserFromStorageAsync(Strings.EMPID);
+//     console.log('Tech code fetched:', techcode);
+
+//     const filteredLines = combinedWorkflowsRef.current
+//       .filter(item => item.work_order_workflow_id && item.line_number)
+//       .map(item => ({
+//         work_order_workflow_id: item.work_order_workflow_id,
+//         line_number: item.line_number,
+//       }));
+
+//     console.log('Filtered line items:', filteredLines);
+//     Alert.alert('Debug Info', 'Filtered workflow lines prepared');
+
+//     await  bulkUpdateUsers(filteredLines);
+//     console.log('bulkUpdateUsers called');
+//     Alert.alert('Debug Info', 'bulkUpdateUsers executed');
+
+//     const requestUrl =
+//       Environment.ninePackUrl + '/workorder_workflow/addWorkflowSumamryUuid';
+//     console.log('Request URL:', requestUrl);
+
+//     for (const data of selOptions) {
+//       console.log('Processing workflow:', data?.workflow_name);
+//       const uuid = await generateUuid();
+
+//       let request_body = {
+//         device_local_db_id: 2,
+//         device_id: referenceType?.device_id,
+//         action: action?.POST,
+//         uuid: uuid,
+//         reference_type: referenceType?.WORK_FLOW,
+//         data: {
+//           workorder_id: wono,
+//           workflows: [],
+//           line_numbers: [],
+//         },
+//       };
+
+//       for (const lines of filteredLines) {
+//         request_body.data.line_numbers.push({
+//           work_order_workflow_id: lines.work_order_workflow_id,
+//           line_number: lines?.line_number,
+//         });
+//       }
+
+//       request_body.data.workflows.push({
+//         workflow_id: data?.workflow_id,
+//         label: data?.workflow_name,
+//         note: data?.note,
+//         line_number: data?.line_number,
+//       });
+
+//       console.log('Prepared request body:', request_body);
+//       Alert.alert('Debug Info', `Request body ready for ${data?.workflow_name}`);
+
+//       await addTransactionInUUID(request_body, data?.uuid_id);
+//       console.log('Transaction added in UUID');
+
+//       await insertTransactionFun(
+//         'work_order_workflow',
+//         'Add',
+//         0,
+//         false,
+//         data?.uuid_id,
+//         requestUrl,
+//         JSON.stringify(request_body),
+//         isConnected,
+//       );
+//       console.log('Transaction inserted');
+
+//       const transId = await getTransactionIdFun(data?.uuid_id);
+//       console.log('Transaction ID fetched:', transId);
+
+//       request_body.device_local_db_id = transId[0].transaction_id;
+
+//       await UpdateTransactionIdInUUID(transId[0].transaction_id, data?.uuid_id);
+//       console.log('Transaction ID updated in UUID');
+
+//       await UpdateReqBodyInTransaction(
+//         transId[0].transaction_id,
+//         JSON.stringify(request_body)
+//       );
+//       console.log('Request body updated in transaction');
+
+//       try {
+//           const loggedInSponsor = await getUserFromStorageAsync(
+//                 Strings.SPONSOR,
+//               );
+//               console.log(loggedInSponsor, 'loggedInSponsor999t');
+//         const result = await addWorkflowSummaryFromUuid(
+//           request_body,
+//           { id: techcode, sponsor: loggedInSponsor },
+//           sono,
+//           selOptions,
+//           data?.uuid_id,
+//         );
+//         console.log('Workflow summary response received:', result);
+//         Alert.alert('Success', `Workflow summary saved: ${data?.workflow_name}`);
+
+//         await Promise.all(
+//           result?.workflowData.map(async workflowData => {
+//             try {
+//               const addedWorkflow = await woFlowResponse(
+//                 sono,
+//                 workflowData?.work_order_workflow_id,
+//               );
+//               console.log('Workflow response for added item:', addedWorkflow);
+
+//               if (addedWorkflow?.length > 0) {
+//                 updatedWorkflows.push(addedWorkflow[0]);
+//               }
+//             } catch (err) {
+//               console.error('Error fetching added workflow data:', err);
+//             }
+//           }),
+//         );
+//       } catch (err) {
+//         console.error('Error in addWorkflowSummaryFromUuid:', err);
+//         Alert.alert('Error', `Workflow submission failed: ${data?.workflow_name}`);
+//         throw err;
+//       }
+//     }
+
+//     setSpinnerSave(false);
+//     navigation.goBack();
+//     console.log('All workflows processed and UI updated');
+//     Alert.alert('Success', 'All operations completed successfully.');
+//     return 'All operations completed successfully.';
+//   } catch (error) {
+//     console.error('insertDataOffline error:', error);
+//     Alert.alert('Error', `Failed to save offline workflows: ${error.message}`);
+//     throw error;
+//   }
+// };
 
 
   const forEachRemoveWorkflows = React.useCallback(
