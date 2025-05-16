@@ -323,7 +323,7 @@ const WorkOrderDetails = ({route, navigation}) => {
       db.transaction(tx => {
         tx.executeSql(
           'SELECT * FROM assignment where work_order_id=?',
-          [Number(sono)],
+          [sono],
           (_, {rows}) => {
             const data = rows.raw();
             console.log(data, 'alkfjlksdjf>>>>');
@@ -590,7 +590,7 @@ const WorkOrderDetails = ({route, navigation}) => {
             if (workOrderData[0]?.operation === 'UPDATE') {
               return prev && Array.isArray(prev)
                 ? prev.map(note =>
-                    note.note_id.toString() === newNoteID.toString()
+                    note.note_id?.toString() === newNoteID?.toString()
                       ? {...note, ...newNotes}
                       : note,
                   )
@@ -622,7 +622,7 @@ const WorkOrderDetails = ({route, navigation}) => {
         const operation = workOrderData?.operation;
         const firstObject = workOrderData?.objects[0];
         if (operation === 'DELETE' && tableName === 'note') {
-          handleDeletedNotePush(firstObject?.note_id.toString());
+          handleDeletedNotePush(firstObject?.note_id?.toString());
         }
       }
     },
@@ -708,7 +708,7 @@ const WorkOrderDetails = ({route, navigation}) => {
     if (isEdited) {
       setSelectedNoteId2(noteData?.id);
       const updatedNoteList = serviceOrderNotes.map(note => {
-        if (note.note_id.toString() === noteData?.id.toString()) {
+        if (note?.note_id?.toString() === noteData?.id?.toString()) {
           return {...note, note: noteData?.note};
         } else {
           return note;

@@ -452,8 +452,8 @@ const WorkFlowSteps = ({
         };
 
         await PostAttachmentMedia(reqBody, DocumentPickerTabs.IMAGE);
-        setcameraModalVisible(false);
-        setSelectedDocPickerModalVisible(false);
+        // setcameraModalVisible(false);
+        // setSelectedDocPickerModalVisible(false);
       } catch (error) {}
     }
   };

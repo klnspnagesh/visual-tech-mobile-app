@@ -131,7 +131,7 @@ export const getWoAdditionalFieldsAync = async () => {
       db.transaction(tx => {
         tx.executeSql(
           'SELECT * FROM sponsor WHERE sponsor_id = ?',
-          [sponsor_id],
+          [Number(sponsor_id)],
 
           async (_, result) => {
             const sponsorArray = [];
@@ -184,7 +184,7 @@ export const getcustomerWoAdditionalFieldsAync = async () => {
       db.transaction(tx => {
         tx.executeSql(
           'SELECT * FROM sponsor WHERE sponsor_id = ?',
-          [sponsor_id],
+          [Number(sponsor_id)],
           async (_, result) => {
             const sponsorArray = [];
             for (let i = 0; i < result.rows.length; i++) {
@@ -229,7 +229,7 @@ export const geteqptAdditionalFieldsAync = async () => {
       db.transaction(tx => {
         tx.executeSql(
           'SELECT * FROM sponsor WHERE sponsor_id = ?',
-          [sponsor_id],
+          [Number(sponsor_id)],
           async (_, result) => {
             const sponsorArray = [];
             for (let i = 0; i < result.rows.length; i++) {
@@ -269,7 +269,7 @@ export const getContactList = async cusID => {
       db.transaction(tx => {
         tx.executeSql(
           'SELECT * FROM contact where sponsor_id = ? and customer_id=?',
-          [sponsor_id, cusID],
+          [Number(sponsor_id), Number(cusID)],
           (_, {rows}) => {
             const data = rows.raw();
 
@@ -295,7 +295,7 @@ export const getDbContactdata = async contactId => {
       db.transaction(tx => {
         tx.executeSql(
           'SELECT * FROM contact where sponsor_id = ? and contact_id = ?',
-          [sponsor_id, contactId],
+          [Number(sponsor_id), Number(contactId)],
           (_, {rows}) => {
             const data = rows.raw();
 
@@ -320,7 +320,7 @@ export const getWODuplicateList = async () => {
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM work_order where sponsor_id = ?',
-        [sponsor_id],
+        [Number(sponsor_id)],
         (_, {rows}) => {
           const data = rows.raw();
 
@@ -339,7 +339,7 @@ export const getWorkOrderWorkFlow = sono => {
     db.transaction(tx => {
       tx.executeSql(
         'SELECT flow.workflow_name,woflow.work_order_workflow_id,woflow.workflow_id FROM work_order_workflow woflow inner join work_Flows flow on woflow.workflow_id=flow.workflow_id where woflow.work_order_id=?',
-        [sono],
+        [Number(sono)],
         (_, {rows}) => {
           const data = rows.raw();
           resolve(data);
@@ -357,7 +357,7 @@ export const getWorkOrderTech = sono => {
     db.transaction(tx => {
       tx.executeSql(
         'SELECT DISTINCT us.name, us.id FROM assignment assign INNER JOIN technician us ON assign.technician_code = us.id WHERE assign.work_order_id = ?',
-        [sono],
+        [Number(sono)],
         (_, {rows}) => {
           const data = rows.raw();
           resolve(data);
@@ -375,7 +375,7 @@ export const getWorkOrderEquip = sono => {
     db.transaction(tx => {
       tx.executeSql(
         'SELECT equip.equipment_id,equip.equipment_type FROM work_order_equipment woequp inner join equipment equip on woequp.equipment_id=equip.equipment_id where woequp.work_order_id=?',
-        [String(sono)],
+        [Number(sono)],
         (_, {rows}) => {
           const data = rows.raw();
           resolve(data);

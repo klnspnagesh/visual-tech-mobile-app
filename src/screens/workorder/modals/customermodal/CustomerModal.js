@@ -64,9 +64,14 @@ const CustomerModal = ({
   const isTablet = DeviceInfo.isTablet();
   const primaryContact_note =
     Array.isArray(customerItem?.primaryContact) &&
-    customerItem.primaryContact[0]?.contact_id > 0
+    customerItem.primaryContact[0]?.note !== null &&
+    !customerItem.primaryContact[0]?.note?.includes('null')
       ? customerItem.primaryContact[0]
-      : customerItem?.contact;
+      : customerItem?.contact &&
+        customerItem?.contact?.note !== null &&
+        !customerItem?.contact?.note?.includes('null')
+      ? customerItem?.contact
+      : {};
 
   const primaryContact_name =
     Array.isArray(customerItem?.primaryContact) &&

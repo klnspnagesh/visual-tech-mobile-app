@@ -2779,7 +2779,7 @@ const ChildrenSerisSteps = ({
                             }}>
                             {item?.content_note
                               ? item?.content_note
-                              : 'Input Date (Weekday)'}
+                              : `Input Date (Weekday)`}
                           </Text>
                         </View>
                       </TouchableOpacity>
@@ -2819,7 +2819,7 @@ const ChildrenSerisSteps = ({
                             }}>
                             {item?.content_note
                               ? item?.content_note
-                              : 'Select Month'}
+                              : `Select Month`}
                           </Text>
                         </View>
                       </TouchableOpacity>
@@ -2944,7 +2944,7 @@ const ChildrenSerisSteps = ({
                             }}>
                             {item?.content_note
                               ? item?.content_note
-                              : 'Select Day'}
+                              : `Select Day`}
                           </Text>
                         </View>
                       </TouchableOpacity>
@@ -5702,7 +5702,6 @@ const ChildrenSerisSteps = ({
               <View style={ChildrenworkflowStyles.mainItemView}>
                 <View style={ChildSerisStepsStyles.ImageNameView}>
                   <View style={ChildrenworkflowStyles.titleSubView}>
-                    {' '}
                     <Icon
                       name={IconNames.CHECKMARK}
                       size={increaseIconSize(IconSizes.LARGE, iconSize)}

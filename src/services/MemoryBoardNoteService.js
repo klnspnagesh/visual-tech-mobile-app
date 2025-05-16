@@ -361,7 +361,7 @@ export const InsertUpDateRecentViewAfterAsyn = async (data, recent_view_id) => {
       db.transaction(tx => {
         tx.executeSql(
           'SELECT * FROM recent_view WHERE recent_view_id = ?',
-          [recent_view_id],
+          [Number(recent_view_id)],
           (_, result) => {
             if (result.rows.length > 0) {
               // If recent_view_id exists, update it

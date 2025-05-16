@@ -342,12 +342,15 @@ const CreateWorkOrderUi = ({route, navigation}) => {
 
   const getSelectedFieldDate = () => {
     const rawValue = getAddFields?.[selectedAddFieldDate?.index]?.value;
+    console.log(rawValue, 'rawValuerawValue');
     if (rawValue) {
-      const parsedDate = new Date(rawValue);
-      return isNaN(parsedDate) ? new Date() : parsedDate;
+      const [month, day, year] = rawValue.split('/').map(Number);
+      const parsedDate = new Date(year, month - 1, day);
+
+      return isNaN(parsedDate.getTime()) ? new Date() : parsedDate;
     }
 
-    return new Date(); // default if no value exists
+    return new Date();
   };
 
   const handleCustomerContacts = () => {
@@ -1214,6 +1217,30 @@ const CreateWorkOrderUi = ({route, navigation}) => {
       integer: 'phone-pad',
     };
     return keyboardTypes[controlType] || 'default';
+  };
+
+  const handleAdditionalDateClear = () => {
+    const currentDate = moment().format('MM/DD/YYYY');
+    setSelectedDate(currentDate);
+    const updatedFields = getAddFields?.map((field, i) => {
+      return i === selectedAddFieldDate?.index
+        ? {...field, value: currentDate}
+        : field;
+    });
+    console.log(currentDate, 'selectedAddFieldDate', selectedAddFieldDate);
+    setgetAddFields(updatedFields);
+    getSelectedFieldDate();
+    handleAddFieldDateModal();
+  };
+
+  const handleDateClear = () => {
+    const currentDate = new Date();
+    setWorkOrderData(prev => ({
+      ...prev,
+      scheduled: moment(currentDate).format('YYYY-MM-DD'),
+    }));
+    handleDatePickerModal(); // Update the modal's date state
+    // The modal will re-render with this new date
   };
 
   return (
@@ -2433,6 +2460,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
           height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',
           alignItems: 'center',
           justifyContent: 'center',
+          marginBottom: 10,
         }}
         mode={Strings.DATEE}
         onConfirm={handleDateConfirm}
@@ -2440,6 +2468,8 @@ const CreateWorkOrderUi = ({route, navigation}) => {
         display="inline"
         onCancel={() => handleDatePickerModal()}
         minimumDate={new Date()}
+        onReset={handleDateClear} // Your reset function
+        clearTextIOS="Reset" // Optionally customize the button text
       />
       <DateTimePickerModal
         isVisible={timePickerStatus}
@@ -2475,6 +2505,8 @@ const CreateWorkOrderUi = ({route, navigation}) => {
         display="inline"
         onConfirm={handleAddDateConfirm}
         onCancel={() => handleAddFieldDateModal()}
+        onReset={handleAdditionalDateClear} // Your reset function
+        clearTextIOS="Reset" // Optionally customize the button text
       />
       <CreateContactModal
         handleModalContact={() => {

@@ -20,7 +20,7 @@ export const countByServiceOrderId = async id => {
       db.transaction(tx => {
         tx.executeSql(
           'SELECT COUNT(*) AS count FROM work_order_workflow WHERE work_order_id = ?',
-          [id],
+          [Number(id)],
           (tx2, results) => {
             const count = results.rows.item(0).count; // Retrieve the count value
             resolve(count);
@@ -125,7 +125,7 @@ export async function fetchBasicWorkflowsInfoByServiceOrderId(id) {
                FROM work_order_workflow 
                WHERE work_order_id = ? AND sponsor_id=? 
                ORDER BY line_number ASC`,
-            [id, loggedInSponsor],
+            [Number(id), loggedInSponsor],
             async (_, res) => {
               try {
                 const woWorkflowResponse = [];
@@ -441,7 +441,7 @@ export const getWorkOrderStepsBasedOnWorkflowId2 =
 export const updateStepComplete = async (work_order_step_id, flag, uuid_id) => {
   const uuidNo = await generateUuiduuidv4();
   if (InternetConnectionCheck) {
-  await workflowUpDateStep(0, work_order_step_id, flag ? 0 : 1, uuidNo);
+    await workflowUpDateStep(0, work_order_step_id, flag ? 0 : 1, uuidNo);
   }
   return new Promise((resolve, reject) => {
     db.transaction(
@@ -666,7 +666,7 @@ export const updateWorkflowNote = async (workOrderId, woWorkflowId, note) => {
       .catch(err => {
         throw err;
       });
-      
+
     return res;
   } catch (error) {
     throw error;

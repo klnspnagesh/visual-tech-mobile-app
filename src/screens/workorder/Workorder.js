@@ -142,6 +142,7 @@ const Workorder = ({navigation, route}) => {
     EventRegister.emit('LASTWORKORDER', true);
 
     const res = await workorderListAsync();
+    console.log(res, 'resresres???');
     await insertOrReplaceBulkObjects(res?.data);
     const lastWorkorder = workorders[workorders.length - 1];
     await saveUserInLocalStorageAsync(lastWorkorder, 'LastWorkorder');
@@ -157,15 +158,16 @@ const Workorder = ({navigation, route}) => {
       Strings.FORMATTEDLOGINDATE,
     );
     if (resList?.data) {
-      const uniqueCustomerData = resList?.data.filter((item, index, self) =>
-        self.findIndex(obj => obj.Customer?.id === item.Customer?.id) === index
+      const uniqueCustomerData = resList?.data.filter(
+        (item, index, self) =>
+          self.findIndex(obj => obj.Customer?.id === item.Customer?.id) ===
+          index,
       );
       for (const customerItem of uniqueCustomerData) {
-        const custData = await getCustOriginalEquip([customerItem]); 
+        const custData = await getCustOriginalEquip([customerItem]);
         await insertOrReplaceBulkObjects(custData);
       }
     }
-    
   };
 
   const filterWorkOrdersByDateRange = useCallback(async () => {

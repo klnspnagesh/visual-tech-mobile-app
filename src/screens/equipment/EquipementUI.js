@@ -767,20 +767,41 @@ Return the extracted data as a JSON object with this exact structure:
         });
 
         // Step 4.2: Merge into existing additionalFields
+        // Step 4.2: Merge into existing additionalFields with control_type condition
         const mergedAdditionalFields = addtionalFields.map(field => {
           const key = (field?.name || '').toLowerCase();
-          const newValue = extractedMap[key];
+          const matchedValue = extractedMap.hasOwnProperty(key)
+            ? extractedMap[key]
+            : '';
 
-          // Always update from extractedMap if a new value exists
-          if (newValue) {
+          // Only update if control_type is "Character" or "Numeric"
+          if (
+            extractedMap.hasOwnProperty(key) &&
+            (field.control_type === 'Character' ||
+              field.control_type === 'Numeric')
+          ) {
             return {
               ...field,
-              value: newValue,
+              value: matchedValue,
             };
           }
 
+          // If field wasn't found in scanned data, still return with empty string if it's of allowed type
+          if (
+            !extractedMap.hasOwnProperty(key) &&
+            (field.control_type === 'Character' ||
+              field.control_type === 'Numeric')
+          ) {
+            return {
+              ...field,
+              value: '',
+            };
+          }
+
+          // Otherwise preserve the existing field (don't change its value)
           return field;
         });
+
         if (emptyRequiredFields.length > 0) {
           const updatedEmptyFields = mergedAdditionalFields.reduce(
             (acc, field) => {
@@ -821,6 +842,21 @@ Return the extracted data as a JSON object with this exact structure:
     } catch (error) {}
   };
 
+  const handleDateClear = () => {
+    const currentDate = moment();
+    setInstallDate(currentDate.format('MM/DD/YYYY'));
+    setPreviousDate(currentDate);
+    handleDatePickerModal(); // Update the modal's date state
+    // The modal will re-render with this new date
+  };
+  const handleWarrentyDateClear = () => {
+    const currentDate = moment();
+    setWarrantyDate(currentDate.format('MM/DD/YYYY'));
+    setPreviousWarrentyDate(currentDate);
+    handleDatePickerModalWarranty();
+  };
+
+  const handleAdditionalDateClear = () => {};
   return (
     <View style={EquipmentInfoStyles.container}>
       {Loading && (
@@ -900,7 +936,7 @@ Return the extracted data as a JSON object with this exact structure:
                       <View style={[styles.dropdowns]}>
                         <FlatList
                           data={filteredEquipTypes}
-                          keyExtractor={(item, index) => index.toString()}
+                          keyExtractor={(item, index) => index?.toString()}
                           renderItem={({item}) => (
                             <TouchableOpacity
                               style={styles.dropdownItem(orientation)}
@@ -1047,7 +1083,7 @@ Return the extracted data as a JSON object with this exact structure:
                       <View style={styles.dropdowns}>
                         <FlatList
                           data={filteredManufacturers}
-                          keyExtractor={(item, index) => index.toString()}
+                          keyExtractor={(item, index) => index?.toString()}
                           renderItem={({item}) => (
                             <TouchableOpacity
                               style={styles.dropdownItem(orientation)}
@@ -1452,6 +1488,8 @@ Return the extracted data as a JSON object with this exact structure:
           date={new Date(previousDate)}
           display="inline"
           onCancel={() => handleDatePickerModal()}
+          onReset={handleDateClear} // Your reset function
+          clearTextIOS="Reset" // Optionally customize the button text
         />
 
         <DateTimePickerModal
@@ -1478,6 +1516,8 @@ Return the extracted data as a JSON object with this exact structure:
           display="inline"
           date={new Date(previousWarrentyDate)}
           onCancel={() => handleDatePickerModalWarranty()}
+          onReset={handleWarrentyDateClear} // Your reset function
+          clearTextIOS="Reset" // Optionally customize the button text
         />
         <DateTimePickerModal
           isVisible={addfieldsDatePickerStatus}
@@ -1502,6 +1542,8 @@ Return the extracted data as a JSON object with this exact structure:
           display="inline"
           onConfirm={handleAddDateConfirm}
           onCancel={() => handleAddFieldDateModal()}
+          // onReset={handleAdditionalDateClear} // Your reset function
+          // clearTextIOS="Reset" // Optionally customize the button text
         />
       </ScrollView>
     </View>

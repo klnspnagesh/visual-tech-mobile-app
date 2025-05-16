@@ -343,7 +343,7 @@ const CreateContactModal = ({
 
         if (responseData?.success) {
           custdata.contact_id = responseData?.data?.contact_id; // Update with server-provided ID
-          custdata.name = responseData?.data?.name
+          custdata.name = responseData?.data?.name;
         } else {
           throw new Error('Failed to save contact on the server.');
         }
@@ -419,11 +419,12 @@ const CreateContactModal = ({
     getSpecificUserDetails();
   }, []);
 
-  const getSpecificUserDetails = () => {
+  const getSpecificUserDetails = async () => {
+    const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM sponsor where sponsor_id =?',
-        [1],
+        [Number(sponsor_id)],
         (_, results) => {
           if (results.rows.length > 0) {
             let techDetails = [];
@@ -916,7 +917,7 @@ const CreateContactModal = ({
                       <FlatList
                         data={dataPhoto}
                         renderItem={renderItem}
-                        keyExtractor={item => item.id.toString()}
+                        keyExtractor={item => item?.id?.toString()}
                         numColumns={3}
                         contentContainerStyle={styles.container}
                       />

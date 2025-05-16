@@ -301,9 +301,6 @@ export const upDateNotesAfterAsyn = async (transID, data, clientId, type) => {
   });
 };
 
-
-
-
 export const getnotesDetails = async (
   work_order_id,
   work_order_workflow_id,
@@ -314,7 +311,7 @@ export const getnotesDetails = async (
       db.transaction(tx => {
         tx.executeSql(
           'SELECT * FROM note WHERE reference_id = ?',
-          [work_order_step_id],
+          [Number(work_order_step_id)],
           (tx, results) => {
             let NotesArray = [];
             for (let i = 0; i < results.rows.length; i++) {

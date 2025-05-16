@@ -1662,13 +1662,6 @@ const WorkFlow = ({
     );
   };
   return (
-    // <ScrollView
-    //   showsVerticalScrollIndicator={true}
-    //   keyboardShouldPersistTaps="always"
-    //   style={WorkFlowStyles.mainView}
-    //   refreshControl={
-    //     <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-    //   }>
     <View style={{flex: 1}} onLayout={handleLayout}>
       <ScrollView
         ref={scrollViewRef}
@@ -1690,7 +1683,6 @@ const WorkFlow = ({
             {workflows?.length > 0 ? (
               <View>
                 {loading && <OverlayLoader visible={true} />}
-
                 {[...workflows]
                   .sort((a, b) => a.line_number - b.line_number)
                   .map((it, index) => (
@@ -1911,7 +1903,6 @@ const WorkFlow = ({
                           </ScrollView>
                         </View>
                       </View>
-
                       {expandedLabel?.includes(it?.work_order_workflow_id) && (
                         <View style={WorkFlowStyles.labelStyle}>
                           <View>
@@ -2095,7 +2086,7 @@ const WorkFlow = ({
                         />
                         <Text
                           style={WorkFlowStyles.dropdownStatusTxt(fontSize)}>
-                          {'Update Work Order Status'}
+                          Update Work Order Status
                         </Text>
                       </TouchableOpacity>
                     </View>
@@ -2111,7 +2102,6 @@ const WorkFlow = ({
                 </View>
               </View>
             )}
-
             <ColorModal
               handlecolorModal={() => setColorModalVisible(false)}
               handleCloseModal={ColorModalVisible}
@@ -2127,7 +2117,6 @@ const WorkFlow = ({
               referenceType={notesTagsTypes.work_order_work_flow}
               workflowTag={true}
             />
-
             <DeleteTagModal
               handleDeleteTagModal={() => setDeleteTagModalVisible(false)}
               handleDeleteTagCloseModal={DeleteTagModalVisible}
@@ -2137,14 +2126,12 @@ const WorkFlow = ({
               action={'workflow'}
               tagupdate={value => tagUpdated(value)}
             />
-
             <CompleteWoModal
               handleCompleteWoModal={() => setCompleteWoModalVisible(false)}
               handleWoCloseModal={CompleteWoModalVisible}
               navigation={navigation}
               completeData={workflowData}
             />
-
             <WorkflowErrorModal
               handleAddWorkFlowModal={() =>
                 setRequiredStepsVisibleVisible(false)
@@ -2158,7 +2145,6 @@ const WorkFlow = ({
               navigation={navigation}
               tagfullname={TagFullName}
             />
-
             {RequiredStepExistModalVisible && (
               <RequiredStepsExistModal
                 props={() => setRequiredStepExistModalVisible(false)}
@@ -2172,7 +2158,6 @@ const WorkFlow = ({
                 requiredCountWorkflow={requiredCountWorkflow}
               />
             )}
-
             {MemoryBoardPreview && (
               <MemoryBoardModalPreview
                 ModalVisible={() => setMemoryBoardPreview(false)}
@@ -2195,7 +2180,6 @@ const WorkFlow = ({
               props3={ErrorMsgVisible}
               message={ErrorMsg}
             />
-
             <WoStatusUpdateModal2
               modalVisible={workFlowStatusModalVisible}
               handleModal={() =>
@@ -2221,7 +2205,6 @@ const WorkFlow = ({
                 savePushInMemoryBoard={savePushInMemoryBoard}
               />
             )}
-
             {RequiredStepExistAllModalVisible && (
               <RequiredStepsExistAllModal
                 props={() => setRequiredStepExistAllModalVisible(false)}

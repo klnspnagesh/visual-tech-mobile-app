@@ -91,7 +91,7 @@ export const insertOrUpdateAttachment = async (
               attachment?.file_type,
               attachment?.reference_type,
               attachment?.uuid_uuid,
-              Number(attachment?.reference_id),
+              attachment?.reference_id,
               attachment?.filename,
             ];
 
@@ -221,7 +221,11 @@ export const getAttachmentDetails = async (
 
         tx.executeSql(
           selectAttachmentByWoId,
-          [work_order_id, notesTagsTypes.work_order_step, work_order_step_id],
+          [
+            Number(work_order_id),
+            notesTagsTypes.work_order_step,
+            Number(work_order_step_id),
+          ],
           async (txsel, results) => {
             if (results.rows.length > 0) {
               for (let i = 0; i < results.rows.length; i++) {
@@ -277,9 +281,9 @@ export const getAttachmentDetailsByFilename = async (
         tx.executeSql(
           selectAttachmentByfileName,
           [
-            work_order_id,
+            Number(work_order_id),
             notesTagsTypes.work_order_step,
-            work_order_step_id,
+            Number(work_order_step_id),
             file_name,
           ],
           async (txsel, results) => {
@@ -390,7 +394,7 @@ export const getWorkOrderAttachments = async work_order_id => {
 
         tx.executeSql(
           getAttachmentByWoId,
-          [work_order_id],
+          [Number(work_order_id)],
           async (txsel, results) => {
             if (results.rows.length > 0) {
               for (let i = 0; i < results.rows.length; i++) {

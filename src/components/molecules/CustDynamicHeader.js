@@ -153,7 +153,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM customer WHERE customer_id=?',
-        [route?.custItem],
+        [Number(route?.custItem)],
         async (_, results) => {
           if (results.rows.length > 0) {
             const customerAllData = [];

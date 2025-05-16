@@ -182,6 +182,8 @@ const MemoryBoardModalPreview = ({
   let orientation = HandleModeChange();
 
   const handlePress = React.useCallback(async (woId, recentViewId, uuidNo) => {
+    console.log(woId, recentViewId, uuidNo, '////////');
+    recentViewId = Math.trunc(recentViewId);
     try {
       setisRemoveProgress(true);
       let res = await findAndRemoveIfExists(woId, recentViewId);

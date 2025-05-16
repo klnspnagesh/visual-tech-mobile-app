@@ -59,10 +59,10 @@ export const gettagDetails = async (work_order_id, WoWfId) => {
         tx.executeSql(
           'SELECT * FROM tag WHERE work_order_id = ? AND reference_id = ? AND reference_type = ? AND sponsor_id = ?',
           [
-            work_order_id,
-            WoWfId,
+            Number(work_order_id),
+            Number(WoWfId),
             notesTagsTypes.work_order_work_flow,
-            loggedInSponsor,
+            Number(loggedInSponsor),
           ],
           (_, results) => {
             let tagsArray = [];
@@ -136,7 +136,7 @@ export const createandUpdateTagFn = async (tagItem, uuid) => {
         // First, check if the tag already exists
         tx.executeSql(
           'SELECT * FROM tag WHERE tag_id = ?',
-          [tagItem?.tag_id ? tagItem?.tag_id : uuid],
+          [tagItem?.tag_id || uuid],
           async (tx, results) => {
             if (results.rows.length > 0) {
               // Update the existing tag
