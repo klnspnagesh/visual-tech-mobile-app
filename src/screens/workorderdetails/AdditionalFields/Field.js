@@ -38,11 +38,14 @@ const Field = ({field}) => {
                 : WINDOWWIDTH,
           }}>
           <View style={styles.extraField(orientation)}>
-            <Text style={styles.subTitle(fontSize)}>{field?.name}</Text>
+            <View>
+              <Text style={styles.subTitle(fontSize)}>{field?.name}</Text>
+            </View>
 
             <View>
               <Text> : </Text>
             </View>
+
             <View>
               {field.required === true ? (
                 <View style={{flexDirection: 'row'}}>
@@ -52,11 +55,11 @@ const Field = ({field}) => {
                 <Text>{'  '}</Text>
               )}
             </View>
-          </View>
-          <View style={styles.selfTextField(orientation)}>
-            <Text style={styles.keyFieldInput(orientation, fontSize)}>
-              {field?.value}
-            </Text>
+            <View style={styles.selfTextField(orientation)}>
+              <Text style={styles.keyFieldInput(orientation, fontSize)}>
+                {field?.value}
+              </Text>
+            </View>
           </View>
         </View>
       )}
@@ -79,8 +82,8 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     width:
       orientation === Varaitions.LANDSCAPE
-        ? (WINDOWHEIGHT * 25) / 100
-        : (WINDOWWIDTH * 50) / 100,
+        ? (WINDOWHEIGHT * 40) / 100
+        : (WINDOWWIDTH * 40) / 100,
     fontFamily: FontsFamily.SOFIAPRO,
     fontWeight: FontWeight.WEIGHT_400,
     fontSize: 14,
@@ -90,17 +93,20 @@ const styles = StyleSheet.create({
   selfTextField: orientation => ({
     flexDirection: FlexProps.DIRECTIONROW,
     borderRadius: 5,
+    marginLeft: 3,
+    width:
+      orientation === Varaitions.LANDSCAPE
+        ? (WINDOWWIDTH * 98) / 100
+        : (WINDOWWIDTH * 58) / 100,
   }),
   keyFieldInput: (orientation, fontSize) => ({
     fontFamily: FontsFamily.SOFIAPRO,
     fontWeight: FontWeight.WEIGHT_500,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: Colors.Icon_black,
+
     borderRadius: 5,
     letterSpacing: 0.01,
-
-    width:
-      orientation === Varaitions.LANDSCAPE ? SearchDimensions.WIDTH75 : '65%',
   }),
   subTitle: fontSize => ({
     fontFamily: FontsFamily.SOFIAPRO,

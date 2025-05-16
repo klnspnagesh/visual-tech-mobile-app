@@ -294,10 +294,10 @@ const ChildrenSerisSteps = ({
   const [showwoListModal, setShowWoListModal] = React.useState(false);
   const [activeAttachment, setActiveAttachment] = React.useState('');
   const [calendarModalVisible, setCalendarModalVisible] = useState(false);
-    const [showMessage, setShowMessage] = React.useState('');
-    const [messageModalVisible, setMessageModalVisible] = React.useState(false);
+  const [showMessage, setShowMessage] = React.useState('');
+  const [messageModalVisible, setMessageModalVisible] = React.useState(false);
   const maxInputRef = React.useRef(null);
-    const minInputRef = React.useRef(null);
+  const minInputRef = React.useRef(null);
 
   NetInfo.fetch().then(state => {
     if (state.isConnected === false) {
@@ -773,7 +773,7 @@ const ChildrenSerisSteps = ({
       if (extra === 'min' && parts[1]?.trim()?.length <= 0) {
         maxInputRef.current?.focus();
       }
-      if(extra === 'max' && parts[0]?.trim()?.length <= 0){
+      if (extra === 'max' && parts[0]?.trim()?.length <= 0) {
         minInputRef.current?.focus();
       }
       if (parts[0]?.trim()?.length > 0 && parts[1]?.trim()?.length > 0) {
@@ -889,41 +889,41 @@ const ChildrenSerisSteps = ({
         //       );
         //     })());
 
+        const uuidNo = await generateUuidGlobal();
+        let shouldMarkComplete;
+        if (
+          item?.numeric_unit === 'Phone number input' ||
+          item?.numeric_unit === 'Email input'
+        ) {
+          let isValid = true;
 
-          const uuidNo = await generateUuidGlobal();
-          let shouldMarkComplete;
-          if (
-            item?.numeric_unit === 'Phone number input' ||
-            item?.numeric_unit === 'Email input'
-          ) {
-            let isValid = true;
-
-            if (item?.numeric_unit === 'Phone number input') {
-              isValid = testMobileNumber(inputitem?.content_note);
-            } else if (item?.numeric_unit === 'Email input') {
-              isValid = testEmail(inputitem?.content_note);
-            }
-            const hasContent = item?.content_note?.trim()?.length > 0;
-
-            shouldMarkComplete = hasContent
-              ? isValid
-                ? NonRequiredStepRules(item)
-                : false
-              : NonRequiredStepRules(item);
+          if (item?.numeric_unit === 'Phone number input') {
+            isValid = testMobileNumber(inputitem?.content_note);
+          } else if (item?.numeric_unit === 'Email input') {
+            isValid = testEmail(inputitem?.content_note);
           }
-          else if (
-            item?.numeric_type === 'General Fields' &&
-            item?.numeric_unit === 'Max/Min input'
-          ) {
-            const parts = (item?.content_note || '').split('-');
-            const hasBothParts =
-              parts[0]?.trim()?.length > 0 && parts[1]?.trim()?.length > 0;
+          const hasContent = item?.content_note?.trim()?.length > 0;
 
-              shouldMarkComplete = hasBothParts ? NonRequiredStepRules(item) : false;
-          }else{
-            shouldMarkComplete = NonRequiredStepRules(item);
-          }
-        
+          shouldMarkComplete = hasContent
+            ? isValid
+              ? NonRequiredStepRules(item)
+              : false
+            : NonRequiredStepRules(item);
+        } else if (
+          item?.numeric_type === 'General Fields' &&
+          item?.numeric_unit === 'Max/Min input'
+        ) {
+          const parts = (item?.content_note || '').split('-');
+          const hasBothParts =
+            parts[0]?.trim()?.length > 0 && parts[1]?.trim()?.length > 0;
+
+          shouldMarkComplete = hasBothParts
+            ? NonRequiredStepRules(item)
+            : false;
+        } else {
+          shouldMarkComplete = NonRequiredStepRules(item);
+        }
+
         if (shouldMarkComplete) {
           await updateStepComplete(item?.workorder_step_id, false, uuidNo);
           item.step_complete = 1;
@@ -936,26 +936,24 @@ const ChildrenSerisSteps = ({
           await backwardworkflowfun(item);
         }
 
+        // if (NonRequiredStepRules(item)) {
+        //   updateStepComplete(item?.workorder_step_id, false, uuidNo);
+        //   item.step_complete = 1;
+        //   setSoftRelaodCheck(!softRelaodCheck);
+        //   await backwardworkflowfun(item);
+        // } else {
+        //   updateStepComplete(item?.workorder_step_id, true, uuidNo);
+        //   item.step_complete = 0;
+        //   setSoftRelaodCheck(!softRelaodCheck);
+        //   await backwardworkflowfun(item);
+        // }
 
-          // if (NonRequiredStepRules(item)) {
-          //   updateStepComplete(item?.workorder_step_id, false, uuidNo);
-          //   item.step_complete = 1;
-          //   setSoftRelaodCheck(!softRelaodCheck);
-          //   await backwardworkflowfun(item);
-          // } else {
-          //   updateStepComplete(item?.workorder_step_id, true, uuidNo);
-          //   item.step_complete = 0;
-          //   setSoftRelaodCheck(!softRelaodCheck);
-          //   await backwardworkflowfun(item);
-          // }
-
-          // } else if (!addInput) {
-          //   updateStepComplete(item?.workorder_step_id, true, uuidNo);
-          //   item.step_complete = 0;
-          //   setSoftRelaodCheck(!softRelaodCheck);
-          //   await backwardworkflowfun(item);
-          // }
-        
+        // } else if (!addInput) {
+        //   updateStepComplete(item?.workorder_step_id, true, uuidNo);
+        //   item.step_complete = 0;
+        //   setSoftRelaodCheck(!softRelaodCheck);
+        //   await backwardworkflowfun(item);
+        // }
       });
     } catch (error) {}
   };
@@ -3625,13 +3623,23 @@ const ChildrenSerisSteps = ({
                             placeholder="Enter Min Value"
                             placeholderTextColor="#CCCCCC"
                             keyboardType="number-pad"
-                            onChangeText={text =>{
-                              const sanitizedText = text.replace(/[^0-9]/g, '');
-                              handleTextChange(sanitizedText, item, 'min')
+                            onChangeText={text => {
+                              const sanitizedText = text?.replace(
+                                /[^0-9]/g,
+                                '',
+                              );
+                              handleTextChange(sanitizedText, item, 'min');
                             }}
-                            onBlur={() =>{
-                              const sanitizedText = item?.content_note.replace(/[^0-9]/g, '');
-                              debouncedAddInputFunction(item, sanitizedText, 'min')
+                            onBlur={() => {
+                              const sanitizedText = item?.content_note?.replace(
+                                /[^0-9]/g,
+                                '',
+                              );
+                              debouncedAddInputFunction(
+                                item,
+                                sanitizedText,
+                                'min',
+                              );
                             }}
                             value={
                               (item?.content_note || '').split('-')[0] || ''
@@ -3646,19 +3654,27 @@ const ChildrenSerisSteps = ({
                           <Text style={{marginRight: 2}}>Max:</Text>
                           <TextInput
                             ref={maxInputRef}
-                            style={[
-                              WorkFlowStyles.maxtxtInptStyle(true),
-                            ]}
+                            style={[WorkFlowStyles.maxtxtInptStyle(true)]}
                             placeholder="Enter Max Value"
                             placeholderTextColor="#CCCCCC"
                             keyboardType="number-pad"
-                            onChangeText={text =>{
-                              const sanitizedText = text.replace(/[^0-9]/g, '');
-                              handleTextChange(sanitizedText, item, 'max')
+                            onChangeText={text => {
+                              const sanitizedText = text?.replace(
+                                /[^0-9]/g,
+                                '',
+                              );
+                              handleTextChange(sanitizedText, item, 'max');
                             }}
-                            onBlur={() =>{
-                              const sanitizedText = item?.content_note.replace(/[^0-9]/g, '');
-                              debouncedAddInputFunction(item, sanitizedText, 'max')
+                            onBlur={() => {
+                              const sanitizedText = item?.content_note?.replace(
+                                /[^0-9]/g,
+                                '',
+                              );
+                              debouncedAddInputFunction(
+                                item,
+                                sanitizedText,
+                                'max',
+                              );
                             }}
                             value={
                               (item?.content_note || '').split('-')[1] || ''
@@ -3681,26 +3697,26 @@ const ChildrenSerisSteps = ({
                           ]}
                           disableFullscreenUI={true}
                           editable={true}
-                                onChangeText={Inpttext => {
-                                  const isNumberPad =
-                                    item?.numeric_type !== 'General Fields' ||
-                                    (item?.numeric_type === 'General Fields' &&
-                                      item?.numeric_unit !== 'Text Input' &&
-                                      item?.numeric_unit !== 'Email input');
+                          onChangeText={Inpttext => {
+                            const isNumberPad =
+                              item?.numeric_type !== 'General Fields' ||
+                              (item?.numeric_type === 'General Fields' &&
+                                item?.numeric_unit !== 'Text Input' &&
+                                item?.numeric_unit !== 'Email input');
 
-                                  const sanitizedText = isNumberPad
-                                    ? Inpttext.replace(/[^0-9]/g, '')
-                                    : Inpttext;
-                                  handleTextChange(
-                                    sanitizedText,
-                                    item,
-                                    getShorterForm(
-                                      item?.numeric_type,
-                                      item?.numeric_unit,
-                                    ),
-                                  );
-                                  // debouncedAddInputFunction(item, Inpttext, '');
-                                }}
+                            const sanitizedText = isNumberPad
+                              ? Inpttext?.replace(/[^0-9]/g, '')
+                              : Inpttext;
+                            handleTextChange(
+                              sanitizedText,
+                              item,
+                              getShorterForm(
+                                item?.numeric_type,
+                                item?.numeric_unit,
+                              ),
+                            );
+                            // debouncedAddInputFunction(item, Inpttext, '');
+                          }}
                           value={item.content_note}
                           // onEndEditing={() => addinputFunction(item, text, '')}
                           placeholder={
@@ -3720,7 +3736,9 @@ const ChildrenSerisSteps = ({
                               : 'number-pad'
                           }
                           placeholderTextColor="#CCCCCC"
-                          onBlur={() =>{
+                          onBlur={() => {
+                            const isPhoneInput =
+                              item?.numeric_unit === 'Phone number input';
                             const isNumberPad =
                               item?.numeric_type !== 'General Fields' ||
                               (item?.numeric_type === 'General Fields' &&
@@ -3728,13 +3746,11 @@ const ChildrenSerisSteps = ({
                                 item?.numeric_unit !== 'Email input');
 
                             const sanitizedText = isNumberPad
-                              ? item?.content_note.replace(/[^0-9]/g, '')
-                              : item?.content_note;    
-                            debouncedAddInputFunction(
-                              item,
-                              sanitizedText,
-                              '',
-                            )
+                              ? isPhoneInput
+                                ? item?.content_note?.replace(/[^0-9-]/g, '')
+                                : item?.content_note?.replace(/[^0-9]/g, '')
+                              : item?.content_note;
+                            debouncedAddInputFunction(item, sanitizedText, '');
                           }}
                           maxLength={
                             item?.numeric_unit === 'Phone number input'

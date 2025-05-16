@@ -1274,7 +1274,7 @@ const WorkFlow = ({
             sono,
             id,
             false,
-            val,
+            true,
           );
 
           setWorkflowIds(extractIds(workflowRes));

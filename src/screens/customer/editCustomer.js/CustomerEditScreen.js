@@ -136,7 +136,7 @@ const CustomerEditScreen = ({route, navigation}) => {
     return (
       <View style={styles.addItemViewStyle}>
         <Text style={styles.addItemTextStyle(fontSize)}>
-          {item?.packcolumn}
+          {item?.name}
           {':'}
           {item?.required && (
             <Text style={EquipmentUiStyles.requiredStyles(fontSize)}> *</Text>
@@ -197,6 +197,7 @@ const CustomerEditScreen = ({route, navigation}) => {
               item,
               fontSize,
             )}
+            multiline={true}
             placeholder={'Enter Text'}
             placeholderTextColor={Colors.black}
             value={item?.value}

@@ -1,4 +1,4 @@
-package com.vtmapp
+package com.VisualTech
 
 import android.app.Application
 import com.facebook.react.PackageList
