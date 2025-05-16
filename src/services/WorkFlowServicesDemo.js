@@ -1,4 +1,4 @@
-import {Platform} from 'react-native';
+import {Platform,Alert} from 'react-native';
 import DeviceInfo from 'react-native-device-info';
 import {v4 as uuidv4} from 'uuid';
 
@@ -21,7 +21,7 @@ export const addWorkflowSummaryFromUuid = async (
 
     // 2. Insert transaction log
     const createdDate = new Date().toISOString();
-    const transactionId = insertMobileTransLog(
+    const transactionId = await insertMobileTransLog(
       body.device_local_db_id,
       body.device_id,
       body.action,
@@ -36,13 +36,13 @@ export const addWorkflowSummaryFromUuid = async (
     // 3. Update transaction log record_id with workflow IDs
     if (transactionId) {
       const workflowIds = workflowData.map(wf => wf.workflow_id).join(',');
-      updateMobileTransLog(transactionId, workflowIds);
+      await updateMobileTransLog(transactionId, workflowIds);
     } else {
       throw new Error('Transaction log creation failed.');
     }
 
     // 4. Insert UUID entry
-    uuidResponse = insertUUIDEntry(
+    uuidResponse = await insertUUIDEntry(
       token.sponsor,
       uuid,
       createdDate,
@@ -313,10 +313,69 @@ function getWorkflowSteps(workflow_id) {
     });
   });
 }
+// function insertSteps(stepEntries) {
+//   console.log('Inserting steps:', stepEntries);
+//   return new Promise((resolve, reject) => {
+//     if (!stepEntries || stepEntries.length === 0) {
+//       return resolve(); // No entries to insert
+//     }
+
+//     db.transaction(
+//       tx => {
+//         const placeholders = stepEntries
+//           .map(() => `(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? )`)
+//           .join(', '); // Create batch placeholders
+
+//         const values = stepEntries.flatMap(step => [
+//           step.sponsor_id,
+//           step.work_order_id,
+//           step.workflow_step_id,
+//           step.content_note,
+//           step.workflow_id,
+//           step.line_number,
+//           step.work_order_workflow_id,
+//           step.created_by,
+//           step.modified_by,
+//           step.created_date,
+//           step.modified_date,
+//           step.step_complete,
+//           step.work_order_workflow_step_id,
+//           false,
+//           step?.uuid_id,
+//         ]);
+
+//         console.log('Inserting steps with values:', values);
+//         console.log('Inserting steps with placeholders:', placeholders);
+
+//         tx.executeSql(
+//           `INSERT INTO work_order_workflow_step 
+//           (sponsor_id, work_order_id, workflow_step_id, content_note, workflow_id, line_number, 
+//           work_order_workflow_id, created_by, modified_by, created_date, modified_date, step_complete, 
+//           work_order_workflow_step_id, exchangeId , uuid_id) VALUES ${placeholders}`,
+//           values,
+//           (_, result) => resolve(result),
+//           (_, error) => {
+//             reject(error);
+//             return false;
+//           },
+//         );
+//       },
+//       error => reject(error),
+//     );
+//   });
+// }
+
+
+
 function insertSteps(stepEntries) {
+  console.log('Inserting steps:', stepEntries);
+  Alert.alert('Debug', `Starting step insert. Count: ${stepEntries?.length ?? 0}`);
+
   return new Promise((resolve, reject) => {
     if (!stepEntries || stepEntries.length === 0) {
-      return resolve(); // No entries to insert
+      console.log('No step entries to insert.');
+      Alert.alert('Info', 'No steps to insert.');
+      return resolve();
     }
 
     db.transaction(
@@ -343,23 +402,38 @@ function insertSteps(stepEntries) {
           step?.uuid_id,
         ]);
 
+        console.log('Step placeholders:', placeholders);
+        console.log('Step values:', values);
+        Alert.alert('Debug', `Prepared SQL insert for ${stepEntries.length} steps`);
+
         tx.executeSql(
           `INSERT INTO work_order_workflow_step 
           (sponsor_id, work_order_id, workflow_step_id, content_note, workflow_id, line_number, 
           work_order_workflow_id, created_by, modified_by, created_date, modified_date, step_complete, 
           work_order_workflow_step_id, exchangeId , uuid_id) VALUES ${placeholders}`,
           values,
-          (_, result) => resolve(result),
-          (_, error) => {
-            reject(error);
-            return false;
+          (_, result) => {
+            console.log('Step insert success:', result);
+            Alert.alert('Success', 'Steps inserted successfully');
+            resolve(result);
           },
+          (_, error) => {
+            console.error('Step insert error:', error);
+            Alert.alert('Error', `Insert failed: ${error.message}`);
+            reject(error);
+            return false; // required to abort tx
+          }
         );
       },
-      error => reject(error),
+      error => {
+        console.error('Transaction error inserting steps:', error);
+        Alert.alert('Transaction Error', error.message);
+        reject(error);
+      }
     );
   });
 }
+
 
 
 export const insertStepsCommon = (stepEntries) => {
