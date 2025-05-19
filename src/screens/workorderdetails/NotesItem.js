@@ -29,7 +29,7 @@ import {useNavigation} from '@react-navigation/native';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import {useFontSize} from '../../components/FontSizeContext';
 import AddEditNoteNewModal from '../notes/AddEditNoteNewModal';
-import { HandleModeChange } from '../../utils/OrientationChange';
+import {HandleModeChange} from '../../utils/OrientationChange';
 
 const NotesItem = ({
   item,
@@ -66,7 +66,7 @@ const NotesItem = ({
   const [selectedNoteItem, setselectedNoteItem] = useState('');
   const navigation = useNavigation();
 
-const orientation = HandleModeChange();
+  const orientation = HandleModeChange();
   useEffect(() => {
     setSelectedItemId('');
     setNotesHistoryModalVisible(false);
@@ -118,10 +118,17 @@ const orientation = HandleModeChange();
         key={item?.id}
         style={[
           WoDetailsStyles.NotesDisplayMainView,
-          selectedNoteId === item?.note_id && styles.SelectedNote,
+          Math.trunc(selectedNoteId) === Math.trunc(item?.note_id) &&
+            styles.SelectedNote,
         ]}>
-        <TouchableOpacity style={{borderRadius:3,padding:7,borderWidth:1,borderColor:Colors.gray4}}
-          onLongPress={() => handleLongPress(item.id)}
+        <TouchableOpacity
+          style={{
+            borderRadius: 3,
+            padding: 7,
+            borderWidth: 1,
+            borderColor: Colors.gray4,
+          }}
+          onLongPress={() => handleLongPress(item?.id)}
           delayLongPress={1000}
           onPressOut={handlePressOut}
           onPress={() => {
@@ -148,8 +155,7 @@ const orientation = HandleModeChange();
                     numberOfLines={1}>
                     {name}
                   </Text>
-                  <Text style={styles.itemYou(fontSize)}>
-                  </Text>
+                  <Text style={styles.itemYou(fontSize)}></Text>
                 </View>
               </View>
 
@@ -163,7 +169,7 @@ const orientation = HandleModeChange();
 
                 {showDeleteIcon && (
                   <TouchableOpacity
-                    onPress={() => handleDeletenote(item.note_id)}>
+                    onPress={() => handleDeletenote(item?.note_id)}>
                     <Icon
                       name={IconNames.TRASH}
                       size={increaseIconSize(IconSizes.VERYSMALL, iconSize)}
@@ -182,24 +188,35 @@ const orientation = HandleModeChange();
                 {item?.content ? (
                   numberOfLinesTwo === true ? (
                     <Text
-                      style={WoDetailsStyles.NotesDetailItemTextView(fontSize, orientation)}
-                      >
+                      style={WoDetailsStyles.NotesDetailItemTextView(
+                        fontSize,
+                        orientation,
+                      )}>
                       {item?.content}
                     </Text>
                   ) : (
-                    <Text style={WoDetailsStyles.NotesDetailItemTextView(fontSize, orientation)}>
+                    <Text
+                      style={WoDetailsStyles.NotesDetailItemTextView(
+                        fontSize,
+                        orientation,
+                      )}>
                       {item?.content}
                     </Text>
                   )
-                ) :
-                numberOfLinesTwo === true ? (
+                ) : numberOfLinesTwo === true ? (
                   <Text
-                    style={WoDetailsStyles.NotesDetailItemTextView(fontSize, orientation)}
-                    >
+                    style={WoDetailsStyles.NotesDetailItemTextView(
+                      fontSize,
+                      orientation,
+                    )}>
                     {item?.note}
                   </Text>
                 ) : (
-                  <Text style={WoDetailsStyles.NotesDetailItemTextView(fontSize, orientation)}>
+                  <Text
+                    style={WoDetailsStyles.NotesDetailItemTextView(
+                      fontSize,
+                      orientation,
+                    )}>
                     {item?.note}
                   </Text>
                 )}
@@ -212,53 +229,59 @@ const orientation = HandleModeChange();
       {lock ? (
         <View />
       ) : (
-        <NoteEditDeleteModal
-          visible={notesHistoryModalVisible && selectedItemId === item?.id}
-          onClose={handleCloseModal}
-          itemId={item?.id}
-          item={item}
-          params={params}
-          action={action}
+        notesHistoryModalVisible && (
+          <NoteEditDeleteModal
+            visible={notesHistoryModalVisible && selectedItemId === item?.id}
+            onClose={handleCloseModal}
+            itemId={item?.id}
+            item={item}
+            params={params}
+            action={action}
+            when={when}
+            iconPosition={iconPosition}
+            isDetailsNotes={isDetailsNotes}
+            handleDetailsSelectedNoteId={handleDetailsSelectedNoteId}
+          />
+        )
+      )}
+
+      {noteDeleteModal && (
+        <NoteDeleteModal
+          props={() => setNoteDeleteModal(false)}
+          props3={noteDeleteModal}
           when={when}
-          iconPosition={iconPosition}
-          isDetailsNotes={isDetailsNotes}
-          handleDetailsSelectedNoteId={handleDetailsSelectedNoteId}
+          owner={item?.owner}
+          noteId={item?.note_id}
+          content={item?.note}
+          navigation={navigation}
+          params={params}
+          onClose={handleCloseModal}
         />
       )}
 
-      <NoteDeleteModal
-        props={() => setNoteDeleteModal(false)}
-        props3={noteDeleteModal}
-        when={when}
-        owner={item?.owner}
-        noteId={item?.note_id}
-        content={item?.note}
-        navigation={navigation}
-        params={params}
-        onClose={handleCloseModal}
-      />
-
-      <AddEditNoteNewModal
-        NoteModalVisible={isNoteModalVisible}
-        handleNoteModal={toggleModal}
-        sono={params?.sono}
-        route={params}
-        params={params}
-        item={selectedNoteItem}
-        flag={false} // Add flag: true to params
-        isDetailsNotes={isDetailsNotes}
-        navigateTwoStop={true}
-        handleDetailsSelectedNoteId={handleDetailsSelectedNoteId}
-        newFigmaScreens={newFigmaScreens.NotesScreenVersion}
-        when={when}
-        postEditGoBack={postEditGoBack}
-        isCustomerNotes={isCustomerNotes}
-        custNo={custNo}
-        customerName={customerName}
-        isEdited={isEdited}
-        handleinstantNotePush={handleinstantNotePush}
-        handleCustomerSelectedNoteId={handleCustomerSelectedNoteId}
-      />
+      {isNoteModalVisible && (
+        <AddEditNoteNewModal
+          NoteModalVisible={isNoteModalVisible}
+          handleNoteModal={toggleModal}
+          sono={params?.sono}
+          route={params}
+          params={params}
+          item={selectedNoteItem}
+          flag={false} // Add flag: true to params
+          isDetailsNotes={isDetailsNotes}
+          navigateTwoStop={true}
+          handleDetailsSelectedNoteId={handleDetailsSelectedNoteId}
+          newFigmaScreens={newFigmaScreens.NotesScreenVersion}
+          when={when}
+          postEditGoBack={postEditGoBack}
+          isCustomerNotes={isCustomerNotes}
+          custNo={custNo}
+          customerName={customerName}
+          isEdited={isEdited}
+          handleinstantNotePush={handleinstantNotePush}
+          handleCustomerSelectedNoteId={handleCustomerSelectedNoteId}
+        />
+      )}
     </View>
   );
 };
@@ -277,7 +300,7 @@ const styles = StyleSheet.create({
     // // padding: 10,
     // width:WINDOWWIDTH*99.5/100,
     //  backgroundColor: '#E9EBEC',
-    //  borderWidth:1,     
+    //  borderWidth:1,
     // // borderColor:Colors.gray4,
     //  width: '98%',
     // borderRadius: 4,

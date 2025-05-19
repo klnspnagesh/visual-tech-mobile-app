@@ -123,8 +123,8 @@ const CustInfo = ({route, navigation, data}) => {
     };
     setSelectedNoteId2(noteID);
     if (isEdited) {
-      const updatedNoteList = customerNotesData.map(note => {
-        if (note.note_id.toString() === noteID.toString()) {
+      const updatedNoteList = customerNotesData?.map(note => {
+        if (Math.trunc(note.note_id).toString() === noteID.toString()) {
           return {...note, note: noteObj?.note};
         } else {
           return note;
@@ -205,7 +205,7 @@ const CustInfo = ({route, navigation, data}) => {
             setCustomerData(customerData);
 
             const customerNotesRes = await findByCustomerId(
-              route?.params?.custItem,
+              Number(route?.params?.custItem),
               notesTagsTypes.customer,
             );
             setCustomerNotesData(customerNotesRes);
@@ -218,18 +218,18 @@ const CustInfo = ({route, navigation, data}) => {
     });
 
     try {
-      const res = await getContactList(route?.params?.custItem);
+      const res = await getContactList(Number(route?.params?.custItem));
 
       setcustomerAllContactsList(res);
     } catch (error) {}
 
     const customerNotesRes = await findByCustomerId(
-      route?.params?.custItem,
+      Number(route?.params?.custItem),
       notesTagsTypes.customer,
     );
     setCustomerNotesData(customerNotesRes);
 
-    const TagsList = await getCusttagDetails(route?.params?.custItem);
+    const TagsList = await getCusttagDetails(Number(route?.params?.custItem));
     const renameTagArr = TagsList?.map(item => ({
       color: item?.color,
       equipment_id: item?.equipment_id,
@@ -247,7 +247,7 @@ const CustInfo = ({route, navigation, data}) => {
       db.transaction(tx => {
         tx.executeSql(
           'SELECT * FROM customer WHERE customer_id = ?',
-          [parseInt(route?.params?.custItem)],
+          [route?.params?.custItem],
           async (_txn, results) => {
             try {
               if (results.rows.length > 0) {
@@ -279,7 +279,7 @@ const CustInfo = ({route, navigation, data}) => {
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM recent_view where reference_type=? and reference_id=?',
-        [notesTagsTypes.customer, customerData[0].customer_id],
+        [notesTagsTypes.customer, Number(customerData[0].customer_id)],
         async (_, results) => {
           if (results.rows.length > 0) {
             const memoryNoteData = [];
@@ -974,14 +974,17 @@ const CustInfo = ({route, navigation, data}) => {
                 </View>
               </TouchableOpacity>
               {/* //expanded true for contacts.... */}
+              {console.log(customerNotesData, 'customerNotesData>>>>>')}
               {NotesExpanded === true && (
                 <View>
                   <FlatList
                     data={customerNotesData
-                      ?.sort((a, b) => b.note_id - a.note_id)
+                      ?.sort(
+                        (a, b) => Math.trunc(b.note_id) - Math.trunc(a.note_id),
+                      )
                       .slice(0, 3)}
                     extraData={customerNotesData}
-                    keyExtractor={item => item.note_id}
+                    keyExtractor={item => Math.trunc(item.note_id)}
                     // initialNumToRender={customerNotesData?.length}
                     renderItem={({item}) => (
                       <NotesItem

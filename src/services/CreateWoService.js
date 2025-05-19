@@ -269,10 +269,10 @@ export const getContactList = async cusID => {
       db.transaction(tx => {
         tx.executeSql(
           'SELECT * FROM contact where sponsor_id = ? and customer_id=?',
-          [Number(sponsor_id), Number(cusID)],
+          [Number(sponsor_id), cusID],
           (_, {rows}) => {
             const data = rows.raw();
-
+            console.log(data, 'kasjflkdsj>>>>>');
             resolve(data);
           },
           (_, error) => {
@@ -295,7 +295,7 @@ export const getDbContactdata = async contactId => {
       db.transaction(tx => {
         tx.executeSql(
           'SELECT * FROM contact where sponsor_id = ? and contact_id = ?',
-          [Number(sponsor_id), Number(contactId)],
+          [sponsor_id, contactId],
           (_, {rows}) => {
             const data = rows.raw();
 
@@ -320,7 +320,7 @@ export const getWODuplicateList = async () => {
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM work_order where sponsor_id = ?',
-        [Number(sponsor_id)],
+        [sponsor_id],
         (_, {rows}) => {
           const data = rows.raw();
 
