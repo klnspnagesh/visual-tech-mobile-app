@@ -1,4 +1,4 @@
-import React, {useCallback, useEffect, useState} from 'react';
+import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {
   View,
   Text,
@@ -200,6 +200,15 @@ const WorkOrderDetails = ({route, navigation}) => {
   const [communicationEnable, setCommunicationenable] = useState(false);
   const [customerAllContactsList, setcustomerAllContactsList] =
     React.useState('');
+  const rightViewRef = useRef(null);
+  const tagsViewRef = useRef(null);
+  const reasonViewRef = useRef(null);
+  const descViewRef = useRef(null);
+
+  const [rightEndY, setRightEndY] = useState(0);
+  const [tagsStartY, setTagsStartY] = useState(0);
+  const [reasonStartY, setReasonStartY] = useState(0);
+  const [descStartY, setDescStartY] = useState(0);
 
   const {handleIconStatusShow} = UseAppContext();
   const {dispatch} = WorkOrderUseContext();
@@ -256,6 +265,26 @@ const WorkOrderDetails = ({route, navigation}) => {
     completeCountStatus,
     state.WfConformClick,
   ]);
+
+  React.useEffect(() => {
+    setTimeout(() => {
+      rightViewRef.current?.measure((x, y, width, height, pageX, pageY) => {
+        setRightEndY(pageY + height);
+      });
+
+      tagsViewRef.current?.measure((x, y, width, height, pageX, pageY) => {
+        setTagsStartY(pageY);
+      });
+
+      reasonViewRef.current?.measure((x, y, width, height, pageX, pageY) => {
+        setReasonStartY(pageY);
+      });
+
+      descViewRef.current?.measure((x, y, width, height, pageX, pageY) => {
+        setDescStartY(pageY);
+      });
+    }, 100);
+  }, [WoData, workodrDetailsTags]);
 
   const onRefresh = async () => {
     setRefreshing(true);
@@ -911,8 +940,10 @@ const WorkOrderDetails = ({route, navigation}) => {
               <View style={WoDetailsStyles.detailsMainView}>
                 <View
                   style={{
-                    flex: 1,
-                    alignItems: 'flex-start',
+                    flexGrow: 1,
+                    flexShrink: 1,
+                    flexBasis: 0,
+                    paddingRight: 8,
                   }}>
                   {WoData?.WorkOrderDetails?.Customer?.name && (
                     <View style={WoDetailsStyles.servicedateView}>
@@ -995,33 +1026,54 @@ const WorkOrderDetails = ({route, navigation}) => {
                       </Text>
                     </View>
                   )}
+
                   {workodrDetailsTags?.length > 0 && (
-                    <ScrollView
-                      // contentContainerStyle={{ flexGrow: 1 }}
-                      horizontal={false}
-                      showsVerticalScrollIndicator={false}>
-                      <View
-                        style={{
-                          flexDirection: 'row',
-                          flexWrap: 'wrap',
-                          // padding: 3,
-                        }}>
-                        {Array.isArray(workodrDetailsTags) &&
-                          workodrDetailsTags.map(it => (
-                            <TagItems
-                              key={it.id}
-                              it={it}
-                              item={it}
-                              handlerClick={handlerClick}
-                              handlerLongClick={handlerLongClick}
-                            />
-                          ))}
-                      </View>
-                    </ScrollView>
+                    <View
+                      ref={tagsViewRef}
+                      style={{
+                        width:
+                          tagsStartY <= rightEndY - 1
+                            ? WINDOWWIDTH - (32 / 100) * WINDOWWIDTH
+                            : WINDOWWIDTH,
+                      }}>
+                      <ScrollView
+                        horizontal={false}
+                        showsVerticalScrollIndicator={false}>
+                        <View
+                          style={{
+                            flexDirection: 'row',
+                            flexWrap: 'wrap',
+                            marginRight: 9,
+                            // padding: 3,
+                            // width: (70/100 * WINDOWWIDTH),
+                          }}>
+                          {Array.isArray(workodrDetailsTags) &&
+                            workodrDetailsTags.map(it => (
+                              <TagItems
+                                key={it.id}
+                                it={it}
+                                item={it}
+                                handlerClick={handlerClick}
+                                handlerLongClick={handlerLongClick}
+                              />
+                            ))}
+                        </View>
+                      </ScrollView>
+                    </View>
                   )}
 
                   {WoData?.WorkOrderDetails?.reason?.length > 0 && (
-                    <View style={WoDetailsStyles.descriptionView}>
+                    <View
+                      ref={reasonViewRef}
+                      style={[
+                        WoDetailsStyles.descriptionView,
+                        {
+                          width:
+                            reasonStartY <= rightEndY - 1
+                              ? WINDOWWIDTH - (35 / 100) * WINDOWWIDTH
+                              : WINDOWWIDTH,
+                        },
+                      ]}>
                       <Text style={WoDetailsStyles.descView(fontSize)}>
                         Reason :
                         <Text style={WoDetailsStyles.descTxt(fontSize)}>
@@ -1034,7 +1086,16 @@ const WorkOrderDetails = ({route, navigation}) => {
 
                   {WoData?.WorkOrderDetails?.description?.length > 0 && (
                     <View
-                      style={WoDetailsStyles.descriptionViewText(orientation)}>
+                      ref={descViewRef}
+                      style={[
+                        WoDetailsStyles.descriptionViewText(orientation),
+                        {
+                          width:
+                            descStartY <= rightEndY - 1
+                              ? WINDOWWIDTH - (35 / 100) * WINDOWWIDTH
+                              : WINDOWWIDTH,
+                        },
+                      ]}>
                       <Text style={WoDetailsStyles.descView(fontSize)}>
                         Description :
                         <Text style={WoDetailsStyles.descTxt(fontSize)}>
@@ -1047,7 +1108,9 @@ const WorkOrderDetails = ({route, navigation}) => {
                 </View>
                 <View
                   style={{
-                    flex: 1,
+                    flexGrow: 0,
+                    flexShrink: 0,
+                    paddingLeft: 8,
                     alignItems: 'flex-end',
                   }}>
                   {woDetails?.work_order_type && (
@@ -1086,7 +1149,9 @@ const WorkOrderDetails = ({route, navigation}) => {
                       setColorModalVisible(true);
                       setServiceId(sono);
                     }}>
-                    <View style={WoDetailsStyles.DetailsRighttagView}>
+                    <View
+                      ref={rightViewRef}
+                      style={WoDetailsStyles.DetailsRighttagView}>
                       <Text
                         style={WoDetailsStyles.DetailsRightTagTxt(fontSize)}>
                         Tag
@@ -1363,7 +1428,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                             isCameraIconNotRequiard: true,
                             route: newRoute,
                             pageName: 'equipment',
-                            from_screen : 'workorder details',
+                            from_screen: 'workorder details',
                           },
                           navigation: navigation,
                         });

@@ -216,6 +216,7 @@ const ChildrenSerisSteps = ({
   const [userId, setUserId] = React.useState('');
   const [softRelaodCheck, setSoftRelaodCheck] = React.useState(false);
   const {fontSize, iconSize} = useFontSize();
+  const [cameraLoading, setcameraLoading] = React.useState(false);
 
   EsLintIssues && iconSize;
   const noteStateTriggerEditPush = newState => {
@@ -617,7 +618,6 @@ const ChildrenSerisSteps = ({
   ) => {
     item?.attachment_list?.push(img);
     setWorkOrderAttachments(item?.attachment_list);
-
     if (
       checkStepRules({
         item: item,
@@ -644,6 +644,7 @@ const ChildrenSerisSteps = ({
     setContentState(true);
     setcameraModalVisible(false);
     setvideoModalVisible(false);
+    setcameraLoading(false);
     executeInBackground(
       item,
       img,
@@ -6031,6 +6032,8 @@ const ChildrenSerisSteps = ({
         switchCameraFun={switchCameraFun}
         cameraFlip={cameraSwitch}
         setcameraSwitch={setcameraSwitch}
+        loading={cameraLoading}
+        setloading={setcameraLoading}
       />
       <VideoModal
         handleVideoModal={() => setvideoModalVisible(false)}

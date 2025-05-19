@@ -45,6 +45,7 @@ const MediaAddModal = ({mediamodalVisible, handleCloseModal, item}) => {
   const [cameraModalVisible, setcameraModalVisible] = React.useState(false);
   const [cameraSwitch, setcameraSwitch] = React.useState(false);
   const [selectedImage, setSelectedImage] = useState([]);
+  const [cameraLoading, setcameraLoading] = React.useState(false);
 
   const switchCameraFun = () => {
     setcameraSwitch(!cameraSwitch);
@@ -107,7 +108,7 @@ const MediaAddModal = ({mediamodalVisible, handleCloseModal, item}) => {
     const options = {quality: 0.1, base64: true};
     const data = await camera.takePictureAsync(options);
     setcameraModalVisible(false);
-
+    setcameraLoading(false);
     setSelectedImage(prevList => [...prevList, data]);
   };
   const [selectedItem, setSelectedItem] = useState(null);
@@ -305,6 +306,8 @@ const MediaAddModal = ({mediamodalVisible, handleCloseModal, item}) => {
         switchCameraFun={switchCameraFun}
         cameraFlip={cameraSwitch}
         setcameraSwitch={setcameraSwitch}
+        loading={cameraLoading}
+        setloading={setcameraLoading}
       />
     </View>
   );
