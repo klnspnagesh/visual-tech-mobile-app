@@ -9,8 +9,8 @@ import {
   FlatList,
   Alert,
   ActivityIndicator,
-  findNodeHandle,
-  InteractionManager
+  InteractionManager,
+  Keyboard
 } from 'react-native';
 import React, {useEffect, useRef, useState} from 'react';
 import EquipmentInfoStyles from './info/EquipmentInfoStyles';
@@ -29,7 +29,6 @@ import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import {equipAdditionalFieldFun} from '../../services/EquipmentServices';
 import EquipmentUiStyles from './EquipmentUiStyles';
 import Icon from 'react-native-vector-icons/Ionicons';
-import {Dropdown} from 'react-native-element-dropdown';
 import {
   FlexProps,
   FontsFamily,
@@ -53,7 +52,7 @@ import Strings from '../../utils/Strings';
 import CreateWoUiStyles from '../workorder/workorder/createWo/CreateWoUiStyles';
 
 import {WorkOrderUseContext} from '../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
-import BrowseDropdown from '../../utils/BrowseDropdown';
+import BrowseDropdown from '../../utils/BrowseDropdownTemp';
 import RNFS from 'react-native-fs';
 import {
   GoogleGenerativeAI,
@@ -88,6 +87,7 @@ const EquipementUI = ({
   const dropdownRefs = {
   equipmentType: useRef(null),
   manufacturer: useRef(null),
+  status: useRef(null),
   additionalField: useRef(new Map()),
 };
 
@@ -354,8 +354,6 @@ const scrollToTargetForAddlitonalDropdown = (viewRef) => {
   const getEquipTypeandManufacture = React.useCallback(async () => {
     setEquipTypeArr(equipement_type);
     setManfArr(manufacture_type);
-    setFilteredManufacturers(manufacture_type);
-    setFilteredEquipTypes(equipement_type);
 
     if (data?.equipObj) {
       setGetData(data?.equipObj);
@@ -582,7 +580,7 @@ const scrollToTargetForAddlitonalDropdown = (viewRef) => {
         ) : (
           <View style={{width: '65%'}}>
             <TouchableOpacity
-              onPress={() => showDatePicker(index, item.field_id, item)}
+              onPress={() => {showDatePicker(index, item.field_id, item); Keyboard.dismiss()}}
               style={styles.addInputdateStyle(
                 emptyRequiredFields,
                 item?.field_id,
@@ -620,20 +618,6 @@ const scrollToTargetForAddlitonalDropdown = (viewRef) => {
     );
   };
 
-  const renderStatusitem = (item, index, isSelected) => {
-    return (
-      <View key={index} style={EquipmentInfoStyles.dropdownItem(orientation)}>
-        <Text
-          style={
-            isSelected
-              ? EquipmentInfoStyles.selectedItemText
-              : EquipmentInfoStyles.itemText
-          }>
-          {item.status}
-        </Text>
-      </View>
-    );
-  };
 
   const convertToDateFormat = date => {
     if (!date) return '';
@@ -927,7 +911,7 @@ Return the extracted data as a JSON object with this exact structure:
                 dropdownNameLabel={"equipment_type_name"}
                 isHighlight={highlightedFields.includes(equipementUI_keys.Equipment_Type)}
                 isRequired={true}
-                value={equipType["equipment_type_name"]}
+                value={equipType?.["equipment_type_name"]}
                 placeholder={equipementUI_keys.EquipType_Placeholder}
                 onDropDownActive={handleBgColorForDropDown}
                 activeDropdownId={activeDropdownId}
@@ -1013,7 +997,7 @@ Return the extracted data as a JSON object with this exact structure:
                 dropdownNameLabel={"manufacturer_name"}
                 isHighlight={highlightedFields.includes(equipementUI_keys.Equipment_Manufacturer)}
                 isRequired={true}
-                value={manufactureID["manufacturer_name"]}
+                value={manufactureID?.["manufacturer_name"]}
                 placeholder={equipementUI_keys.Manufacturer_Placeholder}
                 activeDropdownId={activeDropdownId}
                 setActiveDropdownId={setActiveDropdownId}
@@ -1228,6 +1212,7 @@ Return the extracted data as a JSON object with this exact structure:
                   <TouchableOpacity
                     onPress={() => {
                       handleDatePickerModal();
+                      Keyboard.dismiss();
                     }}
                     style={EquipmentUiStyles.custnameInputView(
                       highlightedFields,
@@ -1284,6 +1269,7 @@ Return the extracted data as a JSON object with this exact structure:
                   <TouchableOpacity
                     onPress={() => {
                       handleDatePickerModalWarranty();
+                      Keyboard.dismiss()
                     }}
                     style={EquipmentUiStyles.custnameInputView(
                       highlightedFields,
@@ -1325,46 +1311,35 @@ Return the extracted data as a JSON object with this exact structure:
                 </View>
               </View>
 
-              <View>
-                <View style={EquipmentUiStyles.EquipView(orientation)}>
-                  <View>
-                    <Text style={EquipmentUiStyles.headingText(fontSize)}>
-                      Status:
-                      <Text style={EquipmentUiStyles.requiredStyles(fontSize)}>
-                        {' '}
-                        *
-                      </Text>
-                    </Text>
-                  </View>
-                  <TouchableOpacity>
-                    <Dropdown
-                      style={styles.dropdown(
-                        highlightedFields,
-                        equipementUI_keys.Equipment_Status,
-                      )}
-                      containerStyle={{height: 'auto'}}
-                      placeholderStyle={styles.placeholderStyle(fontSize)}
-                      selectedTextStyle={styles.selectedTextStyle(fontSize)}
-                      iconStyle={styles.iconStyle}
-                      data={statusArray}
-                      maxHeight={180}
-                      labelField={'status'}
-                      valueField={'status'}
-                      value={selectedStatus}
-                      placeholder={'status'}
-                      placeholderTextColor={Colors.black}
-                      onChange={item => {
-                        const higlitField = highlightedFields.filter(
-                          it => it !== equipementUI_keys.Equipment_Status,
-                        );
-                        setHighlightedFields(higlitField);
-                        setselectedStatus(item);
-                      }}
-                      renderItem={renderStatusitem}
-                    />
-                  </TouchableOpacity>
-                </View>
-              </View>
+{/* STATUS */}
+   <CustomSearchDropdown
+                isLabelRequired={true}
+                ref={dropdownRefs.status}
+                data={statusArray}
+                dropDownLabel={equipementUI_keys.Equipment_Status}
+                dropdownIdLabel={"statusId"}
+                dropdownNameLabel={"status"}
+                isHighlight={highlightedFields.includes(equipementUI_keys.Equipment_Status)}
+                isRequired={true}
+                value={selectedStatus?.["status"]}
+                placeholder={"status"}
+                activeDropdownId={activeDropdownId}
+                setActiveDropdownId={setActiveDropdownId}
+                onDropDownActive={(bool) => {
+                  handleBgColorForDropDown(bool)
+                  if (bool) {
+                    scrollToTarget(dropdownRefs.status)
+                  } else {
+                    scrollToOriginal()
+                  }
+                }}
+                onItemSelect={(item) => {
+                  const higlitField = highlightedFields.filter(value => value !== equipementUI_keys.Equipment_Status);
+                  setHighlightedFields(higlitField);
+                  setselectedStatus(item)
+                }}
+              />  
+             
             </View>
           )}
 

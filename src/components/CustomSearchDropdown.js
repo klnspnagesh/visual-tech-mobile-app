@@ -1,5 +1,5 @@
-import React, { useState, useRef, forwardRef } from 'react';
-import { View, Text, FlatList, TextInput, StyleSheet, TouchableOpacity, Pressable, useWindowDimensions } from 'react-native';
+import React, { useState, useRef, forwardRef, useEffect } from 'react';
+import { View, Text, FlatList, TextInput, StyleSheet, Keyboard, TouchableOpacity, Pressable, useWindowDimensions } from 'react-native';
 import Colors from '../utils/Colors';
 import { FontsFamily, FontsValues, increaseFontSize, IconSizes } from '../utils/Values';
 import { useFontSize } from './FontSizeContext';
@@ -21,10 +21,15 @@ const CustomSearchDropdown = forwardRef(({ data, dropDownLabel, isRequired, plac
   const textInputRef = useRef(null);
   const { height } = useWindowDimensions();
   const handleDropdown = activeDropdownId === dropDownLabel;
-  const [textInput, setTextInput] = useState(value);
+  const [textInput, setTextInput] = useState("");
   const [filteredData, setFilteredData] = useState(data);
   const [allowKeyboard, setAllowKeyboard] = useState(false);
   const [componentHeight, setComponentHeight] = useState(0);
+
+  useEffect(()=>{
+      setTextInput(value);
+      setFilteredData(data)
+  },[value])
 
   const onLayout = (event) => {
     const { height } = event.nativeEvent.layout;
@@ -62,6 +67,7 @@ const CustomSearchDropdown = forwardRef(({ data, dropDownLabel, isRequired, plac
       onDropDownActive(dropDownLabel)
     }
     if (!allowKeyboard) {
+      Keyboard.dismiss()
       setAllowKeyboard(true);
     }
   }
