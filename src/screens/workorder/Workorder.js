@@ -5,9 +5,12 @@ import Header from '../../components/molecules/Header';
 import WorkorderList from '../workorder/workorder/WorkorderList';
 import Search from './search/Search';
 import {
+  getMediaOriginalImg,
+  getRefAllMedia,
   getCustOriginalEquip,
   getUpdatedWorkOrdersData,
   initialworkorderListAsync,
+  originalWoDownLoadAttachments,
   workorderListAsync,
 } from '../../services/AuthService';
 
@@ -226,6 +229,7 @@ const Workorder = ({navigation, route}) => {
       formattedLoginDate,
       Strings.FORMATTEDLOGINDATE,
     );
+
     if (resList?.data) {
       const uniqueCustomerData = resList?.data.filter((item, index, self) =>
         self.findIndex(obj => obj.Customer?.id === item.Customer?.id) === index
@@ -233,6 +237,7 @@ const Workorder = ({navigation, route}) => {
       for (const customerItem of uniqueCustomerData) {
         const custData = await getCustOriginalEquip([customerItem]); 
         await insertOrReplaceBulkObjects(custData);
+        await fetchMediaapi([customerItem]);
       }
     }
     
@@ -278,6 +283,44 @@ const Workorder = ({navigation, route}) => {
     const {fetchFlag, workOrderData} = getFlagForSocketRender();
     setSocketUpdate(fetchFlag, workOrderData);
   }, [getFlagForSocketRender]);
+
+
+  const fetchMediaapi = async res => {
+    const Id = res[0].Customer.id;
+    try {
+      const Woattachments = await getRefAllMedia(Id);
+      if (!Woattachments?.attachments) {
+        console.warn('No attachments found for work order:', Id);
+        return;
+      }
+
+      const updatedAttachments = await Promise.all(
+        Woattachments.attachments.map(async attachment => {
+          const originalImagesOfWo = await getMediaOriginalImg(
+            attachment?.attachment_id,
+          );
+
+          if (!originalImagesOfWo?.data) {
+            console.warn(
+              'Missing data in originalImagesOfWo:',
+              originalImagesOfWo,
+            );
+            return attachment;
+          }
+
+          return {
+            ...attachment,
+            content: originalImagesOfWo.data.content || attachment.content,
+            filename: originalImagesOfWo.data.filename || attachment.file_name,
+          };
+        }),
+      );
+
+      await originalWoDownLoadAttachments(updatedAttachments);
+    } catch (bgError) {
+      console.error('Error in fetchMediaapi:', bgError);
+    }
+  };
 
   const setSocketUpdate = React.useCallback(
     async (fetchFlag, workOrderData) => {

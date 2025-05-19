@@ -108,6 +108,7 @@ function fetchDetailsPageNotes(workorder) {
   });
 }
 
+// 'SELECT * FROM tag WHERE reference_type = 100 AND reference_id=? AND sponsor_id=?',
 async function fetchTagDetails(workorderId) {
   try {
     const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
@@ -115,7 +116,7 @@ async function fetchTagDetails(workorderId) {
       db.transaction(
         tx => {
           tx.executeSql(
-            'SELECT * FROM tag WHERE reference_type = 100 AND reference_id=? AND sponsor_id=?',
+            'SELECT * FROM tag WHERE work_order_id=? AND sponsor_id=?',
             [workorderId, loggedInSponsor],
             async (_, res) => {
               const tags = [];

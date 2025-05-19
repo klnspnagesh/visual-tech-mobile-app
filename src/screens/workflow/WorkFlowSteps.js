@@ -349,7 +349,6 @@ const WorkFlowSteps = ({
         }
       }
       const result = areAllCompeted(it);
-      updateSoftCheck(result);
 
       if (res.success) {
         return true;
@@ -1132,7 +1131,6 @@ const WorkFlowSteps = ({
       }
     }
     const result = areAllCompeted(it);
-    updateSoftCheck(result);
     setContentState(true);
     setWorkOrderAttachments(item?.attachment_list);
     setSelectedDocPickerModalVisible(false);
@@ -1200,7 +1198,6 @@ const WorkFlowSteps = ({
       }
     }
     const result = areAllCompeted(it);
-    updateSoftCheck(result);
     item.resallowAttachment = true;
     setContentState(true);
     setcameraModalVisible(false);
@@ -1473,12 +1470,10 @@ const WorkFlowSteps = ({
       await updateStepComplete(item?.workorder_step_id, !stepComplete, uuidNo);
       item.step_complete = stepComplete;
 
-      setSoftRelaodCheck(prev => !prev); // Consider conditionally triggering if needed
+      setSoftRelaodCheck(prev => !prev);
 
-      // ✅ Trigger soft check only if needed
-      const trimmedContent = inputitem?.content_note?.trim() ?? '';
-      const result = areAllCompeted(it); // Optionally throttle this call
-      updateSoftCheck(result);
+        const trimmedContent = inputitem?.content_note?.trim() ?? '';
+        const result = areAllCompeted(it); // Optionally throttle this call
     } catch (error) {}
   };
 
@@ -1547,57 +1542,51 @@ const WorkFlowSteps = ({
       item.step_complete = 0;
     }
     const result = areAllCompeted(it);
-    updateSoftCheck(result);
     setlocaldbnotes(afterDeleteNote);
     setIsNoteDeleteState(true);
     // forwardworkflowfun(it);
   };
 
-  const deleteAttachment = useCallback(
-    attachId => {
-      const currentIndex = workOrderAttachments.findIndex(
-        item =>
-          item?.attachment_id?.toString() === attachId.toString() ||
-          item?.id?.toString() === attachId.toString(),
-      );
-
-      const afterDeleteNote = workOrderAttachments.filter(item =>
-        item?.attachment_id
-          ? item.attachment_id.toString() !== attachId.toString()
-          : item?.id?.toString() !== attachId.toString(),
-      );
-
-      const updatedNotes =
-        item?.attachment_list.filter(item =>
-          item?.attachment_id
-            ? item.attachment_id.toString() !== attachId.toString()
-            : item?.id?.toString() !== attachId.toString(),
-        ) || [];
-
-      item.attachment_list = [...updatedNotes];
-
-      if (item?.image_required === 1 && item.attachment_list?.length === 0) {
-        updateStepComplete(item?.workorder_step_id, true);
-        item.step_complete = 0;
-      }
-      if (item?.attachment_list?.length === 0) {
-        setShowWoListModal(false);
-        setActiveAttachment(null);
-      } else {
-        const nextIndex =
-          currentIndex >= afterDeleteNote.length
-            ? currentIndex - 1
-            : currentIndex;
-
-        setActiveAttachment(nextIndex);
-      }
-      const result = areAllCompeted(it);
-      // updateSoftCheck(result);
-      setWorkOrderAttachments([...afterDeleteNote]);
-      // forwardworkflowfun(it);
-    },
-    [workOrderAttachments],
-  );
+  const deleteAttachment = useCallback((attachId) => {
+    const currentIndex = workOrderAttachments.findIndex(item =>
+      item?.attachment_id?.toString() === attachId.toString() ||
+      item?.id?.toString() === attachId.toString()
+    );
+  
+    const afterDeleteNote = workOrderAttachments.filter(item =>
+      item?.attachment_id
+        ? item.attachment_id.toString() !== attachId.toString()
+        : item?.id?.toString() !== attachId.toString(),
+    );
+  
+    const updatedNotes =
+     item?.attachment_list.filter(item =>
+      item?.attachment_id
+        ? item.attachment_id.toString() !== attachId.toString()
+        : item?.id?.toString() !== attachId.toString(),
+    ) || [];
+  
+    item.attachment_list = [...updatedNotes];
+  
+    if (item?.image_required === 1 && item.attachment_list?.length === 0) {
+      updateStepComplete(item?.workorder_step_id, true);
+      item.step_complete = 0;
+    }
+    if (item?.attachment_list?.length === 0) {
+      setShowWoListModal(false);
+      setActiveAttachment(null); 
+    } else {
+      const nextIndex = currentIndex >= afterDeleteNote.length
+        ? currentIndex - 1
+        : currentIndex;
+  
+      setActiveAttachment(nextIndex); 
+    }
+    const result = areAllCompeted(it);
+    setWorkOrderAttachments([...afterDeleteNote]);
+    // forwardworkflowfun(it);
+  }, [workOrderAttachments]);
+  
 
   const showWoListFun = flag => {
     flag ? setShowWoListModal(true) : setShowWoListModal(false);
@@ -1653,7 +1642,6 @@ const WorkFlowSteps = ({
       }
     }
     const result = areAllCompeted(it);
-    updateSoftCheck(result);
   };
 
   const addNoteForStepSoftReload = async res => {
@@ -1692,7 +1680,6 @@ const WorkFlowSteps = ({
       }
     }
     const result = areAllCompeted(it);
-    updateSoftCheck(result);
   };
 
   React.useEffect(() => {
@@ -2379,7 +2366,6 @@ const WorkFlowSteps = ({
             workflow_id: workFlowId,
             item: selectedstep,
             areAllCompeted,
-            updateSoftCheck,
           },
         });
       } catch (error) {
@@ -2478,7 +2464,6 @@ const WorkFlowSteps = ({
   //         workflow_id: workFlowId,
   //         item: item,
   //         areAllCompeted,
-  //         updateSoftCheck,
   //       },
   //     });
   //     // Open the updated PDF with the "Open with" dialog

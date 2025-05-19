@@ -37,7 +37,6 @@ const PdfComView = ({route, navigation}) => {
     workflow_id,
     item: selectedStep,
     areAllCompeted,
-    updateSoftCheck,
   } = route.params;
   const uuid_id = useUuid();
   const isConnected = useIsConnected();
@@ -892,7 +891,6 @@ const PdfComView = ({route, navigation}) => {
 
         if (!hasTriggered && (contentNote === '' || contentNote !== '')) {
           const result = areAllCompeted(it);
-          updateSoftCheck(result);
           hasTriggered = true;
         }
       });

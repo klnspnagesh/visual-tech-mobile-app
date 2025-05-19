@@ -38,9 +38,10 @@ const PasswordResetModal = ({visible, closeModal, navigation, TechEmail}) => {
         <View style={styles.modalContainer}>
           <Text style={styles.title}>Password Reset</Text>
           <Text style={styles.message}>
-            An email has been sent to {TechEmail}. If this is a valid email, you
-            should receive instructions on how to reset your password. Check
-            your Spam or Junk folder if you do not find it in your inbox.
+            An email has been sent to the account associated with your request.
+            If the account is valid, you should receive instructions to reset
+            your password. Please check your Spam or Junk folder if it doesn't
+            appear in your inbox.
           </Text>
           <TouchableOpacity style={styles.button} onPress={handleLogout}>
             <Text style={styles.buttonText}>Return to Login Screen</Text>
