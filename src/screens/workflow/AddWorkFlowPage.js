@@ -1117,6 +1117,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                   ),
                   marginBottom: 5,
                   paddingHorizontal: 10,
+                  paddingTop: 10,
                   justifyContent: 'center',
                 }}
                 multiline={true}

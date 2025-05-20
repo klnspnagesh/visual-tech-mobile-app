@@ -2332,6 +2332,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                         {item.control_type !== 'date' ? (
                                           <TextInput
                                             multiline={true}
+                                            blurOnSubmit={true}
                                             maxLength={50}
                                             style={[
                                               CreateWoUiStyles.custEquipNbrInput(
@@ -2346,6 +2347,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                             keyboardType={getKeyboardType(
                                               item.control_type,
                                             )}
+                                            returnKeyType="done"
                                             value={item.value}
                                             onChangeText={text =>
                                               handleChangeText(text, item)

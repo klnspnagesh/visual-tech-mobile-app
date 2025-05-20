@@ -549,7 +549,7 @@
 					"-ObjC",
 					"-lc++",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.vtmapp;
+				PRODUCT_BUNDLE_IDENTIFIER = com.vtmapp1;
 				PRODUCT_NAME = VTMAPP;
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SWIFT_OBJC_BRIDGING_HEADER = "VTMAPP-Bridging-Header.h";
@@ -585,7 +585,7 @@
 					"-ObjC",
 					"-lc++",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.vtmapp;
+				PRODUCT_BUNDLE_IDENTIFIER = com.vtmapp1;
 				PRODUCT_NAME = VTMAPP;
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SWIFT_OBJC_BRIDGING_HEADER = "VTMAPP-Bridging-Header.h";

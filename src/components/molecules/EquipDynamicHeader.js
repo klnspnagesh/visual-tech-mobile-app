@@ -72,19 +72,10 @@ const EquipDynamicHeader = ({
   const [attachpickerRoute, setattachpickerRoute] = React.useState({
     params: {sono: route?.params?.sono, eqptId: route?.params?.equipmentId},
   });
-  const [isInSelection, setIsInSelection] = React.useState(false);
   const [prevStatus, setPrevStatus] = React.useState(
     route?.jobStatus ? route?.jobStatus : route?.params?.status,
   );
   const [action, setAction] = React.useState(false ? action : true);
-  const [detailsHeaderModalVisable, setDetailsHeaderModalVisable] =
-    React.useState(false);
-  const [workFlowsHeaderModalVisable, setWorkFlowsHeaderModalVisable] =
-    React.useState(false);
-  const [libraryHeaderModalVisable, setLibraryHeaderModalVisable] =
-    React.useState(false);
-  const [filterHeaderModalVisable, setFilterHeaderModalVisable] =
-    React.useState(false);
   const [custNameFromdb, setcustNameFromdb] = React.useState('');
   const [selectedDocPickerModalVisible, setSelectedDocPickerModalVisible] =
     React.useState(false);
@@ -402,8 +393,8 @@ const EquipDynamicHeader = ({
         };
 
         await PostAttachmentMedia(reqBody, DocumentPickerTabs.IMAGE);
-        setcameraModalVisible(false);
-        setSelectedDocPickerModalVisible(false);
+        // setcameraModalVisible(false);
+        // setSelectedDocPickerModalVisible(false);
       } catch (error) {}
     }
   };
@@ -500,12 +491,15 @@ const EquipDynamicHeader = ({
                 <Text style={styles.titleColor(fontSize)} numberOfLines={1}>
                   {route?.params?.equipmentName
                     ? route?.params?.equipmentName
-                    : 'Equipment'}{' '}
+                    : 'Equipment'}
                 </Text>
               </View>
-
               <View style={{marginTop: 1}}>
-                <View>
+                {console.log(
+                  route?.params?.equipObj?.unit_reference,
+                  'adfwipwoeiweopi',
+                )}
+                {/* <View>
                   {route?.params?.equipObj?.unit_reference && (
                     <Text
                       numberOfLines={1}
@@ -513,10 +507,10 @@ const EquipDynamicHeader = ({
                         fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
                         fontWeight: 'bold',
                       }}>
-                      ({route?.params?.equipObj?.unit_reference})
+                      {route?.params?.equipObj?.unit_reference}
                     </Text>
                   )}
-                </View>
+                </View> */}
               </View>
             </View>
           </View>
@@ -610,13 +604,6 @@ const EquipDynamicHeader = ({
 
         <View style={[styles.bottomLine]} />
       </View>
-      <WorkFlowHeaderModal
-        handleWorkFlowHeaderModal={() => setWorkFlowsHeaderModalVisable(false)}
-        handleWorkflowHeaderCloseModal={workFlowsHeaderModalVisable}
-        navigation={navigation}
-        route={route}
-      />
-
       {videoModalVisible && (
         <VideoModal
           handleVideoModal={() => {
@@ -631,33 +618,6 @@ const EquipDynamicHeader = ({
           cameraFlip={videoSwitch}
         />
       )}
-      <DetailHeaderModal
-        handleWorkFlowHeaderModal={() => setDetailsHeaderModalVisable(false)}
-        handleWorkflowHeaderCloseModal={detailsHeaderModalVisable}
-        navigation={navigation}
-        route={route}
-        isFocused={isFocused}
-        reference_type={notesTagsTypes.equipment}
-      />
-      <WorkFlowFilterModal
-        modalVisible={filterHeaderModalVisable}
-        handleModal={() => setFilterHeaderModalVisable(false)}
-        navigation={navigation}
-      />
-      <LibraryFilterModal
-        ModalVisible={() => setLibraryHeaderModalVisable(false)}
-        handleModal={libraryHeaderModalVisable}
-        navigation={navigation}
-      />
-      <SoStatusModal
-        props={() => setIsInSelection(false)}
-        props3={isInSelection}
-        status={route?.jobStatus}
-        navigation={navigation}
-        sono={route?.sono}
-        handleNewStatusPush={handleNewStatusPush}
-      />
-
       <AttachPickerModal
         handleAttachPickerModal={() => setSelectedDocPickerModalVisible(false)}
         handleAttachPickerCloseModal={selectedDocPickerModalVisible}
@@ -717,9 +677,6 @@ const styles = StyleSheet.create({
     width: '5%',
     justifyContent: 'center',
     alignItems: 'center',
-    // backgroundColor: 'violet',
-    // alignSelf: 'flex-end',
-    // justifyContent: 'flex-end',
   },
   eqinfoDetailsText: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,

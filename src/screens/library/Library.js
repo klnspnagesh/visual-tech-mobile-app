@@ -175,10 +175,12 @@ const Library = ({route, navigation}) => {
           const newNotes = firstEntry?.objects[0];
 
           // Fetch the attachment details
-          const attachSocket = await getWorkOrderAttachments(
-            newNotes?.work_order_id,
-          );
-          setGalleryAttachments(attachSocket);
+          if (newNotes?.work_order_id === route?.params?.sono) {
+            const attachSocket = await getWorkOrderAttachments(
+              newNotes?.work_order_id,
+            );
+            setGalleryAttachments(attachSocket);
+          }
         }
       }
     },
@@ -343,7 +345,7 @@ const Library = ({route, navigation}) => {
                                 },
                               ]}
                             />
-                          ) : data.file_type.startsWith('audio/') ? (
+                          ) : data?.file_type?.startsWith('audio/') ? (
                             <Image
                               key={data.id}
                               source={require('../../assets/Images/audio.png')}

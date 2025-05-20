@@ -741,6 +741,8 @@ const CreateContactModal = ({
                           onChangeText={handlePhNum}
                           value={formattedNumber}
                           keyboardType="numeric"
+                          returnKeyType="done"
+                          blurOnSubmit={true}
                         />
                       </View>
                     </View>

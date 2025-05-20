@@ -4745,6 +4745,7 @@ const WorkFlowSteps = ({
                           maxLength={50}
                           numberOfLines={1}
                           textAlign="left"
+                          returnKeyType="done"
                         />
                       </View>
                       <View
@@ -4775,6 +4776,7 @@ const WorkFlowSteps = ({
                           maxLength={50}
                           numberOfLines={1}
                           textAlign="left"
+                          returnKeyType="done"
                         />
                       </View>
                     </View>
@@ -4830,6 +4832,7 @@ const WorkFlowSteps = ({
                             : 'Enter value'
                         }
                         placeholderTextColor="#CCCCCC"
+                        returnKeyType="done"
                         onBlur={() => {
                           const isPhoneInput =
                             item?.numeric_unit === 'Phone number input';
@@ -7136,6 +7139,8 @@ const WorkFlowSteps = ({
           // removeLocalDateAndTimeKey('selectedStartDate');
           setStartDateModalIsVisible(false);
         }}
+        onReset={() => selectedStartDateFun(new Date())} // Your reset function
+        clearTextIOS="Reset" // Optionally customize the button text
       />
       <DateTimePickerModal
         isVisible={endDateModalIsVisible}
@@ -7162,6 +7167,8 @@ const WorkFlowSteps = ({
           // removeLocalDateAndTimeKey('selectedEndDate');
           setEndDateModalIsVisible(false);
         }}
+        onReset={() => selectedEndDateFun(new Date())} // Your reset function
+        clearTextIOS="Reset" // Optionally customize the button text
       />
 
       <DateTimePickerModal

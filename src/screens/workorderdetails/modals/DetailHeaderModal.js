@@ -253,7 +253,6 @@ const DetailHeaderModal = ({
       fileType: type === DocumentPickerTabs.IMAGE ? mimeType : 'video/mp4',
       fileName: fileName,
     };
-
     const inpObj = {
       file_type: imageObj.fileType,
       filename:
@@ -319,8 +318,8 @@ const DetailHeaderModal = ({
           reqBody,
           DocumentPickerTabs.IMAGE,
         );
-        setcameraModalVisible(false);
-        setSelectedDocPickerModalVisible(false);
+        // setcameraModalVisible(false);
+        // setSelectedDocPickerModalVisible(false);
       } catch (error) {}
     }
   };

@@ -394,7 +394,9 @@ const CustomerEditScreen = ({route, navigation}) => {
 
         <View style={CreateWoUiStyles.savebtncust}>
           {!spinnerSave ? (
-            <TouchableOpacity onPress={onSaveEditFun} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
+            <TouchableOpacity
+              onPress={onSaveEditFun}
+              hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
               <Icon
                 name={'save'}
                 size={increaseIconSize(IconSizes.SEMILARGE, iconSize)}
@@ -492,6 +494,7 @@ const CustomerEditScreen = ({route, navigation}) => {
                               telephone: text,
                             });
                           }}
+                          returnKeyType="done"
                         />
                       </View>
                     </View>

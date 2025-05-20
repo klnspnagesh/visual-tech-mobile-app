@@ -3650,6 +3650,7 @@ const ChildrenSerisSteps = ({
                             maxLength={50}
                             numberOfLines={1}
                             textAlign="left"
+                            returnKeyType="done"
                           />
                         </View>
                         <View
@@ -3685,6 +3686,7 @@ const ChildrenSerisSteps = ({
                             maxLength={50}
                             numberOfLines={1}
                             textAlign="left"
+                            returnKeyType="done"
                           />
                         </View>
                       </View>
@@ -3760,6 +3762,7 @@ const ChildrenSerisSteps = ({
                               ? 12
                               : 50
                           }
+                          returnKeyType="done"
                         />
                         {genericFieldError.phoneNumber?.length > 0 && (
                           <Text style={{color: 'red'}}>
