@@ -1,15 +1,15 @@
 {
   "project_info": {
     "project_number": "262843327310",
-    "project_id": "visualtech-6a646",
-    "storage_bucket": "visualtech-6a646.appspot.com"
+    "project_id": "vtmapp-6a646",
+    "storage_bucket": "vtmapp-6a646.appspot.com"
   },
   "client": [
     {
       "client_info": {
         "mobilesdk_app_id": "1:262843327310:android:e3318f3228539869e5341f",
         "android_client_info": {
-          "package_name": "com.VisualTech"
+          "package_name": "com.vtmapp"
         }
       },
       "oauth_client": [

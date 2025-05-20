@@ -67,7 +67,7 @@ const EquipDynamicHeader = ({
 }) => {
   const {saveFlagForTabRender} = useTabData();
   const {fontSize, iconSize} = useFontSize();
-
+  const [cameraLoading, setcameraLoading] = React.useState(false);
   const [attachpickerRoute, setattachpickerRoute] = React.useState({
     params: {sono: route?.params?.sono, eqptId: route?.params?.equipmentId},
   });
@@ -247,7 +247,8 @@ const EquipDynamicHeader = ({
       return;
     }
     const nestedParams = route?.params?.route || route?.params || route || {};
-    const custItem = route?.params?.custItem || route?.params?.custNo || route?.custNo;
+    const custItem =
+      route?.params?.custItem || route?.params?.custNo || route?.custNo;
 
     switch (pageName) {
       case 'workorder':
@@ -268,7 +269,7 @@ const EquipDynamicHeader = ({
           route?.params?.screen === 'Work Orders' && saveFlagForTabRender(true);
         }
         break;
-  
+
       case 'workflows':
         SubNavigation({
           to: TOP_TABS_NAVIGATION,
@@ -279,14 +280,15 @@ const EquipDynamicHeader = ({
           navigation,
         });
         break;
-  
+
       case 'Customer':
         navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
           screen: Strings.TITLECUSTEQUIPMENTS,
           custItem: params?.custNo || params?.custItem,
           wonum: params?.route?.wonum || nestedParams?.sono,
           status: params?.route?.status || nestedParams?.jobStatus,
-          interfacenumber: params?.route?.interfacenumber || nestedParams?.interfacenumber,
+          interfacenumber:
+            params?.route?.interfacenumber || nestedParams?.interfacenumber,
           custName: params?.route?.custName || nestedParams?.customerName,
           pageName: 'Customer',
           from_screen: route?.params?.from_screen,
@@ -311,12 +313,12 @@ const EquipDynamicHeader = ({
           navigation: navigation,
         });
         break;
-  
+
       default:
         navigation.goBack();
     }
   };
-  
+
   const handleAttachModal = () => {
     setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
   };
@@ -369,7 +371,7 @@ const EquipDynamicHeader = ({
       setcameraModalVisible(false);
       setvideoModalVisible(false);
       EventRegister.emit('EventListener for Equipment Library add', inpObj);
-
+      setcameraLoading(false);
       const res = await PostAttachMediaAsync(inpObj);
 
       if (res.success) {
@@ -515,7 +517,8 @@ const EquipDynamicHeader = ({
           </View>
           <View style={styles.cameraIcon}>
             <View>
-              {(route?.pageName === 'equipmentList' || route?.pageName === 'equipment') ? (
+              {route?.pageName === 'equipmentList' ||
+              route?.pageName === 'equipment' ? (
                 <View style={styles.Addbutton}>
                   <TouchableOpacity
                     onPress={() => {
@@ -529,8 +532,11 @@ const EquipDynamicHeader = ({
                           custNo: route?.custNo,
                           customerName: route?.customerName,
                           interfacenumber:
-                            route?.route?.params?.interfacenumber || route?.interfacenumber,
-                          customerDesc: route?.route?.params?.customerDesc || route?.customerDesc,
+                            route?.route?.params?.interfacenumber ||
+                            route?.interfacenumber,
+                          customerDesc:
+                            route?.route?.params?.customerDesc ||
+                            route?.customerDesc,
                           work_order_workflow_id:
                             route?.route?.params?.work_order_workflow_id || 0,
                           workorder_step_id: 0,
@@ -652,6 +658,8 @@ const EquipDynamicHeader = ({
         switchCameraFun={switchCameraFun}
         cameraFlip={cameraSwitch}
         setcameraSwitch={setcameraSwitch}
+        loading={cameraLoading}
+        setloading={setcameraLoading}
       />
       <VideoModal
         handleVideoModal={() => setvideoModalVisible(false)}

@@ -68,6 +68,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
   const [detailsHeaderModalVisable, setDetailsHeaderModalVisable] =
     React.useState(false);
   const [attachmentPicker, setAttachmentPicker] = React.useState(false);
+  const [cameraLoading, setcameraLoading] = React.useState(false);
   const isFocused = useIsFocused();
   const [cameraModalVisible, setcameraModalVisible] = React.useState(false);
   const [videoModalVisible, setvideoModalVisible] = React.useState(false);
@@ -203,6 +204,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
     try {
       setcameraModalVisible(false);
       setvideoModalVisible(false);
+      setcameraLoading(false);
       EventRegister.emit('EventListener for Customer Library add', inpObj);
 
       await PostAttachMediaAsync(inpObj);
@@ -515,6 +517,8 @@ const CustDynamicHeader = ({route, navigation, title}) => {
           switchCameraFun={switchCameraFun}
           cameraFlip={cameraSwitch}
           setcameraSwitch={setcameraSwitch}
+          loading={cameraLoading}
+          setloading={setcameraLoading}
         />
         <VideoModal
           handleVideoModal={() => setvideoModalVisible(false)}

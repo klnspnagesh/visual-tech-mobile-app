@@ -162,7 +162,7 @@ const WorkFlowSteps = ({
   const [showYesModal, setShowYesModal] = useState(false);
   const [removeautomationWfModal, setremoveautomationWfModal] = useState(false);
   const [wfAddYesNoLoading, setwfAddYesNoLoading] = useState(false);
-
+  const [cameraLoading, setcameraLoading] = React.useState(false);
   const {setworkflows, workflows} = useTabData();
   const [selectedSepTime, setSelectedSepTime] = React.useState(new Date());
   const [selectedStartTime, setSelectedStartTime] = React.useState(new Date());
@@ -1202,6 +1202,7 @@ const WorkFlowSteps = ({
     setContentState(true);
     setcameraModalVisible(false);
     setvideoModalVisible(false);
+    setcameraLoading(false);
     executeInBackground(
       item,
       img,
@@ -7047,6 +7048,8 @@ const WorkFlowSteps = ({
         switchCameraFun={switchCameraFun}
         cameraFlip={cameraSwitch}
         setcameraSwitch={setcameraSwitch}
+        loading={cameraLoading}
+        setloading={setcameraLoading}
       />
       <VideoModal
         handleVideoModal={() => setvideoModalVisible(false)}
