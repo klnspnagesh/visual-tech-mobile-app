@@ -129,6 +129,7 @@ export const getCusttagDetails = async customer_id => {
 export default inserttaglistFn;
 
 export const createandUpdateTagFn = async (tagItem, uuid) => {
+  const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
   return new Promise((resolve, reject) => {
     try {
       // Begin a transaction
@@ -143,7 +144,7 @@ export const createandUpdateTagFn = async (tagItem, uuid) => {
               tx.executeSql(
                 'UPDATE tag SET sponsor_id = ?, work_order_id = ?, tag_data = ?, created_by = ?, modified_by = ?, created_date = ?, modified_date = ?, color = ?, reference_type = ?, reference_id = ?, edit_allowed = ?, uuid_id = ? WHERE tag_id = ?',
                 [
-                  tagItem.sponsor_id || 0,
+                  loggedInSponsor || 0,
                   tagItem.work_order_id || 0,
                   tagItem.tag_data ? tagItem.tag_data : tagItem.name,
                   tagItem.created_by || '',
@@ -179,7 +180,7 @@ export const createandUpdateTagFn = async (tagItem, uuid) => {
                 'INSERT INTO tag (tag_id, sponsor_id, work_order_id, tag_data, created_by, modified_by, created_date, modified_date, color, reference_type, reference_id, edit_allowed, uuid_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
                 [
                   tagItem.tag_id ? tagItem.tag_id : uuid,
-                  tagItem.sponsor_id || 0,
+                  loggedInSponsor || 0,
                   tagItem.work_order_id || 0,
                   tagItem.tag_data ? tagItem.tag_data : tagItem.name,
                   tagItem.created_by || '',

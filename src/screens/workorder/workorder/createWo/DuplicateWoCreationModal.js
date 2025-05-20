@@ -33,6 +33,10 @@ import InternetConnectionCheck from '../../../../components/molecules/InternetCo
 import {
   CreateDuplicateAsyn,
   createOfflineDuplicateWorder,
+  insertAssignmentDataDuplicate,
+  insertEquipmentDataDuplicate,
+  insertWorkFlowDataDuplicate,
+  insertWorkoredrDataDuplicate,
 } from '../../../../services/CustomerService';
 
 import {getUserFromStorageAsync} from '../../../../services/LocalStorage';
@@ -102,6 +106,7 @@ const DuplicateWoCreationModal = ({
 
         const res1 = await getWorkOrderWorkFlow(cID);
         const res2 = await getWorkOrderEquip(cID);
+        
 
         if (res || res1 || res2) {
           setTech(res);
@@ -144,20 +149,26 @@ const DuplicateWoCreationModal = ({
         equipments: eqId,
         uuid: uuidNo,
       };
-      const network = await InternetConnectionCheck();
 
+      console.log(data,"handleConformDuplicateD")
+
+      const network = await InternetConnectionCheck();
+      console.log('handleConform999t', data);
       if (network) {
         const responseData = await CreateDuplicateAsyn(data);
+        console.log(responseData, 'responseData999tCreateDuplicateAsyn');
         if (responseData?.success) {
           const newWoId =
             responseData?.data?.WorkOrderData?.data?.work_order_id;
           const newInterfaceNo =
             responseData?.data?.WorkOrderData?.data?.interface_number;
           const duplicateRes = await workorderListAsync(newWoId);
+          console.log(duplicateRes, 'duplicateRes999t');
 
           const parsedRes = duplicateRes;
 
           const respr = await insertOrReplaceBulkObjects(parsedRes.data);
+          console.log(respr, 'respr999t');
 
           const res = {
             WorkOrderDetails: await fetchDetails(user, newWoId, customerId),
@@ -173,6 +184,9 @@ const DuplicateWoCreationModal = ({
             attachment: [],
             woObject: res.WorkOrderDetails,
           };
+
+          console.log(workOrderDetails, 'workOrderDetails999t')
+
           if (respr) {
             handleDuplicateModal();
 
@@ -187,7 +201,11 @@ const DuplicateWoCreationModal = ({
         }
       } else {
         const responseData = await createOfflineDuplicateWorder(data);
-
+        const insertIntoWorkorderTable = await insertWorkoredrDataDuplicate(responseData?.data?.WorkOrderData?.data);
+        const insertIntoAssignmentTable = await insertAssignmentDataDuplicate(responseData?.data?.WorkOrderData?.data?.assignmentData);
+        const insertIntoWrokflowTable = await insertWorkFlowDataDuplicate(responseData?.data?.workflowData);
+        const insertIntoEquipmentTable = await insertEquipmentDataDuplicate(responseData?.data?.EquipmentsResponse);
+        console.log(insertIntoWrokflowTable, 'responseData999t');
         if (responseData?.success) {
           const newWoId =
             responseData?.data?.WorkOrderData?.data?.work_order_id;
@@ -208,7 +226,10 @@ const DuplicateWoCreationModal = ({
             attachment: [],
             woObject: res.WorkOrderDetails,
           };
-          handleDuplicateModal();
+
+         
+       
+            handleDuplicateModal();
 
           SubNavigation({
             to: 'CreateWorkOrderUi',

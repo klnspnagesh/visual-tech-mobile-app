@@ -55,7 +55,7 @@ import {
   increaseFontSize,
   increaseIconSize,
 } from '../../../../utils/Values';
-import {Uuid} from '../../../../services/Uuid';
+import {generateUuidV32, Uuid} from '../../../../services/Uuid';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
 import {HandleModeChange} from '../../../../utils/OrientationChange';
 
@@ -124,7 +124,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   const [browseData, setbrowseData] = useState([]);
   const [createCnctenable, setCreateCnctenable] = useState(false);
   const ContextData = WorkOrderUseContext();
-  const uuid = Uuid();
+  // const uuid = Uuid();
   const IsConnected = useIsConnected();
   const {saveFlagForTabRender} = useTabData();
 
@@ -197,6 +197,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     contact_id: 0,
   });
 
+
   const expandAllWoSectionsHandle = async () => {
     EventRegister.emit('SHOW_OPEN_WORKORDER_SECTIONS', true);
     ContextData.handleContactModal();
@@ -233,7 +234,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
 
     const CombinedScheduledDate = moment(workOrderData.scheduled, 'YYYY-MM-DD');
     const formattedscheduledDate = CombinedScheduledDate.format('YYYY-MM-DD');
-
+    const uuid = await generateUuidV32()
     const CombinedScheduledTime = moment(
       `${workOrderData.scheduled_time}`,
       'HH:mm A',
@@ -298,7 +299,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
         work_order_type:
           workOrderData?.work_order_type ||
           defaultDropDownValues.default_work_order_type,
-        browse_type: workOrderData?.browse_type,
+        browse_type: workOrderData?.browse_type || '',
       };
       const res = await createWorkOrderasync(createWorkOrderData, uuid, route);
 
@@ -571,6 +572,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     handleAddFieldDateModal();
     setgetAddFields(updatedFields);
   };
+  
 
   const getAdditionalFields = React.useCallback(async () => {
     setLoading(true);
