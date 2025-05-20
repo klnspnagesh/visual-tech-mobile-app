@@ -99,7 +99,7 @@ const CreateContactModal = ({
   const [cameraModalVisible, setcameraModalVisible] = React.useState(false);
   const [cameraSwitch, setcameraSwitch] = React.useState(false);
   const [thumbnail, setThumbnail] = React.useState(false);
-
+  const [cameraLoading, setcameraLoading] = React.useState(false);
   const {handleMediaModal, mediaStatus} = WorkOrderUseContext();
 
   const closeModalAndNavigateBack = () => {
@@ -341,7 +341,7 @@ const CreateContactModal = ({
 
         if (responseData?.success) {
           custdata.contact_id = responseData?.data?.contact_id; // Update with server-provided ID
-          custdata.name = responseData?.data?.name
+          custdata.name = responseData?.data?.name;
         } else {
           throw new Error('Failed to save contact on the server.');
         }
@@ -506,6 +506,7 @@ const CreateContactModal = ({
 
     setThumbnail(attachmentData.thumbnail);
     setcameraModalVisible(false);
+    setcameraLoading(false);
   };
 
   const takePicture = async photo => {
@@ -921,6 +922,8 @@ const CreateContactModal = ({
         switchCameraFun={switchCameraFun}
         cameraFlip={cameraSwitch}
         setcameraSwitch={setcameraSwitch}
+        loading={cameraLoading}
+        setloading={setcameraLoading}
       />
     </View>
   );
