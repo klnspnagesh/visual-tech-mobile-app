@@ -183,7 +183,7 @@ const EquipementUI = ({
   }
 
 const scrollToTarget = (ref) => {
-   if (!ref?.current || !scrollRef?.current) return;
+   if (!ref?.current || !scrollRef?.current || typeof ref?.current?.measureLayout !== 'function') return;
     InteractionManager.runAfterInteractions(() => {
       ref.current.measureLayout(
         scrollRef.current,
