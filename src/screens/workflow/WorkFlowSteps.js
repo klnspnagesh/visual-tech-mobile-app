@@ -6690,6 +6690,7 @@ const WorkFlowSteps = ({
               ) : (
                 ''
               )}
+            
               <ScrollView>
                 {renderWorkFlowAttachments()}
                 {imageViewExpanded && workOrderAttachments.length > 1 && (

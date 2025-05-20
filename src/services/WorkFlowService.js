@@ -124,7 +124,7 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
       inpObj?.isConnected,
       inpObj?.uuid_uuid,
       requestUrl,
-      JSON.stringify(newObj),
+      newObj,
       inpObj?.isConnected,
     );
 
@@ -257,7 +257,7 @@ export const UpdateWorkorderstep = async inpObj => {
       false,
       inpObj?.uuid_id, // Client-UUID
       requestUrl,
-      JSON.stringify(UpdatedObject),
+      UpdatedObject,
       0,
     );
 
@@ -1397,7 +1397,7 @@ export const workflowUpDateStep = async (
       false,
       uuid, // Client-UUID
       requestUrl,
-      JSON.stringify(updateStepobj),
+      updateStepobj,
       0,
     );
 

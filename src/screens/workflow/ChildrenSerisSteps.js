@@ -5967,7 +5967,7 @@ const ChildrenSerisSteps = ({
           </View>
         ) : ContentTypes.CREATESERIES === item.type ? (
           <View>
-            <Text>Seris</Text>
+            <Text>Series</Text>
           </View>
         ) : (
           <View>
