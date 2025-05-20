@@ -85,7 +85,7 @@ const NoteDeleteModal = ({when, onClose, ...props}) => {
                       <CustomButton
                         btnStyle={styles.saveButton}
                         text={Strings.DELETE}
-                        onClick={() => deleteNote(props.noteId)}
+                        onClick={() => deleteNote(props?.noteId)}
                         textStyle={styles.buttonText(fontSize)}
                         imageUrl={require('../../../assets/Images/trash.png')}
                         imageStyle={{

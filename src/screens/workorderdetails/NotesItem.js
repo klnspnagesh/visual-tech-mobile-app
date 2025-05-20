@@ -220,7 +220,7 @@ const orientation = HandleModeChange();
           item={item}
           params={params}
           action={action}
-          when={when}
+          when={(item)=>when(item)}
           iconPosition={iconPosition}
           isDetailsNotes={isDetailsNotes}
           handleDetailsSelectedNoteId={handleDetailsSelectedNoteId}
@@ -230,7 +230,7 @@ const orientation = HandleModeChange();
       <NoteDeleteModal
         props={() => setNoteDeleteModal(false)}
         props3={noteDeleteModal}
-        when={when}
+        when={(item)=>when(item)}
         owner={item?.owner}
         noteId={item?.note_id}
         content={item?.note}
