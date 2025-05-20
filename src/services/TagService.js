@@ -63,7 +63,7 @@ export const postTagsAsync = async (inputObj, uuid) => {
       isConnected,
       uuid, // Client-UUID
       requestUrl,
-      JSON.stringify(inputObj),
+      inputObj,
       isConnected,
     );
 

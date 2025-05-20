@@ -1,4 +1,4 @@
-import {transactionTypePriority} from '../../utils/constants';
+import { transactionTypePriority } from '../../utils/constants';
 import db from '../SqliteMainDb';
 
 export const getTransactionIdFun = clientId => {
@@ -7,7 +7,7 @@ export const getTransactionIdFun = clientId => {
       tx.executeSql(
         'SELECT transaction_id FROM Transactions WHERE client_id = ?',
         [clientId],
-        (_, {rows}) => {
+        (_, { rows }) => {
           const data = rows.raw();
           resolve(data);
         },
@@ -20,7 +20,7 @@ export const getTransactionIdFun = clientId => {
   });
 };
 
-export const insertTransactionFun = (
+export const insertTransactionFun = async (
   tablename,
   type,
   indexId,
@@ -30,34 +30,19 @@ export const insertTransactionFun = (
   transaction_data,
   exchangeId,
 ) => {
-  console.log(tablename,"insertTransactionFuntablename",typeof tablename);
-  console.log(type,"insertTransactionFunType",typeof type);
-  console.log(indexId,"insertTransactionFunindexId",typeof indexId);
-  console.log(serversync,"insertTransactionFunserversync",typeof serversync);
-  console.log(clientId,"insertTransactionFunclientId",typeof clientId);
-  console.log(requestUri,"insertTransactionFunrequestUri",typeof requestUri);
-  console.log(transaction_data,"insertTransactionFuntransaction_data",typeof transaction_data);
-  console.log(exchangeId,"insertTransactionFunexchangeId",typeof exchangeId);
   const priorityValc = typeData => {
     switch (typeData) {
-      case 'Add':
-        return transactionTypePriority.Add;
-
-      case 'Edit':
-        return transactionTypePriority.Edit;
-
-      case 'Delete':
-        return transactionTypePriority.Delete;
-
-      default:
-        return null;
+      case 'Add': return transactionTypePriority.Add;
+      case 'Edit': return transactionTypePriority.Edit;
+      case 'Delete': return transactionTypePriority.Delete;
+      default: return null;
     }
   };
 
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        'INSERT INTO Transactions(table_name, transaction_type, index_id, server_sync, client_id, request_uri, transaction_data , priority , exchangeId) VALUES (?, ?, ?, ?, ?, ?, ? , ? , ?)',
+        'INSERT INTO Transactions (table_name, transaction_type, index_id, server_sync, client_id, request_uri, transaction_data, priority, exchangeId) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
         [
           tablename,
           type,
@@ -65,22 +50,55 @@ export const insertTransactionFun = (
           serversync,
           clientId,
           requestUri,
-          transaction_data,
+          JSON.stringify(transaction_data), // stringified once
           priorityValc(type),
           exchangeId,
         ],
         (tx, results) => {
-          resolve(results); // Resolve the promise with the results
-          console.log('INSERT INTO Transactions Success',results); // Reject the promise with the error
+          const insertId = results.insertId;
+
+          if (!insertId) {
+            reject(new Error('Insert succeeded but no insertId returned'));
+            return;
+          }
+
+          // NOW fetch the full row:
+          db.transaction(tx2 => {
+            tx2.executeSql(
+              'SELECT * FROM Transactions WHERE transaction_id = ?',
+              [insertId],
+              (tx2, selectResults) => {
+                if (selectResults.rows.length > 0) {
+                  const row = selectResults.rows.item(0);
+                  // Fix double-stringified data (just in case)
+                  try {
+                    let parsed = JSON.parse(row.transaction_data);
+
+                    // If still a string, parse again
+                    if (typeof parsed === 'string') {
+                      parsed = JSON.parse(parsed);
+                    }
+                    row.transaction_data = parsed;
+                  } catch (_) { }
+                  resolve(row); // ✅ return the full row
+                } else {
+                  reject(new Error('Inserted row not found'));
+                }
+              },
+              error => {
+                reject(error);
+              }
+            );
+          });
         },
         error => {
           reject(error);
-          console.log('INSERT INTO Transactions Error',error) // Reject the promise with the error
-        },
+        }
       );
     });
   });
 };
+
 
 // Update Columns sponsor_id,uuid_uuid, created_date, modified_date, created_by, modified_by,  reference_id, reference_type,interface_number,interface_sub_number,transaction_id
 // Based Server UUID Data received
@@ -112,15 +130,15 @@ export const UpdateTransactionFun = (
 };
 
 
-export const UpdateReqBodyInTransaction = (transaction_id,transData) =>{
-  console.log('transaction_id999t',transaction_id)
-  console.log('transData999t',transData)
+export const UpdateReqBodyInTransaction = (transaction_id, transData) => {
+  console.log('transaction_id999t', transaction_id)
+  console.log('transData999t', transData)
   return new Promise((resolve, reject) => {
     db.transaction(
       tx => {
         tx.executeSql(
           'UPDATE Transactions SET transaction_data = ? WHERE transaction_id = ?',
-          [transData,transaction_id ],
+          [transData, transaction_id],
           (_, results) => {
             console.error('Transactions Update Successfull:', results);
             resolve(results);

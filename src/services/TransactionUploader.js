@@ -68,7 +68,10 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
     let clientUuid;
 
     if (transactions[0].table_name === tableName?.Notes) {
-      const jsonData = await JSON.parse(transactions[0].transaction_data);
+      let jsonData = await JSON.parse(transactions[0].transaction_data);
+      if(typeof jsonData === 'string'){
+        jsonData = JSON.parse(jsonData);
+      }
       bodyData = {
         device_local_db_id: transactions[0].transaction_id, //client side transaction id
         device_id: referenceType?.device_id,
@@ -84,7 +87,10 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
             ? transactionType?.TYPE_ADD_NOTES
             : transactionType?.TYPE_EDIT_NOTES);
     } else if (transactions[0].table_name === tableName?.work_order) {
-      const jsonData = await JSON.parse(transactions[0].transaction_data);
+      let jsonData = await JSON.parse(transactions[0].transaction_data);
+      if(typeof jsonData === 'string'){
+        jsonData = JSON.parse(jsonData);
+      }
       bodyData = {
         device_local_db_id: transactions[0].transaction_id, //client side transaction id
         device_id: referenceType?.device_id,
@@ -114,7 +120,10 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
             ? transactionType?.TYPE_ADD_EQUIPMENT
             : transactionType?.TYPE_EDIT_EQUIPMENT);
     } else if (transactions[0].table_name === tableName?.tags) {
-      const jsonData = await JSON.parse(transactions[0].transaction_data);
+      let jsonData = await JSON.parse(transactions[0].transaction_data);
+      if(typeof jsonData === 'string'){
+        jsonData = JSON.parse(jsonData);
+      }
       // bodyData = {
       //   device_local_db_id: transactions[0].transaction_id,
       //   device_id: referenceType?.device_id,
@@ -147,8 +156,12 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
             ? transactionType?.TYPE_ADD_TAGS
             : transactionType?.TYPE_EDIT_TAGS);
     } else if (transactions[0].table_name === tableName?.work_order_workflow) {
-      const jsonData = await JSON.parse(transactions[0].transaction_data);
-      bodyData = jsonData;
+      let jsonData = await JSON.parse(transactions[0].transaction_data);
+      if(typeof jsonData === 'string'){
+        jsonData = JSON.parse(jsonData);
+      }
+        bodyData = jsonData;
+
       clientUuid = await transactions[0].client_id;
       transType =
         transactions[0].transaction_type === transactionType?.TYPE_ADD

@@ -10,6 +10,7 @@ export const addWorkflowSummaryFromUuid = async (
   sono,
   selOptions,
   uuid,
+  isConnected,
 ) => {
   let mobileTranslog;
   let workflowData = [];
@@ -20,37 +21,39 @@ export const addWorkflowSummaryFromUuid = async (
     workflowData = await addWorkflow(selOptions, token, body?.uuid, sono);
 
     // 2. Insert transaction log
-    const createdDate = new Date().toISOString();
-    const transactionId = await insertMobileTransLog(
-      body.device_local_db_id,
-      body.device_id,
-      body.action,
-      token.id,
-      body.reference_type,
-      body.data,
-      createdDate,
-      createdDate,
-      token.sponsor,
-    );
+  //   if (isConnected) {
+  //     const createdDate = new Date().toISOString();
+  //     const transactionId = await insertMobileTransLog(
+  //       body.device_local_db_id,
+  //       body.device_id,
+  //       body.action,
+  //       token.id,
+  //       body.reference_type,
+  //       body.data,
+  //       createdDate,
+  //       createdDate,
+  //       token.sponsor,
+  //     );
 
-    // 3. Update transaction log record_id with workflow IDs
-    if (transactionId) {
-      const workflowIds = workflowData.map(wf => wf.workflow_id).join(',');
-      await updateMobileTransLog(transactionId, workflowIds);
-    } else {
-      throw new Error('Transaction log creation failed.');
-    }
+  //   // 3. Update transaction log record_id with workflow IDs
+  //   if (transactionId) {
+  //     const workflowIds = workflowData.map(wf => wf.workflow_id).join(',');
+  //     await updateMobileTransLog(transactionId, workflowIds);
+  //   } else {
+  //     throw new Error('Transaction log creation failed.');
+  //   }
 
-    // 4. Insert UUID entry
-    uuidResponse = await insertUUIDEntry(
-      token.sponsor,
-      uuid,
-      createdDate,
-      createdDate,
-      token.id,
-      workflowData.map(wf => wf.workflow_id).join(','),
-      transactionId,
-    );
+  //   // 4. Insert UUID entry
+  //   uuidResponse = await insertUUIDEntry(
+  //     token.sponsor,
+  //     uuid,
+  //     createdDate,
+  //     createdDate,
+  //     token.id,
+  //     workflowData.map(wf => wf.workflow_id).join(','),
+  //     transactionId,
+  //   );
+  // }
   } catch (error) {
   }
 

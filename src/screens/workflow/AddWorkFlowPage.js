@@ -666,6 +666,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                 {id: techcode, sponsor: loggedInSponsor},
                 sono,
                 selOptions,
+                isConnected,
               );
               await Promise.all(
                 result?.workflowData.map(async workflowData => {
@@ -750,27 +751,30 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             line_number: data?.line_number,
           };
           request_body.data.workflows.push(workflow_object);
+          let transData;
 
-          await addTransactionInUUID(request_body, data?.uuid_id);
-          await insertTransactionFun(
+          // console.log(JSON.parse(request_body),'request_body')
+          transData = await insertTransactionFun(
             'work_order_workflow',
             'Add',
             0,
             false,
             data?.uuid_id,
             requestUrl,
-            JSON.stringify(request_body),
+            request_body,
             isConnected,
           );
+          request_body = {...request_body, transaction_id: transData.transaction_id }
+          await addTransactionInUUID(request_body, data?.uuid_id);
+      
+          // const transId = await getTransactionIdFun(data?.uuid_id);
+          // request_body.device_local_db_id = transId[0].transaction_id;
+          // await UpdateTransactionIdInUUID(
+          //   transId[0].transaction_id,
+          //   data?.uuid_id,
+          // );
 
-          const transId = await getTransactionIdFun(data?.uuid_id);
-          request_body.device_local_db_id = transId[0].transaction_id;
-          await UpdateTransactionIdInUUID(
-            transId[0].transaction_id,
-            data?.uuid_id,
-          );
-
-          await UpdateReqBodyInTransaction(transId[0].transaction_id,JSON.stringify(request_body));
+          // await UpdateReqBodyInTransaction(transId[0].transaction_id,JSON.stringify(request_body));
 
           try {
             const result = await addWorkflowSummaryFromUuid(
@@ -779,6 +783,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               sono,
               selOptions,
               data?.uuid_id,
+              isConnected,
             );
 
             await Promise.all(
