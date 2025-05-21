@@ -168,6 +168,7 @@ const WorkFlowSteps = ({
   const [selectedStartTime, setSelectedStartTime] = React.useState(new Date());
   const [selectedEndTime, setSelectedEndTime] = React.useState(new Date());
 
+
   // const [localDateAndTime, setLocalDateAndTime] = React.useState(
   //   (item?.numeric_type === 'Date/Time' || item?.numeric_type === 'Date') &&
   //     item?.numeric_unit !== 'Day of the week selection' &&
@@ -1178,6 +1179,7 @@ const WorkFlowSteps = ({
         it: it,
         autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
         isConnected: isConnected,
+
       })
     ) {
       try {
@@ -1475,6 +1477,8 @@ const WorkFlowSteps = ({
         const result = areAllCompeted(it); // Optionally throttle this call
     } catch (error) {}
   };
+
+
 
   const handleRadioButtonPress = async (choiceId, uuidNo) => {
     const isAlreadySelected = selectedYesNoChoiceId === choiceId;
@@ -2982,9 +2986,9 @@ const WorkFlowSteps = ({
 
   return (
     <View
-      key={item.name}
+     key={item.workorder_step_id}
       pointerEvents={jobStatus === 'Completed' ? 'none' : 'auto'}>
-      <View key={item.name}>
+      <View key={item.workorder_step_id}>
         {ContentTypes.CONTENT_TYPE === item.type ? (
           <View
             style={
@@ -3769,7 +3773,7 @@ const WorkFlowSteps = ({
                           </TouchableOpacity>
                         </View>
                       </View>
-                      {/* Second Line */}
+                          {/* Second Line */}
 
                       {/* Third Line */}
                     </View>
@@ -5729,7 +5733,7 @@ const WorkFlowSteps = ({
               {item.step_choice.map((obj, i) => (
                 <TouchableOpacity
                   key={i}
-                  onPress={async () => {
+                  onPress={async() => {
                     const uuidNo = await generateUuidGlobal();
                     handleRadioButtonPress(obj?.choice_id, uuidNo);
                   }}>
@@ -6686,6 +6690,7 @@ const WorkFlowSteps = ({
               ) : (
                 ''
               )}
+            
               <ScrollView>
                 {renderWorkFlowAttachments()}
                 {imageViewExpanded && workOrderAttachments.length > 1 && (

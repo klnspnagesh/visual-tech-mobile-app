@@ -41,10 +41,17 @@ import Strings from '../../utils/Strings';
 import {
   getTransactionIdFun,
   insertTransactionFun,
+  UpdateReqBodyInTransaction,
 } from '../../sqlDatabase/LocalDbComponents/CommonTransaction';
 import DraggableFlatList from 'react-native-draggable-flatlist';
-import {WINDOWHEIGHT, notesTagsTypes} from '../../utils/constants';
-import {WorkFlowModalStyles} from './WorkFlowModals/WorkFlowModalStyles';
+import {
+  Varaitions,
+  WINDOWHEIGHT,
+  action,
+  notesTagsTypes,
+  referenceType,
+} from '../../utils/constants';
+import { WorkFlowModalStyles } from './WorkFlowModals/WorkFlowModalStyles';
 import Colors from '../../utils/Colors';
 import DeleteWorkFlowModal from './WorkFlowModals/DeleteWorkFlowModal';
 import {
@@ -192,25 +199,54 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   }, [trigger]);
 
   const generateUuid = async () => {
-    const now = new Date();
-    const year = now.getFullYear();
-    const month = now.getMonth() + 1;
-    const day = now.getDate();
-    const hours = now.getHours();
-    const minutes = now.getMinutes();
-    const seconds = now.getSeconds();
-    const milliseconds = now.getMilliseconds();
-    let res = await DeviceInfo.getUniqueId();
+    // const now = new Date();
+    // const year = now.getFullYear();
+    // const month = now.getMonth() + 1;
+    // const day = now.getDate();
+    // const hours = now.getHours();
+    // const minutes = now.getMinutes();
+    // const seconds = now.getSeconds();
+    // const milliseconds = now.getMilliseconds();
+    // let res = await DeviceInfo.getUniqueId();
 
-    if (Platform.OS === 'ios') {
-      res = res.replace(/-/g, '');
-    }
+    // if (Platform.OS === 'ios') {
+    //   res = res.replace(/-/g, '');
+    // }
 
-    // UUID format: device id, dd-mm-yy, hr-min-sec-milliseconds
-    const uuid = `${res}${day}${month}${year}${hours}${minutes}${seconds}${milliseconds}`;
-    setUuidNum(uuid);
+    // // UUID format: device id, dd-mm-yy, hr-min-sec-milliseconds
+    // const uuid = `${res}${day}${month}${year}${hours}${minutes}${seconds}${milliseconds}`;
+    // setUuidNum(uuid);
 
-    return uuid;
+    // return uuid;
+
+
+        let id = await DeviceInfo.getUniqueId();
+        if (Platform.OS === 'ios') {
+          id = id.replace(/-/g, '');
+        }
+      
+        const now = new Date();
+        const parts = [
+          now.getDate().toString().padStart(2, '0'),
+          (now.getMonth() + 1).toString().padStart(2, '0'),
+          now.getFullYear().toString().slice(-2),
+          now.getHours().toString().padStart(2, '0'),
+          now.getMinutes().toString().padStart(2, '0'),
+          now.getSeconds().toString().padStart(2, '0'),
+          now.getMilliseconds().toString().padStart(3, '0'),
+        ];
+      
+        const timestamp = parts.join('');
+        let combined = (id + timestamp).replace(/-/g, '');
+      
+        // Ensure exactly 32 characters
+        if (combined.length > 32) {
+          combined = combined.slice(0, 32);
+        } else if (combined.length < 32) {
+          const randomDigit = Math.floor(Math.random() * 10);
+          combined = combined.padEnd(32,`${randomDigit}`);
+        }
+        return combined;
   };
 
   async function getNotesAndAttachmentsInfo(previousSeleceted) {
@@ -351,19 +387,50 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     getSpecificWorkFlows();
   }, [getSpecificWorkFlows]);
 
+  // const updateLineNumbers = async (combined, updated) => {
+  //   console.log(combined, 'combined99t');
+  //   console.log(updated, 'updated99t');
+  //   combined.forEach(combinedItem => {
+  //     const matchingItem = updated.find(
+  //       updatedItem =>
+  //         updatedItem.work_order_workflow_id ===
+  //         combinedItem.work_order_workflow_id ||
+  //         updatedItem.work_order_workflow_id === combinedItem.uuid_id,
+  //     );
+  //     console.log(matchingItem, 'matchingItem99t');
+  //     if (matchingItem) {
+  //       matchingItem.line_number = combinedItem.line_number;
+  //     }
+  //   });
+
+  //   if (newdragarray.length > 0) {
+  //     const mappedlineArr = newdragarray.map((it, index) => ({
+  //       wo_workflow_id: it.work_order_workflow_id,
+  //       line_number: index + 1,
+  //     }));
+
+  //     const inplineObj = {
+  //       wo_workflow_id_and_line_number_array: mappedlineArr,
+  //     };
+
+  //     await WorkFlowlineAdd(inplineObj);
+  //   }
+  // };
+
+
   const updateLineNumbers = async (combined, updated) => {
     combined.forEach(combinedItem => {
-      const matchingItem = updated.find(
-        updatedItem =>
-          updatedItem.work_order_workflow_id ===
-          combinedItem.work_order_workflow_id,
+      const matchingItem = updated.find(updatedItem =>
+        updatedItem.work_order_workflow_id === combinedItem.work_order_workflow_id ||
+        (combinedItem.uuid_id && updatedItem.work_order_workflow_id === combinedItem.uuid_id)
       );
+
       if (matchingItem) {
         matchingItem.line_number = combinedItem.line_number;
       }
     });
-
-    if (newdragarray.length > 0) {
+    // Ensure newdragarray exists and is an array
+    if (Array.isArray(newdragarray) && newdragarray.length > 0) {
       const mappedlineArr = newdragarray.map((it, index) => ({
         wo_workflow_id: it.work_order_workflow_id,
         line_number: index + 1,
@@ -439,7 +506,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
       );
     } else {
       // Offline: Call insertDataOffline
-      insertDataOffline(
+     await  insertDataOffline(
         selectedWorkflows,
         sono,
         user,
@@ -534,11 +601,12 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
           );
 
           const transId = await getTransactionIdFun(request_body?.uuid);
-
+          request_body.device_local_db_id = transId[0].transaction_id;
           await UpdateTransactionIdInUUID(
             transId[0].transaction_id, // Client-TransactionId
             request_body?.uuid,
           );
+          await UpdateReqBodyInTransaction(transId[0].transaction_id,JSON.stringify(request_body));
 
           if (isConnected) {
             const response = await workflowApiCall(
@@ -598,6 +666,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                 {id: techcode, sponsor: loggedInSponsor},
                 sono,
                 selOptions,
+                isConnected,
               );
               await Promise.all(
                 result?.workflowData.map(async workflowData => {
@@ -653,10 +722,10 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
         for (const data of selOptions) {
           let request_body = {
             device_local_db_id: 2,
-            device_id: 12,
-            action: 'post',
-            uuid: await generateUuid(),
-            reference_type: notesTagsTypes.work_order_work_flow,
+            device_id: referenceType?.device_id,
+            action:action?.POST,
+            uuid: await generateUuid(), // or use data?.uuid_id if needed
+            reference_type: referenceType?.WORK_FLOW,
             data: {
               workorder_id: wono,
               workflows: [],
@@ -682,24 +751,30 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             line_number: data?.line_number,
           };
           request_body.data.workflows.push(workflow_object);
+          let transData;
 
-          await addTransactionInUUID(request_body, data?.uuid_id);
-          await insertTransactionFun(
+          // console.log(JSON.parse(request_body),'request_body')
+          transData = await insertTransactionFun(
             'work_order_workflow',
             'Add',
             0,
             false,
             data?.uuid_id,
             requestUrl,
-            JSON.stringify(request_body),
+            request_body,
             isConnected,
           );
+          request_body = {...request_body, transaction_id: transData.transaction_id }
+          await addTransactionInUUID(request_body, data?.uuid_id);
+      
+          // const transId = await getTransactionIdFun(data?.uuid_id);
+          // request_body.device_local_db_id = transId[0].transaction_id;
+          // await UpdateTransactionIdInUUID(
+          //   transId[0].transaction_id,
+          //   data?.uuid_id,
+          // );
 
-          const transId = await getTransactionIdFun(data?.uuid_id);
-          await UpdateTransactionIdInUUID(
-            transId[0].transaction_id,
-            data?.uuid_id,
-          );
+          // await UpdateReqBodyInTransaction(transId[0].transaction_id,JSON.stringify(request_body));
 
           try {
             const result = await addWorkflowSummaryFromUuid(
@@ -708,6 +783,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               sono,
               selOptions,
               data?.uuid_id,
+              isConnected,
             );
 
             await Promise.all(
@@ -737,6 +813,152 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
       }
     });
   };
+
+
+
+// const insertDataOffline = async (
+//   selOptions,
+//   wono,
+//   _user,
+//   _Today,
+//   updatedWorkflows,
+// ) => {
+//   try {
+//     const techcode = await getUserFromStorageAsync(Strings.EMPID);
+//     console.log('Tech code fetched:', techcode);
+
+//     const filteredLines = combinedWorkflowsRef.current
+//       .filter(item => item.work_order_workflow_id && item.line_number)
+//       .map(item => ({
+//         work_order_workflow_id: item.work_order_workflow_id,
+//         line_number: item.line_number,
+//       }));
+
+//     console.log('Filtered line items:', filteredLines);
+//     Alert.alert('Debug Info', 'Filtered workflow lines prepared');
+
+//     await  bulkUpdateUsers(filteredLines);
+//     console.log('bulkUpdateUsers called');
+//     Alert.alert('Debug Info', 'bulkUpdateUsers executed');
+
+//     const requestUrl =
+//       Environment.ninePackUrl + '/workorder_workflow/addWorkflowSumamryUuid';
+//     console.log('Request URL:', requestUrl);
+
+//     for (const data of selOptions) {
+//       console.log('Processing workflow:', data?.workflow_name);
+//       const uuid = await generateUuid();
+
+//       let request_body = {
+//         device_local_db_id: 2,
+//         device_id: referenceType?.device_id,
+//         action: action?.POST,
+//         uuid: uuid,
+//         reference_type: referenceType?.WORK_FLOW,
+//         data: {
+//           workorder_id: wono,
+//           workflows: [],
+//           line_numbers: [],
+//         },
+//       };
+
+//       for (const lines of filteredLines) {
+//         request_body.data.line_numbers.push({
+//           work_order_workflow_id: lines.work_order_workflow_id,
+//           line_number: lines?.line_number,
+//         });
+//       }
+
+//       request_body.data.workflows.push({
+//         workflow_id: data?.workflow_id,
+//         label: data?.workflow_name,
+//         note: data?.note,
+//         line_number: data?.line_number,
+//       });
+
+//       console.log('Prepared request body:', request_body);
+//       Alert.alert('Debug Info', `Request body ready for ${data?.workflow_name}`);
+
+//       await addTransactionInUUID(request_body, data?.uuid_id);
+//       console.log('Transaction added in UUID');
+
+//       await insertTransactionFun(
+//         'work_order_workflow',
+//         'Add',
+//         0,
+//         false,
+//         data?.uuid_id,
+//         requestUrl,
+//         JSON.stringify(request_body),
+//         isConnected,
+//       );
+//       console.log('Transaction inserted');
+
+//       const transId = await getTransactionIdFun(data?.uuid_id);
+//       console.log('Transaction ID fetched:', transId);
+
+//       request_body.device_local_db_id = transId[0].transaction_id;
+
+//       await UpdateTransactionIdInUUID(transId[0].transaction_id, data?.uuid_id);
+//       console.log('Transaction ID updated in UUID');
+
+//       await UpdateReqBodyInTransaction(
+//         transId[0].transaction_id,
+//         JSON.stringify(request_body)
+//       );
+//       console.log('Request body updated in transaction');
+
+//       try {
+//           const loggedInSponsor = await getUserFromStorageAsync(
+//                 Strings.SPONSOR,
+//               );
+//               console.log(loggedInSponsor, 'loggedInSponsor999t');
+//         const result = await addWorkflowSummaryFromUuid(
+//           request_body,
+//           { id: techcode, sponsor: loggedInSponsor },
+//           sono,
+//           selOptions,
+//           data?.uuid_id,
+//         );
+//         console.log('Workflow summary response received:', result);
+//         Alert.alert('Success', `Workflow summary saved: ${data?.workflow_name}`);
+
+//         await Promise.all(
+//           result?.workflowData.map(async workflowData => {
+//             try {
+//               const addedWorkflow = await woFlowResponse(
+//                 sono,
+//                 workflowData?.work_order_workflow_id,
+//               );
+//               console.log('Workflow response for added item:', addedWorkflow);
+
+//               if (addedWorkflow?.length > 0) {
+//                 updatedWorkflows.push(addedWorkflow[0]);
+//               }
+//             } catch (err) {
+//               console.error('Error fetching added workflow data:', err);
+//             }
+//           }),
+//         );
+//       } catch (err) {
+//         console.error('Error in addWorkflowSummaryFromUuid:', err);
+//         Alert.alert('Error', `Workflow submission failed: ${data?.workflow_name}`);
+//         throw err;
+//       }
+//     }
+
+//     setSpinnerSave(false);
+//     navigation.goBack();
+//     console.log('All workflows processed and UI updated');
+//     Alert.alert('Success', 'All operations completed successfully.');
+//     return 'All operations completed successfully.';
+//   } catch (error) {
+//     console.error('insertDataOffline error:', error);
+//     Alert.alert('Error', `Failed to save offline workflows: ${error.message}`);
+//     throw error;
+//   }
+// };
+
 
   const forEachRemoveWorkflows = React.useCallback(
     async (rec, uuidNo) => {
@@ -1464,6 +1686,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                     <View
                       style={{
                         height: (WINDOWHEIGHT * 38) / 100,
+                        paddingBottom:12
                       }}>
                       <GestureHandlerRootView style={{flex: 1}}>
                         <DraggableFlatList

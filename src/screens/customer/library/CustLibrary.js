@@ -103,7 +103,6 @@ const CustLibrary = ({route, navigation, data}) => {
           setLoading(false);
         },
         (_, error) => {
-          console.log('Error fetching grouped attachments:', error);
           setLoading(false);
         },
       );
