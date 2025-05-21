@@ -54,7 +54,7 @@ export const updateWorkorderEquipment = async (item, transID) => {
           if (results.rowsAffected > 0) {
           }
         },
-        (_err, error) =>{},
+        (_err, error) => {},
       );
     });
   } catch (error) {
@@ -91,6 +91,27 @@ export const updateWorkFlowEquipment = async (
   }
 };
 
+export const getEquipmentById = async equipment_id => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT * FROM equipment WHERE equipment_id = ?',
+        [equipment_id],
+        (_, results) => {
+          if (results.rows.length > 0) {
+            resolve(results.rows.item(0)); // equipment exists
+          } else {
+            resolve(null); // not found
+          }
+        },
+        error => {
+          reject(error);
+        },
+      );
+    });
+  });
+};
+
 export const insertEquipment = async (
   item,
   transID,
@@ -98,6 +119,7 @@ export const insertEquipment = async (
   workorder,
   workOrderWorkflowid,
 ) => {
+  console.log('insertEquipment???');
   const sponcer_id = await getUserFromStorageAsync(Strings.SPONSOR);
   try {
     return await new Promise((resolve, reject) => {
@@ -207,6 +229,7 @@ export const insertEquipment = async (
             item?.note || '', // assuming item object has a note property
           ],
           async (txx, results) => {
+            console.log(results, 'ajfhjsdkfhjsdhfldsh');
             if (results && results.insertId) {
               txx.executeSql(
                 'select * from equipment',
@@ -222,6 +245,7 @@ export const insertEquipment = async (
                     workorder,
                     transID[0].transaction_id,
                   );
+
                   if (workOrderWorkflowid > 0) {
                     await updateWorkFlowEquipment(
                       item.equipment_id,
@@ -246,6 +270,7 @@ export const insertEquipment = async (
       });
     });
   } catch (error) {
+    console.log(error, 'adfkjsdfj');
     // Handle any unexpected errors during insertion
 
     throw error; // Rethrow the error to propagate it upwards
@@ -316,7 +341,6 @@ export const updateEquipment = async (
           ],
           async (ttx, results) => {
             if (results.rowsAffected > 0) {
-
               ttx.executeSql(
                 'SELECT * FROM equipment WHERE equipment_id = ?',
                 [item.equipment_id],
