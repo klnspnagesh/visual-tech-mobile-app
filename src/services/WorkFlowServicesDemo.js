@@ -171,7 +171,6 @@ async function addWorkflow(data, token, uuid, sono) {
         }),
       );
 
-      console.log(stepEntries, 'stepEntries');
   
 
       await insertSteps(stepEntries);
@@ -354,8 +353,6 @@ function insertSteps(stepEntries) {
           step?.uuid_id,
         ]);
 
-        console.log('Inserting steps with values:', values);
-        console.log('Inserting steps with placeholders:', placeholders);
 
         tx.executeSql(
           `INSERT INTO work_order_workflow_step 

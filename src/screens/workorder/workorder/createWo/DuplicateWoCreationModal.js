@@ -150,10 +150,8 @@ const DuplicateWoCreationModal = ({
         uuid: uuidNo,
       };
 
-      console.log(data,"handleConformDuplicateD")
 
       const network = await InternetConnectionCheck();
-      console.log('handleConform999t', data);
       if (network) {
         const responseData = await CreateDuplicateAsyn(data);
         console.log(responseData, 'responseData999tCreateDuplicateAsyn');
@@ -185,7 +183,6 @@ const DuplicateWoCreationModal = ({
             woObject: res.WorkOrderDetails,
           };
 
-          console.log(workOrderDetails, 'workOrderDetails999t')
 
           if (respr) {
             handleDuplicateModal();
@@ -205,7 +202,6 @@ const DuplicateWoCreationModal = ({
         const insertIntoAssignmentTable = await insertAssignmentDataDuplicate(responseData?.data?.WorkOrderData?.data?.assignmentData);
         const insertIntoWrokflowTable = await insertWorkFlowDataDuplicate(responseData?.data?.workflowData);
         const insertIntoEquipmentTable = await insertEquipmentDataDuplicate(responseData?.data?.EquipmentsResponse);
-        console.log(insertIntoWrokflowTable, 'responseData999t');
         if (responseData?.success) {
           const newWoId =
             responseData?.data?.WorkOrderData?.data?.work_order_id;

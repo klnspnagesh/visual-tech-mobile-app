@@ -136,7 +136,6 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
       //   data: jsonData,
       // };
 
-      console.log('jsonData9999tttttt', jsonData);
 
       bodyData = {
         device_local_db_id: transactions[0].transaction_id,
@@ -261,8 +260,6 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
       fetchOptions.body = JSON.stringify(bodyData);
     }
 
-    console.log('fetchOptions999TTTTT', fetchOptions);
-    console.log('requestapi',transactions[0].request_uri)
 
     let response;
     try {
@@ -272,7 +269,6 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
       GconsoleLog('Fetch request failed:', error);
     }
 
-    console.log(response,"mainresponseoffline999t")
 
     if (transactions[0].table_name === tableName?.attachment) {
       // Check if the attachment ID exists in the local DB

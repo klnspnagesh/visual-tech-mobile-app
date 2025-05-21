@@ -131,8 +131,6 @@ export const UpdateTransactionFun = (
 
 
 export const UpdateReqBodyInTransaction = (transaction_id, transData) => {
-  console.log('transaction_id999t', transaction_id)
-  console.log('transData999t', transData)
   return new Promise((resolve, reject) => {
     db.transaction(
       tx => {

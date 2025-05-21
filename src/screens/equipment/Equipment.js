@@ -248,7 +248,6 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
     }, [loading, cusEquipmentPosition, custId]);
     
 
-    console.log(cusEquipmentPosition, 'cusEquipmentPosition999t');
 
 
     const handleScroll = useCallback((position) => {
@@ -262,8 +261,6 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
       });
     }, []); 
 
-  console.log(cusEquipmentPosition, 'routeparams999t');
-  console.log(loading, 'loading999t');
 
   return (
     <View style={EquipmentStyles.mainView}>
@@ -314,7 +311,6 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
                   ref={scrollRef}
                   onMomentumScrollEnd={(event) => {
                     const scrollY = event.nativeEvent.contentOffset.y;
-                    console.log('EquipDynamicHeader999t', scrollY);
                     handleScroll(scrollY);
                   }}
                   >

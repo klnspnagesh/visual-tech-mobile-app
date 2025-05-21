@@ -61,8 +61,6 @@ export const Uuid = () => {
         const randomDigit = Math.floor(Math.random() * 10);
         combined = combined.padEnd(32, `${randomDigit}`);
       }
-console.log(combined, "lllllllllll98765456789")
-console.log(combined.length, "lllllllllll98765456789")
       setUuid(combined);
     };
 
@@ -188,8 +186,6 @@ export const generateUuidGlobal = async () => {
     const randomDigit = Math.floor(Math.random() * 10);
     combined = combined.padEnd(32,`${randomDigit}`);
   }
-console.log(combined,"lllllllllll98765456789")
-console.log(combined.length,"lllllllllll98765456789")
   return combined;
 };
 
@@ -247,8 +243,6 @@ export const generateUuiduuidv4 = async () => {
     const randomDigit = Math.floor(Math.random() * 10);
     combined = combined.padEnd(32,`${randomDigit}`);
   }
-console.log(combined,"lllllllllll98765456789")
-console.log(combined.length,"lllllllllll98765456789")
   return combined;
 };
 
@@ -280,7 +274,5 @@ export const generateUuidV32 = async () => {
     const randomDigit = Math.floor(Math.random() * 10);
     combined = combined.padEnd(32,`${randomDigit}`);
   }
-console.log(combined,"lllllllllll98765456789")
-console.log(combined.length,"lllllllllll98765456789")
   return combined;
 }

@@ -165,7 +165,6 @@ export const CreateDuplicateAsyn = async data => {
 
 
 export const insertWorkoredrDataDuplicate = async (data) => {
-  console.log(data,"insertWorkoredrDataDuplicate999t")
   const utcTime = new Date().toISOString()
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
@@ -293,14 +292,11 @@ const date = now.toISOString().split('T')[0];
 }
 
 export const insertWorkFlowDataDuplicate = (dataArray) =>{
-  console.log(dataArray,"dataArray999t")
   return new Promise((resolve, reject) => {
     let updatedWorkflows = []; // Initialize the updatedWorkflows array
     db.transaction(tx => {
       // Directly map dataArray and execute SQL inside the map
       const promises = dataArray?.map((data,index) => {
-        console.log(data,"maoArrayt999")
-        console.log(data?.WoWorkflow,"maoArrayt999")
         return new Promise((resolve, reject) => {
           tx.executeSql(
             'INSERT INTO work_order_workflow(workflow_id, work_order_workflow_id, work_order_id, sponsor_id, label_workflow, note, created_by, created_date, exchangeId, line_number) VALUES (?,?,?,?,?,?,?,?,?,?)',
@@ -552,11 +548,6 @@ export const createOfflineDuplicateWorder = async (data) =>{
   const resEquipment = await equipmentDataDuplicaeDetails(data?.equipments,reswo?.work_order_id);
   const resWorkflow = await workFlowDataDuplicateDetails(data?.workorders_workflow , reswo?.work_order_id);
   // const resWorkflowSteps = await workFlowStepsDataDuplicateDetails(data?.workorders_workflow);
-  console.log(reswo,"999anisht")
-  console.log(resAssignment,"999anisht")
-  console.log(resTech,"999anisht")
-  console.log(resEquipment,"resEquipment999t")
-  console.log("resWorkflowStepsresEquipment999t");
 
   if(reswo && resAssignment && resTech){
    const DuplicateResponse =  {
@@ -579,10 +570,8 @@ export const createOfflineDuplicateWorder = async (data) =>{
          ]
      }
  }
- console.log(DuplicateResponse,"DuplicateResponse999t");
  return DuplicateResponse;
   }else{
-   console.log("Note data found duplicate workorder");
   }
 
 
@@ -838,7 +827,6 @@ export const createOfflineDuplicateWorder = async (data) =>{
 // }
 
   }catch(error){
-   console.log(error,"error in createOfflineDuplicateWorder")
   }
 };
 
@@ -906,10 +894,8 @@ const workorderDuplicaeDetails = async data =>{
          telephone: data[0]?.telephone || null,
          interface_number: uuidNo || ""
        };
-       console.log(woDetails,"workorderDuplicaeDetails999t")
        resolve(woDetails);
       }
-       console.log(rows.raw(),"workorderDuplicaeDetails999t")
        },
        error => {
          reject(error, 'error in workorderDuplicaeDetails');
@@ -966,8 +952,6 @@ const workorderDuplicaeDetails = async data =>{
 
 
 const assignmentDataDuplicaeDetails = async (data, woId) => {
-  console.log(data, "assignmentDataDuplicateDetails999t");
-  console.log(woId, "assignmentDataDuplicateDetails999t");
 
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
@@ -1005,7 +989,6 @@ const assignmentDataDuplicaeDetails = async (data, woId) => {
               })
             );
 
-            console.log(assignments, "assignmentDataDuplicateDetails");
             resolve(assignments);
           } else {
             resolve([]); // Return an empty array if no data is found
@@ -1048,7 +1031,6 @@ const technicianDataDuplicaeDetails = async (data) =>{
                 };
 
 
-                console.log(technicianDetails, "technicianDataDuplicateDetails");
                 resolve(technicianDetails);
               } else {
                 resolve(null); // If no data found, resolve with null
@@ -1069,11 +1051,9 @@ const technicianDataDuplicaeDetails = async (data) =>{
 };
 
 const equipmentDataDuplicaeDetails = async (data,woId) => {
- console.log(data, "equipmentDataDuplicaeDetails");
 
  // Array to store promises
  const promises = data.map((equipId) => {
-   console.log(equipId, "equipId999t");
 
    return new Promise((resolve, reject) => {
      db.transaction((tx) => {
@@ -1084,7 +1064,6 @@ const equipmentDataDuplicaeDetails = async (data,woId) => {
            if (rows.raw().length > 0) {
              const uuidNo = await generateUuiduuidv4();
              const woEqpData = await getWorkOrderEquipmentData(equipId,uuidNo,woId);
-             console.log(woEqpData, "woEqpData999t");
              const data = rows.raw();
              const EquipmentDetails = {
                equipment_id:  uuidNo || null,
@@ -1150,7 +1129,6 @@ const equipmentDataDuplicaeDetails = async (data,woId) => {
               },
              };
 
-             console.log(EquipmentData, "equipmentDataDuplicaeDetails");
              resolve(EquipmentData);
            } else {
              resolve(null); // No data found, return null
@@ -1191,7 +1169,6 @@ const getWorkOrderEquipmentData = async (equipId,newEqpId,newWoId) => {
               transaction_id: rowData?.transaction_id,
             };
 
-            console.log(equipmentData, "getWorkOrderEquipmentData");
             resolve(equipmentData);
           } else {
             resolve(null); // No data found, return null
@@ -1207,7 +1184,6 @@ const getWorkOrderEquipmentData = async (equipId,newEqpId,newWoId) => {
 
 const workFlowDataDuplicateDetails = async (data,sono) => {
   const promises = data.map((WFId) => {
-    console.log(WFId, "workFlowDataDuplicateDetails999t");
  
     return new Promise((resolve, reject) => {
       db.transaction((tx) => {
@@ -1247,7 +1223,6 @@ const workFlowDataDuplicateDetails = async (data,sono) => {
                   ...resWorkflowSteps,
                 ],
               };
-              console.log(workflowData, "workFlowDataDuplicateDetails");
               resolve(workflowData);
             } else {
               resolve(null); // No data found, return null
@@ -1268,7 +1243,6 @@ const workFlowDataDuplicateDetails = async (data,sono) => {
 
 
 const workFlowStepsDataDuplicateDetails = async (WFId,WFUUID,sono) => {
-  console.log(WFId, "stepsId999t");
 
   return new Promise((resolve, reject) => {
     db.transaction((tx) => {
@@ -1305,7 +1279,6 @@ const workFlowStepsDataDuplicateDetails = async (WFId,WFUUID,sono) => {
               })
             );
   
-            console.log(workFlowDetails, "workFlowStepsDataDuplicateDetails");
             resolve(workFlowDetails);
           } else {
             resolve([]); // Return an empty array if no records found

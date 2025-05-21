@@ -116,8 +116,6 @@ const Workorder = ({navigation, route}) => {
       const randomDigit = Math.floor(Math.random() * 10);
       combined = combined.padEnd(32,`${randomDigit}`);
     }
-  console.log(combined,"lllllllllll98765456789")
-  console.log(combined.length,"lllllllllll98765456789")
     return combined;
   };
 
@@ -127,7 +125,6 @@ const Workorder = ({navigation, route}) => {
     for (let i = 0; i < 32; i++) {
     result += chars.charAt(Math.floor(Math.random() * chars.length));
     }
-    console.log(result,"vgcftyuhjgcfyth9999ttttt")
     return result;
   }
 

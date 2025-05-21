@@ -1733,8 +1733,6 @@ const getUnsyncTagDataEquipment = async (clientUuid, serverId) => {
               const tag_id = await SelectServerIdfromRefIdEqp(
                 clientUuid,
               );
-console.log(tag_id, 'tag_idtag_idtag_idtag_idtag_id');
-console.log(serverId, 'tag_idtag_idtag_idtag_idtag_id');
               clientId = transData?.client_id;
               requestUrl = transData?.request_uri;
 
@@ -1744,7 +1742,6 @@ console.log(serverId, 'tag_idtag_idtag_idtag_idtag_id');
                   ...TransacData,
                   referenceId: tag_id[0]?.equipment_id,
                 };
-                console.log(UpdatedData, 'UpdatedData999t');
 
                 transaction_data = JSON.stringify(UpdatedData);
               } else {

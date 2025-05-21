@@ -10,8 +10,6 @@ export const createandUpdateWoFn = async (
   technicinan_code,
 ) => {
   const techId = await getUserFromStorageAsync(Strings.TECH_ID);
-console.log(woitem, 'woitemwoitemwoitemwoitemwoitemwoitem');
-console.log(technicinan_code,'woitemwoitemwoitemwoitemwoitemwoitem')
   try {
     db.transaction(async tx => {
       tx.executeSql(
@@ -563,7 +561,6 @@ export const insertWorkOrderOfflineDb = (
                       },
                     );
                   } else {
-                    console.log('No rows updated');
                     reject({ success: false, error: 'No rows updated' });
                   }
                 },
@@ -649,7 +646,6 @@ export const insertWorkOrderOfflineDb = (
                           resolve(dataObj);
                         },
                         error => {
-                          console.log('Error fetching inserted work order:', error);
                           reject({
                             success: false,
                             error: 'SQL execution failed',
@@ -657,14 +653,12 @@ export const insertWorkOrderOfflineDb = (
                         },
                       );
                     } catch (error) {
-                      console.log('General try/catch error after insert:', error);
                       reject({
                         success: false,
                         error: 'Failed to fetch work order',
                       });
                     }
                   } else {
-                    console.log('No rows inserted');
                     reject({ success: false, error: 'Insert failed' });
                   }
                 },
@@ -683,7 +677,6 @@ export const insertWorkOrderOfflineDb = (
       });
     });
   } catch (error) {
-    console.log('Outer try/catch error:', error);
     return Promise.reject(error);
   }
 };

@@ -89,7 +89,6 @@ export const postTagsAsync = async (inputObj, uuid) => {
       },
     };
 
-    console.log('obj0987654', obj);
 
     if (!isConnected) {
       const res = await createandUpdateTagFn(inputObj, uuid);

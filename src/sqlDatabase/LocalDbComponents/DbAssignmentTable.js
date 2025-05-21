@@ -249,7 +249,6 @@ export const insertWOinAssignmentTable = async (
                       },
                       success: true,
                     };
-                    console.log('All technicians processed. Final result:', dataObj);
                     resolve(dataObj);
                   }
                 },
