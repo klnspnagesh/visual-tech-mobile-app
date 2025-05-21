@@ -198,7 +198,6 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     contact_id: 0,
   });
 
-
   const expandAllWoSectionsHandle = async () => {
     EventRegister.emit('SHOW_OPEN_WORKORDER_SECTIONS', true);
     ContextData.handleContactModal();
@@ -235,7 +234,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
 
     const CombinedScheduledDate = moment(workOrderData.scheduled, 'YYYY-MM-DD');
     const formattedscheduledDate = CombinedScheduledDate.format('YYYY-MM-DD');
-    const uuid = await generateUuidV32()
+    const uuid = await generateUuidV32();
     const CombinedScheduledTime = moment(
       `${workOrderData.scheduled_time}`,
       'HH:mm A',
@@ -574,7 +573,6 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     handleAddFieldDateModal();
     setgetAddFields(updatedFields);
   };
-  
 
   const getAdditionalFields = React.useCallback(async () => {
     setLoading(true);
@@ -1031,6 +1029,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
           navigation: navigation,
         });
         setSpinnerSave(false);
+        setdataChanged(false);
       } else {
         setSpinnerSave(false);
         Alert.alert('not success');
