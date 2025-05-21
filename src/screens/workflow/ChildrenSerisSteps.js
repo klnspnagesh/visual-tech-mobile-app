@@ -6108,6 +6108,7 @@ const ChildrenSerisSteps = ({
 
           setStartDateModalIsVisible(false);
         }}
+        onReset={() => selectedStartDateFun(new Date())}
       />
       <DateTimePickerModal
         isVisible={endDateModalIsVisible}
@@ -6135,6 +6136,7 @@ const ChildrenSerisSteps = ({
 
           setEndDateModalIsVisible(false);
         }}
+        onReset={() => selectedEndDateFun(new Date())}
       />
       <AddEditNoteNewModal
         isEdited={localdbnotes?.length === 0 ? false : true}

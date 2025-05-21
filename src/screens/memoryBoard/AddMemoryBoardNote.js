@@ -10,7 +10,7 @@ import {
   Alert,
   ActivityIndicator,
 } from 'react-native';
-import {Varaitions, ViewType} from '../../utils/constants';
+import {notesTagsTypes, Varaitions, ViewType} from '../../utils/constants';
 
 import {
   FontsFamily,
@@ -75,8 +75,8 @@ const AddMemoryBoardNote = ({
 
         if (EQUIPMENTINFO) {
           InpObj = {
-            view_type: 10,
-            reference_type: 11,
+            view_type: ViewType.MEMORY_BOARD,
+            reference_type: notesTagsTypes.equipment,
             reference_id: EQUIPMENTID,
             resolve: 1,
             note: description,
@@ -86,7 +86,7 @@ const AddMemoryBoardNote = ({
         } else if (workflow) {
           InpObj = {
             view_type: ViewType?.MEMORY_BOARD,
-            reference_type: 101,
+            reference_type: notesTagsTypes?.work_order_work_flow,
             reference_id: mBoardProps.workflowId,
             resolve: 1,
             note: description,
@@ -96,7 +96,7 @@ const AddMemoryBoardNote = ({
         } else if (customer) {
           InpObj = {
             view_type: ViewType?.MEMORY_BOARD,
-            reference_type: 10,
+            reference_type: notesTagsTypes?.customer,
             reference_id: mBoardProps.sono,
             resolve: 1,
             note: description,
@@ -106,7 +106,7 @@ const AddMemoryBoardNote = ({
         } else {
           InpObj = {
             view_type: ViewType?.MEMORY_BOARD,
-            reference_type: 100,
+            reference_type: notesTagsTypes.work_order,
             reference_id: mBoardProps.sono,
             resolve: 1,
             note: description,
@@ -124,6 +124,7 @@ const AddMemoryBoardNote = ({
 
         if (!flag) {
           const result = await addMemoryBoardNoteAsync(InpObj, uuidNo);
+
           if (result?.success) {
             !workflow && setIsInMemoryBoardState();
             workflow && savePushInMemoryBoard(InpObj?.reference_id);

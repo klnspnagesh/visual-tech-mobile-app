@@ -62,8 +62,8 @@ import {
 import DocumentScanner from 'react-native-document-scanner-plugin';
 import {saveUserInLocalStorageAsync} from '../../services/LocalStorage';
 
-let previousDate = new Date();
-let previousWarrentyDate = new Date();
+// let previousDate = new Date();
+// let previousWarrentyDate = new Date();
 const EquipementUI = ({
   data,
   params,
@@ -89,6 +89,9 @@ const EquipementUI = ({
   const [equipSeqNo, setEquipSeqNo] = useState('');
   const [addtionalFields, setAdditionalFields] = useState([]);
   const [equipTypeArr, setEquipTypeArr] = useState([]);
+
+  const [previousDate, setPreviousDate] = useState(new Date());
+  const [previousWarrentyDate, setPreviousWarrentyDate] = useState(new Date());
 
   const [showEqTypeDropdown, setshowEqTypeDropdown] = useState(false);
   const [showManufactureDropdown, setshowManufactureDropdown] = useState(false);
@@ -138,7 +141,8 @@ const EquipementUI = ({
     const day = String(date.getDate()).padStart(2, '0');
     const formattedDate = `${year}-${month}-${day}`;
     setInstallDate(formattedDate);
-    previousDate = dateVal;
+    // previousDate = dateVal;
+    setPreviousDate(dateVal);
     handleDatePickerModal();
     const higlitField = highlightedFields.filter(
       it => it !== equipementUI_keys.Install_Date,
@@ -154,7 +158,8 @@ const EquipementUI = ({
     const day = String(date.getDate()).padStart(2, '0');
     const formattedDate = `${year}-${month}-${day}`;
     setWarrantyDate(formattedDate);
-    previousWarrentyDate = dateVal;
+    // previousWarrentyDate = dateVal;
+    setPreviousWarrentyDate(dateVal);
     handleDatePickerModalWarranty();
     const higlitField = highlightedFields.filter(
       it => it !== equipementUI_keys.Warranty_Date,
@@ -315,8 +320,8 @@ const EquipementUI = ({
     setInputObject();
     return () => {
       // This function is called when the component unmounts or re-renders
-      previousDate = new Date();
-      previousWarrentyDate = new Date();
+      // previousDate = new Date();
+      // previousWarrentyDate = new Date();
     };
   }, [setInputObject]);
 
@@ -744,18 +749,18 @@ Return the extracted data as a JSON object with this exact structure:
         const resultObject = JSON.parse(cleanedJsonString);
 
         setEquipNote(resultObject['Note']);
- 
+
         setEquipLoc(resultObject['Location']);
         const keysToRemove = [];
- 
+
         if (resultObject['Note'].length > 0) {
           keysToRemove.push(equipementUI_keys.Note);
         }
- 
+
         if (resultObject['Location'].length > 0) {
           keysToRemove.push(equipementUI_keys.Equipment_Loacation);
         }
- 
+
         if (keysToRemove.length > 0) {
           const updatedHighlightedFields = highlightedFields.filter(
             it => !keysToRemove.includes(it),
@@ -776,7 +781,7 @@ Return the extracted data as a JSON object with this exact structure:
         const mergedAdditionalFields = addtionalFields.map(field => {
           const key = (field?.name || '').toLowerCase();
           const newValue = extractedMap[key];
- 
+
           // Always update from extractedMap if a new value exists
           if (newValue) {
             return {
@@ -804,11 +809,11 @@ Return the extracted data as a JSON object with this exact structure:
             },
             [...emptyRequiredFields],
           ); // clone to avoid mutating state directly
- 
+
           setEmptyRequiredFields(updatedEmptyFields);
         }
         setAdditionalFields(mergedAdditionalFields);
- 
+
         Object.entries(resultObject).forEach(([key, value]) => {
           if (modelRegex.test(key)) {
             setEquipModel(value);
@@ -825,6 +830,18 @@ Return the extracted data as a JSON object with this exact structure:
         setLoading(false);
       } catch (error) {}
     } catch (error) {}
+  };
+
+  const getSelectedFieldDate = () => {
+    const rawValue = addtionalFields?.[selectedAddFieldDate?.index]?.value;
+    if (rawValue) {
+      const [month, day, year] = rawValue.split('/').map(Number);
+      const parsedDate = new Date(year, month - 1, day);
+
+      return isNaN(parsedDate.getTime()) ? new Date() : parsedDate;
+    }
+
+    return new Date();
   };
 
   return (
@@ -1074,8 +1091,8 @@ Return the extracted data as a JSON object with this exact structure:
                       }}
                       multiline={false}
                       scrollEnabled={false}
-                      numberOfLines={1} // 👈 Add this
-                      ellipsizeMode="tail" // 👈 Add this
+                      numberOfLines={1}
+                      ellipsizeMode="tail"
                     />
 
                     {showManufactureDropdown && (
@@ -1148,6 +1165,14 @@ Return the extracted data as a JSON object with this exact structure:
                         placeholderTextColor={Colors.black}
                         value={model || String(equipModel)}
                         onChangeText={text => {
+                          if (text?.length >= 50) {
+                            Alert.alert(
+                              'Maximum Length Exceeded',
+                              'Model Number cannot be longer than 50 characters.',
+                            );
+                            return;
+                          }
+
                           const higlitField = highlightedFields.filter(
                             it => it !== equipementUI_keys.Model_Number,
                           );
@@ -1156,7 +1181,7 @@ Return the extracted data as a JSON object with this exact structure:
                           setModel(text);
                         }}
                         onContentSizeChange={e => {
-                          if (equipModel?.length > 40) {
+                          if (equipModel?.length > 50) {
                             setEquipmentModelHeights(
                               0 + e.nativeEvent.contentSize.height,
                             );
@@ -1207,6 +1232,14 @@ Return the extracted data as a JSON object with this exact structure:
                         placeholderTextColor={Colors.black}
                         value={serial || String(equipSeqNo)}
                         onChangeText={text => {
+                          if (text?.length >= 50) {
+                            Alert.alert(
+                              'Maximum Length Exceeded',
+                              'Serial Number cannot be longer than 50 characters.',
+                            );
+                            return;
+                          }
+
                           const higlitField = highlightedFields.filter(
                             it => it !== equipementUI_keys.Serial_Number,
                           );
@@ -1215,7 +1248,7 @@ Return the extracted data as a JSON object with this exact structure:
                           setSerial(text);
                         }}
                         onContentSizeChange={e => {
-                          if (equipSeqNo?.length > 40) {
+                          if (equipSeqNo?.length > 50) {
                             setEquipmentSerialHeights(
                               0 + e.nativeEvent.contentSize.height,
                             );
@@ -1474,9 +1507,11 @@ Return the extracted data as a JSON object with this exact structure:
         <DateTimePickerModal
           isVisible={datePickerModalVisible}
           mode={Strings.DATEE}
+          minimumDate={new Date()}
           onConfirm={handleDateConfirm}
           date={new Date(previousDate)}
           onCancel={() => handleDatePickerModal()}
+          onReset={() => handleDateConfirm(new Date())}
         />
 
         <DateTimePickerModal
@@ -1484,13 +1519,18 @@ Return the extracted data as a JSON object with this exact structure:
           mode={Strings.DATEE}
           onConfirm={handleDateConfirmWarranty}
           date={new Date(previousWarrentyDate)}
+          minimumDate={new Date()}
           onCancel={() => handleDatePickerModalWarranty()}
+          onReset={() => handleDateConfirmWarranty(new Date())}
         />
         <DateTimePickerModal
           isVisible={addfieldsDatePickerStatus}
           mode={Strings.DATEE}
+          minimumDate={new Date()}
           onConfirm={handleAddDateConfirm}
           onCancel={() => handleAddFieldDateModal()}
+          onReset={() => handleAddDateConfirm(new Date())}
+          date={getSelectedFieldDate()}
         />
       </ScrollView>
     </View>

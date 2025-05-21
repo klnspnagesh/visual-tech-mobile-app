@@ -299,8 +299,7 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
           await DeleteTransactionTransactionUploader(transactions[0].client_id);
           return;
         }
-      } catch (error) {
-      }
+      } catch (error) {}
     }
 
     if (!response.ok) {

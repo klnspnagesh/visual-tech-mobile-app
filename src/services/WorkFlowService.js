@@ -1,4 +1,10 @@
-import {CONTENT_TYPE, ACCEPT, APIMETHODS, TOKEN} from '../utils/constants';
+import {
+  CONTENT_TYPE,
+  ACCEPT,
+  APIMETHODS,
+  TOKEN,
+  notesTagsTypes,
+} from '../utils/constants';
 import {getUserFromStorageAsync} from '../services/LocalStorage';
 import RNFetchBlob from 'rn-fetch-blob';
 import {

@@ -23,7 +23,12 @@ import {
   increaseIconSize,
 } from '../../../utils/Values';
 import {SubNavigation} from '../../../navigation/SubNavigation';
-import {TAGSEARCH, Status, DocumentPickerTabs} from '../../../utils/constants';
+import {
+  TAGSEARCH,
+  Status,
+  DocumentPickerTabs,
+  notesTagsTypes,
+} from '../../../utils/constants';
 import MediaAddModal from './MediaAddModal';
 
 import CustomIcon from '../../../components/atoms/CustomIcon';
@@ -218,6 +223,7 @@ const DetailHeaderModal = ({
   ) => {
     try {
       const res = await PostAttachMediaAsync(inpObj, handleAttachmentTable);
+
       let tempInpObj = {
         ...inpObj,
         id: res?.data?.attachment?.attachResponses?.attachment_id,
@@ -227,6 +233,7 @@ const DetailHeaderModal = ({
       setvideoModalVisible(false);
       setcameraLoading(false);
       handleWorkFlowHeaderModal();
+
       if (res.success) {
         return true;
       } else {
@@ -257,11 +264,14 @@ const DetailHeaderModal = ({
       content: imageObj.base64,
       work_order_id: route.sono ? route.sono : route?.wonum,
       reference_id: route.sono ? route.sono : route?.custItem,
-      reference_type: route?.custItem ? 10 : 100,
+      reference_type: route?.custItem
+        ? notesTagsTypes.customer
+        : notesTagsTypes.work_order,
       uuid_uuid: uuid_id,
       isConnected: isConnected,
       id: uuid_id,
     };
+
     const ifFileExists = await checkWorkOrderAttachmentExists(
       inpObj.reference_id,
       inpObj.filename,
@@ -301,6 +311,7 @@ const DetailHeaderModal = ({
     if (photo) {
       try {
         const uri = photo.path;
+
         const base64Compressed = await compressImagefun(uri);
         const base64Original = await originalImageCompressFun(uri);
         const reqBody = {
@@ -314,6 +325,7 @@ const DetailHeaderModal = ({
           reqBody,
           DocumentPickerTabs.IMAGE,
         );
+
         setcameraModalVisible(false);
       } catch (error) {}
     }

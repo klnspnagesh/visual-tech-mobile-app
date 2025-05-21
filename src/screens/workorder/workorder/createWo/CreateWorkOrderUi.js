@@ -87,6 +87,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   const [ContactsViewExpanded, setContactsViewExpanded] = React.useState(true);
   const [AddFieldsExpanded, setAddFieldsExpanded] = React.useState(true);
   const [isVisible, setVisible] = React.useState(false);
+  const [dataChanged, setdataChanged] = React.useState(false);
   const [getAddFields, setgetAddFields] = React.useState([]);
   const [selectedDate, setSelectedDate] = useState(null);
   const [getWoType, setgetWoType] = React.useState([]);
@@ -300,6 +301,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
           defaultDropDownValues.default_work_order_type,
         browse_type: workOrderData?.browse_type,
       };
+
       const res = await createWorkOrderasync(createWorkOrderData, uuid, route);
 
       const autoWkflwData = res?.data?.workOrderResponse?.data?.autoworkflows;
@@ -550,7 +552,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
 
   const showDatePicker = (index, field_id, _item) => {
     setSelectedAddFieldDate({index: index, field_id: field_id});
-
+    setdataChanged(true);
     handleAddFieldDateModal();
   };
 
@@ -740,6 +742,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
       ...prev,
       scheduled: formattedDate,
     }));
+    setdataChanged(true);
     handleDatePickerModal();
   };
 
@@ -755,6 +758,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
       scheduled_time: formattedTime,
     }));
     setPrevTime(date);
+    setdataChanged(true);
     handleTimePickerModal();
   };
 
@@ -765,6 +769,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
       contact_id: item.contact_id,
     }));
     setiscontactEmpty(false);
+    setdataChanged(true);
   });
 
   const getUserFromStorage = async item => {
@@ -793,6 +798,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
       ...prevState,
       address_Err: false,
     }));
+    setdataChanged(true);
   };
 
   const getTechFromStorage = items => {
@@ -823,6 +829,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
       ...prev,
       technician_code: techCodes,
     }));
+    setdataChanged(true);
   };
 
   const handleChangeText = (value, item) => {
@@ -842,6 +849,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
       ...prevState,
       [item.field_id]: false,
     }));
+    setdataChanged(true);
   };
 
   const handleModalSave = (responseLabel, responseValue) => {
@@ -1208,10 +1216,31 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     return keyboardTypes[controlType] || 'default';
   };
 
+  const handleBackButtonModal = () => {
+    if (dataChanged === true) {
+      setVisible(true);
+    } else {
+      navigation.goBack();
+    }
+  };
+
+  const getSelectedFieldDate = () => {
+    const rawValue = getAddFields?.[selectedAddFieldDate?.index]?.value;
+
+    if (rawValue) {
+      const [month, day, year] = rawValue.split('/').map(Number);
+      const parsedDate = new Date(year, month - 1, day);
+
+      return isNaN(parsedDate.getTime()) ? new Date() : parsedDate;
+    }
+
+    return new Date();
+  };
+
   return (
     <SafeAreaView style={{flex: 1, backgroundColor: 'white'}}>
       <View style={CreateWoUiStyles.mainView}>
-        <TouchableOpacity onPress={() => setVisible(true)}>
+        <TouchableOpacity onPress={handleBackButtonModal}>
           <View style={CreateWoUiStyles.emailIcon}>
             <Image
               source={EMAIL_ICON}
@@ -1394,6 +1423,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                     ...prev,
                                     name: text,
                                   }));
+                                  setdataChanged(true);
                                 }}
                                 onContentSizeChange={e => {
                                   if (workOrderData.name?.length > 0) {
@@ -1649,6 +1679,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                 workOrder_TypeErr: false,
                               });
                               setdropDownError(false);
+                              setdataChanged(true);
                             }}
                             renderItem={renderItemPartNum}
                             renderSearch={() => (
@@ -1738,6 +1769,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                               });
 
                               setdropDownError(false);
+                              setdataChanged(true);
                             }}
                             renderItem={renderStatusType}
                           />
@@ -1798,6 +1830,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                               });
 
                               setdropDownError(false);
+                              setdataChanged(true);
                             }}
                             renderItem={renderCallType}
                           />
@@ -1847,6 +1880,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                     ...prevState,
                                     reason_Err: false,
                                   }));
+                                  setdataChanged(true);
                                 }}
                               />
                             </View>
@@ -1898,6 +1932,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                     ...prevState,
                                     note_Err: false,
                                   }));
+                                  setdataChanged(true);
                                 }}
                                 onContentSizeChange={e => {
                                   if (workOrderData.description?.length > 0) {
@@ -2406,6 +2441,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
         date={new Date(workOrderData?.scheduled || previousDate)}
         onCancel={() => handleDatePickerModal()}
         minimumDate={new Date()}
+        onReset={() => handleDateConfirm(new Date())}
       />
       <DateTimePickerModal
         isVisible={timePickerStatus}
@@ -2422,6 +2458,8 @@ const CreateWorkOrderUi = ({route, navigation}) => {
         mode={Strings.DATEE}
         onConfirm={handleAddDateConfirm}
         onCancel={() => handleAddFieldDateModal()}
+        onReset={() => handleAddDateConfirm(new Date())}
+        date={getSelectedFieldDate()}
       />
 
       <CreateContactModal

@@ -625,42 +625,6 @@ const MemoryBoardModalPreview = ({
 
                     <View>
                       <View style={styles.btnsView}>
-                        <TouchableOpacity
-                          style={styles.firstBtn}
-                          onPress={async () => {
-                            const uuidNo = await generateUuidGlobal();
-                            editmbnote(memoryBoardNote, uuidNo);
-                          }}>
-                          {loading ? (
-                            <ActivityIndicator
-                              size="small"
-                              color={Colors.blue7}
-                            />
-                          ) : (
-                            <View style={{flexDirection: 'row'}}>
-                              <Icon
-                                name={'save'}
-                                color={Colors.INBLACK}
-                                size={increaseIconSize(
-                                  IconSizes.VERYSMALL,
-                                  iconSize,
-                                )}
-                                style={styles.IconStyle}
-                              />
-                              <Text
-                                style={{
-                                  fontSize: increaseFontSize(
-                                    FontsValues.SEMISMALL13,
-                                    fontSize,
-                                  ),
-                                  fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-                                  color: Colors.black,
-                                }}>
-                                {'Save'}
-                              </Text>
-                            </View>
-                          )}
-                        </TouchableOpacity>
                         {workflowpreview === true ? (
                           <TouchableOpacity
                             style={styles.newsecondbtn3}
@@ -736,6 +700,43 @@ const MemoryBoardModalPreview = ({
                             </View>
                           </TouchableOpacity>
                         )}
+
+                        <TouchableOpacity
+                          style={styles.firstBtn}
+                          onPress={async () => {
+                            const uuidNo = await generateUuidGlobal();
+                            editmbnote(memoryBoardNote, uuidNo);
+                          }}>
+                          {loading ? (
+                            <ActivityIndicator
+                              size="small"
+                              color={Colors.blue7}
+                            />
+                          ) : (
+                            <View style={{flexDirection: 'row'}}>
+                              <Icon
+                                name={'save'}
+                                color={Colors.INBLACK}
+                                size={increaseIconSize(
+                                  IconSizes.VERYSMALL,
+                                  iconSize,
+                                )}
+                                style={styles.IconStyle}
+                              />
+                              <Text
+                                style={{
+                                  fontSize: increaseFontSize(
+                                    FontsValues.SEMISMALL13,
+                                    fontSize,
+                                  ),
+                                  fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+                                  color: Colors.black,
+                                }}>
+                                {'Save'}
+                              </Text>
+                            </View>
+                          )}
+                        </TouchableOpacity>
                       </View>
                     </View>
                   </View>
@@ -857,43 +858,6 @@ const MemoryBoardModalPreview = ({
                     </View>
 
                     <View style={styles.btnsView}>
-                      <TouchableOpacity
-                        style={styles.firstBtn}
-                        onPress={async () => {
-                          const uuidNo = await generateUuidGlobal();
-                          editmbnote(memoryBoardNote, uuidNo);
-                        }}>
-                        {loading ? (
-                          <ActivityIndicator
-                            size="small"
-                            color={Colors.blue7}
-                          />
-                        ) : (
-                          <View style={{flexDirection: 'row'}}>
-                            <Icon
-                              name={'save'}
-                              color={Colors.INBLACK}
-                              size={increaseIconSize(
-                                IconSizes.VERYSMALL,
-                                iconSize,
-                              )}
-                              style={styles.IconStyle}
-                            />
-                            <Text
-                              style={{
-                                fontSize: increaseFontSize(
-                                  FontsValues.SEMISMALL13,
-                                  fontSize,
-                                ),
-                                fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-                                color: Colors.black,
-                              }}>
-                              {'Save'}
-                            </Text>
-                          </View>
-                        )}
-                      </TouchableOpacity>
-
                       {eqptinfo === true ? (
                         <TouchableOpacity
                           style={styles.newsecondbtn3}
@@ -977,6 +941,43 @@ const MemoryBoardModalPreview = ({
                           </View>
                         </TouchableOpacity>
                       )}
+
+                      <TouchableOpacity
+                        style={styles.firstBtn}
+                        onPress={async () => {
+                          const uuidNo = await generateUuidGlobal();
+                          editmbnote(memoryBoardNote, uuidNo);
+                        }}>
+                        {loading ? (
+                          <ActivityIndicator
+                            size="small"
+                            color={Colors.blue7}
+                          />
+                        ) : (
+                          <View style={{flexDirection: 'row'}}>
+                            <Icon
+                              name={'save'}
+                              color={Colors.INBLACK}
+                              size={increaseIconSize(
+                                IconSizes.VERYSMALL,
+                                iconSize,
+                              )}
+                              style={styles.IconStyle}
+                            />
+                            <Text
+                              style={{
+                                fontSize: increaseFontSize(
+                                  FontsValues.SEMISMALL13,
+                                  fontSize,
+                                ),
+                                fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+                                color: Colors.black,
+                              }}>
+                              {'Save'}
+                            </Text>
+                          </View>
+                        )}
+                      </TouchableOpacity>
                     </View>
                   </View>
                 </View>
@@ -1101,42 +1102,6 @@ const MemoryBoardModalPreview = ({
                     </View>
 
                     <View style={styles.btnsView}>
-                      <TouchableOpacity
-                        style={styles.firstBtn}
-                        onPress={async () => {
-                          const uuidNo = await generateUuidGlobal();
-                          editmbnote(memoryBoardNote, uuidNo);
-                        }}>
-                        {loading ? (
-                          <ActivityIndicator
-                            size="small"
-                            color={Colors.blue7}
-                          />
-                        ) : (
-                          <View style={{flexDirection: 'row'}}>
-                            <Icon
-                              name={'save'}
-                              color={Colors.INBLACK}
-                              size={increaseIconSize(
-                                IconSizes.VERYSMALL,
-                                iconSize,
-                              )}
-                              style={styles.IconStyle}
-                            />
-                            <Text
-                              style={{
-                                fontSize: increaseFontSize(
-                                  FontsValues.SEMISMALL13,
-                                  fontSize,
-                                ),
-                                fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-                                color: Colors.black,
-                              }}>
-                              {'Save'}
-                            </Text>
-                          </View>
-                        )}
-                      </TouchableOpacity>
                       {custtype === true ? (
                         <TouchableOpacity
                           style={styles.newsecondbtn3}
@@ -1204,6 +1169,43 @@ const MemoryBoardModalPreview = ({
                           </View>
                         </TouchableOpacity>
                       )}
+
+                      <TouchableOpacity
+                        style={styles.firstBtn}
+                        onPress={async () => {
+                          const uuidNo = await generateUuidGlobal();
+                          editmbnote(memoryBoardNote, uuidNo);
+                        }}>
+                        {loading ? (
+                          <ActivityIndicator
+                            size="small"
+                            color={Colors.blue7}
+                          />
+                        ) : (
+                          <View style={{flexDirection: 'row'}}>
+                            <Icon
+                              name={'save'}
+                              color={Colors.INBLACK}
+                              size={increaseIconSize(
+                                IconSizes.VERYSMALL,
+                                iconSize,
+                              )}
+                              style={styles.IconStyle}
+                            />
+                            <Text
+                              style={{
+                                fontSize: increaseFontSize(
+                                  FontsValues.SEMISMALL13,
+                                  fontSize,
+                                ),
+                                fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+                                color: Colors.black,
+                              }}>
+                              {'Save'}
+                            </Text>
+                          </View>
+                        )}
+                      </TouchableOpacity>
                     </View>
                   </View>
                 </View>
