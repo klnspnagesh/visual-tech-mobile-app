@@ -46,8 +46,8 @@ export const WoDetailsStyles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     color: Colors.shadow,
     paddingLeft: paddingValues.PADDING_5,
-    marginTop: 2,
-    // marginLeft: 4,
+    marginTop: 4,
+    marginLeft: 4,
   }),
   headerNotesTextStyle: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,

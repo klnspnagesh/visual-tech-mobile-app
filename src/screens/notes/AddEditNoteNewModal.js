@@ -218,6 +218,7 @@ const AddEditNoteNewModal = ({
                     offlineData?.data?.notesResponse?.transaction_id,
                   uuid_id: offlineData?.data?.notesResponse?.uuid_id,
                   workorder_id: offlineData?.data?.notesResponse?.work_order_id,
+                  created_date:offlineData?.data?.notesResponse?.created_date,
                 },
               },
               reason: Mediacenter_values.Req_success,
@@ -594,7 +595,7 @@ const AddEditNoteNewModal = ({
                     imageStyle={{
                       height: 18,
                       width: 18,
-                      marginLeft: 1,
+                      // marginLeft: 1,
                       marginLeft: 3,
                     }}
                   />

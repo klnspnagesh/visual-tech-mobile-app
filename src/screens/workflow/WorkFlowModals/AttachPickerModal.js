@@ -75,6 +75,7 @@ const AttachPickerModal = ({
             type: [DocumentPicker.types.allFiles, 'image/*'], // Include image type
             copyTo: 'cachesDirectory', // Try cachesDirectory instead of documentDirectory
           });
+
           PostAttachmentMedia(res[0], companyId);
           break;
         case PickerTypes.PICKERAUDIO:

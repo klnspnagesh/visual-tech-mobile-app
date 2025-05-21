@@ -1,4 +1,10 @@
-import React, {useCallback, useEffect, useRef, useState} from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import {
   View,
   Text,
@@ -42,7 +48,11 @@ import {
   CREATEEQUIPMENT,
 } from '../../utils/constants';
 
-import {useFocusEffect, useIsFocused} from '@react-navigation/native';
+import {
+  useFocusEffect,
+  useIsFocused,
+  useNavigationState,
+} from '@react-navigation/native';
 import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
 import DeleteTagModal from '../workorder/modals/tagdeletemodal/DeleteTagModal';
 
@@ -92,6 +102,7 @@ import CONTACT_USER from '../../assets/Images/ChatUser.png';
 import CALL_USER from '../../assets/Images/Callimg.png';
 import CHAT_DETAILS from '../../assets/Images/Chatbubbleimg.png';
 import CUSTOMER_DETAILS from '../../assets/Images/contactsimg.png';
+import {useWorkflowContext} from '../workflow/WorkflowContext';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import {convertToBase64} from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import {deleteWorkflowEquipFun} from '../equipment/workflows/workflowEquipUtils';
@@ -104,6 +115,7 @@ const WorkOrderDetails = ({route, navigation}) => {
     selectedNoteId,
     jobStatus,
     interfacenumber,
+    woObject,
   } = route?.params;
 
   let orientation = HandleModeChange();
@@ -165,6 +177,7 @@ const WorkOrderDetails = ({route, navigation}) => {
     setSelectedItem,
     setworkflows,
   } = useTabData();
+
   const {getFlagForSocketRender, resetFlagForSocketRender} = useWebSocket();
 
   const [initialLoading, setInitialLoading] = useState(!WoData);
@@ -201,6 +214,9 @@ const WorkOrderDetails = ({route, navigation}) => {
   const [communicationEnable, setCommunicationenable] = useState(false);
   const [customerAllContactsList, setcustomerAllContactsList] =
     React.useState('');
+  const {workorderDetailsPosition, setWorkorderDetailsPosition} =
+    useWorkflowContext();
+  const scrollRef = useRef(null);
   const rightViewRef = useRef(null);
   const tagsViewRef = useRef(null);
   const reasonViewRef = useRef(null);
@@ -820,8 +836,71 @@ const WorkOrderDetails = ({route, navigation}) => {
       );
     });
   };
+
+  // useEffect(()=>{
+  // let timeout
+  // if (workorderDetailsPosition?.length === 0) return;
+  // if(isFocused){
+  //   timeout = setTimeout(() => {
+  //     workorderDetailsPosition.forEach((item, index) => {
+  //       setTimeout(() => {
+  //         const parsedSono = /^\d+$/.test(sono) ? Number(sono) : String(sono);
+  //         const parsedWorkOrderId = /^\d+$/.test(item?.work_order_id) ? Number(item?.work_order_id) : String(item?.work_order_id);
+  //         if(parsedWorkOrderId === parsedSono){
+  //           scrollRef.current?.scrollTo({ y: item?.WorkOrderDetailslastScrollPosition, animated: false });
+  //         }
+  //       }, 100);
+  //     });
+  //   }, 500);
+  // }
+  // return () => clearTimeout(timeout);
+  // },[isFocused,initialLoading, sono, workorderDetailsPosition,interfacenumber])
+  //  const { tabChange,setTabChange}= WorkOrderUseContext();
+
+  //  console.log(tabChange,'tabChange99999ttttt')
+
+  //   useLayoutEffect(() => {
+  //     if (!isFocused || initialLoading || workorderDetailsPosition.length === 0) return;
+
+  //     const matchingItem = workorderDetailsPosition.find((item) => {
+  //       const parsedSono = /^\d+$/.test(sono) ? Number(sono) : String(sono);
+  //       const parsedWorkOrderId = /^\d+$/.test(item?.work_order_id) ? Number(item?.work_order_id) : String(item?.work_order_id);
+  //       return parsedWorkOrderId === parsedSono;
+  //     });
+  //   console.log(matchingItem,'matchingItem9999999999999999999999999999')
+  //     if (matchingItem && scrollRef.current) {
+  //       requestAnimationFrame(() => {
+  //   console.log(matchingItem?.WorkOrderDetailslastScrollPosition,'matchingItem9999999999999999999999999999')
+  //     setTimeout(()=>{
+  // scrollRef.current?.scrollTo({ y: matchingItem?.WorkOrderDetailslastScrollPosition, animated: false });
+  //     },100)
+
+  //       });
+  //     }
+  //   }, [isFocused, initialLoading, sono, workorderDetailsPosition, interfacenumber]);
+
+  //     console.log(route,"xrdtyughcfyghvtfyg0987654")
+  //     console.log(workorderDetailsPosition,'xrdtyughcfyghvtfyg0987654')
+
+  //     const handleScroll = useCallback((position) => {
+  //       setWorkorderDetailsPosition((prev) => {
+  //         const workOrderID = /^\d+$/.test(sono) ? Number(sono) : sono;
+
+  //         // Remove any previous instance of the workOrderID
+  //         const filteredList = prev.filter((item) => item.work_order_id !== workOrderID);
+
+  //         // Add the new entry with the updated step_id
+  //         return [...filteredList, { work_order_id: workOrderID, WorkOrderDetailslastScrollPosition: position }];
+  //       });
+  //     }, []);
+
   return (
     <ScrollView
+      ref={scrollRef}
+      onMomentumScrollEnd={event => {
+        const scrollY = event.nativeEvent.contentOffset.y;
+        // handleScroll(scrollY);
+      }}
       style={WoDetailsStyles.mainView}
       keyboardShouldPersistTaps="always"
       refreshControl={
@@ -1216,10 +1295,13 @@ const WorkOrderDetails = ({route, navigation}) => {
                 style={WoDetailsStyles.collapseHeaderView}>
                 <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
                   <View style={WoDetailsStyles.iconTxtView}>
-                    <Image
-                      source={CUSTOMER_DETAILS}
-                      style={styles.customerDetails(iconSize)}
-                    />
+                    <View style={{marginRight: 5, left: 3}}>
+                      <Image
+                        source={CUSTOMER_DETAILS}
+                        style={styles.customerDetails(iconSize)}
+                      />
+                    </View>
+
                     <View>
                       <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
                         {Strings.CONTACTS}
@@ -1441,10 +1523,12 @@ const WorkOrderDetails = ({route, navigation}) => {
                           navigation: navigation,
                         });
                       }}>
-                      <Image
-                        source={require('../../assets/Images/inkedEqpt.png')}
-                        style={WoDetailsStyles.newVectorEqptIcon(iconSize)}
-                      />
+                      <View style={{marginRight: 6, left: 2}}>
+                        <Image
+                          source={require('../../assets/Images/inkedEqpt.png')}
+                          style={WoDetailsStyles.newVectorEqptIcon(iconSize)}
+                        />
+                      </View>
                     </TouchableOpacity>
                     <View>
                       <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
@@ -1596,10 +1680,12 @@ const WorkOrderDetails = ({route, navigation}) => {
                             navigation: navigation,
                           });
                         }}>
-                        <Image
-                          source={require('../../assets/Images/EditIcon.png')}
-                          style={WoDetailsStyles.newPencilIcon(iconSize)}
-                        />
+                        <View style={{marginRight: 10, left: 5}}>
+                          <Image
+                            source={require('../../assets/Images/EditIcon.png')}
+                            style={WoDetailsStyles.newPencilIcon(iconSize)}
+                          />
+                        </View>
                       </TouchableOpacity>
                       <View>
                         <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
@@ -1637,13 +1723,23 @@ const WorkOrderDetails = ({route, navigation}) => {
               {serviceOrderNotes?.length > 0 ? (
                 <FlatList
                   data={serviceOrderNotes
-                    ?.sort((a, b) => b.note_id - a.note_id)
+                    ?.sort((a, b) => {
+                      const aValue =
+                        typeof a.note_id === 'string'
+                          ? a.note_id
+                          : String(a.note_id);
+                      const bValue =
+                        typeof b.note_id === 'string'
+                          ? b.note_id
+                          : String(b.note_id);
+                      return bValue.localeCompare(aValue);
+                    })
                     .slice(0, 3)}
                   extraData={serviceOrderNotes}
                   keyExtractor={item => item.id}
                   initialNumToRender={serviceOrderNotes?.length}
                   keyboardShouldPersistTaps="always"
-                  renderItem={({item}) => (
+                  renderItem={({item, index}) => (
                     <NotesItem
                       item={item}
                       params={route.params}
@@ -1657,6 +1753,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                       handleinstantNotePush={handleinstantNotePush}
                       numberOfLinesTwo={true}
                       noteIdUrl={item.sono}
+                      index={index}
                     />
                   )}
                 />
@@ -1690,10 +1787,12 @@ const WorkOrderDetails = ({route, navigation}) => {
                           });
                           handleIconStatusShow();
                         }}>
-                        <Image
-                          source={require('../../assets/Images/Chatbubbleimg.png')}
-                          style={WoDetailsStyles.chatImg(iconSize)}
-                        />
+                        <View style={{marginRight: 10, left: 5}}>
+                          <Image
+                            source={require('../../assets/Images/Chatbubbleimg.png')}
+                            style={WoDetailsStyles.chatImg(iconSize)}
+                          />
+                        </View>
                       </TouchableOpacity>
                       <View>
                         <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
@@ -1885,3 +1984,24 @@ const styles = StyleSheet.create({
     marginTop: 1,
   }),
 });
+
+// import { FlatList, StyleSheet, Text, View } from 'react-native'
+// import React from 'react'
+
+// const WorkOrderDetails = () => {
+//   console.log("rendertime999t")
+//   return (
+//     <View>
+//       <FlatList
+//       data={Array(100).fill('list')}
+//       renderItem={(({item,index})=>{
+//          return <Text style={{color:'black'}}>{item}{index}</Text>
+//       })}
+//       />
+//     </View>
+//   )
+// }
+
+// export default WorkOrderDetails
+
+// const styles = StyleSheet.create({})

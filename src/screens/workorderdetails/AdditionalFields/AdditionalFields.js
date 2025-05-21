@@ -23,7 +23,9 @@ const AdditionalFields = ({
   setAdditionalFields,
   funExpand,
   additionalFieldsRes,
+  custDetails,
 }) => {
+  console.log(custDetails, 'custDetails9999t');
   const {fontSize, iconSize} = useFontSize();
   return (
     <Collapse
@@ -41,10 +43,13 @@ const AdditionalFields = ({
                   paddingVertical: 3,
                   alignItems: 'center',
                 }}>
-                <Image
-                  source={require('../../../assets/Images/Left_Icon.png')}
-                  style={WoDetailsStyles.newVectorIcon(iconSize)}
-                />
+                <View style={{marginRight: custDetails ? 14 : 11, left: 6}}>
+                  <Image
+                    source={require('../../../assets/Images/Left_Icon.png')}
+                    style={WoDetailsStyles.newVectorIcon(iconSize)}
+                  />
+                </View>
+
                 <View style={styles.addFieldsView}>
                   <Text style={styles.addFieldsText(fontSize)}>
                     Additional Fields

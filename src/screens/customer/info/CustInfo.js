@@ -457,10 +457,13 @@ const CustInfo = ({route, navigation, data}) => {
                 <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
                   <View style={WoDetailsStyles.contactView}>
                     <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
-                      <Image
-                        source={require('../../../assets/Images/Desk_alt_fill.png')}
-                        style={WoDetailsStyles.custImgView(iconSize)}
-                      />
+                      <View style={{marginRight: 5, left: 0}}>
+                        <Image
+                          source={require('../../../assets/Images/Desk_alt_fill.png')}
+                          style={WoDetailsStyles.custImgView(iconSize)}
+                        />
+                      </View>
+
                       <Text
                         style={WoDetailsStyles.headerInfoTextStyle(fontSize)}>
                         Info
@@ -701,10 +704,12 @@ const CustInfo = ({route, navigation, data}) => {
                             },
                           });
                         }}>
-                        <Image
-                          source={require('../../../assets/Images/contactsimg.png')}
-                          style={WoDetailsStyles.contactImgView(iconSize)}
-                        />
+                        <View style={{marginRight: 6, left: 0}}>
+                          <Image
+                            source={require('../../../assets/Images/contactsimg.png')}
+                            style={WoDetailsStyles.contactImgView(iconSize)}
+                          />
+                        </View>
                       </TouchableOpacity>
                       <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
                         Contacts ({customerAllContactsList?.length})
@@ -906,6 +911,7 @@ const CustInfo = ({route, navigation, data}) => {
               navigation={navigation}
               funExpand={funExpand}
               additionalFieldsRes={customerAdditionalFields}
+              custDetails={true}
             />
             <View>
               <TouchableOpacity
@@ -939,10 +945,13 @@ const CustInfo = ({route, navigation, data}) => {
                             navigation: navigation,
                           });
                         }}>
-                        <Image
-                          source={require('../../../assets/Images/EditIcon.png')}
-                          style={styles.notesPencilIcon(iconSize)}
-                        />
+                        <View style={{marginRight: 9, left: 3}}>
+                          <Image
+                            resizeMode="contain"
+                            source={require('../../../assets/Images/EditIcon.png')}
+                            style={styles.notesPencilIcon(iconSize)}
+                          />
+                        </View>
                       </TouchableOpacity>
                       <Text
                         style={WoDetailsStyles.headerNotesTextStyle(fontSize)}>

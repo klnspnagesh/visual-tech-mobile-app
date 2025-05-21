@@ -3002,9 +3002,9 @@ const WorkFlowSteps = ({
 
   return (
     <View
-      key={item.name}
+      key={item.workorder_step_id}
       pointerEvents={jobStatus === 'Completed' ? 'none' : 'auto'}>
-      <View key={item.name}>
+      <View key={item.workorder_step_id}>
         {ContentTypes.CONTENT_TYPE === item.type ? (
           <View
             style={
@@ -6701,6 +6701,7 @@ const WorkFlowSteps = ({
               ) : (
                 ''
               )}
+
               <ScrollView>
                 {renderWorkFlowAttachments()}
                 {imageViewExpanded && workOrderAttachments.length > 1 && (

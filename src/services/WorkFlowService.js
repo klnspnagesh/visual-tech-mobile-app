@@ -102,20 +102,33 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
   try {
     let UpdatedDBStatus;
     const token = await getUserFromStorageAsync(TOKEN);
+    const newObj = {
+      file_type: inpObj.file_type,
+      filename: inpObj.filename,
+      content: inpObj.content,
+      work_order_id: isNaN(Number(inpObj.work_order_id))
+        ? String(inpObj.work_order_id)
+        : Number(inpObj.work_order_id),
+      reference_id: isNaN(Number(inpObj.reference_id))
+        ? String(inpObj.reference_id)
+        : Number(inpObj.reference_id),
+      reference_type: inpObj.reference_type,
+      uuid_uuid: inpObj.uuid_uuid,
+    };
 
     const requestUrl =
       Environment.ninePackUrl + '/attachment/AddAttachmentUUID';
 
     await addTransactionInUUID(inpObj, inpObj?.uuid_uuid);
 
-    await insertTransactionFun(
+    const results = await insertTransactionFun(
       'attachment',
       'Add',
       0,
       inpObj?.isConnected,
       inpObj?.uuid_uuid,
       requestUrl,
-      JSON.stringify(inpObj),
+      newObj,
       inpObj?.isConnected,
     );
 
@@ -130,19 +143,18 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
       handleAttachmentTable,
     );
 
+    if (results.rowsAffected > 0) {
+      console.log(
+        'INSERT INTO Transactions Success:',
+        results,
+        UpdatedDBStatus,
+      );
+      await selectUUID();
+    }
+
     // 🔒 Separated try-catch for the fetch block
     let res = null;
     try {
-      const newObj = {
-        file_type: inpObj.file_type,
-        filename: inpObj.filename,
-        content: inpObj.content,
-        work_order_id: Number(inpObj.work_order_id),
-        reference_id: Number(inpObj.reference_id),
-        reference_type: inpObj.reference_type,
-        uuid_uuid: inpObj.uuid_uuid,
-      };
-
       const response = await RNFetchBlob.config({
         trusty: true,
       }).fetch(
@@ -204,6 +216,32 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
   }
 };
 
+const selectUUID = async () => {
+  console.log('selectUUID called');
+  return new Promise((resolve, reject) => {
+    const handleSuccess = (_, {rows}) => resolve(rows.raw());
+    const handleError = (_, error) =>
+      reject(new Error(error.message || 'Database query failed'));
+
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT * FROM Transactions',
+        // 'SELECT * FROM work_order',
+        // 'SELECT * FROM attachment',
+        [],
+        (_, {rows}) => {
+          const data = rows.raw();
+          console.log(data, 'mian999t');
+          resolve(data);
+        },
+        (_, error) => {
+          reject(error);
+        },
+      );
+    });
+  });
+};
+
 export const UpdateWorkorderstep = async inpObj => {
   try {
     await addTransactionInUUID('', inpObj?.uuid_id);
@@ -226,7 +264,7 @@ export const UpdateWorkorderstep = async inpObj => {
       false,
       inpObj?.uuid_id, // Client-UUID
       requestUrl,
-      JSON.stringify(UpdatedObject),
+      UpdatedObject,
       0,
     );
 
@@ -1147,6 +1185,7 @@ export const insertWorkflowDataDuplicate = (dataArray, steps) => {
 };
 
 export const insertWorkOrderStepData = async dataArray => {
+  console.log(dataArray, 'dataArraysteps999t');
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       // Construct the bulk insert query
@@ -1366,6 +1405,8 @@ export const workflowUpDateStep = async (
       Type: type ? String(type) : '0',
     };
 
+    console.log(updateStepobj, 'updateStepobj999t');
+
     await insertTransactionFun(
       'step complete',
       'Add',
@@ -1373,7 +1414,7 @@ export const workflowUpDateStep = async (
       false,
       uuid, // Client-UUID
       requestUrl,
-      JSON.stringify(updateStepobj),
+      updateStepobj,
       0,
     );
 
@@ -1394,6 +1435,7 @@ export const workflowUpDateStep = async (
       )
       .then(resp => resp.json())
       .then(async resJson => {
+        console.log(resJson, 'resJsonuuid999t');
         if (resJson.success === true) {
           await UpdateTransactionFun(
             resJson.data !== null ? true : false,

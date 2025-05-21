@@ -21,6 +21,7 @@ import {WoListImageModal} from '../modals/wolistimagemodal/WoListImageModal';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import InternetConnectionCheck from '../../../components/molecules/InternetConnectionCheck';
 import AttachmentDeleteModal from '../modals/wolistimagemodal/AttachmentDeleteModal';
+import useIsConnected from '../../../components/atoms/useIsConnected';
 
 const WoListAttachments = ({
   data,
@@ -40,26 +41,38 @@ const WoListAttachments = ({
   const [woAttachments, setWOAttachments] = React.useState([]);
   const [deleteModal, setDeleteModal] = React.useState(false);
   const [attachmentItem, setAttachmentItem] = React.useState({});
+  const isConnected = useIsConnected();
+
+
 
   const getAttachemetnsList = React.useCallback(async () => {
     const network = await InternetConnectionCheck();
 
-    if ((attachmentList != null && attachmentList?.length > 0) || !network) {
+    if ((attachmentList)) {
       const res = {
         success: true,
         data: attachmentList,
         reason: '',
       };
       setwolistImages(res);
-    } else {
-      await fetchImagesapi(data.id);
+    }else if(!isConnected){
+      const res = {
+           success: true,
+           data: attachmentList,
+           reason: '',
+         };
+         setwolistImages(res);
+       }
+    else {
+      fetchImagesapi(data.id);
     }
-  }, [attachmentList, data.id]);
+  }, [attachmentList, data.id, fetchImagesapi, isConnected]);
 
   React.useEffect(() => {
     getAttachemetnsList();
-  }, [attachmentList, getAttachemetnsList]);
+  }, [attachmentList, getAttachemetnsList ]);
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   const fetchImagesapi = async woId => {
     try {
       const Woattachments = await getWoThumbnails(woId);
@@ -155,6 +168,8 @@ const WoListAttachments = ({
       SetWoImage(wolistImages[activeIndex]);
     }
   };
+
+
 
   const firstRow = wolistImages?.data?.slice(0, 6);
   const remainingAttachments = wolistImages?.data?.slice(6);

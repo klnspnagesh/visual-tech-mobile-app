@@ -42,6 +42,7 @@ const CameraModal = ({
   // const [loading, setLoading] = useState(false);
 
   const devices = useCameraDevices();
+  const {hasPermission} = useCameraPermission();
   // const format = useCameraFormat(device, [
   //   {
   //     photoResolution: 'max',
@@ -53,7 +54,6 @@ const CameraModal = ({
   //   }, // use max resolution possible.
   // ]);
   const device = cameraFlip ? devices[1] : devices[0];
-  const {hasPermission} = useCameraPermission();
   const format = useCameraFormat(device, [
     {fps: 60},
     {autoFocusSystem: 'phase-detection'},
