@@ -1,7 +1,5 @@
 import {GconsoleError, GconsoleLog, GconsoleWarning} from '../Helpers/Helpers';
-import {
-  updateAssignments,
-} from '../sqlDatabase/LocalDbComponents/DbAssignmentTable';
+import {updateAssignments} from '../sqlDatabase/LocalDbComponents/DbAssignmentTable';
 import {updateAttachment} from '../sqlDatabase/LocalDbComponents/DbAttachments';
 import {
   createandUpdateWoFn,
@@ -16,9 +14,7 @@ import {
   insertOrUpdateNotesToDbTransactionUploader,
   upDateNotesAfterAsyn,
 } from '../sqlDatabase/LocalDbComponents/DbNotes';
-import {
-  updateTagFnWithUUID,
-} from '../sqlDatabase/LocalDbComponents/DbTags';
+import {updateTagFnWithUUID} from '../sqlDatabase/LocalDbComponents/DbTags';
 import {updateStepCompleteOffline} from '../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import db from '../sqlDatabase/SqliteMainDb';
 import {transactionType} from '../utils/constants';
@@ -37,7 +33,6 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
   type,
   tableName,
 ) => {
-
   switch (type) {
     case transactionType.TYPE_ADD_WORK_ORDER:
       await UpdateTransactionFun(
@@ -82,7 +77,6 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
         data?.workOrderResponse?.data?.work_order_id,
       );
 
-
       break;
 
     case transactionType.TYPE_EDIT_WORK_ORDER:
@@ -119,7 +113,7 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       await getUnsyncTagDataEquipment(
         clientId,
         data?.equipmentResponse?.equipment_id,
-      )
+      );
 
       await updateDependcyEndPointsMemoryBoard(
         clientId,
@@ -433,7 +427,6 @@ export const EditTransactionFun = async (clientId, tableName, responseID) => {
               transactionData.data.equipment_id = responseID;
               url = dataItem?.request_uri;
             } else if (tableName === 'Notes') {
-
               url = dataItem?.request_uri.replace(
                 new RegExp(clientId, 'g'),
                 responseID,
@@ -567,8 +560,7 @@ const updateDependcyEndPoints = async (clientUuid, serverId) => {
                   ),
                 );
               }
-            } catch (err) {
-            }
+            } catch (err) {}
           }
 
           try {
@@ -621,8 +613,7 @@ const updateDependcyEndPointsMemoryBoard = async (clientUuid, serverId) => {
                   ),
                 );
               }
-            } catch (err) {
-            }
+            } catch (err) {}
           }
 
           try {
@@ -638,7 +629,10 @@ const updateDependcyEndPointsMemoryBoard = async (clientUuid, serverId) => {
   });
 };
 
-const updateDependcyEndPointsWorkFlowEquipment = async (clientUuid, serverId) => {
+const updateDependcyEndPointsWorkFlowEquipment = async (
+  clientUuid,
+  serverId,
+) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
@@ -675,8 +669,7 @@ const updateDependcyEndPointsWorkFlowEquipment = async (clientUuid, serverId) =>
                   ),
                 );
               }
-            } catch (err) {
-            }
+            } catch (err) {}
           }
 
           try {
@@ -726,8 +719,7 @@ const updateDependcyEndPointsNotes = async (clientUuid, serverId) => {
                   ),
                 );
               }
-            } catch (err) {
-            }
+            } catch (err) {}
           }
 
           try {
@@ -784,8 +776,7 @@ const updateDependcyEndPointsStepComplete = async (clientUuid, serverId) => {
                   ),
                 );
               }
-            } catch (err) {
-            }
+            } catch (err) {}
           }
 
           try {
@@ -943,7 +934,6 @@ export const updatedTransactionListForDependentEndPointStepsComplete = (
         );
       },
       error => {
-
         reject(error);
       },
       () => {},
@@ -1730,21 +1720,19 @@ const getUnsyncTagDataEquipment = async (clientUuid, serverId) => {
 
             if (transData?.table_name === 'tags') {
               const TransacData = JSON.parse(transData?.transaction_data);
-              const tag_id = await SelectServerIdfromRefIdEqp(
-                clientUuid,
-              );
-console.log(tag_id, 'tag_idtag_idtag_idtag_idtag_id');
-console.log(serverId, 'tag_idtag_idtag_idtag_idtag_id');
+              const tag_id = await SelectServerIdfromRefIdEqp(clientUuid);
               clientId = transData?.client_id;
               requestUrl = transData?.request_uri;
 
-              if (tag_id[0].length > 0 && TransacData?.referenceId === clientUuid) {
+              if (
+                tag_id[0].length > 0 &&
+                TransacData?.referenceId === clientUuid
+              ) {
                 // Update only if Attachment_id is present
                 const UpdatedData = {
                   ...TransacData,
                   referenceId: tag_id[0]?.equipment_id,
                 };
-                console.log(UpdatedData, 'UpdatedData999t');
 
                 transaction_data = JSON.stringify(UpdatedData);
               } else {
@@ -2276,4 +2264,3 @@ export const checkRecentViewDb = (clientId, indexID) => {
     });
   });
 };
-

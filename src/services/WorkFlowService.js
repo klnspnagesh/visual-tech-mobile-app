@@ -144,11 +144,6 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
     );
 
     if (results.rowsAffected > 0) {
-      console.log(
-        'INSERT INTO Transactions Success:',
-        results,
-        UpdatedDBStatus,
-      );
       await selectUUID();
     }
 
@@ -217,7 +212,6 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
 };
 
 const selectUUID = async () => {
-  console.log('selectUUID called');
   return new Promise((resolve, reject) => {
     const handleSuccess = (_, {rows}) => resolve(rows.raw());
     const handleError = (_, error) =>
@@ -231,7 +225,6 @@ const selectUUID = async () => {
         [],
         (_, {rows}) => {
           const data = rows.raw();
-          console.log(data, 'mian999t');
           resolve(data);
         },
         (_, error) => {

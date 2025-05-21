@@ -161,7 +161,6 @@ const ChildrenSerisSteps = ({
   backwardworkflowfun,
   equipmentUpdate,
 }) => {
-  console.log(item, 'rdtfyguhjvhuyij09876');
   const [startTimeModalIsVisible, setStartTimeModalIsVisible] =
     React.useState(false);
   const {setworkflows, workflows} = useTabData();

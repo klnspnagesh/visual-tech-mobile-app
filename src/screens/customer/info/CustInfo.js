@@ -427,7 +427,8 @@ const CustInfo = ({route, navigation, data}) => {
   const handleDeletedCustomerNotePush = deletedNoteId => {
     setCustomerNotesData(prevNotes => {
       const updatedNotes = prevNotes.filter(
-        note => Math.trunc(note.note_id).toString() !== deletedNoteId,
+        note =>
+          Math.trunc(note.note_id).toString() !== deletedNoteId.toString(),
       );
 
       return updatedNotes;
@@ -1001,7 +1002,7 @@ const CustInfo = ({route, navigation, data}) => {
                         params={route.params}
                         action={false}
                         isEdited={true}
-                        when={handleDeletedCustomerNotePush}
+                        when={item => handleDeletedCustomerNotePush(item)}
                         isDetailsNotes={false}
                         isCustomerName={true}
                         isCustomerNotes={true}

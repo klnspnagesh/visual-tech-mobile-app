@@ -134,26 +134,20 @@ import Strings from '../../utils/Strings';
 //   });
 // };
 
-
 export const insertWOinAssignmentTable = async (
   presentWorkOrder,
   scheduled,
   scheduled_time,
   technician,
 ) => {
-
-
   const techId = await getUserFromStorageAsync(Strings.TECH_ID);
   const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
-
 
   return new Promise((resolve, reject) => {
     let processedCount = 0;
     let assignmentsData = [];
 
     technician.forEach((techCode, index) => {
-    
-
       db.transaction(
         tx => {
           tx.executeSql(
@@ -181,18 +175,28 @@ export const insertWOinAssignmentTable = async (
                         presentWorkOrder.work_order_id,
                       ],
                       (updateinnertx, updateResults) => {
-                        handlePostUpdate(updateinnertx, updateResults, techCode);
+                        handlePostUpdate(
+                          updateinnertx,
+                          updateResults,
+                          techCode,
+                        );
                       },
                       error => {
-                        console.error(` Error updating assignment for ${techCode}:`, error);
+                        console.error(
+                          ` Error updating assignment for ${techCode}:`,
+                          error,
+                        );
                         reject(error);
                       },
                     );
                   },
                   error => {
-                    console.error(` Error selecting assignment for update:`, error);
+                    console.error(
+                      ` Error selecting assignment for update:`,
+                      error,
+                    );
                     reject(error);
-                  }
+                  },
                 );
               } else {
                 innertx.executeSql(
@@ -213,7 +217,10 @@ export const insertWOinAssignmentTable = async (
                     handlePostUpdate(innertx, insertResults, techCode);
                   },
                   error => {
-                    console.error(` Error inserting assignment for ${techCode}:`, error);
+                    console.error(
+                      ` Error inserting assignment for ${techCode}:`,
+                      error,
+                    );
                     reject(error);
                   },
                 );
@@ -227,7 +234,6 @@ export const insertWOinAssignmentTable = async (
 
           function handlePostUpdate(innertx, result, techCode) {
             if (result.rowsAffected > 0) {
-
               let assignments = [];
               innertx.executeSql(
                 'SELECT * FROM assignment WHERE work_order_id = ? AND technician_code = ?',
@@ -249,12 +255,14 @@ export const insertWOinAssignmentTable = async (
                       },
                       success: true,
                     };
-                    console.log('All technicians processed. Final result:', dataObj);
                     resolve(dataObj);
                   }
                 },
                 error => {
-                  console.error(` Error fetching inserted assignment for ${techCode}:`, error);
+                  console.error(
+                    ` Error fetching inserted assignment for ${techCode}:`,
+                    error,
+                  );
                   reject(error);
                 },
               );

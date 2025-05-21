@@ -1,4 +1,4 @@
-import {Platform,Alert} from 'react-native';
+import {Platform, Alert} from 'react-native';
 import DeviceInfo from 'react-native-device-info';
 import {v4 as uuidv4} from 'uuid';
 
@@ -21,41 +21,40 @@ export const addWorkflowSummaryFromUuid = async (
     workflowData = await addWorkflow(selOptions, token, body?.uuid, sono);
 
     // 2. Insert transaction log
-  //   if (isConnected) {
-  //     const createdDate = new Date().toISOString();
-  //     const transactionId = await insertMobileTransLog(
-  //       body.device_local_db_id,
-  //       body.device_id,
-  //       body.action,
-  //       token.id,
-  //       body.reference_type,
-  //       body.data,
-  //       createdDate,
-  //       createdDate,
-  //       token.sponsor,
-  //     );
+    //   if (isConnected) {
+    //     const createdDate = new Date().toISOString();
+    //     const transactionId = await insertMobileTransLog(
+    //       body.device_local_db_id,
+    //       body.device_id,
+    //       body.action,
+    //       token.id,
+    //       body.reference_type,
+    //       body.data,
+    //       createdDate,
+    //       createdDate,
+    //       token.sponsor,
+    //     );
 
-  //   // 3. Update transaction log record_id with workflow IDs
-  //   if (transactionId) {
-  //     const workflowIds = workflowData.map(wf => wf.workflow_id).join(',');
-  //     await updateMobileTransLog(transactionId, workflowIds);
-  //   } else {
-  //     throw new Error('Transaction log creation failed.');
-  //   }
+    //   // 3. Update transaction log record_id with workflow IDs
+    //   if (transactionId) {
+    //     const workflowIds = workflowData.map(wf => wf.workflow_id).join(',');
+    //     await updateMobileTransLog(transactionId, workflowIds);
+    //   } else {
+    //     throw new Error('Transaction log creation failed.');
+    //   }
 
-  //   // 4. Insert UUID entry
-  //   uuidResponse = await insertUUIDEntry(
-  //     token.sponsor,
-  //     uuid,
-  //     createdDate,
-  //     createdDate,
-  //     token.id,
-  //     workflowData.map(wf => wf.workflow_id).join(','),
-  //     transactionId,
-  //   );
-  // }
-  } catch (error) {
-  }
+    //   // 4. Insert UUID entry
+    //   uuidResponse = await insertUUIDEntry(
+    //     token.sponsor,
+    //     uuid,
+    //     createdDate,
+    //     createdDate,
+    //     token.id,
+    //     workflowData.map(wf => wf.workflow_id).join(','),
+    //     transactionId,
+    //   );
+    // }
+  } catch (error) {}
 
   return {
     workflowData,
@@ -64,13 +63,12 @@ export const addWorkflowSummaryFromUuid = async (
   };
 };
 
-   
 // const generateUuid = async () => {
 //  let id = await DeviceInfo.getUniqueId();
 //         if (Platform.OS === 'ios') {
 //           id = id.replace(/-/g, '');
 //         }
-      
+
 //         const now = new Date();
 //         const parts = [
 //           now.getDate().toString().padStart(2, '0'),
@@ -81,10 +79,10 @@ export const addWorkflowSummaryFromUuid = async (
 //           now.getSeconds().toString().padStart(2, '0'),
 //           now.getMilliseconds().toString().padStart(3, '0'),
 //         ];
-      
+
 //         const timestamp = parts.join('');
 //         let combined = (id + timestamp).replace(/-/g, '');
-      
+
 //         // Ensure exactly 32 characters
 //         if (combined.length > 32) {
 //           combined = combined.slice(0, 32);
@@ -170,9 +168,6 @@ async function addWorkflow(data, token, uuid, sono) {
           };
         }),
       );
-
-      console.log(stepEntries, 'stepEntries');
-  
 
       await insertSteps(stepEntries);
       workflowData.push({
@@ -354,9 +349,6 @@ function insertSteps(stepEntries) {
           step?.uuid_id,
         ]);
 
-        console.log('Inserting steps with values:', values);
-        console.log('Inserting steps with placeholders:', placeholders);
-
         tx.executeSql(
           `INSERT INTO work_order_workflow_step 
           (sponsor_id, work_order_id, workflow_step_id, content_note, workflow_id, line_number, 
@@ -374,8 +366,6 @@ function insertSteps(stepEntries) {
     );
   });
 }
-
-
 
 // function insertSteps(stepEntries) {
 //   console.log('Inserting steps:', stepEntries);
@@ -417,9 +407,9 @@ function insertSteps(stepEntries) {
 //         Alert.alert('Debug', `Prepared SQL insert for ${stepEntries.length} steps`);
 
 //         tx.executeSql(
-//           `INSERT INTO work_order_workflow_step 
-//           (sponsor_id, work_order_id, workflow_step_id, content_note, workflow_id, line_number, 
-//           work_order_workflow_id, created_by, modified_by, created_date, modified_date, step_complete, 
+//           `INSERT INTO work_order_workflow_step
+//           (sponsor_id, work_order_id, workflow_step_id, content_note, workflow_id, line_number,
+//           work_order_workflow_id, created_by, modified_by, created_date, modified_date, step_complete,
 //           work_order_workflow_step_id, exchangeId , uuid_id) VALUES ${placeholders}`,
 //           values,
 //           (_, result) => {
@@ -444,18 +434,16 @@ function insertSteps(stepEntries) {
 //   });
 // }
 
-
-
-export const insertStepsCommon = (stepEntries) => {
+export const insertStepsCommon = stepEntries => {
   return new Promise((resolve, reject) => {
     if (!stepEntries || stepEntries.length === 0) {
-      return resolve("No entries to insert.");
+      return resolve('No entries to insert.');
     }
 
     db.transaction(
-      async (tx) => {
+      async tx => {
         try {
-          const insertPromises = stepEntries.map((step) => {
+          const insertPromises = stepEntries.map(step => {
             return new Promise((res, rej) => {
               tx.executeSql(
                 `INSERT INTO work_order_workflow_step 
@@ -482,22 +470,20 @@ export const insertStepsCommon = (stepEntries) => {
                 ],
                 (_, result) => res(result),
                 (_, error) => {
-                  console.error("Error inserting step:", error);
+                  console.error('Error inserting step:', error);
                   rej(error);
-                }
+                },
               );
             });
           });
 
           await Promise.all(insertPromises);
-          resolve("All steps inserted successfully!");
+          resolve('All steps inserted successfully!');
         } catch (error) {
           reject(error);
         }
       },
-      (error) => reject(error)
+      error => reject(error),
     );
   });
 };
-
-
