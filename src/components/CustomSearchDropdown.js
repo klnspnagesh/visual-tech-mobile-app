@@ -15,7 +15,7 @@ const EmptyListComponent = (filteredData, textInput) => {
   }
 }
 
-const CustomSearchDropdown = forwardRef(({ data, dropDownLabel, isRequired, placeholder, dropdownNameLabel, dropdownIdLabel, isHighlight, onItemSelect, onDropDownActive, value, activeDropdownId, setActiveDropdownId, isLabelRequired }, ref) => {
+const CustomSearchDropdown = forwardRef(({ data, dropDownLabel, isRequired, placeholder, dropdownNameLabel, dropdownIdLabel, isHighlight, onItemSelect, onDropDownActive, value, activeDropdownId, setActiveDropdownId, isLabelRequired, pointerEvents }, ref) => {
 
   const { fontSize, iconSize } = useFontSize();
   const textInputRef = useRef(null);
@@ -84,25 +84,31 @@ const CustomSearchDropdown = forwardRef(({ data, dropDownLabel, isRequired, plac
 
     <View style={[styles.container, !isLabelRequired && { width: "100%", alignSelf: "center" }]} ref={ref}>
       {isLabelRequired && <Text style={styles.dropdownLabelStyle(fontSize)}>{dropDownLabel}:{isRequired && <Text style={{ color: Colors.red }}>{" *"}</Text>}</Text>}
-      <Pressable style={styles.textInputContainer(isHighlight, handleDropdown)} onPress={dropDownHandler}>
+      <Pressable style={styles.textInputContainer(isHighlight, handleDropdown)} onPress={dropDownHandler} disabled={pointerEvents}>
 
         <TextInput
           onLayout={onLayout}
           value={textInput}
           onChangeText={textInputHandler}
-          style={styles.inputSearchStyle(fontSize, handleDropdown)}
+          style={styles.inputSearchStyle(fontSize, handleDropdown, isLabelRequired)}
           placeholder={placeholder}
           placeholderTextColor={Colors.black2}
           ref={textInputRef}
           onPress={handleFocus}
           onFocus={() => { setActiveDropdownId(dropDownLabel); onDropDownActive(dropDownLabel); }}
-          onBlur={() => { setActiveDropdownId(null); onDropDownActive(null) }}
+          onBlur={() => { 
+            if(value !== undefined && value !== textInput) {
+              setTextInput(value)
+            }
+            setActiveDropdownId(null); onDropDownActive(null)
+           }}
           pointerEvents='none'
           showSoftInputOnFocus={allowKeyboard}
           editable={allowKeyboard}
         />
         <Pressable
           onPress={dropDownHandler}
+          disabled={pointerEvents}
         >
 
           <Icon
@@ -139,11 +145,11 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   dropdownLabelStyle: (fontSize) => ({
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: FontsFamily.SOFIAPRO,
     letterSpacing: 0.5,
     color: Colors.black2,
-    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
-    paddingHorizontal: 8
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+    // paddingHorizontal: 8
   }),
   textInputContainer: (isHighlight, handleDropdown) => ({
     flexDirection: "row",
@@ -155,9 +161,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
     backgroundColor: handleDropdown ? "#fff" : undefined
   }),
-  inputSearchStyle: (fontSize, handleDropdown) => ({
-    height: 38,
-    width: "95%",
+  inputSearchStyle: (fontSize, handleDropdown, isLabelRequired) => ({
+    height: 36,
+    width: isLabelRequired ? "95%" : "92%",
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: Colors.black,
     backgroundColor: handleDropdown ? "#fff" : undefined

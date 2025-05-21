@@ -10,7 +10,8 @@ import {
   Alert,
   ActivityIndicator,
   InteractionManager,
-  Keyboard
+  Keyboard,
+  KeyboardAvoidingView
 } from 'react-native';
 import React, {useEffect, useRef, useState} from 'react';
 import EquipmentInfoStyles from './info/EquipmentInfoStyles';
@@ -494,24 +495,24 @@ const scrollToTargetForAddlitonalDropdown = (viewRef) => {
     return (
       <View style={styles.addItemViewStyle}>
         <View
-          style={{flexDirection: 'row', paddingHorizontal: 10, width: '30%'}}>
-          <View style={{width: 100, marginLeft: 4, flexDirection: 'row'}}>
+          style={{flexDirection: 'row', 
+            paddingLeft: 10,
+          justifyContent:"space-between",
+          flex:1,
+          }}>
             <Text
               style={{
                 fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
                 color: Colors.black,
               }}>
-              {item?.name}:{' '}
+              {item?.name}{" "}
             </Text>
-            <View>
-              {item?.required ? (
-                <Text style={{color: 'red'}}>*</Text>
-              ) : (
-                <Text>{'  '}</Text>
-              )}
-            </View>
-          </View>
         </View>
+                <View>
+
+            <Text>:{!item?.required && " "}{item?.required && <Text style={{color: 'red'}}>*</Text>}</Text>
+                </View>
+
         {item.control_type !== 'date' ? (
           item?.active === true && item?.browsecheck === true ? (
             <View
@@ -552,6 +553,7 @@ const scrollToTargetForAddlitonalDropdown = (viewRef) => {
               )}
               multiline={true}
               paddingVertical={6}
+              editable={!Boolean(activeDropdownId)}
               textAlign="left"
               textAlignVertical="top"
               placeholder={
@@ -578,9 +580,10 @@ const scrollToTargetForAddlitonalDropdown = (viewRef) => {
             />
           )
         ) : (
-          <View style={{width: '65%'}}>
+          // <View style={{flex:1,  marginRight: 10 }}>
             <TouchableOpacity
               onPress={() => {showDatePicker(index, item.field_id, item); Keyboard.dismiss()}}
+              disabled={Boolean(activeDropdownId)}
               style={styles.addInputdateStyle(
                 emptyRequiredFields,
                 item?.field_id,
@@ -592,7 +595,7 @@ const scrollToTargetForAddlitonalDropdown = (viewRef) => {
                   height: 'auto',
                   marginTop: 5,
                   // backgroundColor: 'red',
-                  width: '100%',
+                  // width: '100%',
                   // width: orientation === Varaitions.LANDSCAPE ? '98%' : '98%',
                 }}>
                 <Icon
@@ -612,7 +615,7 @@ const scrollToTargetForAddlitonalDropdown = (viewRef) => {
                 </Text>
               </View>
             </TouchableOpacity>
-          </View>
+          // </View>
         )}
       </View>
     );
@@ -879,17 +882,17 @@ Return the extracted data as a JSON object with this exact structure:
  
 
   return (
+
     
-    
-  <View style={EquipmentInfoStyles.container}>
+      <View style={EquipmentInfoStyles.container}>
       {Loading && (
         <View style={{justifyContent: 'center', alignItems: 'center'}}>
           <ActivityIndicator size="large" color={Colors.blue7} />
         </View>
       )}
       <ScrollView automaticallyAdjustKeyboardInsets={true} keyboardShouldPersistTaps={"handled"} ref={scrollRef}>
-        <View pointerEvents={editable === false ? 'none' : 'auto'}>
-          <TouchableOpacity onPress={() => funExpand('INFOVIEW')}>
+        <View>
+          <TouchableOpacity onPress={() => funExpand('INFOVIEW')} disabled={Boolean(activeDropdownId)}>
             <View style={styles.addViewStyle}>
               <Image
                 source={require('../../assets/Images/Desk_alt_fill.png')}
@@ -913,7 +916,14 @@ Return the extracted data as a JSON object with this exact structure:
                 isRequired={true}
                 value={equipType?.["equipment_type_name"]}
                 placeholder={equipementUI_keys.EquipType_Placeholder}
-                onDropDownActive={handleBgColorForDropDown}
+                 onDropDownActive={(bool) => {
+                  handleBgColorForDropDown(bool)
+                  if (bool) {
+                    scrollToTarget(dropdownRefs.equipmentType)
+                  } else {
+                    scrollToOriginal()
+                  }
+                }}
                 activeDropdownId={activeDropdownId}
                 setActiveDropdownId={setActiveDropdownId}
                 onItemSelect={(item) => {
@@ -921,6 +931,7 @@ Return the extracted data as a JSON object with this exact structure:
                   setHighlightedFields(higlitField);
                   setEquipType(item)
                 }}
+                pointerEvents={Boolean(activeDropdownId)}
 
               />     
 
@@ -929,7 +940,7 @@ Return the extracted data as a JSON object with this exact structure:
                   <View>
                     <Text style={EquipmentUiStyles.headingText(fontSize)}>
                       {equipementUI_keys.Equipment_Loacation}:
-                      <Text style={EquipmentUiStyles.requiredStyles(fontSize)}>
+                      <Text style={EquipmentUiStyles.requiredAsterisk}>
                         {' '}
                         *
                       </Text>
@@ -957,6 +968,7 @@ Return the extracted data as a JSON object with this exact structure:
                             },
                           ]}
                           multiline={true}
+                          editable={!Boolean(activeDropdownId)}
                           placeholder={
                             equipementUI_keys.EquipLocation_Placeholder
                           }
@@ -1001,6 +1013,7 @@ Return the extracted data as a JSON object with this exact structure:
                 placeholder={equipementUI_keys.Manufacturer_Placeholder}
                 activeDropdownId={activeDropdownId}
                 setActiveDropdownId={setActiveDropdownId}
+                pointerEvents={Boolean(activeDropdownId)}
                 onDropDownActive={(bool) => {
                   handleBgColorForDropDown(bool)
                   if (bool) {
@@ -1021,7 +1034,7 @@ Return the extracted data as a JSON object with this exact structure:
                   <View>
                     <Text style={EquipmentUiStyles.headingText(fontSize)}>
                       {equipementUI_keys.Model_Number}:
-                      <Text style={EquipmentUiStyles.requiredStyles(fontSize)}>
+                      <Text style={EquipmentUiStyles.requiredAsterisk}>
                         {' '}
                         *
                       </Text>
@@ -1035,6 +1048,7 @@ Return the extracted data as a JSON object with this exact structure:
                     )}>
                     <View style={EquipmentUiStyles.textinputIcon}>
                       <TextInput
+                      editable={!Boolean(activeDropdownId)}
                         style={[
                           EquipmentUiStyles.eqptIdView(fontSize),
                           {height: equipmentModelHeights},
@@ -1080,7 +1094,7 @@ Return the extracted data as a JSON object with this exact structure:
                   <View>
                     <Text style={EquipmentUiStyles.headingText(fontSize)}>
                       {equipementUI_keys.Serial_Number}:
-                      <Text style={EquipmentUiStyles.requiredStyles(fontSize)}>
+                      <Text style={EquipmentUiStyles.requiredAsterisk}>
                         {' '}
                         *
                       </Text>
@@ -1094,6 +1108,7 @@ Return the extracted data as a JSON object with this exact structure:
                     )}>
                     <View style={EquipmentUiStyles.textinputIcon}>
                       <TextInput
+                      editable={!Boolean(activeDropdownId)}
                         style={[
                           EquipmentUiStyles.eqptIdView(fontSize),
                           {height: equipmentSerialHeights},
@@ -1138,7 +1153,7 @@ Return the extracted data as a JSON object with this exact structure:
                   <View>
                     <Text style={EquipmentUiStyles.headingText(fontSize)}>
                       {equipementUI_keys.Note}:
-                      <Text style={EquipmentUiStyles.requiredStyles(fontSize)}>
+                      <Text style={EquipmentUiStyles.requiredAsterisk}>
                         {' '}
                         *
                       </Text>
@@ -1151,6 +1166,7 @@ Return the extracted data as a JSON object with this exact structure:
                     )}>
                     <View style={EquipmentUiStyles.textinputIcon}>
                       <TextInput
+                      editable={!Boolean(activeDropdownId)}
                         style={[
                           EquipmentUiStyles.eqptIdView(fontSize),
                           {height: inputHeight},
@@ -1202,7 +1218,7 @@ Return the extracted data as a JSON object with this exact structure:
                   <View>
                     <Text style={EquipmentUiStyles.headingText(fontSize)}>
                       Install Date :
-                      <Text style={EquipmentUiStyles.requiredStyles(fontSize)}>
+                      <Text style={EquipmentUiStyles.requiredAsterisk}>
                         {' '}
                         *
                       </Text>
@@ -1214,6 +1230,7 @@ Return the extracted data as a JSON object with this exact structure:
                       handleDatePickerModal();
                       Keyboard.dismiss();
                     }}
+                    disabled={Boolean(activeDropdownId)}
                     style={EquipmentUiStyles.custnameInputView(
                       highlightedFields,
                       equipementUI_keys.Install_Date,
@@ -1259,7 +1276,7 @@ Return the extracted data as a JSON object with this exact structure:
                   <View>
                     <Text style={EquipmentUiStyles.headingText(fontSize)}>
                       Warranty Date :
-                      <Text style={EquipmentUiStyles.requiredStyles(fontSize)}>
+                      <Text style={EquipmentUiStyles.requiredAsterisk}>
                         {' '}
                         *
                       </Text>
@@ -1271,6 +1288,7 @@ Return the extracted data as a JSON object with this exact structure:
                       handleDatePickerModalWarranty();
                       Keyboard.dismiss()
                     }}
+                    disabled={Boolean(activeDropdownId)}
                     style={EquipmentUiStyles.custnameInputView(
                       highlightedFields,
                       equipementUI_keys.Warranty_Date,
@@ -1325,6 +1343,7 @@ Return the extracted data as a JSON object with this exact structure:
                 placeholder={"status"}
                 activeDropdownId={activeDropdownId}
                 setActiveDropdownId={setActiveDropdownId}
+                pointerEvents={Boolean(activeDropdownId)}
                 onDropDownActive={(bool) => {
                   handleBgColorForDropDown(bool)
                   if (bool) {
@@ -1343,7 +1362,7 @@ Return the extracted data as a JSON object with this exact structure:
             </View>
           )}
 
-          <TouchableOpacity onPress={() => funExpand('ADDFIELDSVIEW')}>
+          <TouchableOpacity onPress={() => funExpand('ADDFIELDSVIEW')} disabled={Boolean(activeDropdownId)}>
             <View style={styles.addViewStyle}>
               <Image
                 source={require('../../assets/Images/Left_Icon.png')}
@@ -1445,6 +1464,7 @@ const styles = StyleSheet.create({
     width: '98%',
     alignItems: alignProps.ITEMSCENTER,
     marginTop: 6,
+    justifyContent:"space-between",
   },
   dropdownItem: orientation => ({
     padding: 8,
@@ -1490,7 +1510,7 @@ const styles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     letterSpacing: 0.14,
     color: Colors.details,
-    width: '100%',
+    width: '65%',
     height: 'auto',
     marginLeft: 10,
     borderRadius: 8,

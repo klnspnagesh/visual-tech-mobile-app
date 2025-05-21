@@ -303,6 +303,7 @@ const CreateEquipment = ({route, navigation}) => {
         type={route?.params?.type}
         handleScanDataFun={handleScanDataFun}
         spinnerSave={spinnerSave}
+        isDropodownOpen={bgColorHandle}
       />
       <EquipementUI
         data={

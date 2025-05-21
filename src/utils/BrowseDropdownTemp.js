@@ -61,6 +61,7 @@ const BrowseDropdown = forwardRef(({
       activeDropdownId={activeDropdownId}
       setActiveDropdownId={setActiveDropdownId}
       onDropDownActive={onDropDownActive}
+      pointerEvents={Boolean(activeDropdownId)}
       onItemSelect={(item) => {
         setSelectedValue(item);
         onChangeTextUpdate(browseData, item["name"])
