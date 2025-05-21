@@ -160,6 +160,7 @@ const CreateEquipment = ({route, navigation}) => {
 
   const createEquipFun = React.useCallback(
     async (inpObj, user, sono, work_order_workflow_id) => {
+      console.log(inpObj, user, sono, work_order_workflow_id, 'alkdjfsiodjfnv');
       const isValidationPassed = validateNotNull(inpObj, equipRequiredFields);
       if (!isValidationPassed) {
         setSpinnerSave(false);
@@ -172,7 +173,7 @@ const CreateEquipment = ({route, navigation}) => {
         work_order_workflow_id,
         inpObj,
       );
-      console.log(resOfAddEquip, 'resOfAddEquipresOfAddEquip');
+      console.log(resOfAddEquip, 'alkdjfsiodjfnv');
       if (resOfAddEquip.success) {
         const item = resOfAddEquip?.data;
         //add code

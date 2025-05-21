@@ -23,6 +23,7 @@ import {
   equipementUI_keys,
   equipement_type,
   manufacture_type,
+  notesTagsTypes,
 } from '../../utils/constants';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import {equipAdditionalFieldFun} from '../../services/EquipmentServices';
@@ -35,6 +36,7 @@ import {
   FontsValues,
   IconSizes,
   JustifyContentProps,
+  LibraryCategories,
   alignProps,
   increaseFontSize,
   increaseIconSize,
@@ -45,7 +47,7 @@ import {useFontSize} from '../../components/FontSizeContext';
 import CommonEquipObj from './CommonEquipObj';
 
 import useIsConnected from '../../components/atoms/useIsConnected';
-import {Uuid} from '../../services/Uuid';
+import {generateUuidGlobal, Uuid} from '../../services/Uuid';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import Strings from '../../utils/Strings';
 import CreateWoUiStyles from '../workorder/workorder/createWo/CreateWoUiStyles';
@@ -60,6 +62,12 @@ import {
 } from '@google/generative-ai';
 import DocumentScanner from 'react-native-document-scanner-plugin';
 import {saveUserInLocalStorageAsync} from '../../services/LocalStorage';
+import LibraryStyles from '../library/LibraryStyles';
+import ImageFilled from '../../assets/Images/Galleryimg.png';
+import Workorderstyles from '../workorder/workorder/WorkorderStyles';
+import db from '../../sqlDatabase/SqliteMainDb';
+import {storeLocalDeviceAttachments} from '../../services/LocalDeviceStorage';
+import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
 
 const EquipementUI = ({
   data,
@@ -89,7 +97,7 @@ const EquipementUI = ({
   const [previousWarrentyDate, setPreviousWarrentyDate] = useState(new Date());
   const [showEqTypeDropdown, setshowEqTypeDropdown] = useState(false);
   const [showManufactureDropdown, setshowManufactureDropdown] = useState(false);
-
+  const [galleryAttachments, setGalleryAttachments] = React.useState([]);
   const [manfArr, setManfArr] = useState([]);
   const [equipNote, setEquipNote] = useState(equipObject?.note || '');
   const [InfoViewExpanded, setInfoViewExpanded] = React.useState(true);
@@ -106,9 +114,14 @@ const EquipementUI = ({
   const [filteredEquipTypes, setFilteredEquipTypes] = useState([]);
   const [warrantyDatePickerModalVisible, setWarrantyDatePicketModalVisible] =
     useState(false);
-
+  const [GalleryExpanded, setGalleryExpanded] = React.useState(true);
+  const [imageViewExpanded, setimageViewExpanded] = React.useState(false);
   const [warrantyDate, setWarrantyDate] = useState('');
   const [selectedAddFieldDate, setSelectedAddFieldDate] = React.useState({});
+  const [ImageModalVisible, setImageModalVisible] = React.useState(false);
+  const [imageindex, setImageindex] = React.useState(0);
+  const [WoImage, SetWoImage] = React.useState('');
+
   const uuid = Uuid();
 
   const statusArray = [
@@ -127,6 +140,63 @@ const EquipementUI = ({
   );
   const orientation = HandleModeChange();
   const [modalVisible, setModalVisible] = useState(false);
+
+  const getWoEquipmentAttachments = React.useCallback(async () => {
+    console.log(
+      data?.equipObj?.equipment_id,
+      notesTagsTypes.equipment,
+      'aklfnasifjadlkjf',
+    );
+    try {
+      db.transaction(
+        tx => {
+          tx.executeSql(
+            'SELECT * FROM attachment WHERE reference_id=? AND reference_type=?',
+            [equipObject?.equipment_id, notesTagsTypes.equipment],
+            (_, results) => {
+              if (results.rows.length > 0) {
+                let woEqptAttachments = [];
+
+                for (let i = 0; i < results.rows.length; i++) {
+                  let rowItem = results.rows.item(i);
+                  woEqptAttachments.push({
+                    attachment_name: rowItem?.file_name,
+                    attachment_type: rowItem?.file_type,
+                    company_id: rowItem?.sponsor_id,
+                    customer_id: rowItem?.reference_id,
+                    equipment_id: rowItem?.equipment_id,
+                    file_type: rowItem?.file_type,
+                    id: rowItem?.id,
+                    reference_type: rowItem?.reference_type,
+                    reference_id: rowItem?.reference_id,
+                    technician_id: rowItem?.technician_id,
+                    file_path: rowItem?.path_url,
+                    original_file_path: rowItem?.original_path_url,
+                    workorder_id: rowItem?.work_order_id,
+                    workorder_step_id: rowItem?.workorder_step_id,
+                    workorder_workflow_id: rowItem?.workorder_workflow_id,
+                  });
+                }
+                console.log(woEqptAttachments, 'dslkfjsldkfj');
+                setGalleryAttachments(woEqptAttachments);
+              } else {
+                console.log('No equipment attachments found.');
+              }
+            },
+            (_, error) => {
+              console.error('SQL execution error:', error);
+              return true; // Signal that the error was handled
+            },
+          );
+        },
+        transactionError => {
+          console.error('Transaction error:', transactionError);
+        },
+      );
+    } catch (err) {
+      console.error('Unexpected error in getWoEquipmentAttachments:', err);
+    }
+  }, [equipObject?.equipment_id]);
 
   const handleDateConfirm = dateVal => {
     const date = new Date(dateVal);
@@ -378,7 +448,12 @@ const EquipementUI = ({
   React.useEffect(() => {
     getEquipTypeandManufacture();
     getAdditionalFieldsFun();
-  }, [getAdditionalFieldsFun, getEquipTypeandManufacture]);
+    getWoEquipmentAttachments();
+  }, [
+    getAdditionalFieldsFun,
+    getEquipTypeandManufacture,
+    getWoEquipmentAttachments,
+  ]);
 
   const onChangeTextHandler = (text, item) => {
     setAdditionalFields(prevValues => {
@@ -472,6 +547,7 @@ const EquipementUI = ({
                 item?.field_id,
                 fontSize,
               )}
+              blurOnSubmit={true}
               multiline={true}
               paddingVertical={6}
               textAlign="left"
@@ -494,6 +570,9 @@ const EquipementUI = ({
                   : item.control_type === 'integer'
                   ? 'phone-pad'
                   : 'default'
+              }
+              returnKeyType={
+                item.control_type === 'numeric' ? 'done' : 'default'
               }
               value={item?.value}
               onChangeText={text => onChangeTextHandler(text, item)}
@@ -586,11 +665,6 @@ const EquipementUI = ({
         ) {
           const base64Image = await RNFS.readFile(scannedImages[0], 'base64');
 
-          await saveUserInLocalStorageAsync(
-            base64Image,
-            Strings.EQUIPMENTIMAGE,
-          );
-          await RNFS.unlink(scannedImages[0]);
           openCamera = false;
           await recognizeText(base64Image, scannedImages[0]);
         } else {
@@ -823,7 +897,7 @@ Return the extracted data as a JSON object with this exact structure:
           setEmptyRequiredFields(updatedEmptyFields);
         }
         setAdditionalFields(mergedAdditionalFields);
-
+        console.log('lksdjflksdjflksdjflkjd');
         Object.entries(resultObject).forEach(([key, value]) => {
           if (modelRegex.test(key)) {
             setEquipModel(value);
@@ -837,6 +911,56 @@ Return the extracted data as a JSON object with this exact structure:
             setEquipLoc(value);
           }
         });
+        const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
+          'original_' +
+            data?.equipObj?.equipment_id +
+            data?.equipObj?.equipment_type +
+            '.jpg',
+          base64Image,
+        );
+
+        const localfileattachmentscompressed =
+          await storeLocalDeviceAttachments(
+            data?.equipObj?.equipment_id +
+              data?.equipObj?.equipment_type +
+              '.jpg',
+            base64Image,
+          );
+
+        const uuidNo = await generateUuidGlobal();
+
+        const EqImageInpObj = {
+          file_type: 'image/jpg',
+          filename:
+            data?.equipObj?.equipment_id +
+            data?.equipObj?.equipment_type +
+            '.jpg',
+          content: base64Image,
+          work_order_id: 0,
+          reference_id: data?.equipObj?.equipment_id,
+          reference_type: notesTagsTypes.equipment,
+          uuid_uuid: uuidNo,
+          id: uuidNo,
+          thumbnail: `data:'image/jpg';base64,${base64Image}`,
+          'thumbnail-name':
+            data?.equipObj?.equipment_id +
+            data?.equipObj?.equipment_type +
+            '.jpg',
+          // thumbnail_original: `data:'image/jpg';base64,${EquipmentImage}`,
+          attachment_name:
+            data?.equipObj?.equipment_id +
+            data?.equipObj?.equipment_type +
+            '.jpg',
+          file_path: localfileattachmentscompressed,
+          original_file_path: localfileattachmentsoriginal,
+        };
+        console.log(EqImageInpObj, 'alkdjflksdjflkjsd');
+        setGalleryAttachments(prevAttachs => [...prevAttachs, EqImageInpObj]);
+        await saveUserInLocalStorageAsync(
+          EqImageInpObj,
+          Strings.EQUIPMENTIMAGE,
+        );
+        await RNFS.unlink(scannedImages[0]);
         setLoading(false);
       } catch (error) {}
     } catch (error) {}
@@ -856,7 +980,55 @@ Return the extracted data as a JSON object with this exact structure:
     handleDatePickerModalWarranty();
   };
 
-  const handleAdditionalDateClear = () => {};
+  const getSelectedFieldDate = () => {
+    const rawValue = addtionalFields?.[selectedAddFieldDate?.index]?.value;
+    console.log(rawValue, 'rawValuerawValue');
+    if (rawValue) {
+      const [month, day, year] = rawValue.split('/').map(Number);
+      const parsedDate = new Date(year, month - 1, day);
+
+      return isNaN(parsedDate.getTime()) ? new Date() : parsedDate;
+    }
+
+    return new Date();
+  };
+
+  const handleAdditionalDateClear = () => {
+    const currentDate = moment().format('MM/DD/YYYY');
+    setAdditionalFields(prevValues => {
+      const updatedFields = prevValues.map(field => {
+        if (field.field_id === selectedAddFieldDate?.item?.field_id) {
+          return {
+            ...field,
+            value: currentDate,
+          };
+        }
+        return field;
+      });
+      const higlitField = emptyRequiredFields.filter(
+        it => it !== selectedAddFieldDate?.item?.field_id,
+      );
+
+      setEmptyRequiredFields(higlitField);
+      handleAddFieldDateModal();
+      getSelectedFieldDate();
+      return updatedFields;
+    });
+  };
+
+  const NavigateToImage = (it, index) => {
+    setImageModalVisible(true);
+    setImageindex(index);
+    SetWoImage(it);
+    setGalleryAttachments(galleryAttachments);
+  };
+
+  const handleImageIndex = activeIndex => {
+    setImageindex(activeIndex);
+    SetWoImage(eqptWoAttachments[activeIndex]);
+    setGalleryAttachments(galleryAttachments);
+  };
+
   return (
     <View style={EquipmentInfoStyles.container}>
       {Loading && (
@@ -868,6 +1040,7 @@ Return the extracted data as a JSON object with this exact structure:
         automaticallyAdjustKeyboardInsets={true}
         keyboardShouldPersistTaps="always">
         <View pointerEvents={editable === false ? 'none' : 'auto'}>
+          {console.log(galleryAttachments, 'asddjfksdjflkjsdf')}
           <TouchableOpacity onPress={() => funExpand('INFOVIEW')}>
             <View style={styles.addViewStyle}>
               <Image
@@ -1462,6 +1635,173 @@ Return the extracted data as a JSON object with this exact structure:
               renderItem={renderItemFun}
             />
           )}
+          <TouchableOpacity
+            onPress={() => funExpand(LibraryCategories.GALLERY)}>
+            <View style={styles.addViewStyle}>
+              <Image
+                source={ImageFilled}
+                resizeMode="contain"
+                style={styles.addGalleryStyle(iconSize)}
+              />
+              <Text style={styles.addTextStyles(fontSize)}>
+                {Strings.GALLERY} ({galleryAttachments?.length})
+              </Text>
+            </View>
+          </TouchableOpacity>
+          <View style={Workorderstyles.newViewTop}>
+            {GalleryExpanded && (
+              <View style={Workorderstyles.imagesView}>
+                {galleryAttachments?.map((data, index) => (
+                  <View style={Workorderstyles.mediaimageLeft} key={index}>
+                    <TouchableOpacity
+                      onPress={() => NavigateToImage(data, index)}
+                      // onLongPress={() => HandleAttachmentDeleteModal(data)}
+                    >
+                      {data?.file_type?.startsWith('image/') ? (
+                        <Image
+                          key={data.id}
+                          source={
+                            data?.thumbnail.includes(Strings.BASE64)
+                              ? {uri: data?.thumbnail}
+                              : {
+                                  uri: `data:${data?.file_type};base64,${data?.thumbnail}`,
+                                }
+                          }
+                          style={[
+                            Workorderstyles.mediaImageStyle(iconSize), // Remove the extra comma here
+                            {
+                              transform: [
+                                {
+                                  rotate:
+                                    data?.attachment_name?.includes(
+                                      'undefined',
+                                    ) ||
+                                    data?.attachment_name?.includes(
+                                      'Screenshot',
+                                    )
+                                      ? '0deg'
+                                      : '0deg',
+                                },
+                              ],
+                            },
+                          ]}
+                        />
+                      ) : data?.file_type?.startsWith('audio/') ? (
+                        <Image
+                          key={data.id}
+                          source={require('../../assets/Images/audio.png')}
+                          style={[
+                            Workorderstyles.mediaImageStyle(iconSize), // Remove the extra comma here
+                            {
+                              transform: [
+                                {
+                                  rotate:
+                                    data?.attachment_name?.includes(
+                                      'undefined',
+                                    ) ||
+                                    data?.attachment_name?.includes(
+                                      'Screenshot',
+                                    )
+                                      ? '0deg'
+                                      : '0deg',
+                                },
+                              ],
+                            },
+                          ]}
+                        />
+                      ) : (
+                        <Image
+                          source={require('../../assets/Images/videoimage.png')}
+                          style={[
+                            Workorderstyles.mediaImageStyle(iconSize), // Remove the extra comma here
+                            {
+                              transform: [
+                                {
+                                  rotate:
+                                    data?.attachment_name?.includes(
+                                      'undefined',
+                                    ) ||
+                                    data?.attachment_name?.includes(
+                                      'Screenshot',
+                                    )
+                                      ? '0deg'
+                                      : '0deg',
+                                },
+                              ],
+                            },
+                          ]}
+                        />
+                      )}
+                    </TouchableOpacity>
+                  </View>
+                ))}
+              </View>
+            )}
+            {imageViewExpanded && galleryAttachments?.length > 5 && (
+              <View style={Workorderstyles.expandimagetagView}>
+                {chunkArray(galleryAttachments?.slice(5), 5).map(
+                  (chunk, rowIndex) => {
+                    const startIndex = 5 + rowIndex * 5;
+
+                    return (
+                      <View
+                        key={rowIndex}
+                        style={Workorderstyles.secondimgExpanded}>
+                        {chunk.map((it, index) => (
+                          <View style={Workorderstyles.newSubView} key={it.ID}>
+                            <TouchableOpacity
+                              onPress={() =>
+                                NavigateToImage(it, startIndex + index)
+                              }
+                              onLongPress={() =>
+                                HandleAttachmentDeleteModal(it)
+                              }>
+                              {it.file_type.startsWith('image/') ? ( // Check if the file type starts with 'image/'
+                                <Image
+                                  key={it.id}
+                                  source={
+                                    it?.thumbnail.includes(Strings.BASE64)
+                                      ? {uri: it?.thumbnail}
+                                      : {
+                                          uri: `data:${it.file_type};base64,${it.thumbnail}`,
+                                        }
+                                  }
+                                  style={Workorderstyles.mediaImageStyle(
+                                    iconSize,
+                                  )}
+                                />
+                              ) : (
+                                <Image
+                                  source={require('../../assets/Images/videoimage.png')}
+                                  style={Workorderstyles.mediaImageStyle(
+                                    iconSize,
+                                  )}
+                                />
+                              )}
+                            </TouchableOpacity>
+                          </View>
+                        ))}
+                      </View>
+                    );
+                  },
+                )}
+
+                {imageViewExpanded === true && (
+                  <TouchableOpacity
+                    onPress={() => setimageViewExpanded(false)}
+                    style={Workorderstyles.newView}
+                    hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
+                    <Icon
+                      name={IconNames.CHEVRONUPOUTLINE}
+                      size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
+                      color={Colors.black2}
+                      style={Workorderstyles.imgLstIcon}
+                    />
+                  </TouchableOpacity>
+                )}
+              </View>
+            )}
+          </View>
           <View style={EquipmentInfoStyles.buttonSubView} />
         </View>
         <DateTimePickerModal
@@ -1488,7 +1828,7 @@ Return the extracted data as a JSON object with this exact structure:
           date={new Date(previousDate)}
           display="inline"
           onCancel={() => handleDatePickerModal()}
-          onReset={handleDateClear} // Your reset function
+          onReset={() => handleDateConfirm(new Date())} // Your reset function
           clearTextIOS="Reset" // Optionally customize the button text
         />
 
@@ -1516,7 +1856,7 @@ Return the extracted data as a JSON object with this exact structure:
           display="inline"
           date={new Date(previousWarrentyDate)}
           onCancel={() => handleDatePickerModalWarranty()}
-          onReset={handleWarrentyDateClear} // Your reset function
+          onReset={() => handleDateConfirmWarranty(new Date())} // Your reset function
           clearTextIOS="Reset" // Optionally customize the button text
         />
         <DateTimePickerModal
@@ -1538,12 +1878,27 @@ Return the extracted data as a JSON object with this exact structure:
             alignItems: 'center',
             justifyContent: 'center',
           }}
+          date={getSelectedFieldDate()}
           mode={Strings.DATEE}
           display="inline"
           onConfirm={handleAddDateConfirm}
           onCancel={() => handleAddFieldDateModal()}
-          // onReset={handleAdditionalDateClear} // Your reset function
-          // clearTextIOS="Reset" // Optionally customize the button text
+          onReset={() => handleAddDateConfirm(new Date())} // Your reset function
+          clearTextIOS="Reset" // Optionally customize the button text
+        />
+        <WoListImageModal
+          ImageModal={() => setImageModalVisible(false)}
+          handleImage={ImageModalVisible}
+          activeObject={WoImage}
+          SetActiveObject={SetWoImage}
+          Index={imageindex}
+          handleImageIndex={handleImageIndex}
+          // HandleAttachmentDeleteModal={HandleAttachmentDeleteModal}
+          // AttachmentCloseModal={AttachmentCloseModal}
+          // deleteModal={deleteModal}
+          // attachmentItem={attachmentItem}
+          // TotalAttachmentsFilter={TotalAttachmentsFilter}
+          // specificStepItem={attachmentItem?.reference_id}
         />
       </ScrollView>
     </View>
@@ -1606,6 +1961,12 @@ const styles = StyleSheet.create({
     height: increaseIconSize(IconSizes.MEDIUM, iconSize),
     resizeMode: 'contain',
   }),
+  addGalleryStyle: iconSize => ({
+    width: increaseIconSize(IconSizes.SEMISMALL, iconSize),
+    height: increaseIconSize(IconSizes.SEMISMALL, iconSize),
+    resizeMode: 'contain',
+    marginLeft: 2,
+  }),
   addItemViewStyle: {
     flexDirection: FlexProps.DIRECTIONROW,
     width: '98%',
@@ -1641,6 +2002,7 @@ const styles = StyleSheet.create({
     // borderBottomWidth: 1,
     borderBottomColor: Colors.TXTINPT,
   }),
+  funLnline: {flexDirection: FlexProps.DIRECTIONROW},
   addInputStyle: (emptyRequiredFields, field, fontSize) => ({
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),

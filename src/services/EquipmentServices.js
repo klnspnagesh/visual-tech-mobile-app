@@ -15,6 +15,7 @@ import {
 import {getUserFromStorageAsync} from './LocalStorage';
 import NetInfo from '@react-native-community/netinfo';
 import {
+  getEquipmentById,
   insertEquipment,
   updateEquipment,
 } from '../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
@@ -107,6 +108,7 @@ export const addEquipmentFun = async (
         )
         .then(resp => resp.json())
         .then(async resJson => {
+          console.log(resJson, 'aldksfjsd>>>');
           const isSuccess = resJson != null && resJson?.success;
           if (isSuccess) {
             // Update Transaction if Success
@@ -134,7 +136,9 @@ export const addEquipmentFun = async (
 
           return resJson;
         })
-        .catch(_err => {});
+        .catch(_err => {
+          console.log(_err, 'adfkjsdlkfjsdlfh');
+        });
     } else {
       // Update Client TransactionId based on Client UUID
       await UpdateTransactionIdInUUID(
@@ -193,12 +197,11 @@ export const addEquipmentFun = async (
       equipmentAdditionalField,
       uuid_id:isConnected ? uuid_id : equipment_id ,
     };
-    if (
-      inpObj?.equipment_id === 0 ||
-      (!inpObj?.IsConnected &&
-        inpObj?.equipment_id !== null &&
-        inpObj?.type === 'Add')
-    ) {
+    console.log(offlineinpObj, 'offlineinpObjofflineinpObj');
+    const existing = await getEquipmentById(offlineinpObj.equipment_id);
+    console.log(existing, 'lskdjflskdfjdslkfj');
+    if (!existing) {
+      // Safe to insert
       const resp = await insertEquipment(
         offlineinpObj,
         transId,
@@ -208,6 +211,7 @@ export const addEquipmentFun = async (
       );
       return resp;
     } else {
+      // Already exists, update instead
       const resp = await updateEquipment(
         offlineinpObj,
         technician,
@@ -218,6 +222,7 @@ export const addEquipmentFun = async (
     }
     // Resolve with the result
   } catch (error) {
+    console.log(error, 'ojasfhlsjdfh');
     throw error;
   }
 };
