@@ -494,7 +494,7 @@ const EquipmentInfo = ({route, navigation}) => {
 
             <FlatList
               data={additionalFields?.sort((a, b) => a.field_id - b.field_id)}
-              initialNumToRender={additionalFields.length}
+              initialNumToRender={additionalFields?.length}
               keyExtractor={item => item?.field_id}
               renderItem={renderItemFun}
             />

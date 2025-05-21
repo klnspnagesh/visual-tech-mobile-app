@@ -51,6 +51,9 @@ PODS:
   - hermes-engine (0.75.5):
     - hermes-engine/Pre-built (= 0.75.5)
   - hermes-engine/Pre-built (0.75.5)
+  - MMKV (2.0.2):
+    - MMKVCore (~> 2.0.2)
+  - MMKVCore (2.0.2)
   - RCT-Folly (2024.01.01.00):
     - boost
     - DoubleConversion
@@ -1281,6 +1284,9 @@ PODS:
     - ReactCommon/turbomodule/bridging
     - ReactCommon/turbomodule/core
     - Yoga
+  - react-native-background-downloader (3.2.6):
+    - MMKV (~> 2.0.2)
+    - React-Core
   - react-native-cameraroll (7.9.0):
     - DoubleConversion
     - glog
@@ -2046,6 +2052,7 @@ DEPENDENCIES:
   - React-logger (from `../node_modules/react-native/ReactCommon/logger`)
   - React-Mapbuffer (from `../node_modules/react-native/ReactCommon`)
   - React-microtasksnativemodule (from `../node_modules/react-native/ReactCommon/react/nativemodule/microtasks`)
+  - "react-native-background-downloader (from `../node_modules/@kesha-antonov/react-native-background-downloader`)"
   - "react-native-cameraroll (from `../node_modules/@react-native-camera-roll/camera-roll`)"
   - "react-native-compdfkit-pdf (from `../node_modules/@compdfkit_pdf_sdk/react_native`)"
   - react-native-compressor (from `../node_modules/react-native-compressor`)
@@ -2113,6 +2120,8 @@ DEPENDENCIES:
 SPEC REPOS:
   trunk:
     - GoogleUtilities
+    - MMKV
+    - MMKVCore
     - SocketRocket
     - TOCropViewController
     - ZXingObjC
@@ -2195,6 +2204,8 @@ EXTERNAL SOURCES:
     :path: "../node_modules/react-native/ReactCommon"
   React-microtasksnativemodule:
     :path: "../node_modules/react-native/ReactCommon/react/nativemodule/microtasks"
+  react-native-background-downloader:
+    :path: "../node_modules/@kesha-antonov/react-native-background-downloader"
   react-native-cameraroll:
     :path: "../node_modules/@react-native-camera-roll/camera-roll"
   react-native-compdfkit-pdf:
@@ -2333,6 +2344,8 @@ SPEC CHECKSUMS:
   glog: eb93e2f488219332457c3c4eafd2738ddc7e80b8
   GoogleUtilities: 26a3abef001b6533cf678d3eb38fd3f614b7872d
   hermes-engine: c9fe5870af65876125fdbbf833071b6f329db30d
+  MMKV: 3eacda84cd1c4fc95cf848d3ecb69d85ed56006c
+  MMKVCore: 508b4d3a8ce031f1b5c8bd235f0517fb3f4c73a9
   RCT-Folly: 34124ae2e667a0e5f0ea378db071d27548124321
   RCTDeprecation: 3abf1129f54dbf292986302277f62ad01f7af1b2
   RCTRequired: 67f606e1be40dbb827898c23d9eaee3562b087d1
@@ -2362,6 +2375,7 @@ SPEC CHECKSUMS:
   React-logger: 15a50e9e2fabe5d684cdd818ff1cbd2285bab1f0
   React-Mapbuffer: 4e75c08e9fa46f2cf19edf62dc3a660535efe7e8
   React-microtasksnativemodule: 561ec5488150ce6b021b2631c2bd0a897cec027b
+  react-native-background-downloader: 7a76696349e775fabe8e140cd4e9eff46bbce0c5
   react-native-cameraroll: d2d18c26ffb64a1a1defa57d6b201329f3aefbca
   react-native-compdfkit-pdf: b71a71e47521e6cf0c813d1753e794f09868e931
   react-native-compressor: 4b0fa9d05cc7de06a2fd2a14112f5a7f0414570e
