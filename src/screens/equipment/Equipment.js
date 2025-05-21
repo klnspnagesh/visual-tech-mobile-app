@@ -1,4 +1,10 @@
-import React, {useState} from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import {View, Text, ScrollView} from 'react-native';
 import EquipmentStyles from './EquipmentStyles';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
@@ -21,6 +27,7 @@ import TagModal from '../workorderdetails/TagModal';
 import WorkOrderSkeleton from '../../components/organisms/WorkOrderSkeleton';
 import {useFontSize} from '../../components/FontSizeContext';
 import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
+import {useWorkflowContext} from '../workflow/WorkflowContext';
 import {useWebSocket} from '../WebSocket/WebSocketContext';
 import {equipmentDataDuplicateDetails} from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
@@ -57,6 +64,9 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
   const [settagViewExpanded] = React.useState(false);
   const [DeleteTag, SetDeleteTag] = React.useState({});
   const [uId, setUId] = React.useState(null);
+  const scrollRef = useRef(null);
+  const {cusEquipmentPosition, setCustomerEquipmentPosition} =
+    useWorkflowContext();
 
   const searchFilterFunction = text => {
     const lowercaseText = text.toLowerCase();
@@ -215,6 +225,49 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
     setWorkOrderList(temp_list);
     saveFlagForTabRender(true);
   };
+
+  // useEffect(() => {
+  //   if (cusEquipmentPosition.length === 0) return;
+
+  //   cusEquipmentPosition.forEach((item, index) => {
+  //     setTimeout(() => {
+  //       if(item?.cust_id === custId){
+  //         scrollRef.current?.scrollTo({ y: item?.EquipmentlastScrollPosition, animated: false });
+  //       }
+  //     }, 100);
+  //   });
+  // }, [loading]);
+
+  useLayoutEffect(() => {
+    if (!scrollRef.current || cusEquipmentPosition.length === 0) return;
+
+    const matchingItem = cusEquipmentPosition.find(
+      item => item?.cust_id === custId,
+    );
+
+    if (matchingItem && scrollRef.current) {
+      requestAnimationFrame(() => {
+        scrollRef.current?.scrollTo({
+          y: matchingItem.EquipmentlastScrollPosition,
+          animated: false,
+        });
+      });
+    }
+  }, [loading, cusEquipmentPosition, custId]);
+
+  const handleScroll = useCallback(position => {
+    setCustomerEquipmentPosition(prev => {
+      // Remove any previous instance of the workOrderID
+      const filteredList = prev.filter(item => item.cust_id !== custId);
+
+      // Add the new entry with the updated step_id
+      return [
+        ...filteredList,
+        {cust_id: custId, EquipmentlastScrollPosition: position},
+      ];
+    });
+  }, []);
+
   return (
     <View style={EquipmentStyles.mainView}>
       {!dynamicHeader && (
@@ -260,7 +313,13 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
             {dynamicHeader ? (
               <View>
                 {workOrderList?.length > 0 ? (
-                  <ScrollView keyboardShouldPersistTaps="always">
+                  <ScrollView
+                    keyboardShouldPersistTaps="always"
+                    ref={scrollRef}
+                    onMomentumScrollEnd={event => {
+                      const scrollY = event.nativeEvent.contentOffset.y;
+                      handleScroll(scrollY);
+                    }}>
                     {workOrderList.map((item, index) => (
                       <EquipmentCard
                         key={index}

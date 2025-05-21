@@ -44,7 +44,9 @@ export const getContentNoteBasedOnWOrderWorkflowId = async id => {
           (tx2, results) => {
             let contentNoteRes = false;
             for (let i = 0; i < results.rows.length; i++) {
-              if (results.rows.item(i)?.content_note?.length > 0) {
+            if(results.rows.item(i)?.content_note === 'Add Input Field'){
+              contentNoteRes = false;
+            }else if (results.rows.item(i)?.content_note?.length > 0) {
                 contentNoteRes = true;
               }
             }

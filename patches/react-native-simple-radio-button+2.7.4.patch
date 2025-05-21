@@ -1,0 +1,29 @@
+diff --git a/node_modules/react-native-simple-radio-button/lib/SimpleRadioButton.js b/node_modules/react-native-simple-radio-button/lib/SimpleRadioButton.js
+index a737044..ef4ef5b 100644
+--- a/node_modules/react-native-simple-radio-button/lib/SimpleRadioButton.js
++++ b/node_modules/react-native-simple-radio-button/lib/SimpleRadioButton.js
+@@ -265,11 +265,19 @@ export class RadioButtonLabel extends React.Component {
+         accessible={this.props.accessible}
+         accessibilityLabel={this.props.accessibilityLabel}
+         testID={this.props.testID}
+-        onPress={() => {
+-        if (!this.props.disabled) {
+-          this.props.onPress( this.props.obj.value, this.props.index)}
+-        }
+-      }>
++      //   onPress={() => {
++      //   if (!this.props.disabled) {
++      //     this.props.onPress( this.props.obj.value, this.props.index)}
++      //   }
++      // }
++
++      onPress={() => {
++  const { disabled, onPress, obj, index } = this.props;
++  if (!disabled && typeof onPress === 'function') {
++    onPress(obj.value, index);
++  }
++}}
++      >
+         <View style={[
+           this.props.labelWrapStyle,
+           Style.labelWrapStyle,

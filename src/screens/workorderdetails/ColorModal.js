@@ -272,7 +272,6 @@ const ColorModal = ({
                       imageStyle={{
                         height: 18,
                         width: 18,
-                        marginLeft: 1,
                         marginLeft: 3,
                       }}
                     />

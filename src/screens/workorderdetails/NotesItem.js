@@ -52,6 +52,7 @@ const NotesItem = ({
   customerName,
   handleinstantNotePush,
   handleCustomerSelectedNoteId,
+  index
 }) => {
   const {fontSize, iconSize} = useFontSize();
   const [notesViewExpanded] = useState(true);
@@ -115,7 +116,7 @@ const orientation = HandleModeChange();
   return (
     <View>
       <View
-        key={item?.id}
+        key={index}
         style={[
           WoDetailsStyles.NotesDisplayMainView,
           selectedNoteId === item?.note_id && styles.SelectedNote,
@@ -219,7 +220,7 @@ const orientation = HandleModeChange();
           item={item}
           params={params}
           action={action}
-          when={when}
+          when={(item)=>when(item)}
           iconPosition={iconPosition}
           isDetailsNotes={isDetailsNotes}
           handleDetailsSelectedNoteId={handleDetailsSelectedNoteId}
@@ -229,7 +230,7 @@ const orientation = HandleModeChange();
       <NoteDeleteModal
         props={() => setNoteDeleteModal(false)}
         props3={noteDeleteModal}
-        when={when}
+        when={(item)=>when(item)}
         owner={item?.owner}
         noteId={item?.note_id}
         content={item?.note}

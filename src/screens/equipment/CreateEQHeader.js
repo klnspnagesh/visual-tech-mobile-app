@@ -161,6 +161,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     justifyContent: 'center',
     alignItems: 'center',
+    marginRight: '20%',
   },
 
   rightSideIconButton: {
@@ -168,7 +169,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     justifyContent: 'center',
     alignItems: 'center',
-    marginRight: 25,
+    marginRight: '70%',
   },
   leftSideView: {
     width: '10%',
