@@ -72,7 +72,7 @@ import {
 } from '../../services/WorkFlowService';
 import {Video} from 'react-native-compressor';
 import FileViewer from 'react-native-file-viewer';
-import { TouchableWithoutFeedback } from 'react-native-gesture-handler';
+import {TouchableWithoutFeedback} from 'react-native-gesture-handler';
 
 import {Buffer} from 'buffer';
 
@@ -119,7 +119,7 @@ import AddEditNoteNewModal from '../notes/AddEditNoteNewModal';
 import useIsConnected from '../../components/atoms/useIsConnected';
 import RNFetchBlob from 'rn-fetch-blob';
 import AttachmentDeleteModal from '../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
-import { useWorkflowContext } from './WorkflowContext';
+import {useWorkflowContext} from './WorkflowContext';
 import {checkWorkOrderAttachmentExists} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import {WorkFlowStyles} from './WorkFlowStyles';
@@ -162,7 +162,6 @@ const ChildrenSerisSteps = ({
   backwardworkflowfun,
   equipmentUpdate,
 }) => {
-  console.log(item,"rdtfyguhjvhuyij09876")
   const [startTimeModalIsVisible, setStartTimeModalIsVisible] =
     React.useState(false);
   const {setworkflows, workflows} = useTabData();
@@ -2294,7 +2293,7 @@ const ChildrenSerisSteps = ({
   };
   return (
     <View
-    key={item?.workorder_step_id}
+      key={item?.workorder_step_id}
       pointerEvents={jobStatus === 'Completed' ? 'none' : 'auto'}
       style={{
         width: '100%',
@@ -6194,7 +6193,7 @@ const ChildrenSerisSteps = ({
         deleteModal={deleteModal}
         attachmentItem={attachmentItem}
       />
-  
+
       <CustomCalendarModal
         visible={calendarModalVisible}
         onClose={() => setCalendarModalVisible(false)}

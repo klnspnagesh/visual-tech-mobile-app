@@ -1100,6 +1100,18 @@ const WorkOrderDetails = ({route, navigation}) => {
                       </Text>
                     </View>
                   )}
+                  {console.log(
+                    WoData?.WorkOrderDetails?.Customer,
+                    '>>>>>>>>>>>>>',
+                  )}
+                  {WoData?.WorkOrderDetails?.Customer?.address?.country && (
+                    <View>
+                      <Text
+                        style={WoDetailsStyles.servicetypecityText(fontSize)}>
+                        {WoData?.WorkOrderDetails?.Customer?.address?.country}{' '}
+                      </Text>
+                    </View>
+                  )}
                   {WoData?.WorkOrderDetails?.Customer?.address?.zip && (
                     <View style={{marginLeft: 4}}>
                       <Text

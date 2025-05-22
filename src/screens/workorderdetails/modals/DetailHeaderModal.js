@@ -219,12 +219,11 @@ const DetailHeaderModal = ({
     try {
       const res = await PostAttachMediaAsync(inpObj, handleAttachmentTable);
 
-      console.log('res>>>>>>', res);
       let tempInpObj = {
         ...inpObj,
         id: res?.data?.attachment?.attachResponses?.attachment_id,
       };
-      // EventRegister.emit('EventListener for Library add', tempInpObj);
+      EventRegister.emit('EventListener for Library add', tempInpObj);
       setcameraModalVisible(false);
       setvideoModalVisible(false);
       setcameraLoading(false);

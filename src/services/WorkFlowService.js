@@ -105,7 +105,6 @@ export const getSpecificWorkFlowsAsync = async () => {
 
 export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
   try {
-    console.log(handleAttachmentTable, inpObj, 'test111>>>>>>');
     let UpdatedDBStatus;
     const token = await getUserFromStorageAsync(TOKEN);
     const newObj = {
@@ -124,10 +123,9 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
 
     const requestUrl =
       Environment.ninePackUrl + '/attachment/AddAttachmentUUID';
-    console.log(requestUrl, 'requestUrl>>>>>>');
-    console.log(newObj, 'newObj>>>>>>');
-    const reasdass = await addTransactionInUUID(inpObj, inpObj?.uuid_uuid);
-    console.log(reasdass, 'res>>>>>>');
+
+    await addTransactionInUUID(inpObj, inpObj?.uuid_uuid);
+
     const results = await insertTransactionFun(
       'attachment',
       'Add',
@@ -138,7 +136,7 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
       newObj,
       inpObj?.isConnected,
     );
-    console.log(results, 'results>>>>>>');
+
     const transId = await getTransactionIdFun(inpObj?.uuid_uuid);
     await UpdateTransactionIdInUUID(
       transId[0]?.transaction_id,
@@ -149,7 +147,7 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
       inpObj,
       handleAttachmentTable,
     );
-    console.log(UpdatedDBStatus, 'UpdatedDBStatus>>>>>>');
+
     if (results.rowsAffected > 0) {
       await selectUUID();
     }
@@ -169,9 +167,9 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
         },
         JSON.stringify(newObj),
       );
-      console.log(response, 'response>>>>');
+
       const resJson = await response.json();
-      console.log(resJson, 'resJson>>>>');
+
       // if (inpObj.reference_type === notesTagsTypes.work_order) {
       //   EventRegister.emit('EventListener for Library add', inpObj);
       //   return;
@@ -268,7 +266,7 @@ export const UpdateWorkorderstep = async inpObj => {
       false,
       inpObj?.uuid_id, // Client-UUID
       requestUrl,
-      UpdatedObject,
+      JSON.stringify(UpdatedObject),
       0,
     );
 
@@ -1180,7 +1178,6 @@ export const insertWorkflowDataDuplicate = (dataArray, steps) => {
 };
 
 export const insertWorkOrderStepData = async dataArray => {
-  console.log(dataArray, 'dataArraysteps999t')
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       // Construct the bulk insert query
@@ -1405,7 +1402,7 @@ export const workflowUpDateStep = async (
       false,
       uuid, // Client-UUID
       requestUrl,
-      updateStepobj,
+      JSON.stringify(updateStepobj),
       0,
     );
 
@@ -1426,7 +1423,6 @@ export const workflowUpDateStep = async (
       )
       .then(resp => resp.json())
       .then(async resJson => {
-        console.log(resJson,"resJsonuuid999t")
         if (resJson.success === true) {
           await UpdateTransactionFun(
             resJson.data !== null ? true : false,

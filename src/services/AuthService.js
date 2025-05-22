@@ -34,8 +34,8 @@ import db from '../sqlDatabase/SqliteMainDb';
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
 import moment from 'moment';
 import Environment from '../config/Environment';
-import { storeLocalDeviceAttachments } from './LocalDeviceStorage';
-import { insertAttachment } from '../sqlDatabase/LocalDbComponents/DbAttachments';
+import {storeLocalDeviceAttachments} from './LocalDeviceStorage';
+import {insertAttachment} from '../sqlDatabase/LocalDbComponents/DbAttachments';
 
 export const loginAsync = async (username, password, companyId, inpObj) => {
   const network = await InternetConnectionCheck();
@@ -376,8 +376,7 @@ export const workorderListAsync = async workOrderNum => {
   }
 };
 
-
-export const getRefAllMedia = async (refId) => {
+export const getRefAllMedia = async refId => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const response = await fetch(
@@ -397,12 +396,11 @@ export const getRefAllMedia = async (refId) => {
       throw new Error('Network response was not ok');
     }
     const responseData = await response.json();
- return responseData;
+    return responseData;
   } catch (err) {
     return err;
   }
 };
- 
 
 const getFormattedDate = () => {
   const now = new Date();
@@ -426,6 +424,7 @@ export const initialworkorderListAsync = async workOrderNum => {
     TechDate: getFormattedDate(),
     WoNo: workOrderNum ? workOrderNum : 0,
   };
+
   try {
     const token = await getUserFromStorageAsync(TOKEN);
 
@@ -1083,8 +1082,7 @@ export const getMediaOriginalImg = async id => {
     };
 
     let url =
-      Environment.ninePackUrl +
-      `/attachment/getbyattachment_id/${Number(id)}`;
+      Environment.ninePackUrl + `/attachment/getbyattachment_id/${Number(id)}`;
     const response = await fetch(url, {
       method: APIMETHODS.GET,
       headers: headers,
@@ -1228,7 +1226,6 @@ export const getSpecificUserDetails = id => {
   });
 };
 
-
 export const originalWoDownLoadAttachments = async (inputList, woId) => {
   try {
     for (const attachment of inputList) {
@@ -1251,17 +1248,16 @@ export const originalWoDownLoadAttachments = async (inputList, woId) => {
   } catch (error) {}
 };
 
-
-export const getCustOriginalEquip = async (customerData) => {
+export const getCustOriginalEquip = async customerData => {
   try {
     if (!Array.isArray(customerData) || customerData.length === 0) {
-      console.warn("Invalid or empty customer data.");
+      console.warn('Invalid or empty customer data.');
       return null;
     }
 
     const customerId = customerData[0]?.Customer?.id;
     if (!customerId) {
-      console.warn("Customer ID not found.");
+      console.warn('Customer ID not found.');
       return null;
     }
 
@@ -1273,7 +1269,7 @@ export const getCustOriginalEquip = async (customerData) => {
     };
 
     const url = `${Environment.middleWareUrl}/VTSEquipment/EquipmentsByCustomerId/?customer_id=${customerId}&reference_type=0`;
-    const response = await fetch(url, { method: APIMETHODS.GET, headers });
+    const response = await fetch(url, {method: APIMETHODS.GET, headers});
 
     if (!response.ok) {
       throw new Error(`${Req_Failed_Status} ${response.status}`);
@@ -1281,7 +1277,7 @@ export const getCustOriginalEquip = async (customerData) => {
 
     return await response.json();
   } catch (error) {
-    console.error("Error fetching customer equipment:", error);
+    console.error('Error fetching customer equipment:', error);
     return null;
   }
 };

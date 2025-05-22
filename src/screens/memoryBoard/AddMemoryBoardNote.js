@@ -34,6 +34,7 @@ import {useFontSize} from '../../components/FontSizeContext';
 
 import {generateUuidGlobal} from '../../services/Uuid';
 import CustomButton from '../../components/atoms/CustomButton';
+import {useRef} from 'react';
 const CloseImg = require('../../assets/Images/CloseOverlay.png');
 
 const AddMemoryBoardNote = ({
@@ -52,6 +53,7 @@ const AddMemoryBoardNote = ({
   const [descriptionError, setDescriptionError] = React.useState(false);
   const [loading, setLoading] = React.useState(false);
 
+  const memoryNoteRef = useRef(null);
   const handleChange = text => {
     if (text.length > 200) {
       text = text.slice(0, 200);
@@ -66,6 +68,15 @@ const AddMemoryBoardNote = ({
       setDescriptionError(false);
     }
   };
+
+  React.useEffect(() => {
+    if (handleModal) {
+      const timeout = setTimeout(() => {
+        memoryNoteRef.current?.focus();
+      }, 100); // slight delay to ensure modal is mounted
+      return () => clearTimeout(timeout);
+    }
+  }, [handleModal]);
 
   const saveMemoryBoardNote = async uuidNo => {
     try {
@@ -210,6 +221,7 @@ const AddMemoryBoardNote = ({
                     placeholder="Please enter description."
                     value={description}
                     onChangeText={handleChange}
+                    ref={memoryNoteRef}
                     // style={styles.textInput}
                   />
                   <Text style={styles.remainingCount}>

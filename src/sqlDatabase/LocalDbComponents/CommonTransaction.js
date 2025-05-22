@@ -30,7 +30,6 @@ export const insertTransactionFun = async (
   transaction_data,
   exchangeId,
 ) => {
-  console.log(typeof transaction_data, 'transaction_datatransaction_data>>>>>');
   const priorityValc = typeData => {
     switch (typeData) {
       case 'Add':

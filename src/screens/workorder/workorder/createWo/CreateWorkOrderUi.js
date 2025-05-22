@@ -779,7 +779,13 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     const res = await getDbContactdata(contactstoredId);
     setWorkOrderData(prev => ({
       ...prev,
-      address: [item?.address, item?.city, item?.state, item?.zip_code]
+      address: [
+        item?.address,
+        item?.city,
+        item?.state,
+        item?.zip_code,
+        item?.country,
+      ]
         .filter(Boolean)
         .join(', '),
       contact_id: res[0]?.contact_id ? res[0].contact_id : item?.contact_id,

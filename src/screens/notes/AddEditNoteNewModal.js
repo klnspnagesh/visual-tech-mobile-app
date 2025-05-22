@@ -306,7 +306,17 @@ const AddEditNoteNewModal = ({
       } catch (err) {}
     } else {
       setNoteLoading(false);
-      Alert.alert('Description should not be empty.');
+      // Alert.alert('Description should not be empty.');\
+      Alert.alert('Alert', 'Description should not be empty.', [
+        {
+          text: 'OK',
+          onPress: () => {
+            if (noteRef?.current) {
+              noteRef.current?.focus();
+            }
+          },
+        },
+      ]);
     }
     setNoteLoading(false);
   };

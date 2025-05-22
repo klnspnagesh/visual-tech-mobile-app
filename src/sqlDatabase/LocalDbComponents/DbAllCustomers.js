@@ -4,7 +4,7 @@ import db from '../SqliteMainDb';
 export const localdbAllCustomers = async () => {
   try {
     const allCustomers = await getCustomersOnlineAsync();
-
+    console.log(allCustomers, '>>>>> allCustomers>>>>>>');
     const totalCustomers = allCustomers?.data?.[0]?.objects;
 
     if (!totalCustomers || !Array.isArray(totalCustomers)) {

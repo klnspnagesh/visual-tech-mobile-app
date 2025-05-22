@@ -11,10 +11,9 @@ import RNFetchBlob from 'rn-fetch-blob';
 import NetInfo from '@react-native-community/netinfo';
 import {updateCustomerInLocal} from '../sqlDatabase/LocalDbComponents/DbCustomer';
 import Strings from '../utils/Strings';
-import { generateUuiduuidv4 } from './Uuid';
-import { insertStepsCommon } from './WorkFlowServicesDemo';
+import {generateUuiduuidv4} from './Uuid';
+import {insertStepsCommon} from './WorkFlowServicesDemo';
 import Environment from '../config/Environment';
-
 
 export const getCustomersAsync = async () => {
   const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
@@ -140,7 +139,6 @@ export const CustomerContactAsyn = async data => {
 };
 
 export const CreateDuplicateAsyn = async data => {
-  console.log(data,"CreateDuplicateAsyn999t")
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const headers = {
@@ -162,10 +160,8 @@ export const CreateDuplicateAsyn = async data => {
   }
 };
 
-
-
-export const insertWorkoredrDataDuplicate = async (data) => {
-  const utcTime = new Date().toISOString()
+export const insertWorkoredrDataDuplicate = async data => {
+  const utcTime = new Date().toISOString();
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
@@ -230,28 +226,28 @@ export const insertWorkoredrDataDuplicate = async (data) => {
           data.modified_date,
           data.reason,
           data.transaction_id,
-          data.work_order_type
+          data.work_order_type,
         ],
         (_, results) => {
           if (results.rowsAffected > 0) {
-            resolve({ success: true, message: "Data inserted successfully" });
+            resolve({success: true, message: 'Data inserted successfully'});
           } else {
-            reject({ success: false, message: "Insertion failed" });
+            reject({success: false, message: 'Insertion failed'});
           }
         },
         error => {
-          console.error("SQL execution error:", error);
-          reject({ success: false, message: "SQL execution failed", error });
-        }
+          console.error('SQL execution error:', error);
+          reject({success: false, message: 'SQL execution failed', error});
+        },
       );
     });
   });
 };
 
-export const insertAssignmentDataDuplicate = (asigData) =>{
+export const insertAssignmentDataDuplicate = asigData => {
   const now = new Date();
-const timeUTC = now.toISOString().split('T')[1].split('.')[0] + "+00";
-const date = now.toISOString().split('T')[0];
+  const timeUTC = now.toISOString().split('T')[1].split('.')[0] + '+00';
+  const date = now.toISOString().split('T')[0];
   return new Promise((resolve, reject) => {
     db.transaction(
       tx => {
@@ -289,14 +285,14 @@ const date = now.toISOString().split('T')[0];
       },
     );
   });
-}
+};
 
-export const insertWorkFlowDataDuplicate = (dataArray) =>{
+export const insertWorkFlowDataDuplicate = dataArray => {
   return new Promise((resolve, reject) => {
     let updatedWorkflows = []; // Initialize the updatedWorkflows array
     db.transaction(tx => {
       // Directly map dataArray and execute SQL inside the map
-      const promises = dataArray?.map((data,index) => {
+      const promises = dataArray?.map((data, index) => {
         return new Promise((resolve, reject) => {
           tx.executeSql(
             'INSERT INTO work_order_workflow(workflow_id, work_order_workflow_id, work_order_id, sponsor_id, label_workflow, note, created_by, created_date, exchangeId, line_number) VALUES (?,?,?,?,?,?,?,?,?,?)',
@@ -356,9 +352,9 @@ export const insertWorkFlowDataDuplicate = (dataArray) =>{
         });
     });
   });
-}
+};
 
-export const insertEquipmentDataDuplicate = (equipmentsData) => {
+export const insertEquipmentDataDuplicate = equipmentsData => {
   return new Promise((resolve, reject) => {
     let updatedWorkflows = []; // Initialize the updatedWorkflows array
     db.transaction(tx => {
@@ -466,9 +462,9 @@ export const insertEquipmentDataDuplicate = (equipmentsData) => {
               data?.equipments?.extra_field_28 || '',
               data?.equipments?.extra_field_29 || '',
               data?.equipments?.extra_field_30 || '',
-              data?.equipments?.note || ''
+              data?.equipments?.note || '',
             ],
-            async(tx, result) => {
+            async (tx, result) => {
               if (result.rowsAffected > 0) {
                 resolve('insertEquipmentDataDuplicate inserted successfully');
                 await insertIntoWorkorderEquipment(data?.newequipment);
@@ -477,7 +473,10 @@ export const insertEquipmentDataDuplicate = (equipmentsData) => {
               }
             },
             (tx, error) => {
-              console.error('Error during insertEquipmentDataDuplicate insert:', error);
+              console.error(
+                'Error during insertEquipmentDataDuplicate insert:',
+                error,
+              );
               reject(error);
             },
           );
@@ -499,10 +498,9 @@ export const insertEquipmentDataDuplicate = (equipmentsData) => {
   });
 };
 
-
-const insertIntoWorkorderEquipment = (equipmentData) => {
+const insertIntoWorkorderEquipment = equipmentData => {
   return new Promise((resolve, reject) => {
-    db.transaction((tx) => {
+    db.transaction(tx => {
       tx.executeSql(
         `INSERT INTO work_order_equipment (
           equipment_id,
@@ -531,378 +529,377 @@ const insertIntoWorkorderEquipment = (equipmentData) => {
             reject(new Error('Insertion failed'));
           }
         },
-        (error) => {
+        error => {
           reject(error);
-        }
+        },
       );
     });
   });
 };
 
+export const createOfflineDuplicateWorder = async data => {
+  try {
+    const reswo = await workorderDuplicaeDetails(data);
+    const resAssignment = await assignmentDataDuplicaeDetails(
+      data,
+      reswo?.work_order_id,
+    );
+    const resTech = await technicianDataDuplicaeDetails(data?.technician_code);
+    const resEquipment = await equipmentDataDuplicaeDetails(
+      data?.equipments,
+      reswo?.work_order_id,
+    );
+    const resWorkflow = await workFlowDataDuplicateDetails(
+      data?.workorders_workflow,
+      reswo?.work_order_id,
+    );
+    // const resWorkflowSteps = await workFlowStepsDataDuplicateDetails(data?.workorders_workflow);
 
-export const createOfflineDuplicateWorder = async (data) =>{
-  try{
-  const reswo = await workorderDuplicaeDetails(data);
-  const resAssignment = await assignmentDataDuplicaeDetails(data,reswo?.work_order_id);
-  const resTech = await technicianDataDuplicaeDetails(data?.technician_code);
-  const resEquipment = await equipmentDataDuplicaeDetails(data?.equipments,reswo?.work_order_id);
-  const resWorkflow = await workFlowDataDuplicateDetails(data?.workorders_workflow , reswo?.work_order_id);
-  // const resWorkflowSteps = await workFlowStepsDataDuplicateDetails(data?.workorders_workflow);
+    if (reswo && resAssignment && resTech) {
+      const DuplicateResponse = {
+        success: true,
+        data: {
+          WorkOrderData: {
+            success: true,
+            data: {
+              ...reswo,
+              assignmentData: resAssignment,
+              techncians: resTech,
+            },
+            reason: 'Created Successfully',
+          },
+          workflowData: [...resWorkflow],
+          EquipmentsResponse: [...resEquipment],
+        },
+      };
+      return DuplicateResponse;
+    } else {
+    }
 
-  if(reswo && resAssignment && resTech){
-   const DuplicateResponse =  {
-     success: true,
-     data: {
-         WorkOrderData: {
-             success: true,
-             data: {
-                   ...reswo,
-                 assignmentData:resAssignment,
-                 techncians:resTech,
-             },
-             reason: "Created Successfully"
-         },
-         workflowData: [
-             ...resWorkflow,
-         ],
-         EquipmentsResponse:[
-          ...resEquipment,
-         ]
-     }
- }
- return DuplicateResponse;
-  }else{
-  }
-
-
-
-
-//    return {
-//     "success": true,
-//     "data": {
-//         "WorkOrderData": {
-//             "success": true,
-//             "data": {
-//                 "work_order_id": 5036,
-//                 "customer_id": 800,
-//                 "work_order_date": "2025-02-27T07:16:54.782Z",
-//                 "status": "To Do",
-//                 "call_type_code": "Test",
-//                 "contact_id": 1263,
-//                 "name": "Work Order",
-//                 "description": "tes",
-//                 "sponsor_id": 1,
-//                 "modified_by": 15,
-//                 "reason": "res",
-//                 "modified_date": "2025-02-27T07:16:54.782Z",
-//                 "extra_field_1": "1",
-//                 "extra_field_2": "1",
-//                 "extra_field_3": "1",
-//                 "extra_field_4": "1",
-//                 "extra_field_5": "1",
-//                 "extra_field_6": "1",
-//                 "extra_field_7": "1",
-//                 "extra_field_8": "1",
-//                 "extra_field_9": "1",
-//                 "extra_field_10": "1",
-//                 "extra_field_11": null,
-//                 "extra_field_12": null,
-//                 "extra_field_13": null,
-//                 "extra_field_14": null,
-//                 "extra_field_15": null,
-//                 "extra_field_16": null,
-//                 "extra_field_17": null,
-//                 "extra_field_18": null,
-//                 "extra_field_19": null,
-//                 "extra_field_20": null,
-//                 "extra_field_21": null,
-//                 "extra_field_22": null,
-//                 "extra_field_23": null,
-//                 "extra_field_24": null,
-//                 "extra_field_25": null,
-//                 "extra_field_26": null,
-//                 "extra_field_27": null,
-//                 "extra_field_28": null,
-//                 "extra_field_29": null,
-//                 "extra_field_30": null,
-//                 "work_order_type": "new nbn",
-//                 "uuid_id": null,
-//                 "created_date": "2025-02-27T07:16:54.782Z",
-//                 "created_by": 15,
-//                 "bill_comment": null,
-//                 "work_comment": null,
-//                 "user_id": null,
-//                 "transaction_id": null,
-//                 "telephone": null,
-//                 "interface_number": "387732",
-//                 "assignmentData": [
-//                     {
-//                         "assignment_id": 5932,
-//                         "sponsor_id": 1,
-//                         "work_order_id": 5036,
-//                         "status": "To Do",
-//                         "note": "",
-//                         "created_date": "2025-02-27T07:16:55.258Z",
-//                         "modified_date": "2025-02-27T07:16:55.258Z",
-//                         "created_by": 15,
-//                         "modified_by": 15,
-//                         "scheduled": "2025-02-27",
-//                         "received": null,
-//                         "arrived": null,
-//                         "departed": null,
-//                         "scheduled_time": "07:16:54.782+00",
-//                         "transaction_id": null,
-//                         "uuid_id": null,
-//                         "technician_code": "16",
-//                         "interface_number": "387732"
-//                     }
-//                 ],
-//                 "techncians": [
-//                     {
-//                         "technician_id": 23,
-//                         "name": "RANDY LEONARD",
-//                         "email": "RANDY@ANDERSONLOCK.COM",
-//                         "phone": "(847) 774-9809",
-//                         "password": null,
-//                         "division_id": null,
-//                         "avatar": null,
-//                         "status": null,
-//                         "created_by": 1,
-//                         "modified_by": 1,
-//                         "created_date": "2025-02-12T16:54:37.833Z",
-//                         "modified_date": "2025-02-12T16:54:37.833Z",
-//                         "technician_code": "16",
-//                         "sponsor_id": 1
-//                     }
-//                 ]
-//             },
-//             "reason": "Created Successfully"
-//         },
-//         "workflowData": [
-//             {
-//                 "WoWorkflow": {
-//                     "work_order_workflow_id": 12839,
-//                     "workflow_id": 666,
-//                     "work_order_id": 5036,
-//                     "sponsor_id": 1,
-//                     "label_workflow": "Test New",
-//                     "note": null,
-//                     "created_by": 15,
-//                     "modified_by": 15,
-//                     "created_date": "2025-02-27T07:16:55.494Z",
-//                     "modified_date": "2025-02-27T07:16:55.494Z",
-//                     "uuid": "f6ff54953f4527de2722025124511",
-//                     "equipment_id": null,
-//                     "display_order": null,
-//                     "line_number": null
-//                 },
-//                 "Steps": [
-//                     {
-//                         "work_order_workflow_step_id": 142847,
-//                         "sponsor_id": 1,
-//                         "work_order_id": 5036,
-//                         "workflow_step_id": 5431,
-//                         "workflow_id": 666,
-//                         "line_number": 0,
-//                         "work_order_workflow_id": 12839,
-//                         "created_by": 15,
-//                         "modified_by": 15,
-//                         "created_date": "2025-02-27T07:16:55.494Z",
-//                         "modified_date": "2025-02-27T07:16:55.494Z",
-//                         "step_complete": "0",
-//                         "uuid": "f6ff54953f4527de2722025124511",
-//                         "content_note": null,
-//                         "step_icon_id": null,
-//                         "choice_result": null,
-//                         "attachment_id_list": null
-//                     }
-//                 ]
-//             },
-//             {
-//                 "WoWorkflow": {
-//                     "work_order_workflow_id": 12840,
-//                     "workflow_id": 666,
-//                     "work_order_id": 5036,
-//                     "sponsor_id": 1,
-//                     "label_workflow": "Test New",
-//                     "note": null,
-//                     "created_by": 15,
-//                     "modified_by": 15,
-//                     "created_date": "2025-02-27T07:16:55.494Z",
-//                     "modified_date": "2025-02-27T07:16:55.494Z",
-//                     "uuid": "f6ff54953f4527de2722025124511",
-//                     "equipment_id": null,
-//                     "display_order": null,
-//                     "line_number": null
-//                 },
-//                 "Steps": [
-//                     {
-//                         "work_order_workflow_step_id": 142848,
-//                         "sponsor_id": 1,
-//                         "work_order_id": 5036,
-//                         "workflow_step_id": 5431,
-//                         "workflow_id": 666,
-//                         "line_number": 0,
-//                         "work_order_workflow_id": 12840,
-//                         "created_by": 15,
-//                         "modified_by": 15,
-//                         "created_date": "2025-02-27T07:16:55.494Z",
-//                         "modified_date": "2025-02-27T07:16:55.494Z",
-//                         "step_complete": "0",
-//                         "uuid": "f6ff54953f4527de2722025124511",
-//                         "content_note": null,
-//                         "step_icon_id": null,
-//                         "choice_result": null,
-//                         "attachment_id_list": null
-//                     }
-//                 ]
-//             }
-//         ],
-//         "equipments": {
-//             "equipment_id": 23327,
-//             "transaction_id": 0,
-//             "uuid_id": null,
-//             "customer_id": 800,
-//             "equipment_type": "ACE",
-//             "location": "Yyy",
-//             "manufacturer_code": "Pigeon",
-//             "model_number": "Yy",
-//             "sequence_id": 0,
-//             "serial_number": "Rr",
-//             "created_by": 15,
-//             "modified_by": 15,
-//             "created_date": "2025-02-25T18:23:08.447Z",
-//             "modified_date": "2025-02-25T18:23:08.447Z",
-//             "extra_field_1": "Y",
-//             "extra_field_2": "T",
-//             "extra_field_3": null,
-//             "extra_field_4": "F",
-//             "extra_field_5": "T",
-//             "extra_field_6": "F",
-//             "extra_field_7": "F",
-//             "extra_field_8": "F",
-//             "extra_field_9": "T",
-//             "extra_field_10": "Gt",
-//             "extra_field_11": "T",
-//             "extra_field_12": "Y",
-//             "extra_field_13": "T",
-//             "extra_field_14": "R",
-//             "extra_field_15": "R",
-//             "extra_field_16": "R",
-//             "extra_field_17": "T",
-//             "extra_field_18": "F",
-//             "extra_field_19": "Y",
-//             "extra_field_20": "F",
-//             "extra_field_21": "T",
-//             "extra_field_22": null,
-//             "extra_field_23": null,
-//             "extra_field_24": null,
-//             "extra_field_25": null,
-//             "extra_field_26": null,
-//             "extra_field_27": null,
-//             "extra_field_28": null,
-//             "extra_field_29": null,
-//             "extra_field_30": null,
-//             "note": "Tt",
-//             "interface_number": "YOSH",
-//             "interface_sub_number": "0267",
-//             "sponsor_id": 1,
-//             "install_date": "2025-02-25",
-//             "warranty_date": "2025-02-25",
-//             "active": "1",
-//             "unit_reference": "91819"
-//         },
-//         "newEquipment": {
-//             "work_order_equipment_id": 27031,
-//             "equipment_id": 23327,
-//             "work_order_id": 5036,
-//             "sponsor_id": 1,
-//             "created_date": "2025-02-27T07:16:55.487Z",
-//             "modified_date": "2025-02-27T07:16:55.487Z",
-//             "created_by": 15,
-//             "modified_by": 15,
-//             "transaction_id": 0
-//         }
-//     }
-// }
-
-  }catch(error){
-  }
+    //    return {
+    //     "success": true,
+    //     "data": {
+    //         "WorkOrderData": {
+    //             "success": true,
+    //             "data": {
+    //                 "work_order_id": 5036,
+    //                 "customer_id": 800,
+    //                 "work_order_date": "2025-02-27T07:16:54.782Z",
+    //                 "status": "To Do",
+    //                 "call_type_code": "Test",
+    //                 "contact_id": 1263,
+    //                 "name": "Work Order",
+    //                 "description": "tes",
+    //                 "sponsor_id": 1,
+    //                 "modified_by": 15,
+    //                 "reason": "res",
+    //                 "modified_date": "2025-02-27T07:16:54.782Z",
+    //                 "extra_field_1": "1",
+    //                 "extra_field_2": "1",
+    //                 "extra_field_3": "1",
+    //                 "extra_field_4": "1",
+    //                 "extra_field_5": "1",
+    //                 "extra_field_6": "1",
+    //                 "extra_field_7": "1",
+    //                 "extra_field_8": "1",
+    //                 "extra_field_9": "1",
+    //                 "extra_field_10": "1",
+    //                 "extra_field_11": null,
+    //                 "extra_field_12": null,
+    //                 "extra_field_13": null,
+    //                 "extra_field_14": null,
+    //                 "extra_field_15": null,
+    //                 "extra_field_16": null,
+    //                 "extra_field_17": null,
+    //                 "extra_field_18": null,
+    //                 "extra_field_19": null,
+    //                 "extra_field_20": null,
+    //                 "extra_field_21": null,
+    //                 "extra_field_22": null,
+    //                 "extra_field_23": null,
+    //                 "extra_field_24": null,
+    //                 "extra_field_25": null,
+    //                 "extra_field_26": null,
+    //                 "extra_field_27": null,
+    //                 "extra_field_28": null,
+    //                 "extra_field_29": null,
+    //                 "extra_field_30": null,
+    //                 "work_order_type": "new nbn",
+    //                 "uuid_id": null,
+    //                 "created_date": "2025-02-27T07:16:54.782Z",
+    //                 "created_by": 15,
+    //                 "bill_comment": null,
+    //                 "work_comment": null,
+    //                 "user_id": null,
+    //                 "transaction_id": null,
+    //                 "telephone": null,
+    //                 "interface_number": "387732",
+    //                 "assignmentData": [
+    //                     {
+    //                         "assignment_id": 5932,
+    //                         "sponsor_id": 1,
+    //                         "work_order_id": 5036,
+    //                         "status": "To Do",
+    //                         "note": "",
+    //                         "created_date": "2025-02-27T07:16:55.258Z",
+    //                         "modified_date": "2025-02-27T07:16:55.258Z",
+    //                         "created_by": 15,
+    //                         "modified_by": 15,
+    //                         "scheduled": "2025-02-27",
+    //                         "received": null,
+    //                         "arrived": null,
+    //                         "departed": null,
+    //                         "scheduled_time": "07:16:54.782+00",
+    //                         "transaction_id": null,
+    //                         "uuid_id": null,
+    //                         "technician_code": "16",
+    //                         "interface_number": "387732"
+    //                     }
+    //                 ],
+    //                 "techncians": [
+    //                     {
+    //                         "technician_id": 23,
+    //                         "name": "RANDY LEONARD",
+    //                         "email": "RANDY@ANDERSONLOCK.COM",
+    //                         "phone": "(847) 774-9809",
+    //                         "password": null,
+    //                         "division_id": null,
+    //                         "avatar": null,
+    //                         "status": null,
+    //                         "created_by": 1,
+    //                         "modified_by": 1,
+    //                         "created_date": "2025-02-12T16:54:37.833Z",
+    //                         "modified_date": "2025-02-12T16:54:37.833Z",
+    //                         "technician_code": "16",
+    //                         "sponsor_id": 1
+    //                     }
+    //                 ]
+    //             },
+    //             "reason": "Created Successfully"
+    //         },
+    //         "workflowData": [
+    //             {
+    //                 "WoWorkflow": {
+    //                     "work_order_workflow_id": 12839,
+    //                     "workflow_id": 666,
+    //                     "work_order_id": 5036,
+    //                     "sponsor_id": 1,
+    //                     "label_workflow": "Test New",
+    //                     "note": null,
+    //                     "created_by": 15,
+    //                     "modified_by": 15,
+    //                     "created_date": "2025-02-27T07:16:55.494Z",
+    //                     "modified_date": "2025-02-27T07:16:55.494Z",
+    //                     "uuid": "f6ff54953f4527de2722025124511",
+    //                     "equipment_id": null,
+    //                     "display_order": null,
+    //                     "line_number": null
+    //                 },
+    //                 "Steps": [
+    //                     {
+    //                         "work_order_workflow_step_id": 142847,
+    //                         "sponsor_id": 1,
+    //                         "work_order_id": 5036,
+    //                         "workflow_step_id": 5431,
+    //                         "workflow_id": 666,
+    //                         "line_number": 0,
+    //                         "work_order_workflow_id": 12839,
+    //                         "created_by": 15,
+    //                         "modified_by": 15,
+    //                         "created_date": "2025-02-27T07:16:55.494Z",
+    //                         "modified_date": "2025-02-27T07:16:55.494Z",
+    //                         "step_complete": "0",
+    //                         "uuid": "f6ff54953f4527de2722025124511",
+    //                         "content_note": null,
+    //                         "step_icon_id": null,
+    //                         "choice_result": null,
+    //                         "attachment_id_list": null
+    //                     }
+    //                 ]
+    //             },
+    //             {
+    //                 "WoWorkflow": {
+    //                     "work_order_workflow_id": 12840,
+    //                     "workflow_id": 666,
+    //                     "work_order_id": 5036,
+    //                     "sponsor_id": 1,
+    //                     "label_workflow": "Test New",
+    //                     "note": null,
+    //                     "created_by": 15,
+    //                     "modified_by": 15,
+    //                     "created_date": "2025-02-27T07:16:55.494Z",
+    //                     "modified_date": "2025-02-27T07:16:55.494Z",
+    //                     "uuid": "f6ff54953f4527de2722025124511",
+    //                     "equipment_id": null,
+    //                     "display_order": null,
+    //                     "line_number": null
+    //                 },
+    //                 "Steps": [
+    //                     {
+    //                         "work_order_workflow_step_id": 142848,
+    //                         "sponsor_id": 1,
+    //                         "work_order_id": 5036,
+    //                         "workflow_step_id": 5431,
+    //                         "workflow_id": 666,
+    //                         "line_number": 0,
+    //                         "work_order_workflow_id": 12840,
+    //                         "created_by": 15,
+    //                         "modified_by": 15,
+    //                         "created_date": "2025-02-27T07:16:55.494Z",
+    //                         "modified_date": "2025-02-27T07:16:55.494Z",
+    //                         "step_complete": "0",
+    //                         "uuid": "f6ff54953f4527de2722025124511",
+    //                         "content_note": null,
+    //                         "step_icon_id": null,
+    //                         "choice_result": null,
+    //                         "attachment_id_list": null
+    //                     }
+    //                 ]
+    //             }
+    //         ],
+    //         "equipments": {
+    //             "equipment_id": 23327,
+    //             "transaction_id": 0,
+    //             "uuid_id": null,
+    //             "customer_id": 800,
+    //             "equipment_type": "ACE",
+    //             "location": "Yyy",
+    //             "manufacturer_code": "Pigeon",
+    //             "model_number": "Yy",
+    //             "sequence_id": 0,
+    //             "serial_number": "Rr",
+    //             "created_by": 15,
+    //             "modified_by": 15,
+    //             "created_date": "2025-02-25T18:23:08.447Z",
+    //             "modified_date": "2025-02-25T18:23:08.447Z",
+    //             "extra_field_1": "Y",
+    //             "extra_field_2": "T",
+    //             "extra_field_3": null,
+    //             "extra_field_4": "F",
+    //             "extra_field_5": "T",
+    //             "extra_field_6": "F",
+    //             "extra_field_7": "F",
+    //             "extra_field_8": "F",
+    //             "extra_field_9": "T",
+    //             "extra_field_10": "Gt",
+    //             "extra_field_11": "T",
+    //             "extra_field_12": "Y",
+    //             "extra_field_13": "T",
+    //             "extra_field_14": "R",
+    //             "extra_field_15": "R",
+    //             "extra_field_16": "R",
+    //             "extra_field_17": "T",
+    //             "extra_field_18": "F",
+    //             "extra_field_19": "Y",
+    //             "extra_field_20": "F",
+    //             "extra_field_21": "T",
+    //             "extra_field_22": null,
+    //             "extra_field_23": null,
+    //             "extra_field_24": null,
+    //             "extra_field_25": null,
+    //             "extra_field_26": null,
+    //             "extra_field_27": null,
+    //             "extra_field_28": null,
+    //             "extra_field_29": null,
+    //             "extra_field_30": null,
+    //             "note": "Tt",
+    //             "interface_number": "YOSH",
+    //             "interface_sub_number": "0267",
+    //             "sponsor_id": 1,
+    //             "install_date": "2025-02-25",
+    //             "warranty_date": "2025-02-25",
+    //             "active": "1",
+    //             "unit_reference": "91819"
+    //         },
+    //         "newEquipment": {
+    //             "work_order_equipment_id": 27031,
+    //             "equipment_id": 23327,
+    //             "work_order_id": 5036,
+    //             "sponsor_id": 1,
+    //             "created_date": "2025-02-27T07:16:55.487Z",
+    //             "modified_date": "2025-02-27T07:16:55.487Z",
+    //             "created_by": 15,
+    //             "modified_by": 15,
+    //             "transaction_id": 0
+    //         }
+    //     }
+    // }
+  } catch (error) {}
 };
 
-const workorderDuplicaeDetails = async data =>{
- return new Promise((resolve, reject) => {
-   db.transaction(tx => {
-     tx.executeSql(
-       `SELECT * FROM work_order WHERE work_order_id = ?`,
-       [data?.workorder_id],
-       async(_tx, {rows}) => {
-      if(rows.raw().length > 0 ){
-       const uuidNo = await generateUuiduuidv4();
-       const data = rows.raw();
-       const woDetails = { 
-         work_order_id: uuidNo,
-         customer_id: data[0]?.customer_id || null,
-         work_order_date: data[0]?.work_order_date || null,
-         status: data[0]?.status || null,
-         call_type_code: data[0]?.call_type_code || null,
-         contact_id: data[0]?.contact_id || null,
-         name: data[0]?.name || null,
-         description: data[0]?.description || null,
-         sponsor_id: data[0]?.sponsor_id || null,
-         modified_by: data[0]?.modified_by || null,
-         reason: data[0]?.reason || null,
-         modified_date: data[0]?.modified_date || null,
-         extra_field_1: data[0]?.extra_field_1 || "",
-         extra_field_2: data[0]?.extra_field_2 || "",
-         extra_field_3: data[0]?.extra_field_3 || "",
-         extra_field_4: data[0]?.extra_field_4 || "",
-         extra_field_5: data[0]?.extra_field_5 || "",
-         extra_field_6: data[0]?.extra_field_6 || "",
-         extra_field_7: data[0]?.extra_field_7 || "",
-         extra_field_8: data[0]?.extra_field_8 || "",
-         extra_field_9: data[0]?.extra_field_9 || "",
-         extra_field_10: data[0]?.extra_field_10 || "",
-         extra_field_11: data[0]?.extra_field_11 || "",
-         extra_field_12: data[0]?.extra_field_12 || '',
-         extra_field_13: data[0]?.extra_field_13 || '',
-         extra_field_14: data[0]?.extra_field_14 || '',
-         extra_field_15: data[0]?.extra_field_15 || '',
-         extra_field_16: data[0]?.extra_field_16 || '',
-         extra_field_17: data[0]?.extra_field_17 || '',
-         extra_field_18: data[0]?.extra_field_18 || '',
-         extra_field_19: data[0]?.extra_field_19 || '',
-         extra_field_20: data[0]?.extra_field_20 || '',
-         extra_field_21: data[0]?.extra_field_21 || '',
-         extra_field_22: data[0]?.extra_field_22 || '',
-         extra_field_23: data[0]?.extra_field_23 || '',
-         extra_field_24: data[0]?.extra_field_24 || '',
-         extra_field_25: data[0]?.extra_field_25 || '',
-         extra_field_26: data[0]?.extra_field_26 || '',
-         extra_field_27: data[0]?.extra_field_27 || '',
-         extra_field_28: data[0]?.extra_field_28 || '',
-         extra_field_29: data[0]?.extra_field_29 || '',
-         extra_field_30: data[0]?.extra_field_30 || '',
-         work_order_type: data[0]?.work_order_type || "",
-         uuid_id: data[0]?.uuid_id || uuidNo,
-         created_date: data[0]?.created_date || "",
-         created_by: data[0]?.created_by || '',
-         bill_comment: data[0]?.bill_comment || null,
-         work_comment: data[0]?.work_comment || null,
-         user_id: data[0]?.user_id || null,
-         transaction_id: data[0]?.transaction_id || null,
-         telephone: data[0]?.telephone || null,
-         interface_number: uuidNo || ""
-       };
-       resolve(woDetails);
-      }
-       },
-       error => {
-         reject(error, 'error in workorderDuplicaeDetails');
-       },
-     );
-   });
- });
+const workorderDuplicaeDetails = async data => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        `SELECT * FROM work_order WHERE work_order_id = ?`,
+        [data?.workorder_id],
+        async (_tx, {rows}) => {
+          if (rows.raw().length > 0) {
+            const uuidNo = await generateUuiduuidv4();
+            const data = rows.raw();
+            const woDetails = {
+              work_order_id: uuidNo,
+              customer_id: data[0]?.customer_id || null,
+              work_order_date: data[0]?.work_order_date || null,
+              status: data[0]?.status || null,
+              call_type_code: data[0]?.call_type_code || null,
+              contact_id: data[0]?.contact_id || null,
+              name: data[0]?.name || null,
+              description: data[0]?.description || null,
+              sponsor_id: data[0]?.sponsor_id || null,
+              modified_by: data[0]?.modified_by || null,
+              reason: data[0]?.reason || null,
+              modified_date: data[0]?.modified_date || null,
+              extra_field_1: data[0]?.extra_field_1 || '',
+              extra_field_2: data[0]?.extra_field_2 || '',
+              extra_field_3: data[0]?.extra_field_3 || '',
+              extra_field_4: data[0]?.extra_field_4 || '',
+              extra_field_5: data[0]?.extra_field_5 || '',
+              extra_field_6: data[0]?.extra_field_6 || '',
+              extra_field_7: data[0]?.extra_field_7 || '',
+              extra_field_8: data[0]?.extra_field_8 || '',
+              extra_field_9: data[0]?.extra_field_9 || '',
+              extra_field_10: data[0]?.extra_field_10 || '',
+              extra_field_11: data[0]?.extra_field_11 || '',
+              extra_field_12: data[0]?.extra_field_12 || '',
+              extra_field_13: data[0]?.extra_field_13 || '',
+              extra_field_14: data[0]?.extra_field_14 || '',
+              extra_field_15: data[0]?.extra_field_15 || '',
+              extra_field_16: data[0]?.extra_field_16 || '',
+              extra_field_17: data[0]?.extra_field_17 || '',
+              extra_field_18: data[0]?.extra_field_18 || '',
+              extra_field_19: data[0]?.extra_field_19 || '',
+              extra_field_20: data[0]?.extra_field_20 || '',
+              extra_field_21: data[0]?.extra_field_21 || '',
+              extra_field_22: data[0]?.extra_field_22 || '',
+              extra_field_23: data[0]?.extra_field_23 || '',
+              extra_field_24: data[0]?.extra_field_24 || '',
+              extra_field_25: data[0]?.extra_field_25 || '',
+              extra_field_26: data[0]?.extra_field_26 || '',
+              extra_field_27: data[0]?.extra_field_27 || '',
+              extra_field_28: data[0]?.extra_field_28 || '',
+              extra_field_29: data[0]?.extra_field_29 || '',
+              extra_field_30: data[0]?.extra_field_30 || '',
+              work_order_type: data[0]?.work_order_type || '',
+              uuid_id: data[0]?.uuid_id || uuidNo,
+              created_date: data[0]?.created_date || '',
+              created_by: data[0]?.created_by || '',
+              bill_comment: data[0]?.bill_comment || null,
+              work_comment: data[0]?.work_comment || null,
+              user_id: data[0]?.user_id || null,
+              transaction_id: data[0]?.transaction_id || null,
+              telephone: data[0]?.telephone || null,
+              interface_number: uuidNo || '',
+            };
+            resolve(woDetails);
+          }
+        },
+        error => {
+          reject(error, 'error in workorderDuplicaeDetails');
+        },
+      );
+    });
+  });
 };
 
 // const assignmentDataDuplicaeDetails = async (data , woId) =>{
@@ -950,22 +947,20 @@ const workorderDuplicaeDetails = async data =>{
 //  });
 // }
 
-
 const assignmentDataDuplicaeDetails = async (data, woId) => {
-
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
         `SELECT * FROM assignment WHERE work_order_id = ?`,
         [data?.workorder_id],
-        async (_tx, { rows }) => {
+        async (_tx, {rows}) => {
           const rowData = rows.raw ? rows.raw() : Array.from(rows); // Convert to array if needed
 
           if (rowData.length > 0) {
             const assignments = await Promise.all(
-              rowData.map(async (row) => {
+              rowData.map(async row => {
                 const uuidNo = await generateUuiduuidv4(); // Generate a unique UUID for each row
-                
+
                 return {
                   assignment_id: uuidNo || null,
                   sponsor_id: row?.sponsor_id || null,
@@ -986,7 +981,7 @@ const assignmentDataDuplicaeDetails = async (data, woId) => {
                   technician_code: row?.technician_code || null,
                   interface_number: row?.interface_number || null,
                 };
-              })
+              }),
             );
 
             resolve(assignments);
@@ -994,22 +989,21 @@ const assignmentDataDuplicaeDetails = async (data, woId) => {
             resolve([]); // Return an empty array if no data is found
           }
         },
-        (error) => reject(error) // Properly handle errors
+        error => reject(error), // Properly handle errors
       );
     });
   });
 };
 
-
-const technicianDataDuplicaeDetails = async (data) =>{
+const technicianDataDuplicaeDetails = async data => {
   try {
-    const technicianPromises = data.map((techId) => {
+    const technicianPromises = data.map(techId => {
       return new Promise((resolve, reject) => {
-        db.transaction((tx) => {
+        db.transaction(tx => {
           tx.executeSql(
             `SELECT * FROM technician WHERE id = ?`,
             [techId],
-            async (_tx, { rows }) => {
+            async (_tx, {rows}) => {
               const rowData = rows.raw ? rows.raw() : Array.from(rows); // Convert to array if needed
 
               if (rowData.length > 0) {
@@ -1030,13 +1024,12 @@ const technicianDataDuplicaeDetails = async (data) =>{
                   sponsor_id: rowData[0]?.sponsor_id || null,
                 };
 
-
                 resolve(technicianDetails);
               } else {
                 resolve(null); // If no data found, resolve with null
               }
             },
-            (error) => reject(error) // Reject on SQL error
+            error => reject(error), // Reject on SQL error
           );
         });
       });
@@ -1045,115 +1038,117 @@ const technicianDataDuplicaeDetails = async (data) =>{
     const results = await Promise.all(technicianPromises);
     return results.filter(Boolean); // Remove `null` values (i.e., technicians not found)
   } catch (error) {
-    console.error("Error fetching technician details:", error);
+    console.error('Error fetching technician details:', error);
     throw error;
   }
 };
 
-const equipmentDataDuplicaeDetails = async (data,woId) => {
+const equipmentDataDuplicaeDetails = async (data, woId) => {
+  // Array to store promises
+  const promises = data.map(equipId => {
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          `SELECT * FROM equipment WHERE equipment_id = ?`,
+          [equipId],
+          async (_tx, {rows}) => {
+            if (rows.raw().length > 0) {
+              const uuidNo = await generateUuiduuidv4();
+              const woEqpData = await getWorkOrderEquipmentData(
+                equipId,
+                uuidNo,
+                woId,
+              );
+              const data = rows.raw();
+              const EquipmentDetails = {
+                equipment_id: uuidNo || null,
+                transaction_id: data[0]?.transaction_id || null,
+                uuid_id: uuidNo,
+                customer_id: data[0]?.customer_id || null,
+                equipment_type: data[0]?.equipment_type || null,
+                location: data[0]?.location || null,
+                manufacturer_code: data[0]?.manufacturer_code || null,
+                model_number: data[0]?.model_number || null,
+                sequence_id: data[0]?.sequence_id || null,
+                serial_number: data[0]?.serial_number || null,
+                created_by: data[0]?.created_by || null,
+                modified_by: data[0]?.modified_by || null,
+                created_date: data[0]?.created_date || null,
+                modified_date: data[0]?.modified_date || null,
+                extra_field_1: data[0]?.extra_field_1 || null,
+                extra_field_2: data[0]?.extra_field_2 || null,
+                extra_field_3: data[0]?.extra_field_3 || null,
+                extra_field_4: data[0]?.extra_field_4 || null,
+                extra_field_5: data[0]?.extra_field_5 || null,
+                extra_field_6: data[0]?.extra_field_6 || null,
+                extra_field_7: data[0]?.extra_field_7 || null,
+                extra_field_8: data[0]?.extra_field_8 || null,
+                extra_field_9: data[0]?.extra_field_9 || null,
+                extra_field_10: data[0]?.extra_field_10 || null,
+                extra_field_11: data[0]?.extra_field_11 || null,
+                extra_field_12: data[0]?.extra_field_12 || null,
+                extra_field_13: data[0]?.extra_field_13 || null,
+                extra_field_14: data[0]?.extra_field_14 || null,
+                extra_field_15: data[0]?.extra_field_15 || null,
+                extra_field_16: data[0]?.extra_field_16 || null,
+                extra_field_17: data[0]?.extra_field_17 || null,
+                extra_field_18: data[0]?.extra_field_18 || null,
+                extra_field_19: data[0]?.extra_field_19 || null,
+                extra_field_20: data[0]?.extra_field_20 || null,
+                extra_field_21: data[0]?.extra_field_21 || null,
+                extra_field_22: data[0]?.extra_field_22 || null,
+                extra_field_23: data[0]?.extra_field_23 || null,
+                extra_field_24: data[0]?.extra_field_24 || null,
+                extra_field_25: data[0]?.extra_field_25 || null,
+                extra_field_26: data[0]?.extra_field_26 || null,
+                extra_field_27: data[0]?.extra_field_27 || null,
+                extra_field_28: data[0]?.extra_field_28 || null,
+                extra_field_29: data[0]?.extra_field_29 || null,
+                extra_field_30: data[0]?.extra_field_30 || null,
+                note: data[0]?.note || null,
+                interface_number: data[0]?.interface_number || null,
+                interface_sub_number: data[0]?.interface_sub_number || null,
+                sponsor_id: data[0]?.sponsor_id || null,
+                install_date: data[0]?.install_date || null,
+                warranty_date: data[0]?.warranty_date || null,
+                active: data[0]?.active || null,
+                unit_reference: data[0]?.unit_reference || null,
+              };
 
- // Array to store promises
- const promises = data.map((equipId) => {
+              const EquipmentData = {
+                equipments: {
+                  ...EquipmentDetails,
+                },
+                newequipment: {
+                  ...woEqpData,
+                },
+              };
 
-   return new Promise((resolve, reject) => {
-     db.transaction((tx) => {
-       tx.executeSql(
-         `SELECT * FROM equipment WHERE equipment_id = ?`,
-         [equipId],
-         async (_tx, { rows }) => {
-           if (rows.raw().length > 0) {
-             const uuidNo = await generateUuiduuidv4();
-             const woEqpData = await getWorkOrderEquipmentData(equipId,uuidNo,woId);
-             const data = rows.raw();
-             const EquipmentDetails = {
-               equipment_id:  uuidNo || null,
-               transaction_id: data[0]?.transaction_id || null,
-               uuid_id: uuidNo,
-               customer_id: data[0]?.customer_id || null,
-               equipment_type: data[0]?.equipment_type || null,
-               location: data[0]?.location || null,
-               manufacturer_code: data[0]?.manufacturer_code || null,
-               model_number: data[0]?.model_number || null,
-               sequence_id: data[0]?.sequence_id || null,
-               serial_number: data[0]?.serial_number || null,
-               created_by: data[0]?.created_by || null,
-               modified_by: data[0]?.modified_by || null,
-               created_date: data[0]?.created_date || null,
-               modified_date: data[0]?.modified_date || null,
-               extra_field_1: data[0]?.extra_field_1 || null,
-               extra_field_2: data[0]?.extra_field_2 || null,
-               extra_field_3: data[0]?.extra_field_3 || null,
-               extra_field_4: data[0]?.extra_field_4 || null,
-               extra_field_5: data[0]?.extra_field_5 || null,
-               extra_field_6: data[0]?.extra_field_6 || null,
-               extra_field_7: data[0]?.extra_field_7 || null,
-               extra_field_8: data[0]?.extra_field_8 || null,
-               extra_field_9: data[0]?.extra_field_9 || null,
-               extra_field_10: data[0]?.extra_field_10 || null,
-               extra_field_11: data[0]?.extra_field_11 || null,
-               extra_field_12: data[0]?.extra_field_12 || null,
-               extra_field_13: data[0]?.extra_field_13 || null,
-               extra_field_14: data[0]?.extra_field_14 || null,
-               extra_field_15: data[0]?.extra_field_15 || null,
-               extra_field_16: data[0]?.extra_field_16 || null,
-               extra_field_17: data[0]?.extra_field_17 || null,
-               extra_field_18: data[0]?.extra_field_18 || null,
-               extra_field_19: data[0]?.extra_field_19 || null,
-               extra_field_20: data[0]?.extra_field_20 || null,
-               extra_field_21: data[0]?.extra_field_21 || null,
-               extra_field_22: data[0]?.extra_field_22 || null,
-               extra_field_23: data[0]?.extra_field_23 || null,
-               extra_field_24: data[0]?.extra_field_24 || null,
-               extra_field_25: data[0]?.extra_field_25 || null,
-               extra_field_26: data[0]?.extra_field_26 || null,
-               extra_field_27: data[0]?.extra_field_27 || null,
-               extra_field_28: data[0]?.extra_field_28 || null,
-               extra_field_29: data[0]?.extra_field_29 || null,
-               extra_field_30: data[0]?.extra_field_30 || null,
-               note: data[0]?.note || null,
-               interface_number: data[0]?.interface_number || null,
-               interface_sub_number: data[0]?.interface_sub_number || null,
-               sponsor_id: data[0]?.sponsor_id || null,
-               install_date: data[0]?.install_date || null,
-               warranty_date: data[0]?.warranty_date || null,
-               active: data[0]?.active || null,
-               unit_reference: data[0]?.unit_reference || null,
-             };
-
-             const EquipmentData = {
-              equipments:{
-                 ...EquipmentDetails,
-              },
-              newequipment:{
-              ...woEqpData,
-              },
-             };
-
-             resolve(EquipmentData);
-           } else {
-             resolve(null); // No data found, return null
-           }
-         },
-         (error) => {
-           reject(error);
-         }
-       );
-     });
-   });
- });
+              resolve(EquipmentData);
+            } else {
+              resolve(null); // No data found, return null
+            }
+          },
+          error => {
+            reject(error);
+          },
+        );
+      });
+    });
+  });
 
   // Wait for all database calls to finish
   const results = await Promise.all(promises);
   return results.filter(Boolean); // Remove null values if no records were found
 };
 
-const getWorkOrderEquipmentData = async (equipId,newEqpId,newWoId) => {
+const getWorkOrderEquipmentData = async (equipId, newEqpId, newWoId) => {
   return new Promise((resolve, reject) => {
-    db.transaction((tx) => {
+    db.transaction(tx => {
       tx.executeSql(
         `SELECT * FROM work_order_equipment WHERE equipment_id = ?`,
         [equipId],
-        async (_tx, { rows }) => {
+        async (_tx, {rows}) => {
           if (rows.raw().length > 0) {
             const rowData = rows.raw()[0];
             const uuidNo = await generateUuiduuidv4();
@@ -1174,27 +1169,26 @@ const getWorkOrderEquipmentData = async (equipId,newEqpId,newWoId) => {
             resolve(null); // No data found, return null
           }
         },
-        (error) => {
+        error => {
           reject(error);
-        }
+        },
       );
     });
   });
-}
+};
 
-const workFlowDataDuplicateDetails = async (data,sono) => {
-  const promises = data.map((WFId) => {
- 
+const workFlowDataDuplicateDetails = async (data, sono) => {
+  const promises = data.map(WFId => {
     return new Promise((resolve, reject) => {
-      db.transaction((tx) => {
+      db.transaction(tx => {
         tx.executeSql(
           `SELECT * FROM work_order_workflow  WHERE work_order_workflow_id = ?`,
           [WFId],
-          async (_tx, { rows }) => {
+          async (_tx, {rows}) => {
             if (rows.raw().length > 0) {
               const uuidNo = await generateUuiduuidv4();
               const rowData = rows.raw()[0];
- 
+
               const workFlowDetails = {
                 work_order_workflow_id: uuidNo,
                 workflow_id: rowData?.workflow_id,
@@ -1212,49 +1206,48 @@ const workFlowDataDuplicateDetails = async (data,sono) => {
                 line_number: rowData?.line_number,
               };
 
-              const resWorkflowSteps = await workFlowStepsDataDuplicateDetails(WFId ,workFlowDetails?.work_order_workflow_id , sono);
- 
+              const resWorkflowSteps = await workFlowStepsDataDuplicateDetails(
+                WFId,
+                workFlowDetails?.work_order_workflow_id,
+                sono,
+              );
 
-             const workflowData = {
+              const workflowData = {
                 WoWorkflow: {
-                  ...workFlowDetails
+                  ...workFlowDetails,
                 },
-                Steps: [
-                  ...resWorkflowSteps,
-                ],
+                Steps: [...resWorkflowSteps],
               };
               resolve(workflowData);
             } else {
               resolve(null); // No data found, return null
             }
           },
-          (error) => {
+          error => {
             reject(error);
-          }
+          },
         );
       });
     });
   });
- 
+
   // Wait for all database calls to finish
   const results = await Promise.all(promises);
   return results.filter(Boolean); // Remove null values if no records were found
-}
+};
 
-
-const workFlowStepsDataDuplicateDetails = async (WFId,WFUUID,sono) => {
-
+const workFlowStepsDataDuplicateDetails = async (WFId, WFUUID, sono) => {
   return new Promise((resolve, reject) => {
-    db.transaction((tx) => {
+    db.transaction(tx => {
       tx.executeSql(
         `SELECT * FROM work_order_workflow_step WHERE work_order_workflow_id = ?`,
         [WFId],
-        async (_tx, { rows }) => {
+        async (_tx, {rows}) => {
           const rowData = rows.raw(); // Get all records
-  
+
           if (rowData.length > 0) {
             const workFlowDetails = await Promise.all(
-              rowData.map(async (row) => {
+              rowData.map(async row => {
                 const uuidNo = await generateUuiduuidv4(); // Generate a unique UUID per row
 
                 return {
@@ -1276,25 +1269,21 @@ const workFlowStepsDataDuplicateDetails = async (WFId,WFUUID,sono) => {
                   choice_result: row.choice_result,
                   attachment_id_list: row.attachment_id_list,
                 };
-              })
+              }),
             );
-  
+
             resolve(workFlowDetails);
           } else {
             resolve([]); // Return an empty array if no records found
           }
         },
-        (error) => {
+        error => {
           reject(error);
-        }
+        },
       );
     });
   });
-  
 };
-
-
-
 
 // export const CreateDuplicateAsyn = async data => {
 //   try {
