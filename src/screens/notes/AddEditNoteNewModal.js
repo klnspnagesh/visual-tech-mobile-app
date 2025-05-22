@@ -1,4 +1,4 @@
-import React, {useEffect} from 'react';
+import React, {useEffect, useRef} from 'react';
 import {
   View,
   Modal,
@@ -85,6 +85,7 @@ const AddEditNoteNewModal = ({
   const uuid = Uuid();
   const isConnected = useIsConnected();
 
+  const noteRef = useRef(null);
   const getWorkOrdersDetails = React.useCallback(async () => {
     const user = await getUserFromStorageAsync(Strings.EMPID);
     await getWorkorderDetailsasync(sono, user, custNo);
@@ -214,7 +215,7 @@ const AddEditNoteNewModal = ({
                     offlineData?.data?.notesResponse?.transaction_id,
                   uuid_id: offlineData?.data?.notesResponse?.uuid_id,
                   workorder_id: offlineData?.data?.notesResponse?.work_order_id,
-                  created_date:offlineData?.data?.notesResponse?.created_date,
+                  created_date: offlineData?.data?.notesResponse?.created_date,
                 },
               },
               reason: Mediacenter_values.Req_success,
@@ -503,6 +504,14 @@ const AddEditNoteNewModal = ({
     }
     handleNoteModal();
   };
+  useEffect(() => {
+    if (NoteModalVisible) {
+      const timeout = setTimeout(() => {
+        noteRef.current?.focus();
+      }, 100); // slight delay to ensure modal is mounted
+      return () => clearTimeout(timeout);
+    }
+  }, [NoteModalVisible]);
 
   return (
     <Modal
@@ -541,6 +550,7 @@ const AddEditNoteNewModal = ({
                     value={discription}
                     onChangeText={text => setDiscription(text)}
                     editable={!noteLoading}
+                    ref={noteRef}
                   />
                 </View>
               </View>

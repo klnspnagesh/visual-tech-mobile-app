@@ -99,6 +99,9 @@ const EquipementUI = ({
   const [equipSeqNo, setEquipSeqNo] = useState('');
   const [addtionalFields, setAdditionalFields] = useState([]);
   const [equipTypeArr, setEquipTypeArr] = useState([]);
+  const [previousDate, setPreviousDate] = useState(new Date());
+  const [previousWarrentyDate, setPreviousWarrentyDate] = useState(new Date());
+
   const [activeDropdownId, setActiveDropdownId] = useState(null);
 
   const [manfArr, setManfArr] = useState([]);
