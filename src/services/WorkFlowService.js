@@ -105,24 +105,29 @@ export const getSpecificWorkFlowsAsync = async () => {
 
 export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
   try {
+    console.log(handleAttachmentTable, inpObj, 'test111>>>>>>');
     let UpdatedDBStatus;
     const token = await getUserFromStorageAsync(TOKEN);
     const newObj = {
-        file_type: inpObj.file_type,
-        filename: inpObj.filename,
-        content: inpObj.content,
-       work_order_id: isNaN(Number(inpObj.work_order_id)) ? String(inpObj.work_order_id) : Number(inpObj.work_order_id),
-       reference_id: isNaN(Number(inpObj.reference_id)) ? String(inpObj.reference_id) : Number(inpObj.reference_id),
-        reference_type: inpObj.reference_type,
-        uuid_uuid: inpObj.uuid_uuid,
-      };
-
+      file_type: inpObj.file_type,
+      filename: inpObj.filename,
+      content: inpObj.content,
+      work_order_id: isNaN(Number(inpObj.work_order_id))
+        ? String(inpObj.work_order_id)
+        : Number(inpObj.work_order_id),
+      reference_id: isNaN(Number(inpObj.reference_id))
+        ? String(inpObj.reference_id)
+        : Number(inpObj.reference_id),
+      reference_type: inpObj.reference_type,
+      uuid_uuid: inpObj.uuid_uuid,
+    };
 
     const requestUrl =
       Environment.ninePackUrl + '/attachment/AddAttachmentUUID';
-
-    await addTransactionInUUID(inpObj, inpObj?.uuid_uuid);
-
+    console.log(requestUrl, 'requestUrl>>>>>>');
+    console.log(newObj, 'newObj>>>>>>');
+    const reasdass = await addTransactionInUUID(inpObj, inpObj?.uuid_uuid);
+    console.log(reasdass, 'res>>>>>>');
     const results = await insertTransactionFun(
       'attachment',
       'Add',
@@ -133,8 +138,7 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
       newObj,
       inpObj?.isConnected,
     );
-
-    
+    console.log(results, 'results>>>>>>');
     const transId = await getTransactionIdFun(inpObj?.uuid_uuid);
     await UpdateTransactionIdInUUID(
       transId[0]?.transaction_id,
@@ -145,7 +149,7 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
       inpObj,
       handleAttachmentTable,
     );
-
+    console.log(UpdatedDBStatus, 'UpdatedDBStatus>>>>>>');
     if (results.rowsAffected > 0) {
       await selectUUID();
     }
@@ -165,9 +169,13 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
         },
         JSON.stringify(newObj),
       );
-
+      console.log(response, 'response>>>>');
       const resJson = await response.json();
-
+      console.log(resJson, 'resJson>>>>');
+      // if (inpObj.reference_type === notesTagsTypes.work_order) {
+      //   EventRegister.emit('EventListener for Library add', inpObj);
+      //   return;
+      // }
       res = resJson;
     } catch (fetchError) {
       console.error(
@@ -223,8 +231,8 @@ const selectUUID = async () => {
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM Transactions',
-          // 'SELECT * FROM work_order',
-          // 'SELECT * FROM attachment',
+        // 'SELECT * FROM work_order',
+        // 'SELECT * FROM attachment',
         [],
         (_, {rows}) => {
           const data = rows.raw();
@@ -1386,10 +1394,8 @@ export const workflowUpDateStep = async (
     const updateStepobj = {
       woWorkflowid: woWorkflowid,
       wostepId: wostepId,
-      Type: type ? String(type) : "0",
+      Type: type ? String(type) : '0',
     };
-    
-
 
     await insertTransactionFun(
       'step complete',

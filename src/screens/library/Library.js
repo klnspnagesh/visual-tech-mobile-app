@@ -145,7 +145,6 @@ const Library = ({route, navigation}) => {
         attachment.file_type?.includes(APPLICATIONSLASH) ||
         attachment.file_type === TEXTPLAIN,
     );
-
     setGalleryAttachments(galleryAttach);
     setDocAttachments(docAttach);
     setLoading(false);
@@ -197,7 +196,7 @@ const Library = ({route, navigation}) => {
   }
 
   const NavigateToImage = (it, index) => {
-    if (it?.file_type?.startsWith(APPLICATIONSLASH)) {
+    if (it.file_type?.startsWith(APPLICATIONSLASH)) {
       showPdfFun(it);
     } else {
       setImageModalVisible(true);
@@ -344,9 +343,9 @@ const Library = ({route, navigation}) => {
                                 },
                               ]}
                             />
-                          ) : data?.file_type?.startsWith('audio/') ? (
+                          ) : data.file_type.startsWith('audio/') ? (
                             <Image
-                              key={data?.id}
+                              key={data.id}
                               source={require('../../assets/Images/audio.png')}
                               style={[
                                 Workorderstyles.mediaImageStyle(iconSize), // Remove the extra comma here
