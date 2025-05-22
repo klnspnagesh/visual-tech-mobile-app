@@ -140,6 +140,7 @@ export const CustomerContactAsyn = async data => {
 };
 
 export const CreateDuplicateAsyn = async data => {
+  console.log(data,"CreateDuplicateAsyn999t")
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const headers = {

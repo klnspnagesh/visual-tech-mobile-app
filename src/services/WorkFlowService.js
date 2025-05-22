@@ -1180,6 +1180,7 @@ export const insertWorkflowDataDuplicate = (dataArray, steps) => {
 };
 
 export const insertWorkOrderStepData = async dataArray => {
+  console.log(dataArray, 'dataArraysteps999t')
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       // Construct the bulk insert query
@@ -1425,6 +1426,7 @@ export const workflowUpDateStep = async (
       )
       .then(resp => resp.json())
       .then(async resJson => {
+        console.log(resJson,"resJsonuuid999t")
         if (resJson.success === true) {
           await UpdateTransactionFun(
             resJson.data !== null ? true : false,

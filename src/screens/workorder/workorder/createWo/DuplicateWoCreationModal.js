@@ -154,16 +154,19 @@ const DuplicateWoCreationModal = ({
       const network = await InternetConnectionCheck();
       if (network) {
         const responseData = await CreateDuplicateAsyn(data);
+        console.log(responseData, 'responseData999tCreateDuplicateAsyn');
         if (responseData?.success) {
           const newWoId =
             responseData?.data?.WorkOrderData?.data?.work_order_id;
           const newInterfaceNo =
             responseData?.data?.WorkOrderData?.data?.interface_number;
           const duplicateRes = await workorderListAsync(newWoId);
+          console.log(duplicateRes, 'duplicateRes999t');
 
           const parsedRes = duplicateRes;
 
           const respr = await insertOrReplaceBulkObjects(parsedRes.data);
+          console.log(respr, 'respr999t');
 
           const res = {
             WorkOrderDetails: await fetchDetails(user, newWoId, customerId),

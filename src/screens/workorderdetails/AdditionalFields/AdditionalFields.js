@@ -25,6 +25,7 @@ const AdditionalFields = ({
   additionalFieldsRes,
   custDetails
 }) => {
+  console.log(custDetails, 'custDetails9999t');
   const {fontSize, iconSize} = useFontSize();
   return (
     <Collapse

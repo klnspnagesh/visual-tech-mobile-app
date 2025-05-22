@@ -32,6 +32,7 @@ const CreateEQHeader = ({
   handleSaveFun,
   spinnerSave,
   handleScanDataFun,
+  isDropodownOpen
 }) => {
   const {fontSize, iconSize} = useFontSize();
   const [custNameFromdb, setcustNameFromdb] = React.useState('');
@@ -55,7 +56,9 @@ const CreateEQHeader = ({
 
   return (
     <SafeAreaView style={{width: '100%'}}>
-      <View style={styles.headerDetails(orientation)}>
+      <View style={styles.headerDetails(orientation)} 
+      pointerEvents={isDropodownOpen ? "none" : "auto"}
+      >
         <View style={styles.threeViews(orientation)}>
           <View style={styles.leftSideView}>
             <TouchableOpacity onPress={handleBackFun}>

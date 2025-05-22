@@ -39,6 +39,7 @@ const CreateEquipment = ({route, navigation}) => {
   const [clientID, setClientID] = useState('');
   const [cameraVisible, setCameraVisible] = React.useState(false);
   const [internetConnection, setinternetConnection] = React.useState(true);
+  const [bgColorHandle, setBgColorHandle] = useState(null)
   const uuid = Uuid();
   const isConnected = useIsConnected();
   const {setworkflows, setWorkOrderList} = useTabData();
@@ -287,8 +288,12 @@ const CreateEquipment = ({route, navigation}) => {
     const equipType = getEquipType(route?.params?.equipObj?.equipment_type);
     equipmentTypeName = equipType?.equipment_type_name || '';
   }
+
+  const bgColorDropdownHandler = (isTrue) => {    
+      setBgColorHandle(isTrue)
+  }
   return (
-    <View style={EquipmentInfoStyles.topMainView}>
+    <View style={[EquipmentInfoStyles.topMainView, {backgroundColor: bgColorHandle ? "rgba(0,0,0,.2)" : "#fff"}]}>
       <CreateEQHeader
         title={equipmentTypeName}
         route={route?.params}
@@ -298,6 +303,7 @@ const CreateEquipment = ({route, navigation}) => {
         type={route?.params?.type}
         handleScanDataFun={handleScanDataFun}
         spinnerSave={spinnerSave}
+        isDropodownOpen={bgColorHandle}
       />
       <EquipementUI
         data={
@@ -315,6 +321,7 @@ const CreateEquipment = ({route, navigation}) => {
         openCamera={cameraVisible}
         handleclose={handleclose}
         createEquipFun={createEquipFun}
+        handleBgColorForDropDown={bgColorDropdownHandler}
       />
       <EquipmentCannotBeSavedModal
         isVisible={isVisible}

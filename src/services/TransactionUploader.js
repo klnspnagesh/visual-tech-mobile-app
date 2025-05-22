@@ -264,6 +264,7 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
     let response;
     try {
       response = await fetch(transactions[0].request_uri, fetchOptions);
+      console.log(response,"check99999999999999ttttt")
     } catch (error) {
       GconsoleLog('Fetch request failed:', error);
     }
@@ -361,6 +362,7 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
     }
 
     const result = await response.json();
+    console.log(response,"apiresult999t")
 
     // Mark transaction as processed
     processedTransactionIds.add(transactions[0].transaction_id);
