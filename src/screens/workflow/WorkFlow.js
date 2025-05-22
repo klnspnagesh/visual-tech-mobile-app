@@ -1682,10 +1682,7 @@ const WorkFlow = ({
               <View>
                 {loading && <OverlayLoader visible={true} />}
                 {[...workflows]
-                  .sort(
-                    (a, b) =>
-                      a.work_order_workflow_id - b.work_order_workflow_id,
-                  )
+                  .sort((a, b) => a?.line_number - b?.line_number)
                   .map((it, index) => (
                     <View
                       key={it?.workflow_id}
