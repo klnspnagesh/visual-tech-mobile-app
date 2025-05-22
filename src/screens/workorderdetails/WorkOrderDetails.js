@@ -467,7 +467,10 @@ const WorkOrderDetails = ({route, navigation}) => {
           new Map(workordertechs.map(tech => [tech.id, tech])).values(),
         );
         setWoTechinicians(uniqueArray);
-
+        console.log(
+          res?.WorkOrderDetails?.additional_fields,
+          'res?.WorkOrderDetails?.additional_fields>>>>>>>>',
+        );
         await Promise.all([
           setAdditionalFieldsRes(res?.WorkOrderDetails?.additional_fields),
           setId(user),
@@ -1096,6 +1099,18 @@ const WorkOrderDetails = ({route, navigation}) => {
                       <Text
                         style={WoDetailsStyles.servicetypecityText(fontSize)}>
                         {WoData?.WorkOrderDetails?.Customer?.address?.state}{' '}
+                      </Text>
+                    </View>
+                  )}
+                  {console.log(
+                    WoData?.WorkOrderDetails?.Customer,
+                    '>>>>>>>>>>>>>',
+                  )}
+                  {WoData?.WorkOrderDetails?.Customer?.address?.country && (
+                    <View>
+                      <Text
+                        style={WoDetailsStyles.servicetypecityText(fontSize)}>
+                        {WoData?.WorkOrderDetails?.Customer?.address?.country}{' '}
                       </Text>
                     </View>
                   )}

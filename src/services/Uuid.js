@@ -234,7 +234,6 @@ export const generateUuidGlobal = async () => {
     const randomDigit = Math.floor(Math.random() * 10);
     combined = combined.padEnd(32, `${randomDigit}`);
   }
-
   return combined;
 };
 

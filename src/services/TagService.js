@@ -62,7 +62,7 @@ export const postTagsAsync = async (inputObj, uuid) => {
       isConnected,
       uuid, // Client-UUID
       requestUrl,
-      inputObj,
+      JSON.stringify(inputObj),
       isConnected,
     );
 
@@ -87,8 +87,6 @@ export const postTagsAsync = async (inputObj, uuid) => {
         color: inputObj?.color,
       },
     };
-
-    console.log('obj0987654', obj);
 
     if (!isConnected) {
       const res = await createandUpdateTagFn(inputObj, uuid);

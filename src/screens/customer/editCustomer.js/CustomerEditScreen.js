@@ -356,6 +356,18 @@ const CustomerEditScreen = ({route, navigation}) => {
     setEditData(data);
   };
 
+  const addressValueHandler = (address, country) => {
+    if (address && country) {
+      return `${address}, ${country}`;
+    } else if (address) {
+      return address;
+    } else if (country) {
+      return country;
+    } else {
+      return '';
+    }
+  };
+
   return (
     <SafeAreaView style={{flex: 1, backgroundColor: 'white'}}>
       <View style={CreateWoUiStyles.custEditmainView}>
@@ -550,6 +562,7 @@ const CustomerEditScreen = ({route, navigation}) => {
                       </Text>
                     </Text>
                   </View>
+
                   <View
                     style={styles.custnameInputView(validationErrors.address)}>
                     <View style={EquipmentUiStyles.textinputIcon}>
@@ -557,7 +570,10 @@ const CustomerEditScreen = ({route, navigation}) => {
                         style={[EquipmentUiStyles.eqptIdView(fontSize)]}
                         placeholder={'Please enter address'}
                         placeholderTextColor={Colors.black}
-                        value={customerData?.address}
+                        value={addressValueHandler(
+                          customerData?.address,
+                          customerData?.country,
+                        )}
                         onChangeText={text => {
                           validationErrors.address = false;
                           setCustomerData({...customerData, address: text});

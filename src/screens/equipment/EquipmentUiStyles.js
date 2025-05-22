@@ -200,11 +200,11 @@ const EquipmentUiStyles = StyleSheet.create({
   iconCalender: {marginTop: 6, textAlign: alignProps.SELFCENTER},
 
   headingText: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: FontsFamily.SOFIAPRO,
     letterSpacing: 0.5,
     color: Colors.black,
-    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
-    paddingHorizontal: 8,
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+    // paddingHorizontal: 8,
   }),
   headingcustText: (fontSize,orientation) => ({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
@@ -221,6 +221,9 @@ const EquipmentUiStyles = StyleSheet.create({
     paddingLeft: 5,
     textAlign: 'center',
   }),
+  requiredAsterisk:{
+    color: Colors.red
+  },
   EquipView: orientation => ({
     marginTop: 4,
     alignSelf: 'center',

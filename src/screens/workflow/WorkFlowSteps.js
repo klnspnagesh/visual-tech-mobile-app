@@ -1595,7 +1595,6 @@ const WorkFlowSteps = ({
         setActiveAttachment(nextIndex);
       }
       const result = areAllCompeted(it);
-      // updateSoftCheck(result);
       setWorkOrderAttachments([...afterDeleteNote]);
       // forwardworkflowfun(it);
     },
@@ -7012,6 +7011,7 @@ const WorkFlowSteps = ({
       <DateTimePickerModal
         isVisible={isDatePickerVisible}
         mode="date"
+        minimumDate={new Date()}
         onConfirm={handleConfirm}
         onCancel={hideDatePicker}
       />
@@ -7097,6 +7097,7 @@ const WorkFlowSteps = ({
           // removeLocalDateAndTimeKey('selectedStartTime');
           setStartTimeModalIsVisible(false);
         }}
+        onReset={() => selectedStartTimeFun(new Date())}
       />
       <DateTimePickerModal
         isVisible={endTimeModalIsVisible}
@@ -7120,6 +7121,7 @@ const WorkFlowSteps = ({
       <DateTimePickerModal
         isVisible={startDateModalIsVisible}
         mode={'date'}
+        minimumDate={new Date()}
         date={(() => {
           try {
             if (item.content_note && item.content_note !== null) {
@@ -7149,6 +7151,7 @@ const WorkFlowSteps = ({
       <DateTimePickerModal
         isVisible={endDateModalIsVisible}
         mode={'date'}
+        minimumDate={new Date()}
         date={(() => {
           try {
             if (item.content_note && item.content_note !== null) {

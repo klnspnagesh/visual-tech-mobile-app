@@ -438,6 +438,7 @@ export const initialworkorderListAsync = async workOrderNum => {
     TechDate: getFormattedDate(),
     WoNo: workOrderNum ? workOrderNum : 0,
   };
+
   try {
     const token = await getUserFromStorageAsync(TOKEN);
 

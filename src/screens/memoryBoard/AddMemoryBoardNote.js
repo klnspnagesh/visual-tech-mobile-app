@@ -13,7 +13,7 @@ import {
   Keyboard,
   ActivityIndicator,
 } from 'react-native';
-import {Varaitions, ViewType} from '../../utils/constants';
+import {notesTagsTypes, Varaitions, ViewType} from '../../utils/constants';
 
 import {
   FontsFamily,
@@ -36,6 +36,7 @@ import {findByRecordeRcentViewExists} from '../../sqlDatabase/LocalDbComponents/
 import {useFontSize} from '../../components/FontSizeContext';
 import {generateUuidGlobal} from '../../services/Uuid';
 import CustomButton from '../../components/atoms/CustomButton';
+import {useRef} from 'react';
 const CloseImg = require('../../assets/Images/CloseOverlay.png');
 
 const AddMemoryBoardNote = ({
@@ -55,6 +56,7 @@ const AddMemoryBoardNote = ({
   const [descriptionError, setDescriptionError] = React.useState(false);
   const [loading, setLoading] = React.useState(false);
 
+  const memoryNoteRef = useRef(null);
   const handleChange = text => {
     if (text.length > 200) {
       text = text.slice(0, 200);
@@ -69,6 +71,15 @@ const AddMemoryBoardNote = ({
       setDescriptionError(false);
     }
   };
+
+  React.useEffect(() => {
+    if (handleModal) {
+      const timeout = setTimeout(() => {
+        memoryNoteRef.current?.focus();
+      }, 100); // slight delay to ensure modal is mounted
+      return () => clearTimeout(timeout);
+    }
+  }, [handleModal]);
 
   const saveMemoryBoardNote = async uuidNo => {
     try {
@@ -89,7 +100,7 @@ const AddMemoryBoardNote = ({
         } else if (workflow) {
           InpObj = {
             view_type: ViewType?.MEMORY_BOARD,
-            reference_type: 101,
+            reference_type: notesTagsTypes?.work_order_work_flow,
             reference_id: Math.trunc(mBoardProps.workflowId),
             resolve: 1,
             note: description,
@@ -99,7 +110,7 @@ const AddMemoryBoardNote = ({
         } else if (customer) {
           InpObj = {
             view_type: ViewType?.MEMORY_BOARD,
-            reference_type: 10,
+            reference_type: notesTagsTypes?.customer,
             reference_id: Math.trunc(mBoardProps.sono), //sono here is customernum
             resolve: 1,
             note: description,
@@ -109,7 +120,7 @@ const AddMemoryBoardNote = ({
         } else {
           InpObj = {
             view_type: ViewType?.MEMORY_BOARD,
-            reference_type: 100,
+            reference_type: notesTagsTypes.work_order,
             reference_id: Math.trunc(mBoardProps.sono),
             resolve: 1,
             note: description,
@@ -127,6 +138,7 @@ const AddMemoryBoardNote = ({
         console.log(InpObj, 'sdfjkalfgjgk', flag);
         if (!flag) {
           const result = await addMemoryBoardNoteAsync(InpObj, uuidNo);
+
           if (result?.success) {
             !workflow && setIsInMemoryBoardState();
             workflow && savePushInMemoryBoard(InpObj?.reference_id);
@@ -213,6 +225,8 @@ const AddMemoryBoardNote = ({
                     value={description}
                     onChangeText={handleChange}
                     style={{padding: 8}}
+                    ref={memoryNoteRef}
+                    // style={styles.textInput}
                   />
                   <Text style={styles.remainingCount}>
                     {remainingChars}/{maxChars}

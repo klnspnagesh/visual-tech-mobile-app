@@ -1,4 +1,10 @@
-import {CONTENT_TYPE, ACCEPT, APIMETHODS, TOKEN} from '../utils/constants';
+import {
+  CONTENT_TYPE,
+  ACCEPT,
+  APIMETHODS,
+  TOKEN,
+  notesTagsTypes,
+} from '../utils/constants';
 import {getUserFromStorageAsync} from '../services/LocalStorage';
 import RNFetchBlob from 'rn-fetch-blob';
 import {
@@ -165,6 +171,10 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
 
       const resJson = await response.json();
 
+      // if (inpObj.reference_type === notesTagsTypes.work_order) {
+      //   EventRegister.emit('EventListener for Library add', inpObj);
+      //   return;
+      // }
       res = resJson;
     } catch (fetchError) {
       console.error(
@@ -257,7 +267,7 @@ export const UpdateWorkorderstep = async inpObj => {
       false,
       inpObj?.uuid_id, // Client-UUID
       requestUrl,
-      UpdatedObject,
+      JSON.stringify(UpdatedObject),
       0,
     );
 
@@ -1178,7 +1188,6 @@ export const insertWorkflowDataDuplicate = (dataArray, steps) => {
 };
 
 export const insertWorkOrderStepData = async dataArray => {
-  console.log(dataArray, 'dataArraysteps999t');
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       // Construct the bulk insert query
@@ -1398,8 +1407,6 @@ export const workflowUpDateStep = async (
       Type: type ? String(type) : '0',
     };
 
-    console.log(updateStepobj, 'updateStepobj999t');
-
     await insertTransactionFun(
       'step complete',
       'Add',
@@ -1407,7 +1414,7 @@ export const workflowUpDateStep = async (
       false,
       uuid, // Client-UUID
       requestUrl,
-      updateStepobj,
+      JSON.stringify(updateStepobj),
       0,
     );
 
@@ -1428,7 +1435,6 @@ export const workflowUpDateStep = async (
       )
       .then(resp => resp.json())
       .then(async resJson => {
-        console.log(resJson, 'resJsonuuid999t');
         if (resJson.success === true) {
           await UpdateTransactionFun(
             resJson.data !== null ? true : false,

@@ -402,6 +402,7 @@ export const equipementUI_keys = {
 export const createworkorderUI_keys = {
   Customer_Name: 'Customer Name:',
   Address: 'Address:',
+  Country: 'Country:',
   Date: 'Date:',
   Scheduled_Date: 'Scheduled Date:',
   Time: 'Time:',

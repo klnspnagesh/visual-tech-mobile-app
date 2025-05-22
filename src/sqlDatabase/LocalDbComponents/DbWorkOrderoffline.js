@@ -694,6 +694,7 @@ export async function fetchDetails(_techcode, workorder, customer) {
           city: customers?.city || '',
           state: customers?.state || '',
           zip: customers?.zip_code || '',
+          country: customers?.country || '',
         },
       },
       attachments: attachmentsResponse,

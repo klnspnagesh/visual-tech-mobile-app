@@ -765,7 +765,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             false,
             data?.uuid_id,
             requestUrl,
-            request_body,
+            JSON.stringify(request_body),
             isConnected,
           );
           request_body = {

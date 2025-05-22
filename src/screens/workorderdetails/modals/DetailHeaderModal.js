@@ -222,6 +222,7 @@ const DetailHeaderModal = ({
   ) => {
     try {
       const res = await PostAttachMediaAsync(inpObj, handleAttachmentTable);
+
       let tempInpObj = {
         ...inpObj,
         id: res?.data?.attachment?.attachResponses?.attachment_id,

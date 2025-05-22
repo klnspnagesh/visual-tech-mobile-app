@@ -212,9 +212,10 @@ const CustLibrary = ({route, navigation, data}) => {
     if (!attachId) return;
     const normalizedId = attachId?.toString();
     try {
-      const currentIndex = customerAttachments.findIndex(item =>
-        item?.attachment_id?.toString() === normalizedId ||
-        item?.id?.toString() === normalizedId
+      const currentIndex = customerAttachments.findIndex(
+        item =>
+          item?.attachment_id?.toString() === normalizedId ||
+          item?.id?.toString() === normalizedId,
       );
       const isLastAttachment = currentIndex === customerAttachments.length - 1;
       const nextIndex = isLastAttachment ? 0 : currentIndex;

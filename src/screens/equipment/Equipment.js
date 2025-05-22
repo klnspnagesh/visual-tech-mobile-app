@@ -47,6 +47,7 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
   const [search, setSearch] = React.useState('');
   const [loading, setLoading] = React.useState(true);
   const [ColorModalVisible, setColorModalVisible] = React.useState(false);
+  const [eqptDataChanged, seteqptDataChanged] = React.useState(false);
   const [ImageModalVisible, setImageModalVisible] = React.useState(false);
   const [WoImage, SetWoImage] = React.useState('');
   const [equipmentId, setEquipmentId] = React.useState('');

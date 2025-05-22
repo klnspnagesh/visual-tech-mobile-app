@@ -45,8 +45,12 @@ export const createWorkOrderasync = async (
 
     await insertTransactionFun(
       tableName?.work_order,
-      route.params.type === transactionType?.TYPE_ADD ? transactionType?.TYPE_ADD : transactionType?.TYPE_EDIT,
-      route.params.type === transactionType?.TYPE_ADD  ? 0 : createWorkOrderData.work_order_id, // Zero
+      route.params.type === transactionType?.TYPE_ADD
+        ? transactionType?.TYPE_ADD
+        : transactionType?.TYPE_EDIT,
+      route.params.type === transactionType?.TYPE_ADD
+        ? 0
+        : createWorkOrderData.work_order_id, // Zero
       isConnected,
       route.params.uuid_id ? route.params.uuid_id : uuid, // Client-UUID
       requestUrl,
@@ -59,7 +63,7 @@ export const createWorkOrderasync = async (
     );
 
     const obj = {
-      device_local_db_id:transId[0]?.transaction_id, //client side transaction id
+      device_local_db_id: transId[0]?.transaction_id, //client side transaction id
       device_id: referenceType.device_id,
       action: action?.POST,
       uuid: route.params.uuid_id ? route.params.uuid_id : uuid,
@@ -98,7 +102,7 @@ export const createWorkOrderasync = async (
       const responseData = await response.json();
 
       if (responseData?.success === true) {
-        const ooo = await createandUpdateWoFn(
+        await createandUpdateWoFn(
           responseData?.data?.workOrderResponse?.data,
           createWorkOrderData.scheduled,
           createWorkOrderData.scheduled_time,
