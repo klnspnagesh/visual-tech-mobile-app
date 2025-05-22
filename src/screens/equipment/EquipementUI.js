@@ -66,7 +66,10 @@ import LibraryStyles from '../library/LibraryStyles';
 import ImageFilled from '../../assets/Images/Galleryimg.png';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import db from '../../sqlDatabase/SqliteMainDb';
-import {storeLocalDeviceAttachments} from '../../services/LocalDeviceStorage';
+import {
+  ReadFilesFromLocalStorage,
+  storeLocalDeviceAttachments,
+} from '../../services/LocalDeviceStorage';
 import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
 
 const EquipementUI = ({
@@ -121,7 +124,8 @@ const EquipementUI = ({
   const [ImageModalVisible, setImageModalVisible] = React.useState(false);
   const [imageindex, setImageindex] = React.useState(0);
   const [WoImage, SetWoImage] = React.useState('');
-
+  const [deleteModal, setDeleteModal] = React.useState(false);
+  const [attachmentItem, setAttachmentItem] = React.useState({});
   const uuid = Uuid();
 
   const statusArray = [
@@ -147,54 +151,65 @@ const EquipementUI = ({
       notesTagsTypes.equipment,
       'aklfnasifjadlkjf',
     );
-    try {
-      db.transaction(
-        tx => {
-          tx.executeSql(
-            'SELECT * FROM attachment WHERE reference_id=? AND reference_type=?',
-            [equipObject?.equipment_id, notesTagsTypes.equipment],
-            (_, results) => {
-              if (results.rows.length > 0) {
-                let woEqptAttachments = [];
+    if (data?.equipObj?.equipment_id !== undefined) {
+      try {
+        db.transaction(
+          tx => {
+            tx.executeSql(
+              'SELECT * FROM attachment WHERE reference_id=? AND reference_type=?',
+              [
+                Math.trunc(data?.equipObj?.equipment_id),
+                notesTagsTypes.equipment,
+              ],
+              async (_, results) => {
+                if (results.rows.length > 0) {
+                  let woEqptAttachments = [];
 
-                for (let i = 0; i < results.rows.length; i++) {
-                  let rowItem = results.rows.item(i);
-                  woEqptAttachments.push({
-                    attachment_name: rowItem?.file_name,
-                    attachment_type: rowItem?.file_type,
-                    company_id: rowItem?.sponsor_id,
-                    customer_id: rowItem?.reference_id,
-                    equipment_id: rowItem?.equipment_id,
-                    file_type: rowItem?.file_type,
-                    id: rowItem?.id,
-                    reference_type: rowItem?.reference_type,
-                    reference_id: rowItem?.reference_id,
-                    technician_id: rowItem?.technician_id,
-                    file_path: rowItem?.path_url,
-                    original_file_path: rowItem?.original_path_url,
-                    workorder_id: rowItem?.work_order_id,
-                    workorder_step_id: rowItem?.workorder_step_id,
-                    workorder_workflow_id: rowItem?.workorder_workflow_id,
-                  });
+                  for (let i = 0; i < results.rows.length; i++) {
+                    let rowItem = results.rows.item(i);
+                    const content_type_compressed =
+                      await ReadFilesFromLocalStorage(rowItem.path_url);
+                    console.log(rowItem, 'adfjdfkdf???');
+                    woEqptAttachments.push({
+                      attachment_name: rowItem?.file_name,
+                      attachment_type: rowItem?.file_type,
+                      company_id: rowItem?.sponsor_id,
+                      customer_id: rowItem?.customer_id,
+                      equipment_id: rowItem?.reference_id,
+                      file_type: rowItem?.file_type,
+                      id: rowItem?.id,
+                      reference_type: rowItem?.reference_type,
+                      reference_id: rowItem?.reference_id,
+                      technician_id: rowItem?.technician_id,
+                      thumbnail: `data:${rowItem.file_type};base64,${content_type_compressed}`,
+                      file_path: rowItem?.path_url,
+                      original_file_path: rowItem?.original_path_url,
+                      workorder_id: rowItem?.work_order_id,
+                      workorder_step_id: rowItem?.workorder_step_id,
+                      workorder_workflow_id: rowItem?.workorder_workflow_id,
+                    });
+                  }
+                  console.log(woEqptAttachments, 'dslkfjsldkfj');
+                  setGalleryAttachments(woEqptAttachments);
+                } else {
+                  console.log('No equipment attachments found.');
                 }
-                console.log(woEqptAttachments, 'dslkfjsldkfj');
-                setGalleryAttachments(woEqptAttachments);
-              } else {
-                console.log('No equipment attachments found.');
-              }
-            },
-            (_, error) => {
-              console.error('SQL execution error:', error);
-              return true; // Signal that the error was handled
-            },
-          );
-        },
-        transactionError => {
-          console.error('Transaction error:', transactionError);
-        },
-      );
-    } catch (err) {
-      console.error('Unexpected error in getWoEquipmentAttachments:', err);
+              },
+              (_, error) => {
+                console.error('SQL execution error:', error);
+                return true; // Signal that the error was handled
+              },
+            );
+          },
+          transactionError => {
+            console.error('Transaction error:', transactionError);
+          },
+        );
+      } catch (err) {
+        console.error('Unexpected error in getWoEquipmentAttachments:', err);
+      }
+    } else {
+      setGalleryAttachments([]);
     }
   }, [equipObject?.equipment_id]);
 
@@ -826,7 +841,7 @@ Return the extracted data as a JSON object with this exact structure:
 
         if (keysToRemove.length > 0) {
           const updatedHighlightedFields = highlightedFields.filter(
-            it => !keysToRemove.includes(it),
+            it => !keysToRemove?.includes(it),
           );
           setHighlightedFields(updatedHighlightedFields);
         }
@@ -883,7 +898,7 @@ Return the extracted data as a JSON object with this exact structure:
               if (field?.required) {
                 if (!field?.value || field.value === '') {
                   // Add if it's not already in the list
-                  if (!acc.includes(id)) acc.push(id);
+                  if (!acc?.includes(id)) acc.push(id);
                 } else {
                   // Remove if it exists and field has value
                   acc = acc.filter(it => it !== id);
@@ -911,10 +926,13 @@ Return the extracted data as a JSON object with this exact structure:
             setEquipLoc(value);
           }
         });
+        const uuidNo = await generateUuidGlobal();
+
         const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
           'original_' +
             data?.equipObj?.equipment_id +
             data?.equipObj?.equipment_type +
+            uuidNo +
             '.jpg',
           base64Image,
         );
@@ -923,17 +941,17 @@ Return the extracted data as a JSON object with this exact structure:
           await storeLocalDeviceAttachments(
             data?.equipObj?.equipment_id +
               data?.equipObj?.equipment_type +
+              uuidNo +
               '.jpg',
             base64Image,
           );
-
-        const uuidNo = await generateUuidGlobal();
 
         const EqImageInpObj = {
           file_type: 'image/jpg',
           filename:
             data?.equipObj?.equipment_id +
             data?.equipObj?.equipment_type +
+            uuidNo +
             '.jpg',
           content: base64Image,
           work_order_id: 0,
@@ -945,39 +963,26 @@ Return the extracted data as a JSON object with this exact structure:
           'thumbnail-name':
             data?.equipObj?.equipment_id +
             data?.equipObj?.equipment_type +
+            uuidNo +
             '.jpg',
           // thumbnail_original: `data:'image/jpg';base64,${EquipmentImage}`,
           attachment_name:
             data?.equipObj?.equipment_id +
             data?.equipObj?.equipment_type +
+            uuidNo +
             '.jpg',
           file_path: localfileattachmentscompressed,
           original_file_path: localfileattachmentsoriginal,
         };
-        console.log(EqImageInpObj, 'alkdjflksdjflkjsd');
+        await saveUserInLocalStorageAsync(base64Image, Strings.EQUIPMENTIMAGE);
         setGalleryAttachments(prevAttachs => [...prevAttachs, EqImageInpObj]);
-        await saveUserInLocalStorageAsync(
-          EqImageInpObj,
-          Strings.EQUIPMENTIMAGE,
-        );
+
         await RNFS.unlink(scannedImages[0]);
         setLoading(false);
-      } catch (error) {}
+      } catch (error) {
+        console.log(error, 'asdkfjsdklfj');
+      }
     } catch (error) {}
-  };
-
-  const handleDateClear = () => {
-    const currentDate = moment();
-    setInstallDate(currentDate.format('MM/DD/YYYY'));
-    setPreviousDate(currentDate);
-    handleDatePickerModal(); // Update the modal's date state
-    // The modal will re-render with this new date
-  };
-  const handleWarrentyDateClear = () => {
-    const currentDate = moment();
-    setWarrantyDate(currentDate.format('MM/DD/YYYY'));
-    setPreviousWarrentyDate(currentDate);
-    handleDatePickerModalWarranty();
   };
 
   const getSelectedFieldDate = () => {
@@ -993,29 +998,6 @@ Return the extracted data as a JSON object with this exact structure:
     return new Date();
   };
 
-  const handleAdditionalDateClear = () => {
-    const currentDate = moment().format('MM/DD/YYYY');
-    setAdditionalFields(prevValues => {
-      const updatedFields = prevValues.map(field => {
-        if (field.field_id === selectedAddFieldDate?.item?.field_id) {
-          return {
-            ...field,
-            value: currentDate,
-          };
-        }
-        return field;
-      });
-      const higlitField = emptyRequiredFields.filter(
-        it => it !== selectedAddFieldDate?.item?.field_id,
-      );
-
-      setEmptyRequiredFields(higlitField);
-      handleAddFieldDateModal();
-      getSelectedFieldDate();
-      return updatedFields;
-    });
-  };
-
   const NavigateToImage = (it, index) => {
     setImageModalVisible(true);
     setImageindex(index);
@@ -1025,8 +1007,39 @@ Return the extracted data as a JSON object with this exact structure:
 
   const handleImageIndex = activeIndex => {
     setImageindex(activeIndex);
-    SetWoImage(eqptWoAttachments[activeIndex]);
+    SetWoImage(galleryAttachments[activeIndex]);
     setGalleryAttachments(galleryAttachments);
+  };
+
+  const HandleAttachmentDeleteModal = item => {
+    setDeleteModal(true);
+    setAttachmentItem(item);
+  };
+  const AttachmentCloseModal = () => {
+    setDeleteModal(false);
+  };
+
+  const TotalAttachmentsFilter = attachId => {
+    try {
+      const currentIndex = galleryAttachments.findIndex(
+        item =>
+          item?.attachment_id?.toString() === attachId.toString() ||
+          item?.id?.toString() === attachId.toString(),
+      );
+      const isLastAttachment = currentIndex === galleryAttachments.length - 1;
+      const nextIndex = isLastAttachment ? 0 : currentIndex;
+
+      if (isLastAttachment) {
+        handleImageIndex(nextIndex);
+      }
+      let attachments = galleryAttachments.filter(
+        item => item?.id !== attachId,
+      );
+      if (!attachments.length) {
+        setImageModalVisible(false);
+      }
+      setGalleryAttachments(attachments);
+    } catch (error) {}
   };
 
   return (
@@ -1094,8 +1107,8 @@ Return the extracted data as a JSON object with this exact structure:
                         setshowEqTypeDropdown(true);
                         const filtered = equipTypeArr.filter(eq =>
                           eq.equipment_type_name
-                            .toLowerCase()
-                            .includes(item.toLowerCase()),
+                            ?.toLowerCase()
+                            ?.includes(item.toLowerCase()),
                         );
                         setFilteredEquipTypes(filtered);
                       }}
@@ -1237,8 +1250,8 @@ Return the extracted data as a JSON object with this exact structure:
                         setshowManufactureDropdown(true);
                         const filtered = manfArr.filter(manufacturer =>
                           manufacturer.manufacturer_name
-                            .toLowerCase()
-                            .includes(item.toLowerCase()),
+                            ?.toLowerCase()
+                            ?.includes(item.toLowerCase()),
                         );
                         setFilteredManufacturers(filtered);
                       }}
@@ -1661,7 +1674,7 @@ Return the extracted data as a JSON object with this exact structure:
                         <Image
                           key={data.id}
                           source={
-                            data?.thumbnail.includes(Strings.BASE64)
+                            data?.thumbnail?.includes(Strings.BASE64)
                               ? {uri: data?.thumbnail}
                               : {
                                   uri: `data:${data?.file_type};base64,${data?.thumbnail}`,
@@ -1760,7 +1773,7 @@ Return the extracted data as a JSON object with this exact structure:
                                 <Image
                                   key={it.id}
                                   source={
-                                    it?.thumbnail.includes(Strings.BASE64)
+                                    it?.thumbnail?.includes(Strings.BASE64)
                                       ? {uri: it?.thumbnail}
                                       : {
                                           uri: `data:${it.file_type};base64,${it.thumbnail}`,
@@ -1893,12 +1906,13 @@ Return the extracted data as a JSON object with this exact structure:
           SetActiveObject={SetWoImage}
           Index={imageindex}
           handleImageIndex={handleImageIndex}
-          // HandleAttachmentDeleteModal={HandleAttachmentDeleteModal}
-          // AttachmentCloseModal={AttachmentCloseModal}
-          // deleteModal={deleteModal}
-          // attachmentItem={attachmentItem}
-          // TotalAttachmentsFilter={TotalAttachmentsFilter}
-          // specificStepItem={attachmentItem?.reference_id}
+          workOrderAttachments={galleryAttachments}
+          HandleAttachmentDeleteModal={HandleAttachmentDeleteModal}
+          AttachmentCloseModal={AttachmentCloseModal}
+          deleteModal={deleteModal}
+          attachmentItem={attachmentItem}
+          TotalAttachmentsFilter={TotalAttachmentsFilter}
+          specificStepItem={attachmentItem?.reference_id}
         />
       </ScrollView>
     </View>

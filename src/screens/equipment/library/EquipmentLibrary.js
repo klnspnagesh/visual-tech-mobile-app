@@ -27,6 +27,7 @@ import RNFetchBlob from 'rn-fetch-blob';
 import {useFontSize} from '../../../components/FontSizeContext';
 import {EventRegister} from 'react-native-event-listeners';
 import AttachmentDeleteModal from '../../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
+import {ReadFilesFromLocalStorage} from '../../../services/LocalDeviceStorage';
 
 const EquipmentLibrary = ({route, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -147,12 +148,15 @@ const EquipmentLibrary = ({route, navigation}) => {
       tx.executeSql(
         'SELECT * FROM attachment WHERE reference_id=? AND reference_type=?',
         [route.params.equipmentId, notesTagsTypes.equipment],
-        (_, results) => {
+        async (_, results) => {
           if (results.rows.length > 0) {
             let woEqptAttachments = [];
 
             for (let i = 0; i < results.rows.length; i++) {
               let rowItem = results.rows.item(i);
+              const content_type_compressed = await ReadFilesFromLocalStorage(
+                rowItem.path_url,
+              );
               woEqptAttachments.push({
                 attachment_name: rowItem?.file_name,
                 attachment_type: rowItem?.file_type,
@@ -164,6 +168,7 @@ const EquipmentLibrary = ({route, navigation}) => {
                 reference_type: rowItem?.reference_type,
                 reference_id: rowItem?.reference_id,
                 technician_id: rowItem?.technician_id,
+                thumbnail: `data:${rowItem.file_type};base64,${content_type_compressed}`,
                 file_path: rowItem?.path_url,
                 original_file_path: rowItem?.original_path_url,
                 workorder_id: rowItem?.work_order_id,

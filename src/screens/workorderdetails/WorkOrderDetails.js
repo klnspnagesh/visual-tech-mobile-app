@@ -231,7 +231,6 @@ const WorkOrderDetails = ({route, navigation}) => {
   const {dispatch} = WorkOrderUseContext();
   const state = WorkOrderUseContext();
   const isFocused = useIsFocused();
-
   useEffect(() => {
     const checkStepCompletion = async workOrderId => {
       try {
@@ -368,7 +367,7 @@ const WorkOrderDetails = ({route, navigation}) => {
       db.transaction(tx => {
         tx.executeSql(
           'SELECT * FROM assignment where work_order_id=?',
-          [sono],
+          [Math.trunc(sono)],
           (_, {rows}) => {
             const data = rows.raw();
             console.log(data, 'alkfjlksdjf>>>>');

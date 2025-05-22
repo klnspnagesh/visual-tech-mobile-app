@@ -190,23 +190,26 @@ const CreateEquipment = ({route, navigation}) => {
           Strings.EQUIPMENTIMAGE,
         );
         if (EquipmentImage !== undefined) {
+          const uuidNo = await generateUuidGlobal();
           const localfileattachmentsoriginal =
             await storeLocalDeviceAttachments(
-              'original_' + item.equipment_id + item.equipment_type + '.jpg',
+              'original_' +
+                item.equipment_id +
+                item.equipment_type +
+                uuidNo +
+                '.jpg',
               EquipmentImage,
             );
 
           const localfileattachmentscompressed =
             await storeLocalDeviceAttachments(
-              item.equipment_id + item.equipment_type + '.jpg',
+              item.equipment_id + item.equipment_type + uuidNo + '.jpg',
               EquipmentImage,
             );
 
-          const uuidNo = await generateUuidGlobal();
-
           const EqImageInpObj = {
             file_type: 'image/jpg',
-            filename: item.equipment_id + item.equipment_type + '.jpg',
+            filename: item.equipment_id + item.equipment_type + uuidNo + '.jpg',
             content: EquipmentImage,
             work_order_id: sono,
             reference_id: item?.equipment_id,
@@ -214,9 +217,11 @@ const CreateEquipment = ({route, navigation}) => {
             uuid_uuid: uuidNo,
             id: uuidNo,
             thumbnail: `data:'image/jpg';base64,${EquipmentImage}`,
-            'thumbnail-name': item.equipment_id + item.equipment_type + '.jpg',
+            'thumbnail-name':
+              item.equipment_id + item.equipment_type + uuidNo + '.jpg',
             // thumbnail_original: `data:'image/jpg';base64,${EquipmentImage}`,
-            attachment_name: item.equipment_id + item.equipment_type + '.jpg',
+            attachment_name:
+              item.equipment_id + item.equipment_type + uuidNo + '.jpg',
             file_path: localfileattachmentscompressed,
             original_file_path: localfileattachmentsoriginal,
             isConnected: internetConnection,
