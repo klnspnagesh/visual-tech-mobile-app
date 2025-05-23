@@ -89,8 +89,8 @@ const AddMemoryBoardNote = ({
 
         if (EQUIPMENTINFO) {
           InpObj = {
-            view_type: 10,
-            reference_type: 11,
+            view_type: ViewType.MEMORY_BOARD,
+            reference_type: notesTagsTypes.equipment,
             reference_id: Math.trunc(EQUIPMENTID),
             resolve: 1,
             note: description,

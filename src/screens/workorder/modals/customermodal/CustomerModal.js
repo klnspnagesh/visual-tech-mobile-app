@@ -27,7 +27,7 @@ import {HandleModeChange} from '../../../../utils/OrientationChange';
 import {getUserFromStorageAsync} from '../../../../services/LocalStorage';
 import DeviceInfo from 'react-native-device-info';
 import Colors from '../../../../utils/Colors';
-import {convertToBase64} from '../../workorder/workOrderUtils/WorkOrderUtils';
+import {convertToBase64, getImageUri} from '../../workorder/workOrderUtils/WorkOrderUtils';
 const CustomerImg = '../../../../assets/Images/customerImg.png';
 const Close = '../../../../assets/Images/CloseOverlay.png';
 const CallImg = '../../../../assets/Images/Callimg.png';
@@ -45,7 +45,7 @@ const CustomerModal = ({
   const custItem = customerItem?.Customer?.id;
   const wonum = customerItem?.id;
   const status = customerItem?.status;
-  const custName = customerItem?.Customer.name;
+  const custName = customerItem?.Customer?.name;
   const interface_number = customerItem?.interfacenumber;
   let orientation = HandleModeChange();
 
@@ -103,23 +103,12 @@ const CustomerModal = ({
                   <View style={[CustomerModalStyles.fisrtView(orientation)]}>
                     <View>
                       {customerItem?.contact?.picture ? (
-                        customerItem?.contact?.picture.includes('base64') ? (
-                          <Image
-                            source={{
-                              uri: customerItem?.contact?.picture,
-                            }}
-                            style={CustomerModalStyles.contactUserPic(iconSize)}
-                          />
-                        ) : (
-                          <Image
-                            source={{
-                              uri: convertToBase64(
-                                customerItem?.contact?.picture,
-                              ),
-                            }}
-                            style={CustomerModalStyles.contactUserPic(iconSize)}
-                          />
-                        )
+                        <Image
+                          source={{
+                            uri: getImageUri(customerItem?.contact?.picture),
+                          }}
+                          style={CustomerModalStyles.contactUserPic(iconSize)}
+                        />
                       ) : (
                         <Image
                           source={require(CustomerImg)}

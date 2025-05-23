@@ -10,6 +10,7 @@ import {
   ActivityIndicator,
   KeyboardAvoidingView,
   Alert,
+  TextInput,
 } from 'react-native';
 import Colors from '../../utils/Colors';
 import {
@@ -27,10 +28,12 @@ import CustomText from '../../components/atoms/CustomText';
 import CustomTextInput from '../../components/molecules/CustomTextInput';
 import CustomButton from '../../components/atoms/CustomButton';
 import {Varaitions, WINDOWHEIGHT, WINDOWWIDTH} from '../../utils/constants';
+import {useRef} from 'react';
 import {useFontSize} from '../../components/FontSizeContext';
 import {postTagsAsync} from '../../services/TagService';
 import DeviceInfo from 'react-native-device-info';
 import {HandleModeChange} from '../../utils/OrientationChange';
+
 const ColorModal = ({
   handlecolorModal,
   handleCloseModal,
@@ -53,6 +56,8 @@ const ColorModal = ({
   const [errTxt, seterrTxt] = React.useState('');
 
   const orientation = HandleModeChange();
+
+  const tagNoteRef = useRef(null);
 
   const generateUuid = async () => {
     const now = new Date();
@@ -174,6 +179,16 @@ const ColorModal = ({
     handlecolorModal();
   };
 
+  React.useEffect(() => {
+    console.log('handlecolorModal', handleCloseModal);
+    if (handleCloseModal) {
+      const timeout = setTimeout(() => {
+        tagNoteRef?.current?.focus();
+      }, 100); // slight delay to ensure modal is mounted
+      return () => clearTimeout(timeout);
+    }
+  }, [handleCloseModal]);
+
   return (
     <Modal
       useNativeDriver={true}
@@ -225,12 +240,13 @@ const ColorModal = ({
                   />
                 )}
                 <View style={{marginTop: 10}}>
-                  <CustomTextInput
+                  <TextInput
                     style={styles.textInput(fontSize, orientation)}
                     placeholder={Strings.TAGNAMEPLACEHOLDER}
                     inputStyle={styles.inputStyle(fontSize, orientation)}
                     value={title}
                     multiline={true}
+                    ref={tagNoteRef}
                     onChangeText={text => {
                       if (text.length <= 2000) {
                         setTitle(text);
@@ -337,7 +353,6 @@ const styles = StyleSheet.create({
   }),
   textInput: (fontSize, _orientation) => ({
     height: 'auto',
-
     borderWidth: 1.5,
     borderColor: Colors.gray4,
     flexDirection: FlexProps.DIRECTIONROW,
@@ -352,6 +367,7 @@ const styles = StyleSheet.create({
     color: Colors.gray_7,
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
+
     maxHeight:
       orientation === Varaitions.LANDSCAPE
         ? (WINDOWWIDTH * 15) / 100

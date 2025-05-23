@@ -44,6 +44,7 @@ const CustomSearchDropdown = forwardRef(
       setActiveDropdownId,
       isLabelRequired,
       pointerEvents,
+      dropdownMargin,
     },
     ref,
   ) => {
@@ -112,7 +113,7 @@ const CustomSearchDropdown = forwardRef(
     return (
       <View
         style={[
-          styles.container,
+          styles.container(dropdownMargin),
           !isLabelRequired && {width: '100%', alignSelf: 'center'},
         ]}
         ref={ref}>
@@ -192,10 +193,10 @@ const CustomSearchDropdown = forwardRef(
 export default CustomSearchDropdown;
 
 const styles = StyleSheet.create({
-  container: {
-    marginHorizontal: 8,
+  container: (margin = 8) => ({
+    marginHorizontal: margin,
     marginTop: 4,
-  },
+  }),
   dropdownLabelStyle: fontSize => ({
     fontFamily: FontsFamily.SOFIAPRO,
     letterSpacing: 0.5,
@@ -216,7 +217,7 @@ const styles = StyleSheet.create({
   inputSearchStyle: (fontSize, handleDropdown, isLabelRequired) => ({
     height: 36,
     width: isLabelRequired ? '95%' : '92%',
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontSize: increaseFontSize(FontsValues.FONTSIZE13, fontSize),
     color: Colors.black,
     backgroundColor: handleDropdown ? '#fff' : undefined,
   }),

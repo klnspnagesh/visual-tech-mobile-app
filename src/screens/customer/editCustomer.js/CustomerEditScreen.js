@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useEffect, useState, useRef} from 'react';
 import {
   View,
   Text,
@@ -8,6 +8,7 @@ import {
   TextInput,
   ScrollView,
   Image,
+  InteractionManager,
   KeyboardAvoidingView,
   Platform,
   TouchableWithoutFeedback,
@@ -46,8 +47,12 @@ import {
 } from '../../../services/CreateWoService';
 import CreateContactModal from '../../workorder/workorder/createWo/CreateContactModal';
 import BrowseDropdown from '../../../utils/BrowseDropdown';
+import BrowseDropdownTemp from '../../../utils/BrowseDropdownTemp';
 import {HandleModeChange} from '../../../utils/OrientationChange';
-import {convertToBase64} from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
+import {
+  convertToBase64,
+  getImageUri,
+} from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import Strings from '../../../utils/Strings';
 
@@ -77,6 +82,12 @@ const CustomerEditScreen = ({route, navigation}) => {
   const [editContactModal, setEditContactModal] = useState(false);
   const [editData, setEditData] = useState();
   const [customerAllContactsList, setcustomerAllContactsList] = useState([]);
+  const [bgColorHandle, setBgColorHandle] = useState(null);
+  const [activeDropdownId, setActiveDropdownId] = useState(null);
+  const scrollRef = useRef(null);
+  const dropdownRefs = {
+    additionalField: useRef(new Map()),
+  };
   let orientation = HandleModeChange();
   const CONTACT_ICON = require('../../../assets/Images/contacts.png');
   const BACK_ICON = require('../../../assets/Images/backArroweimg.png');
@@ -183,11 +194,32 @@ const CustomerEditScreen = ({route, navigation}) => {
                   ? (WINDOWHEIGHT * 56) / 100
                   : (WINDOWWIDTH * 62) / 100,
             }}>
-            <BrowseDropdown
+            {/* <BrowseDropdown
               browseData={item}
               validationError={validationErrors[item.name]}
               handleDropdownChange={handleBrowseDropdown}
               onChangeTextUpdate={onChangeTextHandler}
+            /> */}
+            <BrowseDropdownTemp
+              ref={el => {
+                if (el)
+                  dropdownRefs.additionalField.current.set(item?.field_id, el);
+              }}
+              browseData={item}
+              validationError={validationErrors[item.name]}
+              onChangeTextUpdate={onChangeTextHandler}
+              activeDropdownId={activeDropdownId}
+              setActiveDropdownId={setActiveDropdownId}
+              onDropDownActive={bool => {
+                handleBgColorForDropDown(bool);
+                if (bool) {
+                  scrollToTargetForAddlitonalDropdown(
+                    dropdownRefs.additionalField.current.get(item?.field_id),
+                  );
+                } else {
+                  scrollToOriginal();
+                }
+              }}
             />
           </View>
         ) : (
@@ -199,6 +231,7 @@ const CustomerEditScreen = ({route, navigation}) => {
             )}
             multiline={true}
             placeholder={'Enter Text'}
+            editable={!Boolean(activeDropdownId)}
             placeholderTextColor={Colors.black}
             value={item?.value}
             onChangeText={text => onChangeTextHandler(text, item)}
@@ -356,6 +389,28 @@ const CustomerEditScreen = ({route, navigation}) => {
     setEditData(data);
   };
 
+  const handleBgColorForDropDown = isTrue => {
+    setBgColorHandle(isTrue);
+  };
+
+  const scrollToOriginal = () => {
+    scrollRef.current?.scrollTo({y: 0, animated: true});
+  };
+
+  const scrollToTargetForAddlitonalDropdown = viewRef => {
+    if (!viewRef || !scrollRef?.current) return;
+
+    InteractionManager.runAfterInteractions(() => {
+      viewRef.measureLayout(
+        scrollRef.current,
+        (x, y) => {
+          scrollRef.current.scrollTo({y, animated: true});
+        },
+        err => console.warn('measureLayout error', err),
+      );
+    });
+  };
+
   const addressValueHandler = (address, country) => {
     if (address && country) {
       return `${address}, ${country}`;
@@ -369,9 +424,14 @@ const CustomerEditScreen = ({route, navigation}) => {
   };
 
   return (
-    <SafeAreaView style={{flex: 1, backgroundColor: 'white'}}>
+    <SafeAreaView
+      style={{
+        flex: 1,
+        backgroundColor: bgColorHandle ? 'rgba(0,0,0,.2)' : '#fff',
+      }}>
       <View style={CreateWoUiStyles.custEditmainView}>
         <TouchableOpacity
+          disabled={Boolean(activeDropdownId)}
           onPress={() => {
             navigation.goBack();
           }}>
@@ -408,7 +468,8 @@ const CustomerEditScreen = ({route, navigation}) => {
           {!spinnerSave ? (
             <TouchableOpacity
               onPress={onSaveEditFun}
-              hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
+              hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}
+              disabled={Boolean(activeDropdownId)}>
               <Icon
                 name={'save'}
                 size={increaseIconSize(IconSizes.SEMILARGE, iconSize)}
@@ -425,10 +486,12 @@ const CustomerEditScreen = ({route, navigation}) => {
 
       <ScrollView
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{flexGrow: 1}}>
+        contentContainerStyle={{flexGrow: 1}}
+        ref={scrollRef}>
         <View style={{flex: 1}}>
           <TouchableOpacity
-            onPress={() => setInfoViewExpanded(!InfoViewExpanded)}>
+            onPress={() => setInfoViewExpanded(!InfoViewExpanded)}
+            disabled={Boolean(activeDropdownId)}>
             <View style={styles.addViewStyle}>
               <Image
                 source={require('../../../assets/Images/Desk_alt_fill.png')}
@@ -461,6 +524,7 @@ const CustomerEditScreen = ({route, navigation}) => {
                         style={EquipmentUiStyles.eqptIdViewCustomer(fontSize)}
                         placeholder={'Please enter customer name'}
                         placeholderTextColor={Colors.black}
+                        editable={!Boolean(activeDropdownId)}
                         value={customerData?.name}
                         onChangeText={text => {
                           validationErrors.name = false;
@@ -487,7 +551,7 @@ const CustomerEditScreen = ({route, navigation}) => {
                       </Text>
                     </Text>
                   </View>
-                  <TouchableOpacity>
+                  <TouchableOpacity disabled={Boolean(activeDropdownId)}>
                     <View
                       style={styles.custnameInputView(
                         validationErrors.telephone,
@@ -499,6 +563,7 @@ const CustomerEditScreen = ({route, navigation}) => {
                           placeholderTextColor={Colors.black}
                           keyboardType="number-pad"
                           value={customerData?.telephone}
+                          editable={!Boolean(activeDropdownId)}
                           onChangeText={text => {
                             validationErrors.telephone = false;
                             setCustomerData({
@@ -537,6 +602,7 @@ const CustomerEditScreen = ({route, navigation}) => {
                         placeholder={'Please enter email'}
                         placeholderTextColor={Colors.black}
                         value={customerData?.email}
+                        editable={!Boolean(activeDropdownId)}
                         onChangeText={text => {
                           validationErrors.email = false;
                           setCustomerData({...customerData, email: text});
@@ -570,6 +636,7 @@ const CustomerEditScreen = ({route, navigation}) => {
                         style={[EquipmentUiStyles.eqptIdView(fontSize)]}
                         placeholder={'Please enter address'}
                         placeholderTextColor={Colors.black}
+                        editable={!Boolean(activeDropdownId)}
                         value={addressValueHandler(
                           customerData?.address,
                           customerData?.country,
@@ -588,6 +655,7 @@ const CustomerEditScreen = ({route, navigation}) => {
 
           <View style={styles.addViewStyle}>
             <TouchableOpacity
+              disabled={Boolean(activeDropdownId)}
               onPress={() => setContactsViewExpanded(!ContactsViewExpanded)}>
               <View style={CreateWoUiStyles.contactSymb}>
                 <Image
@@ -614,30 +682,20 @@ const CustomerEditScreen = ({route, navigation}) => {
                           <View style={styles.cardFlexRow}>
                             <TouchableOpacity
                               style={styles.UserIconView}
+                              disabled={Boolean(activeDropdownId)}
                               onPress={() => {
                                 setEditContactModal(!editContactModal);
                                 handleEditDetails(data);
                               }}>
                               {data?.picture ? (
-                                data?.picture.includes('base64') ? (
-                                  <Image
-                                    source={{
-                                      uri: data?.picture,
-                                    }}
-                                    style={WoDetailsStyles.contactUserPic(
-                                      iconSize,
-                                    )}
-                                  />
-                                ) : (
-                                  <Image
-                                    source={{
-                                      uri: convertToBase64(data?.picture),
-                                    }}
-                                    style={WoDetailsStyles.contactUserPic(
-                                      iconSize,
-                                    )}
-                                  />
-                                )
+                                <Image
+                                  source={{
+                                    uri: getImageUri(data?.picture),
+                                  }}
+                                  style={WoDetailsStyles.contactUserPic(
+                                    iconSize,
+                                  )}
+                                />
                               ) : (
                                 <Image
                                   source={require('../../../assets/Images/ChatUser.png')}
@@ -697,6 +755,7 @@ const CustomerEditScreen = ({route, navigation}) => {
             })}
 
           <TouchableOpacity
+            disabled={Boolean(activeDropdownId)}
             onPress={() => setAddFieldsViewExpand(!addfieldsViewExpand)}>
             <View style={styles.addViewStyle}>
               <Image
@@ -718,6 +777,7 @@ const CustomerEditScreen = ({route, navigation}) => {
               )}
               keyExtractor={item => item?.field_id}
               renderItem={renderItemFun}
+              keyboardShouldPersistTaps={'handled'}
             />
           )}
           <View style={EquipmentInfoStyles.buttonSubView} />

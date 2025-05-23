@@ -162,10 +162,12 @@ const DuplicateWoCreationModal = ({
           const newInterfaceNo =
             responseData?.data?.WorkOrderData?.data?.interface_number;
           const duplicateRes = await workorderListAsync(newWoId);
+          console.log(duplicateRes, 'duplicateRes999t');
 
           const parsedRes = duplicateRes;
 
           const respr = await insertOrReplaceBulkObjects(parsedRes.data);
+          console.log(respr, 'respr999t');
 
           const res = {
             WorkOrderDetails: await fetchDetails(user, newWoId, customerId),

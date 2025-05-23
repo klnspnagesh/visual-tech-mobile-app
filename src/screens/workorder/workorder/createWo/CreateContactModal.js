@@ -60,8 +60,8 @@ import {
 } from '../../../../utils/constants';
 import {getUserFromStorageAsync} from '../../../../services/LocalStorage';
 import {HandleModeChange} from '../../../../utils/OrientationChange';
-import {convertToBase64} from '../workOrderUtils/WorkOrderUtils';
 import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
+import {convertToBase64, getImageUri} from '../workOrderUtils/WorkOrderUtils';
 
 const CancelIcon = require('../../../../assets/Images/AddMain.png');
 const SaveIcon = require('../../../../assets/Images/saveLarge.png');
@@ -591,17 +591,12 @@ const CreateContactModal = ({
                     style={{position: 'relative'}}>
                     {/* Display User Image or Default Placeholder */}
                     {thumbnail ? (
-                      thumbnail.includes('base64') ? (
-                        <Image
-                          source={{uri: thumbnail}}
-                          style={styles.ThumbView}
-                        />
-                      ) : (
-                        <Image
-                          source={{uri: convertToBase64(thumbnail)}}
-                          style={styles.ThumbView}
-                        />
-                      )
+                      <Image
+                        source={{
+                          uri: getImageUri(thumbnail),
+                        }}
+                        style={styles.ThumbView}
+                      />
                     ) : (
                       <Image
                         source={require('../../../../assets/Images/user_circle_outline_main.png')}

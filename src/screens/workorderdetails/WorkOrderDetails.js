@@ -104,7 +104,10 @@ import CHAT_DETAILS from '../../assets/Images/Chatbubbleimg.png';
 import CUSTOMER_DETAILS from '../../assets/Images/contactsimg.png';
 import {useWorkflowContext} from '../workflow/WorkflowContext';
 import {HandleModeChange} from '../../utils/OrientationChange';
-import {convertToBase64} from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
+import {
+  convertToBase64,
+  getImageUri,
+} from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import {deleteWorkflowEquipFun} from '../equipment/workflows/workflowEquipUtils';
 
 const WorkOrderDetails = ({route, navigation}) => {
@@ -1359,27 +1362,12 @@ const WorkOrderDetails = ({route, navigation}) => {
                         <View style={WoDetailsStyles.iconTxtView}>
                           <View>
                             {contactDisplayObj?.picture ? (
-                              contactDisplayObj?.picture.includes('base64') ? (
-                                <Image
-                                  source={{
-                                    uri: contactDisplayObj?.picture,
-                                  }}
-                                  style={WoDetailsStyles.contactUserPic(
-                                    iconSize,
-                                  )}
-                                />
-                              ) : (
-                                <Image
-                                  source={{
-                                    uri: convertToBase64(
-                                      contactDisplayObj?.picture,
-                                    ),
-                                  }}
-                                  style={WoDetailsStyles.contactUserPic(
-                                    iconSize,
-                                  )}
-                                />
-                              )
+                              <Image
+                                source={{
+                                  uri: getImageUri(contactDisplayObj?.picture),
+                                }}
+                                style={WoDetailsStyles.contactUserPic(iconSize)}
+                              />
                             ) : (
                               <Image
                                 source={CONTACT_USER}

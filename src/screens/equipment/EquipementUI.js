@@ -43,7 +43,7 @@ import {
   increaseIconSize,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
-
+import ImageFilled from '../../assets/Images/Galleryimg.png';
 import {useFontSize} from '../../components/FontSizeContext';
 import CommonEquipObj from './CommonEquipObj';
 
@@ -63,16 +63,14 @@ import {
 } from '@google/generative-ai';
 import DocumentScanner from 'react-native-document-scanner-plugin';
 import {saveUserInLocalStorageAsync} from '../../services/LocalStorage';
-import ImageFilled from '../../assets/Images/Galleryimg.png';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import db from '../../sqlDatabase/SqliteMainDb';
+import CustomSearchDropdown from '../../components/CustomSearchDropdown';
 import {
   ReadFilesFromLocalStorage,
   storeLocalDeviceAttachments,
 } from '../../services/LocalDeviceStorage';
 import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
-
-import CustomSearchDropdown from '../../components/CustomSearchDropdown';
 
 const EquipementUI = ({
   data,
@@ -109,8 +107,6 @@ const EquipementUI = ({
   const [equipTypeArr, setEquipTypeArr] = useState([]);
   const [previousDate, setPreviousDate] = useState(new Date());
   const [previousWarrentyDate, setPreviousWarrentyDate] = useState(new Date());
-  const [showEqTypeDropdown, setshowEqTypeDropdown] = useState(false);
-  const [showManufactureDropdown, setshowManufactureDropdown] = useState(false);
   const [galleryAttachments, setGalleryAttachments] = React.useState([]);
 
   const [activeDropdownId, setActiveDropdownId] = useState(null);
@@ -358,13 +354,6 @@ const EquipementUI = ({
     uuid,
   ]);
 
-  const handleBrowseDropdown = () => {
-    const higlitField = highlightedFields.filter(
-      it => it !== equipementUI_keys.Browse,
-    );
-    setHighlightedFields(higlitField);
-  };
-
   const funExpand = item => {
     switch (item) {
       case 'INFOVIEW':
@@ -529,28 +518,6 @@ const EquipementUI = ({
     });
   };
 
-  const onDropdowChangeHandler = (item, selectedValue) => {
-    setAdditionalFields(prevValues => {
-      const updatedFields = prevValues.map(field => {
-        if (field.field_id === item?.field_id) {
-          return {
-            ...field,
-            value: selectedValue,
-          };
-        }
-        return field;
-      });
-      if (emptyRequiredFields.length > 0) {
-        const higlitField = emptyRequiredFields.filter(
-          it => it !== item?.field_id,
-        );
-        setEmptyRequiredFields(higlitField);
-      }
-
-      return updatedFields;
-    });
-  };
-
   const showDatePicker = (index, field_id, item) => {
     setSelectedAddFieldDate({index: index, field_id: field_id, item: item});
     setTimeout(() => handleAddFieldDateModal(), 100);
@@ -625,8 +592,7 @@ const EquipementUI = ({
                 }}
                 browseData={item}
                 validationError={emptyRequiredFields?.includes(item?.field_id)}
-                handleDropdownChange={handleBrowseDropdown}
-                onChangeTextUpdate={onDropdowChangeHandler}
+                onChangeTextUpdate={onChangeTextHandler}
                 activeDropdownId={activeDropdownId}
                 setActiveDropdownId={setActiveDropdownId}
                 onDropDownActive={bool => {
@@ -993,7 +959,6 @@ Return the extracted data as a JSON object with this exact structure:
             setEquipLoc(value);
           }
         });
-        console.log(_uri, 'URIalkjflkdsjflk');
         const uuidNo = await generateUuidGlobal();
 
         const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
@@ -1262,7 +1227,6 @@ Return the extracted data as a JSON object with this exact structure:
                 pointerEvents={Boolean(activeDropdownId)}
                 onDropDownActive={bool => {
                   handleBgColorForDropDown(bool);
-
                   if (bool) {
                     scrollToTarget(dropdownRefs.manufacturer);
                   } else {

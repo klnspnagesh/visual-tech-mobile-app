@@ -75,18 +75,18 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
       setLoading(true);
       try {
         const res = await fetchWoListBasedOnTech();
-
+        console.log('Work Order List:', res);
         if (res) {
           const updatedData = await Promise.all(
             res.map(async item => {
-              const customerNameFromDb = await getCustomerDataFromDb(
-                item.customer_id,
-              );
-
-              return {...item, customer_name: customerNameFromDb.name};
+              try {
+                const customerNameFromDb = await getCustomerDataFromDb(
+                  item.customer_id,
+                );
+                return {...item, customer_name: customerNameFromDb?.name};
+              } catch (error) {}
             }),
           );
-
           setData(updatedData);
           setCID(updatedData?.work_order_id);
           setinterfaceNo(updatedData?.interface_number);

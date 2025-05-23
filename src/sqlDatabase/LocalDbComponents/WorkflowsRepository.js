@@ -136,7 +136,6 @@ export async function fetchBasicWorkflowsInfoByServiceOrderId(id) {
                 for (let i = 0; i < res.rows.length; i++) {
                   woWorkflowResponse.push(res.rows.item(i));
                 }
-                console.log(woWorkflowResponse, 'woWorkflowResponse999T');
                 resolve(woWorkflowResponse);
               } catch (error) {
                 reject(`Error processing results: ${error.message}`);

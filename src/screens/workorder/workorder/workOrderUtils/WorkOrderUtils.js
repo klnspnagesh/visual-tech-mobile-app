@@ -31,3 +31,11 @@ export const convertToBase64 = hexString => {
     return null;
   }
 };
+
+
+export const getImageUri = (imageData) => {
+  if (!imageData) return ''; // guard clause
+  return imageData.includes('base64')
+    ? imageData
+    : `data:image/jpg;base64,${imageData}`;
+};

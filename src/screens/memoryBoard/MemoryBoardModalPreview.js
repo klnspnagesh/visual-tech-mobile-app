@@ -52,6 +52,7 @@ import db from '../../sqlDatabase/SqliteMainDb';
 import {generateUuidGlobal} from '../../services/Uuid';
 import useIsConnected from '../../components/atoms/useIsConnected';
 const CloseImg = require('../../assets/Images/CloseOverlay.png');
+import {useRef} from 'react';
 
 const MemoryBoardModalPreview = ({
   ModalVisible,
@@ -85,6 +86,8 @@ const MemoryBoardModalPreview = ({
   const IsConnected = useIsConnected();
 
   const [isKeyboardVisible, setKeyboardVisible] = React.useState(false);
+
+  const memoryPreviewNoteRef = useRef(null);
 
   React.useEffect(() => {
     const keyboardDidShowListener = Keyboard.addListener(
@@ -252,6 +255,15 @@ const MemoryBoardModalPreview = ({
 
   const maxChars = 200;
   const remainingChars = maxChars - description.length;
+
+  React.useEffect(() => {
+    if (handleModal) {
+      const timeout = setTimeout(() => {
+        memoryPreviewNoteRef.current?.focus();
+      }, 100); // slight delay to ensure modal is mounted
+      return () => clearTimeout(timeout);
+    }
+  }, [handleModal]);
   return (
     <Modal
       animationType={Strings.FADE}
@@ -349,6 +361,7 @@ const MemoryBoardModalPreview = ({
                       placeholder="Please enter description."
                       value={description}
                       onChangeText={handleChange}
+                      ref={memoryPreviewNoteRef}
                       // maxLength={200}
                       style={{paddingLeft: 10}}
                     />
@@ -618,6 +631,7 @@ const MemoryBoardModalPreview = ({
                       placeholder="Please enter description."
                       value={description}
                       onChangeText={handleChange}
+                      ref={memoryPreviewNoteRef}
                       // maxLength={200}
                       style={{paddingLeft: 10}}
                     />
@@ -878,6 +892,7 @@ const MemoryBoardModalPreview = ({
                       placeholder="Please enter description."
                       value={description}
                       onChangeText={handleChange}
+                      ref={memoryPreviewNoteRef}
                       // maxLength={200}
                       style={{paddingLeft: 10}}
                     />
@@ -1137,6 +1152,7 @@ const MemoryBoardModalPreview = ({
                       placeholder="Please enter description."
                       value={description}
                       onChangeText={handleChange}
+                      ref={memoryPreviewNoteRef}
                       // maxLength={200}
                       style={{paddingLeft: 10}}
                     />
