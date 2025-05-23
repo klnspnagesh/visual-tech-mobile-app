@@ -62,6 +62,23 @@ const TagTables = ({context}) => {
             </TouchableOpacity>
           </CollapseHeader>
           <CollapseBody>
+     <View style={styles.detailsContainer}>
+    {Object?.entries(item).map(([key, value], index) => (
+      <View key={index} style={styles.decBody}>
+        <Text style={styles.subHeddingText(fontSize)}>
+          {TransactionTable_Values?.[key] || key} : {' '}
+        </Text>
+        <Text style={styles.decText(fontSize)}>
+          {typeof value === 'string' && value.includes('T') && value.includes(':')
+            ? moment(value).format(YEARMONTHDATE.DisplayDate)  // format ISO dates
+            : value?.toString()}
+        </Text>
+      </View>
+    ))}
+  </View>
+</CollapseBody>
+
+          {/* <CollapseBody>
             <View style={styles.detailsContainer}>
               <View style={styles.decBody}>
                 <Text style={styles.subHeddingText(fontSize)}>
@@ -98,7 +115,7 @@ const TagTables = ({context}) => {
                 </Text>
               </View>
             </View>
-          </CollapseBody>
+          </CollapseBody> */}
         </Collapse>
       ))}
     </View>

@@ -8178,7 +8178,7 @@ react-native-webview@*, react-native-webview@^13.12.5:
     escape-string-regexp "^4.0.0"
     invariant "2.2.4"
 
-react-native@*, "react-native@^0.0.0-0 || >=0.65 <1.0", "react-native@>= 0.61.5", react-native@>=0.14.0, react-native@>=0.40.0, react-native@>=0.43.2, react-native@>=0.47, react-native@>=0.54.0, react-native@>=0.55, react-native@>=0.56, react-native@>=0.58.4, react-native@>=0.59, react-native@>=0.60.0, react-native@>=0.61.5, react-native@>=0.64, react-native@>=0.64.0, react-native@>=0.65.0, react-native@>=0.70.0, react-native@>=v0.40.0, react-native@0.76.3:
+react-native@*, "react-native@^0.0.0-0 || >=0.65 <1.0", "react-native@>= 0.61.5", react-native@>=0.14.0, react-native@>=0.40.0, react-native@>=0.43.2, react-native@>=0.47, react-native@>=0.54.0, react-native@>=0.55, react-native@>=0.56, react-native@>=0.57.0, react-native@>=0.58.4, react-native@>=0.59, react-native@>=0.60.0, react-native@>=0.61.5, react-native@>=0.64, react-native@>=0.64.0, react-native@>=0.65.0, react-native@>=0.70.0, react-native@>=v0.40.0, react-native@0.76.3:
   version "0.76.3"
   resolved "https://registry.npmjs.org/react-native/-/react-native-0.76.3.tgz"
   integrity sha512-0TUhgmlouRNf6yuDIIAdbQl0g1VsONgCMsLs7Et64hjj5VLMCA7np+4dMrZvGZ3wRNqzgeyT9oWJsUm49AcwSQ==

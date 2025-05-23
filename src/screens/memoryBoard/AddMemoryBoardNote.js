@@ -111,7 +111,7 @@ const AddMemoryBoardNote = ({
             reference_id: mBoardProps.sono,
             resolve: 1,
             note: description,
-            work_order_id: mBoardProps.workordno,
+            work_order_id: 0,
             recent_view_id: 0,
           };
         } else {

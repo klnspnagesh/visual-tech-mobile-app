@@ -1,0 +1,48 @@
+diff --git a/node_modules/react-native-modal-datetime-picker/src/DateTimePickerModal.android.js b/node_modules/react-native-modal-datetime-picker/src/DateTimePickerModal.android.js
+index 2add5cb..3eb734a 100644
+--- a/node_modules/react-native-modal-datetime-picker/src/DateTimePickerModal.android.js
++++ b/node_modules/react-native-modal-datetime-picker/src/DateTimePickerModal.android.js
+@@ -17,6 +17,8 @@ const DateTimePickerModal = memo(
+     isVisible = false,
+     onCancel,
+     onConfirm,
++     onReset, // Added onReset prop
++    resetTextIOS = "Reset", // Optional text for iOS reset button
+     onHide = () => { },
+     ...otherProps
+   }) => {
+@@ -38,6 +40,12 @@ const DateTimePickerModal = memo(
+         onCancel();
+         onHide(false);
+         return;
++      }
++       else if (event.type === 'neutralButtonPressed')
++      {
++        onReset();
++        onHide(false);
++        return;
+       }
+       let nextDate = date;
+       if (mode === 'datetime') {
+@@ -64,6 +72,11 @@ const DateTimePickerModal = memo(
+         mode={currentMode}
+         value={date}
+         onChange={handleChange}
++        neutralButton={
++          Platform.OS === 'android' && onReset
++            ? { label: resetTextIOS, onPress: onReset }
++            : undefined
++        }
+       />
+     );
+   },
+@@ -80,6 +93,8 @@ DateTimePickerModal.propTypes = {
+   onHide: PropTypes.func,
+   maximumDate: PropTypes.instanceOf(Date),
+   minimumDate: PropTypes.instanceOf(Date),
++  onReset: PropTypes.func, // Added onReset prop
++  resetTextIOS: PropTypes.string, // Optional text for iOS reset button
+ };
+  
+ export { DateTimePickerModal };
+\ No newline at end of file

@@ -30,6 +30,14 @@ const work_order_equipmentTable  = ({context}) => {
     setExpandedId(prevId => (prevId === id ? null : id));
   };
 
+  function formatKey(key) {
+  // Example: convert snake_case or camelCase to normal text
+  return key
+    .replace(/_/g, ' ')            // replace underscores with spaces
+    .replace(/([A-Z])/g, ' $1')    // add space before capital letters
+    .replace(/\b\w/g, c => c.toUpperCase()) // capitalize first letter of each word
+    .trim();
+}
   return (
     <View style={styles.container}>
       {context?.map(item => (
@@ -45,7 +53,7 @@ const work_order_equipmentTable  = ({context}) => {
                 <View style={WoDetailsStyles.contactView}>
                   <View style={styles.collpaseHedView}>
                     <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
-                      WO Equipment name
+                      WO Equipment # {item?.equipment_id}
                     </Text>
                     <Icon
                       name={
@@ -62,36 +70,19 @@ const work_order_equipmentTable  = ({context}) => {
               </View>
             </TouchableOpacity>
           </CollapseHeader>
-          <CollapseBody>
-            <View style={styles.detailsContainer}>
-              <View style={styles.decBody}>
-                <Text style={styles.subHeddingText(fontSize)}>
-                  WorkOrder ID :
-                </Text>
-                <Text style={styles.decText(fontSize)}>{item?.work_order_id}</Text>
-              </View>
-              <View style={styles.decBody}>
-                <Text style={styles.subHeddingText(fontSize)}>
-                  Created By :
-                </Text>
-                <Text style={styles.decText(fontSize)}>
-                  {item?.created_by}
-                </Text>
-              </View>
-              <View style={styles.decBody}>
-                <Text style={styles.subHeddingText(fontSize)}>
-                  {TransactionTable_Values.Sponsor_Id}
-                </Text>
-                <Text style={styles.decText(fontSize)}>{item.sponsor_id}</Text>
-              </View>
-              <View style={styles.decBody}>
-                <Text style={styles.subHeddingText(fontSize)}>
-                  Equipment ID :
-                </Text>
-                <Text style={styles.decText(fontSize)}>{item?.equipment_id}</Text>
-              </View>
-            </View>
-          </CollapseBody>
+     <CollapseBody>
+  <View style={styles.detailsContainer}>
+    {Object.entries(item).map(([key, value]) => (
+      <View key={key} style={styles.decBody}>
+        <Text style={styles.subHeddingText(fontSize)}>
+          {formatKey(key)} :
+        </Text>
+        <Text style={styles.decText(fontSize)}>{String(value)}</Text>
+      </View>
+    ))}
+  </View>
+</CollapseBody>
+
         </Collapse>
       ))}
     </View>

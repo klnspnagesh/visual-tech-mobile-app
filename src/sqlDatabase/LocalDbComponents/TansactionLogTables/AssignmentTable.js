@@ -45,7 +45,7 @@ const AssignmentTable = ({context}) => {
                 <View style={WoDetailsStyles.contactView}>
                   <View style={styles.collpaseHedView}>
                     <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
-                      {item.interface_number}
+                      Assignment :  {item?.interface_number} 
                     </Text>
                     <Icon
                       name={
@@ -62,54 +62,27 @@ const AssignmentTable = ({context}) => {
               </View>
             </TouchableOpacity>
           </CollapseHeader>
-          <CollapseBody>
-            <View style={styles.detailsContainer}>
-              <View style={styles.decBody}>
-                <Text style={styles.subHeddingText(fontSize)}>
-                  work_order : {item.work_order_id}
-                </Text>
-              </View>
-              <View style={styles.decBody}>
-                <Text style={styles.subHeddingText(fontSize)}>
-                  Technician_Code : {item.technician_code}
-                </Text>
-              </View>
+      <CollapseBody>
+      <View style={styles.detailsContainer}>
+        {Object.entries(item).map(([key, value]) => {
+        
+          if (key === 'scheduled' && value) {
+            value = moment(value).format('YYYY-MM-DD'); // Use your preferred format
+          }
 
-              <View style={styles.decBody}>
-                <Text style={styles.subHeddingText(fontSize)}>
-                  {TransactionTable_Values.Date}
-                </Text>
-                <Text style={styles.decText(fontSize)}>
-                  {moment(item.scheduled).format(YEARMONTHDATE.DisplayDate)}
-                </Text>
-              </View>
-
-              <View style={styles.decBody}>
-                <Text style={styles.subHeddingText(fontSize)}>
-                  assignment_Id : {item.assignment_id}
-                </Text>
-              </View>
-
-              <View style={styles.decBody}>
-                <Text style={styles.subHeddingText(fontSize)}>
-                  status : {item.status}
-                </Text>
-              </View>
-
-              <View style={styles.decBody}>
-                <Text style={styles.subHeddingText(fontSize)}>
-                  uuid : {item.uuid_id}
-                </Text>
-              </View>
-
-              <View style={styles.decBody}>
-                <Text style={styles.subHeddingText(fontSize)}>
-                  {TransactionTable_Values.Sponsor_Id}
-                </Text>
-                <Text style={styles.decText(fontSize)}>{item.sponsor_id}</Text>
-              </View>
+          return (
+            <View style={styles.decBody} key={key}>
+              <Text style={styles.subHeddingText(fontSize)}>
+                {key.replace(/_/g, ' ').toUpperCase()} : {' '}
+              </Text>
+              <Text style={styles.decText(fontSize)}>
+                {value === null || value === '' ? '-' : String(value)}
+              </Text>
             </View>
-          </CollapseBody>
+          );
+        })}
+      </View>
+    </CollapseBody>
         </Collapse>
       ))}
     </View>
