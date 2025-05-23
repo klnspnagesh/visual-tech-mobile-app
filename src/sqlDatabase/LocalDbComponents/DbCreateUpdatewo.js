@@ -565,6 +565,7 @@ export const insertWorkOrderOfflineDb = (
                   }
                 },
                 error => {
+                  console.log('Update error:', error);
                   reject(error);
                 },
               );
@@ -662,12 +663,14 @@ export const insertWorkOrderOfflineDb = (
                   }
                 },
                 error => {
+                  console.log('Insert error:', error);
                   reject(error);
                 },
               );
             }
           },
           error => {
+            console.log('Error checking existing work_order_id:', error);
             reject(error);
           },
         );

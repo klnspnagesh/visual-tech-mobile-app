@@ -1,4 +1,11 @@
-import {ActivityIndicator, Image, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import {
+  ActivityIndicator,
+  Image,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import React from 'react';
 import {
   FlexProps,
@@ -15,49 +22,47 @@ import Colors from '../../../utils/Colors';
 import {useFontSize} from '../../../components/FontSizeContext';
 import Strings from '../../../utils/Strings';
 
-
 const AddEquipHeader = ({
   uiBackHandler,
   route,
   handleAddEquipmentSave,
   bulkSave,
   pageName,
-  }) => {
+}) => {
   const {fontSize, iconSize} = useFontSize();
   const SaveIcon = require('../../../assets/Images/saveLarge.png');
   return (
     <View style={styles.container}>
       <View style={styles.threeViews}>
-      <View style={styles.leftView(pageName)}>
-        <TouchableOpacity onPress={uiBackHandler}>
-          <Icon
-            name={Strings.ARROWBACK}
-            size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
-            color={Colors.shadow}
-            style={styles.backbutton(iconSize)}
-          />
-        </TouchableOpacity>
+        <View style={styles.leftView(pageName)}>
+          <TouchableOpacity onPress={uiBackHandler}>
+            <Icon
+              name={Strings.ARROWBACK}
+              size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
+              color={Colors.shadow}
+              style={styles.backbutton(iconSize)}
+            />
+          </TouchableOpacity>
         </View>
         <View style={styles.titleView(pageName)}>
           <Text style={styles.titleColor(fontSize)}>{'Add Equipment'}</Text>
         </View>
-        {pageName === 'workorder' &&
-        <View style={styles.saveView}>
-          {bulkSave === true ? (
-            <View style={styles.preogressINdicator}>
-            <ActivityIndicator
-              size="small"
-              color={Colors.blue7}
-            />
-            </View>
-          ) : (
-            <TouchableOpacity onPress={() => { handleAddEquipmentSave(); }}>
-              <Image source={SaveIcon}
-              />
-            </TouchableOpacity>
-          )}
-        </View>
-        }
+        {pageName === 'workorder' && (
+          <View style={styles.saveView}>
+            {bulkSave === true ? (
+              <View style={styles.preogressINdicator}>
+                <ActivityIndicator size="small" color={Colors.blue7} />
+              </View>
+            ) : (
+              <TouchableOpacity
+                onPress={() => {
+                  handleAddEquipmentSave();
+                }}>
+                <Image source={SaveIcon} />
+              </TouchableOpacity>
+            )}
+          </View>
+        )}
       </View>
       <View style={styles.subTitleView}>
         <Text numberOfLines={1} style={styles.subtitleColor(fontSize)}>
@@ -78,8 +83,7 @@ const styles = StyleSheet.create({
     width: '100%',
     backgroundColor: Colors.blue7,
   },
-  container: {
-  },
+  container: {},
   threeViews: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
@@ -90,7 +94,7 @@ const styles = StyleSheet.create({
     width: pageName === 'workorder' ? '20%' : '5%',
     alignItems: 'flex-start',
   }),
-  
+
   titleView: pageName => ({
     width: pageName === 'workorder' ? '60%' : '95%',
     justifyContent: 'center',
@@ -127,5 +131,5 @@ const styles = StyleSheet.create({
   preogressINdicator: {
     marginRight: 5,
     marginTop: 3,
-  }
+  },
 });

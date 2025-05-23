@@ -55,7 +55,6 @@ export const postTagsAsync = async (inputObj, uuid) => {
 
     const requestUrl = Environment.ninePackUrl + '/tag/addTagUuid';
 
-
     await insertTransactionFun(
       'tags',
       'Add',
@@ -63,7 +62,7 @@ export const postTagsAsync = async (inputObj, uuid) => {
       isConnected,
       uuid, // Client-UUID
       requestUrl,
-      inputObj,
+      JSON.stringify(inputObj),
       isConnected,
     );
 
@@ -88,7 +87,6 @@ export const postTagsAsync = async (inputObj, uuid) => {
         color: inputObj?.color,
       },
     };
-
 
     if (!isConnected) {
       const res = await createandUpdateTagFn(inputObj, uuid);

@@ -1,4 +1,10 @@
-import React, {useCallback, useEffect, useLayoutEffect, useRef, useState} from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import {View, Text, ScrollView} from 'react-native';
 import EquipmentStyles from './EquipmentStyles';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
@@ -20,17 +26,14 @@ import {useFocusEffect} from '@react-navigation/native';
 import TagModal from '../workorderdetails/TagModal';
 import WorkOrderSkeleton from '../../components/organisms/WorkOrderSkeleton';
 import {useFontSize} from '../../components/FontSizeContext';
-import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
-import { useWorkflowContext } from '../workflow/WorkflowContext';
-import { useWebSocket } from '../WebSocket/WebSocketContext';
-import { equipmentDataDuplicateDetails } from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
+import {useWorkflowContext} from '../workflow/WorkflowContext';
+import {useWebSocket} from '../WebSocket/WebSocketContext';
+import {equipmentDataDuplicateDetails} from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
   const {fontSize} = useFontSize();
   const {saveFlagForTabRender} = useTabData();
-      const {
-        getFlagForSocketRender,
-        resetFlagForSocketRender,
-      } = useWebSocket();
+  const {getFlagForSocketRender, resetFlagForSocketRender} = useWebSocket();
   const woId = route?.params?.custId
     ? route?.params.woId
     : route?.params?.wonum;
@@ -44,6 +47,7 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
   const [search, setSearch] = React.useState('');
   const [loading, setLoading] = React.useState(true);
   const [ColorModalVisible, setColorModalVisible] = React.useState(false);
+  const [eqptDataChanged, seteqptDataChanged] = React.useState(false);
   const [ImageModalVisible, setImageModalVisible] = React.useState(false);
   const [WoImage, SetWoImage] = React.useState('');
   const [equipmentId, setEquipmentId] = React.useState('');
@@ -61,8 +65,8 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
   const [DeleteTag, SetDeleteTag] = React.useState({});
   const [uId, setUId] = React.useState(null);
   const scrollRef = useRef(null);
-  const {cusEquipmentPosition,setCustomerEquipmentPosition } = useWorkflowContext();
-
+  const {cusEquipmentPosition, setCustomerEquipmentPosition} =
+    useWorkflowContext();
 
   const searchFilterFunction = text => {
     const lowercaseText = text.toLowerCase();
@@ -72,7 +76,8 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
             item?.equipment_type
               ?.toString()
               .toLowerCase()
-              .includes(lowercaseText) || item?.manufacturer_code?.toLowerCase().includes(lowercaseText) ||
+              .includes(lowercaseText) ||
+            item?.manufacturer_code?.toLowerCase().includes(lowercaseText) ||
             item?.serial_number?.toLowerCase().includes(lowercaseText) ||
             item?.model_number?.toLowerCase().includes(lowercaseText),
         )
@@ -86,20 +91,18 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
     setTagsArr(updateTagArr);
   };
 
-    React.useEffect(() => {
-    const { fetchFlag, workOrderData } = getFlagForSocketRender();
+  React.useEffect(() => {
+    const {fetchFlag, workOrderData} = getFlagForSocketRender();
     if (fetchFlag && workOrderData.length > 0) {
       setSocketUpdate(fetchFlag, workOrderData);
     }
-  }, [ getFlagForSocketRender]);
+  }, [getFlagForSocketRender]);
 
-
-  
-
-  const setSocketUpdate = React.useCallback(async (fetchFlag, workOrderData) => {
+  const setSocketUpdate = React.useCallback(
+    async (fetchFlag, workOrderData) => {
       if (Array.isArray(workOrderData) && workOrderData.length > 0) {
         const [firstEntry] = workOrderData;
-  
+
         if (
           workOrderData[0]?.operation === 'INSERT' &&
           workOrderData[0]?.tableName === 'work_order_equipment'
@@ -109,11 +112,9 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
               ...previous, // Keep all the existing objects
               workOrderData[1]?.objects[0], // Add the new object
             ]);
-
-
           } else {
             const equipmentList = await equipmentDataDuplicateDetails(
-              firstEntry?.objects[0]?.equipment_id?.toString()
+              firstEntry?.objects[0]?.equipment_id?.toString(),
             );
             setWorkOrderList(previous => [
               ...previous, // Keep all the existing objects
@@ -122,12 +123,14 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
           }
         }
       }
-      return () => {resetFlagForSocketRender()};
-  }, [eqptData]);
-  
+      return () => {
+        resetFlagForSocketRender();
+      };
+    },
+    [eqptData],
+  );
 
   const getWorkOrdersDetails = React.useCallback(async () => {
-
     setLoading(true);
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const res = await getWorkorderDetailsasync(woId, user, custId);
@@ -216,51 +219,54 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
     bool === true ? etypeSort('asc') : etypeSort('desc');
   };
   const equipmentUpdate = equipId => {
-    let temp_list = workOrderList?.filter((item)=>item?.equipment_id !== equipId);
+    let temp_list = workOrderList?.filter(
+      item => item?.equipment_id !== equipId,
+    );
     setWorkOrderList(temp_list);
     saveFlagForTabRender(true);
   };
 
+  // useEffect(() => {
+  //   if (cusEquipmentPosition.length === 0) return;
 
-    // useEffect(() => {
-    //   if (cusEquipmentPosition.length === 0) return;
-    
-    //   cusEquipmentPosition.forEach((item, index) => {
-    //     setTimeout(() => {
-    //       if(item?.cust_id === custId){
-    //         scrollRef.current?.scrollTo({ y: item?.EquipmentlastScrollPosition, animated: false });
-    //       }
-    //     }, 100);
-    //   });
-    // }, [loading]);
+  //   cusEquipmentPosition.forEach((item, index) => {
+  //     setTimeout(() => {
+  //       if(item?.cust_id === custId){
+  //         scrollRef.current?.scrollTo({ y: item?.EquipmentlastScrollPosition, animated: false });
+  //       }
+  //     }, 100);
+  //   });
+  // }, [loading]);
 
+  useLayoutEffect(() => {
+    if (!scrollRef.current || cusEquipmentPosition.length === 0) return;
 
-    useLayoutEffect(() => {
-      if (!scrollRef.current || cusEquipmentPosition.length === 0) return;
-    
-      const matchingItem = cusEquipmentPosition.find((item) => item?.cust_id === custId);
-    
-      if (matchingItem && scrollRef.current) {
-        requestAnimationFrame(() => {
-          scrollRef.current?.scrollTo({ y: matchingItem.EquipmentlastScrollPosition, animated: false });
+    const matchingItem = cusEquipmentPosition.find(
+      item => item?.cust_id === custId,
+    );
+
+    if (matchingItem && scrollRef.current) {
+      requestAnimationFrame(() => {
+        scrollRef.current?.scrollTo({
+          y: matchingItem.EquipmentlastScrollPosition,
+          animated: false,
         });
-      }
-    }, [loading, cusEquipmentPosition, custId]);
-    
-
-
-
-    const handleScroll = useCallback((position) => {
-      setCustomerEquipmentPosition((prev) => {
-    
-        // Remove any previous instance of the workOrderID
-        const filteredList = prev.filter((item) => item.cust_id !== custId);
-    
-        // Add the new entry with the updated step_id
-        return [...filteredList, { cust_id: custId, EquipmentlastScrollPosition: position }];
       });
-    }, []); 
+    }
+  }, [loading, cusEquipmentPosition, custId]);
 
+  const handleScroll = useCallback(position => {
+    setCustomerEquipmentPosition(prev => {
+      // Remove any previous instance of the workOrderID
+      const filteredList = prev.filter(item => item.cust_id !== custId);
+
+      // Add the new entry with the updated step_id
+      return [
+        ...filteredList,
+        {cust_id: custId, EquipmentlastScrollPosition: position},
+      ];
+    });
+  }, []);
 
   return (
     <View style={EquipmentStyles.mainView}>
@@ -273,8 +279,8 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
         />
       )}
 
-      {woListforFilter?.length > 0 &&
-        <View style={{ width: '100%' }}>
+      {woListforFilter?.length > 0 && (
+        <View style={{width: '100%'}}>
           <Search
             onChangeText={text => searchFilterFunction(text)}
             placeholder={Strings.SEARCH}
@@ -285,20 +291,20 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
             borderColor={Colors.gray4}
             elevation={5}
             backgroundColor={Colors.white}
-            inputStyle={{ fontFamily: FontsFamily.SOFIAPROMEDIUM }}
+            inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
             borderBottomWidth={4}
             borderBottomColor={Colors.shadowColor}
             isIconVisible={true}
           />
         </View>
-      }
-      {woListforFilter?.length > 0 &&
+      )}
+      {woListforFilter?.length > 0 && (
         <EquipmentFilters
           handleWOnumberfilter={handleSnoFilter} //for filtering ids
           handleWODatefilter={handleModelfilter} //for filtering types
           handleStatusFilter={handleEqTypeFilter} //for filtering modal numbers
         />
-      }
+      )}
       <View style={EquipmentStyles.mainView}>
         {loading ? (
           <WorkOrderSkeleton />
@@ -307,13 +313,13 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
             {dynamicHeader ? (
               <View>
                 {workOrderList?.length > 0 ? (
-                  <ScrollView keyboardShouldPersistTaps="always"
-                  ref={scrollRef}
-                  onMomentumScrollEnd={(event) => {
-                    const scrollY = event.nativeEvent.contentOffset.y;
-                    handleScroll(scrollY);
-                  }}
-                  >
+                  <ScrollView
+                    keyboardShouldPersistTaps="always"
+                    ref={scrollRef}
+                    onMomentumScrollEnd={event => {
+                      const scrollY = event.nativeEvent.contentOffset.y;
+                      handleScroll(scrollY);
+                    }}>
                     {workOrderList.map((item, index) => (
                       <EquipmentCard
                         key={index}
@@ -329,7 +335,10 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
                         route={route}
                         pageName={pageName || route?.params?.pageName}
                         from_screen={route?.params?.from_screen}
-                        interfacenumber={route?.params?.interfacenumber || route?.params?.route?.params?.interfacenumber}
+                        interfacenumber={
+                          route?.params?.interfacenumber ||
+                          route?.params?.route?.params?.interfacenumber
+                        }
                         mBoardProps={{
                           sono: WoData?.WorkOrderDetails?.id,
                           interfacenumber:
@@ -356,7 +365,9 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
                 {WoData &&
                 WoData.WorkOrderDetails &&
                 workOrderList?.length > 0 ? (
-                  <ScrollView style={{marginTop: 5}} keyboardShouldPersistTaps="always">
+                  <ScrollView
+                    style={{marginTop: 5}}
+                    keyboardShouldPersistTaps="always">
                     {workOrderList.map((item, index) => (
                       <EquipmentCard
                         key={index}

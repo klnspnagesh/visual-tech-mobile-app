@@ -72,8 +72,10 @@ const Workorder = ({navigation, route}) => {
 
 
   const backgroundFetchHeadlessTask = async event => {
+    console.log('called me when online');
     if (event.taskId) {
       await uploadTransactions();
+      console.log('called me when online99999999');
       BackgroundFetch.finish(event.taskId);
     }
   };

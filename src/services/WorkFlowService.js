@@ -1,4 +1,10 @@
-import {CONTENT_TYPE, ACCEPT, APIMETHODS, TOKEN} from '../utils/constants';
+import {
+  CONTENT_TYPE,
+  ACCEPT,
+  APIMETHODS,
+  TOKEN,
+  notesTagsTypes,
+} from '../utils/constants';
 import {getUserFromStorageAsync} from '../services/LocalStorage';
 import RNFetchBlob from 'rn-fetch-blob';
 import {
@@ -102,15 +108,18 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
     let UpdatedDBStatus;
     const token = await getUserFromStorageAsync(TOKEN);
     const newObj = {
-        file_type: inpObj.file_type,
-        filename: inpObj.filename,
-        content: inpObj.content,
-       work_order_id: isNaN(Number(inpObj.work_order_id)) ? String(inpObj.work_order_id) : Number(inpObj.work_order_id),
-       reference_id: isNaN(Number(inpObj.reference_id)) ? String(inpObj.reference_id) : Number(inpObj.reference_id),
-        reference_type: inpObj.reference_type,
-        uuid_uuid: inpObj.uuid_uuid,
-      };
-
+      file_type: inpObj.file_type,
+      filename: inpObj.filename,
+      content: inpObj.content,
+      work_order_id: isNaN(Number(inpObj.work_order_id))
+        ? String(inpObj.work_order_id)
+        : Number(inpObj.work_order_id),
+      reference_id: isNaN(Number(inpObj.reference_id))
+        ? String(inpObj.reference_id)
+        : Number(inpObj.reference_id),
+      reference_type: inpObj.reference_type,
+      uuid_uuid: inpObj.uuid_uuid,
+    };
 
     const requestUrl =
       Environment.ninePackUrl + '/attachment/AddAttachmentUUID';
@@ -128,7 +137,6 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
       inpObj?.isConnected,
     );
 
-    
     const transId = await getTransactionIdFun(inpObj?.uuid_uuid);
     await UpdateTransactionIdInUUID(
       transId[0]?.transaction_id,
@@ -162,6 +170,10 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
 
       const resJson = await response.json();
 
+      // if (inpObj.reference_type === notesTagsTypes.work_order) {
+      //   EventRegister.emit('EventListener for Library add', inpObj);
+      //   return;
+      // }
       res = resJson;
     } catch (fetchError) {
       console.error(
@@ -217,8 +229,8 @@ const selectUUID = async () => {
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM Transactions',
-          // 'SELECT * FROM work_order',
-          // 'SELECT * FROM attachment',
+        // 'SELECT * FROM work_order',
+        // 'SELECT * FROM attachment',
         [],
         (_, {rows}) => {
           const data = rows.raw();
@@ -254,7 +266,7 @@ export const UpdateWorkorderstep = async inpObj => {
       false,
       inpObj?.uuid_id, // Client-UUID
       requestUrl,
-      UpdatedObject,
+      JSON.stringify(UpdatedObject),
       0,
     );
 
@@ -1380,10 +1392,8 @@ export const workflowUpDateStep = async (
     const updateStepobj = {
       woWorkflowid: woWorkflowid,
       wostepId: wostepId,
-      Type: type ? String(type) : "0",
+      Type: type ? String(type) : '0',
     };
-    
-
 
     await insertTransactionFun(
       'step complete',
@@ -1392,7 +1402,7 @@ export const workflowUpDateStep = async (
       false,
       uuid, // Client-UUID
       requestUrl,
-      updateStepobj,
+      JSON.stringify(updateStepobj),
       0,
     );
 

@@ -49,7 +49,7 @@ export const APIMETHODS = {
 };
 
 export const action = {
-  POST:'post',
+  POST: 'post',
 };
 
 export const KeyBoardTypes = {
@@ -403,12 +403,13 @@ export const equipementUI_keys = {
 export const createworkorderUI_keys = {
   Customer_Name: 'Customer Name:',
   Address: 'Address:',
+  Country: 'Country:',
   Date: 'Date:',
   Scheduled_Date: 'Scheduled Date:',
   Time: 'Time:',
-  WorkOrder_Type: 'Work Order Type:',
-  WorkOrder_Status: 'Status:',
-  WorkOrder_CallTypes: 'Call Type:',
+  WorkOrder_Type: 'Work Order Type',
+  WorkOrder_Status: 'Status',
+  WorkOrder_CallTypes: 'Call Type',
   Work_Order_Contact: 'Work Order Contact:',
   Description: 'Description:',
   Name: 'Work Order Name:',
@@ -604,9 +605,9 @@ export const referenceType = {
   WORK_ORDER: 20,
   EQUIPMENT: 30,
   WORK_FLOW: 40,
-  TAG:60,
-  NOTE:70,
-  device_id:0,  //kept for testing purpose
+  TAG: 60,
+  NOTE: 70,
+  device_id: 0, //kept for testing purpose
 };
 
 export const notesTagsTypes = {
@@ -747,7 +748,7 @@ export const transactionType = {
   TYPE_ADD_WORK_FLOW: 'Add work_order_workflow',
   TYPE_EDIT_WORK_FLOW: 'Edit work_order_workflow',
   TYPE_ADD_WORK_FLOW_STEPS: 'Add work_order_workflow_steps',
-  TYPE_EDIT_WORK_FLOW_STEPS:'Edit work_order_workflow_steps',
+  TYPE_EDIT_WORK_FLOW_STEPS: 'Edit work_order_workflow_steps',
   TYPE_ADD_ATTACHMENT: 'Add attachment',
   TYPE_EDIT_ATTACHMENT: 'Edit attachment',
   TYPE_ADD_STEP_COMPLETE: 'Add step complete',
@@ -758,10 +759,10 @@ export const transactionType = {
   TYPE_ADD_MEMORY_BOARD_NOTE: 'Add Memory Board Note',
   TYPE_EDIT_MEMORY_BOARD_NOTE: 'Edit Memory Board Note',
   TYPE_DELETE_MEMORY_BOARD_NOTE: 'Memory Board Note Delete',
-  TRANSACTION_UNKNOWN:'Unknown Action',
-  TYPE_ADD:'Add',
-  TYPE_EDIT:'Edit',
-  TYPE_DELETE:'Delete',
+  TRANSACTION_UNKNOWN: 'Unknown Action',
+  TYPE_ADD: 'Add',
+  TYPE_EDIT: 'Edit',
+  TYPE_DELETE: 'Delete',
 };
 
 export const transactionTypePriority = {
@@ -799,11 +800,9 @@ export const tableName = {
   attachment: 'attachment',
   step_complete: 'step complete',
   memory_board_note: 'Memory Board Note',
-  note_delete:'Notes Delete',
-  workorder_workflow_Delete:'workorder_workflow Delete',
+  note_delete: 'Notes Delete',
+  workorder_workflow_Delete: 'workorder_workflow Delete',
 };
-
-
 
 export const inputErrors = {
   phoneNumberInput: 'Please enter a valid phone number',

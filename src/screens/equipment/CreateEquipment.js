@@ -39,6 +39,7 @@ const CreateEquipment = ({route, navigation}) => {
   const [clientID, setClientID] = useState('');
   const [cameraVisible, setCameraVisible] = React.useState(false);
   const [internetConnection, setinternetConnection] = React.useState(true);
+  const [bgColorHandle, setBgColorHandle] = useState(null);
   const uuid = Uuid();
   const isConnected = useIsConnected();
   const {setworkflows, setWorkOrderList} = useTabData();
@@ -182,23 +183,26 @@ const CreateEquipment = ({route, navigation}) => {
           Strings.EQUIPMENTIMAGE,
         );
         if (EquipmentImage !== undefined) {
+          const uuidNo = await generateUuidGlobal();
           const localfileattachmentsoriginal =
             await storeLocalDeviceAttachments(
-              'original_' + item.equipment_id + item.equipment_type + '.jpg',
+              'original_' +
+                item.equipment_id +
+                item.equipment_type +
+                uuidNo +
+                '.jpg',
               EquipmentImage,
             );
 
           const localfileattachmentscompressed =
             await storeLocalDeviceAttachments(
-              item.equipment_id + item.equipment_type + '.jpg',
+              item.equipment_id + item.equipment_type + uuidNo + '.jpg',
               EquipmentImage,
             );
 
-          const uuidNo = await generateUuidGlobal();
-
           const EqImageInpObj = {
             file_type: 'image/jpg',
-            filename: item.equipment_id + item.equipment_type + '.jpg',
+            filename: item.equipment_id + item.equipment_type + uuidNo + '.jpg',
             content: EquipmentImage,
             work_order_id: sono,
             reference_id: item?.equipment_id,
@@ -206,9 +210,11 @@ const CreateEquipment = ({route, navigation}) => {
             uuid_uuid: uuidNo,
             id: uuidNo,
             thumbnail: `data:'image/jpg';base64,${EquipmentImage}`,
-            'thumbnail-name': item.equipment_id + item.equipment_type + '.jpg',
+            'thumbnail-name':
+              item.equipment_id + item.equipment_type + uuidNo + '.jpg',
             // thumbnail_original: `data:'image/jpg';base64,${EquipmentImage}`,
-            attachment_name: item.equipment_id + item.equipment_type + '.jpg',
+            attachment_name:
+              item.equipment_id + item.equipment_type + uuidNo + '.jpg',
             file_path: localfileattachmentscompressed,
             original_file_path: localfileattachmentsoriginal,
             isConnected: internetConnection,
@@ -287,8 +293,16 @@ const CreateEquipment = ({route, navigation}) => {
     const equipType = getEquipType(route?.params?.equipObj?.equipment_type);
     equipmentTypeName = equipType?.equipment_type_name || '';
   }
+
+  const bgColorDropdownHandler = isTrue => {
+    setBgColorHandle(isTrue);
+  };
   return (
-    <View style={EquipmentInfoStyles.topMainView}>
+    <View
+      style={[
+        EquipmentInfoStyles.topMainView,
+        {backgroundColor: bgColorHandle ? 'rgba(0,0,0,.2)' : '#fff'},
+      ]}>
       <CreateEQHeader
         title={equipmentTypeName}
         route={route?.params}
@@ -298,6 +312,7 @@ const CreateEquipment = ({route, navigation}) => {
         type={route?.params?.type}
         handleScanDataFun={handleScanDataFun}
         spinnerSave={spinnerSave}
+        isDropodownOpen={bgColorHandle}
       />
       <EquipementUI
         data={
@@ -315,6 +330,7 @@ const CreateEquipment = ({route, navigation}) => {
         openCamera={cameraVisible}
         handleclose={handleclose}
         createEquipFun={createEquipFun}
+        handleBgColorForDropDown={bgColorDropdownHandler}
       />
       <EquipmentCannotBeSavedModal
         isVisible={isVisible}

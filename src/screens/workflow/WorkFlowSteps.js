@@ -168,7 +168,6 @@ const WorkFlowSteps = ({
   const [selectedStartTime, setSelectedStartTime] = React.useState(new Date());
   const [selectedEndTime, setSelectedEndTime] = React.useState(new Date());
 
-
   // const [localDateAndTime, setLocalDateAndTime] = React.useState(
   //   (item?.numeric_type === 'Date/Time' || item?.numeric_type === 'Date') &&
   //     item?.numeric_unit !== 'Day of the week selection' &&
@@ -1179,7 +1178,6 @@ const WorkFlowSteps = ({
         it: it,
         autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
         isConnected: isConnected,
-
       })
     ) {
       try {
@@ -1473,12 +1471,10 @@ const WorkFlowSteps = ({
 
       setSoftRelaodCheck(prev => !prev);
 
-        const trimmedContent = inputitem?.content_note?.trim() ?? '';
-        const result = areAllCompeted(it); // Optionally throttle this call
+      const trimmedContent = inputitem?.content_note?.trim() ?? '';
+      const result = areAllCompeted(it); // Optionally throttle this call
     } catch (error) {}
   };
-
-
 
   const handleRadioButtonPress = async (choiceId, uuidNo) => {
     const isAlreadySelected = selectedYesNoChoiceId === choiceId;
@@ -1548,46 +1544,50 @@ const WorkFlowSteps = ({
     // forwardworkflowfun(it);
   };
 
-  const deleteAttachment = useCallback((attachId) => {
-    const currentIndex = workOrderAttachments.findIndex(item =>
-      item?.attachment_id?.toString() === attachId.toString() ||
-      item?.id?.toString() === attachId.toString()
-    );
-  
-    const afterDeleteNote = workOrderAttachments.filter(item =>
-      item?.attachment_id
-        ? item.attachment_id.toString() !== attachId.toString()
-        : item?.id?.toString() !== attachId.toString(),
-    );
-  
-    const updatedNotes =
-     item?.attachment_list.filter(item =>
-      item?.attachment_id
-        ? item.attachment_id.toString() !== attachId.toString()
-        : item?.id?.toString() !== attachId.toString(),
-    ) || [];
-  
-    item.attachment_list = [...updatedNotes];
-  
-    if (item?.image_required === 1 && item.attachment_list?.length === 0) {
-      updateStepComplete(item?.workorder_step_id, true);
-      item.step_complete = 0;
-    }
-    if (item?.attachment_list?.length === 0) {
-      setShowWoListModal(false);
-      setActiveAttachment(null); 
-    } else {
-      const nextIndex = currentIndex >= afterDeleteNote.length
-        ? currentIndex - 1
-        : currentIndex;
-  
-      setActiveAttachment(nextIndex); 
-    }
-    const result = areAllCompeted(it);
-    setWorkOrderAttachments([...afterDeleteNote]);
-    // forwardworkflowfun(it);
-  }, [workOrderAttachments]);
-  
+  const deleteAttachment = useCallback(
+    attachId => {
+      const currentIndex = workOrderAttachments.findIndex(
+        item =>
+          item?.attachment_id?.toString() === attachId.toString() ||
+          item?.id?.toString() === attachId.toString(),
+      );
+
+      const afterDeleteNote = workOrderAttachments.filter(item =>
+        item?.attachment_id
+          ? item.attachment_id.toString() !== attachId.toString()
+          : item?.id?.toString() !== attachId.toString(),
+      );
+
+      const updatedNotes =
+        item?.attachment_list.filter(item =>
+          item?.attachment_id
+            ? item.attachment_id.toString() !== attachId.toString()
+            : item?.id?.toString() !== attachId.toString(),
+        ) || [];
+
+      item.attachment_list = [...updatedNotes];
+
+      if (item?.image_required === 1 && item.attachment_list?.length === 0) {
+        updateStepComplete(item?.workorder_step_id, true);
+        item.step_complete = 0;
+      }
+      if (item?.attachment_list?.length === 0) {
+        setShowWoListModal(false);
+        setActiveAttachment(null);
+      } else {
+        const nextIndex =
+          currentIndex >= afterDeleteNote.length
+            ? currentIndex - 1
+            : currentIndex;
+
+        setActiveAttachment(nextIndex);
+      }
+      const result = areAllCompeted(it);
+      setWorkOrderAttachments([...afterDeleteNote]);
+      // forwardworkflowfun(it);
+    },
+    [workOrderAttachments],
+  );
 
   const showWoListFun = flag => {
     flag ? setShowWoListModal(true) : setShowWoListModal(false);
@@ -2986,7 +2986,7 @@ const WorkFlowSteps = ({
 
   return (
     <View
-     key={item.workorder_step_id}
+      key={item.workorder_step_id}
       pointerEvents={jobStatus === 'Completed' ? 'none' : 'auto'}>
       <View key={item.workorder_step_id}>
         {ContentTypes.CONTENT_TYPE === item.type ? (
@@ -3773,7 +3773,7 @@ const WorkFlowSteps = ({
                           </TouchableOpacity>
                         </View>
                       </View>
-                          {/* Second Line */}
+                      {/* Second Line */}
 
                       {/* Third Line */}
                     </View>
@@ -5733,7 +5733,7 @@ const WorkFlowSteps = ({
               {item.step_choice.map((obj, i) => (
                 <TouchableOpacity
                   key={i}
-                  onPress={async() => {
+                  onPress={async () => {
                     const uuidNo = await generateUuidGlobal();
                     handleRadioButtonPress(obj?.choice_id, uuidNo);
                   }}>
@@ -6690,7 +6690,7 @@ const WorkFlowSteps = ({
               ) : (
                 ''
               )}
-            
+
               <ScrollView>
                 {renderWorkFlowAttachments()}
                 {imageViewExpanded && workOrderAttachments.length > 1 && (
@@ -6999,6 +6999,7 @@ const WorkFlowSteps = ({
       <DateTimePickerModal
         isVisible={isDatePickerVisible}
         mode="date"
+        minimumDate={new Date()}
         onConfirm={handleConfirm}
         onCancel={hideDatePicker}
       />
@@ -7080,6 +7081,7 @@ const WorkFlowSteps = ({
           // removeLocalDateAndTimeKey('selectedStartTime');
           setStartTimeModalIsVisible(false);
         }}
+        onReset={() => selectedStartTimeFun(new Date())}
       />
       <DateTimePickerModal
         isVisible={endTimeModalIsVisible}
@@ -7103,6 +7105,7 @@ const WorkFlowSteps = ({
       <DateTimePickerModal
         isVisible={startDateModalIsVisible}
         mode={'date'}
+        minimumDate={new Date()}
         date={(() => {
           try {
             if (item.content_note && item.content_note !== null) {
@@ -7126,11 +7129,13 @@ const WorkFlowSteps = ({
           // removeLocalDateAndTimeKey('selectedStartDate');
           setStartDateModalIsVisible(false);
         }}
+        onReset={() => selectedStartDateFun(new Date())}
       />
 
       <DateTimePickerModal
         isVisible={endDateModalIsVisible}
         mode={'date'}
+        minimumDate={new Date()}
         date={(() => {
           try {
             if (item.content_note && item.content_note !== null) {
@@ -7153,6 +7158,7 @@ const WorkFlowSteps = ({
           // removeLocalDateAndTimeKey('selectedEndDate');
           setEndDateModalIsVisible(false);
         }}
+        onReset={() => selectedEndDateFun(new Date())}
       />
 
       <DateTimePickerModal

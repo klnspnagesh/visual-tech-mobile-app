@@ -27,7 +27,6 @@ import NetInfo from '@react-native-community/netinfo';
 const processedTransactionIds = new Set();
 
 export const uploadTransactions = async transactionProcessFunctionComplete => {
-
   const token = await getUserFromStorageAsync(TOKEN);
   try {
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
@@ -69,7 +68,7 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
 
     if (transactions[0].table_name === tableName?.Notes) {
       let jsonData = await JSON.parse(transactions[0].transaction_data);
-      if(typeof jsonData === 'string'){
+      if (typeof jsonData === 'string') {
         jsonData = JSON.parse(jsonData);
       }
       bodyData = {
@@ -88,7 +87,7 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
             : transactionType?.TYPE_EDIT_NOTES);
     } else if (transactions[0].table_name === tableName?.work_order) {
       let jsonData = await JSON.parse(transactions[0].transaction_data);
-      if(typeof jsonData === 'string'){
+      if (typeof jsonData === 'string') {
         jsonData = JSON.parse(jsonData);
       }
       bodyData = {
@@ -106,25 +105,25 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
             : transactionType?.TYPE_EDIT_WORK_ORDER);
     } else if (transactions[0].table_name === tableName?.equipment) {
       let jsonData = await JSON.parse(transactions[0].transaction_data);
-      if(typeof jsonData === 'string'){
+      if (typeof jsonData === 'string') {
         jsonData = JSON.parse(jsonData);
       }
       bodyData = {
         device_local_db_id: transactions[0].transaction_id, // client side transaction id
-        device_id:referenceType?.device_id,
+        device_id: referenceType?.device_id,
         action: action.POST,
         uuid: transactions[0].client_id,
         reference_type: referenceType.EQUIPMENT,
         data: jsonData.data,
       };
-      (clientUuid = await transactions[0].client_id);
-        (transType =
-          transactions[0].transaction_type === transactionType?.TYPE_ADD
-            ? transactionType?.TYPE_ADD_EQUIPMENT
-            : transactionType?.TYPE_EDIT_EQUIPMENT);
+      clientUuid = await transactions[0].client_id;
+      transType =
+        transactions[0].transaction_type === transactionType?.TYPE_ADD
+          ? transactionType?.TYPE_ADD_EQUIPMENT
+          : transactionType?.TYPE_EDIT_EQUIPMENT;
     } else if (transactions[0].table_name === tableName?.tags) {
       let jsonData = await JSON.parse(transactions[0].transaction_data);
-      if(typeof jsonData === 'string'){
+      if (typeof jsonData === 'string') {
         jsonData = JSON.parse(jsonData);
       }
       // bodyData = {
@@ -135,7 +134,6 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
       //   reference_type:referenceType.TAG,
       //   data: jsonData,
       // };
-
 
       bodyData = {
         device_local_db_id: transactions[0].transaction_id,
@@ -159,19 +157,21 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
             : transactionType?.TYPE_EDIT_TAGS);
     } else if (transactions[0].table_name === tableName?.work_order_workflow) {
       let jsonData = await JSON.parse(transactions[0].transaction_data);
-      if(typeof jsonData === 'string'){
+      if (typeof jsonData === 'string') {
         jsonData = JSON.parse(jsonData);
       }
-        bodyData = jsonData;
+      bodyData = jsonData;
 
       clientUuid = await transactions[0].client_id;
       transType =
         transactions[0].transaction_type === transactionType?.TYPE_ADD
           ? transactionType?.TYPE_ADD_WORK_FLOW
           : transactionType?.TYPE_EDIT_WORK_FLOW;
-    } else if (transactions[0].table_name === tableName?.work_order_workflow_steps) {
+    } else if (
+      transactions[0].table_name === tableName?.work_order_workflow_steps
+    ) {
       let jsonData = await JSON.parse(transactions[0].transaction_data);
-      if(typeof jsonData === 'string'){
+      if (typeof jsonData === 'string') {
         jsonData = JSON.parse(jsonData);
       }
       bodyData = jsonData;
@@ -182,7 +182,7 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
             : transactionType?.TYPE_EDIT_WORK_FLOW_STEPS);
     } else if (transactions[0].table_name === tableName?.attachment) {
       let jsonData = await JSON.parse(transactions[0].transaction_data);
-      if(typeof jsonData === 'string'){
+      if (typeof jsonData === 'string') {
         jsonData = JSON.parse(jsonData);
       }
       bodyData = jsonData;
@@ -191,9 +191,10 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
           transactions[0].transaction_type === transactionType?.TYPE_ADD
             ? transactionType?.TYPE_ADD_ATTACHMENT
             : transactionType?.TYPE_EDIT_ATTACHMENT);
-    } else if (transactions[0].table_name === tableName?.step_complete) { 
+    } else if (transactions[0].table_name === tableName?.step_complete) {
       let jsonData = await JSON.parse(transactions[0].transaction_data);
-      if(typeof jsonData === 'string'){ssssss
+      if (typeof jsonData === 'string') {
+        ssssss;
         jsonData = JSON.parse(jsonData);
       }
       bodyData = jsonData;
@@ -204,7 +205,7 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
           : transactionType?.TYPE_Edit_STEP_COMPLETE;
     } else if (transactions[0].table_name === tableName?.memory_board_note) {
       let jsonData = await JSON.parse(transactions[0].transaction_data);
-      if(typeof jsonData === 'string'){
+      if (typeof jsonData === 'string') {
         jsonData = JSON.parse(jsonData);
       }
       bodyData = jsonData;
@@ -219,19 +220,26 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
         transactions[0].transaction_type === transactionType?.TYPE_DELETE
           ? transactionType?.TYPE_DELETE_NOTES
           : transactionType?.TRANSACTION_UNKNOWN;
-    } else if (transactions[0].table_name === transactionType?.TYPE_DELETE_TAG) {
+    } else if (
+      transactions[0].table_name === transactionType?.TYPE_DELETE_TAG
+    ) {
       clientUuid = await transactions[0].client_id;
       transType =
         transactions[0].transaction_type === transactionType?.TYPE_DELETE
           ? transactionType?.TYPE_DELETE_TAG
           : transactionType?.TRANSACTION_UNKNOWN;
-    } else if (transactions[0].table_name === tableName?.workorder_workflow_Delete) {
+    } else if (
+      transactions[0].table_name === tableName?.workorder_workflow_Delete
+    ) {
       clientUuid = await transactions[0].client_id;
       transType =
         transactions[0].transaction_type === transactionType?.TYPE_DELETE
           ? transactionType?.TYPE_DELETE_WORKFLOW
           : transactionType?.TRANSACTION_UNKNOWN;
-    } else if (transactions[0].table_name === transactionType?.TYPE_DELETE_MEMORY_BOARD_NOTE) {
+    } else if (
+      transactions[0].table_name ===
+      transactionType?.TYPE_DELETE_MEMORY_BOARD_NOTE
+    ) {
       clientUuid = await transactions[0].client_id;
       transType =
         transactions[0].transaction_type === transactionType?.TYPE_DELETE
@@ -260,14 +268,13 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
       fetchOptions.body = JSON.stringify(bodyData);
     }
 
-
     let response;
     try {
       response = await fetch(transactions[0].request_uri, fetchOptions);
+      console.log(response, 'check99999999999999ttttt');
     } catch (error) {
       GconsoleLog('Fetch request failed:', error);
     }
-
 
     if (transactions[0].table_name === tableName?.attachment) {
       // Check if the attachment ID exists in the local DB
@@ -351,8 +358,7 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
           await DeleteTransactionTransactionUploader(transactions[0].client_id);
           return;
         }
-      } catch (error) {
-      }
+      } catch (error) {}
     }
 
     if (!response.ok) {
@@ -362,6 +368,7 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
     }
 
     const result = await response.json();
+    console.log(response, 'apiresult999t');
 
     // Mark transaction as processed
     processedTransactionIds.add(transactions[0].transaction_id);

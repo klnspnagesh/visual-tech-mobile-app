@@ -47,7 +47,7 @@ import {
 import CreateContactModal from '../../workorder/workorder/createWo/CreateContactModal';
 import BrowseDropdown from '../../../utils/BrowseDropdown';
 import {HandleModeChange} from '../../../utils/OrientationChange';
-import {convertToBase64} from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
+import {convertToBase64, getImageUri} from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import Strings from '../../../utils/Strings';
 
@@ -356,6 +356,18 @@ const CustomerEditScreen = ({route, navigation}) => {
     setEditData(data);
   };
 
+  const addressValueHandler = (address, country) => {
+    if (address && country) {
+      return `${address}, ${country}`;
+    } else if (address) {
+      return address;
+    } else if (country) {
+      return country;
+    } else {
+      return '';
+    }
+  };
+
   return (
     <SafeAreaView style={{flex: 1, backgroundColor: 'white'}}>
       <View style={CreateWoUiStyles.custEditmainView}>
@@ -547,6 +559,7 @@ const CustomerEditScreen = ({route, navigation}) => {
                       </Text>
                     </Text>
                   </View>
+
                   <View
                     style={styles.custnameInputView(validationErrors.address)}>
                     <View style={EquipmentUiStyles.textinputIcon}>
@@ -554,7 +567,10 @@ const CustomerEditScreen = ({route, navigation}) => {
                         style={[EquipmentUiStyles.eqptIdView(fontSize)]}
                         placeholder={'Please enter address'}
                         placeholderTextColor={Colors.black}
-                        value={customerData?.address}
+                        value={addressValueHandler(
+                          customerData?.address,
+                          customerData?.country,
+                        )}
                         onChangeText={text => {
                           validationErrors.address = false;
                           setCustomerData({...customerData, address: text});
@@ -600,25 +616,14 @@ const CustomerEditScreen = ({route, navigation}) => {
                                 handleEditDetails(data);
                               }}>
                               {data?.picture ? (
-                                data?.picture.includes('base64') ? (
-                                  <Image
-                                    source={{
-                                      uri: data?.picture,
-                                    }}
-                                    style={WoDetailsStyles.contactUserPic(
-                                      iconSize,
-                                    )}
-                                  />
-                                ) : (
-                                  <Image
-                                    source={{
-                                      uri: convertToBase64(data?.picture),
-                                    }}
-                                    style={WoDetailsStyles.contactUserPic(
-                                      iconSize,
-                                    )}
-                                  />
-                                )
+                                <Image
+                                  source={{
+                                    uri: getImageUri(data?.picture ),
+                                  }}
+                                  style={WoDetailsStyles.contactUserPic(
+                                    iconSize,
+                                  )}
+                                />
                               ) : (
                                 <Image
                                   source={require('../../../assets/Images/ChatUser.png')}

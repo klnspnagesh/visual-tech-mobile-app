@@ -1,4 +1,4 @@
-import { transactionTypePriority } from '../../utils/constants';
+import {transactionTypePriority} from '../../utils/constants';
 import db from '../SqliteMainDb';
 
 export const getTransactionIdFun = clientId => {
@@ -7,7 +7,7 @@ export const getTransactionIdFun = clientId => {
       tx.executeSql(
         'SELECT transaction_id FROM Transactions WHERE client_id = ?',
         [clientId],
-        (_, { rows }) => {
+        (_, {rows}) => {
           const data = rows.raw();
           resolve(data);
         },
@@ -32,10 +32,14 @@ export const insertTransactionFun = async (
 ) => {
   const priorityValc = typeData => {
     switch (typeData) {
-      case 'Add': return transactionTypePriority.Add;
-      case 'Edit': return transactionTypePriority.Edit;
-      case 'Delete': return transactionTypePriority.Delete;
-      default: return null;
+      case 'Add':
+        return transactionTypePriority.Add;
+      case 'Edit':
+        return transactionTypePriority.Edit;
+      case 'Delete':
+        return transactionTypePriority.Delete;
+      default:
+        return null;
     }
   };
 
@@ -50,7 +54,7 @@ export const insertTransactionFun = async (
           serversync,
           clientId,
           requestUri,
-          JSON.stringify(transaction_data), // stringified once
+          transaction_data, //json.stringify stringified once
           priorityValc(type),
           exchangeId,
         ],
@@ -79,7 +83,7 @@ export const insertTransactionFun = async (
                       parsed = JSON.parse(parsed);
                     }
                     row.transaction_data = parsed;
-                  } catch (_) { }
+                  } catch (_) {}
                   resolve(row); // ✅ return the full row
                 } else {
                   reject(new Error('Inserted row not found'));
@@ -87,18 +91,17 @@ export const insertTransactionFun = async (
               },
               error => {
                 reject(error);
-              }
+              },
             );
           });
         },
         error => {
           reject(error);
-        }
+        },
       );
     });
   });
 };
-
 
 // Update Columns sponsor_id,uuid_uuid, created_date, modified_date, created_by, modified_by,  reference_id, reference_type,interface_number,interface_sub_number,transaction_id
 // Based Server UUID Data received
@@ -129,7 +132,6 @@ export const UpdateTransactionFun = (
   });
 };
 
-
 export const UpdateReqBodyInTransaction = (transaction_id, transData) => {
   return new Promise((resolve, reject) => {
     db.transaction(
@@ -153,4 +155,4 @@ export const UpdateReqBodyInTransaction = (transaction_id, transData) => {
       },
     );
   });
-}
+};
