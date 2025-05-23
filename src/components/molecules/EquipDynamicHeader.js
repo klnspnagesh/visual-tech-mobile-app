@@ -495,22 +495,16 @@ const EquipDynamicHeader = ({
                 </Text>
               </View>
               <View style={{marginTop: 1}}>
-                {console.log(
-                  route?.params?.equipObj?.unit_reference,
-                  'adfwipwoeiweopi',
+                {route?.params?.equipObj?.unit_reference != null && (
+                  <Text
+                    numberOfLines={1}
+                    style={{
+                      fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+                      fontWeight: 'bold',
+                    }}>
+                    ({String(route?.params?.equipObj?.unit_reference)})
+                  </Text>
                 )}
-                {/* <View>
-                  {route?.params?.equipObj?.unit_reference && (
-                    <Text
-                      numberOfLines={1}
-                      style={{
-                        fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-                        fontWeight: 'bold',
-                      }}>
-                      {route?.params?.equipObj?.unit_reference}
-                    </Text>
-                  )}
-                </View> */}
               </View>
             </View>
           </View>

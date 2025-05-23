@@ -16,6 +16,8 @@
 		295D925A2DBC41E58B93F8A7 /* SofiaProMedium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = DC61DCE67FF34D4ABF4461F4 /* SofiaProMedium.ttf */; };
 		396835D48020F9FC2B561710 /* Pods_VTMAPP.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A390BC27E3097AC8D107E98D /* Pods_VTMAPP.framework */; };
 		411C81082D6C8AF9009C0D34 /* VIsion-Camera.swift in Sources */ = {isa = PBXBuildFile; fileRef = 411C81072D6C8AF9009C0D34 /* VIsion-Camera.swift */; };
+		41B47A0C2DE088660006ECC6 /* Roboto.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 41B47A0A2DE088660006ECC6 /* Roboto.ttf */; };
+		41B47A0D2DE088660006ECC6 /* RobotoBlack.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 41B47A0B2DE088660006ECC6 /* RobotoBlack.ttf */; };
 		4CC911C0E17648EFB05F0D87 /* SofiaProBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 75E911AD5E1A438986D95946 /* SofiaProBold.ttf */; };
 		6B7ADAD116C04EE0967219F0 /* RobotoBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 8FA137D5A97D4B7C9578FE78 /* RobotoBold.ttf */; };
 		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
@@ -50,6 +52,8 @@
 		13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = PrivacyInfo.xcprivacy; path = VTMAPP/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		411C81062D6C8AF8009C0D34 /* VTMAPP-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "VTMAPP-Bridging-Header.h"; sourceTree = "<group>"; };
 		411C81072D6C8AF9009C0D34 /* VIsion-Camera.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "VIsion-Camera.swift"; sourceTree = "<group>"; };
+		41B47A0A2DE088660006ECC6 /* Roboto.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = Roboto.ttf; path = ../src/assets/fonts/Roboto.ttf; sourceTree = "<group>"; };
+		41B47A0B2DE088660006ECC6 /* RobotoBlack.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = RobotoBlack.ttf; path = ../src/assets/fonts/RobotoBlack.ttf; sourceTree = "<group>"; };
 		5723D4D66D0F9F3C96A51EC6 /* Pods-VTMAPP.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-VTMAPP.release.xcconfig"; path = "Target Support Files/Pods-VTMAPP/Pods-VTMAPP.release.xcconfig"; sourceTree = "<group>"; };
 		75E911AD5E1A438986D95946 /* SofiaProBold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = SofiaProBold.ttf; path = ../src/assets/fonts/SofiaProBold.ttf; sourceTree = "<group>"; };
 		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = VTMAPP/LaunchScreen.storyboard; sourceTree = "<group>"; };
@@ -143,6 +147,8 @@
 		83CBB9F61A601CBA00E9B192 = {
 			isa = PBXGroup;
 			children = (
+				41B47A0A2DE088660006ECC6 /* Roboto.ttf */,
+				41B47A0B2DE088660006ECC6 /* RobotoBlack.ttf */,
 				411C81072D6C8AF9009C0D34 /* VIsion-Camera.swift */,
 				13B07FAE1A68108700A75B9A /* VTMAPP */,
 				832341AE1AAA6A7D00B99B32 /* Libraries */,
@@ -290,6 +296,8 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				41B47A0C2DE088660006ECC6 /* Roboto.ttf in Resources */,
+				41B47A0D2DE088660006ECC6 /* RobotoBlack.ttf in Resources */,
 				81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */,
 				13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */,
 				4CC911C0E17648EFB05F0D87 /* SofiaProBold.ttf in Resources */,
@@ -677,10 +685,7 @@
 					"-DFOLLY_MOBILE=1",
 					"-DFOLLY_USE_LIBCPP=1",
 				);
-				OTHER_LDFLAGS = (
-					"$(inherited)",
-					" ",
-				);
+				OTHER_LDFLAGS = "$(inherited)  ";
 				REACT_NATIVE_PATH = "${PODS_ROOT}/../../node_modules/react-native";
 				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) DEBUG";
@@ -766,10 +771,7 @@
 					"-DFOLLY_CFG_NO_COROUTINES=1",
 					"-DFOLLY_HAVE_CLOCK_GETTIME=1",
 				);
-				OTHER_LDFLAGS = (
-					"$(inherited)",
-					" ",
-				);
+				OTHER_LDFLAGS = "$(inherited)  ";
 				REACT_NATIVE_PATH = "${PODS_ROOT}/../../node_modules/react-native";
 				SDKROOT = iphoneos;
 				USE_HERMES = true;

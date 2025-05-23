@@ -993,6 +993,7 @@ Return the extracted data as a JSON object with this exact structure:
             setEquipLoc(value);
           }
         });
+        console.log(_uri, 'URIalkjflkdsjflk');
         const uuidNo = await generateUuidGlobal();
 
         const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
@@ -1044,7 +1045,7 @@ Return the extracted data as a JSON object with this exact structure:
         await saveUserInLocalStorageAsync(base64Image, Strings.EQUIPMENTIMAGE);
         setGalleryAttachments(prevAttachs => [...prevAttachs, EqImageInpObj]);
 
-        await RNFS.unlink(scannedImages[0]);
+        await RNFS.unlink(_uri);
         setLoading(false);
       } catch (error) {
         console.log(error, 'asdkfjsdklfj');

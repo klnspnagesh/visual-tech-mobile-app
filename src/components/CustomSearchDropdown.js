@@ -150,7 +150,7 @@ const CustomSearchDropdown = forwardRef(
               setActiveDropdownId(null);
               onDropDownActive(null);
             }}
-            pointerEvents="none"
+            pointerEvents="box-none"
             showSoftInputOnFocus={allowKeyboard}
             editable={allowKeyboard}
           />
