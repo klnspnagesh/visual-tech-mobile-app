@@ -184,7 +184,7 @@ const styles = StyleSheet.create({
   inputSearchStyle: (fontSize, handleDropdown, isLabelRequired) => ({
     height: 36,
     width: isLabelRequired ? '95%' : '92%',
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontSize: increaseFontSize(FontsValues.FONTSIZE13, fontSize),
     color: Colors.black,
     backgroundColor: handleDropdown ? '#fff' : undefined,
   }),
