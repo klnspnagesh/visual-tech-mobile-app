@@ -44,7 +44,7 @@ const EquipmentTables = ({context}) => {
                 <View style={WoDetailsStyles.contactView}>
                   <View style={styles.collpaseHedView}>
                     <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
-                     {item?.manufacturer_code}
+                     {item?.manufacturer_code}{' # '}{item?.equipment_id}
                     </Text>
                     <Icon
                       name={
@@ -61,52 +61,34 @@ const EquipmentTables = ({context}) => {
               </View>
             </TouchableOpacity>
           </CollapseHeader>
-          <CollapseBody>
-            <View style={styles.detailsContainer}>
-              <View style={styles.decBody}>
-                <Text style={styles.subHeddingText(fontSize)}>
-                  {TransactionTable_Values.Id}
-                </Text>
-                <Text style={styles.decText(fontSize)}>{item?.equipment_id}</Text>
-              </View>
-              <View style={styles.decBody}>
-                <Text style={styles.subHeddingText(fontSize)}>
-                  {TransactionTable_Values.Customer_Id}
-                </Text>
-                <Text style={styles.decText(fontSize)}>{item.customer_id}</Text>
-              </View>
-              <View style={styles.decBody}>
-                <Text style={styles.subHeddingText(fontSize)}>
-                  {TransactionTable_Values.model_number}
-                </Text>
-                <Text style={styles.decText(fontSize)}>
-                  {item?.model_number}
-                </Text>
-              </View>
-              <View style={styles.decBody}>
-                <Text style={styles.subHeddingText(fontSize)}>
-                  {TransactionTable_Values.serial}
-                </Text>
-                <Text style={styles.decText(fontSize)}>{item?.serial_number}</Text>
-              </View>
-              <View style={styles.decBody}>
-                <Text style={styles.subHeddingText(fontSize)}>
-                  {TransactionTable_Values.manufacturer}
-                </Text>
-                <Text style={styles.decText(fontSize)}>
-                  {item?.equipment_type}
-                </Text>
-              </View>
-              <View style={styles.decBody}>
-                <Text style={styles.subHeddingText(fontSize)}>
-                  {TransactionTable_Values.instructions}
-                </Text>
-                <Text style={styles.decText(fontSize)}>
-                  {item?.note}
-                </Text>
-              </View>
-            </View>
-          </CollapseBody>
+<CollapseBody>
+  <View style={styles.detailsContainer}>
+    {Object.entries(item).map(([key, value]) => {
+      // Show all `extra_field_*` regardless of value
+      const isExtraField = key.startsWith('extra_field');
+
+      // For non-extra fields, skip null or empty
+      if (!isExtraField && (value === null || value === '')) {
+        return null;
+      }
+
+      // Beautify key into readable label
+      const label = key
+        .replace(/_/g, ' ')
+        .replace(/\b\w/g, l => l.toUpperCase());
+
+      return (
+        <View style={styles.decBody} key={key}>
+          <Text style={styles.subHeddingText(fontSize)}>{label} : </Text>
+          <Text style={styles.decText(fontSize)}>{value === '' || value === null ? '—' : String(value)}</Text>
+        </View>
+      );
+    })}
+  </View>
+</CollapseBody>
+
+
+
         </Collapse>
       ))}
     </View>

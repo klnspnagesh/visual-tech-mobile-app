@@ -154,11 +154,7 @@ const EquipementUI = ({
   const orientation = HandleModeChange();
 
   const getWoEquipmentAttachments = React.useCallback(async () => {
-    console.log(
-      data?.equipObj?.equipment_id,
-      notesTagsTypes.equipment,
-      'aklfnasifjadlkjf',
-    );
+
     if (data?.equipObj?.equipment_id !== undefined) {
       try {
         db.transaction(
@@ -177,7 +173,6 @@ const EquipementUI = ({
                     let rowItem = results.rows.item(i);
                     const content_type_compressed =
                       await ReadFilesFromLocalStorage(rowItem.path_url);
-                    console.log(rowItem, 'adfjdfkdf???');
                     woEqptAttachments.push({
                       attachment_name: rowItem?.file_name,
                       attachment_type: rowItem?.file_type,
@@ -197,10 +192,8 @@ const EquipementUI = ({
                       workorder_workflow_id: rowItem?.workorder_workflow_id,
                     });
                   }
-                  console.log(woEqptAttachments, 'dslkfjsldkfj');
                   setGalleryAttachments(woEqptAttachments);
                 } else {
-                  console.log('No equipment attachments found.');
                 }
               },
               (_, error) => {
@@ -1016,7 +1009,6 @@ Return the extracted data as a JSON object with this exact structure:
         await RNFS.unlink(_uri);
         setLoading(false);
       } catch (error) {
-        console.log(error, 'asdkfjsdklfj');
       }
     } catch (error) {}
   };

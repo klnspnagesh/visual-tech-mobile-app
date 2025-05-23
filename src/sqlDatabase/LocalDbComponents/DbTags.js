@@ -87,8 +87,8 @@ export const getEquiptagDetails = async (work_order_id, eqpId) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        'SELECT * FROM tag WHERE reference_type=11 AND work_order_id = ? AND reference_id = ? ',
-        [work_order_id, eqpId],
+        'SELECT * FROM tag WHERE reference_type=11 AND reference_id = ? ',
+        [eqpId],
         (_, results) => {
           let tagsArray = [];
           for (let i = 0; i < results.rows.length; i++) {

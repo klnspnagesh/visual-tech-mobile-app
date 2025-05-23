@@ -613,6 +613,7 @@ const EquipmentCard = ({
             uuid={uuid}
             equipmentTag={true}
             referenceType={notesTagsTypes.equipment}
+            pageName={route?.params?.pageName}
           />
 
           {MemoryBoardPreview && (

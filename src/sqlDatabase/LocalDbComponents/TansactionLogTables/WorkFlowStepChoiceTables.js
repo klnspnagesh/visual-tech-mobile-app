@@ -63,36 +63,26 @@ const WorkFlowStepChoiceTables = ({context}) => {
               </View>
             </TouchableOpacity>
           </CollapseHeader>
-          <CollapseBody>
-            <View style={styles.detailsContainer}>
-              <View style={styles.detailsRow}>
-                <Text style={styles.detailsLabel(fontSize)}>{'Id : '}</Text>
-                <Text style={styles.detailsText(fontSize)}>{item.id}</Text>
-              </View>
-              <View style={styles.detailsRow}>
-                <Text style={styles.detailsLabel(fontSize)}>{'Date : '}</Text>
-                <Text style={styles.detailsText(fontSize)}>
-                  {moment(item.created_date).format('DD/MM/YYYY')}
-                </Text>
-              </View>
-              <View style={styles.detailsRow}>
-                <Text style={styles.detailsLabel(fontSize)}>
-                  {'Workflow Id : '}
-                </Text>
-                <Text style={styles.detailsText(fontSize)}>
-                  {item.workflow_id}
-                </Text>
-              </View>
-              <View style={styles.detailsRow}>
-                <Text style={styles.detailsLabel(fontSize)}>
-                  {'Sponsor Id : '}
-                </Text>
-                <Text style={styles.detailsText(fontSize)}>
-                  {item.sponsor_id}
-                </Text>
-              </View>
+        <CollapseBody>
+      <View style={styles.detailsContainer}>
+        {Object.entries(item).map(([key, value]) => {
+          // Format date fields
+          if (key.includes('date') && value) {
+            value = moment(value).format('DD/MM/YYYY');
+          }
+
+          // Make label nicer: "created_date" -> "Created Date"
+          const label = key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+
+          return (
+            <View key={key} style={styles.detailsRow}>
+              <Text style={styles.detailsLabel(fontSize)}>{label + ' : '}</Text>
+              <Text style={styles.detailsText(fontSize)}>{value?.toString()}</Text>
             </View>
-          </CollapseBody>
+          );
+        })}
+      </View>
+    </CollapseBody>
         </Collapse>
       ))}
     </View>

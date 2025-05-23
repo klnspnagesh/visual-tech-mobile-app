@@ -75,7 +75,6 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
       setLoading(true);
       try {
         const res = await fetchWoListBasedOnTech();
-        console.log('Work Order List:', res);
         if (res) {
           const updatedData = await Promise.all(
             res.map(async item => {

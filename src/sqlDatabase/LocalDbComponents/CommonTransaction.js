@@ -54,7 +54,7 @@ export const insertTransactionFun = async (
           serversync,
           clientId,
           requestUri,
-          transaction_data, //json.stringify stringified once
+          JSON.stringify(transaction_data), //json.stringify stringified once
           priorityValc(type),
           exchangeId,
         ],

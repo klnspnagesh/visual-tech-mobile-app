@@ -61,7 +61,7 @@ const TechniciansTables = ({context}) => {
           </CollapseHeader>
           <CollapseBody>
             <View style={styles.decBody}>
-              <Text style={styles.decText(fontSize)}>{item.address}</Text>
+              <Text style={styles.decText(fontSize)}>{item?.email}</Text>
             </View>
           </CollapseBody>
         </Collapse>

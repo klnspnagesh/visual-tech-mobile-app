@@ -1075,9 +1075,7 @@ const MemoryBoardModalPreview = ({
                         onPress={async () => {
                           const uuidNo = await generateUuidGlobal();
                           handlePress(
-                            mBoardProps?.sono
-                              ? mBoardProps?.sono
-                              : mBoardProps.wonumb,
+                            0,
                             preview?.recent_view_id
                               ? preview?.recent_view_id
                               : memoryBoardNote?.recent_view_id,

@@ -61,44 +61,23 @@ const NoteTables = ({context}) => {
               </View>
             </TouchableOpacity>
           </CollapseHeader>
-          <CollapseBody>
-            <View style={styles.detailsContainer}>
-              <View style={styles.decBody}>
-                <Text style={styles.subHeddingText(fontSize)}>
-                  {TransactionTable_Values.Id}
-                </Text>
-                <Text style={styles.decText(fontSize)}>{item.note_id}</Text>
-              </View>
-              <View style={styles.decBody}>
-                <Text style={styles.subHeddingText(fontSize)}>
-                  {TransactionTable_Values.Date}
-                </Text>
-                <Text style={styles.decText(fontSize)}>
-                  {moment(item.date_created).format(YEARMONTHDATE.DisplayDate)}
-                </Text>
-              </View>
-              <View style={styles.decBody}>
-                <Text style={styles.subHeddingText(fontSize)}>
-                  {TransactionTable_Values.uuid}
-                </Text>
-                <Text style={styles.decText(fontSize)}>{item.uuid_id}</Text>
-              </View>
-              <View style={styles.decBody}>
-                <Text style={styles.subHeddingText(fontSize)}>
-                  {TransactionTable_Values.Content}
-                </Text>
-                <Text style={styles.decText(fontSize)} numberOfLines={1}>
-                  {item.notes}
-                </Text>
-              </View>
-              <View style={styles.decBody}>
-                <Text style={styles.subHeddingText(fontSize)}>
-                  {TransactionTable_Values.Work_Order_Id}
-                </Text>
-                <Text style={styles.decText(fontSize)}>{item.work_order_id}</Text>
-              </View>
-            </View>
-          </CollapseBody>
+     <CollapseBody>
+  <View style={styles.detailsContainer}>
+    {Object.entries(item).map(([key, value]) => (
+      <View style={styles.decBody} key={key}>
+        <Text style={styles.subHeddingText(fontSize)}>
+          {key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())} : { ' '}
+        </Text>
+        <Text style={styles.decText(fontSize)} numberOfLines={1}>
+          {typeof value === 'string' && value.includes('T')
+            ? moment(value).format(YEARMONTHDATE.DisplayDate)
+            : String(value)}
+        </Text>
+      </View>
+    ))}
+  </View>
+</CollapseBody>
+
         </Collapse>
       ))}
     </View>

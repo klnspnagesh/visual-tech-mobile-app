@@ -1095,7 +1095,15 @@ const WorkFlow = ({
       }
 
       updatedWorkflows = await sortWorkflowsAsync(updatedWorkflows);
-
+      const initialExpandedSteps = { ...expandedSteps };
+      updatedWorkflows?.forEach((workflow, index) => {
+        workflow?.Workflows_steps?.forEach(step => {
+          if (step?.children?.length > 0) {
+            initialExpandedSteps[step.workorder_step_id] = true;
+          }
+        });
+      });
+      setExpandedSteps(initialExpandedSteps);
       setworkflows(updatedWorkflows);
     } catch (error) {
       console.error('Error processing workflow data:', error);
