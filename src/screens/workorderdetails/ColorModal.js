@@ -27,7 +27,7 @@ import Strings from '../../utils/Strings';
 import CustomText from '../../components/atoms/CustomText';
 import CustomTextInput from '../../components/molecules/CustomTextInput';
 import CustomButton from '../../components/atoms/CustomButton';
-import {Varaitions, WINDOWHEIGHT, WINDOWWIDTH} from '../../utils/constants';
+import {CUSTOMER, notesTagsTypes, Varaitions, WINDOWHEIGHT, WINDOWWIDTH} from '../../utils/constants';
 import {useRef} from 'react';
 import {useFontSize} from '../../components/FontSizeContext';
 import {postTagsAsync} from '../../services/TagService';
@@ -36,7 +36,7 @@ import {HandleModeChange} from '../../utils/OrientationChange';
 
 const ColorModal = ({
   handlecolorModal,
-  handleCloseModal,
+  handleCloseModal, 
   serviceId,
   equipmentId,
   custNo,
@@ -46,6 +46,7 @@ const ColorModal = ({
   onNewTagPushWorkFlow,
   customertag,
   referenceType,
+  pageName,
 }) => {
   const {fontSize} = useFontSize();
   const [oldColor, setOldColor] = React.useState(Colors.gray_7);
@@ -73,6 +74,32 @@ const ColorModal = ({
     }
     return `${res}${day}${month}${year}${hours}${minutes}${seconds}`;
   };
+
+//   const isEquipmTiedToWo = async(eqpId) => {
+//     console.log(eqpId,'eqpId')
+//   return new Promise((resolve, reject) => {
+//     db.transaction(tx => {
+//       tx.executeSql(
+//         'SELECT * FROM work_order_equipment WHERE equipment_id = ?',
+//         [eqpId],
+//         (_, results) => {
+//           if (results.rows.length > 0) {
+//             for(let i=0; i<results.rows.length; i++){
+// console.log(results.rows.item(i),'consolehghgh')
+//             }
+//             resolve(true);
+//           }else{
+//             resolve(false);
+//           }
+
+//         },
+//         (_, error) => {
+//           reject(error);
+//         },
+//       );
+//     });
+//   });
+//   }
 
   const handleSaveColor = async () => {
     if (title && title.trim() === '') {
@@ -131,7 +158,10 @@ const ColorModal = ({
 
       try {
         const inpObj = {
-          work_order_id: customertag === true ? 0 : serviceId,
+          work_order_id: (customertag === true ||
+             (pageName === CUSTOMER && referenceType === notesTagsTypes.equipment))
+           ? 0 
+           : serviceId,
           referenceType: referenceType,
           referenceId: getReferenceId(
             equipmentId,

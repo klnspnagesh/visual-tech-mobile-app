@@ -58,30 +58,30 @@ const DynamicAccordion = ({allTablesData}) => {
       component: EquipmentTables,
       content: allTablesData.Equipments,
     },
-    {
-      id: 4,
-      title: 'Customers',
-      component: CustomerTables,
-      content: allTablesData.Customers,
-    },
-    {
-      id: 5,
-      title: 'Attachments',
-      component: AttachmentTables,
-      content: allTablesData.Attachments,
-    },
+    // {
+    //   id: 4,
+    //   title: 'Customers',
+    //   component: CustomerTables,
+    //   content: allTablesData.Customers,
+    // },
+    // {
+    //   id: 5,
+    //   title: 'Attachments',
+    //   component: AttachmentTables,
+    //   content: allTablesData.Attachments,
+    // },
     {
       id: 6,
       title: 'Notes',
       component: NoteTables,
       content: allTablesData.Notes,
     },
-    {
-      id: 7,
-      title: 'Technicians',
-      component: TechniciansTables,
-      content: allTablesData.Technicians,
-    },
+    // {
+    //   id: 7,
+    //   title: 'Technicians',
+    //   component: TechniciansTables,
+    //   content: allTablesData.Technicians,
+    // },
     {
       id: 8,
       title: 'Work Order Workflow',
@@ -92,32 +92,33 @@ const DynamicAccordion = ({allTablesData}) => {
       id: 9,
       title: 'Work Order Step',
       component: WorkOrderStepTables,
-      content: allTablesData.work_order_workflow_step,
+      content: allTablesData.work_order_step
+,
     },
-    {
-      id: 10,
-      title: 'WorkFlows',
-      component: WorkFlowTables,
-      content: allTablesData.work_Flows,
-    },
-    {
-      id: 11,
-      title: 'WorkFlow Step Choice',
-      component: WorkFlowStepChoiceTables,
-      content: allTablesData.workflow_step_choice,
-    },
-    {
-      id: 12,
-      title: 'Workflow Step Tables',
-      component: WorkflowStepTables,
-      content: allTablesData.workflow_step,
-    },
-    {
-      id: 13,
-      title: 'Sponsor',
-      component: SponsorTables,
-      content: allTablesData.sponsor,
-    },
+    // {
+    //   id: 10,
+    //   title: 'WorkFlows',
+    //   component: WorkFlowTables,
+    //   content: allTablesData.work_Flows,
+    // },
+    // {
+    //   id: 11,
+    //   title: 'WorkFlow Step Choice',
+    //   component: WorkFlowStepChoiceTables,
+    //   content: allTablesData.workflow_step_choice,
+    // },
+    // {
+    //   id: 12,
+    //   title: 'Workflow Step Tables',
+    //   component: WorkflowStepTables,
+    //   content: allTablesData.workflow_step,
+    // },
+    // {
+    //   id: 13,
+    //   title: 'Sponsor',
+    //   component: SponsorTables,
+    //   content: allTablesData.sponsor,
+    // },
     {
       id: 14,
       title: 'Contact',
@@ -168,6 +169,7 @@ const DynamicAccordion = ({allTablesData}) => {
                 <View style={styles.collpaseHedView}>
                   <Text style={styles.headerTextStyle(fontSize)}>
                     {item.title}
+                   
                   </Text>
                   <Icon
                     name={
@@ -185,6 +187,7 @@ const DynamicAccordion = ({allTablesData}) => {
           </CollapseHeader>
           <CollapseBody>
             {React.createElement(item.component, {context: item.content})}
+            
           </CollapseBody>
         </Collapse>
       ))}

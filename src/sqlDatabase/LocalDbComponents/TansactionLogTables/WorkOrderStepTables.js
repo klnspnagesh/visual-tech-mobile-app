@@ -50,7 +50,7 @@ const WorkOrderStepTables = ({context}) => {
               <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
                 <View style={styles.collpaseHedView}>
                   <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
-                    {item.work_order_step_id}
+                    {item?.work_order_workflow_step_id}
                   </Text>
                   <Icon
                     name={
@@ -66,50 +66,36 @@ const WorkOrderStepTables = ({context}) => {
               </View>
             </TouchableOpacity>
           </CollapseHeader>
-          <CollapseBody>
-            <View style={styles.detailsContainer}>
-              <View style={styles.detailsRow}>
-                <Text style={styles.detailsLabel(fontSize)}>{'Id : '}</Text>
-                <Text style={styles.detailsText(fontSize)}>{item.id}</Text>
-              </View>
-              <View style={styles.detailsRow}>
-                <Text style={styles.detailsLabel(fontSize)}>{'Date : '}</Text>
-                <Text style={styles.detailsText(fontSize)}>
-                  {moment(item.created_date).format('DD/MM/YYYY')}
-                </Text>
-              </View>
-              <View style={styles.detailsRow}>
-                <Text style={styles.detailsLabel(fontSize)}>
-                  {'Workorder Workflow Id : '}
-                </Text>
-                <Text style={styles.detailsText(fontSize)}>
-                  {item.workorder_workflow_id}
-                </Text>
-              </View>
-              <View style={styles.detailsRow}>
-                <Text style={styles.detailsLabel(fontSize)}>
-                  {'Step Id : '}
-                </Text>
-                <Text style={styles.detailsText(fontSize)}>{item.step_id}</Text>
-              </View>
-              <View style={styles.detailsRow}>
-                <Text style={styles.detailsLabel(fontSize)}>
-                  {'Workorder Id : '}
-                </Text>
-                <Text style={styles.detailsText(fontSize)}>
-                  {item.work_order_id}
-                </Text>
-              </View>
-              <View style={styles.detailsRow}>
-                <Text style={styles.detailsLabel(fontSize)}>
-                  {'Sponsor Id : '}
-                </Text>
-                <Text style={styles.detailsText(fontSize)}>
-                  {item.sponsor_id}
-                </Text>
-              </View>
-            </View>
-          </CollapseBody>
+<CollapseBody>
+  <View style={styles.detailsContainer}>
+    {Object.keys(item).map((key) => {
+      let value = item[key];
+
+      // Format date fields
+      if (key.toLowerCase().includes('date') && value) {
+        value = moment(value).format('DD/MM/YYYY');
+      }
+
+      // Show 'null' as text for null values
+      if (value === null) {
+        value = 'null';
+      }
+
+      // Convert label to readable format
+      const label = key
+        .replace(/_/g, ' ')        // replace underscores with spaces
+        .replace(/\b\w/g, (l) => l.toUpperCase()); // capitalize each word
+
+      return (
+        <View key={key} style={styles.detailsRow}>
+          <Text style={styles.detailsLabel(fontSize)}>{label + ' : '}</Text>
+          <Text style={styles.detailsText(fontSize)}>{value.toString()}</Text>
+        </View>
+      );
+    })}
+  </View>
+</CollapseBody>
+
         </Collapse>
       ))}
     </View>

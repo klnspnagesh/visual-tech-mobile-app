@@ -104,7 +104,7 @@ const EquipmentInfo = ({route, navigation}) => {
       });
     };
     gettagDetails();
-  }, [data?.equipment_id, sono, route, isFocused]);
+  }, [data?.equipment_id, sono, route, isFocused, ColorModalVisible]);
 
   const getAdditionalFieldsFun = React.useCallback(async () => {
     const res = await equipAdditionalFieldFun();
@@ -514,6 +514,7 @@ const EquipmentInfo = ({route, navigation}) => {
         uuid={uuid}
         equipmentTag={true}
         referenceType={notesTagsTypes.equipment}
+        pageName={route?.params?.pageName}
       />
 
       <AddMemoryBoardNote

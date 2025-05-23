@@ -242,13 +242,14 @@ export const insertEquipment = async (
                     success: true,
                   };
 
-                  await insertWorkorderEquipment(
-                    item,
-                    workorder,
-                    transID[0].transaction_id,
-                  );
-
-                  if (workOrderWorkflowid > 0) {
+                  if (Number(workorder) > 0) {
+                    await insertWorkorderEquipment(
+                      item,
+                      workorder,
+                      transID[0].transaction_id,
+                    );
+                  }
+                  if (Number(workOrderWorkflowid) > 0) {
                     await updateWorkFlowEquipment(
                       item.equipment_id,
                       workOrderWorkflowid,

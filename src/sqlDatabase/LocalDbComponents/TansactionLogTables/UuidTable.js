@@ -43,7 +43,7 @@ const UuidTable = ({context}) => {
                 <View style={WoDetailsStyles.contactView}>
                   <View style={styles.collpaseHedView}>
                     <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
-                      uuid Name
+                      uuid
                     </Text>
                     <Icon
                       name={
@@ -60,44 +60,22 @@ const UuidTable = ({context}) => {
               </View>
             </TouchableOpacity>
           </CollapseHeader>
-          <CollapseBody>
-            <View style={styles.detailsContainer}>
-              <View style={styles.decBody}>
-                <Text style={styles.subHeddingText(fontSize)}>
-                  Transaction ID:
-                </Text>
-                <Text style={styles.decText(fontSize)}>{item?.transaction_id}</Text>
-              </View>
-              <View style={styles.decBody}>
-                <Text style={styles.subHeddingText(fontSize)}>
-                  uuid:
-                </Text>
-                <Text style={styles.decText(fontSize)}>
-                  {item?.uuid_id}
-                </Text>
-              </View>
-              <View style={styles.decBody}>
-                <Text style={styles.subHeddingText(fontSize)}>
-                uuid_uuid:
-                </Text>
-                <Text style={styles.decText(fontSize)}>{item?.uuid_uuid}</Text>
-              </View>
-              <View style={styles.decBody}>
-                <Text style={styles.subHeddingText(fontSize)}>
-                  Reference ID:
-                </Text>
-                <Text style={styles.decText(fontSize)}>{item?.reference_id}</Text>
-              </View>
-              <View style={styles.decBody}>
-                <Text style={styles.subHeddingText(fontSize)}>
-                  Created Date:
-                </Text>
-                <Text style={styles.decText(fontSize)} numberOfLines={1}>
-                {moment(item.created_date).format(YEARMONTHDATE.DisplayDate)}
-                </Text>
-              </View>
-            </View>
-          </CollapseBody>
+       <CollapseBody>
+  <View style={styles.detailsContainer}>
+    {item &&
+      Object.entries(item).map(([key, value]) => (
+        <View key={key} style={styles.decBody}>
+          <Text style={styles.subHeddingText(fontSize)}>
+            {key} : {' '}
+          </Text>
+          <Text style={styles.decText(fontSize)}>
+            {String(value)}
+          </Text>
+        </View>
+      ))}
+  </View>
+</CollapseBody>
+
         </Collapse>
       ))}
     </View>

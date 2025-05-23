@@ -114,7 +114,7 @@ const AddMemoryBoardNote = ({
             reference_id: Math.trunc(mBoardProps.sono), //sono here is customernum
             resolve: 1,
             note: description,
-            work_order_id: Math.trunc(mBoardProps.sono),
+            work_order_id: 0,
             recent_view_id: 0,
           };
         } else {

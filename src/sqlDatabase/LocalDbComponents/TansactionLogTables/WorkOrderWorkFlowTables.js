@@ -44,7 +44,7 @@ const WorkOrderWorkFlowTables = ({context}) => {
                 <View style={WoDetailsStyles.contactView}>
                   <View style={styles.collpaseHedView}>
                     <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
-                      WorkOrder workflow Name
+                {item?.label_workflow} # {item?.work_order_workflow_id}
                     </Text>
                     <Icon
                       name={
@@ -61,56 +61,35 @@ const WorkOrderWorkFlowTables = ({context}) => {
               </View>
             </TouchableOpacity>
           </CollapseHeader>
-          <CollapseBody>
-            <View style={styles.collapseBodyView}>
-              <View>
-                <View style={styles.decBody}>
-                  <Text style={styles.subHeddingText(fontSize)}>
-                  Workflow Id
-                  </Text>
-                      <Text style={styles.decText(fontSize)}> {item.work_order_workflow_id}</Text>
-                </View>
-                <View style={styles.decBody}>
-                  <Text style={styles.subHeddingText(fontSize)}>
-                    {TransactionTable_Values.Date}
-                  </Text>
-                  <Text style={styles.decText(fontSize)}>
-                    {moment(item.created_date).format(
-                      YEARMONTHDATE.DisplayDate,
-                    )}
-                  </Text>
-                </View>
-              </View>
-              <View>
-                <View style={styles.decBody}>
-                  <Text style={styles.subHeddingText(fontSize)}>
-                    {TransactionTable_Values.Work_Order_Id}
-                  </Text>
-                  <Text style={styles.decText(fontSize)}>
-                    {item.work_order_id}
-                  </Text>
-                </View>
-                <View style={styles.decBody}>
-                  <Text style={styles.subHeddingText(fontSize)}>
-                    {TransactionTable_Values.Sponsor_Id}
-                  </Text>
-                  <Text style={styles.decText(fontSize)}>
-                    {item.sponsor_id}
-                  </Text>
-                </View>
 
-                <View style={styles.decBody}>
-                  <Text style={styles.subHeddingText(fontSize)}>
-                    Equipment Id :
-                  </Text>
-                  <Text style={styles.decText(fontSize)}>
-                    {item?.equipment_id}
-                  </Text>
-                </View>
-              </View>
-         
-            </View>
-          </CollapseBody>
+
+<CollapseBody>
+  <View style={styles.collapseBodyView}>
+    {Object.keys(item).map((key) => {
+      let value = item[key];
+
+      // Format date fields nicely
+      if (key.toLowerCase().includes("date") && value) {
+        value = moment(value).format("YYYY-MM-DD");
+      }
+
+      // Show dash if no value
+      if (value === null || value === undefined) {
+        value = "-";
+      }
+
+      return (
+        <View key={key} style={styles.decBody}>
+          <Text style={styles.subHeddingText(fontSize)}>
+            {key} : {' '}
+          </Text>
+          <Text style={styles.decText(fontSize)}>{value.toString()}</Text>
+        </View>
+      );
+    })}
+  </View>
+</CollapseBody>
+
         </Collapse>
       ))}
     </View>
