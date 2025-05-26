@@ -84,6 +84,7 @@ const EquipementUI = ({
   editable,
   openCamera,
   handleBgColorForDropDown,
+  sono,
 }) => {
   const ContextData = WorkOrderUseContext();
   const {handleAddFieldDateModal, addfieldsDatePickerStatus} = ContextData;
@@ -987,7 +988,7 @@ Return the extracted data as a JSON object with this exact structure:
             uuidNo +
             '.jpg',
           content: base64Image,
-          work_order_id: 0,
+          work_order_id: sono,
           reference_id: data?.equipObj?.equipment_id,
           reference_type: notesTagsTypes.equipment,
           uuid_uuid: uuidNo,

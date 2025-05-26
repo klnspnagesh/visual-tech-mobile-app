@@ -495,14 +495,14 @@ const EquipDynamicHeader = ({
                 </Text>
               </View>
               <View style={{marginTop: 1}}>
-                {route?.params?.equipObj?.unit_reference != null && (
+                {route?.params?.equipObj?.unit_reference !== null && (
                   <Text
                     numberOfLines={1}
                     style={{
                       fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
                       fontWeight: 'bold',
                     }}>
-                    ({String(route?.params?.equipObj?.unit_reference)})
+                    {String(route?.params?.equipObj?.unit_reference)}
                   </Text>
                 )}
               </View>
@@ -612,18 +612,22 @@ const EquipDynamicHeader = ({
           cameraFlip={videoSwitch}
         />
       )}
-      <AttachPickerModal
-        handleAttachPickerModal={() => setSelectedDocPickerModalVisible(false)}
-        handleAttachPickerCloseModal={selectedDocPickerModalVisible}
-        navigation={navigation}
-        route={attachpickerRoute}
-        selectedStep={route?.params}
-        handleimg={handleimgChange}
-        reference_id={Math.trunc(route?.params?.equipmentId)}
-        handleNextPageNavigation={handleTakeaPhoto}
-        handleVideoPageNavigation={handleTakeaVideo}
-        reference_type={notesTagsTypes.equipment}
-      />
+      {selectedDocPickerModalVisible && (
+        <AttachPickerModal
+          handleAttachPickerModal={() =>
+            setSelectedDocPickerModalVisible(false)
+          }
+          handleAttachPickerCloseModal={selectedDocPickerModalVisible}
+          navigation={navigation}
+          route={attachpickerRoute}
+          selectedStep={route?.params}
+          handleimg={handleimgChange}
+          reference_id={Math.trunc(route?.params?.equipmentId)}
+          handleNextPageNavigation={handleTakeaPhoto}
+          handleVideoPageNavigation={handleTakeaVideo}
+          reference_type={notesTagsTypes.equipment}
+        />
+      )}
 
       {cameraModalVisible && (
         <CameraModal
