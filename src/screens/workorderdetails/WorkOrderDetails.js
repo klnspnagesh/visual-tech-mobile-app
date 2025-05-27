@@ -109,6 +109,13 @@ import {
   getImageUri,
 } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import {deleteWorkflowEquipFun} from '../equipment/workflows/workflowEquipUtils';
+import detailsImg from '../../assets/Images/detailsImg.png';
+import LocImag from '../../assets/Images/Locimg.png';
+import MBoardBlue from '../../assets/Images/MBoardBlue.png';
+import addround from '../../assets/Images/addround.png';
+import customerImg from '../../assets/Images/customerImg.png';
+import inkedEqpt from '../../assets/Images/inkedEqpt.png';
+import EditIcon from '../../assets/Images/EditIcon.png';
 
 const WorkOrderDetails = ({route, navigation}) => {
   const {
@@ -798,6 +805,7 @@ const WorkOrderDetails = ({route, navigation}) => {
     };
     return targetObj;
   }
+
   const equipmentUpdate = equipId => {
     const internetConnection = NetInfo.fetch().then(state => state.isConnected);
     deleteWorkflowEquipFun(
@@ -812,6 +820,7 @@ const WorkOrderDetails = ({route, navigation}) => {
   React.useEffect(() => {
     getCustomerEquipmentList();
   }, [getCustomerEquipmentList]);
+
   const getCustomerEquipmentList = () => {
     return new Promise((resolve, reject) => {
       db.transaction(
@@ -833,63 +842,6 @@ const WorkOrderDetails = ({route, navigation}) => {
       );
     });
   };
-
-  // useEffect(()=>{
-  // let timeout
-  // if (workorderDetailsPosition?.length === 0) return;
-  // if(isFocused){
-  //   timeout = setTimeout(() => {
-  //     workorderDetailsPosition.forEach((item, index) => {
-  //       setTimeout(() => {
-  //         const parsedSono = /^\d+$/.test(sono) ? Number(sono) : String(sono);
-  //         const parsedWorkOrderId = /^\d+$/.test(item?.work_order_id) ? Number(item?.work_order_id) : String(item?.work_order_id);
-  //         if(parsedWorkOrderId === parsedSono){
-  //           scrollRef.current?.scrollTo({ y: item?.WorkOrderDetailslastScrollPosition, animated: false });
-  //         }
-  //       }, 100);
-  //     });
-  //   }, 500);
-  // }
-  // return () => clearTimeout(timeout);
-  // },[isFocused,initialLoading, sono, workorderDetailsPosition,interfacenumber])
-  //  const { tabChange,setTabChange}= WorkOrderUseContext();
-
-  //  console.log(tabChange,'tabChange99999ttttt')
-
-  //   useLayoutEffect(() => {
-  //     if (!isFocused || initialLoading || workorderDetailsPosition.length === 0) return;
-
-  //     const matchingItem = workorderDetailsPosition.find((item) => {
-  //       const parsedSono = /^\d+$/.test(sono) ? Number(sono) : String(sono);
-  //       const parsedWorkOrderId = /^\d+$/.test(item?.work_order_id) ? Number(item?.work_order_id) : String(item?.work_order_id);
-  //       return parsedWorkOrderId === parsedSono;
-  //     });
-  //   console.log(matchingItem,'matchingItem9999999999999999999999999999')
-  //     if (matchingItem && scrollRef.current) {
-  //       requestAnimationFrame(() => {
-  //   console.log(matchingItem?.WorkOrderDetailslastScrollPosition,'matchingItem9999999999999999999999999999')
-  //     setTimeout(()=>{
-  // scrollRef.current?.scrollTo({ y: matchingItem?.WorkOrderDetailslastScrollPosition, animated: false });
-  //     },100)
-
-  //       });
-  //     }
-  //   }, [isFocused, initialLoading, sono, workorderDetailsPosition, interfacenumber]);
-
-  //     console.log(route,"xrdtyughcfyghvtfyg0987654")
-  //     console.log(workorderDetailsPosition,'xrdtyughcfyghvtfyg0987654')
-
-  //     const handleScroll = useCallback((position) => {
-  //       setWorkorderDetailsPosition((prev) => {
-  //         const workOrderID = /^\d+$/.test(sono) ? Number(sono) : sono;
-
-  //         // Remove any previous instance of the workOrderID
-  //         const filteredList = prev.filter((item) => item.work_order_id !== workOrderID);
-
-  //         // Add the new entry with the updated step_id
-  //         return [...filteredList, { work_order_id: workOrderID, WorkOrderDetailslastScrollPosition: position }];
-  //       });
-  //     }, []);
 
   return (
     <ScrollView
@@ -926,7 +878,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                     <View style={WoDetailsStyles.mainSub}>
                       <Image
                         style={WoDetailsStyles.infoImg(iconSize)}
-                        source={require('../../assets/Images/detailsImg.png')}
+                        source={detailsImg}
                       />
                       <Text style={WoDetailsStyles.headerTextStyle2(fontSize)}>
                         Info
@@ -943,13 +895,13 @@ const WorkOrderDetails = ({route, navigation}) => {
                             )
                           }>
                           <Image
-                            source={require('../../assets/Images/Locimg.png')}
+                            source={LocImag}
                             style={WoDetailsStyles.locImg(iconSize)}
                           />
                         </TouchableOpacity>
                       ) : (
                         <Image
-                          source={require('../../assets/Images/Locimg.png')}
+                          source={LocImag}
                           style={WoDetailsStyles.grayImg(iconSize)}
                         />
                       )}
@@ -961,7 +913,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                             );
                           }}>
                           <Image
-                            source={require('../../assets/Images/Callimg.png')}
+                            source={CALL_USER}
                             style={styles.callImage(iconSize)}
                           />
                         </TouchableOpacity>
@@ -978,7 +930,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                             })
                           }>
                           <Image
-                            source={require('../../assets/Images/Chatbubbleimg.png')}
+                            source={CHAT_DETAILS}
                             style={styles.chatBubble(iconSize)}
                           />
                         </TouchableOpacity>
@@ -994,7 +946,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                             });
                           }}>
                           <Image
-                            source={require('../../assets/Images/MBoardBlue.png')}
+                            source={MBoardBlue}
                             style={WoDetailsStyles.mboardblue(iconSize)}
                           />
                         </TouchableOpacity>
@@ -1004,7 +956,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                             setAddMemoryBoardModalVisible(true);
                           }}>
                           <Image
-                            source={require('../../assets/Images/MBoardimg.png')}
+                            source={MBoardBlue}
                             style={styles.mboardImg(iconSize)}
                           />
                         </TouchableOpacity>
@@ -1250,7 +1202,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                         Tag
                       </Text>
                       <Image
-                        source={require('../../assets/Images/addround.png')}
+                        source={addround}
                         style={WoDetailsStyles.DetailsAddImage(iconSize)}
                       />
                     </View>
@@ -1277,7 +1229,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                       }}>
                       <View style={WoDetailsStyles.techsborderView}>
                         <Image
-                          source={require('../../assets/Images/customerImg.png')}
+                          source={customerImg}
                           style={WoDetailsStyles.techImageView(iconSize)}
                         />
                         <Text
@@ -1516,7 +1468,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                       }}>
                       <View style={{marginRight: 6, left: 2}}>
                         <Image
-                          source={require('../../assets/Images/inkedEqpt.png')}
+                          source={inkedEqpt}
                           style={WoDetailsStyles.newVectorEqptIcon(iconSize)}
                         />
                       </View>
@@ -1673,7 +1625,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                         }}>
                         <View style={{marginRight: 10, left: 5}}>
                           <Image
-                            source={require('../../assets/Images/EditIcon.png')}
+                            source={EditIcon}
                             style={WoDetailsStyles.newPencilIcon(iconSize)}
                           />
                         </View>
@@ -1780,7 +1732,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                         }}>
                         <View style={{marginRight: 10, left: 5}}>
                           <Image
-                            source={require('../../assets/Images/Chatbubbleimg.png')}
+                            source={CHAT_DETAILS}
                             style={WoDetailsStyles.chatImg(iconSize)}
                           />
                         </View>

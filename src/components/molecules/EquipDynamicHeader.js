@@ -488,9 +488,7 @@ const EquipDynamicHeader = ({
               }}>
               <View>
                 <Text style={styles.titleColor(fontSize)} numberOfLines={1}>
-                  {route?.params?.equipmentName
-                    ? route?.params?.equipmentName
-                    : 'Equipment'}
+                  {route?.params?.equipmentName && route.params.equipmentName}
                 </Text>
               </View>
               <View style={{marginTop: 1}}>
@@ -501,7 +499,7 @@ const EquipDynamicHeader = ({
                       fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
                       fontWeight: 'bold',
                     }}>
-                    {String(route?.params?.equipObj?.unit_reference)}
+                    ({String(route?.params?.equipObj?.unit_reference)})
                   </Text>
                 )}
               </View>
@@ -509,60 +507,15 @@ const EquipDynamicHeader = ({
           </View>
           <View style={styles.cameraIcon}>
             <View>
-              {route?.pageName === 'equipmentList' ||
-              route?.pageName === 'equipment' ? (
-                <View style={styles.Addbutton}>
-                  <Pressable
-                    style={({pressed}) => ({
-                      opacity: pressed ? 0.4 : 1,
-                    })}
-                    onPress={() => {
-                      SubNavigation({
-                        to: CREATEEQUIPMENT,
-                        navigation: navigation,
-                        params: {
-                          equipment_id: 0,
-                          sono: route?.sono,
-                          jobStatus: route?.jobStatus,
-                          custNo: route?.custNo,
-                          customerName: route?.customerName,
-                          interfacenumber:
-                            route?.route?.params?.interfacenumber ||
-                            route?.interfacenumber,
-                          customerDesc:
-                            route?.route?.params?.customerDesc ||
-                            route?.customerDesc,
-                          work_order_workflow_id:
-                            route?.route?.params?.work_order_workflow_id || 0,
-                          workorder_step_id: 0,
-                          type: 'Add',
-                          refreshnewEquipment: refreshnewEquipment,
-                          pageName: route?.pageName,
-                        },
-                      });
-                    }}>
-                    <Image
-                      source={require('../../assets/Images/Addimg.png')}
-                      style={{
-                        width: IconSizes.SEMISMALL,
-                        height: IconSizes.SEMISMALL,
-                        resizeMode: 'contain',
-                      }}
-                    />
-                  </Pressable>
-                </View>
-              ) : (
-                route?.params?.status !== 'Completed' &&
-                scrName && (
-                  <TouchableOpacity
-                    onPress={handleCreateButton}
-                    style={styles.rightIcon}>
-                    <Image
-                      source={require('../../assets/Images/EditIcon.png')}
-                      style={styles.editIconStyle(iconSize)}
-                    />
-                  </TouchableOpacity>
-                )
+              {route?.params?.status !== 'Completed' && scrName && (
+                <TouchableOpacity
+                  onPress={handleCreateButton}
+                  style={styles.rightIcon}>
+                  <Image
+                    source={require('../../assets/Images/EditIcon.png')}
+                    style={styles.editIconStyle(iconSize)}
+                  />
+                </TouchableOpacity>
               )}
             </View>
             <View style={{paddingHorizontal: 5}}>

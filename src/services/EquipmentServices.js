@@ -115,14 +115,14 @@ export const addEquipmentFun = async (
           if (isSuccess) {
             // Update Transaction if Success
             await UpdateTransactionFun(
-              resJson.data?.data != null ? true : false,
-              resJson.data?.data != null &&
-                resJson.data?.data?.equipmentResponse?.equipment_id != null
-                ? Number(resJson.data?.data?.equipmentResponse?.equipment_id)
+              resJson?.data?.data != null ? true : false,
+              resJson?.data?.data != null &&
+                resJson?.data?.data?.equipmentResponse?.equipment_id != null
+                ? Number(resJson?.data?.data?.equipmentResponse?.equipment_id)
                 : 0, // zero
               obj.uuid, // Client-TransactionId
-              resJson.data?.data?.equipmentResponse
-                ? JSON.stringify(resJson.data?.data?.equipmentResponse)
+              resJson?.data?.data?.equipmentResponse
+                ? JSON.stringify(resJson?.data?.data?.equipmentResponse)
                 : null,
             );
 

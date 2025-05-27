@@ -147,7 +147,7 @@ const EquipmentLibrary = ({route, navigation}) => {
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM attachment WHERE reference_id=? AND reference_type=?',
-        [route.params.equipmentId, notesTagsTypes.equipment],
+        [Math.trunc(route.params.equipmentId), notesTagsTypes.equipment],
         async (_, results) => {
           if (results.rows.length > 0) {
             let woEqptAttachments = [];

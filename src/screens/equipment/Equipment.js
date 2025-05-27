@@ -5,13 +5,32 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import {View, Text, ScrollView, SafeAreaView} from 'react-native';
+import {
+  View,
+  Text,
+  ScrollView,
+  SafeAreaView,
+  Image,
+  Pressable,
+  StyleSheet,
+  TouchableOpacity,
+} from 'react-native';
 import EquipmentStyles from './EquipmentStyles';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import {getWorkorderDetailsasync} from '../../services/WorkOrderService';
 
 import Strings from '../../utils/Strings';
-import {SearchDimensions, FontsFamily} from '../../utils/Values';
+import {
+  SearchDimensions,
+  FontsFamily,
+  FlexProps,
+  IconSizes,
+  FontWeight,
+  JustifyContentProps,
+  increaseIconSize,
+  increaseFontSize,
+  FontsValues,
+} from '../../utils/Values';
 import Search from '../workorder/search/Search';
 
 import Colors from '../../utils/Colors';
@@ -30,8 +49,12 @@ import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 import {useWorkflowContext} from '../workflow/WorkflowContext';
 import {useWebSocket} from '../WebSocket/WebSocketContext';
 import {equipmentDataDuplicateDetails} from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import {SubNavigation} from '../../navigation/SubNavigation';
+import {CREATEEQUIPMENT} from '../../utils/constants';
+
 const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
-  const {fontSize} = useFontSize();
+  console.log(route, 'cousteake');
+  const {fontSize, iconSize} = useFontSize();
   const {saveFlagForTabRender} = useTabData();
   const {getFlagForSocketRender, resetFlagForSocketRender} = useWebSocket();
   const woId = route?.params?.custId
@@ -67,6 +90,7 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
   const scrollRef = useRef(null);
   const {cusEquipmentPosition, setCustomerEquipmentPosition} =
     useWorkflowContext();
+  const [custNameFromdb, setcustNameFromdb] = React.useState('');
 
   const searchFilterFunction = text => {
     const lowercaseText = text.toLowerCase();
@@ -268,16 +292,114 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
     });
   }, []);
 
+  const handleBackButton = () => {
+    navigation.goBack();
+  };
+
+  const getcustName = async () => {
+    const customerNameFromDb = await getCustomerDataFromDb(
+      route?.params?.equipObj?.customer_id,
+    );
+    setcustNameFromdb(customerNameFromDb);
+  };
+
+  React.useEffect(() => {
+    getcustName();
+  }, []);
+
   return (
     <SafeAreaView style={EquipmentStyles.mainView}>
-      {!dynamicHeader && (
+      <View style={styles.threeViews}>
+        <View style={styles.backButtonView}>
+          <TouchableOpacity onPress={handleBackButton}>
+            <Image
+              source={require('../../assets/Images/Backimg.png')}
+              style={styles.backButtonIcon(iconSize)}
+            />
+          </TouchableOpacity>
+        </View>
+        <View style={styles.titleView}>
+          <View
+            style={{
+              flexDirection: 'row',
+              width: '80%',
+              justifyContent: 'center',
+              alignItems: 'center',
+            }}>
+            <View>
+              <Text style={styles.titleColor(fontSize)} numberOfLines={1}>
+                Equipment
+              </Text>
+            </View>
+          </View>
+        </View>
+        <View style={styles.cameraIcon}>
+          <View>
+            <View style={styles.Addbutton}>
+              <Pressable
+                style={({pressed}) => ({
+                  opacity: pressed ? 0.4 : 1,
+                })}
+                onPress={() => {
+                  console.log(route, 'akd543554');
+                  route = route?.params;
+                  SubNavigation({
+                    to: CREATEEQUIPMENT,
+                    navigation: navigation,
+                    params: {
+                      equipment_id: 0,
+                      sono: route?.sono,
+                      jobStatus: route?.jobStatus,
+                      custNo: route?.custNo,
+                      customerName: route?.customerName,
+                      interfacenumber:
+                        route?.route?.params?.interfacenumber ||
+                        route?.interfacenumber,
+                      customerDesc:
+                        route?.route?.params?.customerDesc ||
+                        route?.customerDesc,
+                      work_order_workflow_id:
+                        route?.route?.params?.work_order_workflow_id || 0,
+                      workorder_step_id: 0,
+                      type: 'Add',
+                      // refreshnewEquipment: refreshnewEquipment,
+                      pageName: route?.pageName,
+                    },
+                  });
+                }}>
+                <Image
+                  source={require('../../assets/Images/Addimg.png')}
+                  style={{
+                    width: IconSizes.SEMISMALL,
+                    height: IconSizes.SEMISMALL,
+                    resizeMode: 'contain',
+                  }}
+                />
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      </View>
+      <View style={styles.eqinfoDetails}>
+        <Text numberOfLines={1} style={styles.eqinfoDetailsText(fontSize)}>
+          {route?.customerName ||
+            route?.params?.route?.customerName ||
+            route?.custName ||
+            custNameFromdb?.name ||
+            route?.params?.custName ||
+            route?.params?.customerName}
+        </Text>
+      </View>
+
+      <View style={[styles.bottomLine]} />
+      {/* {!dynamicHeader && (
         <EquipDynamicHeader
           title={'Equipment Info'}
           route={route.params}
           navigation={navigation}
           reload={''}
         />
-      )}
+      )} */}
 
       {woListforFilter?.length > 0 && (
         <View style={{width: '100%'}}>
@@ -443,3 +565,65 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
 };
 
 export default Equipment;
+
+const styles = StyleSheet.create({
+  bottomLine: {
+    borderBottomWidth: 2,
+    width: SearchDimensions.WIDTH100,
+    borderBottomColor: Colors.blue7,
+  },
+  jobStatusStyle: {
+    alignSelf: 'flex-end',
+    marginRight: 1,
+    marginTop: 8,
+  },
+  eqinfoDetails: {
+    flexDirection: 'row',
+    marginLeft: 5,
+    marginTop: 5,
+    justifyContent: 'space-between',
+  },
+  titleView: {
+    width: '85%',
+    alignItems: 'center',
+  },
+  cameraIcon: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    width: '5%',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  eqinfoDetailsText: fontSize => ({
+    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    color: Colors.INBLACK,
+    letterSpacing: 0.14,
+    paddingHorizontal: 5,
+  }),
+  eqinfoDetailsText2: {
+    fontWeight: FontWeight.BOLD,
+    color: Colors.INBLACK,
+  },
+  titleColor: fontSize => ({
+    color: Colors.black3,
+    fontSize: increaseFontSize(FontsValues.SEMILARGE, fontSize),
+    fontWeight: FontWeight.BOLD,
+    // backgroundColor: 'red',
+    // width: (WINDOWWIDTH * 50) / 100,
+  }),
+  backButtonIcon: iconSize => ({
+    marginTop: 2,
+    width: increaseIconSize(IconSizes.LARGE, iconSize),
+    height: increaseIconSize(IconSizes.LARGE, iconSize),
+  }),
+  headerDetails: {
+    marginTop: 40,
+  },
+  threeViews: {
+    width: '100%',
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
+    paddingHorizontal: 5,
+    marginTop: 5,
+  },
+});

@@ -96,7 +96,7 @@ export const getEquipmentById = async equipment_id => {
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM equipment WHERE equipment_id = ?',
-        [equipment_id],
+        [Math.trunc(equipment_id)],
         (_, results) => {
           if (results.rows.length > 0) {
             resolve(results.rows.item(0)); // equipment exists

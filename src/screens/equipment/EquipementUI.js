@@ -62,7 +62,10 @@ import {
   HarmBlockThreshold,
 } from '@google/generative-ai';
 import DocumentScanner from 'react-native-document-scanner-plugin';
-import {saveUserInLocalStorageAsync} from '../../services/LocalStorage';
+import {
+  getUserFromStorageAsync,
+  saveUserInLocalStorageAsync,
+} from '../../services/LocalStorage';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import db from '../../sqlDatabase/SqliteMainDb';
 import CustomSearchDropdown from '../../components/CustomSearchDropdown';
@@ -71,6 +74,7 @@ import {
   storeLocalDeviceAttachments,
 } from '../../services/LocalDeviceStorage';
 import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const EquipementUI = ({
   data,
@@ -947,6 +951,12 @@ Return the extracted data as a JSON object with this exact structure:
             setEquipLoc(value);
           }
         });
+        let EquipmentImage = await getUserFromStorageAsync(
+          Strings.EQUIPMENTIMAGE,
+        );
+        if (EquipmentImage !== undefined) {
+          await AsyncStorage.removeItem(Strings.EQUIPMENTIMAGE);
+        }
         const uuidNo = await generateUuidGlobal();
 
         const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
@@ -1003,18 +1013,6 @@ Return the extracted data as a JSON object with this exact structure:
       } catch (error) {}
     } catch (error) {}
   };
-
-  // const getSelectedFieldDate = () => {
-  //   const rawValue = addtionalFields?.[selectedAddFieldDate?.index]?.value;
-  //   if (rawValue) {
-  //     const [month, day, year] = rawValue.split('/').map(Number);
-  //     const parsedDate = new Date(year, month - 1, day);
-
-  //     return isNaN(parsedDate.getTime()) ? new Date() : parsedDate;
-  //   }
-
-  //   return new Date();
-  // };
 
   const NavigateToImage = (it, index) => {
     setImageModalVisible(true);
