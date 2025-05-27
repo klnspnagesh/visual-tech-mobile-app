@@ -7,7 +7,6 @@ export const localdbAllCustomers = async () => {
     const totalCustomers = allCustomers?.data?.[0]?.objects;
 
     if (!totalCustomers || !Array.isArray(totalCustomers)) {
-      console.warn('No customer data found or data is not an array.');
       return;
     }
 

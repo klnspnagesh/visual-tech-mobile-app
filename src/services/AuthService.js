@@ -131,7 +131,6 @@ export const loginUserDataAsync = async () => {
       )
       .then(resp => resp.json())
       .then(resJson => {
-        console.log(resJson, 'aslkfsdlkfj');
         return resJson;
       })
       .catch(_err => {});
@@ -1268,13 +1267,11 @@ export const originalWoDownLoadAttachments = async (inputList, woId) => {
 export const getCustOriginalEquip = async customerData => {
   try {
     if (!Array.isArray(customerData) || customerData.length === 0) {
-      console.warn('Invalid or empty customer data.');
       return null;
     }
 
     const customerId = customerData[0]?.Customer?.id;
     if (!customerId) {
-      console.warn('Customer ID not found.');
       return null;
     }
 
@@ -1294,7 +1291,6 @@ export const getCustOriginalEquip = async customerData => {
 
     return await response.json();
   } catch (error) {
-    console.error('Error fetching customer equipment:', error);
     return null;
   }
 };

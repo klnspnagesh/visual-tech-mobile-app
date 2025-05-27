@@ -119,7 +119,6 @@ export const insertEquipment = async (
   workorder,
   workOrderWorkflowid,
 ) => {
-  console.log('insertEquipment???');
   const sponcer_id = await getUserFromStorageAsync(Strings.SPONSOR);
   try {
     return await new Promise((resolve, reject) => {
@@ -231,7 +230,6 @@ export const insertEquipment = async (
             item.uuid_id || '',
           ],
           async (txx, results) => {
-            console.log(results, 'ajfhjsdkfhjsdhfldsh');
             if (results && results.insertId) {
               txx.executeSql(
                 'select * from equipment',
@@ -273,7 +271,6 @@ export const insertEquipment = async (
       });
     });
   } catch (error) {
-    console.log(error, 'adfkjsdfj');
     // Handle any unexpected errors during insertion
 
     throw error; // Rethrow the error to propagate it upwards

@@ -154,7 +154,6 @@ const Workorder = ({navigation, route}) => {
           [],
           (_, {rows}) => {
             const data = rows.raw();
-            console.log(data, 'mian999t');
             resolve(data);
           },
           (_, error) => {
@@ -201,7 +200,6 @@ const Workorder = ({navigation, route}) => {
   useFocusEffect(
     React.useCallback(() => {
       setSearch('');
-      console.log('workorderpagecheck');
       getWorkOrdersList();
       resetState();
     }, [getWorkOrdersList]),
@@ -211,7 +209,6 @@ const Workorder = ({navigation, route}) => {
     EventRegister.emit('LASTWORKORDER', true);
 
     const res = await workorderListAsync();
-    console.log(res, 'resresres???');
     await insertOrReplaceBulkObjects(res?.data);
     const lastWorkorder = workorders[workorders.length - 1];
     await saveUserInLocalStorageAsync(lastWorkorder, 'LastWorkorder');
@@ -285,7 +282,6 @@ const Workorder = ({navigation, route}) => {
     try {
       const Woattachments = await getRefAllMedia(Id);
       if (!Woattachments?.attachments) {
-        console.warn('No attachments found for work order:', Id);
         return;
       }
 
@@ -296,10 +292,6 @@ const Workorder = ({navigation, route}) => {
           );
 
           if (!originalImagesOfWo?.data) {
-            console.warn(
-              'Missing data in originalImagesOfWo:',
-              originalImagesOfWo,
-            );
             return attachment;
           }
 
@@ -312,9 +304,7 @@ const Workorder = ({navigation, route}) => {
       );
 
       await originalWoDownLoadAttachments(updatedAttachments);
-    } catch (bgError) {
-      console.error('Error in fetchMediaapi:', bgError);
-    }
+    } catch (bgError) {}
   };
 
   const setSocketUpdate = React.useCallback(
@@ -344,7 +334,6 @@ const Workorder = ({navigation, route}) => {
             // console.log(Woresponce, 'Woresponce>>>>');
             // setWorkOrderList(previous => [...previous, newNotes]);
           } catch (error) {
-            console.error('Error fetching data:', error);
           } finally {
             resetFlagForSocketRender(); // Reset the flag after data fetch
           }

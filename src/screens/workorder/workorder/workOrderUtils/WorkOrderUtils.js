@@ -3,7 +3,6 @@ import {Platform} from 'react-native';
 
 export const convertToBase64 = hexString => {
   if (!hexString || typeof hexString !== 'string') {
-    console.error('Invalid hex input:', hexString);
     return null;
   }
 
@@ -27,13 +26,11 @@ export const convertToBase64 = hexString => {
       ? binaryString
       : `data:image/png;base64,${binaryString}`;
   } catch (error) {
-    console.error('Error converting hex to base64:', error);
     return null;
   }
 };
 
-
-export const getImageUri = (imageData) => {
+export const getImageUri = imageData => {
   if (!imageData) return ''; // guard clause
   return imageData.includes('base64')
     ? imageData

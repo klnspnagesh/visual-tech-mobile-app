@@ -11,7 +11,6 @@ import {notesTagsTypes} from '../../utils/constants';
 import {generateUuiduuidv4} from '../../services/Uuid';
 
 async function fetchWorkOrders(workorder) {
-  console.log(typeof workorder, 'alkdfhljdhf???');
   try {
     const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
     return new Promise((resolve, reject) => {

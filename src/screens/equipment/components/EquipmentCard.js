@@ -203,14 +203,12 @@ const EquipmentCard = ({
   }, [item?.equipment_id, route?.params?.sono]);
 
   const getWoEquipmentAttachments = React.useCallback(async () => {
-    console.log(item?.equipment_id, 'item?.equipment_id');
     try {
       db.transaction(tx => {
         tx.executeSql(
           'SELECT * FROM attachment WHERE reference_id=? AND reference_type=?',
           [Math.trunc(item?.equipment_id), notesTagsTypes.equipment],
           async (_, results) => {
-            console.log(results, 'resultsresultsresults');
             try {
               if (results.rows.length > 0) {
                 const woEqptAttachments = await Promise.all(

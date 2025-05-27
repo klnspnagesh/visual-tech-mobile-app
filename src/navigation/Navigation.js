@@ -97,7 +97,6 @@ const AuthStack = ({route}) => {
   };
   return (
     <Stack.Navigator>
-      {console.log(route, 'storedPassCodeinNavigationJS')}
       {storedPassCode?.length > 0 ? (
         <Stack.Screen
           name={ENTERPASSCODE}

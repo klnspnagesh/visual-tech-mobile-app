@@ -38,7 +38,6 @@ const insertOrReplaceBulkObjects = async tableData => {
         });
         // EventRegister.emit('LASTWORKORDER', false); // Emit after all tables processed
       } catch (error) {
-        console.error('Transaction Error:', error);
         EventRegister.emit('LASTWORKORDER', false);
         // EventRegister.emit('LASTWORKORDER', false); //Emit also on error.
       }
@@ -46,7 +45,6 @@ const insertOrReplaceBulkObjects = async tableData => {
 
     return true; // Immediately return to unblock UI
   } catch (error) {
-    console.error('Error:', error);
     EventRegister.emit('LASTWORKORDER', false);
     return false;
   }

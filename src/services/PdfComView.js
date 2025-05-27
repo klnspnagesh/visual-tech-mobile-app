@@ -216,10 +216,6 @@ const PdfComView = ({route, navigation}) => {
       saveFlagForTabRender(true);
       navigation.goBack();
     } catch (error) {
-      console.error('Error in updateDatabaseFields:', {
-        message: error.message,
-        stack: error.stack,
-      });
     } finally {
       setLoading(false);
     }

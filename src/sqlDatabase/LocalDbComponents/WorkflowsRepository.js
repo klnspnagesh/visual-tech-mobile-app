@@ -153,7 +153,6 @@ export async function fetchBasicWorkflowsInfoByServiceOrderId(id) {
       );
     });
   } catch (error) {
-    console.error(`Transaction failed: ${error.message}`);
     throw new Error(`Transaction failed: ${error.message}`);
   }
 }
@@ -191,7 +190,6 @@ export async function fetchBasicWorkflowIds(id) {
       );
     });
   } catch (error) {
-    console.error(`Transaction failed: ${error.message}`);
     throw new Error(`Transaction failed: ${error.message}`);
   }
 }

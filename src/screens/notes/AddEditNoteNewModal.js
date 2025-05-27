@@ -75,8 +75,6 @@ const AddEditNoteNewModal = ({
   selectedWorkflowstepItem,
   route,
 }) => {
-  console.log(item, 'llllllllllllooooo9999t', item?.note_id);
-  console.log(workorder_step_id, 'llllllllllllooooo9999t');
   const {fontSize, iconSize} = useFontSize();
   const [noteLoading, setNoteLoading] = React.useState(false);
   const [discription, setDiscription] = React.useState(item?.note);

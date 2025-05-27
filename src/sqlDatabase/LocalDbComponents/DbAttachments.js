@@ -129,33 +129,26 @@ export const insertOrUpdateAttachment = async (
                       if (insertResult.rowsAffected > 0) {
                         resolve('inserted');
                       } else {
-                        console.warn(
-                          'Insert operation completed, but no rows were affected.',
-                        );
                         resolve(false);
                       }
                     },
                     (_, insertError) => {
-                      console.error('Insert error:', insertError);
                       reject(insertError);
                     },
                   );
                 }
               },
               (_, updateError) => {
-                console.error('Update error:', updateError);
                 reject(updateError);
               },
             );
           },
           (_, selectError) => {
-            console.error('Select error:', selectError);
             reject(selectError);
           },
         );
       },
       transactionError => {
-        console.error('Transaction error:', transactionError);
         reject(transactionError);
       },
     );

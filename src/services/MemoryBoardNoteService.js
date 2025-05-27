@@ -132,7 +132,6 @@ export const addMemoryBoardNoteAsync = async (InpObj, uuidNo) => {
         .catch(_err => {
           throw new Error('Error fetching data');
         });
-      console.log(res, 'alkfjsdlkfjsldkfjlksdjf');
       response = res;
     }
 

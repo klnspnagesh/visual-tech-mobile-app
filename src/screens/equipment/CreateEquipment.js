@@ -161,7 +161,6 @@ const CreateEquipment = ({route, navigation}) => {
 
   const createEquipFun = React.useCallback(
     async (inpObj, user, sono, work_order_workflow_id) => {
-      console.log(inpObj, user, sono, work_order_workflow_id, 'alkdjfsiodjfnv');
       const isValidationPassed = validateNotNull(inpObj, equipRequiredFields);
       if (!isValidationPassed) {
         setSpinnerSave(false);
@@ -174,7 +173,6 @@ const CreateEquipment = ({route, navigation}) => {
         work_order_workflow_id,
         inpObj,
       );
-      console.log(resOfAddEquip, 'alkdjfsiodjfnv');
       if (resOfAddEquip.success) {
         try {
           const item = resOfAddEquip?.data;
@@ -229,7 +227,6 @@ const CreateEquipment = ({route, navigation}) => {
               original_file_path: localfileattachmentsoriginal,
               isConnected: internetConnection,
             };
-            console.log(EqImageInpObj, 'EqImageInpObjEqImageInpObj');
             await PostAttachMediaAsync(EqImageInpObj);
           }
 
@@ -266,9 +263,7 @@ const CreateEquipment = ({route, navigation}) => {
           });
           await AsyncStorage.removeItem(Strings.EQUIPMENTIMAGE);
           setSpinnerSave(false);
-        } catch (err) {
-          console.log(err, 'akdfjksdjflksdjflk');
-        }
+        } catch (err) {}
       } else {
         Alert.alert(resOfAddEquip.reason);
         setSpinnerSave(false);

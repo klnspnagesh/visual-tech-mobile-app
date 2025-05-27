@@ -1,28 +1,46 @@
-import React, { useState } from "react";
-import { View, Text, SectionList, TouchableOpacity, StyleSheet } from "react-native";
+import React, {useState} from 'react';
+import {
+  View,
+  Text,
+  SectionList,
+  TouchableOpacity,
+  StyleSheet,
+} from 'react-native';
 
 const workflows = [
-  { id: "1", title: "Workflow 1", steps: Array.from({ length: 50 }, (_, i) => `Step ${i + 1}`) },
-  { id: "2", title: "Workflow 2", steps: Array.from({ length: 50 }, (_, i) => `Step ${i + 10}`) },
-  { id: "3", title: "Workflow 3", steps: Array.from({ length: 50 }, (_, i) => `Step ${i + 10}`) }, // Example with 50 steps
+  {
+    id: '1',
+    title: 'Workflow 1',
+    steps: Array.from({length: 50}, (_, i) => `Step ${i + 1}`),
+  },
+  {
+    id: '2',
+    title: 'Workflow 2',
+    steps: Array.from({length: 50}, (_, i) => `Step ${i + 10}`),
+  },
+  {
+    id: '3',
+    title: 'Workflow 3',
+    steps: Array.from({length: 50}, (_, i) => `Step ${i + 10}`),
+  }, // Example with 50 steps
 ];
 
 const WorkFlowDemoView = ({worflowData}) => {
   const [expandedSections, setExpandedSections] = useState({});
 
-  console.log(worflowData,"mainData9999999ttttt")
-
   // Toggle expand/collapse
-  const toggleSection = (id) => {
-    setExpandedSections((prev) => ({
+  const toggleSection = id => {
+    setExpandedSections(prev => ({
       ...prev,
       [id]: !prev[id], // Toggle state
     }));
   };
 
-  const sections =  workflows.map((workflow) => ({
+  const sections = workflows.map(workflow => ({
     title: workflow?.workflow_name,
-    data: expandedSections[workflow?.work_order_workflow_id] ? workflow?.Workflows_steps : [], // Show steps only if expanded
+    data: expandedSections[workflow?.work_order_workflow_id]
+      ? workflow?.Workflows_steps
+      : [], // Show steps only if expanded
     id: workflow?.work_order_workflow_id,
   }));
 
@@ -31,16 +49,15 @@ const WorkFlowDemoView = ({worflowData}) => {
       <SectionList
         sections={sections}
         keyExtractor={(item, index) => item + index}
-        renderItem={({ item }) => (
+        renderItem={({item}) => (
           <View style={styles.stepItem}>
             <Text style={styles.stepText}>{item?.name}</Text>
           </View>
         )}
-        renderSectionHeader={({ section }) => (
+        renderSectionHeader={({section}) => (
           <TouchableOpacity
             style={styles.header}
-            onPress={() => toggleSection(section.id)}
-          >
+            onPress={() => toggleSection(section.id)}>
             <Text style={styles.headerText}>{section.title}</Text>
           </TouchableOpacity>
         )}
@@ -53,23 +70,23 @@ const WorkFlowDemoView = ({worflowData}) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#F5F5F5",
-    marginTop:0
+    backgroundColor: '#F5F5F5',
+    marginTop: 0,
   },
   header: {
-    backgroundColor: "#007AFF",
+    backgroundColor: '#007AFF',
     padding: 15,
   },
   headerText: {
     fontSize: 18,
-    fontWeight: "bold",
-    color: "white",
+    fontWeight: 'bold',
+    color: 'white',
   },
   stepItem: {
     padding: 15,
     borderBottomWidth: 1,
-    borderBottomColor: "#ddd",
-    backgroundColor: "white",
+    borderBottomColor: '#ddd',
+    backgroundColor: 'white',
   },
   stepText: {
     fontSize: 16,
@@ -77,8 +94,6 @@ const styles = StyleSheet.create({
 });
 
 export default WorkFlowDemoView;
-
-
 
 // import React, {useCallback, useEffect, useLayoutEffect, useRef, useState} from 'react';
 // import {
@@ -287,10 +302,6 @@ export default WorkFlowDemoView;
 //   const scrollRef = useRef(null);
 //   const { lastItemId, setLastItemId ,selectedList, setSelectedList} = useWorkflowContext();
 
-
-
-
-
 //   const scrollY = useRef(new Animated.Value(0)).current;
 //   const fadeAnim = useRef(new Animated.Value(0)).current;
 //   const scrollViewRef = useRef(null);
@@ -372,7 +383,6 @@ export default WorkFlowDemoView;
 //   const uuid = useUuid();
 
 //   const [expandedSteps, setExpandedSteps] = React.useState({});
-
 
 //   const toggleStep = (work_order_workflow_id, hasChildren) => {
 //     if (hasChildren) {
@@ -1550,8 +1560,6 @@ export default WorkFlowDemoView;
 //     setworkflows(updatedWorkflows);
 //   };
 
-
-  
 //   // useEffect(() => {
 //   //   if (lastItemId.length === 0) return;
 
@@ -1568,7 +1576,7 @@ export default WorkFlowDemoView;
 
 //   // useLayoutEffect(() => {
 //   //   if (!scrollRef.current || initialLoading || lastItemId.length === 0) return;
-  
+
 //   //   // Find the matching work order
 //   //   const matchingItem = lastItemId.find((item) => {
 //   //     const parsedSono = /^\d+$/.test(sono) ? Number(sono) : String(sono);
@@ -1586,23 +1594,21 @@ export default WorkFlowDemoView;
 //   //   }
 //   // }, [initialLoading, lastItemId, sono, toggleIconExpand, toggleStep]);
 
-
 //   // const handleScroll = useCallback((position) => {
 //   //   setLastItemId((prev) => {
 //   //     const workOrderID = /^\d+$/.test(sono) ? Number(sono) : sono;
-  
+
 //   //     // Check if the work order ID already exists with the same scroll position
 //   //     const existingItem = prev.find((item) => item.workOrder_id === workOrderID);
 //   //     if (existingItem?.lastScrollPosition === position) return prev; // Prevent duplicate updates
-  
+
 //   //     // Remove previous instance and add updated scroll position
 //   //     const filteredList = prev.filter((item) => item.workOrder_id !== workOrderID);
 //   //     const filteredData = filteredList.filter((item) => item.workOrder_id === workOrderID && item.lastScrollPosition === position);
 //   //     return [...filteredData, { workOrder_id: workOrderID, lastScrollPosition: position }];
 //   //   });
 //   // }, [initialLoading, toggleIconExpand, toggleStep]);  // Removed `lastItemId` to avoid unnecessary re-renders
-  
-  
+
 // const [expandedSections, setExpandedSections] = useState({});
 // console.log(workflows, 'lastItemId999t')
 
@@ -1619,7 +1625,6 @@ export default WorkFlowDemoView;
 //   id: workflow?.work_order_workflow_id,
 //   workFlowData: workflow,
 // }));
-
 
 //   return (
 //     // <ScrollView
@@ -1782,10 +1787,10 @@ export default WorkFlowDemoView;
 //             <View style={WorkFlowStyles.loaderStyle}>
 //               <Loader />
 //             </View>
-//           ) 
+//           )
 //           :
 //           (
-            
+
 //             <View style={{ backgroundColor: 'rgba(220, 220, 220, 0.9)',
 //                       marginHorizontal:5,
 //                       borderBottomLeftRadius:5,
@@ -1805,7 +1810,7 @@ export default WorkFlowDemoView;
 //                                     setIsAllRequiredStepsAreDone(
 //                                       areAllRequiredStepsCompleted(it?.workFlowData),
 //                                     );
-  
+
 //                                     setIsAllNonRequiredStepsAreDone(
 //                                       areAllNonRequiredStepsCompleted(it?.workFlowData),
 //                                     );
@@ -2028,7 +2033,7 @@ export default WorkFlowDemoView;
 //                 </View>
 //               </View>
 //         )
-      
+
 //       }
 //         stickySectionHeadersEnabled={true} // Makes headers sticky
 //       />
@@ -2622,7 +2627,6 @@ export default WorkFlowDemoView;
 //     borderRadius: 4,
 //   },
 //   container: {
-    
+
 //   },
 // });
-

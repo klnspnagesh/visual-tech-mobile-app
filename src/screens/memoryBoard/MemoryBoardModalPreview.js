@@ -127,7 +127,6 @@ const MemoryBoardModalPreview = ({
 
   const getMemoryInfoPreview = React.useCallback(
     async (referenceId, referenceType) => {
-      console.log('getMemoryInfoPreview', referenceId, referenceType);
       db.transaction(tx => {
         tx.executeSql(
           'SELECT * FROM recent_view WHERE reference_id=? AND reference_type=?',
@@ -140,7 +139,6 @@ const MemoryBoardModalPreview = ({
               }
               let mNote = memoryNoteDataPreview[0];
               const descText = mNote?.note;
-              console.log(mNote, 'descTextdescText');
 
               setDescription(descText);
 
@@ -185,7 +183,6 @@ const MemoryBoardModalPreview = ({
   let orientation = HandleModeChange();
 
   const handlePress = React.useCallback(async (woId, recentViewId, uuidNo) => {
-    console.log(woId, recentViewId, uuidNo, '////////');
     recentViewId = Math.trunc(recentViewId);
     try {
       setisRemoveProgress(true);

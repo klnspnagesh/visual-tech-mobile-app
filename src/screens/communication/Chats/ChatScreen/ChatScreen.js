@@ -112,7 +112,6 @@ const ChatScreen = ({route, navigation}) => {
       }
     } catch (error) {
       setLoading(false);
-      console.log(error, 'errroororo');
     }
   }, [route.params]);
 

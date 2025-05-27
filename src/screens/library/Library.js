@@ -276,9 +276,7 @@ const Library = ({route, navigation}) => {
       if (!updatedGalleryAttachments.length) {
         setTimeout(() => setImageModalVisible(false), 100);
       }
-    } catch (error) {
-      console.error('Error in TotalAttachmentsFilter:', error);
-    }
+    } catch (error) {}
   };
   return (
     <View style={LibraryStyles.mainView}>

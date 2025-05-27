@@ -1792,10 +1792,6 @@ const WorkFlowSteps = ({
             }
           },
           (txError, error) => {
-            console.error(
-              `Error executing query for workflow ID: ${workflow_id}`,
-              error,
-            );
             reject(error); // Reject with error
           },
         );
@@ -1918,14 +1914,11 @@ const WorkFlowSteps = ({
               if (addedWorkflow?.length > 0) {
                 updatedWorkflows.push(addedWorkflow[0]);
               }
-            } catch (err) {
-              console.error('Offline workflow error:', err);
-            }
+            } catch (err) {}
           }),
         );
 
         setwfAddYesNoLoading(false);
-        console.log(result, 'lineaokjkhkj>>>>>>');
         return result;
       }
     } catch (err) {
@@ -2313,7 +2306,6 @@ const WorkFlowSteps = ({
 
         const originalExists = await RNFS.exists(originalFilePath);
         if (!originalExists) {
-          console.warn(`Original file does not exist: ${originalFilePath}`);
           return;
         }
         const newFileExists = await RNFS.exists(newFilePath);
@@ -2386,7 +2378,6 @@ const WorkFlowSteps = ({
           },
         });
       } catch (error) {
-        console.error('Error in onFormSubmit:', error);
       } finally {
         setLoading(false);
       }
@@ -2908,7 +2899,6 @@ const WorkFlowSteps = ({
   const handleYesNoPress = async (obj, item) => {
     const uuidNo = await generateUuiduuidv4();
     handleRadioYesNoButtonPress(obj.choice_id, uuidNo);
-    console.log(obj, 'objobj>>>>>>');
     if (obj.response === 'Yes') {
       setSelectedYesNoResponse('Yes');
       insertWorkFlowForYes(obj.choice_id);

@@ -1514,7 +1514,6 @@ const ChildrenSerisSteps = ({
 
         const originalExists = await RNFS.exists(originalFilePath);
         if (!originalExists) {
-          console.warn(`Original file does not exist: ${originalFilePath}`);
           return;
         }
         const newFileExists = await RNFS.exists(newFilePath);
@@ -1587,7 +1586,6 @@ const ChildrenSerisSteps = ({
           },
         });
       } catch (error) {
-        console.error('Error in onFormSubmit:', error);
       } finally {
         setLoading(false);
       }
@@ -2066,10 +2064,6 @@ const ChildrenSerisSteps = ({
             }
           },
           (txError, error) => {
-            console.error(
-              `Error executing query for workflow ID: ${workflow_id}`,
-              error,
-            );
             reject(error); // Reject with error
           },
         );
@@ -2253,9 +2247,7 @@ const ChildrenSerisSteps = ({
               if (addedWorkflow?.length > 0) {
                 updatedWorkflows.push(addedWorkflow[0]);
               }
-            } catch (err) {
-              console.error('Offline workflow error:', err);
-            }
+            } catch (err) {}
           }),
         );
 

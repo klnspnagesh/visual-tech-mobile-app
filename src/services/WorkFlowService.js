@@ -177,10 +177,6 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
       // }
       res = resJson;
     } catch (fetchError) {
-      console.error(
-        'Error during RNFetchBlob fetch:',
-        fetchError.message || fetchError,
-      );
       return false;
     }
 
@@ -216,7 +212,6 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
       return false;
     }
   } catch (error) {
-    console.error('PostAttachMediaAsync Error:', error);
     return false;
   }
 };
@@ -361,12 +356,6 @@ export const deleteWorkFlowAsync = async (
   uuidNo,
   isConnected,
 ) => {
-  console.log(
-    workflow_id,
-    work_order_workflow_id,
-    sono,
-    '>>>>>deleteWorkFlowAsync',
-  );
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const requestUrl =
@@ -747,7 +736,6 @@ export const workflowApiCall = async (
       )
       .then(resp => resp.json())
       .then(async resJson => {
-        console.log(resJson, 'resJson');
         if (resJson.success) {
           const res = resJson?.workflow?.workflowData?.map(
             async (data, index) => {

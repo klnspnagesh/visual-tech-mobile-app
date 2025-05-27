@@ -319,7 +319,6 @@ function getWorkflowSteps(workflow_id) {
   });
 }
 function insertSteps(stepEntries) {
-  console.log('Inserting steps:', stepEntries);
   return new Promise((resolve, reject) => {
     if (!stepEntries || stepEntries.length === 0) {
       return resolve(); // No entries to insert
@@ -470,7 +469,6 @@ export const insertStepsCommon = stepEntries => {
                 ],
                 (_, result) => res(result),
                 (_, error) => {
-                  console.error('Error inserting step:', error);
                   rej(error);
                 },
               );

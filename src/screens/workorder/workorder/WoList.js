@@ -212,7 +212,6 @@ const WoList = ({item, params, navigation}) => {
   };
 
   const shareOptionModalFun = async item => {
-    console.log('askdfjipwjgoisafhkl', sharingModal);
     try {
       const User = await getUserFromStorageAsync('EmpID');
       const Password = await getUserFromStorageAsync('pswd');

@@ -113,7 +113,6 @@ const EquipmentInfo = ({route, navigation}) => {
 
   const getAdditionalFieldsFun = React.useCallback(async () => {
     const res = await equipAdditionalFieldFun();
-    console.log(res, 'equipAdditionalFieldFun', data);
     if (Object.keys(data).length > 0) {
       res.forEach(field => {
         const fieldNumber = field.field_id;

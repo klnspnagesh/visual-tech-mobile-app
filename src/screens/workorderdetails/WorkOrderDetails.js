@@ -373,7 +373,6 @@ const WorkOrderDetails = ({route, navigation}) => {
           [Math.trunc(sono)],
           (_, {rows}) => {
             const data = rows.raw();
-            console.log(data, 'alkfjlksdjf>>>>');
             setwoScheduledDate(data[0]);
           },
           (_, error) => {
@@ -390,7 +389,6 @@ const WorkOrderDetails = ({route, navigation}) => {
   };
 
   const handleDeletedNotePush = deletedNoteId => {
-    console.log(deletedNoteId, 'deletedNoteId');
     setServiceOrderNotes(prevNotes => {
       const updatedNotes = prevNotes.filter(
         note => Math.trunc(note.note_id) !== Math.trunc(deletedNoteId),
@@ -828,9 +826,7 @@ const WorkOrderDetails = ({route, navigation}) => {
               } else {
               }
             },
-            (_, error) => {
-              console.error('Error executing query:', error);
-            },
+            (_, error) => {},
           );
         },
         [custNo],

@@ -25,13 +25,11 @@ export const compressContactImagefun = async filepath => {
     const base64Compressed = await RNFS.readFile(result, 'base64');
     return {base64: base64Compressed, compressedUri: result};
   } catch (error) {
-    console.error('Error compressing image:', error);
     return null;
   }
 };
 
 export const originalImageCompressFun = async filepath => {
-  // console.log();
   // const result = await Image.compress(filepath, {
   //   compressionMethod: 'manual',
   //   quality: imagequality.OriginalCompressQuality,
@@ -40,7 +38,6 @@ export const originalImageCompressFun = async filepath => {
   const base64Content_original = await RNFS.readFile(filepath, 'base64');
   return {base64_original: base64Content_original, compressedUri: filepath};
 };
-
 
 // export const originalImageCompressFun = async filepath => {
 //   const compressedUri = await Image.compress(filepath, {

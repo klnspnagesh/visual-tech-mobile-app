@@ -182,19 +182,11 @@ export const insertWOinAssignmentTable = async (
                         );
                       },
                       error => {
-                        console.error(
-                          ` Error updating assignment for ${techCode}:`,
-                          error,
-                        );
                         reject(error);
                       },
                     );
                   },
                   error => {
-                    console.error(
-                      ` Error selecting assignment for update:`,
-                      error,
-                    );
                     reject(error);
                   },
                 );
@@ -217,17 +209,12 @@ export const insertWOinAssignmentTable = async (
                     handlePostUpdate(innertx, insertResults, techCode);
                   },
                   error => {
-                    console.error(
-                      ` Error inserting assignment for ${techCode}:`,
-                      error,
-                    );
                     reject(error);
                   },
                 );
               }
             },
             error => {
-              console.error(' Error checking record existence:', error);
               reject(error);
             },
           );
@@ -259,20 +246,14 @@ export const insertWOinAssignmentTable = async (
                   }
                 },
                 error => {
-                  console.error(
-                    ` Error fetching inserted assignment for ${techCode}:`,
-                    error,
-                  );
                   reject(error);
                 },
               );
             } else {
-              console.warn(` No rows affected for ${techCode}`);
             }
           }
         },
         error => {
-          console.error(` Transaction error:`, error);
           reject(error);
         },
       );

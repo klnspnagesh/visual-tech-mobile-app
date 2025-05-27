@@ -149,7 +149,6 @@ const WoStatusUpdateModal2 = ({
   });
 
   const handleStatusChange = async (newstatus, action) => {
-    console.log(newstatus, 'handleStatusChange');
     try {
       const updatedStatus = allStatus.find(it => it.status === newstatus);
 
@@ -194,7 +193,6 @@ const WoStatusUpdateModal2 = ({
         }
       }
     } catch (error) {
-      console.error('Error in handleStatusChange:', error);
     } finally {
       setLoading(false);
     }
@@ -287,7 +285,7 @@ const WoStatusUpdateModal2 = ({
                         flexDirection: 'row', // Align items horizontally
                         flexWrap: 'wrap',
                       }}>
-                      {allStatus?.map((item,index) => (
+                      {allStatus?.map((item, index) => (
                         <View key={index}>
                           <TouchableOpacity
                             style={{

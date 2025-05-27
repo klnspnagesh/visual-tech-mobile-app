@@ -59,7 +59,10 @@ import {EventRegister} from 'react-native-event-listeners';
 import AddEditNoteNewModal from '../../notes/AddEditNoteNewModal';
 import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import {useWebSocket} from '../../WebSocket/WebSocketContext';
-import {convertToBase64, getImageUri} from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
+import {
+  convertToBase64,
+  getImageUri,
+} from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
 
 const CustInfo = ({route, navigation, data}) => {
   const sono = route?.params?.wonum;
@@ -971,7 +974,6 @@ const CustInfo = ({route, navigation, data}) => {
                 </View>
               </TouchableOpacity>
               {/* //expanded true for contacts.... */}
-              {console.log(customerNotesData, 'customerNotesData>>>>>')}
               {NotesExpanded === true && (
                 <View>
                   <FlatList

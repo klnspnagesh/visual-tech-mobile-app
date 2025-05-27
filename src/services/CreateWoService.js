@@ -283,7 +283,6 @@ export const getContactList = async cusID => {
           [Number(sponsor_id), cusID],
           (_, {rows}) => {
             const data = rows.raw();
-            console.log(data, 'kasjflkdsj>>>>>');
             resolve(data);
           },
           (_, error) => {

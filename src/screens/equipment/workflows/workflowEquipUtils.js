@@ -32,7 +32,6 @@ export const createWorkflowEquipFun = async (
   sono,
   internetConnection,
 ) => {
-  console.log(work_order_workflow_id, sono, 'nternetConnection,>>>>');
   setworkflows &&
     setworkflows(prevWorkflows =>
       prevWorkflows.map(workflow => {
@@ -108,7 +107,6 @@ export const deleteWorkflowEquipFun = (
   areAllCompeted,
 ) => {
   const equipIdStr = Math.trunc(equipId).toString();
-  console.log(equipIdStr, sono, 'equipIdStr>>>>');
   setworkflows &&
     setworkflows(prevWorkflows =>
       prevWorkflows.map((workflow, index) => {

@@ -94,7 +94,6 @@ const CameraModal = ({
           })
           .catch(error => {});
       } catch (error) {
-        console.error('Error capturing photo:', error);
       } finally {
         setcameraSwitch(false);
       }

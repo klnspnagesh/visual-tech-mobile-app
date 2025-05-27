@@ -33,7 +33,6 @@ export const getWoWorkFlow = async sono => {
       });
     });
   } catch (error) {
-    console.error(`Transaction error: ${error.message}`);
     throw new Error(`Transaction failed: ${error.message}`);
   }
 };
@@ -122,7 +121,6 @@ export const getwoworkflowstepNon = async (
             ],
             (_tx, RES) => {
               if (!RES.rows || RES.rows.length === 0) {
-                console.warn('No matching records found.');
                 resolve([]);
                 return;
               }
@@ -139,13 +137,11 @@ export const getwoworkflowstepNon = async (
             },
           );
         } catch (err) {
-          console.error('Unexpected error in transaction:', err);
           reject(err);
         }
       });
     });
   } catch (error) {
-    console.error('General function error:', error);
     throw error;
   }
 };
@@ -234,14 +230,12 @@ export const getRequiredNonCompletedWorkflowSteps = async (
             resolve(results);
           },
           (_tx, error) => {
-            console.error('SQL execution error:', error);
             reject(error);
           },
         );
       });
     });
   } catch (error) {
-    console.error('Function error:', error);
     throw error;
   }
 };
@@ -330,7 +324,6 @@ export const getworkflowstepchoice = async (
       });
     });
   } catch (error) {
-    console.error(`Transaction error: ${error.message}`);
     throw new Error(`Transaction failed: ${error.message}`);
   }
 };

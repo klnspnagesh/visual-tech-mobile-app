@@ -67,7 +67,6 @@ const WorkFlowAttachments = ({
   };
 
   const closeModal = () => {
-    console.log('dgjndngdnkf>>>>>>');
     if (showwoListModal) {
       showWoListFun(false);
     } else {
@@ -93,7 +92,6 @@ const WorkFlowAttachments = ({
   // }, [data, media]);
 
   const HandleAttachmentDeleteModal = item => {
-    console.log(item, 'item>>>>>');
     setDeleteModal(true);
     setAttachmentItem(item);
   };

@@ -154,7 +154,6 @@ const EquipementUI = ({
   const orientation = HandleModeChange();
 
   const getWoEquipmentAttachments = React.useCallback(async () => {
-
     if (data?.equipObj?.equipment_id !== undefined) {
       try {
         db.transaction(
@@ -197,18 +196,13 @@ const EquipementUI = ({
                 }
               },
               (_, error) => {
-                console.error('SQL execution error:', error);
                 return true; // Signal that the error was handled
               },
             );
           },
-          transactionError => {
-            console.error('Transaction error:', transactionError);
-          },
+          transactionError => {},
         );
-      } catch (err) {
-        console.error('Unexpected error in getWoEquipmentAttachments:', err);
-      }
+      } catch (err) {}
     } else {
       setGalleryAttachments([]);
     }
@@ -1006,14 +1000,12 @@ Return the extracted data as a JSON object with this exact structure:
 
         await RNFS.unlink(_uri);
         setLoading(false);
-      } catch (error) {
-      }
+      } catch (error) {}
     } catch (error) {}
   };
 
   // const getSelectedFieldDate = () => {
   //   const rawValue = addtionalFields?.[selectedAddFieldDate?.index]?.value;
-  //   console.log(rawValue, 'rawValuerawValue');
   //   if (rawValue) {
   //     const [month, day, year] = rawValue.split('/').map(Number);
   //     const parsedDate = new Date(year, month - 1, day);

@@ -67,8 +67,6 @@ export const addWorkFlowNotesAsync = async (
   item,
   refId,
 ) => {
-  console.log(noteId_url, 'noteId_url999t', refId, inpObj);
-  console.log(uuid, 'num6363999ttt');
   try {
     const uuidNo1 = await generateUuidGlobal();
     await addTransactionInUUID(inpObj, uuidNo1);

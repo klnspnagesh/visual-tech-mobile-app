@@ -364,7 +364,6 @@ const EquipDynamicHeader = ({
     try {
       setcameraModalVisible(false);
       setvideoModalVisible(false);
-      console.log(inpObj, 'asdsjfsdjflsdj');
       EventRegister.emit('EventListener for Equipment Library add', inpObj);
       setcameraLoading(false);
       const res = await PostAttachMediaAsync(inpObj);

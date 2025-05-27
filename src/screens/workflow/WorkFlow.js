@@ -736,7 +736,6 @@ const WorkFlow = ({
     if (loading) return;
     const parsedTabFlag = await getFlagForTabRender();
     const {fetchFlag, workOrderData} = getFlagForSocketRender();
-    console.log(fetchFlag, workOrderData, 'adjfskdjflksdjfkdjf');
     if (fetchFlag && Array.isArray(workOrderData)) {
       if (workOrderData.length > 0) {
         // New condition to handle the case where workOrderData contains nested arrays
@@ -1082,9 +1081,7 @@ const WorkFlow = ({
       });
       setExpandedSteps(initialExpandedSteps);
       setworkflows(updatedWorkflows);
-    } catch (error) {
-      console.error('Error processing workflow data:', error);
-    }
+    } catch (error) {}
   };
 
   const sortWorkflowsAsync = async workflows => {

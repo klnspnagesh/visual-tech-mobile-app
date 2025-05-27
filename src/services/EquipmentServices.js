@@ -111,7 +111,6 @@ export const addEquipmentFun = async (
         )
         .then(resp => resp.json())
         .then(async resJson => {
-          console.log(resJson, 'aldksfjsd>>>');
           const isSuccess = resJson != null && resJson?.success;
           if (isSuccess) {
             // Update Transaction if Success
@@ -139,9 +138,7 @@ export const addEquipmentFun = async (
 
           return resJson;
         })
-        .catch(_err => {
-          console.log(_err, 'adfkjsdlkfjsdlfh');
-        });
+        .catch(_err => {});
     } else {
       // Update Client TransactionId based on Client UUID
       await UpdateTransactionIdInUUID(
@@ -200,9 +197,7 @@ export const addEquipmentFun = async (
       equipmentAdditionalField,
       uuid_id: isConnected ? uuid_id : equipment_id,
     };
-    console.log(offlineinpObj, 'offlineinpObjofflineinpObj');
     const existing = await getEquipmentById(offlineinpObj.equipment_id);
-    console.log(existing, 'lskdjflskdfjdslkfj');
     if (!existing) {
       // Safe to insert
       const resp = await insertEquipment(
@@ -225,7 +220,6 @@ export const addEquipmentFun = async (
     }
     // Resolve with the result
   } catch (error) {
-    console.log(error, 'ojasfhlsjdfh');
     throw error;
   }
 };

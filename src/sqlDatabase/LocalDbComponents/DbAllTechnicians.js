@@ -20,23 +20,11 @@ export const localdbAllTechnicians = async () => {
               } else {
               }
             },
-            (_tx, error) => {
-              console.error(
-                `SQL Error for technician: ${item?.id}`,
-                error.message,
-              );
-            },
+            (_tx, error) => {},
           );
         },
-        error => {
-          console.error(
-            `Transaction error for technician ${item?.id}:`,
-            error.message,
-          );
-        },
+        error => {},
       );
     });
-  } catch (error) {
-    console.error('Error in localdbAllTechnicians:', error.message);
-  }
+  } catch (error) {}
 };

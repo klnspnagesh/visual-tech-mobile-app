@@ -50,7 +50,6 @@ const AddMemoryBoardNote = ({
   setIsInMemoryBoardState,
   savePushInMemoryBoard,
 }) => {
-  console.log(handleModal, 'kaljfklsdjfkljds');
   const {fontSize, iconSize} = useFontSize();
   const [description, setDescription] = React.useState('');
   const [descriptionError, setDescriptionError] = React.useState(false);
@@ -135,7 +134,6 @@ const AddMemoryBoardNote = ({
           InpObj?.reference_type,
           InpObj?.work_order_id,
         );
-        console.log(InpObj, 'sdfjkalfgjgk', flag);
         if (!flag) {
           const result = await addMemoryBoardNoteAsync(InpObj, uuidNo);
 
@@ -152,7 +150,6 @@ const AddMemoryBoardNote = ({
             );
           }
         } else {
-          console.log('afjlksdhohgowrnjffvhn');
           Alert.alert('Warning', 'This memory board note already exists.');
         }
       } else {
@@ -160,7 +157,6 @@ const AddMemoryBoardNote = ({
         Alert.alert('Error', 'Please enter a description.');
       }
     } catch (error) {
-      console.log(error, 'afjsdlkfjsdlkfj');
       setLoading(false);
     }
   };
