@@ -210,7 +210,6 @@ const ColorModal = ({
   };
 
   React.useEffect(() => {
-    console.log('handlecolorModal', handleCloseModal);
     if (handleCloseModal) {
       const timeout = setTimeout(() => {
         tagNoteRef?.current?.focus();

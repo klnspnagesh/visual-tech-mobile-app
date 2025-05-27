@@ -86,8 +86,8 @@ const EquipmentInfo = ({route, navigation}) => {
       return new Promise((resolve, reject) => {
         db.transaction(tx => {
           tx.executeSql(
-            'SELECT * FROM tag WHERE work_order_id = ? AND reference_id = ?  AND reference_type=11',
-            [Math.trunc(sono), Math.trunc(data?.equipment_id)],
+            'SELECT * FROM tag WHERE reference_id = ?  AND reference_type=11',
+            [Math.trunc(data?.equipment_id)],
             (_, results) => {
               let tagsArray = [];
               for (let i = 0; i < results.rows.length; i++) {
@@ -105,6 +105,11 @@ const EquipmentInfo = ({route, navigation}) => {
     };
     gettagDetails();
   }, [data?.equipment_id, sono, route, isFocused, ColorModalVisible]);
+
+  const getManufType = key => {
+    return manufacture_type?.find(item => item?.manufacturer_id === key)
+      ?.manufacturer_code;
+  };
 
   const getAdditionalFieldsFun = React.useCallback(async () => {
     const res = await equipAdditionalFieldFun();

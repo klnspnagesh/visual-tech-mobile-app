@@ -134,7 +134,7 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
       inpObj?.isConnected,
       inpObj?.uuid_uuid,
       requestUrl,
-      newObj,
+      JSON.stringify(newObj),
       inpObj?.isConnected,
     );
 
