@@ -51,6 +51,7 @@ import {useWebSocket} from '../WebSocket/WebSocketContext';
 import DeviceInfo from 'react-native-device-info';
 import {Platform} from 'react-native';
 
+
 const Workorder = ({navigation, route}) => {
   const {resetState} = useTabData();
   const {fontSize, iconSize} = useFontSize();
@@ -69,13 +70,14 @@ const Workorder = ({navigation, route}) => {
 
   const backgroundFetchHeadlessTask = async event => {
     if (event.taskId) {
-      await uploadTransactions();
-      BackgroundFetch.finish(event.taskId);
+      // await uploadTransactions();
+      // BackgroundFetch.finish(event.taskId);
     }
   };
 
-  BackgroundFetch.registerHeadlessTask(backgroundFetchHeadlessTask);
-  configureBackgroundFetch();
+  // BackgroundFetch.registerHeadlessTask(backgroundFetchHeadlessTask);
+  // configureBackgroundFetch();
+  // uploadTransactions();
 
   useEffect(() => {
     selectUUID();

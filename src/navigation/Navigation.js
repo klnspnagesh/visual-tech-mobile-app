@@ -469,6 +469,7 @@ const Navigation = () => {
   const checkUser = async () => {
     let checked = await getUserFromStorageAsync('isChecked');
     let id = await getUserFromStorageAsync('EmpID');
+    console.log(JSON.stringify(checked), "ddd",)
     setUser(checked === true ? id : undefined);
   };
 

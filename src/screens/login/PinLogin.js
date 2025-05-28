@@ -18,24 +18,19 @@ import {
 import {useFontSize} from '../../components/FontSizeContext';
 import {FontsValues, increaseFontSize} from '../../utils/Values';
 import Strings from '../../utils/Strings';
-import {postPasscode} from '../../services/AuthService';
+import {scheduleUploadTransactions} from '../../services/CustomisedBGActions';
 
 const PinLogin = ({navigation}) => {
   const {fontSize} = useFontSize();
   const [value, setValue] = useState('');
-  const [isVerified, setIsVerified] = useState(false);
   const [isPinSet, setIsPinSet] = useState(false); // To check if PIN is already set
   const [storedPin, setStoredPin] = useState(''); // Store the previously entered PIN
-  const [attempts, setAttempts] = useState(0); // Track number of incorrect attempts
   const [showNewPinMessage, setShowNewPinMessage] = useState(false); // To control
   const [errText, seterrTxt] = useState('Enter new passcode');
-  // showing the message
   const [isLandscape, setIsLandscape] = useState(
     Dimensions.get('window').width > Dimensions.get('window').height,
   );
   const [storedUser, setStoredUser] = React.useState('');
-  const [storedPswd, setStoredPswd] = React.useState('');
-  const [storedCompanyId, setStoredCompanyId] = React.useState('');
   const [suberrText, setSubterrTxt] = useState('');
 
   const codeLength = 4;
@@ -43,10 +38,6 @@ const PinLogin = ({navigation}) => {
   useEffect(() => {
     const getUserId = async () => {
       const user = await getUserFromStorageAsync(Strings.EMPID);
-      const pswd = await getUserFromStorageAsync(Strings.PSWD);
-      const company_Id = await getUserFromStorageAsync(Strings.SPONSOR);
-      setStoredPswd(pswd);
-      setStoredCompanyId(company_Id);
       setStoredUser(user);
     };
     getUserId();
@@ -98,19 +89,18 @@ const PinLogin = ({navigation}) => {
         } else {
           // Check if the entered PIN matches the stored PIN
           if (value === storedPin) {
-            setIsVerified(true); // Mark as verified
-            try {
-              // await postPasscode(value);
-              await saveUserInLocalStorageAsync(value, Strings.PASSCODE);
-            } catch (error) {}
+            // try {
+            // await postPasscode(value);
+            await saveUserInLocalStorageAsync(value, Strings.PASSCODE);
+            // } catch (error) {
+            // }
             SubNavigation({
               to: 'Homepage',
               params: storedUser,
               navigation: navigation,
             });
+            scheduleUploadTransactions();
           } else {
-            setAttempts(prevAttempts => prevAttempts + 1); // Increment the incorrect attempt counter
-
             seterrTxt('Passcode did not match');
             setSubterrTxt('Please try again.');
             // Set timeout for 2 seconds (2000ms)
@@ -162,21 +152,7 @@ const PinLogin = ({navigation}) => {
             {row.map(num => (
               <TouchableOpacity
                 key={num}
-                style={{
-                  width: 60,
-                  height: 60,
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                  margin: 10,
-                  backgroundColor: 'transparent', // No background color
-                  borderRadius: 30,
-                  borderWidth: 2, // Add a border
-                  borderColor: 'gray', // Set border color
-                  shadowColor: '#000',
-                  shadowOffset: {width: 0, height: 4},
-                  shadowOpacity: 0.2,
-                  shadowRadius: 5,
-                }}
+                style={styles.numPadStyle}
                 onPress={() => setValue(prev => prev + num.toString())}>
                 <Text style={{fontSize: 24, color: '#000', fontWeight: 'bold'}}>
                   {num}
@@ -191,7 +167,7 @@ const PinLogin = ({navigation}) => {
 
   return (
     <ScrollView
-      scrollEnabled={isLandscape ? true : false}
+      scrollEnabled={isLandscape}
       contentContainerStyle={[
         styles.scrollViewContainer,
         isLandscape && styles.scrollViewContainerLandscape,
@@ -209,24 +185,14 @@ const PinLogin = ({navigation}) => {
             value={value}
             onChangeText={setValue}
             cellCount={codeLength}
-            rootStyle={{
-              flexDirection: 'row',
-              justifyContent: 'center',
-              alignItems: 'center',
-            }}
+            rootStyle={styles.codeFieldRootStyle}
             keyboardType="number-pad"
             editable={false}
             renderCell={({index, symbol, isFocused}) => (
               <Text
                 key={index}
-                style={{
-                  fontSize: 35,
-                  textAlign: 'center',
-                  color: symbol ? '#000' : 'gray',
-                  marginHorizontal: 10,
-                  paddingVertical: 5,
-                }}>
-                {symbol ? '●' : '●'}
+                style={[styles.renderCell, {color: symbol ? '#000' : 'gray'}]}>
+                {'●'}
               </Text>
             )}
           />
@@ -236,12 +202,7 @@ const PinLogin = ({navigation}) => {
           {/* Delete button at the bottom right */}
         </View>
 
-        <View
-          style={{
-            paddingHorizontal: 15,
-            flexDirection: 'row',
-            justifyContent: 'space-between',
-          }}>
+        <View style={styles.footerContainer}>
           <View>
             {showNewPinMessage && (
               <TouchableOpacity onPress={handleSetNewPin}>
@@ -261,12 +222,6 @@ const PinLogin = ({navigation}) => {
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#fff',
-  },
   scrollViewContainer: {
     flexGrow: 1,
     position: 'relative',
@@ -276,60 +231,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  header: {
-    fontSize: 24,
-    marginBottom: 20,
-  },
-  codeFieldRoot: {
-    marginBottom: 20,
-    paddingHorizontal: 30,
-  },
-  cell: {
-    width: 50,
-    height: 50,
-    borderWidth: 1,
-    borderColor: '#000',
-    marginRight: 10,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  focusedCell: {
-    borderColor: '#007BFF',
-  },
-  cellText: {
-    fontSize: 24,
-  },
   numberPad: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     marginTop: 20,
     width: 240,
-  },
-  numberButton: {
-    width: 60,
-    height: 60,
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: '#ddd',
-    margin: 5,
-    borderRadius: 30,
-  },
-  numberText: {
-    fontSize: 24,
-  },
-  successMessage: {
-    marginTop: 20,
-    fontSize: 18,
-    color: 'green',
-  },
-  deleteButton: {
-    position: 'absolute',
-    bottom: 20,
-    right: 20,
-    borderRadius: 30,
-    paddingVertical: 10,
-    paddingHorizontal: 20,
   },
   PinCodeTextTitle: fontSize => ({
     textAlign: 'center',
@@ -342,22 +248,36 @@ const styles = StyleSheet.create({
     fontWeight: '300',
     marginTop: 5,
   }),
-  deleteButtonText: {
-    fontSize: 18,
-    fontWeight: 'bold',
+  numPadStyle: {
+    width: 60,
+    height: 60,
+    justifyContent: 'center',
+    alignItems: 'center',
+    margin: 10,
+    backgroundColor: 'transparent', // No background color
+    borderRadius: 30,
+    borderWidth: 2, // Add a border
+    borderColor: 'gray', // Set border color
+    shadowColor: '#000',
+    shadowOffset: {width: 0, height: 4},
+    shadowOpacity: 0.2,
+    shadowRadius: 5,
   },
-  newPinMessage: {
-    position: 'absolute',
-    bottom: 20,
-    backgroundColor: '#4CAF50',
-    padding: 10,
-    borderRadius: 5,
-    marginTop: 5,
+  codeFieldRootStyle: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
-  newPinMessageText: {
-    fontSize: 16,
-    color: '#fff',
-    fontWeight: 'bold',
+  renderCell: {
+    fontSize: 35,
+    textAlign: 'center',
+    marginHorizontal: 10,
+    paddingVertical: 5,
+  },
+  footerContainer: {
+    paddingHorizontal: 15,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
   },
 });
 
