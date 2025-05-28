@@ -323,7 +323,7 @@ function getWorkflowSteps(workflow_id) {
   });
 }
 function insertSteps(stepEntries) {
-  console.log('Inserting steps:', stepEntries);
+  // console.log('Inserting steps:', stepEntries);
   return new Promise((resolve, reject) => {
     if (!stepEntries || stepEntries.length === 0) {
       return resolve(); // No entries to insert

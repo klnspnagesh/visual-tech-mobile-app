@@ -29,7 +29,7 @@ export const addMemoryBoardNoteAsync = async (InpObj, uuidNo) => {
       false,
       uuidNo,
       requestUrl,
-      JSON.stringify(InpObj),
+      InpObj,
       network,
     );
     const transId = await getTransactionIdFun(uuidNo);
@@ -188,7 +188,7 @@ export const deleteMemoryBoardNoteAsync = async (
       false,
       uuidNo,
       requestUrl,
-      JSON.stringify({Memory_Board_Note_Delete: `Delete${recViewId}`}),
+      {Memory_Board_Note_Delete: `Delete${recViewId}`},
       isConnected,
     );
 

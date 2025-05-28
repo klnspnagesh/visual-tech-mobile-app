@@ -1,4 +1,5 @@
 import RNFetchBlob from 'rn-fetch-blob';
+import {v4 as uuidv4} from 'uuid';
 import {
   ACCEPT,
   APIMETHODS,
@@ -22,6 +23,7 @@ import db from '../sqlDatabase/SqliteMainDb';
 import {
   UpdateTransactionIdInUUID,
   UpdateTransactionInUUID,
+  UpdateTransactionInUUIDForWOEquipment,
   addTransactionInUUID,
 } from './uuidOperations';
 import {
@@ -34,7 +36,8 @@ import Strings from '../utils/Strings';
 import Environment from '../config/Environment';
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
 import DeviceInfo from 'react-native-device-info';
-import {Alert} from 'react-native';
+import { generateUuidV32 } from './Uuid';
+import { Alert } from 'react-native';
 
 export const addEquipmentFun = async (
   technician,
@@ -82,7 +85,7 @@ export const addEquipmentFun = async (
       false,
       isConnected ? updatedRest?.uuid_id : inpObj?.equipment_id, // Client-UUID
       requestUrl,
-      JSON.stringify(obj),
+      obj,
       isConnected,
     );
 
@@ -141,8 +144,7 @@ export const addEquipmentFun = async (
           } else {
             Alert.alert('addEquipmentFun api call failed');
           }
-
-          return resJson;
+          return resJson; 
         })
         .catch(_err => {});
     } else {
@@ -335,23 +337,49 @@ export const handleBulkEquipmentSaveDelete = async (
   uuidNo,
   woId,
   eqipIds,
+  interfacenumber
 ) => {
   try {
+    let res = {};
     const deviceToken = await DeviceInfo.getUniqueId();
+    const token = await getUserFromStorageAsync(TOKEN);
+    const requestUrl = `${Environment.ninePackUrl}/equipment/equipmentsinsertanddelete`;
+    const isConnected = await NetInfo.fetch().then(state => state.isConnected);
+    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
     const obj = {
       device_local_db_id: 2,
       device_id: 1,
-      action: action,
+      action: action === 'Add' ? 'post' : 'delete',
       uuid: uuidNo,
       reference_type: notesTagsTypes.equipment,
       work_order_id: woId,
       equipments: eqipIds,
     };
-    let res = {};
-    const requestUrl = `${Environment.ninePackUrl}/equipment/equipmentsinsertanddelete`;
-    const isConnected = await NetInfo.fetch().then(state => state.isConnected);
 
-    const token = await getUserFromStorageAsync(TOKEN);
+    const request_body = {
+      sponsor_id: loggedInSponsor,
+      interface_number: interfacenumber,
+    };
+
+    await addTransactionInUUID(request_body, uuidNo);
+
+    await insertTransactionFun(
+      'work_order_equipment',
+      action === 'Add' ? 'Add' : 'Delete',
+      0, //TODO: index id must  decide based on future requirement
+      false,
+      uuidNo, // Client-UUID
+      requestUrl,
+      obj,
+      isConnected,
+    );
+
+    const transId = await getTransactionIdFun(uuidNo);
+    await UpdateTransactionIdInUUID(
+      transId[0].transaction_id, // Client-TransactionId
+      uuidNo,
+    );
+
     if (isConnected) {
       res = await RNFetchBlob.config({
         trusty: true,
@@ -369,9 +397,104 @@ export const handleBulkEquipmentSaveDelete = async (
         )
         .then(resp => resp.json())
         .then(async resJson => {
+          if(resJson?.success === true && resJson?.data === 'Deleted successfully'){
+                await UpdateTransactionFun(
+          isConnected ? true : false,
+          null, // zero
+          uuidNo, // Client-TransactionId
+          JSON.stringify({equipmentsinsertanddelete:'Deleted successfully'}),
+        );
+          }
+          else if(resJson?.success === true){
+          await UpdateTransactionFun(
+          isConnected ? true : false,
+          resJson?.data?.workOrderEquipment[0] != null &&
+          resJson?.data?.workOrderEquipment[0]?.work_order_equipment_id != null
+            ? Number(resJson?.data?.workOrderEquipment[0]?.work_order_equipment_id)
+            : 0, // zero
+          uuidNo, // Client-TransactionId
+          resJson?.data ? JSON.stringify(resJson?.data) : null,
+        );
+
+         await UpdateTransactionInUUIDForWOEquipment(
+          resJson?.data?.uuidEntries,
+          transId[0].transaction_id, // Client-TransactionId
+          uuidNo,
+        )
+          }else{
+          }
           return resJson;
         })
         .catch(_err => {});
     }
   } catch (error) {}
+};
+
+
+const generateUuid = () => {
+  return uuidv4().replace(/-/g, '');
+};
+
+
+export const handleBulkEquipmentSaveDeleteOfline = async (
+  action,
+  uuid,
+  woId,
+  eqipIds,
+  interfacenumber
+) => {
+ if (!Array.isArray(eqipIds)) {
+      try {
+        eqipIds = JSON.parse(eqipIds);
+      } catch (e) {
+        console.warn('⚠️ eqipIds is not an array and cannot be parsed:', eqipIds);
+        return;
+      }
+    }
+
+  try {
+    const isConnected = await NetInfo.fetch().then(state => state.isConnected);
+    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+    const requestUrl = `${Environment.ninePackUrl}/equipment/equipmentsinsertanddelete`;
+
+    // Run all operations in parallel using map + Promise.all
+    await Promise.all(
+      eqipIds.map(async (equipmentId) => {
+        const uuidNo = await generateUuid();
+
+        const request_body = {
+          sponsor_id: loggedInSponsor,
+          interface_number: interfacenumber,
+        };
+
+        await addTransactionInUUID(request_body, uuidNo);
+
+        const obj = {
+          device_local_db_id: 2,
+          device_id: 1,
+          action: action === 'Add' ? 'post' : 'delete',
+          uuid: uuidNo,
+          reference_type: notesTagsTypes.equipment,
+          work_order_id: woId,
+          equipments: [equipmentId], // single equipment
+        };
+
+        await insertTransactionFun(
+          'work_order_equipment',
+          action === 'Add' ? 'Add' : 'Delete',
+          0,
+          false,
+          uuidNo,
+          requestUrl,
+          obj,
+          isConnected
+        );
+
+        const transId = await getTransactionIdFun(uuidNo);
+        await UpdateTransactionIdInUUID(transId[0].transaction_id, uuidNo);
+      })
+    );
+
+  } catch (error) {
+  }
 };

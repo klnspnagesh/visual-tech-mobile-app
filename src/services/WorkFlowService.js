@@ -133,7 +133,7 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
       inpObj?.isConnected,
       inpObj?.uuid_uuid,
       requestUrl,
-      JSON.stringify(newObj),
+      newObj,
       inpObj?.isConnected,
     );
 
@@ -266,7 +266,7 @@ export const UpdateWorkorderstep = async inpObj => {
       false,
       inpObj?.uuid_id, // Client-UUID
       requestUrl,
-      JSON.stringify(UpdatedObject),
+      UpdatedObject,
       0,
     );
 
@@ -311,7 +311,7 @@ export const deleteTagAsync = async (tagId, isConnected, tagData, uuidNo) => {
       false,
       uuidNo,
       requestUrl,
-      JSON.stringify({Tag: `Delete${tagId}`}),
+      {Tag: `Delete${tagId}`},
       isConnected,
     );
     const transId = await getTransactionIdFun(uuidNo);
@@ -373,7 +373,7 @@ export const deleteWorkFlowAsync = async (
       false,
       uuidNo,
       requestUrl,
-      JSON.stringify({work_order_workflow: `Delete${work_order_workflow_id}`}),
+      {work_order_workflow: `Delete${work_order_workflow_id}`},
       isConnected,
     );
     const headers = {
@@ -1402,7 +1402,7 @@ export const workflowUpDateStep = async (
       false,
       uuid, // Client-UUID
       requestUrl,
-      JSON.stringify(updateStepobj),
+      updateStepobj,
       0,
     );
 

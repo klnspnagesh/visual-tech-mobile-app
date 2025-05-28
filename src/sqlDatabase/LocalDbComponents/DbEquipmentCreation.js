@@ -218,15 +218,14 @@ export const insertEquipment = async (
                     data: tes.rows.item(tes.rows.length - 1),
                     success: true,
                   };
-
-                  if (Number(workorder) > 0) {
+                  if (workorder) {
                     await insertWorkorderEquipment(
                       item,
                       workorder,
                       transID[0].transaction_id,
                     );
                   }
-                  if (Number(workOrderWorkflowid) > 0) {
+                  if (workOrderWorkflowid > 0) {
                     await updateWorkFlowEquipment(
                       item.equipment_id,
                       workOrderWorkflowid,
@@ -519,3 +518,56 @@ export const updateEquipmentAfterSyncEdit = async item => {
     throw error;
   }
 };
+
+
+export const updateWorkorderEquipmentOffline = async (dataObjArray, workorder, transID) => {
+  const sponcer_id = await getUserFromStorageAsync(Strings.SPONSOR);
+  const userId = await getUserFromStorageAsync(Strings.TECH_ID);
+  try {
+    const updatePromises = dataObjArray.map(dataObj => {
+      return new Promise((resolve, reject) => {
+        db.transaction(tx => {
+          tx.executeSql(
+            `UPDATE work_order_equipment 
+             SET 
+               sponsor_id = ?, 
+               created_date = ?, 
+               modified_date = ?, 
+               created_by = ?, 
+               modified_by = ?, 
+               transaction_id = ?,
+               work_order_id = ?
+             WHERE equipment_id = ? AND work_order_id = ?`,
+            [
+              sponcer_id,
+              dataObj?.created_date || 'not available',
+              dataObj?.modified_date, // modified_date
+              userId,
+              dataObj?.modified_by, // modified_by
+              transID,
+              workorder,
+              dataObj?.equipment_id,
+              workorder,
+            ],
+            (_tx, results) => {
+              if (results.rowsAffected > 0) {
+                // console.log(` Updated equipment_id: ${dataObj?.equipment_id}`);
+              } else {
+              }
+              resolve();
+            },
+            (_tx, error) => {
+              reject(error);
+            }
+          );
+        });
+      });
+    });
+
+    // Wait for all updates to finish
+    await Promise.all(updatePromises);
+  } catch (error) {
+    throw error;
+  }
+};
+

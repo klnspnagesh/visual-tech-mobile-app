@@ -11,7 +11,6 @@ export const CustomisedBGActions = (event) => {
       switch (taskId) {
         case 'upload_transactions':
           if (Flags.isUploadTransactionsRunning) {
-              console.log('Upload task already running');
               break;
             }
           Flags.isUploadTransactionsRunning = true;
@@ -20,7 +19,6 @@ export const CustomisedBGActions = (event) => {
 
         case 'on_login_success':
           if (Flags.isLoginSuccessRunning) {
-            console.log('Login success task is already running.');
             return;
           }
           Flags.isLoginSuccessRunning = true;
@@ -40,7 +38,6 @@ export const CustomisedBGActions = (event) => {
     };
 
     const timeoutHandler = async (taskId) => {
-      console.log(`${taskId} timed out`);
       BackgroundFetch.finish(taskId);
     };
 
@@ -90,7 +87,6 @@ export const stopBackgroundTasks = async () => {
   try {
     // Stop all scheduled background tasks
     await BackgroundFetch.stop();
-    console.log('All background tasks stopped successfully.');
   } catch (error) {
     console.error('Failed to stop background tasks:', error);
   }

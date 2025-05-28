@@ -267,7 +267,7 @@ const CreateEquipment = ({route, navigation}) => {
         await AsyncStorage.removeItem(Strings.EQUIPMENTIMAGE);
         setSpinnerSave(false);
       } else {
-        Alert.alert(resOfAddEquip.reason);
+        Alert.alert(resOfAddEquip?.reason);
         setSpinnerSave(false);
       }
     },

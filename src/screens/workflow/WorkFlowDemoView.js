@@ -10,8 +10,6 @@ const workflows = [
 const WorkFlowDemoView = ({worflowData}) => {
   const [expandedSections, setExpandedSections] = useState({});
 
-  console.log(worflowData,"mainData9999999ttttt")
-
   // Toggle expand/collapse
   const toggleSection = (id) => {
     setExpandedSections((prev) => ({
