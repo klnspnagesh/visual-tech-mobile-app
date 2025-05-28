@@ -498,7 +498,7 @@ const EquipDynamicHeader = ({
                     : 'Equipment'}{' '}
                 </Text>
               </View>
-{console.log(route,'hvdsvhsdgcg')}
+
               <View style={{marginTop: 1}}>
                 <View>
                   {route?.params?.equipObj?.unit_reference && (

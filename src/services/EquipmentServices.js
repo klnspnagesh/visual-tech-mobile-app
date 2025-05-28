@@ -34,6 +34,7 @@ import Strings from '../utils/Strings';
 import Environment from '../config/Environment';
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
 import DeviceInfo from 'react-native-device-info';
+import {Alert} from 'react-native';
 
 export const addEquipmentFun = async (
   technician,
@@ -42,7 +43,10 @@ export const addEquipmentFun = async (
   inpObj,
 ) => {
   try {
-    await addTransactionInUUID(inpObj, isConnected ? inpObj?.uuid_id : inpObj?.equipment_id);
+    await addTransactionInUUID(
+      inpObj,
+      isConnected ? inpObj?.uuid_id : inpObj?.equipment_id,
+    );
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
     let res = {};
 
@@ -64,8 +68,8 @@ export const addEquipmentFun = async (
       device_local_db_id: 2, //client side transaction id
       device_id: referenceType?.device_id,
       action: action?.POST,
-      uuid: isConnected ? updatedRest?.uuid_id :  inpObj?.equipment_id,
-      reference_type:referenceType?.EQUIPMENT,
+      uuid: isConnected ? updatedRest?.uuid_id : inpObj?.equipment_id,
+      reference_type: referenceType?.EQUIPMENT,
       data: updatedRest,
     };
 
@@ -76,7 +80,7 @@ export const addEquipmentFun = async (
       inpObj.type === 'Add' ? 'Add' : 'Edit',
       0, //TODO: index id must  decide based on future requirement
       false,
-      isConnected ? updatedRest?.uuid_id :  inpObj?.equipment_id, // Client-UUID
+      isConnected ? updatedRest?.uuid_id : inpObj?.equipment_id, // Client-UUID
       requestUrl,
       JSON.stringify(obj),
       isConnected,
@@ -103,29 +107,39 @@ export const addEquipmentFun = async (
         )
         .then(resp => resp.json())
         .then(async resJson => {
-          const isSuccess = resJson != null && resJson?.success;
+          const isSuccess = resJson?.data?.success;
           if (isSuccess) {
             // Update Transaction if Success
             await UpdateTransactionFun(
-              resJson.data != null ? true : false,
-              resJson.data != null &&
-                resJson.data?.equipmentResponse?.equipment_id != null
-                ? Number(resJson.data?.equipmentResponse?.equipment_id)
+              resJson?.data?.data != null ? true : false,
+              resJson?.data?.data != null &&
+                resJson?.data?.data?.equipmentResponse?.equipment_id != null
+                ? Number(resJson?.data?.data?.equipmentResponse?.equipment_id)
                 : 0, // zero
               obj.uuid, // Client-TransactionId
-              resJson.data?.equipmentResponse
-                ? JSON.stringify(resJson.data?.equipmentResponse)
+              resJson?.data?.data?.equipmentResponse
+                ? JSON.stringify(resJson?.data?.data?.equipmentResponse)
                 : null,
             );
 
             // Update Server UUID details based on Client UUID
             await UpdateTransactionInUUID(
-              resJson?.data,
+              resJson?.data?.data,
               transId[0].transaction_id, // Client-TransactionId
               obj.uuid,
             );
-          } else {
+          } else if (isSuccess === false) {
+            await UpdateTransactionFun(
+              resJson?.data != null ? true : false,
+              resJson?.data != null && typeof resJson?.data?.reason === String
+                ? 1
+                : 0, // zero
+              obj.uuid, // Client-TransactionId
+              resJson?.data ? JSON.stringify(resJson?.data) : null,
+            );
             // TODO : Ideally we should Update Transactions table for failure case also with error msg
+          } else {
+            Alert.alert('addEquipmentFun api call failed');
           }
 
           return resJson;
@@ -144,8 +158,13 @@ export const addEquipmentFun = async (
     const getManufType = key => {
       return manufacture_type.find(item => item.manufacturer_id === key);
     };
-
-    const {equipmentResponse} = res?.data || {};
+    if (res?.data?.success === false) {
+      return {
+        success: false,
+        reason: res?.data?.reason,
+      };
+    }
+    const {equipmentResponse} = res?.data?.data || {};
 
     const {
       uuid_id,
@@ -187,7 +206,7 @@ export const addEquipmentFun = async (
       equip_name: getEquipType(equipment_type)?.equipment_code,
       manufacture: getManufType(manufacturer_id)?.manufacturer_code,
       equipmentAdditionalField,
-      uuid_id:isConnected ? uuid_id : equipment_id ,
+      uuid_id: isConnected ? uuid_id : equipment_id,
     };
 
     if (

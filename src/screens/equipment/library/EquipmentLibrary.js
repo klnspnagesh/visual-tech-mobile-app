@@ -27,6 +27,7 @@ import RNFetchBlob from 'rn-fetch-blob';
 import {useFontSize} from '../../../components/FontSizeContext';
 import {EventRegister} from 'react-native-event-listeners';
 import AttachmentDeleteModal from '../../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
+import {ReadFilesFromLocalStorage} from '../../../services/LocalDeviceStorage';
 
 const EquipmentLibrary = ({route, navigation}) => {
   const {fontSize, iconSize} = useFontSize();

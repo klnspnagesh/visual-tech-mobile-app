@@ -32,7 +32,7 @@ const CreateEQHeader = ({
   handleSaveFun,
   spinnerSave,
   handleScanDataFun,
-  isDropodownOpen
+  isDropodownOpen,
 }) => {
   const {fontSize, iconSize} = useFontSize();
   const [custNameFromdb, setcustNameFromdb] = React.useState('');
@@ -56,9 +56,9 @@ const CreateEQHeader = ({
 
   return (
     <SafeAreaView style={{width: '100%'}}>
-      <View style={styles.headerDetails(orientation)} 
-      pointerEvents={isDropodownOpen ? "none" : "auto"}
-      >
+      <View
+        style={styles.headerDetails(orientation)}
+        pointerEvents={isDropodownOpen ? 'none' : 'auto'}>
         <View style={styles.threeViews(orientation)}>
           <View style={styles.leftSideView}>
             <TouchableOpacity onPress={handleBackFun}>
@@ -79,9 +79,9 @@ const CreateEQHeader = ({
                 ) : route?.equipObj?.equipment_type ? (
                   <>
                     {route.equipObj.equipment_type}
-                    {route?.equipObj?.unit_reference?.trim() ? (
+                    {route?.equipObj?.unit_reference ? (
                       <Text style={{fontSize: 15, marginBottom: 2}}>
-                        {''} ({route.equipObj.unit_reference})
+                        {''} ({route?.equipObj?.unit_reference})
                       </Text>
                     ) : null}
                   </>

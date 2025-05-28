@@ -61,47 +61,52 @@ const ContactTables = ({context}) => {
               </View>
             </TouchableOpacity>
           </CollapseHeader>
-       
-<CollapseBody>
-  <View style={styles.detailsContainer}>
 
-    {/* Regular fields (exclude keys starting with 'extra_field_') */}
-    {Object.keys(item)
-      .filter(key => !key.startsWith('extra_field_'))
-      .map(key => (
-        <View key={key} style={styles.decBody}>
-          <Text style={styles.subHeddingText(fontSize)}>{key}</Text>
-          <Text style={styles.decText(fontSize)}>
-            {item[key] === null ? 'null' : item[key].toString()}
-          </Text>
-        </View>
-      ))}
+          <CollapseBody>
+            <View style={styles.detailsContainer}>
+              {Object.keys(item)
+                .filter(
+                  key =>
+                    !key.startsWith('extra_field_') &&
+                    key !== 'picture' &&
+                    key !== 'image',
+                )
+                .map(key => (
+                  <View key={key} style={styles.decBody}>
+                    <Text style={styles.subHeddingText(fontSize)}>
+                      {key} :{' '}
+                    </Text>
+                    <Text style={styles.decText(fontSize)}>
+                      {item[key] === null ? 'null' : item[key].toString()}
+                    </Text>
+                  </View>
+                ))}
 
-    {/* Separator or heading for extra fields */}
-    <View style={{ marginTop: 20 }}>
-      <Text style={[styles.subHeddingText(fontSize), { fontWeight: 'bold' }]}>
-        Extra Fields
-      </Text>
-    </View>
+              {/* Separator or heading for extra fields */}
+              <View style={{marginTop: 20}}>
+                <Text
+                  style={[
+                    styles.subHeddingText(fontSize),
+                    {fontWeight: 'bold'},
+                  ]}>
+                  Extra Fields
+                </Text>
+              </View>
 
-    {/* Extra fields only */}
-    {Object.keys(item)
-      .filter(key => key.startsWith('extra_field_'))
-      .map(key => (
-        <View key={key} style={styles.decBody}>
-          <Text style={styles.subHeddingText(fontSize)}>{key} : </Text>
-          <Text style={styles.decText(fontSize)}>
-            {item[key] === null ? 'null' : item[key].toString()}
-          </Text>
-        </View>
-      ))}
-
-  </View>
-</CollapseBody>
-
-
-
-
+              {Object.keys(item)
+                .filter(key => key.startsWith('extra_field_'))
+                .map(key => (
+                  <View key={key} style={styles.decBody}>
+                    <Text style={styles.subHeddingText(fontSize)}>
+                      {key} :{' '}
+                    </Text>
+                    <Text style={styles.decText(fontSize)}>
+                      {item[key] === null ? 'null' : item[key].toString()}
+                    </Text>
+                  </View>
+                ))}
+            </View>
+          </CollapseBody>
         </Collapse>
       ))}
     </View>

@@ -19,6 +19,8 @@ import {
   JustifyContentProps,
   alignProps,
 } from '../../utils/Values';
+import {getUserFromStorageAsync} from '../../services/LocalStorage';
+import Strings from '../../utils/Strings';
 
 const DbTransaction = ({navigation}) => {
   const [TransactionData, SetTransactionData] = React.useState([]);
@@ -36,7 +38,7 @@ const DbTransaction = ({navigation}) => {
           for (let i = 0; i < res.rows.length; ++i) {
             temp.push(res.rows.item(i));
           }
-         
+
           SetTransactionData(temp);
         },
       );
@@ -71,7 +73,7 @@ const DbTransaction = ({navigation}) => {
           for (let i = 0; i < res.rows.length; ++i) {
             temp.push(res.rows.item(i));
           }
-          
+
           setAllTablesData(array => ({...array, ...{Assignment: temp}}));
         },
       );
@@ -269,7 +271,22 @@ const DbTransaction = ({navigation}) => {
 
   React.useEffect(() => {
     getOfflineData();
+    getLoggedInSponsor();
   }, [getOfflineData]);
+
+  // const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+  // console.log('Logged in Sponsor:>>>>>>>>', loggedInSponsor);
+
+  const getLoggedInSponsor = async () => {
+    try {
+      const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+
+      return loggedInSponsor;
+    } catch (error) {
+      console.error('Error fetching logged in sponsor:', error);
+      return null;
+    }
+  };
 
   return (
     <View style={styles.container}>
@@ -282,21 +299,6 @@ const DbTransaction = ({navigation}) => {
         TransactionData.length > 0 ? (
           <ScrollView horizontal={true}>
             <View style={styles.container}>
-              <View style={[styles.row, styles.header]}>
-                <Text style={[styles.cell, styles.headerCell]}>
-                  Transaction Id
-                </Text>
-                <Text style={[styles.cell, styles.headerCell]}>Table_name</Text>
-                <Text style={[styles.cell, styles.headerCell]}>Index Id</Text>
-                <Text style={[styles.cell, styles.headerCell]}>
-                  Transaction Type
-                </Text>
-                <Text style={[styles.cell, styles.headerCell]}>Server Id </Text>
-                <Text style={[styles.cell, styles.headerCell]}>
-                  Transaction Data
-                </Text>
-              </View>
-
               <FlatList
                 data={TransactionData}
                 keyExtractor={(item, index) => index.toString()}

@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, {useRef, useState} from 'react';
 import {
   View,
   Text,
@@ -8,9 +8,9 @@ import {
   TextInput,
   TouchableWithoutFeedback,
   Alert,
-  InteractionManager
+  InteractionManager,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import {SafeAreaView} from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/Ionicons';
 import CreateWoUiStyles from '../createWo/CreateWoUiStyles';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
@@ -30,23 +30,23 @@ import {
   getWoAdditionalFieldsAync,
   getContactList,
 } from '../../../../services/CreateWoService';
-import { getUserFromStorageAsync } from '../../../../services/LocalStorage';
+import {getUserFromStorageAsync} from '../../../../services/LocalStorage';
 import Strings from '../../../../utils/Strings';
-import { SubNavigation } from '../../../../navigation/SubNavigation';
+import {SubNavigation} from '../../../../navigation/SubNavigation';
 import EquipmentInfoStyles from '../../../equipment/info/EquipmentInfoStyles';
 
 import db from '../../../../sqlDatabase/SqliteMainDb';
 import moment from 'moment';
 import InternetConnectionCheck from '../../../../components/molecules/InternetConnectionCheck';
-import { getTechnicianAync } from '../../../../services/TechnicianService';
-import { getCustDeatils } from '../../../../sqlDatabase/LocalDbComponents/DbCustomer';
-import { useFontSize } from '../../../../components/FontSizeContext';
+import {getTechnicianAync} from '../../../../services/TechnicianService';
+import {getCustDeatils} from '../../../../sqlDatabase/LocalDbComponents/DbCustomer';
+import {useFontSize} from '../../../../components/FontSizeContext';
 
-import { EventRegister } from 'react-native-event-listeners';
+import {EventRegister} from 'react-native-event-listeners';
 import CreateContactModal from './CreateContactModal';
-import { WorkOrderUseContext } from './CreateWorkOrderContext/WorkOrderContext';
+import {WorkOrderUseContext} from './CreateWorkOrderContext/WorkOrderContext';
 
-import { WoDetailsStyles } from '../../../workorderdetails/WoDetailsStyles';
+import {WoDetailsStyles} from '../../../workorderdetails/WoDetailsStyles';
 import WorkflowSaveLoader from '../../../workflow/WorkFlowModals/WorkflowSaveLoader';
 
 import {
@@ -55,9 +55,9 @@ import {
   increaseFontSize,
   increaseIconSize,
 } from '../../../../utils/Values';
-import { generateUuidV32, Uuid } from '../../../../services/Uuid';
+import {generateUuidV32, Uuid} from '../../../../services/Uuid';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
-import { HandleModeChange } from '../../../../utils/OrientationChange';
+import {HandleModeChange} from '../../../../utils/OrientationChange';
 
 import {
   selectAllCallTypes,
@@ -66,7 +66,7 @@ import {
 } from '../../../equipment/components/EquipDropDownAPI';
 import AIModal from '../../../../components/AIModal/AIModal';
 
-import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext';
+import {useTabData} from '../../../../navigation/CreateTopTabContext/TabDataContext';
 import Colors from '../../../../utils/Colors';
 import BrowseDropdown from '../../../../utils/BrowseDropdown';
 import BrowseDropdownTemp from '../../../../utils/BrowseDropdownTemp';
@@ -77,16 +77,15 @@ import FIELD_ICON from '../../../../assets/Images/Left_Icon.png';
 import CONTACT_ICON from '../../../../assets/Images/contactsimg.png';
 import ADD_MAIN from '../../../../assets/Images/Addimg.png';
 import AI_ICON from '../../../../assets/Images/AI.png';
-import { convertToBase64, getImageUri } from '../workOrderUtils/WorkOrderUtils';
-import { insertWorkflowData } from '../../../../services/WorkFlowService';
+import {convertToBase64, getImageUri} from '../workOrderUtils/WorkOrderUtils';
+import {insertWorkflowData} from '../../../../services/WorkFlowService';
 import CustomSearchDropdown from '../../../../components/CustomSearchDropdown';
-import { GoogleGenAI } from "@google/genai";
-
+import {GoogleGenAI} from '@google/genai';
 
 let previousDate = new Date();
 
-const CreateWorkOrderUi = ({ route, navigation }) => {
-  const { fontSize, iconSize } = useFontSize();
+const CreateWorkOrderUi = ({route, navigation}) => {
+  const {fontSize, iconSize} = useFontSize();
   const [InfoViewExpanded, setInfoViewExpanded] = React.useState(true);
   const [ContactsViewExpanded, setContactsViewExpanded] = React.useState(true);
   const [AddFieldsExpanded, setAddFieldsExpanded] = React.useState(true);
@@ -131,7 +130,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   const ContextData = WorkOrderUseContext();
   // const uuid = Uuid();
   const IsConnected = useIsConnected();
-  const { saveFlagForTabRender } = useTabData();
+  const {saveFlagForTabRender} = useTabData();
 
   const orientation = HandleModeChange();
 
@@ -201,7 +200,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
     scheduled_time: '',
     contact_id: 0,
   });
-  const [bgColorHandle, setBgColorHandle] = useState(null)
+  const [bgColorHandle, setBgColorHandle] = useState(null);
   const [activeDropdownId, setActiveDropdownId] = useState(null);
   const dropdownRefs = {
     workOrderType: useRef(null),
@@ -209,7 +208,6 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
     callType: useRef(null),
     additionalField: useRef(new Map()),
   };
-
 
   const expandAllWoSectionsHandle = async () => {
     EventRegister.emit('SHOW_OPEN_WORKORDER_SECTIONS', true);
@@ -263,8 +261,8 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
         work_order_id: route?.params?.sono
           ? route?.params?.sono
           : IsConnected === false
-            ? uuid
-            : 0,
+          ? uuid
+          : 0,
         status: workOrderData?.status || defaultDropDownValues.default_status,
         name: workOrderData.name,
         note: '',
@@ -536,7 +534,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
           technician_code: Techids,
         }));
         return Techids;
-      } catch (error) { }
+      } catch (error) {}
     },
     [Technicianname],
   );
@@ -547,7 +545,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
         tx.executeSql(
           'SELECT * FROM contact WHERE contact_id = ?',
           [contactId],
-          (_, { rows }) => {
+          (_, {rows}) => {
             const data = [];
             for (let i = 0; i < rows.length; i++) {
               data.push(rows.item(i));
@@ -564,7 +562,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   };
 
   const showDatePicker = (index, field_id, _item) => {
-    setSelectedAddFieldDate({ index: index, field_id: field_id });
+    setSelectedAddFieldDate({index: index, field_id: field_id});
     setdataChanged(true);
     handleAddFieldDateModal();
   };
@@ -575,7 +573,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
     setSelectedDate(formattedDate);
     const updatedFields = getAddFields?.map((field, i) => {
       return i === selectedAddFieldDate?.index
-        ? { ...field, value: formattedDate }
+        ? {...field, value: formattedDate}
         : field;
     });
 
@@ -634,7 +632,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                   const fieldName = 'extra_field_' + (i + 1);
                   const updatedValue =
                     workOrderDetails[fieldName] || field.value;
-                  return { ...field, value: updatedValue };
+                  return {...field, value: updatedValue};
                 });
 
                 const technicianId = await getTechniciansList(technicianIds);
@@ -725,9 +723,9 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                   setiscontactEmpty(false);
                 }
               }
-            } catch (error) { }
+            } catch (error) {}
           },
-          _error => { },
+          _error => {},
         );
       });
     } else {
@@ -877,7 +875,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
       responseValue: responseValue,
     });
 
-    const updatedWorkOrderData = { ...workOrderData };
+    const updatedWorkOrderData = {...workOrderData};
     for (let index = 0; index < responseLabel.length; index++) {
       if (responseLabel[index] === 'reason' && responseValue[index] !== '') {
         updatedWorkOrderData.reason = responseValue[index];
@@ -1063,7 +1061,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   const renderItemPartNum = (item, index, _isSelected) => {
     return (
       <View key={index} style={EquipmentInfoStyles.dropdownItem(orientation)}>
-        <Text style={{ color: Colors.black }}>{item.work_order_type_code}</Text>
+        <Text style={{color: Colors.black}}>{item.work_order_type_code}</Text>
       </View>
     );
   };
@@ -1083,7 +1081,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   const renderStatusType = (item, index, _isSelected) => {
     return (
       <View key={index} style={EquipmentInfoStyles.dropdownItem(orientation)}>
-        <Text style={{ color: Colors.black }}>{item.status}</Text>
+        <Text style={{color: Colors.black}}>{item.status}</Text>
       </View>
     );
   };
@@ -1091,7 +1089,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   const renderCallType = (item, index, _isSelected) => {
     return (
       <View key={index} style={EquipmentInfoStyles.dropdownItem(orientation)}>
-        <Text style={{ color: Colors.black }}>{item?.call_type_code}</Text>
+        <Text style={{color: Colors.black}}>{item?.call_type_code}</Text>
       </View>
     );
   };
@@ -1113,7 +1111,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
           setContData(contactData);
           setCIdNo(cusID);
         }
-      } catch (error) { }
+      } catch (error) {}
     };
     fetchData();
   }, []);
@@ -1188,8 +1186,8 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   };
 
   const aiFunction = async () => {
-    console.log('here2')
-   /*  try{
+    console.log('here2');
+    /*  try{
  const ai = new GoogleGenAI({ apiKey: "AIzaSyA_sVYR4A8Ffzqu1smTtA1YeCtrzNEVrqM" });
     
     const aiObject = {
@@ -1210,42 +1208,42 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
     }catch(err){
       console.log('err: ', err)
     } */
-    const ai = new GoogleGenAI({ apiKey: "AIzaSyA_sVYR4A8Ffzqu1smTtA1YeCtrzNEVrqM" });
-    
+    const ai = new GoogleGenAI({
+      apiKey: 'AIzaSyA_sVYR4A8Ffzqu1smTtA1YeCtrzNEVrqM',
+    });
+
     const aiObject = {
-      "name": workOrderData?.name,
-      "reason": workOrderData?.reason,
-      "description": workOrderData?.description
-    }
-    const response = await ai.models.generateContent(
-      {
-        model: "gemini-2.0-flash",
-        contents: `
+      name: workOrderData?.name,
+      reason: workOrderData?.reason,
+      description: workOrderData?.description,
+    };
+    const response = await ai.models.generateContent({
+      model: 'gemini-2.0-flash',
+      contents: `
           I will give you a JSON and I need that you paraphrase each field avoiding bad words. 
           The response needs to be only a JSON. 
           This is the JSON: ${JSON.stringify(aiObject)}
           `,
-      });
-      console.log('response: ', response)
+    });
+    console.log('response: ', response);
 
     let raw = response.text.trim();
     const fencedMatch = raw.match(/```json\s*([\s\S]*?)\s*```/i);
     const jsonString = fencedMatch
       ? fencedMatch[1]
       : raw.replace(/(^`|`$)/g, '');
-    console.log(jsonString)
+    console.log(jsonString);
     try {
       const data = JSON.parse(jsonString);
       setWorkOrderData(prev => ({
         ...prev,
-        "name": data['name'],
-        "reason": data['reason'],
-        "description": data['description']
-      }))
+        name: data['name'],
+        reason: data['reason'],
+        description: data['description'],
+      }));
     } catch (e) {
-      console.log("Not valid Json: ", e, jsonString)
+      console.log('Not valid Json: ', e, jsonString);
     }
-
   };
 
   const woValidationFun = () => {
@@ -1266,10 +1264,10 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
       if (fieldRef && scrollRef.current) {
         if (typeof fieldRef.measure === 'function') {
           fieldRef.measure((fx, fy, width, height, px, py) => {
-            scrollRef.current.scrollTo({ y: py, animated: true });
+            scrollRef.current.scrollTo({y: py, animated: true});
           });
         } else if (fieldRef.y !== undefined) {
-          scrollRef.current.scrollTo({ y: fieldRef.y, animated: true });
+          scrollRef.current.scrollTo({y: fieldRef.y, animated: true});
         }
       }
     }, 300);
@@ -1314,45 +1312,51 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
     return new Date();
   };
 
-  const handleBgColorForDropDown = (isTrue) => {
-    setBgColorHandle(isTrue)
-  }
+  const handleBgColorForDropDown = isTrue => {
+    setBgColorHandle(isTrue);
+  };
 
   const scrollToOriginal = () => {
-    scrollRef.current?.scrollTo({ y: 0, animated: true })
-  }
+    scrollRef.current?.scrollTo({y: 0, animated: true});
+  };
 
-  const scrollToTarget = (ref) => {
+  const scrollToTarget = ref => {
     if (!ref?.current || !scrollRef?.current) return;
     InteractionManager.runAfterInteractions(() => {
       ref.current.measureLayout(
         scrollRef.current,
         (x, y) => {
-          scrollRef.current.scrollTo({ y, animated: true });
+          scrollRef.current.scrollTo({y, animated: true});
         },
-        (err) => console.warn("measureLayout error", err)
+        err => console.warn('measureLayout error', err),
       );
     });
   };
 
-  const scrollToTargetForAddlitonalDropdown = (viewRef) => {
+  const scrollToTargetForAddlitonalDropdown = viewRef => {
     if (!viewRef || !scrollRef?.current) return;
 
     InteractionManager.runAfterInteractions(() => {
       viewRef.measureLayout(
         scrollRef.current,
         (x, y) => {
-          scrollRef.current.scrollTo({ y, animated: true });
+          scrollRef.current.scrollTo({y, animated: true});
         },
-        (err) => console.warn("measureLayout error", err)
+        err => console.warn('measureLayout error', err),
       );
     });
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: bgColorHandle ? "rgba(0,0,0,.2)" : "#fff" }}>
+    <SafeAreaView
+      style={{
+        flex: 1,
+        backgroundColor: bgColorHandle ? 'rgba(0,0,0,.2)' : '#fff',
+      }}>
       <View style={CreateWoUiStyles.mainView}>
-        <TouchableOpacity onPress={handleBackButtonModal} disabled={Boolean(activeDropdownId)}>
+        <TouchableOpacity
+          onPress={handleBackButtonModal}
+          disabled={Boolean(activeDropdownId)}>
           <View style={CreateWoUiStyles.emailIcon}>
             <Image
               source={EMAIL_ICON}
@@ -1365,12 +1369,16 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
         </TouchableOpacity>
 
         <View style={CreateWoUiStyles.woNumView}>
-          <TouchableOpacity onPress={() => expandAllWoSectionsHandle()} disabled={Boolean(activeDropdownId)}>
+          <TouchableOpacity
+            onPress={() => expandAllWoSectionsHandle()}
+            disabled={Boolean(activeDropdownId)}>
             <Text style={CreateWoUiStyles.woText(fontSize)}>{title}</Text>
           </TouchableOpacity>
         </View>
 
-        <TouchableOpacity onPress={aiFunction} disabled={Boolean(activeDropdownId)}>
+        <TouchableOpacity
+          onPress={aiFunction}
+          disabled={Boolean(activeDropdownId)}>
           <View style={CreateWoUiStyles.emailIcon}>
             <Image
               source={AI_ICON}
@@ -1384,7 +1392,9 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
 
         <View style={CreateWoUiStyles.savebtn}>
           {!spinnerSave ? (
-            <TouchableOpacity onPress={woValidationFun} disabled={Boolean(activeDropdownId)}>
+            <TouchableOpacity
+              onPress={woValidationFun}
+              disabled={Boolean(activeDropdownId)}>
               <Icon
                 name={'save'}
                 size={increaseIconSize(IconSizes.SMALL, iconSize)}
@@ -1406,10 +1416,14 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
         <TouchableWithoutFeedback>
           <View>
             <View style={CreateWoUiStyles.scrollTopView}>
-              <ScrollView nestedScrollEnabled={true} keyboardShouldPersistTaps={'handled'}>
+              <ScrollView
+                nestedScrollEnabled={true}
+                keyboardShouldPersistTaps={'handled'}>
                 <TouchableWithoutFeedback>
                   <View>
-                    <TouchableOpacity onPress={WoExpandedFun} disabled={Boolean(activeDropdownId)}>
+                    <TouchableOpacity
+                      onPress={WoExpandedFun}
+                      disabled={Boolean(activeDropdownId)}>
                       <View style={CreateWoUiStyles.InfoView}>
                         <View>
                           <Image
@@ -1430,7 +1444,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                             fieldRefs.current[workorderErrorModal.CUSTOMER] =
                               event.nativeEvent.layout;
                           }}>
-                          <View style={{ flexDirection: 'row' }}>
+                          <View style={{flexDirection: 'row'}}>
                             <Text
                               style={CreateWoUiStyles.headingText(fontSize)}>
                               {createworkorderUI_keys.Customer_Name}
@@ -1439,7 +1453,9 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                               <Text style={CreateWoUiStyles.starfields}>*</Text>
                             </View>
                           </View>
-                          <TouchableOpacity onPress={handlePressAllCustomers} disabled={Boolean(activeDropdownId)}>
+                          <TouchableOpacity
+                            onPress={handlePressAllCustomers}
+                            disabled={Boolean(activeDropdownId)}>
                             <View
                               style={CreateWoUiStyles.custnameInputView(
                                 validationErrors.customer_NameErr,
@@ -1452,7 +1468,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                                     CreateWoUiStyles.custEquipNbrInput(
                                       fontSize,
                                     ),
-                                    { height: customerInputHeights },
+                                    {height: customerInputHeights},
                                   ]}
                                   multiline={true}
                                   editable={false}
@@ -1495,7 +1511,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                               workorderErrorModal.WORKORDERNAME
                             ] = event.nativeEvent.layout;
                           }}>
-                          <View style={{ flexDirection: 'row' }}>
+                          <View style={{flexDirection: 'row'}}>
                             <Text
                               style={CreateWoUiStyles.headingText(fontSize)}>
                               {createworkorderUI_keys.Name}
@@ -1517,7 +1533,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                                     fontSize,
                                     orientation,
                                   ),
-                                  { height: inputnameHeights },
+                                  {height: inputnameHeights},
                                 ]}
                                 multiline={true}
                                 placeholder={
@@ -1561,7 +1577,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                             fieldRefs.current[workorderErrorModal.ADDRESS] =
                               event.nativeEvent.layout;
                           }}>
-                          <View style={{ flexDirection: 'row' }}>
+                          <View style={{flexDirection: 'row'}}>
                             <Text
                               style={CreateWoUiStyles.headingText(fontSize)}>
                               {createworkorderUI_keys.Address}
@@ -1577,13 +1593,15 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                               orientation,
                             )}>
                             <View style={CreateWoUiStyles.textinputIcon}>
-                              <ScrollView style={{ flex: 1 }} keyboardShouldPersistTaps={'handled'}>
+                              <ScrollView
+                                style={{flex: 1}}
+                                keyboardShouldPersistTaps={'handled'}>
                                 <TextInput
                                   style={[
                                     CreateWoUiStyles.custEquipNbrInput(
                                       fontSize,
                                     ),
-                                    { height: addressInputHeights },
+                                    {height: addressInputHeights},
                                     CreateWoUiStyles.textInput,
                                   ]}
                                   placeholder={
@@ -1626,7 +1644,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                             fieldRefs.current[workorderErrorModal.DATE] =
                               event.nativeEvent.layout;
                           }}>
-                          <View style={{ flexDirection: 'row' }}>
+                          <View style={{flexDirection: 'row'}}>
                             <Text
                               style={CreateWoUiStyles.headingText(fontSize)}>
                               {createworkorderUI_keys.Date}
@@ -1636,7 +1654,9 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                             </View>
                           </View>
 
-                          <TouchableOpacity onPress={datePickerFun} disabled={Boolean(activeDropdownId)}>
+                          <TouchableOpacity
+                            onPress={datePickerFun}
+                            disabled={Boolean(activeDropdownId)}>
                             <View
                               style={CreateWoUiStyles.custdateInputView(
                                 validationErrors.date_Err,
@@ -1657,8 +1677,8 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                                   value={
                                     workOrderData.scheduled
                                       ? convertToDateFormat(
-                                        workOrderData.scheduled,
-                                      )
+                                          workOrderData.scheduled,
+                                        )
                                       : scheduledDateFun()
                                   }
                                 />
@@ -1685,7 +1705,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                             fieldRefs.current[workorderErrorModal.TIME] =
                               event.nativeEvent.layout;
                           }}>
-                          <View style={{ flexDirection: 'row' }}>
+                          <View style={{flexDirection: 'row'}}>
                             <Text
                               style={CreateWoUiStyles.headingText(fontSize)}>
                               {createworkorderUI_keys.Time}
@@ -1698,8 +1718,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                             onPress={() => {
                               handleTimePickerModal();
                             }}
-                            disabled={Boolean(activeDropdownId)}
-                          >
+                            disabled={Boolean(activeDropdownId)}>
                             <View
                               style={CreateWoUiStyles.custtimeInputView(
                                 validationErrors.time_Err,
@@ -1720,8 +1739,8 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                                   value={
                                     workOrderData.scheduled_time
                                       ? convertTo12HourFormat(
-                                        workOrderData.scheduled_time,
-                                      )
+                                          workOrderData.scheduled_time,
+                                        )
                                       : scheduledTimeFun()
                                   }
                                 />
@@ -1747,28 +1766,27 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                           ref={dropdownRefs.workOrderType}
                           data={getWoType}
                           dropDownLabel={createworkorderUI_keys.WorkOrder_Type}
-                          dropdownIdLabel={"work_order_type_id"}
-                          dropdownNameLabel={"work_order_type_code"}
+                          dropdownIdLabel={'work_order_type_id'}
+                          dropdownNameLabel={'work_order_type_code'}
                           isHighlight={validationErrors.workOrder_TypeErr}
                           isRequired={true}
-                          value={WorkOrderTypeObj?.["work_order_type_code"]}
+                          value={WorkOrderTypeObj?.['work_order_type_code']}
                           placeholder={createworkorderUI_keys.Select_WoType}
                           activeDropdownId={activeDropdownId}
                           setActiveDropdownId={setActiveDropdownId}
-                          onDropDownActive={(bool) => {
-                            handleBgColorForDropDown(bool)
+                          onDropDownActive={bool => {
+                            handleBgColorForDropDown(bool);
                             if (bool) {
-                              scrollToTarget(dropdownRefs.workOrderType)
+                              scrollToTarget(dropdownRefs.workOrderType);
                             } else {
-                              scrollToOriginal()
+                              scrollToOriginal();
                             }
                           }}
-                          onItemSelect={(item) => {
+                          onItemSelect={item => {
                             setWorkOrderTypeObj(item);
                             setWorkOrderData(prev => ({
                               ...prev,
-                              work_order_type:
-                                item?.work_order_type_code || '',
+                              work_order_type: item?.work_order_type_code || '',
                             }));
                             setvalidationErrors({
                               ...validationErrors,
@@ -1780,33 +1798,32 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                           dropdownMargin={16}
                         />
 
-
-
                         {/* Status view */}
 
                         <CustomSearchDropdown
                           isLabelRequired={true}
                           ref={dropdownRefs.status}
                           data={statusType}
-                          dropDownLabel={createworkorderUI_keys.WorkOrder_Status}
-                          dropdownIdLabel={"status_id"}
-                          dropdownNameLabel={"status"}
+                          dropDownLabel={
+                            createworkorderUI_keys.WorkOrder_Status
+                          }
+                          dropdownIdLabel={'status_id'}
+                          dropdownNameLabel={'status'}
                           isHighlight={validationErrors.statusType_Err}
                           isRequired={true}
-                          value={StatusTypeObj?.["status"]}
+                          value={StatusTypeObj?.['status']}
                           placeholder={createworkorderUI_keys.Select_WoStatus}
                           activeDropdownId={activeDropdownId}
                           setActiveDropdownId={setActiveDropdownId}
-                          onDropDownActive={(bool) => {
-                            handleBgColorForDropDown(bool)
+                          onDropDownActive={bool => {
+                            handleBgColorForDropDown(bool);
                             if (bool) {
-                              scrollToTarget(dropdownRefs.status)
+                              scrollToTarget(dropdownRefs.status);
                             } else {
-                              scrollToOriginal()
+                              scrollToOriginal();
                             }
                           }}
-                          onItemSelect={(item) => {
-
+                          onItemSelect={item => {
                             setStatusTypeObj(item);
                             setWorkOrderData(prev => ({
                               ...prev,
@@ -1822,32 +1839,32 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                           dropdownMargin={16}
                         />
 
-
                         {/* calltypestatus */}
 
                         <CustomSearchDropdown
                           isLabelRequired={true}
                           ref={dropdownRefs.callType}
                           data={woCallType}
-                          dropDownLabel={createworkorderUI_keys.WorkOrder_CallTypes}
-                          dropdownIdLabel={"call_type_id"}
-                          dropdownNameLabel={"call_type_code"}
+                          dropDownLabel={
+                            createworkorderUI_keys.WorkOrder_CallTypes
+                          }
+                          dropdownIdLabel={'call_type_id'}
+                          dropdownNameLabel={'call_type_code'}
                           isHighlight={validationErrors.type_Err}
                           isRequired={true}
-                          value={CallTypeObj?.["call_type_code"]}
+                          value={CallTypeObj?.['call_type_code']}
                           placeholder={createworkorderUI_keys.Select_WoCallType}
                           activeDropdownId={activeDropdownId}
                           setActiveDropdownId={setActiveDropdownId}
-                          onDropDownActive={(bool) => {
-                            handleBgColorForDropDown(bool)
+                          onDropDownActive={bool => {
+                            handleBgColorForDropDown(bool);
                             if (bool) {
-                              scrollToTarget(dropdownRefs.callType)
+                              scrollToTarget(dropdownRefs.callType);
                             } else {
-                              scrollToOriginal()
+                              scrollToOriginal();
                             }
                           }}
-                          onItemSelect={(item) => {
-
+                          onItemSelect={item => {
                             setCallTypeObj(item);
                             setWorkOrderData(prev => ({
                               ...prev,
@@ -1863,7 +1880,6 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                           dropdownMargin={16}
                         />
 
-
                         {/* {reason view} */}
 
                         <View
@@ -1872,7 +1888,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                             fieldRefs.current[workorderErrorModal.REASON] =
                               event.nativeEvent.layout;
                           }}>
-                          <View style={{ flexDirection: 'row' }}>
+                          <View style={{flexDirection: 'row'}}>
                             <Text
                               style={CreateWoUiStyles.headingText(fontSize)}>
                               {createworkorderUI_keys.Reason}
@@ -1923,7 +1939,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                             fieldRefs.current[workorderErrorModal.DESCRIPTION] =
                               event.nativeEvent.layout;
                           }}>
-                          <View style={{ flexDirection: 'row' }}>
+                          <View style={{flexDirection: 'row'}}>
                             <Text
                               style={CreateWoUiStyles.headingText(fontSize)}>
                               {createworkorderUI_keys.Description}
@@ -1943,7 +1959,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                               <TextInput
                                 style={[
                                   CreateWoUiStyles.custEquipNbrInput(fontSize),
-                                  { height: inputHeights },
+                                  {height: inputHeights},
                                 ]}
                                 maxLength={2000}
                                 editable={!Boolean(activeDropdownId)}
@@ -1986,7 +2002,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                             fieldRefs.current[workorderErrorModal.TECHNICIAN] =
                               event.nativeEvent.layout;
                           }}>
-                          <View style={{ flexDirection: 'row' }}>
+                          <View style={{flexDirection: 'row'}}>
                             <Text
                               style={CreateWoUiStyles.headingText(fontSize)}>
                               {createworkorderUI_keys.Technicians}
@@ -1996,7 +2012,9 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                             </View>
                           </View>
 
-                          <TouchableOpacity onPress={handleAllTechnicians} disabled={Boolean(activeDropdownId)}>
+                          <TouchableOpacity
+                            onPress={handleAllTechnicians}
+                            disabled={Boolean(activeDropdownId)}>
                             <View
                               style={CreateWoUiStyles.custTechNameView(
                                 validationErrors.technician_Err,
@@ -2056,7 +2074,8 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                         <TouchableOpacity
                           onPress={() =>
                             setContactsViewExpanded(!ContactsViewExpanded)
-                          } disabled={Boolean(activeDropdownId)}>
+                          }
+                          disabled={Boolean(activeDropdownId)}>
                           <View style={CreateWoUiStyles.contactSymb}>
                             <Image
                               source={CONTACT_ICON}
@@ -2072,7 +2091,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                               }}
                             />
 
-                            <View style={{ flexDirection: 'row', marginLeft: 5 }}>
+                            <View style={{flexDirection: 'row', marginLeft: 5}}>
                               <Text
                                 style={CreateWoUiStyles.headingText(fontSize)}>
                                 Contacts:
@@ -2090,7 +2109,8 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                             {CustomerId ? (
                               <View>
                                 <TouchableOpacity
-                                  onPress={handleCustomerContacts} disabled={Boolean(activeDropdownId)}>
+                                  onPress={handleCustomerContacts}
+                                  disabled={Boolean(activeDropdownId)}>
                                   <Image
                                     source={ADD_MAIN}
                                     style={{
@@ -2154,7 +2174,8 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                                   <View style={CreateWoUiStyles.contactRow}>
                                     <View style={CreateWoUiStyles.rowView}>
                                       <TouchableOpacity
-                                        onPress={handleAllContactModal} disabled={Boolean(activeDropdownId)}>
+                                        onPress={handleAllContactModal}
+                                        disabled={Boolean(activeDropdownId)}>
                                         <View style={CreateWoUiStyles.iconImg}>
                                           {customerContact?.picture ? (
                                             <Image
@@ -2254,7 +2275,8 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                     )}
 
                     <TouchableOpacity
-                      onPress={() => setAddFieldsExpanded(!AddFieldsExpanded)} disabled={Boolean(activeDropdownId)}>
+                      onPress={() => setAddFieldsExpanded(!AddFieldsExpanded)}
+                      disabled={Boolean(activeDropdownId)}>
                       <View style={CreateWoUiStyles.InfoView}>
                         <View>
                           <Image source={FIELD_ICON} />
@@ -2280,12 +2302,12 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                               style={CreateWoUiStyles.addFields}>
                               <View style={CreateWoUiStyles.addFieldsSubView}>
                                 <View style={CreateWoUiStyles.extraFields}>
-                                  {item?.name && (
+                                  {item?.active === true && item?.name && (
                                     <Text
                                       style={CreateWoUiStyles.extrafieldText(
                                         fontSize,
                                       )}>
-                                      {item?.name}
+                                      {item.name}
                                     </Text>
                                   )}
                                 </View>
@@ -2293,7 +2315,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                               <View>
                                 <Text>:</Text>
                               </View>
-                              <View style={{ marginBottom: 5, marginLeft: 3 }}>
+                              <View style={{marginBottom: 5, marginLeft: 3}}>
                                 {item?.required === true ? (
                                   <View style={CreateWoUiStyles.MarginProp}>
                                     <Text style={CreateWoUiStyles.StarMandate}>
@@ -2307,9 +2329,9 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                                 )}
                               </View>
                               <View>
-                                {item?.name &&
-                                  item?.active === true &&
-                                  item?.browsecheck === true ? (
+                                {item?.active === true &&
+                                item?.name &&
+                                item?.browsecheck === true ? (
                                   <View
                                     style={{
                                       marginLeft: 10,
@@ -2319,33 +2341,35 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                                           ? (WINDOWHEIGHT * 55) / 100
                                           : (WINDOWWIDTH * 60) / 100,
                                     }}>
-                                    {/* <BrowseDropdown
+                                    <BrowseDropdownTemp
+                                      ref={el => {
+                                        if (el)
+                                          dropdownRefs.additionalField.current.set(
+                                            item?.field_id,
+                                            el,
+                                          );
+                                      }}
                                       browseData={item}
                                       validationError={
                                         dynamicFieldErrors[item.field_id]
                                       }
-                                      handleDropdownChange={
-                                        handleBrowseDropdown
-                                      }
-                                      onChangeTextUpdate={handleChangeText}
-                                    /> */}
-
-                                    <BrowseDropdownTemp
-                                      ref={el => { if (el) dropdownRefs.additionalField.current.set(item?.field_id, el); }}
-                                      browseData={item}
-                                      validationError={dynamicFieldErrors[item.field_id]}
                                       onChangeTextUpdate={handleChangeText}
                                       activeDropdownId={activeDropdownId}
                                       setActiveDropdownId={setActiveDropdownId}
-                                      onDropDownActive={(bool) => {
-                                        handleBgColorForDropDown(bool)
+                                      onDropDownActive={bool => {
+                                        handleBgColorForDropDown(bool);
                                         if (bool) {
-                                          scrollToTargetForAddlitonalDropdown(dropdownRefs.additionalField.current.get(item?.field_id))
+                                          scrollToTargetForAddlitonalDropdown(
+                                            dropdownRefs.additionalField.current.get(
+                                              item?.field_id,
+                                            ),
+                                          );
                                         }
                                       }}
                                     />
                                   </View>
                                 ) : (
+                                  item?.active === true &&
                                   item?.name && (
                                     <View
                                       style={CreateWoUiStyles.custAdditionalFields(
@@ -2366,7 +2390,9 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                                             placeholder={getPlaceholder(
                                               item.control_type,
                                             )}
-                                            editable={!Boolean(activeDropdownId)}
+                                            editable={
+                                              !Boolean(activeDropdownId)
+                                            }
                                             placeholderTextColor={Colors.black}
                                             keyboardType={getKeyboardType(
                                               item.control_type,
@@ -2384,7 +2410,10 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                                                 item.field_id,
                                                 item,
                                               )
-                                            } disabled={Boolean(activeDropdownId)}>
+                                            }
+                                            disabled={Boolean(
+                                              activeDropdownId,
+                                            )}>
                                             <View
                                               style={{
                                                 flexDirection: 'row',
@@ -2431,7 +2460,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                       </View>
                     )}
 
-                    <View style={{ marginTop: 30 }}></View>
+                    <View style={{marginTop: 30}}></View>
                   </View>
                 </TouchableWithoutFeedback>
               </ScrollView>
@@ -2478,7 +2507,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
       />
       <DateTimePickerModal
         isVisible={timePickerStatus}
-        modalPropsIOS={{ supportedOrientations: ['portrait', 'landscape'] }}
+        modalPropsIOS={{supportedOrientations: ['portrait', 'landscape']}}
         mode={Strings.TIME}
         is24Hour={false}
         date={new Date(prevTime)}
@@ -2489,6 +2518,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
       <DateTimePickerModal
         isVisible={addfieldsDatePickerStatus}
         mode={Strings.DATEE}
+        minimumDate={new Date()}
         onConfirm={handleAddDateConfirm}
         onCancel={() => handleAddFieldDateModal()}
         onReset={() => handleAddDateConfirm(new Date())}

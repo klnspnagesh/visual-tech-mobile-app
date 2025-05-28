@@ -24,7 +24,7 @@ const Field = ({field}) => {
 
   return (
     <View style={styles.autoLayout(orientation)}>
-      {field?.required === true && (
+      {field?.active === true && field?.value?.trim() !== '' && (
         <View
           style={{
             flexDirection: 'row',
@@ -38,26 +38,14 @@ const Field = ({field}) => {
                 : WINDOWWIDTH,
           }}>
           <View style={styles.extraField(orientation)}>
-            <View>
-              <Text style={styles.subTitle(fontSize)}>{field?.name}</Text>
-            </View>
-
-            <View>
-              <Text> : </Text>
-            </View>
-
-            <View>
-              {field.required === true ? (
-                <View style={{flexDirection: 'row'}}>
-                  <Text style={{color: 'red', marginLeft: 3}}>* </Text>
-                </View>
-              ) : (
-                <Text>{'  '}</Text>
-              )}
-            </View>
+            <Text style={styles.subTitle(fontSize)}>{field.name}</Text>
+            <Text> : </Text>
+            {field.active === true && field.required === true && (
+              <Text style={{color: 'red', marginLeft: 3}}>* </Text>
+            )}
             <View style={styles.selfTextField(orientation)}>
               <Text style={styles.keyFieldInput(orientation, fontSize)}>
-                {field?.value}
+                {field.value}
               </Text>
             </View>
           </View>
@@ -97,7 +85,7 @@ const styles = StyleSheet.create({
     width:
       orientation === Varaitions.LANDSCAPE
         ? (WINDOWWIDTH * 98) / 100
-        : (WINDOWWIDTH * 58) / 100,
+        : (WINDOWWIDTH * 60) / 100,
   }),
   keyFieldInput: (orientation, fontSize) => ({
     fontFamily: FontsFamily.SOFIAPRO,
@@ -112,6 +100,7 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPRO,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: Colors.details,
+    // width: (WINDOWWIDTH * 30) / 100,
   }),
 });
 

@@ -59,7 +59,10 @@ import {EventRegister} from 'react-native-event-listeners';
 import AddEditNoteNewModal from '../../notes/AddEditNoteNewModal';
 import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import {useWebSocket} from '../../WebSocket/WebSocketContext';
-import {convertToBase64, getImageUri} from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
+import {
+  convertToBase64,
+  getImageUri,
+} from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
 
 const CustInfo = ({route, navigation, data}) => {
   const sono = route?.params?.wonum;
@@ -451,17 +454,15 @@ const CustInfo = ({route, navigation, data}) => {
                 <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
                   <View style={WoDetailsStyles.contactView}>
                     <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
-
-                      <View
-                      style={{marginRight: 5,left: 0}}
-                      >
-                       <Image
-                        source={require('../../../assets/Images/Desk_alt_fill.png')}
-                        style={WoDetailsStyles.custImgView(iconSize)}
-                      />
+                      <View style={{marginRight: 5, left: 0}}>
+                        <Image
+                          source={require('../../../assets/Images/Desk_alt_fill.png')}
+                          style={WoDetailsStyles.custImgView(iconSize)}
+                        />
                       </View>
-                    
-                      <Text style={WoDetailsStyles.headerInfoTextStyle(fontSize)}>
+
+                      <Text
+                        style={WoDetailsStyles.headerInfoTextStyle(fontSize)}>
                         Info
                       </Text>
                     </View>
@@ -598,12 +599,12 @@ const CustInfo = ({route, navigation, data}) => {
                             style={{
                               flex: 1,
                               flexDirection: 'row',
-                              width: '100%',
+                              width: '96%',
                               justifyContent: 'space-between',
                             }}>
                             <View>
                               {item?.email && (
-                                <View>
+                                <View style={{width: '90%'}}>
                                   <Text style={styles.addressView(fontSize)}>
                                     {item?.email}
                                   </Text>
@@ -700,16 +701,12 @@ const CustInfo = ({route, navigation, data}) => {
                             },
                           });
                         }}>
-
-                       <View
-                      style={{marginRight:6,left: 0}}
-                      >
-                        <Image
-                          source={require('../../../assets/Images/contactsimg.png')}
-                          style={WoDetailsStyles.contactImgView(iconSize)}
-                        />
+                        <View style={{marginRight: 6, left: 0}}>
+                          <Image
+                            source={require('../../../assets/Images/contactsimg.png')}
+                            style={WoDetailsStyles.contactImgView(iconSize)}
+                          />
                         </View>
-
                       </TouchableOpacity>
                       <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
                         Contacts ({customerAllContactsList?.length})
@@ -898,7 +895,7 @@ const CustInfo = ({route, navigation, data}) => {
               navigation={navigation}
               funExpand={funExpand}
               additionalFieldsRes={customerAdditionalFields}
-              custDetails = {true}
+              custDetails={true}
             />
             <View>
               <TouchableOpacity
@@ -932,16 +929,13 @@ const CustInfo = ({route, navigation, data}) => {
                             navigation: navigation,
                           });
                         }}>
-                          <View
-                           style={{marginRight: 9,left: 3}}
-                          >
+                        <View style={{marginRight: 9, left: 3}}>
                           <Image
-                          resizeMode="contain"
-                          source={require('../../../assets/Images/EditIcon.png')}
-                          style={styles.notesPencilIcon(iconSize)}
-                        />
-                          </View>
-                 
+                            resizeMode="contain"
+                            source={require('../../../assets/Images/EditIcon.png')}
+                            style={styles.notesPencilIcon(iconSize)}
+                          />
+                        </View>
                       </TouchableOpacity>
                       <Text
                         style={WoDetailsStyles.headerNotesTextStyle(fontSize)}>
@@ -988,7 +982,7 @@ const CustInfo = ({route, navigation, data}) => {
                         params={route.params}
                         action={false}
                         isEdited={true}
-                        when={(item)=>handleDeletedCustomerNotePush(item)}
+                        when={item => handleDeletedCustomerNotePush(item)}
                         isDetailsNotes={false}
                         isCustomerName={true}
                         isCustomerNotes={true}
@@ -1165,6 +1159,7 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     letterSpacing: 0.5,
+
     color: Colors.black3,
     marginLeft: 5,
     marginTop: 1,

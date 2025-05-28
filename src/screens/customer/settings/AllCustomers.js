@@ -134,11 +134,7 @@ const AllCustomers = ({route, navigation}) => {
         </View>
 
         <ScrollView style={styles.mTop}>
-          {loading && (
-            <View>
-              <OverlayLoader />
-            </View>
-          )}
+          {loading && <View>{/* <OverlayLoader /> */}</View>}
           {!loading && filteredCustomerList?.length === 0 && (
             <View style={styles.noResultsContainer}>
               <Text style={styles.noResultsText(fontSize)}>

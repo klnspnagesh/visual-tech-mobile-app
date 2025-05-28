@@ -1,5 +1,5 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
-import { SafeAreaView} from 'react-native';
+import {SafeAreaView} from 'react-native';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import Header from '../../components/molecules/Header';
 import WorkorderList from '../workorder/workorder/WorkorderList';
@@ -12,6 +12,7 @@ import {
   initialworkorderListAsync,
   originalWoDownLoadAttachments,
   workorderListAsync,
+  addDeviceDetailsfun,
 } from '../../services/AuthService';
 
 import {useFocusEffect, useIsFocused} from '@react-navigation/native';
@@ -35,10 +36,7 @@ import {
 import WorkOrderSkeleton from '../../components/organisms/WorkOrderSkeleton';
 import {useFontSize} from '../../components/FontSizeContext';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
-import {
-  fetchDetails,
-  fetchWoList,
-} from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import {fetchWoList} from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 
 import db from '../../sqlDatabase/SqliteMainDb';
@@ -50,8 +48,7 @@ import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 import {EventRegister} from 'react-native-event-listeners';
 import {useWebSocket} from '../WebSocket/WebSocketContext';
 import DeviceInfo from 'react-native-device-info';
-import { Text } from 'react-native-gesture-handler';
-import { Platform } from 'react-native';
+import {Platform} from 'react-native';
 
 const Workorder = ({navigation, route}) => {
   const {resetState} = useTabData();
@@ -68,8 +65,6 @@ const Workorder = ({navigation, route}) => {
   const isFocused = useIsFocused();
   const [isRefreshing, setisRefreshing] = React.useState(false);
   const isFirstLoad = useRef(true);
-  const [isConnected,setIsConnected] = useState(false);
-
 
   const backgroundFetchHeadlessTask = async event => {
     if (event.taskId) {
@@ -92,7 +87,7 @@ const Workorder = ({navigation, route}) => {
     if (Platform.OS === 'ios') {
       id = id.replace(/-/g, '');
     }
-  
+
     const now = new Date();
     const parts = [
       now.getDate().toString().padStart(2, '0'),
@@ -103,30 +98,29 @@ const Workorder = ({navigation, route}) => {
       now.getSeconds().toString().padStart(2, '0'),
       now.getMilliseconds().toString().padStart(3, '0'),
     ];
-  
+
     const timestamp = parts.join('');
     let combined = (id + timestamp).replace(/-/g, '');
-  
+
     // Ensure exactly 32 characters
     if (combined.length > 32) {
       combined = combined.slice(0, 32);
     } else if (combined.length < 32) {
       const randomDigit = Math.floor(Math.random() * 10);
-      combined = combined.padEnd(32,`${randomDigit}`);
+      combined = combined.padEnd(32, `${randomDigit}`);
     }
     return combined;
   };
 
-  const  generateRandomString = () => {
-    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+  const generateRandomString = () => {
+    const chars =
+      'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
     let result = '';
     for (let i = 0; i < 32; i++) {
-    result += chars.charAt(Math.floor(Math.random() * chars.length));
+      result += chars.charAt(Math.floor(Math.random() * chars.length));
     }
     return result;
-  }
-
-  
+  };
 
   const selectUUID = async () => {
     return new Promise((resolve, reject) => {
@@ -155,7 +149,7 @@ const Workorder = ({navigation, route}) => {
           [],
           (_, {rows}) => {
             const data = rows.raw();
-            console.log(data, 'mian999t');
+
             resolve(data);
           },
           (_, error) => {
@@ -207,45 +201,83 @@ const Workorder = ({navigation, route}) => {
   );
 
   const startBackgroundTask = async (workorders, resList) => {
-    EventRegister.emit('LASTWORKORDER', true);
+    try {
+      EventRegister.emit('LASTWORKORDER', true);
 
-    const res = await workorderListAsync();
-    await insertOrReplaceBulkObjects(res?.data);
-    const lastWorkorder = workorders[workorders.length - 1];
-    await saveUserInLocalStorageAsync(lastWorkorder, 'LastWorkorder');
+      const res = await workorderListAsync();
 
-    const timestamp = Date.now();
-    const formattedLoginDate = moment(timestamp)
-      .local()
-      .format('YYYY-MM-DD HH:mm:ssZ');
+      await insertOrReplaceBulkObjects(res?.data);
 
-    await saveUserInLocalStorageAsync(1, 'DownloadCount');
-    await saveLoginTimeStampAsync(
-      formattedLoginDate,
-      Strings.FORMATTEDLOGINDATE,
-    );
-
-    if (resList?.data) {
-      const uniqueCustomerData = resList?.data.filter((item, index, self) =>
-        self.findIndex(obj => obj.Customer?.id === item.Customer?.id) === index
+      const assignmentData = res?.data?.find(
+        item => item?.tableName === 'assignment',
       );
-      for (const customerItem of uniqueCustomerData) {
-        const custData = await getCustOriginalEquip([customerItem]); 
-        await insertOrReplaceBulkObjects(custData);
-        await fetchMediaapi([customerItem]);
+
+      const getWorkOrderIds = assignment => {
+        if (assignment?.objects?.length) {
+          const workOrderIds = assignment?.objects?.map(
+            obj => obj?.work_order_id,
+          );
+          return workOrderIds;
+        }
+        return [];
+      };
+
+      const woIds = getWorkOrderIds(assignmentData);
+      const deviceId = DeviceInfo.getDeviceId();
+      const deviceName = await DeviceInfo.getDeviceName();
+
+      const deviceInpobj = {
+        name: deviceName,
+        device_id: deviceId,
+        device_detail_id: 0,
+        longitude: 0,
+        latitude: 0,
+        work_order_ids: woIds,
+      };
+
+      const deviceRes = await addDeviceDetailsfun(deviceInpobj);
+      console.log('Device response:>>>>>>>', deviceRes);
+      const lastWorkorder = workorders[workorders?.length - 1];
+      await saveUserInLocalStorageAsync(lastWorkorder, 'LastWorkorder');
+
+      const timestamp = Date.now();
+      const formattedLoginDate = moment(timestamp)
+        .local()
+        .format('YYYY-MM-DD HH:mm:ssZ');
+
+      // 5. Save login & download count
+      await saveUserInLocalStorageAsync(1, 'DownloadCount');
+      await saveLoginTimeStampAsync(
+        formattedLoginDate,
+        Strings.FORMATTEDLOGINDATE,
+      );
+
+      // 6. Download customer equipment/media info if available
+      if (resList?.data?.length) {
+        const uniqueCustomerData = resList.data.filter(
+          (item, index, self) =>
+            self.findIndex(obj => obj.Customer?.id === item.Customer?.id) ===
+            index,
+        );
+
+        for (const customerItem of uniqueCustomerData) {
+          const custData = await getCustOriginalEquip([customerItem]);
+          await insertOrReplaceBulkObjects(custData);
+          await fetchMediaapi([customerItem]);
+        }
       }
+    } catch (error) {
+      console.error('Background task error >>>>>>>>>>', error);
     }
-    
   };
 
   const filterWorkOrdersByDateRange = useCallback(async () => {
     setLoading(true);
     try {
-      const downloadcount = await getUserFromStorageAsync('DownloadCount');     
+      const downloadcount = await getUserFromStorageAsync('DownloadCount');
       const network = await InternetConnectionCheck();
-      if (network && (downloadcount < 1 || downloadcount === undefined)) {     
+      if (network && (downloadcount < 1 || downloadcount === undefined)) {
         const res = await initialworkorderListAsync();
-        // await saveUserInLocalStorageAsync(1, 'DownloadCount');
         const workorder = [];
         res?.data.map(async workOrder => {
           workorder.push(workOrder?.id);
@@ -278,7 +310,6 @@ const Workorder = ({navigation, route}) => {
     const {fetchFlag, workOrderData} = getFlagForSocketRender();
     setSocketUpdate(fetchFlag, workOrderData);
   }, [getFlagForSocketRender]);
-
 
   const fetchMediaapi = async res => {
     const Id = res[0].Customer.id;

@@ -24,12 +24,20 @@ import {TransactionTable_Values} from '../../../utils/constants';
 import {useFontSize} from '../../../components/FontSizeContext';
 
 const AssignmentTable = ({context}) => {
- 
   const {fontSize, iconSize} = useFontSize();
   const [expandedId, setExpandedId] = React.useState(null);
   const toggleAccordion = id => {
     setExpandedId(prevId => (prevId === id ? null : id));
   };
+
+  if (!context || context.length === 0) {
+    return (
+      <View style={styles.noDataView}>
+        <Text style={styles.noDataText(fontSize)}>No Data Found</Text>
+      </View>
+    );
+  }
+
   return (
     <View style={styles.container}>
       {context?.map(item => (
@@ -45,7 +53,7 @@ const AssignmentTable = ({context}) => {
                 <View style={WoDetailsStyles.contactView}>
                   <View style={styles.collpaseHedView}>
                     <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
-                      Assignment :  {item?.interface_number} 
+                      Assignment : {item?.assignment_id}
                     </Text>
                     <Icon
                       name={
@@ -62,27 +70,26 @@ const AssignmentTable = ({context}) => {
               </View>
             </TouchableOpacity>
           </CollapseHeader>
-      <CollapseBody>
-      <View style={styles.detailsContainer}>
-        {Object.entries(item).map(([key, value]) => {
-        
-          if (key === 'scheduled' && value) {
-            value = moment(value).format('YYYY-MM-DD'); // Use your preferred format
-          }
+          <CollapseBody>
+            <View style={styles.detailsContainer}>
+              {Object.entries(item).map(([key, value]) => {
+                if (key === 'scheduled' && value) {
+                  value = moment(value).format('YYYY-MM-DD'); // Use your preferred format
+                }
 
-          return (
-            <View style={styles.decBody} key={key}>
-              <Text style={styles.subHeddingText(fontSize)}>
-                {key.replace(/_/g, ' ').toUpperCase()} : {' '}
-              </Text>
-              <Text style={styles.decText(fontSize)}>
-                {value === null || value === '' ? '-' : String(value)}
-              </Text>
+                return (
+                  <View style={styles.decBody} key={key}>
+                    <Text style={styles.subHeddingText(fontSize)}>
+                      {key.replace(/_/g, ' ').toLowerCase()} :{' '}
+                    </Text>
+                    <Text style={styles.decText(fontSize)}>
+                      {value === null || value === '' ? '-' : String(value)}
+                    </Text>
+                  </View>
+                );
+              })}
             </View>
-          );
-        })}
-      </View>
-    </CollapseBody>
+          </CollapseBody>
         </Collapse>
       ))}
     </View>
@@ -125,4 +132,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 5,
     paddingVertical: 5,
   },
+  noDataText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
+    color: Colors.gray1,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    textAlign: 'center',
+  }),
 });

@@ -1,10 +1,4 @@
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  Image,
-} from 'react-native';
+import {View, Text, StyleSheet, TouchableOpacity, Image} from 'react-native';
 import React, {useState} from 'react';
 import {
   Collapse,
@@ -25,6 +19,7 @@ import {
 import Colors from '../../utils/Colors';
 import {useFontSize} from '../../components/FontSizeContext';
 import Clipboard from '@react-native-clipboard/clipboard';
+import {WINDOWWIDTH} from '../../utils/constants';
 
 const COPY_TEXT = require('../../assets/Images/copyIcon.png');
 
@@ -54,16 +49,22 @@ export default function TransactionList({item}) {
         isExpanded={DetailsExpanded}
         onToggle={isExpanded => setDetailsExpanded(isExpanded)}>
         <CollapseHeader>
-          <View style={{flex: 1, width: '100%'}}>
+          <View
+            style={{
+              flex: 1,
+
+              width: (WINDOWWIDTH * 90) / 100,
+            }}>
             <TouchableOpacity
               onPress={() => funExpand(Strings.WODETAILSDETAILS)}
-              style={{flex: 1, width: '100%'}}>
+              style={{flex: 1}}>
               <View
                 style={{
                   flex: 1,
-                  width: '98%',
+                  width: '100%',
                   flexDirection: 'row',
-                  justifyContent: 'center',
+                  justifyContent: 'space-between',
+                  // alignSelf: 'flex-end',
                 }}>
                 <View style={WoDetailsStyles.iconTxtView}>
                   <Icon
@@ -79,20 +80,21 @@ export default function TransactionList({item}) {
                   <View
                     style={{
                       flexDirection: 'row',
-                      flexWrap: 'wrap',
+                      // flexWrap: 'wrap',
                     }}>
                     <Text style={styles.transactionIdText(fontSize)}>
                       Transaction Id :
                     </Text>
                     <Text style={styles.transactionValue(fontSize)}>
-                      {item.transaction_id}
+                      {item?.transaction_id}
                     </Text>
-
                   </View>
                 </View>
                 <View
                   style={{
+                    flex: 1,
                     flexDirection: 'row',
+                    justifyContent: 'flex-end',
                   }}>
                   <Text style={styles.transactionIdText(fontSize)}>
                     Server_Sync :
@@ -110,12 +112,13 @@ export default function TransactionList({item}) {
           <View
             style={{
               flex: 1,
-              width: '98%',
+              width: (WINDOWWIDTH * 92) / 100,
               alignSelf: 'center',
               borderWidth: 1,
               paddingHorizontal: 10,
               paddingVertical: 10,
               position: 'relative',
+              borderRadius: 5,
             }}>
             <TouchableOpacity
               style={{position: 'absolute', zIndex: 100, top: 5, right: 5}}
@@ -182,11 +185,28 @@ export default function TransactionList({item}) {
               </Text>
             </View>
             <View style={{justifyContent: 'center', alignItems: 'center'}}>
-              <Text style={styles.transactionDataValue(fontSize)}>
+              {/* <Text style={styles.transactionDataValue(fontSize)}>
                 {item?.table_name === 'attachment'
                   ? item?.transaction_data.substring(0, 100)
                   : item?.transaction_data}
-              </Text>
+              </Text> */}
+              <View>
+                {(item?.table_name === 'attachment'
+                  ? item?.transaction_data?.substring(0, 100)
+                  : item?.transaction_data
+                )
+                  ?.split(/[\n,]+/)
+                  .map((line, index) => (
+                    <Text
+                      key={index}
+                      style={[
+                        styles.transactionDataValue(fontSize),
+                        {marginBottom: 6, textAlign: 'left'},
+                      ]}>
+                      {line.trim()}
+                    </Text>
+                  ))}
+              </View>
             </View>
           </View>
         </CollapseBody>

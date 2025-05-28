@@ -63,7 +63,10 @@ import {
   HarmBlockThreshold,
 } from '@google/generative-ai';
 import DocumentScanner from 'react-native-document-scanner-plugin';
-import {saveUserInLocalStorageAsync} from '../../services/LocalStorage';
+import {
+  getUserFromStorageAsync,
+  saveUserInLocalStorageAsync,
+} from '../../services/LocalStorage';
 import CustomSearchDropdown from '../../components/CustomSearchDropdown';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import {
@@ -71,6 +74,7 @@ import {
   storeLocalDeviceAttachments,
 } from '../../services/LocalDeviceStorage';
 import db from '../../sqlDatabase/SqliteMainDb';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 // let previousDate = new Date();
 // let previousWarrentyDate = new Date();
@@ -86,6 +90,7 @@ const EquipementUI = ({
   editable,
   openCamera,
   handleBgColorForDropDown,
+  sono,
 }) => {
   const ContextData = WorkOrderUseContext();
   const {handleAddFieldDateModal, addfieldsDatePickerStatus} = ContextData;
@@ -154,7 +159,6 @@ const EquipementUI = ({
   const orientation = HandleModeChange();
 
   const getWoEquipmentAttachments = React.useCallback(async () => {
-
     if (data?.equipObj?.equipment_id !== undefined) {
       try {
         db.transaction(
@@ -350,7 +354,6 @@ const EquipementUI = ({
     uuid,
   ]);
 
-
   const funExpand = item => {
     switch (item) {
       case 'INFOVIEW':
@@ -516,7 +519,6 @@ const EquipementUI = ({
       return updatedFields;
     });
   };
-
 
   const showDatePicker = (index, field_id, item) => {
     setSelectedAddFieldDate({index: index, field_id: field_id, item: item});
@@ -955,6 +957,12 @@ Return the extracted data as a JSON object with this exact structure:
             setEquipLoc(value);
           }
         });
+        let EquipmentImage = await getUserFromStorageAsync(
+          Strings.EQUIPMENTIMAGE,
+        );
+        if (EquipmentImage !== undefined) {
+          await AsyncStorage.removeItem(Strings.EQUIPMENTIMAGE);
+        }
         const uuidNo = await generateUuidGlobal();
 
         const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
@@ -983,7 +991,7 @@ Return the extracted data as a JSON object with this exact structure:
             uuidNo +
             '.jpg',
           content: base64Image,
-          work_order_id: 0,
+          work_order_id: sono,
           reference_id: data?.equipObj?.equipment_id,
           reference_type: notesTagsTypes.equipment,
           uuid_uuid: uuidNo,
@@ -1008,8 +1016,7 @@ Return the extracted data as a JSON object with this exact structure:
 
         await RNFS.unlink(_uri);
         setLoading(false);
-      } catch (error) {
-      }
+      } catch (error) {}
     } catch (error) {}
   };
 

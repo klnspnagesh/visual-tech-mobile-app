@@ -92,8 +92,7 @@ const DynamicAccordion = ({allTablesData}) => {
       id: 9,
       title: 'Work Order Step',
       component: WorkOrderStepTables,
-      content: allTablesData.work_order_step
-,
+      content: allTablesData.work_order_step,
     },
     // {
     //   id: 10,
@@ -169,7 +168,6 @@ const DynamicAccordion = ({allTablesData}) => {
                 <View style={styles.collpaseHedView}>
                   <Text style={styles.headerTextStyle(fontSize)}>
                     {item.title}
-                   
                   </Text>
                   <Icon
                     name={
@@ -187,7 +185,6 @@ const DynamicAccordion = ({allTablesData}) => {
           </CollapseHeader>
           <CollapseBody>
             {React.createElement(item.component, {context: item.content})}
-            
           </CollapseBody>
         </Collapse>
       ))}
