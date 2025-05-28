@@ -545,6 +545,7 @@
 				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = "arm64,amv7";
 				INFOPLIST_FILE = VTMAPP/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = VTMTECH;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.business";
 				IPHONEOS_DEPLOYMENT_TARGET = 15.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -581,6 +582,7 @@
 				DEVELOPMENT_TEAM = YWUX229LS4;
 				INFOPLIST_FILE = VTMAPP/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = VTMTECH;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.business";
 				IPHONEOS_DEPLOYMENT_TARGET = 15.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",

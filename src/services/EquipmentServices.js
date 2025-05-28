@@ -111,7 +111,7 @@ export const addEquipmentFun = async (
         )
         .then(resp => resp.json())
         .then(async resJson => {
-          const isSuccess = resJson != null && resJson?.success;
+          const isSuccess = resJson?.data?.success;
           if (isSuccess) {
             // Update Transaction if Success
             await UpdateTransactionFun(
@@ -132,8 +132,18 @@ export const addEquipmentFun = async (
               transId[0].transaction_id, // Client-TransactionId
               obj.uuid,
             );
-          } else {
+          } else if (isSuccess === false) {
+            await UpdateTransactionFun(
+              resJson?.data != null ? true : false,
+              resJson?.data != null && typeof resJson?.data?.reason === String
+                ? 1
+                : 0, // zero
+              obj.uuid, // Client-TransactionId
+              resJson?.data ? JSON.stringify(resJson?.data) : null,
+            );
             // TODO : Ideally we should Update Transactions table for failure case also with error msg
+          } else {
+            Alert.alert('addEquipmentFun api call failed');
           }
 
           return resJson;
@@ -152,7 +162,12 @@ export const addEquipmentFun = async (
     const getManufType = key => {
       return manufacture_type.find(item => item.manufacturer_id === key);
     };
-
+    if (res?.data?.success === false) {
+      return {
+        success: false,
+        reason: res?.data?.reason,
+      };
+    }
     const {equipmentResponse} = res?.data?.data || {};
 
     const {
