@@ -606,12 +606,12 @@ const CustInfo = ({route, navigation, data}) => {
                             style={{
                               flex: 1,
                               flexDirection: 'row',
-                              width: '100%',
+                              width: '96%',
                               justifyContent: 'space-between',
                             }}>
                             <View>
                               {item?.email && (
-                                <View>
+                                <View style={{width: '90%'}}>
                                   <Text style={styles.addressView(fontSize)}>
                                     {item?.email}
                                   </Text>
@@ -1170,6 +1170,7 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     letterSpacing: 0.5,
+
     color: Colors.black3,
     marginLeft: 5,
     marginTop: 1,

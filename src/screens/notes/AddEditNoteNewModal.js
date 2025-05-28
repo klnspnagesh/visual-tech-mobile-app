@@ -572,6 +572,7 @@ const AddEditNoteNewModal = ({
                     }}
                     onChangeText={text => setDiscription(text)}
                     editable={!noteLoading}
+                    // autoFocus={true}
                     ref={noteRef}
                   />
                 </View>

@@ -35,6 +35,7 @@ import Strings from '../utils/Strings';
 import Environment from '../config/Environment';
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
 import DeviceInfo from 'react-native-device-info';
+import {Alert} from 'react-native';
 
 export const addEquipmentFun = async (
   technician,

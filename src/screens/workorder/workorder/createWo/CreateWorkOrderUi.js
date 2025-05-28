@@ -80,6 +80,7 @@ import AI_ICON from '../../../../assets/Images/AI.png';
 import {convertToBase64, getImageUri} from '../workOrderUtils/WorkOrderUtils';
 import {insertWorkflowData} from '../../../../services/WorkFlowService';
 import CustomSearchDropdown from '../../../../components/CustomSearchDropdown';
+import {GoogleGenAI} from '@google/genai';
 
 let previousDate = new Date();
 
@@ -1182,8 +1183,65 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     setcustomerAllContactsList(contactList => [item, ...contactList]);
   };
 
-  const aiFunction = () => {
-    setVisibleAI(true);
+  const aiFunction = async () => {
+    console.log('here2');
+    /*  try{
+ const ai = new GoogleGenAI({ apiKey: "AIzaSyA_sVYR4A8Ffzqu1smTtA1YeCtrzNEVrqM" });
+    
+    const aiObject = {
+      "name": workOrderData?.name,
+      "reason": workOrderData?.reason,
+      "description": workOrderData?.description
+    }
+    const response = await ai.models.generateContent(
+      {
+        model: "gemini-2.0-flash",
+        contents: `
+          I will give you a JSON and I need that you paraphrase each field avoiding bad words. 
+          The response needs to be only a JSON. 
+          This is the JSON: ${JSON.stringify(aiObject)}
+          `,
+      });
+      console.log('response: ', response)
+    }catch(err){
+      console.log('err: ', err)
+    } */
+    const ai = new GoogleGenAI({
+      apiKey: 'AIzaSyA_sVYR4A8Ffzqu1smTtA1YeCtrzNEVrqM',
+    });
+
+    const aiObject = {
+      name: workOrderData?.name,
+      reason: workOrderData?.reason,
+      description: workOrderData?.description,
+    };
+    const response = await ai.models.generateContent({
+      model: 'gemini-2.0-flash',
+      contents: `
+          I will give you a JSON and I need that you paraphrase each field avoiding bad words. 
+          The response needs to be only a JSON. 
+          This is the JSON: ${JSON.stringify(aiObject)}
+          `,
+    });
+    console.log('response: ', response);
+
+    let raw = response.text.trim();
+    const fencedMatch = raw.match(/```json\s*([\s\S]*?)\s*```/i);
+    const jsonString = fencedMatch
+      ? fencedMatch[1]
+      : raw.replace(/(^`|`$)/g, '');
+    console.log(jsonString);
+    try {
+      const data = JSON.parse(jsonString);
+      setWorkOrderData(prev => ({
+        ...prev,
+        name: data['name'],
+        reason: data['reason'],
+        description: data['description'],
+      }));
+    } catch (e) {
+      console.log('Not valid Json: ', e, jsonString);
+    }
   };
 
   const woValidationFun = () => {
@@ -2251,12 +2309,12 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                               style={CreateWoUiStyles.addFields}>
                               <View style={CreateWoUiStyles.addFieldsSubView}>
                                 <View style={CreateWoUiStyles.extraFields}>
-                                  {item?.name && (
+                                  {item?.active === true && item?.name && (
                                     <Text
                                       style={CreateWoUiStyles.extrafieldText(
                                         fontSize,
                                       )}>
-                                      {item?.name}
+                                      {item.name}
                                     </Text>
                                   )}
                                 </View>
@@ -2278,8 +2336,8 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                 )}
                               </View>
                               <View>
-                                {item?.name &&
-                                item?.active === true &&
+                                {item?.active === true &&
+                                item?.name &&
                                 item?.browsecheck === true ? (
                                   <View
                                     style={{
@@ -2290,17 +2348,6 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                           ? (WINDOWHEIGHT * 55) / 100
                                           : (WINDOWWIDTH * 60) / 100,
                                     }}>
-                                    {/* <BrowseDropdown
-                                      browseData={item}
-                                      validationError={
-                                        dynamicFieldErrors[item.field_id]
-                                      }
-                                      handleDropdownChange={
-                                        handleBrowseDropdown
-                                      }
-                                      onChangeTextUpdate={handleChangeText}
-                                    /> */}
-
                                     <BrowseDropdownTemp
                                       ref={el => {
                                         if (el)
@@ -2329,6 +2376,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                     />
                                   </View>
                                 ) : (
+                                  item?.active === true &&
                                   item?.name && (
                                     <View
                                       style={CreateWoUiStyles.custAdditionalFields(
@@ -2519,6 +2567,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
         date={getSelectedFieldDate()}
         mode={Strings.DATEE}
         display="inline"
+        minimumDate={new Date()}
         onConfirm={handleAddDateConfirm}
         onCancel={() => handleAddFieldDateModal()}
         onReset={() => handleAddDateConfirm(new Date())}

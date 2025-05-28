@@ -66,14 +66,14 @@ import {
   getUserFromStorageAsync,
   saveUserInLocalStorageAsync,
 } from '../../services/LocalStorage';
-import Workorderstyles from '../workorder/workorder/WorkorderStyles';
-import db from '../../sqlDatabase/SqliteMainDb';
 import CustomSearchDropdown from '../../components/CustomSearchDropdown';
+import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import {
   ReadFilesFromLocalStorage,
   storeLocalDeviceAttachments,
 } from '../../services/LocalDeviceStorage';
 import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
+import db from '../../sqlDatabase/SqliteMainDb';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const EquipementUI = ({
@@ -705,7 +705,6 @@ const EquipementUI = ({
           typeof scannedImages[0] === 'string'
         ) {
           const base64Image = await RNFS.readFile(scannedImages[0], 'base64');
-
           openCamera = false;
           await recognizeText(base64Image, scannedImages[0]);
         } else {

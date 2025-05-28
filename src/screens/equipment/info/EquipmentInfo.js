@@ -210,40 +210,42 @@ const EquipmentInfo = ({route, navigation}) => {
     return (
       <View style={styles.EquipView}>
         <View>
-          {eqptAdditionalFields === true && item.required === true && (
-            <View style={{flexDirection: 'row'}}>
+          {eqptAdditionalFields === true &&
+            item.active === true &&
+            item?.value?.trim() !== '' && (
               <View style={{flexDirection: 'row'}}>
-                <Text
-                  style={{
-                    width:
-                      orientation === Varaitions.LANDSCAPE
-                        ? (WINDOWHEIGHT * 25) / 100
-                        : (WINDOWWIDTH * 40) / 100,
-                    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-                  }}>
-                  {item?.name} {''}:
-                  {item.required === true ? (
-                    <View style={{paddingHorizontal: 3}}>
-                      <Text style={{color: 'red'}}>*</Text>
-                    </View>
-                  ) : (
-                    <Text>{'  '}</Text>
-                  )}
-                </Text>
+                <View style={{flexDirection: 'row'}}>
+                  <Text
+                    style={{
+                      width:
+                        orientation === Varaitions.LANDSCAPE
+                          ? (WINDOWHEIGHT * 25) / 100
+                          : (WINDOWWIDTH * 40) / 100,
+                      fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                      fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+                    }}>
+                    {item?.name} :
+                    {item?.required === true ? (
+                      <View style={{paddingHorizontal: 3}}>
+                        <Text style={{color: 'red'}}>*</Text>
+                      </View>
+                    ) : (
+                      <Text>{'  '}</Text>
+                    )}
+                  </Text>
+                </View>
+                <View style={{flexDirection: 'row'}}>
+                  <Text
+                    style={{
+                      width: '75%',
+                      fontFamily: FontsFamily.SOFIAPRO,
+                      fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+                    }}>
+                    {item?.value}
+                  </Text>
+                </View>
               </View>
-              <View style={{flexDirection: 'row'}}>
-                <Text
-                  style={{
-                    width: '75%',
-                    fontFamily: FontsFamily.SOFIAPRO,
-                    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-                  }}>
-                  {item?.value}
-                </Text>
-              </View>
-            </View>
-          )}
+            )}
         </View>
       </View>
     );

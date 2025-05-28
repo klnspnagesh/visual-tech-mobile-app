@@ -11,6 +11,7 @@ import {
   initialworkorderListAsync,
   originalWoDownLoadAttachments,
   workorderListAsync,
+  addDeviceDetailsfun,
 } from '../../services/AuthService';
 
 import {useFocusEffect, useIsFocused} from '@react-navigation/native';
@@ -34,10 +35,7 @@ import {
 import WorkOrderSkeleton from '../../components/organisms/WorkOrderSkeleton';
 import {useFontSize} from '../../components/FontSizeContext';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
-import {
-  fetchDetails,
-  fetchWoList,
-} from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import {fetchWoList} from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import {insertAttachment} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 
@@ -51,7 +49,6 @@ import {EventRegister} from 'react-native-event-listeners';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {useWebSocket} from '../WebSocket/WebSocketContext';
 import DeviceInfo from 'react-native-device-info';
-import {Text} from 'react-native-gesture-handler';
 import {Platform} from 'react-native';
 
 const Workorder = ({navigation, route}) => {
@@ -69,7 +66,6 @@ const Workorder = ({navigation, route}) => {
   const isFocused = useIsFocused();
   const [isRefreshing, setisRefreshing] = React.useState(false);
   const isFirstLoad = useRef(true);
-  const [isConnected, setIsConnected] = useState(false);
 
   const backgroundFetchHeadlessTask = async event => {
     if (event.taskId) {
@@ -206,35 +202,73 @@ const Workorder = ({navigation, route}) => {
   );
 
   const startBackgroundTask = async (workorders, resList) => {
-    EventRegister.emit('LASTWORKORDER', true);
+    try {
+      EventRegister.emit('LASTWORKORDER', true);
 
-    const res = await workorderListAsync();
-    await insertOrReplaceBulkObjects(res?.data);
-    const lastWorkorder = workorders[workorders.length - 1];
-    await saveUserInLocalStorageAsync(lastWorkorder, 'LastWorkorder');
+      const res = await workorderListAsync();
 
-    const timestamp = Date.now();
-    const formattedLoginDate = moment(timestamp)
-      .local()
-      .format('YYYY-MM-DD HH:mm:ssZ');
+      await insertOrReplaceBulkObjects(res?.data);
 
-    await saveUserInLocalStorageAsync(1, 'DownloadCount');
-    await saveLoginTimeStampAsync(
-      formattedLoginDate,
-      Strings.FORMATTEDLOGINDATE,
-    );
-
-    if (resList?.data) {
-      const uniqueCustomerData = resList?.data.filter(
-        (item, index, self) =>
-          self.findIndex(obj => obj.Customer?.id === item.Customer?.id) ===
-          index,
+      const assignmentData = res?.data?.find(
+        item => item?.tableName === 'assignment',
       );
-      for (const customerItem of uniqueCustomerData) {
-        const custData = await getCustOriginalEquip([customerItem]);
-        await insertOrReplaceBulkObjects(custData);
-        await fetchMediaapi([customerItem]);
+
+      const getWorkOrderIds = assignment => {
+        if (assignment?.objects?.length) {
+          const workOrderIds = assignment?.objects?.map(
+            obj => obj?.work_order_id,
+          );
+          return workOrderIds;
+        }
+        return [];
+      };
+
+      const woIds = getWorkOrderIds(assignmentData);
+      const deviceId = DeviceInfo.getDeviceId();
+      const deviceName = await DeviceInfo.getDeviceName();
+
+      const deviceInpobj = {
+        name: deviceName,
+        device_id: deviceId,
+        device_detail_id: 0,
+        longitude: 0,
+        latitude: 0,
+        work_order_ids: woIds,
+      };
+
+      const deviceRes = await addDeviceDetailsfun(deviceInpobj);
+      console.log('Device response:>>>>>>>', deviceRes);
+      const lastWorkorder = workorders[workorders?.length - 1];
+      await saveUserInLocalStorageAsync(lastWorkorder, 'LastWorkorder');
+
+      const timestamp = Date.now();
+      const formattedLoginDate = moment(timestamp)
+        .local()
+        .format('YYYY-MM-DD HH:mm:ssZ');
+
+      // 5. Save login & download count
+      await saveUserInLocalStorageAsync(1, 'DownloadCount');
+      await saveLoginTimeStampAsync(
+        formattedLoginDate,
+        Strings.FORMATTEDLOGINDATE,
+      );
+
+      // 6. Download customer equipment/media info if available
+      if (resList?.data?.length) {
+        const uniqueCustomerData = resList.data.filter(
+          (item, index, self) =>
+            self.findIndex(obj => obj.Customer?.id === item.Customer?.id) ===
+            index,
+        );
+
+        for (const customerItem of uniqueCustomerData) {
+          const custData = await getCustOriginalEquip([customerItem]);
+          await insertOrReplaceBulkObjects(custData);
+          await fetchMediaapi([customerItem]);
+        }
       }
+    } catch (error) {
+      console.error('Background task error >>>>>>>>>>', error);
     }
   };
 
@@ -245,7 +279,6 @@ const Workorder = ({navigation, route}) => {
       const network = await InternetConnectionCheck();
       if (network && (downloadcount < 1 || downloadcount === undefined)) {
         const res = await initialworkorderListAsync();
-        // await saveUserInLocalStorageAsync(1, 'DownloadCount');
         const workorder = [];
         res?.data.map(async workOrder => {
           workOrder.attachments_count > 0 && workorder.push(workOrder?.id);

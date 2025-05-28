@@ -146,13 +146,15 @@ const CustomerEditScreen = ({route, navigation}) => {
   const renderItemFun = ({item, index}) => {
     return (
       <View style={styles.addItemViewStyle}>
-        <Text style={styles.addItemTextStyle(fontSize)}>
-          {item?.name}
-          {':'}
-          {item?.required && (
-            <Text style={EquipmentUiStyles.requiredStyles(fontSize)}> *</Text>
-          )}
-        </Text>
+        {item?.active === true && (
+          <Text style={styles.addItemTextStyle(fontSize)}>
+            {item?.name}
+            {':'}
+            {item?.active === true && item?.required === true && (
+              <Text style={EquipmentUiStyles.requiredStyles(fontSize)}> *</Text>
+            )}
+          </Text>
+        )}
 
         {item?.active === true && item?.control_type === 'date' ? (
           <TouchableOpacity

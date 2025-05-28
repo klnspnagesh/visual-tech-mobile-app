@@ -24,20 +24,28 @@ import {useFontSize} from '../../../components/FontSizeContext';
 const WorkOrderTables = ({context}) => {
   const {fontSize, iconSize} = useFontSize();
   const [expandedId, setExpandedId] = React.useState(null);
-  const toggleAccordion = id => {
-    setExpandedId(prevId => (prevId === id ? null : id));
+  const toggleAccordion = work_order_id => {
+    setExpandedId(prevId => (prevId === work_order_id ? null : work_order_id));
   };
+
+  if (!context || context.length === 0) {
+    return (
+      <View style={styles.noDataView}>
+        <Text style={styles.noDataText(fontSize)}>No Data Found</Text>
+      </View>
+    );
+  }
 
   return (
     <View style={styles.container}>
       {context?.map((item, index) => (
         <Collapse
-          key={item.id}
-          isExpanded={expandedId === item.id}
-          onToggle={() => toggleAccordion(item.id)}>
+          key={item?.work_order_id}
+          isExpanded={expandedId === item?.work_order_id}
+          onToggle={() => toggleAccordion(item?.work_order_id)}>
           <CollapseHeader>
             <TouchableOpacity
-              onPress={() => toggleAccordion(item.id)}
+              onPress={() => toggleAccordion(item.work_order_id)}
               style={styles.collapseHeaderView}>
               <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
                 <View style={WoDetailsStyles.contactView}>
@@ -47,7 +55,7 @@ const WorkOrderTables = ({context}) => {
                     </Text>
                     <Icon
                       name={
-                        expandedId !== item.id
+                        expandedId !== item?.work_order_id
                           ? Strings.CHEVRONDOWNOUTLINE
                           : Strings.CHEVRONUPOUTLINE
                       }
@@ -60,46 +68,46 @@ const WorkOrderTables = ({context}) => {
               </View>
             </TouchableOpacity>
           </CollapseHeader>
-<CollapseBody>
-  <View style={styles.detailsContainer}>
-    {/* Render main fields (exclude all keys starting with 'extra_field_') */}
-    {Object.entries(item)
-      .filter(([key]) => !key.startsWith('extra_field_'))
-      .map(([key, value]) => (
-        <View key={key} style={styles.decBody}>
-          <Text style={styles.subHeddingText(fontSize)}>{key}</Text>
-          <Text
-            style={styles.decText(fontSize)}
-            numberOfLines={typeof value === 'string' && value.length > 50 ? 1 : undefined}
-          >
-            : {String(value)}
-          </Text>
-        </View>
-      ))
-    }
+          <CollapseBody>
+            <View style={styles.detailsContainer}>
+              {Object.entries(item)
+                .filter(([key]) => !key.startsWith('extra_field_'))
+                .map(([key, value]) => (
+                  <View key={key} style={styles.decBody}>
+                    <Text style={styles.subHeddingText(fontSize)}>{key}</Text>
+                    <Text
+                      style={styles.decText(fontSize)}
+                      numberOfLines={
+                        typeof value === 'string' && value.length > 50
+                          ? 1
+                          : undefined
+                      }>
+                      : {String(value)}
+                    </Text>
+                  </View>
+                ))}
 
-    {/* Render extra fields separately */}
-  <View style={styles.extraFieldsContainer}>
-  {Object.entries(item)
-    .filter(([key]) => key.startsWith('extra_field_'))
-    .map(([key, value]) => (
-      <View key={key} style={styles.decBody}>
-        <Text style={styles.subHeddingText(fontSize)}>{key}</Text>
-        <Text
-          style={styles.decText(fontSize)}
-          numberOfLines={typeof value === 'string' && value.length > 50 ? 1 : undefined}
-        >
-          : {value === null || value === '' ? '' : String(value)}
-        </Text>
-      </View>
-    ))}
-</View>
-
-  </View>
-</CollapseBody>
-
-
-
+              {/* Render extra fields separately */}
+              <View style={styles.extraFieldsContainer}>
+                {Object.entries(item)
+                  .filter(([key]) => key.startsWith('extra_field_'))
+                  .map(([key, value]) => (
+                    <View key={key} style={styles.decBody}>
+                      <Text style={styles.subHeddingText(fontSize)}>{key}</Text>
+                      <Text
+                        style={styles.decText(fontSize)}
+                        numberOfLines={
+                          typeof value === 'string' && value.length > 50
+                            ? 1
+                            : undefined
+                        }>
+                        : {value === null || value === '' ? '' : String(value)}
+                      </Text>
+                    </View>
+                  ))}
+              </View>
+            </View>
+          </CollapseBody>
         </Collapse>
       ))}
     </View>
@@ -123,6 +131,12 @@ const styles = StyleSheet.create({
     marginLeft: 10,
     width: '90%',
   },
+  noDataText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
+    color: Colors.gray1,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    textAlign: 'center',
+  }),
   decText: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: Colors.gray1,

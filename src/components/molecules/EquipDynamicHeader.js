@@ -58,6 +58,9 @@ import {storeLocalDeviceAttachments} from '../../services/LocalDeviceStorage';
 import {Video} from 'react-native-compressor';
 import RNFS from 'react-native-fs';
 import {checkWorkOrderAttachmentExists} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
+import Back_Btn from '../../assets/Images/Backimg.png';
+import Edit_Icon from '../../assets/Images/EditIcon.png';
+import Add_Icon from '../../assets/Images/Addimg.png';
 
 const EquipDynamicHeader = ({
   route,
@@ -473,7 +476,7 @@ const EquipDynamicHeader = ({
           <View style={styles.backButtonView}>
             <TouchableOpacity onPress={handleBackButton}>
               <Image
-                source={require('../../assets/Images/Backimg.png')}
+                source={Back_Btn}
                 style={styles.backButtonIcon(iconSize)}
               />
             </TouchableOpacity>
@@ -512,7 +515,7 @@ const EquipDynamicHeader = ({
                   onPress={handleCreateButton}
                   style={styles.rightIcon}>
                   <Image
-                    source={require('../../assets/Images/EditIcon.png')}
+                    source={Edit_Icon}
                     style={styles.editIconStyle(iconSize)}
                   />
                 </TouchableOpacity>
@@ -525,7 +528,7 @@ const EquipDynamicHeader = ({
                   // style={{paddingHorizontal: 5}}
                 >
                   <Image
-                    source={require('../../assets/Images/Addimg.png')}
+                    source={Add_Icon}
                     style={{
                       width: 18,
                       height: 18,

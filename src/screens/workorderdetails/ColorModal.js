@@ -276,13 +276,13 @@ const ColorModal = ({
                   />
                 )}
                 <View style={{marginTop: 10}}>
-                  <TextInput
+                  <CustomTextInput
                     style={styles.textInput(fontSize, orientation)}
                     placeholder={Strings.TAGNAMEPLACEHOLDER}
                     inputStyle={styles.inputStyle(fontSize, orientation)}
                     value={title}
                     multiline={true}
-                    ref={tagNoteRef}
+                    inputRef={tagNoteRef}
                     onChangeText={text => {
                       if (text.length <= 2000) {
                         setTitle(text);
