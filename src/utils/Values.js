@@ -110,7 +110,7 @@ export const increaseIconSize = (currentSize, increaseSize) => {
     return increasedIconSize;
   } else {
     return undefined;
-  }
+}
 };
 
 export const IconNames = {
@@ -330,6 +330,10 @@ export const newFigmaScreens = {
   NotesScreenVersion: '14.02.2023 Individual Note View',
 };
 
+export const Flags = {
+  isUploadTransactionsRunning: false,
+  isLoginSuccessRunning: false
+};
 
 // export const generateUuiduuidv4 = async () => {
 //   // Retrieve the current date and time components

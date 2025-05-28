@@ -27,7 +27,10 @@ const Loginstyles = StyleSheet.create({
     width: 100,
   },
   indicator: {marginTop: 10},
-  container: {},
+  container: {
+    flex:1,
+    backgroundColor: Colors.white,
+  },
   inputContainer: {
     height: 100,
     justifyContent: JustifyContentProps.CONTENTCENTER,
@@ -219,7 +222,7 @@ const Loginstyles = StyleSheet.create({
     letterSpacing: LettersSpacing.EMWIDER,
   },
   bodyContainer: {
-    backgroundColor: Colors.white,
+    flex:1,
     width: SearchDimensions.WIDTH2,
     alignSelf: alignProps.ITEMSCENTER,
     marginTop: 20,

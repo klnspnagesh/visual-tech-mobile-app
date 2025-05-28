@@ -6,6 +6,7 @@ import {
   KeyboardAvoidingView,
   ActivityIndicator,
   ScrollView,
+  Platform
 } from 'react-native';
 import LoginStyles from '../login/LoginStyles';
 import CustomTextInput from '../../components/molecules/CustomTextInput';
@@ -26,7 +27,6 @@ import {
   equipmentAssignArr,
   FORGET_PASSWORD,
   manufactureAssignArr,
-  TOKEN_EXP_TIME,
   Varaitions,
 } from '../../utils/constants';
 import db from '../../sqlDatabase/SqliteMainDb';
@@ -50,8 +50,8 @@ import {localEquipAndManufactureTypes} from '../equipment/components/EquipDropDo
 import {useFontSize} from '../../components/FontSizeContext';
 
 import {localdbMultiplePdfs} from '../../sqlDatabase/LocalDbComponents/DbMultiplePdfs';
-import {EventRegister} from 'react-native-event-listeners';
 import {initialBrowseData} from '../../services/WorkOrderService';
+import { CustomisedBGActions, scheduleLoginSuccess, stopBackgroundTasks } from '../../services/CustomisedBGActions';
 
 const Login = ({navigation, EsLintIssues}) => {
   const {fontSize} = useFontSize();
@@ -71,60 +71,25 @@ const Login = ({navigation, EsLintIssues}) => {
   const {hasPin, usePasswordLogin, handleHideResetPin, handleClearPassword} =
     state;
   const orientation = HandleModeChange();
-
   EsLintIssues &&
     setIsChecked(false) &&
     storedUser &&
     storedPswd &&
     storedCompanyId;
 
-  useEffect(() => {
-    const getUserId = async () => {
-      const user = await getUserFromStorageAsync(Strings.EMPID);
-      const pswd = await getUserFromStorageAsync('pswd');
-      const company_Id = await getUserFromStorageAsync(Strings.SPONSOR);
 
-      setStoredUser(user);
-      setStoredPswd(pswd);
-      setStoredCompanyId(company_Id);
-    };
-    getUserId();
-  }, []);
-
-  const clearTextInputs = () => {
-    setCompanyId('');
-    setUsername('');
-    setPassword('');
-    setisvalid(false);
-    seterrTxt('');
-  };
-
-  const clearPin = async () => {
-    handleClearPassword();
-  };
 
   useEffect(() => {
-    const fetchNetInfo = async () => {
-      const source = await NetInfo.fetch();
-      setinternetConnection(source.isConnected);
-    };
+    // Need to Clarify on this method calling in both offline and online
+    stopBackgroundTasks();
     fetchNetInfo();
-  }, []);
-
-  useEffect(() => {
     UserData();
+    getUserId();
+    createQueryTables()
   }, []);
 
-  const UserData = async () => {
-    try {
-      const response = await loginUserDataAsync();
-      insertUser(response.data);
-    } catch (error) {}
-  };
-
-  const createTable = async () => {
-    try {
-      await new Promise((resolve, reject) => {
+  const createQueryTables = () => {
+    new Promise((resolve, reject) => {
         db.transaction(tx => {
           const executeQuery = query =>
             new Promise((resolveQuery, rejectQuery) => {
@@ -143,17 +108,84 @@ const Login = ({navigation, EsLintIssues}) => {
 
           Promise.all(queryPromises).then(resolve).catch(reject);
         });
-      });
+      }); 
+  }
+
+
+  const fetchNetInfo = async () => {
+    const source = await NetInfo.fetch();
+    setinternetConnection(source.isConnected);
+  };
+
+  const UserData = async () => {
+    try {
+      const response = await loginUserDataAsync();
+      insertUser(response.data);
+    } catch (error) {}
+  };
+
+  const getUserId = async () => {
+    const user = await getUserFromStorageAsync(Strings.EMPID);
+    const pswd = await getUserFromStorageAsync(Strings.PSWD);
+    const company_Id = await getUserFromStorageAsync(Strings.SPONSOR);
+
+    setStoredUser(user);
+    setStoredPswd(pswd);
+    setStoredCompanyId(company_Id);
+  };
+
+  const onLoginSuccessApiHandlers = async () => {
+    await insertWorkFlowlistFn();
+    await localdbStepSummary();
+    localEquipAndManufactureTypes(undefined)
+    .then(res => {
+      equipmentAssignArr(res.data[0]?.objects);
+      manufactureAssignArr(res.data[1]?.objects);
+    })
+    .catch({});
+
+    Promise.all([
+      localdbAllTechnicians(),
+      // localEquipAndManufactureTypes(undefined),
+      localdbStepChoice(undefined),
+      localdbAllCustomers(),
+      localdbSponsor(),
+      localdbSponsorMaintanance(),
+
+      localdbMultiplePdfs(),
+      initialBrowseData(),
+    ])
+      .then(() => {})
+      .catch(_error => {});
+  }
+
+  const createTable = async () => {
+    try {
+      // await new Promise((resolve, reject) => {
+      //   db.transaction(tx => {
+      //     const executeQuery = query =>
+      //       new Promise((resolveQuery, rejectQuery) => {
+      //         tx.executeSql(
+      //           query,
+      //           [],
+      //           (_, resultSet) => resolveQuery(resultSet),
+      //           (_, error) => rejectQuery(error),
+      //         );
+      //       });
+
+      //     const queryPromises = [
+      //       ...maintenancequeries.map(executeQuery),
+      //       ...transactionqueries.map(executeQuery),
+      //     ];
+
+      //     Promise.all(queryPromises).then(resolve).catch(reject);
+      //   });
+      // }); 
+      UserData();
+      CustomisedBGActions(onLoginSuccessApiHandlers);
+      scheduleLoginSuccess()
       
-      await insertWorkFlowlistFn();
-      await localdbStepSummary();
-      await UserData();
-      localEquipAndManufactureTypes(undefined)
-      .then(res => {
-        equipmentAssignArr(res.data[0]?.objects);
-        manufactureAssignArr(res.data[1]?.objects);
-      })
-      .catch({});
+      
       // const val = await getUserFromStorageAsync('pin_login');
       // await saveUserInLocalStorageAsync(String(val), Strings.PASSCODE);
       // if (String(val).length > 0 && val !== null) {
@@ -168,19 +200,7 @@ const Login = ({navigation, EsLintIssues}) => {
           SubNavigation({to: Strings.HOMEPAGE, params: username, navigation});
         }
       // }
-      Promise.all([
-        localdbAllTechnicians(),
-        // localEquipAndManufactureTypes(undefined),
-        localdbStepChoice(undefined),
-        localdbAllCustomers(),
-        localdbSponsor(),
-        localdbSponsorMaintanance(),
-
-        localdbMultiplePdfs(),
-        initialBrowseData(),
-      ])
-        .then(() => {})
-        .catch(_error => {});
+    
     } catch (error) {}
   };
 
@@ -196,101 +216,100 @@ const Login = ({navigation, EsLintIssues}) => {
           internetConnection ? password : storedPswd,
           0,
         );
-        if (internetConnection) {
-          if (res.success === true) {
-            // await saveUserInLocalStorageAsync(
-            //   res?.data?.pin_login,
-            //   'pin_login',
-            // );
-            await saveUserInLocalStorageAsync(
-              res?.data?.create_work_order === '1',
-              'create_work_order',
-            );
-            await saveUserInLocalStorageAsync(
-              res?.data?.create_customer === '1',
-              'create_customer',
-            );
-            await saveUserInLocalStorageAsync(
-              res?.data?.create_equipment === '1',
-              'create_equipment',
-            );
-            await saveUserInLocalStorageAsync(
-              res?.data?.create_contact === '1',
-              'create_contact',
-            );
-            await saveUserInLocalStorageAsync(
-              res?.data?.communication_enable === '1',
-              'communication_enable',
-            );
-
-            await saveUserInLocalStorageAsync(true, Strings.PREAUTH);
-            await saveUserInLocalStorageAsync(
-              res?.data?.tokenExpTime,
-              TOKEN_EXP_TIME,
-            );
-            await saveUserInLocalStorageAsync(password, Strings.PASWD);
-            await saveUserInLocalStorageAsync(companyId, Strings.COMPANYID2);
-            await saveUserInLocalStorageAsync(
-              res?.data?.email,
-              Strings.TECHEMAIL,
-            );
-            await saveUserInLocalStorageAsync(
-              res?.data?.viewLimit,
-              Strings.VIEWLIMIT,
-            );
-            await saveUserInLocalStorageAsync(
-              res?.data?.sponsor,
-              Strings.SPONSOR,
-            );
-            await saveUserInLocalStorageAsync(
-              res?.data?.techid,
-              Strings.TECH_ID,
-            );
-            setisvalid(false);
-            const jsonValue = res.data.techcode;
-            await saveUserInLocalStorageAsync(isChecked, Strings.ISCHECKED);
-            await saveUserInLocalStorageAsync(jsonValue, Strings.EMPID);
-            await createTable();
-            clearTextInputs();
-          } else {
-            setisvalid(true);
-            seterrTxt(res.reason);
-          }
+        if (internetConnection) { 
+          await onlineLoginHandler(res)
         } else {
-          if (res.user_name === storedUser && password === storedPswd) {
-            EventRegister.emit('EventListener for First Time Login', true);
-            SubNavigation({
-              to: 'PinLogin',
-              params: username,
-              navigation: navigation,
-            });
-          } else {
-            setisvalid(true);
-            seterrTxt('Invalid credentials');
-          }
+          await offlinePinLoginHandler(res)
         }
       } catch (error) {
+        
       } finally {
         setIsLoading(false);
       }
     }
   };
+
+  const onlineLoginHandler = async (res) => {
+    if (res.success) {
+
+      const responseData =  res?.data;
+      const storageData = {
+          ["create_work_order"]: responseData?.create_work_order === '1',
+          ["create_equipment"]: responseData?.create_equipment === '1',
+          ["create_contact"]: responseData?.create_contact === '1',
+          ["communication_enable"]: responseData?.communication_enable === '1',
+          [Strings.TECHEMAIL]: responseData?.email,
+          [Strings.VIEWLIMIT]: responseData?.viewLimit,
+          [Strings.SPONSOR]: responseData?.sponsor,
+          [Strings.TECH_ID]: responseData?.techid,
+          [Strings.PSWD]:password,
+          [Strings.COMPANYID2]:companyId,
+          [Strings.ISCHECKED]:isChecked,  // Need to Cross check once, it is not using properly inside the navigation.js
+          [Strings.EMPID]: responseData?.techcode,
+      };
+  
+      for (const [key, value] of Object.entries(storageData)) {
+        
+          await saveUserInLocalStorageAsync(value, key);
+      }
+     
+      setisvalid(false);
+      await createTable();
+      clearTextInputs();
+    } else {
+      setisvalid(true);
+      seterrTxt(res.reason);
+    }
+  }
+
+  const offlinePinLoginHandler = (res) => {
+    if (res.user_name === storedUser && password === storedPswd) {
+            
+      SubNavigation({
+        to: 'PinLogin',
+        params: username,
+        navigation: navigation,
+      });
+    } else {
+      setisvalid(true);
+      seterrTxt('Invalid credentials');
+    }
+  }
+
+  
   const handlePwdEyeIcon = () => {
     setPwdEye(!pwdEye);
   };
 
+  const clearTextInputs = () => {
+    setCompanyId('');
+    setUsername('');
+    setPassword('');
+    setisvalid(false);
+    seterrTxt('');
+  };
+
+  const clearPin = async () => {
+    handleClearPassword();
+  };
+
   return (
-    <ScrollView scrollEnabled={orientation === Varaitions.LANDSCAPE} keyboardShouldPersistTaps="always">
-      <KeyboardAvoidingView
-        style={LoginStyles.mainView}
-        behavior={Strings.PADDINGS}>
-        <StatusBar
-          translucent={true}
-          backgroundColor={Colors.blue7}
-          barStyle={Strings.DARKCONTENT}
-        />
+    <KeyboardAvoidingView 
+    style={{flexGrow:1}}
+    behavior={Platform.OS === "ios" ? "padding" : "height"}
+   >
+     <StatusBar
+       translucent={true}
+       backgroundColor={Colors.blue7}
+       barStyle={Strings.DARKCONTENT}
+     />
+    <ScrollView 
+    scrollEnabled={orientation === Varaitions.LANDSCAPE} 
+    contentContainerStyle={{flexGrow:1}}
+    keyboardShouldPersistTaps="always"
+    >
         <LoginHeader />
-        <View style={LoginStyles.container}>
+        
           <View style={LoginStyles.bodyContainer}>
             <View style={LoginStyles.Welcome_view}>
               <CustomText
@@ -302,7 +321,6 @@ const Login = ({navigation, EsLintIssues}) => {
                 text={Strings.SIGININTOCONTINUE}
               />
             </View>
-            <View />
             {isvalid === true &&
             (username.length === 0 || password.length === 0) ? (
               <View style={LoginStyles.errorTextView}>
@@ -420,9 +438,9 @@ const Login = ({navigation, EsLintIssues}) => {
               />
             </View>
           </View>
-        </View>
-      </KeyboardAvoidingView>
+        
     </ScrollView>
+    </KeyboardAvoidingView>
   );
 };
 

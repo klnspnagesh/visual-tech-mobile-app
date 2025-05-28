@@ -324,7 +324,6 @@ export default {
   PADDINGS: 'padding',
   HOMEPAGE: 'Homepage',
   PREAUTH: 'preAuthTracker',
-  PASWD: 'pswd',
   FORMATTEDLOGINDATE: 'formattedLoginDate',
   TITLECUSTSETTINGS: 'Work Orders',
   TITLECUSTEQUIPMENTS: 'Equipment',
