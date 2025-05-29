@@ -144,7 +144,7 @@ const WorkFlowSteps = ({
   replaceWorkflowStep,
   EsLintIssues,
   forwardworkflowfun,
-  areAllCompeted,
+  completeStepLevel,
   updateSoftCheck,
   equipmentUpdate,
 }) => {
@@ -347,7 +347,7 @@ const WorkFlowSteps = ({
           item.step_complete = 1;
         }
       }
-      const result = areAllCompeted(it);
+      const result = completeStepLevel(it);
 
       if (res.success) {
         return true;
@@ -1112,7 +1112,6 @@ const WorkFlowSteps = ({
       replaceWorkflowStep: replaceWorkflowStep,
       it: it,
       autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
-      areAllCompeted,
     });
 
     if (dataFlag) {
@@ -1129,7 +1128,7 @@ const WorkFlowSteps = ({
         item.step_complete = 1;
       }
     }
-    const result = areAllCompeted(it);
+    const result = completeStepLevel(it);
     setContentState(true);
     setWorkOrderAttachments(item?.attachment_list);
     setSelectedDocPickerModalVisible(false);
@@ -1195,7 +1194,7 @@ const WorkFlowSteps = ({
         item.step_complete = 1;
       }
     }
-    const result = areAllCompeted(it);
+    const result = completeStepLevel(it);
     item.resallowAttachment = true;
     setContentState(true);
     setcameraModalVisible(false);
@@ -1471,8 +1470,8 @@ const WorkFlowSteps = ({
 
       setSoftRelaodCheck(prev => !prev);
 
-      const trimmedContent = inputitem?.content_note?.trim() ?? '';
-      const result = areAllCompeted(it); // Optionally throttle this call
+        const trimmedContent = inputitem?.content_note?.trim() ?? '';
+        const result = completeStepLevel(it); // Optionally throttle this call
     } catch (error) {}
   };
 
@@ -1538,56 +1537,52 @@ const WorkFlowSteps = ({
       updateStepComplete(item?.workorder_step_id, true, uuidNo);
       item.step_complete = 0;
     }
-    const result = areAllCompeted(it);
+    const result = completeStepLevel(it);
     setlocaldbnotes(afterDeleteNote);
     setIsNoteDeleteState(true);
     // forwardworkflowfun(it);
   };
 
-  const deleteAttachment = useCallback(
-    attachId => {
-      const currentIndex = workOrderAttachments.findIndex(
-        item =>
-          item?.attachment_id?.toString() === attachId.toString() ||
-          item?.id?.toString() === attachId.toString(),
-      );
-
-      const afterDeleteNote = workOrderAttachments.filter(item =>
-        item?.attachment_id
-          ? item.attachment_id.toString() !== attachId.toString()
-          : item?.id?.toString() !== attachId.toString(),
-      );
-
-      const updatedNotes =
-        item?.attachment_list.filter(item =>
-          item?.attachment_id
-            ? item.attachment_id.toString() !== attachId.toString()
-            : item?.id?.toString() !== attachId.toString(),
-        ) || [];
-
-      item.attachment_list = [...updatedNotes];
-
-      if (item?.image_required === 1 && item.attachment_list?.length === 0) {
-        updateStepComplete(item?.workorder_step_id, true);
-        item.step_complete = 0;
-      }
-      if (item?.attachment_list?.length === 0) {
-        setShowWoListModal(false);
-        setActiveAttachment(null);
-      } else {
-        const nextIndex =
-          currentIndex >= afterDeleteNote.length
-            ? currentIndex - 1
-            : currentIndex;
-
-        setActiveAttachment(nextIndex);
-      }
-      const result = areAllCompeted(it);
-      setWorkOrderAttachments([...afterDeleteNote]);
-      // forwardworkflowfun(it);
-    },
-    [workOrderAttachments],
-  );
+  const deleteAttachment = useCallback((attachId) => {
+    const currentIndex = workOrderAttachments.findIndex(item =>
+      item?.attachment_id?.toString() === attachId.toString() ||
+      item?.id?.toString() === attachId.toString()
+    );
+  
+    const afterDeleteNote = workOrderAttachments.filter(item =>
+      item?.attachment_id
+        ? item.attachment_id.toString() !== attachId.toString()
+        : item?.id?.toString() !== attachId.toString(),
+    );
+  
+    const updatedNotes =
+     item?.attachment_list.filter(item =>
+      item?.attachment_id
+        ? item.attachment_id.toString() !== attachId.toString()
+        : item?.id?.toString() !== attachId.toString(),
+    ) || [];
+  
+    item.attachment_list = [...updatedNotes];
+  
+    if (item?.image_required === 1 && item.attachment_list?.length === 0) {
+      updateStepComplete(item?.workorder_step_id, true);
+      item.step_complete = 0;
+    }
+    if (item?.attachment_list?.length === 0) {
+      setShowWoListModal(false);
+      setActiveAttachment(null); 
+    } else {
+      const nextIndex = currentIndex >= afterDeleteNote.length
+        ? currentIndex - 1
+        : currentIndex;
+  
+      setActiveAttachment(nextIndex); 
+    }
+    const result = completeStepLevel(it);
+    setWorkOrderAttachments([...afterDeleteNote]);
+    // forwardworkflowfun(it);
+  }, [workOrderAttachments]);
+  
 
   const showWoListFun = flag => {
     flag ? setShowWoListModal(true) : setShowWoListModal(false);
@@ -1642,7 +1637,7 @@ const WorkFlowSteps = ({
         item.step_complete = 1;
       }
     }
-    const result = areAllCompeted(it);
+    const result = completeStepLevel(it);
   };
 
   const addNoteForStepSoftReload = async res => {
@@ -1680,7 +1675,7 @@ const WorkFlowSteps = ({
         item.step_complete = 1;
       }
     }
-    const result = areAllCompeted(it);
+    const result = completeStepLevel(it);
   };
 
   React.useEffect(() => {
@@ -2366,7 +2361,7 @@ const WorkFlowSteps = ({
             workorder_workflow: woworkflowId,
             workflow_id: workFlowId,
             item: selectedstep,
-            areAllCompeted,
+            completeStepLevel,
           },
         });
       } catch (error) {
@@ -2464,7 +2459,7 @@ const WorkFlowSteps = ({
   //         workorder_workflow: woworkflowId,
   //         workflow_id: workFlowId,
   //         item: item,
-  //         areAllCompeted,
+  //         completeStepLevel,
   //       },
   //     });
   //     // Open the updated PDF with the "Open with" dialog

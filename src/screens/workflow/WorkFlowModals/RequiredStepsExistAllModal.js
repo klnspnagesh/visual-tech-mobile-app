@@ -118,8 +118,8 @@ const RequiredStepsExistAllModal = ({...props}) => {
                       </TouchableOpacity>
                       {props?.requiredCount === 0 ? (
                         <TouchableOpacity
-                          onPress={() => {
-                            props?.forciblyCompletesAll(
+                          onPress={async () => {
+                           await props?.forciblyCompletesAll(
                               props?.wflows,
                               props?.work_order_id,
                               props?.status,

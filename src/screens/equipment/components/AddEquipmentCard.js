@@ -60,7 +60,7 @@ const AddEquipmentCard = ({
     }
     if (backWardItem && 'step_complete' in backWardItem) {
       const updatedBackWardItem = {...backWardItem, step_complete: 1};
-      backwardworkflowfun(updatedBackWardItem);
+     await backwardworkflowfun(updatedBackWardItem, true);
     }
 
     await createWorkflowEquipFun(

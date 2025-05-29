@@ -1,5 +1,5 @@
 import {UpdateWorkorderstep} from '../../../services/WorkFlowService';
-import {updateStepComplete} from '../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
+import {updateStepComplete, workflowCmpltStatus} from '../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import {ContentTypes} from '../../../utils/constants';
 
 const completeNonRequiredwoStep = async (
@@ -32,6 +32,7 @@ export const createWorkflowEquipFun = async (
   sono,
   internetConnection,
 ) => {
+  let forwardStatus = false;
   setworkflows &&  setworkflows(prevWorkflows =>
     prevWorkflows.map(workflow => {
       if (
@@ -75,15 +76,19 @@ export const createWorkflowEquipFun = async (
           });
         };
 
-        return {
+        const updatedWorkflow =  {
           ...workflow,
           Equipments: updatedEquipments,
           Workflows_steps: updateStepsWithChildren(workflow.Workflows_steps),
         };
+
+        forwardStatus = areAllCompeted(updatedWorkflow);
+        return { ...updatedWorkflow, workflow_complete: forwardStatus ? 1 : 0 };
       }
       return workflow;
     }),
   );
+  await workflowCmpltStatus(work_order_workflow_id, forwardStatus ? 1 : 0);
 
   if (setWorkOrderList) {
     setWorkOrderList(prevList => {
@@ -98,8 +103,9 @@ export const createWorkflowEquipFun = async (
 };
 
 
-export const deleteWorkflowEquipFun = (equipId, setworkflows, setWorkOrderList, sono, internetConnection, areAllCompeted) => {
+export const deleteWorkflowEquipFun =async (equipId, setworkflows, setWorkOrderList, sono, internetConnection) => {
   const equipIdStr = equipId.toString();
+  let forwardStatus = false;
   setworkflows && setworkflows(prevWorkflows =>
     prevWorkflows.map((workflow, index) => {
       const equipments = workflow?.Equipments || [];
@@ -130,10 +136,9 @@ export const deleteWorkflowEquipFun = (equipId, setworkflows, setWorkOrderList, 
         Equipments: filteredEquipments,
         Workflows_steps: updatedSteps
       };
-      if (typeof areAllCompeted === "function") {
-        areAllCompeted(updatedWorkflow, index);
-      }
-      return updatedWorkflow;
+        forwardStatus = areAllCompeted(updatedWorkflow);
+         workflowCmpltStatus(updatedWorkflow?.work_order_workflow_id, forwardStatus ? 1 : 0);
+      return { ...updatedWorkflow, workflow_complete: forwardStatus ? 1 : 0 };
     })
   );
 
@@ -142,4 +147,16 @@ export const deleteWorkflowEquipFun = (equipId, setworkflows, setWorkOrderList, 
       prevList.filter(equip => equip.equipment_id.toString() !== equipIdStr)
     );
   }
+};
+
+
+const areAllCompeted = (workflow, index) => {
+
+    const softCheckValue = workflow.Workflows_steps.every(step => {
+      const isStepCompleted = step?.step_complete === 1;
+      const areChildrenCompleted =
+        step?.children?.every(child => child?.step_complete === 1) ?? true;
+      return isStepCompleted && areChildrenCompleted;
+    });
+    return softCheckValue;
 };

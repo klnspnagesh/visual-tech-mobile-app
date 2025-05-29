@@ -199,8 +199,11 @@ const Workorder = ({navigation, route}) => {
       setSearch('');
       getWorkOrdersList();
       resetState();
-    }, [getWorkOrdersList]),
+      const {fetchFlag, workOrderData} = getFlagForSocketRender();
+      setSocketUpdate(fetchFlag, workOrderData);
+    }, [getWorkOrdersList, getFlagForSocketRender]),
   );
+
 
   const startBackgroundTask = async (workorders, resList) => {
     try {
@@ -307,10 +310,9 @@ const Workorder = ({navigation, route}) => {
     }
   });
 
-  React.useEffect(() => {
-    const {fetchFlag, workOrderData} = getFlagForSocketRender();
-    setSocketUpdate(fetchFlag, workOrderData);
-  }, [getFlagForSocketRender]);
+
+
+   
 
   const fetchMediaapi = async res => {
     const Id = res[0].Customer.id;
