@@ -29,7 +29,7 @@ import {
   updatedTransactionListForDependentEndPoint,
 } from './DbInteractor';
 import Environment from '../config/Environment';
-import { workflowCmpltStatus } from '../sqlDatabase/LocalDbComponents/WorkflowsRepository';
+import {workflowCmpltStatus} from '../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 
 export const getWorkFlowsAsync = async sono => {
   try {
@@ -121,7 +121,7 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
       reference_type: inpObj.reference_type,
       uuid_uuid: inpObj.uuid_uuid,
     };
-
+    console.log(inpObj?.content.length, 'newobjjj>>>>>>>>>>>');
     const requestUrl =
       Environment.ninePackUrl + '/attachment/AddAttachmentUUID';
 
@@ -168,7 +168,7 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
         },
         JSON.stringify(newObj),
       );
-
+      console.log(resJson, 'resJson>>>>>');
       const resJson = await response.json();
 
       // if (inpObj.reference_type === notesTagsTypes.work_order) {
@@ -216,7 +216,7 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
       return false;
     }
   } catch (error) {
-    console.error('PostAttachMediaAsync Error:', error);
+    console.error('PostAttachMediaAsync Error:>>>>>>>>>', error);
     return false;
   }
 };
@@ -1439,20 +1439,15 @@ export const workflowUpDateStep = async (
   } catch (error) {}
 };
 
-
-export const workflowCompelteUpdate = async (
-  woWorkflowid,
-  type,
-) => {
+export const workflowCompelteUpdate = async (woWorkflowid, type) => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const requestUrl =
       Environment.ninePackUrl + `/workorder_workflow/updateWorkflowComplete`;
     const updateStepobj = {
       woWorkflowid: woWorkflowid,
-      Type: type ? String(type) : "0",
+      Type: type ? String(type) : '0',
     };
-
 
     // await insertTransactionFun(
     //   'step complete',
@@ -1464,7 +1459,6 @@ export const workflowCompelteUpdate = async (
     //   updateStepobj,
     //   0,
     // );
-
 
     const res = await RNFetchBlob.config({
       trusty: true,
@@ -1488,7 +1482,7 @@ export const workflowCompelteUpdate = async (
           //   uuid, // Client-TransactionId
           //   JSON.stringify(resJson),
           // );
-         await workflowCmpltStatus(woWorkflowid, type);
+          await workflowCmpltStatus(woWorkflowid, type);
         } else {
         }
         return resJson;
@@ -1496,7 +1490,6 @@ export const workflowCompelteUpdate = async (
     return res;
   } catch (error) {}
 };
-
 
 export const UpdateWork_Order_Workflow = (data, clientId) => {
   return new Promise((resolve, reject) => {
