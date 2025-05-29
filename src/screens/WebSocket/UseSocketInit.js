@@ -16,9 +16,6 @@ export const UseSocketInit = onUpdateEvent => {
       // ✅ Setup socket with reconnection options
       socketRef.current = io(Environment.ninePackUrl, {
         reconnection: true,
-        reconnectionAttempts: 10,
-        reconnectionDelay: 1000,
-        timeout: 10000,
       });
 
       socketRef.current.on('connect', () => {});

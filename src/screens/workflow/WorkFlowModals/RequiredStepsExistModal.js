@@ -94,19 +94,16 @@ const RequiredStepsExistModal = ({...props}) => {
                         </View>
                       ) : (
                         <TouchableOpacity
+                          disabled={props?.requiredCountWorkflow === null}
                           onPress={() => {
-                            !props?.isAllRequiredStepsAreDone
-                              ? props.viewRemaingOpenStepsFun(
-                                  true,
-                                  props?.getIsReqWWID,
-                                  'single',
-                                )
-                              : props.viewRemaingOpenStepsFun(
-                                  false,
-                                  props?.getIsReqWWID,
-                                  'single',
-                                );
-
+                            if (props?.allStepsChecked) {
+                              const isSingleCheckRequired = props?.requiredCountWorkflow === 0 ? props?.isAllRequiredStepsAreDone : false;
+                              props.viewRemaingOpenStepsFun(isSingleCheckRequired , props?.getIsReqWWID, 'children');
+                            } else {
+                              const isSingleCheckRequired = props?.requiredCountWorkflow > 0 ? props?.isAllRequiredStepsAreDone : false;
+                           const isSingleCheckRequired2 = props?.requiredCountWorkflow > 0 ? props?.isAllNonRequiredStepsAreDone : false
+                              props.viewRemaingOpenStepsFun( isSingleCheckRequired, props?.getIsReqWWID, 'single', isSingleCheckRequired2);
+                            }
                             props.props();
                           }}>
                           <View style={styles.remainStepsSub}>
@@ -155,7 +152,7 @@ const RequiredStepsExistModal = ({...props}) => {
                                 );
                               } catch (error) {}
                             }
-                            props?.forciblyCompletes(props?.getIsReqWWID);
+                            await props?.forciblyCompletes(props?.getIsReqWWID);
                             props?.props();
                           }}>
                           <View style={styles.confirmNoBlur}>

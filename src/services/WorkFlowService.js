@@ -29,6 +29,7 @@ import {
   updatedTransactionListForDependentEndPoint,
 } from './DbInteractor';
 import Environment from '../config/Environment';
+import { workflowCmpltStatus } from '../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 
 export const getWorkFlowsAsync = async sono => {
   try {
@@ -1437,6 +1438,65 @@ export const workflowUpDateStep = async (
     return res;
   } catch (error) {}
 };
+
+
+export const workflowCompelteUpdate = async (
+  woWorkflowid,
+  type,
+) => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const requestUrl =
+      Environment.ninePackUrl + `/workorder_workflow/updateWorkflowComplete`;
+    const updateStepobj = {
+      woWorkflowid: woWorkflowid,
+      Type: type ? String(type) : "0",
+    };
+
+
+    // await insertTransactionFun(
+    //   'step complete',
+    //   'Add',
+    //   wostepId, // Zero
+    //   false,
+    //   uuid, // Client-UUID
+    //   requestUrl,
+    //   updateStepobj,
+    //   0,
+    // );
+
+
+    const res = await RNFetchBlob.config({
+      trusty: true,
+    })
+      .fetch(
+        APIMETHODS.POST,
+        requestUrl,
+        {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `Bearer ${token}`,
+        },
+        JSON.stringify(updateStepobj),
+      )
+      .then(resp => resp.json())
+      .then(async resJson => {
+        if (resJson.success === true) {
+          // await UpdateTransactionFun(
+          //   resJson.data !== null ? true : false,
+          //   wostepId,
+          //   uuid, // Client-TransactionId
+          //   JSON.stringify(resJson),
+          // );
+         await workflowCmpltStatus(woWorkflowid, type);
+        } else {
+        }
+        return resJson;
+      });
+    return res;
+  } catch (error) {}
+};
+
 
 export const UpdateWork_Order_Workflow = (data, clientId) => {
   return new Promise((resolve, reject) => {
