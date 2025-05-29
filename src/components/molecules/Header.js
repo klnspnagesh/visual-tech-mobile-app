@@ -76,6 +76,7 @@ const Header = ({
   const [shouldFetch, setShouldFetch] = useState(true);
   const [isLoader,setIsLoader] = useState(false);
   const [syncData,setSyncData] = useState(false);
+  const [eventListener, setEventListener] = useState(false);
 
   useEffect(() => {
     setDetails(data);
@@ -94,6 +95,23 @@ const Header = ({
       EventRegister.removeEventListener(showInst);
     };
   }, []);
+
+    useEffect(() => {
+    // Initial check
+
+    // Register listener
+    const listener = EventRegister.addEventListener('check-sync-status', () => {
+      console.log('check-sync-statuseventtriggered');
+        setEventListener(prev => !prev);
+    });
+
+    // Cleanup on unmount
+    return () => {
+      EventRegister.removeEventListener(listener);
+    };
+  }, [eventListener]);
+
+  console.log(eventListener, 'eventListener999');
 
 
   const getTransData = async (setIsLoader) => {
@@ -152,7 +170,9 @@ const getTransactions = (setIsLoader) => {
     return () => {
       clearTimeout(timer);
     };
-  }, [IsConnected, isFocused,isLoader,syncData]);
+  }, [IsConnected, isFocused, isLoader, syncData, eventListener]);
+
+
 
 
   // useEffect(() => {

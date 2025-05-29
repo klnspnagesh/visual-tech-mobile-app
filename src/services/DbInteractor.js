@@ -1,4 +1,5 @@
 import {GconsoleError, GconsoleLog, GconsoleWarning} from '../Helpers/Helpers';
+import { EventRegister } from 'react-native-event-listeners';
 import {
   updateAssignments,
 } from '../sqlDatabase/LocalDbComponents/DbAssignmentTable';
@@ -323,6 +324,7 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       break;
   }
   await uploadTransactions();
+  EventRegister.emit('check-sync-status');
 };
 
 export const getTransactions = () => {
@@ -2224,29 +2226,52 @@ const getStepIdBasedOnReferenceIdWorkflow = refId => {
   });
 };
 
+// export const DeleteTransactionTransactionUploader = clientId => {
+//   return new Promise((resolve, reject) => {
+//     db.transaction(tx => {
+//       tx.executeSql(
+//         `DELETE FROM Transactions
+//          WHERE server_sync = 0 
+//            AND client_id = ?`,
+//         [clientId], // Pass the clientId as a parameter
+//         async (tx, result) => {
+//           if (result.rowsAffected > 0) {
+//             await uploadTransactions();
+//           } else {
+//           }
+
+//           resolve(result.rowsAffected); // Resolve the promise with the number of rows affected
+//         },
+//         (tx, error) => {
+//           reject(error); // Reject the promise with the error
+//         },
+//       );
+//     });
+//   });
+// };
+
+
 export const DeleteTransactionTransactionUploader = clientId => {
-  return new Promise((resolve, reject) => {
+ return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        `DELETE FROM Transactions
+        `UPDATE Transactions
+         SET server_sync = 1
          WHERE server_sync = 0 
            AND client_id = ?`,
-        [clientId], // Pass the clientId as a parameter
+        [clientId],
         async (tx, result) => {
           if (result.rowsAffected > 0) {
             await uploadTransactions();
-          } else {
           }
-
-          resolve(result.rowsAffected); // Resolve the promise with the number of rows affected
+          resolve(result.rowsAffected);
         },
         (tx, error) => {
-          reject(error); // Reject the promise with the error
+          reject(error);
         },
       );
     });
   });
-};
 
 export const UpdateTransactionTransactionUploader = clientId => {
   return new Promise((resolve, reject) => {
