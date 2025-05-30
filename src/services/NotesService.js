@@ -167,15 +167,15 @@ export const addWorkFlowNotesAsync = async (
     } else {
       // Offline mode
       const res = await offlinenote(
-        sono,
+        Math.trunc(sono),
         inpObj,
-        transId[0].transaction_id,
+        Math.trunc(transId[0].transaction_id),
         identifier,
         customerId,
         uuidNo1,
-        id,
+        Math.trunc(id),
         ReferenceType,
-        referenceId,
+        Math.trunc(referenceId),
       );
 
       return res;

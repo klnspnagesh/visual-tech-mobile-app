@@ -6,7 +6,7 @@ import {
   KeyboardAvoidingView,
   ActivityIndicator,
   ScrollView,
-  Platform
+  Platform,
 } from 'react-native';
 import LoginStyles from '../login/LoginStyles';
 import CustomTextInput from '../../components/molecules/CustomTextInput';
@@ -51,7 +51,11 @@ import {useFontSize} from '../../components/FontSizeContext';
 
 import {localdbMultiplePdfs} from '../../sqlDatabase/LocalDbComponents/DbMultiplePdfs';
 import {initialBrowseData} from '../../services/WorkOrderService';
-import { CustomisedBGActions, scheduleLoginSuccess, stopBackgroundTasks } from '../../services/CustomisedBGActions';
+import {
+  CustomisedBGActions,
+  scheduleLoginSuccess,
+  stopBackgroundTasks,
+} from '../../services/CustomisedBGActions.android';
 
 const Login = ({navigation, EsLintIssues}) => {
   const {fontSize} = useFontSize();
@@ -77,40 +81,37 @@ const Login = ({navigation, EsLintIssues}) => {
     storedPswd &&
     storedCompanyId;
 
-
-
   useEffect(() => {
     // Need to Clarify on this method calling in both offline and online
     stopBackgroundTasks();
     fetchNetInfo();
     UserData();
     getUserId();
-    createQueryTables()
+    createQueryTables();
   }, []);
 
   const createQueryTables = () => {
     new Promise((resolve, reject) => {
-        db.transaction(tx => {
-          const executeQuery = query =>
-            new Promise((resolveQuery, rejectQuery) => {
-              tx.executeSql(
-                query,
-                [],
-                (_, resultSet) => resolveQuery(resultSet),
-                (_, error) => rejectQuery(error),
-              );
-            });
+      db.transaction(tx => {
+        const executeQuery = query =>
+          new Promise((resolveQuery, rejectQuery) => {
+            tx.executeSql(
+              query,
+              [],
+              (_, resultSet) => resolveQuery(resultSet),
+              (_, error) => rejectQuery(error),
+            );
+          });
 
-          const queryPromises = [
-            ...maintenancequeries.map(executeQuery),
-            ...transactionqueries.map(executeQuery),
-          ];
+        const queryPromises = [
+          ...maintenancequeries.map(executeQuery),
+          ...transactionqueries.map(executeQuery),
+        ];
 
-          Promise.all(queryPromises).then(resolve).catch(reject);
-        });
-      }); 
-  }
-
+        Promise.all(queryPromises).then(resolve).catch(reject);
+      });
+    });
+  };
 
   const fetchNetInfo = async () => {
     const source = await NetInfo.fetch();
@@ -138,11 +139,11 @@ const Login = ({navigation, EsLintIssues}) => {
     await insertWorkFlowlistFn();
     await localdbStepSummary();
     localEquipAndManufactureTypes(undefined)
-    .then(res => {
-      equipmentAssignArr(res.data[0]?.objects);
-      manufactureAssignArr(res.data[1]?.objects);
-    })
-    .catch({});
+      .then(res => {
+        equipmentAssignArr(res.data[0]?.objects);
+        manufactureAssignArr(res.data[1]?.objects);
+      })
+      .catch({});
 
     Promise.all([
       localdbAllTechnicians(),
@@ -157,7 +158,7 @@ const Login = ({navigation, EsLintIssues}) => {
     ])
       .then(() => {})
       .catch(_error => {});
-  }
+  };
 
   const createTable = async () => {
     try {
@@ -180,27 +181,29 @@ const Login = ({navigation, EsLintIssues}) => {
 
       //     Promise.all(queryPromises).then(resolve).catch(reject);
       //   });
-      // }); 
+      // });
       UserData();
-      CustomisedBGActions(onLoginSuccessApiHandlers);
-      scheduleLoginSuccess()
-      
-      
+      if (Platform.OS === 'android') {
+        CustomisedBGActions(onLoginSuccessApiHandlers);
+        scheduleLoginSuccess();
+      } else {
+        await onLoginSuccessApiHandlers();
+      }
+
       // const val = await getUserFromStorageAsync('pin_login');
       // await saveUserInLocalStorageAsync(String(val), Strings.PASSCODE);
       // if (String(val).length > 0 && val !== null) {
       //   SubNavigation({to: Strings.HOMEPAGE, params: username, navigation});
       // } else {
-        if (!hasPin) {
-          SubNavigation({to: 'PinLogin', params: username, navigation});
-        } else if (usePasswordLogin && hasPin) {
-          clearPin();
-          SubNavigation({to: 'PinLogin', params: username, navigation});
-        } else {
-          SubNavigation({to: Strings.HOMEPAGE, params: username, navigation});
-        }
+      if (!hasPin) {
+        SubNavigation({to: 'PinLogin', params: username, navigation});
+      } else if (usePasswordLogin && hasPin) {
+        clearPin();
+        SubNavigation({to: 'PinLogin', params: username, navigation});
+      } else {
+        SubNavigation({to: Strings.HOMEPAGE, params: username, navigation});
+      }
       // }
-    
     } catch (error) {}
   };
 
@@ -216,43 +219,40 @@ const Login = ({navigation, EsLintIssues}) => {
           internetConnection ? password : storedPswd,
           0,
         );
-        if (internetConnection) { 
-          await onlineLoginHandler(res)
+        if (internetConnection) {
+          await onlineLoginHandler(res);
         } else {
-          await offlinePinLoginHandler(res)
+          await offlinePinLoginHandler(res);
         }
       } catch (error) {
-        
       } finally {
         setIsLoading(false);
       }
     }
   };
 
-  const onlineLoginHandler = async (res) => {
+  const onlineLoginHandler = async res => {
     if (res.success) {
-
-      const responseData =  res?.data;
+      const responseData = res?.data;
       const storageData = {
-          ["create_work_order"]: responseData?.create_work_order === '1',
-          ["create_equipment"]: responseData?.create_equipment === '1',
-          ["create_contact"]: responseData?.create_contact === '1',
-          ["communication_enable"]: responseData?.communication_enable === '1',
-          [Strings.TECHEMAIL]: responseData?.email,
-          [Strings.VIEWLIMIT]: responseData?.viewLimit,
-          [Strings.SPONSOR]: responseData?.sponsor,
-          [Strings.TECH_ID]: responseData?.techid,
-          [Strings.PSWD]:password,
-          [Strings.COMPANYID2]:companyId,
-          [Strings.ISCHECKED]:isChecked,  // Need to Cross check once, it is not using properly inside the navigation.js
-          [Strings.EMPID]: responseData?.techcode,
+        ['create_work_order']: responseData?.create_work_order === '1',
+        ['create_equipment']: responseData?.create_equipment === '1',
+        ['create_contact']: responseData?.create_contact === '1',
+        ['communication_enable']: responseData?.communication_enable === '1',
+        [Strings.TECHEMAIL]: responseData?.email,
+        [Strings.VIEWLIMIT]: responseData?.viewLimit,
+        [Strings.SPONSOR]: responseData?.sponsor,
+        [Strings.TECH_ID]: responseData?.techid,
+        [Strings.PSWD]: password,
+        [Strings.COMPANYID2]: companyId,
+        [Strings.ISCHECKED]: isChecked, // Need to Cross check once, it is not using properly inside the navigation.js
+        [Strings.EMPID]: responseData?.techcode,
       };
-  
+
       for (const [key, value] of Object.entries(storageData)) {
-        
-          await saveUserInLocalStorageAsync(value, key);
+        await saveUserInLocalStorageAsync(value, key);
       }
-     
+
       setisvalid(false);
       await createTable();
       clearTextInputs();
@@ -260,11 +260,10 @@ const Login = ({navigation, EsLintIssues}) => {
       setisvalid(true);
       seterrTxt(res.reason);
     }
-  }
+  };
 
-  const offlinePinLoginHandler = (res) => {
+  const offlinePinLoginHandler = res => {
     if (res.user_name === storedUser && password === storedPswd) {
-            
       SubNavigation({
         to: 'PinLogin',
         params: username,
@@ -274,9 +273,8 @@ const Login = ({navigation, EsLintIssues}) => {
       setisvalid(true);
       seterrTxt('Invalid credentials');
     }
-  }
+  };
 
-  
   const handlePwdEyeIcon = () => {
     setPwdEye(!pwdEye);
   };
@@ -294,152 +292,145 @@ const Login = ({navigation, EsLintIssues}) => {
   };
 
   return (
-    <KeyboardAvoidingView 
-    style={{flexGrow:1}}
-    behavior={Platform.OS === "ios" ? "padding" : "height"}
-   >
-     <StatusBar
-       translucent={true}
-       backgroundColor={Colors.blue7}
-       barStyle={Strings.DARKCONTENT}
-     />
-    <ScrollView 
-    scrollEnabled={orientation === Varaitions.LANDSCAPE} 
-    contentContainerStyle={{flexGrow:1}}
-    keyboardShouldPersistTaps="always"
-    >
+    <KeyboardAvoidingView
+      style={{flexGrow: 1}}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+      <StatusBar
+        translucent={true}
+        backgroundColor={Colors.blue7}
+        barStyle={Strings.DARKCONTENT}
+      />
+      <ScrollView
+        scrollEnabled={orientation === Varaitions.LANDSCAPE}
+        contentContainerStyle={{flexGrow: 1}}
+        keyboardShouldPersistTaps="always">
         <LoginHeader />
-        
-          <View style={LoginStyles.bodyContainer}>
-            <View style={LoginStyles.Welcome_view}>
+
+        <View style={LoginStyles.bodyContainer}>
+          <View style={LoginStyles.Welcome_view}>
+            <CustomText
+              txtStyle={LoginStyles.welcomeText(fontSize)}
+              text={Strings.WELCOME}
+            />
+            <CustomText
+              txtStyle={LoginStyles.signintocontinue(fontSize)}
+              text={Strings.SIGININTOCONTINUE}
+            />
+          </View>
+          {isvalid === true &&
+          (username.length === 0 || password.length === 0) ? (
+            <View style={LoginStyles.errorTextView}>
               <CustomText
-                txtStyle={LoginStyles.welcomeText(fontSize)}
-                text={Strings.WELCOME}
-              />
-              <CustomText
-                txtStyle={LoginStyles.signintocontinue(fontSize)}
-                text={Strings.SIGININTOCONTINUE}
+                txtStyle={LoginStyles.errorText(fontSize)}
+                text={Strings.PLEASEENTERVALIDCREDENTIALS}
               />
             </View>
-            {isvalid === true &&
-            (username.length === 0 || password.length === 0) ? (
-              <View style={LoginStyles.errorTextView}>
-                <CustomText
-                  txtStyle={LoginStyles.errorText(fontSize)}
-                  text={Strings.PLEASEENTERVALIDCREDENTIALS}
+          ) : (
+            <View style={LoginStyles.errorTextView}>
+              <CustomText
+                txtStyle={LoginStyles.errorText(fontSize)}
+                text={errTxt}
+              />
+            </View>
+          )}
+          <View>
+            <View style={LoginStyles.inputContainer}>
+              <View style={LoginStyles.inputContainerShadow}>
+                <CustomTextInput
+                  style={LoginStyles.customTIstyle(fontSize)}
+                  placeholder={Strings.USERNAMEEMAIL}
+                  value={username}
+                  isUserIcon={true}
+                  inputStyle={LoginStyles.inputStyle(fontSize)}
+                  onChangeText={text => {
+                    setUsername(text);
+                    setisvalid(false);
+                  }}
+                  imageurl={require('../../assets/Images/User_main_fill.png')}
+                  editable={!isLoading}
+                />
+
+                <CustomTextInput
+                  style={LoginStyles.customTIPswdstyle(orientation, fontSize)}
+                  placeholder={Strings.PASSWORD}
+                  value={password}
+                  inputStyle={LoginStyles.inputStyle(fontSize)}
+                  onChangeText={text => {
+                    setPassword(text);
+                    setisvalid(false);
+                  }}
+                  imageurl={require('../../assets/Images/lock_main.png')}
+                  secureText={pwdEye}
+                  pwdIcon={pwdEye === false ? Strings.EYE : Strings.EYE_OFF}
+                  pwdSize={20}
+                  pwdIconColor={Colors.gray3}
+                  handlePwdSecure={handlePwdEyeIcon}
+                  editable={!isLoading}
+                />
+              </View>
+            </View>
+            {!isLoading ? (
+              <View style={LoginStyles.signinbutton}>
+                <CustomButton
+                  btnStyle={LoginStyles.customButton}
+                  text={Strings.SIGNIN}
+                  textStyle={LoginStyles.buttonText(fontSize)}
+                  onClick={handleButton}
                 />
               </View>
             ) : (
-              <View style={LoginStyles.errorTextView}>
-                <CustomText
-                  txtStyle={LoginStyles.errorText(fontSize)}
-                  text={errTxt}
-                />
+              <View
+                style={[LoginStyles.rememberView, LoginStyles.checkBoxView]}>
+                <ActivityIndicator size={Strings.LARGE} color={Colors.blue7} />
               </View>
             )}
-            <View>
-              <View style={LoginStyles.inputContainer}>
-                <View style={LoginStyles.inputContainerShadow}>
-                  <CustomTextInput
-                    style={LoginStyles.customTIstyle(fontSize)}
-                    placeholder={Strings.USERNAMEEMAIL}
-                    value={username}
-                    isUserIcon={true}
-                    inputStyle={LoginStyles.inputStyle(fontSize)}
-                    onChangeText={text => {
-                      setUsername(text);
-                      setisvalid(false);
-                    }}
-                    imageurl={require('../../assets/Images/User_main_fill.png')}
-                    editable={!isLoading}
-                  />
 
-                  <CustomTextInput
-                    style={LoginStyles.customTIPswdstyle(orientation, fontSize)}
-                    placeholder={Strings.PASSWORD}
-                    value={password}
-                    inputStyle={LoginStyles.inputStyle(fontSize)}
-                    onChangeText={text => {
-                      setPassword(text);
-                      setisvalid(false);
-                    }}
-                    imageurl={require('../../assets/Images/lock_main.png')}
-                    secureText={pwdEye}
-                    pwdIcon={pwdEye === false ? Strings.EYE : Strings.EYE_OFF}
-                    pwdSize={20}
-                    pwdIconColor={Colors.gray3}
-                    handlePwdSecure={handlePwdEyeIcon}
-                    editable={!isLoading}
-                  />
-                </View>
-              </View>
-              {!isLoading ? (
-                <View style={LoginStyles.signinbutton}>
-                  <CustomButton
-                    btnStyle={LoginStyles.customButton}
-                    text={Strings.SIGNIN}
-                    textStyle={LoginStyles.buttonText(fontSize)}
-                    onClick={handleButton}
-                  />
-                </View>
-              ) : (
-                <View
-                  style={[LoginStyles.rememberView, LoginStyles.checkBoxView]}>
-                  <ActivityIndicator
-                    size={Strings.LARGE}
-                    color={Colors.blue7}
-                  />
+            <View style={LoginStyles.pinforgot(orientation, usePasswordLogin)}>
+              {usePasswordLogin && (
+                <View>
+                  <TouchableOpacity
+                    disabled={isLoading}
+                    onPress={() => {
+                      handleHideResetPin();
+                      SubNavigation({
+                        to: ENTERPASSCODE,
+                        params: '',
+                        navigation: navigation,
+                      });
+                    }}>
+                    <CustomText
+                      txtStyle={LoginStyles.pin(fontSize)}
+                      text={Strings.PINLOGIN}
+                    />
+                  </TouchableOpacity>
                 </View>
               )}
 
-              <View
-                style={LoginStyles.pinforgot(orientation, usePasswordLogin)}>
-                {usePasswordLogin && (
-                  <View>
-                    <TouchableOpacity
-                      disabled={isLoading}
-                      onPress={() => {
-                        handleHideResetPin();
-                        SubNavigation({
-                          to: ENTERPASSCODE,
-                          params: '',
-                          navigation: navigation,
-                        });
-                      }}>
-                      <CustomText
-                        txtStyle={LoginStyles.pin(fontSize)}
-                        text={Strings.PINLOGIN}
-                      />
-                    </TouchableOpacity>
-                  </View>
-                )}
-
-                <TouchableOpacity
-                  disabled={isLoading}
-                  onPress={() => {
-                    SubNavigation({
-                      to: FORGET_PASSWORD,
-                      params: '',
-                      navigation: navigation,
-                    });
-                  }}>
-                  <CustomText
-                    txtStyle={LoginStyles.fogotpasTxt(fontSize)}
-                    text={Strings.FORGOTPASSWORD}
-                  />
-                </TouchableOpacity>
-              </View>
-            </View>
-
-            <View style={LoginStyles.copyrightView}>
-              <CustomText
-                txtStyle={LoginStyles.copyright(fontSize)}
-                text={Strings.COPYRIGHT}
-              />
+              <TouchableOpacity
+                disabled={isLoading}
+                onPress={() => {
+                  SubNavigation({
+                    to: FORGET_PASSWORD,
+                    params: '',
+                    navigation: navigation,
+                  });
+                }}>
+                <CustomText
+                  txtStyle={LoginStyles.fogotpasTxt(fontSize)}
+                  text={Strings.FORGOTPASSWORD}
+                />
+              </TouchableOpacity>
             </View>
           </View>
-        
-    </ScrollView>
+
+          <View style={LoginStyles.copyrightView}>
+            <CustomText
+              txtStyle={LoginStyles.copyright(fontSize)}
+              text={Strings.COPYRIGHT}
+            />
+          </View>
+        </View>
+      </ScrollView>
     </KeyboardAvoidingView>
   );
 };

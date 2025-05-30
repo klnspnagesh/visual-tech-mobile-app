@@ -7,6 +7,7 @@ import {
   Dimensions,
   ScrollView,
   BackHandler,
+  Platform,
 } from 'react-native';
 import {CodeField} from 'react-native-confirmation-code-field';
 import {SubNavigation} from '../../navigation/SubNavigation';
@@ -18,7 +19,7 @@ import {
 import {useFontSize} from '../../components/FontSizeContext';
 import {FontsValues, increaseFontSize} from '../../utils/Values';
 import Strings from '../../utils/Strings';
-import {scheduleUploadTransactions} from '../../services/CustomisedBGActions';
+import {scheduleUploadTransactions} from '../../services/CustomisedBGActions.android';
 
 const PinLogin = ({navigation}) => {
   const {fontSize} = useFontSize();
@@ -99,7 +100,9 @@ const PinLogin = ({navigation}) => {
               params: storedUser,
               navigation: navigation,
             });
-            scheduleUploadTransactions();
+            if (Platform.OS === 'android') {
+              scheduleUploadTransactions();
+            }
           } else {
             seterrTxt('Passcode did not match');
             setSubterrTxt('Please try again.');

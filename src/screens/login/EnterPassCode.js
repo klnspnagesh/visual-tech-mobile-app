@@ -7,6 +7,7 @@ import {
   BackHandler,
   StatusBar,
   ScrollView,
+  Platform,
 } from 'react-native';
 import {CodeField} from 'react-native-confirmation-code-field';
 import {LogoutNavigation, SubNavigation} from '../../navigation/SubNavigation';
@@ -39,7 +40,7 @@ import LocationService from '../../services/LocationService';
 import {
   CustomisedBGActions,
   scheduleUploadTransactions,
-} from '../../services/CustomisedBGActions';
+} from '../../services/CustomisedBGActions.android';
 
 const EnterPassCode = ({navigation, route}) => {
   const {handleUsePasswordLoginHide} = UseAppContext();
@@ -100,8 +101,10 @@ const EnterPassCode = ({navigation, route}) => {
                   navigation: navigation,
                 });
                 setValue('');
-                CustomisedBGActions();
-                scheduleUploadTransactions();
+                if (Platform.OS === 'android') {
+                  CustomisedBGActions();
+                  scheduleUploadTransactions();
+                }
               } catch (error) {}
             } else {
               if (attempts === 2) {

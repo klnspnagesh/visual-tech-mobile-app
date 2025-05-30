@@ -1253,7 +1253,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                 style={WoDetailsStyles.collapseHeaderView}>
                 <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
                   <View style={WoDetailsStyles.iconTxtView}>
-                    <View style={{marginRight: 5, left: 3}}>
+                    <View style={{marginRight: 7, left: 3}}>
                       <Image
                         source={CUSTOMER_DETAILS}
                         style={styles.customerDetails(iconSize)}
@@ -1903,8 +1903,8 @@ const styles = StyleSheet.create({
     width: increaseIconSize(IconSizes.SMALL, iconSize),
   }),
   customerDetails: iconSize => ({
-    height: increaseIconSize(IconSizes.SMALL, iconSize),
-    width: increaseIconSize(IconSizes.SMALL, iconSize),
+    height: increaseIconSize(IconSizes.MEDIUM, iconSize),
+    width: increaseIconSize(IconSizes.MEDIUM, iconSize),
     marginLeft: 8,
     resizeMode: 'contain',
   }),

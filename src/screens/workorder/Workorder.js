@@ -43,14 +43,13 @@ import db from '../../sqlDatabase/SqliteMainDb';
 import {uploadTransactions} from '../../services/TransactionUploader';
 
 import BackgroundFetch from 'react-native-background-fetch';
-import {configureBackgroundFetch} from '../../services/BackGroundService';
+import {configureBackgroundFetch} from '../../services/BackGroundService.ios';
 import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 import {EventRegister} from 'react-native-event-listeners';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {useWebSocket} from '../WebSocket/WebSocketContext';
 import DeviceInfo from 'react-native-device-info';
 import {Platform} from 'react-native';
-
 
 const Workorder = ({navigation, route}) => {
   const {resetState} = useTabData();
@@ -68,16 +67,18 @@ const Workorder = ({navigation, route}) => {
   const [isRefreshing, setisRefreshing] = React.useState(false);
   const isFirstLoad = useRef(true);
 
-  const backgroundFetchHeadlessTask = async event => {
-    if (event.taskId) {
-      // await uploadTransactions();
-      // BackgroundFetch.finish(event.taskId);
-    }
-  };
+  if (Platform.OS === 'ios') {
+    const backgroundFetchHeadlessTask = async event => {
+      if (event.taskId) {
+        await uploadTransactions();
+        BackgroundFetch.finish(event.taskId);
+      }
+    };
 
-  // BackgroundFetch.registerHeadlessTask(backgroundFetchHeadlessTask);
-  // configureBackgroundFetch();
-  // uploadTransactions();
+    BackgroundFetch.registerHeadlessTask(backgroundFetchHeadlessTask);
+    configureBackgroundFetch();
+    uploadTransactions();
+  }
 
   useEffect(() => {
     selectUUID();
@@ -249,7 +250,7 @@ const Workorder = ({navigation, route}) => {
         .format('YYYY-MM-DD HH:mm:ssZ');
 
       // 5. Save login & download count
-      await saveUserInLocalStorageAsync(1, 'DownloadCount');
+
       await saveLoginTimeStampAsync(
         formattedLoginDate,
         Strings.FORMATTEDLOGINDATE,
@@ -269,6 +270,7 @@ const Workorder = ({navigation, route}) => {
           await fetchMediaapi([customerItem]);
         }
       }
+      await saveUserInLocalStorageAsync(1, 'DownloadCount');
     } catch (error) {
       console.error('Background task error >>>>>>>>>>', error);
     }

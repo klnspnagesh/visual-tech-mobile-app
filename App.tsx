@@ -4,9 +4,9 @@ import {LogBox} from 'react-native';
 import {FontSizeProvider} from './src/components/FontSizeContext';
 import {WorkOrderProvider} from './src/screens/workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import {TabDataProvider} from './src/navigation/CreateTopTabContext/TabDataContext';
-import { WorkflowProvider } from './src/screens/workflow/WorkflowContext';
+import {WorkflowProvider} from './src/screens/workflow/WorkflowContext';
 import {WebSocketProvider} from './src/screens/WebSocket/WebSocketContext';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import {GestureHandlerRootView} from 'react-native-gesture-handler';
 
 export default function App() {
   LogBox.ignoreAllLogs();
@@ -14,14 +14,14 @@ export default function App() {
   return (
     <FontSizeProvider>
       <WorkOrderProvider>
-         <WorkflowProvider>
-        <TabDataProvider>
-          <WebSocketProvider>
-              <GestureHandlerRootView style={{ flex: 1 }}>
-              <Navigation />
+        <WorkflowProvider>
+          <TabDataProvider>
+            <WebSocketProvider>
+              <GestureHandlerRootView style={{flex: 1}}>
+                <Navigation />
               </GestureHandlerRootView>
-          </WebSocketProvider>
-        </TabDataProvider>
+            </WebSocketProvider>
+          </TabDataProvider>
         </WorkflowProvider>
       </WorkOrderProvider>
     </FontSizeProvider>

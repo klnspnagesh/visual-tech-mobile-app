@@ -461,7 +461,7 @@ const CustInfo = ({route, navigation, data}) => {
                 <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
                   <View style={WoDetailsStyles.contactView}>
                     <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
-                      <View style={{marginRight: 5, left: 0}}>
+                      <View style={{marginRight: 2, left: 0}}>
                         <Image
                           source={require('../../../assets/Images/Desk_alt_fill.png')}
                           style={WoDetailsStyles.custImgView(iconSize)}
@@ -936,7 +936,7 @@ const CustInfo = ({route, navigation, data}) => {
                             navigation: navigation,
                           });
                         }}>
-                        <View style={{marginRight: 9, left: 3}}>
+                        <View style={{marginRight: 8, left: 3}}>
                           <Image
                             resizeMode="contain"
                             source={require('../../../assets/Images/EditIcon.png')}

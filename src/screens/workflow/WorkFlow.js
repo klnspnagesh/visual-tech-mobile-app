@@ -254,7 +254,7 @@ const WorkFlow = ({
 
   const handleScroll = e => {
     const y = e.nativeEvent.contentOffset.y;
-
+    console.log(y, 'lkasjdflksdjflksjdf');
     if (isScrollable) {
       // Immediately set scroll position
       scrollY.setValue(y);
@@ -695,17 +695,29 @@ const WorkFlow = ({
         setWWflowsMain([]);
       }
       const expSteps = await getUserFromStorageAsync('expandedSteps');
-      const initialExpandedSteps = {...expandedSteps};
-      response[0]?.forEach((workflow, index) => {
-        const result = areAllCompeted(workflow, index);
-        workflow?.Workflows_steps?.forEach(step => {
-          if (step?.children?.length > 0) {
-            initialExpandedSteps[step.workorder_step_id] =
-              expSteps[step.workorder_step_id];
-          }
+      const initialExpandedSteps = {...expSteps};
+      if (Object.keys(initialExpandedSteps).length > 0) {
+        response[0]?.forEach((workflow, index) => {
+          const result = areAllCompeted(workflow, index);
+          workflow?.Workflows_steps?.forEach(step => {
+            if (step?.children?.length > 0) {
+              initialExpandedSteps[step.workorder_step_id] =
+                expSteps[step.workorder_step_id];
+            }
+          });
         });
-      });
-      setExpandedSteps(initialExpandedSteps);
+        setExpandedSteps(initialExpandedSteps);
+      } else {
+        response[0]?.forEach((workflow, index) => {
+          const result = areAllCompeted(workflow, index);
+          workflow?.Workflows_steps?.forEach(step => {
+            if (step?.children?.length > 0) {
+              initialExpandedSteps[step.workorder_step_id] = true;
+            }
+          });
+        });
+        setExpandedSteps(initialExpandedSteps);
+      }
       setLoading(false);
       setInitialLoading(false);
     } catch (error) {
