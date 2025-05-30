@@ -146,7 +146,7 @@ export const deleteTagAsync = async (tagId, isConnected, tagData, uuidNo) => {
       false,
       uuidNo,
       requestUrl,
-      JSON.stringify({Tag: `Delete${tagId}`}),
+      {Tag: `Delete${tagId}`},
       isConnected,
     );
     const transId = await getTransactionIdFun(uuidNo);

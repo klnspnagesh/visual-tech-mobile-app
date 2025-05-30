@@ -24,7 +24,8 @@ import {generateUuidGlobal, generateUuiduuidv4} from '../../../services/Uuid';
 import {insertWorkorderEquipment} from '../../../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
 import {getTransactionIdFun} from '../../../sqlDatabase/LocalDbComponents/CommonTransaction';
 import {useTabData} from '../../../navigation/CreateTopTabContext/TabDataContext';
-import {handleBulkEquipmentSaveDelete} from '../../../services/EquipmentServices';
+import {handleBulkEquipmentSaveDelete, handleBulkEquipmentSaveDeleteOfline} from '../../../services/EquipmentServices';
+import useIsConnected from '../../../components/atoms/useIsConnected';
 
 const AddEquipment = ({route, navigation}) => {
   const {sono} = route?.params;
@@ -35,6 +36,7 @@ const AddEquipment = ({route, navigation}) => {
   const [bulkSave, setBulkSave] = React.useState(false);
   const [globalProcessing, setGlobalProcessing] = React.useState(false); // Shared processing state
   let orientation = HandleModeChange();
+  const isConnected = useIsConnected();
 
   const {setWorkOrderList} = useTabData();
 
@@ -155,12 +157,25 @@ const AddEquipment = ({route, navigation}) => {
       if (updated_removedEquip?.length > 0) {
         const eqipIds = updated_removedEquip?.map(it => it?.equipment_id);
         const uuidNo = await generateUuiduuidv4();
-        await handleBulkEquipmentSaveDelete(
+
+        if(!isConnected){
+          await handleBulkEquipmentSaveDeleteOfline(
+                  'Delete',
+                  uuidNo,
+                  route?.params?.sono,
+                  eqipIds,
+                  route?.params?.interfacenumber,
+                );
+        }else{
+         await handleBulkEquipmentSaveDelete(
           'delete',
           uuidNo,
           route?.params?.sono,
           eqipIds,
+          route?.params?.interfacenumber,
         );
+        }
+       
         await updateWorkorderEquipment(route?.params?.sono, eqipIds);
       }
       const filtered_list = woEquipList?.filter(item => !item?.work_order_id);
@@ -169,12 +184,25 @@ const AddEquipment = ({route, navigation}) => {
         const eqipIds = filtered_list?.map(it => it?.equipment_id);
         const uuidNo = await generateUuiduuidv4();
         const transId = await getTransactionIdFun(uuidNo);
-        await handleBulkEquipmentSaveDelete(
-          'post',
+      if(!isConnected){
+      await handleBulkEquipmentSaveDeleteOfline(
+          'Add',
           uuidNo,
           route?.params?.sono,
           eqipIds,
+          route?.params?.interfacenumber,
         );
+      }else{
+          await handleBulkEquipmentSaveDelete(
+          'Add',
+          uuidNo,
+          route?.params?.sono,
+          eqipIds,
+          route?.params?.interfacenumber,
+        );
+      }
+        
+
         for (let i = 0; i < filtered_list?.length; i++) {
           await insertWorkorderEquipment(
             filtered_list[i],

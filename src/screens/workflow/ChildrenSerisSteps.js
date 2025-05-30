@@ -345,7 +345,7 @@ const ChildrenSerisSteps = ({
           autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
         })
       ) {
-        updateStepComplete(item?.workorder_step_id, false);
+        await updateStepComplete(item?.workorder_step_id, false);
         if (item?.numeric_unit === 'Phone number input') {
           const res = testMobileNumber(item?.content_note);
           res === true && (item.step_complete = 1);
@@ -567,7 +567,7 @@ const ChildrenSerisSteps = ({
         isConnected: isConnected,
       })
     ) {
-      updateStepComplete(item?.workorder_step_id, false);
+      await updateStepComplete(item?.workorder_step_id, false);
       if (item?.numeric_unit === 'Phone number input') {
         const res = testMobileNumber(item?.content_note);
         res === true && (item.step_complete = 1);
@@ -582,7 +582,7 @@ const ChildrenSerisSteps = ({
     setContentState(true);
     setWorkOrderAttachments(item?.attachment_list);
     setSelectedDocPickerModalVisible(false);
-    await backwardworkflowfun(item);
+    await backwardworkflowfun(item, true);
     await PostAttachMediaAsync(inpObj);
   };
 
@@ -629,7 +629,7 @@ const ChildrenSerisSteps = ({
         isConnected: isConnected,
       })
     ) {
-      updateStepComplete(item?.workorder_step_id, false);
+      await updateStepComplete(item?.workorder_step_id, false);
       if (item?.numeric_unit === 'Phone number input') {
         const res = testMobileNumber(item?.content_note);
         res === true && (item.step_complete = 1);
@@ -653,7 +653,7 @@ const ChildrenSerisSteps = ({
       localfileattachmentsoriginal,
       conpanyId,
     );
-    await backwardworkflowfun(item);
+    await backwardworkflowfun(item, true);
     setcameraModalVisible(false);
   };
 
@@ -929,12 +929,12 @@ const ChildrenSerisSteps = ({
           await updateStepComplete(item?.workorder_step_id, false, uuidNo);
           item.step_complete = 1;
           setSoftRelaodCheck(!softRelaodCheck);
-          await backwardworkflowfun(item);
+          await backwardworkflowfun(item, true);
         } else {
           await updateStepComplete(item?.workorder_step_id, true, uuidNo);
           item.step_complete = 0;
           setSoftRelaodCheck(!softRelaodCheck);
-          await backwardworkflowfun(item);
+          await backwardworkflowfun(item, false);
         }
 
         // if (NonRequiredStepRules(item)) {
@@ -1019,7 +1019,7 @@ const ChildrenSerisSteps = ({
     item.notes.workorder_workflow_step_notes = updatedNotes;
 
     if (item?.note_required === 1) {
-      updateStepComplete(item?.workorder_step_id, true);
+      await updateStepComplete(item?.workorder_step_id, true);
       item.step_complete = 0;
     } else {
       item.step_complete = 0;
@@ -1027,7 +1027,7 @@ const ChildrenSerisSteps = ({
     setlocaldbnotes(afterDeleteNote);
     setIsNoteDeleteState(true);
     // forwardworkflowfun(it);
-    await backwardworkflowfun(item);
+    await backwardworkflowfun(item, false);
   };
 
   const deleteAttachment = useCallback(
@@ -1059,7 +1059,7 @@ const ChildrenSerisSteps = ({
       item.attachment_list = [...updatedNotes];
 
       if (item?.image_required === 1 && item.attachment_list?.length === 0) {
-        updateStepComplete(item?.workorder_step_id, true);
+        await updateStepComplete(item?.workorder_step_id, true);
         item.step_complete = 0;
       }
 
@@ -1076,7 +1076,7 @@ const ChildrenSerisSteps = ({
 
       setWorkOrderAttachments([...afterDeleteNote]);
       // await forwardworkflowfun(it);
-      await backwardworkflowfun(item);
+      await backwardworkflowfun(item, false);
     },
     [workOrderAttachments],
   );
@@ -1139,7 +1139,7 @@ const ChildrenSerisSteps = ({
         isConnected: isConnected,
       })
     ) {
-      updateStepComplete(item?.workorder_step_id, false);
+      await updateStepComplete(item?.workorder_step_id, false);
       if (item?.numeric_unit === 'Phone number input') {
         const res = testMobileNumber(item?.content_note);
         res === true && (item.step_complete = 1);
@@ -1151,7 +1151,7 @@ const ChildrenSerisSteps = ({
       }
       // item.step_complete = 1;
     }
-    await backwardworkflowfun(item);
+    await backwardworkflowfun(item, true);
   };
 
   function getShorterForm(inputField, unit) {

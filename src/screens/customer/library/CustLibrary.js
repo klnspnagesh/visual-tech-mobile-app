@@ -23,6 +23,7 @@ import {
   getAttachmentDetailsByFilenameForCustomer,
 } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
 import {EventRegister} from 'react-native-event-listeners';
+import Loader from '../../../utils/Loader';
 
 const CustLibrary = ({route, navigation, data}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -239,7 +240,8 @@ const CustLibrary = ({route, navigation, data}) => {
   return (
     <View style={CustLibraryStyles.mainView}>
       <View style={CustLibraryStyles.subView} />
-      <ScrollView>
+      {!loading ? (
+        <ScrollView>
         <Collapse
           isExpanded={GalleryExpanded}
           onToggle={isExpanded => setGalleryExpanded(isExpanded)}>
@@ -416,7 +418,10 @@ const CustLibrary = ({route, navigation, data}) => {
         </Collapse>
 
         <View style={CustLibraryStyles.bottomLineTop} />
-      </ScrollView>
+        </ScrollView>
+       ) : (
+       <Loader />
+      )}
       <WoListImageModal
         ImageModal={() => setImageModalVisible(false)}
         handleImage={ImageModalVisible}

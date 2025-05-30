@@ -134,13 +134,13 @@ const Workorder = ({navigation, route}) => {
 
       db.transaction(tx => {
         tx.executeSql(
-          // 'SELECT * FROM Transactions',
+          'SELECT * FROM Transactions',
           // 'SELECT * FROM work_order',
           // 'SELECT * FROM uuid',
           // 'SELECT * FROM work_order_workflow',
           // 'SELECT * FROM work_order_workflow_step WHERE work_order_workflow_id = ?',
           // 'SELECT * FROM work_order_workflow_step WHERE work_order_workflow_step_id = ?',
-          'SELECT * FROM work_order_workflow_step',
+          // 'SELECT * FROM work_order_workflow_step',
           // 'SELECT * FROM workflow_step',
           // 'SELECT * FROM note',
           // 'SELECT * FROM tag',
@@ -201,8 +201,11 @@ const Workorder = ({navigation, route}) => {
       setSearch('');
       getWorkOrdersList();
       resetState();
-    }, [getWorkOrdersList]),
+      const {fetchFlag, workOrderData} = getFlagForSocketRender();
+      setSocketUpdate(fetchFlag, workOrderData);
+    }, [getWorkOrdersList, getFlagForSocketRender]),
   );
+
 
   const startBackgroundTask = async (workorders, resList) => {
     try {
@@ -240,7 +243,6 @@ const Workorder = ({navigation, route}) => {
       };
 
       const deviceRes = await addDeviceDetailsfun(deviceInpobj);
-      console.log('Device response:>>>>>>>', deviceRes);
       const lastWorkorder = workorders[workorders?.length - 1];
       await saveUserInLocalStorageAsync(lastWorkorder, 'LastWorkorder');
 
@@ -309,10 +311,9 @@ const Workorder = ({navigation, route}) => {
     }
   });
 
-  React.useEffect(() => {
-    const {fetchFlag, workOrderData} = getFlagForSocketRender();
-    setSocketUpdate(fetchFlag, workOrderData);
-  }, [getFlagForSocketRender]);
+
+
+   
 
   const fetchMediaapi = async res => {
     const Id = res[0].Customer.id;

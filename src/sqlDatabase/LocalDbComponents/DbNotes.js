@@ -240,7 +240,7 @@ export const upDateNotes = async item => {
                 item[0].id,
                 network ? true : false,
                 item[0].id,
-                JSON.stringify(item[0]),
+                item[0],
               );
 
               resolve(item);

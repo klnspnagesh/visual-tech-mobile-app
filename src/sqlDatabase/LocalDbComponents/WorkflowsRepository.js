@@ -463,6 +463,52 @@ export const updateStepComplete = async (work_order_step_id, flag, uuid_id) => {
   });
 };
 
+
+export const updateWorkflowComplete = async (work_order_workflowid, internetConnection) => {
+  const uuidNo = await generateUuiduuidv4();
+  
+  if (internetConnection) {
+    await workflowUpDateStep(work_order_workflowid, 0, 1, uuidNo);
+  }
+
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        `UPDATE work_order_workflow_step SET step_complete = 1 WHERE work_order_workflow_id = ?`,
+        [work_order_workflowid],
+        async (_, stepResult) => {
+          if (stepResult.rowsAffected > 0) {
+            const workflowUpdated = await workflowCmpltStatus(work_order_workflowid, 1);
+            resolve(workflowUpdated);
+          } else {
+            resolve(false);
+          }
+        },
+        (_, error) => reject(error)
+      );
+    }, error => reject(error));
+  });
+};
+
+
+export const workflowCmpltStatus = async (work_order_workflowid, id) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        `UPDATE work_order_workflow SET workflow_complete = ${id} WHERE work_order_workflow_id = ?`,
+        [work_order_workflowid],
+        (_, resultSet) => {
+          resolve(resultSet.rowsAffected > 0);
+        },
+        (_, error) => reject(error)
+      );
+    }, error => reject(error));
+  });
+};
+
+
+
+
 export const updateStepCompleteOffline = async data => {
   return new Promise((resolve, reject) => {
     db.transaction(

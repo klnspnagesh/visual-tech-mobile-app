@@ -276,7 +276,7 @@ const CreateEquipment = ({route, navigation}) => {
           setSpinnerSave(false);
         } catch (err) {}
       } else {
-        Alert.alert(resOfAddEquip.reason);
+        Alert.alert(resOfAddEquip?.reason);
         setSpinnerSave(false);
       }
     },

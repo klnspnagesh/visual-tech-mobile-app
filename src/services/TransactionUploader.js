@@ -16,6 +16,7 @@ import {
   checkRecentViewDb,
   checkTagDb,
   checkWorkFlowDb,
+  checkWorkOrderEquipment,
   DeleteTransactionTransactionUploader,
   getTransactions,
   updateMobileClientOnSuccessfulServerRequest,
@@ -67,9 +68,6 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
 
     if (transactions[0].table_name === tableName?.Notes) {
       let jsonData = await JSON.parse(transactions[0].transaction_data);
-      if (typeof jsonData === 'string') {
-        jsonData = JSON.parse(jsonData);
-      }
       bodyData = {
         device_local_db_id: transactions[0].transaction_id, //client side transaction id
         device_id: referenceType?.device_id,
@@ -86,9 +84,6 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
             : transactionType?.TYPE_EDIT_NOTES);
     } else if (transactions[0].table_name === tableName?.work_order) {
       let jsonData = await JSON.parse(transactions[0].transaction_data);
-      if (typeof jsonData === 'string') {
-        jsonData = JSON.parse(jsonData);
-      }
       bodyData = {
         device_local_db_id: transactions[0].transaction_id, //client side transaction id
         device_id: referenceType?.device_id,
@@ -104,9 +99,6 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
             : transactionType?.TYPE_EDIT_WORK_ORDER);
     } else if (transactions[0].table_name === tableName?.equipment) {
       let jsonData = await JSON.parse(transactions[0].transaction_data);
-      if (typeof jsonData === 'string') {
-        jsonData = JSON.parse(jsonData);
-      }
       bodyData = {
         device_local_db_id: transactions[0].transaction_id, // client side transaction id
         device_id: referenceType?.device_id,
@@ -120,11 +112,21 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
         transactions[0].transaction_type === transactionType?.TYPE_ADD
           ? transactionType?.TYPE_ADD_EQUIPMENT
           : transactionType?.TYPE_EDIT_EQUIPMENT;
-    } else if (transactions[0].table_name === tableName?.tags) {
+    }else if (transactions[0].table_name === tableName?.work_order_equipment) {
       let jsonData = await JSON.parse(transactions[0].transaction_data);
-      if (typeof jsonData === 'string') {
-        jsonData = JSON.parse(jsonData);
-      }
+      bodyData = {
+       ...jsonData,
+      };
+
+
+      clientUuid = await transactions[0].client_id,
+      transType =
+          transactions[0].transaction_type === transactionType?.TYPE_ADD
+            ? transactionType?.TYPE_ADD_WORKORDER_EQUIPMENT
+            : transactionType?.TYPE_DELETE_WORKORDER_EQUIPMENT;
+    }
+     else if (transactions[0].table_name === tableName?.tags) {
+      let jsonData = await JSON.parse(transactions[0].transaction_data);
       // bodyData = {
       //   device_local_db_id: transactions[0].transaction_id,
       //   device_id: referenceType?.device_id,
@@ -156,9 +158,6 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
             : transactionType?.TYPE_EDIT_TAGS);
     } else if (transactions[0].table_name === tableName?.work_order_workflow) {
       let jsonData = await JSON.parse(transactions[0].transaction_data);
-      if (typeof jsonData === 'string') {
-        jsonData = JSON.parse(jsonData);
-      }
       bodyData = jsonData;
 
       clientUuid = await transactions[0].client_id;
@@ -170,9 +169,6 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
       transactions[0].table_name === tableName?.work_order_workflow_steps
     ) {
       let jsonData = await JSON.parse(transactions[0].transaction_data);
-      if (typeof jsonData === 'string') {
-        jsonData = JSON.parse(jsonData);
-      }
       bodyData = jsonData;
       (clientUuid = await transactions[0].client_id),
         (transType =
@@ -181,9 +177,6 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
             : transactionType?.TYPE_EDIT_WORK_FLOW_STEPS);
     } else if (transactions[0].table_name === tableName?.attachment) {
       let jsonData = await JSON.parse(transactions[0].transaction_data);
-      if (typeof jsonData === 'string') {
-        jsonData = JSON.parse(jsonData);
-      }
       bodyData = jsonData;
       (clientUuid = await transactions[0].client_id),
         (transType =
@@ -192,9 +185,6 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
             : transactionType?.TYPE_EDIT_ATTACHMENT);
     } else if (transactions[0].table_name === tableName?.step_complete) {
       let jsonData = await JSON.parse(transactions[0].transaction_data);
-      if (typeof jsonData === 'string') {
-        jsonData = JSON.parse(jsonData);
-      }
       bodyData = jsonData;
       clientUuid = await transactions[0].client_id;
       transType =
@@ -203,9 +193,6 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
           : transactionType?.TYPE_Edit_STEP_COMPLETE;
     } else if (transactions[0].table_name === tableName?.memory_board_note) {
       let jsonData = await JSON.parse(transactions[0].transaction_data);
-      if (typeof jsonData === 'string') {
-        jsonData = JSON.parse(jsonData);
-      }
       bodyData = jsonData;
       clientUuid = await transactions[0].client_id;
       transType =
@@ -249,9 +236,10 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
       transType === transactionType?.TYPE_DELETE_NOTES ||
       transType === transactionType?.TYPE_DELETE_TAG ||
       transType === transactionType?.TYPE_DELETE_WORKFLOW ||
-      transType === transactionType?.TYPE_DELETE_MEMORY_BOARD_NOTE
-        ? APIMETHODS.DELETE
-        : APIMETHODS.POST;
+      transType === transactionType?.TYPE_DELETE_MEMORY_BOARD_NOTE ||
+      transType === transactionType?.TYPE_DELETE_WORKORDER_EQUIPMENT
+      ? APIMETHODS.DELETE
+      : APIMETHODS.POST;
 
     const fetchOptions = {
       method: apiMethod,
@@ -262,9 +250,14 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
       },
     };
 
-    if (apiMethod !== APIMETHODS.DELETE) {
-      fetchOptions.body = JSON.stringify(bodyData);
+    if(apiMethod === APIMETHODS.DELETE && transactions[0].table_name === tableName?.work_order_equipment) {
+     fetchOptions.body = JSON.stringify(bodyData);
+     fetchOptions.method = APIMETHODS.POST;
     }
+    else if(apiMethod !== APIMETHODS.DELETE) {
+      fetchOptions.body = JSON.stringify(bodyData);
+    }else{ /* empty */ }
+
 
     let response;
     try {
@@ -345,6 +338,24 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
       }
     }
 
+
+  if (transType === transactionType?.TYPE_DELETE_WORKORDER_EQUIPMENT || transType === transactionType?.TYPE_ADD_WORKORDER_EQUIPMENT) {
+      let jsonData = await JSON.parse(transactions[0].transaction_data);
+      // console.log('jsonData999t', jsonData);
+      const isWorkFlowPresent = await checkWorkOrderEquipment(
+        transactions[0].client_id,
+        transactions[0].index_id,
+        jsonData?.equipments[0],
+      );
+
+       if (!isWorkFlowPresent) {
+        GconsoleLog(
+          `WorkOrder Equipment Delete ${transactions[0].client_id} is not present in the local database.`,
+        );
+        return;
+      }
+     }
+
     if (transactions.length > 0) {
       try {
         const transactionData = JSON.parse(
@@ -365,6 +376,10 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
     }
 
     const result = await response.json();
+    // console.log(
+    //   'main999t',
+    //   result,
+    // );
 
     // Mark transaction as processed
     processedTransactionIds.add(transactions[0].transaction_id);

@@ -99,12 +99,12 @@ const Header = ({
     return data;
   };
 
-  useEffect(() => {
-    if (syncData) {
-      getTransData();
-      setSyncData(false);
-    }
-  }, [syncData]);
+  // useEffect(()=>{
+  //    if(syncData){
+  //     getTransData();
+  //     setSyncData(false);
+  //    }
+  // },[syncData])
 
   const getTransactions = setIsLoader => {
     //TODO: select Top(1)

@@ -88,7 +88,7 @@ export const addWorkFlowNotesAsync = async (
       false,
       uuidNo1, // Client-UUID
       requestUrl,
-      JSON.stringify(inpObj),
+      inpObj,
       0,
     );
 
@@ -321,7 +321,7 @@ export const deleteNoteAsync = async (noteId, uuidNo) => {
       false,
       uuidNo,
       requestUrl,
-      JSON.stringify({Notes: `Delete${noteId}`}),
+      {Notes: `Delete${noteId}`},
       isConnected,
     );
     const transId = await getTransactionIdFun(uuidNo);

@@ -510,7 +510,7 @@ export const DeleteAttachmnetById = async (isConnected, uuidNo, attachId) => {
       false,
       uuidNo,
       requestUrl,
-      JSON.stringify({Attachment: `Delete${attachId}`}),
+      {Attachment: `Delete${attachId}`},
       isConnected,
     );
     if (isConnected) {

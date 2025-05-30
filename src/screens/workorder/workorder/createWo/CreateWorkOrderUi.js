@@ -1184,7 +1184,6 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   };
 
   const aiFunction = async () => {
-    console.log('here2');
     /*  try{
  const ai = new GoogleGenAI({ apiKey: "AIzaSyA_sVYR4A8Ffzqu1smTtA1YeCtrzNEVrqM" });
     
@@ -1223,14 +1222,12 @@ const CreateWorkOrderUi = ({route, navigation}) => {
           This is the JSON: ${JSON.stringify(aiObject)}
           `,
     });
-    console.log('response: ', response);
 
     let raw = response.text.trim();
     const fencedMatch = raw.match(/```json\s*([\s\S]*?)\s*```/i);
     const jsonString = fencedMatch
       ? fencedMatch[1]
       : raw.replace(/(^`|`$)/g, '');
-    console.log(jsonString);
     try {
       const data = JSON.parse(jsonString);
       setWorkOrderData(prev => ({
@@ -1240,7 +1237,6 @@ const CreateWorkOrderUi = ({route, navigation}) => {
         description: data['description'],
       }));
     } catch (e) {
-      console.log('Not valid Json: ', e, jsonString);
     }
   };
 

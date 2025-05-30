@@ -738,6 +738,8 @@ export const mappingsMeasurement = {
 export const transactionType = {
   TYPE_ADD_EQUIPMENT: 'Add Equipment',
   TYPE_EDIT_EQUIPMENT: 'Edit Equipment',
+  TYPE_ADD_WORKORDER_EQUIPMENT: 'Add work_order Equipment',
+  TYPE_DELETE_WORKORDER_EQUIPMENT: 'work_order Equipment Delete',
   TYPE_ADD_NOTES: 'Add Notes',
   TYPE_EDIT_NOTES: 'Edit Notes',
   TYPE_ADD_WORK_ORDER: 'Add WORK ORDER',
@@ -801,6 +803,7 @@ export const tableName = {
   memory_board_note: 'Memory Board Note',
   note_delete: 'Notes Delete',
   workorder_workflow_Delete: 'workorder_workflow Delete',
+  work_order_equipment: 'work_order_equipment',
 };
 
 export const inputErrors = {

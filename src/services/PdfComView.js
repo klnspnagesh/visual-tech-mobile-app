@@ -884,11 +884,10 @@ const PdfComView = ({route, navigation}) => {
 
         const contentNote = inputitem?.content_note.trim(); // Get the trimmed content
 
-        // if (!hasTriggered && (contentNote === '' || contentNote !== '')) {
-        //   const result = areAllCompeted(it);
-        //   updateSoftCheck(result);
-        //   hasTriggered = true;
-        // }
+        if (!hasTriggered && (contentNote === '' || contentNote !== '')) {
+          // const result = areAllCompeted(it);
+          hasTriggered = true;
+        }
       });
     } catch (error) {}
   };

@@ -54,7 +54,7 @@ export const createWorkOrderasync = async (
       isConnected,
       route.params.uuid_id ? route.params.uuid_id : uuid, // Client-UUID
       requestUrl,
-      JSON.stringify(createWorkOrderData),
+      createWorkOrderData,
       isConnected,
     );
 
