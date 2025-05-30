@@ -23,6 +23,7 @@ import {
 } from './DbInteractor';
 import {getUserFromStorageAsync} from './LocalStorage';
 import NetInfo from '@react-native-community/netinfo';
+import { EventRegister } from 'react-native-event-listeners';
 
 // Set to keep track of processed transaction IDs
 const processedTransactionIds = new Set();
@@ -396,6 +397,7 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
   } finally {
     if (transactionProcessFunctionComplete !== undefined) {
       transactionProcessFunctionComplete();
+      EventRegister.emit('check-sync-status');
     } else {
       GconsoleLog('finished transaction upload');
     }

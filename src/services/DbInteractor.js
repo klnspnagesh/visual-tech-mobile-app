@@ -2272,6 +2272,7 @@ export const DeleteTransactionTransactionUploader = clientId => {
       );
     });
   });
+};
 
 export const UpdateTransactionTransactionUploader = clientId => {
   return new Promise((resolve, reject) => {
