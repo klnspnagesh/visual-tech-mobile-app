@@ -182,52 +182,40 @@ const CreateEquipment = ({route, navigation}) => {
         const EquipmentImage = await getUserFromStorageAsync(
           Strings.EQUIPMENTIMAGE,
         );
-        if (EquipmentImage !== undefined) {
+         if (EquipmentImage !== undefined) {
           const uuidNo = await generateUuidGlobal();
           const localfileattachmentsoriginal =
             await storeLocalDeviceAttachments(
               'original_' +
-                Math.trunc(item.equipment_id) +
+                item.equipment_id +
                 item.equipment_type +
                 new Date() +
                 '.jpg',
               EquipmentImage,
             );
-
+ 
           const localfileattachmentscompressed =
             await storeLocalDeviceAttachments(
-              Math.trunc(item.equipment_id) +
-                item.equipment_type +
-                new Date() +
-                '.jpg',
+              item.equipment_id + item.equipment_type + new Date() + '.jpg',
               EquipmentImage,
             );
-
+ 
           const EqImageInpObj = {
             file_type: 'image/jpg',
             filename:
-              Math.trunc(item.equipment_id) +
-              item.equipment_type +
-              new Date() +
-              '.jpg',
+              item.equipment_id + item.equipment_type + new Date() + '.jpg',
             content: EquipmentImage,
             work_order_id: sono,
-            reference_id: Math.trunc(item?.equipment_id),
+            reference_id: item?.equipment_id,
             reference_type: notesTagsTypes.equipment,
             uuid_uuid: uuidNo,
             id: uuidNo,
             thumbnail: `data:'image/jpg';base64,${EquipmentImage}`,
             'thumbnail-name':
-              Math.trunc(item.equipment_id) +
-              item.equipment_type +
-              new Date() +
-              '.jpg',
+              item.equipment_id + item.equipment_type + new Date() + '.jpg',
             // thumbnail_original: `data:'image/jpg';base64,${EquipmentImage}`,
             attachment_name:
-              Math.trunc(item.equipment_id) +
-              item.equipment_type +
-              new Date() +
-              '.jpg',
+              item.equipment_id + item.equipment_type + new Date() + '.jpg',
             file_path: localfileattachmentscompressed,
             original_file_path: localfileattachmentsoriginal,
             isConnected: internetConnection,
