@@ -65,16 +65,15 @@ const executeTransaction = callback => {
 
 // Execute multiple queries in batch
 const executeBatch = (tx, queries) => {
+  console.log('Executing batch queries:>>>>>>', queries);
   return new Promise((resolve, reject) => {
     try {
       queries.forEach(({sql, args}) => {
         tx.executeSql(
           sql,
           args,
-          (tx, results) => {
-          },
-          (tx, error) => {
-          }
+          (tx, results) => {},
+          (tx, error) => {},
         );
       });
       resolve();
