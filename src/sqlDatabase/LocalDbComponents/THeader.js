@@ -55,7 +55,7 @@ const THeader = ({navigation, handleDropdownChange, selectedOption}) => {
               color={Colors.shadow}
             />
           </TouchableOpacity>
-          <Text style={styles.title(fontSize)}>Transactions</Text>
+          <Text style={styles.title(fontSize)}>Logs</Text>
         </View>
         <Dropdown
           style={styles.dropdown}

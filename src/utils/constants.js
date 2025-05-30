@@ -201,6 +201,7 @@ export const MEDIA_CENTER = 'Media Center';
 export const TABWORKFLOW = 'WorkFlows';
 export const CAMERASCREEN = 'CameraScreen';
 export const DBTRANSACTION = 'DbTransaction';
+export const DYNAMICTABLEINFO = 'DynamicTableInfo';
 export const CREATE_EQUIPMENT = 'Equipment ID';
 export const ADD_EQUIPMENT = 'Add Equipment';
 export const EDIT_EQUIPMENT = 'Edit Equipment';

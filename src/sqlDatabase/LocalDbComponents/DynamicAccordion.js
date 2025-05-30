@@ -5,6 +5,7 @@ import {
   TouchableOpacity,
   StyleSheet,
   ScrollView,
+  Alert,
 } from 'react-native';
 import {
   Collapse,
@@ -31,6 +32,7 @@ import {
 import Colors from '../../utils/Colors';
 import TechniciansTables from './TansactionLogTables/TechniciansTables';
 import WorkOrderWorkFlowTables from './TansactionLogTables/WorkOrderWorkFlowTables';
+
 import WorkOrderStepTables from './TansactionLogTables/WorkOrderStepTables';
 import WorkFlowTables from './TansactionLogTables/WorkFlowTables';
 import WorkFlowStepChoiceTables from './TansactionLogTables/WorkFlowStepChoiceTables';
@@ -41,8 +43,13 @@ import work_order_equipmentTable from './TansactionLogTables/work_order_equipmen
 import {useFontSize} from '../../components/FontSizeContext';
 import UuidTable from './TansactionLogTables/UuidTable';
 import AssignmentTable from './TansactionLogTables/AssignmentTable';
+import {Image} from 'react-native';
+import {SubNavigation} from '../../navigation/SubNavigation';
+import {DYNAMICTABLEINFO} from '../../utils/constants';
+import Navigation from '../../navigation/Navigation';
 
-const DynamicAccordion = ({allTablesData}) => {
+const DynamicAccordion = ({allTablesData, navigation}) => {
+  console.log('allTablesData>>>>>', navigation);
   const {fontSize, iconSize} = useFontSize();
   const accordionData = [
     {
@@ -58,30 +65,30 @@ const DynamicAccordion = ({allTablesData}) => {
       component: EquipmentTables,
       content: allTablesData.Equipments,
     },
-    // {
-    //   id: 4,
-    //   title: 'Customers',
-    //   component: CustomerTables,
-    //   content: allTablesData.Customers,
-    // },
-    // {
-    //   id: 5,
-    //   title: 'Attachments',
-    //   component: AttachmentTables,
-    //   content: allTablesData.Attachments,
-    // },
+    {
+      id: 4,
+      title: 'Customers',
+      component: CustomerTables,
+      content: allTablesData.Customers,
+    },
+    {
+      id: 5,
+      title: 'Attachments',
+      component: AttachmentTables,
+      content: allTablesData.Attachments,
+    },
     {
       id: 6,
       title: 'Notes',
       component: NoteTables,
       content: allTablesData.Notes,
     },
-    // {
-    //   id: 7,
-    //   title: 'Technicians',
-    //   component: TechniciansTables,
-    //   content: allTablesData.Technicians,
-    // },
+    {
+      id: 7,
+      title: 'Technicians',
+      component: TechniciansTables,
+      content: allTablesData.Technicians,
+    },
     {
       id: 8,
       title: 'Work Order Workflow',
@@ -94,30 +101,30 @@ const DynamicAccordion = ({allTablesData}) => {
       component: WorkOrderStepTables,
       content: allTablesData.work_order_step,
     },
-    // {
-    //   id: 10,
-    //   title: 'WorkFlows',
-    //   component: WorkFlowTables,
-    //   content: allTablesData.work_Flows,
-    // },
-    // {
-    //   id: 11,
-    //   title: 'WorkFlow Step Choice',
-    //   component: WorkFlowStepChoiceTables,
-    //   content: allTablesData.workflow_step_choice,
-    // },
-    // {
-    //   id: 12,
-    //   title: 'Workflow Step Tables',
-    //   component: WorkflowStepTables,
-    //   content: allTablesData.workflow_step,
-    // },
-    // {
-    //   id: 13,
-    //   title: 'Sponsor',
-    //   component: SponsorTables,
-    //   content: allTablesData.sponsor,
-    // },
+    {
+      id: 10,
+      title: 'WorkFlows',
+      component: WorkFlowTables,
+      content: allTablesData.work_Flows,
+    },
+    {
+      id: 11,
+      title: 'WorkFlow Step Choice',
+      component: WorkFlowStepChoiceTables,
+      content: allTablesData.workflow_step_choice,
+    },
+    {
+      id: 12,
+      title: 'Workflow Step Tables',
+      component: WorkflowStepTables,
+      content: allTablesData.workflow_step,
+    },
+    {
+      id: 13,
+      title: 'Sponsor',
+      component: SponsorTables,
+      content: allTablesData.sponsor,
+    },
     {
       id: 14,
       title: 'Contact',
@@ -143,51 +150,102 @@ const DynamicAccordion = ({allTablesData}) => {
       content: allTablesData.Assignment,
     },
   ];
+  const titleImageMap = {
+    'Work Order': require('../../assets/Images/wotable.png'),
+    Tags: require('../../assets/Images/wotable.png'),
+    Customer: require('../../assets/Images/AddEqptimg.png'),
+    Equipment: require('../../assets/Images/AddEqptimg.png'),
+    // Add more as needed
+  };
 
   const [expandedId, setExpandedId] = useState(null);
 
   const toggleAccordion = id =>
     setExpandedId(prevId => (prevId === id ? null : id));
 
+  // const navigation = useNavigation();
+
   return (
-    <ScrollView style={styles.container}>
-      {accordionData.map(item => (
-        <Collapse
-          key={item.id}
-          isExpanded={expandedId === item.id}
-          onToggle={() => toggleAccordion(item.id)}>
-          <CollapseHeader>
+    <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
+      {accordionData.map(item => {
+        const isExpanded = expandedId === item.id;
+        return (
+          <View
+            key={item.id}
+            style={[
+              styles.collapseHeaderView,
+              {
+                marginBottom: 10,
+                borderRadius: 8,
+                backgroundColor: '#fff',
+                elevation: 2,
+                overflow: 'hidden',
+              },
+            ]}>
             <TouchableOpacity
-              onPress={() => toggleAccordion(item.id)}
-              style={styles.collapseHeaderView}>
+              onPress={() => {
+                SubNavigation({
+                  to: DYNAMICTABLEINFO,
+                  navigation: navigation,
+                  params: {
+                    info: item,
+                  },
+                });
+              }}>
               <View
                 style={[
                   WoDetailsStyles.collapseHeaderIconTxtView,
                   styles.contactView,
+                  {
+                    padding: 10,
+                    flexDirection: 'row',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                  },
                 ]}>
-                <View style={styles.collpaseHedView}>
+                <View style={{flexDirection: 'row', alignItems: 'center'}}>
+                  <Image
+                    source={
+                      titleImageMap[item?.title] ||
+                      require('../../assets/Images/Attach.png')
+                    }
+                    style={{
+                      width: 24,
+                      height: 24,
+                      resizeMode: 'contain',
+                      marginLeft: 6,
+                    }}
+                  />
                   <Text style={styles.headerTextStyle(fontSize)}>
                     {item.title}
                   </Text>
-                  <Icon
-                    name={
-                      expandedId !== item.id
-                        ? 'chevron-down-outline'
-                        : 'chevron-up-outline'
-                    }
-                    size={increaseIconSize(IconSizes.SMALL, iconSize)}
-                    color={Colors.shadow}
-                    style={{marginLeft: 3}}
-                  />
                 </View>
+                <Icon
+                  name={
+                    isExpanded ? 'chevron-forward-outline' : 'chevron-forward'
+                  }
+                  size={increaseIconSize(IconSizes.SMALL, iconSize)}
+                  color={Colors.shadow}
+                  style={{marginLeft: 3}}
+                />
               </View>
             </TouchableOpacity>
-          </CollapseHeader>
-          <CollapseBody>
-            {React.createElement(item.component, {context: item.content})}
-          </CollapseBody>
-        </Collapse>
-      ))}
+
+            {/* Expanded Content BELOW Header */}
+            {/* {isExpanded && (
+              <View
+                style={{
+                  padding: 10,
+
+                  borderTopColor: '#ccc',
+                }}>
+                {React.createElement(item.component, {context: item.content})}
+              </View>
+            )} */}
+          </View>
+        );
+      })}
+
       <View style={{marginBottom: 20}} />
     </ScrollView>
   );
@@ -197,16 +255,31 @@ const styles = StyleSheet.create({
   collpaseHedView: {
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: 'center',
-    marginLeft: 5,
+    justifyContent: 'center',
+    borderWidth: 1.5,
+    marginTop: 5,
+    borderColor: Colors.gray4,
+    borderRadius: 5,
+
+    borderColor: '#CCCCCC',
+
+    width: '100%',
+
+    height: 40,
   },
   container: {flex: 1, padding: 5},
-  collapseHeaderView: {marginTop: 5, justifyContent: 'center'},
+  collapseHeaderView: {
+    marginTop: 5,
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: '#CCCCCC',
+  },
   headerTextStyle: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     fontSize: increaseFontSize(FontsValues.LARGEMEDIUM, fontSize),
-    textDecorationLine: 'underline',
+    // textDecorationLine: 'underline',
     color: Colors.blue7,
-    paddingLeft: paddingValues.PADDING_5,
+    paddingLeft: 10,
     marginTop: 1,
   }),
 });

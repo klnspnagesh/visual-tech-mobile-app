@@ -312,7 +312,10 @@ const DbTransaction = ({navigation}) => {
           </View>
         )
       ) : (
-        <DynamicAccordion allTablesData={allTablesData} />
+        <DynamicAccordion
+          allTablesData={allTablesData}
+          navigation={navigation}
+        />
       )}
     </View>
   );
