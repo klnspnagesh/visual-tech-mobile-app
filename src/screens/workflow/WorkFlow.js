@@ -129,6 +129,8 @@ const WorkFlow = ({
     expandedSteps,
     setExpandedSteps,
     setWorkOrderList,
+    handleScrollVerticalPostion,
+    scrollVertical
   } = useTabData();
 
   const {
@@ -208,6 +210,7 @@ const WorkFlow = ({
   const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [createEqpenable, setCreateEqpenable] = useState(false);
+  const [isLayoutReady, setIsLayoutReady] = useState(scrollVertical > 0);
   const isConnected = useIsConnected();
 
   const scrollY = useRef(new Animated.Value(0)).current;
@@ -287,6 +290,13 @@ const WorkFlow = ({
       setinternetConnection(state.isConnected);
     }
   });
+
+  useEffect(()=>{
+      console.log("scrollVertical",JSON.stringify(scrollVertical))
+       if (isLayoutReady && scrollViewRef?.current && scrollVertical > 0) {
+      scrollViewRef?.current?.scrollTo({ y: scrollVertical, animated: false });
+    }
+  },[scrollVertical > 0])
 
   const uuid = useUuid();
 
@@ -1896,7 +1906,9 @@ const WorkFlow = ({
       <ScrollView
         ref={scrollViewRef}
         showsVerticalScrollIndicator={false}
-        onScroll={handleScroll}
+        // onScroll={handleScroll}
+        onMomentumScrollEnd={(event) => handleScrollVerticalPostion(event.nativeEvent.contentOffset.y)}
+        onLayout={() => setIsLayoutReady(true)}
         onContentSizeChange={handleContentSizeChange}
         scrollEventThrottle={16}
         keyboardShouldPersistTaps="always"
