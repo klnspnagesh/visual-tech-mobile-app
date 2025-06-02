@@ -151,10 +151,24 @@ const DynamicAccordion = ({allTablesData, navigation}) => {
     },
   ];
   const titleImageMap = {
-    'Work Order': require('../../assets/Images/wotable.png'),
-    Tags: require('../../assets/Images/wotable.png'),
-    Customer: require('../../assets/Images/AddEqptimg.png'),
-    Equipment: require('../../assets/Images/AddEqptimg.png'),
+    'Work Orders': require('../../assets/Images/wotable.png'),
+    Tags: require('../../assets/Images/TagTable.png'),
+    Customers: require('../../assets/Images/CustTable.png'),
+    Equipments: require('../../assets/Images/EqptTable.png'),
+    Attachments: require('../../assets/Images/AttachTable.png'),
+    Notes: require('../../assets/Images/NotesTable.png'),
+    Technicians: require('../../assets/Images/TechsTable.png'),
+    'Work Order Workflow': require('../../assets/Images/SettingsTable.png'),
+    WorkFlows: require('../../assets/Images/SettingsTable.png'),
+    'WorkFlow Step Choice': require('../../assets/Images/WoWoFlowTable.png'),
+    'Work Order Step': require('../../assets/Images/StairCaseTable.png'),
+    'Workflow Step Tables': require('../../assets/Images/woflowTable.png'),
+    Sponsor: require('../../assets/Images/StarTable.png'),
+    UUID: require('../../assets/Images/UuidTable.png'),
+    'WorkOrder Equipment': require('../../assets/Images/WoEqptTables.png'),
+    assignment: require('../../assets/Images/AssgnmentTable.png'),
+    Contact: require('../../assets/Images/ContactTables.png'),
+
     // Add more as needed
   };
 
@@ -203,15 +217,13 @@ const DynamicAccordion = ({allTablesData, navigation}) => {
                     alignItems: 'center',
                   },
                 ]}>
+                {console.log(item?.title, 'imageeeee')}
                 <View style={{flexDirection: 'row', alignItems: 'center'}}>
                   <Image
-                    source={
-                      titleImageMap[item?.title] ||
-                      require('../../assets/Images/Attach.png')
-                    }
+                    source={titleImageMap[item?.title]}
                     style={{
-                      width: 24,
-                      height: 24,
+                      width: 30,
+                      height: 30,
                       resizeMode: 'contain',
                       marginLeft: 6,
                     }}
