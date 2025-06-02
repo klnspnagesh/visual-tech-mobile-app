@@ -88,7 +88,7 @@ import {
 import MemoryBoardModalPreview from '../memoryBoard/MemoryBoardModalPreview';
 import db from '../../sqlDatabase/SqliteMainDb';
 import TagItems from '../workorder/workorder/tags/TagItems';
-import {useUuid} from '../../services/Uuid';
+import {generateUuiduuidv4, useUuid} from '../../services/Uuid';
 import ChildrenSerisSteps from './ChildrenSerisSteps';
 import OverlayLoader from '../../utils/OverlayLoader';
 import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
@@ -129,6 +129,8 @@ const WorkFlow = ({
     expandedSteps,
     setExpandedSteps,
     setWorkOrderList,
+    handleScrollVerticalPostion,
+    scrollVertical,
   } = useTabData();
 
   const {
@@ -208,6 +210,7 @@ const WorkFlow = ({
   const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [createEqpenable, setCreateEqpenable] = useState(false);
+  const [isLayoutReady, setIsLayoutReady] = useState(scrollVertical > 0);
   const isConnected = useIsConnected();
   const scrollY = useRef(new Animated.Value(0)).current;
   const fadeAnim = useRef(new Animated.Value(0)).current;
@@ -284,6 +287,12 @@ const WorkFlow = ({
       setinternetConnection(state.isConnected);
     }
   });
+
+  useEffect(() => {
+    if (isLayoutReady && scrollViewRef?.current && scrollVertical > 0) {
+      scrollViewRef?.current?.scrollTo({y: scrollVertical, animated: false});
+    }
+  }, [scrollVertical > 0]);
 
   const uuid = useUuid();
 
@@ -844,6 +853,10 @@ const WorkFlow = ({
     }
   }, [workflowStepNoteDeleteUpdate]);
 
+  useEffect(() => {
+    getWoResponse();
+  }, [RequiredStepExistAllModalVisible, workFlowStatusModalVisible]);
+
   const triggerApiIfNeeded = useCallback(() => {
     checkMemoryBoard();
     setServiceId('');
@@ -1118,7 +1131,7 @@ const WorkFlow = ({
                             child.notes?.workorder_workflow_step_notes?.filter(
                               note =>
                                 Math.trunc(note.note_id) !==
-                                noteToDelete.note_id, // Match by `note_id`
+                                Math.trunc(noteToDelete.note_id), // Match by `note_id`
                             ) || [],
                         };
                         return {
@@ -1402,7 +1415,7 @@ const WorkFlow = ({
         } else if (type === 'all') {
           const woresult = await woresponse(sono);
 
-          const workflowPromises = woresult[0].map(async workflow =>
+          const workflowPromises = woresult[0].map(workflow =>
             getIncompleteStepsByWorkOrderAndWorkflow(
               sono,
               workflow.work_order_workflow_id,
@@ -1412,7 +1425,8 @@ const WorkFlow = ({
           );
 
           const workflowsResults = await Promise.all(workflowPromises);
-          updateWorkflows = workflowsResults.flat();
+
+          updateWorkflows = workflowsResults[0].flat();
         } else if (type === 'header') {
           if (val) {
             await getWoResponse();
@@ -1420,10 +1434,14 @@ const WorkFlow = ({
             try {
               const woresult = await woresponseNonComplited(sono, false);
               updateWorkflows = woresult[0];
-
-              updateWorkflows.forEach((workflow, index) => {
-                areAllCompeted(workflow, index);
-              });
+              if (updateWorkflows.length > 0) {
+                updateWorkflows.forEach((workflow, index) => {
+                  areAllCompeted(workflow, index);
+                });
+              } else {
+                setworkflows(updateWorkflows);
+                setWWflowsMain(updateWorkflows);
+              }
             } catch (_error) {
               console.error('Error fetching non-completed workflows:', _error);
             }
@@ -1726,7 +1744,7 @@ const WorkFlow = ({
         return workflow;
       }),
     );
-    console.log(updatedWorkflows, 'adlkfjsldkfj');
+
     // Now set updated workflows
     setworkflows(updatedWorkflows);
 
@@ -1749,40 +1767,85 @@ const WorkFlow = ({
       setIsforciblyCompletesPrevious(updatedState);
     }
   };
+  const workflowcomplete = work_order_workflowid => {
+    return new Promise((resolve, reject) => {
+      db.transaction(
+        tx => {
+          tx.executeSql(
+            `UPDATE work_order_workflow SET workflow_complete = 1 WHERE work_order_workflow_id = ?`,
+            [work_order_workflowid],
+            async (_, stepResult) => {
+              if (stepResult.rowsAffected > 0) {
+                resolve(true);
+              } else {
+                resolve(false);
+              }
+            },
+            (_, error) => {
+              console.error('SQL error during workflow update:', error);
+              reject(error);
+            },
+          );
+        },
+        error => {
+          console.error('Transaction error:', error);
+          reject(error);
+        },
+      );
+    });
+  };
 
   const forciblyCompletesAll = async (wflows, work_order_id, status) => {
+    if (!Array.isArray(wflows)) {
+      console.error('Invalid workflow input:', wflows);
+      return;
+    }
+
     let res;
     setRequiredStepExistAllModalVisible(false);
-
     for (const workflow of wflows) {
       try {
+        const uuidNo = await generateUuiduuidv4();
         if (internetConnection) {
-          // Mark all steps complete online
+          await workflowUpDateStep(
+            workflow.work_order_workflow_id,
+            0,
+            1,
+            uuidNo,
+          );
           await updateAllStepCompleteAsOne(workflow.work_order_workflow_id);
+          await workflowcomplete(workflow.work_order_workflow_id);
         } else {
-          // Mark steps complete offline
+          await workflowUpDateStep(
+            workflow.work_order_workflow_id,
+            0,
+            1,
+            uuidNo,
+          );
           await updateAllStepCompleteAsOne(workflow.work_order_workflow_id);
-          await workflowUpDateStep(workflow.work_order_workflow_id, 0, 1);
+          await workflowcomplete(workflow.work_order_workflow_id);
         }
 
-        // Fetch and process steps
         const flag = await getWorkOrderStepsBasedOnWorkflowId(
           workflow.work_order_workflow_id,
         );
+
         if (flag) {
           await forciblyCompletes(workflow.work_order_workflow_id);
         }
-      } catch (error) {}
+      } catch (error) {
+        console.error(
+          `Error in workflow ${workflow.work_order_workflow_id}:`,
+          error,
+        );
+      }
     }
 
     try {
       if (internetConnection) {
-        // Call wostatusasync in online mode
         res = await wostatusasync(work_order_id, status);
-
         await updateOfflineStatus(work_order_id, status);
       } else {
-        // Handle offline case
         await updateOfflineStatus(work_order_id, status);
         res = {
           success: true,
@@ -1791,13 +1854,14 @@ const WorkFlow = ({
         };
       }
 
-      // Process the result
       if (res?.success) {
         saveUserInLocalStorageAsync(true, 'GOBACKHOME');
         saveUserInLocalStorageAsync(status, 'PrevS');
         handleWoStatusFun(res);
       }
-    } catch (error) {}
+    } catch (error) {
+      console.error('Error finalizing status update:', error);
+    }
   };
 
   const savePushInMemoryBoard = workflowIdToUpdate => {
@@ -1913,7 +1977,11 @@ const WorkFlow = ({
       <ScrollView
         ref={scrollViewRef}
         showsVerticalScrollIndicator={false}
-        onScroll={handleScroll}
+        // onScroll={handleScroll}
+        onMomentumScrollEnd={event =>
+          handleScrollVerticalPostion(event.nativeEvent.contentOffset.y)
+        }
+        onLayout={() => setIsLayoutReady(true)}
         onContentSizeChange={handleContentSizeChange}
         scrollEventThrottle={16}
         keyboardShouldPersistTaps="always"

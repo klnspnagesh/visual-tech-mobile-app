@@ -580,7 +580,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
         // Add workflows from selOptions to the request body
         for (const data of selOptions) {
           const workflow_object = {
-            workflow_id: data?.workflow_id,
+            workflow: data?.workflow_id,
             label: data?.workflow_name,
             note: data?.note === undefined ? '' : data?.note,
             line_number: data?.line_number,
@@ -746,7 +746,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
 
           // Add the current workflow to request_body
           const workflow_object = {
-            workflow_id: data?.workflow_id,
+            workflow: data?.workflow_id,
             label: data?.workflow_name,
             note: data?.note,
             line_number: data?.line_number,

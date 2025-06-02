@@ -42,12 +42,12 @@ const AssignmentTable = ({context}) => {
     <View style={styles.container}>
       {context?.map(item => (
         <Collapse
-          key={item.interface_number}
-          isExpanded={expandedId === item.interface_number}
-          onToggle={() => toggleAccordion(item.interface_number)}>
+          key={item?.assignment_id}
+          isExpanded={expandedId === item?.assignment_id}
+          onToggle={() => toggleAccordion(item?.assignment_id)}>
           <CollapseHeader>
             <TouchableOpacity
-              onPress={() => toggleAccordion(item.interface_number)}
+              onPress={() => toggleAccordion(item?.assignment_id)}
               style={styles.collapseHeaderView}>
               <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
                 <View style={WoDetailsStyles.contactView}>
@@ -57,7 +57,7 @@ const AssignmentTable = ({context}) => {
                     </Text>
                     <Icon
                       name={
-                        expandedId !== item.interface_number
+                        expandedId !== item?.assignment_id
                           ? Strings.CHEVRONDOWNOUTLINE
                           : Strings.CHEVRONUPOUTLINE
                       }
