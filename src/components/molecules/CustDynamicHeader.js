@@ -207,7 +207,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
       setcameraLoading(false);
       EventRegister.emit('EventListener for Customer Library add', inpObj);
 
-      await PostAttachMediaAsync(inpObj);
+      const res = await PostAttachMediaAsync(inpObj);
 
       if (res.success) {
         return true;
@@ -237,7 +237,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
       file_type: imageObj.fileType,
       filename: route?.custItem + '_' + imageObj.fileName,
       content: imageObj.base64,
-      work_order_id: route?.params?.sono ? route?.params?.sono : route?.sono,
+      work_order_id: 0,
       reference_id: route?.custItem,
       reference_type: notesTagsTypes.customer,
       uuid_uuid: uuid_id,
@@ -311,7 +311,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
   ) => {
     EventRegister.emit('EventListener for Customer Library add', inpObj);
     setDetailsHeaderModalVisable(false);
-    await PostAttachMediaAsync(inpObj);
+    await PostAttachMediaAsync({...inpObj, work_order_id: 0});
   };
 
   const handleTakeaPhoto = () => {

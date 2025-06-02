@@ -83,6 +83,16 @@ const CustomerModal = ({
         !customerItem?.contact?.name?.includes('null')
       ? customerItem?.contact
       : {};
+  const telephone = 
+   Array.isArray(customerItem?.primaryContact) &&
+    customerItem.primaryContact[0]?.telephone !== null &&
+    !customerItem.primaryContact[0]?.telephone?.includes('null')
+      ? customerItem.primaryContact[0]
+      : customerItem?.contact &&
+        customerItem?.contact?.telephone !== null &&
+        !customerItem?.contact?.telephone?.includes('null')
+      ? customerItem?.contact
+      : {};
 
   return (
     <Modal
@@ -161,7 +171,7 @@ const CustomerModal = ({
                     {communicationEnable === true && (
                       <TouchableOpacity
                         onPress={() => {
-                          Linking.openURL(`tel:${customerItem.Customer.phone}`);
+                          Linking.openURL(`tel:${telephone?.telephone}`);
                         }}>
                         <View
                           style={{
