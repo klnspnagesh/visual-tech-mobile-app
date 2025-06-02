@@ -349,7 +349,8 @@ const WoStatusUpdateModal2 = ({
                       </View>
                     </TouchableOpacity>
                     <TouchableOpacity
-                      onPress={() => handleStatusChange(prvStatus, true)}>
+                      onPress={() =>{ handleStatusChange(prvStatus, true);
+                      }}>
                       <View style={styles.changestatussubview}>
                         <View style={styles.rowStyle}>
                           {loading ? (

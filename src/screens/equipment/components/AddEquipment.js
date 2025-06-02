@@ -56,17 +56,13 @@ const AddEquipment = ({route, navigation}) => {
   const getCustomerEquipmentList = React.useCallback(async () => {
     const isWorkOrder = route?.params?.pageName !== 'workorder';
 
-    const query = isWorkOrder
-      ? `SELECT * FROM equipment WHERE customer_id = ?`
-      : `SELECT * FROM equipment 
+    const query = `SELECT * FROM equipment 
           WHERE customer_id = ? 
           AND equipment_id NOT IN (
             SELECT equipment_id FROM work_order_equipment WHERE work_order_id = ?
           )`;
 
-    const params = isWorkOrder
-      ? [route?.params?.custNo]
-      : [route?.params?.custNo, route?.params?.sono];
+    const params = [route?.params?.custNo, route?.params?.sono];
 
     db.transaction(tx => {
       tx.executeSql(

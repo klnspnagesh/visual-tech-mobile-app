@@ -15,6 +15,7 @@ export const initialState = {
   memoryBoardNote: [],
   fetchFlag: false,
   fetchOdrFlag: false,
+  scrollVertical:0,
 };
 
 export const tabDataReducer = (state, action) => {
@@ -54,6 +55,8 @@ export const tabDataReducer = (state, action) => {
         ...state,expandedSteps: action.payload};
     case 'RESET_STATE':
       return initialState; // Reset state to initial state
+    case 'SET_SCROLL_POSITION':
+      return {...state,scrollVertical: action.payload};
     default:
       return state;
   }

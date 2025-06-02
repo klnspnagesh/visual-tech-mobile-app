@@ -68,7 +68,14 @@ const executeBatch = (tx, queries) => {
   return new Promise((resolve, reject) => {
     try {
       queries.forEach(({sql, args}) => {
-        tx.executeSql(sql, args);
+        tx.executeSql(
+          sql,
+          args,
+          (tx, results) => {
+          },
+          (tx, error) => {
+          }
+        );
       });
       resolve();
     } catch (error) {
