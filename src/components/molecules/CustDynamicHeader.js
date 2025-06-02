@@ -92,6 +92,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
         setRecVideo(true);
         await cameraRef.current.startRecording({
           flash: 'off',
+          videoCodec: 'h265',
           onRecordingError: _error => {
             setRecVideo(false);
           },

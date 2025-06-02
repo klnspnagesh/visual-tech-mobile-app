@@ -1,5 +1,12 @@
 import React, {useEffect} from 'react';
-import {View, TouchableOpacity, Image, StyleSheet, Text} from 'react-native';
+import {
+  View,
+  TouchableOpacity,
+  Image,
+  StyleSheet,
+  Text,
+  Alert,
+} from 'react-native';
 import {WorkFlowStyles} from './WorkFlowStyles';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -10,6 +17,7 @@ import {
   increaseIconSize,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
+import FileViewer from 'react-native-file-viewer';
 import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
 import {OriginalandCompressedModal} from '../workorder/modals/wolistimagemodal/OriginalandCompressedModal';
 import {useFontSize} from '../../components/FontSizeContext';
@@ -20,7 +28,6 @@ const WorkFlowAttachments = ({
   media,
   data,
   route,
-  showPdfFun,
   deleteAttachment,
   showwoListModal,
   showWoListFun,
@@ -62,14 +69,47 @@ const WorkFlowAttachments = ({
     return chunkedArr;
   }
 
+  const showPdfFun = async dataObj => {
+    console.log(dataObj, 'dataObj>>>>>>>>>');
+    if (dataObj?.file_type.includes('application/pdf')) {
+      FileViewer.open(dataObj?.original_file_path)
+        .then(() => {})
+        .catch(error => {});
+    }
+  };
+
+  // const NavigateToImage = (it, index) => {
+  //   console.log(it, 'newindex>>>>>>>>>');
+  //   if (it?.file_type?.startsWith('application/')) {
+  //     showPdfFun(it);
+  //   }
+  //   if (showwoListModal != null) {
+  //     showWoListFun(true);
+  //   } else {
+  //     setImageModalVisible(true);
+  //   }
+  //   setImageindex(index);
+  //   SetWoImage(it);
+  // };
+
   const NavigateToImage = (it, index) => {
+    console.log(it, 'newindex >>>>>>>>>');
+
+    // Show PDF if the file type is an application (like a PDF)
+    if (it?.file_type?.startsWith('application/')) {
+      showPdfFun(it);
+      return; // Exit early if it's a PDF
+    }
+
+    // Set image and show appropriate modal
+    SetWoImage(it);
+    setImageindex(index);
+
     if (showwoListModal != null) {
       showWoListFun(true);
     } else {
       setImageModalVisible(true);
     }
-    setImageindex(index);
-    SetWoImage(it);
   };
 
   const closeModal = () => {
@@ -138,7 +178,6 @@ const WorkFlowAttachments = ({
   const visibleMediaCount = isTablet ? 15 : 7;
   return (
     <View style={{flex: 1}}>
-      {/* Main View for First Set of Images */}
       <View style={styles.mainView}>
         {media?.slice(0, visibleMediaCount).map((it, index) => (
           <TouchableOpacity
@@ -152,7 +191,6 @@ const WorkFlowAttachments = ({
           </TouchableOpacity>
         ))}
 
-        {/* Show Ellipsis If More Images Exist */}
         {media?.length > visibleMediaCount && !imageViewExpanded && (
           <TouchableOpacity onPress={() => setimageViewExpanded(true)}>
             <Image
@@ -184,12 +222,11 @@ const WorkFlowAttachments = ({
                     }}>
                     <Image
                       source={getImageSource(it?.thumbnail)}
-                      style={WorkFlowStyles.stepattachment(iconSize)}
+                      style={styles.imgStyle(iconSize)}
                     />
                   </TouchableOpacity>
                 ))}
 
-                {/* Show Ellipsis After Each Row Except Last */}
                 {rowIndex < arr.length - 1 && (
                   <TouchableOpacity onPress={() => setimageViewExpanded(true)}>
                     <Image
@@ -202,7 +239,6 @@ const WorkFlowAttachments = ({
             ),
           )}
 
-          {/* Show Arrow Icon After Last Row to Collapse */}
           <TouchableOpacity onPress={() => setimageViewExpanded(false)}>
             <Icon
               name={IconNames.CHEVRONUPOUTLINE}
@@ -243,6 +279,7 @@ const WorkFlowAttachments = ({
         SetActiveObject={SetWoImage}
         handleImageIndex={handleImageIndex}
       />
+      <View style={{marginBottom: 8}} />
     </View>
   );
 };
@@ -264,16 +301,16 @@ const styles = StyleSheet.create({
     width: increaseIconSize(IconSizes.SIZE50, iconSize),
   }),
   imgStyle: iconSize => ({
-    height: increaseIconSize(IconSizes.SIZE40, iconSize),
-    width: increaseIconSize(IconSizes.SIZE40, iconSize),
+    height: increaseIconSize(IconSizes.SIZE45, iconSize),
+    width: increaseIconSize(IconSizes.SIZE45, iconSize),
     marginTop: 3,
     marginLeft: 3,
     // borderRadius: 5,
   }),
   pdfImage: iconSize => ({
     marginLeft: 3,
-    height: increaseIconSize(IconSizes.SIZE40, iconSize),
-    width: increaseIconSize(IconSizes.SIZE40, iconSize),
+    height: increaseIconSize(IconSizes.SIZE45, iconSize),
+    width: increaseIconSize(IconSizes.SIZE45, iconSize),
   }),
   audio: iconSize => ({
     height: increaseIconSize(IconSizes.SIZE38, iconSize),
