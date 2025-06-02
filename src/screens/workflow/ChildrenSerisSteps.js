@@ -6063,6 +6063,15 @@ const ChildrenSerisSteps = ({
           // removeLocalDateAndTimeKey('selectedStartTime');
           setStartTimeModalIsVisible(false);
         }}
+        onReset={() => {
+          setLocalDateAndTime({
+            ...localDateAndTime,
+            selectedStartDate: '',
+          });
+          item.content_note = '';
+          addinputFunction(item, '', '');
+          setStartDateModalIsVisible(false);
+        }} // Your reset function
       />
       <DateTimePickerModal
         isVisible={endTimeModalIsVisible}
@@ -6082,6 +6091,15 @@ const ChildrenSerisSteps = ({
           // removeLocalDateAndTimeKey('selectedEndTime');
           setEndTimeModalIsVisible(false);
         }}
+        onReset={() => {
+          setLocalDateAndTime({
+            ...localDateAndTime,
+            selectedEndDate: '',
+          });
+          item.content_note = '';
+          addinputFunction(item, '', '');
+          setEndDateModalIsVisible(false);
+        }} // Your reset function
       />
       <DateTimePickerModal
         isVisible={startDateModalIsVisible}

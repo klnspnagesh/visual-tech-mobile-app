@@ -75,6 +75,7 @@ import {
 } from '../../services/LocalDeviceStorage';
 import db from '../../sqlDatabase/SqliteMainDb';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
 
 // let previousDate = new Date();
 // let previousWarrentyDate = new Date();
@@ -1773,7 +1774,11 @@ Return the extracted data as a JSON object with this exact structure:
           onConfirm={handleDateConfirm}
           date={new Date(previousDate)}
           onCancel={() => handleDatePickerModal()}
-          onReset={() => handleDateConfirm(new Date())}
+          onReset={() => {
+            setInstallDate('');
+            setPreviousDate(new Date());
+            handleDatePickerModal();
+          }} // Your reset function
         />
 
         <DateTimePickerModal
@@ -1783,7 +1788,11 @@ Return the extracted data as a JSON object with this exact structure:
           date={new Date(previousWarrentyDate)}
           minimumDate={new Date()}
           onCancel={() => handleDatePickerModalWarranty()}
-          onReset={() => handleDateConfirmWarranty(new Date())}
+          onReset={() => {
+            setWarrantyDate('');
+            setPreviousWarrentyDate(new Date());
+            handleDatePickerModalWarranty();
+          }}
         />
         <DateTimePickerModal
           isVisible={addfieldsDatePickerStatus}
@@ -1791,8 +1800,32 @@ Return the extracted data as a JSON object with this exact structure:
           minimumDate={new Date()}
           onConfirm={handleAddDateConfirm}
           onCancel={() => handleAddFieldDateModal()}
-          onReset={() => handleAddDateConfirm(new Date())}
           date={getSelectedFieldDate()}
+          onReset={() => {
+            setAdditionalFields(prevValues => {
+              const updatedFields = prevValues.map(field => {
+                if (field.field_id === selectedAddFieldDate?.item?.field_id) {
+                  return {
+                    ...field,
+                    value: '',
+                  };
+                }
+                return field;
+              });
+              handleAddFieldDateModal();
+              return updatedFields;
+            });
+          }} // Your reset function
+        />
+        <WoListImageModal
+          ImageModal={() => setImageModalVisible(false)}
+          handleImage={ImageModalVisible}
+          activeObject={WoImage}
+          workOrderAttachments={galleryAttachments}
+          SetActiveObject={SetWoImage}
+          Index={imageindex}
+          handleImageIndex={handleImageIndex}
+          // HandleAttachmentDeleteModal={HandleAttachmentDeleteModal}
         />
       </ScrollView>
     </View>

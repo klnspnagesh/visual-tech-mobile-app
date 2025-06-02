@@ -1238,8 +1238,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
         reason: data['reason'],
         description: data['description'],
       }));
-    } catch (e) {
-    }
+    } catch (e) {}
   };
 
   const woValidationFun = () => {
@@ -2517,8 +2516,18 @@ const CreateWorkOrderUi = ({route, navigation}) => {
         minimumDate={new Date()}
         onConfirm={handleAddDateConfirm}
         onCancel={() => handleAddFieldDateModal()}
-        onReset={() => handleAddDateConfirm(new Date())}
+        // onReset={() => handleAddDateConfirm(new Date())}
         date={getSelectedFieldDate()}
+        onReset={() => {
+          const formattedDate = '';
+          const updatedFields = getAddFields?.map((field, i) => {
+            return i === selectedAddFieldDate?.index
+              ? {...field, value: formattedDate}
+              : field;
+          });
+          handleAddFieldDateModal();
+          setgetAddFields(updatedFields);
+        }}
       />
 
       <CreateContactModal

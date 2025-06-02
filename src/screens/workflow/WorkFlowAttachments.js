@@ -7,7 +7,6 @@ import {
   Text,
   Alert,
 } from 'react-native';
-import {WorkFlowStyles} from './WorkFlowStyles';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {
@@ -54,8 +53,8 @@ const WorkFlowAttachments = ({
   }, [activeAttachment]);
 
   function chunkArray(arr) {
-    const isTablet = DeviceInfo.isTablet(); // Detect tablet vs mobile
-    const size = isTablet ? 15 : 7; // Set chunk size based on device type
+    const isTablet = DeviceInfo.isTablet();
+    const size = isTablet ? 15 : 7;
 
     const chunkedArr = [];
     let index = 0;
@@ -93,15 +92,10 @@ const WorkFlowAttachments = ({
   // };
 
   const NavigateToImage = (it, index) => {
-    console.log(it, 'newindex >>>>>>>>>');
-
-    // Show PDF if the file type is an application (like a PDF)
     if (it?.file_type?.startsWith('application/')) {
       showPdfFun(it);
-      return; // Exit early if it's a PDF
+      return;
     }
-
-    // Set image and show appropriate modal
     SetWoImage(it);
     setImageindex(index);
 
@@ -201,7 +195,6 @@ const WorkFlowAttachments = ({
         )}
       </View>
 
-      {/* Expanded Image View */}
       {imageViewExpanded && media?.length > visibleMediaCount && (
         <View style={Workorderstyles.expandimagetagView}>
           {chunkArray(media?.slice(visibleMediaCount), visibleMediaCount).map(
