@@ -1,27 +1,21 @@
-import React, {useEffect} from 'react';
-import {
-  View,
-  TouchableOpacity,
-  Image,
-  StyleSheet,
-  Text,
-  Alert,
-} from 'react-native';
+import React, {useEffect, useState} from 'react';
+import {View, TouchableOpacity, Image, StyleSheet} from 'react-native';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {
-  FlexProps,
   IconNames,
   IconSizes,
   increaseIconSize,
+  FlexProps,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import FileViewer from 'react-native-file-viewer';
 import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
 import {OriginalandCompressedModal} from '../workorder/modals/wolistimagemodal/OriginalandCompressedModal';
-import {useFontSize} from '../../components/FontSizeContext';
 import AttachmentDeleteModal from '../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
 import DeviceInfo from 'react-native-device-info';
+import {useFontSize} from '../../components/FontSizeContext';
+import {useWindowDimensions} from 'react-native';
 
 const WorkFlowAttachments = ({
   media,
@@ -33,63 +27,67 @@ const WorkFlowAttachments = ({
   activeAttachment,
 }) => {
   const {fontSize, iconSize} = useFontSize();
+  const {width: screenWidth} = useWindowDimensions();
   const CustNo = route.params.custNo;
-  const [imagedata, setimagedata] = React.useState(media);
-  const [imageViewExpanded, setimageViewExpanded] = React.useState(false);
-  const [ImageModalVisible, setImageModalVisible] = React.useState(false);
-  const [imageindex, setImageindex] = React.useState(0);
-  const [WoImage, SetWoImage] = React.useState('');
-  const [deleteModal, setDeleteModal] = React.useState(false);
-  const [attachmentItem, setAttachmentItem] = React.useState({});
+
+  const [imageViewExpanded, setImageViewExpanded] = useState(false);
+  const [ImageModalVisible, setImageModalVisible] = useState(false);
+  const [imageindex, setImageindex] = useState(0);
+  const [WoImage, SetWoImage] = useState('');
+  const [deleteModal, setDeleteModal] = useState(false);
+  const [attachmentItem, setAttachmentItem] = useState({});
   const [
     OriginalAndCompressedModalVisible,
     setOriginalAndCompressedModalVisible,
-  ] = React.useState(false);
+  ] = useState(false);
 
   const isWfModalOpen = showwoListModal || ImageModalVisible;
 
   useEffect(() => {
-    handleImageIndex(activeAttachment);
+    if (activeAttachment !== undefined) {
+      handleImageIndex(activeAttachment);
+    }
   }, [activeAttachment]);
 
-  function chunkArray(arr) {
-    const isTablet = DeviceInfo.isTablet();
-    const size = isTablet ? 15 : 7;
+  const itemWidth = increaseIconSize(IconSizes.SIZE45, iconSize) + 6; // image width + margin
+  const imagesPerRow = Math.floor(screenWidth / itemWidth);
 
-    const chunkedArr = [];
-    let index = 0;
+  // Define how many rows you want to show in collapsed mode
+  const rowsCollapsed = 1;
 
-    while (index < arr.length) {
-      const chunk = arr.slice(index, index + size);
-      chunkedArr.push(chunk);
-      index += size;
-    }
+  // Calculate how many images to show before showing ellipsis
+  const visibleCount = imagesPerRow * rowsCollapsed;
 
-    return chunkedArr;
+  const totalAttachments = media?.length || 0;
+  const hasRemaining = totalAttachments > visibleCount;
+
+  let firstRowCount;
+  let firstRow;
+  let remainingAttachments;
+
+  if (!imageViewExpanded) {
+    // Collapsed: reserve space for '...' if needed
+    firstRowCount = hasRemaining ? visibleCount - 1 : visibleCount;
+    firstRow = media?.slice(0, firstRowCount);
+    remainingAttachments = media?.slice(firstRowCount);
+  } else {
+    // Expanded: show all attachments, no reserved space for ellipsis
+    firstRowCount = imagesPerRow;
+    firstRow = media?.slice(0, firstRowCount);
+    remainingAttachments = media?.slice(firstRowCount);
   }
 
+  const numRows = Math.ceil(remainingAttachments?.length / imagesPerRow);
+
   const showPdfFun = async dataObj => {
-    console.log(dataObj, 'dataObj>>>>>>>>>');
     if (dataObj?.file_type.includes('application/pdf')) {
-      FileViewer.open(dataObj?.original_file_path)
-        .then(() => {})
-        .catch(error => {});
+      try {
+        await FileViewer.open(dataObj?.original_file_path);
+      } catch (error) {
+        // Handle error
+      }
     }
   };
-
-  // const NavigateToImage = (it, index) => {
-  //   console.log(it, 'newindex>>>>>>>>>');
-  //   if (it?.file_type?.startsWith('application/')) {
-  //     showPdfFun(it);
-  //   }
-  //   if (showwoListModal != null) {
-  //     showWoListFun(true);
-  //   } else {
-  //     setImageModalVisible(true);
-  //   }
-  //   setImageindex(index);
-  //   SetWoImage(it);
-  // };
 
   const NavigateToImage = (it, index) => {
     if (it?.file_type?.startsWith('application/')) {
@@ -121,31 +119,26 @@ const WorkFlowAttachments = ({
     } else {
       setImageindex(activeIndex);
       SetWoImage(media[activeIndex]);
-      // setimagedata(media);
     }
   };
-
-  // React.useEffect(() => {
-  //   if (data && Object.keys(data).length > 0) {
-  //     setimagedata(prevImageData => [...prevImageData, data]);
-  //   }
-  // }, [data, media]);
 
   const HandleAttachmentDeleteModal = item => {
     setDeleteModal(true);
     setAttachmentItem(item);
   };
+
   const AttachmentCloseModal = () => {
     setDeleteModal(false);
   };
+
   const TotalAttachmentsFilter = attachId => {
     try {
-      let attachments = imagedata?.filter(item =>
+      let attachments = media?.filter(item =>
         item?.attachment_id
           ? item?.attachment_id.toString() !== attachId.toString()
           : item?.id?.toString() !== attachId.toString(),
       );
-      setimagedata(attachments);
+      // Update your media here if needed
     } catch (error) {}
   };
 
@@ -168,14 +161,13 @@ const WorkFlowAttachments = ({
       : {uri: thumbnail};
   };
 
-  const isTablet = DeviceInfo.isTablet();
-  const visibleMediaCount = isTablet ? 15 : 7;
   return (
     <View style={{flex: 1}}>
+      {/* First Row */}
       <View style={styles.mainView}>
-        {media?.slice(0, visibleMediaCount).map((it, index) => (
+        {firstRow?.map((it, index) => (
           <TouchableOpacity
-            key={it.ID}
+            key={it.ID || it.id || index}
             onPress={() => NavigateToImage(it, index)}
             onLongPress={() => HandleAttachmentDeleteModal(it)}>
             <Image
@@ -185,8 +177,9 @@ const WorkFlowAttachments = ({
           </TouchableOpacity>
         ))}
 
-        {media?.length > visibleMediaCount && !imageViewExpanded && (
-          <TouchableOpacity onPress={() => setimageViewExpanded(true)}>
+        {/* Ellipsis if collapsed and remaining images */}
+        {!imageViewExpanded && hasRemaining && (
+          <TouchableOpacity onPress={() => setImageViewExpanded(true)}>
             <Image
               source={require('../../assets/Images/elipsehorizontal.png')}
               style={Workorderstyles.imgthreedots(iconSize)}
@@ -195,54 +188,57 @@ const WorkFlowAttachments = ({
         )}
       </View>
 
-      {imageViewExpanded && media?.length > visibleMediaCount && (
-        <View style={Workorderstyles.expandimagetagView}>
-          {chunkArray(media?.slice(visibleMediaCount), visibleMediaCount).map(
-            (chunk, rowIndex, arr) => (
-              <View key={rowIndex} style={Workorderstyles.secondimgExpanded}>
-                {chunk.map((it, index) => (
+      {imageViewExpanded &&
+        Array.from({length: numRows}).map((_, rowIndex) => {
+          const start = rowIndex * imagesPerRow;
+          const end = start + imagesPerRow;
+          const rowItems = remainingAttachments?.slice(start, end) || [];
+
+          // Check if this is the last row
+          const isLastRow = rowIndex === numRows - 1;
+
+          return (
+            <View
+              key={rowIndex}
+              style={[
+                Workorderstyles.secondimgExpanded,
+                {
+                  flexDirection: 'row',
+                  flexWrap: 'nowrap',
+                  alignItems: 'center',
+                },
+              ]}>
+              {rowItems.map((it, index) => {
+                const adjustedIndex = firstRowCount + start + index;
+                return (
                   <TouchableOpacity
-                    key={it.ID}
-                    onPress={() => {
-                      const adjustedIndex =
-                        rowIndex * visibleMediaCount +
-                        index +
-                        visibleMediaCount;
-                      NavigateToImage(it, adjustedIndex);
-                    }}
-                    onLongPress={() => {
-                      HandleAttachmentDeleteModal(it);
-                    }}>
+                    key={it.ID || it.id || index}
+                    onPress={() => NavigateToImage(it, adjustedIndex)}
+                    onLongPress={() => HandleAttachmentDeleteModal(it)}>
                     <Image
                       source={getImageSource(it?.thumbnail)}
                       style={styles.imgStyle(iconSize)}
                     />
                   </TouchableOpacity>
-                ))}
+                );
+              })}
 
-                {rowIndex < arr.length - 1 && (
-                  <TouchableOpacity onPress={() => setimageViewExpanded(true)}>
-                    <Image
-                      source={require('../../assets/Images/elipsehorizontal.png')}
-                      style={Workorderstyles.imgthreedots(iconSize)}
-                    />
-                  </TouchableOpacity>
-                )}
-              </View>
-            ),
-          )}
+              {/* Render collapse icon right after last image on last row */}
+              {isLastRow && (
+                <TouchableOpacity onPress={() => setImageViewExpanded(false)}>
+                  <Icon
+                    name={IconNames.CHEVRONUPOUTLINE}
+                    size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
+                    color={Colors.black2}
+                    style={[Workorderstyles.imgLstIcon, {marginLeft: 6}]}
+                  />
+                </TouchableOpacity>
+              )}
+            </View>
+          );
+        })}
 
-          <TouchableOpacity onPress={() => setimageViewExpanded(false)}>
-            <Icon
-              name={IconNames.CHEVRONUPOUTLINE}
-              size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
-              color={Colors.black2}
-              style={Workorderstyles.imgLstIcon}
-            />
-          </TouchableOpacity>
-        </View>
-      )}
-
+      {/* Modals */}
       <WoListImageModal
         ImageModal={closeModal}
         handleImage={isWfModalOpen}
@@ -272,41 +268,24 @@ const WorkFlowAttachments = ({
         SetActiveObject={SetWoImage}
         handleImageIndex={handleImageIndex}
       />
+
       <View style={{marginBottom: 8}} />
     </View>
   );
 };
 
-const areEqual = (prevProps, nextProps) => {
-  return (
-    JSON.stringify(prevProps.media) === JSON.stringify(nextProps.media) &&
-    prevProps.route === nextProps.route &&
-    prevProps.showwoListModal === nextProps.showwoListModal
-  );
-};
-
-export default React.memo(WorkFlowAttachments, areEqual);
 const styles = StyleSheet.create({
-  mainView: {flexDirection: FlexProps.DIRECTIONROW, padding: 3},
-  pdfwordIcon: iconSize => ({
-    marginLeft: 3,
-    height: increaseIconSize(IconSizes.SIZE50, iconSize),
-    width: increaseIconSize(IconSizes.SIZE50, iconSize),
-  }),
+  mainView: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    // padding: 3,
+    // flexWrap: 'nowrap',
+  },
   imgStyle: iconSize => ({
-    height: increaseIconSize(IconSizes.SIZE45, iconSize),
-    width: increaseIconSize(IconSizes.SIZE45, iconSize),
+    height: increaseIconSize(IconSizes.SIZE43, iconSize),
+    width: increaseIconSize(IconSizes.SIZE43, iconSize),
     marginTop: 3,
     marginLeft: 3,
-    // borderRadius: 5,
-  }),
-  pdfImage: iconSize => ({
-    marginLeft: 3,
-    height: increaseIconSize(IconSizes.SIZE45, iconSize),
-    width: increaseIconSize(IconSizes.SIZE45, iconSize),
-  }),
-  audio: iconSize => ({
-    height: increaseIconSize(IconSizes.SIZE38, iconSize),
-    width: increaseIconSize(IconSizes.SIZE38, iconSize),
   }),
 });
+
+export default React.memo(WorkFlowAttachments);

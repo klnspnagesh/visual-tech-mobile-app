@@ -1,5 +1,13 @@
 import React from 'react';
-import {View, TouchableOpacity, Image, StyleSheet, Text} from 'react-native';
+import {
+  View,
+  TouchableOpacity,
+  Image,
+  StyleSheet,
+  Text,
+  Dimensions,
+  useWindowDimensions,
+} from 'react-native';
 import {FlexProps, IconSizes, increaseIconSize} from '../../../utils/Values';
 import Workorderstyles from './WorkorderStyles';
 import {PICK_MEDIA} from '../../../utils/constants';
@@ -11,7 +19,6 @@ import {
   getWoThumbnails,
   originalWoDownLoadAttachments,
 } from '../../../services/AuthService';
-
 import Strings from '../../../utils/Strings';
 import Colors from '../../../utils/Colors';
 import {WoListImageModal} from '../modals/wolistimagemodal/WoListImageModal';
@@ -23,6 +30,7 @@ import DeviceInfo from 'react-native-device-info';
 
 const WoListAttachments = ({data, attachmentList, HandleAttachCount}) => {
   const {iconSize} = useFontSize();
+  const isConnected = useIsConnected();
 
   const [wolistImages, setwolistImages] = React.useState([]);
   const [ImageModalVisible, setImageModalVisible] = React.useState(false);
@@ -32,29 +40,17 @@ const WoListAttachments = ({data, attachmentList, HandleAttachCount}) => {
   const [woAttachments, setWOAttachments] = React.useState([]);
   const [deleteModal, setDeleteModal] = React.useState(false);
   const [attachmentItem, setAttachmentItem] = React.useState({});
-  const isConnected = useIsConnected();
 
   const getAttachemetnsList = React.useCallback(async () => {
     const network = await InternetConnectionCheck();
-
     if (attachmentList) {
-      const res = {
-        success: true,
-        data: attachmentList,
-        reason: '',
-      };
-      setwolistImages(res);
+      setwolistImages({success: true, data: attachmentList, reason: ''});
     } else if (!isConnected) {
-      const res = {
-        success: true,
-        data: attachmentList,
-        reason: '',
-      };
-      setwolistImages(res);
+      setwolistImages({success: true, data: attachmentList, reason: ''});
     } else {
       fetchImagesapi(data.id);
     }
-  }, [attachmentList, data.id, fetchImagesapi, isConnected]);
+  }, [attachmentList, data.id, isConnected]);
 
   React.useEffect(() => {
     getAttachemetnsList();
@@ -63,30 +59,23 @@ const WoListAttachments = ({data, attachmentList, HandleAttachCount}) => {
   const fetchImagesapi = async woId => {
     try {
       const Woattachments = await getWoThumbnails(woId);
-
       setwolistImages(Woattachments);
-
-      (async () => {
-        try {
-          const originalImagesOfWo = await getWoOriginalImages(woId);
-
-          const updatedAttachments = Woattachments.data.map(attachment => {
-            const originalImage = originalImagesOfWo.data.find(
-              img => img.attachment_id === attachment.attachment_id,
-            );
-
-            return originalImage
-              ? {
-                  ...attachment,
-                  content: originalImage.content,
-                  work_order_id: Number(woId),
-                }
-              : attachment;
-          });
-
-          originalWoDownLoadAttachments(updatedAttachments, woId);
-        } catch (bgError) {}
-      })();
+      try {
+        const originalImagesOfWo = await getWoOriginalImages(woId);
+        const updatedAttachments = Woattachments.data.map(attachment => {
+          const originalImage = originalImagesOfWo.data.find(
+            img => img.attachment_id === attachment.attachment_id,
+          );
+          return originalImage
+            ? {
+                ...attachment,
+                content: originalImage.content,
+                work_order_id: Number(woId),
+              }
+            : attachment;
+        });
+        originalWoDownLoadAttachments(updatedAttachments, woId);
+      } catch (bgError) {}
     } catch (error) {}
   };
 
@@ -121,91 +110,81 @@ const WoListAttachments = ({data, attachmentList, HandleAttachCount}) => {
             setWOAttachments(attachments);
             resolve(attachments);
           },
-          error => {
-            reject(error);
-          },
+          error => reject(error),
         );
       });
     });
   };
+
   const showPdfFun = async (AttachObj, index) => {
     const attacahList = await getAttachementsFromLocalDB(
-      AttachObj?.work_order_id
-        ? AttachObj?.work_order_id
-        : AttachObj?.workorder_id,
+      AttachObj?.work_order_id || AttachObj?.workorder_id,
     );
     if (AttachObj?.file_type.includes(PICK_MEDIA.IMAGE)) {
       setImageModalVisible(true);
       setImageindex(index);
-
       SetWoImage(attacahList[index]);
     } else {
-      FileViewer.open(AttachObj.original_file_path)
-        .then(() => {})
-        .catch(error => {});
+      FileViewer.open(AttachObj.original_file_path).catch(error => {});
     }
   };
 
   const handleImageIndex = activeIndex => {
     setImageindex(activeIndex);
-    if (woAttachments.length > 0) {
-      SetWoImage(woAttachments[activeIndex]);
-    } else {
-      SetWoImage(wolistImages[activeIndex]);
-    }
+    SetWoImage(
+      woAttachments.length > 0
+        ? woAttachments[activeIndex]
+        : wolistImages[activeIndex],
+    );
   };
-
-  const isTablet = DeviceInfo.isTablet();
-  const imagesPerRow = isTablet ? 15 : 7;
-
-  const firstRow = wolistImages?.data?.slice(0, imagesPerRow);
-  const remainingAttachments = wolistImages?.data?.slice(imagesPerRow);
-  const numRows = Math.ceil(remainingAttachments?.length / imagesPerRow);
-
-  // const firstRow = wolistImages?.data?.slice(0, 6);
-  // const remainingAttachments = wolistImages?.data?.slice(6);
-  // const numRows = Math.ceil(remainingAttachments?.length / 6);
 
   const HandleAttachmentDeleteModal = item => {
     setDeleteModal(true);
     setAttachmentItem(item);
   };
+
   const AttachmentCloseModal = () => {
     setDeleteModal(false);
   };
+
   const TotalAttachmentsFilter = attachId => {
     try {
-      const currentIndex = woAttachments.findIndex(
+      const filteredAttachments = wolistImages.data.filter(
         item =>
-          item?.attachment_id?.toString() === attachId.toString() ||
-          item?.id?.toString() === attachId.toString(),
+          item?.attachment_id?.toString() !== attachId?.toString() &&
+          item?.id?.toString() !== attachId?.toString(),
       );
-
-      const isLastAttachment = currentIndex === woAttachments.length - 1;
-      const nextIndex = isLastAttachment ? 0 : currentIndex;
-
-      if (isLastAttachment) {
-        handleImageIndex(nextIndex);
-      }
-
-      const filteredAttachments = woAttachments
-        ? wolistImages.data.filter(
-            item =>
-              item?.attachment_id?.toString() !== attachId?.toString() &&
-              item?.id?.toString() !== attachId?.toString(),
-          )
-        : [];
       setWOAttachments(filteredAttachments);
-      const attach_count = filteredAttachments?.length;
-      if (!attach_count) {
-        setImageModalVisible(false);
-      }
-      HandleAttachCount(attach_count);
+      HandleAttachCount(filteredAttachments?.length);
+      if (!filteredAttachments.length) setImageModalVisible(false);
       setwolistImages({...wolistImages, data: filteredAttachments});
     } catch (error) {}
   };
 
-  let type = DeviceInfo.getDeviceType();
+  const {width: screenWidth} = useWindowDimensions();
+  const itemWidth = increaseIconSize(IconSizes.SIZE45, iconSize) + 6;
+  const imagesPerRow = Math.floor(screenWidth / itemWidth);
+
+  const totalAttachments = wolistImages?.data?.length || 0;
+  const hasRemaining = totalAttachments > imagesPerRow;
+
+  let firstRowCount;
+  let firstRow;
+  let remainingAttachments;
+
+  if (!showAll) {
+    // Collapsed: reserve space for '...' if needed
+    firstRowCount = hasRemaining ? imagesPerRow - 1 : imagesPerRow;
+    firstRow = wolistImages?.data?.slice(0, firstRowCount);
+    remainingAttachments = wolistImages?.data?.slice(firstRowCount);
+  } else {
+    // Expanded: show all attachments in rows, no ellipsis, no reserved space
+    firstRowCount = imagesPerRow;
+    firstRow = wolistImages?.data?.slice(0, firstRowCount);
+    remainingAttachments = wolistImages?.data?.slice(firstRowCount);
+  }
+
+  const numRows = Math.ceil(remainingAttachments?.length / imagesPerRow);
 
   const fileTypeMapping = {
     [PICK_MEDIA.IMAGE]: styles.pdfwordIcon,
@@ -244,37 +223,11 @@ const WoListAttachments = ({data, attachmentList, HandleAttachCount}) => {
       </TouchableOpacity>
     );
   };
+
   return (
     <View>
       <View style={styles.row}>
-        {firstRow?.map((it, index) => {
-          const fileType = Object.keys(fileTypeMapping).find(ft =>
-            it?.file_type?.includes(ft),
-          );
-          if (!fileType) return null;
-
-          return (
-            <TouchableOpacity
-              key={it?.id || index}
-              onPress={() => showPdfFun(it, index)}
-              onLongPress={() => HandleAttachmentDeleteModal(it)}>
-              <Image
-                source={
-                  fileType === PICK_MEDIA.IMAGE
-                    ? {
-                        uri: it?.thumbnail_content
-                          ? `data:${it?.file_type};base64,${it?.thumbnail_content}`
-                          : `file://${it?.file_path}`,
-                      }
-                    : fileTypeMapping[fileType]
-                }
-                style={styles.excelandText(iconSize)}
-                resizeMode="stretch"
-              />
-            </TouchableOpacity>
-          );
-        })}
-
+        {firstRow?.map((it, index) => renderAttachment(it, index, 0))}
         {remainingAttachments?.length > 0 && !showAll && (
           <TouchableOpacity
             onPress={() => setShowAll(true)}
@@ -285,38 +238,36 @@ const WoListAttachments = ({data, attachmentList, HandleAttachCount}) => {
         )}
       </View>
 
-      {showAll && (
-        <>
-          {Array.from({length: numRows}).map((_, rowIndex) => {
-            const rowItems = remainingAttachments?.slice(
-              rowIndex * 7,
-              rowIndex * 7 + 7,
-            );
-            const isLastRow = rowIndex === numRows - 1;
-            const globalIndex = firstRow.length + rowIndex * 7;
+      {showAll &&
+        Array.from({length: numRows}).map((_, rowIndex) => {
+          const rowItems = remainingAttachments.slice(
+            rowIndex * imagesPerRow,
+            rowIndex * imagesPerRow + imagesPerRow,
+          );
+          const isLastRow = rowIndex === numRows - 1;
+          const globalIndex = firstRow.length + rowIndex * imagesPerRow;
 
-            return (
-              <View key={rowIndex} style={styles.row}>
-                {rowItems.map((it, index) =>
-                  renderAttachment(it, index, globalIndex),
-                )}
-                {isLastRow && (
-                  <TouchableOpacity
-                    onPress={() => setShowAll(false)}
-                    style={Workorderstyles.newView}>
-                    <Icon
-                      name={Strings.UPARROW}
-                      size={20}
-                      color={Colors.black2}
-                      style={Workorderstyles.imgLstIcon}
-                    />
-                  </TouchableOpacity>
-                )}
-              </View>
-            );
-          })}
-        </>
-      )}
+          return (
+            <View key={rowIndex} style={styles.row}>
+              {rowItems.map((it, index) =>
+                renderAttachment(it, index, globalIndex),
+              )}
+              {isLastRow && (
+                <TouchableOpacity
+                  onPress={() => setShowAll(false)}
+                  style={Workorderstyles.newView}>
+                  <Icon
+                    name={Strings.UPARROW}
+                    size={20}
+                    color={Colors.black2}
+                    style={Workorderstyles.imgLstIcon}
+                  />
+                </TouchableOpacity>
+              )}
+            </View>
+          );
+        })}
+
       <WoListImageModal
         ImageModal={() => setImageModalVisible(false)}
         handleImage={ImageModalVisible}
@@ -339,71 +290,33 @@ const WoListAttachments = ({data, attachmentList, HandleAttachCount}) => {
 };
 
 export default WoListAttachments;
+
 const styles = StyleSheet.create({
-  mainView: {flexDirection: FlexProps.DIRECTIONROW},
-  pdfwordIcon: iconSize => ({
-    marginLeft: 3,
-    height: increaseIconSize(IconSizes.SIZE48, iconSize),
-    width: increaseIconSize(IconSizes.SIZE48, iconSize),
-  }),
-  excelandText: iconSize => ({
-    height: increaseIconSize(IconSizes.SIZE45, iconSize),
-    width: increaseIconSize(IconSizes.SIZE45, iconSize),
-    marginTop: 3,
-    marginLeft: 3,
-    // borderRadius: 5,
-  }),
-  audioImg: iconSize => ({
-    height: increaseIconSize(IconSizes.SIZE38, iconSize),
-    width: increaseIconSize(IconSizes.SIZE38, iconSize),
-  }),
-  container: {marginTop: 10},
   row: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
     padding: 4,
   },
-  icon: iconSize => ({
-    width: iconSize + 40,
-    height: iconSize + 40,
-    margin: 5,
+  excelandText: iconSize => ({
+    height: increaseIconSize(IconSizes.SIZE45, iconSize),
+    width: increaseIconSize(IconSizes.SIZE45, iconSize),
+    marginTop: 3,
+    marginLeft: 3,
   }),
-  ellipsisButton: {
-    paddingVertical: 5,
-    paddingHorizontal: 15,
-    borderRadius: 5,
-    backgroundColor: '#ddd',
-    marginLeft: 5, // Keeps it aligned with the images
-  },
+  pdfwordIcon: iconSize => ({
+    marginLeft: 3,
+    height: increaseIconSize(IconSizes.SIZE48, iconSize),
+    width: increaseIconSize(IconSizes.SIZE48, iconSize),
+  }),
+  audioImg: iconSize => ({
+    height: increaseIconSize(IconSizes.SIZE38, iconSize),
+    width: increaseIconSize(IconSizes.SIZE38, iconSize),
+  }),
   ellipsisText: {
     fontSize: 25,
     fontWeight: 'bold',
     marginTop: 5,
     color: 'black',
   },
-  closeButton: {
-    paddingVertical: 5,
-    paddingHorizontal: 15,
-    borderRadius: 5,
-    backgroundColor: '#ddd',
-    marginLeft: 5, // Aligns it with the images
-  },
-  pdfwordIcon: iconSize => ({
-    marginLeft: 3,
-    height: increaseIconSize(IconSizes.SIZE48, iconSize),
-    width: increaseIconSize(IconSizes.SIZE48, iconSize),
-  }),
-  excelandText: iconSize => ({
-    height: increaseIconSize(IconSizes.SIZE45, iconSize),
-    width: increaseIconSize(IconSizes.SIZE45, iconSize),
-    marginTop: 3,
-    marginLeft: 3,
-    // borderRadius: 5,
-  }),
-  audioImg: iconSize => ({
-    height: increaseIconSize(IconSizes.SIZE38, iconSize),
-    width: increaseIconSize(IconSizes.SIZE38, iconSize),
-  }),
-  closeText: {fontSize: 14, fontWeight: 'bold'},
 });

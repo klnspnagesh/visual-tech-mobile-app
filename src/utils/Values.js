@@ -99,6 +99,7 @@ export const IconSizes = {
   SIZE48: 48,
   SIZE50: 50,
   SIZE45: 45,
+  SIZE43: 43,
 };
 
 export const increaseIconSize = (currentSize, increaseSize) => {
@@ -110,7 +111,7 @@ export const increaseIconSize = (currentSize, increaseSize) => {
     return increasedIconSize;
   } else {
     return undefined;
-}
+  }
 };
 
 export const IconNames = {
@@ -332,7 +333,7 @@ export const newFigmaScreens = {
 
 export const Flags = {
   isUploadTransactionsRunning: false,
-  isLoginSuccessRunning: false
+  isLoginSuccessRunning: false,
 };
 
 // export const generateUuiduuidv4 = async () => {
