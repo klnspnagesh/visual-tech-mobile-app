@@ -212,13 +212,10 @@ const Workorder = ({navigation, route}) => {
         throw new Error('workorderListAsync returned no data?>>>>');
 
       await insertOrReplaceBulkObjects(res?.data);
-      console.log('Workorder list inserted successfully>>>>>');
 
       const assignmentData = res?.data?.find(
         item => item?.tableName === 'assignment',
       );
-      // const woIds =
-      //   assignmentData?.objects?.map(obj => obj?.work_order_id) || [];
 
       const woIds = [
         ...new Set(
@@ -320,89 +317,6 @@ const Workorder = ({navigation, route}) => {
         self.findIndex(obj => obj.Customer?.id === item.Customer?.id) === index,
     );
   };
-
-  // const startBackgroundTask = async (workorders, resList) => {
-  //   console.log(workorders, resList, 'test>>>>>>');
-  //   try {
-  //     EventRegister.emit('LASTWORKORDER', true);
-  //     const res = await workorderListAsync();
-
-  //     await insertOrReplaceBulkObjects(res?.data);
-
-  //     const assignmentData = res?.data?.find(
-  //       item => item?.tableName === 'assignment',
-  //     );
-
-  //     const getWorkOrderIds = assignment => {
-  //       if (assignment?.objects?.length) {
-  //         const workOrderIds = assignment?.objects?.map(
-  //           obj => obj?.work_order_id,
-  //         );
-  //         return workOrderIds;
-  //       }
-  //       return [];
-  //     };
-
-  //     const woIds = getWorkOrderIds(assignmentData);
-  //     const deviceId = DeviceInfo.getDeviceId();
-  //     const deviceName = await DeviceInfo.getDeviceName();
-
-  //     const getFormattedDate = () => {
-  //       const now = new Date();
-  //       const pad = n => n.toString().padStart(2, '0');
-  //       const year = now.getFullYear();
-  //       const month = pad(now.getMonth() + 1); // Months are 0-based
-  //       const day = pad(now.getDate());
-
-  //       return `${year}-${month}-${day}`;
-  //     };
-  //     console.log(getFormattedDate(), 'getFormattedDate>>>>>>');
-
-  //     const deviceInpobj = {
-  //       name: deviceName,
-  //       device_id: deviceId,
-  //       device_detail_id: 0,
-  //       longitude: 0,
-  //       latitude: 0,
-  //       work_order_ids: woIds,
-  //     };
-  //     if (woIds?.length > 0) {
-  //       const deviceRes = await addDeviceDetailsfun(deviceInpobj);
-  //       console.log(deviceRes, 'deviceRes>>>>>>>');
-  //     }
-  //     const lastWorkorder = workorders[workorders?.length - 1];
-  //     await saveUserInLocalStorageAsync(lastWorkorder, 'LastWorkorder');
-
-  //     const timestamp = Date.now();
-  //     const formattedLoginDate = moment(timestamp)
-  //       .local()
-  //       .format('YYYY-MM-DD HH:mm:ssZ');
-
-  //     // 5. Save login & download count
-  //     await saveUserInLocalStorageAsync(1, 'DownloadCount');
-  //     await saveLoginTimeStampAsync(
-  //       formattedLoginDate,
-  //       Strings.FORMATTEDLOGINDATE,
-  //     );
-
-  //     // 6. Download customer equipment/media info if available
-  //     if (resList?.data?.length) {
-  //       const uniqueCustomerData = resList.data.filter(
-  //         (item, index, self) =>
-  //           self.findIndex(obj => obj.Customer?.id === item.Customer?.id) ===
-  //           index,
-  //       );
-
-  //       for (const customerItem of uniqueCustomerData) {
-  //         const custData = await getCustOriginalEquip([customerItem]);
-  //         await insertOrReplaceBulkObjects(custData);
-  //         await fetchMediaapi([customerItem]);
-  //       }
-  //     }
-  //   } catch (error) {
-  //     console.error('Background task error >>>>>>>>>>', error);
-  //   }
-  // };
 
   const filterWorkOrdersByDateRange = useCallback(async () => {
     setLoading(true);
