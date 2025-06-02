@@ -567,22 +567,18 @@ const EquipDynamicHeader = ({
           cameraFlip={videoSwitch}
         />
       )}
-      {selectedDocPickerModalVisible && (
-        <AttachPickerModal
-          handleAttachPickerModal={() =>
-            setSelectedDocPickerModalVisible(false)
-          }
-          handleAttachPickerCloseModal={selectedDocPickerModalVisible}
-          navigation={navigation}
-          route={attachpickerRoute}
-          selectedStep={route?.params}
-          handleimg={handleimgChange}
-          reference_id={Math.trunc(route?.params?.equipmentId)}
-          handleNextPageNavigation={handleTakeaPhoto}
-          handleVideoPageNavigation={handleTakeaVideo}
-          reference_type={notesTagsTypes.equipment}
-        />
-      )}
+      <AttachPickerModal
+        handleAttachPickerModal={() => setSelectedDocPickerModalVisible(false)}
+        handleAttachPickerCloseModal={selectedDocPickerModalVisible}
+        navigation={navigation}
+        route={attachpickerRoute}
+        selectedStep={route?.params}
+        handleimg={handleimgChange}
+        reference_id={Math.trunc(route?.params?.equipmentId)}
+        handleNextPageNavigation={handleTakeaPhoto}
+        handleVideoPageNavigation={handleTakeaVideo}
+        reference_type={notesTagsTypes.equipment}
+      />
 
       {cameraModalVisible && (
         <CameraModal

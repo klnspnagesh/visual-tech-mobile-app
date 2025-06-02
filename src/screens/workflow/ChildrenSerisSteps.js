@@ -520,10 +520,6 @@ const ChildrenSerisSteps = ({
       .catch(error => {});
   };
 
-  const Stop = camera => {
-    setRecVideo(!RecVideo);
-    camera.current.stopRecording();
-  };
   const switchCameraFun = () => {
     setcameraSwitch(!cameraSwitch);
   };
@@ -795,52 +791,6 @@ const ChildrenSerisSteps = ({
   const refreshnewEquipment = equipment => {
     setaddedEquipment(equipment?.data);
   };
-  // const startListening = async () => {
-  //   try {
-  //     await Voice.start('en-US');
-  //   } catch (e) {}
-  // };
-
-  // const recognizeTextFromImage = async (path, item2) => {
-  //   try {
-  //     const recognizedText2 = await TextRecognition.recognize(path);
-  //     setText(recognizedText2.text);
-  //     item2.content_note = recognizedText2.text;
-  //     addinputFunction(item2, item2.content_note, '');
-  //   } catch (err) {
-  //     setText('');
-  //   }
-  //   setProgress(0);
-  //   progress;
-  // };
-
-  // const recognizeFromCamera = async (item3, options = defaultPickerOptions) => {
-  //   try {
-  //     const image = await ImagePicker.openCamera(options);
-  //     await recognizeTextFromImage(image.path, item3);
-  //     setImgSrc({uri: image.path});
-  //     imgSrc;
-  //   } catch (err) {
-  //     if (err.message !== Strings.USERCALLEDIMGSECTION) {
-  //     }
-  //   }
-  // };
-
-  const handleGetData = useCallback(() => {
-    const DataArray = [];
-    db.transaction(tx => {
-      tx.executeSql(
-        'SELECT * from work_order_workflow_step',
-        [], // Replace with the correct value
-        (_tx, res) => {
-          for (let i = 0; i < res.rows.length; i++) {
-            DataArray.push(res.rows.item(i));
-          }
-        },
-        error => {},
-      );
-    });
-  }, []);
 
   const addinputFunction = async (inputitem, addInput, inputFrom, uuidNO) => {
     try {
@@ -878,17 +828,6 @@ const ChildrenSerisSteps = ({
             },
           );
         });
-
-        // const shouldValidate =
-        //   inputitem?.numeric_unit !== 'Max/Min input' ||
-        //   (inputitem?.numeric_type === 'General Fields' &&
-        //     inputitem?.numeric_unit === 'Max/Min input' &&
-        //     (() => {
-        //       const parts = (inputitem?.content_note || '').split('-');
-        //       return (
-        //         parts[0]?.trim()?.length > 0 && parts[1]?.trim()?.length > 0
-        //       );
-        //     })());
 
         const uuidNo = await generateUuidGlobal();
         let shouldMarkComplete;
@@ -936,25 +875,6 @@ const ChildrenSerisSteps = ({
           setSoftRelaodCheck(!softRelaodCheck);
           await backwardworkflowfun(item, false);
         }
-
-        // if (NonRequiredStepRules(item)) {
-        //   updateStepComplete(item?.workorder_step_id, false, uuidNo);
-        //   item.step_complete = 1;
-        //   setSoftRelaodCheck(!softRelaodCheck);
-        //   await backwardworkflowfun(item);
-        // } else {
-        //   updateStepComplete(item?.workorder_step_id, true, uuidNo);
-        //   item.step_complete = 0;
-        //   setSoftRelaodCheck(!softRelaodCheck);
-        //   await backwardworkflowfun(item);
-        // }
-
-        // } else if (!addInput) {
-        //   updateStepComplete(item?.workorder_step_id, true, uuidNo);
-        //   item.step_complete = 0;
-        //   setSoftRelaodCheck(!softRelaodCheck);
-        //   await backwardworkflowfun(item);
-        // }
       });
     } catch (error) {}
   };
@@ -1856,14 +1776,6 @@ const ChildrenSerisSteps = ({
               break;
             case 'workflow':
               let masterFieldName = '';
-              // if (
-              //   ['Yes', 'No', 'Selections Only'].includes(field.step_type_field)
-              // )
-              // {
-              //   masterFieldName = field.field_name;
-              // } else {
-              //   masterFieldName = field.name;
-              // }
               masterFieldName = field.name;
               const matchedStep = workflowSteps.find(step => {
                 let masterformArr = [];
@@ -2323,11 +2235,6 @@ const ChildrenSerisSteps = ({
                           )}
                         </Text>
                       </View>
-                      {/* <View style={{marginBottom: 4}}>
-                        <Text style={ChildSerisStepsStyles.StepType(fontSize)}>
-                          {item.type}
-                        </Text>
-                      </View> */}
                     </View>
                   </View>
                 </View>
@@ -2409,12 +2316,6 @@ const ChildrenSerisSteps = ({
 
                   <TouchableOpacity
                     onPress={() => handleCheckbox(item)}
-                    // disabled={
-                    //   checkStepRules({item: item, isConnected: isConnected}) ===
-                    //   true
-                    //     ? true
-                    //     : false
-                    // }
                     activeOpacity={0.8}>
                     <View style={ChildrenworkflowStyles.checkmarkView}>
                       {item?.step_complete === 1 ? (
@@ -2555,11 +2456,6 @@ const ChildrenSerisSteps = ({
                           )}
                         </Text>
                       </View>
-                      {/* <View style={{marginBottom: 4}}>
-                        <Text style={ChildSerisStepsStyles.StepType(fontSize)}>
-                          {item.type}
-                        </Text>
-                      </View> */}
                     </View>
                   </View>
                 </View>
@@ -2734,9 +2630,6 @@ const ChildrenSerisSteps = ({
                           </View>
                         </TouchableOpacity>
                       </View>
-                      {/* Second Line */}
-
-                      {/* Third Line */}
                     </View>
                   </View>
                 )}
@@ -2858,9 +2751,6 @@ const ChildrenSerisSteps = ({
                         </View>
                       </TouchableOpacity>
                     </View>
-                    {/* Second Line */}
-
-                    {/* Third Line */}
                   </View>
                 </View>
               ) : item?.numeric_unit === 'Year' ? (
@@ -2898,9 +2788,6 @@ const ChildrenSerisSteps = ({
                         </View>
                       </TouchableOpacity>
                     </View>
-                    {/* Second Line */}
-
-                    {/* Third Line */}
                   </View>
                 </View>
               ) : (
@@ -3082,9 +2969,6 @@ const ChildrenSerisSteps = ({
                           </TouchableOpacity>
                         </View>
                       </View>
-                      {/* Second Line */}
-
-                      {/* Third Line */}
                     </View>
                   </View>
                 )}
@@ -4515,11 +4399,6 @@ const ChildrenSerisSteps = ({
                           )}
                         </Text>
                       </View>
-                      {/* <View style={{marginBottom: 4}}>
-                        <Text style={ChildSerisStepsStyles.StepType(fontSize)}>
-                          {item.type}
-                        </Text>
-                      </View> */}
                     </View>
                   </View>
                 </View>
@@ -4991,43 +4870,6 @@ const ChildrenSerisSteps = ({
                             </Text>
                           </View>
                         )}
-                        {/* {obj.response === 'Yes' ? (
-                          orientation === Varaitions.LANDSCAPE ? (
-                            <Text
-                              style={ChildrenworkflowStyles.onelineText(
-                                fontSize,
-                              )}>
-                              {' '}
-                              Yes
-                            </Text>
-                          ) : (
-                            <View style={ChildrenworkflowStyles.selectedView}>
-                              <Text
-                                style={ChildrenworkflowStyles.yesSelected(
-                                  fontSize,
-                                )}>
-                                Yes
-                              </Text>
-                            </View>
-                          )
-                        ) : orientation === Varaitions.LANDSCAPE ? (
-                          <Text
-                            style={ChildrenworkflowStyles.onelineText(
-                              fontSize,
-                            )}>
-                            {' '}
-                            No
-                          </Text>
-                        ) : (
-                          <View style={ChildrenworkflowStyles.selectedView}>
-                            <Text
-                              style={ChildrenworkflowStyles.yesSelected(
-                                fontSize,
-                              )}>
-                              No
-                            </Text>
-                          </View>
-                        )} */}
                       </RadioButton>
                     </View>
                   </TouchableOpacity>
@@ -5164,11 +5006,6 @@ const ChildrenSerisSteps = ({
                           </Text>
                         </View>
                       </View>
-                      {/* <View style={{marginBottom: 4}}>
-                        <Text style={ChildSerisStepsStyles.StepType(fontSize)}>
-                          {item.type}
-                        </Text>
-                      </View> */}
                     </View>
                   </View>
                 </View>
@@ -5347,22 +5184,6 @@ const ChildrenSerisSteps = ({
                         </Text>
                       </View>
                     </TouchableOpacity>
-                    {/* <TouchableOpacity
-                      onPress={() => {
-                        recognizeFromCamera(item);
-                      }}>
-                      <View style={ChildrenworkflowStyles.galleryView}>
-                        <Icon
-                          name={'camera'}
-                          size={increaseIconSize(IconSizes.VERYSMALL, iconSize)}
-                          style={ChildrenworkflowStyles.manual}
-                        />
-                        <Text
-                          style={ChildrenworkflowStyles.galleryText(fontSize)}>
-                          Scan Data Plate
-                        </Text>
-                      </View>
-                    </TouchableOpacity> */}
                   </View>
                 </View>
               )}
@@ -5604,84 +5425,6 @@ const ChildrenSerisSteps = ({
                 ''
               )}
             </View>
-
-            {/* <View style={ChildrenworkflowStyles.titleMargin}>
-              <View>
-                <View style={ChildrenworkflowStyles.titleSubView}>
-                  <View style={ChildrenworkflowStyles.titleSubView3}>
-                    <View style={ChildrenworkflowStyles.titleFlexView}>
-                      <Icon
-                        name={IconNames.MICOUTLINE}
-                        style={ChildrenworkflowStyles.editIconView}
-                        size={increaseIconSize(IconSizes.EXTRAL, iconSize)}
-                      />
-                      <View style={ChildrenworkflowStyles.speechView}>
-                        <Text
-                          style={ChildrenworkflowStyles.titleofStepDropdown(
-                            fontSize,
-                          )}>
-                          {Strings.SPEECHTOTEXT}
-                        </Text>
-                      </View>
-                      <View style={ChildrenworkflowStyles.starView}></View>
-                    </View>
-                    <View>
-                      <View style={ChildrenworkflowStyles.nameStyle}>
-                        <TouchableOpacity activeOpacity={0.8}>
-                          <View style={ChildrenworkflowStyles.checkmarkView}>
-                            {checked ? (
-                              <Icon
-                                name={IconNames.CHECKMARK}
-                                size={increaseIconSize(
-                                  IconSizes.LARGE,
-                                  iconSize,
-                                )}
-                                style={ChildrenworkflowStyles.stepcheckMark}
-                              />
-                            ) : (
-                              <Icon
-                                name={IconNames.STOP}
-                                size={increaseIconSize(
-                                  IconSizes.LARGE,
-                                  iconSize,
-                                )}
-                                color={Colors.white}
-                                style={ChildrenworkflowStyles.stepcheckMark}
-                              />
-                            )}
-                          </View>
-                        </TouchableOpacity>
-                      </View>
-                    </View>
-                  </View>
-                </View>
-
-                <TouchableOpacity
-                  onPress={startListening}
-                  style={ChildrenworkflowStyles.speechSelf}>
-                  <View style={ChildrenworkflowStyles.listionView}>
-                    <Text style={ChildrenworkflowStyles.listionText(fontSize)}>
-                      {isListening ? Strings.STOPDOTDOTDOT : Strings.STARTSPEAK}
-                    </Text>
-                  </View>
-                </TouchableOpacity>
-
-                {recognizedText ? (
-                  <View>
-                    <Text style={ChildrenworkflowStyles.reconiseText(fontSize)}>
-                      {Strings.RECOGNIZEDOFTEXT}
-                    </Text>
-                    <Text
-                      style={ChildrenworkflowStyles.reconiseText2(fontSize)}>
-                      {recognizedText}
-                    </Text>
-                  </View>
-                ) : (
-                  ''
-                )}
-              </View>
-            </View> */}
-
             <View style={ChildrenworkflowStyles.scanView}>
               <View>
                 <View style={ChildrenworkflowStyles.titleSubView}>
@@ -5714,10 +5457,6 @@ const ChildrenSerisSteps = ({
                       size={increaseIconSize(IconSizes.LARGE, iconSize)}
                       style={WorkFlowStyles.titleAttachCheckImgView(iconSize)}
                     />
-                    {/* <Image
-                      source={require('../../assets/Images/Check_Box_4K.png')}
-                      style={WorkFlowStyles.titleAttachCheckImgView(iconSize)}
-                    /> */}
                     <View>
                       <View
                         style={{
@@ -6114,7 +5853,16 @@ const ChildrenSerisSteps = ({
 
           setStartDateModalIsVisible(false);
         }}
-        onReset={() => selectedStartDateFun(new Date())}
+        onReset={() => {
+          setLocalDateAndTime({
+            ...localDateAndTime,
+            selectedStartDate: '',
+          });
+          item.content_note = '';
+          addinputFunction(item, '', '');
+          setStartDateModalIsVisible(false);
+        }} // Your reset function
+        clearTextIOS="Reset"
       />
       <DateTimePickerModal
         isVisible={endDateModalIsVisible}
@@ -6142,7 +5890,16 @@ const ChildrenSerisSteps = ({
 
           setEndDateModalIsVisible(false);
         }}
-        onReset={() => selectedEndDateFun(new Date())}
+        onReset={() => {
+          setLocalDateAndTime({
+            ...localDateAndTime,
+            selectedEndDate: '',
+          });
+          item.content_note = '';
+          addinputFunction(item, '', '');
+          setEndDateModalIsVisible(false);
+        }} // Your reset function
+        clearTextIOS="Reset"
       />
       <AddEditNoteNewModal
         isEdited={localdbnotes?.length === 0 ? false : true}

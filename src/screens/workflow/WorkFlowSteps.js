@@ -6854,13 +6854,6 @@ const WorkFlowSteps = ({
 
                     <TouchableOpacity
                       onPress={() => handleCheckbox(item)}
-                      // disabled={
-                      //   checkChildrenStepRules(item).length === 0 &&
-                      //   checkStepRules({
-                      //     item: item,
-                      //     isConnected: isConnected,
-                      //   }) === true
-                      // }
                       activeOpacity={0.8}>
                       <View style={WorkFlowStyles.checkmarkView}>
                         {item?.step_complete === 1 ? (
@@ -7138,10 +7131,6 @@ const WorkFlowSteps = ({
             ...localDateAndTime,
             selectedStartDate: '',
           });
-          const stringify = JSON.stringify({
-            ...localDateAndTime,
-            selectedStartDate: '',
-          });
           item.content_note = '';
           addinputFunction(item, '', '');
           setStartDateModalIsVisible(false);
@@ -7174,7 +7163,15 @@ const WorkFlowSteps = ({
           // removeLocalDateAndTimeKey('selectedEndDate');
           setEndDateModalIsVisible(false);
         }}
-        onReset={() => selectedEndDateFun(new Date())} // Your reset function
+        onReset={() => {
+          setLocalDateAndTime({
+            ...localDateAndTime,
+            selectedEndDate: '',
+          });
+          item.content_note = '';
+          addinputFunction(item, '', '');
+          setEndDateModalIsVisible(false);
+        }} // Your reset function
         clearTextIOS="Reset" // Optionally customize the button text
       />
 

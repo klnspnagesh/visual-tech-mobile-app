@@ -1772,7 +1772,11 @@ Return the extracted data as a JSON object with this exact structure:
           date={new Date(previousDate)}
           display="inline"
           onCancel={() => handleDatePickerModal()}
-          onReset={() => handleDateConfirm(new Date())} // Your reset function
+          onReset={() => {
+            setInstallDate('');
+            setPreviousDate(new Date());
+            handleDatePickerModal();
+          }} // Your reset function
           clearTextIOS="Reset" // Optionally customize the button text
         />
 
@@ -1801,7 +1805,11 @@ Return the extracted data as a JSON object with this exact structure:
           date={new Date(previousWarrentyDate)}
           minimumDate={new Date()}
           onCancel={() => handleDatePickerModalWarranty()}
-          onReset={() => handleDateConfirmWarranty(new Date())} // Your reset function
+          onReset={() => {
+            setWarrantyDate('');
+            setPreviousWarrentyDate(new Date());
+            handleDatePickerModalWarranty();
+          }} // Your reset function
           clearTextIOS="Reset" // Optionally customize the button text
         />
         <DateTimePickerModal
@@ -1829,7 +1837,21 @@ Return the extracted data as a JSON object with this exact structure:
           display="inline"
           onConfirm={handleAddDateConfirm}
           onCancel={() => handleAddFieldDateModal()}
-          onReset={() => handleAddDateConfirm(new Date())} // Your reset function
+          onReset={() => {
+            setAdditionalFields(prevValues => {
+              const updatedFields = prevValues.map(field => {
+                if (field.field_id === selectedAddFieldDate?.item?.field_id) {
+                  return {
+                    ...field,
+                    value: '',
+                  };
+                }
+                return field;
+              });
+              handleAddFieldDateModal();
+              return updatedFields;
+            });
+          }} // Your reset function
           clearTextIOS="Reset" // Optionally customize the button text
         />
         <WoListImageModal

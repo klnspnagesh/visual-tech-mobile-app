@@ -1236,8 +1236,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
         reason: data['reason'],
         description: data['description'],
       }));
-    } catch (e) {
-    }
+    } catch (e) {}
   };
 
   const woValidationFun = () => {
@@ -1403,10 +1402,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
 
       <View style={CreateWoUiStyles.verticalLine} />
 
-      <ScrollView
-        ref={scrollRef}
-        keyboardShouldPersistTaps={'handled'}
-        automaticallyAdjustKeyboardInsets={TransactionTable_Values}>
+      <ScrollView ref={scrollRef}>
         <TouchableWithoutFeedback>
           <View>
             <View style={CreateWoUiStyles.scrollTopView}>
@@ -2566,7 +2562,16 @@ const CreateWorkOrderUi = ({route, navigation}) => {
         minimumDate={new Date()}
         onConfirm={handleAddDateConfirm}
         onCancel={() => handleAddFieldDateModal()}
-        onReset={() => handleAddDateConfirm(new Date())}
+        onReset={() => {
+          const formattedDate = '';
+          const updatedFields = getAddFields?.map((field, i) => {
+            return i === selectedAddFieldDate?.index
+              ? {...field, value: formattedDate}
+              : field;
+          });
+          handleAddFieldDateModal();
+          setgetAddFields(updatedFields);
+        }}
         clearTextIOS="Reset" // Optionally customize the button text
       />
       <CreateContactModal

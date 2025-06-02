@@ -12,9 +12,9 @@
 
     "CREATE TABLE IF NOT EXISTS attachment( id VARCHAR(200),work_order_id VARCHAR (200), path_url VARCHAR(400),original_path_url VARCHAR(400), type VARCHAR(25), file_name VARCHAR(70), file_type VARCHAR(50),reference_type INT,reference_id VARCHAR(200),uuid_id VARCHAR(200));",
 
-    "CREATE TABLE IF NOT EXISTS work_order_workflow(work_order_workflow_id VARCHAR (200) PRIMARY KEY, work_order_id VARCHAR (200), sponsor_id INT, label_workflow VARCHAR(20), note VARCHAR(500), created_by INT, modified_by INT, created_date TEXT, modified_date TEXT, workflow_id INT, equipment_id VARCHAR(200),exchangeId BOOLEAN , line_number INT , uuid_id VARCHAR(200) , workflow_complete BOOLEAN);",
+    "CREATE TABLE IF NOT EXISTS work_order_workflow(work_order_workflow_id VARCHAR (200) PRIMARY KEY, work_order_id VARCHAR (200), sponsor_id INT, label_workflow VARCHAR(20), note VARCHAR(500), created_by INT, modified_by INT, created_date TEXT, modified_date TEXT, workflow_id INT, equipment_id VARCHAR(200),exchangeId BOOLEAN , line_number INT , uuid_id VARCHAR(200) , workflow_complete BOOLEAN,attribute Text);",
 
-    "CREATE TABLE IF NOT EXISTS work_order_workflow_step(work_order_workflow_step_id VARCHAR (200) PRIMARY KEY, work_order_id VARCHAR (200), workflow_step_id INT, content_note VARCHAR(2000), attachment_id_list INT, created_by INT NULL, modified_by INT NULL, created_date TEXT NULL, modified_date TEXT NULL,sponsor_id INT, work_order_workflow_id VARCHAR(200) NULL, choice_result TEXT, step_complete BOOLEAN,line_number INT NULL,workflow_id INT,exchangeId BOOLEAN ,uuid_id VARCHAR(200));",
+    "CREATE TABLE IF NOT EXISTS work_order_workflow_step(work_order_workflow_step_id VARCHAR (200) PRIMARY KEY, work_order_id VARCHAR (200), workflow_step_id INT, content_note VARCHAR(2000), attachment_id_list INT, created_by INT NULL, modified_by INT NULL, created_date TEXT NULL, modified_date TEXT NULL,sponsor_id INT, work_order_workflow_id VARCHAR(200) NULL, choice_result TEXT, step_complete BOOLEAN,line_number INT NULL,workflow_id INT,exchangeId BOOLEAN ,uuid_id VARCHAR(200),attribute Text,choice_attribute Text);",
 
     "CREATE TABLE IF NOT EXISTS work_Flows(workflow_id INTEGER PRIMARY KEY,sponsor_id INT,workflow_name  VARCHAR(20),local_id int,server_id int,note VARCHAR(2000));",
 

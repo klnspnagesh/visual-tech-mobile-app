@@ -802,6 +802,18 @@ const CustomerEditScreen = ({route, navigation}) => {
         mode={Strings.DATEE}
         onConfirm={handleAddDateConfirm}
         onCancel={() => handleAddFieldDateModal()}
+        onReset={() => {
+          const formattedDate = '';
+          const updatedFields = custAdditionalFields?.map((field, i) => {
+            return i === selectedAddFieldDate?.index
+              ? {...field, value: formattedDate}
+              : field;
+          });
+
+          setcustAdditionalFields(updatedFields);
+          handleAddFieldDateModal();
+        }} // Your reset function
+        clearTextIOS="Reset" // Optionally customize the button text
       />
     </SafeAreaView>
   );

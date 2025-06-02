@@ -407,7 +407,7 @@ export const updateAllStepCompleteAsOne = async work_order_workflow_id => {
       tx => {
         tx.executeSql(
           'UPDATE work_order_workflow_step SET step_complete = 1 WHERE work_order_workflow_id = ?',
-          [work_order_workflow_id],
+          [Math.trunc(work_order_workflow_id)],
           (_, resultSet) => {
             resolve(resultSet.rowsAffected > 0);
           },
@@ -450,7 +450,7 @@ export const updateStepComplete = async (work_order_step_id, flag, uuid_id) => {
           `UPDATE work_order_workflow_step SET step_complete = ${
             flag ? 0 : 1
           } WHERE work_order_workflow_step_id = ?`,
-          [work_order_step_id],
+          [Math.trunc(work_order_step_id)],
           (_, resultSet) => {
             resolve(resultSet.rowsAffected > 0);
           },
@@ -463,51 +463,58 @@ export const updateStepComplete = async (work_order_step_id, flag, uuid_id) => {
   });
 };
 
-
-export const updateWorkflowComplete = async (work_order_workflowid, internetConnection) => {
+export const updateWorkflowComplete = async (
+  work_order_workflowid,
+  internetConnection,
+) => {
   const uuidNo = await generateUuiduuidv4();
-  
+
   if (internetConnection) {
     await workflowUpDateStep(work_order_workflowid, 0, 1, uuidNo);
   }
 
   return new Promise((resolve, reject) => {
-    db.transaction(tx => {
-      tx.executeSql(
-        `UPDATE work_order_workflow_step SET step_complete = 1 WHERE work_order_workflow_id = ?`,
-        [work_order_workflowid],
-        async (_, stepResult) => {
-          if (stepResult.rowsAffected > 0) {
-            const workflowUpdated = await workflowCmpltStatus(work_order_workflowid, 1);
-            resolve(workflowUpdated);
-          } else {
-            resolve(false);
-          }
-        },
-        (_, error) => reject(error)
-      );
-    }, error => reject(error));
+    db.transaction(
+      tx => {
+        tx.executeSql(
+          `UPDATE work_order_workflow_step SET step_complete = 1 WHERE work_order_workflow_id = ?`,
+          [Math.trunc(work_order_workflowid)],
+          async (_, stepResult) => {
+            if (stepResult.rowsAffected > 0) {
+              const workflowUpdated = await workflowCmpltStatus(
+                work_order_workflowid,
+                1,
+              );
+              resolve(workflowUpdated);
+            } else {
+              resolve(false);
+            }
+          },
+          (_, error) => reject(error),
+        );
+      },
+      error => reject(error),
+    );
   });
 };
-
 
 export const workflowCmpltStatus = async (work_order_workflowid, id) => {
   return new Promise((resolve, reject) => {
-    db.transaction(tx => {
-      tx.executeSql(
-        `UPDATE work_order_workflow SET workflow_complete = ${id} WHERE work_order_workflow_id = ?`,
-        [work_order_workflowid],
-        (_, resultSet) => {
-          resolve(resultSet.rowsAffected > 0);
-        },
-        (_, error) => reject(error)
-      );
-    }, error => reject(error));
+    db.transaction(
+      tx => {
+        tx.executeSql(
+          `UPDATE work_order_workflow SET workflow_complete = ${id} WHERE work_order_workflow_id = ?`,
+          [Math.trunc(work_order_workflowid)],
+          (_, resultSet) => {
+            resolve(resultSet.rowsAffected > 0);
+          },
+          (_, error) => reject(error),
+        );
+      },
+      error => reject(error),
+    );
   });
 };
-
-
-
 
 export const updateStepCompleteOffline = async data => {
   return new Promise((resolve, reject) => {
@@ -636,7 +643,12 @@ export const getRequiredNonCompletedWorkflowStepsCount = (
     db.transaction(function (tx) {
       tx.executeSql(
         'SELECT COUNT(*) as count FROM work_order_workflow_step wostep inner join workflow_step step on wostep.workflow_step_id = step.workflow_step_id WHERE wostep.work_order_id=? AND wostep.work_order_workflow_id=? and wostep.step_complete=? and step.step_required=?',
-        [sono, work_order_workflow_id, stepChoice, steprequired],
+        [
+          Math.trunc(sono),
+          Math.trunc(work_order_workflow_id),
+          stepChoice,
+          steprequired,
+        ],
         async (_tx, RES) => {
           const count = RES.rows.item(0).count;
 
@@ -667,7 +679,12 @@ export const getRequiredNonCompletedWorkflowSteps = (
     db.transaction(function (tx) {
       tx.executeSql(
         'SELECT wostep.*, step.* FROM work_order_workflow_step wostep INNER JOIN workflow_step step ON wostep.workflow_step_id = step.workflow_step_id WHERE wostep.work_order_id=? AND wostep.work_order_workflow_id=? AND wostep.step_complete=? AND step.step_required=?',
-        [sono, work_order_workflow_id, stepChoice, steprequired],
+        [
+          Math.trunc(sono),
+          Math.trunc(work_order_workflow_id),
+          stepChoice,
+          steprequired,
+        ],
         (_tx, RES) => {
           const records = [];
           for (let i = 0; i < RES.rows.length; i++) {

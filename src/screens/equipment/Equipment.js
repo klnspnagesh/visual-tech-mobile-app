@@ -309,89 +309,93 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
 
   return (
     <SafeAreaView style={EquipmentStyles.mainView}>
-      <View style={styles.threeViews}>
-        <View style={styles.backButtonView}>
-          <TouchableOpacity onPress={handleBackButton}>
-            <Image
-              source={require('../../assets/Images/Backimg.png')}
-              style={styles.backButtonIcon(iconSize)}
-            />
-          </TouchableOpacity>
-        </View>
-        <View style={styles.titleView}>
-          <View
-            style={{
-              flexDirection: 'row',
-              width: '80%',
-              justifyContent: 'center',
-              alignItems: 'center',
-            }}>
-            <View>
-              <Text style={styles.titleColor(fontSize)} numberOfLines={1}>
-                Equipment
-              </Text>
-            </View>
-          </View>
-        </View>
-        <View style={styles.cameraIcon}>
-          <View>
-            <View style={styles.Addbutton}>
-              <Pressable
-                style={({pressed}) => ({
-                  opacity: pressed ? 0.4 : 1,
-                })}
-                onPress={() => {
-                  console.log(route, 'akd543554');
-                  route = route?.params;
-                  SubNavigation({
-                    to: CREATEEQUIPMENT,
-                    navigation: navigation,
-                    params: {
-                      equipment_id: 0,
-                      sono: route?.sono,
-                      jobStatus: route?.jobStatus,
-                      custNo: route?.custNo,
-                      customerName: route?.customerName,
-                      interfacenumber:
-                        route?.route?.params?.interfacenumber ||
-                        route?.interfacenumber,
-                      customerDesc:
-                        route?.route?.params?.customerDesc ||
-                        route?.customerDesc,
-                      work_order_workflow_id:
-                        route?.route?.params?.work_order_workflow_id || 0,
-                      workorder_step_id: 0,
-                      type: 'Add',
-                      // refreshnewEquipment: refreshnewEquipment,
-                      pageName: route?.pageName,
-                    },
-                  });
-                }}>
+      {!dynamicHeader && (
+        <View>
+          <View style={styles.threeViews}>
+            <View style={styles.backButtonView}>
+              <TouchableOpacity onPress={handleBackButton}>
                 <Image
-                  source={require('../../assets/Images/Addimg.png')}
-                  style={{
-                    width: IconSizes.SEMISMALL,
-                    height: IconSizes.SEMISMALL,
-                    resizeMode: 'contain',
-                  }}
+                  source={require('../../assets/Images/Backimg.png')}
+                  style={styles.backButtonIcon(iconSize)}
                 />
-              </Pressable>
+              </TouchableOpacity>
+            </View>
+            <View style={styles.titleView}>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  width: '80%',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                }}>
+                <View>
+                  <Text style={styles.titleColor(fontSize)} numberOfLines={1}>
+                    Equipment
+                  </Text>
+                </View>
+              </View>
+            </View>
+            <View style={styles.cameraIcon}>
+              <View>
+                <View style={styles.Addbutton}>
+                  <Pressable
+                    style={({pressed}) => ({
+                      opacity: pressed ? 0.4 : 1,
+                    })}
+                    onPress={() => {
+                      console.log(route, 'akd543554');
+                      route = route?.params;
+                      SubNavigation({
+                        to: CREATEEQUIPMENT,
+                        navigation: navigation,
+                        params: {
+                          equipment_id: 0,
+                          sono: route?.sono,
+                          jobStatus: route?.jobStatus,
+                          custNo: route?.custNo,
+                          customerName: route?.customerName,
+                          interfacenumber:
+                            route?.route?.params?.interfacenumber ||
+                            route?.interfacenumber,
+                          customerDesc:
+                            route?.route?.params?.customerDesc ||
+                            route?.customerDesc,
+                          work_order_workflow_id:
+                            route?.route?.params?.work_order_workflow_id || 0,
+                          workorder_step_id: 0,
+                          type: 'Add',
+                          // refreshnewEquipment: refreshnewEquipment,
+                          pageName: route?.pageName,
+                        },
+                      });
+                    }}>
+                    <Image
+                      source={require('../../assets/Images/Addimg.png')}
+                      style={{
+                        width: IconSizes.SEMISMALL,
+                        height: IconSizes.SEMISMALL,
+                        resizeMode: 'contain',
+                      }}
+                    />
+                  </Pressable>
+                </View>
+              </View>
             </View>
           </View>
+          <View style={styles.eqinfoDetails}>
+            <Text numberOfLines={1} style={styles.eqinfoDetailsText(fontSize)}>
+              {route?.customerName ||
+                route?.params?.route?.customerName ||
+                route?.custName ||
+                custNameFromdb?.name ||
+                route?.params?.custName ||
+                route?.params?.customerName}
+            </Text>
+          </View>
+          <View style={[styles.bottomLine]} />
         </View>
-      </View>
-      <View style={styles.eqinfoDetails}>
-        <Text numberOfLines={1} style={styles.eqinfoDetailsText(fontSize)}>
-          {route?.customerName ||
-            route?.params?.route?.customerName ||
-            route?.custName ||
-            custNameFromdb?.name ||
-            route?.params?.custName ||
-            route?.params?.customerName}
-        </Text>
-      </View>
+      )}
 
-      <View style={[styles.bottomLine]} />
       {/* {!dynamicHeader && (
         <EquipDynamicHeader
           title={'Equipment Info'}
