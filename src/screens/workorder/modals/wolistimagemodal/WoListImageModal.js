@@ -399,6 +399,61 @@ export const WoListImageModal = ({
                   <Loader />
                 ) : (
                   <>
+                    <View
+                      style={{
+                        position: 'absolute',
+                        zIndex: 1,
+                        left: '2%',
+                      }}>
+                      {Index > 0 && (
+                        <TouchableOpacity
+                          onPress={handlePrevious}
+                          style={{
+                            color: 'white',
+                            height: 30,
+                            width: 30,
+                            borderRadius: 15,
+                            backgroundColor: Colors.gray9,
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                          }}>
+                          <Icon
+                            name={IconNames.CHEVRONBACKOUTLINE}
+                            size={increaseIconSize(IconSizes.LARGE, iconSize)}
+                            style={WoListImgModalStyles.iconStyle}
+                            color={Colors.white}
+                          />
+                        </TouchableOpacity>
+                      )}
+                    </View>
+
+                    <View
+                      style={{
+                        position: 'absolute',
+                        zIndex: 1,
+                        left: '90%',
+                      }}>
+                      {Index < lastIndex && (
+                        <TouchableOpacity
+                          onPress={handleNext}
+                          style={{
+                            color: 'white',
+                            height: 30,
+                            width: 30,
+                            borderRadius: 15,
+                            backgroundColor: Colors.gray9,
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                          }}>
+                          <Icon
+                            name={IconNames.CHEVRONFORWARD}
+                            size={increaseIconSize(IconSizes.LARGE, iconSize)}
+                            style={WoListImgModalStyles.iconStyle}
+                            color={Colors.white}
+                          />
+                        </TouchableOpacity>
+                      )}
+                    </View>
                     {workOrderAttachImage?.file_type?.startsWith(
                       PICK_MEDIA.VIDEO,
                     ) || activeObject?.file_type?.includes(PICK_MEDIA.VIDEO) ? (
@@ -450,39 +505,11 @@ export const WoListImageModal = ({
                       <View
                         style={{
                           flex: 1,
-                          position: 'relative',
+                          // position: 'relative',
                           flexDirection: 'row',
+                          justifyContent: 'center',
+                          alignItems: 'center',
                         }}>
-                        <View
-                          style={{
-                            position: 'absolute',
-                            zIndex: 1,
-                            left: '2%',
-                          }}>
-                          {Index > 0 && (
-                            <TouchableOpacity
-                              onPress={handlePrevious}
-                              style={{
-                                color: 'white',
-                                height: 30,
-                                width: 30,
-                                borderRadius: 15,
-                                backgroundColor: Colors.gray9,
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                              }}>
-                              <Icon
-                                name={IconNames.CHEVRONBACKOUTLINE}
-                                size={increaseIconSize(
-                                  IconSizes.LARGE,
-                                  iconSize,
-                                )}
-                                style={WoListImgModalStyles.iconStyle}
-                                color={Colors.white}
-                              />
-                            </TouchableOpacity>
-                          )}
-                        </View>
                         <View
                           style={{
                             width: '100%',
@@ -506,7 +533,9 @@ export const WoListImageModal = ({
                               // backgroundColor: 'red',
                             }}>
                             <ReactNativeZoomableView
-                              key={ activeObject?.id || activeObject?.attachment_id}
+                              key={
+                                activeObject?.id || activeObject?.attachment_id
+                              }
                               maxZoom={30}
                               // Give these to the zoomable view so it can apply the boundaries around the actual content.
                               // Need to make sure the content is actually centered and the width and height are
@@ -562,37 +591,6 @@ export const WoListImageModal = ({
                               />
                             </ReactNativeZoomableView>
                           </View>
-                        </View>
-
-                        <View
-                          style={{
-                            position: 'absolute',
-                            zIndex: 1,
-                            left: '90%',
-                          }}>
-                          {Index < lastIndex && (
-                            <TouchableOpacity
-                              onPress={handleNext}
-                              style={{
-                                color: 'white',
-                                height: 30,
-                                width: 30,
-                                borderRadius: 15,
-                                backgroundColor: Colors.gray9,
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                              }}>
-                              <Icon
-                                name={IconNames.CHEVRONFORWARD}
-                                size={increaseIconSize(
-                                  IconSizes.LARGE,
-                                  iconSize,
-                                )}
-                                style={WoListImgModalStyles.iconStyle}
-                                color={Colors.white}
-                              />
-                            </TouchableOpacity>
-                          )}
                         </View>
                       </View>
                     ) : workOrderAttachImage?.file_type?.startsWith(

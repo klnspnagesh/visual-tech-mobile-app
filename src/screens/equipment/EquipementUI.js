@@ -117,6 +117,7 @@ const EquipementUI = ({
   const [previousWarrentyDate, setPreviousWarrentyDate] = useState(new Date());
   const [galleryAttachments, setGalleryAttachments] = React.useState([]);
   const [activeDropdownId, setActiveDropdownId] = useState(null);
+  const [tempScanAttachments, setTempScanAttachments] = useState([]);
   const [GalleryExpanded, setGalleryExpanded] = React.useState(true);
   const [imageViewExpanded, setimageViewExpanded] = React.useState(false);
   const [manfArr, setManfArr] = useState([]);
@@ -1013,7 +1014,28 @@ Return the extracted data as a JSON object with this exact structure:
           original_file_path: localfileattachmentsoriginal,
         };
         await saveUserInLocalStorageAsync(base64Image, Strings.EQUIPMENTIMAGE);
-        setGalleryAttachments(prevAttachs => [...prevAttachs, EqImageInpObj]);
+        setTempScanAttachments([EqImageInpObj]); // always update with latest scanned image
+
+        setGalleryAttachments(prevAttachs => {
+          // If there's a previous scanned image already saved
+          if (tempScanAttachments.length > 0) {
+            // Replace the old scan image with the new one
+            const updated = prevAttachs.map(att => {
+              if (
+                att.reference_id === data?.equipObj?.equipment_id &&
+                att.reference_type === notesTagsTypes.equipment &&
+                tempScanAttachments.some(tmp => tmp.id === att.id)
+              ) {
+                return EqImageInpObj;
+              }
+              return att;
+            });
+            return updated;
+          } else {
+            // No previous scan, so just add it
+            return [...prevAttachs, EqImageInpObj];
+          }
+        });
 
         await RNFS.unlink(_uri);
         setLoading(false);
