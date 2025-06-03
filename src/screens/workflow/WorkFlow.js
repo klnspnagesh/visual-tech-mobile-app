@@ -398,10 +398,12 @@ const WorkFlow = ({
               ? step.attachment_list?.length > 0
               : true;
 
+          const isWfStepsRemaining = step?.isWfStepsRemaining || workflow?.isWfStepsRemaining;
+
           // ✅ Await getSeriesCompletedsteps
           isParentStepValid =
             workflow?.step_complete == 1 &&
-            (step?.isWfStepsRemaining
+            (isWfStepsRemaining
               ? await checkIfAllChidCompleteDone(step)
               : await checkParentStepCompletion(step.children, workflow));
           const newStepComplete =
@@ -413,7 +415,7 @@ const WorkFlow = ({
               : 0;
 
           if (stepComplete !== newStepComplete) {
-            await completeNonRequiredwoStep(
+             completeNonRequiredwoStep(
               {...step, step_complete: newStepComplete},
               stepComplete === 1,
             );
