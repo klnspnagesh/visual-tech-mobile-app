@@ -9,6 +9,7 @@ import {
   PermissionsAndroid,
   Platform,
   NativeModules,
+  PixelRatio,
 } from 'react-native';
 import {
   AttachmentDimensions,
@@ -87,7 +88,7 @@ export const WoListImageModal = ({
   const [toastVisible, setToastVisible] = React.useState(false);
 
   const orientation = HandleModeChange();
-
+  const scale = PixelRatio.get();
   React.useEffect(() => {
     if (handleImage) {
       setAttachmentsLoaded(false);
@@ -514,17 +515,17 @@ export const WoListImageModal = ({
                               marginBottom: '7%',
                               // backgroundColor: 'red',
                             }}>
-                            {console.log(activeObject, 'alksdjflksdjfoiweutwe')}
                             <ReactNativeZoomableView
-                              key={ activeObject?.id || activeObject?.attachment_id}
+                              key={
+                                activeObject?.id || activeObject?.attachment_id
+                              }
                               maxZoom={30}
-                              // Give these to the zoomable view so it can apply the boundaries around the actual content.
-                              // Need to make sure the content is actually centered and the width and height are
-                              // dimensions when it's rendered naturally. Not the intrinsic size.
-                              // For example, an image with an intrinsic size of 400x200 will be rendered as 300x150 in this case.
-                              // Therefore, we'll feed the zoomable view the 300x150 size.
-                              contentWidth={310}
-                              contentHeight={500}>
+                              contentWidth={PixelRatio.getPixelSizeForLayoutSize(
+                                300,
+                              )}
+                              contentHeight={PixelRatio.getPixelSizeForLayoutSize(
+                                240,
+                              )}>
                               <Image
                                 source={{
                                   uri: activeObject?.original_file_path
@@ -538,36 +539,26 @@ export const WoListImageModal = ({
                                       )
                                     ? activeObject?.thumbnail
                                     : `data:${activeObject?.file_type};base64,${activeObject?.thumbnail}`,
+                                  cache: 'immutable',
                                 }}
-                                // resizeMode={
-                                //   AttachmentDimensions.AttachmentDimensions
-                                // }
                                 style={{
-                                  resizeMode: 'contain',
+                                  flex: 1,
+                                  resizeMode: 'center',
                                   height:
                                     orientation === Varaitions.LANDSCAPE
                                       ? '100%'
-                                      : '60%',
+                                      : PixelRatio.getPixelSizeForLayoutSize(
+                                          200,
+                                        ),
                                   width:
                                     orientation === Varaitions.LANDSCAPE
                                       ? (WINDOWWIDTH * 90) / 100
-                                      : WINDOWWIDTH,
+                                      : PixelRatio.getPixelSizeForLayoutSize(
+                                          240,
+                                        ),
 
                                   alignSelf: 'center',
                                   justifyContent: 'center',
-                                  transform: [
-                                    {
-                                      rotate:
-                                        activeObject?.attachment_name?.includes(
-                                          'undefined',
-                                        ) ||
-                                        activeObject?.attachment_name?.includes(
-                                          'Screenshot',
-                                        )
-                                          ? '0deg'
-                                          : '0deg',
-                                    },
-                                  ],
                                 }}
                               />
                             </ReactNativeZoomableView>

@@ -59,10 +59,10 @@ export const gettagDetails = async (work_order_id, WoWfId) => {
         tx.executeSql(
           'SELECT * FROM tag WHERE work_order_id = ? AND reference_id = ? AND reference_type = ? AND sponsor_id = ?',
           [
-            Number(work_order_id),
-            Number(WoWfId),
+            Math.trunc(work_order_id),
+            Math.trunc(WoWfId),
             notesTagsTypes.work_order_work_flow,
-            Number(loggedInSponsor),
+            Math.trunc(loggedInSponsor),
           ],
           (_, results) => {
             let tagsArray = [];

@@ -806,7 +806,6 @@ const WorkFlow = ({
       const ifExist = await countByServiceOrderId(sono);
 
       const response = await woresponse(sono);
-
       if (ifExist > 0) {
         setworkflows(response[0]);
         setWWflowsMain(response[0]);
@@ -841,6 +840,7 @@ const WorkFlow = ({
       setLoading(false);
       setInitialLoading(false);
     } catch (error) {
+      console.log(error, 'errorerror');
       setLoading(false);
       setInitialLoading(false);
     }
@@ -853,9 +853,9 @@ const WorkFlow = ({
     }
   }, [workflowStepNoteDeleteUpdate]);
 
-  useEffect(() => {
-    getWoResponse();
-  }, [RequiredStepExistAllModalVisible, workFlowStatusModalVisible]);
+  // useEffect(() => {
+  //   getWoResponse();
+  // }, [RequiredStepExistAllModalVisible, workFlowStatusModalVisible]);
 
   const triggerApiIfNeeded = useCallback(() => {
     checkMemoryBoard();
@@ -1995,6 +1995,7 @@ const WorkFlow = ({
           </View>
         ) : (
           <View>
+            {console.log(workflows, 'workflowsworkflows')}
             {workflows?.length > 0 ? (
               <View>
                 {loading && <OverlayLoader visible={true} />}

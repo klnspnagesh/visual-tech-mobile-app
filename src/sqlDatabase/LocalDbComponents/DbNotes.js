@@ -311,7 +311,7 @@ export const getnotesDetails = async (
       db.transaction(tx => {
         tx.executeSql(
           'SELECT * FROM note WHERE reference_id = ?',
-          [Number(work_order_step_id)],
+          [Math.trunc(work_order_step_id)],
           (tx, results) => {
             let NotesArray = [];
             for (let i = 0; i < results.rows.length; i++) {

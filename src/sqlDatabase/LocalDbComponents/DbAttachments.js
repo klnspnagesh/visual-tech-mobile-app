@@ -215,9 +215,9 @@ export const getAttachmentDetails = async (
         tx.executeSql(
           selectAttachmentByWoId,
           [
-            Number(work_order_id),
+            Math.trunc(work_order_id),
             notesTagsTypes.work_order_step,
-            Number(work_order_step_id),
+            Math.trunc(work_order_step_id),
           ],
           async (txsel, results) => {
             if (results.rows.length > 0) {

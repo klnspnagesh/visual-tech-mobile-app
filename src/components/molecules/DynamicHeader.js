@@ -91,10 +91,6 @@ const DynamicHeader = ({
     handleWoStatusFun(newStatus);
   };
 
-  const getColor = () => {
-    const color = getStatusColor(route?.jobStatus);
-    return color;
-  };
   const getActionOnHeader = () => {
     if (title === Strings.WODETAIL) {
       setIsWorkflowTitleOpacity(false);

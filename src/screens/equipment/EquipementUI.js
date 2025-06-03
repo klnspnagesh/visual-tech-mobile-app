@@ -113,9 +113,8 @@ const EquipementUI = ({
   const [previousDate, setPreviousDate] = useState(new Date());
   const [previousWarrentyDate, setPreviousWarrentyDate] = useState(new Date());
   const [galleryAttachments, setGalleryAttachments] = React.useState([]);
-
   const [activeDropdownId, setActiveDropdownId] = useState(null);
-
+  const [tempScanAttachments, setTempScanAttachments] = useState([]);
   const [manfArr, setManfArr] = useState([]);
   const [equipNote, setEquipNote] = useState(equipObject?.note || '');
   const [InfoViewExpanded, setInfoViewExpanded] = React.useState(true);
@@ -839,7 +838,6 @@ Return the extracted data as a JSON object with this exact structure:
   ]
 }
 `;
-
         const result = await generativeModel.generateContent([
           dynamicPrompt,
           imageData,
@@ -1005,7 +1003,29 @@ Return the extracted data as a JSON object with this exact structure:
           original_file_path: localfileattachmentsoriginal,
         };
         await saveUserInLocalStorageAsync(base64Image, Strings.EQUIPMENTIMAGE);
-        setGalleryAttachments(prevAttachs => [...prevAttachs, EqImageInpObj]);
+
+        setTempScanAttachments([EqImageInpObj]); // always update with latest scanned image
+
+        setGalleryAttachments(prevAttachs => {
+          // If there's a previous scanned image already saved
+          if (tempScanAttachments.length > 0) {
+            // Replace the old scan image with the new one
+            const updated = prevAttachs.map(att => {
+              if (
+                att.reference_id === data?.equipObj?.equipment_id &&
+                att.reference_type === notesTagsTypes.equipment &&
+                tempScanAttachments.some(tmp => tmp.id === att.id)
+              ) {
+                return EqImageInpObj;
+              }
+              return att;
+            });
+            return updated;
+          } else {
+            // No previous scan, so just add it
+            return [...prevAttachs, EqImageInpObj];
+          }
+        });
 
         await RNFS.unlink(_uri);
         setLoading(false);
@@ -1696,9 +1716,10 @@ Return the extracted data as a JSON object with this exact structure:
                               onPress={() =>
                                 NavigateToImage(it, startIndex + index)
                               }
-                              onLongPress={() =>
-                                HandleAttachmentDeleteModal(it)
-                              }>
+                              // onLongPress={() =>
+                              //   HandleAttachmentDeleteModal(it)
+                              // }
+                            >
                               {it.file_type.startsWith('image/') ? ( // Check if the file type starts with 'image/'
                                 <Image
                                   key={it.id}
@@ -1862,12 +1883,12 @@ Return the extracted data as a JSON object with this exact structure:
           Index={imageindex}
           handleImageIndex={handleImageIndex}
           workOrderAttachments={galleryAttachments}
-          HandleAttachmentDeleteModal={HandleAttachmentDeleteModal}
-          AttachmentCloseModal={AttachmentCloseModal}
-          deleteModal={deleteModal}
-          attachmentItem={attachmentItem}
-          TotalAttachmentsFilter={TotalAttachmentsFilter}
-          specificStepItem={attachmentItem?.reference_id}
+          // HandleAttachmentDeleteModal={HandleAttachmentDeleteModal}
+          // AttachmentCloseModal={AttachmentCloseModal}
+          deleteModal={false}
+          // attachmentItem={attachmentItem}
+          // TotalAttachmentsFilter={TotalAttachmentsFilter}
+          // specificStepItem={attachmentItem?.reference_id}
         />
       </ScrollView>
     </View>

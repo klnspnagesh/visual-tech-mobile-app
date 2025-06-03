@@ -20,7 +20,7 @@ export const countByServiceOrderId = async id => {
       db.transaction(tx => {
         tx.executeSql(
           'SELECT COUNT(*) AS count FROM work_order_workflow WHERE work_order_id = ?',
-          [Number(id)],
+          [Math.trunc(id)],
           (tx2, results) => {
             const count = results.rows.item(0).count; // Retrieve the count value
             resolve(count);

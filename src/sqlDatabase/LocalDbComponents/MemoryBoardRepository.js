@@ -134,7 +134,13 @@ export const findByRecordeRcentViewExists = async (
       db.transaction(tx => {
         tx.executeSql(
           'SELECT COUNT(*) AS count FROM recent_view WHERE view_type = ? AND reference_id = ? AND reference_type = ? AND work_order_id = ? AND sponsor_id = ?',
-          [viewType, referenceId, referenceType, workorderId, loggedInSponsor],
+          [
+            viewType,
+            Math.trunc(referenceId),
+            referenceType,
+            Math.trunc(workorderId),
+            loggedInSponsor,
+          ],
           (tx2, results) => {
             const count = results.rows.item(0).count;
 
