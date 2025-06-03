@@ -430,13 +430,13 @@ const WorkFlow = ({
               ? 1
               : 0;
 
-          // if (stepComplete !== newStepComplete) {
-          //   await completeNonRequiredwoStep(
-          //     {...step, step_complete: newStepComplete},
-          //     stepComplete === 1,
-          //   );
-          //   stepComplete = newStepComplete;
-          // }
+          if (stepComplete !== newStepComplete) {
+            await completeNonRequiredwoStep(
+              {...step, step_complete: newStepComplete},
+              stepComplete === 1,
+            );
+            stepComplete = newStepComplete;
+          }
         }
 
         return {
@@ -640,7 +640,7 @@ const WorkFlow = ({
     // ✅ Handling cases where item has no children
     else if (
       item.type === ContentTypes.CREATESERIES &&
-      !item.children?.length &&
+      item.children?.length === 0 &&
       !(await checkIfAllChidCompleteDone(item))
     ) {
       AttachContentRules.push(
