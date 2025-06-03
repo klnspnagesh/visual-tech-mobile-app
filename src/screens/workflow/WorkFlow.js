@@ -1452,7 +1452,7 @@ const WorkFlow = ({
 
           const workflowsResults = await Promise.all(workflowPromises);
 
-          updateWorkflows = workflowsResults.flatMap(item => item[0]);
+          updateWorkflows = workflowsResults?.flatMap(item => item[0]);
         } else if (type === 'header') {
           if (val) {
             await getWoResponse();

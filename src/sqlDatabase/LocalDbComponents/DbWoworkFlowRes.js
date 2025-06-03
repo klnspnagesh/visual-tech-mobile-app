@@ -1072,7 +1072,7 @@ export const woresponseNonComplited = async (sono, stepCompleted) => {
               resallowAttachment: attachmentDetails.length > 0 ? true : false,
               resallowCustomerView: true,
               step_complete: wostepitem?.step_complete,
-              series_number: wostepitem?.series_number, //added newly
+              series_number: workflowsteps?.series_number, //added newly
               line_number: wostepitem?.line_number, //added newly
             });
           });
@@ -1280,7 +1280,7 @@ export const getIncompleteStepsByWorkOrderAndWorkflow = async (
               step_complete: wostepitem?.step_complete
                 ? wostepitem?.step_complete
                 : 0,
-              series_number: wostepitem?.series_number, //added newly
+              series_number: workflowsteps?.series_number, //added newly
               line_number: wostepitem?.line_number, //added newly
             });
           });
@@ -1323,7 +1323,12 @@ export const getIncompleteStepsByWorkOrderAndWorkflow = async (
             work_order_steps: work_order_step,
             intial_Workflows_steps: workflow_steps,
             // Workflows_steps: workflow_steps,
-            Workflows_steps: HandleSeriesSubArr(workflow_steps).flat(),
+            Workflows_steps: (() => {
+              const steps = HandleSeriesSubArr(workflow_steps);
+              return Array.isArray(steps) && steps.some(item => Array.isArray(item))
+                ? steps.flat()
+                : steps;
+            })(),
             Equipments: woEquipment,
             workflow_complete: woworkflowitem.workflow_complete,
           });
