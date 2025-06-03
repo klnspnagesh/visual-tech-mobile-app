@@ -870,7 +870,7 @@ export const woFlowResponse = async (sono, workflowId) => {
             notes: notesDetails,
             content_note: wostepitem.content_note,
             choice_result: wostepitem.choice_result,
-            step_required: workflowstepsres[0].step_required === 1,
+            step_required: workflowstepsres[0].step_required,
             resallowNote: notesDetails.workorder_workflow_step_notes.length > 0,
             resallowAttachment: attachmentDetails.length > 0,
             resallowCustomerView: true,
@@ -1535,7 +1535,7 @@ export const HandleSeriesSubChildrenOnly = data => {
           acc.grouped[item.series_number] = { parent: null, children: [] };
         }
 
-        if (item.step_required === 1) {
+        if (item.step_required) {
           acc.grouped[item.series_number].parent = item; // Identify parent step
         } else {
           acc.grouped[item.series_number].children.push(item); // Identify children
