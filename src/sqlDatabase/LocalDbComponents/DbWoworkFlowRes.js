@@ -689,6 +689,7 @@ const woresponse = async sono => {
             step_complete: wostepitem?.step_complete || 0,
             series_number: workflowstepsres[0].series_number, //added newly
             line_number: wostepitem?.line_number, //added newly
+            isWfStepsRemaining: false, // Initialize as false
           });
         });
 
@@ -853,6 +854,7 @@ export const woFlowResponse = async (sono, workflowId) => {
             step_complete: wostepitem?.step_complete || 0,
             series_number: workflowstepsres[0].series_number, //added newly
             line_number: workflowstepsres[0].line_number, //added newly
+            isWfStepsRemaining: false
           });
         });
 
@@ -1047,6 +1049,7 @@ export const woresponseNonComplited = async (sono, stepCompleted) => {
               step_complete: wostepitem?.step_complete,
               series_number: wostepitem?.series_number, //added newly
               line_number: wostepitem?.line_number, //added newly
+              isWfStepsRemaining: false
             });
           });
 
@@ -1249,6 +1252,7 @@ export const getIncompleteStepsByWorkOrderAndWorkflow = async (
                 : 0,
               series_number: wostepitem?.series_number, //added newly
               line_number: wostepitem?.line_number, //added newly
+              isWfStepsRemaining: wostepitem?.step_complete === 0 || false //added newly
             });
           });
 
@@ -1389,6 +1393,7 @@ export const getIncompleteStepsBySeriesNumber = async (
           step_complete: step.step_complete ?? 0,
           series_number: step.series_number,
           line_number: step.line_number,
+          isWfStepsRemaining: step?.step_complete === 0 || false
         };
       })
     );
@@ -1455,30 +1460,25 @@ export const checkWorkflowCompletion = async (sono, workflowId) => {
   }
 };
 
-
 export const HandleSeriesSubChildrenOnly = data => {
+  // ✅ Group steps by `series_number`
   const groupedData = data.reduce((acc, item) => {
-    if (!item.series_number) {
-      acc.nullSeries.push(item); // Store non-series items separately
-    } else {
-      if (!acc.grouped[item.series_number]) {
-        acc.grouped[item.series_number] = { parent: null, children: [] };
-      }
-
-      if (item.step_required === 1) {
-        acc.grouped[item.series_number].parent = item; // Identify parent step
-      } else {
-        acc.grouped[item.series_number].children.push(item); // Identify children
-      }
+    if (!acc[item.series_number]) {
+      acc[item.series_number] = [];
     }
+    acc[item.series_number].push(item);
     return acc;
-  }, { grouped: {}, nullSeries: [] });
+  }, {});
 
-  // ✅ Extract and return only children
-  const childrenOnly = Object.values(groupedData.grouped)
-    .flatMap(({ children }) => children); // Flatten array of children
+  // ✅ Extract only child steps by removing items where `step_type === 'Create Series'`
+  const groupedResult = Object.values(groupedData).flatMap(group => {
+    const parent = group.find(item => item?.step_type === 'Create Series'); // Identify parent step
+    const children = group.filter(item => item?.step_type !== 'Create Series'); // Keep only children
 
-  return childrenOnly; // ✅ Returns only the child steps
+    return parent ? children : []; // Return children if a parent exists
+  });
+
+  return groupedResult; // ✅ Returns only child steps
 };
 
 
@@ -1492,7 +1492,7 @@ export const getSeriesCompletedstepsFormatted = async (step) => {
         tx.executeSql(
           `SELECT 
               ws.workflow_step_id, ws.workflow_id, ws.series_number, ws.step_name, 
-              ws.step_required, ws.image_required, ws.note_required, 
+              ws.step_required, ws.image_required, ws.note_required, ws.step_type,
               wows.work_order_workflow_step_id, wows.work_order_workflow_id, 
               wows.work_order_id, wows.step_complete
            FROM workflow_step ws
@@ -1508,25 +1508,22 @@ export const getSeriesCompletedstepsFormatted = async (step) => {
               return resolve({ Workflows_steps: [] });
             }
 
-            const workflowsteps = Array.from({ length: res.rows.length }, (_, i) =>
-              res.rows.item(i)
-            );
+            const workflowsteps = Array.from({ length: res.rows.length }, (_, i) => res.rows.item(i));
 
-            // Filter out only the necessary children steps
+            // ✅ Filter out child steps only
             const filteredSteps = HandleSeriesSubChildrenOnly(workflowsteps);
 
-            // ✅ Structuring output to match `workflowData`
-            const formattedData = {
+            // ✅ Format output to match expected structure, including `step_type`
+            resolve({
               Workflows_steps: filteredSteps.map(step => ({
                 workflow_id: step.workflow_id,
                 step_complete: step.step_complete,
-                work_order_workflow_step_id: step.work_order_workflow_step_id,
                 work_order_workflow_id: step.work_order_workflow_id,
-                work_order_id: step.work_order_id
+                workorder_step_id: step.work_order_workflow_step_id,
+                work_order_id: step.work_order_id,
+                step_type: step.step_type // ✅ Added step_type here
               }))
-            };
-
-            resolve(formattedData);
+            });
           },
           (_tx, error) => {
             console.error("SQL Error:>>>>", error);
@@ -1541,8 +1538,4 @@ export const getSeriesCompletedstepsFormatted = async (step) => {
     throw error;
   }
 };
-
-
-
-
 
