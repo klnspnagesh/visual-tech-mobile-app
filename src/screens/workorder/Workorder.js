@@ -272,23 +272,24 @@ const Workorder = ({navigation, route}) => {
   //     console.error('Background task error >>>>>>>>>>', error);
   //   }
   // };
-  const startBackgroundTask = async (workorders, resList) => {
+const startBackgroundTask = async (workorders, resList) => {
+ 
     EventRegister.emit('LASTWORKORDER', true);
-
+ 
     try {
       const res = await workorderListAsync();
-      console.log('workorderListAsync response:>>>>>>>>>', res);
+
       if (!res?.data)
         throw new Error('workorderListAsync returned no data?>>>>');
-
+ 
       await insertOrReplaceBulkObjects(res?.data);
-
+ 
       const assignmentData = res?.data?.find(
         item => item?.tableName === 'assignment',
       );
       // const woIds =
       //   assignmentData?.objects?.map(obj => obj?.work_order_id) || [];
-
+ 
       const woIds = [
         ...new Set(
           assignmentData?.objects
@@ -296,10 +297,10 @@ const Workorder = ({navigation, route}) => {
             .filter(Boolean),
         ),
       ];
-
+ 
       const deviceName = await safeGetDeviceName();
       const deviceId = await safeGetDeviceId();
-
+ 
       const deviceInput = {
         name: deviceName || 'Unknown Device',
         device_id: deviceId,
@@ -309,7 +310,7 @@ const Workorder = ({navigation, route}) => {
         created_date: getFormattedDate(),
         work_order_ids: woIds,
       };
-
+ 
       if (woIds?.length > 0) {
         try {
           const deviceRes = await addDeviceDetailsfun(deviceInput);
@@ -317,12 +318,12 @@ const Workorder = ({navigation, route}) => {
           console.warn('Failed to save device details:>>>>', e.message);
         }
       }
-
+ 
       const lastWorkorder = workorders?.[workorders.length - 1];
       if (lastWorkorder) {
         await saveUserInLocalStorageAsync(lastWorkorder, 'LastWorkorder');
       }
-
+ 
       const formattedLoginDate = moment()
         .local()
         .format('YYYY-MM-DD HH:mm:ssZ');
@@ -331,7 +332,7 @@ const Workorder = ({navigation, route}) => {
         formattedLoginDate,
         Strings.FORMATTEDLOGINDATE,
       );
-
+ 
       if (Array.isArray(resList?.data) && resList.data.length > 0) {
         const uniqueCustomers = deduplicateByCustomerId(resList.data);
         for (const customer of uniqueCustomers) {
@@ -348,7 +349,7 @@ const Workorder = ({navigation, route}) => {
           }
         }
       }
-      console.log('Background task finished >>>>> ✅');
+
     } catch (error) {
       console.error('Background task error >>>>>>>>>>', error);
     }

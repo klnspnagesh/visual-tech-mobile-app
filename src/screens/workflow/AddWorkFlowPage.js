@@ -749,7 +749,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
 
           // Add the current workflow to request_body
           const workflow_object = {
-            workflow_id: data?.workflow_id,
+            workflow: data?.workflow_id,
             label: data?.workflow_name,
             note: data?.note,
             line_number: data?.line_number,

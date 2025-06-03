@@ -739,7 +739,7 @@ export const workflowApiCall = async (
       )
       .then(resp => resp.json())
       .then(async resJson => {
-        console.log('resJson', resJson);
+
         if (resJson.success) {
           const res = resJson?.workflow?.workflowData?.map(
             async (data, index) => {
@@ -808,7 +808,7 @@ export const insertWorkflowData = (dataArray, steps) => {
             return new Promise((resolve, reject) => {
               try {
                 tx.executeSql(
-                  'INSERT INTO work_order_workflow(workflow_id, work_order_workflow_id, work_order_id, sponsor_id, label_workflow, note, created_by, created_date, exchangeId, line_number) VALUES (?,?,?,?,?,?,?,?,?,?)',
+                  'INSERT INTO work_order_workflow(workflow_id, work_order_workflow_id, work_order_id, sponsor_id, label_workflow, note, created_by, created_date, exchangeId, line_number, attribute) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
                   [
                     data?.WoWorkflow?.workflow_id
                       ? data?.WoWorkflow?.workflow_id
@@ -838,6 +838,9 @@ export const insertWorkflowData = (dataArray, steps) => {
                     data?.WoWorkflow?.line_number
                       ? data?.WoWorkflow?.line_number
                       : data?.line_number,
+                    data?.WoWorkflow?.attribute
+                      ? JSON.stringify(data?.WoWorkflow?.attribute)
+                      : []
                   ],
                   (tx, result) => {
                     if (result.rowsAffected > 0) {
@@ -1184,9 +1187,9 @@ export const insertWorkOrderStepData = async dataArray => {
     db.transaction(tx => {
       // Construct the bulk insert query
       const insertQuery =
-        'INSERT INTO work_order_workflow_step (work_order_workflow_step_id, work_order_id, workflow_step_id, content_note, attachment_id_list, created_by, modified_by, created_date, modified_date, sponsor_id, work_order_workflow_id, choice_result, step_complete, line_number, workflow_id, exchangeId) VALUES ' +
+        'INSERT INTO work_order_workflow_step (work_order_workflow_step_id, work_order_id, workflow_step_id, content_note, attachment_id_list, created_by, modified_by, created_date, modified_date, sponsor_id, work_order_workflow_id, choice_result, step_complete, line_number, workflow_id, exchangeId, attribute, choice_attribute) VALUES ' +
         dataArray
-          .map(() => '(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+          .map(() => '(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
           .join(', ');
 
       // Flatten the data array for the query parameters
@@ -1207,6 +1210,8 @@ export const insertWorkOrderStepData = async dataArray => {
         data?.line_number,
         data?.workflow_id,
         true,
+        JSON.stringify(data?.attribute),
+        JSON.stringify(data?.choice_attribute),
       ]);
 
       // Execute the bulk insert query

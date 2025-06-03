@@ -6,10 +6,10 @@ import {
   notesTagsTypes,
 } from '../../utils/constants';
 import db from '../SqliteMainDb';
-import {workflowUpDateStep} from '../../services/WorkFlowService';
+import { workflowUpDateStep } from '../../services/WorkFlowService';
 import RNFetchBlob from 'rn-fetch-blob';
-import {getUserFromStorageAsync} from '../../services/LocalStorage';
-import {generateUuiduuidv4} from '../../services/Uuid';
+import { getUserFromStorageAsync } from '../../services/LocalStorage';
+import { generateUuiduuidv4 } from '../../services/Uuid';
 import Strings from '../../utils/Strings';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import Environment from '../../config/Environment';
@@ -31,7 +31,7 @@ export const countByServiceOrderId = async id => {
         );
       });
     });
-  } catch (error) {}
+  } catch (error) { }
 };
 
 export const getContentNoteBasedOnWOrderWorkflowId = async id => {
@@ -44,9 +44,9 @@ export const getContentNoteBasedOnWOrderWorkflowId = async id => {
           (tx2, results) => {
             let contentNoteRes = false;
             for (let i = 0; i < results.rows.length; i++) {
-            if(results.rows.item(i)?.content_note === 'Add Input Field'){
-              contentNoteRes = false;
-            }else if (results.rows.item(i)?.content_note?.length > 0) {
+              if (results.rows.item(i)?.content_note === 'Add Input Field') {
+                contentNoteRes = false;
+              } else if (results.rows.item(i)?.content_note?.length > 0) {
                 contentNoteRes = true;
               }
             }
@@ -59,7 +59,7 @@ export const getContentNoteBasedOnWOrderWorkflowId = async id => {
         );
       });
     });
-  } catch (error) {}
+  } catch (error) { }
 };
 
 export const getChoiceResultBasedOnWOrderWorkflowId = async id => {
@@ -85,7 +85,7 @@ export const getChoiceResultBasedOnWOrderWorkflowId = async id => {
         );
       });
     });
-  } catch (error) {}
+  } catch (error) { }
 };
 
 export const getWorkflowEquipmentsOnWorkorderWorkflowId =
@@ -417,7 +417,7 @@ export const updateAllStepCompleteAsOne = async work_order_workflow_id => {
         );
       },
       error => reject(error),
-      () => {},
+      () => { },
     );
   });
 };
@@ -443,14 +443,13 @@ export const getWorkOrderStepsBasedOnWorkflowId2 =
 export const updateStepComplete = async (work_order_step_id, flag, uuid_id) => {
   const uuidNo = await generateUuiduuidv4();
   if (InternetConnectionCheck) {
-  await workflowUpDateStep(0, work_order_step_id, flag ? 0 : 1, uuidNo);
+    await workflowUpDateStep(0, work_order_step_id, flag ? 0 : 1, uuidNo);
   }
   return new Promise((resolve, reject) => {
     db.transaction(
       tx => {
         tx.executeSql(
-          `UPDATE work_order_workflow_step SET step_complete = ${
-            flag ? 0 : 1
+          `UPDATE work_order_workflow_step SET step_complete = ${flag ? 0 : 1
           } WHERE work_order_workflow_step_id = ?`,
           [work_order_step_id],
           (_, resultSet) => {
@@ -460,7 +459,7 @@ export const updateStepComplete = async (work_order_step_id, flag, uuid_id) => {
         );
       },
       error => reject(error),
-      () => {},
+      () => { },
     );
   });
 };
@@ -468,7 +467,7 @@ export const updateStepComplete = async (work_order_step_id, flag, uuid_id) => {
 
 export const updateWorkflowComplete = async (work_order_workflowid, internetConnection) => {
   const uuidNo = await generateUuiduuidv4();
-  
+
   if (internetConnection) {
     await workflowUpDateStep(work_order_workflowid, 0, 1, uuidNo);
   }
@@ -526,8 +525,8 @@ export const updateStepCompleteOffline = async data => {
               data.choice_result,
               data.work_order_workflow_step_id,
             ],
-            (_, resultSet) => {},
-            (_, error) => {},
+            (_, resultSet) => { },
+            (_, error) => { },
           );
         } else {
         }
@@ -600,87 +599,261 @@ export const insertAndStepForWorkflow = async (
         );
       },
       error => reject(error),
-      () => {},
+      () => { },
     );
   });
 };
 
+// export const getRequiredCompletedWorkflowStepsCount = (
+//   sono,
+//   step_complete,
+//   step_required,
+// ) => {
+//   return new Promise((resolve, reject) => {
+//     db.transaction(function (tx) {
+//       tx.executeSql(
+//         'SELECT COUNT(*) AS count FROM work_order_workflow_step wostep INNER JOIN workflow_step step ON wostep.workflow_step_id = step.workflow_step_id INNER JOIN work_order_workflow woflow ON woflow.work_order_workflow_id=wostep.work_order_workflow_id WHERE  wostep.work_order_id=? AND wostep.step_complete=? AND step.step_required=?',
+//         [sono, step_complete, step_required], // Assuming 0 represents incomplete step
+//         (_tx, RES) => {
+//           const count = RES.rows.item(0).count;
+
+//           resolve(count); // Resolve the promise with the count
+//         },
+//         (_tx, error) => {
+//           reject(error); // Reject the promise if there's an error
+//         },
+//       );
+//     });
+//   });
+// };
 export const getRequiredCompletedWorkflowStepsCount = (
   sono,
-  step_complete,
-  step_required,
+  stepComplete,
+  stepRequired
 ) => {
-  return new Promise((resolve, reject) => {
-    db.transaction(function (tx) {
-      tx.executeSql(
-        'SELECT COUNT(*) AS count FROM work_order_workflow_step wostep INNER JOIN workflow_step step ON wostep.workflow_step_id = step.workflow_step_id INNER JOIN work_order_workflow woflow ON woflow.work_order_workflow_id=wostep.work_order_workflow_id WHERE  wostep.work_order_id=? AND wostep.step_complete=? AND step.step_required=?',
-        [sono, step_complete, step_required], // Assuming 0 represents incomplete step
-        (_tx, RES) => {
-          const count = RES.rows.item(0).count;
 
-          resolve(count); // Resolve the promise with the count
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      const baseQuery = `
+        SELECT attribute, step_complete
+        FROM work_order_workflow_step
+        WHERE work_order_id = ?
+      `;
+
+      const params = [sono];
+
+      tx.executeSql(
+        baseQuery,
+        params,
+        (_tx, res) => {
+          let count = 0;
+
+          const stepCompleteBool = !!stepComplete;
+          const stepRequiredBool = !!stepRequired;
+
+          for (let i = 0; i < res.rows.length; i++) {
+            const row = res.rows.item(i);
+
+            // Normalize step_complete (treat null as false)
+            let stepCompleteVal = row.step_complete;
+            let stepCompleteBoolFromDB;
+            if (stepCompleteVal === null || stepCompleteVal === undefined) {
+              stepCompleteBoolFromDB = false;
+            } else if (typeof stepCompleteVal === 'number') {
+              stepCompleteBoolFromDB = stepCompleteVal === 1;
+            } else if (typeof stepCompleteVal === 'string') {
+              stepCompleteBoolFromDB = (stepCompleteVal.toLowerCase() === 'true' || stepCompleteVal === '1');
+            } else {
+              stepCompleteBoolFromDB = Boolean(stepCompleteVal);
+            }
+
+            if (stepCompleteBoolFromDB === stepCompleteBool) {
+              try {
+                const attrArray = JSON.parse(row.attribute);
+
+                if (
+                  Array.isArray(attrArray) &&
+                  attrArray.some(obj =>
+                    obj.step_required === stepRequiredBool ||
+                    obj.note_required === stepRequiredBool ||
+                    obj.image_required === stepRequiredBool
+                  )
+                ) {
+                  count++;
+                }
+              } catch {
+                // Invalid JSON — ignore this row
+              }
+            }
+          }
+          resolve(count);
         },
-        (_tx, error) => {
-          reject(error); // Reject the promise if there's an error
-        },
+        (_tx, err) => reject(err)
       );
     });
   });
 };
 
+// export const getRequiredNonCompletedWorkflowStepsCount = (
+//   sono,
+//   work_order_workflow_id,
+//   stepChoice,
+//   steprequired,
+// ) => {
+//   return new Promise((resolve, reject) => {
+//     db.transaction(function (tx) {
+//       tx.executeSql(
+//         'SELECT COUNT(*) as count FROM work_order_workflow_step wostep inner join workflow_step step on wostep.workflow_step_id = step.workflow_step_id WHERE wostep.work_order_id=? AND wostep.work_order_workflow_id=? and wostep.step_complete=? and step.step_required=?',
+//         [sono, work_order_workflow_id, stepChoice, steprequired],
+//         async (_tx, RES) => {
+//           const count = RES.rows.item(0).count;
+
+//           let rec = await getRequiredNonCompletedWorkflowSteps(
+//             sono,
+//             work_order_workflow_id,
+//             stepChoice,
+//             steprequired,
+//           );
+
+//           resolve(count); // Resolve the promise with the count
+//         },
+//         (_tx, error) => {
+//           reject(error); // Reject the promise if there's an error
+//         },
+//       );
+//     });
+//   });
+// };
 export const getRequiredNonCompletedWorkflowStepsCount = (
   sono,
   work_order_workflow_id,
-  stepChoice,
-  steprequired,
+  stepComplete,
+  stepRequired // boolean or 0/1
 ) => {
   return new Promise((resolve, reject) => {
-    db.transaction(function (tx) {
+    db.transaction(tx => {
+      const baseQuery = `
+        SELECT attribute, step_complete
+        FROM work_order_workflow_step
+        WHERE work_order_id = ?
+          AND work_order_workflow_id = ?
+      `;
+
+      const params = [sono, work_order_workflow_id];
+
       tx.executeSql(
-        'SELECT COUNT(*) as count FROM work_order_workflow_step wostep inner join workflow_step step on wostep.workflow_step_id = step.workflow_step_id WHERE wostep.work_order_id=? AND wostep.work_order_workflow_id=? and wostep.step_complete=? and step.step_required=?',
-        [sono, work_order_workflow_id, stepChoice, steprequired],
-        async (_tx, RES) => {
-          const count = RES.rows.item(0).count;
+        baseQuery,
+        params,
+        (_tx, res) => {
+          let count = 0;
 
-          let rec = await getRequiredNonCompletedWorkflowSteps(
-            sono,
-            work_order_workflow_id,
-            stepChoice,
-            steprequired,
-          );
+          const stepCompleteBool = !!stepComplete;
+          const stepRequiredBool = !!stepRequired;
 
-          resolve(count); // Resolve the promise with the count
+          for (let i = 0; i < res.rows.length; i++) {
+            const row = res.rows.item(i);
+
+            // Normalize step_complete (treat null as false)
+            let stepCompleteVal = row.step_complete;
+            let stepCompleteBoolFromDB;
+            if (stepCompleteVal === null || stepCompleteVal === undefined) {
+              stepCompleteBoolFromDB = false;
+            } else if (typeof stepCompleteVal === 'number') {
+              stepCompleteBoolFromDB = stepCompleteVal === 1;
+            } else if (typeof stepCompleteVal === 'string') {
+              stepCompleteBoolFromDB = (stepCompleteVal.toLowerCase() === 'true' || stepCompleteVal === '1');
+            } else {
+              stepCompleteBoolFromDB = Boolean(stepCompleteVal);
+            }
+
+            // If step_complete matches our input
+            if (stepCompleteBoolFromDB === stepCompleteBool) {
+              try {
+                const attrArray = JSON.parse(row.attribute);
+                if (
+                  Array.isArray(attrArray) &&
+                  attrArray.some(obj =>
+                    obj.step_required === stepRequiredBool ||
+                    obj.note_required === stepRequiredBool ||
+                    obj.image_required === stepRequiredBool
+                  )){
+                  count++;
+                }
+              } catch {
+                // invalid JSON — ignore this row
+              }
+            }
+          }
+
+          resolve(count);
         },
-        (_tx, error) => {
-          reject(error); // Reject the promise if there's an error
-        },
+        (_tx, err) => reject(err)
       );
     });
   });
+
 };
 
+
+// export const getRequiredNonCompletedWorkflowSteps = (
+//   sono,
+//   work_order_workflow_id,
+//   stepChoice,
+//   steprequired,
+// ) => {
+//   return new Promise((resolve, reject) => {
+//     db.transaction(function (tx) {
+//       tx.executeSql(
+//         'SELECT wostep.*, step.* FROM work_order_workflow_step wostep INNER JOIN workflow_step step ON wostep.workflow_step_id = step.workflow_step_id WHERE wostep.work_order_id=? AND wostep.work_order_workflow_id=? AND wostep.step_complete=? AND step.step_required=?',
+//         [sono, work_order_workflow_id, stepChoice, steprequired],
+//         (_tx, RES) => {
+//           const records = [];
+//           for (let i = 0; i < RES.rows.length; i++) {
+//             records.push(RES.rows.item(i));
+//           }
+
+//           resolve(records); // Resolve the promise with the records
+//         },
+//         (_tx, error) => {
+//           reject(error); // Reject the promise if there's an error
+//         },
+//       );
+//     });
+//   });
+// };
 export const getRequiredNonCompletedWorkflowSteps = (
   sono,
   work_order_workflow_id,
   stepChoice,
-  steprequired,
+  stepRequired
 ) => {
   return new Promise((resolve, reject) => {
     db.transaction(function (tx) {
       tx.executeSql(
-        'SELECT wostep.*, step.* FROM work_order_workflow_step wostep INNER JOIN workflow_step step ON wostep.workflow_step_id = step.workflow_step_id WHERE wostep.work_order_id=? AND wostep.work_order_workflow_id=? AND wostep.step_complete=? AND step.step_required=?',
-        [sono, work_order_workflow_id, stepChoice, steprequired],
-        (_tx, RES) => {
+        `
+        SELECT wostep.*
+        FROM work_order_workflow_step wostep
+        WHERE wostep.work_order_id = ?
+          AND wostep.work_order_workflow_id = ?
+          AND wostep.step_complete = ?
+          AND EXISTS (
+            SELECT 1
+            FROM json_each(wostep.attribute)
+            WHERE json_each.value ->> 'step_required' = ?
+          )
+        `,
+        [sono, work_order_workflow_id, stepChoice, stepRequired.toString()],
+        (_tx, res) => {
           const records = [];
-          for (let i = 0; i < RES.rows.length; i++) {
-            records.push(RES.rows.item(i));
+          for (let i = 0; i < res.rows.length; i++) {
+            records.push(res.rows.item(i));
           }
 
-          resolve(records); // Resolve the promise with the records
+          resolve(records);
         },
         (_tx, error) => {
-          reject(error); // Reject the promise if there's an error
-        },
+          reject(error);
+        }
       );
     });
   });
@@ -696,7 +869,7 @@ export const updateWorkflowNote = async (workOrderId, woWorkflowId, note) => {
       woWorkflowId: woWorkflowId,
       note: note,
     };
-    const res = await RNFetchBlob.config({trusty: true})
+    const res = await RNFetchBlob.config({ trusty: true })
       .fetch(
         APIMETHODS.POST,
         requestUrl,
@@ -714,7 +887,7 @@ export const updateWorkflowNote = async (workOrderId, woWorkflowId, note) => {
       .catch(err => {
         throw err;
       });
-      
+
     return res;
   } catch (error) {
     throw error;
@@ -789,7 +962,7 @@ export const insertAttachmentIfNeeded = async attachment => {
         );
       },
       error => reject(error),
-      () => {},
+      () => { },
     );
   });
 };
