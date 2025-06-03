@@ -75,6 +75,7 @@ import {
 import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
 import db from '../../sqlDatabase/SqliteMainDb';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
 
 const EquipementUI = ({
   data,
@@ -1003,7 +1004,6 @@ Return the extracted data as a JSON object with this exact structure:
           original_file_path: localfileattachmentsoriginal,
         };
         await saveUserInLocalStorageAsync(base64Image, Strings.EQUIPMENTIMAGE);
-
         setTempScanAttachments([EqImageInpObj]); // always update with latest scanned image
 
         setGalleryAttachments(prevAttachs => {
@@ -1852,12 +1852,12 @@ Return the extracted data as a JSON object with this exact structure:
             alignItems: 'center',
             justifyContent: 'center',
           }}
-          date={getSelectedFieldDate()}
           mode={Strings.DATEE}
           minimumDate={new Date()}
           display="inline"
           onConfirm={handleAddDateConfirm}
           onCancel={() => handleAddFieldDateModal()}
+          date={getSelectedFieldDate()}
           onReset={() => {
             setAdditionalFields(prevValues => {
               const updatedFields = prevValues.map(field => {

@@ -60,11 +60,11 @@ export const createWorkflowEquipFun = async (
               }
               if (step.type === ContentTypes.CREATEEQUIPMENT) {
                 const isNoteValid =
-                  step.note_required === 1
+                  step.note_required === true
                     ? step.notes?.workorder_workflow_step_notes?.length > 0
                     : true;
                 const isImageValid =
-                  step.image_required === 1
+                  step.image_required === true
                     ? step.attachment_list?.length > 0
                     : true;
                 const finalStepComplete = isNoteValid && isImageValid ? 1 : 0;

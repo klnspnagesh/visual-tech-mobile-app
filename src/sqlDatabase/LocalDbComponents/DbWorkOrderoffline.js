@@ -223,7 +223,6 @@ export async function fetchEquipmentDetails(workorderId) {
               for (let i = 0; i < res.rows.length; i++) {
                 equipments.push(res.rows.item(i));
               }
-              console.log(equipments,'equipments')
               resolve(equipments);
             },
             (_, error) => {

@@ -71,6 +71,7 @@ const executeTransaction = callback => {
 
 // Function to execute multiple queries in batch
 const executeBatch = (tx, queries) => {
+
   return new Promise((resolve, reject) => {
     try {
       queries.forEach(({sql, args}) => {

@@ -1539,7 +1539,7 @@ const WorkFlowSteps = ({
     );
     item.notes.workorder_workflow_step_notes = updatedNotes;
 
-    if (item?.note_required === 1) {
+    if (item?.note_required === true) {
       const uuidNo = await generateUuiduuidv4();
       updateStepComplete(item?.workorder_step_id, true, uuidNo);
       item.step_complete = 0;
@@ -1578,7 +1578,7 @@ const WorkFlowSteps = ({
 
       item.attachment_list = [...updatedNotes];
 
-      if (item?.image_required === 1 && item.attachment_list?.length === 0) {
+      if (item?.image_required === true && item.attachment_list?.length === 0) {
         updateStepComplete(item?.workorder_step_id, true);
         item.step_complete = 0;
       }

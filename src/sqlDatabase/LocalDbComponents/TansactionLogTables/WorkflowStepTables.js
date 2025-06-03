@@ -94,7 +94,7 @@ const WorkflowStepTables = ({context}) => {
                   {TransactionTable_Values.Step_Required}
                 </Text>
                 <Text style={styles.decText(fontSize)} numberOfLines={1}>
-                  {item.step_required === 0
+                  {item.step_required
                     ? TransactionTable_Values.False
                     : TransactionTable_Values.True}
                 </Text>
