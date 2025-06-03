@@ -377,10 +377,10 @@ const WorkFlow = ({
         const isSameSeries = step.series_number === workflow.series_number;
 
         if (isTargetStep) {
-          const isNoteValid = step.note_required === 1
+          const isNoteValid = step.note_required === true
             ? step.notes?.workorder_workflow_step_notes?.length > 0
             : true;
-          const isImageValid = step.image_required === 1
+          const isImageValid = step.image_required === true
             ? step.attachment_list?.length > 0
             : true;
           const isStepValid = step?.step_required === true
@@ -403,11 +403,11 @@ const WorkFlow = ({
             child => child.step_complete === 1,
           );
           const isNoteValid =
-            step.note_required === 1
+            step.note_required === true
               ? step.notes?.workorder_workflow_step_notes?.length > 0
               : true;
           const isImageValid =
-            step.image_required === 1 ? step.attachment_list?.length > 0 : true;
+            step.image_required === true ? step.attachment_list?.length > 0 : true;
 
           // ✅ Await getSeriesCompletedsteps
           isParentStepValid = workflow?.step_complete == 1 && await checkParentStepCompletion(step);
@@ -642,14 +642,14 @@ const WorkFlow = ({
   ) => {
     if (item?.step_required === true) {
       if (
-        item.note_required === 1 &&
+        item.note_required === true &&
         item.notes.workorder_workflow_step_notes.length === 0
       ) {
         setErrorMsgVisible(!ErrorMsgVisible);
         AttachContentRules.push(EquipmentWorkFlows_Values.Note_Required);
       }
 
-      if (item.image_required === 1 && item.attachment_list.length === 0) {
+      if (item.image_required === true && item.attachment_list.length === 0) {
         setErrorMsgVisible(!ErrorMsgVisible);
         AttachContentRules.push(EquipmentWorkFlows_Values.Attachment_Required);
       }
@@ -696,14 +696,14 @@ const WorkFlow = ({
       }
     } else {
       if (
-        item.note_required === 1 &&
+        item.note_required === true &&
         item.notes.workorder_workflow_step_notes.length === 0
       ) {
         setErrorMsgVisible(!ErrorMsgVisible);
         AttachContentRules.push(EquipmentWorkFlows_Values.Note_Required);
       }
 
-      if (item.image_required === 1 && item.attachment_list.length === 0) {
+      if (item.image_required === true && item.attachment_list.length === 0) {
         setErrorMsgVisible(!ErrorMsgVisible);
         AttachContentRules.push(EquipmentWorkFlows_Values.Attachment_Required);
       }
@@ -1665,11 +1665,11 @@ const WorkFlow = ({
           ? child.step_complete === 1
           : true;
         const isNoteValid =
-          child.note_required === 1
+          child.note_required === true
             ? child.notes?.workorder_workflow_step_notes?.length > 0
             : true;
         const isImageValid =
-          child.image_required === 1 ? child.attachment_list?.length > 0 : true;
+          child.image_required === true ? child.attachment_list?.length > 0 : true;
 
         return isStepValid && isNoteValid && isImageValid;
       }) ?? false
@@ -1696,12 +1696,12 @@ const WorkFlow = ({
 
             if (isTargetStep) {
               const isNoteValid =
-                step.note_required === 1
+                step.note_required === true
                   ? step.notes?.workorder_workflow_step_notes?.length > 0
                   : true;
 
               const isImageValid =
-                step.image_required === 1
+                step.image_required === true
                   ? step.attachment_list?.length > 0
                   : true;
 
