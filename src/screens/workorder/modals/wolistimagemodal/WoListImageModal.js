@@ -46,6 +46,7 @@ import SoundPlayer from 'react-native-sound-player';
 import {ProgressBar} from '@react-native-community/progress-bar-android';
 import {EquipmentCannotBeSavedModalStyles} from '../../../equipment/modals/EquipmentCannotBeSavedModalStyles';
 import Toast from '../../../../utils/Toast';
+import {PixelRatio} from 'react-native';
 const closeImg = '../../../../assets/Images/CloseOverlay.png';
 
 const bookImg = '../../../../assets/Images/bookmark.png';
@@ -537,12 +538,9 @@ export const WoListImageModal = ({
                                 activeObject?.id || activeObject?.attachment_id
                               }
                               maxZoom={30}
-                              // Give these to the zoomable view so it can apply the boundaries around the actual content.
-                              // Need to make sure the content is actually centered and the width and height are
-                              // dimensions when it's rendered naturally. Not the intrinsic size.
-                              // For example, an image with an intrinsic size of 400x200 will be rendered as 300x150 in this case.
-                              // Therefore, we'll feed the zoomable view the 300x150 size.
-                              contentWidth={310}
+                              contentWidth={PixelRatio.getPixelSizeForLayoutSize(
+                                300,
+                              )}
                               contentHeight={500}>
                               <Image
                                 source={{
@@ -557,12 +555,11 @@ export const WoListImageModal = ({
                                       )
                                     ? activeObject?.thumbnail
                                     : `data:${activeObject?.file_type};base64,${activeObject?.thumbnail}`,
+                                  cache: 'immutable',
                                 }}
-                                // resizeMode={
-                                //   AttachmentDimensions.AttachmentDimensions
-                                // }
                                 style={{
-                                  resizeMode: 'contain',
+                                  flex: 1,
+                                  resizeMode: 'center',
                                   height:
                                     orientation === Varaitions.LANDSCAPE
                                       ? '100%'
@@ -570,23 +567,12 @@ export const WoListImageModal = ({
                                   width:
                                     orientation === Varaitions.LANDSCAPE
                                       ? (WINDOWWIDTH * 90) / 100
-                                      : WINDOWWIDTH,
+                                      : PixelRatio.getPixelSizeForLayoutSize(
+                                          240,
+                                        ),
 
                                   alignSelf: 'center',
                                   justifyContent: 'center',
-                                  transform: [
-                                    {
-                                      rotate:
-                                        activeObject?.attachment_name?.includes(
-                                          'undefined',
-                                        ) ||
-                                        activeObject?.attachment_name?.includes(
-                                          'Screenshot',
-                                        )
-                                          ? '0deg'
-                                          : '0deg',
-                                    },
-                                  ],
                                 }}
                               />
                             </ReactNativeZoomableView>

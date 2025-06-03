@@ -603,8 +603,9 @@ export const ChildrenworkflowStyles = StyleSheet.create({
     backgroundColor: Colors.white,
     width: '100%',
   },
-  editIconView2: {padding: 2, marginRight: 8, marginTop: 2},
+  editIconView2: {padding: 2, marginRight: 8, marginTop: 3},
   editimgstyle: iconSize => ({
+    resizeMode: 'contain',
     height: increaseIconSize(20, iconSize),
     width: increaseIconSize(20, iconSize),
     marginLeft: 5,
@@ -612,6 +613,7 @@ export const ChildrenworkflowStyles = StyleSheet.create({
   }),
   pencilView: {padding: 2, marginRight: 10, marginTop: 5},
   pencilImgstyle: iconSize => ({
+    resizeMode: 'contain',
     height: increaseIconSize(24, iconSize),
     width: increaseIconSize(24, iconSize),
     marginLeft: 5,
