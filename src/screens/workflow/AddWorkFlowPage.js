@@ -567,7 +567,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             line_numbers: [],
           },
         };
-
+        console.log(request_body, 'aksjdhkajshd>>>>>>>>>>');
         for (const lines of filteredLines) {
           const lines_object = {
             work_order_workflow_id: lines.work_order_workflow_id,
@@ -619,7 +619,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               isConnected,
               transId,
             );
-
+            console.log(response, 'response from workflowApiCall>>>>>>>>>');
             if (response?.success === true) {
               try {
                 const result = await insertWorkflowData(

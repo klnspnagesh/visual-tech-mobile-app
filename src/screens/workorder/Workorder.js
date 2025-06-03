@@ -208,6 +208,7 @@ const Workorder = ({navigation, route}) => {
 
     try {
       const res = await workorderListAsync();
+
       if (!res?.data)
         throw new Error('workorderListAsync returned no data?>>>>');
 
@@ -276,7 +277,6 @@ const Workorder = ({navigation, route}) => {
           }
         }
       }
-      console.log('Background task finished >>>>> ✅');
     } catch (error) {
       console.error('Background task error >>>>>>>>>>', error);
     }
