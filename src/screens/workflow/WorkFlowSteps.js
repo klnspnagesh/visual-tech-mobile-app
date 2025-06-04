@@ -128,7 +128,7 @@ import {deleteWorkorderWorkflowBasedOnId} from '../../sqlDatabase/LocalDbCompone
 import {CommunicationStatusModalStyle} from '../communication/modals/CommunicationStatusModal/CommunicationStatusModalStyle';
 import ShowMessageModal from './WorkFlowModals/ShowMessageModal';
 
-let debounceTimer;
+
 
 const WorkFlowSteps = ({
   item,
@@ -295,6 +295,7 @@ const WorkFlowSteps = ({
 
   const isFocused = useIsFocused();
   const uuid_id = Uuid();
+  let debounceTimer;
 
   const NoteSuccess = (val, Item) => {
     Item.resallowNote = true;
@@ -1363,10 +1364,18 @@ const WorkFlowSteps = ({
     }
 
     if (errors === false) {
+      // const uuidNo = await generateUuidGlobal();
+      // addinputFunction(item, input, extra, uuidNo);
+      console.log(debounceTimer, 'debounceTimer999t');
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(async () => {
       const uuidNo = await generateUuidGlobal();
-      addinputFunction(item, input, extra, uuidNo);
+      addinputFunction(item, text, extra, uuidNo);
+    }, 5000);
     }
   };
+
+
 
   const refreshnewEquipment = equipment => {
     setaddedEquipment(equipment?.data);

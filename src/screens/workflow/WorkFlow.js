@@ -99,6 +99,8 @@ import { getAttachmentDetailsByFilename } from '../../sqlDatabase/LocalDbCompone
 import { useWebSocket } from '../WebSocket/WebSocketContext';
 import { deleteWorkflowEquipFun } from '../equipment/workflows/workflowEquipUtils';
 import { HandleModeChange } from '../../utils/OrientationChange';
+import { useWorkflowContext } from './WorkflowContext';
+import { SectionList } from 'react-native';
 const MBOARD_ICON = require('../../assets/Images/MBoardimg.png');
 const FADE_DURATION = 100; // in ms
 const FADE_OUT_DELAY = 1000; // in ms
@@ -212,6 +214,7 @@ const WorkFlow = ({
   const [createEqpenable, setCreateEqpenable] = useState(false);
   const [isLayoutReady, setIsLayoutReady] = useState(scrollVertical > 0);
   const isConnected = useIsConnected();
+   const { expandedSections, setExpandedSections} = useWorkflowContext();
 
   const scrollY = useRef(new Animated.Value(0)).current;
   const fadeAnim = useRef(new Animated.Value(0)).current;
@@ -1949,6 +1952,20 @@ const WorkFlow = ({
     );
   };
 
+  const toggleSection = (id) => {
+  setExpandedSections((prev) => ({
+    ...prev,
+    [id]: !prev[id], // Toggle state
+  }));
+};
+
+  const sections =  workflows.map((workflow) => ({
+  title: workflow?.workflow_name,
+  data: expandedSections[workflow?.work_order_workflow_id]  ?  [workflow] : [], // Show steps only if expanded
+  id: workflow?.work_order_workflow_id,
+  workFlowData: workflow,
+}));
+
 
   return (
     // <ScrollView
@@ -1958,7 +1975,7 @@ const WorkFlow = ({
     //   refreshControl={
     //     <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
     //   }>
-    <View style={{ flex: 1 }} onLayout={handleLayout}>
+    <View style={{ flex: 1 ,backgroundColor:'white'}} onLayout={handleLayout}>
       <ScrollView
         ref={scrollViewRef}
         showsVerticalScrollIndicator={false}
@@ -1972,6 +1989,9 @@ const WorkFlow = ({
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }>
+
+   
+
         {initialLoading ? (
           <View style={WorkFlowStyles.loaderStyle}>
             <Loader />
@@ -1983,7 +2003,17 @@ const WorkFlow = ({
                 {loading && <OverlayLoader visible={true} />}
 
                 {[...workflows]
-                  .sort((a, b) => a.line_number - b.line_number)
+                  .sort((a, b) => {
+                      const aValue =
+                        typeof a.work_order_workflow_id === 'string'
+                          ? a.work_order_workflow_id
+                          : String(a.work_order_workflow_id);
+                      const bValue =
+                        typeof b.work_order_workflow_id === 'string'
+                          ? b.work_order_workflow_id
+                          : String(b.work_order_workflow_id);
+                      return bValue.localeCompare(aValue);
+                    })
                   .map((it, index) => (
                     <View
                       key={it?.workflow_id}

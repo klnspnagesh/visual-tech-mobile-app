@@ -143,7 +143,7 @@ const PENCIL = require('../../assets/Images/pencil_filled_add.png');
 const EDIT_ICON = require('../../assets/Images/EditIcon.png');
 const REDADDPENCIL = require('../../assets/Images/red-add-pencil.png');
 const REDEDITPENCIL = require('../../assets/Images/EditIcon.png');
-let debounceTimer;
+
 
 const ChildrenSerisSteps = ({
   item,
@@ -301,6 +301,7 @@ const ChildrenSerisSteps = ({
   const [messageModalVisible, setMessageModalVisible] = React.useState(false);
   const maxInputRef = React.useRef(null);
   const minInputRef = React.useRef(null);
+  let debounceTimer;
 
   NetInfo.fetch().then(state => {
     if (state.isConnected === false) {
@@ -670,6 +671,9 @@ const ChildrenSerisSteps = ({
   }
 
   const handleTextChange = (inpttext, newitem, inputType) => {
+    console.log(inpttext,"handleTextChange999t")
+    console.log(newitem,'handleTextChange999t')
+    console.log(inputType,'handleTextChange999t')
     let input = inpttext;
     setGenericFieldError({
       phoneNumber: '',
@@ -789,8 +793,14 @@ const ChildrenSerisSteps = ({
     }
 
     if (errors === false) {
-      const uuidNo = await generateUuidGlobal();
-      await addinputFunction(item, input, extra, uuidNo);
+      // const uuidNo = await generateUuidGlobal();
+      // await addinputFunction(item, input, extra, uuidNo);
+           console.log(debounceTimer, 'debounceTimer999t');
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(async () => {
+            const uuidNo = await generateUuidGlobal();
+            addinputFunction(item, text, extra, uuidNo);
+          }, 5000);
     }
   };
 
@@ -3710,6 +3720,7 @@ const ChildrenSerisSteps = ({
                             const sanitizedText = isNumberPad
                               ? Inpttext?.replace(/[^0-9]/g, '')
                               : Inpttext;
+                              console.log(Inpttext, 'Inpttext999t');
                             handleTextChange(
                               sanitizedText,
                               item,
@@ -3718,7 +3729,7 @@ const ChildrenSerisSteps = ({
                                 item?.numeric_unit,
                               ),
                             );
-                            // debouncedAddInputFunction(item, Inpttext, '');
+                            debouncedAddInputFunction(item, Inpttext, '');
                           }}
                           value={item.content_note}
                           // onEndEditing={() => addinputFunction(item, text, '')}

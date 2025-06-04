@@ -2350,8 +2350,9 @@ export const checkAttachmentInLocalDb = clientId => {
           const data = rows.raw();
           if (data.length === 0) {
             resolve(false);
-            await DeleteTransactionTransactionUploader(clientId);
-            await uploadTransactions();
+            await UpdateTransactionTransactionUploader(clientId);
+            // await DeleteTransactionTransactionUploader(clientId);
+            // await uploadTransactions();
           } else {
             resolve(true);
           }
@@ -2374,7 +2375,8 @@ export const checkWorkFlowDb = (clientId, indexID) => {
           const data = rows.raw();
           if (data.length === 0) {
             resolve(false);
-            await DeleteTransactionTransactionUploader(clientId);
+            await UpdateTransactionTransactionUploader(clientId);
+            // await DeleteTransactionTransactionUploader(clientId);
           } else {
             resolve(true);
           }
@@ -2397,8 +2399,9 @@ export const checkTagDb = (clientId, indexID) => {
           const data = rows.raw();
           if (data.length === 0) {
             resolve(false);
-            await DeleteTransactionTransactionUploader(clientId);
-            await uploadTransactions();
+            await UpdateTransactionTransactionUploader(clientId);
+            // await DeleteTransactionTransactionUploader(clientId);
+            // await uploadTransactions();
           } else {
             resolve(true);
           }
