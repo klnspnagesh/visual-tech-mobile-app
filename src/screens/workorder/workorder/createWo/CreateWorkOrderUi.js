@@ -2302,14 +2302,16 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                       style={CreateWoUiStyles.extrafieldText(
                                         fontSize,
                                       )}>
-                                      {item.name}
+                                      {item?.name}
                                     </Text>
                                   )}
                                 </View>
                               </View>
-                              <View>
-                                <Text>:</Text>
-                              </View>
+                              {item?.active === true && (
+                                <View>
+                                  <Text>:</Text>
+                                </View>
+                              )}
                               <View style={{marginBottom: 5, marginLeft: 3}}>
                                 {item?.required === true ? (
                                   <View style={CreateWoUiStyles.MarginProp}>

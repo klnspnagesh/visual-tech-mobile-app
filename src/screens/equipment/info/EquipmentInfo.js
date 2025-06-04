@@ -220,11 +220,12 @@ const EquipmentInfo = ({route, navigation}) => {
   }, []);
 
   const renderItemFun = ({item, index}) => {
+    console.log(item, '>>>>>>>>>>>>>>>>>');
     return (
       <View style={styles.EquipView}>
         <View>
           {eqptAdditionalFields === true &&
-            item.active === true &&
+            item?.active === true &&
             item?.value?.trim() !== '' && (
               <View style={{flexDirection: 'row'}}>
                 <View style={{flexDirection: 'row'}}>

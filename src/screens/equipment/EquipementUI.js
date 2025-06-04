@@ -551,139 +551,147 @@ const EquipementUI = ({
 
   const renderItemFun = ({item, index}) => {
     return (
-      <View style={styles.addItemViewStyle}>
-        <View
-          style={{
-            flexDirection: 'row',
-            paddingLeft: 10,
-            justifyContent: 'space-between',
-            flex: 1,
-          }}>
-          <Text
-            style={{
-              fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-              color: Colors.black,
-            }}>
-            {item?.name}{' '}
-          </Text>
-        </View>
-        <View>
-          <Text>
-            :{!item?.required && ' '}
-            {item?.required && <Text style={{color: 'red'}}>*</Text>}
-          </Text>
-        </View>
-
-        {item.control_type !== 'date' ? (
-          item?.active === true && item?.browsecheck === true ? (
-            <View
-              style={{
-                marginLeft: 10,
-                marginTop: -6,
-                // width:
-                //   orientation === Varaitions.LANDSCAPE
-                //     ? (WINDOWHEIGHT * 58) / 100
-                //     : (WINDOWWIDTH * 64) / 100,
-                width: '65%',
-              }}>
-              <BrowseDropdown
-                ref={el => {
-                  if (el)
-                    dropdownRefs.additionalField.current.set(
-                      item?.field_id,
-                      el,
-                    );
-                }}
-                browseData={item}
-                validationError={emptyRequiredFields?.includes(item?.field_id)}
-                onChangeTextUpdate={onChangeTextHandler}
-                activeDropdownId={activeDropdownId}
-                setActiveDropdownId={setActiveDropdownId}
-                onDropDownActive={bool => {
-                  handleBgColorForDropDown(bool);
-                  if (bool) {
-                    scrollToTargetForAddlitonalDropdown(
-                      dropdownRefs.additionalField.current.get(item?.field_id),
-                    );
-                  }
-                }}
-              />
-            </View>
-          ) : (
-            <TextInput
-              style={styles.addInputStyle(
-                emptyRequiredFields,
-                item?.field_id,
-                fontSize,
-              )}
-              multiline={true}
-              paddingVertical={6}
-              editable={!Boolean(activeDropdownId)}
-              textAlign="left"
-              textAlignVertical="top"
-              placeholder={
-                item.control_type === 'numeric'
-                  ? 'Enter Numeric Value'
-                  : item.control_type === 'integer'
-                  ? 'Enter Numbers'
-                  : item.control_type === 'Character'
-                  ? 'Enter Text'
-                  : item.control_type === 'date'
-                  ? 'Select Date'
-                  : 'Enter Value'
-              }
-              placeholderTextColor={Colors.black}
-              keyboardType={
-                item.control_type === 'numeric'
-                  ? 'numeric'
-                  : item.control_type === 'integer'
-                  ? 'phone-pad'
-                  : 'default'
-              }
-              value={item?.value}
-              onChangeText={text => onChangeTextHandler(text, item)}
-            />
-          )
-        ) : (
-          // <View style={{flex:1,  marginRight: 10 }}>
-          <TouchableOpacity
-            onPress={() => {
-              showDatePicker(index, item.field_id, item);
-              Keyboard.dismiss();
-            }}
-            disabled={Boolean(activeDropdownId)}
-            style={styles.addInputdateStyle(
-              emptyRequiredFields,
-              item?.field_id,
-              fontSize,
-            )}>
+      <View>
+        {item?.active && (
+          <View style={styles.addItemViewStyle}>
             <View
               style={{
                 flexDirection: 'row',
-                height: 'auto',
-                marginTop: 5,
-                // backgroundColor: 'red',
-                // width: '100%',
-                // width: orientation === Varaitions.LANDSCAPE ? '98%' : '98%',
+                paddingLeft: 10,
+                justifyContent: 'space-between',
+                flex: 1,
               }}>
-              <Icon
-                name="calendar"
-                size={increaseIconSize(IconSizes.LITTLESMALL, iconSize)}
-                color="gray"
-              />
               <Text
                 style={{
-                  marginRight: 8,
-                  color: Colors.black,
                   fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+                  color: Colors.black,
                 }}>
-                {' '}
-                {/* Add margin for spacing */}
-                {item?.value ? item.value : 'Select Date'}
+                {item?.name}{' '}
               </Text>
             </View>
-          </TouchableOpacity>
-          // </View>
+            <View>
+              <Text>
+                :{!item?.required && ' '}
+                {item?.required && <Text style={{color: 'red'}}>*</Text>}
+              </Text>
+            </View>
+
+            {item.control_type !== 'date' ? (
+              item?.active === true && item?.browsecheck === true ? (
+                <View
+                  style={{
+                    marginLeft: 10,
+                    marginTop: -6,
+                    // width:
+                    //   orientation === Varaitions.LANDSCAPE
+                    //     ? (WINDOWHEIGHT * 58) / 100
+                    //     : (WINDOWWIDTH * 64) / 100,
+                    width: '65%',
+                  }}>
+                  <BrowseDropdown
+                    ref={el => {
+                      if (el)
+                        dropdownRefs.additionalField.current.set(
+                          item?.field_id,
+                          el,
+                        );
+                    }}
+                    browseData={item}
+                    validationError={emptyRequiredFields?.includes(
+                      item?.field_id,
+                    )}
+                    onChangeTextUpdate={onChangeTextHandler}
+                    activeDropdownId={activeDropdownId}
+                    setActiveDropdownId={setActiveDropdownId}
+                    onDropDownActive={bool => {
+                      handleBgColorForDropDown(bool);
+                      if (bool) {
+                        scrollToTargetForAddlitonalDropdown(
+                          dropdownRefs.additionalField.current.get(
+                            item?.field_id,
+                          ),
+                        );
+                      }
+                    }}
+                  />
+                </View>
+              ) : (
+                <TextInput
+                  style={styles.addInputStyle(
+                    emptyRequiredFields,
+                    item?.field_id,
+                    fontSize,
+                  )}
+                  multiline={true}
+                  paddingVertical={6}
+                  editable={!Boolean(activeDropdownId)}
+                  textAlign="left"
+                  textAlignVertical="top"
+                  placeholder={
+                    item.control_type === 'numeric'
+                      ? 'Enter Numeric Value'
+                      : item.control_type === 'integer'
+                      ? 'Enter Numbers'
+                      : item.control_type === 'Character'
+                      ? 'Enter Text'
+                      : item.control_type === 'date'
+                      ? 'Select Date'
+                      : 'Enter Value'
+                  }
+                  placeholderTextColor={Colors.black}
+                  keyboardType={
+                    item.control_type === 'numeric'
+                      ? 'numeric'
+                      : item.control_type === 'integer'
+                      ? 'phone-pad'
+                      : 'default'
+                  }
+                  value={item?.value}
+                  onChangeText={text => onChangeTextHandler(text, item)}
+                />
+              )
+            ) : (
+              // <View style={{flex:1,  marginRight: 10 }}>
+              <TouchableOpacity
+                onPress={() => {
+                  showDatePicker(index, item.field_id, item);
+                  Keyboard.dismiss();
+                }}
+                disabled={Boolean(activeDropdownId)}
+                style={styles.addInputdateStyle(
+                  emptyRequiredFields,
+                  item?.field_id,
+                  fontSize,
+                )}>
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    height: 'auto',
+                    marginTop: 5,
+                    // backgroundColor: 'red',
+                    // width: '100%',
+                    // width: orientation === Varaitions.LANDSCAPE ? '98%' : '98%',
+                  }}>
+                  <Icon
+                    name="calendar"
+                    size={increaseIconSize(IconSizes.LITTLESMALL, iconSize)}
+                    color="gray"
+                  />
+                  <Text
+                    style={{
+                      marginRight: 8,
+                      color: Colors.black,
+                      fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+                    }}>
+                    {' '}
+                    {/* Add margin for spacing */}
+                    {item?.value ? item.value : 'Select Date'}
+                  </Text>
+                </View>
+              </TouchableOpacity>
+              // </View>
+            )}
+          </View>
         )}
       </View>
     );
