@@ -1479,8 +1479,8 @@ const WorkFlowSteps = ({
 
       setSoftRelaodCheck(prev => !prev);
 
-        const trimmedContent = inputitem?.content_note?.trim() ?? '';
-        const result = completeStepLevel(it); // Optionally throttle this call
+      const trimmedContent = inputitem?.content_note?.trim() ?? '';
+      const result = completeStepLevel(it); // Optionally throttle this call
     } catch (error) {}
   };
 
@@ -1541,7 +1541,7 @@ const WorkFlowSteps = ({
     );
     item.notes.workorder_workflow_step_notes = updatedNotes;
 
-    if (item?.note_required === 1) {
+    if (item?.note_required === true) {
       const uuidNo = await generateUuiduuidv4();
       updateStepComplete(item?.workorder_step_id, true, uuidNo);
       item.step_complete = 0;
@@ -1552,46 +1552,50 @@ const WorkFlowSteps = ({
     // forwardworkflowfun(it);
   };
 
-  const deleteAttachment = useCallback((attachId) => {
-    const currentIndex = workOrderAttachments.findIndex(item =>
-      item?.attachment_id?.toString() === attachId.toString() ||
-      item?.id?.toString() === attachId.toString()
-    );
-  
-    const afterDeleteNote = workOrderAttachments.filter(item =>
-      item?.attachment_id
-        ? item.attachment_id.toString() !== attachId.toString()
-        : item?.id?.toString() !== attachId.toString(),
-    );
-  
-    const updatedNotes =
-     item?.attachment_list.filter(item =>
-      item?.attachment_id
-        ? item.attachment_id.toString() !== attachId.toString()
-        : item?.id?.toString() !== attachId.toString(),
-    ) || [];
-  
-    item.attachment_list = [...updatedNotes];
-  
-    if (item?.image_required === 1 && item.attachment_list?.length === 0) {
-      updateStepComplete(item?.workorder_step_id, true);
-      item.step_complete = 0;
-    }
-    if (item?.attachment_list?.length === 0) {
-      setShowWoListModal(false);
-      setActiveAttachment(null); 
-    } else {
-      const nextIndex = currentIndex >= afterDeleteNote.length
-        ? currentIndex - 1
-        : currentIndex;
-  
-      setActiveAttachment(nextIndex); 
-    }
-    const result = completeStepLevel(it);
-    setWorkOrderAttachments([...afterDeleteNote]);
-    // forwardworkflowfun(it);
-  }, [workOrderAttachments]);
-  
+  const deleteAttachment = useCallback(
+    attachId => {
+      const currentIndex = workOrderAttachments.findIndex(
+        item =>
+          item?.attachment_id?.toString() === attachId.toString() ||
+          item?.id?.toString() === attachId.toString(),
+      );
+
+      const afterDeleteNote = workOrderAttachments.filter(item =>
+        item?.attachment_id
+          ? item.attachment_id.toString() !== attachId.toString()
+          : item?.id?.toString() !== attachId.toString(),
+      );
+
+      const updatedNotes =
+        item?.attachment_list.filter(item =>
+          item?.attachment_id
+            ? item.attachment_id.toString() !== attachId.toString()
+            : item?.id?.toString() !== attachId.toString(),
+        ) || [];
+
+      item.attachment_list = [...updatedNotes];
+
+      if (item?.image_required === true && item.attachment_list?.length === 0) {
+        updateStepComplete(item?.workorder_step_id, true);
+        item.step_complete = 0;
+      }
+      if (item?.attachment_list?.length === 0) {
+        setShowWoListModal(false);
+        setActiveAttachment(null);
+      } else {
+        const nextIndex =
+          currentIndex >= afterDeleteNote.length
+            ? currentIndex - 1
+            : currentIndex;
+
+        setActiveAttachment(nextIndex);
+      }
+      const result = completeStepLevel(it);
+      setWorkOrderAttachments([...afterDeleteNote]);
+      // forwardworkflowfun(it);
+    },
+    [workOrderAttachments],
+  );
 
   const showWoListFun = flag => {
     flag ? setShowWoListModal(true) : setShowWoListModal(false);
@@ -3031,7 +3035,7 @@ const WorkFlowSteps = ({
                 </View>
 
                 <View style={WorkFlowStyles.nameStyle}>
-                  {item?.image_required ? (
+                  {item?.step_required ? (
                     <TouchableOpacity onPress={handleAttachModal}>
                       {item.attachment_list.length === 0 ? (
                         <View style={WorkFlowStyles.userIconView}>
@@ -7085,7 +7089,7 @@ const WorkFlowSteps = ({
           // removeLocalDateAndTimeKey('selectedStartTime');
           setStartTimeModalIsVisible(false);
         }}
-        onReset={() => selectedStartTimeFun(new Date())}
+        // onReset={() => selectedStartTimeFun(new Date())}
       />
       <DateTimePickerModal
         isVisible={endTimeModalIsVisible}
@@ -7133,7 +7137,15 @@ const WorkFlowSteps = ({
           // removeLocalDateAndTimeKey('selectedStartDate');
           setStartDateModalIsVisible(false);
         }}
-        onReset={() => selectedStartDateFun(new Date())}
+        onReset={() => {
+          setLocalDateAndTime({
+            ...localDateAndTime,
+            selectedStartDate: '',
+          });
+          item.content_note = '';
+          addinputFunction(item, '', '');
+          setStartDateModalIsVisible(false);
+        }} // Your reset function
       />
 
       <DateTimePickerModal
@@ -7162,7 +7174,15 @@ const WorkFlowSteps = ({
           // removeLocalDateAndTimeKey('selectedEndDate');
           setEndDateModalIsVisible(false);
         }}
-        onReset={() => selectedEndDateFun(new Date())}
+        onReset={() => {
+          setLocalDateAndTime({
+            ...localDateAndTime,
+            selectedEndDate: '',
+          });
+          item.content_note = '';
+          addinputFunction(item, '', '');
+          setEndDateModalIsVisible(false);
+        }} // Your reset function
       />
 
       <DateTimePickerModal

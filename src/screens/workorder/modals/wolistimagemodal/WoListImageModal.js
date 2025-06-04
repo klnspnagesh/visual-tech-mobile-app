@@ -9,6 +9,7 @@ import {
   PermissionsAndroid,
   Platform,
   NativeModules,
+  useWindowDimensions,
 } from 'react-native';
 import {
   AttachmentDimensions,
@@ -46,6 +47,7 @@ import SoundPlayer from 'react-native-sound-player';
 import {ProgressBar} from '@react-native-community/progress-bar-android';
 import {EquipmentCannotBeSavedModalStyles} from '../../../equipment/modals/EquipmentCannotBeSavedModalStyles';
 import Toast from '../../../../utils/Toast';
+import {PixelRatio} from 'react-native';
 const closeImg = '../../../../assets/Images/CloseOverlay.png';
 
 const bookImg = '../../../../assets/Images/bookmark.png';
@@ -79,7 +81,18 @@ export const WoListImageModal = ({
   const [toastMessage, setToastMessage] = React.useState('');
   const [toastVisible, setToastVisible] = React.useState(false);
 
+  const {width: deviceWidth, height: deviceHeight} = useWindowDimensions();
+
   const orientation = HandleModeChange();
+
+  const zoomFactor = deviceWidth / 400; // Adjust base 400 as needed
+  const contentWidth = deviceWidth * 0.9;
+  const contentHeight = deviceHeight * 0.6;
+
+  const isLandscape = orientation === Varaitions.LANDSCAPE;
+
+  const imageWidth = isLandscape ? contentWidth : deviceWidth;
+  const imageHeight = isLandscape ? contentHeight : deviceHeight;
 
   React.useEffect(() => {
     if (handleImage) {
@@ -399,6 +412,61 @@ export const WoListImageModal = ({
                   <Loader />
                 ) : (
                   <>
+                    <View
+                      style={{
+                        position: 'absolute',
+                        zIndex: 1,
+                        left: '2%',
+                      }}>
+                      {Index > 0 && (
+                        <TouchableOpacity
+                          onPress={handlePrevious}
+                          style={{
+                            color: 'white',
+                            height: 30,
+                            width: 30,
+                            borderRadius: 15,
+                            backgroundColor: Colors.gray9,
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                          }}>
+                          <Icon
+                            name={IconNames.CHEVRONBACKOUTLINE}
+                            size={increaseIconSize(IconSizes.LARGE, iconSize)}
+                            style={WoListImgModalStyles.iconStyle}
+                            color={Colors.white}
+                          />
+                        </TouchableOpacity>
+                      )}
+                    </View>
+
+                    <View
+                      style={{
+                        position: 'absolute',
+                        zIndex: 1,
+                        left: '90%',
+                      }}>
+                      {Index < lastIndex && (
+                        <TouchableOpacity
+                          onPress={handleNext}
+                          style={{
+                            color: 'white',
+                            height: 30,
+                            width: 30,
+                            borderRadius: 15,
+                            backgroundColor: Colors.gray9,
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                          }}>
+                          <Icon
+                            name={IconNames.CHEVRONFORWARD}
+                            size={increaseIconSize(IconSizes.LARGE, iconSize)}
+                            style={WoListImgModalStyles.iconStyle}
+                            color={Colors.white}
+                          />
+                        </TouchableOpacity>
+                      )}
+                    </View>
                     {workOrderAttachImage?.file_type?.startsWith(
                       PICK_MEDIA.VIDEO,
                     ) || activeObject?.file_type?.includes(PICK_MEDIA.VIDEO) ? (
@@ -450,39 +518,11 @@ export const WoListImageModal = ({
                       <View
                         style={{
                           flex: 1,
-                          position: 'relative',
+                          // position: 'relative',
                           flexDirection: 'row',
+                          justifyContent: 'center',
+                          alignItems: 'center',
                         }}>
-                        <View
-                          style={{
-                            position: 'absolute',
-                            zIndex: 1,
-                            left: '2%',
-                          }}>
-                          {Index > 0 && (
-                            <TouchableOpacity
-                              onPress={handlePrevious}
-                              style={{
-                                color: 'white',
-                                height: 30,
-                                width: 30,
-                                borderRadius: 15,
-                                backgroundColor: Colors.gray9,
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                              }}>
-                              <Icon
-                                name={IconNames.CHEVRONBACKOUTLINE}
-                                size={increaseIconSize(
-                                  IconSizes.LARGE,
-                                  iconSize,
-                                )}
-                                style={WoListImgModalStyles.iconStyle}
-                                color={Colors.white}
-                              />
-                            </TouchableOpacity>
-                          )}
-                        </View>
                         <View
                           style={{
                             width: '100%',
@@ -505,15 +545,14 @@ export const WoListImageModal = ({
                               marginBottom: '7%',
                               // backgroundColor: 'red',
                             }}>
-                            <ReactNativeZoomableView
-                              key={ activeObject?.id || activeObject?.attachment_id}
+                            {/* <ReactNativeZoomableView
+                              key={
+                                activeObject?.id || activeObject?.attachment_id
+                              }
                               maxZoom={30}
-                              // Give these to the zoomable view so it can apply the boundaries around the actual content.
-                              // Need to make sure the content is actually centered and the width and height are
-                              // dimensions when it's rendered naturally. Not the intrinsic size.
-                              // For example, an image with an intrinsic size of 400x200 will be rendered as 300x150 in this case.
-                              // Therefore, we'll feed the zoomable view the 300x150 size.
-                              contentWidth={310}
+                              contentWidth={PixelRatio.getPixelSizeForLayoutSize(
+                                300,
+                              )}
                               contentHeight={500}>
                               <Image
                                 source={{
@@ -528,11 +567,10 @@ export const WoListImageModal = ({
                                       )
                                     ? activeObject?.thumbnail
                                     : `data:${activeObject?.file_type};base64,${activeObject?.thumbnail}`,
+                                  cache: 'immutable',
                                 }}
-                                // resizeMode={
-                                //   AttachmentDimensions.AttachmentDimensions
-                                // }
                                 style={{
+                                  // flex: 1,
                                   resizeMode: 'contain',
                                   height:
                                     orientation === Varaitions.LANDSCAPE
@@ -541,58 +579,48 @@ export const WoListImageModal = ({
                                   width:
                                     orientation === Varaitions.LANDSCAPE
                                       ? (WINDOWWIDTH * 90) / 100
-                                      : WINDOWWIDTH,
+                                      : PixelRatio.getPixelSizeForLayoutSize(
+                                          240,
+                                        ),
 
                                   alignSelf: 'center',
                                   justifyContent: 'center',
-                                  transform: [
-                                    {
-                                      rotate:
-                                        activeObject?.attachment_name?.includes(
-                                          'undefined',
-                                        ) ||
-                                        activeObject?.attachment_name?.includes(
-                                          'Screenshot',
-                                        )
-                                          ? '0deg'
-                                          : '0deg',
-                                    },
-                                  ],
+                                }}
+                              />
+                            </ReactNativeZoomableView> */}
+
+                            <ReactNativeZoomableView
+                              key={
+                                activeObject?.id || activeObject?.attachment_id
+                              }
+                              maxZoom={3 * zoomFactor} // Adjust based on device width
+                              contentWidth={contentWidth}
+                              contentHeight={contentHeight}>
+                              <Image
+                                source={{
+                                  uri: activeObject?.original_file_path
+                                    ? activeObject?.original_file_path.includes(
+                                        'storage',
+                                      )
+                                      ? `file://${activeObject?.original_file_path}`
+                                      : activeObject?.original_file_path
+                                    : activeObject?.thumbnail?.includes(
+                                        Strings.BASE64,
+                                      )
+                                    ? activeObject?.thumbnail
+                                    : `data:${activeObject?.file_type};base64,${activeObject?.thumbnail}`,
+                                  cache: 'immutable',
+                                }}
+                                style={{
+                                  resizeMode: 'contain',
+                                  width: imageWidth,
+                                  height: imageHeight,
+                                  alignSelf: 'center',
+                                  justifyContent: 'center',
                                 }}
                               />
                             </ReactNativeZoomableView>
                           </View>
-                        </View>
-
-                        <View
-                          style={{
-                            position: 'absolute',
-                            zIndex: 1,
-                            left: '90%',
-                          }}>
-                          {Index < lastIndex && (
-                            <TouchableOpacity
-                              onPress={handleNext}
-                              style={{
-                                color: 'white',
-                                height: 30,
-                                width: 30,
-                                borderRadius: 15,
-                                backgroundColor: Colors.gray9,
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                              }}>
-                              <Icon
-                                name={IconNames.CHEVRONFORWARD}
-                                size={increaseIconSize(
-                                  IconSizes.LARGE,
-                                  iconSize,
-                                )}
-                                style={WoListImgModalStyles.iconStyle}
-                                color={Colors.white}
-                              />
-                            </TouchableOpacity>
-                          )}
                         </View>
                       </View>
                     ) : workOrderAttachImage?.file_type?.startsWith(

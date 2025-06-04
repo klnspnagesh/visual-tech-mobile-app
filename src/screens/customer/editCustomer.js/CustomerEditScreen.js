@@ -138,6 +138,18 @@ const CustomerEditScreen = ({route, navigation}) => {
     handleAddFieldDateModal();
   };
 
+  const getSelectedFieldDate = () => {
+    const rawValue = custAdditionalFields?.[selectedAddFieldDate?.index]?.value;
+    if (rawValue) {
+      const [month, day, year] = rawValue.split('/').map(Number);
+      const parsedDate = new Date(year, month - 1, day);
+
+      return isNaN(parsedDate.getTime()) ? new Date() : parsedDate;
+    }
+
+    return new Date();
+  };
+
   const showDatePicker = (index, field_id, _item) => {
     setSelectedAddFieldDate({index: index, field_id: field_id});
 
@@ -800,6 +812,18 @@ const CustomerEditScreen = ({route, navigation}) => {
         mode={Strings.DATEE}
         onConfirm={handleAddDateConfirm}
         onCancel={() => handleAddFieldDateModal()}
+        date={getSelectedFieldDate()}
+        onReset={() => {
+          const formattedDate = '';
+          const updatedFields = custAdditionalFields?.map((field, i) => {
+            return i === selectedAddFieldDate?.index
+              ? {...field, value: formattedDate}
+              : field;
+          });
+
+          setcustAdditionalFields(updatedFields);
+          handleAddFieldDateModal();
+        }} // Your reset function
       />
     </SafeAreaView>
   );

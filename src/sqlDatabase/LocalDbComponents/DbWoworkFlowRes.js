@@ -105,39 +105,74 @@ export const getwoworkflowstepNon = async (
 ) => {
   try {
     const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
- 
+
     return new Promise((resolve, reject) => {
-      db.transaction(function (tx) {
-        try {
-          tx.executeSql(
-'SELECT * FROM work_order_workflow_step wostep inner join workflow_step step on wostep.workflow_step_id = step.workflow_step_id WHERE wostep.work_order_id=? AND wostep.work_order_workflow_id=? and wostep.step_complete=? AND wostep.sponsor_id=? ORDER BY wostep.line_number ASC',
-            [sono, work_order_workflow_id, stepChoice, loggedInSponsor],
-            (_tx, RES) => {
-              if (!RES.rows || RES.rows.length === 0) {
-                console.warn("No matching records found.");
-                resolve([]);
-                return;
+      db.transaction(tx => {
+        const baseQuery = `
+          SELECT *
+          FROM work_order_workflow_step
+          WHERE work_order_id = ?
+            AND work_order_workflow_id = ?
+            AND sponsor_id = ?
+        `;
+
+        const params = [sono, work_order_workflow_id, loggedInSponsor];
+
+        tx.executeSql(
+          baseQuery,
+          params,
+          (_tx, res) => {
+            const stepCompleteBool = !!stepChoice;
+            // const stepRequiredBool = !!stepRequired;
+
+            const records = [];
+
+            for (let i = 0; i < res.rows.length; i++) {
+              const row = res.rows.item(i);
+
+              // Normalize step_complete (treat null as false)
+              let stepCompleteVal = row.step_complete;
+              let stepCompleteBoolFromDB;
+              if (stepCompleteVal === null || stepCompleteVal === undefined) {
+                stepCompleteBoolFromDB = false;
+              } else if (typeof stepCompleteVal === 'number') {
+                stepCompleteBoolFromDB = stepCompleteVal === 1;
+              } else if (typeof stepCompleteVal === 'string') {
+                stepCompleteBoolFromDB =
+                  stepCompleteVal.toLowerCase() === 'true' ||
+                  stepCompleteVal === '1';
+              } else {
+                stepCompleteBoolFromDB = Boolean(stepCompleteVal);
               }
- 
-              const workordersteparray = [];
-              for (let i = 0; i < RES.rows.length; i++) {
-                workordersteparray.push(RES.rows.item(i));
+
+              // Check step_complete match
+              if (stepCompleteBoolFromDB === stepCompleteBool) {
+                try {
+                  const attrArray = JSON.parse(row.attribute);
+                  if (
+                    Array.isArray(attrArray)
+                    // attrArray.some(obj =>
+                    //   obj.step_required === stepRequiredBool ||
+                    //   obj.note_required === stepRequiredBool ||
+                    //   obj.image_required === stepRequiredBool
+                    // )
+                  ) {
+                    records.push(row);
+                  }
+                } catch {
+                  // Ignore invalid JSON
+                }
               }
- 
-              resolve(workordersteparray);
-            },
-            (_tx, error) => {
-              reject(error);
             }
-          );
-        } catch (err) {
-          console.error("Unexpected error in transaction:", err);
-          reject(err);
-        }
+
+            resolve(records);
+          },
+          (_tx, err) => reject(err),
+        );
       });
     });
   } catch (error) {
-    console.error("General function error:", error);
+    console.error('Function error:', error);
     throw error;
   }
 };
@@ -145,91 +180,75 @@ export const getwoworkflowstepNon = async (
 export const getRequiredNonCompletedWorkflowSteps = async (
   sono,
   work_order_workflow_id,
-  stepChoice,
-  steprequired
+  stepComplete,
+  stepRequired,
 ) => {
-
   try {
     const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+
     return new Promise((resolve, reject) => {
-      db.transaction((tx) => {
-        const query = `
-          SELECT DISTINCT wostep.*, step.*
-          FROM work_order_workflow_step wostep
-          INNER JOIN workflow_step step ON wostep.workflow_step_id = step.workflow_step_id
-          WHERE wostep.work_order_id = ?
-            AND wostep.work_order_workflow_id = ?
-            AND wostep.sponsor_id = ?
-            AND (
-              -- Incomplete required steps
-              (
-                wostep.step_complete = ?
-                AND (
-                  step.step_required = ?
-                  OR step.note_required = ?
-                  OR step.image_required = ?
-                )
-              )
-              OR
-              -- Parent 'Create Series' steps (matched by series_number)
-              (
-                step.step_type = 'Create Series'
-                AND EXISTS (
-                  SELECT 1
-                  FROM work_order_workflow_step w
-                  INNER JOIN workflow_step s ON w.workflow_step_id = s.workflow_step_id
-                  WHERE s.series_number = step.series_number
-                    AND w.work_order_id = ?
-                    AND w.work_order_workflow_id = ?
-                    AND w.sponsor_id = ?
-                    AND w.step_complete = ?
-                    AND (
-                      s.step_required = ?
-                      OR s.note_required = ?
-                      OR s.image_required = ?
-                    )
-                )
-              )
-            )
-          ORDER BY CAST(wostep.line_number AS INTEGER) ASC
+      db.transaction(tx => {
+        const baseQuery = `
+          SELECT *
+          FROM work_order_workflow_step
+          WHERE work_order_id = ?
+            AND work_order_workflow_id = ?
+            AND sponsor_id = ?
         `;
- 
-        const params = [
-          // Main filter
-          Number(sono),
-          Number(work_order_workflow_id),
-          Number(loggedInSponsor),
- 
-          // Incomplete step condition
-          Number(stepChoice),
-          Number(steprequired),
-          Number(steprequired),
-          Number(steprequired),
- 
-          // Subquery for Create Series match
-          Number(sono),
-          Number(work_order_workflow_id),
-          Number(loggedInSponsor),
-          Number(stepChoice),
-          Number(steprequired),
-          Number(steprequired),
-          Number(steprequired),
-        ];
- 
+
+        const params = [sono, work_order_workflow_id, loggedInSponsor];
+
         tx.executeSql(
-          query,
+          baseQuery,
           params,
-          (_tx, RES) => {
-            const results = [];
-            for (let i = 0; i < RES.rows.length; i++) {
-              results.push(RES.rows.item(i));
+          (_tx, res) => {
+            const stepCompleteBool = !!stepComplete;
+            const stepRequiredBool = !!stepRequired;
+
+            const records = [];
+
+            for (let i = 0; i < res.rows.length; i++) {
+              const row = res.rows.item(i);
+
+              // Normalize step_complete (treat null as false)
+              let stepCompleteVal = row.step_complete;
+              let stepCompleteBoolFromDB;
+              if (stepCompleteVal === null || stepCompleteVal === undefined) {
+                stepCompleteBoolFromDB = false;
+              } else if (typeof stepCompleteVal === 'number') {
+                stepCompleteBoolFromDB = stepCompleteVal === 1;
+              } else if (typeof stepCompleteVal === 'string') {
+                stepCompleteBoolFromDB =
+                  stepCompleteVal.toLowerCase() === 'true' ||
+                  stepCompleteVal === '1';
+              } else {
+                stepCompleteBoolFromDB = Boolean(stepCompleteVal);
+              }
+
+              // Check step_complete match
+              if (stepCompleteBoolFromDB === stepCompleteBool) {
+                try {
+                  const attrArray = JSON.parse(row.attribute);
+                  if (
+                    Array.isArray(attrArray) &&
+                    attrArray.some(
+                      obj =>
+                        obj.step_required === stepRequiredBool ||
+                        obj.note_required === stepRequiredBool ||
+                        obj.image_required === stepRequiredBool,
+                    )
+                  ) {
+                    records.push(row);
+                  }
+                } catch {
+                  // Ignore invalid JSON
+                }
+              }
             }
-            resolve(results);
+
+            resolve(records);
           },
-          (_tx, error) => {
-            console.error('SQL execution error:', error);
-            reject(error);
-          }
+          (_tx, err) => reject(err),
         );
       });
     });
@@ -238,99 +257,83 @@ export const getRequiredNonCompletedWorkflowSteps = async (
     throw error;
   }
 };
-
 
 export const getNonCompletedWorkflowStepLevel = async (
   sono,
   work_order_workflow_id,
   stepChoice,
   steprequired,
-  series_number
+  series_number,
 ) => {
-
   try {
     const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
 
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
-        const query = `
-          SELECT DISTINCT wostep.*, step.*
-          FROM work_order_workflow_step wostep
-          INNER JOIN workflow_step step ON wostep.workflow_step_id = step.workflow_step_id
-          WHERE wostep.work_order_id = ?
-            AND wostep.work_order_workflow_id = ?
-            AND wostep.sponsor_id = ?
-            AND step.series_number = ? -- Ensure only steps related to the given series_number
-            AND (
-              -- Incomplete required steps
-              (
-                wostep.step_complete = ?
-                AND (
-                  step.step_required = ?
-                  OR step.note_required = ?
-                  OR step.image_required = ?
-                )
-              )
-              OR
-              -- Parent 'Create Series' steps (matched by series_number)
-              (
-                step.step_type = 'Create Series'
-                AND EXISTS (
-                  SELECT 1
-                  FROM work_order_workflow_step w
-                  INNER JOIN workflow_step s ON w.workflow_step_id = s.workflow_step_id
-                  WHERE s.series_number = step.series_number
-                    AND w.work_order_id = ?
-                    AND w.work_order_workflow_id = ?
-                    AND w.sponsor_id = ?
-                    AND w.step_complete = ?
-                    AND (
-                      s.step_required = ?
-                      OR s.note_required = ?
-                      OR s.image_required = ?
-                    )
-                )
-              )
-            )
-          ORDER BY CAST(wostep.line_number AS INTEGER) ASC
+        const baseQuery = `
+          SELECT *
+          FROM work_order_workflow_step
+          WHERE work_order_id = ?
+            AND work_order_workflow_id = ?
+            AND sponsor_id = ?
         `;
 
-        const params = [
-          Number(sono),
-          Number(work_order_workflow_id),
-          Number(loggedInSponsor),
-          Number(series_number), // Added series_number filtering
-
-          // Incomplete step condition
-          Number(stepChoice),
-          Number(steprequired),
-          Number(steprequired),
-          Number(steprequired),
-
-          // Subquery for Create Series match
-          Number(sono),
-          Number(work_order_workflow_id),
-          Number(loggedInSponsor),
-          Number(stepChoice),
-          Number(steprequired),
-          Number(steprequired),
-          Number(steprequired),
-        ];
+        const params = [sono, work_order_workflow_id, loggedInSponsor];
 
         tx.executeSql(
-          query,
+          baseQuery,
           params,
-          (_tx, RES) => {
-            const results = [];
-            for (let i = 0; i < RES.rows.length; i++) {
-              results.push(RES.rows.item(i));
+          (_tx, res) => {
+            const stepCompleteBool = !!stepChoice;
+            const stepRequiredBool = !!steprequired;
+
+            const records = [];
+
+            for (let i = 0; i < res.rows.length; i++) {
+              const row = res.rows.item(i);
+              // Normalize step_complete (treat null as false)
+              let stepCompleteVal = row.step_complete;
+              let stepCompleteBoolFromDB;
+              if (stepCompleteVal === null || stepCompleteVal === undefined) {
+                stepCompleteBoolFromDB = false;
+              } else if (typeof stepCompleteVal === 'number') {
+                stepCompleteBoolFromDB = stepCompleteVal === 1;
+              } else if (typeof stepCompleteVal === 'string') {
+                stepCompleteBoolFromDB =
+                  stepCompleteVal.toLowerCase() === 'true' ||
+                  stepCompleteVal === '1';
+              } else {
+                stepCompleteBoolFromDB = Boolean(stepCompleteVal);
+              }
+
+              // Check if step is not completed and required
+              if (stepCompleteBoolFromDB === stepCompleteBool) {
+                try {
+                  const attrArray = JSON.parse(row.attribute);
+
+                  if (
+                    Array.isArray(attrArray) &&
+                    attrArray.some(
+                      obj =>
+                        obj.step_required === stepRequiredBool ||
+                        obj.note_required === stepRequiredBool ||
+                        obj.image_required === stepRequiredBool,
+                    )
+                  ) {
+                    // ✅ Filter by exact series_number if provided
+                    if (attrArray[0]?.series_number === series_number) {
+                      records.push(row);
+                    }
+                  }
+                } catch {
+                  // Ignore invalid JSON in attribute
+                }
+              }
             }
-            resolve(results);
+
+            resolve(records);
           },
-          (_tx, error) => {
-            console.error('SQL execution error:', error);
-            reject(error);
-          }
+          (_tx, err) => reject(err),
         );
       });
     });
@@ -339,7 +342,6 @@ export const getNonCompletedWorkflowStepLevel = async (
     throw error;
   }
 };
-
 
 export const getworkflows = async workflow_id => {
   try {
@@ -545,7 +547,9 @@ export const fetchWOEquipmentDetails = async workorderworkflow => {
 };
 
 export const HandleSeriesSubArr = data => {
-  const groupedData = data.reduce(
+  const normalizedData = Array.isArray(data) ? data : [data];
+
+  const groupedData = normalizedData.reduce(
     (acc, item) => {
       if (item.series_number === null) {
         acc.nullSeries.push(item);
@@ -593,7 +597,6 @@ const woresponse = async sono => {
 
     // Fetch initial workflow data
     const workordworkflowarray = await getWoWorkFlow(sono).catch(() => []);
-
     const results = await Promise.all(
       workordworkflowarray.map(async woworkflowitem => {
         // Initialize workflow-specific arrays
@@ -601,33 +604,49 @@ const woresponse = async sono => {
         let workflow_steps = [];
 
         // Fetch all required data concurrently at the top level
-        const [workorderstep, woEquipment, workflows] = await Promise.all([
+        // const [workorderstep, woEquipment, workflows] = await Promise.all([
+        const [workorderstep, woEquipment] = await Promise.all([
           getwoworkflowstep(sono, woworkflowitem.work_order_workflow_id),
           fetchWOEquipmentDetails(woworkflowitem.work_order_workflow_id),
-          getworkflows(woworkflowitem.workflow_id).then(res => res[0]),
+          // getworkflows(woworkflowitem.workflow_id).then(res => res[0]),
         ]);
+        const workflow_parse = JSON.parse(woworkflowitem.attribute);
+        let workflows;
+        try {
+          workflows = workflow_parse[0] ? workflow_parse[0] : {};
+        } catch (error) {
+          console.error('Invalid JSON in woworkflowitem.attribute:', error);
+        }
+
+        // const workflows = woworkflowitem?.attribute;
+        // console.log(workflows, 'workflowsline608>>>>>>>>>>');
 
         // Use `Promise.all` to handle nested async calls in a batch
+        // let workflowstepsres = [];
         const setPromises = workorderstep.map(async wostepitem => {
-          const [workflowstepsres, choiceRes, notesDetails, attachmentDetails] =
-            await Promise.all([
-              getworkflowsteps(wostepitem.workflow_step_id),
-              getworkflowstepchoice(
-                wostepitem.workflow_step_id,
-                wostepitem.sponsor_id,
-                workflows.workflow_id,
-              ),
-              getnotesDetails(
-                sono,
-                wostepitem.work_order_workflow_id,
-                wostepitem.work_order_workflow_step_id,
-              ),
-              getAttachmentDetails(
-                sono,
-                wostepitem.work_order_workflow_id,
-                wostepitem.work_order_workflow_step_id,
-              ),
-            ]);
+          let attributeParse = JSON.parse(wostepitem?.attribute);
+          let workflowstepsres = attributeParse ? attributeParse : [];
+          // workflowstepsres?.push(workflows_steps);
+          const choiceRes = JSON.parse(wostepitem?.choice_attribute) || [];
+
+          const [notesDetails, attachmentDetails] = await Promise.all([
+            // getworkflowsteps(wostepitem.workflow_step_id),
+            // getworkflowstepchoice(
+            //   wostepitem.workflow_step_id,
+            //   wostepitem.sponsor_id,
+            //   workflows.workflow_id,
+            // ),
+            getnotesDetails(
+              sono,
+              wostepitem.work_order_workflow_id,
+              wostepitem.work_order_workflow_step_id,
+            ),
+            getAttachmentDetails(
+              sono,
+              wostepitem.work_order_workflow_id,
+              wostepitem.work_order_workflow_step_id,
+            ),
+          ]);
 
           // Map choices if available
           const step_choice = choiceRes.map(choice => ({
@@ -682,13 +701,14 @@ const woresponse = async sono => {
             notes: notesDetails,
             content_note: wostepitem.content_note,
             choice_result: wostepitem.choice_result,
-            step_required: workflowstepsres[0].step_required === 1,
+            step_required: workflowstepsres[0].step_required,
             resallowNote: notesDetails.workorder_workflow_step_notes.length > 0,
             resallowAttachment: attachmentDetails.length > 0,
             resallowCustomerView: true,
             step_complete: wostepitem?.step_complete || 0,
             series_number: workflowstepsres[0].series_number, //added newly
             line_number: wostepitem?.line_number, //added newly
+            isWfStepsRemaining: false, // Initialize as false
           });
         });
 
@@ -707,11 +727,12 @@ const woresponse = async sono => {
         ]);
 
         // Push to response
+
         workorderWorkflowResponse.push({
           workflow_id: workflows.workflow_id,
           sponsor_id: workflows.sponsor_id,
           work_order_workflow_id: woworkflowitem.work_order_workflow_id,
-          workflow_name: workflows.workflow_name,
+          workflow_name: workflows.name,
           workflow_notification_email_list: workflows.notification_email_list,
           workflow_team_id_list: workflows.team_id_list,
           workflow_category: workflows.category,
@@ -746,7 +767,6 @@ const woresponse = async sono => {
 };
 
 export default woresponse;
-
 
 export const woFlowResponse = async (sono, workflowId) => {
   try {
@@ -846,13 +866,14 @@ export const woFlowResponse = async (sono, workflowId) => {
             notes: notesDetails,
             content_note: wostepitem.content_note,
             choice_result: wostepitem.choice_result,
-            step_required: workflowstepsres[0].step_required === 1,
+            step_required: workflowstepsres[0].step_required,
             resallowNote: notesDetails.workorder_workflow_step_notes.length > 0,
             resallowAttachment: attachmentDetails.length > 0,
             resallowCustomerView: true,
             step_complete: wostepitem?.step_complete || 0,
             series_number: workflowstepsres[0].series_number, //added newly
             line_number: workflowstepsres[0].line_number, //added newly
+            isWfStepsRemaining: false,
           });
         });
 
@@ -969,14 +990,17 @@ export const woresponseNonComplited = async (sono, stepCompleted) => {
               wostepitem.work_order_workflow_step_id,
             );
 
+            const workflowstepsres = JSON.parse(wostepitem?.attribute);
+            const choiceRes = JSON.parse(wostepitem?.choice_attribute) || [];
+
             const [
-              workflowstepsres,
-              choiceRes,
+              // workflowstepsres,
+              // choiceRes,
               notesDetails,
               attachmentDetails,
             ] = await Promise.all([
-              fetchWorkflowSteps,
-              fetchWorkflowChoice,
+              // fetchWorkflowSteps,
+              // fetchWorkflowChoice,
               fetchnotesDetails,
               fetchattachmentDetails,
             ]);
@@ -1037,7 +1061,7 @@ export const woresponseNonComplited = async (sono, stepCompleted) => {
               notes: notesDetails,
               content_note: wostepitem.content_note,
               choice_result: wostepitem.choice_result,
-              step_required: workflowsteps.step_required === 1 ? true : false,
+              step_required: workflowsteps.step_required,
               resallowNote:
                 notesDetails.workorder_workflow_step_notes.length > 0
                   ? true
@@ -1045,8 +1069,9 @@ export const woresponseNonComplited = async (sono, stepCompleted) => {
               resallowAttachment: attachmentDetails.length > 0 ? true : false,
               resallowCustomerView: true,
               step_complete: wostepitem?.step_complete,
-              series_number: wostepitem?.series_number, //added newly
+              series_number: workflowsteps?.series_number, //added newly
               line_number: wostepitem?.line_number, //added newly
+              isWfStepsRemaining: false,
             });
           });
 
@@ -1085,7 +1110,7 @@ export const woresponseNonComplited = async (sono, stepCompleted) => {
               color: tagdetail.color || '',
             })),
             work_order_steps: work_order_step,
-            Workflows_steps: HandleSeriesSubArr(workflow_steps),
+            Workflows_steps: HandleSeriesSubArr(workflow_steps).flat(),
             Equipments: woEquipment,
             workflow_complete: woworkflowitem.workflow_complete,
           });
@@ -1168,14 +1193,17 @@ export const getIncompleteStepsByWorkOrderAndWorkflow = async (
               wostepitem.work_order_workflow_step_id,
             );
 
+            const workflowstepsres = JSON.parse(wostepitem?.attribute);
+            const choiceRes = JSON.parse(wostepitem?.choice_attribute) || [];
+
             const [
-              workflowstepsres,
-              choiceRes,
+              // workflowstepsres,
+              // choiceRes,
               notesDetails,
               attachmentDetails,
             ] = await Promise.all([
-              fetchWorkflowSteps,
-              fetchWorkflowChoice,
+              // fetchWorkflowSteps,
+              // fetchWorkflowChoice,
               fetchnotesDetails,
               fetchattachmentDetails,
             ]);
@@ -1237,7 +1265,7 @@ export const getIncompleteStepsByWorkOrderAndWorkflow = async (
               notes: notesDetails,
               content_note: wostepitem.content_note,
               choice_result: wostepitem.choice_result,
-              step_required: workflowsteps.step_required === 1 ? true : false,
+              step_required: workflowsteps.step_required,
               resallowNote:
                 notesDetails.workorder_workflow_step_notes.length > 0
                   ? true
@@ -1247,8 +1275,9 @@ export const getIncompleteStepsByWorkOrderAndWorkflow = async (
               step_complete: wostepitem?.step_complete
                 ? wostepitem?.step_complete
                 : 0,
-              series_number: wostepitem?.series_number, //added newly
+              series_number: workflowsteps?.series_number, //added newly
               line_number: wostepitem?.line_number, //added newly
+              isWfStepsRemaining: wostepitem?.step_complete === 0 || false, //added newly
             });
           });
 
@@ -1289,8 +1318,14 @@ export const getIncompleteStepsByWorkOrderAndWorkflow = async (
             })),
             work_order_steps: work_order_step,
             intial_Workflows_steps: workflow_steps,
-            Workflows_steps: workflow_steps,
-            Workflows_steps: HandleSeriesSubArr(workflow_steps),
+            // Workflows_steps: workflow_steps,
+            Workflows_steps: (() => {
+              const steps = HandleSeriesSubArr(workflow_steps);
+              return Array.isArray(steps) &&
+                steps.some(item => Array.isArray(item))
+                ? steps.flat()
+                : steps;
+            })(),
             Equipments: woEquipment,
             workflow_complete: woworkflowitem.workflow_complete,
           });
@@ -1299,6 +1334,7 @@ export const getIncompleteStepsByWorkOrderAndWorkflow = async (
         return workorderWorkflowResponse;
       }),
     );
+
     return results;
   } catch (error) {
     throw error;
@@ -1309,7 +1345,7 @@ export const getIncompleteStepsBySeriesNumber = async (
   sono,
   WoWorkflowId,
   series_number,
-  val
+  val,
 ) => {
   try {
     const workorderSteps = await getNonCompletedWorkflowStepLevel(
@@ -1317,7 +1353,7 @@ export const getIncompleteStepsBySeriesNumber = async (
       WoWorkflowId,
       false, // stepCompleted condition
       val, // stepRequired condition
-      series_number
+      series_number,
     );
 
     if (workorderSteps.length === 0) {
@@ -1330,12 +1366,33 @@ export const getIncompleteStepsBySeriesNumber = async (
     // Build the workflow_steps array similarly to getIncompleteStepsByWorkOrderAndWorkflow
     const workflowSteps = await Promise.all(
       workorderSteps.map(async step => {
-        const [workflowStepDetails, stepChoices, notesDetails, attachmentDetails] = await Promise.all([
-          getworkflowsteps(step.workflow_step_id),
-          getworkflowstepchoice(step.workflow_step_id, step.sponsor_id, WoWorkflowId),
-          getnotesDetails(sono, step.workorder_workflow_id, step.work_order_workflow_step_id),
-          getAttachmentDetails(sono, step.workorder_workflow_id, step.work_order_workflow_step_id),
+        const workflowstepsres = JSON.parse(step?.attribute);
+        const choiceRes = JSON.parse(step?.choice_attribute) || [];
+        const [
+          // workflowStepDetails,
+          // stepChoices,
+          notesDetails,
+          attachmentDetails,
+        ] = await Promise.all([
+          // getworkflowsteps(step.workflow_step_id),
+          // getworkflowstepchoice(
+          //   step.workflow_step_id,
+          //   step.sponsor_id,
+          //   WoWorkflowId,
+          // ),
+          getnotesDetails(
+            sono,
+            step.workorder_workflow_id,
+            step.work_order_workflow_step_id,
+          ),
+          getAttachmentDetails(
+            sono,
+            step.workorder_workflow_id,
+            step.work_order_workflow_step_id,
+          ),
         ]);
+        const workflowStepDetails = workflowstepsres[0];
+        const stepChoices = choiceRes;
 
         const step_choice = stepChoices.map(choice => ({
           choice_id: choice.workflow_step_choice_id,
@@ -1350,61 +1407,63 @@ export const getIncompleteStepsBySeriesNumber = async (
         }));
 
         return {
-          workflow_step_id: workflowStepDetails[0].workflow_step_id,
-          workflow_id: workflowStepDetails[0].workflow_id,
+          workflow_step_id: workflowStepDetails?.workflow_step_id,
+          workflow_id: workflowStepDetails?.workflow_id,
           work_order_workflow_id: step.work_order_workflow_id,
           workorder_step_id: step.work_order_workflow_step_id,
           workorder_step_content_note: step.content_note,
-          name: workflowStepDetails[0].step_name,
-          location: workflowStepDetails[0].step_location,
-          type: workflowStepDetails[0].step_type,
+          name: workflowStepDetails?.step_name,
+          location: workflowStepDetails?.step_location,
+          type: workflowStepDetails?.step_type,
           step_choice,
-          numeric_type: workflowStepDetails[0].numeric_type,
-          numeric_unit: workflowStepDetails[0].numeric_unit,
-          equipment_required: workflowStepDetails[0].equipment_required,
-          image_required: workflowStepDetails[0].image_required,
-          note_required: workflowStepDetails[0].note_required,
-          transcript_required: workflowStepDetails[0].transcript_required,
-          step_question: workflowStepDetails[0].step_question,
-          step_instructions: workflowStepDetails[0].step_instructions,
-          step_attachments: workflowStepDetails[0].step_attachments,
-          share_customer: workflowStepDetails[0].share_customer,
-          share_knowledge_base: workflowStepDetails[0].share_knowledge_base,
-          read_data_plate: workflowStepDetails[0].read_data_plate,
-          transcribe_video: workflowStepDetails[0].transcribe_video,
-          allow_live_recording: workflowStepDetails[0].allow_live_recording,
-          category: workflowStepDetails[0].category,
-          group_number: workflowStepDetails[0].group_number,
-          group_sub_number: workflowStepDetails[0].group_sub_number,
-          integration_field: workflowStepDetails[0].integration_field,
-          notification_contacts: workflowStepDetails[0].notification_contacts,
+          numeric_type: workflowStepDetails?.numeric_type,
+          numeric_unit: workflowStepDetails?.numeric_unit,
+          equipment_required: workflowStepDetails?.equipment_required,
+          image_required: workflowStepDetails?.image_required,
+          note_required: workflowStepDetails?.note_required,
+          transcript_required: workflowStepDetails?.transcript_required,
+          step_question: workflowStepDetails?.step_question,
+          step_instructions: workflowStepDetails?.step_instructions,
+          step_attachments: workflowStepDetails?.step_attachments,
+          share_customer: workflowStepDetails?.share_customer,
+          share_knowledge_base: workflowStepDetails?.share_knowledge_base,
+          read_data_plate: workflowStepDetails?.read_data_plate,
+          transcribe_video: workflowStepDetails?.transcribe_video,
+          allow_live_recording: workflowStepDetails?.allow_live_recording,
+          category: workflowStepDetails?.category,
+          group_number: workflowStepDetails?.group_number,
+          group_sub_number: workflowStepDetails?.group_sub_number,
+          integration_field: workflowStepDetails?.integration_field,
+          notification_contacts: workflowStepDetails?.notification_contacts,
           attachment_list: attachmentDetails,
           notes: notesDetails,
           content_note: step.content_note,
           choice_result: step.choice_result,
-          step_required: workflowStepDetails[0].step_required === 1,
+          step_required: workflowStepDetails?.step_required,
           resallowNote: notesDetails.workorder_workflow_step_notes.length > 0,
           resallowAttachment: attachmentDetails.length > 0,
           resallowCustomerView: true,
           step_complete: step.step_complete ?? 0,
-          series_number: step.series_number,
+          series_number: workflowStepDetails?.series_number,
           line_number: step.line_number,
+          isWfStepsRemaining: step?.step_complete === 0 || false,
         };
-      })
+      }),
     );
 
     return HandleSeriesSubArrChildrenOnly(workflowSteps); // Apply handling for series data
   } catch (error) {
-    console.error("Error in getIncompleteStepsByStepIdAndWorkflow:", error);
+    console.error('Error in getIncompleteStepsByStepIdAndWorkflow:', error);
     throw error;
   }
 };
 
-
 export const HandleSeriesSubArrChildrenOnly = data => {
+  if (!Array.isArray(data) || data.length === 0) return [];
+
   const groupedData = data.reduce(
     (acc, item) => {
-      if (item.series_number === null) {
+      if (item?.series_number === null || item?.series_number === undefined) {
         acc.nullSeries.push(item);
       } else {
         if (!acc.grouped[item.series_number]) {
@@ -1414,28 +1473,37 @@ export const HandleSeriesSubArrChildrenOnly = data => {
       }
       return acc;
     },
-    { grouped: {}, nullSeries: [] }
+    {grouped: {}, nullSeries: []},
   );
 
   const groupedResult = Object.values(groupedData.grouped).map(group => {
     const parent = group.find(item => item?.type === 'Create Series');
-    const children = group.filter(
-      item => item?.type !== 'Create Series' && item.series_number === parent?.series_number
-    );
 
-    return parent ? children : [];
+    // If parent exists, return its children; otherwise, return entire group
+    const children = parent
+      ? group.filter(
+          item =>
+            item?.type !== 'Create Series' &&
+            item.series_number === parent.series_number,
+        )
+      : group;
+
+    return children;
   });
 
+  // Convert null series items to empty arrays (if that's the desired behavior)
   const nullSeriesResult = groupedData.nullSeries.map(item => []);
 
-  return [...groupedResult, ...nullSeriesResult].flat(); // Flatten the array
+  // Combine and flatten the results
+  return [...groupedResult, ...nullSeriesResult].flat();
 };
-
 
 export const checkWorkflowCompletion = async (sono, workflowId) => {
   try {
     // ✅ Fetch workflow steps
-    const workorderstep = await getwoworkflowstep(sono, workflowId).catch(() => []);
+    const workorderstep = await getwoworkflowstep(sono, workflowId).catch(
+      () => [],
+    );
 
     // ✅ Extract only required fields
     const workflowData = {
@@ -1444,46 +1512,40 @@ export const checkWorkflowCompletion = async (sono, workflowId) => {
         step_complete: step.step_complete,
         work_order_workflow_step_id: step.work_order_workflow_step_id,
         work_order_workflow_id: step.work_order_workflow_id,
-        work_order_id: step.work_order_id
-      }))
+        work_order_id: step.work_order_id,
+      })),
     };
 
     return workflowData; // ✅ Return true only if all steps are 1
   } catch (error) {
-    console.error("Error checking workflow completion:", error);
+    console.error('Error checking workflow completion:', error);
     return false; // ✅ Return false if there's an error
   }
 };
 
-
 export const HandleSeriesSubChildrenOnly = data => {
+  // ✅ Group steps by `series_number`
   const groupedData = data.reduce((acc, item) => {
-    if (!item.series_number) {
-      acc.nullSeries.push(item); // Store non-series items separately
-    } else {
-      if (!acc.grouped[item.series_number]) {
-        acc.grouped[item.series_number] = { parent: null, children: [] };
-      }
-
-      if (item.step_required === 1) {
-        acc.grouped[item.series_number].parent = item; // Identify parent step
-      } else {
-        acc.grouped[item.series_number].children.push(item); // Identify children
-      }
+    if (!acc[item.series_number]) {
+      acc[item.series_number] = [];
     }
+    acc[item.series_number].push(item);
     return acc;
-  }, { grouped: {}, nullSeries: [] });
+  }, {});
 
-  // ✅ Extract and return only children
-  const childrenOnly = Object.values(groupedData.grouped)
-    .flatMap(({ children }) => children); // Flatten array of children
+  // ✅ Extract only child steps by removing items where `step_type === 'Create Series'`
+  const groupedResult = Object.values(groupedData).flatMap(group => {
+    const parent = group.find(item => item?.step_type === 'Create Series'); // Identify parent step
+    const children = group.filter(item => item?.step_type !== 'Create Series'); // Keep only children
 
-  return childrenOnly; // ✅ Returns only the child steps
+    return parent ? children : []; // Return children if a parent exists
+  });
+
+  return groupedResult; // ✅ Returns only child steps
 };
 
-
-export const getSeriesCompletedstepsFormatted = async (step) => {
-  const { series_number, work_order_workflow_id } = step;
+export const getSeriesCompletedstepsFormatted = async step => {
+  const {series_number, work_order_workflow_id} = step;
   try {
     const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
 
@@ -1492,7 +1554,7 @@ export const getSeriesCompletedstepsFormatted = async (step) => {
         tx.executeSql(
           `SELECT 
               ws.workflow_step_id, ws.workflow_id, ws.series_number, ws.step_name, 
-              ws.step_required, ws.image_required, ws.note_required, 
+              ws.step_required, ws.image_required, ws.note_required, ws.step_type,
               wows.work_order_workflow_step_id, wows.work_order_workflow_id, 
               wows.work_order_id, wows.step_complete
            FROM workflow_step ws
@@ -1504,45 +1566,42 @@ export const getSeriesCompletedstepsFormatted = async (step) => {
           [series_number, work_order_workflow_id, loggedInSponsor],
           (innerTx, res) => {
             if (res.rows.length === 0) {
-              console.warn("No workflow steps found for:", { series_number, work_order_workflow_id });
-              return resolve({ Workflows_steps: [] });
+              console.warn('No workflow steps found for:', {
+                series_number,
+                work_order_workflow_id,
+              });
+              return resolve({Workflows_steps: []});
             }
 
-            const workflowsteps = Array.from({ length: res.rows.length }, (_, i) =>
-              res.rows.item(i)
+            const workflowsteps = Array.from(
+              {length: res.rows.length},
+              (_, i) => res.rows.item(i),
             );
 
-            // Filter out only the necessary children steps
+            // ✅ Filter out child steps only
             const filteredSteps = HandleSeriesSubChildrenOnly(workflowsteps);
 
-            // ✅ Structuring output to match `workflowData`
-            const formattedData = {
+            // ✅ Format output to match expected structure, including `step_type`
+            resolve({
               Workflows_steps: filteredSteps.map(step => ({
                 workflow_id: step.workflow_id,
                 step_complete: step.step_complete,
-                work_order_workflow_step_id: step.work_order_workflow_step_id,
                 work_order_workflow_id: step.work_order_workflow_id,
-                work_order_id: step.work_order_id
-              }))
-            };
-
-            resolve(formattedData);
+                workorder_step_id: step.work_order_workflow_step_id,
+                work_order_id: step.work_order_id,
+                step_type: step.step_type, // ✅ Added step_type here
+              })),
+            });
           },
           (_tx, error) => {
-            console.error("SQL Error:>>>>", error);
+            console.error('SQL Error:>>>>', error);
             reject(error);
-          }
+          },
         );
       });
     });
-
   } catch (error) {
-    console.error("Error fetching workflow steps:", error);
+    console.error('Error fetching workflow steps:', error);
     throw error;
   }
 };
-
-
-
-
-
