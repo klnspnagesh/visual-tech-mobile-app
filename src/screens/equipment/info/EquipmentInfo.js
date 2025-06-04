@@ -224,7 +224,7 @@ const EquipmentInfo = ({route, navigation}) => {
       <View style={styles.EquipView}>
         <View>
           {eqptAdditionalFields === true &&
-            item.active === true &&
+            item?.active === true &&
             item?.value?.trim() !== '' && (
               <View style={{flexDirection: 'row'}}>
                 <View style={{flexDirection: 'row'}}>
