@@ -29,7 +29,7 @@ import {
   updatedTransactionListForDependentEndPoint,
 } from './DbInteractor';
 import Environment from '../config/Environment';
-import { workflowCmpltStatus } from '../sqlDatabase/LocalDbComponents/WorkflowsRepository';
+import {workflowCmpltStatus} from '../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 
 export const getWorkFlowsAsync = async sono => {
   try {
@@ -168,7 +168,6 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
         },
         JSON.stringify(newObj),
       );
-
       const resJson = await response.json();
 
       // if (inpObj.reference_type === notesTagsTypes.work_order) {
@@ -216,7 +215,7 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
       return false;
     }
   } catch (error) {
-    console.error('PostAttachMediaAsync Error:', error);
+    console.error('PostAttachMediaAsync Error:>>>>>>>>>', error);
     return false;
   }
 };
@@ -739,6 +738,7 @@ export const workflowApiCall = async (
       )
       .then(resp => resp.json())
       .then(async resJson => {
+
         if (resJson.success) {
           const res = resJson?.workflow?.workflowData?.map(
             async (data, index) => {
@@ -807,7 +807,7 @@ export const insertWorkflowData = (dataArray, steps) => {
             return new Promise((resolve, reject) => {
               try {
                 tx.executeSql(
-                  'INSERT INTO work_order_workflow(workflow_id, work_order_workflow_id, work_order_id, sponsor_id, label_workflow, note, created_by, created_date, exchangeId, line_number) VALUES (?,?,?,?,?,?,?,?,?,?)',
+                  'INSERT INTO work_order_workflow(workflow_id, work_order_workflow_id, work_order_id, sponsor_id, label_workflow, note, created_by, created_date, exchangeId, line_number, attribute) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
                   [
                     data?.WoWorkflow?.workflow_id
                       ? data?.WoWorkflow?.workflow_id
@@ -837,6 +837,9 @@ export const insertWorkflowData = (dataArray, steps) => {
                     data?.WoWorkflow?.line_number
                       ? data?.WoWorkflow?.line_number
                       : data?.line_number,
+                    data?.WoWorkflow?.attribute
+                      ? JSON.stringify(data?.WoWorkflow?.attribute)
+                      : []
                   ],
                   (tx, result) => {
                     if (result.rowsAffected > 0) {
@@ -1183,9 +1186,9 @@ export const insertWorkOrderStepData = async dataArray => {
     db.transaction(tx => {
       // Construct the bulk insert query
       const insertQuery =
-        'INSERT INTO work_order_workflow_step (work_order_workflow_step_id, work_order_id, workflow_step_id, content_note, attachment_id_list, created_by, modified_by, created_date, modified_date, sponsor_id, work_order_workflow_id, choice_result, step_complete, line_number, workflow_id, exchangeId) VALUES ' +
+        'INSERT INTO work_order_workflow_step (work_order_workflow_step_id, work_order_id, workflow_step_id, content_note, attachment_id_list, created_by, modified_by, created_date, modified_date, sponsor_id, work_order_workflow_id, choice_result, step_complete, line_number, workflow_id, exchangeId, attribute, choice_attribute) VALUES ' +
         dataArray
-          .map(() => '(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+          .map(() => '(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
           .join(', ');
 
       // Flatten the data array for the query parameters
@@ -1206,6 +1209,8 @@ export const insertWorkOrderStepData = async dataArray => {
         data?.line_number,
         data?.workflow_id,
         true,
+        JSON.stringify(data?.attribute),
+        JSON.stringify(data?.choice_attribute),
       ]);
 
       // Execute the bulk insert query
@@ -1439,20 +1444,15 @@ export const workflowUpDateStep = async (
   } catch (error) {}
 };
 
-
-export const workflowCompelteUpdate = async (
-  woWorkflowid,
-  type,
-) => {
+export const workflowCompelteUpdate = async (woWorkflowid, type) => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const requestUrl =
       Environment.ninePackUrl + `/workorder_workflow/updateWorkflowComplete`;
     const updateStepobj = {
       woWorkflowid: woWorkflowid,
-      Type: type ? String(type) : "0",
+      Type: type ? String(type) : '0',
     };
-
 
     // await insertTransactionFun(
     //   'step complete',
@@ -1464,7 +1464,6 @@ export const workflowCompelteUpdate = async (
     //   updateStepobj,
     //   0,
     // );
-
 
     const res = await RNFetchBlob.config({
       trusty: true,
@@ -1488,7 +1487,7 @@ export const workflowCompelteUpdate = async (
           //   uuid, // Client-TransactionId
           //   JSON.stringify(resJson),
           // );
-         await workflowCmpltStatus(woWorkflowid, type);
+          await workflowCmpltStatus(woWorkflowid, type);
         } else {
         }
         return resJson;
@@ -1496,7 +1495,6 @@ export const workflowCompelteUpdate = async (
     return res;
   } catch (error) {}
 };
-
 
 export const UpdateWork_Order_Workflow = (data, clientId) => {
   return new Promise((resolve, reject) => {

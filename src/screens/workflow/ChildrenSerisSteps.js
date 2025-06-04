@@ -1021,7 +1021,7 @@ const ChildrenSerisSteps = ({
     );
     item.notes.workorder_workflow_step_notes = updatedNotes;
 
-    if (item?.note_required === 1) {
+    if (item?.note_required === true) {
       await updateStepComplete(item?.workorder_step_id, true);
       item.step_complete = 0;
     } else {
@@ -1056,7 +1056,7 @@ const ChildrenSerisSteps = ({
 
       item.attachment_list = [...updatedNotes];
 
-      if (item?.image_required === 1 && item.attachment_list?.length === 0) {
+      if (item?.image_required === true && item.attachment_list?.length === 0) {
         await updateStepComplete(item?.workorder_step_id, true);
         item.step_complete = 0;
       }
@@ -2339,7 +2339,7 @@ const ChildrenSerisSteps = ({
                 </View>
 
                 <View style={ChildrenworkflowStyles.nameStyle}>
-                  {item?.image_required ? (
+                  {item?.step_required ? (
                     <TouchableOpacity onPress={handleAttachModal}>
                       {item.attachment_list.length === 0 ? (
                         <View style={WorkFlowStyles.userIconView}>
@@ -6063,6 +6063,15 @@ const ChildrenSerisSteps = ({
           // removeLocalDateAndTimeKey('selectedStartTime');
           setStartTimeModalIsVisible(false);
         }}
+        onReset={() => {
+          setLocalDateAndTime({
+            ...localDateAndTime,
+            selectedStartDate: '',
+          });
+          item.content_note = '';
+          addinputFunction(item, '', '');
+          setStartDateModalIsVisible(false);
+        }} // Your reset function
       />
       <DateTimePickerModal
         isVisible={endTimeModalIsVisible}
@@ -6082,6 +6091,15 @@ const ChildrenSerisSteps = ({
           // removeLocalDateAndTimeKey('selectedEndTime');
           setEndTimeModalIsVisible(false);
         }}
+        onReset={() => {
+          setLocalDateAndTime({
+            ...localDateAndTime,
+            selectedEndDate: '',
+          });
+          item.content_note = '';
+          addinputFunction(item, '', '');
+          setEndDateModalIsVisible(false);
+        }} // Your reset function
       />
       <DateTimePickerModal
         isVisible={startDateModalIsVisible}

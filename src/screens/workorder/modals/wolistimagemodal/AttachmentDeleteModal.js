@@ -32,120 +32,82 @@ const AttachmentDeleteModal = ({
 }) => {
   const [attachDeleteProgress, setAttachDeleteProgress] = React.useState(false);
   const orientation = HandleModeChange();
-  const {workflows, setworkflows} = useTabData();
+  const {setworkflows} = useTabData();
   const {fontSize} = useFontSize();
   const isConnected = useIsConnected();
   const attachmentsDelete = async () => {
-    setAttachDeleteProgress(true);
-    let attachId = attachmentItem?.id
-      ? attachmentItem?.id
-      : attachmentItem?.attachment_id;
-    let attachName = attachmentItem?.attachment_name
-      ? attachmentItem?.attachment_name
-      : attachmentItem?.filename;
-    const response = await getAttachmentId(
-      attachmentItem?.reference_type,
-      attachmentItem?.reference_id,
-      attachName,
-    );
-    const uuidNo = await generateUuidGlobal();
-    await DeleteAttachmnetById(isConnected, uuidNo, response?.id);
-    await DeleteAttachmentFromDb(
-      response?.id,
-      attachmentItem?.reference_type,
-      attachmentItem?.reference_id,
-      attachName,
-    );
-
-    specificStepItem &&
-      setworkflows(prevWorkflows =>
-        prevWorkflows.map(workflow => {
-          if (!workflow?.Workflows_steps) return workflow;
-
-          const filterAttachmentList = step => {
-            const {
-              attachment_id: specificAttachmentId,
-              id: specificId,
-              attachment_name: specificName,
-            } = attachmentItem || {};
-            const updatedAttachmentList =
-              step.attachment_list?.filter(
-                item =>
-                  item?.attachment_name?.toString() !==
-                    specificName?.toString() &&
-                  item?.filename?.toString() !== specificName?.toString(),
-              ) || [];
-
-            return {
-              ...step,
-              attachment_list: updatedAttachmentList,
-              step_complete:
-                updatedAttachmentList.length === 0 ? 0 : step.step_complete,
-            };
-          };
-
-          const updateStepHierarchy = step => ({
-            ...filterAttachmentList(step),
-            children: step.children?.map(updateStepHierarchy) || step.children,
-          });
-
-          return {
-            ...workflow,
-            Workflows_steps: workflow.Workflows_steps.map(updateStepHierarchy),
-          };
-        }),
+    try {
+      setAttachDeleteProgress(true);
+      let attachId = attachmentItem?.id
+        ? attachmentItem?.id
+        : attachmentItem?.attachment_id;
+      let attachName = attachmentItem?.attachment_name
+        ? attachmentItem?.attachment_name
+        : attachmentItem?.filename;
+      const response = await getAttachmentId(
+        attachmentItem?.reference_type,
+        attachmentItem?.reference_id,
+        attachName,
+      );
+      const uuidNo = await generateUuidGlobal();
+      await DeleteAttachmnetById(isConnected, uuidNo, response?.id);
+      await DeleteAttachmentFromDb(
+        response?.id,
+        attachmentItem?.reference_type,
+        attachmentItem?.reference_id,
+        attachName,
       );
 
-    !specificStepItem && (await deleteAttachment(attachId));
-    // specificStepItem &&
-    //   setworkflows(prevWorkflows => {
-    //     return prevWorkflows.map(workflow => {
-    //       if (!workflow?.Workflows_steps) return workflow;
+      specificStepItem &&
+        setworkflows(prevWorkflows =>
+          prevWorkflows.map(workflow => {
+            if (!workflow?.Workflows_steps) return workflow;
 
-    //       const filterAttachmentList = step => {
-    //         const {attachment_id: specificAttachmentId, id: specificId} =
-    //           attachmentItem || {};
+            const filterAttachmentList = step => {
+              const {
+                attachment_id: specificAttachmentId,
+                id: specificId,
+                attachment_name: specificName,
+              } = attachmentItem || {};
+              const updatedAttachmentList =
+                step.attachment_list?.filter(
+                  item =>
+                    item?.attachment_name?.toString() !==
+                      specificName?.toString() &&
+                    item?.filename?.toString() !== specificName?.toString(),
+                ) || [];
 
-    //         return {
-    //           ...step,
-    //           attachment_list:
-    //             step.attachment_list?.filter(
-    //               item =>
-    //                 item?.attachment_id?.toString() !==
-    //                   specificAttachmentId?.toString() &&
-    //                 item?.id?.toString() !== specificId?.toString(),
-    //             ) || [],
-    //           step_complete: 0,
-    //         };
-    //       };
+              return {
+                ...step,
+                attachment_list: updatedAttachmentList,
+                step_complete:
+                  updatedAttachmentList.length === 0 ? 0 : step.step_complete,
+              };
+            };
 
-    //       // Update the Workflows_steps array
-    //       const updatedSteps = workflow.Workflows_steps.map(step => {
-    //         // Update the step itself
-    //         const updatedStep = filterAttachmentList(step);
+            const updateStepHierarchy = step => ({
+              ...filterAttachmentList(step),
+              children:
+                step.children?.map(updateStepHierarchy) || step.children,
+            });
 
-    //         // Update the children array (if present)
-    //         const updatedChildren =
-    //           step.children?.length > 0
-    //             ? step.children.map(child => filterAttachmentList(child))
-    //             : step.children;
+            return {
+              ...workflow,
+              Workflows_steps:
+                workflow.Workflows_steps.map(updateStepHierarchy),
+            };
+          }),
+        );
 
-    //         return {
-    //           ...updatedStep,
-    //           children: updatedChildren, // Replace with updated children
-    //         };
-    //       });
-
-    //       return {
-    //         ...workflow,
-    //         Workflows_steps: updatedSteps,
-    //       };
-    //     });
-    //   });
-    TotalAttachmentsFilter(attachId);
-    setAttachDeleteProgress(false);
-    AttachmentCloseModal();
+      !specificStepItem && (await deleteAttachment(attachId));
+      TotalAttachmentsFilter(attachId);
+      setAttachDeleteProgress(false);
+    } catch (error) {
+    } finally {
+      AttachmentCloseModal();
+    }
   };
+
   return (
     <View>
       <Modal
