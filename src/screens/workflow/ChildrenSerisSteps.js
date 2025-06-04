@@ -2240,7 +2240,7 @@ const ChildrenSerisSteps = ({
                 </View>
 
                 <View style={ChildrenworkflowStyles.nameStyle}>
-                  {item?.image_required ? (
+                  {item?.step_required ? (
                     <TouchableOpacity onPress={handleAttachModal}>
                       {item.attachment_list.length === 0 ? (
                         <View style={WorkFlowStyles.userIconView}>

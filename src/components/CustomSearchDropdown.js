@@ -137,7 +137,7 @@ const CustomSearchDropdown = forwardRef(
               isLabelRequired,
             )}
             placeholder={placeholder}
-            placeholderTextColor={Colors.black2}
+            placeholderTextColor={Colors.black}
             ref={textInputRef}
             onPress={handleFocus}
             onFocus={() => {
@@ -200,7 +200,7 @@ const styles = StyleSheet.create({
   dropdownLabelStyle: fontSize => ({
     fontFamily: FontsFamily.SOFIAPRO,
     letterSpacing: 0.5,
-    color: Colors.black2,
+    color: Colors.black,
     fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
     // paddingHorizontal: 8
   }),
@@ -217,7 +217,7 @@ const styles = StyleSheet.create({
   inputSearchStyle: (fontSize, handleDropdown, isLabelRequired) => ({
     height: 36,
     width: isLabelRequired ? '95%' : '92%',
-    fontSize: increaseFontSize(FontsValues.FONTSIZE13, fontSize),
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: Colors.black,
     backgroundColor: handleDropdown ? '#fff' : undefined,
   }),

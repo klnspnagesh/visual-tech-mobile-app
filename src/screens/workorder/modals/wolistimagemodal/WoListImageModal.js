@@ -9,7 +9,7 @@ import {
   PermissionsAndroid,
   Platform,
   NativeModules,
-  PixelRatio,
+  useWindowDimensions,
 } from 'react-native';
 import {
   AttachmentDimensions,
@@ -87,8 +87,19 @@ export const WoListImageModal = ({
   const [toastMessage, setToastMessage] = React.useState('');
   const [toastVisible, setToastVisible] = React.useState(false);
 
+  const {width: deviceWidth, height: deviceHeight} = useWindowDimensions();
+
   const orientation = HandleModeChange();
-  const scale = PixelRatio.get();
+
+  const zoomFactor = deviceWidth / 400; // Adjust base 400 as needed
+  const contentWidth = deviceWidth * 0.9;
+  const contentHeight = deviceHeight * 0.6;
+
+  const isLandscape = orientation === Varaitions.LANDSCAPE;
+
+  const imageWidth = isLandscape ? contentWidth : deviceWidth;
+  const imageHeight = isLandscape ? contentHeight : deviceHeight;
+
   React.useEffect(() => {
     if (handleImage) {
       setAttachmentsLoaded(false);
@@ -542,7 +553,7 @@ export const WoListImageModal = ({
                               marginBottom: '7%',
                               // backgroundColor: 'red',
                             }}>
-                            <ReactNativeZoomableView
+                            {/* <ReactNativeZoomableView
                               key={
                                 activeObject?.id || activeObject?.attachment_id
                               }
@@ -567,6 +578,7 @@ export const WoListImageModal = ({
                                   cache: 'immutable',
                                 }}
                                 style={{
+                                  // flex: 1,
                                   resizeMode: 'contain',
                                   height:
                                     orientation === Varaitions.LANDSCAPE
@@ -579,6 +591,38 @@ export const WoListImageModal = ({
                                           240,
                                         ),
 
+                                  alignSelf: 'center',
+                                  justifyContent: 'center',
+                                }}
+                              />
+                            </ReactNativeZoomableView> */}
+
+                            <ReactNativeZoomableView
+                              key={
+                                activeObject?.id || activeObject?.attachment_id
+                              }
+                              maxZoom={3 * zoomFactor} // Adjust based on device width
+                              contentWidth={contentWidth}
+                              contentHeight={contentHeight}>
+                              <Image
+                                source={{
+                                  uri: activeObject?.original_file_path
+                                    ? activeObject?.original_file_path.includes(
+                                        'storage',
+                                      )
+                                      ? `file://${activeObject?.original_file_path}`
+                                      : activeObject?.original_file_path
+                                    : activeObject?.thumbnail?.includes(
+                                        Strings.BASE64,
+                                      )
+                                    ? activeObject?.thumbnail
+                                    : `data:${activeObject?.file_type};base64,${activeObject?.thumbnail}`,
+                                  cache: 'immutable',
+                                }}
+                                style={{
+                                  resizeMode: 'contain',
+                                  width: imageWidth,
+                                  height: imageHeight,
                                   alignSelf: 'center',
                                   justifyContent: 'center',
                                 }}
