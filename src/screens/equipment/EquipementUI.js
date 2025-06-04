@@ -723,36 +723,6 @@ const EquipementUI = ({
   }, [openCamera]);
   const recognizeText = async (base64Image, _uri) => {
     try {
-      const typeRegex =
-        /\b(?:Type|Equipment\s*Type|Device\s*Type)\s*[:\-]?\s*([A-Za-z0-9\s\-]+)/i;
-
-      const modelRegex =
-        /\b(?:Model|Model\s*No\.?|Model\s*Number|Mod\.?\s*No\.?|M\/N)\s*[:\-]?\s*([A-Z0-9\-]+)/i;
-
-      const serialNumberRegex =
-        /\b(?:S\/N|Serial\s*(?:No\.?|Number|#)?|Serial\s*#?)\s*[:\-]?\s*([A-Z0-9\-]+)/i;
-
-      const locationRegex =
-        /\b(?:Location|LOC|Installed\s*At|Manufactured\s*In|Assembled\s*In|Made\s*In)\s*[:\-]?\s*([A-Za-z0-9\s\-.,]+)/i;
-
-      const manufacturerRegex =
-        /\b(?:Manufacturer|MFR|Produced\s*By|Made\s*By)\s*[:\-]?\s*([A-Za-z0-9\s\-.,&]+)/i;
-
-      const installDateRegex =
-        /\b(?:Install\s*Date|Installed\s*On|Installation\s*Date)\s*[:\-]?\s*(\d{2,4}[-/]\d{1,2}[-/]\d{1,4})/i;
-
-      const warrantyDateRegex =
-        /\b(?:Warranty\s*(?:Until|End|Expiry\s*Date|Expires\s*On)?)\s*[:\-]?\s*(\d{2,4}[-/]\d{1,2}[-/]\d{1,4})/i;
-
-      const noteRegex =
-        /\b(?:Note|Remarks|Comments?)\s*[:\-]?\s*([A-Za-z0-9\s\-.,]+)/i;
-
-      const extraFieldRegexes = [
-        /\b(?:Extra\s*Field\s*1|Field\s*1)\s*[:\-]?\s*([A-Za-z0-9\s\-.,]+)/i,
-        /\b(?:Extra\s*Field\s*2|Field\s*2)\s*[:\-]?\s*([A-Za-z0-9\s\-.,]+)/i,
-        /\b(?:Extra\s*Field\s*3|Field\s*3)\s*[:\-]?\s*([A-Za-z0-9\s\-.,]+)/i,
-        /\b(?:Extra\s*Field\s*4|Field\s*4)\s*[:\-]?\s*([A-Za-z0-9\s\-.,]+)/i,
-      ];
       const safetySettings = [
         {
           category: HarmCategory.HARM_CATEGORY_HARASSMENT,
@@ -767,269 +737,227 @@ const EquipementUI = ({
           threshold: HarmBlockThreshold.BLOCK_NONE,
         },
       ];
+
       const genAI = new GoogleGenerativeAI(GoogleGenerativeAI_KEY);
       const generativeModel = genAI.getGenerativeModel({
         model: GEMINI_VERSION,
         safetySettings: safetySettings,
       });
-      try {
-        const imageData = {
-          inlineData: {
-            data: base64Image,
-            mimeType: 'image/jpg',
-          },
-        };
 
-        // Construct the full prompt with the formatted additionalFields
-        // Step 1: Generate prompt based on dynamic additional fields
-        const additionalFieldNames = addtionalFields
-          .map(
-            field =>
-              `- ${field.name}: Search for this value even if labeled differently on the plate (e.g., abbreviation, unit, or synonym). In the output, always use this exact string for the 'name' field.`,
-          )
-          .join('\n');
+      const imageData = {
+        inlineData: {
+          data: base64Image,
+          mimeType: 'image/jpg',
+        },
+      };
 
-        const dynamicPrompt = `
-Extract the following details from the equipment label plate:
- 
-**Primary Fields to Extract:**
-- Type (e.g., Air Conditioner, Generator, etc.)
-- Model Number
-- Serial Number
-- Location (exactly where the equipment is manufactured, installed, stored, or used, e.g., city, room number, building, etc.)
-- Manufacturer
-- Install Date (if no Install Date is found, but a Manufacture Date is present, use it instead)
-- Warranty Date (when the warranty expires)
-- Note (any relevant extra information)
- 
-**Additional Fields to Search and Extract (if available):**
-${additionalFieldNames}
- 
-**Format Dates as MM/DD/YYYY.**
-If only month and year are provided (e.g., 03/2004), assume the first day of the month (e.g., 03/01/2004).
-If only a year is provided (e.g., 2022), assume January 1st (e.g., 01/01/2022).
- 
-If any field is missing or undetected, return it as an empty string '""' instead of 'null'.
- 
-Return the extracted data as a JSON object with this exact structure:
- 
-{
-  "Type": "<value>",
-  "Model Number": "<value>",
-  "Serial Number": "<value>",
-  "Location": "<value>",
-  "Manufacturer": "<value>",
-  "Install Date": "<value>",
-  "Warranty Date": "<value>",
-  "Note": "<value>",
+      const additionalFieldNames = addtionalFields
+        .map(
+          field => `{
+    "field_id": ${field.field_id},
+    "control_type": "${field.control_type}",
+    "name": "${field.name}",
+    "required": ${field.required},
+    "order": ${field.order},
+    "active": ${field.active},
+    "browse": ${field.browse},
+    "browsecheck": ${field.browsecheck},
+    "packcolumn": "${field.packcolumn}"
+  }`,
+        )
+        .join(',\n');
+
+      const dynamicPrompt = `
+  Extract structured information from the equipment plate image provided.
+  
+  **Main Fields to Extract:**
+  - Type (e.g., Generator, HVAC, etc.)
+  - Model Number
+  - Serial Number
+  - Location (manufactured/installed/stored)
+  - Manufacturer
+  - Install Date
+  - Warranty Date
+  - Note (comments or additional info)
+  
+  **Additional Fields to Extract:**
+  Each item in the list below is a field that may appear with variations or abbreviations. Match even if the name is different (e.g., Field 1 may appear as "Fld 1" or similar). Use the exact name in "name" and return empty string if not found.
+  
   "AdditionalFields": [
-    {
-      "field_id": 1,
-      "control_type": "Character" | "Numeric" | "Text",
-      "name": "extra_field_1",
-      "value": "<value or preserved value>",
-      "required": false,
-      "order": 1,
-      "active": true,
-      "browse": 0 | 90,
-      "browsecheck": false | true,
-      "packcolumn": "<normalized_field_label>"
-    }
+  ${additionalFieldNames}
   ]
-}
-`;
-        const result = await generativeModel.generateContent([
-          dynamicPrompt,
-          imageData,
-        ]);
+  
+  **Date Rules:**
+  - Format all dates as MM/DD/YYYY
+  - If only month/year: use MM/01/YYYY
+  - If only year: use 01/01/YYYY
+  
+  **Return format:**
+  {
+    "Type": "",
+    "Model Number": "",
+    "Serial Number": "",
+    "Location": "",
+    "Manufacturer": "",
+    "Install Date": "",
+    "Warranty Date": "",
+    "Note": "",
+    "AdditionalFields": [
+      { "field_id": ..., "control_type": ..., "name": ..., "value": ..., "required": ..., "order": ..., "active": ..., "browse": ..., "browsecheck": ..., "packcolumn": ... }
+    ]
+  }`;
 
-        const resultJsonString = result.response.text();
-        const cleanedJsonString = resultJsonString
-          .trim()
-          .replace(/^```json|```$/g, '');
-        const resultObject = JSON.parse(cleanedJsonString);
+      const result = await generativeModel.generateContent([
+        dynamicPrompt,
+        imageData,
+      ]);
+      const resultJsonString = result.response
+        .text()
+        .trim()
+        .replace(/^```json|```$/g, '');
+      const resultObject = JSON.parse(resultJsonString);
 
-        setEquipNote(resultObject['Note']);
+      setEquipNote(resultObject['Note']);
+      setEquipLoc(resultObject['Location']);
 
-        setEquipLoc(resultObject['Location']);
-        const keysToRemove = [];
+      const keysToRemove = [];
+      if (resultObject['Note']?.length > 0)
+        keysToRemove.push(equipementUI_keys.Note);
+      if (resultObject['Location']?.length > 0)
+        keysToRemove.push(equipementUI_keys.Equipment_Loacation);
 
-        if (resultObject['Note'].length > 0) {
-          keysToRemove.push(equipementUI_keys.Note);
-        }
-
-        if (resultObject['Location'].length > 0) {
-          keysToRemove.push(equipementUI_keys.Equipment_Loacation);
-        }
-
-        if (keysToRemove.length > 0) {
-          const updatedHighlightedFields = highlightedFields.filter(
-            it => !keysToRemove?.includes(it),
-          );
-          setHighlightedFields(updatedHighlightedFields);
-        }
-        // Step 4.1: Build extracted map
-        const extractedMap = {};
-        resultObject['AdditionalFields'].forEach(field => {
-          const key = (field?.name || '').toLowerCase();
-          const value = (field.value || '').trim();
-          if (value) {
-            extractedMap[key] = value;
-          }
-        });
-
-        // Step 4.2: Merge into existing additionalFields
-        // Step 4.2: Merge into existing additionalFields with control_type condition
-        const mergedAdditionalFields = addtionalFields.map(field => {
-          const key = (field?.name || '').toLowerCase();
-          const matchedValue = extractedMap.hasOwnProperty(key)
-            ? extractedMap[key]
-            : '';
-
-          // Only update if control_type is "Character" or "Numeric"
-          if (
-            extractedMap.hasOwnProperty(key) &&
-            (field.control_type === 'Character' ||
-              field.control_type === 'Numeric')
-          ) {
-            return {
-              ...field,
-              value: matchedValue,
-            };
-          }
-
-          // If field wasn't found in scanned data, still return with empty string if it's of allowed type
-          if (
-            !extractedMap.hasOwnProperty(key) &&
-            (field.control_type === 'Character' ||
-              field.control_type === 'Numeric')
-          ) {
-            return {
-              ...field,
-              value: '',
-            };
-          }
-
-          // Otherwise preserve the existing field (don't change its value)
-          return field;
-        });
-
-        if (emptyRequiredFields.length > 0) {
-          const updatedEmptyFields = mergedAdditionalFields.reduce(
-            (acc, field) => {
-              const id = field?.field_id;
-              if (field?.required) {
-                if (!field?.value || field.value === '') {
-                  // Add if it's not already in the list
-                  if (!acc?.includes(id)) acc.push(id);
-                } else {
-                  // Remove if it exists and field has value
-                  acc = acc.filter(it => it !== id);
-                }
-              }
-              return acc;
-            },
-            [...emptyRequiredFields],
-          ); // clone to avoid mutating state directly
-
-          setEmptyRequiredFields(updatedEmptyFields);
-        }
-        setAdditionalFields(mergedAdditionalFields);
-        Object.entries(resultObject).forEach(([key, value]) => {
-          if (modelRegex.test(key)) {
-            setEquipModel(value);
-            setModel(value);
-          }
-          if (serialNumberRegex.test(key)) {
-            setEquipSeqNo(value);
-            setSerial(value);
-          }
-          if (locationRegex.test(key)) {
-            setEquipLoc(value);
-          }
-        });
-        let EquipmentImage = await getUserFromStorageAsync(
-          Strings.EQUIPMENTIMAGE,
+      if (keysToRemove.length > 0) {
+        setHighlightedFields(
+          highlightedFields.filter(it => !keysToRemove.includes(it)),
         );
-        if (EquipmentImage !== undefined) {
-          await AsyncStorage.removeItem(Strings.EQUIPMENTIMAGE);
-        }
-        const uuidNo = await generateUuidGlobal();
+      }
 
-        const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
-          'original_' +
-            data?.equipObj?.equipment_id +
-            data?.equipObj?.equipment_type +
-            uuidNo +
-            '.jpg',
-          base64Image,
+      const extractedMap = {};
+      resultObject['AdditionalFields']?.forEach(field => {
+        const key = (field?.name || '').toLowerCase();
+        const value = (field.value || '').trim();
+        if (value) extractedMap[key] = value;
+      });
+
+      const mergedAdditionalFields = addtionalFields.map(field => {
+        const key = (field?.name || '').toLowerCase();
+        const matchedValue = extractedMap[key] || '';
+
+        if (
+          field.control_type === 'Character' ||
+          field.control_type === 'Numeric'
+        ) {
+          return {...field, value: matchedValue};
+        }
+
+        return field;
+      });
+
+      if (emptyRequiredFields.length > 0) {
+        const updatedEmptyFields = mergedAdditionalFields.reduce(
+          (acc, field) => {
+            const id = field?.field_id;
+            if (field?.required) {
+              if (!field?.value) {
+                if (!acc.includes(id)) acc.push(id);
+              } else {
+                acc = acc.filter(it => it !== id);
+              }
+            }
+            return acc;
+          },
+          [...emptyRequiredFields],
         );
 
-        const localfileattachmentscompressed =
-          await storeLocalDeviceAttachments(
-            data?.equipObj?.equipment_id +
-              data?.equipObj?.equipment_type +
-              uuidNo +
-              '.jpg',
-            base64Image,
-          );
+        setEmptyRequiredFields(updatedEmptyFields);
+      }
 
-        const EqImageInpObj = {
-          file_type: 'image/jpg',
-          filename:
-            data?.equipObj?.equipment_id +
-            data?.equipObj?.equipment_type +
-            uuidNo +
-            '.jpg',
-          content: base64Image,
-          work_order_id: sono,
-          reference_id: data?.equipObj?.equipment_id,
-          reference_type: notesTagsTypes.equipment,
-          uuid_uuid: uuidNo,
-          id: uuidNo,
-          thumbnail: `data:'image/jpg';base64,${base64Image}`,
-          'thumbnail-name':
-            data?.equipObj?.equipment_id +
-            data?.equipObj?.equipment_type +
-            uuidNo +
-            '.jpg',
-          // thumbnail_original: `data:'image/jpg';base64,${EquipmentImage}`,
-          attachment_name:
-            data?.equipObj?.equipment_id +
-            data?.equipObj?.equipment_type +
-            uuidNo +
-            '.jpg',
-          file_path: localfileattachmentscompressed,
-          original_file_path: localfileattachmentsoriginal,
-        };
-        await saveUserInLocalStorageAsync(base64Image, Strings.EQUIPMENTIMAGE);
-        setTempScanAttachments([EqImageInpObj]); // always update with latest scanned image
+      setAdditionalFields(mergedAdditionalFields);
 
-        setGalleryAttachments(prevAttachs => {
-          // If there's a previous scanned image already saved
-          if (tempScanAttachments.length > 0) {
-            // Replace the old scan image with the new one
-            const updated = prevAttachs.map(att => {
-              if (
-                att.reference_id === data?.equipObj?.equipment_id &&
-                att.reference_type === notesTagsTypes.equipment &&
-                tempScanAttachments.some(tmp => tmp.id === att.id)
-              ) {
-                return EqImageInpObj;
-              }
-              return att;
-            });
-            return updated;
-          } else {
-            // No previous scan, so just add it
-            return [...prevAttachs, EqImageInpObj];
-          }
-        });
+      setEquipModel(resultObject['Model Number'] || '');
+      setModel(resultObject['Model Number'] || '');
+      setEquipSeqNo(resultObject['Serial Number'] || '');
+      setSerial(resultObject['Serial Number'] || '');
+      setEquipLoc(resultObject['Location'] || '');
 
-        await RNFS.unlink(_uri);
-        setLoading(false);
-      } catch (error) {}
-    } catch (error) {}
+      let EquipmentImage = await getUserFromStorageAsync(
+        Strings.EQUIPMENTIMAGE,
+      );
+      if (EquipmentImage !== undefined) {
+        await AsyncStorage.removeItem(Strings.EQUIPMENTIMAGE);
+      }
+
+      const uuidNo = await generateUuidGlobal();
+      const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
+        'original_' +
+          data?.equipObj?.equipment_id +
+          data?.equipObj?.equipment_type +
+          uuidNo +
+          '.jpg',
+        base64Image,
+      );
+
+      const localfileattachmentscompressed = await storeLocalDeviceAttachments(
+        data?.equipObj?.equipment_id +
+          data?.equipObj?.equipment_type +
+          uuidNo +
+          '.jpg',
+        base64Image,
+      );
+
+      const EqImageInpObj = {
+        file_type: 'image/jpg',
+        filename:
+          data?.equipObj?.equipment_id +
+          data?.equipObj?.equipment_type +
+          uuidNo +
+          '.jpg',
+        content: base64Image,
+        work_order_id: sono,
+        reference_id: data?.equipObj?.equipment_id,
+        reference_type: notesTagsTypes.equipment,
+        uuid_uuid: uuidNo,
+        id: uuidNo,
+        thumbnail: `data:'image/jpg';base64,${base64Image}`,
+        'thumbnail-name':
+          data?.equipObj?.equipment_id +
+          data?.equipObj?.equipment_type +
+          uuidNo +
+          '.jpg',
+        attachment_name:
+          data?.equipObj?.equipment_id +
+          data?.equipObj?.equipment_type +
+          uuidNo +
+          '.jpg',
+        file_path: localfileattachmentscompressed,
+        original_file_path: localfileattachmentsoriginal,
+      };
+
+      await saveUserInLocalStorageAsync(base64Image, Strings.EQUIPMENTIMAGE);
+      setTempScanAttachments([EqImageInpObj]);
+
+      setGalleryAttachments(prevAttachs => {
+        if (tempScanAttachments.length > 0) {
+          return prevAttachs.map(att => {
+            if (
+              att.reference_id === data?.equipObj?.equipment_id &&
+              att.reference_type === notesTagsTypes.equipment &&
+              tempScanAttachments.some(tmp => tmp.id === att.id)
+            ) {
+              return EqImageInpObj;
+            }
+            return att;
+          });
+        } else {
+          return [...prevAttachs, EqImageInpObj];
+        }
+      });
+
+      await RNFS.unlink(_uri);
+      setLoading(false);
+    } catch (error) {
+      console.error('Error in recognizeText:', error);
+    }
   };
 
   const NavigateToImage = (it, index) => {
