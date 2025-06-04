@@ -29,26 +29,36 @@ const EquipmentTables = ({context}) => {
     setExpandedId(prevId => (prevId === id ? null : id));
   };
 
+  if (!context || context.length === 0) {
+    return (
+      <View style={styles.noDataView}>
+        <Text style={styles.noDataText(fontSize)}>No Data Found</Text>
+      </View>
+    );
+  }
+
   return (
     <View style={styles.container}>
       {context?.map(item => (
         <Collapse
-          key={item.customer_id}
-          isExpanded={expandedId === item.customer_id}
-          onToggle={() => toggleAccordion(item.customer_id)}>
+          key={item?.equipment_id}
+          isExpanded={expandedId === item?.equipment_id}
+          onToggle={() => toggleAccordion(item?.equipment_id)}>
           <CollapseHeader>
             <TouchableOpacity
-              onPress={() => toggleAccordion(item.customer_id)}
+              onPress={() => toggleAccordion(item?.equipment_id)}
               style={styles.collapseHeaderView}>
               <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
                 <View style={WoDetailsStyles.contactView}>
                   <View style={styles.collpaseHedView}>
                     <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
-                     {item?.manufacturer_code}
+                      {item?.manufacturer_code}
+                      {' # '}
+                      {item?.equipment_id}
                     </Text>
                     <Icon
                       name={
-                        expandedId !== item.customer_id
+                        expandedId !== item?.equipment_id
                           ? Strings.CHEVRONDOWNOUTLINE
                           : Strings.CHEVRONUPOUTLINE
                       }
@@ -63,48 +73,28 @@ const EquipmentTables = ({context}) => {
           </CollapseHeader>
           <CollapseBody>
             <View style={styles.detailsContainer}>
-              <View style={styles.decBody}>
-                <Text style={styles.subHeddingText(fontSize)}>
-                  {TransactionTable_Values.Id}
-                </Text>
-                <Text style={styles.decText(fontSize)}>{item?.equipment_id}</Text>
-              </View>
-              <View style={styles.decBody}>
-                <Text style={styles.subHeddingText(fontSize)}>
-                  {TransactionTable_Values.Customer_Id}
-                </Text>
-                <Text style={styles.decText(fontSize)}>{item.customer_id}</Text>
-              </View>
-              <View style={styles.decBody}>
-                <Text style={styles.subHeddingText(fontSize)}>
-                  {TransactionTable_Values.model_number}
-                </Text>
-                <Text style={styles.decText(fontSize)}>
-                  {item?.model_number}
-                </Text>
-              </View>
-              <View style={styles.decBody}>
-                <Text style={styles.subHeddingText(fontSize)}>
-                  {TransactionTable_Values.serial}
-                </Text>
-                <Text style={styles.decText(fontSize)}>{item?.serial_number}</Text>
-              </View>
-              <View style={styles.decBody}>
-                <Text style={styles.subHeddingText(fontSize)}>
-                  {TransactionTable_Values.manufacturer}
-                </Text>
-                <Text style={styles.decText(fontSize)}>
-                  {item?.equipment_type}
-                </Text>
-              </View>
-              <View style={styles.decBody}>
-                <Text style={styles.subHeddingText(fontSize)}>
-                  {TransactionTable_Values.instructions}
-                </Text>
-                <Text style={styles.decText(fontSize)}>
-                  {item?.note}
-                </Text>
-              </View>
+              {Object.entries(item).map(([key, value]) => {
+                const isExtraField = key.startsWith('extra_field');
+
+                if (!isExtraField && (value === null || value === '')) {
+                  return null;
+                }
+
+                const label = key
+                  .replace(/_/g, ' ')
+                  .replace(/\b\w/g, l => l.toUpperCase());
+
+                return (
+                  <View style={styles.decBody} key={key}>
+                    <Text style={styles.subHeddingText(fontSize)}>
+                      {label} :{' '}
+                    </Text>
+                    <Text style={styles.decText(fontSize)}>
+                      {value === '' || value === null ? '—' : String(value)}
+                    </Text>
+                  </View>
+                );
+              })}
             </View>
           </CollapseBody>
         </Collapse>
@@ -146,5 +136,11 @@ const styles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
     color: Colors.gray1,
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+  }),
+  noDataText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
+    color: Colors.gray1,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    textAlign: 'center',
   }),
 });

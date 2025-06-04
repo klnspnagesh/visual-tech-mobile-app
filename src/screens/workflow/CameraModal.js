@@ -2,10 +2,9 @@ import React, {useState, useRef} from 'react';
 import {View, Modal, TouchableOpacity, Text, StyleSheet} from 'react-native';
 import {
   Camera,
-  useCameraDevice,
   useCameraDevices,
-  useCameraFormat,
   useCameraPermission,
+  useCameraFormat,
 } from 'react-native-vision-camera';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Strings from '../../utils/Strings';
@@ -13,6 +12,8 @@ import Colors from '../../utils/Colors';
 import {WINDOWWIDTH} from '../../utils/constants';
 import Loader from '../../utils/Loader';
 import {useFontSize} from '../../components/FontSizeContext';
+import Exif from 'react-native-exif';
+import ImageResizer from 'react-native-image-resizer';
 import {
   FlexProps,
   FontsValues,
@@ -33,43 +34,67 @@ const CameraModal = ({
   cameraFlip,
   scandata,
   setcameraSwitch,
+  loading,
+  setloading,
 }) => {
   const {fontSize, iconSize} = useFontSize();
   const cameraRef = useRef(null);
-  const [loading, setLoading] = useState(false);
+  // const [loading, setLoading] = useState(false);
 
   const devices = useCameraDevices();
-  const device = cameraFlip ? devices[1] : devices[0];
-
   const {hasPermission} = useCameraPermission();
+  // const format = useCameraFormat(device, [
+  //   {
+  //     photoResolution: 'max',
+  //     photoHdr: true,
+  //     // autoFocusSystem: 'contrast-detection',
+  //     // iso: 'max',
+  //     enableDepthData: true,
+  //     // photoAspectRatio: 1,
+  //   }, // use max resolution possible.
+  // ]);
+  const device = cameraFlip ? devices[1] : devices[0];
   const format = useCameraFormat(device, [
     {fps: 60},
     {autoFocusSystem: 'phase-detection'},
-
-    {
-      photoResolution: 'max',
-    },
-    {
-      videoResolution: 'max',
-    },
+    {photoResolution: 'max'}, // Max resolution for sharp photos
+    {videoResolution: 'max'},
   ]);
 
+  // Capture photo with high resolution and auto focus
   const capturePhoto = async () => {
     if (cameraRef.current) {
       try {
-        setLoading(true);
-
+        setloading(true);
         const photo = await cameraRef.current.takePhoto({
           qualityPrioritization: 'quality',
           flash: 'off',
           enableShutterSound: false,
         });
-        await takePicture(photo);
-        console.log('cameraRef.current.takePhoto', photo);
+        Exif.getExif(photo.path)
+          .then(exifData => {
+            ImageResizer.createResizedImage(
+              photo.path,
+              exifData?.ImageWidth,
+              exifData?.ImageHeight,
+              'JPEG',
+              80,
+              0,
+            ) // 0 = no forced rotation
+              .then(async resizedImage => {
+                const imageData = {
+                  path: resizedImage?.uri,
+                  name: resizedImage?.name,
+                  size: resizedImage?.size,
+                };
+                await takePicture(imageData);
+                // use resizedImage.uri which has correct orientation
+              })
+              .catch(err => {});
+          })
+          .catch(error => {});
       } catch (error) {
-        console.log('cameraRef.current.takePhoto', error);
       } finally {
-        setLoading(false);
         setcameraSwitch(false);
       }
     }
@@ -89,15 +114,15 @@ const CameraModal = ({
           <Camera
             ref={cameraRef}
             style={styles.preview}
+            format={format}
             device={device}
             isActive={true}
-            format={format}
             photo={true}
             enableZoomGesture={true}
-            lowLightBoost={true}
             enableDepthData={true}
             enableHighQualityPhotos={true}
             photoQualityBalance="quality"
+            outputOrientation="preview"
           />
           <View style={styles.flipIconView}>
             <Icon
@@ -107,6 +132,7 @@ const CameraModal = ({
               color={Colors.white}
             />
           </View>
+
           <View style={styles.buttonsView}>
             <TouchableOpacity style={styles.capture} onPress={capturePhoto}>
               <Text style={styles.cancelbutton(fontSize)}>
@@ -124,6 +150,7 @@ const CameraModal = ({
               </Text>
             </TouchableOpacity>
           </View>
+
           {loading && (
             <View style={styles.loaderContainer}>
               <Loader />
@@ -138,12 +165,16 @@ const CameraModal = ({
 export default CameraModal;
 
 const styles = StyleSheet.create({
+  previewContainer: {
+    flex: 1,
+    justifyContent: JustifyContentProps.FLEXEND,
+    alignItems: alignProps.ITEMSCENTER,
+  },
   preview: {
     ...StyleSheet.absoluteFillObject,
     justifyContent: JustifyContentProps.FLEXEND,
     alignItems: alignProps.ITEMSCENTER,
   },
-  mainSub: {width: '100%'},
   container: {
     flex: 1,
     justifyContent: JustifyContentProps.FLEXEND,

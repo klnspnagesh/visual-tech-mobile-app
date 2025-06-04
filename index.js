@@ -18,12 +18,8 @@ const requestPermissions = async () => {
     );
   } else if (Platform.OS === 'ios') {
     const result = await request(PERMISSIONS.IOS.PHOTO_LIBRARY);
-    console.log('Photo Library Permission:', result);
 
     if (result !== RESULTS.GRANTED) {
-      console.warn(
-        'Photo library permission denied. Some features may not work.',
-      );
     }
   }
 };

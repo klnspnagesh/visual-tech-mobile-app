@@ -27,7 +27,7 @@ import {
 } from '../../../../utils/Values';
 import CreateContactModal from './CreateContactModal';
 import {getContactList} from '../../../../services/CreateWoService';
-import {convertToBase64} from '../workOrderUtils/WorkOrderUtils';
+import {convertToBase64, getImageUri} from '../workOrderUtils/WorkOrderUtils';
 
 const CONTACT_USER = require('../../../../assets/Images/UserCircle.png');
 const CALL_USER = require('../../../../assets/Images/Callimg.png');
@@ -90,9 +90,7 @@ const CustomerContacts = ({route, navigation, CustomerContacts}) => {
 
   const renderItem = ({item}) => {
     const processedPicture = item?.picture
-      ? item.picture.includes('base64')
-        ? item.picture // If already base64, use as is
-        : convertToBase64(item.picture)
+        ? getImageUri(item?.picture)// If already base64, use as is
       : CONTACT_USER;
 
     return (

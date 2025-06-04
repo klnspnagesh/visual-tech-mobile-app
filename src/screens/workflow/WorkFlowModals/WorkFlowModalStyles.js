@@ -19,6 +19,7 @@ export const WorkFlowModalStyles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     backgroundColor: Colors.modalbgColor,
+    zIndex: 999,
   },
   addwoflowheader: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),

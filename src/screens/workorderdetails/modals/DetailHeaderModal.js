@@ -73,6 +73,7 @@ const DetailHeaderModal = ({
   const [custName, setCustName] = React.useState('');
   const [custId, setCustId] = React.useState('');
   const [custDesc, setCustDesc] = React.useState('');
+  const [cameraLoading, setcameraLoading] = React.useState(false);
   const [cameraSwitch, setcameraSwitch] = React.useState(false);
   const [workFlowStatusModalVisible, setWorkFlowStatusModalVisible] =
     React.useState(false);
@@ -227,12 +228,16 @@ const DetailHeaderModal = ({
       // handleWorkFlowHeaderModal();
 
       const res = await PostAttachMediaAsync(inpObj, handleAttachmentTable);
+
       let tempInpObj = {
         ...inpObj,
         id: res?.data?.attachment?.attachResponses?.attachment_id,
       };
       EventRegister.emit('EventListener for Library add', tempInpObj);
-
+      setcameraModalVisible(false);
+      setvideoModalVisible(false);
+      setcameraLoading(false);
+      handleWorkFlowHeaderModal();
       if (res.success) {
         return true;
       } else {
@@ -255,7 +260,6 @@ const DetailHeaderModal = ({
       fileType: type === DocumentPickerTabs.IMAGE ? mimeType : 'video/mp4',
       fileName: fileName,
     };
-
     const inpObj = {
       file_type: imageObj.fileType,
       filename:
@@ -321,8 +325,8 @@ const DetailHeaderModal = ({
           reqBody,
           DocumentPickerTabs.IMAGE,
         );
-        setcameraModalVisible(false);
-        setSelectedDocPickerModalVisible(false);
+        // setcameraModalVisible(false);
+        // setSelectedDocPickerModalVisible(false);
       } catch (error) {}
     }
   };
@@ -515,6 +519,8 @@ const DetailHeaderModal = ({
           switchCameraFun={switchCameraFun}
           cameraFlip={cameraSwitch}
           setcameraSwitch={setcameraSwitch}
+          loading={cameraLoading}
+          setloading={setcameraLoading}
         />
         <VideoModal
           handleVideoModal={() => {

@@ -28,7 +28,6 @@ const insertOrReplaceBulkObjects = async tableData => {
                   sql: insertOrReplaceQuery,
                   args: Object.values(object),
                 }));
-
                 // Execute queries in batch
                 await executeBatch(tx, queries);
 
@@ -39,7 +38,6 @@ const insertOrReplaceBulkObjects = async tableData => {
         });
         // EventRegister.emit('LASTWORKORDER', false); // Emit after all tables processed
       } catch (error) {
-        console.error('Transaction Error:', error);
         EventRegister.emit('LASTWORKORDER', false);
         // EventRegister.emit('LASTWORKORDER', false); //Emit also on error.
       }
@@ -47,7 +45,6 @@ const insertOrReplaceBulkObjects = async tableData => {
 
     return true; // Immediately return to unblock UI
   } catch (error) {
-    console.error('Error:', error);
     EventRegister.emit('LASTWORKORDER', false);
     return false;
   }
@@ -74,10 +71,18 @@ const executeTransaction = callback => {
 
 // Function to execute multiple queries in batch
 const executeBatch = (tx, queries) => {
+
   return new Promise((resolve, reject) => {
     try {
       queries.forEach(({sql, args}) => {
-        tx.executeSql(sql, args);
+        tx.executeSql(
+          sql,
+          args,
+          (tx, results) => {
+          },
+          (tx, error) => {
+          }
+        );
       });
       resolve();
     } catch (error) {

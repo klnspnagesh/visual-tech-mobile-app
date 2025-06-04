@@ -18,7 +18,7 @@ async function fetchWorkOrders(workorder) {
         tx => {
           tx.executeSql(
             'SELECT * FROM work_order WHERE work_order_id=?',
-            [workorder],
+            [Number(workorder)],
             async (_, res) => {
               const woDetails = [];
               for (let i = 0; i < res.rows.length; i++) {
@@ -108,6 +108,7 @@ function fetchDetailsPageNotes(workorder) {
   });
 }
 
+// 'SELECT * FROM tag WHERE reference_type = 100 AND reference_id=? AND sponsor_id=?',
 async function fetchTagDetails(workorderId) {
   try {
     const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
@@ -115,7 +116,7 @@ async function fetchTagDetails(workorderId) {
       db.transaction(
         tx => {
           tx.executeSql(
-            'SELECT * FROM tag WHERE reference_type = 100 AND reference_id=? AND sponsor_id=?',
+            'SELECT * FROM tag WHERE work_order_id=? AND sponsor_id=?',
             [workorderId, loggedInSponsor],
             async (_, res) => {
               const tags = [];
@@ -216,7 +217,7 @@ export async function fetchEquipmentDetails(workorderId) {
             `SELECT * FROM work_order_equipment woEquip
             INNER JOIN equipment equip ON woEquip.equipment_id = equip.equipment_id
             WHERE woEquip.work_order_id=? AND woEquip.sponsor_id=? `,
-            [workorderId, loggedInSponsor],
+            [Math.trunc(workorderId), loggedInSponsor],
             async (_, res) => {
               const equipments = [];
               for (let i = 0; i < res.rows.length; i++) {
@@ -437,12 +438,12 @@ export const getwoAttachmentDetails = async work_order_id => {
   });
 };
 
-function formatDate(date) {
-  const month = String(date.getUTCMonth() + 1).padStart(2, '0');
-  const day = String(date.getUTCDate()).padStart(2, '0');
-  const year = date.getUTCFullYear();
-  return `${year}-${month}-${day}`;
-}
+// function formatDate(date) {
+//   const month = String(date.getUTCMonth() + 1).padStart(2, '0');
+//   const day = String(date.getUTCDate()).padStart(2, '0');
+//   const year = date.getUTCFullYear();
+//   return `${year}-${month}-${day}`;
+// }
 
 export async function fetchWoListBasedOnTech(techcode, sponsor) {
   try {
@@ -488,50 +489,52 @@ export async function fetchWoListBasedOnTech(techcode, sponsor) {
   }
 }
 
-const getDateRange = tech_date => {
-  const today = new Date();
-  let startDate, endDate;
+const formatDate = date => {
+  const pad = n => n.toString().padStart(2, '0');
+  const year = date.getFullYear();
+  const month = pad(date.getMonth() + 1);
+  const day = pad(date.getDate());
+  return `${year}-${month}-${day}`;
+};
 
-  switch (tech_date.toLowerCase()) {
+const getDateRange = view_limit_name => {
+  let startDate = null;
+  let endDate = null;
+
+  const baseDate = new Date();
+  const addDays = (date, days) =>
+    new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
+
+  switch (view_limit_name.toLowerCase()) {
     case 'today':
-      startDate = formatDate(today);
-      endDate = formatDate(today);
+      startDate = formatDate(baseDate);
+      endDate = formatDate(baseDate);
       break;
+
     case 'today and future':
-      startDate = formatDate(today);
-      // Setting 1 year ahead in UTC format
-      endDate = formatDate(
-        new Date(today.setUTCFullYear(today.getUTCFullYear() + 1)),
-      );
+      startDate = formatDate(baseDate);
+      endDate = formatDate(addDays(baseDate, 365));
       break;
+
     case 'today and tomorrow':
-      startDate = formatDate(today);
-      // Setting 1 day ahead in UTC format
-      endDate = formatDate(new Date(today.setUTCDate(today.getUTCDate() + 1)));
+    case 'current and next call':
+      startDate = formatDate(baseDate);
+      endDate = formatDate(addDays(baseDate, 1));
       break;
-    case 'today and next call':
-      startDate = formatDate(today);
-      // Setting 1 day ahead in UTC format (Tomorrow)
-      endDate = formatDate(new Date(today.setUTCDate(today.getUTCDate() + 1)));
+
+    case 'current and next two upcoming calls':
+      startDate = formatDate(baseDate);
+      endDate = formatDate(addDays(baseDate, 2));
       break;
-    case 'today and next two upcoming calls':
-      startDate = formatDate(today);
-      // Setting 2 days ahead in UTC format
-      endDate = formatDate(new Date(today.setUTCDate(today.getUTCDate() + 2)));
+
+    case 'current and next three upcoming calls':
+      startDate = formatDate(baseDate);
+      endDate = formatDate(addDays(baseDate, 3));
       break;
-    case 'today and next three upcoming calls':
-      startDate = formatDate(today);
-      // Setting 3 days ahead in UTC format
-      endDate = formatDate(new Date(today.setUTCDate(today.getUTCDate() + 3)));
-      break;
+
     default:
-      startDate = formatDate(new Date(tech_date));
-      // Setting 1 day ahead in UTC format
-      endDate = formatDate(
-        new Date(
-          new Date(tech_date).setUTCDate(new Date(tech_date).getUTCDate() + 1),
-        ),
-      );
+      startDate = formatDate(baseDate);
+      endDate = formatDate(baseDate);
       break;
   }
 
@@ -649,7 +652,6 @@ export async function fetchDetails(_techcode, workorder, customer) {
       getwoAttachmentDetails(workorder),
       getWoAdditionalFieldsAync(workorder),
     ]);
-
     const wotechnician =
       woDetails.length > 0
         ? await fetchTechnicians(woDetails[0].technician_code, workorder)
@@ -691,6 +693,7 @@ export async function fetchDetails(_techcode, workorder, customer) {
           city: customers?.city || '',
           state: customers?.state || '',
           zip: customers?.zip_code || '',
+          country: customers?.country || '',
         },
       },
       attachments: attachmentsResponse,

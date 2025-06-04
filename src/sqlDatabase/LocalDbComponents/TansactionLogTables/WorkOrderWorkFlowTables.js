@@ -29,26 +29,34 @@ const WorkOrderWorkFlowTables = ({context}) => {
   const toggleAccordion = id => {
     setExpandedId(prevId => (prevId === id ? null : id));
   };
+
+  if (!context || context.length === 0) {
+    return (
+      <View style={styles.noDataView}>
+        <Text style={styles.noDataText(fontSize)}>No Data Found</Text>
+      </View>
+    );
+  }
   return (
     <View style={styles.container}>
       {context?.map(item => (
         <Collapse
-          key={item.id}
-          isExpanded={expandedId === item.id}
-          onToggle={() => toggleAccordion(item.id)}>
+          key={item?.workflow_id}
+          isExpanded={expandedId === item?.workflow_id}
+          onToggle={() => toggleAccordion(item?.workflow_id)}>
           <CollapseHeader>
             <TouchableOpacity
-              onPress={() => toggleAccordion(item.id)}
+              onPress={() => toggleAccordion(item?.workflow_id)}
               style={styles.collapseHeaderView}>
               <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
                 <View style={WoDetailsStyles.contactView}>
                   <View style={styles.collpaseHedView}>
                     <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
-                      WorkOrder workflow Name
+                      {item?.label_workflow} # {item?.work_order_workflow_id}
                     </Text>
                     <Icon
                       name={
-                        expandedId !== item.id
+                        expandedId !== item?.workflow_id
                           ? Strings.CHEVRONDOWNOUTLINE
                           : Strings.CHEVRONUPOUTLINE
                       }
@@ -61,54 +69,31 @@ const WorkOrderWorkFlowTables = ({context}) => {
               </View>
             </TouchableOpacity>
           </CollapseHeader>
+
           <CollapseBody>
             <View style={styles.collapseBodyView}>
-              <View>
-                <View style={styles.decBody}>
-                  <Text style={styles.subHeddingText(fontSize)}>
-                  Workflow Id
-                  </Text>
-                      <Text style={styles.decText(fontSize)}> {item.work_order_workflow_id}</Text>
-                </View>
-                <View style={styles.decBody}>
-                  <Text style={styles.subHeddingText(fontSize)}>
-                    {TransactionTable_Values.Date}
-                  </Text>
-                  <Text style={styles.decText(fontSize)}>
-                    {moment(item.created_date).format(
-                      YEARMONTHDATE.DisplayDate,
-                    )}
-                  </Text>
-                </View>
-              </View>
-              <View>
-                <View style={styles.decBody}>
-                  <Text style={styles.subHeddingText(fontSize)}>
-                    {TransactionTable_Values.Work_Order_Id}
-                  </Text>
-                  <Text style={styles.decText(fontSize)}>
-                    {item.work_order_id}
-                  </Text>
-                </View>
-                <View style={styles.decBody}>
-                  <Text style={styles.subHeddingText(fontSize)}>
-                    {TransactionTable_Values.Sponsor_Id}
-                  </Text>
-                  <Text style={styles.decText(fontSize)}>
-                    {item.sponsor_id}
-                  </Text>
-                </View>
+              {Object.keys(item).map(key => {
+                let value = item[key];
 
-                <View style={styles.decBody}>
-                  <Text style={styles.subHeddingText(fontSize)}>
-                    Equipment Id :
-                  </Text>
-                  <Text style={styles.decText(fontSize)}>
-                    {item?.equipment_id}
-                  </Text>
-                </View>
-              </View>
-         
+                if (key.toLowerCase().includes('date') && value) {
+                  value = moment(value).format('YYYY-MM-DD');
+                }
+
+                if (value === null || value === undefined) {
+                  value = '-';
+                }
+
+                return (
+                  <View key={key} style={styles.decBody}>
+                    <Text style={styles.subHeddingText(fontSize)}>
+                      {key} :{' '}
+                    </Text>
+                    <Text style={styles.decText(fontSize)}>
+                      {value.toString()}
+                    </Text>
+                  </View>
+                );
+              })}
             </View>
           </CollapseBody>
         </Collapse>
@@ -149,5 +134,11 @@ const styles = StyleSheet.create({
     color: Colors.black2,
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
     marginLeft: 2,
+  }),
+  noDataText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
+    color: Colors.gray1,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    textAlign: 'center',
   }),
 });

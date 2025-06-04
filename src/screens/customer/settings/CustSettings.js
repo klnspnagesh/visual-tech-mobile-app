@@ -34,6 +34,7 @@ import CustomText from '../../../components/atoms/CustomText';
 import {SubNavigation} from '../../../navigation/SubNavigation';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 import {useWebSocket} from '../../WebSocket/WebSocketContext';
+import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
 
 const CustSettings = ({route, navigation, data}) => {
   const {fontSize} = useFontSize();
@@ -43,10 +44,9 @@ const CustSettings = ({route, navigation, data}) => {
   const [customerWorkOrders, setcustomerWorkOrders] = React.useState([]);
   let orientation = HandleModeChange();
   const {getFlagForSocketRender, resetFlagForSocketRender} = useWebSocket();
-
+  const {saveFlagForTabRender} = useTabData();
   const searchFilterFunction = text => {
     const lowercaseText = text.toLowerCase();
-
     // Perform the search based on name, work_order_id, and description
     const searchResults = text
       ? [...woListforFilter].filter(
@@ -167,6 +167,7 @@ const CustSettings = ({route, navigation, data}) => {
                   key={item.id}
                   style={[styles.centeredView]}
                   onPress={() => {
+                    saveFlagForTabRender(true);
                     SubNavigation({
                       to: TOP_TABS_NAVIGATION,
                       screen: Strings.DETAILS,
@@ -178,6 +179,8 @@ const CustSettings = ({route, navigation, data}) => {
                         customerDesc: item.description,
                         jobStatus: item.status,
                         screen: Strings.CUSTOMER,
+                        from_screen: route?.params?.from_screen,
+                        route: route?.params,
                       },
                       navigation: navigation,
                     });

@@ -54,7 +54,7 @@ export const updateWorkorderEquipment = async (item, transID) => {
           if (results.rowsAffected > 0) {
           }
         },
-        (_err, error) =>{},
+        (_err, error) => {},
       );
     });
   } catch (error) {
@@ -89,6 +89,27 @@ export const updateWorkFlowEquipment = async (
 
     throw error; // Rethrow the error to propagate it upwards
   }
+};
+
+export const getEquipmentById = async equipment_id => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT * FROM equipment WHERE equipment_id = ?',
+        [Math.trunc(equipment_id)],
+        (_, results) => {
+          if (results.rows.length > 0) {
+            resolve(results.rows.item(0)); // equipment exists
+          } else {
+            resolve(null); // not found
+          }
+        },
+        error => {
+          reject(error);
+        },
+      );
+    });
+  });
 };
 
 export const insertEquipment = async (
@@ -152,8 +173,9 @@ export const insertEquipment = async (
       extra_field_28,
       extra_field_29,
       extra_field_30,
-      note
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      note,
+      uuid_id
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `,
           [
             item.equipment_id || 0, // assuming item object has an equipment_id
@@ -205,6 +227,7 @@ export const insertEquipment = async (
             item?.equipmentAdditionalField[28]?.value || '', // extra_field_29
             item?.equipmentAdditionalField[29]?.value || '', // extra_field_30
             item?.note || '', // assuming item object has a note property
+            item.uuid_id || '',
           ],
           async (txx, results) => {
             if (results && results.insertId) {
@@ -216,12 +239,13 @@ export const insertEquipment = async (
                     data: tes.rows.item(tes.rows.length - 1),
                     success: true,
                   };
-
-                  await insertWorkorderEquipment(
-                    item,
-                    workorder,
-                    transID[0].transaction_id,
-                  );
+                  if (workorder) {
+                    await insertWorkorderEquipment(
+                      item,
+                      workorder,
+                      transID[0].transaction_id,
+                    );
+                  }
                   if (workOrderWorkflowid > 0) {
                     await updateWorkFlowEquipment(
                       item.equipment_id,
@@ -316,7 +340,6 @@ export const updateEquipment = async (
           ],
           async (ttx, results) => {
             if (results.rowsAffected > 0) {
-
               ttx.executeSql(
                 'SELECT * FROM equipment WHERE equipment_id = ?',
                 [item.equipment_id],
@@ -351,7 +374,7 @@ export const updateEquipmentAfterSync = async (item, clientId) => {
     return await new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          'UPDATE equipment SET equipment_id = ? , location = ?, customer_id = ?, equipment_type = ?, install_date = ?, note = ?,warranty_date = ?,manufacturer_code = ?, model_number = ?,serial_number = ?,created_by = ?, modified_by = ?, created_date = ?, modified_date = ?, sequence_id = ?, sponsor_id = ?, extra_field_1 = ?, extra_field_2 = ?, extra_field_3 = ?, extra_field_4 = ?, extra_field_5 = ?, extra_field_6 = ?, extra_field_7 = ?, extra_field_8 = ?, extra_field_9 = ?, extra_field_10 = ?, extra_field_11 = ?, extra_field_12 = ?, extra_field_13 = ?, extra_field_14 = ?, extra_field_15 = ?, extra_field_16 = ?, extra_field_17 = ?, extra_field_18 = ?, extra_field_19 = ?, extra_field_20 = ?, extra_field_21 = ?, extra_field_22 = ?, extra_field_23 = ?, extra_field_24 = ?, extra_field_25 = ?, extra_field_26 = ?, extra_field_27 = ?, extra_field_28 = ?, extra_field_29 = ?, extra_field_30 = ? WHERE equipment_id = ?',
+          'UPDATE equipment SET equipment_id = ? , location = ?, customer_id = ?, equipment_type = ?, install_date = ?, note = ?,warranty_date = ?,manufacturer_code = ?, model_number = ?,serial_number = ?,created_by = ?, modified_by = ?, created_date = ?, modified_date = ?, sequence_id = ?, sponsor_id = ?, extra_field_1 = ?, extra_field_2 = ?, extra_field_3 = ?, extra_field_4 = ?, extra_field_5 = ?, extra_field_6 = ?, extra_field_7 = ?, extra_field_8 = ?, extra_field_9 = ?, extra_field_10 = ?, extra_field_11 = ?, extra_field_12 = ?, extra_field_13 = ?, extra_field_14 = ?, extra_field_15 = ?, extra_field_16 = ?, extra_field_17 = ?, extra_field_18 = ?, extra_field_19 = ?, extra_field_20 = ?, extra_field_21 = ?, extra_field_22 = ?, extra_field_23 = ?, extra_field_24 = ?, extra_field_25 = ?, extra_field_26 = ?, extra_field_27 = ?, extra_field_28 = ?, extra_field_29 = ?, extra_field_30 = ? WHERE uuid_id  = ?',
           [
             item.equipment_id,
             item.location,
@@ -515,3 +538,56 @@ export const updateEquipmentAfterSyncEdit = async item => {
     throw error;
   }
 };
+
+
+export const updateWorkorderEquipmentOffline = async (dataObjArray, workorder, transID) => {
+  const sponcer_id = await getUserFromStorageAsync(Strings.SPONSOR);
+  const userId = await getUserFromStorageAsync(Strings.TECH_ID);
+  try {
+    const updatePromises = dataObjArray.map(dataObj => {
+      return new Promise((resolve, reject) => {
+        db.transaction(tx => {
+          tx.executeSql(
+            `UPDATE work_order_equipment 
+             SET 
+               sponsor_id = ?, 
+               created_date = ?, 
+               modified_date = ?, 
+               created_by = ?, 
+               modified_by = ?, 
+               transaction_id = ?,
+               work_order_id = ?
+             WHERE equipment_id = ? AND work_order_id = ?`,
+            [
+              sponcer_id,
+              dataObj?.created_date || 'not available',
+              dataObj?.modified_date, // modified_date
+              userId,
+              dataObj?.modified_by, // modified_by
+              transID,
+              workorder,
+              dataObj?.equipment_id,
+              workorder,
+            ],
+            (_tx, results) => {
+              if (results.rowsAffected > 0) {
+                // console.log(` Updated equipment_id: ${dataObj?.equipment_id}`);
+              } else {
+              }
+              resolve();
+            },
+            (_tx, error) => {
+              reject(error);
+            }
+          );
+        });
+      });
+    });
+
+    // Wait for all updates to finish
+    await Promise.all(updatePromises);
+  } catch (error) {
+    throw error;
+  }
+};
+

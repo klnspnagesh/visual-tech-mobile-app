@@ -32,6 +32,7 @@ import {
   Status,
   Varaitions,
   notesTagsTypes,
+  TOP_CUST_TABS_NAVIGATION,
 } from '../../utils/constants';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import Colors from '../../utils/Colors';
@@ -90,10 +91,6 @@ const DynamicHeader = ({
     handleWoStatusFun(newStatus);
   };
 
-  const getColor = () => {
-    const color = getStatusColor(route?.jobStatus);
-    return color;
-  };
   const getActionOnHeader = () => {
     if (title === Strings.WODETAIL) {
       setIsWorkflowTitleOpacity(false);
@@ -150,11 +147,69 @@ const DynamicHeader = ({
         <View style={styles.backButtonView}>
           <TouchableOpacity
             onPress={() => {
-              if (
-                route.screen === Strings.CUSTOMER ||
-                route.screen === Strings.EQUIPMENTS
-              ) {
-                navigation.goBack();
+              if (route.screen === Strings.CUSTOMER) {
+                navigation.navigate(TOP_CUST_TABS_NAVIGATION, {
+                  screen: 'Work Orders',
+                  custItem: route?.route?.custItem,
+                  wonum: route?.route?.wonum,
+                  status: route?.route?.status,
+                  interfacenumber:
+                    route?.route?.interfacenumber ||
+                    route?.route?.interface_number,
+                  custName: route?.route?.custName,
+                  params: {
+                    screen: 'Work Orders',
+                    custItem: route?.route?.custItem,
+                    wonum: route?.route?.wonum,
+                    status: route?.route?.status,
+                    interfacenumber:
+                      route?.route?.interfacenumber ||
+                      route?.route?.interface_number,
+                    custName: route?.route?.custName,
+                    from_screen: route?.from_screen,
+                  },
+                  navigation: navigation,
+                });
+                // navigation.navigate(TOP_CUST_TABS_NAVIGATION, {
+                //   screen: 'Work Orders',
+                //   custItem: route?.custNo,
+                //   wonum: route.sono,
+                //   status: route.jobStatus,
+                //   interfacenumber: route.interfacenumber,
+                //   custName: route.customerName,
+                //   params: {
+                //     screen: 'Work Orders',
+                //     custItem: route?.custNo,
+                //     wonum: route.sono,
+                //     status: route.jobStatus,
+                //     interfacenumber: route.interfacenumber,
+                //     custName: route.customerName,
+                //     from_screen: route?.from_screen,
+                //   },
+                //   navigation: navigation,
+                // });
+              } else if (route.screen === Strings.EQUIPMENT_WORKORDERS) {
+                SubNavigation({
+                  to: Strings.TOP_EQUIP_TABS_NAVIGATION,
+                  navigation: navigation,
+                  params: {
+                    screen: 'Work Orders',
+                    custItem: route?.route?.custNo || route?.route?.custItem,
+                    equipmentName: route?.route?.equipmentName,
+                    equipmentId: route?.route?.equipmentId,
+                    id: route?.route?.id,
+                    route: {...route?.route, screen: ''},
+                    equipObj: route?.route?.equipObj,
+                    editable: false,
+                    sono: route?.route?.sono,
+                    pageName: route?.route?.pageName,
+                    from_screen: route?.from_screen,
+                    interfacenumber: route?.route?.interfacenumber,
+                    customerDesc: route?.route?.customerDesc,
+                    jobStatus: route?.route?.status,
+                    custName: route?.route?.custName,
+                  },
+                });
               } else {
                 navigation.navigate('BottomtabsNavigation', {
                   screen: 'work order',
@@ -275,17 +330,17 @@ const DynamicHeader = ({
               resetState();
               navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
                 screen: 'INFO_CUSTOMER',
-                custItem: route?.custNo,
-                wonum: route.sono,
-                status: route.jobStatus,
-                interfacenumber: route.interfacenumber,
-                custName: route.customerName,
+                custItem: route?.custNo || route?.custId,
+                wonum: route?.sono,
+                status: route?.jobStatus,
+                interfacenumber: route?.interfacenumber,
+                custName: route?.customerName,
               });
             }}>
             <Text
               numberOfLines={1}
               style={styles.custName(orientation, fontSize)}>
-              {route?.customerName}
+              {route?.customerName || route?.custName}
             </Text>
           </TouchableOpacity>
         </View>

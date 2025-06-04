@@ -32,6 +32,8 @@ import db from '../sqlDatabase/SqliteMainDb';
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
 import moment from 'moment';
 import Environment from '../config/Environment';
+import {storeLocalDeviceAttachments} from './LocalDeviceStorage';
+import {insertAttachment} from '../sqlDatabase/LocalDbComponents/DbAttachments';
 
 export const loginAsync = async (username, password, companyId, inpObj) => {
   const network = await InternetConnectionCheck();
@@ -129,7 +131,6 @@ export const loginUserDataAsync = async () => {
       )
       .then(resp => resp.json())
       .then(resJson => {
-        console.log(resJson, 'aslkfsdlkfj');
         return resJson;
       })
       .catch(_err => {});
@@ -275,21 +276,54 @@ async function findByUserName(userName, password) {
 export const getDateRelativeToToday = viewLimitStatus => {
   switch (viewLimitStatus) {
     case 1:
-      return 'Today';
+      return 'today';
     case 2:
-      return 'Today and Tomorrow'; // Format as YYYY-MM-DD
+      return 'today and tomorrow'; // Format as YYYY-MM-DD
     case 3:
-      return 'Today and Future';
+      return 'today and future';
     case 4:
-      return 'Today and Next Call';
+      return 'current and next call';
     case 5:
-      return 'Today and Next Two Upcoming Calls';
+      return 'current and next two upcoming calls';
     case 6:
-      return 'Today and Next Three Upcoming Calls';
+      return 'current and next three upcoming calls';
     default:
-      return 'Today'; // Default to Today if unexpected value
+      return 'today'; // Default to Today if unexpected value
   }
 };
+
+// switch (view_limit_name.toLowerCase()) {
+//   case 'today':
+//     startDate = formatDate(baseDate);
+//     endDate = formatDate(baseDate);
+//     break;
+
+//   case 'today and future':
+//     startDate = formatDate(baseDate);
+//     endDate = formatDate(addDays(baseDate, 365));
+//     break;
+
+//   case 'today and tomorrow':
+//   case 'current and next call':
+//     startDate = formatDate(baseDate);
+//     endDate = formatDate(addDays(baseDate, 1));
+//     break;
+
+//   case 'current and next two upcoming calls':
+//     startDate = formatDate(baseDate);
+//     endDate = formatDate(addDays(baseDate, 2));
+//     break;
+
+//   case 'current and next three upcoming calls':
+//     startDate = formatDate(baseDate);
+//     endDate = formatDate(addDays(baseDate, 3));
+//     break;
+
+//   default:
+//     startDate = formatDate(baseDate);
+//     endDate = formatDate(baseDate);
+//     break;
+// }
 
 export const workorderListAsync = async workOrderNum => {
   const ViewLimitStatus = await getUserFromStorageAsync(Strings.VIEWLIMIT);
@@ -339,15 +373,57 @@ export const workorderListAsync = async workOrderNum => {
     throw error; // Propagate the error
   }
 };
-const getFormattedDate = () => {
-  const now = new Date();
-  const pad = n => n.toString().padStart(2, '0');
-  const year = now.getFullYear();
-  const month = pad(now.getMonth() + 1); // Months are 0-based
-  const day = pad(now.getDate());
 
-  return `${year}-${month}-${day}`;
+export const getRefAllMedia = async refId => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const response = await fetch(
+      Environment.middleWareUrl +
+        `/maintenance/AttachmentsByReferenceId?reference_id=${refId}`,
+      {
+        method: APIMETHODS.GET,
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+      },
+    );
+
+    if (!response.ok) {
+      throw new Error('Network response was not ok');
+    }
+    const responseData = await response.json();
+    return responseData;
+  } catch (err) {
+    return err;
+  }
 };
+
+// const getFormattedDate = () => {
+//   const now = new Date();
+//   const pad = n => n.toString().padStart(2, '0');
+//   const year = now.getFullYear();
+//   const month = pad(now.getMonth() + 1); // Months are 0-based
+//   const day = pad(now.getDate());
+
+function getFormattedDate() {
+  const date = new Date();
+  const month = String(date.getUTCMonth() + 1).padStart(2, '0');
+  const day = String(date.getUTCDate()).padStart(2, '0');
+  const year = date.getUTCFullYear();
+  return `${year}-${month}-${day}`;
+}
+
+// const getFormattedDate = () => {
+//   const now = new Date();
+//   const pad = n => n.toString().padStart(2, '0');
+//   const year = now.getFullYear();
+//   const month = pad(now.getMonth() + 1); // Months are 0-based
+//   const day = pad(now.getDate());
+
+//   return `${year}-${month}-${day}`;
+// };
 export const initialworkorderListAsync = async workOrderNum => {
   const ViewLimitStatus = await getUserFromStorageAsync(Strings.VIEWLIMIT);
   const Tech_Id = await getUserFromStorageAsync(Strings.TECH_ID);
@@ -361,6 +437,7 @@ export const initialworkorderListAsync = async workOrderNum => {
     TechDate: getFormattedDate(),
     WoNo: workOrderNum ? workOrderNum : 0,
   };
+
   try {
     const token = await getUserFromStorageAsync(TOKEN);
 
@@ -1011,6 +1088,32 @@ export const getWoOriginalImages = async woNo => {
   }
 };
 
+export const getMediaOriginalImg = async id => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const headers = {
+      'Content-Type': CONTENT_TYPE,
+      Accept: ACCEPT,
+      Authorization: `Bearer ${token}`,
+    };
+
+    let url =
+      Environment.ninePackUrl + `/attachment/getbyattachment_id/${Number(id)}`;
+    const response = await fetch(url, {
+      method: APIMETHODS.GET,
+      headers: headers,
+    });
+
+    if (!response.ok) {
+      throw new Error(Req_Failed_Status + response.status);
+    }
+    const responseJson = await response.json();
+    return responseJson;
+  } catch (error) {
+    throw error;
+  }
+};
+
 export const WolistdownloadAttachmentsAsync = async woNo => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
@@ -1137,4 +1240,57 @@ export const getSpecificUserDetails = id => {
       );
     });
   });
+};
+
+export const originalWoDownLoadAttachments = async (inputList, woId) => {
+  try {
+    for (const attachment of inputList) {
+      const localFileThumbnail = await storeLocalDeviceAttachments(
+        attachment.filename,
+        attachment.thumbnail_content,
+      );
+
+      const localFileOriginal = await storeLocalDeviceAttachments(
+        'original_' + attachment.filename,
+        attachment.content,
+      );
+
+      const attachmentsUpload = await insertAttachment(
+        attachment,
+        localFileThumbnail,
+        localFileOriginal,
+      );
+    }
+  } catch (error) {}
+};
+
+export const getCustOriginalEquip = async customerData => {
+  try {
+    if (!Array.isArray(customerData) || customerData.length === 0) {
+      return null;
+    }
+
+    const customerId = customerData[0]?.Customer?.id;
+    if (!customerId) {
+      return null;
+    }
+
+    const token = await getUserFromStorageAsync(TOKEN);
+    const headers = {
+      'Content-Type': CONTENT_TYPE,
+      Accept: ACCEPT,
+      Authorization: `Bearer ${token}`,
+    };
+
+    const url = `${Environment.middleWareUrl}/VTSEquipment/EquipmentsByCustomerId/?customer_id=${customerId}&reference_type=0`;
+    const response = await fetch(url, {method: APIMETHODS.GET, headers});
+
+    if (!response.ok) {
+      throw new Error(`${Req_Failed_Status} ${response.status}`);
+    }
+
+    return await response.json();
+  } catch (error) {
+    return null;
+  }
 };

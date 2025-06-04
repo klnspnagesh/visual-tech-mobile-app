@@ -16,12 +16,10 @@ export const configureBackgroundFetch = async () => {
         await uploadTransactions();
         BackgroundFetch.finish(taskId);
       },
-      error => {
-      },
+      error => {},
     );
 
     // Start background fetch
     BackgroundFetch.start();
-  } catch (error) {
-  }
+  } catch (error) {}
 };

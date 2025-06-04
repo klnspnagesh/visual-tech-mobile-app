@@ -22,9 +22,11 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {LogoutNavigation} from '../../navigation/SubNavigation';
 import {LOGIN} from '../../utils/constants';
 import {useFontSize} from '../FontSizeContext';
+import {stopBackgroundTasks} from '../../services/CustomisedBGActions.android';
 
 const logoutFun = navigation => {
   AsyncStorage.clear();
+  stopBackgroundTasks();
   LogoutNavigation({
     to: LOGIN,
     navigation: navigation,

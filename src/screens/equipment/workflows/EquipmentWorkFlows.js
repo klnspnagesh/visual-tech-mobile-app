@@ -280,7 +280,7 @@ const EquipmentWorkFlows = ({
     setLoading(true);
     const equipId = route?.params?.equipmentId;
     const res = await fetchEquipmentDetails(equipId);
-    
+
     setworkflows(res);
     setworkflowsFilter(res);
     setLoading(false);
@@ -448,15 +448,19 @@ const EquipmentWorkFlows = ({
                       to: TOP_TABS_NAVIGATION,
                       screen: Strings.DETAILS,
                       params: {
+                        equipmentName: route?.params?.equipmentName,
+                        equipmentId: route?.params?.equipmentId,
+                        id: route?.params?.id,
                         sono: it.work_order_id,
                         interfacenumber: it.interface_number,
                         custNo: it.customer_id,
-                        customerName:
-                          route?.params?.route?.customerName ||
-                          route?.params?.custName ||
-                          custNameFromdb?.name,
+                        customerName: route?.params?.custName,
                         jobStatus: it.status,
-                        screen: Strings.EQUIPMENTS,
+                        screen: Strings.EQUIPMENT_WORKORDERS,
+                        equipObj: route?.params?.equipObj,
+                        pageName: route?.params?.pageName,
+                        from_screen: route?.params?.from_screen,
+                        route: route?.params,
                       },
                       navigation: navigation,
                     });

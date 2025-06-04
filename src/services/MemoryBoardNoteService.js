@@ -98,7 +98,7 @@ export const addMemoryBoardNoteAsync = async (InpObj, uuidNo) => {
       false,
       uuidNo,
       requestUrl,
-      JSON.stringify(InpObj),
+      InpObj,
       network,
     );
     const transId = await getTransactionIdFun(uuidNo);
@@ -132,7 +132,6 @@ export const addMemoryBoardNoteAsync = async (InpObj, uuidNo) => {
         .catch(_err => {
           throw new Error('Error fetching data');
         });
-      console.log(res, 'alkfjsdlkfjsldkfjlksdjf');
       response = res;
     }
 
@@ -257,7 +256,7 @@ export const deleteMemoryBoardNoteAsync = async (
       false,
       uuidNo,
       requestUrl,
-      JSON.stringify({Memory_Board_Note_Delete: `Delete${recViewId}`}),
+      {Memory_Board_Note_Delete: `Delete${recViewId}`},
       isConnected,
     );
 
@@ -361,7 +360,7 @@ export const InsertUpDateRecentViewAfterAsyn = async (data, recent_view_id) => {
       db.transaction(tx => {
         tx.executeSql(
           'SELECT * FROM recent_view WHERE recent_view_id = ?',
-          [recent_view_id],
+          [Number(recent_view_id)],
           (_, result) => {
             if (result.rows.length > 0) {
               // If recent_view_id exists, update it

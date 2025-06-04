@@ -21,6 +21,8 @@ import {HandleModeChange} from '../../../utils/OrientationChange';
 
 const WINDOWWIDTH = Dimensions.get('window').width;
 
+const ITEM_HEIGHT = 40;
+
 const ScrollPicker = ({
   data,
   selectedValue,
@@ -30,23 +32,24 @@ const ScrollPicker = ({
 }) => {
   const listRef = React.useRef(null);
   const isCalendarGrid = type === 'daysOfMonth';
+
   useEffect(() => {
     if (!isCalendarGrid && listRef.current && data.length > 0) {
-      const index = data.findIndex(item => item === selectedValue);
+      const index = data.findIndex(
+        item => item.toString() === selectedValue.toString(),
+      );
+
       if (index !== -1) {
         InteractionManager.runAfterInteractions(() => {
           setTimeout(() => {
             try {
               listRef.current.scrollToIndex({
-                index:
-                  type === 'Years' ? (index === 0 ? index : index - 1) : index,
+                index,
                 animated: true,
-                viewPosition: type === 'Years' ? 2 : 0, // center the item, safer
+                viewPosition: 0.4,
               });
-            } catch (error) {
-              console.warn('scrollToIndex failed', error);
-            }
-          }, 50); // small delay to allow layout
+            } catch (err) {}
+          }, 150);
         });
       }
     }
@@ -67,14 +70,16 @@ const ScrollPicker = ({
       showsVerticalScrollIndicator={false}
       scrollEnabled={!isCalendarGrid}
       numColumns={isCalendarGrid ? 7 : 1}
-      {...(!isCalendarGrid && {
-        initialNumToRender: data.length,
-        getItemLayout: (data, index) => ({
-          length: 40,
-          offset: 40 * index,
-          index,
-        }),
-      })}
+      initialNumToRender={20}
+      getItemLayout={
+        !isCalendarGrid
+          ? (_data, index) => ({
+              length: ITEM_HEIGHT,
+              offset: type === 'Years' ? 38 * index : 40 * index,
+              index,
+            })
+          : undefined
+      }
       renderItem={({item}) => (
         <TouchableOpacity
           onPress={() => onValueChange(item)}
@@ -154,12 +159,17 @@ const CustomCalendarModal = ({
         default:
           break;
       }
+    } else {
+      setYear(currentYear.toString());
+      setDay(currentDayOfWeek);
+      setMonth(currentMonth);
+      setAllDays(currentDayOfMonth);
     }
   };
 
   useEffect(() => {
     initializeValuesFromContent(content, numericUnit);
-  }, [content, numericUnit]);
+  }, [visible, content, numericUnit]);
 
   return (
     <Modal

@@ -27,10 +27,10 @@ const BrowseDropdown = ({
 
   const orientation = HandleModeChange();
 
-  const fetchData = async () => {
+  const fetchData = async browseId => {
     try {
-      const sql = `SELECT * FROM browse`;
-      const params = [];
+      const sql = `SELECT * FROM browse WHERE browse_id = ?`;
+      const params = [browseId];
       db.transaction(tx => {
         tx.executeSql(
           sql,
@@ -54,9 +54,9 @@ const BrowseDropdown = ({
 
   useEffect(() => {
     if (browseData) {
-      fetchData();
+      fetchData(browseData?.browse);
     }
-  }, []);
+  }, [browseData]);
 
   const handleChange = value => {
     setSelectedValue(value);
@@ -131,11 +131,9 @@ const styles = StyleSheet.create({
   }),
   dropdown: dropdownError => ({
     height: 36,
-    flex: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     borderRadius: 7,
     alignItems: alignProps.ITEMSCENTER,
-    marginTop: 5,
     borderWidth: 1,
     width: '100%',
     borderColor: dropdownError ? Colors.requiredRed : Colors.TXTINPT,

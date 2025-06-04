@@ -1,6 +1,13 @@
 import RNFetchBlob from 'rn-fetch-blob';
 import {getUserFromStorageAsync} from './LocalStorage';
-import {ACCEPT, APIMETHODS, CONTENT_TYPE, TOKEN} from '../utils/constants';
+import {
+  ACCEPT,
+  action,
+  APIMETHODS,
+  CONTENT_TYPE,
+  referenceType,
+  TOKEN,
+} from '../utils/constants';
 import {
   addTransactionInUUID,
   UpdateTransactionIdInUUID,
@@ -47,10 +54,29 @@ export const postTagsAsync = async (inputObj, uuid) => {
     await addTransactionInUUID(inputObj, uuid);
 
     const requestUrl = Environment.ninePackUrl + '/tag/addTagUuid';
+
+    await insertTransactionFun(
+      'tags',
+      'Add',
+      0, // Zero
+      isConnected,
+      uuid, // Client-UUID
+      requestUrl,
+      inputObj,
+      isConnected,
+    );
+
+    const transId = await getTransactionIdFun(uuid);
+
+    await UpdateTransactionIdInUUID(
+      transId[0].transaction_id, // Client-TransactionId
+      uuid,
+    );
+
     const obj = {
-      device_local_db_id: 1,
-      device_id: 1,
-      action: 'post',
+      device_local_db_id: transId[0].transaction_id,
+      device_id: referenceType?.device_id,
+      action: action?.POST,
       uuid: uuid,
       reference_type: inputObj?.referenceType,
       data: {
@@ -61,24 +87,6 @@ export const postTagsAsync = async (inputObj, uuid) => {
         color: inputObj?.color,
       },
     };
-
-    await insertTransactionFun(
-      'tags',
-      'Add',
-      0, // Zero
-      isConnected,
-      uuid, // Client-UUID
-      requestUrl,
-      JSON.stringify(inputObj),
-      isConnected,
-    );
-
-    const transId = await getTransactionIdFun(uuid);
-
-    await UpdateTransactionIdInUUID(
-      transId[0].transaction_id, // Client-TransactionId
-      uuid,
-    );
 
     if (!isConnected) {
       const res = await createandUpdateTagFn(inputObj, uuid);

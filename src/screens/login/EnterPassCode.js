@@ -7,6 +7,7 @@ import {
   BackHandler,
   StatusBar,
   ScrollView,
+  Platform,
 } from 'react-native';
 import {CodeField} from 'react-native-confirmation-code-field';
 import {LogoutNavigation, SubNavigation} from '../../navigation/SubNavigation';
@@ -26,11 +27,7 @@ import {UseAppContext} from '../AppContextLogin/LoginAppContext';
 import {TOKEN, Varaitions} from '../../utils/constants';
 import Strings from '../../utils/Strings';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {getmaintenanceData, loginAsync} from '../../services/AuthService';
-import {insertWorkFlowlistFn} from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
-import {localdbStepSummary} from '../../sqlDatabase/LocalDbComponents/DbWorkFlowSteps';
-import localdbStepChoice from '../../sqlDatabase/LocalDbComponents/DbWorkFlowStepChoice';
-import {localEquipAndManufactureTypes} from '../equipment/components/EquipDropDownAPI';
+import {loginAsync} from '../../services/AuthService';
 import {localdbSponsor} from '../../sqlDatabase/LocalDbComponents/DbSponsor';
 import {localdbSponsorMaintanance} from '../../sqlDatabase/LocalDbComponents/DbSponsorMaintenance';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
@@ -40,34 +37,21 @@ import Colors from '../../utils/Colors';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import DeviceInfo from 'react-native-device-info';
 import LocationService from '../../services/LocationService';
+import {
+  CustomisedBGActions,
+  scheduleUploadTransactions,
+} from '../../services/CustomisedBGActions.android';
 
 const EnterPassCode = ({navigation, route}) => {
-  const {
-    handleClearPassword,
-    handleShowResetPin,
-    resetPin,
-    handleUsePasswordLogin,
-    handleUsePasswordLoginHide,
-  } = UseAppContext();
+  const {handleUsePasswordLoginHide} = UseAppContext();
   const orientation = HandleModeChange();
-  const {fontSize, iconSize} = useFontSize();
+  const {fontSize} = useFontSize();
   const [value, setValue] = useState('');
-  const [isVerified, setIsVerified] = useState(false);
-  const [isPinSet, setIsPinSet] = useState(false); // To check if Pin is already set
-  const [storedPin, setStoredPin] = useState(''); // Store the previously entered Pin
   const [attempts, setAttempts] = useState(0); // Track number of incorrect attempts
-  const [showNewPinMessage, setShowNewPinMessage] = useState(false); // To control
   const [verifyFailed, setVerifyFailed] = useState(false);
   const [errText, seterrTxt] = useState('Login Passcode required');
   const [suberrText, setSubterrTxt] = useState('');
-  // showing the message
-
   const [storedUser, setStoredUser] = React.useState('');
-  const [storedPswd, setStoredPswd] = React.useState('');
-  const [storedCompanyId, setStoredCompanyId] = React.useState('');
-  const [timeStamp, setTimeStamp] = React.useState();
-  const [tokenAsync, setTokenAsync] = React.useState();
-  const [usePswLogin, setUsePswLogin] = React.useState(false);
 
   const codeLength = 4;
 
@@ -95,24 +79,7 @@ const EnterPassCode = ({navigation, route}) => {
   useEffect(() => {
     const getUserId = async () => {
       const user = await getUserFromStorageAsync(Strings.EMPID);
-      const use_passcode = await getUserFromStorageAsync(
-        Strings.USE_PASSCODE_LOGIN,
-      );
-
-      const pswd = await getUserFromStorageAsync(Strings.PSWD);
-
-      const company_Id = await getUserFromStorageAsync(Strings.SPONSOR);
-      const token = await getUserFromStorageAsync(TOKEN);
-
-      const timeStampAsync = await getLoginTimeStampStorageAsync(
-        Strings.LOGIN_TIME_STAMP,
-      );
-      setStoredPswd(pswd);
-      setStoredCompanyId(company_Id);
       setStoredUser(user);
-      setTimeStamp(timeStampAsync);
-      setTokenAsync(token);
-      setUsePswLogin(use_passcode);
     };
     getUserId();
   }, []);
@@ -127,9 +94,6 @@ const EnterPassCode = ({navigation, route}) => {
             if (storedPassCode.length > 0 && value === storedPassCode) {
               try {
                 await saveUserInLocalStorageAsync(0, 'DownloadCount');
-                setStoredPin(value);
-                setIsPinSet(true);
-                setShowNewPinMessage(true);
                 refreshTokenFunction();
                 SubNavigation({
                   to: 'Homepage',
@@ -137,6 +101,10 @@ const EnterPassCode = ({navigation, route}) => {
                   navigation: navigation,
                 });
                 setValue('');
+                if (Platform.OS === 'android') {
+                  CustomisedBGActions();
+                  scheduleUploadTransactions();
+                }
               } catch (error) {}
             } else {
               if (attempts === 2) {
@@ -166,7 +134,6 @@ const EnterPassCode = ({navigation, route}) => {
                   } Remaining.`,
                 );
               }
-              setIsPinSet(false); // Reset Pin set flag, prompting the user to set a new Pin
               setValue('');
             }
           } else {
@@ -198,7 +165,6 @@ const EnterPassCode = ({navigation, route}) => {
                     3 - (attempts + 1)
                   } Remaining.`,
                 );
-                setIsPinSet(false); // Reset Pin set flag, prompting the user to set a new Pin
                 setValue('');
               }
             }
@@ -227,12 +193,6 @@ const EnterPassCode = ({navigation, route}) => {
     });
   };
   // Reset Pin to allow the user to set a new Pin
-  const handleSetNewPin = () => {
-    seterrTxt('Enter new passcode');
-    setIsPinSet(false); // Reset Pin set flag, prompting the user to set a new Pin
-    setValue(''); // Clear the value input
-    setShowNewPinMessage(false); // Hide the "Input new passcode" message
-  };
 
   const renderCustomNumberPad = () => {
     const rows = [
@@ -301,11 +261,9 @@ const EnterPassCode = ({navigation, route}) => {
         };
 
         const res = await loginAsync(user, pswd, company_Id, inpObj);
-        console.log(res, 'resdataaaa');
         //await saveUserInLocalStorageAsync(1, 'DownloadCount');
         if (network && res.success === true) {
           //const maintenanceData = await getmaintenanceData();
-          // console.log(maintenanceData,'maintenanceData>>')
 
           const downloadcount = await getUserFromStorageAsync('DownloadCount');
 
@@ -404,10 +362,6 @@ const EnterPassCode = ({navigation, route}) => {
 
             {renderCustomNumberPad()}
 
-            {isVerified && (
-              <Text style={styles.successMessage}>Pin Verified!</Text>
-            )}
-
             {/* Delete button at the bottom right */}
           </View>
 
@@ -442,67 +396,6 @@ const EnterPassCode = ({navigation, route}) => {
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#fff',
-  },
-  header: {
-    fontSize: 24,
-    marginBottom: 20,
-  },
-  codeFieldRoot: {
-    marginBottom: 20,
-    paddingHorizontal: 30,
-  },
-  cell: {
-    width: 50,
-    height: 50,
-    borderWidth: 1,
-    borderColor: '#000',
-    marginRight: 10,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  focusedCell: {
-    borderColor: '#007BFF',
-  },
-  cellText: {
-    fontSize: 24,
-  },
-  numberPad: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    marginTop: 20,
-    width: 240,
-  },
-  numberButton: {
-    width: 60,
-    height: 60,
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: '#ddd',
-    margin: 5,
-    borderRadius: 30,
-  },
-  numberText: {
-    fontSize: 24,
-  },
-  successMessage: {
-    marginTop: 20,
-    fontSize: 18,
-    color: 'green',
-  },
-  deleteButton: {
-    position: 'absolute',
-    bottom: 20,
-    right: 20,
-    borderRadius: 30,
-    paddingVertical: 10,
-    paddingHorizontal: 20,
-  },
   PinCodeTextTitle: fontSize => ({
     textAlign: 'center',
     fontSize: increaseFontSize(FontsValues.SIZE25, fontSize),
@@ -520,23 +413,6 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     marginTop: 5,
   }),
-  deleteButtonText: {
-    fontSize: 18,
-    fontWeight: 'bold',
-  },
-  newPinMessage: {
-    position: 'absolute',
-    bottom: 20,
-    backgroundColor: '#4CAF50',
-    padding: 10,
-    borderRadius: 5,
-    marginTop: 5,
-  },
-  newPinMessageText: {
-    fontSize: 16,
-    color: '#fff',
-    fontWeight: 'bold',
-  },
 });
 
 export default EnterPassCode;

@@ -113,6 +113,10 @@ export const TabDataProvider = ({children}) => {
     dispatch({type: 'RESET_STATE'});
   };
 
+  const handleScrollVerticalPostion = (position) => {
+    dispatch({type:"SET_SCROLL_POSITION", payload: position})
+  }
+
   const contextValue = useMemo(
     () => ({
       ...state,
@@ -136,6 +140,7 @@ export const TabDataProvider = ({children}) => {
       getFlagForTabRender,
       resetFlagForTabRender,
       resetState, // Include the resetState function
+      handleScrollVerticalPostion,
     }),
     [state],
   );

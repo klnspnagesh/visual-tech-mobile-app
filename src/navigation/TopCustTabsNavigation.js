@@ -12,14 +12,7 @@ import {
   increaseIconSize,
   IconSizes,
 } from '../utils/Values';
-import {
-  Dimensions,
-  SafeAreaView,
-  StyleSheet,
-  Image,
-  Text,
-  View,
-} from 'react-native';
+import {SafeAreaView, StyleSheet, Image, Text} from 'react-native';
 import CustDynamicHeader from '../components/molecules/CustDynamicHeader';
 import Colors from '../utils/Colors';
 import CustEquipments from '../screens/customer/equipments/CustEquipments';
@@ -86,65 +79,109 @@ const TopCustTabsNavigation = ({route, navigation}) => {
 
   const [info, setInfo] = React.useState('');
 
-  const CustInfoComponent = () => {
+  const MemoCustInfoComponent = React.memo(({route, navigation, info}) => {
     const isFocused = useIsFocused();
     const [shouldRender, setShouldRender] = React.useState(false);
 
     useEffect(() => {
-      if (isFocused) {
-        setShouldRender(true);
-      } else {
-        setShouldRender(false);
-      }
+      setShouldRender(isFocused);
     }, [isFocused]);
 
     return shouldRender ? renderCustInfo(route, navigation, info) : null;
-  };
+  });
 
-  const CustWorkOrderComponent = () => {
+  const MemoCustWorkOrderComponent = React.memo(({route, navigation, info}) => {
     const isFocused = useIsFocused();
     const [shouldRender, setShouldRender] = React.useState(false);
 
     useEffect(() => {
-      if (isFocused) {
-        setShouldRender(true);
-      } else {
-        setShouldRender(false);
-      }
+      setShouldRender(isFocused);
     }, [isFocused]);
 
     return shouldRender ? renderSettings(route, navigation, info) : null;
-  };
+  });
 
-  const CustEquipmentComponent = () => {
+  const MemoCustEquipmentComponent = React.memo(({route, navigation, info}) => {
     const isFocused = useIsFocused();
     const [shouldRender, setShouldRender] = React.useState(false);
 
     useEffect(() => {
-      if (isFocused) {
-        setShouldRender(true);
-      } else {
-        setShouldRender(false);
-      }
+      setShouldRender(isFocused);
     }, [isFocused]);
 
     return shouldRender ? renderCustEquipments(route, navigation, info) : null;
-  };
+  });
 
-  const CustLibraryComponent = () => {
+  const MemoCustLibraryComponent = React.memo(({route, navigation, info}) => {
     const isFocused = useIsFocused();
     const [shouldRender, setShouldRender] = React.useState(false);
 
     useEffect(() => {
-      if (isFocused) {
-        setShouldRender(true);
-      } else {
-        setShouldRender(false);
-      }
+      setShouldRender(isFocused);
     }, [isFocused]);
 
     return shouldRender ? renderCustLibrary(route, navigation, info) : null;
-  };
+  });
+
+  // const CustInfoComponent = () => {
+  //   const isFocused = useIsFocused();
+  //   const [shouldRender, setShouldRender] = React.useState(false);
+
+  //   useEffect(() => {
+  //     if (isFocused) {
+  //       setShouldRender(true);
+  //     } else {
+  //       setShouldRender(false);
+  //     }
+  //   }, [isFocused]);
+
+  //   return shouldRender ? renderCustInfo(route, navigation, info) : null;
+  // };
+
+  // const CustWorkOrderComponent = () => {
+  //   const isFocused = useIsFocused();
+  //   const [shouldRender, setShouldRender] = React.useState(false);
+
+  //   useEffect(() => {
+  //     if (isFocused) {
+  //       setShouldRender(true);
+  //     } else {
+  //       setShouldRender(false);
+  //     }
+  //   }, [isFocused]);
+
+  //   return shouldRender ? renderSettings(route, navigation, info) : null;
+  // };
+
+  // const CustEquipmentComponent = () => {
+  //   const isFocused = useIsFocused();
+  //   const [shouldRender, setShouldRender] = React.useState(false);
+
+  //   useEffect(() => {
+  //     if (isFocused) {
+  //       setShouldRender(true);
+  //     } else {
+  //       setShouldRender(false);
+  //     }
+  //   }, [isFocused]);
+
+  //   return shouldRender ? renderCustEquipments(route, navigation, info) : null;
+  // };
+
+  // const CustLibraryComponent = () => {
+  //   const isFocused = useIsFocused();
+  //   const [shouldRender, setShouldRender] = React.useState(false);
+
+  //   useEffect(() => {
+  //     if (isFocused) {
+  //       setShouldRender(true);
+  //     } else {
+  //       setShouldRender(false);
+  //     }
+  //   }, [isFocused]);
+
+  //   return shouldRender ? renderCustLibrary(route, navigation, info) : null;
+  // };
 
   const handleBIcon = (focused, tabName, iconSize) => {
     switch (tabName) {
@@ -222,7 +259,13 @@ const TopCustTabsNavigation = ({route, navigation}) => {
         }}>
         <Tab.Screen
           name={Strings.TITLECUSTINFO}
-          component={CustInfoComponent}
+          children={() => (
+            <MemoCustInfoComponent
+              route={route}
+              navigation={navigation}
+              info={info}
+            />
+          )}
           options={{
             tabBarIcon: ({focused}) =>
               handleBIcon(focused, Strings.TITLECUSTINFO, iconSize),
@@ -231,9 +274,16 @@ const TopCustTabsNavigation = ({route, navigation}) => {
           }}
           listeners={() => setTitle(Strings.TITLECUSTINFO)}
         />
+
         <Tab.Screen
           name={Strings.TITLECUSTSETTINGS}
-          component={CustWorkOrderComponent}
+          children={() => (
+            <MemoCustWorkOrderComponent
+              route={route}
+              navigation={navigation}
+              info={info}
+            />
+          )}
           options={{
             tabBarIcon: ({focused}) =>
               handleBIcon(focused, Strings.TITLECUSTSETTINGS, iconSize),
@@ -242,9 +292,16 @@ const TopCustTabsNavigation = ({route, navigation}) => {
           }}
           listeners={() => setTitle(Strings.TITLECUSTSETTINGS)}
         />
+
         <Tab.Screen
           name={Strings.TITLECUSTEQUIPMENTS}
-          component={CustEquipmentComponent}
+          children={() => (
+            <MemoCustEquipmentComponent
+              route={route}
+              navigation={navigation}
+              info={info}
+            />
+          )}
           options={{
             tabBarIcon: ({focused}) =>
               handleBIcon(focused, Strings.TITLECUSTEQUIPMENTS, iconSize),
@@ -253,9 +310,16 @@ const TopCustTabsNavigation = ({route, navigation}) => {
           }}
           listeners={() => setTitle(Strings.TITLECUSTEQUIPMENTS)}
         />
+
         <Tab.Screen
           name={Strings.TITLELIBRARY}
-          component={CustLibraryComponent}
+          children={() => (
+            <MemoCustLibraryComponent
+              route={route}
+              navigation={navigation}
+              info={info}
+            />
+          )}
           options={{
             headerShown: false,
             tabBarIcon: ({focused}) =>

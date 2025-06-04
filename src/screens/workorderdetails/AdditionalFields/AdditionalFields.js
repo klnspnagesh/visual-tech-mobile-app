@@ -23,6 +23,7 @@ const AdditionalFields = ({
   setAdditionalFields,
   funExpand,
   additionalFieldsRes,
+  custDetails,
 }) => {
   const {fontSize, iconSize} = useFontSize();
   return (
@@ -41,10 +42,17 @@ const AdditionalFields = ({
                   paddingVertical: 3,
                   alignItems: 'center',
                 }}>
-                <Image
-                  source={require('../../../assets/Images/Left_Icon.png')}
-                  style={WoDetailsStyles.newVectorIcon(iconSize)}
-                />
+                <View
+                  style={{
+                    marginRight: custDetails ? 10 : 11,
+                    left: custDetails ? 4 : 6,
+                  }}>
+                  <Image
+                    source={require('../../../assets/Images/Left_Icon.png')}
+                    style={WoDetailsStyles.newVectorIcon(iconSize)}
+                  />
+                </View>
+
                 <View style={styles.addFieldsView}>
                   <Text style={styles.addFieldsText(fontSize)}>
                     Additional Fields
@@ -71,7 +79,7 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     color: Colors.shadow,
-    paddingLeft: 5,
+    paddingLeft: 4,
   }),
   addFieldsView: {flexDirection: FlexProps.DIRECTIONROW, alignItems: 'center'},
   iconStyle: {marginTop: 4, marginRight: 7},

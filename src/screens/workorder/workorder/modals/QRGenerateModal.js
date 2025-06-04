@@ -69,7 +69,6 @@ const QRGenerateModal = ({isVisible, requestClose, close, url, showToast}) => {
       setQRCodeCount(prevCount => prevCount + 1);
       requestClose();
     } catch (error) {
-      console.log(error, 'akfjlksdjflksdjflk');
       showToast('Download failed.');
       requestClose();
     }

@@ -20,7 +20,7 @@ export const getTransactionIdFun = clientId => {
   });
 };
 
-export const insertTransactionFun = (
+export const insertTransactionFun = async (
   tablename,
   type,
   indexId,
@@ -34,13 +34,10 @@ export const insertTransactionFun = (
     switch (typeData) {
       case 'Add':
         return transactionTypePriority.Add;
-
       case 'Edit':
         return transactionTypePriority.Edit;
-
       case 'Delete':
         return transactionTypePriority.Delete;
-
       default:
         return null;
     }
@@ -49,7 +46,7 @@ export const insertTransactionFun = (
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        'INSERT INTO Transactions(table_name, transaction_type, index_id, server_sync, client_id, request_uri, transaction_data , priority , exchangeId) VALUES (?, ?, ?, ?, ?, ?, ? , ? , ?)',
+        'INSERT INTO Transactions (table_name, transaction_type, index_id, server_sync, client_id, request_uri, transaction_data, priority, exchangeId) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
         [
           tablename,
           type,
@@ -57,15 +54,49 @@ export const insertTransactionFun = (
           serversync,
           clientId,
           requestUri,
-          transaction_data,
+          JSON.stringify(transaction_data), //json.stringify stringified once
           priorityValc(type),
           exchangeId,
         ],
         (tx, results) => {
-          resolve(results); // Resolve the promise with the results
+          const insertId = results.insertId;
+
+          if (!insertId) {
+            reject(new Error('Insert succeeded but no insertId returned'));
+            return;
+          }
+
+          // NOW fetch the full row:
+          db.transaction(tx2 => {
+            tx2.executeSql(
+              'SELECT * FROM Transactions WHERE transaction_id = ?',
+              [insertId],
+              (tx2, selectResults) => {
+                if (selectResults.rows.length > 0) {
+                  const row = selectResults.rows.item(0);
+                  // Fix double-stringified data (just in case)
+                  try {
+                    let parsed = JSON.parse(row.transaction_data);
+
+                    // If still a string, parse again
+                    if (typeof parsed === 'string') {
+                      parsed = JSON.parse(parsed);
+                    }
+                    row.transaction_data = parsed;
+                  } catch (_) {}
+                  resolve(row); // ✅ return the full row
+                } else {
+                  reject(new Error('Inserted row not found'));
+                }
+              },
+              error => {
+                reject(error);
+              },
+            );
+          });
         },
         error => {
-          reject(error); // Reject the promise with the error
+          reject(error);
         },
       );
     });
@@ -80,13 +111,34 @@ export const UpdateTransactionFun = (
   clientId,
   transData,
 ) => {
-  
   return new Promise((resolve, reject) => {
     db.transaction(
       tx => {
         tx.executeSql(
           'UPDATE Transactions SET index_id=?, server_sync=?, server_id=? , transaction_data = ? WHERE client_id = ?',
           [severId, serversync, severId, transData, clientId],
+          (_, results) => {
+            resolve(results);
+          },
+          (_, error) => {
+            reject(error);
+          },
+        );
+      },
+      error => {
+        reject(error);
+      },
+    );
+  });
+};
+
+export const UpdateReqBodyInTransaction = (transaction_id, transData) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(
+      tx => {
+        tx.executeSql(
+          'UPDATE Transactions SET transaction_data = ? WHERE transaction_id = ?',
+          [transData, transaction_id],
           (_, results) => {
             resolve(results);
           },

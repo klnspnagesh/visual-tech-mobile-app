@@ -79,27 +79,15 @@ const EquipmentInfo = ({route, navigation}) => {
       ? route?.params?.params?.equipObj
       : route?.params?.equipObj,
   );
-  console.log(data, 'lakjfiwwghalfg', route?.params);
   const equiObject = CommonEquipObj(data);
-
-  const funExpand = item => {
-    switch (item) {
-      case 'Info':
-        setinfoExpanded(!infoExpanded);
-        break;
-
-      default:
-        break;
-    }
-  };
 
   useEffect(() => {
     const gettagDetails = async () => {
       return new Promise((resolve, reject) => {
         db.transaction(tx => {
           tx.executeSql(
-            'SELECT * FROM tag WHERE work_order_id = ? AND reference_id = ?  AND reference_type=11',
-            [sono, data?.equipment_id],
+            'SELECT * FROM tag WHERE reference_id = ?  AND reference_type=11',
+            [Math.trunc(data?.equipment_id)],
             (_, results) => {
               let tagsArray = [];
               for (let i = 0; i < results.rows.length; i++) {
@@ -116,7 +104,7 @@ const EquipmentInfo = ({route, navigation}) => {
       });
     };
     gettagDetails();
-  }, [data?.equipment_id, sono, route, isFocused]);
+  }, [data?.equipment_id, sono, route, isFocused, ColorModalVisible]);
 
   const getManufType = key => {
     return manufacture_type?.find(item => item?.manufacturer_id === key)
@@ -125,7 +113,6 @@ const EquipmentInfo = ({route, navigation}) => {
 
   const getAdditionalFieldsFun = React.useCallback(async () => {
     const res = await equipAdditionalFieldFun();
-    console.log(res, 'equipAdditionalFieldFun', data);
     if (Object.keys(data).length > 0) {
       res.forEach(field => {
         const fieldNumber = field.field_id;
@@ -223,41 +210,42 @@ const EquipmentInfo = ({route, navigation}) => {
     return (
       <View style={styles.EquipView}>
         <View>
-          {eqptAdditionalFields === true && item.required === true && (
-            <View style={{flexDirection: 'row'}}>
+          {eqptAdditionalFields === true &&
+            item.active === true &&
+            item?.value?.trim() !== '' && (
               <View style={{flexDirection: 'row'}}>
-                <Text
-                  style={{
-                    width:
-                      orientation === Varaitions.LANDSCAPE
-                        ? (WINDOWHEIGHT * 25) / 100
-                        : (WINDOWWIDTH * 50) / 100,
-                    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-                  }}>
-                  {item?.packcolumn}
-                  {item.required === true ? (
-                    <View style={{paddingHorizontal: 3}}>
-                      <Text style={{color: 'red'}}>*</Text>
-                    </View>
-                  ) : (
-                    <Text>{'  '}</Text>
-                  )}
-                </Text>
+                <View style={{flexDirection: 'row'}}>
+                  <Text
+                    style={{
+                      width:
+                        orientation === Varaitions.LANDSCAPE
+                          ? (WINDOWHEIGHT * 25) / 100
+                          : (WINDOWWIDTH * 40) / 100,
+                      fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                      fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+                    }}>
+                    {item?.name} :
+                    {item?.required === true ? (
+                      <View style={{paddingHorizontal: 3}}>
+                        <Text style={{color: 'red'}}>*</Text>
+                      </View>
+                    ) : (
+                      <Text>{'  '}</Text>
+                    )}
+                  </Text>
+                </View>
+                <View style={{flexDirection: 'row'}}>
+                  <Text
+                    style={{
+                      width: '75%',
+                      fontFamily: FontsFamily.SOFIAPRO,
+                      fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+                    }}>
+                    {item?.value}
+                  </Text>
+                </View>
               </View>
-              <View style={{flexDirection: 'row'}}>
-                <Text>:</Text>
-                <Text
-                  style={{
-                    width: '75%',
-                    fontFamily: FontsFamily.SOFIAPRO,
-                    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-                  }}>
-                  {item?.value}
-                </Text>
-              </View>
-            </View>
-          )}
+            )}
         </View>
       </View>
     );
@@ -512,7 +500,7 @@ const EquipmentInfo = ({route, navigation}) => {
 
             <FlatList
               data={additionalFields?.sort((a, b) => a.field_id - b.field_id)}
-              initialNumToRender={additionalFields.length}
+              initialNumToRender={additionalFields?.length}
               keyExtractor={item => item?.field_id}
               renderItem={renderItemFun}
             />
@@ -532,6 +520,7 @@ const EquipmentInfo = ({route, navigation}) => {
         uuid={uuid}
         equipmentTag={true}
         referenceType={notesTagsTypes.equipment}
+        pageName={route?.params?.pageName}
       />
 
       <AddMemoryBoardNote

@@ -29,26 +29,35 @@ const TagTables = ({context}) => {
   const toggleAccordion = id => {
     setExpandedId(prevId => (prevId === id ? null : id));
   };
+
+  if (!context || context.length === 0) {
+    return (
+      <View style={styles.noDataView}>
+        <Text style={styles.noDataText(fontSize)}>No Data Found</Text>
+      </View>
+    );
+  }
+
   return (
     <View style={styles.container}>
       {context?.map(item => (
         <Collapse
-          key={item.id}
-          isExpanded={expandedId === item.id}
-          onToggle={() => toggleAccordion(item.id)}>
+          key={item?.tag_id}
+          isExpanded={expandedId === item?.tag_id}
+          onToggle={() => toggleAccordion(item?.tag_id)}>
           <CollapseHeader>
             <TouchableOpacity
-              onPress={() => toggleAccordion(item.id)}
+              onPress={() => toggleAccordion(item?.tag_id)}
               style={styles.collapseHeaderView}>
               <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
                 <View style={WoDetailsStyles.contactView}>
                   <View style={styles.collpaseHedView}>
                     <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
-                      {item?.tag_data}
+                      Tag # {item?.tag_id}
                     </Text>
                     <Icon
                       name={
-                        expandedId !== item.id
+                        expandedId !== item?.tag_id
                           ? Strings.CHEVRONDOWNOUTLINE
                           : Strings.CHEVRONUPOUTLINE
                       }
@@ -63,40 +72,20 @@ const TagTables = ({context}) => {
           </CollapseHeader>
           <CollapseBody>
             <View style={styles.detailsContainer}>
-              <View style={styles.decBody}>
-                <Text style={styles.subHeddingText(fontSize)}>
-                  {TransactionTable_Values.Id}
-                </Text>
-                <Text style={styles.decText(fontSize)}>{item?.tag_id}</Text>
-              </View>
-              <View style={styles.decBody}>
-                <Text style={styles.subHeddingText(fontSize)}>
-                  {TransactionTable_Values.Created_By}
-                </Text>
-                <Text style={styles.decText(fontSize)}>{item.created_by}</Text>
-              </View>
-              <View style={styles.decBody}>
-                <Text style={styles.subHeddingText(fontSize)}>
-                  {TransactionTable_Values.Date}
-                </Text>
-                <Text style={styles.decText(fontSize)}>
-                  {moment(item.created_date).format(YEARMONTHDATE.DisplayDate)}
-                </Text>
-              </View>
-              <View style={styles.decBody}>
-                <Text style={styles.subHeddingText(fontSize)}>
-                  {TransactionTable_Values.Tag_Data}
-                </Text>
-                <Text style={styles.decText(fontSize)}>{item.tag_data}</Text>
-              </View>
-              <View style={styles.decBody}>
-                <Text style={styles.subHeddingText(fontSize)}>
-                  {TransactionTable_Values.Work_Order_Id}
-                </Text>
-                <Text style={styles.decText(fontSize)}>
-                  {item.work_order_id}
-                </Text>
-              </View>
+              {Object?.entries(item).map(([key, value], index) => (
+                <View key={index} style={styles.decBody}>
+                  <Text style={styles.subHeddingText(fontSize)}>
+                    {TransactionTable_Values?.[key] || key} :{' '}
+                  </Text>
+                  <Text style={styles.decText(fontSize)}>
+                    {typeof value === 'string' &&
+                    value.includes('T') &&
+                    value.includes(':')
+                      ? moment(value).format(YEARMONTHDATE.DisplayDate) // format ISO dates
+                      : value?.toString()}
+                  </Text>
+                </View>
+              ))}
             </View>
           </CollapseBody>
         </Collapse>
@@ -138,5 +127,11 @@ const styles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
     color: Colors.gray1,
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+  }),
+  noDataText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
+    color: Colors.gray1,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    textAlign: 'center',
   }),
 });

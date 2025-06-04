@@ -1,5 +1,8 @@
 import {UpdateWorkorderstep} from '../../../services/WorkFlowService';
-import {updateStepComplete} from '../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
+import {
+  updateStepComplete,
+  workflowCmpltStatus,
+} from '../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import {ContentTypes} from '../../../utils/constants';
 
 const completeNonRequiredwoStep = async (
@@ -32,7 +35,7 @@ export const createWorkflowEquipFun = async (
   sono,
   internetConnection,
 ) => {
-  console.log(work_order_workflow_id, sono, 'nternetConnection,>>>>');
+  let forwardStatus = false;
   setworkflows &&
     setworkflows(prevWorkflows =>
       prevWorkflows.map(workflow => {
@@ -57,11 +60,11 @@ export const createWorkflowEquipFun = async (
               }
               if (step.type === ContentTypes.CREATEEQUIPMENT) {
                 const isNoteValid =
-                  step.note_required === 1
+                  step.note_required === true
                     ? step.notes?.workorder_workflow_step_notes?.length > 0
                     : true;
                 const isImageValid =
-                  step.image_required === 1
+                  step.image_required === true
                     ? step.attachment_list?.length > 0
                     : true;
                 const finalStepComplete = isNoteValid && isImageValid ? 1 : 0;
@@ -77,15 +80,19 @@ export const createWorkflowEquipFun = async (
             });
           };
 
-          return {
+          const updatedWorkflow = {
             ...workflow,
             Equipments: updatedEquipments,
             Workflows_steps: updateStepsWithChildren(workflow.Workflows_steps),
           };
+
+          forwardStatus = areAllCompeted(updatedWorkflow);
+          return {...updatedWorkflow, workflow_complete: forwardStatus ? 1 : 0};
         }
         return workflow;
       }),
     );
+  await workflowCmpltStatus(work_order_workflow_id, forwardStatus ? 1 : 0);
 
   if (setWorkOrderList) {
     setWorkOrderList(prevList => {
@@ -99,22 +106,21 @@ export const createWorkflowEquipFun = async (
   }
 };
 
-export const deleteWorkflowEquipFun = (
+export const deleteWorkflowEquipFun = async (
   equipId,
   setworkflows,
   setWorkOrderList,
   sono,
   internetConnection,
-  areAllCompeted,
 ) => {
-  const equipIdStr = Math.trunc(equipId).toString();
-  console.log(equipIdStr, sono, 'equipIdStr>>>>');
+  const equipIdStr = Math.trunc(equip?.equipment_id)?.toString();
+  let forwardStatus = false;
   setworkflows &&
     setworkflows(prevWorkflows =>
       prevWorkflows.map((workflow, index) => {
         const equipments = workflow?.Equipments || [];
         const filteredEquipments = equipments.filter(
-          equip => Math.trunc(equip?.equipment_id)?.toString() !== equipIdStr,
+          equip => equip?.equipment_id?.toString() !== equipIdStr,
         );
         const equipmentDeleted =
           equipments.length > 0 && filteredEquipments.length === 0;
@@ -149,10 +155,12 @@ export const deleteWorkflowEquipFun = (
           Equipments: filteredEquipments,
           Workflows_steps: updatedSteps,
         };
-        if (typeof areAllCompeted === 'function') {
-          areAllCompeted(updatedWorkflow, index);
-        }
-        return updatedWorkflow;
+        forwardStatus = areAllCompeted(updatedWorkflow);
+        workflowCmpltStatus(
+          updatedWorkflow?.work_order_workflow_id,
+          forwardStatus ? 1 : 0,
+        );
+        return {...updatedWorkflow, workflow_complete: forwardStatus ? 1 : 0};
       }),
     );
 
@@ -163,4 +171,14 @@ export const deleteWorkflowEquipFun = (
       ),
     );
   }
+};
+
+const areAllCompeted = (workflow, index) => {
+  const softCheckValue = workflow.Workflows_steps.every(step => {
+    const isStepCompleted = step?.step_complete === 1;
+    const areChildrenCompleted =
+      step?.children?.every(child => child?.step_complete === 1) ?? true;
+    return isStepCompleted && areChildrenCompleted;
+  });
+  return softCheckValue;
 };

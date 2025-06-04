@@ -32,6 +32,7 @@ import {useFontSize} from '../../../components/FontSizeContext';
 import {saveUserInLocalStorageAsync} from '../../../services/LocalStorage';
 import {WINDOWHEIGHT, WINDOWWIDTH} from '../../../utils/constants';
 import OverlayLoader from '../../../utils/OverlayLoader';
+import WorkOrderSkeleton from '../../../components/organisms/WorkOrderSkeleton';
 
 const EMAIL_ICON = require('../../../assets/Images/Backimg.png');
 const CHAT_USER = require('../../../assets/Images/UserCircle.png');
@@ -134,11 +135,7 @@ const AllCustomers = ({route, navigation}) => {
         </View>
 
         <ScrollView style={styles.mTop}>
-          {loading && (
-            <View>
-              <OverlayLoader />
-            </View>
-          )}
+          {loading && <View><WorkOrderSkeleton/></View>}
           {!loading && filteredCustomerList?.length === 0 && (
             <View style={styles.noResultsContainer}>
               <Text style={styles.noResultsText(fontSize)}>

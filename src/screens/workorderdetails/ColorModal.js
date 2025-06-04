@@ -10,6 +10,7 @@ import {
   ActivityIndicator,
   KeyboardAvoidingView,
   Alert,
+  TextInput,
 } from 'react-native';
 import Colors from '../../utils/Colors';
 import {
@@ -26,11 +27,19 @@ import Strings from '../../utils/Strings';
 import CustomText from '../../components/atoms/CustomText';
 import CustomTextInput from '../../components/molecules/CustomTextInput';
 import CustomButton from '../../components/atoms/CustomButton';
-import {Varaitions, WINDOWHEIGHT, WINDOWWIDTH} from '../../utils/constants';
+import {
+  CUSTOMER,
+  notesTagsTypes,
+  Varaitions,
+  WINDOWHEIGHT,
+  WINDOWWIDTH,
+} from '../../utils/constants';
+import {useRef} from 'react';
 import {useFontSize} from '../../components/FontSizeContext';
 import {postTagsAsync} from '../../services/TagService';
 import DeviceInfo from 'react-native-device-info';
 import {HandleModeChange} from '../../utils/OrientationChange';
+
 const ColorModal = ({
   handlecolorModal,
   handleCloseModal,
@@ -43,6 +52,7 @@ const ColorModal = ({
   onNewTagPushWorkFlow,
   customertag,
   referenceType,
+  pageName,
 }) => {
   const {fontSize} = useFontSize();
   const [oldColor, setOldColor] = React.useState(Colors.gray_7);
@@ -53,6 +63,8 @@ const ColorModal = ({
   const [errTxt, seterrTxt] = React.useState('');
 
   const orientation = HandleModeChange();
+
+  const tagNoteRef = useRef(null);
 
   const generateUuid = async () => {
     const now = new Date();
@@ -68,6 +80,32 @@ const ColorModal = ({
     }
     return `${res}${day}${month}${year}${hours}${minutes}${seconds}`;
   };
+
+  //   const isEquipmTiedToWo = async(eqpId) => {
+  //     console.log(eqpId,'eqpId')
+  //   return new Promise((resolve, reject) => {
+  //     db.transaction(tx => {
+  //       tx.executeSql(
+  //         'SELECT * FROM work_order_equipment WHERE equipment_id = ?',
+  //         [eqpId],
+  //         (_, results) => {
+  //           if (results.rows.length > 0) {
+  //             for(let i=0; i<results.rows.length; i++){
+  // console.log(results.rows.item(i),'consolehghgh')
+  //             }
+  //             resolve(true);
+  //           }else{
+  //             resolve(false);
+  //           }
+
+  //         },
+  //         (_, error) => {
+  //           reject(error);
+  //         },
+  //       );
+  //     });
+  //   });
+  //   }
 
   const handleSaveColor = async () => {
     if (title && title.trim() === '') {
@@ -126,7 +164,12 @@ const ColorModal = ({
 
       try {
         const inpObj = {
-          work_order_id: customertag === true ? 0 : serviceId,
+          work_order_id:
+            customertag === true ||
+            (pageName === CUSTOMER &&
+              referenceType === notesTagsTypes.equipment)
+              ? 0
+              : serviceId,
           referenceType: referenceType,
           referenceId: getReferenceId(
             equipmentId,
@@ -139,7 +182,6 @@ const ColorModal = ({
         };
 
         res = await postTagsAsync(inpObj, uuid);
-        console.log(res, 'respostTagsAsync');
         if (
           res?.tag_data !== '' &&
           res?.tag_data !== undefined &&
@@ -173,6 +215,15 @@ const ColorModal = ({
     setIsTagSaving(false);
     handlecolorModal();
   };
+
+  React.useEffect(() => {
+    if (handleCloseModal) {
+      const timeout = setTimeout(() => {
+        tagNoteRef?.current?.focus();
+      }, 100); // slight delay to ensure modal is mounted
+      return () => clearTimeout(timeout);
+    }
+  }, [handleCloseModal]);
 
   return (
     <Modal
@@ -231,6 +282,7 @@ const ColorModal = ({
                     inputStyle={styles.inputStyle(fontSize, orientation)}
                     value={title}
                     multiline={true}
+                    inputRef={tagNoteRef}
                     onChangeText={text => {
                       if (text.length <= 2000) {
                         setTitle(text);
@@ -275,7 +327,6 @@ const ColorModal = ({
                       imageStyle={{
                         height: 18,
                         width: 18,
-                        marginLeft: 1,
                         marginLeft: 3,
                       }}
                     />
@@ -338,7 +389,6 @@ const styles = StyleSheet.create({
   }),
   textInput: (fontSize, _orientation) => ({
     height: 'auto',
-
     borderWidth: 1.5,
     borderColor: Colors.gray4,
     flexDirection: FlexProps.DIRECTIONROW,
@@ -353,6 +403,7 @@ const styles = StyleSheet.create({
     color: Colors.gray_7,
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
+
     maxHeight:
       orientation === Varaitions.LANDSCAPE
         ? (WINDOWWIDTH * 15) / 100

@@ -54,8 +54,7 @@ const AttachPickerModal = ({
   wonum,
   attachmentPicker,
 }) => {
-  console.log(reference_id, 'reference_idAttachPickerModal');
-  const {sono, custNo} = route?.params;
+  const {sono, custNo} = route?.params ? route?.params : route;
 
   const {fontSize, iconSize} = useFontSize();
   const [selectedDocument] = React.useState({});
@@ -76,6 +75,7 @@ const AttachPickerModal = ({
             type: [DocumentPicker.types.allFiles, 'image/*'], // Include image type
             copyTo: 'cachesDirectory', // Try cachesDirectory instead of documentDirectory
           });
+
           PostAttachmentMedia(res[0], companyId);
           break;
         case PickerTypes.PICKERAUDIO:
@@ -135,6 +135,7 @@ const AttachPickerModal = ({
           item.fileCopyUri.includes('.txt')
             ? item.fileCopyUri
             : item.uri,
+
         technician: typeof user === 'string' ? user : JSON.parse(user),
         customer: custNo,
         workorder: sono,
@@ -172,7 +173,6 @@ const AttachPickerModal = ({
         inpObj.reference_id,
         inpObj.filename,
       );
-      console.log(ifFileExists, 'ifFileExistsifFileExists');
       if (ifFileExists) {
         Alert.alert('File Already Exsits!');
         setLoading(false);
@@ -187,6 +187,7 @@ const AttachPickerModal = ({
           file_path: item?.fileCopyUri,
           original_file_path: item?.fileCopyUri,
           file_type: inpObj?.file_type,
+          attachment_type: inpObj?.file_type,
           ...inpObj,
         };
         mediapicker === 'true' && handleMediaImg(inpObj);

@@ -37,9 +37,10 @@ export const WoDetailsStyles = StyleSheet.create({
     marginRight: 10,
   }),
   infoImg: iconSize => ({
-    height: increaseIconSize(IconSizes.SMALL, iconSize),
-    width: increaseIconSize(IconSizes.SMALL, iconSize),
+    height: increaseIconSize(IconSizes.MEDIUM, iconSize),
+    width: increaseIconSize(IconSizes.MEDIUM, iconSize),
     resizeMode: 'contain',
+    marginLeft: 3,
   }),
   locImg: iconSize => ({
     height: increaseIconSize(IconSizes.SMALL, iconSize),
@@ -137,8 +138,8 @@ export const WoDetailsStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     color: Colors.shadow,
-    paddingLeft: 5,
-    marginTop: 2,
+    paddingLeft: 9,
+    marginTop: 5,
   }),
   lineView: {
     borderBottomColor: Colors.black3,
@@ -826,13 +827,13 @@ export const WoDetailsStyles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
   },
   newVectorIcon: iconSize => ({
-    marginLeft: 9,
-    height: increaseIconSize(IconSizes.SMALL, iconSize),
-    width: increaseIconSize(IconSizes.SMALL, iconSize),
+    marginLeft: 5,
+    height: increaseIconSize(IconSizes.MEDIUM, iconSize),
+    width: increaseIconSize(IconSizes.MEDIUM, iconSize),
     resizeMode: 'contain',
   }),
   newVectorEqptIcon: iconSize => ({
-    marginLeft: 9,
+    marginLeft: 12,
     height: increaseIconSize(IconSizes.SMALL, iconSize),
     width: increaseIconSize(IconSizes.SMALL, iconSize),
     resizeMode: 'contain',
@@ -908,7 +909,7 @@ export const WoDetailsStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
   },
   collapseNotes: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     color: Colors.shadow,
     paddingLeft: 5,

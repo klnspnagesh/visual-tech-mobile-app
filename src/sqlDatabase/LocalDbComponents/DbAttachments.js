@@ -91,7 +91,7 @@ export const insertOrUpdateAttachment = async (
               attachment?.file_type,
               attachment?.reference_type,
               attachment?.uuid_uuid,
-              Number(attachment?.reference_id),
+              attachment?.reference_id,
               attachment?.filename,
             ];
 
@@ -129,33 +129,26 @@ export const insertOrUpdateAttachment = async (
                       if (insertResult.rowsAffected > 0) {
                         resolve('inserted');
                       } else {
-                        console.warn(
-                          'Insert operation completed, but no rows were affected.',
-                        );
                         resolve(false);
                       }
                     },
                     (_, insertError) => {
-                      console.error('Insert error:', insertError);
                       reject(insertError);
                     },
                   );
                 }
               },
               (_, updateError) => {
-                console.error('Update error:', updateError);
                 reject(updateError);
               },
             );
           },
           (_, selectError) => {
-            console.error('Select error:', selectError);
             reject(selectError);
           },
         );
       },
       transactionError => {
-        console.error('Transaction error:', transactionError);
         reject(transactionError);
       },
     );
@@ -221,7 +214,11 @@ export const getAttachmentDetails = async (
 
         tx.executeSql(
           selectAttachmentByWoId,
-          [work_order_id, notesTagsTypes.work_order_step, work_order_step_id],
+          [
+            Math.trunc(work_order_id),
+            notesTagsTypes.work_order_step,
+            Math.trunc(work_order_step_id),
+          ],
           async (txsel, results) => {
             if (results.rows.length > 0) {
               for (let i = 0; i < results.rows.length; i++) {
@@ -277,9 +274,9 @@ export const getAttachmentDetailsByFilename = async (
         tx.executeSql(
           selectAttachmentByfileName,
           [
-            work_order_id,
+            Number(work_order_id),
             notesTagsTypes.work_order_step,
-            work_order_step_id,
+            Number(work_order_step_id),
             file_name,
           ],
           async (txsel, results) => {
@@ -390,7 +387,7 @@ export const getWorkOrderAttachments = async work_order_id => {
 
         tx.executeSql(
           getAttachmentByWoId,
-          [work_order_id],
+          [Number(work_order_id)],
           async (txsel, results) => {
             if (results.rows.length > 0) {
               for (let i = 0; i < results.rows.length; i++) {
@@ -513,7 +510,7 @@ export const DeleteAttachmnetById = async (isConnected, uuidNo, attachId) => {
       false,
       uuidNo,
       requestUrl,
-      JSON.stringify({Attachment: `Delete${attachId}`}),
+      {Attachment: `Delete${attachId}`},
       isConnected,
     );
     if (isConnected) {

@@ -275,10 +275,10 @@ const TopTabsNavigation = ({route, navigation}) => {
           },
           tabBarIndicatorStyle: {
             backgroundColor: Colors.LibText,
-            width:
-              orientation === Varaitions.LANDSCAPE
-                ? (WINDOWHEIGHT * 33) / 100
-                : (WINDOWWIDTH * 33) / 100,
+            // width:
+            //   orientation === Varaitions.LANDSCAPE
+            //     ? (WINDOWHEIGHT * 33) / 100
+            //     : (WINDOWWIDTH * 33) / 100,
             justifyContent: JustifyContentProps.CONTENTCENTER,
             alignItems: 'center',
           },

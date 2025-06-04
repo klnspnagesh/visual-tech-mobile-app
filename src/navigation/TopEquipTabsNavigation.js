@@ -165,6 +165,7 @@ const TopEquipTabsNavigation = ({route, navigation}) => {
     <SafeAreaView style={styles.MainView}>
       <EquipDynamicHeader
         title={_title}
+        // route={route.params}
         route={route.params.params !== undefined ? route.params : route}
         navigation={navigation}
         reload={''}
@@ -178,7 +179,10 @@ const TopEquipTabsNavigation = ({route, navigation}) => {
             ? Strings.EQUIPMENT_WORKFLOWS
             : Strings.EQUIPMENT_INFO
         }
+        lazy={true}
+        unmountOnBlur={true}
         screenOptions={{
+          useNativeDriver: true,
           tabBarLabelStyle: {
             textTransform: 'none',
             fontFamily: FontsFamily.SOFIAPROBOLD,
@@ -186,7 +190,6 @@ const TopEquipTabsNavigation = ({route, navigation}) => {
             fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
             height: 40,
             marginHorizontal: 0,
-            marginTop: 10,
           },
           tabBarScrollEnabled: false,
           tabBarItemStyle: {
@@ -235,7 +238,7 @@ const TopEquipTabsNavigation = ({route, navigation}) => {
 
         <Tab.Screen
           name={'Library'}
-          component={() => EquipmentLibraryComponent(route, navigation)}
+          component={EquipmentLibraryComponent}
           options={{
             headerShown: false,
             tabBarIcon: ({focused}) =>

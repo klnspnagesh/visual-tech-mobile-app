@@ -58,6 +58,9 @@ import {storeLocalDeviceAttachments} from '../../services/LocalDeviceStorage';
 import {Video} from 'react-native-compressor';
 import RNFS from 'react-native-fs';
 import {checkWorkOrderAttachmentExists} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
+import Back_Btn from '../../assets/Images/Backimg.png';
+import Edit_Icon from '../../assets/Images/EditIcon.png';
+import Add_Icon from '../../assets/Images/Addimg.png';
 
 const EquipDynamicHeader = ({
   route,
@@ -68,23 +71,14 @@ const EquipDynamicHeader = ({
 }) => {
   const {saveFlagForTabRender} = useTabData();
   const {fontSize, iconSize} = useFontSize();
-
+  const [cameraLoading, setcameraLoading] = React.useState(false);
   const [attachpickerRoute, setattachpickerRoute] = React.useState({
     params: {sono: route?.params?.sono, eqptId: route?.params?.equipmentId},
   });
-  const [isInSelection, setIsInSelection] = React.useState(false);
   const [prevStatus, setPrevStatus] = React.useState(
     route?.jobStatus ? route?.jobStatus : route?.params?.status,
   );
   const [action, setAction] = React.useState(false ? action : true);
-  const [detailsHeaderModalVisable, setDetailsHeaderModalVisable] =
-    React.useState(false);
-  const [workFlowsHeaderModalVisable, setWorkFlowsHeaderModalVisable] =
-    React.useState(false);
-  const [libraryHeaderModalVisable, setLibraryHeaderModalVisable] =
-    React.useState(false);
-  const [filterHeaderModalVisable, setFilterHeaderModalVisable] =
-    React.useState(false);
   const [custNameFromdb, setcustNameFromdb] = React.useState('');
   const [selectedDocPickerModalVisible, setSelectedDocPickerModalVisible] =
     React.useState(false);
@@ -136,8 +130,8 @@ const EquipDynamicHeader = ({
   };
 
   const handleCreateButton = () => {
-    const params = route?.route ? route?.route?.params : route?.params;
-    console.log(params, 'paramsparamsparams');
+    const params = route?.route?.params || route?.params;
+
     SubNavigation({
       to: CREATEEQUIPMENT,
       navigation: navigation,
@@ -153,6 +147,7 @@ const EquipDynamicHeader = ({
         workorder_step_id: 0,
         equipObj: route?.params?.equipObj,
         pageName: params?.pageName,
+        from_screen: params?.from_screen,
         // refreshnewEquipment: refreshnewEquipment,
 
         type: 'Edit',
@@ -236,15 +231,21 @@ const EquipDynamicHeader = ({
 
   const handleBackButton = () => {
     const params = route?.route?.params || route?.params;
-    const pageName = params?.pageName;
+    let pageName = params?.pageName;
 
+    if (route?.from_screen === 'workorder details') {
+      pageName = 'workorder';
+    }
+    if (route?.params?.from_screen === 'File Room') {
+      pageName = '';
+    }
     if (!pageName) {
       navigation.goBack();
       return;
     }
-
-    const nestedParams = route?.params?.route?.params || {};
-    const custItem = route?.params?.custItem;
+    const nestedParams = route?.params?.route || route?.params || route || {};
+    const custItem =
+      route?.params?.custItem || route?.params?.custNo || route?.custNo;
 
     switch (pageName) {
       case 'workorder':
@@ -255,11 +256,14 @@ const EquipDynamicHeader = ({
             params: {
               ...nestedParams,
               woObject: custItem,
+              custNo: route?.params?.custItem || route?.params?.custNo,
             },
             navigation,
           });
+          route?.params?.screen === 'Work Orders' && saveFlagForTabRender(true);
         } else {
           navigation.goBack();
+          route?.params?.screen === 'Work Orders' && saveFlagForTabRender(true);
         }
         break;
 
@@ -277,13 +281,14 @@ const EquipDynamicHeader = ({
       case 'Customer':
         navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
           screen: Strings.TITLECUSTEQUIPMENTS,
-          custItem: getCustItem(params, route),
+          custItem: params?.custNo || params?.custItem,
           wonum: params?.route?.wonum || nestedParams?.sono,
           status: params?.route?.status || nestedParams?.jobStatus,
           interfacenumber:
             params?.route?.interfacenumber || nestedParams?.interfacenumber,
           custName: params?.route?.custName || nestedParams?.customerName,
           pageName: 'Customer',
+          from_screen: route?.params?.from_screen,
         });
         break;
 
@@ -292,14 +297,15 @@ const EquipDynamicHeader = ({
           to: EQUIPMENT,
           params: {
             woId: route?.params?.sono,
-            custId: route?.params?.custNo,
+            custId: route?.params?.custNo || route?.params?.custItem,
             sono: route?.params?.sono,
             interfacenumber: route?.params?.interfacenumber,
-            jobStatus: route?.params?.status,
-            custNo: route?.params?.custNo,
+            jobStatus: route?.params?.status || route?.params?.jobStatus,
+            custNo: route?.params?.custNo || route?.params?.custItem,
             customerName: route?.params?.custName,
             equipmentId: '',
             pageName: 'equipment',
+            from_screen: route?.params?.from_screen,
           },
           navigation: navigation,
         });
@@ -361,9 +367,8 @@ const EquipDynamicHeader = ({
     try {
       setcameraModalVisible(false);
       setvideoModalVisible(false);
-      console.log(inpObj, 'asdsjfsdjflsdj');
       EventRegister.emit('EventListener for Equipment Library add', inpObj);
-
+      setcameraLoading(false);
       const res = await PostAttachMediaAsync(inpObj);
 
       if (res.success) {
@@ -390,8 +395,8 @@ const EquipDynamicHeader = ({
         };
 
         await PostAttachmentMedia(reqBody, DocumentPickerTabs.IMAGE);
-        setcameraModalVisible(false);
-        setSelectedDocPickerModalVisible(false);
+        // setcameraModalVisible(false);
+        // setSelectedDocPickerModalVisible(false);
       } catch (error) {}
     }
   };
@@ -471,7 +476,7 @@ const EquipDynamicHeader = ({
           <View style={styles.backButtonView}>
             <TouchableOpacity onPress={handleBackButton}>
               <Image
-                source={require('../../assets/Images/Backimg.png')}
+                source={Back_Btn}
                 style={styles.backButtonIcon(iconSize)}
               />
             </TouchableOpacity>
@@ -486,97 +491,44 @@ const EquipDynamicHeader = ({
               }}>
               <View>
                 <Text style={styles.titleColor(fontSize)} numberOfLines={1}>
-                  {route?.params?.equipmentName
-                    ? route?.params?.equipmentName
-                    : 'Equipment'}{' '}
+                  {route?.params?.equipmentName && route.params.equipmentName}
                 </Text>
               </View>
-
               <View style={{marginTop: 1}}>
-                <View>
-                  {route?.params?.equipObj?.unit_reference && (
-                    <Text
-                      numberOfLines={1}
-                      style={{
-                        fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-                        fontWeight: 'bold',
-                      }}>
-                      ({route?.params?.equipObj?.unit_reference})
-                    </Text>
-                  )}
-                </View>
+                {route?.params?.equipObj?.unit_reference !== null && (
+                  <Text
+                    numberOfLines={1}
+                    style={{
+                      fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+                      fontWeight: 'bold',
+                    }}>
+                    ({String(route?.params?.equipObj?.unit_reference)})
+                  </Text>
+                )}
               </View>
             </View>
           </View>
           <View style={styles.cameraIcon}>
             <View>
-              {route?.pageName === 'equipmentList' ||
-              route?.pageName === 'equipment' ? (
-                <View style={styles.Addbutton}>
-                  <Pressable
-                    style={({pressed}) => ({
-                      paddingHorizontal: 5,
-                      paddingVertical: 5,
-                      opacity: pressed ? 0.4 : 1,
-                    })}
-                    onPress={() => {
-                      SubNavigation({
-                        to: CREATEEQUIPMENT,
-                        navigation: navigation,
-                        params: {
-                          equipment_id: 0,
-                          sono: route?.sono,
-                          jobStatus: route?.jobStatus,
-                          custNo: route?.custNo,
-                          customerName: route?.customerName,
-                          interfacenumber:
-                            route?.route?.params?.interfacenumber ||
-                            route?.interfacenumber,
-                          customerDesc:
-                            route?.route?.params?.customerDesc ||
-                            route?.customerDesc,
-                          work_order_workflow_id:
-                            route?.route?.params?.work_order_workflow_id || 0,
-                          workorder_step_id: 0,
-                          type: 'Add',
-                          refreshnewEquipment: refreshnewEquipment,
-                          pageName: route?.pageName,
-                        },
-                      });
-                    }}>
-                    <Image
-                      source={require('../../assets/Images/Addimg.png')}
-                      style={{
-                        width: IconSizes.SEMISMALL,
-                        height: IconSizes.SEMISMALL,
-                        padding: 8,
-                        marginRight: 7,
-                        resizeMode: 'contain',
-                      }}
-                    />
-                  </Pressable>
-                </View>
-              ) : (
-                route?.params?.status !== 'Completed' &&
-                scrName && (
-                  <TouchableOpacity
-                    onPress={handleCreateButton}
-                    style={styles.rightIcon}>
-                    <Image
-                      source={require('../../assets/Images/EditIcon.png')}
-                      style={styles.editIconStyle(iconSize)}
-                    />
-                  </TouchableOpacity>
-                )
+              {route?.params?.status !== 'Completed' && scrName && (
+                <TouchableOpacity
+                  onPress={handleCreateButton}
+                  style={styles.rightIcon}>
+                  <Image
+                    source={Edit_Icon}
+                    style={styles.editIconStyle(iconSize)}
+                  />
+                </TouchableOpacity>
               )}
             </View>
-            <View style={{marginBottom: 5}}>
+            <View style={{paddingHorizontal: 5}}>
               {libraryProp && (
                 <TouchableOpacity
                   onPress={handleAttachModal}
-                  style={{paddingHorizontal: 5, paddingVertical: 5}}>
+                  // style={{paddingHorizontal: 5}}
+                >
                   <Image
-                    source={require('../../assets/Images/Addimg.png')}
+                    source={Add_Icon}
                     style={{
                       width: 18,
                       height: 18,
@@ -601,13 +553,6 @@ const EquipDynamicHeader = ({
 
         <View style={[styles.bottomLine]} />
       </View>
-      <WorkFlowHeaderModal
-        handleWorkFlowHeaderModal={() => setWorkFlowsHeaderModalVisable(false)}
-        handleWorkflowHeaderCloseModal={workFlowsHeaderModalVisable}
-        navigation={navigation}
-        route={route}
-      />
-
       {videoModalVisible && (
         <VideoModal
           handleVideoModal={() => {
@@ -622,33 +567,6 @@ const EquipDynamicHeader = ({
           cameraFlip={videoSwitch}
         />
       )}
-      <DetailHeaderModal
-        handleWorkFlowHeaderModal={() => setDetailsHeaderModalVisable(false)}
-        handleWorkflowHeaderCloseModal={detailsHeaderModalVisable}
-        navigation={navigation}
-        route={route}
-        isFocused={isFocused}
-        reference_type={notesTagsTypes.equipment}
-      />
-      <WorkFlowFilterModal
-        modalVisible={filterHeaderModalVisable}
-        handleModal={() => setFilterHeaderModalVisable(false)}
-        navigation={navigation}
-      />
-      <LibraryFilterModal
-        ModalVisible={() => setLibraryHeaderModalVisable(false)}
-        handleModal={libraryHeaderModalVisable}
-        navigation={navigation}
-      />
-      <SoStatusModal
-        props={() => setIsInSelection(false)}
-        props3={isInSelection}
-        status={route?.jobStatus}
-        navigation={navigation}
-        sono={route?.sono}
-        handleNewStatusPush={handleNewStatusPush}
-      />
-
       <AttachPickerModal
         handleAttachPickerModal={() => setSelectedDocPickerModalVisible(false)}
         handleAttachPickerCloseModal={selectedDocPickerModalVisible}
@@ -673,6 +591,8 @@ const EquipDynamicHeader = ({
           switchCameraFun={switchCameraFun}
           cameraFlip={cameraSwitch}
           setcameraSwitch={setcameraSwitch}
+          loading={cameraLoading}
+          setloading={setcameraLoading}
         />
       )}
     </View>
@@ -694,6 +614,7 @@ const styles = StyleSheet.create({
   eqinfoDetails: {
     flexDirection: 'row',
     marginLeft: 5,
+    marginTop: 5,
     justifyContent: 'space-between',
   },
   titleView: {
@@ -702,12 +623,9 @@ const styles = StyleSheet.create({
   },
   cameraIcon: {
     flexDirection: FlexProps.DIRECTIONROW,
-    // width: '8%',
+    width: '5%',
     justifyContent: 'center',
     alignItems: 'center',
-    // backgroundColor: 'violet',
-    // alignSelf: 'flex-end',
-    // justifyContent: 'flex-end',
   },
   eqinfoDetailsText: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
@@ -729,19 +647,18 @@ const styles = StyleSheet.create({
   }),
   backButtonIcon: iconSize => ({
     marginTop: 2,
-    width: increaseIconSize(IconSizes.MEDIUM, iconSize),
-    height: increaseIconSize(IconSizes.MEDIUM, iconSize),
+    width: increaseIconSize(IconSizes.LARGE, iconSize),
+    height: increaseIconSize(IconSizes.LARGE, iconSize),
   }),
   headerDetails: {
     marginTop: 40,
   },
   threeViews: _orientation => ({
     width: '100%',
-
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     paddingHorizontal: 5,
-    marginTop: 1,
+    marginTop: 5,
   }),
   filterMain: {
     marginTop: 2,

@@ -29,26 +29,34 @@ const NoteTables = ({context}) => {
   const toggleAccordion = id => {
     setExpandedId(prevId => (prevId === id ? null : id));
   };
+
+  if (!context || context.length === 0) {
+    return (
+      <View style={styles.noDataView}>
+        <Text style={styles.noDataText(fontSize)}>No Data Found</Text>
+      </View>
+    );
+  }
   return (
     <View style={styles.container}>
       {context?.map(item => (
         <Collapse
-          key={item.note_id}
-          isExpanded={expandedId === item.id}
-          onToggle={() => toggleAccordion(item.id)}>
+          key={item?.note_id}
+          isExpanded={expandedId === item?.note_id}
+          onToggle={() => toggleAccordion(item?.note_id)}>
           <CollapseHeader>
             <TouchableOpacity
-              onPress={() => toggleAccordion(item.id)}
+              onPress={() => toggleAccordion(item?.note_id)}
               style={styles.collapseHeaderView}>
               <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
                 <View style={WoDetailsStyles.contactView}>
                   <View style={styles.collpaseHedView}>
                     <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
-                      {item.title ? item.title : 'Title Name'}
+                      Note # {item?.note_id}
                     </Text>
                     <Icon
                       name={
-                        expandedId !== item.id
+                        expandedId !== item?.note_id
                           ? Strings.CHEVRONDOWNOUTLINE
                           : Strings.CHEVRONUPOUTLINE
                       }
@@ -63,40 +71,21 @@ const NoteTables = ({context}) => {
           </CollapseHeader>
           <CollapseBody>
             <View style={styles.detailsContainer}>
-              <View style={styles.decBody}>
-                <Text style={styles.subHeddingText(fontSize)}>
-                  {TransactionTable_Values.Id}
-                </Text>
-                <Text style={styles.decText(fontSize)}>{item.note_id}</Text>
-              </View>
-              <View style={styles.decBody}>
-                <Text style={styles.subHeddingText(fontSize)}>
-                  {TransactionTable_Values.Date}
-                </Text>
-                <Text style={styles.decText(fontSize)}>
-                  {moment(item.date_created).format(YEARMONTHDATE.DisplayDate)}
-                </Text>
-              </View>
-              <View style={styles.decBody}>
-                <Text style={styles.subHeddingText(fontSize)}>
-                  {TransactionTable_Values.uuid}
-                </Text>
-                <Text style={styles.decText(fontSize)}>{item.uuid_id}</Text>
-              </View>
-              <View style={styles.decBody}>
-                <Text style={styles.subHeddingText(fontSize)}>
-                  {TransactionTable_Values.Content}
-                </Text>
-                <Text style={styles.decText(fontSize)} numberOfLines={1}>
-                  {item.notes}
-                </Text>
-              </View>
-              <View style={styles.decBody}>
-                <Text style={styles.subHeddingText(fontSize)}>
-                  {TransactionTable_Values.Work_Order_Id}
-                </Text>
-                <Text style={styles.decText(fontSize)}>{item.work_order_id}</Text>
-              </View>
+              {Object.entries(item).map(([key, value]) => (
+                <View style={styles.decBody} key={key}>
+                  <Text style={styles.subHeddingText(fontSize)}>
+                    {key
+                      .replace(/_/g, ' ')
+                      .replace(/\b\w/g, l => l.toUpperCase())}{' '}
+                    :{' '}
+                  </Text>
+                  <Text style={styles.decText(fontSize)} numberOfLines={1}>
+                    {typeof value === 'string' && value.includes('T')
+                      ? moment(value).format(YEARMONTHDATE.DisplayDate)
+                      : String(value)}
+                  </Text>
+                </View>
+              ))}
             </View>
           </CollapseBody>
         </Collapse>
@@ -130,6 +119,12 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     width: '90%',
   },
+  noDataText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
+    color: Colors.gray1,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    textAlign: 'center',
+  }),
   decText: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
     color: Colors.gray1,

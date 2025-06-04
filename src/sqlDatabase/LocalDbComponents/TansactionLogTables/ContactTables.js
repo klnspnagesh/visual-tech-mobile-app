@@ -44,7 +44,7 @@ const ContactTables = ({context}) => {
                 <View style={WoDetailsStyles.contactView}>
                   <View style={styles.collpaseHedView}>
                     <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
-                      {item.name}
+                      {item?.name} # {item?.contact_id}
                     </Text>
                     <Icon
                       name={
@@ -61,42 +61,50 @@ const ContactTables = ({context}) => {
               </View>
             </TouchableOpacity>
           </CollapseHeader>
+
           <CollapseBody>
             <View style={styles.detailsContainer}>
-              <View style={styles.decBody}>
-                <Text style={styles.subHeddingText(fontSize)}>
-                  {TransactionTable_Values.Id}
-                </Text>
-                <Text style={styles.decText(fontSize)}>{item.contact_id}</Text>
-              </View>
-              <View style={styles.decBody}>
-                <Text style={styles.subHeddingText(fontSize)}>
-                  {TransactionTable_Values.Date}
-                </Text>
-                <Text style={styles.decText(fontSize)}>
-                  {moment(item.created_date).format(YEARMONTHDATE.DisplayDate)}
-                </Text>
-              </View>
-              <View style={styles.decBody}>
-                <Text style={styles.subHeddingText(fontSize)}>
-                  {TransactionTable_Values.Sponsor_Id}
-                </Text>
-                <Text style={styles.decText(fontSize)}>{item.sponsor_id}</Text>
-              </View>
-              <View style={styles.decBody}>
-                <Text style={styles.subHeddingText(fontSize)}>
-                  {TransactionTable_Values.Address}
-                </Text>
-                <Text style={styles.decText(fontSize)}>{item.address}</Text>
-              </View>
-              <View style={styles.decBody}>
-                <Text style={styles.subHeddingText(fontSize)}>
-                  {TransactionTable_Values.City}
-                </Text>
-                <Text style={styles.decText(fontSize)} numberOfLines={1}>
-                  {item.city}
+              {Object.keys(item)
+                .filter(
+                  key =>
+                    !key.startsWith('extra_field_') &&
+                    key !== 'picture' &&
+                    key !== 'image',
+                )
+                .map(key => (
+                  <View key={key} style={styles.decBody}>
+                    <Text style={styles.subHeddingText(fontSize)}>
+                      {key} :{' '}
+                    </Text>
+                    <Text style={styles.decText(fontSize)}>
+                      {item[key] === null ? 'null' : item[key].toString()}
+                    </Text>
+                  </View>
+                ))}
+
+              {/* Separator or heading for extra fields */}
+              <View style={{marginTop: 20}}>
+                <Text
+                  style={[
+                    styles.subHeddingText(fontSize),
+                    {fontWeight: 'bold'},
+                  ]}>
+                  Extra Fields
                 </Text>
               </View>
+
+              {Object.keys(item)
+                .filter(key => key.startsWith('extra_field_'))
+                .map(key => (
+                  <View key={key} style={styles.decBody}>
+                    <Text style={styles.subHeddingText(fontSize)}>
+                      {key} :{' '}
+                    </Text>
+                    <Text style={styles.decText(fontSize)}>
+                      {item[key] === null ? 'null' : item[key].toString()}
+                    </Text>
+                  </View>
+                ))}
             </View>
           </CollapseBody>
         </Collapse>

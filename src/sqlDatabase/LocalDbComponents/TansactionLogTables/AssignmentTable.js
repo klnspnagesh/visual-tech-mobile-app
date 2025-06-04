@@ -24,32 +24,40 @@ import {TransactionTable_Values} from '../../../utils/constants';
 import {useFontSize} from '../../../components/FontSizeContext';
 
 const AssignmentTable = ({context}) => {
- 
   const {fontSize, iconSize} = useFontSize();
   const [expandedId, setExpandedId] = React.useState(null);
   const toggleAccordion = id => {
     setExpandedId(prevId => (prevId === id ? null : id));
   };
+
+  if (!context || context.length === 0) {
+    return (
+      <View style={styles.noDataView}>
+        <Text style={styles.noDataText(fontSize)}>No Data Found</Text>
+      </View>
+    );
+  }
+
   return (
     <View style={styles.container}>
       {context?.map(item => (
         <Collapse
-          key={item.interface_number}
-          isExpanded={expandedId === item.interface_number}
-          onToggle={() => toggleAccordion(item.interface_number)}>
+          key={item?.assignment_id}
+          isExpanded={expandedId === item?.assignment_id}
+          onToggle={() => toggleAccordion(item?.assignment_id)}>
           <CollapseHeader>
             <TouchableOpacity
-              onPress={() => toggleAccordion(item.interface_number)}
+              onPress={() => toggleAccordion(item?.assignment_id)}
               style={styles.collapseHeaderView}>
               <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
                 <View style={WoDetailsStyles.contactView}>
                   <View style={styles.collpaseHedView}>
                     <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
-                      {item.interface_number}
+                      Assignment : {item?.assignment_id}
                     </Text>
                     <Icon
                       name={
-                        expandedId !== item.interface_number
+                        expandedId !== item?.assignment_id
                           ? Strings.CHEVRONDOWNOUTLINE
                           : Strings.CHEVRONUPOUTLINE
                       }
@@ -64,50 +72,22 @@ const AssignmentTable = ({context}) => {
           </CollapseHeader>
           <CollapseBody>
             <View style={styles.detailsContainer}>
-              <View style={styles.decBody}>
-                <Text style={styles.subHeddingText(fontSize)}>
-                  work_order : {item.work_order_id}
-                </Text>
-              </View>
-              <View style={styles.decBody}>
-                <Text style={styles.subHeddingText(fontSize)}>
-                  Technician_Code : {item.technician_code}
-                </Text>
-              </View>
+              {Object.entries(item).map(([key, value]) => {
+                if (key === 'scheduled' && value) {
+                  value = moment(value).format('YYYY-MM-DD'); // Use your preferred format
+                }
 
-              <View style={styles.decBody}>
-                <Text style={styles.subHeddingText(fontSize)}>
-                  {TransactionTable_Values.Date}
-                </Text>
-                <Text style={styles.decText(fontSize)}>
-                  {moment(item.scheduled).format(YEARMONTHDATE.DisplayDate)}
-                </Text>
-              </View>
-
-              <View style={styles.decBody}>
-                <Text style={styles.subHeddingText(fontSize)}>
-                  assignment_Id : {item.assignment_id}
-                </Text>
-              </View>
-
-              <View style={styles.decBody}>
-                <Text style={styles.subHeddingText(fontSize)}>
-                  status : {item.status}
-                </Text>
-              </View>
-
-              <View style={styles.decBody}>
-                <Text style={styles.subHeddingText(fontSize)}>
-                  uuid : {item.uuid_id}
-                </Text>
-              </View>
-
-              <View style={styles.decBody}>
-                <Text style={styles.subHeddingText(fontSize)}>
-                  {TransactionTable_Values.Sponsor_Id}
-                </Text>
-                <Text style={styles.decText(fontSize)}>{item.sponsor_id}</Text>
-              </View>
+                return (
+                  <View style={styles.decBody} key={key}>
+                    <Text style={styles.subHeddingText(fontSize)}>
+                      {key.replace(/_/g, ' ').toLowerCase()} :{' '}
+                    </Text>
+                    <Text style={styles.decText(fontSize)}>
+                      {value === null || value === '' ? '-' : String(value)}
+                    </Text>
+                  </View>
+                );
+              })}
             </View>
           </CollapseBody>
         </Collapse>
@@ -152,4 +132,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 5,
     paddingVertical: 5,
   },
+  noDataText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
+    color: Colors.gray1,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    textAlign: 'center',
+  }),
 });

@@ -41,6 +41,7 @@ const CreateEquipment = ({route, navigation}) => {
   const [clientID, setClientID] = useState('');
   const [cameraVisible, setCameraVisible] = React.useState(false);
   const [internetConnection, setinternetConnection] = React.useState(true);
+  const [bgColorHandle, setBgColorHandle] = useState(null);
   const uuid = Uuid();
   const isConnected = useIsConnected();
   const {setworkflows, setWorkOrderList} = useTabData();
@@ -161,7 +162,6 @@ const CreateEquipment = ({route, navigation}) => {
   const createEquipFun = React.useCallback(
     async (inpObj, user, sono, work_order_workflow_id) => {
       const isValidationPassed = validateNotNull(inpObj, equipRequiredFields);
-
       if (!isValidationPassed) {
         setSpinnerSave(false);
         return;
@@ -173,92 +173,110 @@ const CreateEquipment = ({route, navigation}) => {
         work_order_workflow_id,
         inpObj,
       );
-
       if (resOfAddEquip.success) {
-        const item = resOfAddEquip?.data;
-        //add code
-        await createWorkflowEquipFun(
-          setworkflows,
-          setWorkOrderList,
-          work_order_workflow_id,
-          item,
-          sono,
-          internetConnection,
-        );
+        try {
+          const item = resOfAddEquip?.data;
+          //add code
+          await createWorkflowEquipFun(
+            setworkflows,
+            setWorkOrderList,
+            work_order_workflow_id,
+            item,
+            sono,
+            internetConnection,
+          );
+          const EquipmentImage = await getUserFromStorageAsync(
+            Strings.EQUIPMENTIMAGE,
+          );
+          if (EquipmentImage !== undefined) {
+            const uuidNo = await generateUuidGlobal();
+            const localfileattachmentsoriginal =
+              await storeLocalDeviceAttachments(
+                'original_' +
+                  Math.trunc(item.equipment_id) +
+                  item.equipment_type +
+                  new Date() +
+                  '.jpg',
+                EquipmentImage,
+              );
 
-        const EquipmentImage = await getUserFromStorageAsync(
-          Strings.EQUIPMENTIMAGE,
-        );
-        if (EquipmentImage !== undefined) {
-          const localfileattachmentsoriginal =
-            await storeLocalDeviceAttachments(
-              'original_' + item.equipment_id + item.equipment_type + '.jpg',
-              EquipmentImage,
-            );
+            const localfileattachmentscompressed =
+              await storeLocalDeviceAttachments(
+                Math.trunc(item.equipment_id) +
+                  item.equipment_type +
+                  new Date() +
+                  '.jpg',
+                EquipmentImage,
+              );
 
-          const localfileattachmentscompressed =
-            await storeLocalDeviceAttachments(
-              item.equipment_id + item.equipment_type + '.jpg',
-              EquipmentImage,
-            );
+            const EqImageInpObj = {
+              file_type: 'image/jpg',
+              filename:
+                Math.trunc(item.equipment_id) +
+                item.equipment_type +
+                new Date() +
+                '.jpg',
+              content: EquipmentImage,
+              work_order_id: sono,
+              reference_id: Math.trunc(item?.equipment_id),
+              reference_type: notesTagsTypes.equipment,
+              uuid_uuid: uuidNo,
+              id: uuidNo,
+              thumbnail: `data:'image/jpg';base64,${EquipmentImage}`,
+              'thumbnail-name':
+                Math.trunc(item.equipment_id) +
+                item.equipment_type +
+                new Date() +
+                '.jpg',
+              // thumbnail_original: `data:'image/jpg';base64,${EquipmentImage}`,
+              attachment_name:
+                Math.trunc(item.equipment_id) +
+                item.equipment_type +
+                new Date() +
+                '.jpg',
+              file_path: localfileattachmentscompressed,
+              original_file_path: localfileattachmentsoriginal,
+              isConnected: internetConnection,
+            };
+            await PostAttachMediaAsync(EqImageInpObj);
+          }
 
-          const uuidNo = await generateUuidGlobal();
-
-          const EqImageInpObj = {
-            file_type: 'image/jpg',
-            filename: item.equipment_id + item.equipment_type + '.jpg',
-            content: EquipmentImage,
-            work_order_id: sono,
-            reference_id: item?.equipment_id,
-            reference_type: notesTagsTypes.equipment,
-            uuid_uuid: uuidNo,
-            id: uuidNo,
-            thumbnail: `data:'image/jpg';base64,${EquipmentImage}`,
-            'thumbnail-name': item.equipment_id + item.equipment_type + '.jpg',
-            // thumbnail_original: `data:'image/jpg';base64,${EquipmentImage}`,
-            attachment_name: item.equipment_id + item.equipment_type + '.jpg',
-            file_path: localfileattachmentscompressed,
-            original_file_path: localfileattachmentsoriginal,
-            isConnected: internetConnection,
-          };
-
-          await PostAttachMediaAsync(EqImageInpObj);
-        }
-
-        SubNavigation({
-          to: Strings.TOP_EQUIP_TABS_NAVIGATION,
-          screen: Strings.EQUIPMENT_INFO,
-          navigation: navigation,
-          params: {
-            equipmentName: item?.equipment_type,
-            equipmentId: item?.equipment_id,
-            custNo: route?.params?.custNo ? route?.params?.custNo : cusNo,
-            id: item?.id,
-            route: route,
-            equipObj: item,
-            editable: false,
-            sono: route?.params?.sono,
-            pageName: route?.params?.pageName
-              ? route?.params?.pageName
-              : 'workflows',
-            interfacenumber: route?.params?.interfacenumber
-              ? route?.params?.interfacenumber
-              : interFaceNo,
-            customerDesc: route?.params?.customerDesc
-              ? route?.params?.customerDesc
-              : '',
-            status: route?.params?.jobStatus
-              ? route?.params?.jobStatus
-              : 'TO DO',
-            custName: route?.params?.custName
-              ? route?.params?.custName
-              : route.params.customerName,
-          },
-        });
-        await AsyncStorage.removeItem(Strings.EQUIPMENTIMAGE);
-        setSpinnerSave(false);
+          SubNavigation({
+            to: Strings.TOP_EQUIP_TABS_NAVIGATION,
+            screen: Strings.EQUIPMENT_INFO,
+            navigation: navigation,
+            params: {
+              equipmentName: item?.equipment_type,
+              equipmentId: item?.equipment_id,
+              custNo: route?.params?.custNo ? route?.params?.custNo : cusNo,
+              id: item?.id,
+              route: route?.params?.route || route?.params || route || {},
+              equipObj: item,
+              editable: false,
+              sono: route?.params?.sono,
+              pageName: route?.params?.pageName
+                ? route?.params?.pageName
+                : 'workflows',
+              from_screen: route?.params?.from_screen,
+              interfacenumber: route?.params?.interfacenumber
+                ? route?.params?.interfacenumber
+                : interFaceNo,
+              customerDesc: route?.params?.customerDesc
+                ? route?.params?.customerDesc
+                : '',
+              status: route?.params?.jobStatus
+                ? route?.params?.jobStatus
+                : 'TO DO',
+              custName: route?.params?.custName
+                ? route?.params?.custName
+                : route.params.customerName,
+            },
+          });
+          await AsyncStorage.removeItem(Strings.EQUIPMENTIMAGE);
+          setSpinnerSave(false);
+        } catch (err) {}
       } else {
-        Alert.alert(resOfAddEquip.reason);
+        Alert.alert(resOfAddEquip?.reason);
         setSpinnerSave(false);
       }
     },
@@ -296,19 +314,19 @@ const CreateEquipment = ({route, navigation}) => {
     const equipType = getEquipType(route?.params?.equipObj?.equipment_type);
     equipmentTypeName = equipType?.equipment_type_name || '';
   }
+
+  const bgColorDropdownHandler = isTrue => {
+    setBgColorHandle(isTrue);
+  };
   return (
     <SafeAreaView style={{flex: 1}}>
-      <View style={EquipmentInfoStyles.topMainView}>
+      <View
+        style={[
+          EquipmentInfoStyles.topMainView,
+          {backgroundColor: bgColorHandle ? 'rgba(0,0,0,.2)' : '#fff'},
+        ]}>
         <CreateEQHeader
-          title={
-            route?.params?.type === 'Add'
-              ? ADD_EQUIPMENT
-              : getEquipType(route?.params?.equipObj?.equipment_type)
-                  ?.equipment_type_name
-              ? getEquipType(route?.params?.equipObj?.equipment_type)
-                  ?.equipment_type_name
-              : ''
-          }
+          title={equipmentTypeName}
           route={route?.params}
           reload={''}
           handleBackFun={hardwareBackPressHandler}
@@ -316,6 +334,7 @@ const CreateEquipment = ({route, navigation}) => {
           type={route?.params?.type}
           handleScanDataFun={handleScanDataFun}
           spinnerSave={spinnerSave}
+          isDropodownOpen={bgColorHandle}
         />
         <EquipementUI
           data={
@@ -332,8 +351,10 @@ const CreateEquipment = ({route, navigation}) => {
           handleScanDataFun={handleScanDataFun}
           openCamera={cameraVisible}
           handleclose={handleclose}
+          sono={route?.params?.sono}
           // closeCamera={setCameraVisible(!cameraVisible)}
           createEquipFun={createEquipFun}
+          handleBgColorForDropDown={bgColorDropdownHandler}
         />
         <EquipmentCannotBeSavedModal
           isVisible={isVisible}

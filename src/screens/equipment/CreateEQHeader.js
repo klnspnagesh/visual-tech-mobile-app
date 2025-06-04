@@ -1,6 +1,6 @@
 import React from 'react';
 
-import {View, Text, TouchableOpacity, StyleSheet} from 'react-native';
+import {View, Text, TouchableOpacity, StyleSheet, Alert} from 'react-native';
 import {
   FontsValues,
   FontsFamily,
@@ -32,6 +32,7 @@ const CreateEQHeader = ({
   handleSaveFun,
   spinnerSave,
   handleScanDataFun,
+  isDropodownOpen,
 }) => {
   const {fontSize, iconSize} = useFontSize();
   const [custNameFromdb, setcustNameFromdb] = React.useState('');
@@ -54,101 +55,79 @@ const CreateEQHeader = ({
   }, []);
 
   return (
-      <View style={styles.headerDetails(orientation)}>
-        <View style={styles.threeViews(orientation)}>
-          <View style={styles.leftSideView}>
-            <TouchableOpacity onPress={handleBackFun}>
-              <Icon
-                name={Strings.ARROWBACK}
-                size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
-                color={Colors.shadow}
+    <View
+      style={styles.headerDetails(orientation)}
+      pointerEvents={isDropodownOpen ? 'none' : 'auto'}>
+      <View style={styles.threeViews(orientation)}>
+        <View style={styles.leftSideView}>
+          <TouchableOpacity onPress={handleBackFun}>
+            <Icon
+              name={Strings.ARROWBACK}
+              size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
+              color={Colors.shadow}
+              style={styles.backbutton(iconSize)}
+            />
+          </TouchableOpacity>
+        </View>
+
+        <View style={styles.titleView}>
+          <Text style={styles.titleColor(fontSize)}>
+            <Text style={styles.titleColor(fontSize)}>
+              {title ? (
+                title
+              ) : route?.equipObj?.equipment_type ? (
+                <>
+                  {route.equipObj.equipment_type}
+                  {route?.equipObj?.unit_reference?.trim() ? (
+                    <Text style={{fontSize: 15, marginBottom: 2}}>
+                      {''} ({route.equipObj.unit_reference})
+                    </Text>
+                  ) : null}
+                </>
+              ) : null}
+            </Text>
+          </Text>
+        </View>
+        <View style={styles.rightSideView(orientation)}>
+          <View style={styles.rightSideIconButton}>
+            <TouchableOpacity
+              onPress={() => {
+                if (!isConnected) {
+                  Alert.alert('Network unavailable');
+                } else {
+                  handleScanDataFun();
+                }
+              }}
+              style={styles.rightSideViewStyle}>
+              <Image
+                source={require('../../assets/Images/Cameraimg.png')}
                 style={styles.backbutton(iconSize)}
               />
             </TouchableOpacity>
           </View>
-
-          <View style={styles.titleView}>
-            <Text style={styles.titleColor(fontSize)}>
-              <Text style={styles.titleColor(fontSize)}>
-                {title ? (
-                  title
-                ) : route?.equipObj?.equipment_type ? (
-                  <>
-                    {route.equipObj.equipment_type}
-                    {route?.equipObj?.unit_reference?.trim() ? (
-                      <Text style={{fontSize: 15, marginBottom: 2}}>
-                        {''} ({route.equipObj.unit_reference})
-                      </Text>
-                    ) : null}
-                  </>
-                ) : null}
-              </Text>
-            </Text>
-
-            {/* <View style={{marginTop: 3}}>
-              {isConnected ? (
-                <Text
-                  numberOfLines={1}
-                  style={{
-                    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-                    fontWeight: 'bold',
-                  }}>
-                  {' '}
-                  (
-                  {route?.equipObj?.unit_reference
-                    ? route?.equipObj?.unit_reference
-                    : route?.equipObj?.interfacenumber}
-                  )
-                </Text>
-              ) : (
-                <View>
-                  {route?.params?.interfacenumber && (
-                    <Text
-                      style={{
-                        fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-                        fontWeight: 'bold',
-                      }}>
-                      ({route?.params?.interfacenumber})
-                    </Text>
-                  )}
-                </View>
-              )}
-            </View> */}
-          </View>
-          <View style={styles.rightSideView(orientation)}>
-            <View style={styles.rightSideIconButton}>
-              <TouchableOpacity
-                onPress={handleScanDataFun}
-                style={styles.rightSideViewStyle}>
+          <View style={styles.rightSideButton}>
+            {!spinnerSave ? (
+              <TouchableOpacity onPress={handleSaveFun}>
                 <Image
-                  source={require('../../assets/Images/Cameraimg.png')}
-                  style={styles.backbutton(iconSize)}
+                  source={require('../../assets/Images/saveLarge.png')}
+                  style={styles.backbuttonsave(iconSize)}
                 />
               </TouchableOpacity>
-            </View>
-            <View style={styles.rightSideButton}>
-              {!spinnerSave ? (
-                <TouchableOpacity onPress={handleSaveFun}>
-                  <Image
-                    source={require('../../assets/Images/saveLarge.png')}
-                    style={styles.backbuttonsave(iconSize)}
-                  />
-                </TouchableOpacity>
-              ) : (
-                <View style={styles.saveLoader}>
-                  <WorkflowSaveLoader />
-                </View>
-              )}
-            </View>
+            ) : (
+              <View style={styles.saveLoader}>
+                <WorkflowSaveLoader />
+              </View>
+            )}
           </View>
         </View>
-        <View style={styles.eqinfoDetails}>
-          <Text style={styles.eqinfoDetailsText(fontSize)}>
-            {route?.customerName ? route?.customerName : custNameFromdb}
-          </Text>
-        </View>
-        <View style={styles.bottomLine(orientation)} />
       </View>
+      <View style={styles.eqinfoDetails}>
+        <Text style={styles.eqinfoDetailsText(fontSize)}>
+          {route?.customerName ? route?.customerName : custNameFromdb}
+        </Text>
+      </View>
+      <View style={styles.bottomLine(orientation)} />
+    </View>
   );
 };
 export default CreateEQHeader;
@@ -159,6 +138,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     justifyContent: 'center',
     alignItems: 'center',
+    marginRight: '20%',
   },
 
   rightSideIconButton: {
@@ -166,7 +146,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     justifyContent: 'center',
     alignItems: 'center',
-    marginRight: 25,
+    marginRight: '70%',
   },
   leftSideView: {
     width: '10%',
@@ -175,7 +155,7 @@ const styles = StyleSheet.create({
   rightSideViewStyle: {marginRight: 0},
   bottomLine: orientation => ({
     borderBottomWidth: 2,
-    width: orientation === Varaitions.LANDSCAPE ? WINDOWHEIGHT : WINDOWWIDTH,
+    width: orientation === Varaitions.LANDSCAPE ? '100%' : '100%',
     marginTop: 2,
     borderBottomColor: Colors.blue7,
   }),

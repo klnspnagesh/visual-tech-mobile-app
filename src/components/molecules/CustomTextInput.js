@@ -1,5 +1,5 @@
+import React, {useRef} from 'react';
 import {View, Text, TextInput, StyleSheet, Image} from 'react-native';
-import React from 'react';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Colors from '../../utils/Colors';
 import {
@@ -32,6 +32,7 @@ const CustomTextInput = ({
   placeholderTextColor,
   isUserIcon,
   isCompanyIcon,
+  inputRef, // Accepting ref as a prop
 }) => {
   const {iconSize} = useFontSize();
   return (
@@ -52,6 +53,7 @@ const CustomTextInput = ({
       <View style={styles.inputanderror(pwdIcon)}>
         {isError === true && <Text style={errorStyle}>{errorText}</Text>}
         <TextInput
+          ref={inputRef} // Passing the ref to TextInput
           placeholder={placeholder}
           placeholderTextColor={
             placeholderTextColor ? placeholderTextColor : Colors.black2
@@ -96,14 +98,12 @@ const styles = StyleSheet.create({
     marginLeft: placeholder === Strings.CONFIRMOLDPASSWORD && 20,
     color: Colors.black2,
   }),
-
   imagestyleUserIcon: iconSize => ({
     height: increaseIconSize(IconSizes.LARGE, iconSize),
     width: increaseIconSize(IconSizes.SMALL, iconSize),
     marginTop: 7,
     marginRight: 4,
   }),
-
   imagestyleCompanyIcon: iconSize => ({
     height: increaseIconSize(IconSizes.LARGE, iconSize),
     width: increaseIconSize(IconSizes.SMALL, iconSize),

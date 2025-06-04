@@ -59,10 +59,10 @@ export const gettagDetails = async (work_order_id, WoWfId) => {
         tx.executeSql(
           'SELECT * FROM tag WHERE work_order_id = ? AND reference_id = ? AND reference_type = ? AND sponsor_id = ?',
           [
-            work_order_id,
-            WoWfId,
+            Math.trunc(work_order_id),
+            Math.trunc(WoWfId),
             notesTagsTypes.work_order_work_flow,
-            loggedInSponsor,
+            Math.trunc(loggedInSponsor),
           ],
           (_, results) => {
             let tagsArray = [];
@@ -87,8 +87,8 @@ export const getEquiptagDetails = async (work_order_id, eqpId) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        'SELECT * FROM tag WHERE reference_type=11 AND work_order_id = ? AND reference_id = ? ',
-        [work_order_id, eqpId],
+        'SELECT * FROM tag WHERE reference_type=11 AND reference_id = ? ',
+        [eqpId],
         (_, results) => {
           let tagsArray = [];
           for (let i = 0; i < results.rows.length; i++) {
@@ -129,6 +129,7 @@ export const getCusttagDetails = async customer_id => {
 export default inserttaglistFn;
 
 export const createandUpdateTagFn = async (tagItem, uuid) => {
+  const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
   return new Promise((resolve, reject) => {
     try {
       // Begin a transaction
@@ -136,14 +137,14 @@ export const createandUpdateTagFn = async (tagItem, uuid) => {
         // First, check if the tag already exists
         tx.executeSql(
           'SELECT * FROM tag WHERE tag_id = ?',
-          [tagItem?.tag_id ? tagItem?.tag_id : uuid],
+          [tagItem?.tag_id || uuid],
           async (tx, results) => {
             if (results.rows.length > 0) {
               // Update the existing tag
               tx.executeSql(
                 'UPDATE tag SET sponsor_id = ?, work_order_id = ?, tag_data = ?, created_by = ?, modified_by = ?, created_date = ?, modified_date = ?, color = ?, reference_type = ?, reference_id = ?, edit_allowed = ?, uuid_id = ? WHERE tag_id = ?',
                 [
-                  tagItem.sponsor_id || 0,
+                  loggedInSponsor || 0,
                   tagItem.work_order_id || 0,
                   tagItem.tag_data ? tagItem.tag_data : tagItem.name,
                   tagItem.created_by || '',
@@ -179,7 +180,7 @@ export const createandUpdateTagFn = async (tagItem, uuid) => {
                 'INSERT INTO tag (tag_id, sponsor_id, work_order_id, tag_data, created_by, modified_by, created_date, modified_date, color, reference_type, reference_id, edit_allowed, uuid_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
                 [
                   tagItem.tag_id ? tagItem.tag_id : uuid,
-                  tagItem.sponsor_id || 0,
+                  loggedInSponsor || 0,
                   tagItem.work_order_id || 0,
                   tagItem.tag_data ? tagItem.tag_data : tagItem.name,
                   tagItem.created_by || '',

@@ -343,22 +343,19 @@ const AddNoteModal = ({
                     />
                   </TouchableOpacity>
                 </View>
-                {
-                  isvalid === true && (
-                    <View style={LoginStyles.errorTextView}>
-                      <CustomText
-                        txtStyle={LoginStyles.errorText(fontSize)}
-                        text={
-                          discription.trim().length === 0
-                            ? Strings.FIELDSNOTEMPTY
-                            : errTxt
-                        }
-                      />
-                    </View>
-                  )
-                }
+                {isvalid === true && (
+                  <View style={LoginStyles.errorTextView}>
+                    <CustomText
+                      txtStyle={LoginStyles.errorText(fontSize)}
+                      text={
+                        discription.trim().length === 0
+                          ? Strings.FIELDSNOTEMPTY
+                          : errTxt
+                      }
+                    />
+                  </View>
+                )}
                 <View style={WorkFlowModalStyles.customTxtInptView}>
-
                   <CustomTextInput
                     style={WorkFlowModalStyles.customtxtnptdescTxt}
                     multiline

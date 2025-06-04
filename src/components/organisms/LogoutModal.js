@@ -100,7 +100,6 @@ const LogoutModal = ({
         socket.off('updateEvent'); // Remove specific event listener
         socket.disconnect(); // Disconnect from the server
         socket = null; // Reset socket variable
-        console.log('Socket connection deleted');
       }
       resolve();
     });

@@ -4,9 +4,14 @@ import Header from '../../components/molecules/Header';
 import WorkorderList from '../workorder/workorder/WorkorderList';
 import Search from './search/Search';
 import {
+  getMediaOriginalImg,
+  getRefAllMedia,
+  getCustOriginalEquip,
   getUpdatedWorkOrdersData,
   initialworkorderListAsync,
+  originalWoDownLoadAttachments,
   workorderListAsync,
+  addDeviceDetailsfun,
 } from '../../services/AuthService';
 
 import {useFocusEffect, useIsFocused} from '@react-navigation/native';
@@ -30,10 +35,7 @@ import {
 import WorkOrderSkeleton from '../../components/organisms/WorkOrderSkeleton';
 import {useFontSize} from '../../components/FontSizeContext';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
-import {
-  fetchDetails,
-  fetchWoList,
-} from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import {fetchWoList} from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import {insertAttachment} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 
@@ -41,12 +43,13 @@ import db from '../../sqlDatabase/SqliteMainDb';
 import {uploadTransactions} from '../../services/TransactionUploader';
 
 import BackgroundFetch from 'react-native-background-fetch';
-import {configureBackgroundFetch} from '../../services/BackGroundService';
+import {configureBackgroundFetch} from '../../services/BackGroundService.ios';
 import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 import {EventRegister} from 'react-native-event-listeners';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {useWebSocket} from '../WebSocket/WebSocketContext';
 import DeviceInfo from 'react-native-device-info';
+import {Platform} from 'react-native';
 
 const Workorder = ({navigation, route}) => {
   const {resetState} = useTabData();
@@ -64,19 +67,64 @@ const Workorder = ({navigation, route}) => {
   const [isRefreshing, setisRefreshing] = React.useState(false);
   const isFirstLoad = useRef(true);
 
-  const backgroundFetchHeadlessTask = async event => {
-    if (event.taskId) {
-      await uploadTransactions();
-      BackgroundFetch.finish(event.taskId);
-    }
-  };
+  if (Platform.OS === 'ios') {
+    const backgroundFetchHeadlessTask = async event => {
+      if (event.taskId) {
+        await uploadTransactions();
+        BackgroundFetch.finish(event.taskId);
+      }
+    };
 
-  BackgroundFetch.registerHeadlessTask(backgroundFetchHeadlessTask);
-  configureBackgroundFetch();
+    BackgroundFetch.registerHeadlessTask(backgroundFetchHeadlessTask);
+    configureBackgroundFetch();
+    uploadTransactions();
+  }
 
   useEffect(() => {
     selectUUID();
+    generateRandomString();
+    generateUuid();
   }, [route]);
+
+  const generateUuid = async () => {
+    let id = await DeviceInfo.getUniqueId();
+    if (Platform.OS === 'ios') {
+      id = id.replace(/-/g, '');
+    }
+
+    const now = new Date();
+    const parts = [
+      now.getDate().toString().padStart(2, '0'),
+      (now.getMonth() + 1).toString().padStart(2, '0'),
+      now.getFullYear().toString().slice(-2),
+      now.getHours().toString().padStart(2, '0'),
+      now.getMinutes().toString().padStart(2, '0'),
+      now.getSeconds().toString().padStart(2, '0'),
+      now.getMilliseconds().toString().padStart(3, '0'),
+    ];
+
+    const timestamp = parts.join('');
+    let combined = (id + timestamp).replace(/-/g, '');
+
+    // Ensure exactly 32 characters
+    if (combined.length > 32) {
+      combined = combined.slice(0, 32);
+    } else if (combined.length < 32) {
+      const randomDigit = Math.floor(Math.random() * 10);
+      combined = combined.padEnd(32, `${randomDigit}`);
+    }
+    return combined;
+  };
+
+  const generateRandomString = () => {
+    const chars =
+      'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+    let result = '';
+    for (let i = 0; i < 32; i++) {
+      result += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    return result;
+  };
 
   const selectUUID = async () => {
     return new Promise((resolve, reject) => {
@@ -86,10 +134,30 @@ const Workorder = ({navigation, route}) => {
 
       db.transaction(tx => {
         tx.executeSql(
-          'SELECT * FROM work_order_workflow_step',
+          'SELECT * FROM Transactions',
+          // 'SELECT * FROM work_order',
+          // 'SELECT * FROM uuid',
+          // 'SELECT * FROM work_order_workflow',
+          // 'SELECT * FROM work_order_workflow_step WHERE work_order_workflow_id = ?',
+          // 'SELECT * FROM work_order_workflow_step WHERE work_order_workflow_step_id = ?',
+          // 'SELECT * FROM work_order_workflow_step',
+          // 'SELECT * FROM workflow_step',
+          // 'SELECT * FROM note',
+          // 'SELECT * FROM tag',
+          // 'SELECT * FROM equipment',
+          // 'SELECT * FROM recent_view',
+          // 'SELECT * FROM attachment',
+          // 'SELECT * FROM assignment',
+          // 'SELECT * FROM work_order_equipment',
+          // 'SELECT * FROM equipment_type',
           [],
-          handleSuccess,
-          handleError,
+          (_, {rows}) => {
+            const data = rows.raw();
+            resolve(data);
+          },
+          (_, error) => {
+            reject(error);
+          },
         );
       });
     });
@@ -131,29 +199,125 @@ const Workorder = ({navigation, route}) => {
   useFocusEffect(
     React.useCallback(() => {
       setSearch('');
-      console.log('workorderpagecheck');
       getWorkOrdersList();
       resetState();
-    }, [getWorkOrdersList]),
+      const {fetchFlag, workOrderData} = getFlagForSocketRender();
+      setSocketUpdate(fetchFlag, workOrderData);
+    }, [getWorkOrdersList, getFlagForSocketRender]),
   );
 
-  const startBackgroundTask = async workorders => {
+  const startBackgroundTask = async (workorders, resList) => {
     EventRegister.emit('LASTWORKORDER', true);
 
-    const res = await workorderListAsync();
-    await insertOrReplaceBulkObjects(res?.data);
-    const lastWorkorder = workorders[workorders.length - 1];
-    await saveUserInLocalStorageAsync(lastWorkorder, 'LastWorkorder');
+    try {
+      const res = await workorderListAsync();
 
-    const timestamp = Date.now();
-    const formattedLoginDate = moment(timestamp)
-      .local()
-      .format('YYYY-MM-DD HH:mm:ssZ');
+      if (!res?.data)
+        throw new Error('workorderListAsync returned no data?>>>>');
 
-    await saveUserInLocalStorageAsync(1, 'DownloadCount');
-    await saveLoginTimeStampAsync(
-      formattedLoginDate,
-      Strings.FORMATTEDLOGINDATE,
+      await insertOrReplaceBulkObjects(res?.data);
+
+      const assignmentData = res?.data?.find(
+        item => item?.tableName === 'assignment',
+      );
+
+      const woIds = [
+        ...new Set(
+          assignmentData?.objects
+            ?.map(obj => obj?.work_order_id)
+            .filter(Boolean),
+        ),
+      ];
+
+      const deviceName = await safeGetDeviceName();
+      const deviceId = await safeGetDeviceId();
+
+      const deviceInput = {
+        name: deviceName || 'Unknown Device',
+        device_id: deviceId,
+        device_detail_id: 0,
+        longitude: 0,
+        latitude: 0,
+        created_date: getFormattedDate(),
+        work_order_ids: woIds,
+      };
+
+      if (woIds?.length > 0) {
+        try {
+          const deviceRes = await addDeviceDetailsfun(deviceInput);
+        } catch (e) {
+          console.warn('Failed to save device details:>>>>', e.message);
+        }
+      }
+
+      const lastWorkorder = workorders?.[workorders.length - 1];
+      if (lastWorkorder) {
+        await saveUserInLocalStorageAsync(lastWorkorder, 'LastWorkorder');
+      }
+
+      const formattedLoginDate = moment()
+        .local()
+        .format('YYYY-MM-DD HH:mm:ssZ');
+      await saveUserInLocalStorageAsync(1, 'DownloadCount');
+      await saveLoginTimeStampAsync(
+        formattedLoginDate,
+        Strings.FORMATTEDLOGINDATE,
+      );
+
+      if (Array.isArray(resList?.data) && resList.data.length > 0) {
+        const uniqueCustomers = deduplicateByCustomerId(resList.data);
+        for (const customer of uniqueCustomers) {
+          try {
+            const custData = await getCustOriginalEquip([customer]);
+            await insertOrReplaceBulkObjects(custData);
+            await fetchMediaapi([customer]);
+          } catch (e) {
+            console.warn(
+              'Customer data fetch failed for:',
+              customer?.Customer?.id,
+              e.message,
+            );
+          }
+        }
+      }
+    } catch (error) {
+      console.error('Background task error >>>>>>>>>>', error);
+    }
+  };
+
+  // Helpers
+  const safeGetDeviceName = async () => {
+    try {
+      return await DeviceInfo.getDeviceName();
+    } catch (e) {
+      console.warn('Device name fetch failed:', e.message);
+      return null;
+    }
+  };
+
+  const safeGetDeviceId = async () => {
+    try {
+      return await DeviceInfo.getDeviceId();
+    } catch (e) {
+      console.warn('Device ID fetch failed:', e.message);
+      return 'unknown';
+    }
+  };
+
+  const getFormattedDate = () => {
+    const now = new Date();
+    const pad = n => n.toString().padStart(2, '0');
+    const year = now.getFullYear();
+    const month = pad(now.getMonth() + 1); // Months are 0-based
+    const day = pad(now.getDate());
+
+    return `${year}-${month}-${day}`;
+  };
+
+  const deduplicateByCustomerId = data => {
+    return data.filter(
+      (item, index, self) =>
+        self.findIndex(obj => obj.Customer?.id === item.Customer?.id) === index,
     );
   };
 
@@ -164,7 +328,6 @@ const Workorder = ({navigation, route}) => {
       const network = await InternetConnectionCheck();
       if (network && (downloadcount < 1 || downloadcount === undefined)) {
         const res = await initialworkorderListAsync();
-        // await saveUserInLocalStorageAsync(1, 'DownloadCount');
         const workorder = [];
         res?.data.map(async workOrder => {
           workOrder.attachments_count > 0 && workorder.push(workOrder?.id);
@@ -172,12 +335,11 @@ const Workorder = ({navigation, route}) => {
         setWorkOrderList(res?.data);
         setWoListforFilter(res?.data);
         setLoading(false);
-        startBackgroundTask(workorder);
+        startBackgroundTask(workorder, res);
       } else {
         const techId = await getUserFromStorageAsync(Strings.TECH_ID);
         const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
         const Wores = await fetchWoList(techId, loggedInSponsor);
-
         setWorkOrderList(Wores.WorkOrderList);
         setWoListforFilter(Wores.WorkOrderList);
         if (Wores?.WorkOrderList?.length > 0) {
@@ -192,10 +354,35 @@ const Workorder = ({navigation, route}) => {
     }
   });
 
-  React.useEffect(() => {
-    const {fetchFlag, workOrderData} = getFlagForSocketRender();
-    setSocketUpdate(fetchFlag, workOrderData);
-  }, [getFlagForSocketRender]);
+  const fetchMediaapi = async res => {
+    const Id = res[0].Customer.id;
+    try {
+      const Woattachments = await getRefAllMedia(Id);
+      if (!Woattachments?.attachments) {
+        return;
+      }
+
+      const updatedAttachments = await Promise.all(
+        Woattachments.attachments.map(async attachment => {
+          const originalImagesOfWo = await getMediaOriginalImg(
+            attachment?.attachment_id,
+          );
+
+          if (!originalImagesOfWo?.data) {
+            return attachment;
+          }
+
+          return {
+            ...attachment,
+            content: originalImagesOfWo.data.content || attachment.content,
+            filename: originalImagesOfWo.data.filename || attachment.file_name,
+          };
+        }),
+      );
+
+      await originalWoDownLoadAttachments(updatedAttachments);
+    } catch (bgError) {}
+  };
 
   const setSocketUpdate = React.useCallback(
     async (fetchFlag, workOrderData) => {
@@ -224,7 +411,6 @@ const Workorder = ({navigation, route}) => {
             // console.log(Woresponce, 'Woresponce>>>>');
             // setWorkOrderList(previous => [...previous, newNotes]);
           } catch (error) {
-            console.error('Error fetching data:', error);
           } finally {
             resetFlagForSocketRender(); // Reset the flag after data fetch
           }

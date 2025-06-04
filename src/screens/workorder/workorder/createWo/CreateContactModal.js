@@ -60,8 +60,8 @@ import {
 } from '../../../../utils/constants';
 import {getUserFromStorageAsync} from '../../../../services/LocalStorage';
 import {HandleModeChange} from '../../../../utils/OrientationChange';
-import {convertToBase64} from '../workOrderUtils/WorkOrderUtils';
 import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
+import {convertToBase64, getImageUri} from '../workOrderUtils/WorkOrderUtils';
 
 const CancelIcon = require('../../../../assets/Images/AddMain.png');
 const SaveIcon = require('../../../../assets/Images/saveLarge.png');
@@ -101,7 +101,7 @@ const CreateContactModal = ({
   const [cameraModalVisible, setcameraModalVisible] = React.useState(false);
   const [cameraSwitch, setcameraSwitch] = React.useState(false);
   const [thumbnail, setThumbnail] = React.useState(false);
-
+  const [cameraLoading, setcameraLoading] = React.useState(false);
   const {handleMediaModal, mediaStatus} = WorkOrderUseContext();
 
   const closeModalAndNavigateBack = () => {
@@ -343,7 +343,7 @@ const CreateContactModal = ({
 
         if (responseData?.success) {
           custdata.contact_id = responseData?.data?.contact_id; // Update with server-provided ID
-          custdata.name = responseData?.data?.name
+          custdata.name = responseData?.data?.name;
         } else {
           throw new Error('Failed to save contact on the server.');
         }
@@ -419,11 +419,12 @@ const CreateContactModal = ({
     getSpecificUserDetails();
   }, []);
 
-  const getSpecificUserDetails = () => {
+  const getSpecificUserDetails = async () => {
+    const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM sponsor where sponsor_id =?',
-        [1],
+        [Number(sponsor_id)],
         (_, results) => {
           if (results.rows.length > 0) {
             let techDetails = [];
@@ -508,6 +509,7 @@ const CreateContactModal = ({
 
     setThumbnail(attachmentData.thumbnail);
     setcameraModalVisible(false);
+    setcameraLoading(false);
   };
 
   const takePicture = async photo => {
@@ -588,17 +590,12 @@ const CreateContactModal = ({
                     style={{position: 'relative'}}>
                     {/* Display User Image or Default Placeholder */}
                     {thumbnail ? (
-                      thumbnail.includes('base64') ? (
-                        <Image
-                          source={{uri: thumbnail}}
-                          style={styles.ThumbView}
-                        />
-                      ) : (
-                        <Image
-                          source={{uri: convertToBase64(thumbnail)}}
-                          style={styles.ThumbView}
-                        />
-                      )
+                      <Image
+                        source={{
+                          uri: getImageUri(thumbnail),
+                        }}
+                        style={styles.ThumbView}
+                      />
                     ) : (
                       <Image
                         source={require('../../../../assets/Images/user_circle_outline_main.png')}
@@ -738,6 +735,8 @@ const CreateContactModal = ({
                           onChangeText={handlePhNum}
                           value={formattedNumber}
                           keyboardType="numeric"
+                          returnKeyType="done"
+                          blurOnSubmit={true}
                         />
                       </View>
                     </View>
@@ -850,19 +849,19 @@ const CreateContactModal = ({
           handleimg={handleimgChange}
           handleNextPageNavigation={handleTakeaPhoto}
         />
-        
-        {cameraModalVisible && (
-          <CameraModal
-            handleCameraModal={() => {
-              setcameraModalVisible(false);
-              setSelectedDocPickerModalVisible(false);
-            }} // Handle camera modal close
-            handleCameraCloseModal={cameraModalVisible} // Directly passing visibility state here
-            takePicture={takePicture}
-            switchCameraFun={switchCameraFun}
-            cameraFlip={cameraSwitch}
-          />
-        )}
+        <CameraModal
+          handleCameraModal={() => {
+            setcameraModalVisible(false);
+            setSelectedDocPickerModalVisible(false);
+          }} // Handle camera modal close
+          handleCameraCloseModal={cameraModalVisible} // Directly passing visibility state here
+          takePicture={takePicture}
+          switchCameraFun={switchCameraFun}
+          cameraFlip={cameraSwitch}
+          setcameraSwitch={setcameraSwitch}
+          loading={cameraLoading}
+          setloading={setcameraLoading}
+        />
       </Modal>
 
       {/* camera modal  */}
@@ -917,7 +916,7 @@ const CreateContactModal = ({
                       <FlatList
                         data={dataPhoto}
                         renderItem={renderItem}
-                        keyExtractor={item => item.id.toString()}
+                        keyExtractor={item => item?.id?.toString()}
                         numColumns={3}
                         contentContainerStyle={styles.container}
                       />

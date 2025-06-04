@@ -1,4 +1,4 @@
-import React, {useEffect} from 'react';
+import React, {useEffect, useRef} from 'react';
 import {
   View,
   Modal,
@@ -75,8 +75,6 @@ const AddEditNoteNewModal = ({
   selectedWorkflowstepItem,
   route,
 }) => {
-  console.log(item, 'llllllllllllooooo9999t', item?.note_id);
-  console.log(workorder_step_id, 'llllllllllllooooo9999t');
   const {fontSize, iconSize} = useFontSize();
   const [noteLoading, setNoteLoading] = React.useState(false);
   const [discription, setDiscription] = React.useState(item?.note);
@@ -89,6 +87,7 @@ const AddEditNoteNewModal = ({
   const uuid = Uuid();
   const isConnected = useIsConnected();
 
+  const noteRef = useRef(null);
   const getWorkOrdersDetails = React.useCallback(async () => {
     const user = await getUserFromStorageAsync(Strings.EMPID);
     await getWorkorderDetailsasync(sono, user, custNo);
@@ -218,6 +217,7 @@ const AddEditNoteNewModal = ({
                     offlineData?.data?.notesResponse?.transaction_id,
                   uuid_id: offlineData?.data?.notesResponse?.uuid_id,
                   workorder_id: offlineData?.data?.notesResponse?.work_order_id,
+                  created_date: offlineData?.data?.notesResponse?.created_date,
                 },
               },
               reason: Mediacenter_values.Req_success,
@@ -308,7 +308,17 @@ const AddEditNoteNewModal = ({
       } catch (err) {}
     } else {
       setNoteLoading(false);
-      Alert.alert('Description should not be empty.');
+      // Alert.alert('Description should not be empty.');\
+      Alert.alert('Alert', 'Description should not be empty.', [
+        {
+          text: 'OK',
+          onPress: () => {
+            if (noteRef?.current) {
+              noteRef.current?.focus();
+            }
+          },
+        },
+      ]);
     }
     setNoteLoading(false);
   };
@@ -506,6 +516,14 @@ const AddEditNoteNewModal = ({
     }
     handleNoteModal();
   };
+  useEffect(() => {
+    if (NoteModalVisible) {
+      const timeout = setTimeout(() => {
+        noteRef.current?.focus();
+      }, 100); // slight delay to ensure modal is mounted
+      return () => clearTimeout(timeout);
+    }
+  }, [NoteModalVisible]);
 
   return (
     <Modal
@@ -553,69 +571,12 @@ const AddEditNoteNewModal = ({
                       margin: 8,
                     }}
                     onChangeText={text => setDiscription(text)}
+                    editable={!noteLoading}
+                    // autoFocus={true}
+                    ref={noteRef}
                   />
                 </View>
               </View>
-
-              {/* <View>
-                <View style={styles.btnsView}>
-                  <TouchableOpacity
-                    style={styles.firstBtn}
-                    onPress={handleCancelButton}>
-                    <View style={{flexDirection: 'row'}}>
-                      <Icon
-                        name={'close'}
-                        size={increaseIconSize(IconSizes.VERYSMALL, iconSize)}
-                        style={styles.IconStyle}
-                      />
-                      <Text
-                        style={{
-                          fontSize: increaseFontSize(
-                            FontsValues.SMALLSEMI,
-                            fontSize,
-                          ),
-                          fontFamily: FontsFamily.SOFIAPRO,
-                          color: Colors.black3,
-                        }}>
-                        {'Cancel'}
-                      </Text>
-                    </View>
-                  </TouchableOpacity>
-
-                  <TouchableOpacity
-                    style={styles.secondbtn}
-                    onPress={
-                      isWorkflowsAdd && isWorkflows
-                        ? forWorkflowAddNote
-                        : isWorkflows
-                        ? forWorkflowEditNote
-                        : addEditNoteFun
-                    }>
-                    {!noteLoading ? (
-                      <View style={{flexDirection: 'row'}}>
-                        <Icon
-                          name={IconNames.SAVE}
-                          size={increaseIconSize(IconSizes.VERYSMALL, iconSize)}
-                          style={styles.IconStyle}
-                        />
-                        <Text
-                          style={{
-                            fontSize: increaseFontSize(
-                              FontsValues.SMALLSEMI,
-                              fontSize,
-                            ),
-                            fontFamily: FontsFamily.SOFIAPRO,
-                            color: Colors.black3,
-                          }}>
-                          {Strings.SAVE}
-                        </Text>
-                      </View>
-                    ) : (
-                      <NoteSaveLoader />
-                    )}
-                  </TouchableOpacity>
-                </View>
-              </View> */}
 
               <View style={styles.buttons}>
                 <CustomButton
@@ -653,55 +614,24 @@ const AddEditNoteNewModal = ({
                     imageStyle={{
                       height: 18,
                       width: 18,
-                      marginLeft: 1,
+                      // marginLeft: 1,
                       marginLeft: 3,
                     }}
                   />
                 )}
-                {/*
-                <TouchableOpacity
-                  style={styles.secondbtn}
-                  onPress={
-                    isWorkflowsAdd && isWorkflows
-                      ? forWorkflowAddNote
-                      : isWorkflows
-                      ? forWorkflowEditNote
-                      : addEditNoteFun
-                  }>
-                  {!noteLoading ? (
-                    <View style={{flexDirection: 'row'}}>
-                      <Icon
-                        name={'save'}
-                        size={increaseIconSize(IconSizes.VERYSMALL, iconSize)}
-                        style={styles.IconStyle}
-                      />
-                      <Text
-                        style={{
-                          fontSize: increaseFontSize(
-                            FontsValues.SMALLSEMI,
-                            fontSize,
-                          ),
-                          fontFamily: FontsFamily.SOFIAPRO,
-                          color: Colors.black3,
-                        }}>
-                        {Strings.SAVE}
-                      </Text>
-                    </View>
-                  ) : (
-                    <NoteSaveLoader />
-                  )}
-                </TouchableOpacity> */}
               </View>
             </View>
           </TouchableWithoutFeedback>
         </KeyboardAvoidingView>
       </View>
 
-      <NoteCannotBeSavedModal
-        props={() => setNoteCannotBeSavedModal(false)}
-        props3={noteCannotBeSavedModal}
-        navigation={navigation}
-      />
+      {noteCannotBeSavedModal && (
+        <NoteCannotBeSavedModal
+          props={() => setNoteCannotBeSavedModal(false)}
+          props3={noteCannotBeSavedModal}
+          navigation={navigation}
+        />
+      )}
     </Modal>
   );
 };

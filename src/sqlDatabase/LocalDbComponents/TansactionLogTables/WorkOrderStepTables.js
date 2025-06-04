@@ -1,9 +1,4 @@
-import {
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import React, {useState, useRef} from 'react';
 import {
   Collapse,
@@ -36,25 +31,33 @@ const WorkOrderStepTables = ({context}) => {
     setExpandedId(prevId => (prevId === id ? null : id));
   };
 
+  if (!context || context.length === 0) {
+    return (
+      <View style={styles.noDataView}>
+        <Text style={styles.noDataText(fontSize)}>No Data Found</Text>
+      </View>
+    );
+  }
+
   return (
     <View>
       {context?.map(item => (
         <Collapse
           key={item.id}
-          isExpanded={expandedId === item.id}
-          onToggle={() => toggleAccordion(item.id)}>
+          isExpanded={expandedId === item?.work_order_workflow_step_id}
+          onToggle={() => toggleAccordion(item?.work_order_workflow_step_id)}>
           <CollapseHeader>
             <TouchableOpacity
-              onPress={() => toggleAccordion(item.id)}
+              onPress={() => toggleAccordion(item?.work_order_workflow_step_id)}
               style={styles.collapseHeaderView}>
               <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
                 <View style={styles.collpaseHedView}>
                   <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
-                    {item.work_order_step_id}
+                    Work Order Step # {item?.work_order_workflow_step_id}
                   </Text>
                   <Icon
                     name={
-                      expandedId !== item.id
+                      expandedId !== item?.work_order_workflow_step_id
                         ? Strings.CHEVRONDOWNOUTLINE
                         : Strings.CHEVRONUPOUTLINE
                     }
@@ -68,46 +71,35 @@ const WorkOrderStepTables = ({context}) => {
           </CollapseHeader>
           <CollapseBody>
             <View style={styles.detailsContainer}>
-              <View style={styles.detailsRow}>
-                <Text style={styles.detailsLabel(fontSize)}>{'Id : '}</Text>
-                <Text style={styles.detailsText(fontSize)}>{item.id}</Text>
-              </View>
-              <View style={styles.detailsRow}>
-                <Text style={styles.detailsLabel(fontSize)}>{'Date : '}</Text>
-                <Text style={styles.detailsText(fontSize)}>
-                  {moment(item.created_date).format('DD/MM/YYYY')}
-                </Text>
-              </View>
-              <View style={styles.detailsRow}>
-                <Text style={styles.detailsLabel(fontSize)}>
-                  {'Workorder Workflow Id : '}
-                </Text>
-                <Text style={styles.detailsText(fontSize)}>
-                  {item.workorder_workflow_id}
-                </Text>
-              </View>
-              <View style={styles.detailsRow}>
-                <Text style={styles.detailsLabel(fontSize)}>
-                  {'Step Id : '}
-                </Text>
-                <Text style={styles.detailsText(fontSize)}>{item.step_id}</Text>
-              </View>
-              <View style={styles.detailsRow}>
-                <Text style={styles.detailsLabel(fontSize)}>
-                  {'Workorder Id : '}
-                </Text>
-                <Text style={styles.detailsText(fontSize)}>
-                  {item.work_order_id}
-                </Text>
-              </View>
-              <View style={styles.detailsRow}>
-                <Text style={styles.detailsLabel(fontSize)}>
-                  {'Sponsor Id : '}
-                </Text>
-                <Text style={styles.detailsText(fontSize)}>
-                  {item.sponsor_id}
-                </Text>
-              </View>
+              {Object.keys(item).map(key => {
+                let value = item[key];
+
+                // Format date fields
+                if (key.toLowerCase().includes('date') && value) {
+                  value = moment(value).format('DD/MM/YYYY');
+                }
+
+                // Show 'null' as text for null values
+                if (value === null) {
+                  value = 'null';
+                }
+
+                // Convert label to readable format
+                const label = key
+                  .replace(/_/g, ' ') // replace underscores with spaces
+                  .replace(/\b\w/g, l => l.toUpperCase()); // capitalize each word
+
+                return (
+                  <View key={key} style={styles.detailsRow}>
+                    <Text style={styles.detailsLabel(fontSize)}>
+                      {label + ' : '}
+                    </Text>
+                    <Text style={styles.detailsText(fontSize)}>
+                      {value.toString()}
+                    </Text>
+                  </View>
+                );
+              })}
             </View>
           </CollapseBody>
         </Collapse>
@@ -130,6 +122,12 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: 'center',
   },
+  noDataText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
+    color: Colors.gray1,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    textAlign: 'center',
+  }),
   detailsContainer: {
     borderRadius: 4,
     borderWidth: 0.2,

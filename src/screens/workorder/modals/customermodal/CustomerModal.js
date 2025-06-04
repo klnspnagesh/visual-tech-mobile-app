@@ -27,7 +27,7 @@ import {HandleModeChange} from '../../../../utils/OrientationChange';
 import {getUserFromStorageAsync} from '../../../../services/LocalStorage';
 import DeviceInfo from 'react-native-device-info';
 import Colors from '../../../../utils/Colors';
-import {convertToBase64} from '../../workorder/workOrderUtils/WorkOrderUtils';
+import {convertToBase64, getImageUri} from '../../workorder/workOrderUtils/WorkOrderUtils';
 const CustomerImg = '../../../../assets/Images/customerImg.png';
 const Close = '../../../../assets/Images/CloseOverlay.png';
 const CallImg = '../../../../assets/Images/Callimg.png';
@@ -45,7 +45,7 @@ const CustomerModal = ({
   const custItem = customerItem?.Customer?.id;
   const wonum = customerItem?.id;
   const status = customerItem?.status;
-  const custName = customerItem?.Customer.name;
+  const custName = customerItem?.Customer?.name;
   const interface_number = customerItem?.interfacenumber;
   let orientation = HandleModeChange();
 
@@ -62,6 +62,38 @@ const CustomerModal = ({
     updateCommunication();
   }, []);
   const isTablet = DeviceInfo.isTablet();
+  const primaryContact_note =
+    Array.isArray(customerItem?.primaryContact) &&
+    customerItem?.primaryContact[0]?.note !== null &&
+    !customerItem.primaryContact[0]?.note?.includes('null')
+      ? customerItem?.primaryContact[0]
+      : customerItem?.contact &&
+        customerItem?.contact?.note !== null &&
+        !customerItem?.contact?.note?.includes('null')
+      ? customerItem?.contact
+      : {};
+
+  const primaryContact_name =
+    Array.isArray(customerItem?.primaryContact) &&
+    customerItem.primaryContact[0]?.name !== null &&
+    !customerItem.primaryContact[0]?.name?.includes('null')
+      ? customerItem.primaryContact[0]
+      : customerItem?.contact &&
+        customerItem?.contact?.name !== null &&
+        !customerItem?.contact?.name?.includes('null')
+      ? customerItem?.contact
+      : {};
+  const telephone = 
+   Array.isArray(customerItem?.primaryContact) &&
+    customerItem.primaryContact[0]?.telephone !== null &&
+    !customerItem.primaryContact[0]?.telephone?.includes('null')
+      ? customerItem.primaryContact[0]
+      : customerItem?.contact &&
+        customerItem?.contact?.telephone !== null &&
+        !customerItem?.contact?.telephone?.includes('null')
+      ? customerItem?.contact
+      : {};
+
   return (
     <Modal
       animationType={ModalPositions.FADE}
@@ -81,23 +113,12 @@ const CustomerModal = ({
                   <View style={[CustomerModalStyles.fisrtView(orientation)]}>
                     <View>
                       {customerItem?.contact?.picture ? (
-                        customerItem?.contact?.picture.includes('base64') ? (
-                          <Image
-                            source={{
-                              uri: customerItem?.contact?.picture,
-                            }}
-                            style={CustomerModalStyles.contactUserPic(iconSize)}
-                          />
-                        ) : (
-                          <Image
-                            source={{
-                              uri: convertToBase64(
-                                customerItem?.contact?.picture,
-                              ),
-                            }}
-                            style={CustomerModalStyles.contactUserPic(iconSize)}
-                          />
-                        )
+                        <Image
+                          source={{
+                            uri: getImageUri(customerItem?.contact?.picture),
+                          }}
+                          style={CustomerModalStyles.contactUserPic(iconSize)}
+                        />
                       ) : (
                         <Image
                           source={require(CustomerImg)}
@@ -112,11 +133,8 @@ const CustomerModal = ({
                         orientation,
                       )}
                       text={
-                        customerItem?.contact?.name
-                          ? customerItem.contact.name
-                          : customerItem?.contact?.first_name &&
-                            customerItem?.contact?.last_name
-                          ? `${customerItem.contact.first_name} ${customerItem.contact.last_name}`
+                        primaryContact_name?.name
+                          ? primaryContact_name?.name
                           : ''
                       }
                     />
@@ -132,14 +150,14 @@ const CustomerModal = ({
                     </TouchableOpacity>
                   </View>
                 </View>
-                {customerItem?.contact?.note?.trim().length > 0 && (
+                {primaryContact_note?.note?.trim()?.length > 0 && (
                   <View
                     style={{
                       paddingHorizontal: 15,
                     }}>
                     <Text
                       style={{fontSize: 14, fontFamily: FontsFamily.SOFIAPRO}}>
-                      {customerItem?.contact?.note}
+                      {primaryContact_note?.note}
                     </Text>
                   </View>
                 )}
@@ -154,7 +172,7 @@ const CustomerModal = ({
                     {communicationEnable === true && (
                       <TouchableOpacity
                         onPress={() => {
-                          Linking.openURL(`tel:${customerItem.Customer.phone}`);
+                          Linking.openURL(`tel:${telephone?.telephone}`);
                         }}>
                         <View
                           style={{
@@ -257,6 +275,7 @@ const CustomerModal = ({
                         navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
                           screen: 'INFO_CUSTOMER',
                           pageName: 'Customer',
+                          from_screen: Strings.WORKORDERLIST,
                           custItem,
                           wonum,
                           status,

@@ -149,7 +149,6 @@ const WoStatusUpdateModal2 = ({
   });
 
   const handleStatusChange = async (newstatus, action) => {
-    console.log(newstatus, 'handleStatusChange');
     try {
       const updatedStatus = allStatus.find(it => it.status === newstatus);
 
@@ -194,7 +193,6 @@ const WoStatusUpdateModal2 = ({
         }
       }
     } catch (error) {
-      console.error('Error in handleStatusChange:', error);
     } finally {
       setLoading(false);
     }
@@ -287,8 +285,8 @@ const WoStatusUpdateModal2 = ({
                         flexDirection: 'row', // Align items horizontally
                         flexWrap: 'wrap',
                       }}>
-                      {allStatus?.map(item => (
-                        <View>
+                      {allStatus?.map((item, index) => (
+                        <View key={index}>
                           <TouchableOpacity
                             style={{
                               flexDirection: 'row', // Ensure icons and text are in a row
@@ -361,7 +359,8 @@ const WoStatusUpdateModal2 = ({
                       </View>
                     </TouchableOpacity>
                     <TouchableOpacity
-                      onPress={() => handleStatusChange(prvStatus, true)}>
+                      onPress={() =>{ handleStatusChange(prvStatus, true);
+                      }}>
                       <View style={styles.changestatussubview}>
                         <View style={styles.rowStyle}>
                           {loading ? (

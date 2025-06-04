@@ -379,9 +379,7 @@ const AddEditNote = ({navigation, route}) => {
                 });
           }
         }
-      } catch (err) {
-        console.log(err, 'noteerrrrr');
-      }
+      } catch (err) {}
     } else {
       setNoteCannotBeSavedModal(true);
     }

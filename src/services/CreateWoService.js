@@ -1,7 +1,13 @@
 import NetInfo from '@react-native-community/netinfo';
 
 import {getUserFromStorageAsync} from './LocalStorage';
-import {TOKEN} from '../utils/constants';
+import {
+  action,
+  referenceType,
+  tableName,
+  TOKEN,
+  transactionType,
+} from '../utils/constants';
 
 import {
   insertWorkOrderOfflineDb,
@@ -36,29 +42,34 @@ export const createWorkOrderasync = async (
 
     const requestUrl =
       Environment.ninePackUrl + '/workorder/add/workorderwithuuid';
-    const obj = {
-      device_local_db_id: 2, //client side transaction id
-      device_id: 12,
-      action: 'post',
-      uuid: route.params.uuid_id ? route.params.uuid_id : uuid,
-      reference_type: 100,
-      data: createWorkOrderData,
-    };
 
     await insertTransactionFun(
-      'work_order',
-      route.params.type === 'Add' ? 'Add' : 'Edit',
-      route.params.type === 'Add' ? 0 : createWorkOrderData.work_order_id, // Zero
+      tableName?.work_order,
+      route.params.type === transactionType?.TYPE_ADD
+        ? transactionType?.TYPE_ADD
+        : transactionType?.TYPE_EDIT,
+      route.params.type === transactionType?.TYPE_ADD
+        ? 0
+        : createWorkOrderData.work_order_id, // Zero
       isConnected,
       route.params.uuid_id ? route.params.uuid_id : uuid, // Client-UUID
       requestUrl,
-      JSON.stringify(createWorkOrderData),
+      createWorkOrderData,
       isConnected,
     );
 
     const transId = await getTransactionIdFun(
       route.params.uuid_id ? route.params.uuid_id : uuid,
     );
+
+    const obj = {
+      device_local_db_id: transId[0]?.transaction_id, //client side transaction id
+      device_id: referenceType.device_id,
+      action: action?.POST,
+      uuid: route.params.uuid_id ? route.params.uuid_id : uuid,
+      reference_type: referenceType.WORK_ORDER,
+      data: createWorkOrderData,
+    };
 
     await UpdateTransactionIdInUUID(
       transId[0].transaction_id, // Client-TransactionId
@@ -91,7 +102,7 @@ export const createWorkOrderasync = async (
       const responseData = await response.json();
 
       if (responseData?.success === true) {
-        const ooo = await createandUpdateWoFn(
+        await createandUpdateWoFn(
           responseData?.data?.workOrderResponse?.data,
           createWorkOrderData.scheduled,
           createWorkOrderData.scheduled_time,
@@ -131,7 +142,7 @@ export const getWoAdditionalFieldsAync = async () => {
       db.transaction(tx => {
         tx.executeSql(
           'SELECT * FROM sponsor WHERE sponsor_id = ?',
-          [sponsor_id],
+          [Number(sponsor_id)],
 
           async (_, result) => {
             const sponsorArray = [];
@@ -184,7 +195,7 @@ export const getcustomerWoAdditionalFieldsAync = async () => {
       db.transaction(tx => {
         tx.executeSql(
           'SELECT * FROM sponsor WHERE sponsor_id = ?',
-          [sponsor_id],
+          [Number(sponsor_id)],
           async (_, result) => {
             const sponsorArray = [];
             for (let i = 0; i < result.rows.length; i++) {
@@ -229,7 +240,7 @@ export const geteqptAdditionalFieldsAync = async () => {
       db.transaction(tx => {
         tx.executeSql(
           'SELECT * FROM sponsor WHERE sponsor_id = ?',
-          [sponsor_id],
+          [Number(sponsor_id)],
           async (_, result) => {
             const sponsorArray = [];
             for (let i = 0; i < result.rows.length; i++) {
@@ -269,10 +280,9 @@ export const getContactList = async cusID => {
       db.transaction(tx => {
         tx.executeSql(
           'SELECT * FROM contact where sponsor_id = ? and customer_id=?',
-          [sponsor_id, cusID],
+          [Number(sponsor_id), cusID],
           (_, {rows}) => {
             const data = rows.raw();
-
             resolve(data);
           },
           (_, error) => {
@@ -339,7 +349,7 @@ export const getWorkOrderWorkFlow = sono => {
     db.transaction(tx => {
       tx.executeSql(
         'SELECT flow.workflow_name,woflow.work_order_workflow_id,woflow.workflow_id FROM work_order_workflow woflow inner join work_Flows flow on woflow.workflow_id=flow.workflow_id where woflow.work_order_id=?',
-        [sono],
+        [Number(sono)],
         (_, {rows}) => {
           const data = rows.raw();
           resolve(data);
@@ -357,7 +367,7 @@ export const getWorkOrderTech = sono => {
     db.transaction(tx => {
       tx.executeSql(
         'SELECT DISTINCT us.name, us.id FROM assignment assign INNER JOIN technician us ON assign.technician_code = us.id WHERE assign.work_order_id = ?',
-        [sono],
+        [Number(sono)],
         (_, {rows}) => {
           const data = rows.raw();
           resolve(data);
@@ -375,7 +385,7 @@ export const getWorkOrderEquip = sono => {
     db.transaction(tx => {
       tx.executeSql(
         'SELECT equip.equipment_id,equip.equipment_type FROM work_order_equipment woequp inner join equipment equip on woequp.equipment_id=equip.equipment_id where woequp.work_order_id=?',
-        [String(sono)],
+        [Number(sono)],
         (_, {rows}) => {
           const data = rows.raw();
           resolve(data);

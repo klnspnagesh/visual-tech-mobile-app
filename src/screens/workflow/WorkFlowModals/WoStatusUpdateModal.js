@@ -293,8 +293,8 @@ const WoStatusUpdateModal = ({
                         flexDirection: 'row', // Align items horizontally
                         flexWrap: 'wrap',
                       }}>
-                      {allStatus?.map(item => (
-                        <View pointerEvents={loading ? 'none' : 'auto'}>
+                      {allStatus?.map((item,index) => (
+                        <View pointerEvents={loading ? 'none' : 'auto'} key={index}>
                           <TouchableOpacity
                             style={{
                               flexDirection: 'row', // Ensure icons and text are in a row
@@ -365,9 +365,9 @@ const WoStatusUpdateModal = ({
                       </View>
                     </TouchableOpacity>
                     <TouchableOpacity
-                      onPress={() =>
-                        handleChangeStatusFun(statusUpdagte, true)
-                      }>
+                      onPress={() =>{
+                        handleChangeStatusFun(statusUpdagte, true);
+                      }}>
                       <View style={styles.changestatussubview}>
                         <View style={styles.rowStyle}>
                           {loading ? (

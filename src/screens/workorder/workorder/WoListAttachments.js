@@ -1,5 +1,13 @@
 import React from 'react';
-import {View, TouchableOpacity, Image, StyleSheet, Text} from 'react-native';
+import {
+  View,
+  TouchableOpacity,
+  Image,
+  StyleSheet,
+  Text,
+  Dimensions,
+  useWindowDimensions,
+} from 'react-native';
 import {FlexProps, IconSizes, increaseIconSize} from '../../../utils/Values';
 import Workorderstyles from './WorkorderStyles';
 import {PICK_MEDIA} from '../../../utils/constants';
@@ -9,25 +17,20 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import {
   getWoOriginalImages,
   getWoThumbnails,
+  originalWoDownLoadAttachments,
 } from '../../../services/AuthService';
-import {storeLocalDeviceAttachments} from '../../../services/LocalDeviceStorage';
-import {insertAttachment} from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
 import Strings from '../../../utils/Strings';
 import Colors from '../../../utils/Colors';
 import {WoListImageModal} from '../modals/wolistimagemodal/WoListImageModal';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import InternetConnectionCheck from '../../../components/molecules/InternetConnectionCheck';
 import AttachmentDeleteModal from '../modals/wolistimagemodal/AttachmentDeleteModal';
+import useIsConnected from '../../../components/atoms/useIsConnected';
+import DeviceInfo from 'react-native-device-info';
 
-const WoListAttachments = ({
-  data,
-  imageViewExpanded,
-  setimageViewExpanded,
-  navigation,
-  attachmentList,
-  HandleAttachCount,
-}) => {
+const WoListAttachments = ({data, attachmentList, HandleAttachCount}) => {
   const {iconSize} = useFontSize();
+  const isConnected = useIsConnected();
 
   const [wolistImages, setwolistImages] = React.useState([]);
   const [ImageModalVisible, setImageModalVisible] = React.useState(false);
@@ -40,18 +43,14 @@ const WoListAttachments = ({
 
   const getAttachemetnsList = React.useCallback(async () => {
     const network = await InternetConnectionCheck();
-
-    if ((attachmentList != null && attachmentList?.length > 0) || !network) {
-      const res = {
-        success: true,
-        data: attachmentList,
-        reason: '',
-      };
-      setwolistImages(res);
+    if (attachmentList) {
+      setwolistImages({success: true, data: attachmentList, reason: ''});
+    } else if (!isConnected) {
+      setwolistImages({success: true, data: attachmentList, reason: ''});
     } else {
       fetchImagesapi(data.id);
     }
-  }, [attachmentList, data.id]);
+  }, [attachmentList, data.id, isConnected]);
 
   React.useEffect(() => {
     getAttachemetnsList();
@@ -60,57 +59,24 @@ const WoListAttachments = ({
   const fetchImagesapi = async woId => {
     try {
       const Woattachments = await getWoThumbnails(woId);
-      console.log(Woattachments, 'WoattachmentsWoattachments');
       setwolistImages(Woattachments);
-
-      (async () => {
-        try {
-          const originalImagesOfWo = await getWoOriginalImages(woId);
-
-          const updatedAttachments = Woattachments.data.map(attachment => {
-            const originalImage = originalImagesOfWo.data.find(
-              img => img.attachment_id === attachment.attachment_id,
-            );
-
-            return originalImage
-              ? {
-                  ...attachment,
-                  content: originalImage.content,
-                  work_order_id: Number(woId),
-                }
-              : attachment;
-          });
-
-          originalWoDownLoadAttachments(updatedAttachments, woId);
-        } catch (bgError) {}
-      })();
+      try {
+        const originalImagesOfWo = await getWoOriginalImages(woId);
+        const updatedAttachments = Woattachments.data.map(attachment => {
+          const originalImage = originalImagesOfWo.data.find(
+            img => img.attachment_id === attachment.attachment_id,
+          );
+          return originalImage
+            ? {
+                ...attachment,
+                content: originalImage.content,
+                work_order_id: Number(woId),
+              }
+            : attachment;
+        });
+        originalWoDownLoadAttachments(updatedAttachments, woId);
+      } catch (bgError) {}
     } catch (error) {}
-  };
-
-  const originalWoDownLoadAttachments = async (inputList, woId) => {
-    try {
-      for (let i = 0; i < inputList.length; i++) {
-        const attachment = inputList[i];
-
-        const localFileThumbnail = await storeLocalDeviceAttachments(
-          attachment.filename,
-          attachment.thumbnail_content,
-        );
-
-        const localFileOriginal = await storeLocalDeviceAttachments(
-          'original_' + attachment.filename,
-          attachment.content,
-        );
-
-        const result = await insertAttachment(
-          attachment,
-          localFileThumbnail,
-          localFileOriginal,
-        );
-      }
-    } catch (error) {
-      console.error('Error in originalWoDownLoadAttachments:', error);
-    }
   };
 
   const getAttachementsFromLocalDB = work_order_id => {
@@ -143,181 +109,126 @@ const WoListAttachments = ({
               });
             }
             setWOAttachments(attachments);
-            resolve(attachments); // Return the array
+            resolve(attachments);
           },
-          error => {
-            reject(error);
-          },
+          error => reject(error),
         );
       });
     });
   };
+
   const showPdfFun = async (AttachObj, index) => {
     const attacahList = await getAttachementsFromLocalDB(
-      AttachObj?.work_order_id
-        ? AttachObj?.work_order_id
-        : AttachObj?.workorder_id,
+      AttachObj?.work_order_id || AttachObj?.workorder_id,
     );
     if (AttachObj?.file_type.includes(PICK_MEDIA.IMAGE)) {
       setImageModalVisible(true);
       setImageindex(index);
-
       SetWoImage(attacahList[index]);
     } else {
-      FileViewer.open(AttachObj.original_file_path)
-        .then(() => {})
-        .catch(error => {});
+      FileViewer.open(AttachObj.original_file_path).catch(error => {});
     }
   };
 
   const handleImageIndex = activeIndex => {
     setImageindex(activeIndex);
-    if (woAttachments.length > 0) {
-      SetWoImage(woAttachments[activeIndex]);
-    } else {
-      SetWoImage(wolistImages[activeIndex]);
-    }
+    SetWoImage(
+      woAttachments.length > 0
+        ? woAttachments[activeIndex]
+        : wolistImages[activeIndex],
+    );
   };
-
-  const firstRow = wolistImages?.data?.slice(0, 6);
-  const remainingAttachments = wolistImages?.data?.slice(6);
-  const numRows = Math.ceil(remainingAttachments?.length / 6);
 
   const HandleAttachmentDeleteModal = item => {
     setDeleteModal(true);
     setAttachmentItem(item);
   };
+
   const AttachmentCloseModal = () => {
     setDeleteModal(false);
   };
+
   const TotalAttachmentsFilter = attachId => {
     try {
-      const currentIndex = woAttachments.findIndex(item =>
-        item?.attachment_id?.toString() === attachId.toString() ||
-        item?.id?.toString() === attachId.toString()
+      const filteredAttachments = wolistImages.data.filter(
+        item =>
+          item?.attachment_id?.toString() !== attachId?.toString() &&
+          item?.id?.toString() !== attachId?.toString(),
       );
-
-      const isLastAttachment = currentIndex === woAttachments.length - 1;
-      const nextIndex = isLastAttachment ? 0 : currentIndex;
-  
-      if (isLastAttachment) {
-        handleImageIndex(nextIndex);
-      }
-
-      const filteredAttachments = woAttachments
-        ? wolistImages.data.filter(
-            item =>
-              item?.attachment_id?.toString() !== attachId?.toString() &&
-              item?.id?.toString() !== attachId?.toString(),
-          )
-        : [];
-        setWOAttachments(filteredAttachments);
-      const attach_count = filteredAttachments?.length;
-      if (!attach_count) {
-        setImageModalVisible(false)
-      }
-      HandleAttachCount(attach_count);
+      setWOAttachments(filteredAttachments);
+      HandleAttachCount(filteredAttachments?.length);
+      if (!filteredAttachments.length) setImageModalVisible(false);
       setwolistImages({...wolistImages, data: filteredAttachments});
     } catch (error) {}
   };
+
+  const {width: screenWidth} = useWindowDimensions();
+  const itemWidth = increaseIconSize(IconSizes.SIZE45, iconSize) + 6;
+  const imagesPerRow = Math.floor(screenWidth / itemWidth);
+
+  const totalAttachments = wolistImages?.data?.length || 0;
+  const hasRemaining = totalAttachments > imagesPerRow;
+
+  let firstRowCount;
+  let firstRow;
+  let remainingAttachments;
+
+  if (!showAll) {
+    // Collapsed: reserve space for '...' if needed
+    firstRowCount = hasRemaining ? imagesPerRow - 1 : imagesPerRow;
+    firstRow = wolistImages?.data?.slice(0, firstRowCount);
+    remainingAttachments = wolistImages?.data?.slice(firstRowCount);
+  } else {
+    // Expanded: show all attachments in rows, no ellipsis, no reserved space
+    firstRowCount = imagesPerRow;
+    firstRow = wolistImages?.data?.slice(0, firstRowCount);
+    remainingAttachments = wolistImages?.data?.slice(firstRowCount);
+  }
+
+  const numRows = Math.ceil(remainingAttachments?.length / imagesPerRow);
+
+  const fileTypeMapping = {
+    [PICK_MEDIA.IMAGE]: styles.pdfwordIcon,
+    [PICK_MEDIA.PDF]: require('../../../assets/Images/pdfimg.jpg'),
+    [PICK_MEDIA.MSWORD]: require('../../../assets/Images/word.png'),
+    [PICK_MEDIA.EXCEL]: require('../../../assets/Images/excel.png'),
+    [PICK_MEDIA.VIDEO]: require('../../../assets/Images/videoimage.png'),
+    [PICK_MEDIA.AUDIO]: require('../../../assets/Images/audio.png'),
+    [PICK_MEDIA.TEXT]: require('../../../assets/Images/Notes.png'),
+  };
+
+  const renderAttachment = (it, index, globalIndex) => {
+    const fileType = Object.keys(fileTypeMapping).find(ft =>
+      it?.file_type?.includes(ft),
+    );
+    if (!fileType) return null;
+
+    return (
+      <TouchableOpacity
+        key={it?.id || index}
+        onPress={() => showPdfFun(it, globalIndex + index)}
+        onLongPress={() => HandleAttachmentDeleteModal(it)}>
+        <Image
+          source={
+            fileType === PICK_MEDIA.IMAGE
+              ? {
+                  uri: it?.thumbnail_content
+                    ? `data:${it?.file_type};base64,${it?.thumbnail_content}`
+                    : `file://${it?.file_path}`,
+                }
+              : fileTypeMapping[fileType]
+          }
+          style={styles.excelandText(iconSize)}
+          resizeMode="stretch"
+        />
+      </TouchableOpacity>
+    );
+  };
+
   return (
     <View>
-      {/* First Row with 6 attachments + Ellipsis if more exist */}
       <View style={styles.row}>
-        {firstRow?.map((it, index) => (
-          <View>
-            {it?.file_type?.includes(PICK_MEDIA.IMAGE) && (
-              <TouchableOpacity
-                key={index}
-                onPress={() => showPdfFun(it, index)}
-                onLongPress={() => HandleAttachmentDeleteModal(it)}>
-                <Image
-                  key={it?.id}
-                  source={{
-                    uri: it?.thumbnail_content
-                      ? `data:${it?.file_type};base64,${it?.thumbnail_content}`
-                      : `file://${it?.file_path}`,
-                  }}
-                  style={styles.pdfwordIcon(iconSize)}
-                  resizeMode="stretch"
-                />
-              </TouchableOpacity>
-            )}
-
-            {it?.file_type?.includes(PICK_MEDIA.PDF) && (
-              <TouchableOpacity
-                key={index}
-                onPress={() => showPdfFun(it, index)}
-                onLongPress={() => HandleAttachmentDeleteModal(it)}>
-                <Image
-                  source={require('../../../assets/Images/pdfimg.jpg')}
-                  style={styles.pdfwordIcon(iconSize)}
-                />
-              </TouchableOpacity>
-            )}
-
-            {it?.file_type?.includes(PICK_MEDIA.MSWORD) && (
-              <TouchableOpacity
-                key={index}
-                onPress={() => showPdfFun(it, index)}
-                onLongPress={() => HandleAttachmentDeleteModal(it)}>
-                <Image
-                  source={require('../../../assets/Images/word.png')}
-                  style={styles.pdfwordIcon(iconSize)}
-                />
-              </TouchableOpacity>
-            )}
-
-            {it?.file_type?.includes(PICK_MEDIA.EXCEL) && (
-              <TouchableOpacity
-                key={it.ID}
-                onPress={() => showPdfFun(it, index)}
-                onLongPress={() => HandleAttachmentDeleteModal(it)}>
-                <Image
-                  source={require('../../../assets/Images/excel.png')}
-                  style={styles.excelandText(iconSize)}
-                />
-              </TouchableOpacity>
-            )}
-
-            {it?.file_type?.includes(PICK_MEDIA.VIDEO) && (
-              <TouchableOpacity
-                key={index}
-                onPress={() => showPdfFun(it, index)}
-                onLongPress={() => HandleAttachmentDeleteModal(it)}>
-                <Image
-                  source={require('../../../assets/Images/videoimage.png')}
-                  style={styles.excelandText(iconSize)}
-                />
-              </TouchableOpacity>
-            )}
-
-            {it?.file_type?.includes(PICK_MEDIA.AUDIO) && (
-              <TouchableOpacity
-                key={index}
-                onPress={() => showPdfFun(it, index)}
-                onLongPress={() => HandleAttachmentDeleteModal(it)}>
-                <Image
-                  source={require('../../../assets/Images/audio.png')}
-                  style={styles.excelandText(iconSize)}
-                />
-              </TouchableOpacity>
-            )}
-
-            {it?.file_type?.includes(PICK_MEDIA.TEXT) && (
-              <TouchableOpacity
-                key={index}
-                onPress={() => showPdfFun(it, index)}
-                onLongPress={() => HandleAttachmentDeleteModal(it)}>
-                <Image
-                  source={require('../../../assets/Images/Notes.png')}
-                  style={styles.excelandText(iconSize)}
-                />
-              </TouchableOpacity>
-            )}
-          </View>
-        ))}
-
+        {firstRow?.map((it, index) => renderAttachment(it, index, 0))}
         {remainingAttachments?.length > 0 && !showAll && (
           <TouchableOpacity
             onPress={() => setShowAll(true)}
@@ -328,130 +239,36 @@ const WoListAttachments = ({
         )}
       </View>
 
-      {showAll && (
-        <>
-          {Array.from({length: numRows}).map((_, rowIndex) => {
-            const rowItems = remainingAttachments?.slice(
-              rowIndex * 6,
-              rowIndex * 6 + 6,
-            );
-            const isLastRow = rowIndex === numRows - 1;
-            const globalIndex = firstRow.length + rowIndex * 6;
-            return (
-              <View key={rowIndex} style={styles.row}>
-                {rowItems.map((it, index) => (
-                  <TouchableOpacity
-                    key={index}
-                    onPress={() => showPdfFun(it, globalIndex + index)}>
-                    {it?.file_type?.includes(PICK_MEDIA.IMAGE) && (
-                      <TouchableOpacity
-                        key={index}
-                        onPress={() => showPdfFun(it, globalIndex + index)}
-                        onLongPress={() => HandleAttachmentDeleteModal(it)}>
-                        <Image
-                          key={it?.id}
-                          source={{
-                            uri: it?.thumbnail_content
-                              ? `data:${it?.file_type};base64,${it?.thumbnail_content}`
-                              : `file://${it?.file_path}`,
-                          }}
-                          style={styles.pdfwordIcon(iconSize)}
-                          resizeMode="stretch"
-                        />
-                      </TouchableOpacity>
-                    )}
+      {showAll &&
+        Array.from({length: numRows}).map((_, rowIndex) => {
+          const rowItems = remainingAttachments.slice(
+            rowIndex * imagesPerRow,
+            rowIndex * imagesPerRow + imagesPerRow,
+          );
+          const isLastRow = rowIndex === numRows - 1;
+          const globalIndex = firstRow.length + rowIndex * imagesPerRow;
 
-                    {it?.file_type?.includes(PICK_MEDIA.PDF) && (
-                      <TouchableOpacity
-                        key={index}
-                        onPress={() => showPdfFun(it, globalIndex + index)}
-                        onLongPress={() => HandleAttachmentDeleteModal(it)}>
-                        <Image
-                          source={require('../../../assets/Images/pdfimg.jpg')}
-                          style={styles.pdfwordIcon(iconSize)}
-                        />
-                      </TouchableOpacity>
-                    )}
+          return (
+            <View key={rowIndex} style={styles.row}>
+              {rowItems.map((it, index) =>
+                renderAttachment(it, index, globalIndex),
+              )}
+              {isLastRow && (
+                <TouchableOpacity
+                  onPress={() => setShowAll(false)}
+                  style={Workorderstyles.newView}>
+                  <Icon
+                    name={Strings.UPARROW}
+                    size={20}
+                    color={Colors.black2}
+                    style={Workorderstyles.imgLstIcon}
+                  />
+                </TouchableOpacity>
+              )}
+            </View>
+          );
+        })}
 
-                    {it?.file_type?.includes(PICK_MEDIA.MSWORD) && (
-                      <TouchableOpacity
-                        key={index}
-                        onPress={() => showPdfFun(it, globalIndex + index)}
-                        onLongPress={() => HandleAttachmentDeleteModal(it)}>
-                        <Image
-                          source={require('../../../assets/Images/word.png')}
-                          style={styles.pdfwordIcon(iconSize)}
-                        />
-                      </TouchableOpacity>
-                    )}
-
-                    {it?.file_type?.includes(PICK_MEDIA.EXCEL) && (
-                      <TouchableOpacity
-                        key={index}
-                        onPress={() => showPdfFun(it, globalIndex + index)}
-                        onLongPress={() => HandleAttachmentDeleteModal(it)}>
-                        <Image
-                          source={require('../../../assets/Images/excel.png')}
-                          style={styles.excelandText(iconSize)}
-                        />
-                      </TouchableOpacity>
-                    )}
-
-                    {it?.file_type?.includes(PICK_MEDIA.VIDEO) && (
-                      <TouchableOpacity
-                        key={index}
-                        onPress={() => showPdfFun(it, globalIndex + index)}
-                        onLongPress={() => HandleAttachmentDeleteModal(it)}>
-                        <Image
-                          source={require('../../../assets/Images/videoimage.png')}
-                          style={styles.excelandText(iconSize)}
-                        />
-                      </TouchableOpacity>
-                    )}
-
-                    {it?.file_type?.includes(PICK_MEDIA.AUDIO) && (
-                      <TouchableOpacity
-                        key={index}
-                        onPress={() => showPdfFun(it, globalIndex + index)}
-                        onLongPress={() => HandleAttachmentDeleteModal(it)}>
-                        <Image
-                          source={require('../../../assets/Images/audio.png')}
-                          style={styles.excelandText(iconSize)}
-                        />
-                      </TouchableOpacity>
-                    )}
-
-                    {it?.file_type?.includes(PICK_MEDIA.TEXT) && (
-                      <TouchableOpacity
-                        key={index}
-                        onPress={() => showPdfFun(it, globalIndex + index)}
-                        onLongPress={() => HandleAttachmentDeleteModal(it)}>
-                        <Image
-                          source={require('../../../assets/Images/Notes.png')}
-                          style={styles.excelandText(iconSize)}
-                        />
-                      </TouchableOpacity>
-                    )}
-                  </TouchableOpacity>
-                ))}
-
-                {isLastRow && (
-                  <TouchableOpacity
-                    onPress={() => setShowAll(false)}
-                    style={Workorderstyles.newView}>
-                    <Icon
-                      name={Strings.UPARROW}
-                      size={20}
-                      color={Colors.black2}
-                      style={Workorderstyles.imgLstIcon}
-                    />
-                  </TouchableOpacity>
-                )}
-              </View>
-            );
-          })}
-        </>
-      )}
       <WoListImageModal
         ImageModal={() => setImageModalVisible(false)}
         handleImage={ImageModalVisible}
@@ -461,8 +278,6 @@ const WoListAttachments = ({
         Index={imageindex}
         handleImageIndex={handleImageIndex}
         HandleAttachmentDeleteModal={HandleAttachmentDeleteModal}
-      />
-      <AttachmentDeleteModal
         AttachmentCloseModal={AttachmentCloseModal}
         deleteModal={deleteModal}
         attachmentItem={attachmentItem}
@@ -474,55 +289,33 @@ const WoListAttachments = ({
 };
 
 export default WoListAttachments;
+
 const styles = StyleSheet.create({
-  mainView: {flexDirection: FlexProps.DIRECTIONROW},
-  excelandText: iconSize => ({
-    height: increaseIconSize(IconSizes.SIZE45, iconSize),
-    width: increaseIconSize(IconSizes.SIZE45, iconSize),
-    marginTop: 3,
-    marginLeft: 3,
-    borderRadius: 5,
-  }),
-  audioImg: iconSize => ({
-    height: increaseIconSize(IconSizes.SIZE38, iconSize),
-    width: increaseIconSize(IconSizes.SIZE38, iconSize),
-  }),
-  container: {marginTop: 10},
   row: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
     padding: 4,
   },
-  icon: iconSize => ({
-    width: iconSize + 40,
-    height: iconSize + 40,
-    margin: 5,
+  excelandText: iconSize => ({
+    height: increaseIconSize(IconSizes.SIZE45, iconSize),
+    width: increaseIconSize(IconSizes.SIZE45, iconSize),
+    marginTop: 3,
+    marginLeft: 3,
   }),
-  ellipsisButton: {
-    paddingVertical: 5,
-    paddingHorizontal: 15,
-    borderRadius: 5,
-    backgroundColor: '#ddd',
-    marginLeft: 5, // Keeps it aligned with the images
-  },
+  pdfwordIcon: iconSize => ({
+    marginLeft: 3,
+    height: increaseIconSize(IconSizes.SIZE48, iconSize),
+    width: increaseIconSize(IconSizes.SIZE48, iconSize),
+  }),
+  audioImg: iconSize => ({
+    height: increaseIconSize(IconSizes.SIZE38, iconSize),
+    width: increaseIconSize(IconSizes.SIZE38, iconSize),
+  }),
   ellipsisText: {
     fontSize: 25,
     fontWeight: 'bold',
     marginTop: 5,
     color: 'black',
   },
-  closeButton: {
-    paddingVertical: 5,
-    paddingHorizontal: 15,
-    borderRadius: 5,
-    backgroundColor: '#ddd',
-    marginLeft: 5, // Aligns it with the images
-  },
-  pdfwordIcon: iconSize => ({
-    marginLeft: 3,
-    height: increaseIconSize(IconSizes.SIZE48, iconSize),
-    width: increaseIconSize(IconSizes.SIZE48, iconSize),
-  }),
-  closeText: {fontSize: 14, fontWeight: 'bold'},
 });

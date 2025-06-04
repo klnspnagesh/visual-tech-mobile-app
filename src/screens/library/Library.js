@@ -33,23 +33,23 @@ import {
   SMALLVIDEO,
   SMALLAUDIO,
 } from '../../utils/constants';
- 
+
 import {getWorkOrderAttachments} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import {LibraryCategories} from '../../utils/Values';
- 
+
 import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
- 
+
 import ImageFilled from '../../assets/Images/Galleryimg.png';
 import DocFilled from '../../assets/Images/docImg.png';
 import PdfIcon from '../../assets/Images/pdfimg.jpg';
 import {useFontSize} from '../../components/FontSizeContext';
- 
+
 import {EventRegister} from 'react-native-event-listeners';
 import {useWebSocket} from '../WebSocket/WebSocketContext';
 import AttachmentDeleteModal from '../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
- 
+
 const Library = ({route, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
   const {getFlagForSocketRender, resetFlagForSocketRender} = useWebSocket();
@@ -75,7 +75,7 @@ const Library = ({route, navigation}) => {
   const [imageViewExpanded, setimageViewExpanded] = React.useState(false);
   const [deleteModal, setDeleteModal] = React.useState(false);
   const [attachmentItem, setAttachmentItem] = React.useState({});
- 
+
   const funExpand = item => {
     switch (item) {
       case LibraryCategories.PHOTOS:
@@ -118,7 +118,7 @@ const Library = ({route, navigation}) => {
         break;
     }
   };
- 
+
   const showPdfFun = async data => {
     if (data.file_type.includes(PDF)) {
       FileViewer.open(data.original_file_path)
@@ -126,7 +126,7 @@ const Library = ({route, navigation}) => {
         .catch(error => {});
     }
   };
- 
+
   const getPreviousWorkorders = React.useCallback(async () => {
     setLoading(true);
     const user = await getUserFromStorageAsync(Strings.EMPID);
@@ -139,7 +139,7 @@ const Library = ({route, navigation}) => {
         attachment.file_type?.includes(SMALLVIDEO) ||
         attachment.file_type?.includes(SMALLAUDIO),
     );
- 
+
     let docAttach = attachmentList?.filter(
       attachment =>
         attachment.file_type?.includes(APPLICATIONSLASH) ||
@@ -149,16 +149,16 @@ const Library = ({route, navigation}) => {
     setDocAttachments(docAttach);
     setLoading(false);
   }, [route?.params?.sono]);
- 
+
   React.useEffect(() => {
     getPreviousWorkorders();
   }, [getPreviousWorkorders, isFocused]);
- 
+
   React.useEffect(() => {
     const {fetchFlag, workOrderData} = getFlagForSocketRender();
     setSocketUpdate(fetchFlag, workOrderData);
   }, [getFlagForSocketRender]);
- 
+
   const setSocketUpdate = React.useCallback(
     async (fetchFlag, workOrderData) => {
       if (
@@ -167,18 +167,20 @@ const Library = ({route, navigation}) => {
         workOrderData.length > 0
       ) {
         const [firstEntry] = workOrderData;
- 
+
         if (
           firstEntry?.operation === 'INSERT' &&
           firstEntry?.tableName === 'attachment'
         ) {
           const newNotes = firstEntry?.objects[0];
- 
+
           // Fetch the attachment details
-          const attachSocket = await getWorkOrderAttachments(
-            newNotes?.work_order_id,
-          );
-          setGalleryAttachments(attachSocket);
+          if (newNotes?.work_order_id === route?.params?.sono) {
+            const attachSocket = await getWorkOrderAttachments(
+              newNotes?.work_order_id,
+            );
+            setGalleryAttachments(attachSocket);
+          }
         }
       }
     },
@@ -194,7 +196,7 @@ const Library = ({route, navigation}) => {
     }
     return chunkedArr;
   }
- 
+
   const NavigateToImage = (it, index) => {
     if (it.file_type?.startsWith(APPLICATIONSLASH)) {
       showPdfFun(it);
@@ -205,13 +207,13 @@ const Library = ({route, navigation}) => {
       setGalleryAttachments(galleryAttachments);
     }
   };
- 
+
   const handleImageIndex = activeIndex => {
     setImageindex(activeIndex);
     SetWoImage(galleryAttachments[activeIndex]);
     setGalleryAttachments(galleryAttachments);
   };
- 
+
   React.useEffect(() => {
     const zoneWoStatusListener = EventRegister.addEventListener(
       'EventListener for Library add',
@@ -225,7 +227,7 @@ const Library = ({route, navigation}) => {
       EventRegister.removeEventListener(zoneWoStatusListener);
     };
   }, [galleryAttachments]);
- 
+
   const HandleAttachmentDeleteModal = item => {
     setDeleteModal(true);
     setAttachmentItem(item);
@@ -233,28 +235,48 @@ const Library = ({route, navigation}) => {
   const AttachmentCloseModal = () => {
     setDeleteModal(false);
   };
+
   const TotalAttachmentsFilter = attachId => {
+    if (!attachId) return;
+
+    const normalizedId = attachId?.toString();
+
     try {
-      let attachments = galleryAttachments?.filter(
-        item => item?.attachment_id !== attachId && item?.id !== attachId,
+      const filterAttachments = attachments =>
+        (attachments || []).filter(
+          item =>
+            item?.attachment_id?.toString() !== normalizedId &&
+            item?.id?.toString() !== normalizedId,
+        );
+
+      const updatedGalleryAttachments = filterAttachments(galleryAttachments);
+      const updatedDocAttachments = filterAttachments(docAttachments);
+
+      if (updatedGalleryAttachments.length !== galleryAttachments?.length) {
+        setGalleryAttachments(updatedGalleryAttachments);
+      }
+      if (updatedDocAttachments.length !== docAttachments?.length) {
+        setDocAttachments(updatedDocAttachments);
+      }
+
+      const currentIndex = updatedGalleryAttachments.findIndex(
+        item =>
+          item?.attachment_id?.toString() === normalizedId ||
+          item?.id?.toString() === normalizedId,
       );
-      const currentIndex = galleryAttachments.findIndex(item =>
-        item?.attachment_id?.toString() === attachId.toString() ||
-        item?.id?.toString() === attachId.toString()
-      );
-      const isLastAttachment = currentIndex === galleryAttachments.length - 1;
-      const nextIndex = isLastAttachment ? 0 : currentIndex;
-  
-      if (isLastAttachment) {
+
+      if (currentIndex !== -1) {
+        const nextIndex =
+          currentIndex === updatedGalleryAttachments.length - 1
+            ? 0
+            : currentIndex + 1;
         handleImageIndex(nextIndex);
       }
-      setGalleryAttachments(attachments);
-      if (!attachments.length) {
-        setImageModalVisible(false)
+
+      if (!updatedGalleryAttachments.length) {
+        setTimeout(() => setImageModalVisible(false), 100);
       }
-    } catch (error) {
-      console.error("Error in TotalAttachmentsFilter:", error);
-    }
+    } catch (error) {}
   };
   return (
     <View style={LibraryStyles.mainView}>
@@ -321,7 +343,7 @@ const Library = ({route, navigation}) => {
                                 },
                               ]}
                             />
-                          ) : data.file_type.startsWith('audio/') ? (
+                          ) : data?.file_type?.startsWith('audio/') ? (
                             <Image
                               key={data.id}
                               source={require('../../assets/Images/audio.png')}
@@ -377,7 +399,7 @@ const Library = ({route, navigation}) => {
                     {chunkArray(galleryAttachments?.slice(5), 5).map(
                       (chunk, rowIndex) => {
                         const startIndex = 5 + rowIndex * 5;
- 
+
                         return (
                           <View
                             key={rowIndex}
@@ -422,7 +444,7 @@ const Library = ({route, navigation}) => {
                         );
                       },
                     )}
- 
+
                     {imageViewExpanded === true && (
                       <TouchableOpacity
                         onPress={() => setimageViewExpanded(false)}
@@ -441,7 +463,7 @@ const Library = ({route, navigation}) => {
               </View>
             </CollapseBody>
           </Collapse>
- 
+
           <Collapse
             isExpanded={dExpanded}
             onToggle={isExpanded => setdExpanded(isExpanded)}>
@@ -552,8 +574,6 @@ const Library = ({route, navigation}) => {
         Index={imageindex}
         handleImageIndex={handleImageIndex}
         HandleAttachmentDeleteModal={HandleAttachmentDeleteModal}
-      />
-      <AttachmentDeleteModal
         AttachmentCloseModal={AttachmentCloseModal}
         deleteModal={deleteModal}
         attachmentItem={attachmentItem}
@@ -564,9 +584,9 @@ const Library = ({route, navigation}) => {
     </View>
   );
 };
- 
+
 export default Library;
- 
+
 const styles = StyleSheet.create({
   funLnline: {flexDirection: FlexProps.DIRECTIONROW},
 });

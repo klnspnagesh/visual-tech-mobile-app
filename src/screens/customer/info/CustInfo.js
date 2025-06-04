@@ -59,7 +59,10 @@ import {EventRegister} from 'react-native-event-listeners';
 import AddEditNoteNewModal from '../../notes/AddEditNoteNewModal';
 import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import {useWebSocket} from '../../WebSocket/WebSocketContext';
-import {convertToBase64} from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
+import {
+  convertToBase64,
+  getImageUri,
+} from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
 
 const CustInfo = ({route, navigation, data}) => {
   const sono = route?.params?.wonum;
@@ -123,8 +126,8 @@ const CustInfo = ({route, navigation, data}) => {
     };
     setSelectedNoteId2(noteID);
     if (isEdited) {
-      const updatedNoteList = customerNotesData.map(note => {
-        if (note.note_id.toString() === noteID.toString()) {
+      const updatedNoteList = customerNotesData?.map(note => {
+        if (Math.trunc(note.note_id).toString() === noteID.toString()) {
           return {...note, note: noteObj?.note};
         } else {
           return note;
@@ -205,7 +208,7 @@ const CustInfo = ({route, navigation, data}) => {
             setCustomerData(customerData);
 
             const customerNotesRes = await findByCustomerId(
-              route?.params?.custItem,
+              Number(route?.params?.custItem),
               notesTagsTypes.customer,
             );
             setCustomerNotesData(customerNotesRes);
@@ -218,18 +221,18 @@ const CustInfo = ({route, navigation, data}) => {
     });
 
     try {
-      const res = await getContactList(route?.params?.custItem);
+      const res = await getContactList(Number(route?.params?.custItem));
 
       setcustomerAllContactsList(res);
     } catch (error) {}
 
     const customerNotesRes = await findByCustomerId(
-      route?.params?.custItem,
+      Number(route?.params?.custItem),
       notesTagsTypes.customer,
     );
     setCustomerNotesData(customerNotesRes);
 
-    const TagsList = await getCusttagDetails(route?.params?.custItem);
+    const TagsList = await getCusttagDetails(Number(route?.params?.custItem));
     const renameTagArr = TagsList?.map(item => ({
       color: item?.color,
       equipment_id: item?.equipment_id,
@@ -242,21 +245,24 @@ const CustInfo = ({route, navigation, data}) => {
     setEquipTags(renameTagArr);
 
     const res = await getcustomerWoAdditionalFieldsAync();
+
     if (route?.params?.custItem) {
       db.transaction(tx => {
         tx.executeSql(
           'SELECT * FROM customer WHERE customer_id = ?',
-          [parseInt(route?.params?.custItem)],
+          [route?.params?.custItem],
           async (_txn, results) => {
             try {
               if (results.rows.length > 0) {
                 const CustomerDetails = results.rows.item(0);
                 const updatedFields = res?.map((field, i) => {
                   const fieldName = 'extra_field_' + (i + 1);
+
                   const updatedValue =
                     CustomerDetails[fieldName] || field.value;
                   return {...field, value: updatedValue};
                 });
+
                 setcustomerAdditionalFields(updatedFields);
               }
             } catch (error) {}
@@ -265,6 +271,7 @@ const CustInfo = ({route, navigation, data}) => {
         );
       });
     }
+
     setcustomerAdditionalFields(res);
 
     setLoading(false);
@@ -275,7 +282,7 @@ const CustInfo = ({route, navigation, data}) => {
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM recent_view where reference_type=? and reference_id=?',
-        [notesTagsTypes.customer, customerData[0].customer_id],
+        [notesTagsTypes.customer, Number(customerData[0].customer_id)],
         async (_, results) => {
           if (results.rows.length > 0) {
             const memoryNoteData = [];
@@ -423,7 +430,8 @@ const CustInfo = ({route, navigation, data}) => {
   const handleDeletedCustomerNotePush = deletedNoteId => {
     setCustomerNotesData(prevNotes => {
       const updatedNotes = prevNotes.filter(
-        note => Math.trunc(note.note_id).toString() !== deletedNoteId,
+        note =>
+          Math.trunc(note.note_id).toString() !== deletedNoteId.toString(),
       );
 
       return updatedNotes;
@@ -453,10 +461,13 @@ const CustInfo = ({route, navigation, data}) => {
                 <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
                   <View style={WoDetailsStyles.contactView}>
                     <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
-                      <Image
-                        source={require('../../../assets/Images/Desk_alt_fill.png')}
-                        style={WoDetailsStyles.custImgView(iconSize)}
-                      />
+                      <View style={{marginRight: 2, left: 0}}>
+                        <Image
+                          source={require('../../../assets/Images/Desk_alt_fill.png')}
+                          style={WoDetailsStyles.custImgView(iconSize)}
+                        />
+                      </View>
+
                       <Text
                         style={WoDetailsStyles.headerInfoTextStyle(fontSize)}>
                         Info
@@ -595,12 +606,12 @@ const CustInfo = ({route, navigation, data}) => {
                             style={{
                               flex: 1,
                               flexDirection: 'row',
-                              width: '100%',
+                              width: '96%',
                               justifyContent: 'space-between',
                             }}>
                             <View>
                               {item?.email && (
-                                <View>
+                                <View style={{width: '90%'}}>
                                   <Text style={styles.addressView(fontSize)}>
                                     {item?.email}
                                   </Text>
@@ -697,10 +708,12 @@ const CustInfo = ({route, navigation, data}) => {
                             },
                           });
                         }}>
-                        <Image
-                          source={require('../../../assets/Images/contactsimg.png')}
-                          style={WoDetailsStyles.contactImgView(iconSize)}
-                        />
+                        <View style={{marginRight: 6, left: 0}}>
+                          <Image
+                            source={require('../../../assets/Images/contactsimg.png')}
+                            style={WoDetailsStyles.contactImgView(iconSize)}
+                          />
+                        </View>
                       </TouchableOpacity>
                       <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
                         Contacts ({customerAllContactsList?.length})
@@ -783,27 +796,14 @@ const CustInfo = ({route, navigation, data}) => {
                                             );
                                           }}>
                                           {it?.picture ? (
-                                            it?.picture.includes('base64') ? (
-                                              <Image
-                                                source={{
-                                                  uri: it?.picture,
-                                                }}
-                                                style={styles.chatUserImageStylePic(
-                                                  iconSize,
-                                                )}
-                                              />
-                                            ) : (
-                                              <Image
-                                                source={{
-                                                  uri: convertToBase64(
-                                                    it?.picture,
-                                                  ),
-                                                }}
-                                                style={styles.chatUserImageStylePic(
-                                                  iconSize,
-                                                )}
-                                              />
-                                            )
+                                            <Image
+                                              source={{
+                                                uri: getImageUri(it?.picture),
+                                              }}
+                                              style={styles.chatUserImageStylePic(
+                                                iconSize,
+                                              )}
+                                            />
                                           ) : (
                                             <Image
                                               resizeMode="contain"
@@ -902,6 +902,7 @@ const CustInfo = ({route, navigation, data}) => {
               navigation={navigation}
               funExpand={funExpand}
               additionalFieldsRes={customerAdditionalFields}
+              custDetails={true}
             />
             <View>
               <TouchableOpacity
@@ -935,10 +936,13 @@ const CustInfo = ({route, navigation, data}) => {
                             navigation: navigation,
                           });
                         }}>
-                        <Image
-                          source={require('../../../assets/Images/EditIcon.png')}
-                          style={styles.notesPencilIcon(iconSize)}
-                        />
+                        <View style={{marginRight: 8, left: 3}}>
+                          <Image
+                            resizeMode="contain"
+                            source={require('../../../assets/Images/EditIcon.png')}
+                            style={styles.notesPencilIcon(iconSize)}
+                          />
+                        </View>
                       </TouchableOpacity>
                       <Text
                         style={WoDetailsStyles.headerNotesTextStyle(fontSize)}>
@@ -974,10 +978,12 @@ const CustInfo = ({route, navigation, data}) => {
                 <View>
                   <FlatList
                     data={customerNotesData
-                      ?.sort((a, b) => b.note_id - a.note_id)
+                      ?.sort(
+                        (a, b) => Math.trunc(b.note_id) - Math.trunc(a.note_id),
+                      )
                       .slice(0, 3)}
                     extraData={customerNotesData}
-                    keyExtractor={item => item.note_id}
+                    keyExtractor={item => Math.trunc(item.note_id)}
                     // initialNumToRender={customerNotesData?.length}
                     renderItem={({item}) => (
                       <NotesItem
@@ -985,7 +991,7 @@ const CustInfo = ({route, navigation, data}) => {
                         params={route.params}
                         action={false}
                         isEdited={true}
-                        when={handleDeletedCustomerNotePush}
+                        when={item => handleDeletedCustomerNotePush(item)}
                         isDetailsNotes={false}
                         isCustomerName={true}
                         isCustomerNotes={true}
@@ -1164,6 +1170,7 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     letterSpacing: 0.5,
+
     color: Colors.black3,
     marginLeft: 5,
     marginTop: 1,
