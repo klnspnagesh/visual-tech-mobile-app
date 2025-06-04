@@ -7,14 +7,12 @@ import {
   FontsFamily,
   FontsValues,
   IconSizes,
-  JustifyContentProps,
-  alignProps,
   increaseFontSize,
   increaseIconSize,
 } from '../../utils/Values';
 import Strings from '../../utils/Strings';
 import {Dropdown} from 'react-native-element-dropdown';
-import {dropdownOptions} from '../../utils/constants';
+import {dropdownOptions, WINDOWWIDTH} from '../../utils/constants';
 import EquipmentInfoStyles from '../../screens/equipment/info/EquipmentInfoStyles';
 import {useFontSize} from '../../components/FontSizeContext';
 import {HandleModeChange} from '../../utils/OrientationChange';
@@ -25,7 +23,6 @@ const THeader = ({navigation, handleDropdownChange, selectedOption}) => {
     navigation.goBack();
   };
   let orientation = HandleModeChange();
-  React.useEffect(() => {}, []);
 
   const renderItemPartNum = (item, index, isSelected) => {
     return (
@@ -43,35 +40,45 @@ const THeader = ({navigation, handleDropdownChange, selectedOption}) => {
       </View>
     );
   };
+
   return (
-    <SafeAreaView>
-      <View style={styles.headerContainer}>
-        <View style={styles.subView}>
+    <SafeAreaView style={{width: '100%'}}>
+      <View style={{width: '100%', padding: 10}}>
+        <View style={styles.headerContainer}>
+          {/* Back Icon (Start) */}
           <TouchableOpacity onPress={handleBackPress} style={styles.backButton}>
             <Icon
               name={Strings.ARROWBACK}
-              size={increaseIconSize(IconSizes.SMALL, iconSize)}
-              style={styles.iconSize}
+              size={increaseIconSize(IconSizes.LARGE, iconSize)}
               color={Colors.shadow}
             />
           </TouchableOpacity>
-          <Text style={styles.title(fontSize)}>Logs</Text>
+
+          {/* Centered Title */}
+          <View style={styles.titleContainer}>
+            <Text style={styles.title(fontSize)}>Logs</Text>
+          </View>
+
+          {/* Dropdown (End) */}
+          <Dropdown
+            style={styles.dropdown}
+            placeholderStyle={styles.placeholderStyle(fontSize)}
+            selectedTextStyle={styles.selectedTextStyle(fontSize)}
+            inputSearchStyle={styles.inputSearchStyle(fontSize)}
+            labelField={'value'}
+            valueField={'key'}
+            iconStyle={styles.iconStyle}
+            data={dropdownOptions}
+            value={selectedOption}
+            maxHeight={180}
+            placeholder={'Select an Option'}
+            onChange={handleDropdownChange}
+            renderItem={renderItemPartNum}
+          />
         </View>
-        <Dropdown
-          style={styles.dropdown}
-          placeholderStyle={styles.placeholderStyle(fontSize)}
-          selectedTextStyle={styles.selectedTextStyle(fontSize)}
-          inputSearchStyle={styles.inputSearchStyle(fontSize)}
-          labelField={'value'}
-          valueField={'key'}
-          iconStyle={styles.iconStyle}
-          data={dropdownOptions}
-          value={selectedOption}
-          maxHeight={180}
-          placeholder={'Select an Option'}
-          onChange={handleDropdownChange}
-          renderItem={renderItemPartNum}
-        />
+      </View>
+      <View style={{borderBottomColor: Colors.blue7, borderBottomWidth: 2}}>
+        {/* <Text>hi</Text> */}
       </View>
     </SafeAreaView>
   );
@@ -81,44 +88,40 @@ export default THeader;
 
 const styles = StyleSheet.create({
   headerContainer: {
-    width: '100%',
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Colors.white,
     justifyContent: 'space-between',
-  },
-  subView: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
+    // paddingHorizontal: 5,
+    height: 25,
+    // width: '100%',
+    backgroundColor: Colors.white,
   },
   backButton: {
-    marginRight: 10,
+    width: 40,
+    justifyContent: 'center',
+    alignItems: 'flex-start',
   },
-  buttonText: {
-    fontSize: 16,
-    color: 'white',
+  titleContainer: {
+    // position: 'absolute',
+    left: 0,
+    right: 0,
+    alignItems: 'center',
+    // zIndex: -1, // Ensures it doesn’t block touches to back/dropdown
   },
   title: fontSize => ({
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     fontWeight: 'bold',
     color: Colors.black,
   }),
-  dropdownContainer: {
-    width: 300,
-  },
   dropdown: {
-    height: 40,
-    justifyContent: JustifyContentProps.FLEXSTART,
+    height: 30,
+    width: '50%',
     borderRadius: 7,
-    alignItems: alignProps.ITEMSCENTER,
     borderWidth: 1,
     borderColor: Colors.TXTINPT,
-    width: '55%',
   },
   placeholderStyle: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    alignSelf: alignProps.SELFCENTER,
     color: Colors.black,
     letterSpacing: 0.5,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
@@ -126,7 +129,6 @@ const styles = StyleSheet.create({
   }),
   selectedTextStyle: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    alignSelf: alignProps.SELFCENTER,
     color: Colors.black,
     letterSpacing: 0.5,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,

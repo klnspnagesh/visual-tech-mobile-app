@@ -24,6 +24,7 @@ import {WINDOWWIDTH} from '../../utils/constants';
 const COPY_TEXT = require('../../assets/Images/copyIcon.png');
 
 export default function TransactionList({item}) {
+  console.log(item, 'asdasdasd>>>>>>>>>>>');
   const {fontSize, iconSize} = useFontSize();
   const [DetailsExpanded, setDetailsExpanded] = React.useState(false);
   const [copiedText, setCopiedText] = useState('');
@@ -42,175 +43,60 @@ export default function TransactionList({item}) {
       setDetailsExpanded(!DetailsExpanded);
     }
   };
+  const [expanded, setExpanded] = useState(false);
 
+  const handleToggleExpand = () => {
+    setExpanded(prev => !prev);
+  };
+
+  const transactionData =
+    item?.table_name === 'attachment'
+      ? item?.transaction_data?.substring(0, 100)
+      : item?.transaction_data;
+
+  const dataLines = transactionData?.split(/[\n,]+/) || [];
   return (
-    <View>
-      <Collapse
-        isExpanded={DetailsExpanded}
-        onToggle={isExpanded => setDetailsExpanded(isExpanded)}>
-        <CollapseHeader>
-          <View
-            style={{
-              flex: 1,
+    <View
+      style={{
+        borderWidth: 1,
+        borderColor: 'gray',
+        padding: 2,
+        borderRadius: 8,
+        marginTop: 10,
+        width: (WINDOWWIDTH * 92) / 100,
+      }}>
+      <TouchableOpacity
+        onPress={handleToggleExpand}
+        style={{paddingHorizontal: 10}}>
+        <Text
+          style={{
+            fontFamily: FontsFamily.SOFIAPROMEDIUM,
+            fontSize: FontsValues.LARGEMEDIUM,
+            marginTop: 4,
+            color: Colors.blue7,
+          }}>
+          {item?.server_id} / {item?.transaction_type}
+        </Text>
 
-              width: (WINDOWWIDTH * 90) / 100,
-            }}>
-            <TouchableOpacity
-              onPress={() => funExpand(Strings.WODETAILSDETAILS)}
-              style={{flex: 1}}>
-              <View
-                style={{
-                  flex: 1,
-                  width: '100%',
-                  flexDirection: 'row',
-                  justifyContent: 'space-between',
-                  // alignSelf: 'flex-end',
-                }}>
-                <View style={WoDetailsStyles.iconTxtView}>
-                  <Icon
-                    name={
-                      DetailsExpanded
-                        ? Strings.CHEVRONDOWNOUTLINE
-                        : Strings.CHEVRONFORWARDOUTLINE
-                    }
-                    size={increaseIconSize(IconSizes.LARGE, iconSize)}
-                    color={Colors.shadow}
-                    style={WoDetailsStyles.iconStyle}
-                  />
-                  <View
-                    style={{
-                      flexDirection: 'row',
-                      // flexWrap: 'wrap',
-                    }}>
-                    <Text style={styles.transactionIdText(fontSize)}>
-                      Transaction Id :
-                    </Text>
-                    <Text style={styles.transactionValue(fontSize)}>
-                      {item?.transaction_id}
-                    </Text>
-                  </View>
-                </View>
-                <View
-                  style={{
-                    flex: 1,
-                    flexDirection: 'row',
-                    justifyContent: 'flex-end',
-                  }}>
-                  <Text style={styles.transactionIdText(fontSize)}>
-                    Server_Sync :
-                  </Text>
-                  <Text
-                    style={styles.serverSyncValue(fontSize, item.server_sync)}>
-                    {item.server_sync === 1 ? 'true' : 'false'}
-                  </Text>
-                </View>
-              </View>
-            </TouchableOpacity>
-          </View>
-        </CollapseHeader>
-        <CollapseBody>
-          <View
-            style={{
-              flex: 1,
-              width: (WINDOWWIDTH * 92) / 100,
-              alignSelf: 'center',
-              borderWidth: 1,
-              paddingHorizontal: 10,
-              paddingVertical: 10,
-              position: 'relative',
-              borderRadius: 5,
-            }}>
-            <TouchableOpacity
-              style={{position: 'absolute', zIndex: 100, top: 5, right: 5}}
-              onPress={() => {
-                copyToClipboard();
-              }}>
-              <Image
-                source={COPY_TEXT}
-                style={{
-                  height: increaseIconSize(IconSizes.LARGE, iconSize),
-                  width: increaseIconSize(IconSizes.LARGE, iconSize),
-                }}
-              />
-            </TouchableOpacity>
+        <Text numberOfLines={2}>Request Url: {item?.request_uri}</Text>
+        <Text numberOfLines={2}>Status: {item?.server_sync}</Text>
+        <Text numberOfLines={2}>Client Ip: {item?.client_id}</Text>
+      </TouchableOpacity>
 
-            <View
-              style={{
-                flexDirection: 'row',
-              }}>
-              <Text style={styles.transactionIdText(fontSize)}>
-                Table_Name :
-              </Text>
-              <Text style={styles.transactionValue(fontSize)}>
-                {item.table_name}
-              </Text>
-            </View>
-            <View
-              style={{
-                flexDirection: 'row',
-              }}>
-              <Text style={styles.transactionIdText(fontSize)}>Index_Id :</Text>
-              <Text style={styles.transactionValue(fontSize)}>
-                {item.index_id}
-              </Text>
-            </View>
-            <View
-              style={{
-                flexDirection: 'row',
-              }}>
-              <Text style={styles.transactionIdText(fontSize)}>
-                Transaction_Type :
-              </Text>
-              <Text style={styles.transactionValue(fontSize)}>
-                {item.transaction_type}
-              </Text>
-            </View>
-            <View
-              style={{
-                flexDirection: 'row',
-              }}>
-              <Text style={styles.transactionIdText(fontSize)}>
-                Server_Id :
-              </Text>
-              <Text style={styles.transactionValue(fontSize)}>
-                {item.server_id}
-              </Text>
-            </View>
-            <View
-              style={{
-                flexDirection: 'row',
-              }}>
-              <Text style={styles.transactionIdText(fontSize)}>
-                Transaction Data :
-              </Text>
-            </View>
-            <View style={{justifyContent: 'center', alignItems: 'center'}}>
-              {/* <Text style={styles.transactionDataValue(fontSize)}>
-                {item?.table_name === 'attachment'
-                  ? item?.transaction_data.substring(0, 100)
-                  : item?.transaction_data}
-              </Text> */}
-              <View>
-                {(item?.table_name === 'attachment'
-                  ? item?.transaction_data?.substring(0, 100)
-                  : item?.transaction_data
-                )
-                  ?.split(/[\n,]+/)
-                  .map((line, index) => (
-                    <Text
-                      key={index}
-                      style={[
-                        styles.transactionDataValue(fontSize),
-                        {marginBottom: 6, textAlign: 'left'},
-                      ]}>
-                      {line.trim()}
-                    </Text>
-                  ))}
-              </View>
-            </View>
-          </View>
-        </CollapseBody>
-      </Collapse>
+      {expanded && (
+        <View style={{paddingHorizontal: 10}}>
+          {dataLines.map((line, index) => (
+            <Text
+              key={index}
+              style={[
+                styles.transactionDataValue(fontSize),
+                {marginBottom: 6, textAlign: 'left'},
+              ]}>
+              {line.trim()}
+            </Text>
+          ))}
+        </View>
+      )}
     </View>
   );
 }
