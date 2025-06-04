@@ -75,7 +75,6 @@ import {
 import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
 import db from '../../sqlDatabase/SqliteMainDb';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
 
 const EquipementUI = ({
   data,

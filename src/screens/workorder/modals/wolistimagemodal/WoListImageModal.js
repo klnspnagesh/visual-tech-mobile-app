@@ -48,7 +48,6 @@ import {ProgressBar} from '@react-native-community/progress-bar-android';
 import {EquipmentCannotBeSavedModalStyles} from '../../../equipment/modals/EquipmentCannotBeSavedModalStyles';
 import Toast from '../../../../utils/Toast';
 import AttachmentDeleteModal from './AttachmentDeleteModal';
-import {PixelRatio} from 'react-native';
 const closeImg = '../../../../assets/Images/CloseOverlay.png';
 
 const bookImg = '../../../../assets/Images/bookmark.png';
@@ -568,14 +567,11 @@ export const WoListImageModal = ({
                                   cache: 'immutable',
                                 }}
                                 style={{
-                                  flex: 1,
-                                  resizeMode: 'center',
+                                  resizeMode: 'contain',
                                   height:
                                     orientation === Varaitions.LANDSCAPE
                                       ? '100%'
-                                      : PixelRatio.getPixelSizeForLayoutSize(
-                                          200,
-                                        ),
+                                      : '60%',
                                   width:
                                     orientation === Varaitions.LANDSCAPE
                                       ? (WINDOWWIDTH * 90) / 100
