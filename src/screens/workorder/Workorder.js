@@ -131,14 +131,17 @@ const Workorder = ({navigation, route}) => {
 
       db.transaction(tx => {
         tx.executeSql(
-          'SELECT * FROM Transactions',
+          // 'SELECT * FROM Transactions',
           // 'SELECT * FROM work_order',
           // 'SELECT * FROM uuid',
           // 'SELECT * FROM work_order_workflow',
+          // 'SELECT * FROM work_Flows',
+          // 'SELECT * FROM workflow_step_choice',
+          // 'SELECT * FROM workflow_step WHERE workflow_id = ?',
           // 'SELECT * FROM work_order_workflow_step WHERE work_order_workflow_id = ?',
           // 'SELECT * FROM work_order_workflow_step WHERE work_order_workflow_step_id = ?',
-          // 'SELECT * FROM work_order_workflow_step',
-          // 'SELECT * FROM workflow_step',
+          'SELECT * FROM work_order_workflow_step',
+          // 'SELECT * FROM workflow_step WHERE workflow_id = ? AND id=?',
           // 'SELECT * FROM note',
           // 'SELECT * FROM tag',
           // 'SELECT * FROM equipment',
@@ -150,7 +153,7 @@ const Workorder = ({navigation, route}) => {
           [],
           (_, {rows}) => {
             const data = rows.raw();
-
+console.log('Datafetchedfromdatabase:', data);
             resolve(data);
           },
           (_, error) => {

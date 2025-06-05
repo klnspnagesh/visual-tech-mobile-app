@@ -861,6 +861,8 @@ const WorkFlow = ({
     }
   }, [delworkflowId, delworkordWrkflowId, sono, workflows]);
 
+
+
   const getWoResponse = React.useCallback(async () => {
     try {
       const ifExist = await countByServiceOrderId(sono);
@@ -2022,12 +2024,12 @@ const WorkFlow = ({
   }));
 };
 
-  const sections =  workflows.map((workflow) => ({
-  title: workflow?.workflow_name,
-  data: expandedSections[workflow?.work_order_workflow_id]  ?  [workflow] : [], // Show steps only if expanded
-  id: workflow?.work_order_workflow_id,
-  workFlowData: workflow,
-}));
+//   const sections =  workflows.map((workflow) => ({
+//   title: workflow?.workflow_name,
+//   data: expandedSections[workflow?.work_order_workflow_id]  ?  [workflow] : [], // Show steps only if expanded
+//   id: workflow?.work_order_workflow_id,
+//   workFlowData: workflow,
+// }));
 
   const getSortedWorkflows = (workflows, isConnected) => {
     return [...workflows].sort((a, b) => {
@@ -2042,6 +2044,8 @@ const WorkFlow = ({
       }
     });
   };
+
+
 
   return (
     // <ScrollView

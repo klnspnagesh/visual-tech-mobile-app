@@ -620,6 +620,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               transId,
             );
 
+
             if (response?.success === true) {
               try {
                 const result = await insertWorkflowData(
@@ -757,7 +758,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
           request_body.data.workflows.push(workflow_object);
           let transData;
 
-          // console.log(JSON.parse(request_body),'request_body')
           transData = await insertTransactionFun(
             'work_order_workflow',
             'Add',
