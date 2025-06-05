@@ -36,6 +36,15 @@ const AttachmentDeleteModal = ({
   const {fontSize} = useFontSize();
   const isConnected = useIsConnected();
   const attachmentsDelete = async () => {
+    console.log(
+      deleteModal,
+      AttachmentCloseModal,
+      attachmentItem,
+      TotalAttachmentsFilter,
+      specificStepItem,
+      deleteAttachment,
+      'alksfjsdklfhdlsfh',
+    );
     try {
       setAttachDeleteProgress(true);
       let attachId = attachmentItem?.id
@@ -103,6 +112,7 @@ const AttachmentDeleteModal = ({
       TotalAttachmentsFilter(attachId);
       setAttachDeleteProgress(false);
     } catch (error) {
+      console.log(error, 'asdkfjlskdjfksdjf');
     } finally {
       AttachmentCloseModal();
     }

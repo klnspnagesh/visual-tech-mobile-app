@@ -1040,16 +1040,19 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     // Filter out the workflow to be removed
     const deletedWFArr = combined
       .filter(
-        item => item?.work_order_workflow_id !== rec?.work_order_workflow_id,
+        item =>
+          Math.trunc(item?.work_order_workflow_id) !==
+          Math.trunc(rec?.work_order_workflow_id),
       )
       .map((item, index) => ({
         ...item,
         line_number: index + 1,
       }));
-
     // Find the removed workflows
     const removedWorkflowsArr = combined.filter(
-      item => item?.work_order_workflow_id === rec?.work_order_workflow_id,
+      item =>
+        Math.trunc(item?.work_order_workflow_id) ===
+        Math.trunc(rec?.work_order_workflow_id),
     );
 
     // Update the combinedWorkflowsRef
@@ -1065,7 +1068,9 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
       (workflow, index) => ({
         ...workflow,
         line_number: index + 1,
-        ...(workflow.uuid_id === uuidid && {[flag ? 'notes' : 'note']: note}),
+        ...(workflow.uuid_id === uuidid && {
+          [flag ? 'notes' : 'note']: note,
+        }),
       }),
     );
     const updater = flag ? setPreviousSelecetedWorkflows : setselectedWorkFlow;
@@ -1089,7 +1094,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   async function updateNotes(workOrderWorkflowId, newNotes) {
     setPreNotesEdit(prev => ({
       ...prev,
-      [workOrderWorkflowId]: newNotes,
+      [Math.trunc(workOrderWorkflowId)]: newNotes,
     }));
   }
   function getNotes(workOrderWorkflowId) {
@@ -1102,7 +1107,8 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
       (workflow, index) => ({
         ...workflow,
         line_number: index + 1,
-        ...(workflow.work_order_workflow_id === workOrderWorkflowId && {
+        ...(Math.trunc(workflow.work_order_workflow_id) ===
+          Math.trunc(workOrderWorkflowId) && {
           note: newNotes,
         }),
       }),
@@ -1110,7 +1116,8 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
 
     setPreviousSelecetedWorkflows(prevWorkflows =>
       prevWorkflows.map(workflow =>
-        workflow.work_order_workflow_id === workOrderWorkflowId
+        Math.trunc(workflow.work_order_workflow_id) ===
+        Math.trunc(workOrderWorkflowId)
           ? {...workflow, note: newNotes}
           : workflow,
       ),

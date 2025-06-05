@@ -63,12 +63,6 @@
 	<string>This app requires access to the photo library.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>This app uses speech recognition to convert your spoken words into text.</string>
-	<key>UISupportedInterfaceOrientations~ipad</key>
-<array>
-  <string>UIInterfaceOrientationPortrait</string>
-  <string>UIInterfaceOrientationLandscapeLeft</string>
-  <string>UIInterfaceOrientationLandscapeRight</string>
-</array>
 	<key>UIAppFonts</key>
 	<array>
 		<string>SofiaProBold.ttf</string>
@@ -111,12 +105,6 @@
 	<string></string>
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
-		<string>UIInterfaceOrientationLandscapeRight</string>
-		<string>UIInterfaceOrientationPortrait</string>
-	</array>
-	<key>UISupportedInterfaceOrientations~ipad</key>
-	<array>
-		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 		<string>UIInterfaceOrientationPortrait</string>
 	</array>

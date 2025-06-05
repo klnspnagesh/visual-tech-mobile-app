@@ -617,7 +617,7 @@ export const WoListImageModal = ({
                                       )
                                     ? activeObject?.thumbnail
                                     : `data:${activeObject?.file_type};base64,${activeObject?.thumbnail}`,
-                                  cache: 'immutable',
+                                  cache: 'default',
                                 }}
                                 style={{
                                   resizeMode: 'contain',

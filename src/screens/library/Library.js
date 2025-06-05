@@ -229,6 +229,7 @@ const Library = ({route, navigation}) => {
   }, [galleryAttachments]);
 
   const HandleAttachmentDeleteModal = item => {
+    console.log(item, 'agfgrjnrm');
     setDeleteModal(true);
     setAttachmentItem(item);
   };

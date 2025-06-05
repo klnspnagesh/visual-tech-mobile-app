@@ -73,7 +73,7 @@ const CreateEquipment = ({route, navigation}) => {
     );
 
     const emptyFields = obj?.equipmentAdditionalField?.filter(
-      field => field.required && !field.value,
+      field => field.active && field.required && !field.value,
     );
 
     if (missingFields?.length > 0 || emptyFields?.length > 0) {
@@ -274,7 +274,9 @@ const CreateEquipment = ({route, navigation}) => {
           });
           await AsyncStorage.removeItem(Strings.EQUIPMENTIMAGE);
           setSpinnerSave(false);
-        } catch (err) {}
+        } catch (err) {
+          console.log(err, 'ajfsdjflksdjfkd');
+        }
       } else {
         Alert.alert(resOfAddEquip?.reason);
         setSpinnerSave(false);

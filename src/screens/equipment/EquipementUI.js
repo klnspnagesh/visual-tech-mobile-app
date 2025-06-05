@@ -156,60 +156,60 @@ const EquipementUI = ({
   );
   const orientation = HandleModeChange();
 
-  const getWoEquipmentAttachments = React.useCallback(async () => {
-    if (data?.equipObj?.equipment_id !== undefined) {
-      try {
-        db.transaction(
-          tx => {
-            tx.executeSql(
-              'SELECT * FROM attachment WHERE reference_id=? AND reference_type=?',
-              [
-                Math.trunc(data?.equipObj?.equipment_id),
-                notesTagsTypes.equipment,
-              ],
-              async (_, results) => {
-                if (results.rows.length > 0) {
-                  let woEqptAttachments = [];
+  // const getWoEquipmentAttachments = React.useCallback(async () => {
+  //   if (data?.equipObj?.equipment_id !== undefined) {
+  //     try {
+  //       db.transaction(
+  //         tx => {
+  //           tx.executeSql(
+  //             'SELECT * FROM attachment WHERE reference_id=? AND reference_type=?',
+  //             [
+  //               Math.trunc(data?.equipObj?.equipment_id),
+  //               notesTagsTypes.equipment,
+  //             ],
+  //             async (_, results) => {
+  //               if (results.rows.length > 0) {
+  //                 let woEqptAttachments = [];
 
-                  for (let i = 0; i < results.rows.length; i++) {
-                    let rowItem = results.rows.item(i);
-                    const content_type_compressed =
-                      await ReadFilesFromLocalStorage(rowItem.path_url);
-                    woEqptAttachments.push({
-                      attachment_name: rowItem?.file_name,
-                      attachment_type: rowItem?.file_type,
-                      company_id: rowItem?.sponsor_id,
-                      customer_id: rowItem?.customer_id,
-                      equipment_id: rowItem?.reference_id,
-                      file_type: rowItem?.file_type,
-                      id: rowItem?.id,
-                      reference_type: rowItem?.reference_type,
-                      reference_id: rowItem?.reference_id,
-                      technician_id: rowItem?.technician_id,
-                      thumbnail: `data:${rowItem.file_type};base64,${content_type_compressed}`,
-                      file_path: rowItem?.path_url,
-                      original_file_path: rowItem?.original_path_url,
-                      workorder_id: rowItem?.work_order_id,
-                      workorder_step_id: rowItem?.workorder_step_id,
-                      workorder_workflow_id: rowItem?.workorder_workflow_id,
-                    });
-                  }
-                  setGalleryAttachments(woEqptAttachments);
-                } else {
-                }
-              },
-              (_, error) => {
-                return true; // Signal that the error was handled
-              },
-            );
-          },
-          transactionError => {},
-        );
-      } catch (err) {}
-    } else {
-      setGalleryAttachments([]);
-    }
-  }, [equipObject?.equipment_id]);
+  //                 for (let i = 0; i < results.rows.length; i++) {
+  //                   let rowItem = results.rows.item(i);
+  //                   const content_type_compressed =
+  //                     await ReadFilesFromLocalStorage(rowItem.path_url);
+  //                   woEqptAttachments.push({
+  //                     attachment_name: rowItem?.file_name,
+  //                     attachment_type: rowItem?.file_type,
+  //                     company_id: rowItem?.sponsor_id,
+  //                     customer_id: rowItem?.customer_id,
+  //                     equipment_id: rowItem?.reference_id,
+  //                     file_type: rowItem?.file_type,
+  //                     id: rowItem?.id,
+  //                     reference_type: rowItem?.reference_type,
+  //                     reference_id: rowItem?.reference_id,
+  //                     technician_id: rowItem?.technician_id,
+  //                     thumbnail: `data:${rowItem.file_type};base64,${content_type_compressed}`,
+  //                     file_path: rowItem?.path_url,
+  //                     original_file_path: rowItem?.original_path_url,
+  //                     workorder_id: rowItem?.work_order_id,
+  //                     workorder_step_id: rowItem?.workorder_step_id,
+  //                     workorder_workflow_id: rowItem?.workorder_workflow_id,
+  //                   });
+  //                 }
+  //                 setGalleryAttachments(woEqptAttachments);
+  //               } else {
+  //               }
+  //             },
+  //             (_, error) => {
+  //               return true; // Signal that the error was handled
+  //             },
+  //           );
+  //         },
+  //         transactionError => {},
+  //       );
+  //     } catch (err) {}
+  //   } else {
+  //     setGalleryAttachments([]);
+  //   }
+  // }, []);
 
   const handleDateConfirm = dateVal => {
     const date = new Date(dateVal);
@@ -480,11 +480,11 @@ const EquipementUI = ({
   React.useEffect(() => {
     getEquipTypeandManufacture();
     getAdditionalFieldsFun();
-    getWoEquipmentAttachments();
+    // getWoEquipmentAttachments();
   }, [
     getAdditionalFieldsFun,
     getEquipTypeandManufacture,
-    getWoEquipmentAttachments,
+    // getWoEquipmentAttachments,
   ]);
 
   const onChangeTextHandler = (text, item) => {
@@ -918,7 +918,7 @@ const EquipementUI = ({
           '.jpg',
         content: base64Image,
         work_order_id: sono,
-        reference_id: data?.equipObj?.equipment_id,
+        reference_id: uuidNo,
         reference_type: notesTagsTypes.equipment,
         uuid_uuid: uuidNo,
         id: uuidNo,
@@ -943,8 +943,8 @@ const EquipementUI = ({
       setGalleryAttachments(prevAttachs => {
         if (tempScanAttachments.length > 0) {
           return prevAttachs.map(att => {
+            console.log(prevAttachs, 'aksjfksdjfkldsj', tempScanAttachments);
             if (
-              att.reference_id === data?.equipObj?.equipment_id &&
               att.reference_type === notesTagsTypes.equipment &&
               tempScanAttachments.some(tmp => tmp.id === att.id)
             ) {
@@ -956,7 +956,6 @@ const EquipementUI = ({
           return [...prevAttachs, EqImageInpObj];
         }
       });
-
       await RNFS.unlink(_uri);
       setLoading(false);
     } catch (error) {
@@ -968,13 +967,12 @@ const EquipementUI = ({
     setImageModalVisible(true);
     setImageindex(index);
     SetWoImage(it);
-    setGalleryAttachments(galleryAttachments);
+    setAttachmentItem(it);
   };
 
   const handleImageIndex = activeIndex => {
     setImageindex(activeIndex);
     SetWoImage(galleryAttachments[activeIndex]);
-    setGalleryAttachments(galleryAttachments);
   };
 
   const HandleAttachmentDeleteModal = item => {
@@ -1001,11 +999,15 @@ const EquipementUI = ({
       let attachments = galleryAttachments.filter(
         item => item?.id !== attachId,
       );
+
       if (!attachments.length) {
+        setTempScanAttachments([]);
         setImageModalVisible(false);
       }
       setGalleryAttachments(attachments);
-    } catch (error) {}
+    } catch (error) {
+      console.log(error, 'sadfadf');
+    }
   };
 
   const getSelectedFieldDate = () => {
@@ -1814,12 +1816,12 @@ const EquipementUI = ({
           Index={imageindex}
           handleImageIndex={handleImageIndex}
           workOrderAttachments={galleryAttachments}
-          // HandleAttachmentDeleteModal={HandleAttachmentDeleteModal}
-          // AttachmentCloseModal={AttachmentCloseModal}
-          deleteModal={false}
-          // attachmentItem={attachmentItem}
-          // TotalAttachmentsFilter={TotalAttachmentsFilter}
-          // specificStepItem={attachmentItem?.reference_id}
+          HandleAttachmentDeleteModal={HandleAttachmentDeleteModal}
+          AttachmentCloseModal={AttachmentCloseModal}
+          deleteModal={deleteModal}
+          attachmentItem={attachmentItem}
+          TotalAttachmentsFilter={TotalAttachmentsFilter}
+          specificStepItem={attachmentItem?.reference_id}
         />
       </ScrollView>
     </View>
