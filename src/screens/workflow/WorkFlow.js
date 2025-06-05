@@ -476,17 +476,23 @@ const WorkFlow = ({
             Workflows_steps: updatedSteps,
           };
 
-          forwardStatus = areAllCompeted(updatedWorkflowObject);
+           forwardStatus = await areAllCompeted(updatedWorkflowObject);
 
-          rqrdIncmpUpdt =
+           rqrdIncmpUpdt =
             forwardStatus &&
+            workflow?.isWfStepsRemaining &&
             (await getWoFlowResponseFlag(
               updatedWorkflowObject?.work_order_workflow_id,
             ));
-
           return {
             ...updatedWorkflowObject,
-            workflow_complete: forwardStatus && rqrdIncmpUpdt ? 1 : 0,
+            workflow_complete: workflow?.isWfStepsRemaining
+              ? forwardStatus && rqrdIncmpUpdt
+                ? 1
+                : 0
+              : forwardStatus
+              ? 1
+              : 0,
           };
         }
         return workflowObject;
@@ -495,10 +501,16 @@ const WorkFlow = ({
 
     // Set state only after processing all updates
     setworkflows(updatedWorkflows);
-
+  
     await workflowCmpltStatus(
       workflow?.work_order_workflow_id,
-      forwardStatus && rqrdIncmpUpdt ? 1 : 0,
+      workflow?.isWfStepsRemaining
+        ? forwardStatus && rqrdIncmpUpdt
+          ? 1
+          : 0
+        : forwardStatus
+        ? 1
+        : 0,
     );
   };
 
@@ -573,7 +585,7 @@ const WorkFlow = ({
     await updateWorkflowSteps(workflow, false, false);
   };
 
-  const checkForRemainingSteps = item => {
+  const checkForRemainingSteps = async item => {
     setRequiredStepExistModalVisible(true);
 
     const checkStep = {
@@ -585,7 +597,7 @@ const WorkFlow = ({
     setAllStepsChecked(true);
     setIsReqWWID(checkStep);
 
-    const isAllStepsChecked = areAllNonRqudStepsCompleted(item);
+    const isAllStepsChecked = await areAllNonRqudStepsCompleted(item);
     setRequiredCountWorkflow(isAllStepsChecked ? 0 : 1);
     setIsAllRequiredStepsAreDone(isAllStepsChecked);
   };
@@ -617,9 +629,8 @@ const WorkFlow = ({
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
       valid_email = content && !emailRegex.test(content);
     }
-
     // ✅ Handling series validation
-    if (item.type === ContentTypes.CREATESERIES) {
+    if (item.type === ContentTypes.CREATESERIES && item.children?.length > 0) {
       const incompleteChildren =
         item.children?.filter(child => child.step_complete !== 1) || [];
 
@@ -637,7 +648,7 @@ const WorkFlow = ({
       }
 
       if (AttachContentRules.length > 0) {
-        checkForRemainingSteps(item);
+        await checkForRemainingSteps(item);
       }
     }
     // ✅ Handling cases where item has no children
@@ -649,7 +660,7 @@ const WorkFlow = ({
       AttachContentRules.push(
         `Series Steps are incomplete:\n${item.name} has no children steps.`,
       );
-      checkForRemainingSteps(item);
+      await checkForRemainingSteps(item);
     } else {
       await itemValidation(
         item,
@@ -659,7 +670,6 @@ const WorkFlow = ({
         valid_phoneNumber,
       );
     }
-
     // ✅ Set error messages
     setErrorMsg(AttachContentRules);
 
@@ -1659,7 +1669,7 @@ const WorkFlow = ({
           return item;
         }),
       );
-      await workflowCompelteUpdate(WoWfId, type);
+      workflowCompelteUpdate(WoWfId, type);
     } catch (error) {
       console.error('Error in completeStepLevel:', error);
     }
