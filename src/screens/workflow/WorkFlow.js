@@ -601,7 +601,7 @@ const WorkFlow = ({
     }
 
     // ✅ Handling series validation
-    if (item.type === ContentTypes.CREATESERIES) {
+    if (item.type === ContentTypes.CREATESERIES && item.children?.length > 0) {
       const incompleteChildren =
         item.children?.filter(child => child.step_complete !== 1) || [];
 

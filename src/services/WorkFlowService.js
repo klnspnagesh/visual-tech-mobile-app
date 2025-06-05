@@ -169,7 +169,6 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
         },
         JSON.stringify(newObj),
       );
-      console.log(resJson, 'resJson>>>>>');
       const resJson = await response.json();
 
       // if (inpObj.reference_type === notesTagsTypes.work_order) {
