@@ -137,14 +137,8 @@ async function addWorkflow(data, token, uuid, sono) {
   for (const workflow of data) {
     try {
         let attributesWorkFlow = [];
-        let attributeSteps = [];
-        let attributeStepsChoice = [];
         attributesWorkFlow = await getAttributeWorkFlowWithWfId(workflow?.workflow_id);
-        attributeSteps = await getAttributeWorkFlowStepWithWfId(workflow?.workflow_id);
-        attributeStepsChoice = await getAttributeWorkFlowStepChoiceWithWfId(workflow?.workflow_id);
         console.log(attributesWorkFlow, "attributesWorkFlow999tttttttttttttttt");
-        console.log(attributeSteps, "attributesWorkFlow999tttttttttttttttt");
-        console.log(attributeStepsChoice, "attributesWorkFlow999tttttttttttttttt");
       const workflowEntry = await insertWorkflow(
         workflow?.workflow_id,
         sono,
@@ -162,8 +156,15 @@ async function addWorkflow(data, token, uuid, sono) {
 
       const steps = await getWorkflowSteps(workflow?.workflow_id);
 
+      console.log(steps, "steps999ttttt");
+
       const stepEntries = await Promise.all(
         steps.map(async step => {
+          console.log(step, "step9999tttttttttttttttttt");
+          const attributeSteps = await getAttributeWorkFlowStepWithWfId(step?.workflow_id, step.workflow_step_id);
+          const attributeStepsChoice = await getAttributeWorkFlowStepChoiceWithWfId(step?.workflow_id ,step.workflow_step_id);
+          console.log(attributeSteps, "attributesWorkFlow999tttttttttttttttt");
+          console.log(attributeStepsChoice, "chioceattributesWorkFlow999tttttttttttttttt");
           let uuid_workflowstepresults;
           uuid_workflowstepresults = await generateUuid();
           return {
@@ -323,10 +324,11 @@ function insertWorkflow(
 }
 
 function getWorkflowSteps(workflow_id) {
+  console.log(workflow_id, "workflow_idingetWorkflowSteps999t");
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        `SELECT workflow_step_id, step_type FROM workflow_step WHERE workflow_id = ?`,
+        `SELECT workflow_step_id, step_type , workflow_id FROM workflow_step WHERE workflow_id = ?`,
         [workflow_id],
         (_, {rows}) => {
           let steps = [];
@@ -341,7 +343,7 @@ function getWorkflowSteps(workflow_id) {
   });
 }
 function insertSteps(stepEntries) {
-  // console.log('Inserting steps:', stepEntries);
+  console.log('Inserting steps:', stepEntries);
   return new Promise((resolve, reject) => {
     if (!stepEntries || stepEntries.length === 0) {
       return resolve(); // No entries to insert
@@ -537,17 +539,44 @@ const getAttributeWorkFlowWithWfId = (workflow_id) => {
   });
 }
 
-const getAttributeWorkFlowStepWithWfId = (workflow_id) => {
+// const getAttributeWorkFlowStepWithWfId = (workflow_id) => {
+//   return new Promise((resolve, reject) => {
+//     db.transaction(tx => {
+//       tx.executeSql(
+//         `SELECT * FROM workflow_step WHERE workflow_id = ? `,
+//         [workflow_id],
+//         (_, {rows}) => {
+//           let attributes = [];
+//           for (let i = 0; i < rows.length; i++) {
+//             attributes.push(rows.item(i));
+//           }
+//           resolve(attributes);
+//         },
+//         (_, error) => reject(error),
+//       );
+//     });
+//   });
+// }
+
+
+const getAttributeWorkFlowStepWithWfId = (workflow_id,workflow_step_id) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        `SELECT * FROM workflow_step WHERE workflow_id = ?`,
-        [workflow_id],
-        (_, {rows}) => {
+        `SELECT * FROM workflow_step WHERE workflow_id = ? AND workflow_step_id = ? `,
+        [workflow_id,workflow_step_id],
+        (_, { rows }) => {
           let attributes = [];
           for (let i = 0; i < rows.length; i++) {
-            attributes.push(rows.item(i));
+            let item = rows.item(i);
+            attributes.push({
+              ...item,
+              step_required: item.step_required === 1,
+              note_required: item.note_required === 1,
+              image_required: item.image_required === 1,
+            });
           }
+          console.log(attributes, "attributesWorkFlowStepWithWfId");
           resolve(attributes);
         },
         (_, error) => reject(error),
@@ -556,12 +585,12 @@ const getAttributeWorkFlowStepWithWfId = (workflow_id) => {
   });
 }
 
-const getAttributeWorkFlowStepChoiceWithWfId = (workflow_id) => {
+const getAttributeWorkFlowStepChoiceWithWfId = (workflow_id,workflow_step_id) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        `SELECT * FROM workflow_step WHERE workflow_id = ?`,
-        [workflow_id],
+        `SELECT * FROM workflow_step_choice WHERE workflow_id = ? AND workflow_step_id = ?`,
+        [workflow_id,workflow_step_id],
         (_, {rows}) => {
           let attributes = [];
           for (let i = 0; i < rows.length; i++) {

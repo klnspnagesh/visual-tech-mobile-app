@@ -786,7 +786,7 @@ export default woresponse;
 
 export const woFlowResponse = async (sono, workflowId) => {
   try {
-    let workorderWorkflowResponse = [];
+  let workorderWorkflowResponse = [];
 
     // Fetch initial workflow data
     const workordworkflowarray = await getWoWorkFlowbasedonId(
