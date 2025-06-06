@@ -45,6 +45,7 @@ const CustomSearchDropdown = forwardRef(
       isLabelRequired,
       pointerEvents,
       dropdownMargin,
+      openAbove,
     },
     ref,
   ) => {
@@ -155,7 +156,10 @@ const CustomSearchDropdown = forwardRef(
             showSoftInputOnFocus={allowKeyboard}
             editable={allowKeyboard}
           />
-          <Pressable onPress={dropDownHandler} disabled={pointerEvents}>
+          <Pressable
+            onPress={dropDownHandler}
+            disabled={activeDropdownId !== dropDownLabel}
+            style={{marginRight: 10}}>
             <Icon
               name={handleDropdown ? Strings.ARROWUP : Strings.ARROWDOWN}
               color={Colors.black2}
@@ -165,25 +169,27 @@ const CustomSearchDropdown = forwardRef(
         </Pressable>
 
         {handleDropdown && (
-          <FlatList
-            data={textInput ? filteredData : data}
-            renderItem={({item}) => (
-              <TouchableOpacity
-                style={styles.dropdownItem}
-                onPress={() => itemSelectHandler(item)}>
-                <Text style={{}}>{item[dropdownNameLabel]}</Text>
-              </TouchableOpacity>
-            )}
-            keyExtractor={item => item[dropdownIdLabel].toString()}
-            contentContainerStyle={{flexGrow: 1, paddingBottom: 8}}
-            nestedScrollEnabled
-            style={styles.dropdownContainer(remainingHeight)}
-            maxToRenderPerBatch={20}
-            keyboardShouldPersistTaps={'handled'}
-            ListEmptyComponent={() =>
-              EmptyListComponent(filteredData, textInput)
-            }
-          />
+          <View style={{position: 'relative'}}>
+            <FlatList
+              data={textInput ? filteredData : data}
+              renderItem={({item}) => (
+                <TouchableOpacity
+                  style={styles.dropdownItem}
+                  onPress={() => itemSelectHandler(item)}>
+                  <Text style={{}}>{item[dropdownNameLabel]}</Text>
+                </TouchableOpacity>
+              )}
+              keyExtractor={item => item[dropdownIdLabel].toString()}
+              contentContainerStyle={{flexGrow: 1, paddingBottom: 8}}
+              nestedScrollEnabled
+              style={styles.dropdownContainer(remainingHeight, openAbove)}
+              maxToRenderPerBatch={20}
+              keyboardShouldPersistTaps={'handled'}
+              ListEmptyComponent={() =>
+                EmptyListComponent(filteredData, textInput)
+              }
+            />
+          </View>
         )}
       </View>
     );
@@ -207,6 +213,7 @@ const styles = StyleSheet.create({
   textInputContainer: (isHighlight, handleDropdown) => ({
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
     marginTop: 2,
     borderWidth: 1,
     borderColor: isHighlight ? Colors.requiredRed : Colors.TXTINPT,
@@ -216,18 +223,32 @@ const styles = StyleSheet.create({
   }),
   inputSearchStyle: (fontSize, handleDropdown, isLabelRequired) => ({
     height: 36,
-    width: isLabelRequired ? '95%' : '92%',
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    // width: isLabelRequired ? '95%' : '92%',
+    fontSize: increaseFontSize(FontsValues.FONTSIZE13, fontSize),
     color: Colors.black,
     backgroundColor: handleDropdown ? '#fff' : undefined,
   }),
-  dropdownContainer: height => ({
-    maxHeight: height - 120,
-    overflow: 'scroll',
-    borderRadius: 8,
-    backgroundColor: '#fff',
-    marginTop: 4,
-  }),
+  dropdownContainer: (screenHeight, openAbove) => {
+    return {
+      maxHeight: openAbove ? screenHeight - 200 : screenHeight - 120,
+      position: 'absolute',
+      top: openAbove ? 'auto' : '100%',
+      bottom: openAbove ? '100%' : 'auto',
+      overflow: 'scroll',
+      left: 0,
+      right: 0,
+      zIndex: 999,
+      backgroundColor: '#fff',
+      borderRadius: 8,
+      marginTop: openAbove ? 0 : 4,
+      marginBottom: openAbove ? 44 : 0,
+      shadowColor: '#000',
+      shadowOffset: {width: 0, height: 2},
+      shadowOpacity: 0.2,
+      shadowRadius: 4,
+      elevation: 5,
+    };
+  },
   dropdownItem: {
     paddingHorizontal: 10,
     paddingVertical: 4,

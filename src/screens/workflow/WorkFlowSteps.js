@@ -61,6 +61,7 @@ import db from '../../sqlDatabase/SqliteMainDb';
 import {
   deleteWorkFlowAsync,
   insertWorkflowData,
+  updateLocalDbWorkOrderStep,
   UpdateWorkorderstep,
   workflowApiCall,
 } from '../../services/WorkFlowService';
@@ -337,7 +338,7 @@ const WorkFlowSteps = ({
       });
       if (dataFlag) {
         const uuidNo = await generateUuidGlobal();
-        updateStepComplete(item?.workorder_step_id, false, uuidNo);
+        await updateStepComplete(item?.workorder_step_id, false, uuidNo);
 
         if (item?.numeric_unit === 'Phone number input') {
           const res = testMobileNumber(item?.content_note);
@@ -1122,7 +1123,6 @@ const WorkFlowSteps = ({
 
     if (dataFlag) {
       const uuidNo = await generateUuidGlobal();
-      updateStepComplete(item?.workorder_step_id, false, uuidNo);
 
       if (item?.numeric_unit === 'Phone number input') {
         const res = testMobileNumber(item?.content_note);
@@ -1133,6 +1133,7 @@ const WorkFlowSteps = ({
       } else {
         item.step_complete = 1;
       }
+      await updateStepComplete(item?.workorder_step_id, false, uuidNo);
     }
     const result = completeStepLevel(it);
     setContentState(true);
@@ -1190,7 +1191,6 @@ const WorkFlowSteps = ({
         const uuidNo = await generateUuiduuidv4(); // Generate UUID inside setTimeout
         await updateStepComplete(item?.workorder_step_id, false, uuidNo);
       } catch (error) {}
-
       if (item?.numeric_unit === 'Phone number input') {
         const res = testMobileNumber(item?.content_note);
         res === true && (item.step_complete = 1);
@@ -1405,32 +1405,7 @@ const WorkFlowSteps = ({
         inputitem.choice_result = addInput;
       }
 
-      // 🔄 Run database update in the background
-      (async () => {
-        try {
-          await UpdateWorkorderstep({
-            workorder_step_id: inputitem.workorder_step_id,
-            workorder_id: sono,
-            workorder_workflow_id: inputitem.work_order_workflow_id,
-            content_note: contentNote,
-            choice_result: choiceResult,
-            uuid_id: uuidNO,
-          });
-
-          // Only update changed fields
-          db.transaction(tx => {
-            tx.executeSql(
-              'UPDATE work_order_workflow_step SET content_note = ?, choice_result = ? WHERE work_order_workflow_step_id = ?',
-              [contentNote, choiceResult, inputitem.workorder_step_id],
-              null,
-              (_, error) => {},
-            );
-          });
-        } catch (bgError) {}
-      })();
-
       // ✅ Step validation logic
-
       const uuidNo = await generateUuidGlobal();
 
       // const stepComplete = NonRequiredStepRules(item) ? 1 : 0;
@@ -1475,10 +1450,20 @@ const WorkFlowSteps = ({
       await updateStepComplete(item?.workorder_step_id, !stepComplete, uuidNo);
       item.step_complete = stepComplete;
 
-      setSoftRelaodCheck(prev => !prev);
-
       const trimmedContent = inputitem?.content_note?.trim() ?? '';
       const result = completeStepLevel(it); // Optionally throttle this call
+
+      // 🔄 Run database update in the background
+      UpdateWorkorderstep({
+      workorder_step_id: inputitem.workorder_step_id,
+      workorder_id: sono,
+      workorder_workflow_id: inputitem.work_order_workflow_id,
+      content_note: contentNote,
+      choice_result: choiceResult,
+      uuid_id: uuidNO,
+      });
+      
+      await updateLocalDbWorkOrderStep(inputitem?.workorder_step_id, contentNote, choiceResult);
     } catch (error) {}
   };
 
@@ -1541,8 +1526,8 @@ const WorkFlowSteps = ({
 
     if (item?.note_required === true) {
       const uuidNo = await generateUuiduuidv4();
-      updateStepComplete(item?.workorder_step_id, true, uuidNo);
       item.step_complete = 0;
+      await updateStepComplete(item?.workorder_step_id, true, uuidNo);
     }
     const result = completeStepLevel(it);
     setlocaldbnotes(afterDeleteNote);
@@ -1551,7 +1536,7 @@ const WorkFlowSteps = ({
   };
 
   const deleteAttachment = useCallback(
-    attachId => {
+    async attachId => {
       const currentIndex = workOrderAttachments.findIndex(
         item =>
           Math.trunc(item?.attachment_id)?.toString() ===
@@ -1579,7 +1564,7 @@ const WorkFlowSteps = ({
       item.attachment_list = [...updatedNotes];
 
       if (item?.image_required === true && item.attachment_list?.length === 0) {
-        updateStepComplete(item?.workorder_step_id, true);
+        await updateStepComplete(item?.workorder_step_id, true);
         item.step_complete = 0;
       }
       if (item?.attachment_list?.length === 0) {
@@ -1679,7 +1664,7 @@ const WorkFlowSteps = ({
       })
     ) {
       const uuidNo = await generateUuiduuidv4();
-      updateStepComplete(item?.workorder_step_id, false, uuidNo);
+      await updateStepComplete(item?.workorder_step_id, false, uuidNo);
 
       if (item?.numeric_unit === 'Phone number input') {
         const res = testMobileNumber(item?.content_note);

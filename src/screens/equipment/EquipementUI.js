@@ -12,6 +12,7 @@ import {
   InteractionManager,
   Keyboard,
   KeyboardAvoidingView,
+  useWindowDimensions,
 } from 'react-native';
 import React, {useEffect, useRef, useState} from 'react';
 import EquipmentInfoStyles from './info/EquipmentInfoStyles';
@@ -131,6 +132,7 @@ const EquipementUI = ({
     useState(false);
   const [GalleryExpanded, setGalleryExpanded] = React.useState(true);
   const [imageViewExpanded, setimageViewExpanded] = React.useState(false);
+  const DimensionsHeight = useWindowDimensions().height;
   const [warrantyDate, setWarrantyDate] = useState('');
   const [selectedAddFieldDate, setSelectedAddFieldDate] = React.useState({});
   const [ImageModalVisible, setImageModalVisible] = React.useState(false);
@@ -138,6 +140,7 @@ const EquipementUI = ({
   const [WoImage, SetWoImage] = React.useState('');
   const [deleteModal, setDeleteModal] = React.useState(false);
   const [attachmentItem, setAttachmentItem] = React.useState({});
+  const [openAboveMap, setOpenAboveMap] = useState(false);
   const uuid = Uuid();
 
   const statusArray = [
@@ -156,60 +159,60 @@ const EquipementUI = ({
   );
   const orientation = HandleModeChange();
 
-  // const getWoEquipmentAttachments = React.useCallback(async () => {
-  //   if (data?.equipObj?.equipment_id !== undefined) {
-  //     try {
-  //       db.transaction(
-  //         tx => {
-  //           tx.executeSql(
-  //             'SELECT * FROM attachment WHERE reference_id=? AND reference_type=?',
-  //             [
-  //               Math.trunc(data?.equipObj?.equipment_id),
-  //               notesTagsTypes.equipment,
-  //             ],
-  //             async (_, results) => {
-  //               if (results.rows.length > 0) {
-  //                 let woEqptAttachments = [];
+  const getWoEquipmentAttachments = React.useCallback(async () => {
+    if (data?.equipObj?.equipment_id !== undefined) {
+      try {
+        db.transaction(
+          tx => {
+            tx.executeSql(
+              'SELECT * FROM attachment WHERE reference_id=? AND reference_type=?',
+              [
+                Math.trunc(data?.equipObj?.equipment_id),
+                notesTagsTypes.equipment,
+              ],
+              async (_, results) => {
+                if (results.rows.length > 0) {
+                  let woEqptAttachments = [];
 
-  //                 for (let i = 0; i < results.rows.length; i++) {
-  //                   let rowItem = results.rows.item(i);
-  //                   const content_type_compressed =
-  //                     await ReadFilesFromLocalStorage(rowItem.path_url);
-  //                   woEqptAttachments.push({
-  //                     attachment_name: rowItem?.file_name,
-  //                     attachment_type: rowItem?.file_type,
-  //                     company_id: rowItem?.sponsor_id,
-  //                     customer_id: rowItem?.customer_id,
-  //                     equipment_id: rowItem?.reference_id,
-  //                     file_type: rowItem?.file_type,
-  //                     id: rowItem?.id,
-  //                     reference_type: rowItem?.reference_type,
-  //                     reference_id: rowItem?.reference_id,
-  //                     technician_id: rowItem?.technician_id,
-  //                     thumbnail: `data:${rowItem.file_type};base64,${content_type_compressed}`,
-  //                     file_path: rowItem?.path_url,
-  //                     original_file_path: rowItem?.original_path_url,
-  //                     workorder_id: rowItem?.work_order_id,
-  //                     workorder_step_id: rowItem?.workorder_step_id,
-  //                     workorder_workflow_id: rowItem?.workorder_workflow_id,
-  //                   });
-  //                 }
-  //                 setGalleryAttachments(woEqptAttachments);
-  //               } else {
-  //               }
-  //             },
-  //             (_, error) => {
-  //               return true; // Signal that the error was handled
-  //             },
-  //           );
-  //         },
-  //         transactionError => {},
-  //       );
-  //     } catch (err) {}
-  //   } else {
-  //     setGalleryAttachments([]);
-  //   }
-  // }, []);
+                  for (let i = 0; i < results.rows.length; i++) {
+                    let rowItem = results.rows.item(i);
+                    const content_type_compressed =
+                      await ReadFilesFromLocalStorage(rowItem.path_url);
+                    woEqptAttachments.push({
+                      attachment_name: rowItem?.file_name,
+                      attachment_type: rowItem?.file_type,
+                      company_id: rowItem?.sponsor_id,
+                      customer_id: rowItem?.customer_id,
+                      equipment_id: rowItem?.reference_id,
+                      file_type: rowItem?.file_type,
+                      id: rowItem?.id,
+                      reference_type: rowItem?.reference_type,
+                      reference_id: rowItem?.reference_id,
+                      technician_id: rowItem?.technician_id,
+                      thumbnail: `data:${rowItem.file_type};base64,${content_type_compressed}`,
+                      file_path: rowItem?.path_url,
+                      original_file_path: rowItem?.original_path_url,
+                      workorder_id: rowItem?.work_order_id,
+                      workorder_step_id: rowItem?.workorder_step_id,
+                      workorder_workflow_id: rowItem?.workorder_workflow_id,
+                    });
+                  }
+                  setGalleryAttachments(woEqptAttachments);
+                } else {
+                }
+              },
+              (_, error) => {
+                return true; // Signal that the error was handled
+              },
+            );
+          },
+          transactionError => {},
+        );
+      } catch (err) {}
+    } else {
+      setGalleryAttachments([]);
+    }
+  }, []);
 
   const handleDateConfirm = dateVal => {
     const date = new Date(dateVal);
@@ -284,6 +287,44 @@ const EquipementUI = ({
         },
         err => console.warn('measureLayout error', err),
       );
+    });
+  };
+
+  const handleDropdownOpen = (label, ref) => {
+    if (!label || !ref?.current) {
+      scrollToOriginal();
+      setOpenAboveMap(prev => ({...prev, [label]: false}));
+      return;
+    }
+
+    ref.current.measureInWindow?.((x, y, width, height) => {
+      // const screenHeight = Dimensions.get('window').height;
+      const spaceBelow = DimensionsHeight - (y + height); // space below input
+      const shouldOpenAbove = spaceBelow < 150; // threshold
+
+      setOpenAboveMap(prev => ({...prev, [label]: shouldOpenAbove}));
+
+      // Now scroll to input
+      shouldOpenAbove ? null : scrollToTarget(ref);
+    });
+  };
+
+  const handleAdditDropdownOpen = (label, ref) => {
+    if (!label || !ref) {
+      // scrollToOriginal();
+      setOpenAboveMap(prev => ({...prev, [label]: false}));
+      return;
+    }
+
+    ref?.measureInWindow?.((x, y, width, height) => {
+      // const screenHeight = Dimensions.get('window').height;
+      const spaceBelow = DimensionsHeight - (y + height); // space below input
+      const shouldOpenAbove = spaceBelow < 200;
+
+      setOpenAboveMap(prev => ({...prev, [label]: shouldOpenAbove}));
+
+      // Now scroll to input
+      shouldOpenAbove ? null : scrollToTargetForAddlitonalDropdown(ref);
     });
   };
 
@@ -480,11 +521,11 @@ const EquipementUI = ({
   React.useEffect(() => {
     getEquipTypeandManufacture();
     getAdditionalFieldsFun();
-    // getWoEquipmentAttachments();
+    getWoEquipmentAttachments();
   }, [
     getAdditionalFieldsFun,
     getEquipTypeandManufacture,
-    // getWoEquipmentAttachments,
+    getWoEquipmentAttachments,
   ]);
 
   const onChangeTextHandler = (text, item) => {
@@ -590,15 +631,15 @@ const EquipementUI = ({
                     onChangeTextUpdate={onChangeTextHandler}
                     activeDropdownId={activeDropdownId}
                     setActiveDropdownId={setActiveDropdownId}
+                    openAbove={openAboveMap[item?.name]}
                     onDropDownActive={bool => {
                       handleBgColorForDropDown(bool);
-                      if (bool) {
-                        scrollToTargetForAddlitonalDropdown(
-                          dropdownRefs.additionalField.current.get(
-                            item?.field_id,
-                          ),
-                        );
-                      }
+                      handleAdditDropdownOpen(
+                        bool,
+                        dropdownRefs.additionalField.current.get(
+                          item?.field_id,
+                        ),
+                      );
                     }}
                   />
                 </View>
@@ -1062,13 +1103,10 @@ const EquipementUI = ({
                 isRequired={true}
                 value={equipType?.['equipment_type_name']}
                 placeholder={equipementUI_keys.EquipType_Placeholder}
-                onDropDownActive={bool => {
-                  handleBgColorForDropDown(bool);
-                  if (bool) {
-                    scrollToTarget(dropdownRefs.equipmentType);
-                  } else {
-                    scrollToOriginal();
-                  }
+                openAbove={openAboveMap[equipementUI_keys.Equipment_Type]} // Pass it in
+                onDropDownActive={label => {
+                  handleBgColorForDropDown(label);
+                  handleDropdownOpen(label, dropdownRefs.equipmentType);
                 }}
                 activeDropdownId={activeDropdownId}
                 setActiveDropdownId={setActiveDropdownId}
@@ -1160,13 +1198,12 @@ const EquipementUI = ({
                 activeDropdownId={activeDropdownId}
                 setActiveDropdownId={setActiveDropdownId}
                 pointerEvents={Boolean(activeDropdownId)}
-                onDropDownActive={bool => {
-                  handleBgColorForDropDown(bool);
-                  if (bool) {
-                    scrollToTarget(dropdownRefs.manufacturer);
-                  } else {
-                    scrollToOriginal();
-                  }
+                openAbove={
+                  openAboveMap[equipementUI_keys.Equipment_Manufacturer]
+                } // Pass it in
+                onDropDownActive={label => {
+                  handleBgColorForDropDown(label);
+                  handleDropdownOpen(label, dropdownRefs.manufacturer);
                 }}
                 onItemSelect={item => {
                   const higlitField = highlightedFields.filter(
@@ -1487,13 +1524,10 @@ const EquipementUI = ({
                 activeDropdownId={activeDropdownId}
                 setActiveDropdownId={setActiveDropdownId}
                 pointerEvents={Boolean(activeDropdownId)}
-                onDropDownActive={bool => {
-                  handleBgColorForDropDown(bool);
-                  if (bool) {
-                    scrollToTarget(dropdownRefs.status);
-                  } else {
-                    scrollToOriginal();
-                  }
+                openAbove={openAboveMap[equipementUI_keys.Equipment_Status]} // Pass it in
+                onDropDownActive={label => {
+                  handleBgColorForDropDown(label);
+                  handleDropdownOpen(label, dropdownRefs.status);
                 }}
                 onItemSelect={item => {
                   const higlitField = highlightedFields.filter(

@@ -9,6 +9,7 @@ import {
   TouchableWithoutFeedback,
   Alert,
   InteractionManager,
+  useWindowDimensions,
 } from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -129,6 +130,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   const [createCnctenable, setCreateCnctenable] = useState(false);
   const ContextData = WorkOrderUseContext();
   // const uuid = Uuid();
+  const DimensionsHeight = useWindowDimensions().height
   const IsConnected = useIsConnected();
   const {saveFlagForTabRender} = useTabData();
 
@@ -201,6 +203,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   });
   const [bgColorHandle, setBgColorHandle] = useState(null);
   const [activeDropdownId, setActiveDropdownId] = useState(null);
+  const [openAboveMap,setOpenAboveMap] = useState(false)
   const dropdownRefs = {
     workOrderType: useRef(null),
     status: useRef(null),
@@ -1309,6 +1312,45 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     setBgColorHandle(isTrue);
   };
 
+  const handleDropdownOpen = (label, ref) => {
+  if (!label || !ref?.current) {
+    scrollToOriginal();
+    setOpenAboveMap(prev => ({ ...prev, [label]: false }));
+    return;
+  }
+
+  ref.current.measureInWindow?.((x, y, width, height) => {
+    // const screenHeight = Dimensions.get('window').height;
+    const spaceBelow = DimensionsHeight - (y + height); // space below input
+    const shouldOpenAbove = spaceBelow < 150; // threshold
+
+    setOpenAboveMap(prev => ({ ...prev, [label]: shouldOpenAbove }));
+
+    // Now scroll to input
+    shouldOpenAbove ? null : scrollToTarget(ref);
+  });
+};
+
+  const handleAdditDropdownOpen = (label, ref) => {
+  if (!label || !ref) {
+    // scrollToOriginal();
+    setOpenAboveMap(prev => ({ ...prev, [label]: false }));
+    return;
+  }
+
+  ref?.measureInWindow?.((x, y, width, height) => {
+    // const screenHeight = Dimensions.get('window').height;
+    const spaceBelow = DimensionsHeight - (y + height); // space below input
+    const shouldOpenAbove = spaceBelow < 200;
+
+    setOpenAboveMap(prev => ({ ...prev, [label]: shouldOpenAbove }));
+
+    // Now scroll to input
+    shouldOpenAbove ? null : scrollToTargetForAddlitonalDropdown(ref);
+  });
+};
+
+
   const scrollToOriginal = () => {
     scrollRef.current?.scrollTo({y: 0, animated: true});
   };
@@ -1770,13 +1812,10 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                           placeholder={createworkorderUI_keys.Select_WoType}
                           activeDropdownId={activeDropdownId}
                           setActiveDropdownId={setActiveDropdownId}
-                          onDropDownActive={bool => {
-                            handleBgColorForDropDown(bool);
-                            if (bool) {
-                              scrollToTarget(dropdownRefs.workOrderType);
-                            } else {
-                              scrollToOriginal();
-                            }
+                          openAbove={openAboveMap[createworkorderUI_keys.WorkOrder_Type]} // Pass it in
+                          onDropDownActive={(label) => {
+                              handleBgColorForDropDown(label);
+                              handleDropdownOpen(label, dropdownRefs.workOrderType);
                           }}
                           onItemSelect={item => {
                             setWorkOrderTypeObj(item);
@@ -1811,13 +1850,10 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                           placeholder={createworkorderUI_keys.Select_WoStatus}
                           activeDropdownId={activeDropdownId}
                           setActiveDropdownId={setActiveDropdownId}
-                          onDropDownActive={bool => {
-                            handleBgColorForDropDown(bool);
-                            if (bool) {
-                              scrollToTarget(dropdownRefs.status);
-                            } else {
-                              scrollToOriginal();
-                            }
+                          openAbove={openAboveMap[createworkorderUI_keys.WorkOrder_Status]} // Pass it in
+                          onDropDownActive={(label) => {
+                              handleBgColorForDropDown(label);
+                              handleDropdownOpen(label, dropdownRefs.status);
                           }}
                           onItemSelect={item => {
                             setStatusTypeObj(item);
@@ -1852,13 +1888,10 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                           placeholder={createworkorderUI_keys.Select_WoCallType}
                           activeDropdownId={activeDropdownId}
                           setActiveDropdownId={setActiveDropdownId}
-                          onDropDownActive={bool => {
-                            handleBgColorForDropDown(bool);
-                            if (bool) {
-                              scrollToTarget(dropdownRefs.callType);
-                            } else {
-                              scrollToOriginal();
-                            }
+                          openAbove={openAboveMap[createworkorderUI_keys.WorkOrder_CallTypes]} // Pass it in
+                          onDropDownActive={(label) => {
+                              handleBgColorForDropDown(label);
+                              handleDropdownOpen(label, dropdownRefs.callType);
                           }}
                           onItemSelect={item => {
                             setCallTypeObj(item);
@@ -2357,15 +2390,13 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                       onChangeTextUpdate={handleChangeText}
                                       activeDropdownId={activeDropdownId}
                                       setActiveDropdownId={setActiveDropdownId}
-                                      onDropDownActive={bool => {
+                                      openAbove={openAboveMap[item?.name]}
+                                         onDropDownActive={bool => {
                                         handleBgColorForDropDown(bool);
-                                        if (bool) {
-                                          scrollToTargetForAddlitonalDropdown(
-                                            dropdownRefs.additionalField.current.get(
+                                        handleAdditDropdownOpen(bool,  dropdownRefs.additionalField.current.get(
                                               item?.field_id,
-                                            ),
-                                          );
-                                        }
+                                            ),)
+                                        
                                       }}
                                     />
                                   </View>

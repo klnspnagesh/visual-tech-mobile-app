@@ -122,7 +122,6 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
       reference_type: inpObj.reference_type,
       uuid_uuid: inpObj.uuid_uuid,
     };
-    console.log(inpObj?.content.length, 'newobjjj>>>>>>>>>>>');
     const requestUrl =
       Environment.ninePackUrl + '/attachment/AddAttachmentUUID';
 
@@ -294,6 +293,26 @@ export const UpdateWorkorderstep = async inpObj => {
       });
     return res;
   } catch (error) {}
+};
+
+export const updateLocalDbWorkOrderStep = async (
+  wostepId,
+  contentNote,
+  choiceResult,
+) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'UPDATE work_order_workflow_step SET content_note = ?, choice_result = ? WHERE work_order_workflow_step_id = ?',
+        [contentNote, choiceResult, wostepId],
+        (_, result) => resolve(result.rowsAffected > 0),
+        (_, error) => {
+          console.error('DB update error:', error);
+          reject(error);
+        },
+      );
+    });
+  });
 };
 
 export const deleteTagAsync = async (tagId, isConnected, tagData, uuidNo) => {
