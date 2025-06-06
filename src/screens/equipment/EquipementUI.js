@@ -12,6 +12,7 @@ import {
   InteractionManager,
   Keyboard,
   KeyboardAvoidingView,
+  useWindowDimensions
 } from 'react-native';
 import React, {useEffect, useRef, useState} from 'react';
 import EquipmentInfoStyles from './info/EquipmentInfoStyles';
@@ -134,7 +135,7 @@ const EquipementUI = ({
   const [datePickerModalVisible, setDatePicketModalVisible] = useState(false);
   const [warrantyDatePickerModalVisible, setWarrantyDatePicketModalVisible] =
     useState(false);
-
+  const DimensionsHeight = useWindowDimensions().height
   const [warrantyDate, setWarrantyDate] = useState('');
   const [selectedAddFieldDate, setSelectedAddFieldDate] = React.useState({});
   const [ImageModalVisible, setImageModalVisible] = React.useState(false);
@@ -142,6 +143,7 @@ const EquipementUI = ({
   const [WoImage, SetWoImage] = React.useState('');
   const [deleteModal, setDeleteModal] = React.useState(false);
   const [attachmentItem, setAttachmentItem] = React.useState({});
+  const [openAboveMap,setOpenAboveMap] = useState(false)
   const uuid = Uuid();
 
   const statusArray = [
@@ -297,6 +299,44 @@ const EquipementUI = ({
       );
     });
   };
+
+    const handleDropdownOpen = (label, ref) => {
+  if (!label || !ref?.current) {
+    scrollToOriginal();
+    setOpenAboveMap(prev => ({ ...prev, [label]: false }));
+    return;
+  }
+
+  ref.current.measureInWindow?.((x, y, width, height) => {
+    // const screenHeight = Dimensions.get('window').height;
+    const spaceBelow = DimensionsHeight - (y + height); // space below input
+    const shouldOpenAbove = spaceBelow < 150; // threshold
+
+    setOpenAboveMap(prev => ({ ...prev, [label]: shouldOpenAbove }));
+
+    // Now scroll to input
+    shouldOpenAbove ? null : scrollToTarget(ref);
+  });
+};
+
+  const handleAdditDropdownOpen = (label, ref) => {
+  if (!label || !ref) {
+    // scrollToOriginal();
+    setOpenAboveMap(prev => ({ ...prev, [label]: false }));
+    return;
+  }
+
+  ref?.measureInWindow?.((x, y, width, height) => {
+    // const screenHeight = Dimensions.get('window').height;
+    const spaceBelow = DimensionsHeight - (y + height); // space below input
+    const shouldOpenAbove = spaceBelow < 200;
+
+    setOpenAboveMap(prev => ({ ...prev, [label]: shouldOpenAbove }));
+
+    // Now scroll to input
+    shouldOpenAbove ? null : scrollToTargetForAddlitonalDropdown(ref);
+  });
+};
 
   useEffect(() => {
     if (
@@ -603,16 +643,14 @@ const EquipementUI = ({
                     onChangeTextUpdate={onChangeTextHandler}
                     activeDropdownId={activeDropdownId}
                     setActiveDropdownId={setActiveDropdownId}
-                    onDropDownActive={bool => {
-                      handleBgColorForDropDown(bool);
-                      if (bool) {
-                        scrollToTargetForAddlitonalDropdown(
-                          dropdownRefs.additionalField.current.get(
-                            item?.field_id,
-                          ),
-                        );
-                      }
-                    }}
+                     openAbove={openAboveMap[item?.name]}
+                          onDropDownActive={bool => {
+                        handleBgColorForDropDown(bool);
+                        handleAdditDropdownOpen(bool,  dropdownRefs.additionalField.current.get(
+                              item?.field_id,
+                            ),)
+                        
+                      }}
                   />
                 </View>
               ) : (
@@ -1078,14 +1116,11 @@ const EquipementUI = ({
                 isRequired={true}
                 value={equipType?.['equipment_type_name']}
                 placeholder={equipementUI_keys.EquipType_Placeholder}
-                onDropDownActive={bool => {
-                  handleBgColorForDropDown(bool);
-                  if (bool) {
-                    scrollToTarget(dropdownRefs.equipmentType);
-                  } else {
-                    scrollToOriginal();
-                  }
-                }}
+                openAbove={openAboveMap[equipementUI_keys.Equipment_Type]} // Pass it in
+                          onDropDownActive={(label) => {
+                              handleBgColorForDropDown(label);
+                              handleDropdownOpen(label, dropdownRefs.equipmentType);
+                          }}
                 activeDropdownId={activeDropdownId}
                 setActiveDropdownId={setActiveDropdownId}
                 onItemSelect={item => {
@@ -1176,14 +1211,11 @@ const EquipementUI = ({
                 activeDropdownId={activeDropdownId}
                 setActiveDropdownId={setActiveDropdownId}
                 pointerEvents={Boolean(activeDropdownId)}
-                onDropDownActive={bool => {
-                  handleBgColorForDropDown(bool);
-                  if (bool) {
-                    scrollToTarget(dropdownRefs.manufacturer);
-                  } else {
-                    scrollToOriginal();
-                  }
-                }}
+                openAbove={openAboveMap[equipementUI_keys.Equipment_Manufacturer]} // Pass it in
+                  onDropDownActive={(label) => {
+                      handleBgColorForDropDown(label);
+                      handleDropdownOpen(label, dropdownRefs.manufacturer);
+                  }}
                 onItemSelect={item => {
                   const higlitField = highlightedFields.filter(
                     value => value !== equipementUI_keys.Equipment_Manufacturer,
@@ -1511,14 +1543,11 @@ const EquipementUI = ({
                 activeDropdownId={activeDropdownId}
                 setActiveDropdownId={setActiveDropdownId}
                 pointerEvents={Boolean(activeDropdownId)}
-                onDropDownActive={bool => {
-                  handleBgColorForDropDown(bool);
-                  if (bool) {
-                    scrollToTarget(dropdownRefs.status);
-                  } else {
-                    scrollToOriginal();
-                  }
-                }}
+                 openAbove={openAboveMap[equipementUI_keys.Equipment_Status]} // Pass it in
+                  onDropDownActive={(label) => {
+                      handleBgColorForDropDown(label);
+                      handleDropdownOpen(label, dropdownRefs.status);
+                  }}
                 onItemSelect={item => {
                   const higlitField = highlightedFields.filter(
                     value => value !== equipementUI_keys.Equipment_Status,

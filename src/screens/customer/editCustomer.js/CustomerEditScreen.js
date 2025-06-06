@@ -13,6 +13,7 @@ import {
   Platform,
   TouchableWithoutFeedback,
   Keyboard,
+  useWindowDimensions
 } from 'react-native';
 import {
   FlexProps,
@@ -84,6 +85,8 @@ const CustomerEditScreen = ({route, navigation}) => {
   const [customerAllContactsList, setcustomerAllContactsList] = useState([]);
   const [bgColorHandle, setBgColorHandle] = useState(null);
   const [activeDropdownId, setActiveDropdownId] = useState(null);
+  const DimensionsHeight = useWindowDimensions().height
+  const [openAboveMap,setOpenAboveMap] = useState(false)
   const scrollRef = useRef(null);
   const dropdownRefs = {
     additionalField: useRef(new Map()),
@@ -224,15 +227,12 @@ const CustomerEditScreen = ({route, navigation}) => {
               onChangeTextUpdate={onChangeTextHandler}
               activeDropdownId={activeDropdownId}
               setActiveDropdownId={setActiveDropdownId}
-              onDropDownActive={bool => {
-                handleBgColorForDropDown(bool);
-                if (bool) {
-                  scrollToTargetForAddlitonalDropdown(
-                    dropdownRefs.additionalField.current.get(item?.field_id),
-                  );
-                } else {
-                  scrollToOriginal();
-                }
+               openAbove={openAboveMap[item?.name]}
+                onDropDownActive={bool => {
+                  handleBgColorForDropDown(bool);
+                  handleAdditDropdownOpen(bool,  dropdownRefs.additionalField.current.get(
+                    item?.field_id,
+                  ),)              
               }}
             />
           </View>
@@ -424,6 +424,25 @@ const CustomerEditScreen = ({route, navigation}) => {
       );
     });
   };
+
+   const handleAdditDropdownOpen = (label, ref) => {
+  if (!label || !ref) {
+    // scrollToOriginal();
+    setOpenAboveMap(prev => ({ ...prev, [label]: false }));
+    return;
+  }
+
+  ref?.measureInWindow?.((x, y, width, height) => {
+    // const screenHeight = Dimensions.get('window').height;
+    const spaceBelow = DimensionsHeight - (y + height); // space below input
+    const shouldOpenAbove = spaceBelow < 200;
+
+    setOpenAboveMap(prev => ({ ...prev, [label]: shouldOpenAbove }));
+
+    // Now scroll to input
+    shouldOpenAbove ? null : scrollToTargetForAddlitonalDropdown(ref);
+  });
+};
 
   const addressValueHandler = (address, country) => {
     if (address && country) {
@@ -782,7 +801,7 @@ const CustomerEditScreen = ({route, navigation}) => {
               </View>
             </View>
           </TouchableOpacity>
-          {addfieldsViewExpand === true && (
+          {/* {addfieldsViewExpand === true && (
             <FlatList
               data={custAdditionalFields?.sort(
                 (a, b) => a.field_id - b.field_id,
@@ -791,7 +810,12 @@ const CustomerEditScreen = ({route, navigation}) => {
               renderItem={renderItemFun}
               keyboardShouldPersistTaps={'handled'}
             />
-          )}
+          )} */}
+          {addfieldsViewExpand === true && 
+           custAdditionalFields?.sort(
+                (a, b) => a.field_id - b.field_id,
+              ).map((item, index)=>renderItemFun({item:item, index:index}))
+          }
           <View style={EquipmentInfoStyles.buttonSubView} />
         </View>
       </ScrollView>
