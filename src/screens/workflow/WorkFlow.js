@@ -936,10 +936,12 @@ const WorkFlow = ({
     }
   }, [softRefersh, getWoResponse]);
 
+
   const checkAndUpdateData = useCallback(async () => {
     if (loading) return;
     const parsedTabFlag = await getFlagForTabRender();
     const {fetchFlag, workOrderData} = getFlagForSocketRender();
+
     if (fetchFlag && Array.isArray(workOrderData)) {
       if (workOrderData.length > 0) {
         // New condition to handle the case where workOrderData contains nested arrays
@@ -1037,9 +1039,11 @@ const WorkFlow = ({
                       return {
                         ...currentStep,
                         content_note:
-                          newNotes.content_note || currentStep.content_note,
+                          newNotes.content_note,
                         choice_result:
-                          newNotes.choice_result || currentStep.choice_result,
+                          newNotes.choice_result ,
+                        step_complete: 
+                          Number(newNotes.step_complete),
                       };
                     }
                     return currentStep;
@@ -1058,9 +1062,9 @@ const WorkFlow = ({
                     children: updatedChildren, // Replace with updated children
                   };
                 });
-
+                let abc = {...workflow, Workflows_steps: updatedSteps}
                 // Return the updated workflow with the modified steps
-                return {...workflow, Workflows_steps: updatedSteps};
+                return abc;
               });
             });
           } else if (
@@ -1079,19 +1083,29 @@ const WorkFlow = ({
 
             setworkflows(prevWorkflows => {
               return prevWorkflows.map(workflow => {
-                // Check if the workflow's Workflows_steps contains a step with the matching work_order_workflow_id
                 if (
-                  String(workflow.work_order_workflow_id) ===
-                  String(workOrderWorkflowId)
+                  String(workflow.work_order_workflow_id) === String(workOrderWorkflowId)
                 ) {
-                  // If found, push woequip into Equipments
-                  return {
-                    ...workflow,
-                    Equipments: [...workflow.Equipments, ...woequip], // Add the woequip to Equipments
-                  };
+                  // Filter out empty objects
+                  const validEquip = Array.isArray(woequip)
+                    ? woequip.filter(obj => obj && Object.keys(obj).length > 0)
+                    : [];
+
+                  // Only update Equipments if there are valid (non-empty) objects
+                  if (validEquip.length > 0) {
+                    return {
+                      ...workflow,
+                      Equipments: [...workflow.Equipments, ...validEquip],
+                    };
+                  }else{
+                    return {
+                      ...workflow,
+                      Equipments: [...workflow.Equipments]
+                    };
+                  }
                 }
 
-                // If no match is found, return the workflow unchanged
+                // If no match or no valid equipment, return workflow unchanged
                 return workflow;
               });
             });
@@ -1217,6 +1231,46 @@ const WorkFlow = ({
               });
 
               // Return the updated workflow with the modified steps
+              return {
+                ...workflow,
+                Workflows_steps: updatedSteps,
+              };
+            });
+          });
+        }
+        else if (operation === 'DELETE' && tableName === 'attachment') {
+
+                    const attachmentId = firstObject.id;
+          const noteToDelete = firstObject; // Note to remove from the array
+
+          setworkflows(prevWorkflows => {
+            return prevWorkflows.map(workflow => {
+              const updatedSteps = workflow.Workflows_steps.map(step => {
+                // Remove the specific attachment from step
+                const updatedAttachments =
+                  step.attachment_list?.filter(
+                    attachment => Number(attachment.attachment_id) !== Number(attachmentId)
+                  ) || [];
+
+                // Handle children separately (removing attachments only)
+                const updatedChildren =
+                  step.children?.length > 0
+                    ? step.children.map(child => ({
+                      ...child,
+                      attachment_list:
+                        child.attachment_list?.filter(
+                          attachment => Number(attachment.attachment_id) !== Number(attachmentId)
+                        ) || [],
+                    }))
+                    : step.children;
+
+                return {
+                  ...step,
+                  attachment_list: updatedAttachments, // Only attachments are modified
+                  children: updatedChildren, // Processed children independently
+                };
+              });
+
               return {
                 ...workflow,
                 Workflows_steps: updatedSteps,
