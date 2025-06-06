@@ -10,6 +10,7 @@ import {
   Platform,
   NativeModules,
   useWindowDimensions,
+  PixelRatio,
 } from 'react-native';
 import {
   AttachmentDimensions,
@@ -88,7 +89,7 @@ export const WoListImageModal = ({
   const [toastVisible, setToastVisible] = React.useState(false);
 
   const {width: deviceWidth, height: deviceHeight} = useWindowDimensions();
-
+  const pixelRatio = PixelRatio.get();
   const orientation = HandleModeChange();
 
   const zoomFactor = deviceWidth / 400; // Adjust base 400 as needed
@@ -106,13 +107,6 @@ export const WoListImageModal = ({
       setLoading(false);
     }
   }, [handleImage]);
-
-  // React.useEffect(() => {
-  //   console.log()
-  //   if (workOrderAttachments?.length === o) {
-  //     ImageModal()
-  //   }
-  // }, [workOrderAttachments]);
 
   React.useEffect(() => {
     if (!loading) {
@@ -551,52 +545,7 @@ export const WoListImageModal = ({
                               justifyContent: 'center',
                               alignItems: 'center',
                               marginBottom: '7%',
-                              // backgroundColor: 'red',
                             }}>
-                            {/* <ReactNativeZoomableView
-                              key={
-                                activeObject?.id || activeObject?.attachment_id
-                              }
-                              maxZoom={30}
-                              contentWidth={PixelRatio.getPixelSizeForLayoutSize(
-                                300,
-                              )}
-                              contentHeight={500}>
-                              <Image
-                                source={{
-                                  uri: activeObject?.original_file_path
-                                    ? activeObject?.original_file_path?.includes(
-                                        'storage',
-                                      )
-                                      ? `file://${activeObject?.original_file_path}`
-                                      : activeObject?.original_file_path
-                                    : activeObject?.thumbnail?.includes(
-                                        Strings.BASE64,
-                                      )
-                                    ? activeObject?.thumbnail
-                                    : `data:${activeObject?.file_type};base64,${activeObject?.thumbnail}`,
-                                  cache: 'immutable',
-                                }}
-                                style={{
-                                  // flex: 1,
-                                  resizeMode: 'contain',
-                                  height:
-                                    orientation === Varaitions.LANDSCAPE
-                                      ? '100%'
-                                      : '60%',
-                                  width:
-                                    orientation === Varaitions.LANDSCAPE
-                                      ? (WINDOWWIDTH * 90) / 100
-                                      : PixelRatio.getPixelSizeForLayoutSize(
-                                          240,
-                                        ),
-
-                                  alignSelf: 'center',
-                                  justifyContent: 'center',
-                                }}
-                              />
-                            </ReactNativeZoomableView> */}
-
                             <ReactNativeZoomableView
                               key={
                                 activeObject?.id || activeObject?.attachment_id
@@ -620,11 +569,11 @@ export const WoListImageModal = ({
                                   cache: 'default',
                                 }}
                                 style={{
-                                  resizeMode: 'contain',
                                   width: imageWidth,
                                   height: imageHeight,
                                   alignSelf: 'center',
                                   justifyContent: 'center',
+                                  resizeMode: 'contain',
                                 }}
                               />
                             </ReactNativeZoomableView>
