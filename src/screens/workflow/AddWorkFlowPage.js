@@ -239,7 +239,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     ];
 
     const timestamp = parts.join('');
-    let combined = (id + timestamp).replace(/-/g, '');
+    let combined = (timestamp + id).replace(/-/g, '');
 
     // Ensure exactly 32 characters
     if (combined.length > 32) {
