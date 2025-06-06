@@ -39,6 +39,7 @@ import {
   RESET_PASSWORD,
   ENTERPASSCODE,
   PDFCOMVIEW,
+  DYNAMICTABLEINFO,
 } from '../utils/constants';
 import TopTabsNavigation from '../navigation/TopTabsNavigation';
 import TopCustTabsNavigation from './TopCustTabsNavigation';
@@ -79,6 +80,7 @@ import CustomerEditScreen from '../screens/customer/editCustomer.js/CustomerEdit
 import ResetPassword from '../screens/login/ResetPassword';
 import EnterPassCode from '../screens/login/EnterPassCode';
 import PdfComView from '../services/PdfComView';
+import DynamicTableInfo from '../sqlDatabase/LocalDbComponents/DynamicTableInfo';
 const Stack = createNativeStackNavigator();
 
 const AuthStack = ({route}) => {
@@ -299,6 +301,17 @@ const HomepageStack = () => (
     <Stack.Screen
       name={DBTRANSACTION}
       component={DbTransaction}
+      options={{
+        headerShown: false,
+        headerStyle: {backgroundColor: Colors.blue_6},
+        headerTitleStyle: {color: Colors.white},
+        headerTintColor: Colors.white,
+      }}
+    />
+
+    <Stack.Screen
+      name={DYNAMICTABLEINFO}
+      component={DynamicTableInfo}
       options={{
         headerShown: false,
         headerStyle: {backgroundColor: Colors.blue_6},

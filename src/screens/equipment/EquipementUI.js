@@ -76,6 +76,7 @@ import {
 import db from '../../sqlDatabase/SqliteMainDb';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
+import AttachmentDeleteModal from '../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
 
 const EquipementUI = ({
   data,
@@ -1008,7 +1009,6 @@ const EquipementUI = ({
     setImageModalVisible(true);
     setImageindex(index);
     SetWoImage(it);
-    setAttachmentItem(it);
   };
 
   const handleImageIndex = activeIndex => {
@@ -1044,6 +1044,7 @@ const EquipementUI = ({
       if (!attachments.length) {
         setTempScanAttachments([]);
         setImageModalVisible(false);
+        setTempScanAttachments([]);
       }
       setGalleryAttachments(attachments);
     } catch (error) {
@@ -1842,6 +1843,7 @@ const EquipementUI = ({
           }} // Your reset function
           clearTextIOS="Reset" // Optionally customize the button text
         />
+
         <WoListImageModal
           ImageModal={() => setImageModalVisible(false)}
           handleImage={ImageModalVisible}

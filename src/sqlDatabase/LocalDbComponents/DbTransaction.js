@@ -274,9 +274,6 @@ const DbTransaction = ({navigation}) => {
     getLoggedInSponsor();
   }, [getOfflineData]);
 
-  // const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
-  // console.log('Logged in Sponsor:>>>>>>>>', loggedInSponsor);
-
   const getLoggedInSponsor = async () => {
     try {
       const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
@@ -296,9 +293,9 @@ const DbTransaction = ({navigation}) => {
         selectedOption={selectedOption}
       />
       {selectedOption.key === dropdownOptions[1].key ? (
-        TransactionData.length > 0 ? (
-          <ScrollView horizontal={true}>
-            <View style={styles.container}>
+        TransactionData?.length > 0 ? (
+          <ScrollView style={{width: '100%'}}>
+            <View style={styles.Listcontainer}>
               <FlatList
                 data={TransactionData}
                 keyExtractor={(item, index) => index.toString()}
@@ -312,7 +309,10 @@ const DbTransaction = ({navigation}) => {
           </View>
         )
       ) : (
-        <DynamicAccordion allTablesData={allTablesData} />
+        <DynamicAccordion
+          allTablesData={allTablesData}
+          navigation={navigation}
+        />
       )}
     </View>
   );
@@ -341,6 +341,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: Colors.white,
+    width: '100%',
   },
   header: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -382,13 +383,14 @@ const styles = StyleSheet.create({
     color: Colors.white,
   },
   noData: {
+    flex: 1,
     alignItems: JustifyContentProps.CONTENTCENTER,
     justifyContent: JustifyContentProps.CONTENTCENTER,
   },
   collapseHeaderStyle: {
     justifyContent: JustifyContentProps.CONTENTCENTER,
   },
-  container: {
+  Listcontainer: {
     flex: 1,
     padding: 10,
     backgroundColor: '#fff',
