@@ -6,6 +6,7 @@ import {
   StyleSheet,
   Image,
   ScrollView,
+  Pressable,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {FontsFamily, FontsValues, increaseFontSize} from '../../utils/Values';
@@ -100,11 +101,11 @@ const DynamicTableInfo = ({route, navigation}) => {
           flexDirection: 'row',
         }}>
         <View style={styles.headerContainer}>
-          <TouchableOpacity
+          <Pressable
             onPress={() => navigation.goBack()}
             style={styles.backButton}>
             <Icon name={Strings.ARROWBACK} size={24} color={Colors.shadow} />
-          </TouchableOpacity>
+          </Pressable>
         </View>
         <View
           style={{
@@ -228,6 +229,7 @@ const styles = StyleSheet.create({
   },
   backButton: {
     width: 40,
+    height: 30,
   },
   titleContainer: {
     left: 0,
