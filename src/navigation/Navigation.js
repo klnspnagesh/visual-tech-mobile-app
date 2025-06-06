@@ -224,13 +224,13 @@ const HomepageStack = () => (
         headerShown: false,
       }}
     />
-    <Stack.Screen
+    {/* <Stack.Screen
       name={DYNAMIC_HEADER}
       component={DynamicHeader}
       options={{
         headerShown: false,
       }}
-    />
+    /> */}
     <Stack.Screen
       name={INFO_CUSTOMER}
       component={CustInfo}
