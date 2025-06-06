@@ -5,13 +5,7 @@ import {
   TouchableOpacity,
   StyleSheet,
   ScrollView,
-  Alert,
 } from 'react-native';
-import {
-  Collapse,
-  CollapseHeader,
-  CollapseBody,
-} from 'accordion-collapse-react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import WorkOrderTables from './TansactionLogTables/WorkOrderTables';
 import TagTables from './TansactionLogTables/TagTables';
@@ -21,13 +15,14 @@ import CustomerTables from './TansactionLogTables/CustomerTables';
 import EquipmentTables from './TansactionLogTables/EquipmentTables';
 import {WoDetailsStyles} from '../../screens/workorderdetails/WoDetailsStyles';
 import {
+  alignProps,
   FlexProps,
   FontsFamily,
   FontsValues,
   IconSizes,
   increaseFontSize,
   increaseIconSize,
-  paddingValues,
+  JustifyContentProps,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import TechniciansTables from './TansactionLogTables/TechniciansTables';
@@ -46,10 +41,8 @@ import AssignmentTable from './TansactionLogTables/AssignmentTable';
 import {Image} from 'react-native';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import {DYNAMICTABLEINFO} from '../../utils/constants';
-import Navigation from '../../navigation/Navigation';
 
 const DynamicAccordion = ({allTablesData, navigation}) => {
-  console.log('allTablesData>>>>>', navigation);
   const {fontSize, iconSize} = useFontSize();
   const accordionData = [
     {
@@ -168,16 +161,12 @@ const DynamicAccordion = ({allTablesData, navigation}) => {
     'WorkOrder Equipment': require('../../assets/Images/WoEqptTables.png'),
     assignment: require('../../assets/Images/AssgnmentTable.png'),
     Contact: require('../../assets/Images/ContactTables.png'),
-
-    // Add more as needed
   };
 
   const [expandedId, setExpandedId] = useState(null);
 
   const toggleAccordion = id =>
     setExpandedId(prevId => (prevId === id ? null : id));
-
-  // const navigation = useNavigation();
 
   return (
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
@@ -212,13 +201,16 @@ const DynamicAccordion = ({allTablesData, navigation}) => {
                   styles.contactView,
                   {
                     padding: 10,
-                    flexDirection: 'row',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
+                    flexDirection: FlexProps.DIRECTIONROW,
+                    justifyContent: JustifyContentProps.SPACEBETWEEN,
+                    alignItems: alignProps.ITEMSCENTER,
                   },
                 ]}>
-                {console.log(item?.title, 'imageeeee')}
-                <View style={{flexDirection: 'row', alignItems: 'center'}}>
+                <View
+                  style={{
+                    flexDirection: FlexProps.DIRECTIONROW,
+                    alignItems: alignProps.ITEMSCENTER,
+                  }}>
                   <Image
                     source={titleImageMap[item?.title]}
                     style={{
@@ -229,7 +221,7 @@ const DynamicAccordion = ({allTablesData, navigation}) => {
                     }}
                   />
                   <Text style={styles.headerTextStyle(fontSize)}>
-                    {item.title}
+                    {item?.title}
                   </Text>
                 </View>
                 <Icon
@@ -242,18 +234,6 @@ const DynamicAccordion = ({allTablesData, navigation}) => {
                 />
               </View>
             </TouchableOpacity>
-
-            {/* Expanded Content BELOW Header */}
-            {/* {isExpanded && (
-              <View
-                style={{
-                  padding: 10,
-
-                  borderTopColor: '#ccc',
-                }}>
-                {React.createElement(item.component, {context: item.content})}
-              </View>
-            )} */}
           </View>
         );
       })}
@@ -266,30 +246,26 @@ const DynamicAccordion = ({allTablesData, navigation}) => {
 const styles = StyleSheet.create({
   collpaseHedView: {
     flexDirection: FlexProps.DIRECTIONROW,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: alignProps.ITEMSCENTER,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
     borderWidth: 1.5,
     marginTop: 5,
     borderColor: Colors.gray4,
     borderRadius: 5,
-
     borderColor: '#CCCCCC',
-
     width: '100%',
-
     height: 40,
   },
   container: {flex: 1, padding: 5},
   collapseHeaderView: {
     marginTop: 5,
-    justifyContent: 'center',
+    justifyContent: JustifyContentProps.CONTENTCENTER,
     borderWidth: 1,
     borderColor: '#CCCCCC',
   },
   headerTextStyle: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     fontSize: increaseFontSize(FontsValues.LARGEMEDIUM, fontSize),
-    // textDecorationLine: 'underline',
     color: Colors.blue7,
     paddingLeft: 10,
     marginTop: 1,

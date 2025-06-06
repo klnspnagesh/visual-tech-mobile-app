@@ -312,7 +312,7 @@ const HomepageStack = () => (
       name={DYNAMICTABLEINFO}
       component={DynamicTableInfo}
       options={{
-        headerShown: true,
+        headerShown: false,
         headerStyle: {backgroundColor: Colors.blue_6},
         headerTitleStyle: {color: Colors.white},
         headerTintColor: Colors.white,
