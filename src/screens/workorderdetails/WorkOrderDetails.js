@@ -626,40 +626,57 @@ const WorkOrderDetails = ({route, navigation}) => {
           workOrderData[0]?.tableName === 'note'
         ) {
           setServiceOrderNotes(prev => {
-            const workOrderWorkflowId =
-              workOrderData[0]?.objects[0]?.reference_id;
-            const newNotes = workOrderData[0]?.objects[0];
-            const newNoteID = newNotes?.note_id;
-            // If it's an INSERT operation
-            if (workOrderData[0]?.operation === 'INSERT') {
-              return prev && Array.isArray(prev)
-                ? [...prev, newNotes]
-                : [newNotes];
+            const operationData = workOrderData[0];
+            const newNote = operationData?.objects?.[0];
+            const workOrderId = newNote?.work_order_id;
+            const newNoteID = newNote?.note_id;
+
+            // Only proceed if the work order ID matches the current service order (sono)
+            if (String(workOrderId) !== String(sono)) {
+              return prev; // Do nothing if the IDs don't match
             }
 
-            // If it's an UPDATE operation
-            if (workOrderData[0]?.operation === 'UPDATE') {
-              return prev && Array.isArray(prev)
+            // Handle INSERT
+            if (operationData?.operation === 'INSERT') {
+              return Array.isArray(prev) ? [...prev, newNote] : [newNote];
+            }
+
+            // Handle UPDATE
+            if (operationData?.operation === 'UPDATE') {
+              return Array.isArray(prev)
                 ? prev.map(note =>
-                    note.note_id?.toString() === newNoteID?.toString()
-                      ? {...note, ...newNotes}
+                    String(note.note_id) === String(newNoteID)
+                      ? {...note, ...newNote}
                       : note,
                   )
-                : [newNotes];
+                : [newNote];
             }
 
-            return prev;
+            return prev; // Return previous state if no valid operation
           });
         } else if (
           workOrderData[0]?.operation === 'INSERT' &&
           workOrderData[0]?.tableName === 'work_order_equipment'
         ) {
-          if (workOrderData?.length > 1) {
-            let updatedNotes = [...workOrderList];
+          if (Array.isArray(workOrderData) && workOrderData.length > 1) {
+            const eqptData = workOrderData[0]?.objects?.[0];
+            const noteData = workOrderData[1]?.objects?.[0];
 
-            const newNotes = workOrderData[1]?.objects[0];
-            updatedNotes.push(newNotes);
-            setWorkOrderList(updatedNotes);
+            const workOrderId = eqptData?.work_order_id;
+
+            // Check if the work order ID matches the expected 'sono'
+            if (String(workOrderId) !== String(sono)) {
+              return; // Exit early if IDs don't match
+            }
+
+            // Only update if there's a valid note to push
+            if (
+              noteData &&
+              typeof noteData === 'object' &&
+              Object.keys(noteData).length > 0
+            ) {
+              setWorkOrderList(prevList => [...prevList, noteData]);
+            }
           }
         } else {
           getWorkOrdersDetails();

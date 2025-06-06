@@ -94,15 +94,20 @@ const BottomtabsNavigation = ({navigation, _route}) => {
 
   const {initializeSocket, disconnectSocket} = UseSocketInit(async data => {
     if (typeof data === 'object' && data?.operation === 'DELETE') {
+      await SocketDataDeleteFunction(data, saveFlagForSocketRender);
+    } else if (
+      data[0]?.operation === 'UPDATE' &&
+      data[0]?.tableName === 'work_order_workflow'
+    ) {
       await saveFlagForSocketRender({flag: true, data});
-      await SocketDataDeleteFunction(data);
+      await SocketChangesFunction(data);
     } else {
-      const socketDataPromises = data.map(async dataBatch => {
-        return SocketChangesFunction(dataBatch);
-      });
-      await Promise.all(socketDataPromises);
-
-      await saveFlagForSocketRender({flag: true, data});
+      for (const dataBatch of data) {
+        const socketData = await SocketChangesFunction(dataBatch);
+        socketData &&
+          data[0]?.tableName !== 'work_order_equipment' &&
+          (await saveFlagForSocketRender({flag: true, data}));
+      }
     }
   });
 

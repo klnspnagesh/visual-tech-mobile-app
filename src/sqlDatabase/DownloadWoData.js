@@ -3,14 +3,13 @@ import db from './SqliteMainDb';
 import {EventRegister} from 'react-native-event-listeners';
 
 const insertOrReplaceBulkObjects = async tableData => {
+  const indTable = Array.isArray(tableData) ? tableData : [tableData];
   try {
     // Move to background using InteractionManager
     InteractionManager.runAfterInteractions(async () => {
       try {
         await executeTransaction(async tx => {
-          for (let i = 0; i < tableData.length; i++) {
-            const {tableName, objects} = tableData[i];
-
+          for (const {tableName, objects} of indTable) {
             if (objects !== null) {
               if (
                 objects?.length &&
@@ -71,17 +70,14 @@ const executeTransaction = callback => {
 
 // Function to execute multiple queries in batch
 const executeBatch = (tx, queries) => {
-
   return new Promise((resolve, reject) => {
     try {
       queries.forEach(({sql, args}) => {
         tx.executeSql(
           sql,
           args,
-          (tx, results) => {
-          },
-          (tx, error) => {
-          }
+          (tx, results) => {},
+          (tx, error) => {},
         );
       });
       resolve();

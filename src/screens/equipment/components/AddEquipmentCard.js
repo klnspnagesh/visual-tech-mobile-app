@@ -141,6 +141,7 @@ const AddEquipmentCard = ({
               addToCurrentEquipments(item);
             }
           } else {
+        
             if (pageName === Strings.WOWORKFLOWS) {
               await handlewfEqpt(item);
             } else {
