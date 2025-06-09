@@ -29,22 +29,18 @@ const insertOrReplaceBulkObjects = async tableData => {
                 }));
                 // Execute queries in batch
                 await executeBatch(tx, queries);
-
-                EventRegister.emit('LASTWORKORDER', false);
               }
             }
           }
         });
         // EventRegister.emit('LASTWORKORDER', false); // Emit after all tables processed
       } catch (error) {
-        EventRegister.emit('LASTWORKORDER', false);
         // EventRegister.emit('LASTWORKORDER', false); //Emit also on error.
       }
     });
 
     return true; // Immediately return to unblock UI
   } catch (error) {
-    EventRegister.emit('LASTWORKORDER', false);
     return false;
   }
 };

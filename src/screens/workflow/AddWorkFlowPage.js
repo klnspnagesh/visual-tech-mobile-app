@@ -550,7 +550,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
       }));
 
     bulkUpdateUsers(filteredLines);
-
     return new Promise(async (resolve, reject) => {
       try {
         const requestUrl =
@@ -625,7 +624,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                   response?.workflow?.workflowData,
                   response?.workflow?.workflowData,
                 );
-
                 await Promise.all(
                   response?.workflow?.workflowData?.map(async workflowData => {
                     try {
@@ -635,8 +633,8 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                       );
 
                       if (addedWorkflow?.length > 0) {
+                        updatedWorkflows.push(addedWorkflow[0]);
                         let initialExpandedSteps = {...expandedSteps};
-
                         updatedWorkflows?.forEach(workflow => {
                           workflow?.Workflows_steps?.forEach(step => {
                             if (step?.children?.length > 0) {
@@ -646,11 +644,15 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                             }
                           });
                         });
-                        updatedWorkflows.push(addedWorkflow[0]);
-
+                        saveUserInLocalStorageAsync(
+                          initialExpandedSteps,
+                          'expandedSteps',
+                        );
                         setExpandedSteps(initialExpandedSteps);
                       }
-                    } catch (err) {}
+                    } catch (err) {
+                      console.log(err, 'oriorut');
+                    }
                   }),
                 );
                 resolve(result);
@@ -799,6 +801,21 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
 
                   if (addedWorkflow?.length > 0) {
                     updatedWorkflows.push(addedWorkflow[0]);
+                    let initialExpandedSteps = {...expandedSteps};
+
+                    updatedWorkflows?.forEach(workflow => {
+                      workflow?.Workflows_steps?.forEach(step => {
+                        if (step?.children?.length > 0) {
+                          initialExpandedSteps[step?.workorder_step_id] = true;
+                        }
+                      });
+                    });
+
+                    saveUserInLocalStorageAsync(
+                      initialExpandedSteps,
+                      'expandedSteps',
+                    );
+                    setExpandedSteps(initialExpandedSteps);
                   }
                 } catch (err) {}
               }),

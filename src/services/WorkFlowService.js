@@ -891,7 +891,6 @@ export const insertWorkflowData = (dataArray, steps) => {
               }
             });
           });
-
           Promise.all(promises)
             .then(() => {
               resolve({
@@ -900,6 +899,7 @@ export const insertWorkflowData = (dataArray, steps) => {
               });
             })
             .catch(err => {
+              console.log('addedWorkflow9', err);
               reject(err);
             });
         } catch (txErr) {

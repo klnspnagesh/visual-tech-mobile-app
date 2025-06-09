@@ -861,7 +861,7 @@ const WorkFlow = ({
         setWWflowsMain([]);
       }
       const expSteps = await getUserFromStorageAsync('expandedSteps');
-      const initialExpandedSteps = {...expandedSteps};
+      let initialExpandedSteps = {...expandedSteps};
       if (Object.keys(initialExpandedSteps).length > 0) {
         response[0]?.forEach((workflow, index) => {
           const result = areAllCompeted(workflow, index);
@@ -884,6 +884,7 @@ const WorkFlow = ({
         });
         setExpandedSteps(initialExpandedSteps);
       }
+
       setLoading(false);
       setInitialLoading(false);
     } catch (error) {
@@ -1323,7 +1324,7 @@ const WorkFlow = ({
       updatedWorkflows = await sortWorkflowsAsync(updatedWorkflows);
 
       // ✅ Expand steps where children exist
-      const initialExpandedSteps = {...expandedSteps};
+      let initialExpandedSteps = {...expandedSteps};
       updatedWorkflows.forEach(workflow => {
         workflow?.Workflows_steps.forEach(step => {
           if (step?.children?.length > 0) {

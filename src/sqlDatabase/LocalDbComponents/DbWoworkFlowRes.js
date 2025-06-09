@@ -394,7 +394,7 @@ export const getworkflowsteps = async step_id => {
       db.transaction(function (tx) {
         tx.executeSql(
           'SELECT * FROM workflow_step WHERE workflow_step_id=? AND sponsor_id=? ORDER BY workflow_step_id ASC',
-          [Math.trunc(step_id), Math.trunc(loggedInSponsor)],
+          [step_id, Math.trunc(loggedInSponsor)],
           (innerTx, res) => {
             const workflowsteps = [];
             for (let i = 0; i < res.rows.length; i++) {
@@ -424,11 +424,7 @@ export const getworkflowstepchoice = async (
       db.transaction(function (tx) {
         tx.executeSql(
           'SELECT * FROM workflow_step_choice WHERE workflow_step_id = ? AND sponsor_id = ? AND workflow_id = ?',
-          [
-            Math.trunc(step_id),
-            Math.trunc(loggedInSponsor),
-            Math.trunc(workflow_id),
-          ],
+          [step_id, Math.trunc(loggedInSponsor), Math.trunc(workflow_id)],
           (_tx, res) => {
             try {
               const workflowstepchoice = [];
@@ -803,31 +799,27 @@ export const woFlowResponse = async (sono, workflowId) => {
 
         // Fetch all required data concurrently at the top level
         const [workorderstep, woEquipment, workflows] = await Promise.all([
-          getwoworkflowstep(
-            Math.trunc(sono),
-            woworkflowitem.work_order_workflow_id,
-          ),
+          getwoworkflowstep(sono, woworkflowitem.work_order_workflow_id),
           fetchWOEquipmentDetails(woworkflowitem.work_order_workflow_id), //not added sponsor
           getworkflows(woworkflowitem.workflow_id).then(res => res[0]),
         ]);
-
         // Use `Promise.all` to handle nested async calls in a batch
         const setPromises = workorderstep.map(async wostepitem => {
           const [workflowstepsres, choiceRes, notesDetails, attachmentDetails] =
             await Promise.all([
-              getworkflowsteps(wostepitem.workflow_step_id),
+              getworkflowsteps(wostepitem?.workflow_step_id),
               getworkflowstepchoice(
-                wostepitem.workflow_step_id,
+                wostepitem?.workflow_step_id,
                 wostepitem.sponsor_id,
                 workflows.workflow_id,
               ),
               getnotesDetails(
-                Math.trunc(sono),
+                sono,
                 wostepitem.work_order_workflow_id,
                 wostepitem.work_order_workflow_step_id,
               ),
               getAttachmentDetails(
-                Math.trunc(sono),
+                sono,
                 wostepitem.work_order_workflow_id,
                 wostepitem.work_order_workflow_step_id,
               ),
@@ -901,15 +893,12 @@ export const woFlowResponse = async (sono, workflowId) => {
 
         // Fetch tags and flag in parallel
         const [workflowtagdetails, flag] = await Promise.all([
-          gettagDetails(
-            Math.trunc(sono),
-            woworkflowitem.work_order_workflow_id,
-          ),
+          gettagDetails(sono, woworkflowitem.work_order_workflow_id),
           findByRecordeRcentViewExists(
             10,
             woworkflowitem.work_order_workflow_id,
             notesTagsTypes.work_order_work_flow,
-            Math.trunc(sono),
+            sono,
           ),
         ]);
 
@@ -928,7 +917,7 @@ export const woFlowResponse = async (sono, workflowId) => {
           line_number: woworkflowitem?.line_number,
           tags: workflowtagdetails.map(tagdetail => ({
             id: tagdetail.tag_id || '',
-            workorder_id: Math.trunc(sono) || '',
+            workorder_id: sono || '',
             workflow_id: workflows.workflow_id || '',
             workorder_workflow_id: tagdetail.workorder_workflow_id || '',
             workorder_step_id: tagdetail.workorder_step_id || '',
