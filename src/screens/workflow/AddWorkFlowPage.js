@@ -1094,7 +1094,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   async function updateNotes(workOrderWorkflowId, newNotes) {
     setPreNotesEdit(prev => ({
       ...prev,
-      [Math.trunc(workOrderWorkflowId)]: newNotes,
+      [workOrderWorkflowId]: newNotes,
     }));
   }
   function getNotes(workOrderWorkflowId) {

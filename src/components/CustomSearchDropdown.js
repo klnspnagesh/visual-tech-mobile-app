@@ -231,12 +231,12 @@ const styles = StyleSheet.create({
   dropdownContainer: (screenHeight, openAbove) => {
     return {
       maxHeight: openAbove ? screenHeight - 200 : screenHeight - 120,
-      position: 'absolute',
-      top: openAbove ? 'auto' : '100%',
-      bottom: openAbove ? '100%' : 'auto',
-      overflow: 'scroll',
-      left: 0,
-      right: 0,
+      // position: 'absolute',
+      // top: openAbove ? 'auto' : '100%',
+      // bottom: openAbove ? '100%' : 'auto',
+      // overflow: 'scroll',
+      // left: 0,
+      // right: 0,
       zIndex: 999,
       backgroundColor: '#fff',
       borderRadius: 8,
