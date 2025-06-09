@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   StatusBar,
@@ -8,7 +8,7 @@ import {
 } from 'react-native';
 import io from 'socket.io-client';
 import Icon from 'react-native-vector-icons/Ionicons';
-import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import Workorder from '../screens/workorder/Workorder';
 import Communication from '../screens/communication/Communication';
 import Mediacenter from '../screens/mediacenter/Mediacenter';
@@ -27,15 +27,15 @@ import {
   increaseIconSize,
   FlexProps,
 } from '../utils/Values';
-import {getUserFromStorageAsync} from '../services/LocalStorage';
+import { getUserFromStorageAsync } from '../services/LocalStorage';
 
-import {SubNavigation} from './SubNavigation';
-import {HandleModeChange} from '../utils/OrientationChange';
-import {UseAppContext} from '../screens/AppContextLogin/LoginAppContext';
+import { SubNavigation } from './SubNavigation';
+import { HandleModeChange } from '../utils/OrientationChange';
+import { UseAppContext } from '../screens/AppContextLogin/LoginAppContext';
 
-import {useFontSize} from '../components/FontSizeContext';
-import {useWebSocket} from '../screens/WebSocket/WebSocketContext';
-import {UseSocketInit} from '../screens/WebSocket/UseSocketInit';
+import { useFontSize } from '../components/FontSizeContext';
+import { useWebSocket } from '../screens/WebSocket/WebSocketContext';
+import { UseSocketInit } from '../screens/WebSocket/UseSocketInit';
 import {
   SocketChangesFunction,
   SocketDataDeleteFunction,
@@ -86,23 +86,32 @@ const handleBIcon = (focused, tabName, iconSize) => {
   }
 };
 
-const BottomtabsNavigation = ({navigation, _route}) => {
-  const {iconSize} = useFontSize();
+const BottomtabsNavigation = ({ navigation, _route }) => {
+  const { iconSize } = useFontSize();
   const [communicationEnable, setCommunicationenable] = useState(false);
 
-  const {handleIconStatusHide} = UseAppContext();
+  const { handleIconStatusHide } = UseAppContext();
 
-  const {saveFlagForSocketRender} = useWebSocket();
+  const { saveFlagForSocketRender } = useWebSocket();
 
-  const {initializeSocket, disconnectSocket} = UseSocketInit(async data => {
+  const { initializeSocket, disconnectSocket } = UseSocketInit(async data => {
+
 
     if (typeof data === 'object' && data?.operation === 'DELETE') {
-      await saveFlagForSocketRender({flag: true, data});
-      await SocketDataDeleteFunction(data);
-    } else {
+      await SocketDataDeleteFunction(data, saveFlagForSocketRender);
+ 
+    } else if (
+          (data[0]?.operation === 'UPDATE' &&
+            data[0]?.tableName === 'work_order_workflow') 
+        ) {
+
+        await saveFlagForSocketRender({flag: true, data});
+        await SocketChangesFunction(data);        
+        } else {
+
       for (const dataBatch of data) {
         const socketData = await SocketChangesFunction(dataBatch);
-        socketData && (await saveFlagForSocketRender({flag: true, data}));
+        socketData && data[0]?.tableName !== 'work_order_equipment' && (await saveFlagForSocketRender({flag: true, data}));
       }
     }
 
@@ -162,7 +171,7 @@ const BottomtabsNavigation = ({navigation, _route}) => {
           options={{
             unmountOnBlur: true,
             headerShown: false,
-            tabBarIcon: ({focused}) =>
+            tabBarIcon: ({ focused }) =>
               handleBIcon(focused, WORK_ORDER, iconSize),
             tabBarButton: props => (
               <TouchableOpacity
@@ -186,7 +195,7 @@ const BottomtabsNavigation = ({navigation, _route}) => {
             options={{
               unmountOnBlur: true,
               headerShown: false,
-              tabBarIcon: ({focused}) =>
+              tabBarIcon: ({ focused }) =>
                 handleBIcon(focused, COMMUNICATION, iconSize),
               tabBarButton: props => (
                 <TouchableOpacity
@@ -210,7 +219,7 @@ const BottomtabsNavigation = ({navigation, _route}) => {
           options={{
             unmountOnBlur: true,
             headerShown: false,
-            tabBarIcon: ({focused}) =>
+            tabBarIcon: ({ focused }) =>
               handleBIcon(focused, MEDIA_FILE, iconSize),
             tabBarButton: props => (
               <TouchableOpacity
