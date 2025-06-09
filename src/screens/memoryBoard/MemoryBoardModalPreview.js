@@ -337,7 +337,7 @@ const MemoryBoardModalPreview = ({
                         color: Colors.Icon_black,
                       }}
                       numberOfLines={1}>
-                      Description :{' '}
+                      Note :{' '}
                       {preview?.desc ? preview?.desc : preview?.description}
                     </Text>
                   </View>

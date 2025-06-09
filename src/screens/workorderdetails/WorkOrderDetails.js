@@ -112,6 +112,7 @@ import {deleteWorkflowEquipFun} from '../equipment/workflows/workflowEquipUtils'
 import detailsImg from '../../assets/Images/detailsImg.png';
 import LocImag from '../../assets/Images/Locimg.png';
 import MBoardBlue from '../../assets/Images/MBoardBlue.png';
+import MBoardNotBlue from '../../assets/Images/MBoard.png';
 import addround from '../../assets/Images/addround.png';
 import customerImg from '../../assets/Images/customerImg.png';
 import inkedEqpt from '../../assets/Images/inkedEqpt.png';
@@ -973,7 +974,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                             setAddMemoryBoardModalVisible(true);
                           }}>
                           <Image
-                            source={MBoardBlue}
+                            source={MBoardNotBlue}
                             style={styles.mboardImg(iconSize)}
                           />
                         </TouchableOpacity>
