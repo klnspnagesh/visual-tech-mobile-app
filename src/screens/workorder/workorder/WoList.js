@@ -61,6 +61,7 @@ import 'react-native-get-random-values';
 import CryptoJS from 'crypto-js';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import Environment from '../../../config/Environment';
+import AnchorIcon from '../../../assets/Images/sudheer.svg';
 
 const WoList = ({item, params, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -640,6 +641,11 @@ const WoList = ({item, params, navigation}) => {
                 />
               </View>
             )}
+            {/* <View>
+              <View style={{alignItems: 'center', marginTop: 50}}>
+                <AnchorIcon width={100} height={100} />
+              </View>
+            </View> */}
           </View>
         </View>
       </TouchableHighlight>

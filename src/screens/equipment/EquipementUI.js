@@ -12,7 +12,7 @@ import {
   InteractionManager,
   Keyboard,
   KeyboardAvoidingView,
-  useWindowDimensions
+  useWindowDimensions,
 } from 'react-native';
 import React, {useEffect, useRef, useState} from 'react';
 import EquipmentInfoStyles from './info/EquipmentInfoStyles';
@@ -77,6 +77,7 @@ import {
 import db from '../../sqlDatabase/SqliteMainDb';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
+import AttachmentDeleteModal from '../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
 
 // let previousDate = new Date();
 // let previousWarrentyDate = new Date();
@@ -135,7 +136,7 @@ const EquipementUI = ({
   const [datePickerModalVisible, setDatePicketModalVisible] = useState(false);
   const [warrantyDatePickerModalVisible, setWarrantyDatePicketModalVisible] =
     useState(false);
-  const DimensionsHeight = useWindowDimensions().height
+  const DimensionsHeight = useWindowDimensions().height;
   const [warrantyDate, setWarrantyDate] = useState('');
   const [selectedAddFieldDate, setSelectedAddFieldDate] = React.useState({});
   const [ImageModalVisible, setImageModalVisible] = React.useState(false);
@@ -143,7 +144,7 @@ const EquipementUI = ({
   const [WoImage, SetWoImage] = React.useState('');
   const [deleteModal, setDeleteModal] = React.useState(false);
   const [attachmentItem, setAttachmentItem] = React.useState({});
-  const [openAboveMap,setOpenAboveMap] = useState(false)
+  const [openAboveMap, setOpenAboveMap] = useState(false);
   const uuid = Uuid();
 
   const statusArray = [
@@ -300,43 +301,43 @@ const EquipementUI = ({
     });
   };
 
-    const handleDropdownOpen = (label, ref) => {
-  if (!label || !ref?.current) {
-    scrollToOriginal();
-    setOpenAboveMap(prev => ({ ...prev, [label]: false }));
-    return;
-  }
+  const handleDropdownOpen = (label, ref) => {
+    if (!label || !ref?.current) {
+      scrollToOriginal();
+      setOpenAboveMap(prev => ({...prev, [label]: false}));
+      return;
+    }
 
-  ref.current.measureInWindow?.((x, y, width, height) => {
-    // const screenHeight = Dimensions.get('window').height;
-    const spaceBelow = DimensionsHeight - (y + height); // space below input
-    const shouldOpenAbove = spaceBelow < 150; // threshold
+    ref.current.measureInWindow?.((x, y, width, height) => {
+      // const screenHeight = Dimensions.get('window').height;
+      const spaceBelow = DimensionsHeight - (y + height); // space below input
+      const shouldOpenAbove = spaceBelow < 150; // threshold
 
-    setOpenAboveMap(prev => ({ ...prev, [label]: shouldOpenAbove }));
+      setOpenAboveMap(prev => ({...prev, [label]: shouldOpenAbove}));
 
-    // Now scroll to input
-    shouldOpenAbove ? null : scrollToTarget(ref);
-  });
-};
+      // Now scroll to input
+      shouldOpenAbove ? null : scrollToTarget(ref);
+    });
+  };
 
   const handleAdditDropdownOpen = (label, ref) => {
-  if (!label || !ref) {
-    // scrollToOriginal();
-    setOpenAboveMap(prev => ({ ...prev, [label]: false }));
-    return;
-  }
+    if (!label || !ref) {
+      // scrollToOriginal();
+      setOpenAboveMap(prev => ({...prev, [label]: false}));
+      return;
+    }
 
-  ref?.measureInWindow?.((x, y, width, height) => {
-    // const screenHeight = Dimensions.get('window').height;
-    const spaceBelow = DimensionsHeight - (y + height); // space below input
-    const shouldOpenAbove = spaceBelow < 200;
+    ref?.measureInWindow?.((x, y, width, height) => {
+      // const screenHeight = Dimensions.get('window').height;
+      const spaceBelow = DimensionsHeight - (y + height); // space below input
+      const shouldOpenAbove = spaceBelow < 200;
 
-    setOpenAboveMap(prev => ({ ...prev, [label]: shouldOpenAbove }));
+      setOpenAboveMap(prev => ({...prev, [label]: shouldOpenAbove}));
 
-    // Now scroll to input
-    shouldOpenAbove ? null : scrollToTargetForAddlitonalDropdown(ref);
-  });
-};
+      // Now scroll to input
+      shouldOpenAbove ? null : scrollToTargetForAddlitonalDropdown(ref);
+    });
+  };
 
   useEffect(() => {
     if (
@@ -538,7 +539,12 @@ const EquipementUI = ({
   React.useEffect(() => {
     getEquipTypeandManufacture();
     getAdditionalFieldsFun();
-  }, [getAdditionalFieldsFun, getEquipTypeandManufacture]);
+    getWoEquipmentAttachments();
+  }, [
+    getAdditionalFieldsFun,
+    getEquipTypeandManufacture,
+    getWoEquipmentAttachments,
+  ]);
 
   const onChangeTextHandler = (text, item) => {
     setAdditionalFields(prevValues => {
@@ -643,14 +649,16 @@ const EquipementUI = ({
                     onChangeTextUpdate={onChangeTextHandler}
                     activeDropdownId={activeDropdownId}
                     setActiveDropdownId={setActiveDropdownId}
-                     openAbove={openAboveMap[item?.name]}
-                          onDropDownActive={bool => {
-                        handleBgColorForDropDown(bool);
-                        handleAdditDropdownOpen(bool,  dropdownRefs.additionalField.current.get(
-                              item?.field_id,
-                            ),)
-                        
-                      }}
+                    openAbove={openAboveMap[item?.name]}
+                    onDropDownActive={bool => {
+                      handleBgColorForDropDown(bool);
+                      handleAdditDropdownOpen(
+                        bool,
+                        dropdownRefs.additionalField.current.get(
+                          item?.field_id,
+                        ),
+                      );
+                    }}
                   />
                 </View>
               ) : (
@@ -970,7 +978,7 @@ const EquipementUI = ({
           '.jpg',
         content: base64Image,
         work_order_id: sono,
-        reference_id: data?.equipObj?.equipment_id,
+        reference_id: uuidNo,
         reference_type: notesTagsTypes.equipment,
         uuid_uuid: uuidNo,
         id: uuidNo,
@@ -996,7 +1004,6 @@ const EquipementUI = ({
         if (tempScanAttachments.length > 0) {
           return prevAttachs.map(att => {
             if (
-              att.reference_id === data?.equipObj?.equipment_id &&
               att.reference_type === notesTagsTypes.equipment &&
               tempScanAttachments.some(tmp => tmp.id === att.id)
             ) {
@@ -1028,21 +1035,19 @@ const EquipementUI = ({
     return new Date();
   };
 
-  React.useEffect(() => {
-    getWoEquipmentAttachments();
-  }, [getWoEquipmentAttachments]);
+  // React.useEffect(() => {
+  //   getWoEquipmentAttachments();
+  // }, [getWoEquipmentAttachments]);
 
   const NavigateToImage = (it, index) => {
     setImageModalVisible(true);
     setImageindex(index);
     SetWoImage(it);
-    setGalleryAttachments(galleryAttachments);
   };
 
   const handleImageIndex = activeIndex => {
     setImageindex(activeIndex);
     SetWoImage(galleryAttachments[activeIndex]);
-    setGalleryAttachments(galleryAttachments);
   };
 
   const HandleAttachmentDeleteModal = item => {
@@ -1071,6 +1076,7 @@ const EquipementUI = ({
       );
       if (!attachments.length) {
         setImageModalVisible(false);
+        setTempScanAttachments([]);
       }
       setGalleryAttachments(attachments);
     } catch (error) {}
@@ -1117,10 +1123,10 @@ const EquipementUI = ({
                 value={equipType?.['equipment_type_name']}
                 placeholder={equipementUI_keys.EquipType_Placeholder}
                 openAbove={openAboveMap[equipementUI_keys.Equipment_Type]} // Pass it in
-                          onDropDownActive={(label) => {
-                              handleBgColorForDropDown(label);
-                              handleDropdownOpen(label, dropdownRefs.equipmentType);
-                          }}
+                onDropDownActive={label => {
+                  handleBgColorForDropDown(label);
+                  handleDropdownOpen(label, dropdownRefs.equipmentType);
+                }}
                 activeDropdownId={activeDropdownId}
                 setActiveDropdownId={setActiveDropdownId}
                 onItemSelect={item => {
@@ -1211,11 +1217,13 @@ const EquipementUI = ({
                 activeDropdownId={activeDropdownId}
                 setActiveDropdownId={setActiveDropdownId}
                 pointerEvents={Boolean(activeDropdownId)}
-                openAbove={openAboveMap[equipementUI_keys.Equipment_Manufacturer]} // Pass it in
-                  onDropDownActive={(label) => {
-                      handleBgColorForDropDown(label);
-                      handleDropdownOpen(label, dropdownRefs.manufacturer);
-                  }}
+                openAbove={
+                  openAboveMap[equipementUI_keys.Equipment_Manufacturer]
+                } // Pass it in
+                onDropDownActive={label => {
+                  handleBgColorForDropDown(label);
+                  handleDropdownOpen(label, dropdownRefs.manufacturer);
+                }}
                 onItemSelect={item => {
                   const higlitField = highlightedFields.filter(
                     value => value !== equipementUI_keys.Equipment_Manufacturer,
@@ -1543,11 +1551,11 @@ const EquipementUI = ({
                 activeDropdownId={activeDropdownId}
                 setActiveDropdownId={setActiveDropdownId}
                 pointerEvents={Boolean(activeDropdownId)}
-                 openAbove={openAboveMap[equipementUI_keys.Equipment_Status]} // Pass it in
-                  onDropDownActive={(label) => {
-                      handleBgColorForDropDown(label);
-                      handleDropdownOpen(label, dropdownRefs.status);
-                  }}
+                openAbove={openAboveMap[equipementUI_keys.Equipment_Status]} // Pass it in
+                onDropDownActive={label => {
+                  handleBgColorForDropDown(label);
+                  handleDropdownOpen(label, dropdownRefs.status);
+                }}
                 onItemSelect={item => {
                   const higlitField = highlightedFields.filter(
                     value => value !== equipementUI_keys.Equipment_Status,
@@ -1803,6 +1811,7 @@ const EquipementUI = ({
             });
           }} // Your reset function
         />
+
         <WoListImageModal
           ImageModal={() => setImageModalVisible(false)}
           handleImage={ImageModalVisible}
@@ -1811,7 +1820,15 @@ const EquipementUI = ({
           SetActiveObject={SetWoImage}
           Index={imageindex}
           handleImageIndex={handleImageIndex}
-          // HandleAttachmentDeleteModal={HandleAttachmentDeleteModal}
+          HandleAttachmentDeleteModal={HandleAttachmentDeleteModal}
+        />
+
+        <AttachmentDeleteModal
+          AttachmentCloseModal={AttachmentCloseModal}
+          deleteModal={deleteModal}
+          attachmentItem={attachmentItem}
+          TotalAttachmentsFilter={TotalAttachmentsFilter}
+          specificStepItem={attachmentItem?.reference_id}
         />
       </ScrollView>
     </View>
