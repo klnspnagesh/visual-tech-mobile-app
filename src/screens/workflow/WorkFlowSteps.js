@@ -128,7 +128,7 @@ import RemoveYesNoWorkFlows from './WorkFlowModals/RemoveYesNoWorkFlows';
 import {deleteWorkorderWorkflowBasedOnId} from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import {CommunicationStatusModalStyle} from '../communication/modals/CommunicationStatusModal/CommunicationStatusModalStyle';
 import ShowMessageModal from './WorkFlowModals/ShowMessageModal';
-
+let debounceTimer;
 
 
 const WorkFlowSteps = ({
@@ -296,7 +296,7 @@ const WorkFlowSteps = ({
 
   const isFocused = useIsFocused();
   const uuid_id = Uuid();
-  let debounceTimer;
+ 
 
   const NoteSuccess = (val, Item) => {
     Item.resallowNote = true;
@@ -1282,6 +1282,8 @@ const WorkFlowSteps = ({
   };
 
   const debouncedAddInputFunction = async (item, text, extra) => {
+    console.log(item,"debouncedAddInputFunctionItem999t")
+    console.log(text,'debouncedAddInputFunctionText999t')
     if (item?.content_note === null) {
       return;
     }
@@ -1367,11 +1369,11 @@ const WorkFlowSteps = ({
       // const uuidNo = await generateUuidGlobal();
       // addinputFunction(item, input, extra, uuidNo);
       console.log(debounceTimer, 'debounceTimer999t');
-      clearTimeout(debounceTimer);
+      if (debounceTimer) clearTimeout(debounceTimer);
       debounceTimer = setTimeout(async () => {
       const uuidNo = await generateUuidGlobal();
       addinputFunction(item, text, extra, uuidNo);
-    }, 5000);
+    }, 3000);
     }
   };
 
@@ -1397,11 +1399,19 @@ const WorkFlowSteps = ({
     });
   }, []);
 
+  
+
   const addinputFunction = async (inputitem, addInput, inputFrom, uuidNO) => {
+    console.log(inputitem, 'addinputFunctionInputItem999t');
     try {
       const isDropdown = inputFrom === 'dropdown';
       const contentNote = isDropdown ? '' : addInput;
       const choiceResult = isDropdown ? addInput : '';
+
+      console.log(isDropdown, 'isDropdown999t');
+      console.log(contentNote, 'contentNote999t');
+      console.log(choiceResult, 'choiceResult999t');
+      console.log(item,"xtfugyijhfcugyhbhuij")
 
       if (isDropdown) {
         inputitem.choice_result = addInput;
@@ -1421,7 +1431,6 @@ const WorkFlowSteps = ({
         const parts = (item?.content_note || '').split('-');
         const hasBothParts =
           parts[0]?.trim()?.length > 0 && parts[1]?.trim()?.length > 0;
-
         stepComplete = hasBothParts ? (NonRequiredStepRules(item) ? 1 : 0) : 0;
       } else if (
         item?.numeric_unit === 'Phone number input' ||
@@ -1448,15 +1457,10 @@ const WorkFlowSteps = ({
       } else {
         stepComplete = NonRequiredStepRules(item) ? 1 : 0;
       }
+      
 
-      await updateStepComplete(item?.workorder_step_id, !stepComplete, uuidNo);
-      item.step_complete = stepComplete;
-
-      const trimmedContent = inputitem?.content_note?.trim() ?? '';
-      const result = completeStepLevel(it); // Optionally throttle this call
-
-      // 🔄 Run database update in the background
-      UpdateWorkorderstep({
+        // 🔄 Run database update in the background
+      await UpdateWorkorderstep({
       workorder_step_id: inputitem.workorder_step_id,
       workorder_id: sono,
       workorder_workflow_id: inputitem.work_order_workflow_id,
@@ -1464,10 +1468,20 @@ const WorkFlowSteps = ({
       choice_result: choiceResult,
       uuid_id: uuidNO,
       });
+
+      await updateStepComplete(item?.workorder_step_id, !stepComplete, uuidNo);
+      item.step_complete = stepComplete;
+
+      const trimmedContent = inputitem?.content_note?.trim() ?? '';
+      const result = completeStepLevel(it); // Optionally throttle this call
+
+    
       
       await updateLocalDbWorkOrderStep(inputitem?.workorder_step_id, contentNote, choiceResult);
     } catch (error) {}
   };
+
+
 
   const handleRadioButtonPress = async (choiceId, uuidNo) => {
     const isAlreadySelected = selectedYesNoChoiceId === choiceId;
@@ -4787,6 +4801,7 @@ const WorkFlowSteps = ({
                               item?.numeric_unit,
                             ),
                           );
+                           debouncedAddInputFunction(item, sanitizedText, '');
                         }}
                         value={
                           item?.content_note !==

@@ -244,6 +244,7 @@ const selectUUID = async () => {
 };
 
 export const UpdateWorkorderstep = async inpObj => {
+  console.log('UpdateWorkorderstepinpObj999t ', inpObj);
   try {
     await addTransactionInUUID('', inpObj?.uuid_id);
     const token = await getUserFromStorageAsync(TOKEN);
