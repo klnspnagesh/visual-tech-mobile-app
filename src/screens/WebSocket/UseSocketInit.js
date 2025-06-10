@@ -45,9 +45,9 @@ export const UseSocketInit = onUpdateEvent => {
             await insertOrReplaceBulkObjects(data);
           }
         } else if (
-          (data[0]?.operation === 'INSERT' &&
-            data[0]?.tableName === 'work_order_workflow') ||
-          Array.isArray(data[0])
+          data[0]?.operation === 'UPDATE' &&
+          data[0]?.tableName === 'work_order_workflow' &&
+          data.length === 1
         ) {
           batchData.push(data);
           if (!batchTimer) {
@@ -55,7 +55,7 @@ export const UseSocketInit = onUpdateEvent => {
               onUpdateEvent(batchData);
               batchData = [];
               batchTimer = null;
-            }, 300);
+            }, 400);
           }
         } else {
           onUpdateEvent(data);

@@ -1,18 +1,19 @@
 import {storeLocalDeviceAttachments} from '../services/LocalDeviceStorage';
-import insertOrReplaceBulkObjects from '../sqlDatabase/DownloadWoData';
 import {insertAttachment} from '../sqlDatabase/LocalDbComponents/DbAttachments';
+import socketInsertBulkObjects from '../sqlDatabase/SocketDBComponents/SocketDownloadDb';
 import db from '../sqlDatabase/SqliteMainDb';
 
-export const SocketChangesFunction = async data => {
+export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
   let tableData = [];
-  
 
-  if (data && data.tableName !== 'attachment') {
-    const socketData = await insertOrReplaceBulkObjects(data);
+  if (Array.isArray(data) && data[0].tableName !== 'attachment') {
+    const socketData = await socketInsertBulkObjects(
+      data,
+      saveFlagForSocketRender,
+    );
     return socketData;
   } else {
-    let attachments = data?.objects ? data?.objects : [];
-
+    let attachments = data[0]?.objects ? data[0]?.objects : [];
     for (const attachment of attachments) {
       const localfileattachmentsthumbnail = await storeLocalDeviceAttachments(
         attachment.filename,
@@ -29,11 +30,18 @@ export const SocketChangesFunction = async data => {
         localfileattachmentsoriginal,
       );
     }
+    await saveFlagForSocketRender({
+      flag: true,
+      data: data,
+    });
     return true;
   }
 };
 
-export const SocketDataDeleteFunction = async (data, saveFlagForSocketRender) => {
+export const SocketDataDeleteFunction = async (
+  data,
+  saveFlagForSocketRender,
+) => {
   const {tableName, objects} = data;
   if (!tableName || !Array.isArray(objects) || objects.length === 0) {
     return;
@@ -56,7 +64,11 @@ export const SocketDataDeleteFunction = async (data, saveFlagForSocketRender) =>
       tx.executeSql(
         `DELETE FROM ${tableName} WHERE ${conditions}`,
         values,
-        async(_, result) => { await saveFlagForSocketRender({ flag: true, data });},
+        async (_, result) => {
+          if (result.rowsAffected > 0) {
+            await saveFlagForSocketRender({flag: true, data});
+          }
+        },
         error => {},
       );
     });
