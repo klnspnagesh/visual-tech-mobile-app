@@ -1,4 +1,4 @@
-import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import {Alert, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import React from 'react';
 import CommonEquipObj from '../CommonEquipObj';
 import {
@@ -11,7 +11,13 @@ import {
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 import {useFontSize} from '../../../components/FontSizeContext';
-import {Varaitions, WINDOWHEIGHT, WINDOWWIDTH} from '../../../utils/constants';
+import {
+  APIMETHODS,
+  notesTagsTypes,
+  Varaitions,
+  WINDOWHEIGHT,
+  WINDOWWIDTH,
+} from '../../../utils/constants';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import Strings from '../../../utils/Strings';
 import {useTabData} from '../../../navigation/CreateTopTabContext/TabDataContext';
@@ -51,16 +57,24 @@ const AddEquipmentCard = ({
     const transId = await getTransactionIdFun(uuidNo);
     const userId = await getUserFromStorageAsync(Strings.TECH_ID);
     const isConnected = await InternetConnectionCheck();
+
     if (isConnected) {
-      const resOfUpdateWoWfEquip = await updateWoWfEquipment(
-        sono,
-        woWfId,
-        item?.equipment_id,
-      );
+      const request_body = {
+        device_local_db_id: 0,
+        device_id: '',
+        action: APIMETHODS.PUT,
+        uuid: uuidNo,
+        work_order_id: Number(sono),
+        work_order_woworkflowid: Number(woWfId),
+        equipmentid: Number(item?.equipment_id),
+        reference_type: notesTagsTypes.work_order_work_flow,
+      };
+
+      const resOfUpdateWoWfEquip = await updateWoWfEquipment(request_body);
     }
     if (backWardItem && 'step_complete' in backWardItem) {
       const updatedBackWardItem = {...backWardItem, step_complete: 1};
-     await backwardworkflowfun(updatedBackWardItem, true);
+      await backwardworkflowfun(updatedBackWardItem, true);
     }
 
     await createWorkflowEquipFun(
@@ -141,7 +155,6 @@ const AddEquipmentCard = ({
               addToCurrentEquipments(item);
             }
           } else {
-        
             if (pageName === Strings.WOWORKFLOWS) {
               await handlewfEqpt(item);
             } else {

@@ -141,13 +141,17 @@ const DynamicTableInfo = ({route, navigation}) => {
               onPress={() => toggleExpand(index)}
               activeOpacity={0.7}>
               <View style={styles.row}>
-                {imageSource && (
-                  <Image source={imageSource} style={styles.image} />
-                )}
+                <View
+                  style={{
+                    flexDirection: 'row',
+                  }}>
+                  {imageSource && (
+                    <Image source={imageSource} style={styles.image} />
+                  )}
 
-                {renderItemText(item)}
+                  {renderItemText(item)}
+                </View>
               </View>
-
               {expandedItems.includes(index) && (
                 <Text style={styles.itemDetails(fontSize)}>
                   {JSON.stringify(item, null, 2)}
@@ -208,9 +212,13 @@ const styles = StyleSheet.create({
     width: (WINDOWWIDTH * 70) / 100,
   }),
   itemDetails: fontSize => ({
-    marginTop: 8,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    color: Colors.gray9,
+    // marginTop: 8,
+    // fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    // color: Colors.black,
+    letterSpacing: 0.5,
+    width: '100%',
+    fontFamily: FontsFamily.SOFIAPRO,
+    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
   }),
   headerTextStyle: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROBOLD,
