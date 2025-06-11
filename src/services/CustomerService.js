@@ -61,6 +61,39 @@ export const getCustomersOnlineAsync = async () => {
   }
 };
 
+export const getCustomerContactsOnlineAsync = async (custId) => {
+  try {
+    if (!custId) {
+      throw new Error('Customer ID is required');
+    }
+
+    const token = await getUserFromStorageAsync(TOKEN);
+
+    const response = await fetch(
+      `${Environment.middleWareUrl}/VTSCustomer/GetCustomerContactList?customer_id=${custId}`,
+      {
+        method: APIMETHODS.GET,
+        headers: {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `${BEARER_VALUE} ${token}`,
+        },
+      }
+    );
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new Error(`Failed to fetch contacts: ${response.status} ${errorText}`);
+    }
+
+    const resJson = await response.json();
+    return resJson;
+  } catch (error) {
+    console.error('getCustomerContactsOnlineAsync error:', error);
+    throw error;
+  }
+};
+
 export const getCustomerPrimaryContactbyId = async Id => {
   const isConnected = await NetInfo.fetch().then(state => state.isConnected);
   try {

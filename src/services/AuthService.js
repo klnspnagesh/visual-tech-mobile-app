@@ -1274,8 +1274,8 @@ export const getCustOriginalEquip = async customerData => {
     if (!response.ok) {
       throw new Error(`${Req_Failed_Status} ${response.status}`);
     }
-
-    return await response.json();
+    const responceData = await response.json();
+    return responceData;
   } catch (error) {
     console.error('Error fetching customer equipment:', error);
     return null;
