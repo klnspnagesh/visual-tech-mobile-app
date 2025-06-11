@@ -867,8 +867,12 @@ const WorkFlow = ({
           const result = areAllCompeted(workflow, index);
           workflow?.Workflows_steps?.forEach(step => {
             if (step?.children?.length > 0) {
-              initialExpandedSteps[step.workorder_step_id] =
-                expSteps[step.workorder_step_id];
+              if (initialExpandedSteps[step.workorder_step_id] !== undefined) {
+                initialExpandedSteps[step.workorder_step_id] =
+                  expSteps[step.workorder_step_id];
+              } else {
+                initialExpandedSteps[step.workorder_step_id] = true;
+              }
             }
           });
         });
@@ -1068,21 +1072,28 @@ const WorkFlow = ({
                     ? woequip.filter(obj => obj && Object.keys(obj).length > 0)
                     : [];
 
-                  // Only update Equipments if there are valid (non-empty) objects
-                  if (validEquip.length > 0) {
-                    return {
-                      ...workflow,
-                      Equipments: [...workflow.Equipments, ...validEquip],
-                    };
-                  } else {
-                    return {
-                      ...workflow,
-                      Equipments: [...workflow.Equipments],
-                    };
+                  if (validEquip.length === 0) {
+                    return {...workflow};
                   }
+
+                  // Create a Set of existing equipment_ids to avoid duplicates
+                  const existingIds = new Set(
+                    (workflow.Equipments || []).map(e =>
+                      String(e.equipment_id),
+                    ),
+                  );
+
+                  // Filter out equipment already present
+                  const newEquipments = validEquip.filter(
+                    e => !existingIds.has(String(e.equipment_id)),
+                  );
+
+                  return {
+                    ...workflow,
+                    Equipments: [...workflow.Equipments, ...newEquipments],
+                  };
                 }
 
-                // If no match or no valid equipment, return workflow unchanged
                 return workflow;
               });
             });
@@ -1208,6 +1219,47 @@ const WorkFlow = ({
               });
 
               // Return the updated workflow with the modified steps
+              return {
+                ...workflow,
+                Workflows_steps: updatedSteps,
+              };
+            });
+          });
+        } else if (operation === 'DELETE' && tableName === 'attachment') {
+          const attachmentId = firstObject.id;
+          const noteToDelete = firstObject; // Note to remove from the array
+
+          setworkflows(prevWorkflows => {
+            return prevWorkflows.map(workflow => {
+              const updatedSteps = workflow.Workflows_steps.map(step => {
+                // Remove the specific attachment from step
+                const updatedAttachments =
+                  step.attachment_list?.filter(
+                    attachment =>
+                      Number(attachment.attachment_id) !== Number(attachmentId),
+                  ) || [];
+
+                // Handle children separately (removing attachments only)
+                const updatedChildren =
+                  step.children?.length > 0
+                    ? step.children.map(child => ({
+                        ...child,
+                        attachment_list:
+                          child.attachment_list?.filter(
+                            attachment =>
+                              Number(attachment.attachment_id) !==
+                              Number(attachmentId),
+                          ) || [],
+                      }))
+                    : step.children;
+
+                return {
+                  ...step,
+                  attachment_list: updatedAttachments, // Only attachments are modified
+                  children: updatedChildren, // Processed children independently
+                };
+              });
+
               return {
                 ...workflow,
                 Workflows_steps: updatedSteps,
@@ -1752,7 +1804,6 @@ const WorkFlow = ({
   const forciblyCompletes = async key => {
     const WoWfId = typeof key === 'object' ? key.work_order_workflow_id : key;
     const WoWfSpId = typeof key === 'object' ? key.workorder_step_id : null;
-    console.log(WoWfId, 'WoWfIdWoWfId', WoWfSpId);
     const updatedWorkflows = await Promise.all(
       workflows.map(async workflow => {
         if (
@@ -2092,7 +2143,6 @@ const WorkFlow = ({
           </View>
         ) : (
           <View>
-            {console.log(workflows, 'workflowsworkflows')}
             {workflows?.length > 0 ? (
               <View>
                 {loading && <OverlayLoader visible={true} />}

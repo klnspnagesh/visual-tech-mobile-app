@@ -550,6 +550,7 @@ export const TransactionTable_Values = {
   Sponsor_Id: 'Sponsor Id : ',
   ReasonForWo: 'Reason : ',
   SELECT_Transactions: 'SELECT * from Transactions',
+  SELECT_BROWSE: 'SELECT * from browse',
   SELECT_Work_order: 'SELECT * from work_order',
   SELECT_Tag: 'SELECT * from tag',
   SELECT_Assignment: 'SELECT * from assignment',

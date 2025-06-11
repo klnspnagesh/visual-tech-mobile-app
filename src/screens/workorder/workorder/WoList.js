@@ -631,15 +631,16 @@ const WoList = ({item, params, navigation}) => {
                 ) : (
                   ''
                 )}
-
-                <WoListAttachments
-                  attachmentList={item?.attachments}
-                  data={item}
-                  imageViewExpanded={imageViewExpanded}
-                  setimageViewExpanded={setimageViewExpanded}
-                  navigation={navigation}
-                  HandleAttachCount={HandleAttachCount}
-                />
+                <View style={{marginTop: 4}}>
+                  <WoListAttachments
+                    attachmentList={item?.attachments}
+                    data={item}
+                    imageViewExpanded={imageViewExpanded}
+                    setimageViewExpanded={setimageViewExpanded}
+                    navigation={navigation}
+                    HandleAttachCount={HandleAttachCount}
+                  />
+                </View>
               </View>
             )}
             {/* <View>

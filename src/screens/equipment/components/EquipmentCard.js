@@ -591,7 +591,7 @@ const EquipmentCard = ({
                           ? `data:${item?.file_type};base64,${item?.thumbnail_content}`
                           : `file://${item?.file_path}`,
                       }}
-                      style={{height: 48, width: 48}}
+                      style={{height: 45, width: 45, borderRadius: 3}}
                       resizeMode="stretch"
                     />
                   </TouchableOpacity>
