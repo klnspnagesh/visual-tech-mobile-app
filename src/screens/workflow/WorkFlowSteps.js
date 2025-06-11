@@ -333,12 +333,12 @@ const WorkFlowSteps = ({
       const res = await PostAttachMediaAsync(inpObj);
 
       const dataFlag = checkStepRules({
-      item: item,
-      flag: true,
-      replaceWorkflowStep: replaceWorkflowStep,
-      it: it,
-      autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
-    });
+        item: item,
+        flag: true,
+        replaceWorkflowStep: replaceWorkflowStep,
+        it: it,
+        autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
+      });
       if (dataFlag) {
         const uuidNo = await generateUuidGlobal();
         await updateStepComplete(item?.workorder_step_id, false, uuidNo);
@@ -2258,7 +2258,7 @@ const WorkFlowSteps = ({
 
   const [pdfPath, setPdfPath] = useState(null);
 
-  const onFormSubmit = (
+  const onFormSubmit = async (
     stepId,
     woworkflowId,
     workFlowId,
@@ -2266,7 +2266,23 @@ const WorkFlowSteps = ({
     selectedstep,
   ) => {
     setLoading(true);
+    let woItem = item;
 
+    const dataFlag = checkStepRules({
+      item: woItem,
+      flag: true,
+      replaceWorkflowStep: replaceWorkflowStep,
+      it: it,
+      autoCheck: woItem?.type === ContentTypes.CHECKBOX ? false : true,
+    });
+    console.log(dataFlag, 'klasjflakdfdataFlag', woItem);
+    if (dataFlag && woItem.step_complete === 0) {
+      const uuidNo = await generateUuidGlobal();
+      await updateStepComplete(woItem?.workorder_step_id, false, uuidNo);
+
+      woItem.step_complete = 1;
+    }
+    const result = completeStepLevel(it);
     setTimeout(async () => {
       try {
         const response = await getPdfmapping_fields(
@@ -2356,6 +2372,7 @@ const WorkFlowSteps = ({
         const updatedPdfBase64 =
           Buffer.from(updatedPdfBytes).toString('base64');
         await RNFetchBlob.fs.writeFile(newFilePath, updatedPdfBase64, 'base64');
+
         SubNavigation({
           to: PDFCOMVIEW,
           navigation: navigation,
@@ -2370,6 +2387,7 @@ const WorkFlowSteps = ({
           },
         });
       } catch (error) {
+        console.log(error, 'sdjfsldjf');
       } finally {
         setLoading(false);
       }

@@ -232,16 +232,15 @@ const WorkOrderDetails = ({route, navigation}) => {
   const tagsViewRef = useRef(null);
   const reasonViewRef = useRef(null);
   const descViewRef = useRef(null);
-
   const [rightEndY, setRightEndY] = useState(0);
   const [tagsStartY, setTagsStartY] = useState(0);
   const [reasonStartY, setReasonStartY] = useState(0);
   const [descStartY, setDescStartY] = useState(0);
-
   const {handleIconStatusShow} = UseAppContext();
   const {dispatch} = WorkOrderUseContext();
   const state = WorkOrderUseContext();
   const isFocused = useIsFocused();
+
   useEffect(() => {
     const checkStepCompletion = async workOrderId => {
       try {

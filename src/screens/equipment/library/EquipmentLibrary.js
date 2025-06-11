@@ -374,7 +374,7 @@ const EquipmentLibrary = ({route, navigation}) => {
               {ManualsExpanded && (
                 <View style={{padding: 15}}>
                   <View style={{flexDirection: 'row', flexWrap: 'wrap'}}>
-                    {manualsArray.manuals.map(item => (
+                    {manualsArray?.manuals?.map(item => (
                       <TouchableOpacity
                         key={item.id}
                         onPress={() =>
