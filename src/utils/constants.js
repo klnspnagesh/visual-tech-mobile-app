@@ -569,6 +569,12 @@ export const TransactionTable_Values = {
   SELECT_Contact: 'SELECT * from Contact',
   SELECT_Work_order_equipment: 'SELECT * from work_order_equipment ',
   SELECT_UUID: 'SELECT * from uuid',
+  SELECT_MASTER_FORM: 'SELECT * from master_form',
+  SELECT_WORK_ORDER_TYPE: 'SELECT * from work_order_type',
+  SELECT_STATUS: 'SELECT * from status',
+  SELECT_CALLTYPE: 'SELECT * from call_type',
+  SELECT_MANUFACTURER: 'SELECT * from manufacturer',
+  SELECT_EQUIPMENT_TYPE: 'SELECT * from equipment_type',
 };
 
 export const dropdownOptions = [

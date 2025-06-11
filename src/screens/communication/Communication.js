@@ -68,42 +68,48 @@ const Communication = ({route, navigation}) => {
 
   const sortByDateList = list => {
     setLoading(true);
-    const Today = new Date();
-    const Yesterday = new Date().setDate(Today.getDate() - 1);
-    if (list.length > 0) {
-      const DATA = Object.values(
-        list.reduce((acc, item) => {
-          const itemDate = item.date ? item.date : item.dateCreated;
-          const dateCreated = moment(new Date(itemDate)).format(FilterDate);
-          if (!acc[dateCreated]) {
-            acc[dateCreated] = {
-              title: dateCreated,
-              data: [],
-            };
-          }
-          if (
-            moment(dateCreated).format(FilterDate2) ===
-            moment(Today).format(FilterDate2)
-          ) {
-            acc[dateCreated].title = TODAY;
-            acc[dateCreated].data.push(item);
-          } else if (
-            moment(dateCreated).format(FilterDate2) ===
-            moment(Yesterday).format(FilterDate2)
-          ) {
-            acc[dateCreated].title = YESTERDAY;
-            acc[dateCreated].data.push(item);
-          } else {
-            acc[dateCreated].title = moment(dateCreated).format(COVFILTERDATE);
-            acc[dateCreated].data.push(item);
-          }
-          return acc;
-        }, {}),
-      );
-      setFilteredConv(DATA);
-      setCommunicationList(DATA);
-      setLoading(false);
-    } else {
+    try {
+      const Today = new Date();
+      const Yesterday = new Date().setDate(Today.getDate() - 1);
+      if (list.length > 0) {
+        const DATA = Object.values(
+          list.reduce((acc, item) => {
+            const itemDate = item.date ? item.date : item.dateCreated;
+            const dateCreated = moment(new Date(itemDate)).format(FilterDate);
+            if (!acc[dateCreated]) {
+              acc[dateCreated] = {
+                title: dateCreated,
+                data: [],
+              };
+            }
+            if (
+              moment(dateCreated).format(FilterDate2) ===
+              moment(Today).format(FilterDate2)
+            ) {
+              acc[dateCreated].title = TODAY;
+              acc[dateCreated].data.push(item);
+            } else if (
+              moment(dateCreated).format(FilterDate2) ===
+              moment(Yesterday).format(FilterDate2)
+            ) {
+              acc[dateCreated].title = YESTERDAY;
+              acc[dateCreated].data.push(item);
+            } else {
+              acc[dateCreated].title =
+                moment(dateCreated).format(COVFILTERDATE);
+              acc[dateCreated].data.push(item);
+            }
+            return acc;
+          }, {}),
+        );
+        setFilteredConv(DATA);
+        setCommunicationList(DATA);
+        setLoading(false);
+      } else {
+        setnoCoverstaions(true);
+        setLoading(false);
+      }
+    } catch (error) {
       setnoCoverstaions(true);
       setLoading(false);
     }
@@ -119,37 +125,42 @@ const Communication = ({route, navigation}) => {
   };
   const getConverstaionList = useCallback(async () => {
     setLoading(true);
-    if (route?.params?.sono?.length > 0) {
-      const {ConArr} = route?.params;
-      sortByDateList(ConArr);
-      if (route?.params?.sono) {
-        setSono(route.params.sono);
-        route.params.sono = '';
-      }
-    } else {
-      const Ttoken = await getUserFromStorageAsync(TWILIO_TOKEN);
-      setToken(Ttoken);
-      const client = TwilioClient(Ttoken);
-      const conversationList = (await client.getSubscribedConversations())
-        .items;
+    try {
+      if (route?.params?.sono?.length > 0) {
+        const {ConArr} = route?.params;
+        sortByDateList(ConArr);
+        if (route?.params?.sono) {
+          setSono(route.params.sono);
+          route.params.sono = '';
+        }
+      } else {
+        const Ttoken = await getUserFromStorageAsync(TWILIO_TOKEN);
+        setToken(Ttoken);
+        const client = TwilioClient(Ttoken);
+        const conversationList = (await client.getSubscribedConversations())
+          .items;
 
-      let inpObj = {
-        user: EMAIL,
-        password: PASSWORD,
-      };
-      const res = await readMailsFromCust(inpObj);
-      let emailArr = res?.data?.emails?.sort(
-        (a, b) => new Date(b.date) - new Date(a.date),
-      );
-      emailArr = emailArr === undefined ? [] : emailArr;
-      const conversationArr = conversationList.sort(
-        (a, b) => new Date(b.dateCreated) - new Date(a.dateCreated),
-      );
-      setEmailListArr(emailArr);
-      setConverListArr(conversationArr);
-      const dataArr = [...conversationArr, ...emailArr];
-      setTempSearchArr(dataArr);
-      sortByDateList(dataArr);
+        let inpObj = {
+          user: EMAIL,
+          password: PASSWORD,
+        };
+        const res = await readMailsFromCust(inpObj);
+        let emailArr = res?.data?.emails?.sort(
+          (a, b) => new Date(b.date) - new Date(a.date),
+        );
+        emailArr = emailArr === undefined ? [] : emailArr;
+        const conversationArr = conversationList.sort(
+          (a, b) => new Date(b.dateCreated) - new Date(a.dateCreated),
+        );
+        setEmailListArr(emailArr);
+        setConverListArr(conversationArr);
+        const dataArr = [...conversationArr, ...emailArr];
+        setTempSearchArr(dataArr);
+        sortByDateList(dataArr);
+      }
+    } catch (err) {
+      setLoading(false);
+      setnoCoverstaions(true);
     }
   }, [route]);
 

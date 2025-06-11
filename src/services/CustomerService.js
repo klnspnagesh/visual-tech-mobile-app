@@ -96,7 +96,7 @@ export const getCustomerPrimaryContactbyId = async Id => {
                 }
 
                 const resJson = await response.json();
-
+                console.log(resJson, 'testingDownload>>>>>>>>');
                 resolve(resJson);
               }
             }
