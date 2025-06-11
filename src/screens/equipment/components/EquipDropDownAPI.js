@@ -116,12 +116,12 @@ export const selectAllManufactureTypes = async () => {
             }
             await manufactureAssignArr(manufactureTypesArr);
             manufactureTypesArr = manufactureTypesArr?.filter(
-              it => it?.manufacturer_name?.trim() !== '',
+              it => it?.manufacturer_code?.trim() !== '',
             );
             manufactureTypesArr = manufactureTypesArr?.sort((a, b) =>
-              a?.manufacturer_name
+              a?.manufacturer_code
                 ?.trim()
-                .localeCompare(b?.manufacturer_name?.trim()),
+                .localeCompare(b?.manufacturer_code?.trim()),
             );
             resolve(manufactureTypesArr);
           },

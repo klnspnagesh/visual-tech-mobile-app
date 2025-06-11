@@ -25,8 +25,8 @@ android {
         applicationId "com.vtmapp"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 2025053101
-        versionName "2025053101"
+        versionCode 2025053103
+        versionName "0.0.4"
     }
 
     packagingOptions {
@@ -72,10 +72,10 @@ android {
     }
     splits {
         abi {
-            enable false
+            enable true
             reset()
             include 'x86', 'armeabi-v7a', 'arm64-v8a'
-            universalApk true
+            universalApk false
         }
     }
 }

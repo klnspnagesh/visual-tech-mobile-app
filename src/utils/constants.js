@@ -339,10 +339,10 @@ export const equipmentAssignArr = async data => {
 
 export let manufacture_type = [];
 export const manufactureAssignArr = async data => {
-  let manufacturers = data?.filter(it => it?.manufacturer_name?.trim() !== '');
+  let manufacturers = data?.filter(it => it?.manufacturer_code?.trim() !== '');
   manufacture_type = [
     ...manufacturers?.sort((a, b) =>
-      a?.manufacturer_name?.trim().localeCompare(b?.manufacturer_name?.trim()),
+      a?.manufacturer_code?.trim().localeCompare(b?.manufacturer_code?.trim()),
     ),
   ];
 };
