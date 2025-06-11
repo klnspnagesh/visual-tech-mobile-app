@@ -2252,7 +2252,7 @@ const WorkFlowSteps = ({
 
   const [pdfPath, setPdfPath] = useState(null);
 
-  const onFormSubmit = (
+  const onFormSubmit = async(
     stepId,
     woworkflowId,
     workFlowId,
@@ -2260,7 +2260,19 @@ const WorkFlowSteps = ({
     selectedstep,
   ) => {
     setLoading(true);
-
+    let woItem = item;
+    const dataFlag = checkStepRules({
+      item: woItem,
+      flag: true,
+      replaceWorkflowStep: replaceWorkflowStep,
+      it: it,
+      autoCheck: woItem?.type === ContentTypes.CHECKBOX ? false : true,
+    });
+    if (dataFlag && woItem.step_complete === 0) {
+      await updateStepComplete(woItem?.workorder_step_id, false);
+      woItem.step_complete = 1;
+    }
+    const result = completeStepLevel(it);
     setTimeout(async () => {
       try {
         const response = await getPdfmapping_fields(
