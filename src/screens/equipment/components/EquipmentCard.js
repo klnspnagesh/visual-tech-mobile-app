@@ -383,26 +383,27 @@ const EquipmentCard = ({
   };
   const TotalAttachmentsFilter = attachId => {
     try {
-
-      const currentIndex = eqptWoAttachments.findIndex(item =>
-        item?.attachment_id?.toString() === attachId.toString() ||
-        item?.id?.toString() === attachId.toString()
+      const currentIndex = eqptWoAttachments.findIndex(
+        item =>
+          item?.attachment_id?.toString() === attachId.toString() ||
+          item?.id?.toString() === attachId.toString(),
       );
       const isLastAttachment = currentIndex === eqptWoAttachments.length - 1;
       const nextIndex = isLastAttachment ? 0 : currentIndex;
-  
+
       if (isLastAttachment) {
         handleImageIndex(nextIndex);
       }
 
       const normalizedId = attachId?.toString();
       const attachments = eqptWoAttachments?.filter(
-        item => item?.attachment_id?.toString() !== normalizedId &&
-                item?.id?.toString() !== normalizedId
+        item =>
+          item?.attachment_id?.toString() !== normalizedId &&
+          item?.id?.toString() !== normalizedId,
       );
-      
+
       if (!attachments.length) {
-        seteqptImageModalVisible(false)
+        seteqptImageModalVisible(false);
       }
       seteqptWoAttachments(attachments);
     } catch (error) {}
@@ -592,7 +593,7 @@ const EquipmentCard = ({
                           ? `data:${item?.file_type};base64,${item?.thumbnail_content}`
                           : `file://${item?.file_path}`,
                       }}
-                      style={{height: 48, width: 48}}
+                      style={{height: 45, width: 45, borderRadius: 3}}
                       resizeMode="stretch"
                     />
                   </TouchableOpacity>

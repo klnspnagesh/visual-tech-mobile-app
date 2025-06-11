@@ -117,6 +117,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 3,
     borderBottomColor: 'gray',
     alignItems: alignProps.SELFCENTER,
+    marginTop: 5,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignSelf: alignProps.SELFCENTER,
   },

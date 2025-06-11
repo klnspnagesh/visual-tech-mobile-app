@@ -179,7 +179,9 @@ const WorkFlowAttachments = ({
 
         {/* Ellipsis if collapsed and remaining images */}
         {!imageViewExpanded && hasRemaining && (
-          <TouchableOpacity onPress={() => setImageViewExpanded(true)}>
+          <TouchableOpacity
+            onPress={() => setImageViewExpanded(true)}
+            style={{marginLeft: 4}}>
             <Image
               source={require('../../assets/Images/elipsehorizontal.png')}
               style={Workorderstyles.imgthreedots(iconSize)}
@@ -223,7 +225,6 @@ const WorkFlowAttachments = ({
                 );
               })}
 
-              {/* Render collapse icon right after last image on last row */}
               {isLastRow && (
                 <TouchableOpacity onPress={() => setImageViewExpanded(false)}>
                   <Icon
@@ -281,10 +282,11 @@ const styles = StyleSheet.create({
     // flexWrap: 'nowrap',
   },
   imgStyle: iconSize => ({
-    height: increaseIconSize(IconSizes.SIZE43, iconSize),
-    width: increaseIconSize(IconSizes.SIZE43, iconSize),
+    height: increaseIconSize(IconSizes.SIZE44, iconSize),
+    width: increaseIconSize(IconSizes.SIZE44, iconSize),
     marginTop: 3,
     marginLeft: 3,
+    borderRadius: 3,
   }),
 });
 

@@ -2,6 +2,7 @@ import React, {useState} from 'react';
 import {Text, TouchableOpacity, StyleSheet, View} from 'react-native';
 import {
   FlexProps,
+  FontsFamily,
   FontsValues,
   JustifyContentProps,
   alignProps,
@@ -24,10 +25,10 @@ const TagItems = ({it, item, handlerClick, handlerLongClick}) => {
       onPress={handleTextClick}
       onLongPress={() => handlerLongClick(it)}
       style={styles.touchableOpacity}
-      key={it.tag_id || it.id}>
-      <View style={[styles.itemView, {backgroundColor: it.color}]}>
+      key={it?.tag_id || it?.id}>
+      <View style={[styles.itemView]}>
         <Text style={styles.itemText(fontSize)}>
-          {it.name || it.tag_data || EMPTY}
+          {it?.name || it?.tag_data || EMPTY}
         </Text>
       </View>
     </TouchableOpacity>
@@ -47,11 +48,15 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     borderRadius: 4,
     flexWrap: 'wrap', // Allows the content to wrap
+    backgroundColor: '#f0f0f0',
+    borderWidth: 1,
+    borderColor: '#d4c4c4',
   },
   itemText: fontSize => ({
     marginLeft: 2,
-    color: Colors.INWHITE,
+    color: Colors.black,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: FontsFamily.SOFIAPRO,
   }),
   iconView: {
     marginLeft: 2,

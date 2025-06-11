@@ -29,11 +29,14 @@ export default function TransactionList({item}) {
   const containerStyle = useMemo(
     () => ({
       borderWidth: 1,
-      borderColor: 'gray',
+      borderColor: '#e7dcdc',
       paddingHorizontal: 10,
       borderRadius: 8,
       marginTop: 10,
       backgroundColor: '#fff',
+      elevation: 1,
+      borderBottomWidth: 1,
+      padding: 8,
     }),
     [isLandscape, width],
   );
@@ -42,17 +45,34 @@ export default function TransactionList({item}) {
     <View style={containerStyle}>
       <TouchableOpacity onPress={handleToggleExpand}>
         <Text style={styles.titleText}>
-          {item?.server_id} / {item?.transaction_type}
+          {item?.server_id} /{' '}
+          <Text style={styles.titleText}>
+            {item?.transaction_type === 'Add'
+              ? 'Post'
+              : item?.transaction_type === 'Edit'
+              ? 'Put'
+              : item?.transaction_type === 'Delete'
+              ? 'Delete'
+              : item?.transaction_type}
+          </Text>
         </Text>
 
         <View style={styles.row}>
           <Text style={styles.labelText}>Request Url : </Text>
-          <Text style={styles.valueText}>{item?.request_uri}</Text>
+          <Text style={styles.valueText}>
+            {
+              item?.request_uri?.split(
+                'https://vtapi-dev.azurewebsites.net/',
+              )[1]
+            }
+          </Text>
         </View>
 
         <View style={styles.row}>
           <Text style={styles.labelText}>Status : </Text>
-          <Text style={styles.valueText}>{item?.server_sync}</Text>
+          <Text style={styles.valueText}>
+            {item?.server_sync === 1 ? '200' : '500'}
+          </Text>
         </View>
 
         <View style={styles.row}>
@@ -94,14 +114,14 @@ const styles = StyleSheet.create({
   },
   labelText: {
     fontSize: FontsValues.SEMIMEDIUM,
-    fontFamily: FontsFamily.SOFIAPRO,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
     color: Colors.darkGray,
   },
   valueText: {
     flexShrink: 1,
     flex: 1,
     fontSize: FontsValues.SEMIMEDIUM,
-    fontFamily: FontsFamily.SOFIAPRO,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
     color: '#000',
   },
   transactionDataValue: fontSize => ({
