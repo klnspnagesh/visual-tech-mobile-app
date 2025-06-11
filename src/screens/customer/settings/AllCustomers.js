@@ -64,39 +64,40 @@ const AllCustomers = ({route, navigation}) => {
     getCustomersList();
   }, [getCustomersList]);
 
-  // const customerExistorNot = async (item) => {
-  //   if (!item || !item.customer_id) {
-  //     console.warn('Invalid customer or customer_id');
-  //     return false;
-  //   }
+  const customerExistorNot = async (item) => {
+    if (!item || !item.customer_id) {
+      console.warn('Invalid customer or customer_id');
+      return;
+    }
 
-  //   console.log('[Check] customer_id:', item.customer_id);
+    return new Promise((resolve) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          `SELECT * FROM customer`,
+          [],
+          (_tx, results) => {
+            const customers = [];
 
-  //   return new Promise((resolve) => {
-  //     db.transaction(tx => {
-  //       tx.executeSql(
-  //         `SELECT * FROM customer WHERE customer_id = ?`,
-  //         [item.customer_id],
-  //         (_tx, results) => {
-  //           console.log('[SQLite result count]', results.rows.length);
+            for (let i = 0; i < results.rows.length; i++) {
+              customers.push(results.rows.item(i));
+            }
+            const exists = customers.some(c => String(c.customer_id) === String(item.customer_id));
 
-  //           if (results.rows.length > 0) {
-  //             console.log('Customer exists');
-  //             resolve(false);
-  //           } else {
-  //             console.log('Customer does not exist');
-  //             resolve(true);
-  //           }
-  //         },
-  //         (_tx, error) => {
-  //           console.error('SQL error during customer existence check:', error);
-  //           // Treat error as "customer does not exist"
-  //           resolve(true);
-  //         }
-  //       );
-  //     });
-  //   });
-  // };
+            if (exists) {
+              resolve(false); // already present
+            } else {
+              resolve(true); // new
+            }
+          },
+          (_tx, error) => {
+            console.error('SQL error during customer existence check:', error);
+            resolve(true); 
+          }
+        );
+      });
+    });
+  };
+
 
   const handleSearchChange = text => {
     setSearchTerm(text);
@@ -114,10 +115,11 @@ const AllCustomers = ({route, navigation}) => {
   const handleCustomerPress = React.useCallback(
     async item => {
       setLoading(true);
+      const exists = await customerExistorNot(item);
       await insertOneCustomerOnSelect(item);
       (async () => {
-        // const exists = await customerExistorNot(item);
-        // if(!customerExistorNot(item)){
+
+        if(exists){
         try {
           const response = await getCustomerContactsOnlineAsync(Number(item.customer_id));
           const insert_body = {
@@ -136,7 +138,7 @@ const AllCustomers = ({route, navigation}) => {
         } catch (err) {
           console.warn('Background contact sync failed:', err);
         }
-        // }
+        }
       })();
 
       try {
