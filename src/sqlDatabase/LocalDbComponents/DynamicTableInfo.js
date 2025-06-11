@@ -50,7 +50,6 @@ const DynamicTableInfo = ({route, navigation}) => {
 
   const renderItemText = item => {
     const title = totalObj?.title;
-
     const mapping = {
       Equipments: item?.equipment_type,
       'Work Orders': item?.name,
@@ -68,6 +67,7 @@ const DynamicTableInfo = ({route, navigation}) => {
       'Workflow Step Tables': item?.step_name,
       'WorkFlow Step Choice': `workflow_step_id : ${item?.workflow_step_id}`,
       WorkFlows: item?.workflow_name,
+      manufacturer: item?.manufacturer_name,
       'Work Order Step': `Workorder WorkflowStepId : ${item?.work_order_workflow_step_id}`,
     };
 
@@ -81,7 +81,6 @@ const DynamicTableInfo = ({route, navigation}) => {
       return (
         <>
           <Text style={styles.itemName(fontSize)}>{textValue}</Text>
-          <Text style={styles.uuidtext(fontSize)}>{textValue}</Text>
         </>
       );
     }

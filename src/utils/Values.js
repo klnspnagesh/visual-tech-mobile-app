@@ -319,6 +319,7 @@ export const LibraryCategories = {
   INTERACTIVE: 'interactive',
   VIDEO: 'video',
   YOUTUBE: 'youtube',
+  MANUALS: 'manuals',
 };
 
 export const MimeTypeEnum = {

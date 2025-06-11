@@ -508,3 +508,62 @@ export const handleBulkEquipmentSaveDeleteOfline = async (
     );
   } catch (error) {}
 };
+
+export const getEqptManualsAsync = async (manufacturecode, modalnumber) => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const response = await fetch(
+      Environment.middleWareUrl +
+        `/Manuals/Download/Manuals?modelCode=${modalnumber}&manufacturerCode=${manufacturecode}`,
+      {
+        method: APIMETHODS.GET,
+        headers: {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `${BEARER_VALUE} ${token}`,
+        },
+      },
+    );
+    if (!response.ok) {
+      throw new Error('Failed to fetch contacts');
+    }
+
+    const resJson = await response.json();
+    console.log(resJson, 'test>>>>>>>');
+    return resJson;
+  } catch (error) {
+    throw error;
+  }
+};
+
+export const getViewEqptManualsAsync = async (
+  manualCode,
+  manualName,
+  manufCode,
+) => {
+  console.log(manualCode, manualName, manufCode, 'new>>>>>>>>');
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const response = await fetch(
+      Environment.middleWareUrl +
+        `/Manuals/ManualsDocument?manualCode=${manualCode}&manualName=${manualName}&manufacturerCode=${manufCode}`,
+      {
+        method: APIMETHODS.GET,
+        headers: {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `${BEARER_VALUE} ${token}`,
+        },
+      },
+    );
+    if (!response.ok) {
+      throw new Error('Failed to fetch contacts');
+    }
+
+    const resJson = await response.json();
+    console.log(resJson, 'Final>>>>>>>');
+    return resJson;
+  } catch (error) {
+    throw error;
+  }
+};

@@ -33,10 +33,7 @@ const insertOrReplaceBulkObjects = async tableData => {
             }
           }
         });
-        // EventRegister.emit('LASTWORKORDER', false); // Emit after all tables processed
-      } catch (error) {
-        // EventRegister.emit('LASTWORKORDER', false); //Emit also on error.
-      }
+      } catch (error) {}
     });
 
     return true; // Immediately return to unblock UI
