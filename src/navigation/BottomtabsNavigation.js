@@ -96,18 +96,17 @@ const BottomtabsNavigation = ({navigation, _route}) => {
   const {saveFlagForSocketRender} = useWebSocket();
 
   const {initializeSocket, disconnectSocket} = UseSocketInit(async data => {
-    console.log('Socket data received:>>>>>>>111111', data);
+    let socketData = false;
     if (typeof data === 'object' && data?.operation === 'DELETE') {
       await SocketDataDeleteFunction(data, saveFlagForSocketRender);
     } else if (
-      Array.isArray(data[0]) && // Check if the first element is an array
       data[0].length > 0 && // Ensure the nested array has data
       data[0][0]?.tableName === 'work_order_workflow'
     ) {
       for (const dataBatch of data) {
-        const socketData = await insertOrReplaceBulkObjects(dataBatch);
-        socketData && (await saveFlagForSocketRender({flag: true, data}));
+        socketData = await SocketChangesFunction(dataBatch);
       }
+      socketData && (await saveFlagForSocketRender({flag: true, data}));
     } else {
       await SocketChangesFunction(data, saveFlagForSocketRender);
       // (await saveFlagForSocketRender({flag: true, data}));

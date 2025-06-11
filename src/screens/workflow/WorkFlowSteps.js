@@ -331,12 +331,12 @@ const WorkFlowSteps = ({
       const res = await PostAttachMediaAsync(inpObj);
 
       const dataFlag = checkStepRules({
-      item: item,
-      flag: true,
-      replaceWorkflowStep: replaceWorkflowStep,
-      it: it,
-      autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
-    });
+        item: item,
+        flag: true,
+        replaceWorkflowStep: replaceWorkflowStep,
+        it: it,
+        autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
+      });
       if (dataFlag) {
         const uuidNo = await generateUuidGlobal();
         await updateStepComplete(item?.workorder_step_id, false, uuidNo);
@@ -2252,7 +2252,7 @@ const WorkFlowSteps = ({
 
   const [pdfPath, setPdfPath] = useState(null);
 
-  const onFormSubmit = (
+  const onFormSubmit = async (
     stepId,
     woworkflowId,
     workFlowId,
@@ -2260,7 +2260,19 @@ const WorkFlowSteps = ({
     selectedstep,
   ) => {
     setLoading(true);
-
+    let woItem = item;
+    const dataFlag = checkStepRules({
+      item: woItem,
+      flag: true,
+      replaceWorkflowStep: replaceWorkflowStep,
+      it: it,
+      autoCheck: woItem?.type === ContentTypes.CHECKBOX ? false : true,
+    });
+    if (dataFlag && woItem.step_complete === 0) {
+      await updateStepComplete(woItem?.workorder_step_id, false);
+      woItem.step_complete = 1;
+    }
+    const result = completeStepLevel(it);
     setTimeout(async () => {
       try {
         const response = await getPdfmapping_fields(
@@ -2884,7 +2896,6 @@ const WorkFlowSteps = ({
   // };
 
   const handleYesNoPress = async (obj, item) => {
-    console.log(item, 'taisjdhas>>>>>>>>');
     const uuidNo = await generateUuiduuidv4();
     handleRadioYesNoButtonPress(obj.choice_id, uuidNo);
     if (obj.response === 'Yes') {
