@@ -2109,22 +2109,22 @@ const WorkFlow = ({
 };
 
   const sections =  workflows
-  .sort((a, b) => {
-                      const aValue =
-                        typeof a.work_order_workflow_id === 'string'
-                          ? a.work_order_workflow_id
-                          : String(a.work_order_workflow_id);
-                      const bValue =
-                        typeof b.work_order_workflow_id === 'string'
-                          ? b.work_order_workflow_id
-                          : String(b.work_order_workflow_id);
-                      return bValue.localeCompare(aValue);
-                    })
-  .map((workflow) => ({
-  title: workflow?.workflow_name,
-  data: expandedSections[workflow?.work_order_workflow_id]  ?  [workflow] : [], // Show steps only if expanded
-  id: workflow?.work_order_workflow_id,
-  workFlowData: workflow,
+                    .sort((a, b) => {
+                                        const aValue =
+                                          typeof a.work_order_workflow_id === 'string'
+                                            ? a.work_order_workflow_id
+                                            : String(a.work_order_workflow_id);
+                                        const bValue =
+                                          typeof b.work_order_workflow_id === 'string'
+                                            ? b.work_order_workflow_id
+                                            : String(b.work_order_workflow_id);
+                                        return bValue.localeCompare(aValue);
+                                      })
+                    .map((workflow) => ({
+                    title: workflow?.workflow_name,
+                    data: expandedSections[workflow?.work_order_workflow_id]  ?  [workflow] : [], // Show steps only if expanded
+                    id: workflow?.work_order_workflow_id,
+                    workFlowData: workflow,
 }));
 
 
@@ -2208,25 +2208,36 @@ const WorkFlow = ({
                         onPress={hasChildren ? () => toggleStep(it?.work_order_workflow_id, hasChildren) : null}
                         disabled={!hasChildren}
                       >
-                        <WorkFlowSteps
-                          item={showInstructions ? { ...item, step_instructions: undefined } : item}
-                          route={route}
-                          forwardworkflowfun={forwardworkflowfun}
-                          customerNum={customerNum}
-                          onChange={handleWorkflowData}
-                          handleCheckbox={handleCheckbox}
-                          navigation={navigation}
-                          workorder_workflow_step_notes={item?.notes?.workorder_workflow_step_notes}
-                          itemEquipmets={it?.Equipments}
-                          sono={sono}
-                          jobStatus={jobStatus}
-                          it={it}
-                          replaceWorkflowStep={replaceWorkflowStep}
-                          forciblyCompletesFalse={forciblyCompletesFalse}
-                          wWfId={it?.work_order_workflow_id}
-                          areAllCompeted={workflow => areAllCompeted(workflow, index)}
-                          updateSoftCheck={value => updateSoftCheck(index, value)}
-                        />
+                          <WorkFlowSteps
+                            item={
+                              showInstructions
+                                ? {
+                                    ...item,
+                                    step_instructions: undefined,
+                                  }
+                                : item
+                            }
+                            route={route}
+                            forwardworkflowfun={forwardworkflowfun}
+                            customerNum={customerNum}
+                            onChange={handleWorkflowData}
+                            handleCheckbox={handleCheckbox}
+                            navigation={navigation}
+                            workorder_workflow_step_notes={
+                              item?.notes?.workorder_workflow_step_notes
+                            }
+                            itemEquipmets={it?.Equipments}
+                            sono={sono}
+                            jobStatus={jobStatus}
+                            it={it}
+                            replaceWorkflowStep={replaceWorkflowStep}
+                            forciblyCompletesFalse={
+                              forciblyCompletesFalse
+                            }
+                            wWfId={it?.work_order_workflow_id}
+                            completeStepLevel={completeStepLevel}
+                            equipmentUpdate={equipmentUpdate}
+                          />
                       </TouchableOpacity>
         
                       {/* Children Series Steps */}
@@ -2241,23 +2252,44 @@ const WorkFlow = ({
                                 alignSelf: 'flex-end',
                               }}
                             >
-                              <ChildrenSerisSteps
-                                item={showInstructions ? { ...childItem, step_instructions: undefined } : childItem}
-                                route={route}
-                                forwardworkflowfun={forwardworkflowfun}
-                                customerNum={customerNum}
-                                onChange={handleWorkflowData}
-                                handleCheckbox={handleCheckbox}
-                                navigation={navigation}
-                                workorder_workflow_step_notes={childItem?.notes?.workorder_workflow_step_notes}
-                                itemEquipmets={it?.Equipments}
-                                sono={sono}
-                                jobStatus={jobStatus}
-                                it={it}
-                                replaceWorkflowStep={replaceWorkflowStep}
-                                forciblyCompletesFalse={forciblyCompletesFalse}
-                                wWfId={it?.work_order_workflow_id}
-                              />
+                             <ChildrenSerisSteps
+                              item={
+                                showInstructions
+                                  ? {
+                                      ...childItem,
+                                      step_instructions:
+                                        undefined,
+                                    }
+                                  : childItem
+                              }
+                              route={route}
+                              forwardworkflowfun={
+                                forwardworkflowfun
+                              }
+                              customerNum={customerNum}
+                              onChange={handleWorkflowData}
+                              handleCheckbox={handleCheckbox}
+                              navigation={navigation}
+                              workorder_workflow_step_notes={
+                                childItem?.notes
+                                  ?.workorder_workflow_step_notes
+                              }
+                              itemEquipmets={it?.Equipments}
+                              sono={sono}
+                              jobStatus={jobStatus}
+                              it={it}
+                              replaceWorkflowStep={
+                                replaceWorkflowStep
+                              }
+                              forciblyCompletesFalse={
+                                forciblyCompletesFalse
+                              }
+                              wWfId={it?.work_order_workflow_id}
+                              backwardworkflowfun={
+                                backwardworkflowfun
+                              }
+                              equipmentUpdate={equipmentUpdate}
+                            />
                               <View style={WorkFlowStyles.labelGap} />
                             </View>
                           ))}
@@ -2584,6 +2616,7 @@ const WorkFlow = ({
               referenceType={notesTagsTypes.work_order_work_flow}
               workflowTag={true}
             />
+            
 
             <DeleteTagModal
               handleDeleteTagModal={() => setDeleteTagModalVisible(false)}

@@ -1282,8 +1282,6 @@ const WorkFlowSteps = ({
   };
 
   const debouncedAddInputFunction = async (item, text, extra) => {
-    console.log(item,"debouncedAddInputFunctionItem999t")
-    console.log(text,'debouncedAddInputFunctionText999t')
     if (item?.content_note === null) {
       return;
     }
@@ -1368,7 +1366,6 @@ const WorkFlowSteps = ({
     if (errors === false) {
       // const uuidNo = await generateUuidGlobal();
       // addinputFunction(item, input, extra, uuidNo);
-      console.log(debounceTimer, 'debounceTimer999t');
       if (debounceTimer) clearTimeout(debounceTimer);
       debounceTimer = setTimeout(async () => {
       const uuidNo = await generateUuidGlobal();
@@ -1402,16 +1399,11 @@ const WorkFlowSteps = ({
   
 
   const addinputFunction = async (inputitem, addInput, inputFrom, uuidNO) => {
-    console.log(inputitem, 'addinputFunctionInputItem999t');
     try {
       const isDropdown = inputFrom === 'dropdown';
       const contentNote = isDropdown ? '' : addInput;
       const choiceResult = isDropdown ? addInput : '';
 
-      console.log(isDropdown, 'isDropdown999t');
-      console.log(contentNote, 'contentNote999t');
-      console.log(choiceResult, 'choiceResult999t');
-      console.log(item,"xtfugyijhfcugyhbhuij")
 
       if (isDropdown) {
         inputitem.choice_result = addInput;

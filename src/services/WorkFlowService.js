@@ -27,6 +27,7 @@ import {woFlowResponse} from '../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
 import {
   DeleteTransactionTransactionUploader,
   updatedTransactionListForDependentEndPoint,
+  UpdateTransactionTransactionUploader,
 } from './DbInteractor';
 import Environment from '../config/Environment';
 import {workflowCmpltStatus} from '../sqlDatabase/LocalDbComponents/WorkflowsRepository';
@@ -454,28 +455,30 @@ export const DeleteOfflineCreatedWorkflow = async (
 
               for (let i = 0; i < workflows.length; i++) {
                 if (
-                  json?.data?.workorder_id === sono &&
-                  workflows[i]?.workflow_id === workflow_id &&
+                  // json?.data?.workorder_id === sono &&
+                  // workflows[i]?.workflow_id === workflow_id &&
                   clientId === client_Id
                 ) {
                   // Remove only the first matching workflow
                   workflows.splice(i, 1);
                   let UpdatedData = {
                     ...json,
-                    data: {
-                      ...json?.data,
-                      workflows: workflows,
-                    },
+                    // data: {
+                    //   ...json?.data,
+                    //   workflows: workflows,
+                    // },
                   };
 
                   transaction_data = JSON.stringify(UpdatedData);
 
                   // Perform the update
-                  await updatedTransactionListForDependentEndPoint(
-                    requestUrl,
-                    clientId,
-                    transaction_data,
-                  );
+                  // await updatedTransactionListForDependentEndPoint(
+                  //   requestUrl,
+                  //   clientId,
+                  //   transaction_data,
+                  // );
+
+                  await UpdateTransactionTransactionUploader(clientId);
 
                   isDeleted = true; // Set flag to stop further deletions
                   break; // Break inner loop

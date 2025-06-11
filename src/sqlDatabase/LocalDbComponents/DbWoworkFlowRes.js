@@ -659,7 +659,7 @@ const woresponse = async sono => {
 
           // Map choices if available
           const step_choice = choiceRes.map(choice => ({
-            choice_id: choice.attributeParse999t,
+            choice_id: choice?.workflow_step_choice_id,
             step_id: choice.workflow_step_id,
             response_workflow_id: choice.response_workflow_id,
             response: choice.response,
@@ -829,9 +829,11 @@ export const woFlowResponse = async (sono, workflowId) => {
               ),
             ]);
 
+            console.log(choiceRes, 'choiceRes999t');
+
           // Map choices if available
           const step_choice = choiceRes.map(choice => ({
-            choice_id: choice.workflow_step_choice_id,
+            choice_id: choice?.workflow_step_choice_id,
             step_id: choice.workflow_step_id,
             response_workflow_id: choice.response_workflow_id,
             response: choice.response,
