@@ -332,9 +332,12 @@ const WorkFlowSteps = ({
       const res = await PostAttachMediaAsync(inpObj);
 
       const dataFlag = checkStepRules({
-        item: item,
-        autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
-      });
+      item: item,
+      flag: true,
+      replaceWorkflowStep: replaceWorkflowStep,
+      it: it,
+      autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
+    });
       if (dataFlag) {
         const uuidNo = await generateUuidGlobal();
         await updateStepComplete(item?.workorder_step_id, false, uuidNo);
@@ -1822,6 +1825,7 @@ const WorkFlowSteps = ({
       const workflowRecords = await Promise.all(
         workflowIds.map(id => getWorkflowById(id)),
       );
+
       const wfFilterRecords = processWorkflowRecords(
         workflowRecords,
         workflows,
@@ -1844,7 +1848,7 @@ const WorkFlowSteps = ({
 
       wfFilterRecords.forEach(workflow => {
         request_body.data.workflows.push({
-          workflow_id: workflow.workflow_id,
+          workflow: workflow.workflow_id,
           label: workflow.workflow_name || '',
           note: workflow.note,
           line_number: workflow.line_number,
@@ -2891,6 +2895,7 @@ const WorkFlowSteps = ({
   // };
 
   const handleYesNoPress = async (obj, item) => {
+    console.log(item, 'taisjdhas>>>>>>>>');
     const uuidNo = await generateUuiduuidv4();
     handleRadioYesNoButtonPress(obj.choice_id, uuidNo);
     if (obj.response === 'Yes') {
@@ -2898,18 +2903,11 @@ const WorkFlowSteps = ({
       insertWorkFlowForYes(obj.choice_id);
     } else if (obj.response === 'No') {
       setSelectedYesNoResponse('No');
+      insertWorkFlowForYes(obj.choice_id);
     } else {
-      // let workFlowsString = await getResponseWorkflow(obj.choice_id);
-      // const isAlreadySelected = selectedYesNoChoiceId === obj.choice_id;
-      // console.log(
-      //   workFlowsString,
-      //   'selectedYesNoResponseselectedYesNoResponse>>>>>>',
-      // );
-      // if (!isAlreadySelected && obj.response_workflow_id.length === 0) {
       setremoveUuid(uuidNo);
       setremoveStepChoice(item.step_choice);
       setremoveautomationWfModal(true);
-      // }
     }
   };
 
@@ -2936,12 +2934,13 @@ const WorkFlowSteps = ({
   const removeAutomationWorkFlows = async (removeItem, uuidNo) => {
     setIsRemoving(true);
     const yesOnly = removeItem.filter(item => item.response === 'Yes');
+
     const removingWorkflowIds = yesOnly
       .map(item => item.response_workflow_id)
-      .filter(Boolean) // removes null/undefined/empty strings
-      .flatMap(id => id.split(',').map(i => i.trim()));
+      .filter(Boolean) // removes null/undefined
+      .flat(); // flattens [[676, 496]] → [676, 496]
 
-    if (removingWorkflowIds?.length === 0) {
+    if (removingWorkflowIds.length === 0) {
       Alert.alert('No workflows found to delete.');
       return;
     }
@@ -2949,9 +2948,7 @@ const WorkFlowSteps = ({
     const woWfRecords = await Promise.all(
       removingWorkflowIds.map(id => getWorkorderworkflowById(id)),
     );
-
     let updatedWorkflows = [...workflows];
-
     for (const workflowId of removingWorkflowIds) {
       const matchingRecord = woWfRecords.find(
         record => String(record.workflow_id) === String(workflowId),
@@ -2960,7 +2957,7 @@ const WorkFlowSteps = ({
       if (matchingRecord) {
         const workOrderWorkflowId = matchingRecord.work_order_workflow_id;
 
-        await deleteWorkFlowAsync(
+        const resdel = await deleteWorkFlowAsync(
           workflowId,
           workOrderWorkflowId,
           sono,
@@ -6015,7 +6012,6 @@ const WorkFlowSteps = ({
                 Content :
               </Text>
             </View>
-
             <RadioForm
               formHorizontal={true}
               animation={true}
@@ -6849,7 +6845,6 @@ const WorkFlowSteps = ({
                         </TouchableOpacity>
                       )}
                     </View>
-
                     <TouchableOpacity
                       onPress={() => handleCheckbox(item)}
                       // disabled={

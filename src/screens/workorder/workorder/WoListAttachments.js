@@ -40,6 +40,16 @@ const WoListAttachments = ({data, attachmentList, HandleAttachCount}) => {
   const [woAttachments, setWOAttachments] = React.useState([]);
   const [deleteModal, setDeleteModal] = React.useState(false);
   const [attachmentItem, setAttachmentItem] = React.useState({});
+  const [deviceName, setDeviceName] = React.useState('');
+
+  React.useEffect(() => {
+    const getDeviceName = async () => {
+      const name = await DeviceInfo.getDeviceName();
+      setDeviceName(name);
+    };
+
+    getDeviceName();
+  }, []);
 
   const getAttachemetnsList = React.useCallback(async () => {
     const network = await InternetConnectionCheck();
@@ -161,7 +171,9 @@ const WoListAttachments = ({data, attachmentList, HandleAttachCount}) => {
     } catch (error) {}
   };
 
-  const {width: screenWidth} = useWindowDimensions();
+  // const {width: screenWidth } = useWindowDimensions();
+  const {width: fullWidth} = useWindowDimensions();
+  const screenWidth = fullWidth; // 5% reduction
   const itemWidth = increaseIconSize(IconSizes.SIZE45, iconSize) + 6;
   const imagesPerRow = Math.floor(screenWidth / itemWidth);
 
@@ -174,7 +186,14 @@ const WoListAttachments = ({data, attachmentList, HandleAttachCount}) => {
 
   if (!showAll) {
     // Collapsed: reserve space for '...' if needed
-    firstRowCount = hasRemaining ? imagesPerRow - 1 : imagesPerRow;
+    const firstRowCount = deviceName.toLowerCase().includes('pixel')
+      ? hasRemaining
+        ? imagesPerRow - 1
+        : imagesPerRow - 1
+      : hasRemaining
+      ? imagesPerRow
+      : imagesPerRow;
+
     firstRow = wolistImages?.data?.slice(0, firstRowCount);
     remainingAttachments = wolistImages?.data?.slice(firstRowCount);
   } else {
@@ -206,7 +225,8 @@ const WoListAttachments = ({data, attachmentList, HandleAttachCount}) => {
       <TouchableOpacity
         key={it?.id || index}
         onPress={() => showPdfFun(it, globalIndex + index)}
-        onLongPress={() => HandleAttachmentDeleteModal(it)}>
+        onLongPress={() => HandleAttachmentDeleteModal(it)}
+        style={{marginHorizontal: 2, marginVertical: 1}}>
         <Image
           source={
             fileType === PICK_MEDIA.IMAGE
@@ -218,7 +238,7 @@ const WoListAttachments = ({data, attachmentList, HandleAttachCount}) => {
               : fileTypeMapping[fileType]
           }
           style={styles.excelandText(iconSize)}
-          resizeMode="stretch"
+          // resizeMode="contain"
         />
       </TouchableOpacity>
     );
@@ -296,13 +316,18 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
-    padding: 4,
+    // padding: 4,
+    paddingHorizontal: 4,
+    marginBottom: 3,
   },
   excelandText: iconSize => ({
-    height: increaseIconSize(IconSizes.SIZE45, iconSize),
-    width: increaseIconSize(IconSizes.SIZE45, iconSize),
-    marginTop: 3,
-    marginLeft: 3,
+    height: increaseIconSize(IconSizes.SIZE44, iconSize),
+    width: increaseIconSize(IconSizes.SIZE44, iconSize),
+    borderRadius: 2,
+    // marginTop: 2,
+    // margin: 2,
+    // padding: 3,
+    // marginLeft: 2,
   }),
   pdfwordIcon: iconSize => ({
     marginLeft: 3,
@@ -314,7 +339,7 @@ const styles = StyleSheet.create({
     width: increaseIconSize(IconSizes.SIZE38, iconSize),
   }),
   ellipsisText: {
-    fontSize: 25,
+    fontSize: 20,
     fontWeight: 'bold',
     marginTop: 5,
     color: 'black',

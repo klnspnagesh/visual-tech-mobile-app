@@ -127,9 +127,13 @@ const generateUuid = () => {
 
 async function addWorkflow(data, token, uuid, sono) {
   
+  
   const today = new Date().toISOString();
   const workflowData = [];
   const uuidSet = new Set();
+  
+
+
   
 
 
@@ -138,7 +142,6 @@ async function addWorkflow(data, token, uuid, sono) {
     try {
         let attributesWorkFlow = [];
         attributesWorkFlow = await getAttributeWorkFlowWithWfId(workflow?.workflow_id);
-        console.log(attributesWorkFlow, "attributesWorkFlow999tttttttttttttttt");
       const workflowEntry = await insertWorkflow(
         workflow?.workflow_id,
         sono,
@@ -156,15 +159,11 @@ async function addWorkflow(data, token, uuid, sono) {
 
       const steps = await getWorkflowSteps(workflow?.workflow_id);
 
-      console.log(steps, "steps999ttttt");
 
       const stepEntries = await Promise.all(
         steps.map(async step => {
-          console.log(step, "step9999tttttttttttttttttt");
           const attributeSteps = await getAttributeWorkFlowStepWithWfId(step?.workflow_id, step.workflow_step_id);
           const attributeStepsChoice = await getAttributeWorkFlowStepChoiceWithWfId(step?.workflow_id ,step.workflow_step_id);
-          console.log(attributeSteps, "attributesWorkFlow999tttttttttttttttt");
-          console.log(attributeStepsChoice, "chioceattributesWorkFlow999tttttttttttttttt");
           let uuid_workflowstepresults;
           uuid_workflowstepresults = await generateUuid();
           return {
@@ -343,7 +342,6 @@ function getWorkflowSteps(workflow_id) {
   });
 }
 function insertSteps(stepEntries) {
-  console.log('Inserting steps:', stepEntries);
   return new Promise((resolve, reject) => {
     if (!stepEntries || stepEntries.length === 0) {
       return resolve(); // No entries to insert

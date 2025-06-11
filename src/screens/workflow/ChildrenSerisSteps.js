@@ -342,11 +342,14 @@ const ChildrenSerisSteps = ({
       const res = await PostAttachMediaAsync(inpObj);
 
       if (
-        checkStepRules({
-          item: item,
-          isConnected: isConnected,
-          autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
-        })
+         checkStepRules({
+        item: item,
+        flag: true,
+        replaceWorkflowStep: replaceWorkflowStep,
+        it: it,
+        autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
+        isConnected: isConnected,
+      })
       ) {
         await updateStepComplete(item?.workorder_step_id, false);
         if (item?.numeric_unit === 'Phone number input') {

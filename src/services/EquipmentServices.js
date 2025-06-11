@@ -36,8 +36,8 @@ import Strings from '../utils/Strings';
 import Environment from '../config/Environment';
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
 import DeviceInfo from 'react-native-device-info';
-import { generateUuidV32 } from './Uuid';
-import { Alert } from 'react-native';
+import {generateUuidV32} from './Uuid';
+import {Alert} from 'react-native';
 
 export const addEquipmentFun = async (
   technician,
@@ -144,7 +144,7 @@ export const addEquipmentFun = async (
           } else {
             Alert.alert('addEquipmentFun api call failed');
           }
-          return resJson; 
+          return resJson;
         })
         .catch(_err => {});
     } else {
@@ -307,7 +307,8 @@ export const equipmentDelete = async (eqid, woid) => {
   }
 };
 
-export const updateWoWfEquipment = async (sono, woWfId, equipment_id) => {
+export const updateWoWfEquipment = async request_body => {
+  console.log(request_body, 'teasdas>>>>>>>');
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const res = await RNFetchBlob.config({
@@ -316,18 +317,20 @@ export const updateWoWfEquipment = async (sono, woWfId, equipment_id) => {
       .fetch(
         APIMETHODS.PUT,
         Environment.ninePackUrl +
-          `/equipment/equipments/${sono}/${woWfId}/${equipment_id}`,
+          `/equipment/equipments/upDateworkflowEquipment`,
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
           Authorization: `Bearer ${token}`,
         },
+        JSON.stringify(request_body),
       )
       .then(resp => resp.json())
       .then(resJson => {
         return resJson;
       })
       .catch(_err => {});
+    console.log(res, 'reasdadasd>>>>>>>>>>>');
     return res;
   } catch (error) {}
 };
@@ -337,7 +340,7 @@ export const handleBulkEquipmentSaveDelete = async (
   uuidNo,
   woId,
   eqipIds,
-  interfacenumber
+  interfacenumber,
 ) => {
   try {
     let res = {};
@@ -397,31 +400,39 @@ export const handleBulkEquipmentSaveDelete = async (
         )
         .then(resp => resp.json())
         .then(async resJson => {
-          if(resJson?.success === true && resJson?.data === 'Deleted successfully'){
-                await UpdateTransactionFun(
-          isConnected ? true : false,
-          null, // zero
-          uuidNo, // Client-TransactionId
-          JSON.stringify({equipmentsinsertanddelete:'Deleted successfully'}),
-        );
-          }
-          else if(resJson?.success === true){
-          await UpdateTransactionFun(
-          isConnected ? true : false,
-          resJson?.data?.workOrderEquipment[0] != null &&
-          resJson?.data?.workOrderEquipment[0]?.work_order_equipment_id != null
-            ? Number(resJson?.data?.workOrderEquipment[0]?.work_order_equipment_id)
-            : 0, // zero
-          uuidNo, // Client-TransactionId
-          resJson?.data ? JSON.stringify(resJson?.data) : null,
-        );
+          if (
+            resJson?.success === true &&
+            resJson?.data === 'Deleted successfully'
+          ) {
+            await UpdateTransactionFun(
+              isConnected ? true : false,
+              null, // zero
+              uuidNo, // Client-TransactionId
+              JSON.stringify({
+                equipmentsinsertanddelete: 'Deleted successfully',
+              }),
+            );
+          } else if (resJson?.success === true) {
+            await UpdateTransactionFun(
+              isConnected ? true : false,
+              resJson?.data?.workOrderEquipment[0] != null &&
+                resJson?.data?.workOrderEquipment[0]?.work_order_equipment_id !=
+                  null
+                ? Number(
+                    resJson?.data?.workOrderEquipment[0]
+                      ?.work_order_equipment_id,
+                  )
+                : 0, // zero
+              uuidNo, // Client-TransactionId
+              resJson?.data ? JSON.stringify(resJson?.data) : null,
+            );
 
-         await UpdateTransactionInUUIDForWOEquipment(
-          resJson?.data?.uuidEntries,
-          transId[0].transaction_id, // Client-TransactionId
-          uuidNo,
-        )
-          }else{
+            await UpdateTransactionInUUIDForWOEquipment(
+              resJson?.data?.uuidEntries,
+              transId[0].transaction_id, // Client-TransactionId
+              uuidNo,
+            );
+          } else {
           }
           return resJson;
         })
@@ -430,27 +441,25 @@ export const handleBulkEquipmentSaveDelete = async (
   } catch (error) {}
 };
 
-
 const generateUuid = () => {
   return uuidv4().replace(/-/g, '');
 };
-
 
 export const handleBulkEquipmentSaveDeleteOfline = async (
   action,
   uuid,
   woId,
   eqipIds,
-  interfacenumber
+  interfacenumber,
 ) => {
- if (!Array.isArray(eqipIds)) {
-      try {
-        eqipIds = JSON.parse(eqipIds);
-      } catch (e) {
-        console.warn('⚠️ eqipIds is not an array and cannot be parsed:', eqipIds);
-        return;
-      }
+  if (!Array.isArray(eqipIds)) {
+    try {
+      eqipIds = JSON.parse(eqipIds);
+    } catch (e) {
+      console.warn('⚠️ eqipIds is not an array and cannot be parsed:', eqipIds);
+      return;
     }
+  }
 
   try {
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
@@ -459,7 +468,7 @@ export const handleBulkEquipmentSaveDeleteOfline = async (
 
     // Run all operations in parallel using map + Promise.all
     await Promise.all(
-      eqipIds.map(async (equipmentId) => {
+      eqipIds.map(async equipmentId => {
         const uuidNo = await generateUuid();
 
         const request_body = {
@@ -487,14 +496,12 @@ export const handleBulkEquipmentSaveDeleteOfline = async (
           uuidNo,
           requestUrl,
           obj,
-          isConnected
+          isConnected,
         );
 
         const transId = await getTransactionIdFun(uuidNo);
         await UpdateTransactionIdInUUID(transId[0].transaction_id, uuidNo);
-      })
+      }),
     );
-
-  } catch (error) {
-  }
+  } catch (error) {}
 };

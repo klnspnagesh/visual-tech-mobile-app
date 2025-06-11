@@ -435,14 +435,14 @@ export const DeleteOfflineCreatedWorkflow = async (
         async (_, {rows}) => {
           const data = rows.raw();
           let isDeleted = false; // Flag to track if a workflow has been deleted
-
+ 
           for (let transData of data) {
             if (isDeleted) break; // Stop processing further if a deletion already occurred
-
+ 
             let requestUrl = transData?.request_uri;
             let clientId = transData?.client_id;
             let transaction_data;
-
+ 
             if (transData?.transaction_data) {
               let json;
               try {
@@ -450,9 +450,9 @@ export const DeleteOfflineCreatedWorkflow = async (
               } catch (error) {
                 continue; // Skip this iteration
               }
-
+ 
               let workflows = json?.data?.workflows || [];
-
+ 
               for (let i = 0; i < workflows.length; i++) {
                 if (
                   // json?.data?.workorder_id === sono &&
@@ -468,9 +468,9 @@ export const DeleteOfflineCreatedWorkflow = async (
                     //   workflows: workflows,
                     // },
                   };
-
+ 
                   transaction_data = JSON.stringify(UpdatedData);
-
+ 
                   // Perform the update
                   // await updatedTransactionListForDependentEndPoint(
                   //   requestUrl,
@@ -486,7 +486,7 @@ export const DeleteOfflineCreatedWorkflow = async (
               }
             }
           }
-
+ 
           resolve(data); // Resolve the Promise with the data if needed
         },
         (_, error) => {

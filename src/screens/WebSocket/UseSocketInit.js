@@ -56,6 +56,19 @@ export const UseSocketInit = onUpdateEvent => {
               batchData = [];
               batchTimer = null;
             }, 300);
+           }
+        } else if (
+          data[0]?.operation === 'UPDATE' &&
+          data[0]?.tableName === 'work_order_workflow' &&
+          data.length === 1
+        ) {
+          batchData.push(data);
+          if (!batchTimer) {
+            batchTimer = setTimeout(() => {
+              onUpdateEvent(batchData);
+              batchData = [];
+              batchTimer = null;
+            }, 400);
           }
         } else {
           onUpdateEvent(data);
