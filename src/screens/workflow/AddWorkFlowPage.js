@@ -491,7 +491,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     if (isConnected) {
       // Online: Call insertData
       insertData(selectedWorkflows, sono, user, Today, updatedWorkflows).then(
-        () => {
+        async () => {
           let initialExpandedSteps = {...expandedSteps};
           updatedWorkflows?.forEach(workflow => {
             workflow?.Workflows_steps?.forEach(step => {
@@ -500,7 +500,10 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               }
             });
           });
-          saveUserInLocalStorageAsync(initialExpandedSteps, 'expandedSteps');
+          await saveUserInLocalStorageAsync(
+            initialExpandedSteps,
+            'expandedSteps',
+          );
           setExpandedSteps(initialExpandedSteps);
           setSelectedOptions([]);
         },
@@ -513,7 +516,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
         user,
         Today,
         updatedWorkflows,
-      ).then(() => {
+      ).then(async () => {
         let initialExpandedSteps = {...expandedSteps};
         updatedWorkflows?.forEach(workflow => {
           workflow?.Workflows_steps?.forEach(step => {
@@ -522,7 +525,10 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             }
           });
         });
-        saveUserInLocalStorageAsync(initialExpandedSteps, 'expandedSteps');
+        await saveUserInLocalStorageAsync(
+          initialExpandedSteps,
+          'expandedSteps',
+        );
         setExpandedSteps(initialExpandedSteps);
         setSelectedOptions([]);
       });
@@ -634,21 +640,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
 
                       if (addedWorkflow?.length > 0) {
                         updatedWorkflows.push(addedWorkflow[0]);
-                        let initialExpandedSteps = {...expandedSteps};
-                        updatedWorkflows?.forEach(workflow => {
-                          workflow?.Workflows_steps?.forEach(step => {
-                            if (step?.children?.length > 0) {
-                              initialExpandedSteps[
-                                step?.workorder_step_id
-                              ] = true;
-                            }
-                          });
-                        });
-                        saveUserInLocalStorageAsync(
-                          initialExpandedSteps,
-                          'expandedSteps',
-                        );
-                        setExpandedSteps(initialExpandedSteps);
                       }
                     } catch (err) {
                       console.log(err, 'oriorut');
@@ -801,21 +792,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
 
                   if (addedWorkflow?.length > 0) {
                     updatedWorkflows.push(addedWorkflow[0]);
-                    let initialExpandedSteps = {...expandedSteps};
-
-                    updatedWorkflows?.forEach(workflow => {
-                      workflow?.Workflows_steps?.forEach(step => {
-                        if (step?.children?.length > 0) {
-                          initialExpandedSteps[step?.workorder_step_id] = true;
-                        }
-                      });
-                    });
-
-                    saveUserInLocalStorageAsync(
-                      initialExpandedSteps,
-                      'expandedSteps',
-                    );
-                    setExpandedSteps(initialExpandedSteps);
                   }
                 } catch (err) {}
               }),

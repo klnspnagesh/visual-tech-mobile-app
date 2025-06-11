@@ -282,6 +282,8 @@ const Workorder = ({navigation, route}) => {
       }
     } catch (error) {
       console.error('Background task error >>>>>>>>>>', error);
+    } finally {
+      EventRegister.emit('LASTWORKORDER', false); // ✅ Emit here ONLY after everything is done
     }
   };
 
@@ -292,8 +294,6 @@ const Workorder = ({navigation, route}) => {
     } catch (e) {
       console.warn('Device name fetch failed:', e.message);
       return null;
-    } finally {
-      EventRegister.emit('LASTWORKORDER', false); // ✅ Emit here ONLY after everything is done
     }
   };
 

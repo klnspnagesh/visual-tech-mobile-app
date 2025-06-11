@@ -861,7 +861,7 @@ const WorkFlow = ({
         setWWflowsMain([]);
       }
       const expSteps = await getUserFromStorageAsync('expandedSteps');
-      let initialExpandedSteps = {...expandedSteps};
+      let initialExpandedSteps = {...expSteps};
       if (Object.keys(initialExpandedSteps).length > 0) {
         response[0]?.forEach((workflow, index) => {
           const result = areAllCompeted(workflow, index);
@@ -888,7 +888,6 @@ const WorkFlow = ({
         });
         setExpandedSteps(initialExpandedSteps);
       }
-
       setLoading(false);
       setInitialLoading(false);
     } catch (error) {
