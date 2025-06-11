@@ -118,12 +118,8 @@ export const checkStepRules = ({
     (item.type === ContentTypes.CREATEEQUIPMENT && it?.Equipments?.length > 0) ||
     (item.type === ContentTypes.CONTENT_TYPE &&
       item.attachment_list?.length > 0) ||
-    (item.type === ContentTypes.COMPLETEFORM &&
-      item.attachment_list?.length > 0 &&
-      item.notes?.workorder_workflow_step_notes?.length > 0) ||
-    (item.type === ContentTypes.CREATESERIES &&
-      item.attachment_list?.length > 0 &&
-      item.notes?.workorder_workflow_step_notes?.length > 0) ||
+    (item.type === ContentTypes.COMPLETEFORM && isImageValid && isNoteValid) ||
+    (item.type === ContentTypes.CREATESERIES && isImageValid && isNoteValid) ||
     (item.type === ContentTypes.TABLE &&
       item.attachment_list?.length > 0 &&
       item.notes?.workorder_workflow_step_notes?.length > 0) ||
