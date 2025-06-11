@@ -941,14 +941,14 @@ const WorkFlow = ({
     if (loading) return;
     const parsedTabFlag = await getFlagForTabRender();
     const {fetchFlag, workOrderData} = getFlagForSocketRender();
-
     if (fetchFlag && Array.isArray(workOrderData)) {
       if (workOrderData.length > 0) {
         // New condition to handle the case where workOrderData contains nested arrays
         if (
           Array.isArray(workOrderData[0]) && // Check if the first element is an array
           workOrderData[0].length > 0 && // Ensure the nested array has data
-          workOrderData[0][0]?.tableName === 'work_order_workflow' // Check if it's a work_order_workflow
+          workOrderData[0][0]?.tableName === 'work_order_workflow' &&// Check if it's a work_order_workflow
+          workOrderData[0][0]?.operation === 'INSERT'
         ) {
           // Call handleWorkflowSocket for the nested array
           await handleWorkflowSocket(workOrderData);
@@ -1115,6 +1115,37 @@ const WorkFlow = ({
 
 
             //await fetchWOEquipmentDetails(workOrderData[0]?.objects[0]?.work_order_workflow_id)
+          }  else if (
+            workOrderData[0][0]?.operation === 'UPDATE' &&
+            workOrderData[0][0]?.tableName === 'work_order_workflow'
+          ) {
+            
+           await setworkflows(prevWorkflows => {
+              return prevWorkflows.map(workflow => {
+                // Find a matching workflow from workflowData
+                const matchingRecord = workOrderData
+                  .flat()
+                  .find(
+                    record =>
+                      record.tableName === 'work_order_workflow' &&
+                      record.objects.some(
+                        obj =>
+                          Number(obj.work_order_workflow_id) ===
+                          Number(workflow.work_order_workflow_id),
+                      ),
+                  );
+                if (matchingRecord) {
+                  const updatedLineNumber =
+                    matchingRecord.objects[0]?.line_number; // Extract new line number
+                  return {
+                    ...workflow,
+                    line_number: updatedLineNumber || workflow.line_number, // Update only if available
+                  };
+                }
+ 
+                return workflow; // Keep unchanged if no match
+              });
+            });
           } else if (
             workOrderData[0]?.operation === 'INSERT' &&
             workOrderData[0]?.tableName === 'attachment'
@@ -1361,7 +1392,7 @@ const WorkFlow = ({
       });
 
       setExpandedSteps(initialExpandedSteps);
-      setworkflows(updatedWorkflows);
+      await setworkflows(updatedWorkflows);
     } catch (error) {
       console.error('Error processing workflow data:', error);
     }
