@@ -791,8 +791,23 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                   );
 
                   if (addedWorkflow?.length > 0) {
+                    let initialExpandedSteps = {...expandedSteps};
+ 
+                    updatedWorkflows?.forEach(workflow => {
+                      workflow?.Workflows_steps?.forEach(step => {
+                        if (step?.children?.length > 0) {
+                          initialExpandedSteps[step?.workorder_step_id] = true;
+                        }
+                      });
+                    });
                     updatedWorkflows.push(addedWorkflow[0]);
+                    saveUserInLocalStorageAsync(
+                      initialExpandedSteps,
+                      'expandedSteps',
+                    );
+                    setExpandedSteps(initialExpandedSteps);
                   }
+ 
                 } catch (err) {}
               }),
             );

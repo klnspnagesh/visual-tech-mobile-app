@@ -134,13 +134,13 @@ const Workorder = ({navigation, route}) => {
 
       db.transaction(tx => {
         tx.executeSql(
-          'SELECT * FROM Transactions',
+          // 'SELECT * FROM Transactions',
           // 'SELECT * FROM work_order',
           // 'SELECT * FROM uuid',
           // 'SELECT * FROM work_order_workflow',
           // 'SELECT * FROM work_order_workflow_step WHERE work_order_workflow_id = ?',
           // 'SELECT * FROM work_order_workflow_step WHERE work_order_workflow_step_id = ?',
-          // 'SELECT * FROM work_order_workflow_step',
+          'SELECT * FROM work_order_workflow_step',
           // 'SELECT * FROM workflow_step',
           // 'SELECT * FROM note',
           // 'SELECT * FROM tag',
@@ -283,7 +283,7 @@ const Workorder = ({navigation, route}) => {
     } catch (error) {
       console.error('Background task error >>>>>>>>>>', error);
     } finally {
-      EventRegister.emit('LASTWORKORDER', false); // ✅ Emit here ONLY after everything is done
+      EventRegister.emit('LASTWORKORDER', false);
     }
   };
 

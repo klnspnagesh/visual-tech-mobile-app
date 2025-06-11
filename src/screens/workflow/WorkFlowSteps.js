@@ -333,9 +333,12 @@ const WorkFlowSteps = ({
       const res = await PostAttachMediaAsync(inpObj);
 
       const dataFlag = checkStepRules({
-        item: item,
-        autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
-      });
+      item: item,
+      flag: true,
+      replaceWorkflowStep: replaceWorkflowStep,
+      it: it,
+      autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
+    });
       if (dataFlag) {
         const uuidNo = await generateUuidGlobal();
         await updateStepComplete(item?.workorder_step_id, false, uuidNo);
@@ -6001,7 +6004,6 @@ const WorkFlowSteps = ({
                 Content :
               </Text>
             </View>
-
             <RadioForm
               formHorizontal={true}
               animation={true}
@@ -6834,7 +6836,6 @@ const WorkFlowSteps = ({
                         </TouchableOpacity>
                       )}
                     </View>
-
                     <TouchableOpacity
                       onPress={() => handleCheckbox(item)}
                       activeOpacity={0.8}>

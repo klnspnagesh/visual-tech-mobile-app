@@ -27,6 +27,7 @@ import {woFlowResponse} from '../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
 import {
   DeleteTransactionTransactionUploader,
   updatedTransactionListForDependentEndPoint,
+  UpdateTransactionTransactionUploader,
 } from './DbInteractor';
 import Environment from '../config/Environment';
 import {workflowCmpltStatus} from '../sqlDatabase/LocalDbComponents/WorkflowsRepository';
@@ -433,14 +434,14 @@ export const DeleteOfflineCreatedWorkflow = async (
         async (_, {rows}) => {
           const data = rows.raw();
           let isDeleted = false; // Flag to track if a workflow has been deleted
-
+ 
           for (let transData of data) {
             if (isDeleted) break; // Stop processing further if a deletion already occurred
-
+ 
             let requestUrl = transData?.request_uri;
             let clientId = transData?.client_id;
             let transaction_data;
-
+ 
             if (transData?.transaction_data) {
               let json;
               try {
@@ -448,41 +449,43 @@ export const DeleteOfflineCreatedWorkflow = async (
               } catch (error) {
                 continue; // Skip this iteration
               }
-
+ 
               let workflows = json?.data?.workflows || [];
-
+ 
               for (let i = 0; i < workflows.length; i++) {
                 if (
-                  json?.data?.workorder_id === sono &&
-                  workflows[i]?.workflow_id === workflow_id &&
+                  // json?.data?.workorder_id === sono &&
+                  // workflows[i]?.workflow_id === workflow_id &&
                   clientId === client_Id
                 ) {
                   // Remove only the first matching workflow
                   workflows.splice(i, 1);
                   let UpdatedData = {
                     ...json,
-                    data: {
-                      ...json?.data,
-                      workflows: workflows,
-                    },
+                    // data: {
+                    //   ...json?.data,
+                    //   workflows: workflows,
+                    // },
                   };
-
+ 
                   transaction_data = JSON.stringify(UpdatedData);
-
+ 
                   // Perform the update
-                  await updatedTransactionListForDependentEndPoint(
-                    requestUrl,
-                    clientId,
-                    transaction_data,
-                  );
-
+                  // await updatedTransactionListForDependentEndPoint(
+                  //   requestUrl,
+                  //   clientId,
+                  //   transaction_data,
+                  // );
+ 
+                  await UpdateTransactionTransactionUploader(clientId);
+ 
                   isDeleted = true; // Set flag to stop further deletions
                   break; // Break inner loop
                 }
               }
             }
           }
-
+ 
           resolve(data); // Resolve the Promise with the data if needed
         },
         (_, error) => {

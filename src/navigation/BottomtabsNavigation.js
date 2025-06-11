@@ -99,8 +99,8 @@ const BottomtabsNavigation = ({navigation, _route}) => {
       data[0]?.operation === 'UPDATE' &&
       data[0]?.tableName === 'work_order_workflow'
     ) {
-      await saveFlagForSocketRender({flag: true, data});
       await SocketChangesFunction(data);
+      await saveFlagForSocketRender({flag: true, data});
     } else {
       for (const dataBatch of data) {
         const socketData = await SocketChangesFunction(dataBatch);
