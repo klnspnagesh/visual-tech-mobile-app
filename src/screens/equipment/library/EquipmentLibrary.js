@@ -379,8 +379,8 @@ const EquipmentLibrary = ({route, navigation}) => {
                         key={item.id}
                         onPress={() =>
                           openManuals(
-                            item.manual_code,
-                            item.manual_name,
+                            item?.manual_code,
+                            item?.manual_name,
                             item?.manufacturer_code,
                           )
                         }
@@ -396,7 +396,7 @@ const EquipmentLibrary = ({route, navigation}) => {
                             fontSize: 10,
                             color: 'blue',
                             textDecorationLine: 'underline',
-                          }}>
+                          }} >
                           {item?.manual_name}
                         </Text>
                       </TouchableOpacity>

@@ -117,9 +117,8 @@ const AllCustomers = ({route, navigation}) => {
       setLoading(true);
       const exists = await customerExistorNot(item);
       await insertOneCustomerOnSelect(item);
-      (async () => {
+      if (exists) {
 
-        if(exists){
         try {
           const response = await getCustomerContactsOnlineAsync(Number(item.customer_id));
           const insert_body = {
@@ -131,15 +130,13 @@ const AllCustomers = ({route, navigation}) => {
             Customer: {
               id: Number(item.customer_id),
             }
-          }]
+          }];
           const custData = await getCustOriginalEquip(customerData);
           await insertOrReplaceBulkObjects(custData);
-
         } catch (err) {
           console.warn('Background contact sync failed:', err);
         }
-        }
-      })();
+      }
 
       try {
         const primaryById = await getCustomerPrimaryContactbyId(

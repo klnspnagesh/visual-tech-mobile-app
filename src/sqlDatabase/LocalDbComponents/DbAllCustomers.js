@@ -226,6 +226,7 @@ export const insertOneCustomerOnSelect = async (item) => {
             item?.extra_field_30 || '',
           ],
           (_tx, results) => {
+            console.log(results,'primaryjgdvhhvd')
           },
           (tx, error) => {
             return false;

@@ -2267,7 +2267,6 @@ const WorkFlowSteps = ({
   ) => {
     setLoading(true);
     let woItem = item;
-
     const dataFlag = checkStepRules({
       item: woItem,
       flag: true,
@@ -2275,11 +2274,8 @@ const WorkFlowSteps = ({
       it: it,
       autoCheck: woItem?.type === ContentTypes.CHECKBOX ? false : true,
     });
-    console.log(dataFlag, 'klasjflakdfdataFlag', woItem);
     if (dataFlag && woItem.step_complete === 0) {
-      const uuidNo = await generateUuidGlobal();
-      await updateStepComplete(woItem?.workorder_step_id, false, uuidNo);
-
+      await updateStepComplete(woItem?.workorder_step_id, false);
       woItem.step_complete = 1;
     }
     const result = completeStepLevel(it);
