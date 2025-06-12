@@ -941,6 +941,12 @@ const WorkFlow = ({
     const parsedTabFlag = await getFlagForTabRender();
     const {fetchFlag, workOrderData} = getFlagForSocketRender();
     if (fetchFlag && Array.isArray(workOrderData)) {
+      const workOrderId =
+        workOrderData?.[0]?.work_order_id ||
+        workOrderData?.[0]?.[0]?.work_order_id;
+      // Only proceed if the work order ID matches the current service order (sono)
+      if (String(workOrderId) !== String(sono)) return; // Exit early if IDs don't match
+
       if (workOrderData.length > 0) {
         // New condition to handle the case where workOrderData contains nested arrays
         if (
@@ -1231,8 +1237,9 @@ const WorkFlow = ({
     } else if (typeof workOrderData === 'object' && workOrderData !== null) {
       // Handle when workOrderData is a single object
       if (workOrderData.objects?.length > 0) {
-        // const workOrderId = Number(workOrderData?.work_order_id);
-        // socketFlag = fetchFlag && workOrderId === Number(sono);
+        const workOrderId = Number(workOrderData?.work_order_id);
+        // Only proceed if the work order ID matches the current service order (sono)
+        if (workOrderId !== Number(sono)) return; // Exit early if IDs don't match
         const tableName = workOrderData?.tableName; // "work_order_workflow"
         const operation = workOrderData?.operation;
         const firstObject = workOrderData?.objects[0];
