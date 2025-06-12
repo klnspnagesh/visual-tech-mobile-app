@@ -1858,7 +1858,7 @@ const WorkFlow = ({
                   : true;
 
               const isStepValid = step.step_required
-                ? step.step_complete === 1
+                ? step.step_complete === 0
                 : true;
 
               const areAllValid = isStepValid && isNoteValid && isImageValid;

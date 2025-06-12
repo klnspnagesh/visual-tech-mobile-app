@@ -13,6 +13,7 @@ import {
   Keyboard,
   KeyboardAvoidingView,
   useWindowDimensions,
+  Platform,
 } from 'react-native';
 import React, {useEffect, useRef, useState} from 'react';
 import EquipmentInfoStyles from './info/EquipmentInfoStyles';
@@ -142,6 +143,8 @@ const EquipementUI = ({
   const [deleteModal, setDeleteModal] = React.useState(false);
   const [attachmentItem, setAttachmentItem] = React.useState({});
   const [openAboveMap, setOpenAboveMap] = useState(false);
+  const [dropdownZIndex, setDropdownZIndex] = useState(false)
+  const [heightHandlerValues, setHeightHandlerValues] = useState({})
   const uuid = Uuid();
 
   const statusArray = [
@@ -302,7 +305,7 @@ const EquipementUI = ({
       // const screenHeight = Dimensions.get('window').height;
       const spaceBelow = DimensionsHeight - (y + height); // space below input
       const shouldOpenAbove = spaceBelow < 150; // threshold
-
+      
       setOpenAboveMap(prev => ({...prev, [label]: shouldOpenAbove}));
 
       // Now scroll to input
@@ -319,9 +322,10 @@ const EquipementUI = ({
 
     ref?.measureInWindow?.((x, y, width, height) => {
       // const screenHeight = Dimensions.get('window').height;
+      const spaceAbove = y;
       const spaceBelow = DimensionsHeight - (y + height); // space below input
-      const shouldOpenAbove = spaceBelow < 200;
-
+      const shouldOpenAbove = spaceAbove > spaceBelow;
+      setHeightHandlerValues({spaceAbove,spaceBelow})
       setOpenAboveMap(prev => ({...prev, [label]: shouldOpenAbove}));
 
       // Now scroll to input
@@ -578,9 +582,9 @@ const EquipementUI = ({
     });
   };
 
-  const renderItemFun = ({item, index}) => {
+  const renderItemFun = (item, index) => {
     return (
-      <View>
+      <View key={index} style={[Platform.OS === "ios" && {zIndex: item?.name === activeDropdownId ? 999 : 0}]}>
         {item?.active && (
           <View style={styles.addItemViewStyle}>
             <View
@@ -633,7 +637,9 @@ const EquipementUI = ({
                     activeDropdownId={activeDropdownId}
                     setActiveDropdownId={setActiveDropdownId}
                     openAbove={openAboveMap[item?.name]}
+                    heightHandlerValues={heightHandlerValues}
                     onDropDownActive={bool => {
+                      setDropdownZIndex(bool)
                       handleBgColorForDropDown(bool);
                       handleAdditDropdownOpen(
                         bool,
@@ -1074,6 +1080,7 @@ const EquipementUI = ({
       <ScrollView
         automaticallyAdjustKeyboardInsets={true}
         keyboardShouldPersistTaps={'handled'}
+        nestedScrollEnabled
         ref={scrollRef}>
         <View>
           <TouchableOpacity
@@ -1088,7 +1095,7 @@ const EquipementUI = ({
             </View>
           </TouchableOpacity>
           {InfoViewExpanded === true && (
-            <View>
+            <View style={[Platform.OS === "ios" && {zIndex: dropdownZIndex ? 0 : 999}]}>
               {/* EQUIPMENT TYPE DROPDOWN */}
 
               <CustomSearchDropdown
@@ -1557,15 +1564,20 @@ const EquipementUI = ({
               </View>
             </View>
           </TouchableOpacity>
-          {AddfieldsExpanded === true && (
+          
+          {/* Due to dropdown zIndex issue in ios, changed from the FlatList to regular map function*/}
+          {/* {AddfieldsExpanded === true && (
+            
             <FlatList
-              data={addtionalFields?.sort((a, b) => a.field_id - b.field_id)}
-              initialNumToRender={addtionalFields?.length}
-              keyExtractor={item => item?.field_id}
-              renderItem={renderItemFun}
-              keyboardShouldPersistTaps={'handled'}
+            data={addtionalFields?.sort((a, b) => a.field_id - b.field_id)}
+            initialNumToRender={addtionalFields?.length}
+            keyExtractor={item => item?.field_id}
+            renderItem={renderItemFun}
+            keyboardShouldPersistTaps={'handled'}
             />
-          )}
+          )} */}
+          {AddfieldsExpanded === true && addtionalFields?.sort((a, b) => a.field_id - b.field_id).map((item, idx)=> renderItemFun(item, idx))}
+          
           <TouchableOpacity
             onPress={() => funExpand(LibraryCategories.GALLERY)}>
             <View style={styles.addViewStyle}>

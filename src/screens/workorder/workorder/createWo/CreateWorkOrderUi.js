@@ -10,6 +10,7 @@ import {
   Alert,
   InteractionManager,
   useWindowDimensions,
+  Platform,
 } from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -205,6 +206,8 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   const [bgColorHandle, setBgColorHandle] = useState(null);
   const [activeDropdownId, setActiveDropdownId] = useState(null);
   const [openAboveMap, setOpenAboveMap] = useState(false);
+  const [dropdownZIndex, setDropdownZIndex] = useState(false);
+  const [heightHandlerValues, setHeightHandlerValues] = useState({});
   const dropdownRefs = {
     workOrderType: useRef(null),
     status: useRef(null),
@@ -341,6 +344,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
       to: 'AllCustomers',
       params: {
         getUserFromStorage,
+        IsConnected,
       },
       navigation,
     });
@@ -1341,9 +1345,10 @@ const CreateWorkOrderUi = ({route, navigation}) => {
 
     ref?.measureInWindow?.((x, y, width, height) => {
       // const screenHeight = Dimensions.get('window').height;
+      const spaceAbove = y;
       const spaceBelow = DimensionsHeight - (y + height); // space below input
-      const shouldOpenAbove = spaceBelow < 200;
-
+      const shouldOpenAbove = spaceAbove > spaceBelow;
+      setHeightHandlerValues({spaceAbove, spaceBelow});
       setOpenAboveMap(prev => ({...prev, [label]: shouldOpenAbove}));
 
       // Now scroll to input
@@ -1469,7 +1474,12 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                       </View>
                     </TouchableOpacity>
                     {InfoViewExpanded === true && (
-                      <View>
+                      <View
+                        style={[
+                          Platform.OS === 'ios' && {
+                            zIndex: dropdownZIndex ? 0 : 999,
+                          },
+                        ]}>
                         <View
                           style={CreateWoUiStyles.custEquipNbrView}
                           onLayout={event => {
@@ -2346,7 +2356,15 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                     fieldRefs.current[item?.name] = ref;
                                   }}
                                   key={item?.field_id}
-                                  style={CreateWoUiStyles.addFields}>
+                                  style={[
+                                    CreateWoUiStyles.addFields,
+                                    Platform.OS === 'ios' && {
+                                      zIndex:
+                                        item?.name === activeDropdownId
+                                          ? 999
+                                          : 0,
+                                    },
+                                  ]}>
                                   <View
                                     style={CreateWoUiStyles.addFieldsSubView}>
                                     <View style={CreateWoUiStyles.extraFields}>
@@ -2412,6 +2430,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                           }
                                           openAbove={openAboveMap[item?.name]}
                                           onDropDownActive={bool => {
+                                            setDropdownZIndex(bool);
                                             handleBgColorForDropDown(bool);
                                             handleAdditDropdownOpen(
                                               bool,
@@ -2420,6 +2439,9 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                               ),
                                             );
                                           }}
+                                          heightHandlerValues={
+                                            heightHandlerValues
+                                          }
                                         />
                                       </View>
                                     ) : (
@@ -2442,7 +2464,6 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                                   CreateWoUiStyles.custEquipNbrInput(
                                                     fontSize,
                                                   ),
-                                                  {paddingTop: 8},
                                                 ]}
                                                 placeholder={getPlaceholder(
                                                   item.control_type,

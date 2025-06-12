@@ -87,6 +87,8 @@ const CustomerEditScreen = ({route, navigation}) => {
   const [activeDropdownId, setActiveDropdownId] = useState(null);
   const DimensionsHeight = useWindowDimensions().height;
   const [openAboveMap, setOpenAboveMap] = useState(false);
+  const [dropdownZIndex, setDropdownZIndex] = useState(false);
+  const [heightHandlerValues, setHeightHandlerValues] = useState({});
   const scrollRef = useRef(null);
   const dropdownRefs = {
     additionalField: useRef(new Map()),
@@ -160,7 +162,13 @@ const CustomerEditScreen = ({route, navigation}) => {
   };
   const renderItemFun = ({item, index}) => {
     return (
-      <View style={styles.addItemViewStyle}>
+      <View
+        style={[
+          styles.addItemViewStyle,
+          Platform.OS === 'ios' && {
+            zIndex: item?.name === activeDropdownId ? 999 : 0,
+          },
+        ]}>
         {item?.active === true && (
           <Text style={styles.addItemTextStyle(fontSize)}>
             {item?.name}
@@ -229,12 +237,14 @@ const CustomerEditScreen = ({route, navigation}) => {
               setActiveDropdownId={setActiveDropdownId}
               openAbove={openAboveMap[item?.name]}
               onDropDownActive={bool => {
+                setDropdownZIndex(bool);
                 handleBgColorForDropDown(bool);
                 handleAdditDropdownOpen(
                   bool,
                   dropdownRefs.additionalField.current.get(item?.field_id),
                 );
               }}
+              heightHandlerValues={heightHandlerValues}
             />
           </View>
         ) : (
@@ -441,9 +451,10 @@ const CustomerEditScreen = ({route, navigation}) => {
 
     ref?.measureInWindow?.((x, y, width, height) => {
       // const screenHeight = Dimensions.get('window').height;
+      const spaceAbove = y;
       const spaceBelow = DimensionsHeight - (y + height); // space below input
-      const shouldOpenAbove = spaceBelow < 200;
-
+      const shouldOpenAbove = spaceAbove > spaceBelow;
+      setHeightHandlerValues({spaceAbove, spaceBelow});
       setOpenAboveMap(prev => ({...prev, [label]: shouldOpenAbove}));
 
       // Now scroll to input
@@ -541,7 +552,11 @@ const CustomerEditScreen = ({route, navigation}) => {
             </View>
           </TouchableOpacity>
           {InfoViewExpanded === true && (
-            <View style={{width: '100%'}}>
+            <View
+              style={[
+                {width: '100%'},
+                Platform.OS === 'ios' && {zIndex: dropdownZIndex ? 0 : 999},
+              ]}>
               <View style={{width: '100%'}}>
                 <View style={EquipmentUiStyles.EquipcustView(orientation)}>
                   <View>

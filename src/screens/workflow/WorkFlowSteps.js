@@ -2903,7 +2903,6 @@ const WorkFlowSteps = ({
   // };
 
   const handleYesNoPress = async (obj, item) => {
-    console.log(item, 'taisjdhas>>>>>>>>');
     const uuidNo = await generateUuiduuidv4();
     handleRadioYesNoButtonPress(obj.choice_id, uuidNo);
     if (obj.response === 'Yes') {

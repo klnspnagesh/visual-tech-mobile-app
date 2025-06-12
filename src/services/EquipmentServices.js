@@ -311,7 +311,6 @@ export const equipmentDelete = async (eqid, woid) => {
 };
 
 export const updateWoWfEquipment = async request_body => {
-  console.log(request_body, 'teasdas>>>>>>>');
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const res = await RNFetchBlob.config({
@@ -333,7 +332,6 @@ export const updateWoWfEquipment = async request_body => {
         return resJson;
       })
       .catch(_err => {});
-    console.log(res, 'reasdadasd>>>>>>>>>>>');
     return res;
   } catch (error) {}
 };
@@ -529,7 +527,6 @@ export const getEqptManualsAsync = async (manufacturecode, modalnumber) => {
     }
 
     const resJson = await response.json();
-    console.log(resJson, 'test>>>>>>>');
     return resJson;
   } catch (error) {
     throw error;
@@ -541,7 +538,6 @@ export const getViewEqptManualsAsync = async (
   manualName,
   manufCode,
 ) => {
-  console.log(manualCode, manualName, manufCode, 'new>>>>>>>>');
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const response = await fetch(
@@ -561,7 +557,6 @@ export const getViewEqptManualsAsync = async (
     }
 
     const resJson = await response.json();
-    console.log(resJson, 'Final>>>>>>>');
     return resJson;
   } catch (error) {
     throw error;
