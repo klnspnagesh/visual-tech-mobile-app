@@ -20,9 +20,14 @@ const EquipmentLibraryStyles = StyleSheet.create({
     borderBottomColor: Colors.eaeaea,
     borderBottomWidth: 2,
   },
-  forwardIcon: iconSize => ({marginTop: 2, marginLeft: 4}),
+  forwardIcon: iconSize => ({
+    marginTop: 2,
+    marginLeft: 4,
+    // height: 25,
+    // width: 25,
+  }),
   iconTxt: {flexDirection: FlexProps.DIRECTIONROW},
-  mainIconTxt: {flexDirection: FlexProps.DIRECTIONROW},
+  mainIconTxt: {flexDirection: FlexProps.DIRECTIONROW, padding: 5},
   bottomLine: {height: 10},
   bottomLineTop: {marginBottom: 80},
   onLine: {

@@ -1488,7 +1488,7 @@ const UpdateWorkFlowStepsAfterServerDataSync = async workflowData => {
       item.created_date = workflow?.created_date;
       item.modified_by = workflow?.modified_by;
       item.modified_date = workflow?.modified_date;
-      item.step_complete = workflow?.step_complete;
+      // item.step_complete = workflow?.step_complete;
       item.step_icon_id = workflow?.step_icon_id;
       item.choice_result = workflow?.choice_result;
       item.attachment_id_list = workflow?.attachment_id_list;
@@ -1625,7 +1625,6 @@ const UpdateWorkFlowStepsFunction = data => {
                    created_date = ?, 
                    modified_by = ?, 
                    modified_date = ?, 
-                   step_complete = ?,  
                    choice_result = ?, 
                    attachment_id_list = ?, 
                    exchangeId = ?
@@ -1643,7 +1642,6 @@ const UpdateWorkFlowStepsFunction = data => {
               workflowData?.created_date,
               workflowData?.modified_by,
               workflowData?.modified_date,
-              workflowData?.step_complete,
               workflowData?.choice_result,
               workflowData?.attachment_id_list,
               true, // Assuming `true` is the intended value for exchangeId
