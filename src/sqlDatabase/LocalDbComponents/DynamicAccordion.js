@@ -5,6 +5,7 @@ import {
   TouchableOpacity,
   StyleSheet,
   ScrollView,
+  FlatList,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import WorkOrderTables from './TansactionLogTables/WorkOrderTables';
@@ -157,6 +158,7 @@ const DynamicAccordion = ({allTablesData, navigation}) => {
       content: allTablesData.equipment_type,
     },
   ];
+
   const titleImageMap = {
     'Work Orders': require('../../assets/Images/wotable.png'),
     Tags: require('../../assets/Images/TagTable.png'),
@@ -179,83 +181,82 @@ const DynamicAccordion = ({allTablesData, navigation}) => {
     'Equipment type': require('../../assets/Images/WoEqptTables.png'),
   };
 
+  const tableNavigate = item => () =>
+    SubNavigation({
+      to: DYNAMICTABLEINFO,
+      navigation: navigation,
+      params: {info: item},
+    });
+
   const [expandedId, setExpandedId] = useState(null);
 
   const toggleAccordion = id =>
     setExpandedId(prevId => (prevId === id ? null : id));
 
   return (
-    <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
-      {accordionData.map(item => {
-        const isExpanded = expandedId === item.id;
-        return (
-          <View
-            key={item.id}
-            style={[
-              styles.collapseHeaderView,
-              {
-                marginBottom: 10,
-                borderRadius: 8,
-                backgroundColor: '#fff',
-                elevation: 2,
-                overflow: 'hidden',
-              },
-            ]}>
-            <TouchableOpacity
-              onPress={() => {
-                SubNavigation({
-                  to: DYNAMICTABLEINFO,
-                  navigation: navigation,
-                  params: {
-                    info: item,
-                  },
-                });
-              }}>
-              <View
-                style={[
-                  WoDetailsStyles.collapseHeaderIconTxtView,
-                  styles.contactView,
-                  {
-                    padding: 10,
-                    flexDirection: FlexProps.DIRECTIONROW,
-                    justifyContent: JustifyContentProps.SPACEBETWEEN,
-                    alignItems: alignProps.ITEMSCENTER,
-                  },
-                ]}>
+    <View style={{flex: 1, paddingHorizontal: 10}}>
+      <FlatList
+        data={accordionData}
+        keyExtractor={item => item.id.toString()}
+        renderItem={({item}) => {
+          const isExpanded = expandedId === item.id;
+          return (
+            <View
+              style={[
+                styles.collapseHeaderView,
+                {
+                  marginBottom: 10,
+                  borderRadius: 8,
+                  backgroundColor: '#fff',
+                  elevation: 2,
+                  overflow: 'hidden',
+                },
+              ]}>
+              <TouchableOpacity onPress={tableNavigate(item)}>
                 <View
-                  style={{
-                    flexDirection: FlexProps.DIRECTIONROW,
-                    alignItems: alignProps.ITEMSCENTER,
-                  }}>
-                  <Image
-                    source={titleImageMap[item?.title]}
+                  style={[
+                    {
+                      padding: 10,
+                      flexDirection: FlexProps.DIRECTIONROW,
+                      justifyContent: JustifyContentProps.SPACEBETWEEN,
+                      alignItems: alignProps.ITEMSCENTER,
+                    },
+                  ]}>
+                  <View
                     style={{
-                      width: 27,
-                      height: 27,
-                      resizeMode: 'contain',
-                      marginLeft: 6,
-                    }}
+                      flexDirection: FlexProps.DIRECTIONROW,
+                      alignItems: alignProps.ITEMSCENTER,
+                    }}>
+                    <Image
+                      source={titleImageMap[item?.title]}
+                      style={{
+                        width: 27,
+                        height: 27,
+                        resizeMode: 'contain',
+                        marginLeft: 6,
+                      }}
+                    />
+                    <Text style={styles.headerTextStyle(fontSize)}>
+                      {item?.title}
+                    </Text>
+                  </View>
+                  <Icon
+                    name={
+                      isExpanded ? 'chevron-forward-outline' : 'chevron-forward'
+                    }
+                    size={increaseIconSize(IconSizes.SMALL, iconSize)}
+                    color={Colors.shadow}
+                    style={{marginLeft: 3}}
                   />
-                  <Text style={styles.headerTextStyle(fontSize)}>
-                    {item?.title}
-                  </Text>
                 </View>
-                <Icon
-                  name={
-                    isExpanded ? 'chevron-forward-outline' : 'chevron-forward'
-                  }
-                  size={increaseIconSize(IconSizes.SMALL, iconSize)}
-                  color={Colors.shadow}
-                  style={{marginLeft: 3}}
-                />
-              </View>
-            </TouchableOpacity>
-          </View>
-        );
-      })}
-
-      <View style={{marginBottom: 20}} />
-    </ScrollView>
+              </TouchableOpacity>
+            </View>
+          );
+        }}
+        showsVerticalScrollIndicator={false}
+        ListFooterComponent={<View style={{marginBottom: 20}} />}
+      />
+    </View>
   );
 };
 
