@@ -41,6 +41,7 @@ import AssignmentTable from './TansactionLogTables/AssignmentTable';
 import {Image} from 'react-native';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import {DYNAMICTABLEINFO} from '../../utils/constants';
+import ManufacturerTables from './TansactionLogTables/ManufacturerTables';
 
 const DynamicAccordion = ({allTablesData, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -142,6 +143,12 @@ const DynamicAccordion = ({allTablesData, navigation}) => {
       component: AssignmentTable,
       content: allTablesData.Assignment,
     },
+    {
+      id: 18,
+      title: 'manufacturer',
+      component: ManufacturerTables,
+      content: allTablesData.manufacturer,
+    },
   ];
   const titleImageMap = {
     'Work Orders': require('../../assets/Images/wotable.png'),
@@ -161,6 +168,7 @@ const DynamicAccordion = ({allTablesData, navigation}) => {
     'WorkOrder Equipment': require('../../assets/Images/WoEqptTables.png'),
     assignment: require('../../assets/Images/AssgnmentTable.png'),
     Contact: require('../../assets/Images/ContactTables.png'),
+    manufacturer: require('../../assets/Images/WoEqptTables.png'),
   };
 
   const [expandedId, setExpandedId] = useState(null);
@@ -214,8 +222,8 @@ const DynamicAccordion = ({allTablesData, navigation}) => {
                   <Image
                     source={titleImageMap[item?.title]}
                     style={{
-                      width: 30,
-                      height: 30,
+                      width: 27,
+                      height: 27,
                       resizeMode: 'contain',
                       marginLeft: 6,
                     }}

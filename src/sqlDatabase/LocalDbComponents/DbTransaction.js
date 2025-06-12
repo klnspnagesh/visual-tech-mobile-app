@@ -61,6 +61,12 @@ const DbTransaction = ({navigation}) => {
       ['SELECT_Contact', 'Contact'],
       ['SELECT_Work_order_equipment', 'Work_order_equipment'],
       ['SELECT_UUID', 'UUID'],
+      ['SELECT_MASTER_FORM', 'master_form'],
+      ['SELECT_WORK_ORDER_TYPE', 'work_order_type'],
+      ['SELECT_STATUS', 'status'],
+      ['SELECT_CALLTYPE', 'calltype'],
+      ['SELECT_MANUFACTURER', 'manufacturer'],
+      ['SELECT_EQUIPMENT_TYPE', 'equipment_type'],
     ];
 
     await Promise.all(

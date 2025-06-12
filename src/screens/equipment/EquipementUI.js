@@ -1207,12 +1207,12 @@ const EquipementUI = ({
                 data={manfArr}
                 dropDownLabel={equipementUI_keys.Equipment_Manufacturer}
                 dropdownIdLabel={'manufacturer_id'}
-                dropdownNameLabel={'manufacturer_name'}
+                dropdownNameLabel={'manufacturer_code'}
                 isHighlight={highlightedFields.includes(
                   equipementUI_keys.Equipment_Manufacturer,
                 )}
                 isRequired={true}
-                value={manufactureID?.['manufacturer_name']}
+                value={manufactureID?.['manufacturer_code']}
                 placeholder={equipementUI_keys.Manufacturer_Placeholder}
                 activeDropdownId={activeDropdownId}
                 setActiveDropdownId={setActiveDropdownId}

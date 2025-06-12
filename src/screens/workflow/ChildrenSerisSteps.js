@@ -1448,7 +1448,6 @@ const ChildrenSerisSteps = ({
       await updateStepComplete(woItem?.workorder_step_id, false);
       await backwardworkflowfun({...woItem, step_complete: 1}, true);
     }
-
     setTimeout(async () => {
       try {
         const response = await getPdfmapping_fields(

@@ -45,6 +45,7 @@ import {uploadTransactions} from '../../services/TransactionUploader';
 import {WorkOrderUseContext} from '../../screens/workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import {getTransactions} from '../../services/DbInteractor';
 import {getSpecificUserDetails} from '../../services/AuthService';
+import {localdbAllCustomers} from '../../sqlDatabase/LocalDbComponents/DbAllCustomers';
 
 const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -55,6 +56,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   const [messageDialogVisible, setMessageDialogVisible] = React.useState(false);
   const [transData, setTransData] = useState([]);
   const [techData, setTechData] = useState({});
+  const [progress, setProgress] = useState(0);
   const state = UseAppContext();
   const workOrderState = WorkOrderUseContext();
   const {handleSyncInProgress, handleSyncComplete} = workOrderState;
@@ -81,6 +83,19 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   const transactionFun = () => {
     ModalVisible();
     navigation.navigate(Strings.DBTRANSACTION);
+  };
+
+  const [isDownloading, setIsDownloading] = useState(false);
+
+  const downloadCustomers = async () => {
+    setIsDownloading(true);
+    setProgress(0);
+
+    await localdbAllCustomers(percent => {
+      setProgress(percent);
+    });
+
+    setIsDownloading(false);
   };
 
   const handlePinManager = async () => {
@@ -187,6 +202,27 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                       />
                     </View>
                   </TouchableOpacity>
+                  {/* .............
+                  <TouchableOpacity
+                    style={styles.firstView}
+                    onPress={downloadCustomers}
+                    disabled={isDownloading}>
+                    <View style={styles.row}>
+                      <Text style={styles.innerTextView(fontSize)}>
+                        Downloading Customers
+                        {isDownloading ? `: ${progress}%` : ''}
+                      </Text>
+                      {isDownloading && (
+                        <ActivityIndicator
+                          size="small"
+                          color="#007bff"
+                          style={{marginLeft: 8}}
+                        />
+                      )}
+                    </View>
+                  </TouchableOpacity>
+............. */}
+
                   <TouchableOpacity onPress={() => setTextManagerModal(true)}>
                     <View style={styles.firstView}>
                       <CustomText
@@ -258,7 +294,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
 
                 <View style={styles.versionView}>
                   <Text style={styles.profileInfo(fontSize)}>
-                    App Version : Dev-10-06-2025 v1
+                    App Version : Dev-11-06-2025 v2
                   </Text>
                 </View>
               </View>
