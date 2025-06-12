@@ -341,6 +341,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
       to: 'AllCustomers',
       params: {
         getUserFromStorage,
+        IsConnected,
       },
       navigation,
     });
