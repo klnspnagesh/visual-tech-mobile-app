@@ -35,9 +35,9 @@ import {saveUserInLocalStorageAsync} from '../../../services/LocalStorage';
 import {tableName, WINDOWHEIGHT, WINDOWWIDTH} from '../../../utils/constants';
 import OverlayLoader from '../../../utils/OverlayLoader';
 import WorkOrderSkeleton from '../../../components/organisms/WorkOrderSkeleton';
-import { insertOneCustomerOnSelect } from '../../../sqlDatabase/LocalDbComponents/DbAllCustomers';
+import {insertOneCustomerOnSelect} from '../../../sqlDatabase/LocalDbComponents/DbAllCustomers';
 import insertOrReplaceBulkObjects from '../../../sqlDatabase/DownloadWoData';
-import { getCustOriginalEquip } from '../../../services/AuthService';
+import {getCustOriginalEquip} from '../../../services/AuthService';
 import db from '../../../sqlDatabase/SqliteMainDb';
 
 const EMAIL_ICON = require('../../../assets/Images/Backimg.png');
@@ -64,13 +64,13 @@ const AllCustomers = ({route, navigation}) => {
     getCustomersList();
   }, [getCustomersList]);
 
-  const customerExistorNot = async (item) => {
+  const customerExistorNot = async item => {
     if (!item || !item.customer_id) {
       console.warn('Invalid customer or customer_id');
       return;
     }
 
-    return new Promise((resolve) => {
+    return new Promise(resolve => {
       db.transaction(tx => {
         tx.executeSql(
           `SELECT * FROM customer`,
@@ -81,7 +81,9 @@ const AllCustomers = ({route, navigation}) => {
             for (let i = 0; i < results.rows.length; i++) {
               customers.push(results.rows.item(i));
             }
-            const exists = customers.some(c => String(c.customer_id) === String(item.customer_id));
+            const exists = customers.some(
+              c => String(c.customer_id) === String(item.customer_id),
+            );
 
             if (exists) {
               resolve(false); // already present
@@ -91,13 +93,12 @@ const AllCustomers = ({route, navigation}) => {
           },
           (_tx, error) => {
             console.error('SQL error during customer existence check:', error);
-            resolve(true); 
-          }
+            resolve(true);
+          },
         );
       });
     });
   };
-
 
   const handleSearchChange = text => {
     setSearchTerm(text);
@@ -117,20 +118,24 @@ const AllCustomers = ({route, navigation}) => {
       setLoading(true);
       const exists = await customerExistorNot(item);
       await insertOneCustomerOnSelect(item);
-      if (exists) {
 
+      if (exists) {
         try {
-          const response = await getCustomerContactsOnlineAsync(Number(item.customer_id));
+          const response = await getCustomerContactsOnlineAsync(
+            Number(item.customer_id),
+          );
           const insert_body = {
             objects: response?.data,
             tableName: 'contact',
           };
           await insertOrReplaceBulkObjects(insert_body);
-          const customerData = [{
-            Customer: {
-              id: Number(item.customer_id),
-            }
-          }];
+          const customerData = [
+            {
+              Customer: {
+                id: Number(item.customer_id),
+              },
+            },
+          ];
           const custData = await getCustOriginalEquip(customerData);
           await insertOrReplaceBulkObjects(custData);
         } catch (err) {
@@ -199,7 +204,11 @@ const AllCustomers = ({route, navigation}) => {
         </View>
 
         <ScrollView style={styles.mTop}>
-          {loading && <View><WorkOrderSkeleton/></View>}
+          {loading && (
+            <View>
+              <WorkOrderSkeleton />
+            </View>
+          )}
           {!loading && filteredCustomerList?.length === 0 && (
             <View style={styles.noResultsContainer}>
               <Text style={styles.noResultsText(fontSize)}>
