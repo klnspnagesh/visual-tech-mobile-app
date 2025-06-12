@@ -237,3 +237,30 @@ export const insertOneCustomerOnSelect = async (item) => {
 
   } catch (error) {}
 };
+
+export const getAllExistedCustomers = async () => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT * FROM customer',
+        [],
+        (_, results) => {
+          if (results.rows.length > 0) {
+            const customerAllData = [];
+            for (let i = 0; i < results.rows.length; i++) {
+              customerAllData.push(results.rows.item(i));
+            }
+            console.log(customerAllData, 'customerAllData');
+            resolve(customerAllData); 
+          } else {
+            resolve([]);
+          }
+        },
+        (_, error) => {
+          console.error('SQL error fetching customers:', error);
+          reject(error);
+        }
+      );
+    });
+  });
+};
