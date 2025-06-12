@@ -774,9 +774,12 @@ const WorkOrderDetails = ({route, navigation}) => {
     const noteData = instantnote?.data?.note;
 
     if (isEdited) {
-      setSelectedNoteId2(noteData?.id);
+      setSelectedNoteId2(Math.trunc(noteData?.id));
       const updatedNoteList = serviceOrderNotes.map(note => {
-        if (note?.note_id?.toString() === noteData?.id?.toString()) {
+        if (
+          Math.trunc(note?.note_id)?.toString() ===
+          Math.trunc(noteData?.id)?.toString()
+        ) {
           return {...note, note: noteData?.note};
         } else {
           return note;
