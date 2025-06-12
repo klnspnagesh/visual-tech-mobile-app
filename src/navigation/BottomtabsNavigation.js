@@ -103,7 +103,17 @@ const BottomtabsNavigation = ({navigation, _route}) => {
       data[0].length > 0 && // Ensure the nested array has data
       data[0][0]?.tableName === 'work_order_workflow'
     ) {
-      for (const dataBatch of data) {
+      // Step 1: Separate batches
+      const multiObjectBatches = data.filter(batch => batch.length > 1);
+      const singleObjectBatches = data.filter(batch => batch.length === 1);
+
+      // Step 2: Process multi-object batches first
+      for (const dataBatch of multiObjectBatches) {
+        socketData = await SocketChangesFunction(dataBatch);
+      }
+
+      // Step 3: Then process single-object batches
+      for (const dataBatch of singleObjectBatches) {
         socketData = await SocketChangesFunction(dataBatch);
       }
       socketData && (await saveFlagForSocketRender({flag: true, data}));

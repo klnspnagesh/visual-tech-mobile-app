@@ -30,10 +30,11 @@ export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
         localfileattachmentsoriginal,
       );
     }
-    await saveFlagForSocketRender({
-      flag: true,
-      data: data,
-    });
+    data[0]?.tableName !== 'work_order_equipment' &&
+      (await saveFlagForSocketRender({
+        flag: true,
+        data: data,
+      }));
     return true;
   }
 };
