@@ -44,6 +44,7 @@ const DynamicTableInfo = ({route, navigation}) => {
     'WorkOrder Equipment': require('../../assets/Images/WoEqptTables.png'),
     assignment: require('../../assets/Images/AssgnmentTable.png'),
     Contact: require('../../assets/Images/ContactTables.png'),
+    'Equipment type': require('../../assets/Images/ContactTables.png'),
   };
 
   const imageSource = titleImageMap[totalObj?.title];
@@ -68,6 +69,7 @@ const DynamicTableInfo = ({route, navigation}) => {
       'WorkFlow Step Choice': `workflow_step_id : ${item?.workflow_step_id}`,
       WorkFlows: item?.workflow_name,
       manufacturer: item?.manufacturer_name,
+      'Equipment type': item?.equipment_code,
       'Work Order Step': `Workorder WorkflowStepId : ${item?.work_order_workflow_step_id}`,
     };
 

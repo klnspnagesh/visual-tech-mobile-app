@@ -42,6 +42,7 @@ import {Image} from 'react-native';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import {DYNAMICTABLEINFO} from '../../utils/constants';
 import ManufacturerTables from './TansactionLogTables/ManufacturerTables';
+import EquipmentTypeTables from './TansactionLogTables/EquipmentTypeTables';
 
 const DynamicAccordion = ({allTablesData, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -149,6 +150,12 @@ const DynamicAccordion = ({allTablesData, navigation}) => {
       component: ManufacturerTables,
       content: allTablesData.manufacturer,
     },
+    {
+      id: 19,
+      title: 'Equipment type',
+      component: EquipmentTypeTables,
+      content: allTablesData.equipment_type,
+    },
   ];
   const titleImageMap = {
     'Work Orders': require('../../assets/Images/wotable.png'),
@@ -169,6 +176,7 @@ const DynamicAccordion = ({allTablesData, navigation}) => {
     assignment: require('../../assets/Images/AssgnmentTable.png'),
     Contact: require('../../assets/Images/ContactTables.png'),
     manufacturer: require('../../assets/Images/WoEqptTables.png'),
+    'Equipment type': require('../../assets/Images/WoEqptTables.png'),
   };
 
   const [expandedId, setExpandedId] = useState(null);

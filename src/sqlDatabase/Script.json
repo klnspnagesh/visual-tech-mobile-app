@@ -63,6 +63,8 @@
 
     "CREATE TABLE IF NOT EXISTS master_form(sponsor_id INTEGER,master_form_id INTEGER,name character varying(100),pdf_mapping_fields TEXT,original_path_url VARCHAR(400))",
 
-    "CREATE TABLE IF NOT EXISTS browse(browse_id INTEGER PRIMARY KEY,browse_details TEXT)"
+    "CREATE TABLE IF NOT EXISTS browse(browse_id INTEGER PRIMARY KEY,browse_details TEXT)",
+
+    "CREATE TABLE IF NOT EXISTS division(division_id INTEGER PRIMARY KEY,sponsor_id INTEGER,work_order_preferences json,equipment_preferences json,customer_preferences json,contact_preferences json)"
   ]
 }
