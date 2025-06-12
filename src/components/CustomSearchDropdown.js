@@ -249,8 +249,16 @@ const styles = StyleSheet.create({
       : isLabelRequired
       ? screenHeight - 120
       : heightHandlerValues?.spaceBelow - 80 ?? screenHeight - 120;
+
+    const calulatedHeightIOS = openAbove
+      ? isLabelRequired
+        ? screenHeight - 200
+        : 200
+      : isLabelRequired
+      ? screenHeight - 120
+      : 200;
     return {
-      maxHeight: calulatedHeight,
+      maxHeight: Platform.OS === 'ios' ? calulatedHeightIOS : calulatedHeight,
       position: 'absolute',
       top: openAbove ? 'auto' : '100%',
       bottom: openAbove ? '100%' : 'auto',
