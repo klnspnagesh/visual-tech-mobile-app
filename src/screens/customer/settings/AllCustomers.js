@@ -35,7 +35,7 @@ import {saveUserInLocalStorageAsync} from '../../../services/LocalStorage';
 import {tableName, WINDOWHEIGHT, WINDOWWIDTH} from '../../../utils/constants';
 import OverlayLoader from '../../../utils/OverlayLoader';
 import WorkOrderSkeleton from '../../../components/organisms/WorkOrderSkeleton';
-import { insertOneCustomerOnSelect } from '../../../sqlDatabase/LocalDbComponents/DbAllCustomers';
+import { getAllExistedCustomers, insertOneCustomerOnSelect } from '../../../sqlDatabase/LocalDbComponents/DbAllCustomers';
 import insertOrReplaceBulkObjects from '../../../sqlDatabase/DownloadWoData';
 import { getCustOriginalEquip } from '../../../services/AuthService';
 import db from '../../../sqlDatabase/SqliteMainDb';
@@ -53,9 +53,17 @@ const AllCustomers = ({route, navigation}) => {
   const getCustomersList = React.useCallback(async () => {
     setLoading(true);
     try {
-      const res = await getCustomersOnlineAsync();
-      setCustomerList(res?.data[0]?.objects);
-      setFilteredCustomerList(res?.data[0]?.objects);
+      if(route?.params?.IsConnected){
+        const res = await getCustomersOnlineAsync();
+        setCustomerList(res?.data[0]?.objects);
+        setFilteredCustomerList(res?.data[0]?.objects);
+      }
+      else{
+        const response = await getAllExistedCustomers();
+        setCustomerList(response);
+        setFilteredCustomerList(response);
+      }
+      
     } catch (error) {}
     setLoading(false);
   }, []);
@@ -209,7 +217,7 @@ const AllCustomers = ({route, navigation}) => {
           )}
           {!loading &&
             filteredCustomerList
-              ?.sort((a, b) => a?.name.localeCompare(b?.name))
+              ?.sort((a, b) => a?.name?.localeCompare(b?.name))
               ?.map(item => (
                 <View key={item?.field_id} style={styles.main}>
                   <TouchableOpacity

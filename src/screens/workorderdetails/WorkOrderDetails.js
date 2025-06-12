@@ -45,6 +45,7 @@ import {
   WINDOWWIDTH,
   notesTagsTypes,
   CREATEEQUIPMENT,
+  Varaitions,
 } from '../../utils/constants';
 
 import {
@@ -117,7 +118,7 @@ const WorkOrderDetails = ({route, navigation}) => {
     woObject,
   } = route?.params;
 
-  let orientation = HandleModeChange();
+  const orientation = HandleModeChange();
 
   const uuid = useUuid();
 
@@ -1135,8 +1136,12 @@ const WorkOrderDetails = ({route, navigation}) => {
                       style={{
                         width:
                           tagsStartY <= rightEndY - 1
+                          ? orientation !== Varaitions.LANDSCAPE
                             ? WINDOWWIDTH - (32 / 100) * WINDOWWIDTH
-                            : WINDOWWIDTH,
+                            : WINDOWWIDTH * 1.6
+                          : orientation !== Varaitions.LANDSCAPE
+                            ? WINDOWWIDTH
+                            : WINDOWWIDTH * 1.9
                       }}>
                       <ScrollView
                         horizontal={false}
@@ -1145,7 +1150,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                           style={{
                             flexDirection: 'row',
                             flexWrap: 'wrap',
-                            marginRight: 9,
+                            marginRight: 15,
                             // padding: 3,
                             // width: (70/100 * WINDOWWIDTH),
                           }}>
@@ -1172,8 +1177,12 @@ const WorkOrderDetails = ({route, navigation}) => {
                         {
                           width:
                             reasonStartY <= rightEndY - 1
-                              ? WINDOWWIDTH - (35 / 100) * WINDOWWIDTH
-                              : WINDOWWIDTH,
+                            ? orientation !== Varaitions.LANDSCAPE
+                              ? WINDOWWIDTH - (33 / 100) * WINDOWWIDTH
+                              : WINDOWWIDTH * 1.5
+                            : orientation !== Varaitions.LANDSCAPE
+                            ? WINDOWWIDTH - 2
+                            : WINDOWWIDTH * 1.9  
                         },
                       ]}>
                       <Text style={WoDetailsStyles.descView(fontSize)}>
@@ -1194,8 +1203,12 @@ const WorkOrderDetails = ({route, navigation}) => {
                         {
                           width:
                             descStartY <= rightEndY - 1
-                              ? WINDOWWIDTH - (35 / 100) * WINDOWWIDTH
-                              : WINDOWWIDTH,
+                            ? orientation !== Varaitions.LANDSCAPE
+                              ? WINDOWWIDTH - (33 / 100) * WINDOWWIDTH
+                              : WINDOWWIDTH * 1.5
+                            : orientation !== Varaitions.LANDSCAPE
+                              ? WINDOWWIDTH - 2
+                              : WINDOWWIDTH * 1.9
                         },
                       ]}>
                       <Text style={WoDetailsStyles.descView(fontSize)}>

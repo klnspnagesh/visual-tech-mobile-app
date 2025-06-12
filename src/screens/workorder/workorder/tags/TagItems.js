@@ -49,8 +49,8 @@ const styles = StyleSheet.create({
     borderRadius: 4,
     flexWrap: 'wrap', // Allows the content to wrap
     backgroundColor: '#f0f0f0',
-    borderWidth: 1,
-    borderColor: '#d4c4c4',
+    borderWidth: 0.5,
+    borderColor: 'gray',
   },
   itemText: fontSize => ({
     marginLeft: 2,
