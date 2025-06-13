@@ -237,17 +237,19 @@ const Library = ({route, navigation}) => {
     setDeleteModal(false);
   };
 
-  const TotalAttachmentsFilter = attachId => {
-    if (!attachId) return;
+  const TotalAttachmentsFilter = attachName => {
+    if (!attachName) return;
 
-    const normalizedId = attachId?.toString();
+    const normalizedId = attachName?.toString();
 
     try {
       const filterAttachments = attachments =>
         (attachments || []).filter(
           item =>
-            item?.attachment_id?.toString() !== normalizedId &&
-            item?.id?.toString() !== normalizedId,
+            !(
+              item?.attachment_name?.toString() === normalizedId ||
+              item?.filename?.toString() === normalizedId
+            ),
         );
 
       const updatedGalleryAttachments = filterAttachments(galleryAttachments);
@@ -262,8 +264,8 @@ const Library = ({route, navigation}) => {
 
       const currentIndex = updatedGalleryAttachments.findIndex(
         item =>
-          item?.attachment_id?.toString() === normalizedId ||
-          item?.id?.toString() === normalizedId,
+          item?.attachment_name?.toString() === normalizedId ||
+          item?.filename?.toString() === normalizedId,
       );
 
       if (currentIndex !== -1) {

@@ -394,7 +394,7 @@ const WorkFlowSteps = ({
 
       const inpObj = {
         file_type: imageObj.fileType,
-        filename: item.workorder_step_id + '_' + imageObj.fileName,
+        filename: Math.trunc(item.workorder_step_id) + '_' + imageObj.fileName,
         content: imageObj.base64,
         work_order_id: sono,
         reference_id: Math.trunc(item?.workorder_step_id),
@@ -1543,29 +1543,31 @@ const WorkFlowSteps = ({
   };
 
   const deleteAttachment = useCallback(
-    async attachId => {
+    async attachName => {
+      if (!attachName) return;
+
+      const normalizedId = attachName?.toString();
       const currentIndex = workOrderAttachments.findIndex(
         item =>
-          Math.trunc(item?.attachment_id)?.toString() ===
-            Math.trunc(attachId).toString() ||
-          Math.trunc(item?.id)?.toString() === Math.trunc(attachId).toString(),
+          item?.attachment_name?.toString() === normalizedId ||
+          item?.filename?.toString() === normalizedId,
       );
 
-      const afterDeleteNote = workOrderAttachments.filter(item =>
-        item?.attachment_id
-          ? Math.trunc(item?.attachment_id).toString() !==
-            Math.trunc(attachId).toString()
-          : Math.trunc(item?.id)?.toString() !==
-            Math.trunc(attachId).toString(),
+      const afterDeleteNote = workOrderAttachments.filter(
+        item =>
+          !(
+            item?.attachment_name?.toString() === normalizedId ||
+            item?.filename?.toString() === normalizedId
+          ),
       );
 
       const updatedNotes =
-        item?.attachment_list.filter(item =>
-          item?.attachment_id
-            ? Math.trunc(item?.attachment_id).toString() !==
-              Math.trunc(attachId).toString()
-            : Math.trunc(item?.id)?.toString() !==
-              Math.trunc(attachId).toString(),
+        item?.attachment_list.filter(
+          item =>
+            !(
+              item?.attachment_name?.toString() === normalizedId ||
+              item?.filename?.toString() === normalizedId
+            ),
         ) || [];
 
       item.attachment_list = [...updatedNotes];

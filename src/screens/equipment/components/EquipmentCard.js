@@ -381,12 +381,14 @@ const EquipmentCard = ({
   const AttachmentCloseModal = () => {
     setDeleteModal(false);
   };
-  const TotalAttachmentsFilter = attachId => {
+  const TotalAttachmentsFilter = attachName => {
+    if (!attachName) return;
+    const normalizedId = attachName?.toString();
     try {
       const currentIndex = eqptWoAttachments.findIndex(
         item =>
-          item?.attachment_id?.toString() === attachId.toString() ||
-          item?.id?.toString() === attachId.toString(),
+          item?.attachment_name?.toString() === normalizedId ||
+          item?.filename?.toString() === normalizedId,
       );
       const isLastAttachment = currentIndex === eqptWoAttachments.length - 1;
       const nextIndex = isLastAttachment ? 0 : currentIndex;
@@ -395,11 +397,12 @@ const EquipmentCard = ({
         handleImageIndex(nextIndex);
       }
 
-      const normalizedId = attachId?.toString();
       const attachments = eqptWoAttachments?.filter(
         item =>
-          item?.attachment_id?.toString() !== normalizedId &&
-          item?.id?.toString() !== normalizedId,
+          !(
+            item?.attachment_name?.toString() === normalizedId ||
+            item?.filename?.toString() === normalizedId
+          ),
       );
 
       if (!attachments.length) {

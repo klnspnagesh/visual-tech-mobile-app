@@ -935,29 +935,31 @@ const ChildrenSerisSteps = ({
   };
 
   const deleteAttachment = useCallback(
-    async attachId => {
+    async attachName => {
+      if (!attachName) return;
+
+      const normalizedId = attachName?.toString();
       const currentIndex = workOrderAttachments.findIndex(
         item =>
-          Math.trunc(item?.attachment_id)?.toString() ===
-            Math.trunc(attachId).toString() ||
-          Math.trunc(item?.id)?.toString() === Math.trunc(attachId).toString(),
+          item?.attachment_name?.toString() === normalizedId ||
+          item?.filename?.toString() === normalizedId,
       );
 
-      const afterDeleteNote = workOrderAttachments.filter(item =>
-        item?.attachment_id
-          ? Math.trunc(item?.attachment_id).toString() !==
-            Math.trunc(attachId).toString()
-          : Math.trunc(item?.id)?.toString() !==
-            Math.trunc(attachId).toString(),
+      const afterDeleteNote = workOrderAttachments.filter(
+        item =>
+          !(
+            item?.attachment_name?.toString() === normalizedId ||
+            item?.filename?.toString() === normalizedId
+          ),
       );
 
       const updatedNotes =
-        item?.attachment_list.filter(item =>
-          item?.attachment_id
-            ? Math.trunc(item?.attachment_id).toString() !==
-              Math.trunc(attachId).toString()
-            : Math.trunc(item?.id)?.toString() !==
-              Math.trunc(attachId).toString(),
+        item?.attachment_list.filter(
+          item =>
+            !(
+              item?.attachment_name?.toString() === normalizedId ||
+              item?.filename?.toString() === normalizedId
+            ),
         ) || [];
 
       item.attachment_list = [...updatedNotes];

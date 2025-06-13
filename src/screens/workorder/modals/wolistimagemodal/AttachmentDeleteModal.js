@@ -50,7 +50,7 @@ const AttachmentDeleteModal = ({
       let attachId = attachmentItem?.id
         ? attachmentItem?.id
         : attachmentItem?.attachment_id;
-      let attachName = attachmentItem?.attachment_name
+      const attachName = attachmentItem?.attachment_name
         ? attachmentItem?.attachment_name
         : attachmentItem?.filename;
       const response = await getAttachmentId(
@@ -81,16 +81,22 @@ const AttachmentDeleteModal = ({
               const updatedAttachmentList =
                 step.attachment_list?.filter(
                   item =>
-                    item?.attachment_name?.toString() !==
-                      specificName?.toString() &&
-                    item?.filename?.toString() !== specificName?.toString(),
+                    !(
+                      item?.attachment_name?.toString() === specificName ||
+                      item?.filename?.toString() === specificName
+                    ),
                 ) || [];
+              // if (step?.image_required && updatedAttachmentList.length === 0) {
+              //   await updateStepComplete(step?.workorder_step_id, true, '');
+              // }
 
               return {
                 ...step,
                 attachment_list: updatedAttachmentList,
                 step_complete:
-                  updatedAttachmentList.length === 0 ? 0 : step.step_complete,
+                  step?.image_required && updatedAttachmentList.length === 0
+                    ? 0
+                    : step.step_complete,
               };
             };
 
@@ -107,9 +113,11 @@ const AttachmentDeleteModal = ({
             };
           }),
         );
+      if (specificStepItem === null || specificStepItem === undefined) {
+        await deleteAttachment(attachName);
+      }
 
-      !specificStepItem && (await deleteAttachment(attachId));
-      TotalAttachmentsFilter(attachId);
+      TotalAttachmentsFilter(attachName);
       setAttachDeleteProgress(false);
     } catch (error) {
       console.log(error, 'asdkfjlskdjfksdjf');
