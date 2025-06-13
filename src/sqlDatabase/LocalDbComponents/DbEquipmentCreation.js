@@ -91,14 +91,15 @@ export const updateWorkFlowEquipment = async (
   }
 };
 
-export const getEquipmentById = async equipment_id => {
+export const getEquipmentById = async (equipment_id, isConnected) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM equipment WHERE equipment_id = ?',
-        [Math.trunc(equipment_id)],
+        [isConnected ? Math.trunc(equipment_id) : equipment_id],
         (_, results) => {
           if (results.rows.length > 0) {
+            console.log(results.rows.item(0), 'results.rows.item(0)???');
             resolve(results.rows.item(0)); // equipment exists
           } else {
             resolve(null); // not found
@@ -539,8 +540,11 @@ export const updateEquipmentAfterSyncEdit = async item => {
   }
 };
 
-
-export const updateWorkorderEquipmentOffline = async (dataObjArray, workorder, transID) => {
+export const updateWorkorderEquipmentOffline = async (
+  dataObjArray,
+  workorder,
+  transID,
+) => {
   const sponcer_id = await getUserFromStorageAsync(Strings.SPONSOR);
   const userId = await getUserFromStorageAsync(Strings.TECH_ID);
   try {
@@ -578,7 +582,7 @@ export const updateWorkorderEquipmentOffline = async (dataObjArray, workorder, t
             },
             (_tx, error) => {
               reject(error);
-            }
+            },
           );
         });
       });
@@ -590,4 +594,3 @@ export const updateWorkorderEquipmentOffline = async (dataObjArray, workorder, t
     throw error;
   }
 };
-

@@ -143,8 +143,11 @@ const EquipementUI = ({
   const [deleteModal, setDeleteModal] = React.useState(false);
   const [attachmentItem, setAttachmentItem] = React.useState({});
   const [openAboveMap, setOpenAboveMap] = useState(false);
-  const [dropdownZIndex, setDropdownZIndex] = useState(false)
-  const [heightHandlerValues, setHeightHandlerValues] = useState({})
+  const [dropdownZIndex, setDropdownZIndex] = useState(false);
+  const [heightHandlerValues, setHeightHandlerValues] = useState({
+    spaceAbove: 0,
+    spaceBelow: 0,
+  });
   const uuid = Uuid();
 
   const statusArray = [
@@ -305,7 +308,7 @@ const EquipementUI = ({
       // const screenHeight = Dimensions.get('window').height;
       const spaceBelow = DimensionsHeight - (y + height); // space below input
       const shouldOpenAbove = spaceBelow < 150; // threshold
-      
+
       setOpenAboveMap(prev => ({...prev, [label]: shouldOpenAbove}));
 
       // Now scroll to input
@@ -325,7 +328,7 @@ const EquipementUI = ({
       const spaceAbove = y;
       const spaceBelow = DimensionsHeight - (y + height); // space below input
       const shouldOpenAbove = spaceAbove > spaceBelow;
-      setHeightHandlerValues({spaceAbove,spaceBelow})
+      setHeightHandlerValues({spaceAbove, spaceBelow});
       setOpenAboveMap(prev => ({...prev, [label]: shouldOpenAbove}));
 
       // Now scroll to input
@@ -584,7 +587,13 @@ const EquipementUI = ({
 
   const renderItemFun = (item, index) => {
     return (
-      <View key={index} style={[Platform.OS === "ios" && {zIndex: item?.name === activeDropdownId ? 999 : 0}]}>
+      <View
+        key={index}
+        style={[
+          Platform.OS === 'ios' && {
+            zIndex: item?.name === activeDropdownId ? 999 : 0,
+          },
+        ]}>
         {item?.active && (
           <View style={styles.addItemViewStyle}>
             <View
@@ -639,7 +648,7 @@ const EquipementUI = ({
                     openAbove={openAboveMap[item?.name]}
                     heightHandlerValues={heightHandlerValues}
                     onDropDownActive={bool => {
-                      setDropdownZIndex(bool)
+                      setDropdownZIndex(bool);
                       handleBgColorForDropDown(bool);
                       handleAdditDropdownOpen(
                         bool,
@@ -1095,7 +1104,10 @@ const EquipementUI = ({
             </View>
           </TouchableOpacity>
           {InfoViewExpanded === true && (
-            <View style={[Platform.OS === "ios" && {zIndex: dropdownZIndex ? 0 : 999}]}>
+            <View
+              style={[
+                Platform.OS === 'ios' && {zIndex: dropdownZIndex ? 0 : 999},
+              ]}>
               {/* EQUIPMENT TYPE DROPDOWN */}
 
               <CustomSearchDropdown
@@ -1564,7 +1576,7 @@ const EquipementUI = ({
               </View>
             </View>
           </TouchableOpacity>
-          
+
           {/* Due to dropdown zIndex issue in ios, changed from the FlatList to regular map function*/}
           {/* {AddfieldsExpanded === true && (
             
@@ -1576,8 +1588,11 @@ const EquipementUI = ({
             keyboardShouldPersistTaps={'handled'}
             />
           )} */}
-          {AddfieldsExpanded === true && addtionalFields?.sort((a, b) => a.field_id - b.field_id).map((item, idx)=> renderItemFun(item, idx))}
-          
+          {AddfieldsExpanded === true &&
+            addtionalFields
+              ?.sort((a, b) => a.field_id - b.field_id)
+              .map((item, idx) => renderItemFun(item, idx))}
+
           <TouchableOpacity
             onPress={() => funExpand(LibraryCategories.GALLERY)}>
             <View style={styles.addViewStyle}>

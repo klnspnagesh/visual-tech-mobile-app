@@ -207,7 +207,10 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   const [activeDropdownId, setActiveDropdownId] = useState(null);
   const [openAboveMap, setOpenAboveMap] = useState(false);
   const [dropdownZIndex, setDropdownZIndex] = useState(false);
-  const [heightHandlerValues, setHeightHandlerValues] = useState({});
+  const [heightHandlerValues, setHeightHandlerValues] = useState({
+    spaceAbove: 0,
+    spaceBelow: 0,
+  });
   const dropdownRefs = {
     workOrderType: useRef(null),
     status: useRef(null),
@@ -2464,6 +2467,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                                   CreateWoUiStyles.custEquipNbrInput(
                                                     fontSize,
                                                   ),
+                                                  {paddingTop: 8},
                                                 ]}
                                                 placeholder={getPlaceholder(
                                                   item.control_type,

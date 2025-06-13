@@ -130,38 +130,43 @@ const CreateEquipment = ({route, navigation}) => {
   };
   const handleSaveFun = async () => {
     setSpinnerSave(true);
-    const user = await getUserFromStorageAsync(Strings.TECH_ID);
-    const {sono, work_order_workflow_id} = route?.params;
-    let inpObj = {...equipObj};
+    try {
+      const user = await getUserFromStorageAsync(Strings.TECH_ID);
+      const {sono, work_order_workflow_id} = route?.params;
+      let inpObj = {...equipObj};
 
-    inpObj = {
-      ...equipObj,
-      type: route?.params?.type,
-      uuid_id:
-        isConnected === false &&
-        clientID !== '' &&
-        clientID !== undefined &&
-        clientID !== null
-          ? clientID
-          : uuid,
-    };
-    if (
-      route?.params?.type !== 'Add' &&
-      (equipObj?.equipment_id === null || equipObj?.equipment_id === '')
-    ) {
-      return;
+      inpObj = {
+        ...equipObj,
+        type: route?.params?.type,
+        uuid_id:
+          isConnected === false &&
+          clientID !== '' &&
+          clientID !== undefined &&
+          clientID !== null
+            ? clientID
+            : uuid,
+      };
+      if (
+        route?.params?.type !== 'Add' &&
+        (equipObj?.equipment_id === null || equipObj?.equipment_id === '')
+      ) {
+        return;
+      }
+      await createEquipFun(
+        inpObj,
+        user,
+        sono,
+        Math.trunc(work_order_workflow_id),
+      );
+    } catch (err) {
+      console.log(err, 'ajfkjeuweuroiewur');
     }
-    await createEquipFun(
-      inpObj,
-      user,
-      sono,
-      Math.trunc(work_order_workflow_id),
-    );
   };
 
   const createEquipFun = React.useCallback(
     async (inpObj, user, sono, work_order_workflow_id) => {
       const isValidationPassed = validateNotNull(inpObj, equipRequiredFields);
+      console.log(isValidationPassed, 'isValidationPassed???');
       if (!isValidationPassed) {
         setSpinnerSave(false);
         return;
@@ -173,6 +178,7 @@ const CreateEquipment = ({route, navigation}) => {
         work_order_workflow_id,
         inpObj,
       );
+      console.log(resOfAddEquip, 'resOfAddEquip???');
       if (resOfAddEquip.success) {
         try {
           const item = resOfAddEquip?.data;
@@ -185,6 +191,7 @@ const CreateEquipment = ({route, navigation}) => {
             sono,
             internetConnection,
           );
+          console.log('createWorkflowEquipFun???');
           const EquipmentImage = await getUserFromStorageAsync(
             Strings.EQUIPMENTIMAGE,
           );

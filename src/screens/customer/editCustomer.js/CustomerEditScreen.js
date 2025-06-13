@@ -88,7 +88,10 @@ const CustomerEditScreen = ({route, navigation}) => {
   const DimensionsHeight = useWindowDimensions().height;
   const [openAboveMap, setOpenAboveMap] = useState(false);
   const [dropdownZIndex, setDropdownZIndex] = useState(false);
-  const [heightHandlerValues, setHeightHandlerValues] = useState({});
+  const [heightHandlerValues, setHeightHandlerValues] = useState({
+    spaceAbove: 0,
+    spaceBelow: 0,
+  });
   const scrollRef = useRef(null);
   const dropdownRefs = {
     additionalField: useRef(new Map()),

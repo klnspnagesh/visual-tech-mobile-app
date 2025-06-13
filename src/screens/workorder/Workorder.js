@@ -104,7 +104,7 @@ const Workorder = ({navigation, route}) => {
     ];
 
     const timestamp = parts.join('');
-    let combined = (id + timestamp).replace(/-/g, '');
+    let combined = (timestamp + id).replace(/-/g, '');
 
     // Ensure exactly 32 characters
     if (combined.length > 32) {
@@ -140,11 +140,11 @@ const Workorder = ({navigation, route}) => {
           // 'SELECT * FROM work_order_workflow',
           // 'SELECT * FROM work_order_workflow_step WHERE work_order_workflow_id = ?',
           // 'SELECT * FROM work_order_workflow_step WHERE work_order_workflow_step_id = ?',
-          'SELECT * FROM work_order_workflow_step',
+          // 'SELECT * FROM work_order_workflow_step',
           // 'SELECT * FROM workflow_step',
           // 'SELECT * FROM note',
           // 'SELECT * FROM tag',
-          // 'SELECT * FROM equipment',
+          'SELECT * FROM equipment',
           // 'SELECT * FROM recent_view',
           // 'SELECT * FROM attachment',
           // 'SELECT * FROM assignment',
@@ -153,6 +153,7 @@ const Workorder = ({navigation, route}) => {
           [],
           (_, {rows}) => {
             const data = rows.raw();
+            console.log(data, 'ajdfhsdjkf???');
             resolve(data);
           },
           (_, error) => {
