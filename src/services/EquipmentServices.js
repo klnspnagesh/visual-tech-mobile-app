@@ -46,12 +46,14 @@ export const addEquipmentFun = async (
   inpObj,
 ) => {
   try {
-    await addTransactionInUUID(
+  
+    const isConnected = await NetInfo.fetch().then(state => state.isConnected);
+    let res = {};
+
+      await addTransactionInUUID(
       inpObj,
       isConnected ? inpObj?.uuid_id : inpObj?.equipment_id,
     );
-    const isConnected = await NetInfo.fetch().then(state => state.isConnected);
-    let res = {};
 
     const token = await getUserFromStorageAsync(TOKEN);
     let onlineInpObj = {...inpObj};
