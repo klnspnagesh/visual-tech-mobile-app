@@ -131,7 +131,7 @@ const CreateEquipment = ({route, navigation}) => {
     const user = await getUserFromStorageAsync(Strings.TECH_ID);
     const {sono, work_order_workflow_id} = route?.params;
     let inpObj = {...equipObj};
-
+console.log(inpObj,'inpObj')
     inpObj = {
       ...equipObj,
       type: route?.params?.type,
@@ -222,7 +222,7 @@ const CreateEquipment = ({route, navigation}) => {
           };
           await PostAttachMediaAsync(EqImageInpObj);
         }
-
+console.log(item,'utdhfvshvvs')
         navigation.navigate(Strings.TOP_EQUIP_TABS_NAVIGATION, {
           screen: Strings.EQUIPMENT_INFO,
           params: {

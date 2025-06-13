@@ -10,6 +10,7 @@ import {
 import EquipmentInfoStyles from './EquipmentInfoStyles';
 import {Image} from 'react-native';
 import {
+  PREFERENCES,
   Varaitions,
   WINDOWHEIGHT,
   WINDOWWIDTH,
@@ -48,6 +49,7 @@ import db from '../../../sqlDatabase/SqliteMainDb';
 import {useIsFocused} from '@react-navigation/native';
 import {Uuid} from '../../../services/Uuid';
 import moment from 'moment';
+import { getDynamicPreferences } from '../../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 
 const EquipmentInfo = ({route, navigation}) => {
   let orientation = HandleModeChange();
@@ -124,25 +126,37 @@ const EquipmentInfo = ({route, navigation}) => {
   };
 
   const getAdditionalFieldsFun = React.useCallback(async () => {
-    const res = await equipAdditionalFieldFun();
+    console.log('hiiiiiiiii')
+    const res = await getDynamicPreferences(PREFERENCES.Equipment);
+    const parsed = JSON.parse(res[0].equipment_preferences);
+    const additional_fields = parsed?.filter((item)=>item?.additional);
+console.log(additional_fields,data,route,'additional_fields')
+    const filteredAndUpdatedFields = additional_fields
+      ?.filter(item => (Object.keys(data).includes(item.master_field)) &&
+        data[item.master_field]?.toString().trim() !== '')
+      .map(item => ({
+        ...item,
+        value: data[item.master_field] ?? ''
+      }));
+    console.log(filteredAndUpdatedFields, 'filteredAndUpdatedFields')
+    setAdditionalFields(filteredAndUpdatedFields);
+    // if (Object.keys(data).length > 0) {
+    //   res.forEach(field => {
+    //     const fieldNumber = field.field_id;
+    //     const key = `extra_field_${fieldNumber}`;
+    //     if (key in data) {
+    //       field.value = data[key];
+    //     }
+    //   });
 
-    if (Object.keys(data).length > 0) {
-      res.forEach(field => {
-        const fieldNumber = field.field_id;
-        const key = `extra_field_${fieldNumber}`;
-        if (key in data) {
-          field.value = data[key];
-        }
-      });
-
-      const filteredRes = res.filter(item => item.name.length > 0);
-      setAdditionalFields(filteredRes);
-    } else {
-      try {
-        const filteredRes = res.filter(item => item.name.length > 0);
-        setAdditionalFields(filteredRes);
-      } catch (error) {}
-    }
+    //   const filteredRes = res.filter(item => item.name.length > 0);
+    //   setAdditionalFields(filteredRes);
+    // } else {
+    //   try {
+    //     const filteredRes = res.filter(item => item.name.length > 0);
+    //     setAdditionalFields(filteredRes);
+    //   } catch (error) {}
+    // }
   }, [data]);
 
   const getMemoryInfo = React.useCallback(async () => {
@@ -224,7 +238,7 @@ const EquipmentInfo = ({route, navigation}) => {
       <View style={styles.EquipView}>
         <View>
           {eqptAdditionalFields === true &&
-            item?.active === true &&
+            item?.additional === true &&
             item?.value?.trim() !== '' && (
               <View style={{flexDirection: 'row'}}>
                 <View style={{flexDirection: 'row'}}>
@@ -510,7 +524,7 @@ const EquipmentInfo = ({route, navigation}) => {
                 </Text>
               </View>
             </TouchableOpacity>
-
+{console.log(data,'additionalFields')}
             <FlatList
               data={additionalFields?.sort((a, b) => a.field_id - b.field_id)}
               initialNumToRender={additionalFields.length}

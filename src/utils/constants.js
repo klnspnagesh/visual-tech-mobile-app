@@ -883,3 +883,96 @@ export const PREFERENCES = {
   Customer : 'customer_preferences',
   Contact : 'contact_preferences',
 }
+
+export const equipmentPreferencesDummy = [
+  {
+    name: "Type",
+    view: false,
+    create: false,
+    edit: false,
+    default_value: "eq1",
+    required: false,
+    master_field: "equipment_type",
+    front_end_name: 'equipType'
+  },
+  {
+    name: "Location",
+    view: false,
+    create: false,
+    edit: false,
+    default_value: "",
+    required: false,
+    master_field: "location",
+    front_end_name: 'equipLoc'
+  },
+  {
+    name: "Manufacturer",
+    view: false,
+    create: false,
+    edit: false,
+    default_value: "extra_field_2",
+    required: false,
+    master_field: "manufacturer_code",
+    front_end_name: 'manufactureID'
+  },
+  {
+    name: "Model_Number",
+    view: false,
+    create: false,
+    edit: false,
+    default_value: "",
+    required: false,
+    master_field: "model_number",
+    front_end_name: 'equipModel'
+  },
+  {
+    name: "Serial_Number",
+    view: false,
+    create: false,
+    edit: false,
+    default_value: "",
+    required: false,
+    master_field: "serial_number",
+    front_end_name: 'equipSeqNo'
+  },
+  {
+    name: "Note",
+    view: false,
+    create: false,
+    edit: false,
+    default_value: "",
+    required: false,
+    master_field: "note",
+    front_end_name: 'equipNote'
+  },
+  {
+    name: "Install_Date",
+    view: false,
+    create: false,
+    edit: false,
+    default_value: "",
+    required: false,
+    master_field: "install_date",
+    front_end_name: 'installDate'
+  },
+  {
+    name: "Warranty_Date",
+    view: false,
+    create: false,
+    edit: false,
+    default_value: "",
+    required: false,
+    master_field: "warranty_date",
+    front_end_name: 'warrantyDate'
+  },
+  {
+    name: "Status",
+    view: false,
+    create: false,
+    edit: false,
+    default_value: "",
+    required: false,
+    master_field: "status",
+    front_end_name: 'selectedStatus'
+  }
+];
