@@ -1491,6 +1491,7 @@ const UpdateWorkFlowStepsAfterServerDataSync = async workflowData => {
       item.modified_by = workflow?.modified_by;
       item.modified_date = workflow?.modified_date;
       // item.step_complete = workflow?.step_complete;
+      // item.step_complete = workflow?.step_complete;
       item.step_icon_id = workflow?.step_icon_id;
       item.choice_result = workflow?.choice_result;
       item.attachment_id_list = workflow?.attachment_id_list;

@@ -3,22 +3,26 @@ import {StyleSheet, View} from 'react-native';
 import Pdf from 'react-native-pdf';
 
 const MyPDFViewer = ({navigation, route}) => {
+  const base64Data = route?.params?.base64Data;
+
+  const source = {
+    uri: `data:application/pdf;base64,${base64Data}`,
+  };
+
   return (
     <View style={styles.container}>
       <Pdf
+        source={source}
         trustAllCerts={false}
-        source={{
-          uri: route?.params?.uri.includes('base64')
-            ? route?.params?.uri
-            : `data:${
-                route?.params?.file_type
-                  ? route?.params?.file_type
-                  : route?.params?.file_path
-              };base64,${route?.params?.uri}`,
+        onLoadComplete={(numberOfPages, filePath) => {
+          console.log(`Number of pages: ${numberOfPages}`);
         }}
-        onLoadComplete={(numberOfPages, filePath) => {}}
-        onPageChanged={(page, numberOfPages) => {}}
-        onError={error => {}}
+        onPageChanged={(page, numberOfPages) => {
+          console.log(`Current page: ${page}`);
+        }}
+        onError={error => {
+          console.error(error);
+        }}
         style={styles.pdfView}
       />
     </View>

@@ -33,10 +33,7 @@ const insertOrReplaceBulkObjects = async tableData => {
             }
           }
         });
-      } catch (error) {
-      } finally {
-        EventRegister.emit('LASTWORKORDER', false);
-      }
+      } catch (error) {}
     });
 
     return true; // Immediately return to unblock UI
@@ -66,17 +63,14 @@ const executeTransaction = callback => {
 
 // Execute multiple queries in batch
 const executeBatch = (tx, queries) => {
-
   return new Promise((resolve, reject) => {
     try {
       queries.forEach(({sql, args}) => {
         tx.executeSql(
           sql,
           args,
-          (tx, results) => {
-          },
-          (tx, error) => {
-          }
+          (tx, results) => {},
+          (tx, error) => {},
         );
       });
       resolve();

@@ -310,7 +310,6 @@ export const equipmentDelete = async (eqid, woid) => {
 };
 
 export const updateWoWfEquipment = async request_body => {
-  console.log(request_body, 'teasdas>>>>>>>');
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const res = await RNFetchBlob.config({
@@ -332,7 +331,6 @@ export const updateWoWfEquipment = async request_body => {
         return resJson;
       })
       .catch(_err => {});
-    console.log(res, 'reasdadasd>>>>>>>>>>>');
     return res;
   } catch (error) {}
 };
@@ -506,4 +504,60 @@ export const handleBulkEquipmentSaveDeleteOfline = async (
       }),
     );
   } catch (error) {}
+};
+
+export const getEqptManualsAsync = async (manufacturecode, modalnumber) => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const response = await fetch(
+      Environment.middleWareUrl +
+        `/Manuals/Download/Manuals?modelCode=${modalnumber}&manufacturerCode=${manufacturecode}`,
+      {
+        method: APIMETHODS.GET,
+        headers: {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `${BEARER_VALUE} ${token}`,
+        },
+      },
+    );
+    if (!response.ok) {
+      throw new Error('Failed to fetch contacts');
+    }
+
+    const resJson = await response.json();
+    return resJson;
+  } catch (error) {
+    throw error;
+  }
+};
+
+export const getViewEqptManualsAsync = async (
+  manualCode,
+  manualName,
+  manufCode,
+) => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const response = await fetch(
+      Environment.middleWareUrl +
+        `/Manuals/ManualsDocument?manualCode=${manualCode}&manualName=${manualName}&manufacturerCode=${manufCode}`,
+      {
+        method: APIMETHODS.GET,
+        headers: {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `${BEARER_VALUE} ${token}`,
+        },
+      },
+    );
+    if (!response.ok) {
+      throw new Error('Failed to fetch contacts');
+    }
+
+    const resJson = await response.json();
+    return resJson;
+  } catch (error) {
+    throw error;
+  }
 };

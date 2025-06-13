@@ -504,6 +504,7 @@ export default {
   MEDIA_EMAIL: 'Please enter email',
   MEDIA_DESCRIPTION: 'Please enter description',
   SPONSOR: 'Sponsor',
+  MANUALS: 'Manuals',
 
   //Validation Messages
   USERNAME_REQUIRED: 'Username field is required.',

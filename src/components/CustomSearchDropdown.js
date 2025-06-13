@@ -9,6 +9,7 @@ import {
   TouchableOpacity,
   Pressable,
   useWindowDimensions,
+  Platform,
 } from 'react-native';
 import Colors from '../utils/Colors';
 import {
@@ -27,7 +28,7 @@ const EmptyListComponent = (filteredData, textInput) => {
   }
 };
 
-const CustomSearchDropdown = forwardRef(({ data, dropDownLabel, isRequired, placeholder, dropdownNameLabel, dropdownIdLabel, isHighlight, onItemSelect, onDropDownActive, value, activeDropdownId, setActiveDropdownId, isLabelRequired, pointerEvents, dropdownMargin, openAbove  }, ref) => {
+const CustomSearchDropdown = forwardRef(({ data, dropDownLabel, isRequired, placeholder, dropdownNameLabel, dropdownIdLabel, isHighlight, onItemSelect, onDropDownActive, value, activeDropdownId, setActiveDropdownId, isLabelRequired, pointerEvents, dropdownMargin, openAbove, heightHandlerValues  }, ref) => {
 
   const { fontSize, iconSize } = useFontSize();
   const textInputRef = useRef(null);
@@ -41,7 +42,7 @@ const CustomSearchDropdown = forwardRef(({ data, dropDownLabel, isRequired, plac
     useEffect(() => {
       setTextInput(value);
       setFilteredData(data);
-    }, [value]);
+    }, [value, data]);
 
     const onLayout = event => {
       const {height} = event.nativeEvent.layout;
@@ -93,7 +94,7 @@ const CustomSearchDropdown = forwardRef(({ data, dropDownLabel, isRequired, plac
 
   return (
 
-    <View style={[styles.container(dropdownMargin), !isLabelRequired && { width: "100%", alignSelf: "center" }]} ref={ref}>
+    <View style={[styles.container(dropdownMargin), !isLabelRequired && { width: "100%", alignSelf: "center" }, handleDropdown && Platform.OS === "ios" &&{zIndex:999}]} ref={ref}>
       {isLabelRequired && <Text style={styles.dropdownLabelStyle(fontSize)}>{dropDownLabel}:{isRequired && <Text style={{ color: Colors.red }}>{" *"}</Text>}</Text>}
       <Pressable style={styles.textInputContainer(isHighlight, handleDropdown)} onPress={dropDownHandler} disabled={pointerEvents}>
 
@@ -146,7 +147,7 @@ const CustomSearchDropdown = forwardRef(({ data, dropDownLabel, isRequired, plac
             keyExtractor={item => item[dropdownIdLabel].toString()}
             contentContainerStyle={{flexGrow: 1, paddingBottom: 8}}
             nestedScrollEnabled
-            style={styles.dropdownContainer(remainingHeight, openAbove)}
+            style={styles.dropdownContainer(remainingHeight, openAbove, heightHandlerValues, isLabelRequired)}
             maxToRenderPerBatch={20}
             keyboardShouldPersistTaps={'handled'}
             ListEmptyComponent={() =>
@@ -192,10 +193,13 @@ const styles = StyleSheet.create({
     color: Colors.black,
     backgroundColor: handleDropdown ? '#fff' : undefined,
   }),
-  dropdownContainer: (screenHeight, openAbove) => {
-    
+  dropdownContainer: (screenHeight, openAbove, heightHandlerValues, isLabelRequired) => {
+
+    const calulatedHeight =  openAbove ? 
+    isLabelRequired ? screenHeight-200 : heightHandlerValues?.spaceAbove -80 ?? screenHeight-200 : 
+    isLabelRequired ? screenHeight-120 : heightHandlerValues?.spaceBelow -80 ?? screenHeight-120
     return {
-      maxHeight:  openAbove ? screenHeight - 200 : screenHeight - 120,
+      maxHeight: calulatedHeight,
       position: 'absolute',
       top: openAbove ? 'auto' : '100%',
       bottom: openAbove ? '100%' : 'auto',

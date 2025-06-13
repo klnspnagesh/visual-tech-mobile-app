@@ -9,7 +9,8 @@ const BrowseDropdown = forwardRef(({
   activeDropdownId,
   setActiveDropdownId,
   onDropDownActive,
-  openAbove
+  openAbove,
+  heightHandlerValues
 }, ref) => {
 
   const [dropdownData, setDropdownData] = useState([]);
@@ -49,6 +50,7 @@ const BrowseDropdown = forwardRef(({
 
     <CustomSearchDropdown
       ref={ref}
+      heightHandlerValues={heightHandlerValues}
       isLabelRequired={false}
       data={dropdownData}
       dropDownLabel={browseData?.name}

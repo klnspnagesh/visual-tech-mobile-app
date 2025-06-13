@@ -1422,7 +1422,7 @@ const ChildrenSerisSteps = ({
     [],
   );
 
-  const onFormSubmit = (
+  const onFormSubmit = async(
     stepId,
     woworkflowId,
     workFlowId,
@@ -1430,7 +1430,18 @@ const ChildrenSerisSteps = ({
     selectedstep,
   ) => {
     setLoading(true);
-
+    let woItem = item;
+    const dataFlag = checkStepRules({
+      item: woItem,
+      flag: true,
+      replaceWorkflowStep: replaceWorkflowStep,
+      it: it,
+      autoCheck: woItem?.type === ContentTypes.CHECKBOX ? false : true,
+    });
+    if (dataFlag && woItem.step_complete === 0) {
+      await updateStepComplete(woItem?.workorder_step_id, false);
+      await backwardworkflowfun({ ...woItem, step_complete: 1 }, true);
+    }
     setTimeout(async () => {
       try {
         const response = await getPdfmapping_fields(
