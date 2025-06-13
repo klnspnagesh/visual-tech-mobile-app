@@ -182,11 +182,15 @@ const EquipmentCard = ({
   }, []);
 
   const manualsCount = async () => {
-    const EqptManualCount = await getManualCountAsync(
-      item?.manufacturer_code,
-      item?.model_number,
-    );
-    seteqptmanualCount(EqptManualCount?.count);
+    if (isConnected) {
+      const EqptManualCount = await getManualCountAsync(
+        item?.manufacturer_code,
+        item?.model_number,
+      );
+      seteqptmanualCount(EqptManualCount?.count);
+    } else {
+      seteqptmanualCount(0);
+    }
   };
 
   React.useEffect(() => {
