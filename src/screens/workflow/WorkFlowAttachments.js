@@ -131,12 +131,17 @@ const WorkFlowAttachments = ({
     setDeleteModal(false);
   };
 
-  const TotalAttachmentsFilter = attachId => {
+  const TotalAttachmentsFilter = attachName => {
+    if (!attachName) return;
+
+    const normalizedId = attachName?.toString();
     try {
-      let attachments = media?.filter(item =>
-        item?.attachment_id
-          ? item?.attachment_id.toString() !== attachId.toString()
-          : item?.id?.toString() !== attachId.toString(),
+      const attachments = media?.filter(
+        item =>
+          !(
+            item?.attachment_name?.toString() === normalizedId ||
+            item?.filename?.toString() === normalizedId
+          ),
       );
       // Update your media here if needed
     } catch (error) {}
