@@ -248,13 +248,12 @@ export const UpdateWorkorderstep = async inpObj => {
       Environment.ninePackUrl + '/workorder_workflow/workorder_step/update';
 
     const UpdatedObject = {
-      workorder_step_id: inpObj.workorder_step_id,
+      workorder_step_id: Math.trunc(inpObj.workorder_step_id),
       workorder_id: inpObj?.workorder_id,
-      workorder_workflow_id: inpObj?.workorder_workflow_id,
+      workorder_workflow_id: Math.trunc(inpObj?.workorder_workflow_id),
       content_note: inpObj?.content_note,
       choice_result: inpObj?.choice_result,
     };
-
     await insertTransactionFun(
       'step complete',
       'Add',
@@ -434,14 +433,14 @@ export const DeleteOfflineCreatedWorkflow = async (
         async (_, {rows}) => {
           const data = rows.raw();
           let isDeleted = false; // Flag to track if a workflow has been deleted
- 
+
           for (let transData of data) {
             if (isDeleted) break; // Stop processing further if a deletion already occurred
- 
+
             let requestUrl = transData?.request_uri;
             let clientId = transData?.client_id;
             let transaction_data;
- 
+
             if (transData?.transaction_data) {
               let json;
               try {
@@ -449,9 +448,9 @@ export const DeleteOfflineCreatedWorkflow = async (
               } catch (error) {
                 continue; // Skip this iteration
               }
- 
+
               let workflows = json?.data?.workflows || [];
- 
+
               for (let i = 0; i < workflows.length; i++) {
                 if (
                   // json?.data?.workorder_id === sono &&
@@ -467,25 +466,25 @@ export const DeleteOfflineCreatedWorkflow = async (
                     //   workflows: workflows,
                     // },
                   };
- 
+
                   transaction_data = JSON.stringify(UpdatedData);
- 
+
                   // Perform the update
                   // await updatedTransactionListForDependentEndPoint(
                   //   requestUrl,
                   //   clientId,
                   //   transaction_data,
                   // );
- 
+
                   await UpdateTransactionTransactionUploader(clientId);
- 
+
                   isDeleted = true; // Set flag to stop further deletions
                   break; // Break inner loop
                 }
               }
             }
           }
- 
+
           resolve(data); // Resolve the Promise with the data if needed
         },
         (_, error) => {
@@ -902,7 +901,6 @@ export const insertWorkflowData = (dataArray, steps) => {
               });
             })
             .catch(err => {
-              console.log('addedWorkflow9', err);
               reject(err);
             });
         } catch (txErr) {

@@ -98,7 +98,6 @@ const WoListAttachments = ({data, attachmentList, HandleAttachCount}) => {
           (_, results) => {
             const attachments = [];
             for (let i = 0; i < results.rows.length; i++) {
-              console.log(results.rows.item(i), 'sadlkfjwoit');
               attachments.push({
                 attachment_name: results.rows.item(i).file_name,
                 attachment_type: results.rows.item(i).file_type,

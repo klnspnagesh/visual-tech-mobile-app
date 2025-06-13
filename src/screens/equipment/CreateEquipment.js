@@ -166,7 +166,6 @@ const CreateEquipment = ({route, navigation}) => {
   const createEquipFun = React.useCallback(
     async (inpObj, user, sono, work_order_workflow_id) => {
       const isValidationPassed = validateNotNull(inpObj, equipRequiredFields);
-      console.log(isValidationPassed, 'isValidationPassed???');
       if (!isValidationPassed) {
         setSpinnerSave(false);
         return;
@@ -178,7 +177,6 @@ const CreateEquipment = ({route, navigation}) => {
         work_order_workflow_id,
         inpObj,
       );
-      console.log(resOfAddEquip, 'resOfAddEquip???');
       if (resOfAddEquip.success) {
         try {
           const item = resOfAddEquip?.data;
@@ -191,7 +189,6 @@ const CreateEquipment = ({route, navigation}) => {
             sono,
             internetConnection,
           );
-          console.log('createWorkflowEquipFun???');
           const EquipmentImage = await getUserFromStorageAsync(
             Strings.EQUIPMENTIMAGE,
           );

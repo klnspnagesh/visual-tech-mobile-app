@@ -105,7 +105,7 @@ const EquipementUI = ({
     status: useRef(null),
     additionalField: useRef(new Map()),
   };
-
+  const hasShownAlertRef = useRef(false);
   const paramsObj = params;
   const [equipID, setEquipID] = useState(0);
   const [equipLoc, setEquipLoc] = useState('');
@@ -148,6 +148,7 @@ const EquipementUI = ({
     spaceAbove: 0,
     spaceBelow: 0,
   });
+  const [modelAlertShown, setModelAlertShown] = useState(false);
   const uuid = Uuid();
 
   const statusArray = [
@@ -220,6 +221,35 @@ const EquipementUI = ({
       setGalleryAttachments([]);
     }
   }, []);
+
+  const handleModelNumberChange = text => {
+    if (text.length >= 50) {
+      if (!hasShownAlertRef.current) {
+        hasShownAlertRef.current = true;
+        Alert.alert(
+          'Maximum Length Exceeded',
+          'Model Number cannot be longer than 50 characters.',
+          [
+            {
+              text: 'OK',
+              onPress: () => {
+                hasShownAlertRef.current = false; // Reset when user dismisses alert
+              },
+            },
+          ],
+        );
+      }
+      return;
+    }
+
+    hasShownAlertRef.current = false; // Reset if text is within limit
+    const higlitField = highlightedFields.filter(
+      it => it !== equipementUI_keys.Model_Number,
+    );
+    setHighlightedFields(higlitField);
+    setEquipModel(text);
+    setModel(text);
+  };
 
   const handleDateConfirm = dateVal => {
     const date = new Date(dateVal);
@@ -1000,7 +1030,6 @@ const EquipementUI = ({
       setGalleryAttachments(prevAttachs => {
         if (tempScanAttachments.length > 0) {
           return prevAttachs.map(att => {
-            console.log(prevAttachs, 'aksjfksdjfkldsj', tempScanAttachments);
             if (
               att.reference_type === notesTagsTypes.equipment &&
               tempScanAttachments.some(tmp => tmp.id === att.id)
@@ -1273,22 +1302,7 @@ const EquipementUI = ({
                         placeholder={equipementUI_keys.ModelNumber_Placeholder}
                         placeholderTextColor={Colors.black}
                         value={model || String(equipModel)}
-                        onChangeText={text => {
-                          if (text?.length >= 50) {
-                            Alert.alert(
-                              'Maximum Length Exceeded',
-                              'Model Number cannot be longer than 50 characters.',
-                            );
-                            return;
-                          }
-
-                          const higlitField = highlightedFields.filter(
-                            it => it !== equipementUI_keys.Model_Number,
-                          );
-                          setHighlightedFields(higlitField);
-                          setEquipModel(text);
-                          setModel(text);
-                        }}
+                        onChangeText={handleModelNumberChange}
                         onContentSizeChange={e => {
                           if (equipModel?.length > 50) {
                             setEquipmentModelHeights(

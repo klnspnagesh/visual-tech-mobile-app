@@ -548,7 +548,8 @@ export const WoListImageModal = ({
                             }}>
                             <ReactNativeZoomableView
                               key={
-                                activeObject?.id || activeObject?.attachment_id
+                                Math.trunc(activeObject?.id) ||
+                                Math.trunc(activeObject?.attachment_id)
                               }
                               maxZoom={3 * zoomFactor} // Adjust based on device width
                               contentWidth={contentWidth}

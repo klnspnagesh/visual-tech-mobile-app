@@ -1167,7 +1167,6 @@ const WorkFlowSteps = ({
   const NavigateToImage = it => {
     setOriginalAndCompressedModalVisible(true);
     SetWoImage(it);
-    setWorkOrderAttachments(item.attachment_list);
   };
 
   const handlenoteImageFun = async (
@@ -1576,6 +1575,7 @@ const WorkFlowSteps = ({
         await updateStepComplete(item?.workorder_step_id, true);
         item.step_complete = 0;
       }
+
       if (item?.attachment_list?.length === 0) {
         setShowWoListModal(false);
         setActiveAttachment(null);
@@ -1584,7 +1584,7 @@ const WorkFlowSteps = ({
           currentIndex >= afterDeleteNote.length
             ? currentIndex - 1
             : currentIndex;
-
+        // setShowWoListModal(true);
         setActiveAttachment(nextIndex);
       }
       const result = completeStepLevel(it);
@@ -1603,7 +1603,10 @@ const WorkFlowSteps = ({
       <View style={WorkFlowStyles.attachmentView}>
         <View key={workOrderAttachments}>
           <WorkFlowAttachments
-            showwoListModal={showwoListModal}
+            showwoListModal={
+              item.attachment_list?.length !== 0 && showwoListModal
+            }
+            setShowWoListModal={setShowWoListModal}
             key={workOrderAttachments}
             media={workOrderAttachments}
             route={route}

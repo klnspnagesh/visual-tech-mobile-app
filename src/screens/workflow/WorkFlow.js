@@ -9,6 +9,7 @@ import {
   StyleSheet,
   RefreshControl,
   Animated,
+  Platform,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {WorkFlowStyles} from './WorkFlowStyles';
@@ -290,7 +291,13 @@ const WorkFlow = ({
 
   useEffect(() => {
     if (isLayoutReady && scrollViewRef?.current && scrollVertical > 0) {
-      scrollViewRef?.current?.scrollTo({y: scrollVertical, animated: false});
+      if (Platform.OS === 'ios') {
+        setTimeout(() => {
+          scrollViewRef?.current?.scrollTo({y: scrollVertical, animated: true});
+        }, 1);
+      } else {
+        scrollViewRef?.current?.scrollTo({y: scrollVertical, animated: true});
+      }
     }
   }, [scrollVertical > 0]);
 
@@ -2156,10 +2163,20 @@ const WorkFlow = ({
       <ScrollView
         ref={scrollViewRef}
         showsVerticalScrollIndicator={false}
+        {...Platform.select({
+          ios: {
+            onScrollEndDrag: event =>
+              handleScrollVerticalPostion(event.nativeEvent.contentOffset.y),
+          },
+          android: {
+            onMomentumScrollEnd: event =>
+              handleScrollVerticalPostion(event.nativeEvent.contentOffset.y),
+          },
+        })}
         // onScroll={handleScroll}
-        onMomentumScrollEnd={event =>
-          handleScrollVerticalPostion(event.nativeEvent.contentOffset.y)
-        }
+        // onMomentumScrollEnd={event =>
+        //   handleScrollVerticalPostion(event.nativeEvent.contentOffset.y)
+        // }
         onLayout={() => setIsLayoutReady(true)}
         onContentSizeChange={handleContentSizeChange}
         scrollEventThrottle={16}

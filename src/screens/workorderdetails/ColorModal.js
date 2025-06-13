@@ -55,7 +55,7 @@ const ColorModal = ({
   pageName,
 }) => {
   const {fontSize} = useFontSize();
-  const [oldColor, setOldColor] = React.useState(Colors.gray_7);
+  const [oldColor, setOldColor] = React.useState(Colors.TXTINPT);
   const [title, setTitle] = React.useState('');
   const [isValid, setIsValid] = React.useState(false);
   const [isTagSaving, setIsTagSaving] = React.useState(false);

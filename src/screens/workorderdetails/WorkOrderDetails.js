@@ -118,6 +118,7 @@ import addround from '../../assets/Images/addround.png';
 import customerImg from '../../assets/Images/customerImg.png';
 import inkedEqpt from '../../assets/Images/inkedEqpt.png';
 import EditIcon from '../../assets/Images/EditIcon.png';
+import useIsConnected from '../../components/atoms/useIsConnected';
 
 const WorkOrderDetails = ({route, navigation}) => {
   const {
@@ -133,7 +134,7 @@ const WorkOrderDetails = ({route, navigation}) => {
   const orientation = HandleModeChange();
 
   const uuid = useUuid();
-
+  const isConnected = useIsConnected();
   const {fontSize, iconSize} = useFontSize();
   const [refreshing, setRefreshing] = useState(false);
   const [selectedNoteId2, setSelectedNoteId2] = useState(null);
@@ -609,7 +610,7 @@ const WorkOrderDetails = ({route, navigation}) => {
 
   React.useEffect(() => {
     const {fetchFlag, workOrderData} = getFlagForSocketRender();
-    if (fetchFlag) {
+    if (fetchFlag && isConnected) {
       setSocketUpdate(fetchFlag, workOrderData);
     }
   }, [getFlagForSocketRender]);
@@ -1094,12 +1095,12 @@ const WorkOrderDetails = ({route, navigation}) => {
                       style={{
                         width:
                           tagsStartY <= rightEndY - 1
-                          ? orientation !== Varaitions.LANDSCAPE
-                            ? WINDOWWIDTH - (32 / 100) * WINDOWWIDTH
-                            : WINDOWWIDTH * 1.6
-                          : orientation !== Varaitions.LANDSCAPE
+                            ? orientation !== Varaitions.LANDSCAPE
+                              ? WINDOWWIDTH - (32 / 100) * WINDOWWIDTH
+                              : WINDOWWIDTH * 1.6
+                            : orientation !== Varaitions.LANDSCAPE
                             ? WINDOWWIDTH
-                            : WINDOWWIDTH * 1.9
+                            : WINDOWWIDTH * 1.9,
                       }}>
                       <ScrollView
                         horizontal={false}
@@ -1135,12 +1136,12 @@ const WorkOrderDetails = ({route, navigation}) => {
                         {
                           width:
                             reasonStartY <= rightEndY - 1
-                            ? orientation !== Varaitions.LANDSCAPE
-                              ? WINDOWWIDTH - (33 / 100) * WINDOWWIDTH
-                              : WINDOWWIDTH * 1.5
-                            : orientation !== Varaitions.LANDSCAPE
-                            ? WINDOWWIDTH - 2
-                            : WINDOWWIDTH * 1.9  
+                              ? orientation !== Varaitions.LANDSCAPE
+                                ? WINDOWWIDTH - (33 / 100) * WINDOWWIDTH
+                                : WINDOWWIDTH * 1.5
+                              : orientation !== Varaitions.LANDSCAPE
+                              ? WINDOWWIDTH - 2
+                              : WINDOWWIDTH * 1.9,
                         },
                       ]}>
                       <Text style={WoDetailsStyles.descView(fontSize)}>
@@ -1161,12 +1162,12 @@ const WorkOrderDetails = ({route, navigation}) => {
                         {
                           width:
                             descStartY <= rightEndY - 1
-                            ? orientation !== Varaitions.LANDSCAPE
-                              ? WINDOWWIDTH - (33 / 100) * WINDOWWIDTH
-                              : WINDOWWIDTH * 1.5
-                            : orientation !== Varaitions.LANDSCAPE
+                              ? orientation !== Varaitions.LANDSCAPE
+                                ? WINDOWWIDTH - (33 / 100) * WINDOWWIDTH
+                                : WINDOWWIDTH * 1.5
+                              : orientation !== Varaitions.LANDSCAPE
                               ? WINDOWWIDTH - 2
-                              : WINDOWWIDTH * 1.9
+                              : WINDOWWIDTH * 1.9,
                         },
                       ]}>
                       <Text style={WoDetailsStyles.descView(fontSize)}>
