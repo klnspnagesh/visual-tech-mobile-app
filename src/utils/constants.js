@@ -876,3 +876,10 @@ export const daysOfMonth = [
   '30',
   '31',
 ];
+
+export const PREFERENCES = {
+  Equipment : 'equipment_preferences',
+  WorkOrder : 'work_order_preferences',
+  Customer : 'customer_preferences',
+  Contact : 'contact_preferences',
+}

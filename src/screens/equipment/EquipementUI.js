@@ -21,6 +21,7 @@ import moment from 'moment';
 import {
   GEMINI_VERSION,
   GoogleGenerativeAI_KEY,
+  PREFERENCES,
   Varaitions,
   WINDOWHEIGHT,
   WINDOWWIDTH,
@@ -79,6 +80,8 @@ import db from '../../sqlDatabase/SqliteMainDb';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
 import AttachmentDeleteModal from '../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
+import { fieldsShowHidePreference, getDynamicPreferences } from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
+import { checkWorkFlowDb } from '../../services/DbInteractor';
 
 // let previousDate = new Date();
 // let previousWarrentyDate = new Date();
@@ -163,6 +166,160 @@ const EquipementUI = ({
   );
   const [equipmentSerialHeights, setEquipmentSerialHeights] = React.useState(
     equipSeqNo?.length ?? 36,
+  );
+  const [preferenceData, setPreferenceData] = React.useState([]);
+
+//   const preference_data = [
+//   {
+//     name: "Type",
+//     field_id: 1,
+//     control_type: "Character",
+//     view: true,
+//     create: true,
+//     edit: true,
+//     additional: false,
+//     order: 1,
+//     browse: 0,
+//     default_value: "eq1"
+//   },
+//   {
+//     name: "Location",
+//     field_id: 2,
+//     control_type: "Character",
+//     view: true,
+//     create: true,
+//     edit: true,
+//     additional: false,
+//     order: 2,
+//     browse: 0,
+//     default_value: ""
+//   },
+//   {
+//     name: "Manufacturer",
+//     field_id: 3,
+//     control_type: "Character",
+//     view: true,
+//     create: true,
+//     edit: true,
+//     additional: false,
+//     order: 3,
+//     browse: "41",
+//     default_value: "extra_field_2"
+//   },
+//   {
+//     name: "Model_Number",
+//     field_id: 4,
+//     control_type: "Character",
+//     view: true,
+//     create: true,
+//     edit: true,
+//     additional: false,
+//     order: 4,
+//     browse: 0,
+//     default_value: ""
+//   },
+//   {
+//     name: "Serial_Number",
+//     field_id: 5,
+//     control_type: "Character",
+//     view: true,
+//     create: true,
+//     edit: true,
+//     additional: false,
+//     order: 5,
+//     browse: 0,
+//     default_value: ""
+//   },
+//   {
+//     name: "Note",
+//     field_id: 6,
+//     control_type: "Character",
+//     view: true,
+//     create: true,
+//     edit: true,
+//     additional: false,
+//     order: 6,
+//     browse: 0,
+//     default_value: ""
+//   },
+//   {
+//     name: "Install_Date",
+//     field_id: 7,
+//     control_type: "date",
+//     view: true,
+//     create: true,
+//     edit: true,
+//     additional: false,
+//     order: 7,
+//     browse: 0,
+//     default_value: ""
+//   },
+//   {
+//     name: "Warranty_Date",
+//     field_id: 8,
+//     control_type: "date",
+//     view: true,
+//     create: true,
+//     edit: true,
+//     additional: false,
+//     order: 8,
+//     browse: 0,
+//     default_value: ""
+//   },
+//   {
+//     name: "Status",
+//     field_id: 9,
+//     control_type: "Character",
+//     view: true,
+//     create: true,
+//     edit: true,
+//     additional: false,
+//     order: 9,
+//     browse: 0,
+//     default_value: ""
+//   },
+//   {
+//     name: "volts",
+//     field_id: 10,
+//     control_type: "numeric",
+//     view: true,
+//     create: true,
+//     edit: true,
+//     additional: true,
+//     order: 10,
+//     browse: 0,
+//     default_value: ""
+//   },
+//   {
+//     name: "extra_field1",
+//     field_id: 11,
+//     control_type: "numeric",
+//     view: true,
+//     create: true,
+//     edit: true,
+//     additional: true,
+//     order: 11,
+//     browse: 0,
+//     default_value: ""
+//   },
+//   {
+//     name: "extra_field2",
+//     field_id: 12,
+//     control_type: "numeric",
+//     view: false,
+//     create: false,
+//     edit: false,
+//     additional: true,
+//     order: 12,
+//     browse: 0,
+//     default_value: ""
+//   }
+// ];
+  const [preferredFields, setPreferredFields] = React.useState(
+     preferenceData?.reduce((acc, item) => {
+    acc[item?.name] = false;
+    return acc;
+  }, {})
   );
   const orientation = HandleModeChange();
 
@@ -475,7 +632,38 @@ const EquipementUI = ({
       // previousDate = new Date();
       // previousWarrentyDate = new Date();
     };
-  }, [setInputObject]);
+  }, [setInputObject]); 
+
+React.useEffect(() => {
+  const fetchPreferences = async () => {
+    try {
+      const data = await getDynamicPreferences(PREFERENCES.Equipment);
+
+      if (!data?.[0]?.equipment_preferences) {
+        console.warn('No preferences found for equipment.');
+        return;
+      }
+
+      let parsedPreferences;
+      try {
+        parsedPreferences = JSON.parse(data[0].equipment_preferences);
+      } catch (jsonError) {
+        console.error('Failed to parse equipment_preferences JSON:', jsonError);
+        return;
+      }
+
+      setPreferenceData(parsedPreferences);
+
+      const response = await fieldsShowHidePreference(parsedPreferences,params?.type);
+      console.log(response,'response')
+      setPreferredFields(response);
+    } catch (err) {
+      console.error('Error while fetching preferences:', err);
+    }
+  };
+
+  fetchPreferences();
+}, []);
 
   const getEquipTypeandManufacture = React.useCallback(async () => {
     setEquipTypeArr(equipement_type);
@@ -600,9 +788,13 @@ const EquipementUI = ({
   };
 
   const renderItemFun = (item, index) => {
+    console.log(item,'item123')
     return (
       <View key={index} style={[Platform.OS === "ios" && {zIndex: item?.name === activeDropdownId ? 999 : 0}]}>
-        {item?.active && (
+        {(item?.additional && (
+          (params?.type === 'Add' && item?.create) ||
+          (params?.type === 'Edit' && item?.edit)
+        )) && (
           <View style={styles.addItemViewStyle}>
             <View
               style={{
@@ -627,7 +819,7 @@ const EquipementUI = ({
             </View>
 
             {item.control_type !== 'date' ? (
-              item?.active === true && item?.browsecheck === true ? (
+              item?.additional === true && Number(item?.browse) > 0 ? (
                 <View
                   style={{
                     marginLeft: 10,
@@ -698,7 +890,7 @@ const EquipementUI = ({
                       ? 'phone-pad'
                       : 'default'
                   }
-                  value={item?.value}
+                  value={item?.value ? item?.value : item?.default_value}
                   onChangeText={text => onChangeTextHandler(text, item)}
                 />
               )
@@ -1115,7 +1307,7 @@ const EquipementUI = ({
           {InfoViewExpanded === true && (
             <View style={[Platform.OS === "ios" && {zIndex: dropdownZIndex ? 0 : 999}]}>
               {/* EQUIPMENT TYPE DROPDOWN */}
-
+             {preferredFields[equipementUI_keys.Equipment_Type] &&
               <CustomSearchDropdown
                 isLabelRequired={true}
                 ref={dropdownRefs.equipmentType}
@@ -1145,7 +1337,8 @@ const EquipementUI = ({
                 }}
                 pointerEvents={Boolean(activeDropdownId)}
               />
-
+             }
+            {preferredFields[equipementUI_keys.Equipment_Loacation] &&
               <View>
                 <View style={EquipmentUiStyles.EquipView(orientation)}>
                   <View>
@@ -1205,9 +1398,9 @@ const EquipementUI = ({
                   </TouchableOpacity>
                 </View>
               </View>
-
+            }
               {/* MANUFACTURER */}
-
+            {preferredFields[equipementUI_keys.Equipment_Manufacturer] &&
               <CustomSearchDropdown
                 isLabelRequired={true}
                 ref={dropdownRefs.manufacturer}
@@ -1239,7 +1432,8 @@ const EquipementUI = ({
                   setManfactureID(item);
                 }}
               />
-
+            }
+            {preferredFields['Model_Number'] &&
               <View>
                 <View style={EquipmentUiStyles.EquipView(orientation)}>
                   <View>
@@ -1304,7 +1498,8 @@ const EquipementUI = ({
                   </View>
                 </View>
               </View>
-
+            }
+            {preferredFields['Serial_Number'] &&
               <View>
                 <View style={EquipmentUiStyles.EquipView(orientation)}>
                   <View>
@@ -1369,6 +1564,8 @@ const EquipementUI = ({
                   </View>
                 </View>
               </View>
+            }
+            {preferredFields[equipementUI_keys.Note] &&
               <View>
                 <View style={EquipmentUiStyles.EquipView(orientation)}>
                   <View>
@@ -1430,7 +1627,8 @@ const EquipementUI = ({
                   </View>
                 </View>
               </View>
-
+            }
+            {preferredFields['Install_Date'] &&
               <View>
                 <View style={EquipmentUiStyles.EquipView(orientation)}>
                   <View>
@@ -1485,7 +1683,8 @@ const EquipementUI = ({
                   </TouchableOpacity>
                 </View>
               </View>
-
+            }
+            {preferredFields['Warranty_Date'] &&
               <View>
                 <View style={EquipmentUiStyles.EquipView(orientation)}>
                   <View>
@@ -1540,8 +1739,9 @@ const EquipementUI = ({
                   </TouchableOpacity>
                 </View>
               </View>
-
+            }
               {/* STATUS */}
+            {preferredFields[equipementUI_keys?.Equipment_Status] &&
               <CustomSearchDropdown
                 isLabelRequired={true}
                 ref={dropdownRefs.status}
@@ -1571,6 +1771,7 @@ const EquipementUI = ({
                   setselectedStatus(item);
                 }}
               />
+            }
             </View>
           )}
 
@@ -1595,14 +1796,16 @@ const EquipementUI = ({
           {/* {AddfieldsExpanded === true && (
             
             <FlatList
-            data={addtionalFields?.sort((a, b) => a.field_id - b.field_id)}
-            initialNumToRender={addtionalFields?.length}
-            keyExtractor={item => item?.field_id}
-            renderItem={renderItemFun}
-            keyboardShouldPersistTaps={'handled'}
+              data={preferenceData?.filter((item)=>item?.additional)
+                ?.sort((a, b) => a.field_id - b.field_id)
+              }
+              initialNumToRender={addtionalFields?.length}
+              keyExtractor={item => item?.field_id}
+              renderItem={renderItemFun}
+              keyboardShouldPersistTaps={'handled'}
             />
           )} */}
-          {AddfieldsExpanded === true && addtionalFields?.sort((a, b) => a.field_id - b.field_id).map((item, idx)=> renderItemFun(item, idx))}
+          {AddfieldsExpanded === true && preferenceData?.filter((item)=>item?.additional)?.sort((a, b) => a.field_id - b.field_id).map((item, idx)=> renderItemFun(item, idx))}
           
           <TouchableOpacity
             onPress={() => funExpand(LibraryCategories.GALLERY)}>

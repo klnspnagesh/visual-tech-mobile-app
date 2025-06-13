@@ -45,6 +45,10 @@ export const addEquipmentFun = async (
   workOrderWorkflowid,
   inpObj,
 ) => {
+  console.log(technician,
+  workorder,
+  workOrderWorkflowid,
+  inpObj,'workOrderWorkflowid')
   try {
     await addTransactionInUUID(
       inpObj,
