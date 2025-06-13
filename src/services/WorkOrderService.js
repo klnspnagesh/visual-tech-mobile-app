@@ -1,6 +1,6 @@
 import {Share} from 'react-native';
 import RNFetchBlob from 'rn-fetch-blob';
-import {CONTENT_TYPE, ACCEPT, APIMETHODS, TOKEN} from '../utils/constants';
+import {CONTENT_TYPE, ACCEPT, APIMETHODS, TOKEN, BEARER_VALUE} from '../utils/constants';
 import {getUserFromStorageAsync} from '../services/LocalStorage';
 import CryptoJS from 'crypto-js';
 
@@ -15,6 +15,7 @@ import {
 import {addTransactionInUUID} from './uuidOperations';
 import db from '../sqlDatabase/SqliteMainDb';
 import Environment from '../config/Environment';
+import insertOrReplaceBulkObjects from '../sqlDatabase/DownloadWoData';
 
 export const getWorkorderDetailsasync = async (sono, user, custNo) => {
   try {
@@ -431,4 +432,44 @@ export const localdbBrowse = async responseData => {
       });
     });
   } catch (error) {}
+};
+
+export const downloadPreferences = async () => {
+  try {
+    const response = await getPreferenceAync();
+    const insert_body = {
+      objects: response?.data?.objects,
+      tableName: response?.data?.tableName,
+    };
+    console.log(response,insert_body,'insert_body')
+    await insertOrReplaceBulkObjects(insert_body);
+  } catch (error) {
+    console.error('Error in localdbAllTechnicians:', error.message);
+  }
+};
+
+const getPreferenceAync = async () => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const response = await fetch(
+      Environment.middleWareUrl + `/Maintenance/GetDivisionPreferences`,
+      {
+        method: APIMETHODS.GET,
+        headers: {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `${BEARER_VALUE} ${token}`,
+        },
+      },
+    );
+    if (!response.ok) {
+      throw new Error('Failed to fetch contacts');
+    }
+ 
+    const resJson = await response.json();
+    console.log(resJson, 'linetest>>>>>>>>>');
+    return resJson;
+  } catch (error) {
+    throw error;
+  }
 };

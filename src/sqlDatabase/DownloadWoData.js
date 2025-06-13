@@ -10,6 +10,7 @@ const insertOrReplaceBulkObjects = async tableData => {
       try {
         await executeTransaction(async tx => {
           for (const {tableName, objects} of indTable) {
+            console.log(tableName, objects,'tableName')
             if (objects !== null) {
               if (
                 objects?.length &&
@@ -28,7 +29,8 @@ const insertOrReplaceBulkObjects = async tableData => {
                   args: Object.values(object),
                 }));
                 // Execute queries in batch
-                await executeBatch(tx, queries);
+                console.log(queries,'queries')
+                await executeBatch(tx, queries, tableName);
               }
             }
           }
@@ -62,19 +64,26 @@ const executeTransaction = callback => {
 };
 
 // Execute multiple queries in batch
-const executeBatch = (tx, queries) => {
+const executeBatch = (tx, queries, tableName) => {
   return new Promise((resolve, reject) => {
     try {
       queries.forEach(({sql, args}) => {
         tx.executeSql(
           sql,
           args,
-          (tx, results) => {},
-          (tx, error) => {},
+          (tx, results) => {
+ 
+console.log(tableName,results,'results')
+
+          },
+          (tx, error) => {
+            console.log(error,'rakeshhhh')
+          },
         );
       });
       resolve();
     } catch (error) {
+      console.log(error,'rakeshhhh')
       reject(error);
     }
   });
