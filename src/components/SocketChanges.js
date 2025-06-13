@@ -4,8 +4,6 @@ import socketInsertBulkObjects from '../sqlDatabase/SocketDBComponents/SocketDow
 import db from '../sqlDatabase/SqliteMainDb';
 
 export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
-  let tableData = [];
-
   if (Array.isArray(data) && data[0].tableName !== 'attachment') {
     const socketData = await socketInsertBulkObjects(
       data,
@@ -30,11 +28,10 @@ export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
         localfileattachmentsoriginal,
       );
     }
-    data[0]?.tableName !== 'work_order_equipment' &&
-      (await saveFlagForSocketRender({
-        flag: true,
-        data: data,
-      }));
+    await saveFlagForSocketRender({
+      flag: true,
+      data: data,
+    });
     return true;
   }
 };
@@ -47,7 +44,6 @@ export const SocketDataDeleteFunction = async (
   if (!tableName || !Array.isArray(objects) || objects.length === 0) {
     return;
   }
-
   // Iterate through each object in the objects array
   for (const obj of objects) {
     const conditionStrings = [];
