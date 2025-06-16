@@ -27,10 +27,7 @@ const socketInsertBulkObjects = async (tableData, saveFlagForSocketRender) => {
             }
           }
         });
-        if (
-          typeof saveFlagForSocketRender === 'function' &&
-          indTable[0]?.tableName !== 'work_order_equipment'
-        ) {
+        if (typeof saveFlagForSocketRender === 'function') {
           await saveFlagForSocketRender({
             flag: true,
             data: indTable,

@@ -2,25 +2,34 @@ import {useRef, useEffect, useCallback} from 'react';
 import {io} from 'socket.io-client';
 import Environment from '../../config/Environment';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
+import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 
-export const UseSocketInit = onUpdateEvent => {
+export const useSocketInit = onUpdateEvent => {
+  // ✅ Converted to custom hook
   const socketRef = useRef(null);
 
   const initializeSocket = useCallback(
     async token => {
-      if (socketRef.current) {
-        socketRef.current.off('updateEvent');
-        return; // Prevent multiple initializations
+      const network = await InternetConnectionCheck();
+      if (!network) {
+        console.warn('No internet connection. Socket initialization skipped.');
+        return;
       }
 
-      // ✅ Setup socket with reconnection options
+      if (socketRef.current) {
+        socketRef.current.off('updateEvent');
+        return; // ✅ Prevent multiple initializations
+      }
+
       socketRef.current = io(Environment.ninePackUrl, {
         reconnection: true,
+        reconnectionAttempts: 5, // ✅ Set max reconnection attempts
+        reconnectionDelay: 2000, // ✅ Delay between reconnections
       });
 
-      socketRef.current.on('connect', () => {});
-
-      socketRef.current.emit('join', `device-${token}`);
+      socketRef.current.on('connect', () => {
+        socketRef.current.emit('join', `device-${token}`);
+      });
 
       let batchData = []; // Temporary batch data
       let batchTimer = null; // Timer to delay saving batched records
@@ -61,7 +70,14 @@ export const UseSocketInit = onUpdateEvent => {
         }
       });
 
-      socketRef.current.on('disconnect', () => {});
+      socketRef.current.on('disconnect', () => {
+        console.warn('Socket disconnected. Attempting to reconnect...');
+        setTimeout(() => {
+          if (!socketRef.current.connected) {
+            initializeSocket(token); // ✅ Auto-reconnect after disconnect
+          }
+        }, 5000);
+      });
     },
     [onUpdateEvent],
   );

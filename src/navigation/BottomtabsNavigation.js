@@ -35,7 +35,7 @@ import {UseAppContext} from '../screens/AppContextLogin/LoginAppContext';
 
 import {useFontSize} from '../components/FontSizeContext';
 import {useWebSocket} from '../screens/WebSocket/WebSocketContext';
-import {UseSocketInit} from '../screens/WebSocket/UseSocketInit';
+import {useSocketInit} from '../screens/WebSocket/UseSocketInit';
 import {
   SocketChangesFunction,
   SocketDataDeleteFunction,
@@ -95,7 +95,7 @@ const BottomtabsNavigation = ({navigation, _route}) => {
 
   const {saveFlagForSocketRender} = useWebSocket();
 
-  const {initializeSocket, disconnectSocket} = UseSocketInit(async data => {
+  const {initializeSocket, disconnectSocket} = useSocketInit(async data => {
     let socketData = false;
     if (typeof data === 'object' && data?.operation === 'DELETE') {
       await SocketDataDeleteFunction(data, saveFlagForSocketRender);

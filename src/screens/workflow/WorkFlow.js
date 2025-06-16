@@ -944,15 +944,16 @@ const WorkFlow = ({
     if (loading) return;
     const parsedTabFlag = await getFlagForTabRender();
     const {fetchFlag, workOrderData} = getFlagForSocketRender();
-    await processSocketWorkOrderData({
-      fetchFlag,
-      workOrderData,
-      sono,
-      workflows,
-      setworkflows,
-      notesTagsTypes,
-      resetFlagForSocketRender,
-    });
+    workOrderData[0]?.tableName !== 'work_order_equipment' &&
+      (await processSocketWorkOrderData({
+        fetchFlag,
+        workOrderData,
+        sono,
+        workflows,
+        setworkflows,
+        notesTagsTypes,
+        resetFlagForSocketRender,
+      }));
 
     if (workflows?.length === 0 || parsedTabFlag) {
       if (workflows?.length === 0) {
