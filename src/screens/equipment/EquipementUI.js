@@ -169,14 +169,14 @@ const EquipementUI = ({
   const [equipmentSerialHeights, setEquipmentSerialHeights] = React.useState(
     equipSeqNo?.length ?? 36,
   );
-  const [preferenceData, setPreferenceData] = React.useState([]);
+  // const [preferenceData, setPreferenceData] = React.useState([]);
 
-  const [preferredFields, setPreferredFields] = React.useState(
-     preferenceData?.reduce((acc, item) => {
-    acc[item?.name] = false;
-    return acc;
-  }, {})
-  );
+  // const [preferredFields, setPreferredFields] = React.useState(
+  //    preferenceData?.reduce((acc, item) => {
+  //   acc[item?.name] = false;
+  //   return acc;
+  // }, {})
+  // );
   const orientation = HandleModeChange();
 
   const getWoEquipmentAttachments = React.useCallback(async () => {
@@ -490,56 +490,57 @@ console.log(inpObj,'inpObj')
     };
   }, [setInputObject]); 
 
-  React.useEffect(() => {
-    const fetchPreferences = async () => {
-      if (params?.type === 'Add') {
-        try {
-          const data = await getDynamicPreferences(PREFERENCES.Equipment);
+  const fetchAndSetPreferences = async (type, setShowHideFields, setAdditionalFields, data, getData) => {
+    try {
+      console.log(getData,'getData')
+      const response = await getDynamicPreferences(PREFERENCES.Equipment);
+      const raw = response?.[0]?.equipment_preferences;
 
-          if (!data?.[0]?.equipment_preferences) {
-            console.warn('No preferences found for equipment.');
-            return;
-          }
+      if (!raw) {
+        console.warn('No preferences found for equipment.');
+        return;
+      }
 
-          let parsedPreferences;
-          try {
-            parsedPreferences = JSON.parse(data[0].equipment_preferences);
-          } catch (jsonError) {
-            console.error('Failed to parse equipment_preferences JSON:', jsonError);
-            return;
-          }
-          console.log(parsedPreferences, 'parsedPreferences')
-          setPreferenceData(parsedPreferences);
-          const original_fields = parsedPreferences?.filter((item) => !item?.additional);
+      let parsed;
+      try {
+        parsed = JSON.parse(raw);
+      } catch (err) {
+        console.error('Failed to parse equipment_preferences JSON:', err);
+        return;
+      }
 
-          const updatedPreferences = equipmentPreferencesDummy.map(dummyItem => {
-            const matched = original_fields.find(pref => pref.master_field === dummyItem.master_field);
+      const originalFields = parsed.filter(item => !item?.additional);
+      const additionalFields = parsed.filter(item => item?.additional);
 
-            if (matched) {
-              return {
-                ...dummyItem,
-                ...matched, // This will override the dummyItem values with matched values
-              };
-            }
+      setShowHideFields(originalFields);
 
-            return dummyItem; // No match, return original dummy item
+      // For 'Edit', if getData is empty, map values from `data?.equipObj`
+      if (type === 'Edit') {
+        if (Object.keys(getData || {})?.length === 0) {
+          const mappedFields = additionalFields.map(item => {
+            const key = item?.master_field;
+            const value = data?.equipObj?.[key] ?? '';
+            return { ...item, value };
           });
-          console.log(updatedPreferences,'updatedPreferences');
-          setShowHideFields(updatedPreferences);
-
-          const additiona_fields = parsedPreferences?.filter((item) => item?.additional);
-          setAdditionalFields(additiona_fields);
-          const response = await fieldsShowHidePreference(parsedPreferences, params?.type);
-          console.log(response, 'response')
-          setPreferredFields(response);
-        } catch (err) {
-          console.error('Error while fetching preferences:', err);
+          setAdditionalFields(mappedFields);
+        } else {
+          setAdditionalFields(additionalFields);
         }
       }
 
-    };
+      // For 'Add', just set additionalFields as-is
+      if (type === 'Add') {
+        setAdditionalFields(additionalFields);
+      }
+    } catch (err) {
+      console.error('Error while fetching preferences:', err);
+    }
+  };
 
-    fetchPreferences();
+  React.useEffect(() => {
+    if (params?.type === 'Add' || params?.type === 'Edit') {
+      fetchAndSetPreferences(params.type, setShowHideFields, setAdditionalFields, data, getData);
+    }
   }, [params?.type]);
 
   const getEquipTypeandManufacture = React.useCallback(async () => {
@@ -583,57 +584,6 @@ console.log(inpObj,'inpObj')
     equipObject?.active,
   ]);
 
-  const getAdditionalFieldsFun = React.useCallback(async () => {
-if(params?.type === 'Edit'){
-console.log('hiiiiiiiiiiii')
-
-    const res = await getDynamicPreferences(PREFERENCES.Equipment);
-    const parsed = JSON.parse(res[0].equipment_preferences);
-    setPreferenceData(parsed);
-    const response = await fieldsShowHidePreference(parsed, params?.type);
-
-    setPreferredFields(response);
-    const original_fields = parsed?.filter((item) => !item?.additional);
-
-          const updatedPreferences = equipmentPreferencesDummy.map(dummyItem => {
-            const matched = original_fields.find(pref => pref.master_field === dummyItem.master_field);
-
-            if (matched) {
-              return {
-                ...dummyItem,
-                ...matched, // This will override the dummyItem values with matched values
-              };
-            }
-
-            return dummyItem; // No match, return original dummy item
-          });
-          console.log(updatedPreferences,'updatedPreferences');
-          setShowHideFields(updatedPreferences);
-    const additional_fields = parsed?.filter((item)=>item?.additional);
-
-    if (Object.keys(getData)?.length === 0) {
-      try {
-        const filteredAndUpdatedFields = additional_fields.map(item => {
-          const key = item?.master_field;
-          const value = data?.equipObj[key];
-
-          console.log('Mapping field:', key);
-          console.log('Mapping field:', value);
-
-          return {
-            ...item,
-            value: value ?? '',
-          };
-        });
-
-        console.log(filteredAndUpdatedFields, 'filteredAndUpdatedFields');
-        setAdditionalFields(filteredAndUpdatedFields);
-      } catch (error) { }
-    } else {
-      setAdditionalFields(additional_fields);
-    }
-  }
-  }, []);
 
   React.useEffect(() => {
     getEquipTypeandManufacture();
@@ -643,11 +593,6 @@ console.log('hiiiiiiiiiiii')
     getWoEquipmentAttachments,
   ]);
 
-    React.useEffect(() => {
-    getAdditionalFieldsFun();
-  }, [
-    getAdditionalFieldsFun,
-  ]);
 
   const onChangeTextHandler = (text, item) => {
     setAdditionalFields(prevValues => {
@@ -1221,7 +1166,7 @@ console.log('hiiiiiiiiiiii')
           {InfoViewExpanded === true && (
             <View style={[Platform.OS === "ios" && {zIndex: dropdownZIndex ? 0 : 999}]}>
               {/* EQUIPMENT TYPE DROPDOWN */}
-             {showHideFields?.some((item)=>item?.front_end_name === 'equipType' &&
+             {showHideFields?.some((item)=>item?.master_field === 'equipment_type' &&
               ((params?.type === 'Add' && item?.create) ||
                (params?.type === 'Edit' && item?.edit))
              ) &&
@@ -1229,14 +1174,20 @@ console.log('hiiiiiiiiiiii')
                 isLabelRequired={true}
                 ref={dropdownRefs.equipmentType}
                 data={equipTypeArr}
-                dropDownLabel={showHideFields?.find((i)=>i?.front_end_name === 'equipType')?.name || equipementUI_keys.Equipment_Type}
+                dropDownLabel={showHideFields?.find((i)=>i?.master_field === 'equipment_type')?.name || equipementUI_keys.Equipment_Type}
                 dropdownIdLabel={'equipment_type_id'}
                 dropdownNameLabel={'equipment_type_name'}
                 isHighlight={highlightedFields.includes(
                   equipementUI_keys.Equipment_Type,
                 )}
-                isRequired={showHideFields?.find((i)=>i?.front_end_name === 'equipType')?.required}
-                value={showHideFields?.find((i)=>i?.front_end_name === 'equipType')?.default_value || equipType?.['equipment_type_name']}
+                isRequired={showHideFields?.find((i)=>i?.master_field === 'equipment_type')?.required}
+                value={
+                  params?.type === 'Add' ?
+                  showHideFields?.find((i)=>i?.master_field === 'equipment_type')?.default_value
+                  ? showHideFields?.find((i)=>i?.master_field === 'equipment_type')?.default_value
+                  : equipType?.['equipment_type_name']
+                  : equipType?.['equipment_type_name']
+                }
                 placeholder={equipementUI_keys.EquipType_Placeholder}
                 openAbove={openAboveMap[equipementUI_keys.Equipment_Type]} // Pass it in
                 onDropDownActive={label => {
@@ -1255,7 +1206,7 @@ console.log('hiiiiiiiiiiii')
                 pointerEvents={Boolean(activeDropdownId)}
               />
              }
-            {showHideFields?.some((item)=>item?.front_end_name === 'equipLoc' &&
+            {showHideFields?.some((item)=>item?.master_field === 'location' &&
               ((params?.type === 'Add' && item?.create) ||
                (params?.type === 'Edit' && item?.edit))
              ) &&
@@ -1263,9 +1214,9 @@ console.log('hiiiiiiiiiiii')
                 <View style={EquipmentUiStyles.EquipView(orientation)}>
                   <View>
                     <Text style={EquipmentUiStyles.headingText(fontSize)}>
-                      {showHideFields?.find((i)=>i?.front_end_name === 'equipLoc')?.name ||
+                      {showHideFields?.find((i)=>i?.master_field === 'location')?.name ||
                       equipementUI_keys.Equipment_Loacation}:
-                      {showHideFields?.find((i)=>i?.front_end_name === 'equipLoc')?.required &&
+                      {showHideFields?.find((i)=>i?.master_field === 'location')?.required &&
                       <Text style={EquipmentUiStyles.requiredAsterisk}> *</Text>
                       }
                     </Text>
@@ -1297,8 +1248,13 @@ console.log('hiiiiiiiiiiii')
                             equipementUI_keys.EquipLocation_Placeholder
                           }
                           placeholderTextColor={Colors.black}
-                          value={showHideFields?.find((i)=>i?.front_end_name === 'equipLoc')?.default_value ||
-                            equipLoc}
+                          value={
+                            params?.type === 'Add' ?
+                            showHideFields?.find((i)=>i?.master_field === 'location')?.default_value
+                            ? showHideFields?.find((i)=>i?.master_field === 'location')?.default_value
+                            : equipLoc
+                            : equipLoc
+                          }
                           onChangeText={text => {
                             const higlitField = highlightedFields.filter(
                               item =>
@@ -1324,7 +1280,7 @@ console.log('hiiiiiiiiiiii')
               </View>
             }
               {/* MANUFACTURER */}
-            {showHideFields?.some((item)=>item?.front_end_name === 'manufactureID' &&
+            {showHideFields?.some((item)=>item?.master_field === 'manufacturer_code' &&
               ((params?.type === 'Add' && item?.create) ||
                (params?.type === 'Edit' && item?.edit))
              ) &&
@@ -1332,15 +1288,20 @@ console.log('hiiiiiiiiiiii')
                 isLabelRequired={true}
                 ref={dropdownRefs.manufacturer}
                 data={manfArr}
-                dropDownLabel={showHideFields?.find((i)=>i?.front_end_name === 'manufactureID')?.name || equipementUI_keys.Equipment_Manufacturer}
+                dropDownLabel={showHideFields?.find((i)=>i?.master_field === 'manufacturer_code')?.name || equipementUI_keys.Equipment_Manufacturer}
                 dropdownIdLabel={'manufacturer_id'}
                 dropdownNameLabel={'manufacturer_code'}
                 isHighlight={highlightedFields.includes(
                   equipementUI_keys.Equipment_Manufacturer,
                 )}
-                isRequired={showHideFields?.find((i)=>i?.front_end_name === 'manufactureID')?.required}
-                value={showHideFields?.find((i)=>i?.front_end_name === 'manufactureID')?.default_value || 
-                  manufactureID?.['manufacturer_code']}
+                isRequired={showHideFields?.find((i)=>i?.master_field === 'manufacturer_code')?.required}
+                value={
+                  params?.type === 'Add' ?
+                  showHideFields?.find((i)=>i?.master_field === 'manufacturer_code')?.default_value
+                  ? showHideFields?.find((i)=>i?.master_field === 'manufacturer_code')?.default_value
+                  : manufactureID?.['manufacturer_code']
+                : manufactureID?.['manufacturer_code']
+                }
                 placeholder={equipementUI_keys.Manufacturer_Placeholder}
                 activeDropdownId={activeDropdownId}
                 setActiveDropdownId={setActiveDropdownId}
@@ -1361,7 +1322,7 @@ console.log('hiiiiiiiiiiii')
                 }}
               />
             }
-            {showHideFields?.some((item)=>item?.front_end_name === 'equipModel' &&
+            {showHideFields?.some((item)=>item?.master_field === 'model_number' &&
               ((params?.type === 'Add' && item?.create) ||
                (params?.type === 'Edit' && item?.edit))
              ) &&
@@ -1369,9 +1330,9 @@ console.log('hiiiiiiiiiiii')
                 <View style={EquipmentUiStyles.EquipView(orientation)}>
                   <View>
                     <Text style={EquipmentUiStyles.headingText(fontSize)}>
-                      {showHideFields?.find((i)=>i?.front_end_name === 'equipModel')?.name ||
+                      {showHideFields?.find((i)=>i?.master_field === 'model_number')?.name ||
                       equipementUI_keys.Model_Number}:
-                      {showHideFields?.find((i)=>i?.front_end_name === 'equipModel')?.required &&
+                      {showHideFields?.find((i)=>i?.master_field === 'model_number')?.required &&
                       <Text style={EquipmentUiStyles.requiredAsterisk}> *</Text>
                       }
                     </Text>
@@ -1401,8 +1362,13 @@ console.log('hiiiiiiiiiiii')
                         maxLength={50}
                         placeholder={equipementUI_keys.ModelNumber_Placeholder}
                         placeholderTextColor={Colors.black}
-                        value={showHideFields?.find((i)=>i?.front_end_name === 'equipModel')?.default_value ||
-                          model || String(equipModel)}
+                        value={
+                          params?.type === 'Add' ?
+                          showHideFields?.find((i)=>i?.master_field === 'model_number')?.default_value
+                          ? showHideFields?.find((i)=>i?.master_field === 'model_number')?.default_value
+                          : model || String(equipModel)
+                        : model || String(equipModel) 
+                        }
                         onChangeText={text => {
                           if (text?.length >= 50) {
                             Alert.alert(
@@ -1434,7 +1400,7 @@ console.log('hiiiiiiiiiiii')
                 </View>
               </View>
             }
-            {showHideFields?.some((item)=>item?.front_end_name === 'equipSeqNo' &&
+            {showHideFields?.some((item)=>item?.master_field === 'serial_number' &&
               ((params?.type === 'Add' && item?.create) ||
                (params?.type === 'Edit' && item?.edit))
              ) &&
@@ -1442,9 +1408,9 @@ console.log('hiiiiiiiiiiii')
                 <View style={EquipmentUiStyles.EquipView(orientation)}>
                   <View>
                     <Text style={EquipmentUiStyles.headingText(fontSize)}>
-                      {showHideFields?.find((i)=>i?.front_end_name === 'equipSeqNo')?.name ||
+                      {showHideFields?.find((i)=>i?.master_field === 'serial_number')?.name ||
                       equipementUI_keys.Serial_Number}:
-                      {showHideFields?.find((i)=>i?.front_end_name === 'equipSeqNo')?.required &&
+                      {showHideFields?.find((i)=>i?.master_field === 'serial_number')?.required &&
                       <Text style={EquipmentUiStyles.requiredAsterisk}> *</Text>
                       }
                     </Text>
@@ -1474,8 +1440,13 @@ console.log('hiiiiiiiiiiii')
                         maxLength={50}
                         placeholder={equipementUI_keys.SerialNumber_Placeholder}
                         placeholderTextColor={Colors.black}
-                        value={showHideFields?.find((i)=>i?.front_end_name === 'equipSeqNo')?.default_value ||
-                          serial || String(equipSeqNo)}
+                        value={
+                          params?.type === 'Add' ?
+                          showHideFields?.find((i)=>i?.master_field === 'serial_number')?.default_value
+                          ? showHideFields?.find((i)=>i?.master_field === 'serial_number')?.default_value
+                          : serial || String(equipSeqNo)
+                        : serial || String(equipSeqNo)
+                        }
                         onChangeText={text => {
                           if (text?.length >= 50) {
                             Alert.alert(
@@ -1507,7 +1478,7 @@ console.log('hiiiiiiiiiiii')
                 </View>
               </View>
             }
-            {showHideFields?.some((item)=>item?.front_end_name === 'equipNote' &&
+            {showHideFields?.some((item)=>item?.master_field === 'note' &&
               ((params?.type === 'Add' && item?.create) ||
                (params?.type === 'Edit' && item?.edit))
              ) &&
@@ -1515,9 +1486,9 @@ console.log('hiiiiiiiiiiii')
                 <View style={EquipmentUiStyles.EquipView(orientation)}>
                   <View>
                     <Text style={EquipmentUiStyles.headingText(fontSize)}>
-                      {showHideFields?.find((i)=>i?.front_end_name === 'equipNote')?.name ||
+                      {showHideFields?.find((i)=>i?.master_field === 'note')?.name ||
                       equipementUI_keys.Note}:
-                      {showHideFields?.find((i)=>i?.front_end_name === 'equipNote')?.required &&
+                      {showHideFields?.find((i)=>i?.master_field === 'note')?.required &&
                       <Text style={EquipmentUiStyles.requiredAsterisk}> *</Text>
                       }
                     </Text>
@@ -1544,7 +1515,13 @@ console.log('hiiiiiiiiiiii')
                         ]}
                         placeholder={equipementUI_keys.Note_Placeholder}
                         placeholderTextColor={Colors.black}
-                        value={showHideFields?.find((i)=>i?.front_end_name === 'equipNote')?.default_value || equipNote}
+                        value={
+                          params?.type === 'Add' ?
+                          showHideFields?.find((i)=>i?.master_field === 'note')?.default_value
+                          ? showHideFields?.find((i)=>i?.master_field === 'note')?.default_valu
+                          : equipNote
+                        : equipNote
+                        }
                         multiline={true}
                         onContentSizeChange={e => {
                           if (equipNote?.length > 50) {
@@ -1576,7 +1553,7 @@ console.log('hiiiiiiiiiiii')
                 </View>
               </View>
             }
-            {showHideFields?.some((item)=>item?.front_end_name === 'installDate' &&
+            {showHideFields?.some((item)=>item?.master_field === 'install_date' &&
               ((params?.type === 'Add' && item?.create) ||
                (params?.type === 'Edit' && item?.edit))
              ) &&
@@ -1584,8 +1561,8 @@ console.log('hiiiiiiiiiiii')
                 <View style={EquipmentUiStyles.EquipView(orientation)}>
                   <View>
                     <Text style={EquipmentUiStyles.headingText(fontSize)}>
-                      {showHideFields?.find((i)=>i?.front_end_name === 'installDate')?.name || 'Install Date'} :
-                      {showHideFields?.find((i)=>i?.front_end_name === 'installDate')?.required &&
+                      {showHideFields?.find((i)=>i?.master_field === 'install_date')?.name || 'Install Date'} :
+                      {showHideFields?.find((i)=>i?.master_field === 'install_date')?.required &&
                       <Text style={EquipmentUiStyles.requiredAsterisk}> *</Text>
                       }
                     </Text>
@@ -1613,7 +1590,13 @@ console.log('hiiiiiiiiiiii')
                         editable={false}
                         placeholder={'Select Install Date'}
                         placeholderTextColor={Colors.black}
-                        value={showHideFields?.find((i)=>i?.front_end_name === 'installDate')?.default_value || convertToDateFormat(String(installDate))}
+                        value={
+                          params?.type === 'Add' ?
+                          showHideFields?.find((i)=>i?.master_field === 'install_date')?.default_value
+                          ? showHideFields?.find((i)=>i?.master_field === 'install_date')?.default_value
+                          : convertToDateFormat(String(installDate))
+                        : convertToDateFormat(String(installDate))
+                        }
                         onChangeText={() => {
                           const higlitField = highlightedFields.filter(
                             it => it !== equipementUI_keys.Install_Date,
@@ -1637,7 +1620,7 @@ console.log('hiiiiiiiiiiii')
                 </View>
               </View>
             }
-            {showHideFields?.some((item)=>item?.front_end_name === 'warrantyDate' &&
+            {showHideFields?.some((item)=>item?.master_field === 'warranty_date' &&
               ((params?.type === 'Add' && item?.create) ||
                (params?.type === 'Edit' && item?.edit))
              ) &&
@@ -1645,8 +1628,8 @@ console.log('hiiiiiiiiiiii')
                 <View style={EquipmentUiStyles.EquipView(orientation)}>
                   <View>
                     <Text style={EquipmentUiStyles.headingText(fontSize)}>
-                     {showHideFields?.find((i)=>i?.front_end_name === 'warrantyDate')?.name || 'Warranty Date'} :
-                     {showHideFields?.find((i)=>i?.front_end_name === 'warrantyDate')?.required &&
+                     {showHideFields?.find((i)=>i?.master_field === 'warranty_date')?.name || 'Warranty Date'} :
+                     {showHideFields?.find((i)=>i?.master_field === 'warranty_date')?.required &&
                       <Text style={EquipmentUiStyles.requiredAsterisk}> *</Text>
                      }
                     </Text>
@@ -1674,8 +1657,13 @@ console.log('hiiiiiiiiiiii')
                         editable={false}
                         placeholder={'Select Warranty Date'}
                         placeholderTextColor={Colors.black}
-                        value={showHideFields?.find((i)=>i?.front_end_name === 'warrantyDate')?.default_value ||
-                          convertToDateFormat(String(warrantyDate))}
+                        value={
+                          params?.type === 'Add' ?
+                          showHideFields?.find((i)=>i?.master_field === 'warranty_date')?.default_value
+                          ? showHideFields?.find((i)=>i?.master_field === 'warranty_date')?.default_value
+                          : convertToDateFormat(String(warrantyDate))
+                        : convertToDateFormat(String(warrantyDate))
+                        }
                         onChangeText={() => {
                           const higlitField = highlightedFields.filter(
                             it => it !== equipementUI_keys.Warranty_Date,
@@ -1700,7 +1688,7 @@ console.log('hiiiiiiiiiiii')
               </View>
             }
               {/* STATUS */}
-            {showHideFields?.some((item)=>item?.front_end_name === 'selectedStatus' &&
+            {showHideFields?.some((item)=>item?.master_field === 'status' &&
               ((params?.type === 'Add' && item?.create) ||
                (params?.type === 'Edit' && item?.edit))
              ) &&
@@ -1708,15 +1696,20 @@ console.log('hiiiiiiiiiiii')
                 isLabelRequired={true}
                 ref={dropdownRefs.status}
                 data={statusArray}
-                dropDownLabel={showHideFields?.find((i)=>i?.front_end_name === 'selectedStatus')?.name || equipementUI_keys.Equipment_Status}
+                dropDownLabel={showHideFields?.find((i)=>i?.master_field === 'status')?.name || equipementUI_keys.Equipment_Status}
                 dropdownIdLabel={'statusId'}
                 dropdownNameLabel={'status'}
                 isHighlight={highlightedFields.includes(
                   equipementUI_keys.Equipment_Status,
                 )}
-                isRequired={showHideFields?.find((i)=>i?.front_end_name === 'selectedStatus')?.required}
-                value={showHideFields?.find((i)=>i?.front_end_name === 'selectedStatus')?.default_value ||
-                  selectedStatus?.['status']}
+                isRequired={showHideFields?.find((i)=>i?.master_field === 'status')?.required}
+                value={
+                  params?.type === 'Add' ?
+                  showHideFields?.find((i)=>i?.master_field === 'status')?.default_value
+                  ? showHideFields?.find((i)=>i?.master_field === 'status')?.default_value
+                  : selectedStatus?.['status']
+                : selectedStatus?.['status']
+                }
                 placeholder={'status'}
                 activeDropdownId={activeDropdownId}
                 setActiveDropdownId={setActiveDropdownId}

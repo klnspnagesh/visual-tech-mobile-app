@@ -71,7 +71,7 @@ const CreateEquipment = ({route, navigation}) => {
     );
 
     const emptyFields = obj?.equipmentAdditionalField?.filter(
-      field => field.active && field.required && !field.value,
+      field => field.required && !field.value,
     );
 
     if (missingFields?.length > 0 || emptyFields?.length > 0) {
