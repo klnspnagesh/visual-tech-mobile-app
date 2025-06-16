@@ -14,7 +14,7 @@ export async function processSocketWorkOrderData({
     const workOrderId =
       workOrderData?.[0]?.work_order_id ||
       workOrderData?.[0]?.[0]?.work_order_id;
-    if (String(workOrderId) !== String(sono)) return;
+    if (parseInt(workOrderId) !== parseInt(sono)) return;
 
     if (workOrderData.length > 0) {
       const firstItem = workOrderData[0][0];
@@ -164,7 +164,7 @@ async function handleWorkOrderOperation(
         ...workflow,
         Workflows_steps: workflow.Workflows_steps.map(step => {
           const updateStep = s => {
-            if (String(s.workorder_step_id) === String(stepId)) {
+            if (parseInt(s.workorder_step_id) === parseInt(stepId)) {
               const updatedNotes =
                 record1.operation === 'INSERT'
                   ? [...(s.notes?.workorder_workflow_step_notes || []), newNote]
@@ -200,7 +200,7 @@ async function handleWorkOrderOperation(
         ...workflow,
         Workflows_steps: workflow.Workflows_steps.map(step => {
           const updateStep = s => {
-            if (String(s.workorder_step_id) === String(stepId)) {
+            if (parseInt(s.workorder_step_id) === parseInt(stepId)) {
               return {
                 ...s,
                 content_note: obj.content_note,
@@ -227,14 +227,14 @@ async function handleWorkOrderOperation(
 
     setworkflows(prev =>
       prev.map(workflow => {
-        if (String(workflow.work_order_workflow_id) !== String(workflowId))
+        if (parseInt(workflow.work_order_workflow_id) !== parseInt(workflowId))
           return workflow;
 
         const existingIds = new Set(
-          (workflow.Equipments || []).map(e => String(e.equipment_id)),
+          (workflow.Equipments || []).map(e => parseInt(e.equipment_id)),
         );
         const newEquipments = woequip.filter(
-          e => !existingIds.has(String(e.equipment_id)),
+          e => !existingIds.has(parseInt(e.equipment_id)),
         );
 
         return {
@@ -262,7 +262,7 @@ async function handleWorkOrderOperation(
         ...workflow,
         Workflows_steps: workflow.Workflows_steps.map(step => {
           const updateStep = s => {
-            if (String(s.workorder_step_id) === String(refId)) {
+            if (parseInt(s.workorder_step_id) === parseInt(refId)) {
               return {
                 ...s,
                 attachment_list: [
@@ -291,8 +291,8 @@ async function handleSingleWorkOrderObject(record, setworkflows) {
     setworkflows(prev =>
       prev.filter(
         w =>
-          String(w.work_order_workflow_id) !==
-          String(obj?.work_order_workflow_id),
+          parseInt(w.work_order_workflow_id) !==
+          parseInt(obj?.work_order_workflow_id),
       ),
     );
   } else if (operation === 'DELETE' && tableName === 'note') {

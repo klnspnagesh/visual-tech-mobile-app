@@ -400,9 +400,17 @@ const WorkOrderDetails = ({route, navigation}) => {
   const handleDeletedNotePush = deletedNoteId => {
     setServiceOrderNotes(prevNotes => {
       const updatedNotes = prevNotes.filter(
-        note => Math.trunc(note.note_id) !== Math.trunc(deletedNoteId),
+        note => parseInt(note.note_id) !== parseInt(deletedNoteId),
       );
       return updatedNotes;
+    });
+  };
+  const handleDeleteEquip = deletedEquipId => {
+    setWorkOrderList(prev => {
+      const updatedWF = prev.filter(
+        Equip => parseInt(Equip?.equipment_id) !== parseInt(deletedEquipId),
+      );
+      return updatedWF;
     });
   };
 
@@ -622,6 +630,14 @@ const WorkOrderDetails = ({route, navigation}) => {
         Array.isArray(workOrderData) &&
         workOrderData.length > 0
       ) {
+        const eqptData = workOrderData[0]?.objects?.[0];
+
+        const workOrderId = eqptData?.work_order_id;
+
+        // Check if the work order ID matches the expected 'sono'
+        if (String(workOrderId) !== String(sono)) {
+          return; // Exit early if IDs don't match
+        }
         if (
           (workOrderData[0]?.operation === 'INSERT' ||
             workOrderData[0]?.operation === 'UPDATE') &&
@@ -661,16 +677,7 @@ const WorkOrderDetails = ({route, navigation}) => {
           workOrderData[0]?.tableName === 'work_order_equipment'
         ) {
           if (Array.isArray(workOrderData) && workOrderData.length > 1) {
-            const eqptData = workOrderData[0]?.objects?.[0];
             const noteData = workOrderData[1]?.objects?.[0];
-
-            const workOrderId = eqptData?.work_order_id;
-
-            // Check if the work order ID matches the expected 'sono'
-            if (String(workOrderId) !== String(sono)) {
-              return; // Exit early if IDs don't match
-            }
-
             // Only update if there's a valid note to push
             if (
               noteData &&
@@ -691,8 +698,18 @@ const WorkOrderDetails = ({route, navigation}) => {
         const tableName = workOrderData?.tableName; // "work_order_workflow"
         const operation = workOrderData?.operation;
         const firstObject = workOrderData?.objects[0];
+        const workOrderId = firstObject?.work_order_id;
+        if (String(workOrderId) !== String(sono)) {
+          return; // Exit early if IDs don't match
+        }
+
         if (operation === 'DELETE' && tableName === 'note') {
           handleDeletedNotePush(firstObject?.note_id?.toString());
+        } else if (
+          operation === 'DELETE' &&
+          tableName === 'work_order_equipment'
+        ) {
+          handleDeleteEquip(firstObject?.equipment_id);
         }
       }
     },
@@ -1200,11 +1217,6 @@ const WorkOrderDetails = ({route, navigation}) => {
                         {woDetails?.call_type_code}
                       </Text>
                     </View>
-                  )}
-                  {console.log(
-                    woScheduledDate?.scheduled,
-                    'akfjskdj>>>',
-                    woScheduledDate?.scheduled_time,
                   )}
                   {woScheduledDate?.scheduled && (
                     <View style={WoDetailsStyles.servicedateView}>

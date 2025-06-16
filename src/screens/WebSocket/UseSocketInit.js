@@ -34,7 +34,6 @@ export const useSocketInit = (onUpdateEvent) => { // ✅ Converted to custom hoo
       let batchTimer = null; // Timer to delay saving batched records
  
       socketRef.current.on('updateEvent', async data => {
-        console.log('updateEvent>>>>>', data);
         if (
           ['workflow', 'workflow_step', 'workflow_step_choice'].includes(
             data[0]?.tableName,
@@ -70,7 +69,15 @@ export const useSocketInit = (onUpdateEvent) => { // ✅ Converted to custom hoo
         }
       });
  
-      socketRef.current.on('disconnect', () => {});
+     socketRef.current.on('disconnect', () => {
+       console.warn('Socket disconnected. Attempting to reconnect...');
+       setTimeout(() => {
+         if (!socketRef.current.connected) {
+           initializeSocket(token); // ✅ Auto-reconnect after disconnect
+         }
+       }, 5000);
+     });
+
     },
     [onUpdateEvent],
   );
