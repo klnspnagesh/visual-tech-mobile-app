@@ -1599,6 +1599,9 @@ const WorkFlowSteps = ({
   };
 
   const renderWorkFlowAttachments = () => {
+    if (!workOrderAttachments || workOrderAttachments.length === 0) {
+      return null; // ✅ Prevent rendering an empty component
+    }
     return (
       <View style={WorkFlowStyles.attachmentView}>
         <View key={workOrderAttachments}>

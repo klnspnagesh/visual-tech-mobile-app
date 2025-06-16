@@ -43,8 +43,7 @@ const WorkFlowAttachments = ({
   // const isWfModalOpen = showwoListModal || ImageModalVisible;
 
   useEffect(() => {
-    console.log(activeAttachment, 'activeAttachment>>>>>>>');
-    if (activeAttachment !== undefined) {
+      if (activeAttachment !== undefined && typeof setShowWoListModal === 'function') {
       // IMPORTANT: Check if the index is still valid for the current media array length
       if (media && media.length > activeAttachment) {
         handleImageIndex(activeAttachment);
@@ -129,7 +128,6 @@ const WorkFlowAttachments = ({
   };
 
   const handleImageIndex = activeIndex => {
-    console.log(media, activeIndex, 'activeIndex>>>>>>');
     // Ensure media and media[activeIndex] exist before accessing properties
     if (media && media[activeIndex]) {
       if (media[activeIndex]?.file_type?.includes('application')) {
@@ -178,7 +176,6 @@ const WorkFlowAttachments = ({
             item?.filename?.toString() === normalizedId
           ),
       );
-      console.log(attachments, 'attachments>>>>>>');
       const currentIndex = attachments.findIndex(
         item =>
           item?.attachment_name?.toString() === normalizedId ||
@@ -290,7 +287,6 @@ const WorkFlowAttachments = ({
             </View>
           );
         })}
-      {console.log(showwoListModal, 'isWfModalOpen>>>>')}
       {/* Modals */}
       <WoListImageModal
         ImageModal={closeModal}

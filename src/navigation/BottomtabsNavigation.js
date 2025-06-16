@@ -33,12 +33,11 @@ import {HandleModeChange} from '../utils/OrientationChange';
 import {UseAppContext} from '../screens/AppContextLogin/LoginAppContext';
 import {useFontSize} from '../components/FontSizeContext';
 import {useWebSocket} from '../screens/WebSocket/WebSocketContext';
-import {UseSocketInit} from '../screens/WebSocket/UseSocketInit';
 import {
   SocketChangesFunction,
   SocketDataDeleteFunction,
 } from '../components/SocketChanges';
-import useIsConnected from '../components/atoms/useIsConnected';
+import { useSocketInit } from '../screens/WebSocket/UseSocketInit';
 
 const Tab = createBottomTabNavigator();
 const handleBIcon = (focused, tabName, iconSize) => {
@@ -88,14 +87,12 @@ const handleBIcon = (focused, tabName, iconSize) => {
 const BottomtabsNavigation = ({navigation, _route}) => {
   const {iconSize} = useFontSize();
   const [communicationEnable, setCommunicationenable] = useState(false);
-  const isConnected = useIsConnected();
 
   const {handleIconStatusHide} = UseAppContext();
 
   const {saveFlagForSocketRender} = useWebSocket();
 
-  const {initializeSocket, disconnectSocket} = UseSocketInit(async data => {
-    if (isConnected) {
+  const {initializeSocket, disconnectSocket} = useSocketInit(async data => {
       if (typeof data === 'object' && data?.operation === 'DELETE') {
         await SocketDataDeleteFunction(data, saveFlagForSocketRender);
       } else if (
@@ -112,7 +109,6 @@ const BottomtabsNavigation = ({navigation, _route}) => {
             (await saveFlagForSocketRender({flag: true, data}));
         }
       }
-    }
   });
 
   useEffect(() => {
