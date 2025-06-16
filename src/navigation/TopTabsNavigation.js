@@ -1,4 +1,4 @@
-import React, {useEffect} from 'react';
+import React, {useEffect, useRef} from 'react';
 import {createMaterialTopTabNavigator} from '@react-navigation/material-top-tabs';
 import WorkFlow from '../screens/workflow/WorkFlow';
 import Library from '../screens/library/Library';
@@ -7,29 +7,20 @@ import Strings from '../utils/Strings';
 import {
   FontsValues,
   FontsFamily,
-  LettersSpacing,
   IconSizes,
-  FlexProps,
-  JustifyContentProps,
-  alignProps,
   increaseFontSize,
   increaseIconSize,
   AttachmentDimensions,
 } from '../utils/Values';
-import {Image, View, Text, StyleSheet} from 'react-native';
+import {Image, View, StyleSheet, TouchableOpacity, Text, Dimensions, Animated} from 'react-native';
 import {
   WORK_ORDER_DETAILS,
-  WORK_FLOW,
   WORKFLOWS,
   MEDIA_CENTER,
-  WINDOWWIDTH,
-  WINDOWHEIGHT,
 } from '../utils/constants';
 import DynamicHeader from '../components/molecules/DynamicHeader';
 import Colors from '../utils/Colors';
 import {saveUserInLocalStorageAsync} from '../services/LocalStorage';
-
-import {Varaitions} from '../utils/constants';
 import {useIsFocused} from '@react-navigation/native';
 
 const FilledDoc = '../assets/Images/docfilled.png';
@@ -41,10 +32,101 @@ const UnFilledLibrary = '../assets/Images/bookmarklight.png';
 
 import {useFontSize} from '../components/FontSizeContext';
 import {SafeAreaView} from 'react-native-safe-area-context';
-import {WebSocketProvider} from '../screens/WebSocket/WebSocketContext';
+
 
 const Tab = createMaterialTopTabNavigator();
+function MyTabBar({ state, descriptors, navigation, position, fontSize, iconSize }) {
+const translateX = useRef(new Animated.Value(0)).current;
+  const tabWidth = Dimensions.get('window').width / state.routes.length;
+  useEffect(() => {
+    Animated.spring(translateX, {
+      toValue: state.index * tabWidth,
+      useNativeDriver: true,
+    }).start();
+  }, [state.index]);
 
+  const getLabelIcon = (label, focus) => {
+
+    switch (label) {
+      case "Details":
+        return focus ? require(FilledDoc) : require(UnFilledDoc)
+
+      case "Workflows":
+        return focus ? require(FilledWrench) : require(UnFilledWrench)
+
+      case "Media Center":
+        return focus ? require(FilledLibrary) : require(UnFilledLibrary)
+
+      default:
+        return focus ? require(FilledDoc) : require(UnFilledDoc)
+    }
+  }
+
+  return (
+    <View style={{ flexDirection: 'row',position: 'relative' }}>
+       <Animated.View
+        style={{
+          position: 'absolute',
+          height: 2,
+          width: tabWidth,
+          bottom: 0,
+          backgroundColor: Colors.LibText,
+          transform: [{ translateX }],
+        }}
+      />
+      {state.routes.map((route, index) => {
+        const { options } = descriptors[route.key];
+        const label =
+          options.tabBarLabel !== undefined
+            ? options.tabBarLabel
+            : options.title !== undefined
+              ? options.title
+              : route.name;
+
+        const isFocused = state.index === index;
+
+        const onPress = () => {
+          const event = navigation.emit({
+            type: 'tabPress',
+            target: route.key,
+          });
+
+          if (!isFocused && !event.defaultPrevented) {
+            navigation.navigate(route.name);
+          }
+        };
+
+        const onLongPress = () => {
+          navigation.emit({
+            type: 'tabLongPress',
+            target: route.key,
+          });
+        };
+  
+      return (
+          
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityState={isFocused ? { selected: true } : {}}
+            accessibilityLabel={options.tabBarAccessibilityLabel}
+
+            onPress={onPress}
+            onLongPress={onLongPress}
+            style={styles.tabContainer(isFocused)}
+          >
+
+             <Image
+              source={getLabelIcon(label, isFocused)}
+              style={styles.iconTop(iconSize)}
+              resizeMode='contain'
+              />
+            <Text style={[styles.detailsText(isFocused, fontSize),{   }]}>{label}</Text>
+          </TouchableOpacity>
+        );
+      })}
+    </View>
+  );
+}
 const renderWoDetails = (route, navigation, _title) =>
   _title === WORK_ORDER_DETAILS && (
     <WorkOrderDetails
@@ -126,105 +208,9 @@ const TopTabsNavigation = ({route, navigation}) => {
       : null;
   };
 
-  const [orientation, setOrientation] = React.useState(null);
-
-  const handleLabel = (focused, tabLabel, fontSize) => {
-    if (tabLabel === WORK_ORDER_DETAILS) {
-      return (
-        <View style={styles.detailsView}>
-          <View style={{marginBottom: 13}}>
-            <Image
-              source={focused ? require(FilledDoc) : require(UnFilledDoc)}
-              style={styles.iconTop(iconSize)}
-            />
-          </View>
-          <View>
-            <Text
-              style={styles.detailsText(focused, fontSize)}
-              numberOfLines={1}>
-              {Strings.DETAILS}
-            </Text>
-          </View>
-        </View>
-      );
-    }
-    if (tabLabel === WORK_FLOW) {
-      return (
-        <View style={styles.workflowView}>
-          <View style={{marginBottom: 13}}>
-            <Image
-              source={focused ? require(FilledWrench) : require(UnFilledWrench)}
-              style={styles.iconTop(iconSize)}
-            />
-          </View>
-          <View>
-            <Text
-              style={styles.workflowText(focused, fontSize)}
-              numberOfLines={1}>
-              {Strings.WORKFLOW}
-            </Text>
-          </View>
-        </View>
-      );
-    }
-    if (tabLabel === MEDIA_CENTER) {
-      return (
-        <View style={styles.mediacenter}>
-          <View style={{marginBottom: 13}}>
-            <Image
-              source={
-                focused ? require(FilledLibrary) : require(UnFilledLibrary)
-              }
-              style={styles.iconTop(iconSize)}
-            />
-          </View>
-          <View>
-            <Text style={styles.mediatext(focused, fontSize)} numberOfLines={1}>
-              {Strings.MEDIACENTER2}
-            </Text>
-          </View>
-        </View>
-      );
-    }
-  };
-
   React.useEffect(() => {
     setParams(route?.params?.params ? route?.params?.params : route?.params);
   }, [route?.params]);
-
-  const handleBIcon = (focused, tabName, iconSize) => {
-    if (tabName === WORK_ORDER_DETAILS) {
-      return (
-        <View style={styles.iconStyles}>
-          <Image
-            source={focused ? require(FilledDoc) : require(UnFilledDoc)}
-            style={styles.iconTop(iconSize)}
-          />
-        </View>
-      );
-    }
-
-    if (tabName === WORK_FLOW) {
-      return (
-        <View style={styles.iconStyles}>
-          <Image
-            source={focused ? require(FilledWrench) : require(UnFilledWrench)}
-            style={styles.iconTop(iconSize)}
-          />
-        </View>
-      );
-    }
-    if (tabName === MEDIA_CENTER) {
-      return (
-        <View style={styles.iconStyles}>
-          <Image
-            source={focused ? require(FilledLibrary) : require(UnFilledLibrary)}
-            style={styles.iconTop(iconSize)}
-          />
-        </View>
-      );
-    }
-  };
 
   const WoStatusFun = res => {
     if (res?.data?.status) {
@@ -246,85 +232,23 @@ const TopTabsNavigation = ({route, navigation}) => {
         isFocused={isFocused}
       />
       <Tab.Navigator
-        lazy={true}
-        unmountOnBlur={true}
-        screenOptions={{
-          useNativeDriver: true,
-          tabBarLabelStyle: {
-            textTransform: Strings.NONE,
-            fontFamily: FontsFamily.SOFIAPROBOLD,
-            letterSpacing: LettersSpacing.NORMAL,
-            fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-            height: 40,
-            width:
-              orientation === Varaitions.LANDSCAPE
-                ? (WINDOWHEIGHT * 33) / 100
-                : (WINDOWWIDTH * 33) / 100,
-          },
-          tabBarScrollEnabled: true,
-          tabBarItemStyle: {
-            width:
-              orientation === Varaitions.LANDSCAPE
-                ? (WINDOWHEIGHT * 33) / 100
-                : (WINDOWWIDTH * 33) / 100,
-
-            flexDirection: FlexProps.DIRECTIONROW,
-            height: 30,
-            justifyContent: 'center',
-            alignItems: 'center',
-          },
-          tabBarIndicatorStyle: {
-            backgroundColor: Colors.LibText,
-            // width:
-            //   orientation === Varaitions.LANDSCAPE
-            //     ? (WINDOWHEIGHT * 33) / 100
-            //     : (WINDOWWIDTH * 33) / 100,
-            justifyContent: JustifyContentProps.CONTENTCENTER,
-            alignItems: 'center',
-          },
-          tabBarStyle: {
-            elevation: 0,
-            shadowOpacity: 0,
-            flexDirection: 'row',
-            justifyContent: alignProps.SPACEBETWEEN,
-            width:
-              orientation === Varaitions.LANDSCAPE ? WINDOWHEIGHT : WINDOWWIDTH,
-            alignSelf: 'center',
-          },
-          tabBarIconStyle: {
-            height: 40,
-          },
-        }}>
+      tabBar={(props) => <MyTabBar {...props} fontSize={fontSize} iconSize={iconSize} />}
+        >
         <Tab.Screen
           name={Strings.DETAILS}
           component={WorkdetailsComponent}
-          options={{
-            headerShown: false,
-            tabBarLabel: ({focused}) =>
-              handleLabel(focused, WORK_ORDER_DETAILS, fontSize),
-          }}
           listeners={() => setTitle(WORK_ORDER_DETAILS)}
         />
 
         <Tab.Screen
           name={Strings.WORKFLOW}
           component={WorkFlowCompoenent}
-          options={{
-            headerShown: false,
-            tabBarLabel: ({focused}) =>
-              handleLabel(focused, WORK_FLOW, fontSize),
-          }}
           listeners={() => setTitle(WORKFLOWS)}
         />
 
         <Tab.Screen
           name={Strings.MEDIACENTER2}
           component={LibraryComponent}
-          options={{
-            headerShown: false,
-            tabBarLabel: ({focused}) =>
-              handleLabel(focused, MEDIA_CENTER, fontSize),
-          }}
           listeners={() => setTitle(MEDIA_CENTER)}
         />
       </Tab.Navigator>
@@ -338,70 +262,27 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
     backgroundColor: Colors.white,
-  },
+  },  
+  tabContainer:(isFocused) =>({ 
+    flex: 1, 
+    marginTop:8,
+    flexDirection:"row", 
+    justifyContent:"center",
+    alignItems:"center",
+    // borderBottomWidth: isFocused ? 2 : 0, 
+    // borderBottomColor:Colors.LibText
+  }),
   iconTop: iconSize => ({
     height: increaseIconSize(IconSizes.SMALL, iconSize),
     width: increaseIconSize(IconSizes.SMALL, iconSize),
     resizeMode: AttachmentDimensions.AttachmentDimensions,
     marginRight: 5,
-    justifyContent: 'center',
-    alignItems: 'center',
-    // marginBottom: 15,
-    // alignSelf: 'center',
+    marginBottom:2,
   }),
-  detailsView: {
-    flexDirection: 'row',
-    width: (WINDOWWIDTH * 33) / 100,
-    height: 40,
-    marginHorizontal: 0,
-    justifyContent: 'center',
-    alignItems: 'center', // Center items vertically
-    // gap: 5, // Adds space between icon and text
-    // backgroundColor: 'red',
-  },
-  iconStyles: {
-    justifyContent: alignProps.ITEMSCENTER,
-    alignItems: alignProps.ITEMSCENTER,
-  },
   detailsText: (focused, fontSize) => ({
     fontFamily: focused ? FontsFamily.SOFIAPROBOLD : FontsFamily.SOFIAPRO,
-    marginBottom: 12,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    letterSpacing: 0.3,
-    color: focused ? Colors.black : Colors.grey35,
-    // alignSelf: 'center',
-  }),
-  workflowView: {
-    flexDirection: 'row',
-    width: (WINDOWWIDTH * 33) / 100,
-    height: 40,
-    marginHorizontal: 0,
-    justifyContent: 'center',
-    alignItems: 'center', // Center items vertically
-    // gap: 5, // Adds space between icon and text
-    // backgroundColor: 'orange',
-  },
-  workflowText: (focused, fontSize) => ({
-    fontFamily: focused ? FontsFamily.SOFIAPROBOLD : FontsFamily.SOFIAPRO,
-    marginBottom: 12,
-    color: focused ? Colors.black : Colors.grey35,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    letterSpacing: 0.3,
-  }),
-  mediacenter: {
-    flexDirection: 'row',
-    width: (WINDOWWIDTH * 33) / 100,
-    height: 40,
-    marginHorizontal: 0,
-    justifyContent: 'center',
-    alignItems: 'center', // Center items vertically
-    // gap: 5, // Adds space between icon and text
-    // backgroundColor: 'green',
-  },
-  mediatext: (focused, fontSize) => ({
-    fontFamily: focused ? FontsFamily.SOFIAPROBOLD : FontsFamily.SOFIAPRO,
-    marginBottom: 12,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: focused ? Colors.black : Colors.grey35,
+    marginBottom:2,
   }),
 });

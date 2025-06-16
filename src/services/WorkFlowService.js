@@ -27,6 +27,7 @@ import {woFlowResponse} from '../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
 import {
   DeleteTransactionTransactionUploader,
   updatedTransactionListForDependentEndPoint,
+  UpdateTransactionTransactionUploader,
 } from './DbInteractor';
 import Environment from '../config/Environment';
 import {workflowCmpltStatus} from '../sqlDatabase/LocalDbComponents/WorkflowsRepository';
@@ -122,7 +123,6 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
       reference_type: inpObj.reference_type,
       uuid_uuid: inpObj.uuid_uuid,
     };
-    console.log(inpObj?.content.length, 'newobjjj>>>>>>>>>>>');
     const requestUrl =
       Environment.ninePackUrl + '/attachment/AddAttachmentUUID';
 
@@ -169,7 +169,6 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
         },
         JSON.stringify(newObj),
       );
-      console.log(resJson, 'resJson>>>>>');
       const resJson = await response.json();
 
       // if (inpObj.reference_type === notesTagsTypes.work_order) {
@@ -249,13 +248,12 @@ export const UpdateWorkorderstep = async inpObj => {
       Environment.ninePackUrl + '/workorder_workflow/workorder_step/update';
 
     const UpdatedObject = {
-      workorder_step_id: inpObj.workorder_step_id,
+      workorder_step_id: Math.trunc(inpObj.workorder_step_id),
       workorder_id: inpObj?.workorder_id,
-      workorder_workflow_id: inpObj?.workorder_workflow_id,
+      workorder_workflow_id: Math.trunc(inpObj?.workorder_workflow_id),
       content_note: inpObj?.content_note,
       choice_result: inpObj?.choice_result,
     };
-
     await insertTransactionFun(
       'step complete',
       'Add',
@@ -295,6 +293,26 @@ export const UpdateWorkorderstep = async inpObj => {
       });
     return res;
   } catch (error) {}
+};
+
+export const updateLocalDbWorkOrderStep = async (
+  wostepId,
+  contentNote,
+  choiceResult,
+) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'UPDATE work_order_workflow_step SET content_note = ?, choice_result = ? WHERE work_order_workflow_step_id = ?',
+        [contentNote, choiceResult, wostepId],
+        (_, result) => resolve(result.rowsAffected > 0),
+        (_, error) => {
+          console.error('DB update error:', error);
+          reject(error);
+        },
+      );
+    });
+  });
 };
 
 export const deleteTagAsync = async (tagId, isConnected, tagData, uuidNo) => {
@@ -435,28 +453,30 @@ export const DeleteOfflineCreatedWorkflow = async (
 
               for (let i = 0; i < workflows.length; i++) {
                 if (
-                  json?.data?.workorder_id === sono &&
-                  workflows[i]?.workflow_id === workflow_id &&
+                  // json?.data?.workorder_id === sono &&
+                  // workflows[i]?.workflow_id === workflow_id &&
                   clientId === client_Id
                 ) {
                   // Remove only the first matching workflow
                   workflows.splice(i, 1);
                   let UpdatedData = {
                     ...json,
-                    data: {
-                      ...json?.data,
-                      workflows: workflows,
-                    },
+                    // data: {
+                    //   ...json?.data,
+                    //   workflows: workflows,
+                    // },
                   };
 
                   transaction_data = JSON.stringify(UpdatedData);
 
                   // Perform the update
-                  await updatedTransactionListForDependentEndPoint(
-                    requestUrl,
-                    clientId,
-                    transaction_data,
-                  );
+                  // await updatedTransactionListForDependentEndPoint(
+                  //   requestUrl,
+                  //   clientId,
+                  //   transaction_data,
+                  // );
+
+                  await UpdateTransactionTransactionUploader(clientId);
 
                   isDeleted = true; // Set flag to stop further deletions
                   break; // Break inner loop
@@ -873,7 +893,6 @@ export const insertWorkflowData = (dataArray, steps) => {
               }
             });
           });
-
           Promise.all(promises)
             .then(() => {
               resolve({

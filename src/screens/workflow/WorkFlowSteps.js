@@ -61,6 +61,7 @@ import db from '../../sqlDatabase/SqliteMainDb';
 import {
   deleteWorkFlowAsync,
   insertWorkflowData,
+  updateLocalDbWorkOrderStep,
   UpdateWorkorderstep,
   workflowApiCall,
 } from '../../services/WorkFlowService';
@@ -333,11 +334,14 @@ const WorkFlowSteps = ({
 
       const dataFlag = checkStepRules({
         item: item,
+        flag: true,
+        replaceWorkflowStep: replaceWorkflowStep,
+        it: it,
         autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
       });
       if (dataFlag) {
         const uuidNo = await generateUuidGlobal();
-        updateStepComplete(item?.workorder_step_id, false, uuidNo);
+        await updateStepComplete(item?.workorder_step_id, false, uuidNo);
 
         if (item?.numeric_unit === 'Phone number input') {
           const res = testMobileNumber(item?.content_note);
@@ -390,7 +394,7 @@ const WorkFlowSteps = ({
 
       const inpObj = {
         file_type: imageObj.fileType,
-        filename: item.workorder_step_id + '_' + imageObj.fileName,
+        filename: Math.trunc(item.workorder_step_id) + '_' + imageObj.fileName,
         content: imageObj.base64,
         work_order_id: sono,
         reference_id: Math.trunc(item?.workorder_step_id),
@@ -1122,7 +1126,6 @@ const WorkFlowSteps = ({
 
     if (dataFlag) {
       const uuidNo = await generateUuidGlobal();
-      updateStepComplete(item?.workorder_step_id, false, uuidNo);
 
       if (item?.numeric_unit === 'Phone number input') {
         const res = testMobileNumber(item?.content_note);
@@ -1133,6 +1136,7 @@ const WorkFlowSteps = ({
       } else {
         item.step_complete = 1;
       }
+      await updateStepComplete(item?.workorder_step_id, false, uuidNo);
     }
     const result = completeStepLevel(it);
     setContentState(true);
@@ -1163,7 +1167,6 @@ const WorkFlowSteps = ({
   const NavigateToImage = it => {
     setOriginalAndCompressedModalVisible(true);
     SetWoImage(it);
-    setWorkOrderAttachments(item.attachment_list);
   };
 
   const handlenoteImageFun = async (
@@ -1190,7 +1193,6 @@ const WorkFlowSteps = ({
         const uuidNo = await generateUuiduuidv4(); // Generate UUID inside setTimeout
         await updateStepComplete(item?.workorder_step_id, false, uuidNo);
       } catch (error) {}
-
       if (item?.numeric_unit === 'Phone number input') {
         const res = testMobileNumber(item?.content_note);
         res === true && (item.step_complete = 1);
@@ -1405,32 +1407,7 @@ const WorkFlowSteps = ({
         inputitem.choice_result = addInput;
       }
 
-      // 🔄 Run database update in the background
-      (async () => {
-        try {
-          await UpdateWorkorderstep({
-            workorder_step_id: inputitem.workorder_step_id,
-            workorder_id: sono,
-            workorder_workflow_id: inputitem.work_order_workflow_id,
-            content_note: contentNote,
-            choice_result: choiceResult,
-            uuid_id: uuidNO,
-          });
-
-          // Only update changed fields
-          db.transaction(tx => {
-            tx.executeSql(
-              'UPDATE work_order_workflow_step SET content_note = ?, choice_result = ? WHERE work_order_workflow_step_id = ?',
-              [contentNote, choiceResult, inputitem.workorder_step_id],
-              null,
-              (_, error) => {},
-            );
-          });
-        } catch (bgError) {}
-      })();
-
       // ✅ Step validation logic
-
       const uuidNo = await generateUuidGlobal();
 
       // const stepComplete = NonRequiredStepRules(item) ? 1 : 0;
@@ -1475,10 +1452,24 @@ const WorkFlowSteps = ({
       await updateStepComplete(item?.workorder_step_id, !stepComplete, uuidNo);
       item.step_complete = stepComplete;
 
-      setSoftRelaodCheck(prev => !prev);
-
       const trimmedContent = inputitem?.content_note?.trim() ?? '';
       const result = completeStepLevel(it); // Optionally throttle this call
+
+      // 🔄 Run database update in the background
+      UpdateWorkorderstep({
+        workorder_step_id: inputitem.workorder_step_id,
+        workorder_id: sono,
+        workorder_workflow_id: inputitem.work_order_workflow_id,
+        content_note: contentNote,
+        choice_result: choiceResult,
+        uuid_id: uuidNO,
+      });
+
+      await updateLocalDbWorkOrderStep(
+        inputitem?.workorder_step_id,
+        contentNote,
+        choiceResult,
+      );
     } catch (error) {}
   };
 
@@ -1541,8 +1532,8 @@ const WorkFlowSteps = ({
 
     if (item?.note_required === true) {
       const uuidNo = await generateUuiduuidv4();
-      updateStepComplete(item?.workorder_step_id, true, uuidNo);
       item.step_complete = 0;
+      await updateStepComplete(item?.workorder_step_id, true, uuidNo);
     }
     const result = completeStepLevel(it);
     setlocaldbnotes(afterDeleteNote);
@@ -1551,37 +1542,40 @@ const WorkFlowSteps = ({
   };
 
   const deleteAttachment = useCallback(
-    attachId => {
+    async attachName => {
+      if (!attachName) return;
+
+      const normalizedId = attachName?.toString();
       const currentIndex = workOrderAttachments.findIndex(
         item =>
-          Math.trunc(item?.attachment_id)?.toString() ===
-            Math.trunc(attachId).toString() ||
-          Math.trunc(item?.id)?.toString() === Math.trunc(attachId).toString(),
+          item?.attachment_name?.toString() === normalizedId ||
+          item?.filename?.toString() === normalizedId,
       );
 
-      const afterDeleteNote = workOrderAttachments.filter(item =>
-        item?.attachment_id
-          ? Math.trunc(item?.attachment_id).toString() !==
-            Math.trunc(attachId).toString()
-          : Math.trunc(item?.id)?.toString() !==
-            Math.trunc(attachId).toString(),
+      const afterDeleteNote = workOrderAttachments.filter(
+        item =>
+          !(
+            item?.attachment_name?.toString() === normalizedId ||
+            item?.filename?.toString() === normalizedId
+          ),
       );
 
       const updatedNotes =
-        item?.attachment_list.filter(item =>
-          item?.attachment_id
-            ? Math.trunc(item?.attachment_id).toString() !==
-              Math.trunc(attachId).toString()
-            : Math.trunc(item?.id)?.toString() !==
-              Math.trunc(attachId).toString(),
+        item?.attachment_list.filter(
+          item =>
+            !(
+              item?.attachment_name?.toString() === normalizedId ||
+              item?.filename?.toString() === normalizedId
+            ),
         ) || [];
 
       item.attachment_list = [...updatedNotes];
 
       if (item?.image_required === true && item.attachment_list?.length === 0) {
-        updateStepComplete(item?.workorder_step_id, true);
+        await updateStepComplete(item?.workorder_step_id, true);
         item.step_complete = 0;
       }
+
       if (item?.attachment_list?.length === 0) {
         setShowWoListModal(false);
         setActiveAttachment(null);
@@ -1590,7 +1584,7 @@ const WorkFlowSteps = ({
           currentIndex >= afterDeleteNote.length
             ? currentIndex - 1
             : currentIndex;
-
+        // setShowWoListModal(true);
         setActiveAttachment(nextIndex);
       }
       const result = completeStepLevel(it);
@@ -1609,7 +1603,10 @@ const WorkFlowSteps = ({
       <View style={WorkFlowStyles.attachmentView}>
         <View key={workOrderAttachments}>
           <WorkFlowAttachments
-            showwoListModal={showwoListModal}
+            showwoListModal={
+              item.attachment_list?.length !== 0 && showwoListModal
+            }
+            setShowWoListModal={setShowWoListModal}
             key={workOrderAttachments}
             media={workOrderAttachments}
             route={route}
@@ -1679,7 +1676,7 @@ const WorkFlowSteps = ({
       })
     ) {
       const uuidNo = await generateUuiduuidv4();
-      updateStepComplete(item?.workorder_step_id, false, uuidNo);
+      await updateStepComplete(item?.workorder_step_id, false, uuidNo);
 
       if (item?.numeric_unit === 'Phone number input') {
         const res = testMobileNumber(item?.content_note);
@@ -1830,6 +1827,7 @@ const WorkFlowSteps = ({
       const workflowRecords = await Promise.all(
         workflowIds.map(id => getWorkflowById(id)),
       );
+
       const wfFilterRecords = processWorkflowRecords(
         workflowRecords,
         workflows,
@@ -1852,7 +1850,7 @@ const WorkFlowSteps = ({
 
       wfFilterRecords.forEach(workflow => {
         request_body.data.workflows.push({
-          workflow_id: workflow.workflow_id,
+          workflow: workflow.workflow_id,
           label: workflow.workflow_name || '',
           note: workflow.note,
           line_number: workflow.line_number,
@@ -2265,7 +2263,7 @@ const WorkFlowSteps = ({
 
   const [pdfPath, setPdfPath] = useState(null);
 
-  const onFormSubmit = (
+  const onFormSubmit = async (
     stepId,
     woworkflowId,
     workFlowId,
@@ -2273,7 +2271,19 @@ const WorkFlowSteps = ({
     selectedstep,
   ) => {
     setLoading(true);
-
+    let woItem = item;
+    const dataFlag = checkStepRules({
+      item: woItem,
+      flag: true,
+      replaceWorkflowStep: replaceWorkflowStep,
+      it: it,
+      autoCheck: woItem?.type === ContentTypes.CHECKBOX ? false : true,
+    });
+    if (dataFlag && woItem.step_complete === 0) {
+      await updateStepComplete(woItem?.workorder_step_id, false);
+      woItem.step_complete = 1;
+    }
+    const result = completeStepLevel(it);
     setTimeout(async () => {
       try {
         const response = await getPdfmapping_fields(
@@ -2363,6 +2373,7 @@ const WorkFlowSteps = ({
         const updatedPdfBase64 =
           Buffer.from(updatedPdfBytes).toString('base64');
         await RNFetchBlob.fs.writeFile(newFilePath, updatedPdfBase64, 'base64');
+
         SubNavigation({
           to: PDFCOMVIEW,
           navigation: navigation,
@@ -2377,6 +2388,7 @@ const WorkFlowSteps = ({
           },
         });
       } catch (error) {
+        console.log(error, 'sdjfsldjf');
       } finally {
         setLoading(false);
       }
@@ -2903,18 +2915,11 @@ const WorkFlowSteps = ({
       insertWorkFlowForYes(obj.choice_id);
     } else if (obj.response === 'No') {
       setSelectedYesNoResponse('No');
+      insertWorkFlowForYes(obj.choice_id);
     } else {
-      // let workFlowsString = await getResponseWorkflow(obj.choice_id);
-      // const isAlreadySelected = selectedYesNoChoiceId === obj.choice_id;
-      // console.log(
-      //   workFlowsString,
-      //   'selectedYesNoResponseselectedYesNoResponse>>>>>>',
-      // );
-      // if (!isAlreadySelected && obj.response_workflow_id.length === 0) {
       setremoveUuid(uuidNo);
       setremoveStepChoice(item.step_choice);
       setremoveautomationWfModal(true);
-      // }
     }
   };
 
@@ -2941,12 +2946,13 @@ const WorkFlowSteps = ({
   const removeAutomationWorkFlows = async (removeItem, uuidNo) => {
     setIsRemoving(true);
     const yesOnly = removeItem.filter(item => item.response === 'Yes');
+
     const removingWorkflowIds = yesOnly
       .map(item => item.response_workflow_id)
-      .filter(Boolean) // removes null/undefined/empty strings
-      .flatMap(id => id.split(',').map(i => i.trim()));
+      .filter(Boolean) // removes null/undefined
+      .flat(); // flattens [[676, 496]] → [676, 496]
 
-    if (removingWorkflowIds?.length === 0) {
+    if (removingWorkflowIds.length === 0) {
       Alert.alert('No workflows found to delete.');
       return;
     }
@@ -2954,9 +2960,7 @@ const WorkFlowSteps = ({
     const woWfRecords = await Promise.all(
       removingWorkflowIds.map(id => getWorkorderworkflowById(id)),
     );
-
     let updatedWorkflows = [...workflows];
-
     for (const workflowId of removingWorkflowIds) {
       const matchingRecord = woWfRecords.find(
         record => String(record.workflow_id) === String(workflowId),
@@ -2965,7 +2969,7 @@ const WorkFlowSteps = ({
       if (matchingRecord) {
         const workOrderWorkflowId = matchingRecord.work_order_workflow_id;
 
-        await deleteWorkFlowAsync(
+        const resdel = await deleteWorkFlowAsync(
           workflowId,
           workOrderWorkflowId,
           sono,
@@ -3031,7 +3035,7 @@ const WorkFlowSteps = ({
                 </View>
 
                 <View style={WorkFlowStyles.nameStyle}>
-                  {item?.image_required ? (
+                  {item?.step_required ? (
                     <TouchableOpacity onPress={handleAttachModal}>
                       {item.attachment_list.length === 0 ? (
                         <View style={WorkFlowStyles.userIconView}>
@@ -6018,7 +6022,6 @@ const WorkFlowSteps = ({
                 Content :
               </Text>
             </View>
-
             <RadioForm
               formHorizontal={true}
               animation={true}
@@ -6851,7 +6854,6 @@ const WorkFlowSteps = ({
                         </TouchableOpacity>
                       )}
                     </View>
-
                     <TouchableOpacity
                       onPress={() => handleCheckbox(item)}
                       activeOpacity={0.8}>

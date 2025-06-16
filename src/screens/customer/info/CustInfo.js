@@ -1064,7 +1064,7 @@ const CustInfo = ({route, navigation, data}) => {
             <AddEditNoteNewModal
               NoteModalVisible={isNoteModalVisible}
               handleNoteModal={toggleModal}
-              sono={route?.params?.wonum}
+              sono={0}
               jobStatus={route?.params?.status}
               interfacenumber={route?.params?.interfacenumber}
               custNo={route?.params?.custItem}

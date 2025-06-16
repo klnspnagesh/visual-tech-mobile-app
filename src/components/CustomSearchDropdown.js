@@ -9,6 +9,7 @@ import {
   TouchableOpacity,
   Pressable,
   useWindowDimensions,
+  Platform,
 } from 'react-native';
 import Colors from '../utils/Colors';
 import {
@@ -45,6 +46,8 @@ const CustomSearchDropdown = forwardRef(
       isLabelRequired,
       pointerEvents,
       dropdownMargin,
+      openAbove,
+      heightHandlerValues,
     },
     ref,
   ) => {
@@ -60,7 +63,7 @@ const CustomSearchDropdown = forwardRef(
     useEffect(() => {
       setTextInput(value);
       setFilteredData(data);
-    }, [value]);
+    }, [value, data]);
 
     const onLayout = event => {
       const {height} = event.nativeEvent.layout;
@@ -115,6 +118,7 @@ const CustomSearchDropdown = forwardRef(
         style={[
           styles.container(dropdownMargin),
           !isLabelRequired && {width: '100%', alignSelf: 'center'},
+          handleDropdown && Platform.OS === 'ios' && {zIndex: 999},
         ]}
         ref={ref}>
         {isLabelRequired && (
@@ -137,7 +141,7 @@ const CustomSearchDropdown = forwardRef(
               isLabelRequired,
             )}
             placeholder={placeholder}
-            placeholderTextColor={Colors.black2}
+            placeholderTextColor={Colors.black}
             ref={textInputRef}
             onPress={handleFocus}
             onFocus={() => {
@@ -155,7 +159,10 @@ const CustomSearchDropdown = forwardRef(
             showSoftInputOnFocus={allowKeyboard}
             editable={allowKeyboard}
           />
-          <Pressable onPress={dropDownHandler} disabled={pointerEvents}>
+          <Pressable
+            onPress={dropDownHandler}
+            disabled={activeDropdownId !== dropDownLabel}
+            style={{marginRight: 10}}>
             <Icon
               name={handleDropdown ? Strings.ARROWUP : Strings.ARROWDOWN}
               color={Colors.black2}
@@ -165,25 +172,32 @@ const CustomSearchDropdown = forwardRef(
         </Pressable>
 
         {handleDropdown && (
-          <FlatList
-            data={textInput ? filteredData : data}
-            renderItem={({item}) => (
-              <TouchableOpacity
-                style={styles.dropdownItem}
-                onPress={() => itemSelectHandler(item)}>
-                <Text style={{}}>{item[dropdownNameLabel]}</Text>
-              </TouchableOpacity>
-            )}
-            keyExtractor={item => item[dropdownIdLabel].toString()}
-            contentContainerStyle={{flexGrow: 1, paddingBottom: 8}}
-            nestedScrollEnabled
-            style={styles.dropdownContainer(remainingHeight)}
-            maxToRenderPerBatch={20}
-            keyboardShouldPersistTaps={'handled'}
-            ListEmptyComponent={() =>
-              EmptyListComponent(filteredData, textInput)
-            }
-          />
+          <View style={{position: 'relative'}}>
+            <FlatList
+              data={textInput ? filteredData : data}
+              renderItem={({item}) => (
+                <TouchableOpacity
+                  style={styles.dropdownItem}
+                  onPress={() => itemSelectHandler(item)}>
+                  <Text style={{}}>{item[dropdownNameLabel]}</Text>
+                </TouchableOpacity>
+              )}
+              keyExtractor={item => item[dropdownIdLabel].toString()}
+              contentContainerStyle={{flexGrow: 1, paddingBottom: 8}}
+              nestedScrollEnabled
+              style={styles.dropdownContainer(
+                remainingHeight,
+                openAbove,
+                heightHandlerValues,
+                isLabelRequired,
+              )}
+              maxToRenderPerBatch={20}
+              keyboardShouldPersistTaps={'handled'}
+              ListEmptyComponent={() =>
+                EmptyListComponent(filteredData, textInput)
+              }
+            />
+          </View>
         )}
       </View>
     );
@@ -200,13 +214,14 @@ const styles = StyleSheet.create({
   dropdownLabelStyle: fontSize => ({
     fontFamily: FontsFamily.SOFIAPRO,
     letterSpacing: 0.5,
-    color: Colors.black2,
+    color: Colors.black,
     fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
     // paddingHorizontal: 8
   }),
   textInputContainer: (isHighlight, handleDropdown) => ({
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
     marginTop: 2,
     borderWidth: 1,
     borderColor: isHighlight ? Colors.requiredRed : Colors.TXTINPT,
@@ -216,18 +231,45 @@ const styles = StyleSheet.create({
   }),
   inputSearchStyle: (fontSize, handleDropdown, isLabelRequired) => ({
     height: 36,
-    width: isLabelRequired ? '95%' : '92%',
+    // width: isLabelRequired ? '95%' : '92%',
     fontSize: increaseFontSize(FontsValues.FONTSIZE13, fontSize),
     color: Colors.black,
     backgroundColor: handleDropdown ? '#fff' : undefined,
   }),
-  dropdownContainer: height => ({
-    maxHeight: height - 120,
-    overflow: 'scroll',
-    borderRadius: 8,
-    backgroundColor: '#fff',
-    marginTop: 4,
-  }),
+  dropdownContainer: (
+    screenHeight,
+    openAbove,
+    heightHandlerValues,
+    isLabelRequired,
+  ) => {
+    const calulatedHeight = openAbove
+      ? isLabelRequired
+        ? screenHeight - 200
+        : heightHandlerValues?.spaceAbove - 80 ?? screenHeight - 200
+      : isLabelRequired
+      ? screenHeight - 120
+      : heightHandlerValues?.spaceBelow - 80 ?? screenHeight - 120;
+
+    return {
+      maxHeight: calulatedHeight,
+      position: 'absolute',
+      top: openAbove ? 'auto' : '100%',
+      bottom: openAbove ? '100%' : 'auto',
+      overflow: 'scroll',
+      left: 0,
+      right: 0,
+      zIndex: 999,
+      backgroundColor: '#fff',
+      borderRadius: 8,
+      marginTop: openAbove ? 0 : 4,
+      marginBottom: openAbove ? 44 : 0,
+      shadowColor: '#000',
+      shadowOffset: {width: 0, height: 2},
+      shadowOpacity: 0.2,
+      shadowRadius: 4,
+      elevation: 5,
+    };
+  },
   dropdownItem: {
     paddingHorizontal: 10,
     paddingVertical: 4,

@@ -7,11 +7,12 @@ const BrowseDropdown = forwardRef(
     {
       browseData,
       validationError,
-      handleDropdownChange,
       onChangeTextUpdate,
       activeDropdownId,
       setActiveDropdownId,
       onDropDownActive,
+      openAbove,
+      heightHandlerValues,
     },
     ref,
   ) => {
@@ -49,6 +50,7 @@ const BrowseDropdown = forwardRef(
     return (
       <CustomSearchDropdown
         ref={ref}
+        heightHandlerValues={heightHandlerValues}
         isLabelRequired={false}
         data={dropdownData}
         dropDownLabel={browseData?.name}
@@ -62,6 +64,7 @@ const BrowseDropdown = forwardRef(
         setActiveDropdownId={setActiveDropdownId}
         onDropDownActive={onDropDownActive}
         pointerEvents={Boolean(activeDropdownId)}
+        openAbove={openAbove}
         onItemSelect={item => {
           setSelectedValue(item);
           onChangeTextUpdate(item['name'], browseData);

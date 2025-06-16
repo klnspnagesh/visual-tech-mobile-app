@@ -12,6 +12,8 @@ import {
   InteractionManager,
   Keyboard,
   KeyboardAvoidingView,
+  useWindowDimensions,
+  Platform,
 } from 'react-native';
 import React, {useEffect, useRef, useState} from 'react';
 import EquipmentInfoStyles from './info/EquipmentInfoStyles';
@@ -72,10 +74,10 @@ import {
   ReadFilesFromLocalStorage,
   storeLocalDeviceAttachments,
 } from '../../services/LocalDeviceStorage';
-import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
 import db from '../../sqlDatabase/SqliteMainDb';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
+import AttachmentDeleteModal from '../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
 
 const EquipementUI = ({
   data,
@@ -103,7 +105,7 @@ const EquipementUI = ({
     status: useRef(null),
     additionalField: useRef(new Map()),
   };
-
+  const hasShownAlertRef = useRef(false);
   const paramsObj = params;
   const [equipID, setEquipID] = useState(0);
   const [equipLoc, setEquipLoc] = useState('');
@@ -132,6 +134,7 @@ const EquipementUI = ({
     useState(false);
   const [GalleryExpanded, setGalleryExpanded] = React.useState(true);
   const [imageViewExpanded, setimageViewExpanded] = React.useState(false);
+  const DimensionsHeight = useWindowDimensions().height;
   const [warrantyDate, setWarrantyDate] = useState('');
   const [selectedAddFieldDate, setSelectedAddFieldDate] = React.useState({});
   const [ImageModalVisible, setImageModalVisible] = React.useState(false);
@@ -139,6 +142,13 @@ const EquipementUI = ({
   const [WoImage, SetWoImage] = React.useState('');
   const [deleteModal, setDeleteModal] = React.useState(false);
   const [attachmentItem, setAttachmentItem] = React.useState({});
+  const [openAboveMap, setOpenAboveMap] = useState(false);
+  const [dropdownZIndex, setDropdownZIndex] = useState(false);
+  const [heightHandlerValues, setHeightHandlerValues] = useState({
+    spaceAbove: 0,
+    spaceBelow: 0,
+  });
+  const [modelAlertShown, setModelAlertShown] = useState(false);
   const uuid = Uuid();
 
   const statusArray = [
@@ -210,7 +220,36 @@ const EquipementUI = ({
     } else {
       setGalleryAttachments([]);
     }
-  }, [equipObject?.equipment_id]);
+  }, []);
+
+  const handleModelNumberChange = text => {
+    if (text.length >= 50) {
+      if (!hasShownAlertRef.current) {
+        hasShownAlertRef.current = true;
+        Alert.alert(
+          'Maximum Length Exceeded',
+          'Model Number cannot be longer than 50 characters.',
+          [
+            {
+              text: 'OK',
+              onPress: () => {
+                hasShownAlertRef.current = false; // Reset when user dismisses alert
+              },
+            },
+          ],
+        );
+      }
+      return;
+    }
+
+    hasShownAlertRef.current = false; // Reset if text is within limit
+    const higlitField = highlightedFields.filter(
+      it => it !== equipementUI_keys.Model_Number,
+    );
+    setHighlightedFields(higlitField);
+    setEquipModel(text);
+    setModel(text);
+  };
 
   const handleDateConfirm = dateVal => {
     const date = new Date(dateVal);
@@ -285,6 +324,45 @@ const EquipementUI = ({
         },
         err => console.warn('measureLayout error', err),
       );
+    });
+  };
+
+  const handleDropdownOpen = (label, ref) => {
+    if (!label || !ref?.current) {
+      scrollToOriginal();
+      setOpenAboveMap(prev => ({...prev, [label]: false}));
+      return;
+    }
+
+    ref.current.measureInWindow?.((x, y, width, height) => {
+      // const screenHeight = Dimensions.get('window').height;
+      const spaceBelow = DimensionsHeight - (y + height); // space below input
+      const shouldOpenAbove = spaceBelow < 150; // threshold
+
+      setOpenAboveMap(prev => ({...prev, [label]: shouldOpenAbove}));
+
+      // Now scroll to input
+      shouldOpenAbove ? null : scrollToTarget(ref);
+    });
+  };
+
+  const handleAdditDropdownOpen = (label, ref) => {
+    if (!label || !ref) {
+      // scrollToOriginal();
+      setOpenAboveMap(prev => ({...prev, [label]: false}));
+      return;
+    }
+
+    ref?.measureInWindow?.((x, y, width, height) => {
+      // const screenHeight = Dimensions.get('window').height;
+      const spaceAbove = y;
+      const spaceBelow = DimensionsHeight - (y + height); // space below input
+      const shouldOpenAbove = spaceAbove > spaceBelow;
+      setHeightHandlerValues({spaceAbove, spaceBelow});
+      setOpenAboveMap(prev => ({...prev, [label]: shouldOpenAbove}));
+
+      // Now scroll to input
+      shouldOpenAbove ? null : scrollToTargetForAddlitonalDropdown(ref);
     });
   };
 
@@ -537,145 +615,157 @@ const EquipementUI = ({
     });
   };
 
-  const renderItemFun = ({item, index}) => {
+  const renderItemFun = (item, index) => {
     return (
-      <View style={styles.addItemViewStyle}>
-        <View
-          style={{
-            flexDirection: 'row',
-            paddingLeft: 10,
-            justifyContent: 'space-between',
-            flex: 1,
-          }}>
-          <Text
-            style={{
-              fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-              color: Colors.black,
-            }}>
-            {item?.name}{' '}
-          </Text>
-        </View>
-        <View>
-          <Text>
-            :{!item?.required && ' '}
-            {item?.required && <Text style={{color: 'red'}}>*</Text>}
-          </Text>
-        </View>
-
-        {item.control_type !== 'date' ? (
-          item?.active === true && item?.browsecheck === true ? (
-            <View
-              style={{
-                marginLeft: 10,
-                marginTop: -6,
-                // width:
-                //   orientation === Varaitions.LANDSCAPE
-                //     ? (WINDOWHEIGHT * 58) / 100
-                //     : (WINDOWWIDTH * 64) / 100,
-                width: '65%',
-              }}>
-              <BrowseDropdown
-                ref={el => {
-                  if (el)
-                    dropdownRefs.additionalField.current.set(
-                      item?.field_id,
-                      el,
-                    );
-                }}
-                browseData={item}
-                validationError={emptyRequiredFields?.includes(item?.field_id)}
-                onChangeTextUpdate={onChangeTextHandler}
-                activeDropdownId={activeDropdownId}
-                setActiveDropdownId={setActiveDropdownId}
-                onDropDownActive={bool => {
-                  handleBgColorForDropDown(bool);
-                  if (bool) {
-                    scrollToTargetForAddlitonalDropdown(
-                      dropdownRefs.additionalField.current.get(item?.field_id),
-                    );
-                  }
-                }}
-              />
-            </View>
-          ) : (
-            <TextInput
-              style={styles.addInputStyle(
-                emptyRequiredFields,
-                item?.field_id,
-                fontSize,
-              )}
-              blurOnSubmit={true}
-              multiline={true}
-              paddingVertical={6}
-              editable={!Boolean(activeDropdownId)}
-              textAlign="left"
-              textAlignVertical="top"
-              placeholder={
-                item.control_type === 'numeric'
-                  ? 'Enter Numeric Value'
-                  : item.control_type === 'integer'
-                  ? 'Enter Numbers'
-                  : item.control_type === 'Character'
-                  ? 'Enter Text'
-                  : item.control_type === 'date'
-                  ? 'Select Date'
-                  : 'Enter Value'
-              }
-              placeholderTextColor={Colors.black}
-              keyboardType={
-                item.control_type === 'numeric'
-                  ? 'numeric'
-                  : item.control_type === 'integer'
-                  ? 'phone-pad'
-                  : 'default'
-              }
-              returnKeyType={
-                item.control_type === 'numeric' ? 'done' : 'default'
-              }
-              value={item?.value}
-              onChangeText={text => onChangeTextHandler(text, item)}
-            />
-          )
-        ) : (
-          // <View style={{flex:1,  marginRight: 10 }}>
-          <TouchableOpacity
-            onPress={() => {
-              showDatePicker(index, item.field_id, item);
-              Keyboard.dismiss();
-            }}
-            disabled={Boolean(activeDropdownId)}
-            style={styles.addInputdateStyle(
-              emptyRequiredFields,
-              item?.field_id,
-              fontSize,
-            )}>
+      <View
+        key={index}
+        style={[
+          Platform.OS === 'ios' && {
+            zIndex: item?.name === activeDropdownId ? 999 : 0,
+          },
+        ]}>
+        {item?.active && (
+          <View style={styles.addItemViewStyle}>
             <View
               style={{
                 flexDirection: 'row',
-                height: 'auto',
-                marginTop: 5,
-                // backgroundColor: 'red',
-                // width: '100%',
-                // width: orientation === Varaitions.LANDSCAPE ? '98%' : '98%',
+                paddingLeft: 10,
+                justifyContent: 'space-between',
+                flex: 1,
               }}>
-              <Icon
-                name="calendar"
-                size={increaseIconSize(IconSizes.LITTLESMALL, iconSize)}
-                color="gray"
-              />
               <Text
                 style={{
-                  marginRight: 8,
-                  color: Colors.black,
                   fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+                  color: Colors.black,
                 }}>
-                {' '}
-                {/* Add margin for spacing */}
-                {item?.value ? item.value : 'Select Date'}
+                {item?.name}{' '}
               </Text>
             </View>
-          </TouchableOpacity>
-          // </View>
+            <View>
+              <Text>
+                :{!item?.required && ' '}
+                {item?.required && <Text style={{color: 'red'}}>*</Text>}
+              </Text>
+            </View>
+
+            {item.control_type !== 'date' ? (
+              item?.active === true && item?.browsecheck === true ? (
+                <View
+                  style={{
+                    marginLeft: 10,
+                    marginTop: -6,
+                    // width:
+                    //   orientation === Varaitions.LANDSCAPE
+                    //     ? (WINDOWHEIGHT * 58) / 100
+                    //     : (WINDOWWIDTH * 64) / 100,
+                    width: '65%',
+                  }}>
+                  <BrowseDropdown
+                    ref={el => {
+                      if (el)
+                        dropdownRefs.additionalField.current.set(
+                          item?.field_id,
+                          el,
+                        );
+                    }}
+                    browseData={item}
+                    validationError={emptyRequiredFields?.includes(
+                      item?.field_id,
+                    )}
+                    onChangeTextUpdate={onChangeTextHandler}
+                    activeDropdownId={activeDropdownId}
+                    setActiveDropdownId={setActiveDropdownId}
+                    openAbove={openAboveMap[item?.name]}
+                    heightHandlerValues={heightHandlerValues}
+                    onDropDownActive={bool => {
+                      setDropdownZIndex(bool);
+                      handleBgColorForDropDown(bool);
+                      handleAdditDropdownOpen(
+                        bool,
+                        dropdownRefs.additionalField.current.get(
+                          item?.field_id,
+                        ),
+                      );
+                    }}
+                  />
+                </View>
+              ) : (
+                <TextInput
+                  style={styles.addInputStyle(
+                    emptyRequiredFields,
+                    item?.field_id,
+                    fontSize,
+                  )}
+                  multiline={true}
+                  paddingVertical={6}
+                  editable={!Boolean(activeDropdownId)}
+                  textAlign="left"
+                  textAlignVertical="top"
+                  placeholder={
+                    item.control_type === 'numeric'
+                      ? 'Enter Numeric Value'
+                      : item.control_type === 'integer'
+                      ? 'Enter Numbers'
+                      : item.control_type === 'Character'
+                      ? 'Enter Text'
+                      : item.control_type === 'date'
+                      ? 'Select Date'
+                      : 'Enter Value'
+                  }
+                  placeholderTextColor={Colors.black}
+                  keyboardType={
+                    item.control_type === 'numeric'
+                      ? 'numeric'
+                      : item.control_type === 'integer'
+                      ? 'phone-pad'
+                      : 'default'
+                  }
+                  value={item?.value}
+                  onChangeText={text => onChangeTextHandler(text, item)}
+                />
+              )
+            ) : (
+              // <View style={{flex:1,  marginRight: 10 }}>
+              <TouchableOpacity
+                onPress={() => {
+                  showDatePicker(index, item.field_id, item);
+                  Keyboard.dismiss();
+                }}
+                disabled={Boolean(activeDropdownId)}
+                style={styles.addInputdateStyle(
+                  emptyRequiredFields,
+                  item?.field_id,
+                  fontSize,
+                )}>
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    height: 'auto',
+                    marginTop: 5,
+                    // backgroundColor: 'red',
+                    // width: '100%',
+                    // width: orientation === Varaitions.LANDSCAPE ? '98%' : '98%',
+                  }}>
+                  <Icon
+                    name="calendar"
+                    size={increaseIconSize(IconSizes.LITTLESMALL, iconSize)}
+                    color="gray"
+                  />
+                  <Text
+                    style={{
+                      marginRight: 8,
+                      color: Colors.black,
+                      fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+                    }}>
+                    {' '}
+                    {/* Add margin for spacing */}
+                    {item?.value ? item.value : 'Select Date'}
+                  </Text>
+                </View>
+              </TouchableOpacity>
+              // </View>
+            )}
+          </View>
         )}
       </View>
     );
@@ -724,36 +814,6 @@ const EquipementUI = ({
   }, [openCamera]);
   const recognizeText = async (base64Image, _uri) => {
     try {
-      const typeRegex =
-        /\b(?:Type|Equipment\s*Type|Device\s*Type)\s*[:\-]?\s*([A-Za-z0-9\s\-]+)/i;
-
-      const modelRegex =
-        /\b(?:Model|Model\s*No\.?|Model\s*Number|Mod\.?\s*No\.?|M\/N)\s*[:\-]?\s*([A-Z0-9\-]+)/i;
-
-      const serialNumberRegex =
-        /\b(?:S\/N|Serial\s*(?:No\.?|Number|#)?|Serial\s*#?)\s*[:\-]?\s*([A-Z0-9\-]+)/i;
-
-      const locationRegex =
-        /\b(?:Location|LOC|Installed\s*At|Manufactured\s*In|Assembled\s*In|Made\s*In)\s*[:\-]?\s*([A-Za-z0-9\s\-.,]+)/i;
-
-      const manufacturerRegex =
-        /\b(?:Manufacturer|MFR|Produced\s*By|Made\s*By)\s*[:\-]?\s*([A-Za-z0-9\s\-.,&]+)/i;
-
-      const installDateRegex =
-        /\b(?:Install\s*Date|Installed\s*On|Installation\s*Date)\s*[:\-]?\s*(\d{2,4}[-/]\d{1,2}[-/]\d{1,4})/i;
-
-      const warrantyDateRegex =
-        /\b(?:Warranty\s*(?:Until|End|Expiry\s*Date|Expires\s*On)?)\s*[:\-]?\s*(\d{2,4}[-/]\d{1,2}[-/]\d{1,4})/i;
-
-      const noteRegex =
-        /\b(?:Note|Remarks|Comments?)\s*[:\-]?\s*([A-Za-z0-9\s\-.,]+)/i;
-
-      const extraFieldRegexes = [
-        /\b(?:Extra\s*Field\s*1|Field\s*1)\s*[:\-]?\s*([A-Za-z0-9\s\-.,]+)/i,
-        /\b(?:Extra\s*Field\s*2|Field\s*2)\s*[:\-]?\s*([A-Za-z0-9\s\-.,]+)/i,
-        /\b(?:Extra\s*Field\s*3|Field\s*3)\s*[:\-]?\s*([A-Za-z0-9\s\-.,]+)/i,
-        /\b(?:Extra\s*Field\s*4|Field\s*4)\s*[:\-]?\s*([A-Za-z0-9\s\-.,]+)/i,
-      ];
       const safetySettings = [
         {
           category: HarmCategory.HARM_CATEGORY_HARASSMENT,
@@ -768,282 +828,236 @@ const EquipementUI = ({
           threshold: HarmBlockThreshold.BLOCK_NONE,
         },
       ];
+
       const genAI = new GoogleGenerativeAI(GoogleGenerativeAI_KEY);
       const generativeModel = genAI.getGenerativeModel({
         model: GEMINI_VERSION,
         safetySettings: safetySettings,
       });
-      try {
-        const imageData = {
-          inlineData: {
-            data: base64Image,
-            mimeType: 'image/jpg',
-          },
-        };
 
-        // Construct the full prompt with the formatted additionalFields
-        // Step 1: Generate prompt based on dynamic additional fields
-        const additionalFieldNames = addtionalFields
-          .map(
-            field =>
-              `- ${field.name}: Search for this value even if labeled differently on the plate (e.g., abbreviation, unit, or synonym). In the output, always use this exact string for the 'name' field.`,
-          )
-          .join('\n');
+      const imageData = {
+        inlineData: {
+          data: base64Image,
+          mimeType: 'image/jpg',
+        },
+      };
 
-        const dynamicPrompt = `
-Extract the following details from the equipment label plate:
- 
-**Primary Fields to Extract:**
-- Type (e.g., Air Conditioner, Generator, etc.)
-- Model Number
-- Serial Number
-- Location (exactly where the equipment is manufactured, installed, stored, or used, e.g., city, room number, building, etc.)
-- Manufacturer
-- Install Date (if no Install Date is found, but a Manufacture Date is present, use it instead)
-- Warranty Date (when the warranty expires)
-- Note (any relevant extra information)
- 
-**Additional Fields to Search and Extract (if available):**
-${additionalFieldNames}
- 
-**Format Dates as MM/DD/YYYY.**
-If only month and year are provided (e.g., 03/2004), assume the first day of the month (e.g., 03/01/2004).
-If only a year is provided (e.g., 2022), assume January 1st (e.g., 01/01/2022).
- 
-If any field is missing or undetected, return it as an empty string '""' instead of 'null'.
- 
-Return the extracted data as a JSON object with this exact structure:
- 
-{
-  "Type": "<value>",
-  "Model Number": "<value>",
-  "Serial Number": "<value>",
-  "Location": "<value>",
-  "Manufacturer": "<value>",
-  "Install Date": "<value>",
-  "Warranty Date": "<value>",
-  "Note": "<value>",
+      const additionalFieldNames = addtionalFields
+        .map(
+          field => `{
+    "field_id": ${field.field_id},
+    "control_type": "${field.control_type}",
+    "name": "${field.name}",
+    "required": ${field.required},
+    "order": ${field.order},
+    "active": ${field.active},
+    "browse": ${field.browse},
+    "browsecheck": ${field.browsecheck},
+    "packcolumn": "${field.packcolumn}"
+  }`,
+        )
+        .join(',\n');
+
+      const dynamicPrompt = `
+  Extract structured information from the equipment plate image provided.
+  
+  **Main Fields to Extract:**
+  - Type (e.g., Generator, HVAC, etc.)
+  - Model Number
+  - Serial Number
+  - Location (manufactured/installed/stored)
+  - Manufacturer
+  - Install Date
+  - Warranty Date
+  - Note (comments or additional info)
+  
+  **Additional Fields to Extract:**
+  Each item in the list below is a field that may appear with variations or abbreviations. Match even if the name is different (e.g., Field 1 may appear as "Fld 1" or similar). Use the exact name in "name" and return empty string if not found.
+  
   "AdditionalFields": [
-    {
-      "field_id": 1,
-      "control_type": "Character" | "Numeric" | "Text",
-      "name": "extra_field_1",
-      "value": "<value or preserved value>",
-      "required": false,
-      "order": 1,
-      "active": true,
-      "browse": 0 | 90,
-      "browsecheck": false | true,
-      "packcolumn": "<normalized_field_label>"
-    }
+  ${additionalFieldNames}
   ]
-}
-`;
-        const result = await generativeModel.generateContent([
-          dynamicPrompt,
-          imageData,
-        ]);
+  
+  **Date Rules:**
+  - Format all dates as MM/DD/YYYY
+  - If only month/year: use MM/01/YYYY
+  - If only year: use 01/01/YYYY
+  
+  **Return format:**
+  {
+    "Type": "",
+    "Model Number": "",
+    "Serial Number": "",
+    "Location": "",
+    "Manufacturer": "",
+    "Install Date": "",
+    "Warranty Date": "",
+    "Note": "",
+    "AdditionalFields": [
+      { "field_id": ..., "control_type": ..., "name": ..., "value": ..., "required": ..., "order": ..., "active": ..., "browse": ..., "browsecheck": ..., "packcolumn": ... }
+    ]
+  }`;
 
-        const resultJsonString = result.response.text();
-        const cleanedJsonString = resultJsonString
-          .trim()
-          .replace(/^```json|```$/g, '');
-        const resultObject = JSON.parse(cleanedJsonString);
+      const result = await generativeModel.generateContent([
+        dynamicPrompt,
+        imageData,
+      ]);
+      const resultJsonString = result.response
+        .text()
+        .trim()
+        .replace(/^```json|```$/g, '');
+      const resultObject = JSON.parse(resultJsonString);
 
-        setEquipNote(resultObject['Note']);
+      setEquipNote(resultObject['Note']);
+      setEquipLoc(resultObject['Location']);
 
-        setEquipLoc(resultObject['Location']);
-        const keysToRemove = [];
+      const keysToRemove = [];
+      if (resultObject['Note']?.length > 0)
+        keysToRemove.push(equipementUI_keys.Note);
+      if (resultObject['Location']?.length > 0)
+        keysToRemove.push(equipementUI_keys.Equipment_Loacation);
 
-        if (resultObject['Note'].length > 0) {
-          keysToRemove.push(equipementUI_keys.Note);
-        }
-
-        if (resultObject['Location'].length > 0) {
-          keysToRemove.push(equipementUI_keys.Equipment_Loacation);
-        }
-
-        if (keysToRemove.length > 0) {
-          const updatedHighlightedFields = highlightedFields.filter(
-            it => !keysToRemove?.includes(it),
-          );
-          setHighlightedFields(updatedHighlightedFields);
-        }
-        // Step 4.1: Build extracted map
-        const extractedMap = {};
-        resultObject['AdditionalFields'].forEach(field => {
-          const key = (field?.name || '').toLowerCase();
-          const value = (field.value || '').trim();
-          if (value) {
-            extractedMap[key] = value;
-          }
-        });
-
-        // Step 4.2: Merge into existing additionalFields
-        // Step 4.2: Merge into existing additionalFields with control_type condition
-        const mergedAdditionalFields = addtionalFields.map(field => {
-          const key = (field?.name || '').toLowerCase();
-          const matchedValue = extractedMap.hasOwnProperty(key)
-            ? extractedMap[key]
-            : '';
-
-          // Only update if control_type is "Character" or "Numeric"
-          if (
-            extractedMap.hasOwnProperty(key) &&
-            (field.control_type === 'Character' ||
-              field.control_type === 'Numeric')
-          ) {
-            return {
-              ...field,
-              value: matchedValue,
-            };
-          }
-
-          // If field wasn't found in scanned data, still return with empty string if it's of allowed type
-          if (
-            !extractedMap.hasOwnProperty(key) &&
-            (field.control_type === 'Character' ||
-              field.control_type === 'Numeric')
-          ) {
-            return {
-              ...field,
-              value: '',
-            };
-          }
-
-          // Otherwise preserve the existing field (don't change its value)
-          return field;
-        });
-
-        if (emptyRequiredFields.length > 0) {
-          const updatedEmptyFields = mergedAdditionalFields.reduce(
-            (acc, field) => {
-              const id = field?.field_id;
-              if (field?.required) {
-                if (!field?.value || field.value === '') {
-                  // Add if it's not already in the list
-                  if (!acc?.includes(id)) acc.push(id);
-                } else {
-                  // Remove if it exists and field has value
-                  acc = acc.filter(it => it !== id);
-                }
-              }
-              return acc;
-            },
-            [...emptyRequiredFields],
-          ); // clone to avoid mutating state directly
-
-          setEmptyRequiredFields(updatedEmptyFields);
-        }
-        setAdditionalFields(mergedAdditionalFields);
-        Object.entries(resultObject).forEach(([key, value]) => {
-          if (modelRegex.test(key)) {
-            setEquipModel(value);
-            setModel(value);
-          }
-          if (serialNumberRegex.test(key)) {
-            setEquipSeqNo(value);
-            setSerial(value);
-          }
-          if (locationRegex.test(key)) {
-            setEquipLoc(value);
-          }
-        });
-        let EquipmentImage = await getUserFromStorageAsync(
-          Strings.EQUIPMENTIMAGE,
+      if (keysToRemove.length > 0) {
+        setHighlightedFields(
+          highlightedFields.filter(it => !keysToRemove.includes(it)),
         );
-        if (EquipmentImage !== undefined) {
-          await AsyncStorage.removeItem(Strings.EQUIPMENTIMAGE);
-        }
-        const uuidNo = await generateUuidGlobal();
+      }
 
-        const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
-          'original_' +
-            data?.equipObj?.equipment_id +
-            data?.equipObj?.equipment_type +
-            uuidNo +
-            '.jpg',
-          base64Image,
+      const extractedMap = {};
+      resultObject['AdditionalFields']?.forEach(field => {
+        const key = (field?.name || '').toLowerCase();
+        const value = (field.value || '').trim();
+        if (value) extractedMap[key] = value;
+      });
+
+      const mergedAdditionalFields = addtionalFields.map(field => {
+        const key = (field?.name || '').toLowerCase();
+        const matchedValue = extractedMap[key] || '';
+
+        if (
+          field.control_type === 'Character' ||
+          field.control_type === 'Numeric'
+        ) {
+          return {...field, value: matchedValue};
+        }
+
+        return field;
+      });
+
+      if (emptyRequiredFields.length > 0) {
+        const updatedEmptyFields = mergedAdditionalFields.reduce(
+          (acc, field) => {
+            const id = field?.field_id;
+            if (field?.required) {
+              if (!field?.value) {
+                if (!acc.includes(id)) acc.push(id);
+              } else {
+                acc = acc.filter(it => it !== id);
+              }
+            }
+            return acc;
+          },
+          [...emptyRequiredFields],
         );
 
-        const localfileattachmentscompressed =
-          await storeLocalDeviceAttachments(
-            data?.equipObj?.equipment_id +
-              data?.equipObj?.equipment_type +
-              uuidNo +
-              '.jpg',
-            base64Image,
-          );
+        setEmptyRequiredFields(updatedEmptyFields);
+      }
 
-        const EqImageInpObj = {
-          file_type: 'image/jpg',
-          filename:
-            data?.equipObj?.equipment_id +
-            data?.equipObj?.equipment_type +
-            uuidNo +
-            '.jpg',
-          content: base64Image,
-          work_order_id: sono,
-          reference_id: data?.equipObj?.equipment_id,
-          reference_type: notesTagsTypes.equipment,
-          uuid_uuid: uuidNo,
-          id: uuidNo,
-          thumbnail: `data:'image/jpg';base64,${base64Image}`,
-          'thumbnail-name':
-            data?.equipObj?.equipment_id +
-            data?.equipObj?.equipment_type +
-            uuidNo +
-            '.jpg',
-          // thumbnail_original: `data:'image/jpg';base64,${EquipmentImage}`,
-          attachment_name:
-            data?.equipObj?.equipment_id +
-            data?.equipObj?.equipment_type +
-            uuidNo +
-            '.jpg',
-          file_path: localfileattachmentscompressed,
-          original_file_path: localfileattachmentsoriginal,
-        };
-        await saveUserInLocalStorageAsync(base64Image, Strings.EQUIPMENTIMAGE);
-        setTempScanAttachments([EqImageInpObj]); // always update with latest scanned image
+      setAdditionalFields(mergedAdditionalFields);
 
-        setGalleryAttachments(prevAttachs => {
-          // If there's a previous scanned image already saved
-          if (tempScanAttachments.length > 0) {
-            // Replace the old scan image with the new one
-            const updated = prevAttachs.map(att => {
-              if (
-                att.reference_id === data?.equipObj?.equipment_id &&
-                att.reference_type === notesTagsTypes.equipment &&
-                tempScanAttachments.some(tmp => tmp.id === att.id)
-              ) {
-                return EqImageInpObj;
-              }
-              return att;
-            });
-            return updated;
-          } else {
-            // No previous scan, so just add it
-            return [...prevAttachs, EqImageInpObj];
-          }
-        });
+      setEquipModel(resultObject['Model Number'] || '');
+      setModel(resultObject['Model Number'] || '');
+      setEquipSeqNo(resultObject['Serial Number'] || '');
+      setSerial(resultObject['Serial Number'] || '');
+      setEquipLoc(resultObject['Location'] || '');
 
-        await RNFS.unlink(_uri);
-        setLoading(false);
-      } catch (error) {}
-    } catch (error) {}
+      let EquipmentImage = await getUserFromStorageAsync(
+        Strings.EQUIPMENTIMAGE,
+      );
+      if (EquipmentImage !== undefined) {
+        await AsyncStorage.removeItem(Strings.EQUIPMENTIMAGE);
+      }
+
+      const uuidNo = await generateUuidGlobal();
+      const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
+        'original_' +
+          data?.equipObj?.equipment_id +
+          data?.equipObj?.equipment_type +
+          uuidNo +
+          '.jpg',
+        base64Image,
+      );
+
+      const localfileattachmentscompressed = await storeLocalDeviceAttachments(
+        data?.equipObj?.equipment_id +
+          data?.equipObj?.equipment_type +
+          uuidNo +
+          '.jpg',
+        base64Image,
+      );
+
+      const EqImageInpObj = {
+        file_type: 'image/jpg',
+        filename:
+          data?.equipObj?.equipment_id +
+          data?.equipObj?.equipment_type +
+          uuidNo +
+          '.jpg',
+        content: base64Image,
+        work_order_id: sono,
+        reference_id: uuidNo,
+        reference_type: notesTagsTypes.equipment,
+        uuid_uuid: uuidNo,
+        id: uuidNo,
+        thumbnail: `data:'image/jpg';base64,${base64Image}`,
+        'thumbnail-name':
+          data?.equipObj?.equipment_id +
+          data?.equipObj?.equipment_type +
+          uuidNo +
+          '.jpg',
+        attachment_name:
+          data?.equipObj?.equipment_id +
+          data?.equipObj?.equipment_type +
+          uuidNo +
+          '.jpg',
+        file_path: localfileattachmentscompressed,
+        original_file_path: localfileattachmentsoriginal,
+      };
+
+      await saveUserInLocalStorageAsync(base64Image, Strings.EQUIPMENTIMAGE);
+      setTempScanAttachments([EqImageInpObj]);
+
+      setGalleryAttachments(prevAttachs => {
+        if (tempScanAttachments.length > 0) {
+          return prevAttachs.map(att => {
+            if (
+              att.reference_type === notesTagsTypes.equipment &&
+              tempScanAttachments.some(tmp => tmp.id === att.id)
+            ) {
+              return EqImageInpObj;
+            }
+            return att;
+          });
+        } else {
+          return [...prevAttachs, EqImageInpObj];
+        }
+      });
+      await RNFS.unlink(_uri);
+      setLoading(false);
+    } catch (error) {
+      console.error('Error in recognizeText:', error);
+    }
   };
 
   const NavigateToImage = (it, index) => {
     setImageModalVisible(true);
     setImageindex(index);
     SetWoImage(it);
-    setGalleryAttachments(galleryAttachments);
   };
 
   const handleImageIndex = activeIndex => {
     setImageindex(activeIndex);
     SetWoImage(galleryAttachments[activeIndex]);
-    setGalleryAttachments(galleryAttachments);
   };
 
   const HandleAttachmentDeleteModal = item => {
@@ -1054,12 +1068,14 @@ Return the extracted data as a JSON object with this exact structure:
     setDeleteModal(false);
   };
 
-  const TotalAttachmentsFilter = attachId => {
+  const TotalAttachmentsFilter = attachName => {
+    if (!attachName) return;
+    const normalizedId = attachName?.toString();
     try {
       const currentIndex = galleryAttachments.findIndex(
         item =>
-          item?.attachment_id?.toString() === attachId.toString() ||
-          item?.id?.toString() === attachId.toString(),
+          item?.attachment_name?.toString() === normalizedId ||
+          item?.filename?.toString() === normalizedId,
       );
       const isLastAttachment = currentIndex === galleryAttachments.length - 1;
       const nextIndex = isLastAttachment ? 0 : currentIndex;
@@ -1067,14 +1083,23 @@ Return the extracted data as a JSON object with this exact structure:
       if (isLastAttachment) {
         handleImageIndex(nextIndex);
       }
-      let attachments = galleryAttachments.filter(
-        item => item?.id !== attachId,
+      const attachments = galleryAttachments.filter(
+        item =>
+          !(
+            item?.attachment_name?.toString() === normalizedId ||
+            item?.filename?.toString() === normalizedId
+          ),
       );
+
       if (!attachments.length) {
+        setTempScanAttachments([]);
         setImageModalVisible(false);
+        setTempScanAttachments([]);
       }
       setGalleryAttachments(attachments);
-    } catch (error) {}
+    } catch (error) {
+      console.log(error, 'sadfadf');
+    }
   };
 
   const getSelectedFieldDate = () => {
@@ -1099,6 +1124,7 @@ Return the extracted data as a JSON object with this exact structure:
       <ScrollView
         automaticallyAdjustKeyboardInsets={true}
         keyboardShouldPersistTaps={'handled'}
+        nestedScrollEnabled
         ref={scrollRef}>
         <View>
           <TouchableOpacity
@@ -1113,7 +1139,10 @@ Return the extracted data as a JSON object with this exact structure:
             </View>
           </TouchableOpacity>
           {InfoViewExpanded === true && (
-            <View>
+            <View
+              style={[
+                Platform.OS === 'ios' && {zIndex: dropdownZIndex ? 0 : 999},
+              ]}>
               {/* EQUIPMENT TYPE DROPDOWN */}
 
               <CustomSearchDropdown
@@ -1129,13 +1158,10 @@ Return the extracted data as a JSON object with this exact structure:
                 isRequired={true}
                 value={equipType?.['equipment_type_name']}
                 placeholder={equipementUI_keys.EquipType_Placeholder}
-                onDropDownActive={bool => {
-                  handleBgColorForDropDown(bool);
-                  if (bool) {
-                    scrollToTarget(dropdownRefs.equipmentType);
-                  } else {
-                    scrollToOriginal();
-                  }
+                openAbove={openAboveMap[equipementUI_keys.Equipment_Type]} // Pass it in
+                onDropDownActive={label => {
+                  handleBgColorForDropDown(label);
+                  handleDropdownOpen(label, dropdownRefs.equipmentType);
                 }}
                 activeDropdownId={activeDropdownId}
                 setActiveDropdownId={setActiveDropdownId}
@@ -1217,23 +1243,22 @@ Return the extracted data as a JSON object with this exact structure:
                 data={manfArr}
                 dropDownLabel={equipementUI_keys.Equipment_Manufacturer}
                 dropdownIdLabel={'manufacturer_id'}
-                dropdownNameLabel={'manufacturer_name'}
+                dropdownNameLabel={'manufacturer_code'}
                 isHighlight={highlightedFields.includes(
                   equipementUI_keys.Equipment_Manufacturer,
                 )}
                 isRequired={true}
-                value={manufactureID?.['manufacturer_name']}
+                value={manufactureID?.['manufacturer_code']}
                 placeholder={equipementUI_keys.Manufacturer_Placeholder}
                 activeDropdownId={activeDropdownId}
                 setActiveDropdownId={setActiveDropdownId}
                 pointerEvents={Boolean(activeDropdownId)}
-                onDropDownActive={bool => {
-                  handleBgColorForDropDown(bool);
-                  if (bool) {
-                    scrollToTarget(dropdownRefs.manufacturer);
-                  } else {
-                    scrollToOriginal();
-                  }
+                openAbove={
+                  openAboveMap[equipementUI_keys.Equipment_Manufacturer]
+                } // Pass it in
+                onDropDownActive={label => {
+                  handleBgColorForDropDown(label);
+                  handleDropdownOpen(label, dropdownRefs.manufacturer);
                 }}
                 onItemSelect={item => {
                   const higlitField = highlightedFields.filter(
@@ -1277,22 +1302,7 @@ Return the extracted data as a JSON object with this exact structure:
                         placeholder={equipementUI_keys.ModelNumber_Placeholder}
                         placeholderTextColor={Colors.black}
                         value={model || String(equipModel)}
-                        onChangeText={text => {
-                          if (text?.length >= 50) {
-                            Alert.alert(
-                              'Maximum Length Exceeded',
-                              'Model Number cannot be longer than 50 characters.',
-                            );
-                            return;
-                          }
-
-                          const higlitField = highlightedFields.filter(
-                            it => it !== equipementUI_keys.Model_Number,
-                          );
-                          setHighlightedFields(higlitField);
-                          setEquipModel(text);
-                          setModel(text);
-                        }}
+                        onChangeText={handleModelNumberChange}
                         onContentSizeChange={e => {
                           if (equipModel?.length > 50) {
                             setEquipmentModelHeights(
@@ -1554,13 +1564,10 @@ Return the extracted data as a JSON object with this exact structure:
                 activeDropdownId={activeDropdownId}
                 setActiveDropdownId={setActiveDropdownId}
                 pointerEvents={Boolean(activeDropdownId)}
-                onDropDownActive={bool => {
-                  handleBgColorForDropDown(bool);
-                  if (bool) {
-                    scrollToTarget(dropdownRefs.status);
-                  } else {
-                    scrollToOriginal();
-                  }
+                openAbove={openAboveMap[equipementUI_keys.Equipment_Status]} // Pass it in
+                onDropDownActive={label => {
+                  handleBgColorForDropDown(label);
+                  handleDropdownOpen(label, dropdownRefs.status);
                 }}
                 onItemSelect={item => {
                   const higlitField = highlightedFields.filter(
@@ -1589,15 +1596,23 @@ Return the extracted data as a JSON object with this exact structure:
               </View>
             </View>
           </TouchableOpacity>
-          {AddfieldsExpanded === true && (
+
+          {/* Due to dropdown zIndex issue in ios, changed from the FlatList to regular map function*/}
+          {/* {AddfieldsExpanded === true && (
+            
             <FlatList
-              data={addtionalFields?.sort((a, b) => a.field_id - b.field_id)}
-              initialNumToRender={addtionalFields?.length}
-              keyExtractor={item => item?.field_id}
-              renderItem={renderItemFun}
-              keyboardShouldPersistTaps={'handled'}
+            data={addtionalFields?.sort((a, b) => a.field_id - b.field_id)}
+            initialNumToRender={addtionalFields?.length}
+            keyExtractor={item => item?.field_id}
+            renderItem={renderItemFun}
+            keyboardShouldPersistTaps={'handled'}
             />
-          )}
+          )} */}
+          {AddfieldsExpanded === true &&
+            addtionalFields
+              ?.sort((a, b) => a.field_id - b.field_id)
+              .map((item, idx) => renderItemFun(item, idx))}
+
           <TouchableOpacity
             onPress={() => funExpand(LibraryCategories.GALLERY)}>
             <View style={styles.addViewStyle}>
@@ -1875,6 +1890,7 @@ Return the extracted data as a JSON object with this exact structure:
           }} // Your reset function
           clearTextIOS="Reset" // Optionally customize the button text
         />
+
         <WoListImageModal
           ImageModal={() => setImageModalVisible(false)}
           handleImage={ImageModalVisible}
@@ -1883,12 +1899,12 @@ Return the extracted data as a JSON object with this exact structure:
           Index={imageindex}
           handleImageIndex={handleImageIndex}
           workOrderAttachments={galleryAttachments}
-          // HandleAttachmentDeleteModal={HandleAttachmentDeleteModal}
-          // AttachmentCloseModal={AttachmentCloseModal}
-          deleteModal={false}
-          // attachmentItem={attachmentItem}
-          // TotalAttachmentsFilter={TotalAttachmentsFilter}
-          // specificStepItem={attachmentItem?.reference_id}
+          HandleAttachmentDeleteModal={HandleAttachmentDeleteModal}
+          AttachmentCloseModal={AttachmentCloseModal}
+          deleteModal={deleteModal}
+          attachmentItem={attachmentItem}
+          TotalAttachmentsFilter={TotalAttachmentsFilter}
+          specificStepItem={attachmentItem?.reference_id}
         />
       </ScrollView>
     </View>

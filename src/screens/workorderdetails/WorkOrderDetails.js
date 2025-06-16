@@ -46,6 +46,7 @@ import {
   notesTagsTypes,
   WINDOWHEIGHT,
   CREATEEQUIPMENT,
+  Varaitions,
 } from '../../utils/constants';
 
 import {
@@ -112,10 +113,12 @@ import {deleteWorkflowEquipFun} from '../equipment/workflows/workflowEquipUtils'
 import detailsImg from '../../assets/Images/detailsImg.png';
 import LocImag from '../../assets/Images/Locimg.png';
 import MBoardBlue from '../../assets/Images/MBoardBlue.png';
+import MBoardNotBlue from '../../assets/Images/MBoard.png';
 import addround from '../../assets/Images/addround.png';
 import customerImg from '../../assets/Images/customerImg.png';
 import inkedEqpt from '../../assets/Images/inkedEqpt.png';
 import EditIcon from '../../assets/Images/EditIcon.png';
+import useIsConnected from '../../components/atoms/useIsConnected';
 
 const WorkOrderDetails = ({route, navigation}) => {
   const {
@@ -128,10 +131,10 @@ const WorkOrderDetails = ({route, navigation}) => {
     woObject,
   } = route?.params;
 
-  let orientation = HandleModeChange();
+  const orientation = HandleModeChange();
 
   const uuid = useUuid();
-
+  const isConnected = useIsConnected();
   const {fontSize, iconSize} = useFontSize();
   const [refreshing, setRefreshing] = useState(false);
   const [selectedNoteId2, setSelectedNoteId2] = useState(null);
@@ -231,16 +234,15 @@ const WorkOrderDetails = ({route, navigation}) => {
   const tagsViewRef = useRef(null);
   const reasonViewRef = useRef(null);
   const descViewRef = useRef(null);
-
   const [rightEndY, setRightEndY] = useState(0);
   const [tagsStartY, setTagsStartY] = useState(0);
   const [reasonStartY, setReasonStartY] = useState(0);
   const [descStartY, setDescStartY] = useState(0);
-
   const {handleIconStatusShow} = UseAppContext();
   const {dispatch} = WorkOrderUseContext();
   const state = WorkOrderUseContext();
   const isFocused = useIsFocused();
+
   useEffect(() => {
     const checkStepCompletion = async workOrderId => {
       try {
@@ -608,7 +610,7 @@ const WorkOrderDetails = ({route, navigation}) => {
 
   React.useEffect(() => {
     const {fetchFlag, workOrderData} = getFlagForSocketRender();
-    if (fetchFlag) {
+    if (fetchFlag && isConnected) {
       setSocketUpdate(fetchFlag, workOrderData);
     }
   }, [getFlagForSocketRender]);
@@ -626,40 +628,57 @@ const WorkOrderDetails = ({route, navigation}) => {
           workOrderData[0]?.tableName === 'note'
         ) {
           setServiceOrderNotes(prev => {
-            const workOrderWorkflowId =
-              workOrderData[0]?.objects[0]?.reference_id;
-            const newNotes = workOrderData[0]?.objects[0];
-            const newNoteID = newNotes?.note_id;
-            // If it's an INSERT operation
-            if (workOrderData[0]?.operation === 'INSERT') {
-              return prev && Array.isArray(prev)
-                ? [...prev, newNotes]
-                : [newNotes];
+            const operationData = workOrderData[0];
+            const newNote = operationData?.objects?.[0];
+            const workOrderId = newNote?.work_order_id;
+            const newNoteID = newNote?.note_id;
+
+            // Only proceed if the work order ID matches the current service order (sono)
+            if (String(workOrderId) !== String(sono)) {
+              return prev; // Do nothing if the IDs don't match
             }
 
-            // If it's an UPDATE operation
-            if (workOrderData[0]?.operation === 'UPDATE') {
-              return prev && Array.isArray(prev)
+            // Handle INSERT
+            if (operationData?.operation === 'INSERT') {
+              return Array.isArray(prev) ? [...prev, newNote] : [newNote];
+            }
+
+            // Handle UPDATE
+            if (operationData?.operation === 'UPDATE') {
+              return Array.isArray(prev)
                 ? prev.map(note =>
-                    note.note_id?.toString() === newNoteID?.toString()
-                      ? {...note, ...newNotes}
+                    String(note.note_id) === String(newNoteID)
+                      ? {...note, ...newNote}
                       : note,
                   )
-                : [newNotes];
+                : [newNote];
             }
 
-            return prev;
+            return prev; // Return previous state if no valid operation
           });
         } else if (
           workOrderData[0]?.operation === 'INSERT' &&
           workOrderData[0]?.tableName === 'work_order_equipment'
         ) {
-          if (workOrderData?.length > 1) {
-            let updatedNotes = [...workOrderList];
+          if (Array.isArray(workOrderData) && workOrderData.length > 1) {
+            const eqptData = workOrderData[0]?.objects?.[0];
+            const noteData = workOrderData[1]?.objects?.[0];
 
-            const newNotes = workOrderData[1]?.objects[0];
-            updatedNotes.push(newNotes);
-            setWorkOrderList(updatedNotes);
+            const workOrderId = eqptData?.work_order_id;
+
+            // Check if the work order ID matches the expected 'sono'
+            if (String(workOrderId) !== String(sono)) {
+              return; // Exit early if IDs don't match
+            }
+
+            // Only update if there's a valid note to push
+            if (
+              noteData &&
+              typeof noteData === 'object' &&
+              Object.keys(noteData).length > 0
+            ) {
+              setWorkOrderList(prevList => [...prevList, noteData]);
+            }
           }
         } else {
           getWorkOrdersDetails();
@@ -757,9 +776,12 @@ const WorkOrderDetails = ({route, navigation}) => {
     const noteData = instantnote?.data?.note;
 
     if (isEdited) {
-      setSelectedNoteId2(noteData?.id);
+      setSelectedNoteId2(Math.trunc(noteData?.id));
       const updatedNoteList = serviceOrderNotes.map(note => {
-        if (note?.note_id?.toString() === noteData?.id?.toString()) {
+        if (
+          Math.trunc(note?.note_id)?.toString() ===
+          Math.trunc(noteData?.id)?.toString()
+        ) {
           return {...note, note: noteData?.note};
         } else {
           return note;
@@ -956,7 +978,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                             setAddMemoryBoardModalVisible(true);
                           }}>
                           <Image
-                            source={MBoardBlue}
+                            source={MBoardNotBlue}
                             style={styles.mboardImg(iconSize)}
                           />
                         </TouchableOpacity>
@@ -1073,8 +1095,12 @@ const WorkOrderDetails = ({route, navigation}) => {
                       style={{
                         width:
                           tagsStartY <= rightEndY - 1
-                            ? WINDOWWIDTH - (32 / 100) * WINDOWWIDTH
-                            : WINDOWWIDTH,
+                            ? orientation !== Varaitions.LANDSCAPE
+                              ? WINDOWWIDTH - (32 / 100) * WINDOWWIDTH
+                              : WINDOWWIDTH * 1.6
+                            : orientation !== Varaitions.LANDSCAPE
+                            ? WINDOWWIDTH
+                            : WINDOWWIDTH * 1.9,
                       }}>
                       <ScrollView
                         horizontal={false}
@@ -1083,7 +1109,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                           style={{
                             flexDirection: 'row',
                             flexWrap: 'wrap',
-                            marginRight: 9,
+                            marginRight: 15,
                             // padding: 3,
                             // width: (70/100 * WINDOWWIDTH),
                           }}>
@@ -1110,8 +1136,12 @@ const WorkOrderDetails = ({route, navigation}) => {
                         {
                           width:
                             reasonStartY <= rightEndY - 1
-                              ? WINDOWWIDTH - (35 / 100) * WINDOWWIDTH
-                              : WINDOWWIDTH,
+                              ? orientation !== Varaitions.LANDSCAPE
+                                ? WINDOWWIDTH - (33 / 100) * WINDOWWIDTH
+                                : WINDOWWIDTH * 1.5
+                              : orientation !== Varaitions.LANDSCAPE
+                              ? WINDOWWIDTH - 2
+                              : WINDOWWIDTH * 1.9,
                         },
                       ]}>
                       <Text style={WoDetailsStyles.descView(fontSize)}>
@@ -1132,8 +1162,12 @@ const WorkOrderDetails = ({route, navigation}) => {
                         {
                           width:
                             descStartY <= rightEndY - 1
-                              ? WINDOWWIDTH - (35 / 100) * WINDOWWIDTH
-                              : WINDOWWIDTH,
+                              ? orientation !== Varaitions.LANDSCAPE
+                                ? WINDOWWIDTH - (33 / 100) * WINDOWWIDTH
+                                : WINDOWWIDTH * 1.5
+                              : orientation !== Varaitions.LANDSCAPE
+                              ? WINDOWWIDTH - 2
+                              : WINDOWWIDTH * 1.9,
                         },
                       ]}>
                       <Text style={WoDetailsStyles.descView(fontSize)}>

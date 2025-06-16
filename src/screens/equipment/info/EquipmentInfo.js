@@ -48,8 +48,14 @@ import db from '../../../sqlDatabase/SqliteMainDb';
 import {useFocusEffect, useIsFocused} from '@react-navigation/native';
 import {Uuid} from '../../../services/Uuid';
 import moment from 'moment';
+import MemoryBrdBlue from '../../../assets/Images/MBoardBlue.png';
+import MemoryBrd from '../../../assets/Images/MBoard.png';
+import Addround from '../../../assets/Images/addround.png';
+import LeftIcon from '../../../assets/Images/Left_Icon.png';
+import DeskAlt from '../../../assets/Images/Desk_alt_fill.png';
 
 const EquipmentInfo = ({route, navigation}) => {
+  console.log(route, 'EquipmentInfo???');
   let orientation = HandleModeChange();
   const [ColorModalVisible, setColorModalVisible] = React.useState(false);
   const [additionalFields, setAdditionalFields] = React.useState([]);
@@ -87,7 +93,7 @@ const EquipmentInfo = ({route, navigation}) => {
         db.transaction(tx => {
           tx.executeSql(
             'SELECT * FROM tag WHERE reference_id = ?  AND reference_type=11',
-            [Math.trunc(data?.equipment_id)],
+            [data?.equipment_id],
             (_, results) => {
               let tagsArray = [];
               for (let i = 0; i < results.rows.length; i++) {
@@ -105,11 +111,6 @@ const EquipmentInfo = ({route, navigation}) => {
     };
     gettagDetails();
   }, [data?.equipment_id, sono, route, isFocused, ColorModalVisible]);
-
-  const getManufType = key => {
-    return manufacture_type?.find(item => item?.manufacturer_id === key)
-      ?.manufacturer_code;
-  };
 
   const getAdditionalFieldsFun = React.useCallback(async () => {
     const res = await equipAdditionalFieldFun();
@@ -211,7 +212,7 @@ const EquipmentInfo = ({route, navigation}) => {
       <View style={styles.EquipView}>
         <View>
           {eqptAdditionalFields === true &&
-            item.active === true &&
+            item?.active === true &&
             item?.value?.trim() !== '' && (
               <View style={{flexDirection: 'row'}}>
                 <View style={{flexDirection: 'row'}}>
@@ -260,20 +261,20 @@ const EquipmentInfo = ({route, navigation}) => {
     setServiceId('');
   };
 
-  React.useEffect(() => {
-    const checkMemoryBoard = async () => {
-      const flag = await findByRecordeRcentViewExists(
-        10,
-        route?.params?.equipmentId,
-        notesTagsTypes.equipment,
-        sono,
-      );
+  // React.useEffect(() => {
+  //   const checkMemoryBoard = async () => {
+  //     const flag = await findByRecordeRcentViewExists(
+  //       10,
+  //       route?.params?.equipmentId,
+  //       notesTagsTypes.equipment,
+  //       sono,
+  //     );
 
-      setIsInMemoryBoard(flag);
-    };
+  //     setIsInMemoryBoard(flag);
+  //   };
 
-    checkMemoryBoard();
-  }, [route?.params?.equipmentId, sono]);
+  //   checkMemoryBoard();
+  // }, [route?.params?.equipmentId, sono]);
 
   const handlerLongClick = tag => {
     setDeleteTagModalVisible(true);
@@ -306,7 +307,7 @@ const EquipmentInfo = ({route, navigation}) => {
                 style={{flexDirection: 'row', justifyContent: 'space-between'}}>
                 <View style={styles.addViewStyle}>
                   <Image
-                    source={require('../../../assets/Images/Desk_alt_fill.png')}
+                    source={DeskAlt}
                     style={styles.addImageStyle(iconSize)}
                   />
                   <Text style={styles.addTextStyles(fontSize)}>Info</Text>
@@ -323,7 +324,7 @@ const EquipmentInfo = ({route, navigation}) => {
                       }}
                       style={{marginRight: 10, marginTop: 10}}>
                       <Image
-                        source={require('../../../assets/Images/MBoardBlue.png')}
+                        source={MemoryBrdBlue}
                         style={styles.addImageStyle(iconSize)}
                       />
                     </TouchableOpacity>
@@ -334,7 +335,7 @@ const EquipmentInfo = ({route, navigation}) => {
                       }}
                       style={{marginRight: 10, marginTop: 10}}>
                       <Image
-                        source={require('../../../assets/Images/MBoard.png')}
+                        source={MemoryBrd}
                         style={styles.addImageStyle(iconSize)}
                       />
                     </TouchableOpacity>
@@ -451,7 +452,7 @@ const EquipmentInfo = ({route, navigation}) => {
                           Tag
                         </Text>
                         <Image
-                          source={require('../../../assets/Images/addround.png')}
+                          source={Addround}
                           style={WoDetailsStyles.DetailsAddImage(iconSize)}
                         />
                       </View>
@@ -489,7 +490,7 @@ const EquipmentInfo = ({route, navigation}) => {
               }}>
               <View style={styles.addViewStyle}>
                 <Image
-                  source={require('../../../assets/Images/Left_Icon.png')}
+                  source={LeftIcon}
                   style={styles.addImageStyle(iconSize)}
                 />
                 <Text style={styles.addTextStyles(fontSize)}>
@@ -731,18 +732,18 @@ const styles = StyleSheet.create({
     width: '45%', // Use a percentage for flexibility
     alignItems: 'flex-end', // Align content to the right
   },
-  custnameeqptInputView: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    color: Colors.black2,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    letterSpacing: 0.14,
-  }),
-  requiredStyles: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    color: Colors.black3,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    letterSpacing: 0.14,
-  }),
+  // custnameeqptInputView: fontSize => ({
+  //   fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+  //   color: Colors.black2,
+  //   fontFamily: FontsFamily.SOFIAPROMEDIUM,
+  //   letterSpacing: 0.14,
+  // }),
+  // requiredStyles: fontSize => ({
+  //   fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+  //   color: Colors.black3,
+  //   fontFamily: FontsFamily.SOFIAPROMEDIUM,
+  //   letterSpacing: 0.14,
+  // }),
 
   extraField: orientation => ({
     flexDirection: FlexProps.DIRECTIONROW,

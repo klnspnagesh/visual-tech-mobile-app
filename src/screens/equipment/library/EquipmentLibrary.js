@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   Image,
   StyleSheet,
+  Alert,
 } from 'react-native';
 import {
   Collapse,
@@ -13,7 +14,6 @@ import {
   CollapseBody,
 } from 'accordion-collapse-react-native';
 import EquipmentLibraryStyles from './EquipmentLibraryStyles';
-import {useIsFocused} from '@react-navigation/native';
 import Strings from '../../../utils/Strings';
 import FileViewer from 'react-native-file-viewer';
 import {IconSizes, increaseIconSize, FlexProps} from '../../../utils/Values';
@@ -21,41 +21,38 @@ import Loader from '../../../utils/Loader';
 import {LibraryCategories} from '../../../utils/Values';
 import {WoListImageModal} from '../../workorder/modals/wolistimagemodal/WoListImageModal';
 import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
-import {notesTagsTypes, PICK_MEDIA} from '../../../utils/constants';
+import {notesTagsTypes, PDFVIEW, PICK_MEDIA} from '../../../utils/constants';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import RNFetchBlob from 'rn-fetch-blob';
 import {useFontSize} from '../../../components/FontSizeContext';
 import {EventRegister} from 'react-native-event-listeners';
 import AttachmentDeleteModal from '../../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
 import {ReadFilesFromLocalStorage} from '../../../services/LocalDeviceStorage';
+import {
+  getEqptManualsAsync,
+  getViewEqptManualsAsync,
+} from '../../../services/EquipmentServices';
 
 const EquipmentLibrary = ({route, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
 
-  const isFocused = useIsFocused();
+  let manufacturecode = route?.params?.equipObj?.manufacturer_code;
+  let modalnumber = route?.params?.equipObj?.model_number;
 
   const [pExpanded, setpExpanded] = React.useState(true);
   const [GalleryExpanded, setGalleryExpanded] = React.useState(true);
+  const [ManualsExpanded, setManualsExpanded] = React.useState(true);
   const [dExpanded, setdExpanded] = React.useState(true);
-  const [partsExpanded, setpartsExpanded] = React.useState(true);
-  const [mExpanded, setmExpanded] = React.useState(true);
-  const [uExpanded, setuExpanded] = React.useState(true);
-  const [IExpanded, setIExpanded] = React.useState(true);
-  const [SExpanded, setSExpanded] = React.useState(true);
-  const [interExpanded, setinterExpanded] = React.useState(true);
-  const [vExpanded, setvExpanded] = React.useState(true);
-  const [yExpanded, setyExpanded] = React.useState(true);
-  const [NotesExpanded, setNotesExpanded] = React.useState(false);
   const [loading, setLoading] = React.useState(true);
-  const [search, setSearch] = React.useState('');
   const [ImageModalVisible, setImageModalVisible] = React.useState(false);
   const [WoImage, SetWoImage] = React.useState('');
   const [imageindex, setImageindex] = React.useState(0);
   const [galleryAttachments, setGalleryAttachments] = React.useState([]);
   const [docAttachments, setDocAttachments] = React.useState([]);
-  const [imageViewExpanded, setimageViewExpanded] = React.useState(false);
+
   const [eqptWoAttachments, seteqptWoAttachments] = React.useState([]);
   const [base64Images, setBase64Images] = React.useState([]);
+  const [manualsArray, setmanualsArray] = React.useState([]);
   const [deleteModal, setDeleteModal] = React.useState(false);
   const [attachmentItem, setAttachmentItem] = React.useState({});
 
@@ -70,35 +67,32 @@ const EquipmentLibrary = ({route, navigation}) => {
       case LibraryCategories.DOCS:
         setdExpanded(!dExpanded);
         break;
-      case LibraryCategories.PARTS:
-        setpartsExpanded(!partsExpanded);
-        break;
-      case LibraryCategories.MAINTENANCE:
-        setmExpanded(!mExpanded);
-        break;
-      case LibraryCategories.USER:
-        setuExpanded(!uExpanded);
-        break;
-      case LibraryCategories.INSTALLATION:
-        setIExpanded(!IExpanded);
-        break;
-      case LibraryCategories.SERVICE:
-        setSExpanded(!SExpanded);
-        break;
-      case LibraryCategories.INTERACTIVE:
-        setinterExpanded(!interExpanded);
-        break;
-      case LibraryCategories.VIDEO:
-        setvExpanded(!vExpanded);
-        break;
-      case LibraryCategories.YOUTUBE:
-        setyExpanded(!yExpanded);
-        break;
-      case Strings.WODETAILSNOTES:
-        setNotesExpanded(!NotesExpanded);
+      case LibraryCategories.MANUALS:
+        setManualsExpanded(!ManualsExpanded);
         break;
       default:
         break;
+    }
+  };
+
+  const openManuals = async (manualCode, manualName, manufCode) => {
+    try {
+      const viewManuals = await getViewEqptManualsAsync(
+        manualCode,
+        manualName,
+        manufCode,
+      );
+      const manualBase64 = viewManuals?.manual?.manual_link;
+
+      if (manualBase64) {
+        navigation.navigate(PDFVIEW, {
+          base64Data: manualBase64,
+        });
+      } else {
+        Alert.alert('Error', 'No manual link found.');
+      }
+    } catch (error) {
+      Alert.alert('Error', 'Failed to fetch manual.');
     }
   };
 
@@ -191,8 +185,14 @@ const EquipmentLibrary = ({route, navigation}) => {
     });
   }, [route.params.equipmentId]);
 
+  const equipmentManuals = async () => {
+    const eqptManuals = await getEqptManualsAsync(manufacturecode, modalnumber);
+    setmanualsArray(eqptManuals);
+  };
+
   React.useEffect(() => {
     getWoEquipmentAttachments();
+    equipmentManuals();
   }, [getWoEquipmentAttachments]);
 
   const NavigateToImage = (it, index) => {
@@ -219,12 +219,14 @@ const EquipmentLibrary = ({route, navigation}) => {
   const AttachmentCloseModal = () => {
     setDeleteModal(false);
   };
-  const TotalAttachmentsFilter = attachId => {
+  const TotalAttachmentsFilter = attachName => {
+    if (!attachName) return;
+    const normalizedId = attachName?.toString();
     try {
       const currentIndex = eqptWoAttachments.findIndex(
         item =>
-          item?.attachment_id?.toString() === attachId.toString() ||
-          item?.id?.toString() === attachId.toString(),
+          item?.attachment_name?.toString() === normalizedId ||
+          item?.filename?.toString() === normalizedId,
       );
       const isLastAttachment = currentIndex === eqptWoAttachments.length - 1;
       const nextIndex = isLastAttachment ? 0 : currentIndex;
@@ -232,7 +234,13 @@ const EquipmentLibrary = ({route, navigation}) => {
       if (isLastAttachment) {
         handleImageIndex(nextIndex);
       }
-      let attachments = eqptWoAttachments.filter(item => item?.id !== attachId);
+      const attachments = eqptWoAttachments.filter(
+        item =>
+          !(
+            item?.attachment_name?.toString() === normalizedId ||
+            item?.filename?.toString() === normalizedId
+          ),
+      );
       if (!attachments.length) {
         setImageModalVisible(false);
       }
@@ -269,92 +277,144 @@ const EquipmentLibrary = ({route, navigation}) => {
               <View>
                 {GalleryExpanded && (
                   <View style={Workorderstyles.imagesView}>
-                    {eqptWoAttachments?.length > 0 && (
-                      <View style={Workorderstyles.apiImage}>
-                        {eqptWoAttachments?.map((data, index) => (
-                          <View
-                            style={Workorderstyles.mediaimageLeft}
-                            key={index}>
-                            <TouchableOpacity
-                              onPress={() => NavigateToImage(data, index)}
-                              onLongPress={() =>
-                                HandleAttachmentDeleteModal(data)
-                              }>
-                              {data.file_type.startsWith('image/') ? (
-                                <Image
-                                  key={data.id}
-                                  source={{
-                                    uri: data?.file_path?.includes('storage')
-                                      ? `file://${data?.file_path}`
-                                      : data?.file_path,
-                                  }}
-                                  style={[
-                                    Workorderstyles.mediaImageStyle(iconSize), // Remove the extra comma here
-                                    {
-                                      transform: [
-                                        {
-                                          rotate:
-                                            data?.attachment_name?.includes(
-                                              'undefined',
-                                            ) ||
-                                            data?.attachment_name?.includes(
-                                              'Screenshot',
-                                            )
-                                              ? '0deg'
-                                              : '0deg',
-                                        },
-                                      ],
-                                    },
-                                  ]}
-                                />
-                              ) : data.file_type.startsWith('audio/') ? (
-                                <Image
-                                  key={data.id}
-                                  source={require('../../../assets/Images/audio.png')}
-                                  style={[
-                                    Workorderstyles.mediaImageStyle(iconSize), // Remove the extra comma here
-                                    {
-                                      transform: [
-                                        {
-                                          rotate:
-                                            data?.attachment_name?.includes(
-                                              'undefined',
-                                            ) ||
-                                            data?.attachment_name?.includes(
-                                              'Screenshot',
-                                            )
-                                              ? '0deg'
-                                              : '0deg',
-                                        },
-                                      ],
-                                    },
-                                  ]}
-                                />
-                              ) : data?.file_type?.includes(
-                                  PICK_MEDIA.VIDEO,
-                                ) ? (
-                                <Image
-                                  source={require('../../../assets/Images/videoimage.png')}
-                                  style={styles.excelandText(iconSize)}
-                                />
-                              ) : data?.file_type?.includes(PICK_MEDIA.PDF) ? (
-                                <Image
-                                  source={require('../../../assets/Images/pdfimg.jpg')}
-                                  style={styles.pdfwordIcon(iconSize)}
-                                />
-                              ) : (
-                                ''
-                              )}
-                            </TouchableOpacity>
-                          </View>
-                        ))}
-                      </View>
-                    )}
+                    <View style={Workorderstyles.apiImage}>
+                      {eqptWoAttachments?.map((data, index) => (
+                        <View
+                          style={Workorderstyles.mediaimageLeft}
+                          key={index}>
+                          <TouchableOpacity
+                            onPress={() => NavigateToImage(data, index)}
+                            onLongPress={() =>
+                              HandleAttachmentDeleteModal(data)
+                            }>
+                            {data.file_type.startsWith('image/') ? (
+                              <Image
+                                key={data.id}
+                                source={{
+                                  uri: data?.file_path?.includes('storage')
+                                    ? `file://${data?.file_path}`
+                                    : data?.file_path,
+                                }}
+                                style={[
+                                  Workorderstyles.mediaImageStyle(iconSize), // Remove the extra comma here
+                                  {
+                                    transform: [
+                                      {
+                                        rotate:
+                                          data?.attachment_name?.includes(
+                                            'undefined',
+                                          ) ||
+                                          data?.attachment_name?.includes(
+                                            'Screenshot',
+                                          )
+                                            ? '0deg'
+                                            : '0deg',
+                                      },
+                                    ],
+                                  },
+                                ]}
+                              />
+                            ) : data.file_type.startsWith('audio/') ? (
+                              <Image
+                                key={data.id}
+                                source={require('../../../assets/Images/audio.png')}
+                                style={[
+                                  Workorderstyles.mediaImageStyle(iconSize), // Remove the extra comma here
+                                  {
+                                    transform: [
+                                      {
+                                        rotate:
+                                          data?.attachment_name?.includes(
+                                            'undefined',
+                                          ) ||
+                                          data?.attachment_name?.includes(
+                                            'Screenshot',
+                                          )
+                                            ? '0deg'
+                                            : '0deg',
+                                      },
+                                    ],
+                                  },
+                                ]}
+                              />
+                            ) : data?.file_type?.includes(PICK_MEDIA.VIDEO) ? (
+                              <Image
+                                source={require('../../../assets/Images/videoimage.png')}
+                                style={styles.excelandText(iconSize)}
+                              />
+                            ) : data?.file_type?.includes(PICK_MEDIA.PDF) ? (
+                              <Image
+                                source={require('../../../assets/Images/pdfimg.jpg')}
+                                style={styles.pdfwordIcon(iconSize)}
+                              />
+                            ) : (
+                              ''
+                            )}
+                          </TouchableOpacity>
+                        </View>
+                      ))}
+                    </View>
                   </View>
                 )}
               </View>
             </CollapseBody>
           </Collapse>
+
+          <Collapse isExpanded={ManualsExpanded}>
+            <CollapseHeader>
+              <TouchableOpacity
+                onPress={() => funExpand(LibraryCategories.MANUALS)}>
+                <View style={EquipmentLibraryStyles.mainIconTxt}>
+                  <View style={EquipmentLibraryStyles.iconTxt}>
+                    <Image
+                      source={require('../../../assets/Images/GalleryLib.png')}
+                      style={EquipmentLibraryStyles.forwardIcon(iconSize)}
+                    />
+                    <Text style={EquipmentLibraryStyles.typeText(fontSize)}>
+                      {Strings.MANUALS}
+                    </Text>
+                  </View>
+                </View>
+              </TouchableOpacity>
+            </CollapseHeader>
+
+            <CollapseBody>
+              {ManualsExpanded && (
+                <View style={{padding: 15}}>
+                  <View style={{flexDirection: 'row', flexWrap: 'wrap'}}>
+                    {manualsArray?.manuals?.map(item => (
+                      <TouchableOpacity
+                        key={item.id}
+                        onPress={() =>
+                          openManuals(
+                            item?.manual_code,
+                            item?.manual_name,
+                            item?.manufacturer_code,
+                          )
+                        }
+                        style={{alignItems: 'center', margin: 5}}>
+                        <Image
+                          source={require('../../../assets/Images/pdfimg.jpg')}
+                          style={{height: 60, width: 60}}
+                        />
+                        <Text
+                          style={{
+                            width: 60,
+                            textAlign: 'center',
+                            fontSize: 10,
+                            color: 'blue',
+                            textDecorationLine: 'underline',
+                          }}>
+                          {item?.manual_name}
+                        </Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+                </View>
+              )}
+            </CollapseBody>
+          </Collapse>
+
           <View style={EquipmentLibraryStyles.bottomLineTop} />
         </ScrollView>
       ) : (

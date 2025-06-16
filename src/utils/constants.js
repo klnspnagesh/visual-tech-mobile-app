@@ -201,6 +201,7 @@ export const MEDIA_CENTER = 'Media Center';
 export const TABWORKFLOW = 'WorkFlows';
 export const CAMERASCREEN = 'CameraScreen';
 export const DBTRANSACTION = 'DbTransaction';
+export const DYNAMICTABLEINFO = 'DynamicTableInfo';
 export const CREATE_EQUIPMENT = 'Equipment ID';
 export const ADD_EQUIPMENT = 'Add Equipment';
 export const EDIT_EQUIPMENT = 'Edit Equipment';
@@ -338,10 +339,10 @@ export const equipmentAssignArr = async data => {
 
 export let manufacture_type = [];
 export const manufactureAssignArr = async data => {
-  let manufacturers = data?.filter(it => it?.manufacturer_name?.trim() !== '');
+  let manufacturers = data?.filter(it => it?.manufacturer_code?.trim() !== '');
   manufacture_type = [
     ...manufacturers?.sort((a, b) =>
-      a?.manufacturer_name?.trim().localeCompare(b?.manufacturer_name?.trim()),
+      a?.manufacturer_code?.trim().localeCompare(b?.manufacturer_code?.trim()),
     ),
   ];
 };
@@ -549,6 +550,7 @@ export const TransactionTable_Values = {
   Sponsor_Id: 'Sponsor Id : ',
   ReasonForWo: 'Reason : ',
   SELECT_Transactions: 'SELECT * from Transactions',
+  SELECT_BROWSE: 'SELECT * from browse',
   SELECT_Work_order: 'SELECT * from work_order',
   SELECT_Tag: 'SELECT * from tag',
   SELECT_Assignment: 'SELECT * from assignment',
@@ -566,6 +568,12 @@ export const TransactionTable_Values = {
   SELECT_Contact: 'SELECT * from Contact',
   SELECT_Work_order_equipment: 'SELECT * from work_order_equipment ',
   SELECT_UUID: 'SELECT * from uuid',
+  SELECT_MASTER_FORM: 'SELECT * from master_form',
+  SELECT_WORK_ORDER_TYPE: 'SELECT * from work_order_type',
+  SELECT_STATUS: 'SELECT * from status',
+  SELECT_CALLTYPE: 'SELECT * from call_type',
+  SELECT_MANUFACTURER: 'SELECT * from manufacturer',
+  SELECT_EQUIPMENT_TYPE: 'SELECT * from equipment_type',
 };
 
 export const dropdownOptions = [

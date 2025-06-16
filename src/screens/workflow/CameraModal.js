@@ -39,20 +39,10 @@ const CameraModal = ({
 }) => {
   const {fontSize, iconSize} = useFontSize();
   const cameraRef = useRef(null);
-  // const [loading, setLoading] = useState(false);
 
   const devices = useCameraDevices();
+  console.log(devices, 'devices???');
   const {hasPermission} = useCameraPermission();
-  // const format = useCameraFormat(device, [
-  //   {
-  //     photoResolution: 'max',
-  //     photoHdr: true,
-  //     // autoFocusSystem: 'contrast-detection',
-  //     // iso: 'max',
-  //     enableDepthData: true,
-  //     // photoAspectRatio: 1,
-  //   }, // use max resolution possible.
-  // ]);
   const device = cameraFlip ? devices[1] : devices[0];
   const format = useCameraFormat(device, [
     {fps: 60},
@@ -60,6 +50,26 @@ const CameraModal = ({
     {photoResolution: 'max'}, // Max resolution for sharp photos
     {videoResolution: 'max'},
   ]);
+  const [cameraDevice, setCameraDevice] = useState(null);
+  const [zoom, setZoom] = useState(1);
+
+  // Dynamic selection of correct camera to avoid zoom issues on iPhone Pro/Pro Max
+  React.useEffect(() => {
+    if (devices.back?.devices?.length) {
+      const wideCamera = devices.back.devices.find(
+        d => d.deviceType === 'wide-angle-camera',
+      );
+
+      const selectedDevice =
+        wideCamera ||
+        devices.back.devices.reduce((prev, curr) => {
+          return prev.minZoom < curr.minZoom ? prev : curr;
+        });
+
+      setCameraDevice(selectedDevice);
+      setZoom(selectedDevice.minZoom ?? 1);
+    }
+  }, [devices, cameraFlip]);
 
   // Capture photo with high resolution and auto focus
   const capturePhoto = async () => {
@@ -123,6 +133,7 @@ const CameraModal = ({
             enableHighQualityPhotos={true}
             photoQualityBalance="quality"
             outputOrientation="preview"
+            zoom={zoom}
           />
           <View style={styles.flipIconView}>
             <Icon

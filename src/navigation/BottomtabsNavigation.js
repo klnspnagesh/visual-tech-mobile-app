@@ -38,6 +38,7 @@ import {
   SocketChangesFunction,
   SocketDataDeleteFunction,
 } from '../components/SocketChanges';
+import useIsConnected from '../components/atoms/useIsConnected';
 
 const Tab = createBottomTabNavigator();
 const handleBIcon = (focused, tabName, iconSize) => {
@@ -87,22 +88,30 @@ const handleBIcon = (focused, tabName, iconSize) => {
 const BottomtabsNavigation = ({navigation, _route}) => {
   const {iconSize} = useFontSize();
   const [communicationEnable, setCommunicationenable] = useState(false);
+  const isConnected = useIsConnected();
 
   const {handleIconStatusHide} = UseAppContext();
 
   const {saveFlagForSocketRender} = useWebSocket();
 
   const {initializeSocket, disconnectSocket} = UseSocketInit(async data => {
-    if (typeof data === 'object' && data?.operation === 'DELETE') {
-      await saveFlagForSocketRender({flag: true, data});
-      await SocketDataDeleteFunction(data);
-    } else {
-      const socketDataPromises = data.map(async dataBatch => {
-        return SocketChangesFunction(dataBatch);
-      });
-      await Promise.all(socketDataPromises);
-
-      await saveFlagForSocketRender({flag: true, data});
+    if (isConnected) {
+      if (typeof data === 'object' && data?.operation === 'DELETE') {
+        await SocketDataDeleteFunction(data, saveFlagForSocketRender);
+      } else if (
+        data[0]?.operation === 'UPDATE' &&
+        data[0]?.tableName === 'work_order_workflow'
+      ) {
+        await SocketChangesFunction(data);
+        await saveFlagForSocketRender({flag: true, data});
+      } else {
+        for (const dataBatch of data) {
+          const socketData = await SocketChangesFunction(dataBatch);
+          socketData &&
+            data[0]?.tableName !== 'work_order_equipment' &&
+            (await saveFlagForSocketRender({flag: true, data}));
+        }
+      }
     }
   });
 

@@ -100,6 +100,7 @@ export const IconSizes = {
   SIZE50: 50,
   SIZE45: 45,
   SIZE43: 43,
+  SIZE44: 44,
 };
 
 export const increaseIconSize = (currentSize, increaseSize) => {
@@ -318,6 +319,7 @@ export const LibraryCategories = {
   INTERACTIVE: 'interactive',
   VIDEO: 'video',
   YOUTUBE: 'youtube',
+  MANUALS: 'manuals',
 };
 
 export const MimeTypeEnum = {

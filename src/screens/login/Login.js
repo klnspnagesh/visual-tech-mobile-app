@@ -149,7 +149,7 @@ const Login = ({navigation, EsLintIssues}) => {
       localdbAllTechnicians(),
       // localEquipAndManufactureTypes(undefined),
       localdbStepChoice(undefined),
-      localdbAllCustomers(),
+      // localdbAllCustomers(),
       localdbSponsor(),
       localdbSponsorMaintanance(),
 

@@ -11,8 +11,6 @@ import {
 import Colors from '../../utils/Colors';
 import FileViewer from 'react-native-file-viewer';
 import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
-import {OriginalandCompressedModal} from '../workorder/modals/wolistimagemodal/OriginalandCompressedModal';
-import AttachmentDeleteModal from '../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
 import DeviceInfo from 'react-native-device-info';
 import {useFontSize} from '../../components/FontSizeContext';
 import {useWindowDimensions} from 'react-native';
@@ -25,13 +23,14 @@ const WorkFlowAttachments = ({
   showwoListModal,
   showWoListFun,
   activeAttachment,
+  setShowWoListModal,
 }) => {
   const {fontSize, iconSize} = useFontSize();
   const {width: screenWidth} = useWindowDimensions();
   const CustNo = route.params.custNo;
 
   const [imageViewExpanded, setImageViewExpanded] = useState(false);
-  const [ImageModalVisible, setImageModalVisible] = useState(false);
+  // const [ImageModalVisible, setImageModalVisible] = useState(false);
   const [imageindex, setImageindex] = useState(0);
   const [WoImage, SetWoImage] = useState('');
   const [deleteModal, setDeleteModal] = useState(false);
@@ -41,13 +40,30 @@ const WorkFlowAttachments = ({
     setOriginalAndCompressedModalVisible,
   ] = useState(false);
 
-  const isWfModalOpen = showwoListModal || ImageModalVisible;
+  // const isWfModalOpen = showwoListModal || ImageModalVisible;
 
   useEffect(() => {
+    console.log(activeAttachment, 'activeAttachment>>>>>>>');
     if (activeAttachment !== undefined) {
-      handleImageIndex(activeAttachment);
+      // IMPORTANT: Check if the index is still valid for the current media array length
+      if (media && media.length > activeAttachment) {
+        handleImageIndex(activeAttachment);
+      } else {
+        // If the activeAttachment index is no longer valid (e.g., item deleted, and the index is now out of bounds)
+        console.warn(
+          'Active attachment index is no longer valid after media update. Closing parent modal.',
+        );
+        setShowWoListModal(false); // Close the parent modal if the active item is gone
+        // Alternatively, if you want to stay in the modal and show another image (e.g., the first one):
+        // if (media && media.length > 0) {
+        //     setImageindex(0);
+        //     SetWoImage(media[0]);
+        // } else {
+        //     setShowWoListModal(false); // If no images left, close the modal
+        // }
+      }
     }
-  }, [activeAttachment]);
+  }, [activeAttachment, media, setShowWoListModal]); // <-- ADD `media` and `setShowWoListModal` here
 
   const itemWidth = increaseIconSize(IconSizes.SIZE45, iconSize) + 6; // image width + margin
   const imagesPerRow = Math.floor(screenWidth / itemWidth);
@@ -100,7 +116,7 @@ const WorkFlowAttachments = ({
     if (showwoListModal != null) {
       showWoListFun(true);
     } else {
-      setImageModalVisible(true);
+      setShowWoListModal(true);
     }
   };
 
@@ -108,17 +124,36 @@ const WorkFlowAttachments = ({
     if (showwoListModal) {
       showWoListFun(false);
     } else {
-      setImageModalVisible(false);
+      setShowWoListModal(false);
     }
   };
 
   const handleImageIndex = activeIndex => {
-    if (media[activeIndex]?.file_type?.includes('application')) {
-      setImageModalVisible(false);
-      showPdfFun(media[activeIndex]);
+    console.log(media, activeIndex, 'activeIndex>>>>>>');
+    // Ensure media and media[activeIndex] exist before accessing properties
+    if (media && media[activeIndex]) {
+      if (media[activeIndex]?.file_type?.includes('application')) {
+        setShowWoListModal(false); // This closes the parent modal if the current item is a PDF
+        showPdfFun(media[activeIndex]);
+      } else {
+        setImageindex(activeIndex);
+        SetWoImage(media[activeIndex]);
+      }
     } else {
-      setImageindex(activeIndex);
-      SetWoImage(media[activeIndex]);
+      // This block executes if the activeIndex is out of bounds or the item at that index is null/undefined
+      console.warn(
+        `handleImageIndex: Invalid activeIndex ${activeIndex} or media item after update.`,
+      );
+      // Decide how to handle this:
+      // Option A: Close the parent modal if the current active item is no longer valid.
+      setShowWoListModal(false);
+      // Option B: Reset to a valid image if available (e.g., the first one)
+      // if (media && media.length > 0) {
+      //     setImageindex(0);
+      //     SetWoImage(media[0]);
+      // } else {
+      //     setShowWoListModal(false); // If no images left, truly close the modal.
+      // }
     }
   };
 
@@ -131,13 +166,30 @@ const WorkFlowAttachments = ({
     setDeleteModal(false);
   };
 
-  const TotalAttachmentsFilter = attachId => {
+  const TotalAttachmentsFilter = attachName => {
+    if (!attachName) return;
+
+    const normalizedId = attachName?.toString();
     try {
-      let attachments = media?.filter(item =>
-        item?.attachment_id
-          ? item?.attachment_id.toString() !== attachId.toString()
-          : item?.id?.toString() !== attachId.toString(),
+      const attachments = media?.filter(
+        item =>
+          !(
+            item?.attachment_name?.toString() === normalizedId ||
+            item?.filename?.toString() === normalizedId
+          ),
       );
+      console.log(attachments, 'attachments>>>>>>');
+      const currentIndex = attachments.findIndex(
+        item =>
+          item?.attachment_name?.toString() === normalizedId ||
+          item?.filename?.toString() === normalizedId,
+      );
+
+      if (currentIndex !== -1) {
+        const nextIndex =
+          currentIndex === attachments.length - 1 ? 0 : currentIndex + 1;
+        handleImageIndex(nextIndex);
+      }
       // Update your media here if needed
     } catch (error) {}
   };
@@ -167,7 +219,7 @@ const WorkFlowAttachments = ({
       <View style={styles.mainView}>
         {firstRow?.map((it, index) => (
           <TouchableOpacity
-            key={it.ID || it.id || index}
+            key={it.attachment_name || index}
             onPress={() => NavigateToImage(it, index)}
             onLongPress={() => HandleAttachmentDeleteModal(it)}>
             <Image
@@ -179,7 +231,9 @@ const WorkFlowAttachments = ({
 
         {/* Ellipsis if collapsed and remaining images */}
         {!imageViewExpanded && hasRemaining && (
-          <TouchableOpacity onPress={() => setImageViewExpanded(true)}>
+          <TouchableOpacity
+            onPress={() => setImageViewExpanded(true)}
+            style={{marginLeft: 4}}>
             <Image
               source={require('../../assets/Images/elipsehorizontal.png')}
               style={Workorderstyles.imgthreedots(iconSize)}
@@ -212,7 +266,7 @@ const WorkFlowAttachments = ({
                 const adjustedIndex = firstRowCount + start + index;
                 return (
                   <TouchableOpacity
-                    key={it.ID || it.id || index}
+                    key={it.attachment_name || index}
                     onPress={() => NavigateToImage(it, adjustedIndex)}
                     onLongPress={() => HandleAttachmentDeleteModal(it)}>
                     <Image
@@ -223,7 +277,6 @@ const WorkFlowAttachments = ({
                 );
               })}
 
-              {/* Render collapse icon right after last image on last row */}
               {isLastRow && (
                 <TouchableOpacity onPress={() => setImageViewExpanded(false)}>
                   <Icon
@@ -237,11 +290,11 @@ const WorkFlowAttachments = ({
             </View>
           );
         })}
-
+      {console.log(showwoListModal, 'isWfModalOpen>>>>')}
       {/* Modals */}
       <WoListImageModal
         ImageModal={closeModal}
-        handleImage={isWfModalOpen}
+        handleImage={showwoListModal}
         activeObject={WoImage}
         customerNum={CustNo}
         workOrderAttachments={media}
@@ -256,16 +309,6 @@ const WorkFlowAttachments = ({
         deleteAttachment={deleteAttachment}
       />
 
-      <OriginalandCompressedModal
-        ImageModal={() => setOriginalAndCompressedModalVisible(false)}
-        handleImage={OriginalAndCompressedModalVisible}
-        activeObject={WoImage}
-        customerNum={CustNo}
-        workOrderAttachments={media}
-        SetActiveObject={SetWoImage}
-        handleImageIndex={handleImageIndex}
-      />
-
       <View style={{marginBottom: 8}} />
     </View>
   );
@@ -278,10 +321,11 @@ const styles = StyleSheet.create({
     // flexWrap: 'nowrap',
   },
   imgStyle: iconSize => ({
-    height: increaseIconSize(IconSizes.SIZE43, iconSize),
-    width: increaseIconSize(IconSizes.SIZE43, iconSize),
+    height: increaseIconSize(IconSizes.SIZE44, iconSize),
+    width: increaseIconSize(IconSizes.SIZE44, iconSize),
     marginTop: 3,
     marginLeft: 3,
+    borderRadius: 3,
   }),
 });
 

@@ -24,7 +24,10 @@ import {generateUuidGlobal, generateUuiduuidv4} from '../../../services/Uuid';
 import {insertWorkorderEquipment} from '../../../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
 import {getTransactionIdFun} from '../../../sqlDatabase/LocalDbComponents/CommonTransaction';
 import {useTabData} from '../../../navigation/CreateTopTabContext/TabDataContext';
-import {handleBulkEquipmentSaveDelete, handleBulkEquipmentSaveDeleteOfline} from '../../../services/EquipmentServices';
+import {
+  handleBulkEquipmentSaveDelete,
+  handleBulkEquipmentSaveDeleteOfline,
+} from '../../../services/EquipmentServices';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 
 const AddEquipment = ({route, navigation}) => {
@@ -56,13 +59,17 @@ const AddEquipment = ({route, navigation}) => {
   const getCustomerEquipmentList = React.useCallback(async () => {
     const isWorkOrder = route?.params?.pageName !== 'workorder';
 
-    const query = `SELECT * FROM equipment 
-          WHERE customer_id = ? 
+    const query = isWorkOrder
+      ? `SELECT * FROM equipment WHERE customer_id = ?`
+      : `SELECT * FROM equipment
+          WHERE customer_id = ?
           AND equipment_id NOT IN (
             SELECT equipment_id FROM work_order_equipment WHERE work_order_id = ?
           )`;
 
-    const params = [route?.params?.custNo, route?.params?.sono];
+    const params = isWorkOrder
+      ? [route?.params?.custNo]
+      : [route?.params?.custNo, route?.params?.sono];
 
     db.transaction(tx => {
       tx.executeSql(
@@ -154,24 +161,24 @@ const AddEquipment = ({route, navigation}) => {
         const eqipIds = updated_removedEquip?.map(it => it?.equipment_id);
         const uuidNo = await generateUuiduuidv4();
 
-        if(!isConnected){
+        if (!isConnected) {
           await handleBulkEquipmentSaveDeleteOfline(
-                  'Delete',
-                  uuidNo,
-                  route?.params?.sono,
-                  eqipIds,
-                  route?.params?.interfacenumber,
-                );
-        }else{
-         await handleBulkEquipmentSaveDelete(
-          'delete',
-          uuidNo,
-          route?.params?.sono,
-          eqipIds,
-          route?.params?.interfacenumber,
-        );
+            'Delete',
+            uuidNo,
+            route?.params?.sono,
+            eqipIds,
+            route?.params?.interfacenumber,
+          );
+        } else {
+          await handleBulkEquipmentSaveDelete(
+            'delete',
+            uuidNo,
+            route?.params?.sono,
+            eqipIds,
+            route?.params?.interfacenumber,
+          );
         }
-       
+
         await updateWorkorderEquipment(route?.params?.sono, eqipIds);
       }
       const filtered_list = woEquipList?.filter(item => !item?.work_order_id);
@@ -180,24 +187,23 @@ const AddEquipment = ({route, navigation}) => {
         const eqipIds = filtered_list?.map(it => it?.equipment_id);
         const uuidNo = await generateUuiduuidv4();
         const transId = await getTransactionIdFun(uuidNo);
-      if(!isConnected){
-      await handleBulkEquipmentSaveDeleteOfline(
-          'Add',
-          uuidNo,
-          route?.params?.sono,
-          eqipIds,
-          route?.params?.interfacenumber,
-        );
-      }else{
+        if (!isConnected) {
+          await handleBulkEquipmentSaveDeleteOfline(
+            'Add',
+            uuidNo,
+            route?.params?.sono,
+            eqipIds,
+            route?.params?.interfacenumber,
+          );
+        } else {
           await handleBulkEquipmentSaveDelete(
-          'Add',
-          uuidNo,
-          route?.params?.sono,
-          eqipIds,
-          route?.params?.interfacenumber,
-        );
-      }
-        
+            'Add',
+            uuidNo,
+            route?.params?.sono,
+            eqipIds,
+            route?.params?.interfacenumber,
+          );
+        }
 
         for (let i = 0; i < filtered_list?.length; i++) {
           await insertWorkorderEquipment(

@@ -119,6 +119,7 @@ export const addMemoryBoardNoteAsync = async (InpObj, uuidNo) => {
         )
         .then(resp => resp.json())
         .then(async resJson => {
+          console.log(resJson, 'resJsonresJson123');
           if (resJson.success) {
             await UpdateTransactionFun(
               transId[0]?.transaction_id,

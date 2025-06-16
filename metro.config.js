@@ -29,10 +29,22 @@ const config = {
       //   keep_quoted: true, // Preserve quoted object properties
       // },
     },
+    babelTransformerPath: require.resolve('react-native-svg-transformer'),
   },
   resolver: {
-    assetExts: [...defaultConfig.resolver.assetExts, 'json', 'ttf', 'otf'],
-    sourceExts: [...defaultConfig.resolver.sourceExts, 'ts', 'tsx', 'json'],
+    assetExts: [
+      ...defaultConfig.resolver.assetExts.filter(ext => ext !== 'svg'),
+      'ttf',
+      'otf',
+      'json',
+    ],
+    sourceExts: [
+      ...defaultConfig.resolver.sourceExts,
+      'ts',
+      'tsx',
+      'json',
+      'svg',
+    ],
   },
   resetCache: true,
 };

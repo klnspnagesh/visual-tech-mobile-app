@@ -104,7 +104,7 @@ const Workorder = ({navigation, route}) => {
     ];
 
     const timestamp = parts.join('');
-    let combined = (id + timestamp).replace(/-/g, '');
+    let combined = (timestamp + id).replace(/-/g, '');
 
     // Ensure exactly 32 characters
     if (combined.length > 32) {
@@ -134,7 +134,7 @@ const Workorder = ({navigation, route}) => {
 
       db.transaction(tx => {
         tx.executeSql(
-          'SELECT * FROM Transactions',
+          // 'SELECT * FROM Transactions',
           // 'SELECT * FROM work_order',
           // 'SELECT * FROM uuid',
           // 'SELECT * FROM work_order_workflow',
@@ -144,7 +144,7 @@ const Workorder = ({navigation, route}) => {
           // 'SELECT * FROM workflow_step',
           // 'SELECT * FROM note',
           // 'SELECT * FROM tag',
-          // 'SELECT * FROM equipment',
+          'SELECT * FROM equipment',
           // 'SELECT * FROM recent_view',
           // 'SELECT * FROM attachment',
           // 'SELECT * FROM assignment',
@@ -153,6 +153,7 @@ const Workorder = ({navigation, route}) => {
           [],
           (_, {rows}) => {
             const data = rows.raw();
+            console.log(data, 'ajdfhsdjkf???');
             resolve(data);
           },
           (_, error) => {
@@ -282,6 +283,8 @@ const Workorder = ({navigation, route}) => {
       }
     } catch (error) {
       console.error('Background task error >>>>>>>>>>', error);
+    } finally {
+      EventRegister.emit('LASTWORKORDER', false); // ✅ Emit here ONLY after everything is done
     }
   };
 

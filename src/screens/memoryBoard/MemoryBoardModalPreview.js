@@ -220,7 +220,7 @@ const MemoryBoardModalPreview = ({
       const EditInpObj = {
         view_type: memoryBoardNote?.view_type,
         reference_type: memoryBoardNote?.reference_type,
-        reference_id: memoryBoardNote?.reference_id,
+        reference_id: Math.trunc(memoryBoardNote?.reference_id),
         resolve: memoryBoardNote?.resolve,
         note: description,
         work_order_id: Math.trunc(memoryBoardNote?.work_order_id),
@@ -337,7 +337,7 @@ const MemoryBoardModalPreview = ({
                         color: Colors.Icon_black,
                       }}
                       numberOfLines={1}>
-                      Description :{' '}
+                      Note :{' '}
                       {preview?.desc ? preview?.desc : preview?.description}
                     </Text>
                   </View>

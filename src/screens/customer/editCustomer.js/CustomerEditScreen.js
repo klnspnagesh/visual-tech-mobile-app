@@ -13,6 +13,7 @@ import {
   Platform,
   TouchableWithoutFeedback,
   Keyboard,
+  useWindowDimensions,
 } from 'react-native';
 import {
   FlexProps,
@@ -84,6 +85,13 @@ const CustomerEditScreen = ({route, navigation}) => {
   const [customerAllContactsList, setcustomerAllContactsList] = useState([]);
   const [bgColorHandle, setBgColorHandle] = useState(null);
   const [activeDropdownId, setActiveDropdownId] = useState(null);
+  const DimensionsHeight = useWindowDimensions().height;
+  const [openAboveMap, setOpenAboveMap] = useState(false);
+  const [dropdownZIndex, setDropdownZIndex] = useState(false);
+  const [heightHandlerValues, setHeightHandlerValues] = useState({
+    spaceAbove: 0,
+    spaceBelow: 0,
+  });
   const scrollRef = useRef(null);
   const dropdownRefs = {
     additionalField: useRef(new Map()),
@@ -157,7 +165,13 @@ const CustomerEditScreen = ({route, navigation}) => {
   };
   const renderItemFun = ({item, index}) => {
     return (
-      <View style={styles.addItemViewStyle}>
+      <View
+        style={[
+          styles.addItemViewStyle,
+          Platform.OS === 'ios' && {
+            zIndex: item?.name === activeDropdownId ? 999 : 0,
+          },
+        ]}>
         {item?.active === true && (
           <Text style={styles.addItemTextStyle(fontSize)}>
             {item?.name}
@@ -224,32 +238,38 @@ const CustomerEditScreen = ({route, navigation}) => {
               onChangeTextUpdate={onChangeTextHandler}
               activeDropdownId={activeDropdownId}
               setActiveDropdownId={setActiveDropdownId}
+              openAbove={openAboveMap[item?.name]}
               onDropDownActive={bool => {
+                setDropdownZIndex(bool);
                 handleBgColorForDropDown(bool);
-                if (bool) {
-                  scrollToTargetForAddlitonalDropdown(
-                    dropdownRefs.additionalField.current.get(item?.field_id),
-                  );
-                } else {
-                  scrollToOriginal();
-                }
+                handleAdditDropdownOpen(
+                  bool,
+                  dropdownRefs.additionalField.current.get(item?.field_id),
+                );
               }}
+              heightHandlerValues={heightHandlerValues}
             />
           </View>
         ) : (
-          <TextInput
-            style={styles.custAddInputStyle(
-              validationErrors[item.name],
-              item,
-              fontSize,
-            )}
-            multiline={true}
-            placeholder={'Enter Text'}
-            editable={!Boolean(activeDropdownId)}
-            placeholderTextColor={Colors.black}
-            value={item?.value}
-            onChangeText={text => onChangeTextHandler(text, item)}
-          />
+          <>
+            {item?.active &&
+              item?.control_type !== 'date' &&
+              !item?.browsecheck && (
+                <TextInput
+                  style={styles.custAddInputStyle(
+                    validationErrors[item.name],
+                    item,
+                    fontSize,
+                  )}
+                  multiline={true}
+                  placeholder={'Enter Text'}
+                  editable={!Boolean(activeDropdownId)}
+                  placeholderTextColor={Colors.black}
+                  value={item?.value}
+                  onChangeText={text => onChangeTextHandler(text, item)}
+                />
+              )}
+          </>
         )}
 
         {/* {item?.active === true && item?.browsecheck === true ? (
@@ -425,6 +445,26 @@ const CustomerEditScreen = ({route, navigation}) => {
     });
   };
 
+  const handleAdditDropdownOpen = (label, ref) => {
+    if (!label || !ref) {
+      // scrollToOriginal();
+      setOpenAboveMap(prev => ({...prev, [label]: false}));
+      return;
+    }
+
+    ref?.measureInWindow?.((x, y, width, height) => {
+      // const screenHeight = Dimensions.get('window').height;
+      const spaceAbove = y;
+      const spaceBelow = DimensionsHeight - (y + height); // space below input
+      const shouldOpenAbove = spaceAbove > spaceBelow;
+      setHeightHandlerValues({spaceAbove, spaceBelow});
+      setOpenAboveMap(prev => ({...prev, [label]: shouldOpenAbove}));
+
+      // Now scroll to input
+      shouldOpenAbove ? null : scrollToTargetForAddlitonalDropdown(ref);
+    });
+  };
+
   const addressValueHandler = (address, country) => {
     if (address && country) {
       return `${address}, ${country}`;
@@ -515,7 +555,11 @@ const CustomerEditScreen = ({route, navigation}) => {
             </View>
           </TouchableOpacity>
           {InfoViewExpanded === true && (
-            <View style={{width: '100%'}}>
+            <View
+              style={[
+                {width: '100%'},
+                Platform.OS === 'ios' && {zIndex: dropdownZIndex ? 0 : 999},
+              ]}>
               <View style={{width: '100%'}}>
                 <View style={EquipmentUiStyles.EquipcustView(orientation)}>
                   <View>
@@ -784,7 +828,7 @@ const CustomerEditScreen = ({route, navigation}) => {
               </View>
             </View>
           </TouchableOpacity>
-          {addfieldsViewExpand === true && (
+          {/* {addfieldsViewExpand === true && (
             <FlatList
               data={custAdditionalFields?.sort(
                 (a, b) => a.field_id - b.field_id,
@@ -793,7 +837,11 @@ const CustomerEditScreen = ({route, navigation}) => {
               renderItem={renderItemFun}
               keyboardShouldPersistTaps={'handled'}
             />
-          )}
+          )} */}
+          {addfieldsViewExpand === true &&
+            custAdditionalFields
+              ?.sort((a, b) => a.field_id - b.field_id)
+              .map((item, index) => renderItemFun({item: item, index: index}))}
           <View style={EquipmentInfoStyles.buttonSubView} />
         </View>
       </ScrollView>

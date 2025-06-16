@@ -239,7 +239,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     ];
 
     const timestamp = parts.join('');
-    let combined = (id + timestamp).replace(/-/g, '');
+    let combined = (timestamp + id).replace(/-/g, '');
 
     // Ensure exactly 32 characters
     if (combined.length > 32) {
@@ -491,7 +491,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     if (isConnected) {
       // Online: Call insertData
       insertData(selectedWorkflows, sono, user, Today, updatedWorkflows).then(
-        () => {
+        async () => {
           let initialExpandedSteps = {...expandedSteps};
           updatedWorkflows?.forEach(workflow => {
             workflow?.Workflows_steps?.forEach(step => {
@@ -500,7 +500,10 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               }
             });
           });
-          saveUserInLocalStorageAsync(initialExpandedSteps, 'expandedSteps');
+          await saveUserInLocalStorageAsync(
+            initialExpandedSteps,
+            'expandedSteps',
+          );
           setExpandedSteps(initialExpandedSteps);
           setSelectedOptions([]);
         },
@@ -513,7 +516,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
         user,
         Today,
         updatedWorkflows,
-      ).then(() => {
+      ).then(async () => {
         let initialExpandedSteps = {...expandedSteps};
         updatedWorkflows?.forEach(workflow => {
           workflow?.Workflows_steps?.forEach(step => {
@@ -522,7 +525,10 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             }
           });
         });
-        saveUserInLocalStorageAsync(initialExpandedSteps, 'expandedSteps');
+        await saveUserInLocalStorageAsync(
+          initialExpandedSteps,
+          'expandedSteps',
+        );
         setExpandedSteps(initialExpandedSteps);
         setSelectedOptions([]);
       });
@@ -550,7 +556,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
       }));
 
     bulkUpdateUsers(filteredLines);
-
     return new Promise(async (resolve, reject) => {
       try {
         const requestUrl =
@@ -625,7 +630,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                   response?.workflow?.workflowData,
                   response?.workflow?.workflowData,
                 );
-
                 await Promise.all(
                   response?.workflow?.workflowData?.map(async workflowData => {
                     try {
@@ -635,22 +639,11 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                       );
 
                       if (addedWorkflow?.length > 0) {
-                        let initialExpandedSteps = {...expandedSteps};
-
-                        updatedWorkflows?.forEach(workflow => {
-                          workflow?.Workflows_steps?.forEach(step => {
-                            if (step?.children?.length > 0) {
-                              initialExpandedSteps[
-                                step?.workorder_step_id
-                              ] = true;
-                            }
-                          });
-                        });
                         updatedWorkflows.push(addedWorkflow[0]);
-
-                        setExpandedSteps(initialExpandedSteps);
                       }
-                    } catch (err) {}
+                    } catch (err) {
+                      console.log(err, 'oriorut');
+                    }
                   }),
                 );
                 resolve(result);
@@ -798,8 +791,23 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                   );
 
                   if (addedWorkflow?.length > 0) {
+                    let initialExpandedSteps = {...expandedSteps};
+ 
+                    updatedWorkflows?.forEach(workflow => {
+                      workflow?.Workflows_steps?.forEach(step => {
+                        if (step?.children?.length > 0) {
+                          initialExpandedSteps[step?.workorder_step_id] = true;
+                        }
+                      });
+                    });
                     updatedWorkflows.push(addedWorkflow[0]);
+                    saveUserInLocalStorageAsync(
+                      initialExpandedSteps,
+                      'expandedSteps',
+                    );
+                    setExpandedSteps(initialExpandedSteps);
                   }
+ 
                 } catch (err) {}
               }),
             );
@@ -1040,16 +1048,19 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     // Filter out the workflow to be removed
     const deletedWFArr = combined
       .filter(
-        item => item?.work_order_workflow_id !== rec?.work_order_workflow_id,
+        item =>
+          Math.trunc(item?.work_order_workflow_id) !==
+          Math.trunc(rec?.work_order_workflow_id),
       )
       .map((item, index) => ({
         ...item,
         line_number: index + 1,
       }));
-
     // Find the removed workflows
     const removedWorkflowsArr = combined.filter(
-      item => item?.work_order_workflow_id === rec?.work_order_workflow_id,
+      item =>
+        Math.trunc(item?.work_order_workflow_id) ===
+        Math.trunc(rec?.work_order_workflow_id),
     );
 
     // Update the combinedWorkflowsRef
@@ -1065,7 +1076,9 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
       (workflow, index) => ({
         ...workflow,
         line_number: index + 1,
-        ...(workflow.uuid_id === uuidid && {[flag ? 'notes' : 'note']: note}),
+        ...(workflow.uuid_id === uuidid && {
+          [flag ? 'notes' : 'note']: note,
+        }),
       }),
     );
     const updater = flag ? setPreviousSelecetedWorkflows : setselectedWorkFlow;
@@ -1102,7 +1115,8 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
       (workflow, index) => ({
         ...workflow,
         line_number: index + 1,
-        ...(workflow.work_order_workflow_id === workOrderWorkflowId && {
+        ...(Math.trunc(workflow.work_order_workflow_id) ===
+          Math.trunc(workOrderWorkflowId) && {
           note: newNotes,
         }),
       }),
@@ -1110,7 +1124,8 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
 
     setPreviousSelecetedWorkflows(prevWorkflows =>
       prevWorkflows.map(workflow =>
-        workflow.work_order_workflow_id === workOrderWorkflowId
+        Math.trunc(workflow.work_order_workflow_id) ===
+        Math.trunc(workOrderWorkflowId)
           ? {...workflow, note: newNotes}
           : workflow,
       ),

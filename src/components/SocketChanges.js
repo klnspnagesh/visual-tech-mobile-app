@@ -32,9 +32,8 @@ export const SocketChangesFunction = async data => {
   }
 };
 
-export const SocketDataDeleteFunction = async data => {
+export const SocketDataDeleteFunction = async (data, saveFlagForSocketRender) => {
   const {tableName, objects} = data;
-
   if (!tableName || !Array.isArray(objects) || objects.length === 0) {
     return;
   }
@@ -50,12 +49,11 @@ export const SocketDataDeleteFunction = async data => {
 
     // Construct the DELETE query dynamically with conditions
     const conditions = conditionStrings.join(' AND ');
-
     db.transaction(tx => {
       tx.executeSql(
         `DELETE FROM ${tableName} WHERE ${conditions}`,
         values,
-        (_, result) => {},
+        async(_, result) => { await saveFlagForSocketRender({ flag: true, data });},
         error => {},
       );
     });
