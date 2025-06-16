@@ -93,22 +93,31 @@ const BottomtabsNavigation = ({navigation, _route}) => {
   const {saveFlagForSocketRender} = useWebSocket();
 
   const {initializeSocket, disconnectSocket} = useSocketInit(async data => {
-      if (typeof data === 'object' && data?.operation === 'DELETE') {
-        await SocketDataDeleteFunction(data, saveFlagForSocketRender);
-      } else if (
-        data[0]?.operation === 'UPDATE' &&
-        data[0]?.tableName === 'work_order_workflow'
-      ) {
-        await SocketChangesFunction(data);
-        await saveFlagForSocketRender({flag: true, data});
-      } else {
-        for (const dataBatch of data) {
-          const socketData = await SocketChangesFunction(dataBatch);
-          socketData &&
-            data[0]?.tableName !== 'work_order_equipment' &&
-            (await saveFlagForSocketRender({flag: true, data}));
-        }
+    let socketData = false;
+    if (typeof data === 'object' && data?.operation === 'DELETE') {
+      await SocketDataDeleteFunction(data, saveFlagForSocketRender);
+    } else if (
+      data[0].length > 0 && // Ensure the nested array has data
+      data[0][0]?.tableName === 'work_order_workflow'
+    ) {
+      // Step 1: Separate batches
+      const multiObjectBatches = data.filter(batch => batch.length > 1);
+      const singleObjectBatches = data.filter(batch => batch.length === 1);
+
+      // Step 2: Process multi-object batches first
+      for (const dataBatch of multiObjectBatches) {
+        socketData = await SocketChangesFunction(dataBatch);
       }
+
+      // Step 3: Then process single-object batches
+      for (const dataBatch of singleObjectBatches) {
+        socketData = await SocketChangesFunction(dataBatch);
+      }
+      socketData && (await saveFlagForSocketRender({flag: true, data}));
+    } else {
+      await SocketChangesFunction(data, saveFlagForSocketRender);
+      // (await saveFlagForSocketRender({flag: true, data}));
+    }
   });
 
   useEffect(() => {

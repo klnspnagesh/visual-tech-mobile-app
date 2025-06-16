@@ -1,5 +1,5 @@
-import { useRef, useEffect, useCallback } from 'react';
-import { io } from 'socket.io-client';
+import {useRef, useEffect, useCallback} from 'react';
+import {io} from 'socket.io-client';
 import Environment from '../../config/Environment';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
@@ -29,53 +29,52 @@ export const useSocketInit = (onUpdateEvent) => { // ✅ Converted to custom hoo
     socketRef.current.on('connect', () => {
       socketRef.current.emit('join', `device-${token}`);
     });
-
-    let batchData = []; 
-    let batchTimer = null;
-
-    socketRef.current.on('updateEvent', async (data) => {
-
-      if (['workflow', 'workflow_step', 'workflow_step_choice'].includes(data[0]?.tableName)) {
-        const tableName = data[0]?.tableName;
-        const bulkData = tableName === 'workflow' ? [{ tableName: 'work_Flows', objects: data[0]?.objects }] : data;
-        await insertOrReplaceBulkObjects(bulkData);
-      } 
-      else if (
-        (data[0]?.operation === 'INSERT' && data[0]?.tableName === 'work_order_workflow') ||
-        Array.isArray(data[0])
-      ) {
-        batchData.push(data);
-        clearTimeout(batchTimer); // ✅ Clear previous timer before setting a new one
-        batchTimer = setTimeout(() => {
-          onUpdateEvent(batchData);
-          batchData = [];
-          batchTimer = null;
-        }, 300);
-      } 
-      else if (data[0]?.operation === 'UPDATE' && data[0]?.tableName === 'work_order_workflow' && data.length === 1) {
-        batchData.push(data);
-        clearTimeout(batchTimer);
-        batchTimer = setTimeout(() => {
-          onUpdateEvent(batchData);
-          batchData = [];
-          batchTimer = null;
-        }, 400);
-      } 
-      else {
-        onUpdateEvent(data);
-      }
-    });
-
-    socketRef.current.on('disconnect', () => {
-      console.warn('Socket disconnected. Attempting to reconnect...');
-      setTimeout(() => {
-        if (!socketRef.current.connected) {
-          initializeSocket(token); // ✅ Auto-reconnect after disconnect
+ 
+      let batchData = []; // Temporary batch data
+      let batchTimer = null; // Timer to delay saving batched records
+ 
+      socketRef.current.on('updateEvent', async data => {
+        console.log('updateEvent>>>>>', data);
+        if (
+          ['workflow', 'workflow_step', 'workflow_step_choice'].includes(
+            data[0]?.tableName,
+          )
+        ) {
+          const tableName = data[0]?.tableName;
+ 
+          if (tableName === 'workflow') {
+            const bulkData = [
+              {
+                tableName: 'work_Flows',
+                objects: data[0]?.objects,
+              },
+            ];
+            await insertOrReplaceBulkObjects(bulkData);
+          } else {
+            await insertOrReplaceBulkObjects(data);
+          }
+        } else if (
+          data[0]?.tableName === 'work_order_workflow' &&
+          data.length <= 2
+        ) {
+          batchData.push(data);
+          if (!batchTimer) {
+            batchTimer = setTimeout(() => {
+              onUpdateEvent(batchData);
+              batchData = [];
+              batchTimer = null;
+            }, 1650);
+          }
+        } else {
+          onUpdateEvent(data);
         }
-      }, 5000);
-    });
-  }, [onUpdateEvent]);
-
+      });
+ 
+      socketRef.current.on('disconnect', () => {});
+    },
+    [onUpdateEvent],
+  );
+ 
   const disconnectSocket = useCallback(() => {
     if (socketRef.current) {
       socketRef.current.off('updateEvent');
@@ -83,10 +82,12 @@ export const useSocketInit = (onUpdateEvent) => { // ✅ Converted to custom hoo
       socketRef.current = null;
     }
   }, []);
-
+ 
   useEffect(() => {
-    return () => disconnectSocket(); // ✅ Cleanup socket on unmount
+    return () => {
+      disconnectSocket(); // Cleanup when the component using the hook unmounts
+    };
   }, [disconnectSocket]);
-
-  return { initializeSocket, disconnectSocket };
+ 
+  return {initializeSocket, disconnectSocket};
 };
