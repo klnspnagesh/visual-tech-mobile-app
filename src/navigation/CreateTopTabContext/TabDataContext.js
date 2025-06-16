@@ -117,6 +117,13 @@ export const TabDataProvider = ({children}) => {
   const handleScrollVerticalPostion = (position) => {
     dispatch({type:"SET_SCROLL_POSITION", payload: position})
   }
+  const handleSectionIndex = (idx) => {
+    dispatch({type:"SET_SECTION_INDEX", payload: idx})
+  }
+
+  const handleItemIndex = (idx) => {
+    dispatch({type:"SET_ITEM_INDEX", payload: idx})
+  }
 
   const contextValue = useMemo(
     () => ({
@@ -142,6 +149,8 @@ export const TabDataProvider = ({children}) => {
       resetFlagForTabRender,
       resetState, // Include the resetState function
       handleScrollVerticalPostion,
+      handleSectionIndex,
+      handleItemIndex
     }),
     [state],
   );

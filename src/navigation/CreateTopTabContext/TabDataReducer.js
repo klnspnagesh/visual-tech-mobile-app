@@ -16,6 +16,8 @@ export const initialState = {
   fetchFlag: false,
   fetchOdrFlag: false,
   scrollVertical:0,
+  visibleSectionIndex:0,
+  visibleItemIndex:0,
 };
 
 export const tabDataReducer = (state, action) => {
@@ -57,6 +59,10 @@ export const tabDataReducer = (state, action) => {
       return initialState; // Reset state to initial state
     case 'SET_SCROLL_POSITION':
       return {...state,scrollVertical: action.payload};
+      case 'SET_SECTION_INDEX':
+      return {...state,visibleSectionIndex: action.payload};
+      case 'SET_ITEM_INDEX':
+      return {...state,visibleItemIndex: action.payload};
     default:
       return state;
   }
