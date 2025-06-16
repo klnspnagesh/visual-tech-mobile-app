@@ -313,25 +313,25 @@ const onViewableItemsChanged = useRef(({ viewableItems }) => {
   }
 }).current;
 
-  useEffect(() => {
-    if (isLayoutReady && scrollViewRef?.current ) {
-      Alert.alert("GGG", JSON.stringify(`${visibleSectionIndex} ++++ ${visibleItemIndex}`))
+//   useEffect(() => {
+//     if (isLayoutReady && scrollViewRef?.current ) {
+//       // Alert.alert("GGG", JSON.stringify(`${visibleSectionIndex} ++++ ${visibleItemIndex}`))
 
-      setTimeout(()=>{
-        scrollViewRef.current?.scrollToLocation({
-          sectionIndex: visibleSectionIndex,
-          itemIndex: visibleItemIndex,
-          viewPosition: 0,
-          animated: true,
-        }); 
-      }, 10000)
-//       scrollViewRef.current?.scrollToOffset({
-//   offset: scrollVertical,
-//   animated: true,
-// });
+//       setTimeout(()=>{
+//         scrollViewRef.current?.scrollToLocation({
+//           sectionIndex: visibleSectionIndex,
+//           itemIndex: visibleItemIndex,
+//           viewPosition: 0,
+//           animated: true,
+//         }); 
+//       }, 10000)
+// //       scrollViewRef.current?.scrollToOffset({
+// //   offset: scrollVertical,
+// //   animated: true,
+// // });
 
-    }
-  }, [isLayoutReady && scrollViewRef?.current]);
+//     }
+//   }, [isLayoutReady && scrollViewRef?.current]);
 
   const uuid = useUuid();
 
