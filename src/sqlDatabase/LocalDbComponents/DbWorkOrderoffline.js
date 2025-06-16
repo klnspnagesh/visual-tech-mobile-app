@@ -217,7 +217,7 @@ export async function fetchEquipmentDetails(workorderId) {
             `SELECT * FROM work_order_equipment woEquip
             INNER JOIN equipment equip ON woEquip.equipment_id = equip.equipment_id
             WHERE woEquip.work_order_id=? AND woEquip.sponsor_id=? `,
-            [Math.trunc(workorderId), loggedInSponsor],
+            [workorderId, loggedInSponsor],
             async (_, res) => {
               const equipments = [];
               for (let i = 0; i < res.rows.length; i++) {

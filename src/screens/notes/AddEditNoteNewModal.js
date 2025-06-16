@@ -704,7 +704,7 @@ const styles = StyleSheet.create({
   settingsmodalView: orientation => ({
     backgroundColor: Colors.white,
     shadowColor: Colors.shadow,
-    height: orientation === Varaitions.LANDSCAPE ? '80%' : '40%',
+    height: orientation === Varaitions.LANDSCAPE ? '80%' : '60%',
     width: orientation === Varaitions.LANDSCAPE ? '60%' : '95%',
     paddingHorizontal: 10,
     paddingVertical: 10,

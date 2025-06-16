@@ -6,9 +6,9 @@ import {
   Text,
   TouchableOpacity,
   View,
+  Image,
 } from 'react-native';
 import EquipmentInfoStyles from './EquipmentInfoStyles';
-import {Image} from 'react-native';
 import {
   Varaitions,
   WINDOWHEIGHT,
@@ -53,10 +53,12 @@ import MemoryBrd from '../../../assets/Images/MBoard.png';
 import Addround from '../../../assets/Images/addround.png';
 import LeftIcon from '../../../assets/Images/Left_Icon.png';
 import DeskAlt from '../../../assets/Images/Desk_alt_fill.png';
+import useIsConnected from '../../../components/atoms/useIsConnected';
 
 const EquipmentInfo = ({route, navigation}) => {
   console.log(route, 'EquipmentInfo???');
   let orientation = HandleModeChange();
+  const isConnected = useIsConnected();
   const [ColorModalVisible, setColorModalVisible] = React.useState(false);
   const [additionalFields, setAdditionalFields] = React.useState([]);
   const [eqptAdditionalFields, seteqptAdditionalFields] = React.useState(true);
@@ -93,7 +95,7 @@ const EquipmentInfo = ({route, navigation}) => {
         db.transaction(tx => {
           tx.executeSql(
             'SELECT * FROM tag WHERE reference_id = ?  AND reference_type=11',
-            [data?.equipment_id],
+            [isConnected ? Math.trunc(data?.equipment_id) : data?.equipment_id],
             (_, results) => {
               let tagsArray = [];
               for (let i = 0; i < results.rows.length; i++) {
@@ -180,7 +182,12 @@ const EquipmentInfo = ({route, navigation}) => {
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM recent_view WHERE reference_id = ? AND work_order_id = ?',
-        [route.params.equipmentId, route.params.sono],
+        [
+          isConnected
+            ? Math.trunc(route.params.equipmentId)
+            : route.params.equipmentId,
+          isConnected ? Math.trunc(route.params.sono) : route.params.sono,
+        ],
         async (_, results) => {
           if (results.rows.length > 0) {
             let memoryNoteEqipmentData = [];

@@ -29,7 +29,14 @@ const VideoModal = ({
 
   const devices = useCameraDevices();
   const {hasPermission} = useCameraPermission();
-  const device = cameraFlip ? devices[0] : devices[1];
+  const allDevices = Object.values(devices);
+
+  const backCamera = allDevices.find(
+    d =>
+      d.position === 'back' && d.physicalDevices?.includes('wide-angle-camera'),
+  );
+  const frontCamera = allDevices.find(d => d.position === 'front');
+  const device = cameraFlip ? frontCamera : backCamera;
 
   if (device == null && !hasPermission) return <View />; // Return empty view if device is not yet loaded
 

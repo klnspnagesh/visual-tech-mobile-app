@@ -251,6 +251,34 @@ const EquipementUI = ({
     setModel(text);
   };
 
+  const handleSerialNumberChange = text => {
+    if (text.length >= 50) {
+      if (!hasShownAlertRef.current) {
+        hasShownAlertRef.current = true;
+        Alert.alert(
+          'Maximum Length Exceeded',
+          'Model Number cannot be longer than 50 characters.',
+          [
+            {
+              text: 'OK',
+              onPress: () => {
+                hasShownAlertRef.current = false; // Reset when user dismisses alert
+              },
+            },
+          ],
+        );
+      }
+      return;
+    }
+    hasShownAlertRef.current = false; // Reset if text is within limit
+    const higlitField = highlightedFields.filter(
+      it => it !== equipementUI_keys.Serial_Number,
+    );
+    setHighlightedFields(higlitField);
+    setEquipSeqNo(text);
+    setSerial(text);
+  };
+
   const handleDateConfirm = dateVal => {
     const date = new Date(dateVal);
     const year = date.getFullYear();
@@ -1351,22 +1379,7 @@ const EquipementUI = ({
                         placeholder={equipementUI_keys.SerialNumber_Placeholder}
                         placeholderTextColor={Colors.black}
                         value={serial || String(equipSeqNo)}
-                        onChangeText={text => {
-                          if (text?.length >= 50) {
-                            Alert.alert(
-                              'Maximum Length Exceeded',
-                              'Serial Number cannot be longer than 50 characters.',
-                            );
-                            return;
-                          }
-
-                          const higlitField = highlightedFields.filter(
-                            it => it !== equipementUI_keys.Serial_Number,
-                          );
-                          setHighlightedFields(higlitField);
-                          setEquipSeqNo(text);
-                          setSerial(text);
-                        }}
+                        onChangeText={handleSerialNumberChange}
                         onContentSizeChange={e => {
                           if (equipSeqNo?.length > 50) {
                             setEquipmentSerialHeights(

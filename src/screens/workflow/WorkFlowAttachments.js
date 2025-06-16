@@ -44,7 +44,10 @@ const WorkFlowAttachments = ({
 
   useEffect(() => {
     console.log(activeAttachment, 'activeAttachment>>>>>>>');
-    if (activeAttachment !== undefined) {
+    if (
+      activeAttachment !== undefined &&
+      typeof setShowWoListModal === 'function'
+    ) {
       // IMPORTANT: Check if the index is still valid for the current media array length
       if (media && media.length > activeAttachment) {
         handleImageIndex(activeAttachment);
@@ -290,7 +293,6 @@ const WorkFlowAttachments = ({
             </View>
           );
         })}
-      {console.log(showwoListModal, 'isWfModalOpen>>>>')}
       {/* Modals */}
       <WoListImageModal
         ImageModal={closeModal}

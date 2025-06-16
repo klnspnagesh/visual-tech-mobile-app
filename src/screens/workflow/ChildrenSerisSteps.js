@@ -996,6 +996,7 @@ const ChildrenSerisSteps = ({
         <View key={workOrderAttachments}>
           <WorkFlowAttachments
             showwoListModal={showwoListModal}
+            setShowWoListModal={setShowWoListModal}
             key={workOrderAttachments}
             media={workOrderAttachments}
             route={route}

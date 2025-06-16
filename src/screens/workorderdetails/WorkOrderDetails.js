@@ -379,7 +379,7 @@ const WorkOrderDetails = ({route, navigation}) => {
       db.transaction(tx => {
         tx.executeSql(
           'SELECT * FROM assignment where work_order_id=?',
-          [Math.trunc(sono)],
+          [isConnected ? Math.trunc(sono) : sono],
           (_, {rows}) => {
             const data = rows.raw();
             setwoScheduledDate(data[0]);
@@ -468,8 +468,8 @@ const WorkOrderDetails = ({route, navigation}) => {
         NetInfo.fetch().then(state => state.isConnected),
         getUserFromStorageAsync(Strings.EMPID),
       ]);
-
-      const res = await getWorkorderDetailsasync(sono, user, custNo);
+      const sonoUpdated = isConnected ? Math.trunc(sono) : sono;
+      const res = await getWorkorderDetailsasync(sonoUpdated, user, custNo);
 
       if (res) {
         const workordertechs = await wolinkedTechs(res);
@@ -488,7 +488,7 @@ const WorkOrderDetails = ({route, navigation}) => {
           setWoListforFilter(res?.WorkOrderDetails?.equipments),
           setcontactDisplayObj(res?.WorkOrderDetails?.contact || {}),
           setWoData(res),
-          getConverstaionList(),
+          // getConverstaionList(),
           getMemoryInfo(),
           selectUUID(),
           selectassignment(),
@@ -513,29 +513,35 @@ const WorkOrderDetails = ({route, navigation}) => {
 
   const getConverstaionList = useCallback(async () => {
     // setLoading(true);
-    const Ttoken = await getUserFromStorageAsync(TWILIO_TOKEN);
-    const client = TwilioClient(Ttoken);
-    const conversationList = (await client.getSubscribedConversations()).items;
-    const targetConversation = conversationList.filter(conversation => {
-      if (conversation.attributes.wono === JSON.parse(sono)) {
-        return conversation;
-      }
-    });
-    let inpObj = {
-      user: EMAIL,
-      password: PASSWORD,
-    };
-    const res = await readMailsFromCust(inpObj);
-    let emailArr = res?.data?.emails?.sort(
-      (a, b) => new Date(b.date) - new Date(a.date),
-    );
-    emailArr = emailArr === undefined ? [] : emailArr;
-    const conversationArr = targetConversation.toSorted(
-      (a, b) => new Date(b.dateCreated) - new Date(a.dateCreated),
-    );
-    const communicationArr = [...conversationArr, ...emailArr];
-    setDataArr(communicationArr);
-    setLoading(false);
+    if (isConnected) {
+      const Ttoken = await getUserFromStorageAsync(TWILIO_TOKEN);
+      const client = TwilioClient(Ttoken);
+      const conversationList = (await client.getSubscribedConversations())
+        .items;
+      const targetConversation = conversationList.filter(conversation => {
+        if (conversation.attributes.wono === JSON.parse(sono)) {
+          return conversation;
+        }
+      });
+      let inpObj = {
+        user: EMAIL,
+        password: PASSWORD,
+      };
+      const res = await readMailsFromCust(inpObj);
+      let emailArr = res?.data?.emails?.sort(
+        (a, b) => new Date(b.date) - new Date(a.date),
+      );
+      emailArr = emailArr === undefined ? [] : emailArr;
+      const conversationArr = targetConversation.toSorted(
+        (a, b) => new Date(b.dateCreated) - new Date(a.dateCreated),
+      );
+      const communicationArr = [...conversationArr, ...emailArr];
+      setDataArr(communicationArr);
+      setLoading(false);
+    } else {
+      setDataArr([]);
+      setLoading(false);
+    }
   }, [sono]);
 
   const TwilioClient = Ttoken => {
@@ -746,11 +752,12 @@ const WorkOrderDetails = ({route, navigation}) => {
   );
 
   const checkMemoryBoard = async () => {
+    let sonoUpdated = isConnected ? Math.trunc(sono) : sono;
     const flag = await findByRecordeRcentViewExists(
       10,
-      sono,
+      sonoUpdated,
       notesTagsTypes?.work_order,
-      sono,
+      sonoUpdated,
     );
     flag && setIsInMemoryBoard(flag);
   };

@@ -1603,9 +1603,7 @@ const WorkFlowSteps = ({
       <View style={WorkFlowStyles.attachmentView}>
         <View key={workOrderAttachments}>
           <WorkFlowAttachments
-            showwoListModal={
-              item.attachment_list?.length !== 0 && showwoListModal
-            }
+            showwoListModal={showwoListModal}
             setShowWoListModal={setShowWoListModal}
             key={workOrderAttachments}
             media={workOrderAttachments}

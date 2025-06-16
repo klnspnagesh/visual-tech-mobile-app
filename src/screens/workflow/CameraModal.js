@@ -43,7 +43,14 @@ const CameraModal = ({
   const devices = useCameraDevices();
   console.log(devices, 'devices???');
   const {hasPermission} = useCameraPermission();
-  const device = cameraFlip ? devices[1] : devices[0];
+  const allDevices = Object.values(devices);
+
+  const backCamera = allDevices.find(
+    d =>
+      d.position === 'back' && d.physicalDevices?.includes('wide-angle-camera'),
+  );
+  const frontCamera = allDevices.find(d => d.position === 'front');
+  const device = cameraFlip ? frontCamera : backCamera;
   const format = useCameraFormat(device, [
     {fps: 60},
     {autoFocusSystem: 'phase-detection'},

@@ -20,7 +20,7 @@ export const getWorkorderDetailsasync = async (sono, user, custNo) => {
   try {
     // Check if there is an internet connection
     const res = {
-      WorkOrderDetails: await fetchDetails(user, Number(sono), custNo),
+      WorkOrderDetails: await fetchDetails(user, sono, custNo),
     };
     return res;
   } catch (error) {
