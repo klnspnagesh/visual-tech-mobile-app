@@ -1203,9 +1203,9 @@ console.log(inpObj,'inpObj')
                 isRequired={showHideFields?.find((i)=>i?.master_field === 'equipment_type')?.required}
                 value={
                   params?.type === 'Add' ?
-                  showHideFields?.find((i)=>i?.master_field === 'equipment_type')?.default_value
-                  ? showHideFields?.find((i)=>i?.master_field === 'equipment_type')?.default_value
-                  : equipType?.['equipment_type_name']
+                  equipType?.['equipment_type_name']
+                  ? equipType?.['equipment_type_name']
+                  : showHideFields?.find((i)=>i?.master_field === 'equipment_type')?.default_value
                   : equipType?.['equipment_type_name']
                 }
                 placeholder={equipementUI_keys.EquipType_Placeholder}
@@ -1311,9 +1311,9 @@ console.log(inpObj,'inpObj')
                 isRequired={showHideFields?.find((i)=>i?.master_field === 'manufacturer_code')?.required}
                 value={
                   params?.type === 'Add' ?
-                  showHideFields?.find((i)=>i?.master_field === 'manufacturer_code')?.default_value
-                  ? showHideFields?.find((i)=>i?.master_field === 'manufacturer_code')?.default_value
-                  : manufactureID?.['manufacturer_code']
+                  manufactureID?.['manufacturer_code']
+                  ? manufactureID?.['manufacturer_code']
+                  : showHideFields?.find((i)=>i?.master_field === 'manufacturer_code')?.default_value
                 : manufactureID?.['manufacturer_code']
                 }
                 placeholder={equipementUI_keys.Manufacturer_Placeholder}
@@ -1588,9 +1588,9 @@ console.log(inpObj,'inpObj')
                         placeholderTextColor={Colors.black}
                         value={
                           params?.type === 'Add' ?
-                          showHideFields?.find((i)=>i?.master_field === 'install_date')?.default_value
-                          ? showHideFields?.find((i)=>i?.master_field === 'install_date')?.default_value
-                          : convertToDateFormat(String(installDate))
+                          convertToDateFormat(String(installDate))
+                          ? convertToDateFormat(String(installDate))
+                          : showHideFields?.find((i)=>i?.master_field === 'install_date')?.default_value
                         : convertToDateFormat(String(installDate))
                         }
                         onChangeText={() => {
@@ -1655,9 +1655,9 @@ console.log(inpObj,'inpObj')
                         placeholderTextColor={Colors.black}
                         value={
                           params?.type === 'Add' ?
-                          showHideFields?.find((i)=>i?.master_field === 'warranty_date')?.default_value
-                          ? showHideFields?.find((i)=>i?.master_field === 'warranty_date')?.default_value
-                          : convertToDateFormat(String(warrantyDate))
+                          convertToDateFormat(String(warrantyDate))
+                          ? convertToDateFormat(String(warrantyDate))
+                          : showHideFields?.find((i)=>i?.master_field === 'warranty_date')?.default_value
                         : convertToDateFormat(String(warrantyDate))
                         }
                         onChangeText={() => {
@@ -1701,9 +1701,9 @@ console.log(inpObj,'inpObj')
                 isRequired={showHideFields?.find((i)=>i?.master_field === 'status')?.required}
                 value={
                   params?.type === 'Add' ?
-                  showHideFields?.find((i)=>i?.master_field === 'status')?.default_value
-                  ? showHideFields?.find((i)=>i?.master_field === 'status')?.default_value
-                  : selectedStatus?.['status']
+                  selectedStatus?.['status']
+                  ? selectedStatus?.['status']
+                  : showHideFields?.find((i)=>i?.master_field === 'status')?.default_value
                 : selectedStatus?.['status']
                 }
                 placeholder={'status'}

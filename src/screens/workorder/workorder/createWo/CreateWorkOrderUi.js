@@ -638,7 +638,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                 const custDetails = await getCustDeatils(
                   workOrderDetails.customer_id,
                 );
-
+console.log(custDetails,'custDetails')
                 setcustomerName(custDetails.name);
                 setCustomerId(custDetails.customer_id);
                 let updatedFields = [];
@@ -656,11 +656,13 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                   const additional_fields = parsedPreferences?.filter(
                     item => item?.additional,
                   );
-                  updatedFields = additional_fields?.map((field, i) => {
-                    const fieldName = field?.master_field;
-                    const updatedValue = workOrderDetails[fieldName] ?? '';
-                    return {...field, value: updatedValue};
-                  });
+                  const updatedFields = additional_fields
+                    ?.map((field) => {
+                      const fieldName = field?.master_field;
+                      const updatedValue = workOrderDetails?.[fieldName] ?? '';
+                      return { ...field, value: updatedValue };
+                    })
+                    ?.filter((field) => field?.edit);
                   setgetAddFields(updatedFields);
                 }
 
@@ -1459,7 +1461,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                 ?.default_value || '',
             name:
               original_fields?.find(i => i?.master_field === 'name')
-                ?.default_value || '',
+                ?.default_value || createworkorderUI_keys.Work_Order,
             reason:
               original_fields?.find(i => i?.master_field === 'reason')
                 ?.default_value || '',
@@ -1475,7 +1477,8 @@ const CreateWorkOrderUi = ({route, navigation}) => {
             additional_fields?.map(item => ({
               ...item,
               value: item?.default_value || '',
-            })),
+            }))
+            ?.filter((it)=> it?.create)
           );
           setWorkOrderData(prevWorkOrderData => ({
             ...prevWorkOrderData,
@@ -1648,11 +1651,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                                 i?.master_field ===
                                                 'customer_name',
                                             )?.default_value
-                                        : showHideWoFields?.find(
-                                            i =>
-                                              i?.master_field ===
-                                              'customer_name',
-                                          )?.default_value
+                                        : String(customername)
                                     }
                                     onContentSizeChange={e => {
                                       if (customername?.length > 0) {
@@ -1907,15 +1906,21 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                               workOrderData.scheduled,
                                             )) ||
                                           scheduledDateFun() ||
-                                          showHideWoFields?.find(
+                                          (showHideWoFields?.find(
                                             i =>
                                               i?.master_field === 'scheduled',
-                                          )?.default_value ||
+                                          )?.default_value && convertToDateFormat(
+                                            showHideWoFields?.find(
+                                            i =>
+                                              i?.master_field === 'scheduled',
+                                          )?.default_value
+                                          ) ) ||
                                           ''
-                                        : showHideWoFields?.find(
-                                            i =>
-                                              i?.master_field === 'scheduled',
-                                          )?.default_value || ''
+                                        : (workOrderData?.scheduled &&
+                                            convertToDateFormat(
+                                              workOrderData.scheduled,
+                                            )) ||
+                                          scheduledDateFun()
                                     }
                                   />
                                   <View style={CreateWoUiStyles.edgeiconStyle}>
@@ -2005,11 +2010,11 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                                 'scheduled_time',
                                             )?.default_value ||
                                             ''
-                                        : showHideWoFields?.find(
-                                            i =>
-                                              i?.master_field ===
-                                              'scheduled_time',
-                                          )?.default_value || ''
+                                        : workOrderData?.scheduled_time
+                                          ? convertTo12HourFormat(
+                                              workOrderData?.scheduled_time,
+                                            )
+                                          : scheduledTimeFun()
                                     }
                                   />
                                   <View style={CreateWoUiStyles.edgeiconStyle}>
@@ -2065,9 +2070,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                       i =>
                                         i?.master_field === 'work_order_type',
                                     )?.default_value
-                                : showHideWoFields?.find(
-                                    i => i?.master_field === 'work_order_type',
-                                  )?.default_value
+                                : WorkOrderTypeObj?.['work_order_type_code']
                             }
                             placeholder={createworkorderUI_keys.Select_WoType}
                             activeDropdownId={activeDropdownId}
@@ -2132,9 +2135,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                   : showHideWoFields?.find(
                                       i => i?.master_field === 'status',
                                     )?.default_value
-                                : showHideWoFields?.find(
-                                    i => i?.master_field === 'status',
-                                  )?.default_value
+                                : StatusTypeObj?.['status']
                             }
                             placeholder={createworkorderUI_keys.Select_WoStatus}
                             activeDropdownId={activeDropdownId}
@@ -2197,9 +2198,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                   : showHideWoFields?.find(
                                       i => i?.master_field === 'call_type_code',
                                     )?.default_value
-                                : showHideWoFields?.find(
-                                    i => i?.master_field === 'call_type_code',
-                                  )?.default_value
+                                : CallTypeObj?.['call_type_code']
                             }
                             placeholder={
                               createworkorderUI_keys.Select_WoCallType
@@ -2442,11 +2441,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                                 i?.master_field ===
                                                 'technician_code',
                                             )?.default_value
-                                        : showHideWoFields?.find(
-                                            i =>
-                                              i?.master_field ===
-                                              'technician_code',
-                                          )?.default_value
+                                        : Technicianname
                                     }
                                     onContentSizeChange={e => {
                                       if (Technicianname.length > 0) {
