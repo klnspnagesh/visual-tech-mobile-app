@@ -271,12 +271,11 @@ const CreateContactModal = ({
     const isEmailValid = emailRegex.test(email.trim());
 
     // Check if both fields are empty
-    console.log(handleMatchedMasterFieldValidation('telephone'),'telephone')
-    if (
-      !phNum.trim() &&
-      !email.trim()
-    ) {
-      phoneError = handleMatchedMasterFieldValidation('telephone') ? true : false;
+    console.log(handleMatchedMasterFieldValidation('telephone'), 'telephone');
+    if (!phNum.trim() && !email.trim()) {
+      phoneError = handleMatchedMasterFieldValidation('telephone')
+        ? true
+        : false;
       emailError = handleMatchedMasterFieldValidation('email') ? true : false;
       isValid = false;
     } else {
@@ -634,8 +633,10 @@ const CreateContactModal = ({
 
   const handleMatchedMasterFieldValidation = fieldName => {
     const item = showHideFields?.find(item => item?.master_field === fieldName);
-    return ((editContactModal === true && item?.edit) || (editContactModal === false && item?.create)
-           && item?.required )
+    return (
+      (editContactModal === true && item?.edit) ||
+      (editContactModal === false && item?.create && item?.required)
+    );
   };
 
   const isFieldVisible = fieldName =>
@@ -898,8 +899,7 @@ const CreateContactModal = ({
 
                     {isNoteFieldVisible && (
                       <View style={{marginTop: 5}}>
-
-                          <View>
+                        <View>
                           <Text
                             style={CreateWoUiStyles.headingTextCc(fontSize)}>
                             {validationErrors.descriptionErr ? (

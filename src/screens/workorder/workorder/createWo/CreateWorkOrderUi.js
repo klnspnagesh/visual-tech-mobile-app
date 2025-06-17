@@ -266,7 +266,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
 
     const utcScheduledTime = CombinedScheduledTime;
     const formattedscheduledTime = utcScheduledTime.format('HH:mm');
-
+    console.log(workOrderData.scheduled, 'workOrderData.scheduled');
     try {
       const createWorkOrderData = {
         customer_id: CustomerId ? CustomerId : 0,
@@ -325,15 +325,15 @@ const CreateWorkOrderUi = ({route, navigation}) => {
           defaultDropDownValues.default_work_order_type,
         browse_type: workOrderData?.browse_type || '',
       };
-      const sanitizeInput = (obj) => {
+      const sanitizeInput = obj => {
         const sanitized = {};
         Object.keys(obj).forEach(key => {
-          sanitized[key] = obj[key] === undefined || obj[key] === null ? '' : obj[key];
+          sanitized[key] =
+            obj[key] === undefined || obj[key] === null ? '' : obj[key];
         });
         return sanitized;
       };
       const sanitizedInpObj = sanitizeInput(createWorkOrderData);
-
 
       const res = await createWorkOrderasync(sanitizedInpObj, uuid, route);
 
@@ -643,11 +643,11 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                   technicianIds.push(workOrderDetails.technician_code);
                 }
                 const workOrderDetails = results.rows.item(0);
-console.log(workOrderDetails,'workOrderDetails')
+                console.log(workOrderDetails, 'workOrderDetails');
                 const custDetails = await getCustDeatils(
                   workOrderDetails.customer_id,
                 );
-console.log(custDetails,'custDetails')
+                console.log(custDetails, 'custDetails');
                 setcustomerName(custDetails.name);
                 setCustomerId(custDetails.customer_id);
                 let updatedFields = [];
@@ -666,12 +666,12 @@ console.log(custDetails,'custDetails')
                     item => item?.additional,
                   );
                   const updatedFields = additional_fields
-                    ?.map((field) => {
+                    ?.map(field => {
                       const fieldName = field?.master_field;
                       const updatedValue = workOrderDetails?.[fieldName] ?? '';
-                      return { ...field, value: updatedValue };
+                      return {...field, value: updatedValue};
                     })
-                    ?.filter((field) => field?.edit);
+                    ?.filter(field => field?.edit);
                   setgetAddFields(updatedFields);
                 }
 
@@ -939,20 +939,27 @@ console.log(custDetails,'custDetails')
     setVisibleAI(false);
   };
 
-  const woShowHideValidation = (valid_name) => {
-    const item = showHideWoFields?.find((item)=>item?.master_field === valid_name);
-    const check = route?.params?.type === 'Add'
-            ? item?.create && item?.required
-            : route?.params?.type === 'Edit'
-            ? item?.edit && item?.required
-            : false
+  const woShowHideValidation = valid_name => {
+    const item = showHideWoFields?.find(
+      item => item?.master_field === valid_name,
+    );
+    const check =
+      route?.params?.type === 'Add'
+        ? item?.create && item?.required
+        : route?.params?.type === 'Edit'
+        ? item?.edit && item?.required
+        : false;
     return check;
   };
 
   const ValidationsFun = async () => {
     setSpinnerSave(true);
     let Errormsg = 0;
-    console.log(woShowHideValidation('customer_name'),showHideWoFields,'yte3hfdhvvhshv')
+    console.log(
+      woShowHideValidation('customer_name'),
+      showHideWoFields,
+      'yte3hfdhvvhshv',
+    );
     if (!customername && woShowHideValidation('customer_name')) {
       setvalidationErrors(prevState => ({
         ...prevState,
@@ -989,7 +996,10 @@ console.log(custDetails,'custDetails')
       Errormsg = Errormsg + 1;
     }
 
-    if (!workOrderData.scheduled_time && woShowHideValidation('scheduled_time')) {
+    if (
+      !workOrderData.scheduled_time &&
+      woShowHideValidation('scheduled_time')
+    ) {
       setvalidationErrors(prevState => ({
         ...prevState,
         time_Err: true,
@@ -998,7 +1008,10 @@ console.log(custDetails,'custDetails')
       Errormsg = Errormsg + 1;
     }
 
-    if (Object.keys(WorkOrderTypeObj)?.length === 0 && woShowHideValidation('work_order_type')) {
+    if (
+      Object.keys(WorkOrderTypeObj)?.length === 0 &&
+      woShowHideValidation('work_order_type')
+    ) {
       setvalidationErrors(prevState => ({
         ...prevState,
         workOrder_TypeErr: true,
@@ -1007,7 +1020,10 @@ console.log(custDetails,'custDetails')
       Errormsg = Errormsg + 1;
     }
 
-    if (Object.keys(StatusTypeObj).length === 0 && woShowHideValidation('status')) {
+    if (
+      Object.keys(StatusTypeObj).length === 0 &&
+      woShowHideValidation('status')
+    ) {
       setvalidationErrors(prevState => ({
         ...prevState,
         statusType_Err: true,
@@ -1016,7 +1032,10 @@ console.log(custDetails,'custDetails')
       Errormsg = Errormsg + 1;
     }
 
-    if (Object.keys(CallTypeObj).length === 0 && woShowHideValidation('call_type_code')) {
+    if (
+      Object.keys(CallTypeObj).length === 0 &&
+      woShowHideValidation('call_type_code')
+    ) {
       setvalidationErrors(prevState => ({
         ...prevState,
         type_Err: true,
@@ -1044,7 +1063,8 @@ console.log(custDetails,'custDetails')
 
     if (
       (workOrderData.technician_code.length === 0 ||
-      workOrderData.technician_code.length === undefined) && woShowHideValidation('technician_code')
+        workOrderData.technician_code.length === undefined) &&
+      woShowHideValidation('technician_code')
     ) {
       setvalidationErrors(prevState => ({
         ...prevState,
@@ -1062,7 +1082,8 @@ console.log(custDetails,'custDetails')
 
     getAddFields.forEach(item => {
       if (
-        ((route?.params?.type === 'Add' && item?.create) || (route?.params?.type === 'Edit' && item?.edit)) &&
+        ((route?.params?.type === 'Add' && item?.create) ||
+          (route?.params?.type === 'Edit' && item?.edit)) &&
         item.required &&
         !item.value
       ) {
@@ -1439,10 +1460,6 @@ console.log(custDetails,'custDetails')
   };
 
   const fetchPreferences = React.useCallback(async () => {
-
-
-
-
     try {
       const data = await getDynamicPreferences(PREFERENCES.WorkOrder);
       console.log(data, 'line1406>>>>>>>>');
@@ -1456,35 +1473,44 @@ console.log(custDetails,'custDetails')
       try {
         parsedPreferences = JSON.parse(data[0].work_order_preferences);
       } catch (jsonError) {
-        console.error('Failed to parse work_order_preferences JSON:', jsonError);
+        console.error(
+          'Failed to parse work_order_preferences JSON:',
+          jsonError,
+        );
         return;
       }
 
       console.log(parsedPreferences, 'parsedPreferences>>>>>>>');
 
-      const original_fields = parsedPreferences?.filter(item => !item?.additional);
+      const original_fields = parsedPreferences?.filter(
+        item => !item?.additional,
+      );
       setShowHideWoFields(original_fields);
 
-      const getValue = (field) =>
-        original_fields?.find(i => i?.master_field === field)?.default_value || '';
+      const getValue = field =>
+        original_fields?.find(i => i?.master_field === field)?.default_value ||
+        '';
 
       const woTypeValue = getValue('work_order_type');
       const statusValue = getValue('status');
       const callTypeValue = getValue('call_type_code');
 
       const woTypeObj =
-        getWoType?.find(it =>
-          it?.work_order_type_code?.toLowerCase() === woTypeValue?.toLowerCase()
+        getWoType?.find(
+          it =>
+            it?.work_order_type_code?.toLowerCase() ===
+            woTypeValue?.toLowerCase(),
         ) ?? {};
 
       const statusObj =
-        statusType?.find(it =>
-          it?.status?.toLowerCase() === statusValue?.toLowerCase()
+        statusType?.find(
+          it => it?.status?.toLowerCase() === statusValue?.toLowerCase(),
         ) ?? {};
 
       const callTypeobj =
-        woCallType?.find(it =>
-          it?.call_type_code?.toLowerCase() === callTypeValue?.toLowerCase()
+        woCallType?.find(
+          it =>
+            it?.call_type_code?.toLowerCase() === callTypeValue?.toLowerCase(),
         ) ?? {};
 
       setWorkOrderTypeObj(woTypeObj);
@@ -1504,7 +1530,9 @@ console.log(custDetails,'custDetails')
         status: statusObj?.status || '',
       }));
 
-      const additional_fields = parsedPreferences?.filter(item => item?.additional);
+      const additional_fields = parsedPreferences?.filter(
+        item => item?.additional,
+      );
       console.log(additional_fields, 'additional_fields>>>>>>>>>>');
 
       setgetAddFields(
@@ -1513,7 +1541,7 @@ console.log(custDetails,'custDetails')
           ?.map(item => ({
             ...item,
             value: item?.default_value || '',
-          }))
+          })),
       );
 
       setWorkOrderData(prev => ({
@@ -1530,6 +1558,38 @@ console.log(custDetails,'custDetails')
       fetchPreferences();
     }
   }, [route?.params?.type, fetchPreferences]);
+
+  const isFieldVisible = fieldName =>
+    showHideWoFields?.some(
+      item =>
+        item?.master_field === fieldName &&
+        ((route?.params?.type === 'Add' && item?.create) ||
+          (route?.params?.type === 'Edit' && item?.edit)),
+    );
+
+  const isCustNameFieldVisible = isFieldVisible('customer_name');
+  const isWoNameFieldVisible = isFieldVisible('name');
+  const isAddressFieldVisible = isFieldVisible('address');
+  const isWoDateFieldVisible = isFieldVisible('work_order_date');
+  const isTimeFieldVisible = isFieldVisible('scheduled_time');
+  const isWoTypeFieldVisible = isFieldVisible('work_order_type');
+  const isStatusFieldVisible = isFieldVisible('status');
+  const isCallTypeFieldVisible = isFieldVisible('call_type_code');
+  const isReasonFieldVisible = isFieldVisible('reason');
+  const isDescriptionFieldVisible = isFieldVisible('description');
+  const isTechniciansFieldVisible = isFieldVisible('technician_code');
+
+  const getFieldLabel = (fieldName, defaultLabel) => {
+    return (
+      showHideWoFields?.find(item => item?.master_field === fieldName)?.name ||
+      defaultLabel
+    );
+  };
+
+  const isFieldRequired = fieldName => {
+    return showHideWoFields?.find(item => item?.master_field === fieldName)
+      ?.required;
+  };
 
   return (
     <SafeAreaView
@@ -1628,12 +1688,7 @@ console.log(custDetails,'custDetails')
                             zIndex: dropdownZIndex ? 0 : 999,
                           },
                         ]}>
-                        {showHideWoFields?.some(
-                          item =>
-                            item?.master_field === 'customer_name' &&
-                            ((route?.params?.type === 'Add' && item?.create) ||
-                              (route?.params?.type === 'Edit' && item?.edit)),
-                        ) && (
+                        {isCustNameFieldVisible && (
                           <View
                             style={CreateWoUiStyles.custEquipNbrView}
                             onLayout={event => {
@@ -1643,13 +1698,13 @@ console.log(custDetails,'custDetails')
                             <View style={{flexDirection: 'row'}}>
                               <Text
                                 style={CreateWoUiStyles.headingText(fontSize)}>
-                                {showHideWoFields?.find(
-                                  i => i?.master_field === 'customer_name',
-                                )?.name || createworkorderUI_keys.Customer_Name}:
+                                {getFieldLabel(
+                                  'customer_name',
+                                  createworkorderUI_keys.Customer_Name,
+                                )}
+                                :
                               </Text>
-                              {showHideWoFields?.find(
-                                i => i?.master_field === 'customer_name',
-                              )?.required && (
+                              {isFieldRequired('customer_name') && (
                                 <View style={CreateWoUiStyles.MarginProp}>
                                   <Text style={CreateWoUiStyles.starfields}>
                                     *
@@ -1717,13 +1772,9 @@ console.log(custDetails,'custDetails')
                             </TouchableOpacity>
                           </View>
                         )}
+
                         {/* Workorder name view/ */}
-                        {showHideWoFields?.some(
-                          item =>
-                            item?.master_field === 'name' &&
-                            ((route?.params?.type === 'Add' && item?.create) ||
-                              (route?.params?.type === 'Edit' && item?.edit)),
-                        ) && (
+                        {isWoNameFieldVisible && (
                           <View
                             style={CreateWoUiStyles.custEquipNbrView}
                             onLayout={event => {
@@ -1734,13 +1785,13 @@ console.log(custDetails,'custDetails')
                             <View style={{flexDirection: 'row'}}>
                               <Text
                                 style={CreateWoUiStyles.headingText(fontSize)}>
-                                {showHideWoFields?.find(
-                                  i => i?.master_field === 'name',
-                                )?.name || createworkorderUI_keys.Name}:
+                                {getFieldLabel(
+                                  'name',
+                                  createworkorderUI_keys.Name,
+                                )}
+                                :
                               </Text>
-                              {showHideWoFields?.find(
-                                i => i?.master_field === 'name',
-                              )?.required && (
+                              {isFieldRequired('name') && (
                                 <View style={CreateWoUiStyles.MarginProp}>
                                   <Text style={CreateWoUiStyles.starfields}>
                                     *
@@ -1798,13 +1849,9 @@ console.log(custDetails,'custDetails')
                             </View>
                           </View>
                         )}
+
                         {/* address View */}
-                        {showHideWoFields?.some(
-                          item =>
-                            item?.master_field === 'address' &&
-                            ((route?.params?.type === 'Add' && item?.create) ||
-                              (route?.params?.type === 'Edit' && item?.edit)),
-                        ) && (
+                        {isAddressFieldVisible && (
                           <View
                             style={CreateWoUiStyles.custEquipNbrView}
                             onLayout={event => {
@@ -1814,13 +1861,14 @@ console.log(custDetails,'custDetails')
                             <View style={{flexDirection: 'row'}}>
                               <Text
                                 style={CreateWoUiStyles.headingText(fontSize)}>
-                                {showHideWoFields?.find(
-                                  i => i?.master_field === 'address',
-                                )?.name || createworkorderUI_keys.Address}:
+                                {getFieldLabel(
+                                  'address',
+                                  createworkorderUI_keys.Address,
+                                )}
+                                :
                               </Text>
-                              {showHideWoFields?.find(
-                                i => i?.master_field === 'address',
-                              )?.required && (
+
+                              {isFieldRequired('address') && (
                                 <View style={CreateWoUiStyles.MarginProp}>
                                   <Text style={CreateWoUiStyles.starfields}>
                                     *
@@ -1879,13 +1927,9 @@ console.log(custDetails,'custDetails')
                             </View>
                           </View>
                         )}
+
                         {/* //Date View  */}
-                        {showHideWoFields?.some(
-                          item =>
-                            item?.master_field === 'work_order_date' &&
-                            ((route?.params?.type === 'Add' && item?.create) ||
-                              (route?.params?.type === 'Edit' && item?.edit)),
-                        ) && (
+                        {isWoDateFieldVisible && (
                           <View
                             style={CreateWoUiStyles.custEquipNbrView}
                             onLayout={event => {
@@ -1895,13 +1939,14 @@ console.log(custDetails,'custDetails')
                             <View style={{flexDirection: 'row'}}>
                               <Text
                                 style={CreateWoUiStyles.headingText(fontSize)}>
-                                {showHideWoFields?.find(
-                                  i => i?.master_field === 'work_order_date',
-                                )?.name || createworkorderUI_keys.Date}:
+                                {getFieldLabel(
+                                  'work_order_date',
+                                  createworkorderUI_keys.Date,
+                                )}
+                                :
                               </Text>
-                              {showHideWoFields?.find(
-                                i => i?.master_field === 'work_order_date',
-                              )?.required && (
+
+                              {isFieldRequired('work_order_date') && (
                                 <View style={CreateWoUiStyles.MarginProp}>
                                   <Text style={CreateWoUiStyles.starfields}>
                                     *
@@ -1937,11 +1982,12 @@ console.log(custDetails,'custDetails')
                                     //       )
                                     //     : scheduledDateFun()
                                     // }
-                                    value={(workOrderData?.scheduled &&
-                                            convertToDateFormat(
-                                              workOrderData.scheduled,
-                                            )) ||
-                                          scheduledDateFun()
+                                    value={
+                                      (workOrderData?.scheduled &&
+                                        convertToDateFormat(
+                                          workOrderData.scheduled,
+                                        )) ||
+                                      scheduledDateFun()
                                     }
                                   />
                                   <View style={CreateWoUiStyles.edgeiconStyle}>
@@ -1959,13 +2005,9 @@ console.log(custDetails,'custDetails')
                             </TouchableOpacity>
                           </View>
                         )}
+
                         {/* time errr */}
-                        {showHideWoFields?.some(
-                          item =>
-                            item?.master_field === 'scheduled_time' &&
-                            ((route?.params?.type === 'Add' && item?.create) ||
-                              (route?.params?.type === 'Edit' && item?.edit)),
-                        ) && (
+                        {isTimeFieldVisible && (
                           <View
                             style={CreateWoUiStyles.custEquipNbrView}
                             onLayout={event => {
@@ -1975,13 +2017,14 @@ console.log(custDetails,'custDetails')
                             <View style={{flexDirection: 'row'}}>
                               <Text
                                 style={CreateWoUiStyles.headingText(fontSize)}>
-                                {showHideWoFields?.find(
-                                  i => i?.master_field === 'scheduled_time',
-                                )?.name || createworkorderUI_keys.Time}:
+                                {getFieldLabel(
+                                  'scheduled_time',
+                                  createworkorderUI_keys.Time,
+                                )}
+                                :
                               </Text>
-                              {showHideWoFields?.find(
-                                i => i?.master_field === 'scheduled_time',
-                              )?.required && (
+
+                              {isFieldRequired('scheduled_time') && (
                                 <View style={CreateWoUiStyles.MarginProp}>
                                   <Text style={CreateWoUiStyles.starfields}>
                                     *
@@ -2018,11 +2061,12 @@ console.log(custDetails,'custDetails')
                                     //       )
                                     //     : scheduledTimeFun()
                                     // }
-                                    value={ workOrderData?.scheduled_time
-                                          ? convertTo12HourFormat(
-                                              workOrderData?.scheduled_time,
-                                            )
-                                          : scheduledTimeFun()
+                                    value={
+                                      workOrderData?.scheduled_time
+                                        ? convertTo12HourFormat(
+                                            workOrderData?.scheduled_time,
+                                          )
+                                        : scheduledTimeFun()
                                     }
                                   />
                                   <View style={CreateWoUiStyles.edgeiconStyle}>
@@ -2042,13 +2086,7 @@ console.log(custDetails,'custDetails')
                         )}
 
                         {/* type view */}
-
-                        {showHideWoFields?.some(
-                          item =>
-                            item?.master_field === 'work_order_type' &&
-                            ((route?.params?.type === 'Add' && item?.create) ||
-                              (route?.params?.type === 'Edit' && item?.edit)),
-                        ) && (
+                        {isWoTypeFieldVisible && (
                           <CustomSearchDropdown
                             isLabelRequired={true}
                             ref={dropdownRefs.workOrderType}
@@ -2056,19 +2094,14 @@ console.log(custDetails,'custDetails')
                             // dropDownLabel={
                             //   createworkorderUI_keys.WorkOrder_Type
                             // }
-                            dropDownLabel={
-                              showHideWoFields?.find(
-                                i => i?.master_field === 'work_order_type',
-                              )?.name || createworkorderUI_keys.WorkOrder_Type
-                            }
+                            dropDownLabel={getFieldLabel(
+                              'work_order_type',
+                              createworkorderUI_keys.WorkOrder_Type,
+                            )}
                             dropdownIdLabel={'work_order_type_id'}
                             dropdownNameLabel={'work_order_type_code'}
                             isHighlight={validationErrors.workOrder_TypeErr}
-                            isRequired={
-                              showHideWoFields?.find(
-                                i => i?.master_field === 'work_order_type',
-                              )?.required
-                            }
+                            isRequired={isFieldRequired('work_order_type')}
                             // value={WorkOrderTypeObj?.['work_order_type_code']}
                             value={WorkOrderTypeObj?.['work_order_type_code']}
                             placeholder={createworkorderUI_keys.Select_WoType}
@@ -2103,30 +2136,21 @@ console.log(custDetails,'custDetails')
                             dropdownMargin={16}
                           />
                         )}
+
                         {/* Status view */}
-                        {showHideWoFields?.some(
-                          item =>
-                            item?.master_field === 'status' &&
-                            ((route?.params?.type === 'Add' && item?.create) ||
-                              (route?.params?.type === 'Edit' && item?.edit)),
-                        ) && (
+                        {isStatusFieldVisible && (
                           <CustomSearchDropdown
                             isLabelRequired={true}
                             ref={dropdownRefs.status}
                             data={statusType}
-                            dropDownLabel={
-                              showHideWoFields?.find(
-                                i => i?.master_field === 'status',
-                              )?.name || createworkorderUI_keys.WorkOrder_Status
-                            }
+                            dropDownLabel={getFieldLabel(
+                              'status',
+                              createworkorderUI_keys.WorkOrder_Status,
+                            )}
                             dropdownIdLabel={'status_id'}
                             dropdownNameLabel={'status'}
                             isHighlight={validationErrors.statusType_Err}
-                            isRequired={
-                              showHideWoFields?.find(
-                                i => i?.master_field === 'status',
-                              )?.required
-                            }
+                            isRequired={isFieldRequired('status')}
                             value={StatusTypeObj?.['status']}
                             placeholder={createworkorderUI_keys.Select_WoStatus}
                             activeDropdownId={activeDropdownId}
@@ -2158,30 +2182,19 @@ console.log(custDetails,'custDetails')
                         )}
 
                         {/* calltypestatus */}
-                        {showHideWoFields?.some(
-                          item =>
-                            item?.master_field === 'call_type_code' &&
-                            ((route?.params?.type === 'Add' && item?.create) ||
-                              (route?.params?.type === 'Edit' && item?.edit)),
-                        ) && (
+                        {isCallTypeFieldVisible && (
                           <CustomSearchDropdown
                             isLabelRequired={true}
                             ref={dropdownRefs.callType}
                             data={woCallType}
-                            dropDownLabel={
-                              showHideWoFields?.find(
-                                i => i?.master_field === 'call_type_code',
-                              )?.name ||
-                              createworkorderUI_keys.WorkOrder_CallTypes
-                            }
+                            dropDownLabel={getFieldLabel(
+                              'call_type_code',
+                              createworkorderUI_keys.WorkOrder_CallTypes,
+                            )}
                             dropdownIdLabel={'call_type_id'}
                             dropdownNameLabel={'call_type_code'}
                             isHighlight={validationErrors.type_Err}
-                            isRequired={
-                              showHideWoFields?.find(
-                                i => i?.master_field === 'call_type_code',
-                              )?.required
-                            }
+                            isRequired={isFieldRequired('call_type_code')}
                             value={CallTypeObj?.['call_type_code']}
                             placeholder={
                               createworkorderUI_keys.Select_WoCallType
@@ -2213,14 +2226,9 @@ console.log(custDetails,'custDetails')
                             dropdownMargin={16}
                           />
                         )}
-                        {console.log(workOrderData, 'workOrderData')}
+
                         {/* {reason view} */}
-                        {showHideWoFields?.some(
-                          item =>
-                            item?.master_field === 'reason' &&
-                            ((route?.params?.type === 'Add' && item?.create) ||
-                              (route?.params?.type === 'Edit' && item?.edit)),
-                        ) && (
+                        {isReasonFieldVisible && (
                           <View
                             style={CreateWoUiStyles.custEquipNbrView}
                             onLayout={event => {
@@ -2230,13 +2238,14 @@ console.log(custDetails,'custDetails')
                             <View style={{flexDirection: 'row'}}>
                               <Text
                                 style={CreateWoUiStyles.headingText(fontSize)}>
-                                {showHideWoFields?.find(
-                                  i => i?.master_field === 'reason',
-                                )?.name || createworkorderUI_keys.Reason}:
+                                {getFieldLabel(
+                                  'reason',
+                                  createworkorderUI_keys.Reason,
+                                )}
+                                :
                               </Text>
-                              {showHideWoFields?.find(
-                                i => i?.master_field === 'reason',
-                              )?.required && (
+
+                              {isFieldRequired('reason') && (
                                 <View style={CreateWoUiStyles.MarginProp}>
                                   <Text style={CreateWoUiStyles.starfields}>
                                     *
@@ -2281,13 +2290,9 @@ console.log(custDetails,'custDetails')
                             </View>
                           </View>
                         )}
+
                         {/* //Description */}
-                        {showHideWoFields?.some(
-                          item =>
-                            item?.master_field === 'description' &&
-                            ((route?.params?.type === 'Add' && item?.create) ||
-                              (route?.params?.type === 'Edit' && item?.edit)),
-                        ) && (
+                        {isDescriptionFieldVisible && (
                           <View
                             style={CreateWoUiStyles.custEquipNbrView}
                             onLayout={event => {
@@ -2298,13 +2303,14 @@ console.log(custDetails,'custDetails')
                             <View style={{flexDirection: 'row'}}>
                               <Text
                                 style={CreateWoUiStyles.headingText(fontSize)}>
-                                {showHideWoFields?.find(
-                                  i => i?.master_field === 'description',
-                                )?.name || createworkorderUI_keys.Description}:
+                                {getFieldLabel(
+                                  'description',
+                                  createworkorderUI_keys.Description,
+                                )}
+                                :
                               </Text>
-                              {showHideWoFields?.find(
-                                i => i?.master_field === 'description',
-                              )?.required && (
+
+                              {isFieldRequired('description') && (
                                 <View style={CreateWoUiStyles.MarginProp}>
                                   <Text style={CreateWoUiStyles.starfields}>
                                     *
@@ -2360,13 +2366,9 @@ console.log(custDetails,'custDetails')
                             </View>
                           </View>
                         )}
+
                         {/* technician err */}
-                        {showHideWoFields?.some(
-                          item =>
-                            item?.master_field === 'technician_code' &&
-                            ((route?.params?.type === 'Add' && item?.create) ||
-                              (route?.params?.type === 'Edit' && item?.edit)),
-                        ) && (
+                        {isTechniciansFieldVisible && (
                           <View
                             style={CreateWoUiStyles.custEquipNbrView}
                             onLayout={event => {
@@ -2377,13 +2379,14 @@ console.log(custDetails,'custDetails')
                             <View style={{flexDirection: 'row'}}>
                               <Text
                                 style={CreateWoUiStyles.headingText(fontSize)}>
-                                {showHideWoFields?.find(
-                                  i => i?.master_field === 'technician_code',
-                                )?.name || createworkorderUI_keys.Technicians}:
+                                {getFieldLabel(
+                                  'technician_code',
+                                  createworkorderUI_keys.Technicians,
+                                )}
+                                : :
                               </Text>
-                              {showHideWoFields?.find(
-                                i => i?.master_field === 'technician_code',
-                              )?.required && (
+
+                              {isFieldRequired('technician_code') && (
                                 <View style={CreateWoUiStyles.MarginProp}>
                                   <Text style={CreateWoUiStyles.starfields}>
                                     *
@@ -2734,10 +2737,9 @@ console.log(custDetails,'custDetails')
                                     )}
                                   </View>
                                   <View>
-                                    {console.log(item,'item')}
+                                    {console.log(item, 'item')}
                                     {item?.additional === true &&
                                     item?.name &&
-                                    
                                     Number(item?.browse) > 0 ? (
                                       <View
                                         style={{

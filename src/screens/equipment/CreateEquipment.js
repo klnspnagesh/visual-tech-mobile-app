@@ -28,7 +28,7 @@ import {
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 import {createWorkflowEquipFun} from './workflows/workflowEquipUtils';
-import { getDynamicPreferences } from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
+import {getDynamicPreferences} from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 
 const CreateEquipment = ({route, navigation}) => {
   const [equipObj, setEquipObj] = React.useState({});
@@ -73,8 +73,11 @@ const CreateEquipment = ({route, navigation}) => {
     );
 
     const emptyFields = obj?.equipmentAdditionalField?.filter(
-      field => ((obj?.type === 'Add' && field?.create) || (obj?.type === 'Edit' && field?.edit)) &&
-      field.required && !field.value,
+      field =>
+        ((obj?.type === 'Add' && field?.create) ||
+          (obj?.type === 'Edit' && field?.edit)) &&
+        field.required &&
+        !field.value,
     );
 
     if (missingFields?.length > 0 || emptyFields?.length > 0) {
@@ -146,14 +149,14 @@ const CreateEquipment = ({route, navigation}) => {
           ? clientID
           : uuid,
     };
-    console.log(inpObj,'inpObj')
+    console.log(inpObj, 'inpObj');
     if (
       route?.params?.type !== 'Add' &&
       (equipObj?.equipment_id === null || equipObj?.equipment_id === '')
     ) {
       return;
     }
-    // await createEquipFun(inpObj, user, sono, work_order_workflow_id);
+    await createEquipFun(inpObj, user, sono, work_order_workflow_id);
   };
 
   const createEquipFun = React.useCallback(
@@ -162,7 +165,7 @@ const CreateEquipment = ({route, navigation}) => {
       const raw = response?.[0]?.equipment_preferences;
       const parsed = JSON.parse(raw);
       const originalFields = parsed.filter(item => !item?.additional);
-   
+
       const equipRequiredFields = originalFields
         ?.filter(item =>
           route?.params?.type === 'Add'
@@ -171,22 +174,24 @@ const CreateEquipment = ({route, navigation}) => {
             ? item?.edit && item?.required
             : false,
         )
-        ?.map(item => item?.master_field === 'status' ? 'active' : item?.master_field);
+        ?.map(item =>
+          item?.master_field === 'status' ? 'active' : item?.master_field,
+        );
 
       const isValidationPassed = validateNotNull(inpObj, equipRequiredFields);
       if (!isValidationPassed) {
         setSpinnerSave(false);
         return;
       }
-      const sanitizeInput = (obj) => {
+      const sanitizeInput = obj => {
         const sanitized = {};
         Object.keys(obj).forEach(key => {
-          sanitized[key] = obj[key] === undefined || obj[key] === null ? '' : obj[key];
+          sanitized[key] =
+            obj[key] === undefined || obj[key] === null ? '' : obj[key];
         });
         return sanitized;
       };
       const sanitizedInpObj = sanitizeInput(inpObj);
-      
 
       const resOfAddEquip = await addEquipmentFun(
         user,
@@ -210,7 +215,7 @@ const CreateEquipment = ({route, navigation}) => {
         const EquipmentImage = await getUserFromStorageAsync(
           Strings.EQUIPMENTIMAGE,
         );
-         if (EquipmentImage !== undefined) {
+        if (EquipmentImage !== undefined) {
           const uuidNo = await generateUuidGlobal();
           const localfileattachmentsoriginal =
             await storeLocalDeviceAttachments(
@@ -221,13 +226,13 @@ const CreateEquipment = ({route, navigation}) => {
                 '.jpg',
               EquipmentImage,
             );
- 
+
           const localfileattachmentscompressed =
             await storeLocalDeviceAttachments(
               item.equipment_id + item.equipment_type + new Date() + '.jpg',
               EquipmentImage,
             );
- 
+
           const EqImageInpObj = {
             file_type: 'image/jpg',
             filename:
@@ -250,7 +255,7 @@ const CreateEquipment = ({route, navigation}) => {
           };
           await PostAttachMediaAsync(EqImageInpObj);
         }
-console.log(item,'utdhfvshvvs')
+        console.log(item, 'utdhfvshvvs');
         navigation.navigate(Strings.TOP_EQUIP_TABS_NAVIGATION, {
           screen: Strings.EQUIPMENT_INFO,
           params: {
