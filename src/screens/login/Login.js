@@ -42,7 +42,7 @@ import {HandleModeChange} from '../../utils/OrientationChange';
 import {UseAppContext} from '../AppContextLogin/LoginAppContext';
 import insertUser from '../../sqlDatabase/LocalDbComponents/DbLoginUser';
 import {LoginValidation} from './ValidateLogin';
-import {localdbAllCustomers} from '../../sqlDatabase/LocalDbComponents/DbAllCustomers';
+// import {localdbAllCustomers} from '../../sqlDatabase/LocalDbComponents/DbAllCustomers';
 import {localdbAllTechnicians} from '../../sqlDatabase/LocalDbComponents/DbAllTechnicians';
 import {localdbSponsor} from '../../sqlDatabase/LocalDbComponents/DbSponsor';
 import {localdbSponsorMaintanance} from '../../sqlDatabase/LocalDbComponents/DbSponsorMaintenance';
@@ -56,6 +56,8 @@ import {
   scheduleLoginSuccess,
   stopBackgroundTasks,
 } from '../../services/CustomisedBGActions';
+// import {getManualCountAsync} from '../../services/EquipmentServices';
+// import {downloadPreferences} from '../../sqlDatabase/LocalDbComponents/DbPreferences';
 
 const Login = ({navigation, EsLintIssues}) => {
   const {fontSize} = useFontSize();
@@ -149,6 +151,7 @@ const Login = ({navigation, EsLintIssues}) => {
       localdbAllTechnicians(),
       // localEquipAndManufactureTypes(undefined),
       localdbStepChoice(undefined),
+      // downloadPreferences(),
       // localdbAllCustomers(),
       localdbSponsor(),
       localdbSponsorMaintanance(),
