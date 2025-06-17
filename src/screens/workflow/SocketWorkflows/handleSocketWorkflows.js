@@ -99,14 +99,15 @@ const handleWorkflowSocket = async (
     });
 
     // ✅ Fetch workflows asynchronously **before updating state**
-    const fetchWorkflows = await Promise.all(
+    const fetchedWorkflows = await Promise.all(
       Array.from(uniqueWorkflowIds).map(async workflowId => {
         const addedWorkflow = await woFlowResponse(sono, workflowId);
         return addedWorkflow?.[0] || null;
-      }),
+      })
     );
 
-    updatedWorkflows.push(...fetchWorkflows.filter(Boolean)); // Add valid workflows
+    // ✅ Ensure fetched workflows are correctly merged before applying updates
+    updatedWorkflows = [...updatedWorkflows, ...fetchedWorkflows.filter(Boolean)];
 
     // ✅ Now merge line number updates from `workflowOnlyRecords`
     updatedWorkflows = updatedWorkflows.map(workflow => {
@@ -115,22 +116,20 @@ const handleWorkflowSocket = async (
           record.tableName === 'work_order_workflow' &&
           record.objects.some(
             obj =>
-              Number(obj.work_order_workflow_id) ===
-              Number(workflow.work_order_workflow_id),
-          ),
+              parseInt(obj.work_order_workflow_id) ===
+              parseInt(workflow.work_order_workflow_id)
+          )
       );
 
       if (matchingRecord) {
         return {
           ...workflow,
-          line_number:
-            matchingRecord.objects[0]?.line_number || workflow.line_number,
+          line_number: matchingRecord.objects[0]?.line_number ?? workflow.line_number, // ✅ Ensures update only if available
+          workflow_note: matchingRecord.objects[0]?.note || ''
         };
       }
-
       return workflow;
     });
-
     // ✅ Final single state update
     setworkflows(await sortWorkflowsAsync(updatedWorkflows));
   } catch (error) {
@@ -224,7 +223,6 @@ async function handleWorkOrderOperation(
   ) {
     const workflowId = record1?.objects[0]?.work_order_workflow_id;
     const woequip = [{...record2?.objects?.[0], ...record3?.objects?.[0]}];
-
     setworkflows(prev =>
       prev.map(workflow => {
         if (parseInt(workflow.work_order_workflow_id) !== parseInt(workflowId))
@@ -240,6 +238,7 @@ async function handleWorkOrderOperation(
         return {
           ...workflow,
           Equipments: [...workflow.Equipments, ...newEquipments],
+          workflow_note: record1?.objects[0]?.note || ''// ✅ Handles empty string case
         };
       }),
     );
@@ -280,6 +279,23 @@ async function handleWorkOrderOperation(
           };
         }),
       })),
+    );
+  } else if (record1?.operation === 'INSERT' && record1?.tableName === 'tag') {
+    const refId = record1?.objects[0]?.reference_id;
+    const newTagData = record1?.objects[0];
+    setworkflows(
+      prev =>
+      prev.map(workflow => {
+        if (parseInt(workflow.work_order_workflow_id) === refId) {
+          // ✅ Match workflow by reference ID
+          return {
+            ...workflow,
+            tags: [...(workflow.tags || []), newTagData], // ✅ Add new attachment to tags
+          };
+        } else{
+        }
+        return workflow;
+      }),
     );
   }
 }
@@ -334,19 +350,24 @@ async function handleSingleWorkOrderObject(record, setworkflows) {
     setworkflows(prev =>
       prev.map(workflow => ({
         ...workflow,
-        Workflows_steps: workflow.Workflows_steps.map(step => ({
-          ...step,
-          attachment_list: step.attachment_list?.filter(
-            att => Number(att.attachment_id) !== Number(attachmentId),
-          ),
-          children:
-            step.children?.map(child => ({
-              ...child,
-              attachment_list: child.attachment_list?.filter(
+        Workflows_steps: workflow.Workflows_steps.map(step => {
+          return {
+            ...step,
+            attachment_list:
+              step.attachment_list?.filter(
                 att => Number(att.attachment_id) !== Number(attachmentId),
-              ),
-            })) || step.children,
-        })),
+              ) ?? [], // ✅ Ensure default empty array if undefined
+
+            children:
+              step.children?.map(child => ({
+                ...child,
+                attachment_list:
+                  child.attachment_list?.filter(
+                    att => Number(att.attachment_id) !== Number(attachmentId),
+                  ) ?? [],
+              })) ?? step.children, // ✅ Ensure children updates properly
+          };
+        }),
       })),
     );
   } else if (operation === 'DELETE' && tableName === 'work_order_equipment') {
@@ -361,5 +382,24 @@ async function handleSingleWorkOrderObject(record, setworkflows) {
           ) || [], // ✅ Ensure Equipments updates correctly
       })),
     );
+  } else if (operation === 'DELETE' && tableName === 'tag') {
+    const tagId = obj?.tag_id;
+    const refId = obj?.reference_id;
+    const removeTagFromWorkflows = (workflows, tagId, refId) => {
+      return workflows.map(workflow => {
+        if (parseInt(workflow.work_order_workflow_id) === parseInt(refId)) {
+          return {
+            ...workflow,
+            tags:
+              workflow.tags?.filter(
+                tag => parseInt(tag.id) !== parseInt(tagId),
+              ) || [],
+          };
+        }
+        return workflow;
+      });
+    };
+
+    setworkflows(prev => removeTagFromWorkflows(prev, tagId, refId));
   }
 }
