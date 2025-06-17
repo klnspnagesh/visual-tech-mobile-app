@@ -24,7 +24,8 @@ const Field = ({field}) => {
 
   return (
     <View style={styles.autoLayout(orientation)}>
-      {field?.active === true && field?.value?.trim() !== '' && (
+      {console.log(field,'field')}
+      {field?.additional === true && field?.value?.trim() !== '' && (
         <View
           style={{
             flexDirection: 'row',
@@ -40,12 +41,12 @@ const Field = ({field}) => {
           <View style={styles.extraField(orientation)}>
             <Text style={styles.subTitle(fontSize)}>{field.name}</Text>
             <Text> : </Text>
-            {field.active === true && field.required === true && (
+            {field?.additional === true && field?.required === true && (
               <Text style={{color: 'red', marginLeft: 3}}>* </Text>
             )}
             <View style={styles.selfTextField(orientation)}>
               <Text style={styles.keyFieldInput(orientation, fontSize)}>
-                {field.value}
+                {field?.value}
               </Text>
             </View>
           </View>

@@ -22,7 +22,7 @@ const insertOrReplaceBulkObjects = async tableData => {
                   .map(() => '?')
                   .join(', ');
                 const insertOrReplaceQuery = `INSERT OR REPLACE INTO ${tableName} (${columns}) VALUES (${placeholders})`;
-
+console.log(insertOrReplaceQuery,'insertOrReplaceQuery')
                 // Prepare batch execution
                 const queries = objects.map(object => ({
                   sql: insertOrReplaceQuery,

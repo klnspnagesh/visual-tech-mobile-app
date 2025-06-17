@@ -7,6 +7,7 @@ import {addEquipmentFun} from '../../services/EquipmentServices';
 import {
   ADD_EQUIPMENT,
   CreateEquipPage_values,
+  PREFERENCES,
   equipRequiredFields,
   equipement_type,
   fieldDisplayNames,
@@ -27,6 +28,7 @@ import {
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 import {createWorkflowEquipFun} from './workflows/workflowEquipUtils';
+import { getDynamicPreferences } from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 
 const CreateEquipment = ({route, navigation}) => {
   const [equipObj, setEquipObj] = React.useState({});
@@ -154,6 +156,21 @@ console.log(inpObj,'inpObj')
 
   const createEquipFun = React.useCallback(
     async (inpObj, user, sono, work_order_workflow_id) => {
+      const response = await getDynamicPreferences(PREFERENCES.Equipment);
+      const raw = response?.[0]?.equipment_preferences;
+      const parsed = JSON.parse(raw);
+      const originalFields = parsed.filter(item => !item?.additional);
+   
+      const equipRequiredFields = originalFields
+        ?.filter(item =>
+          route?.params?.type === 'Add'
+            ? item?.create && item?.required
+            : route?.params?.type === 'Edit'
+            ? item?.edit && item?.required
+            : false,
+        )
+        ?.map(item => item?.master_field === 'status' ? 'active' : item?.master_field);
+      console.log(equipRequiredFields,'equipRequiredFields')
       const isValidationPassed = validateNotNull(inpObj, equipRequiredFields);
       if (!isValidationPassed) {
         setSpinnerSave(false);

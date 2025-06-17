@@ -23,10 +23,10 @@ import db from '../sqlDatabase/SqliteMainDb';
 import Environment from '../config/Environment';
 import insertOrReplaceBulkObjects from '../sqlDatabase/DownloadWoData';
 
-export const getWorkorderDetailsasync = async (sono, user, custNo) => {
+export const getWorkorderDetailsasync = async (sono, user, custNo,additional_fields) => {
   try {
     // Check if there is an internet connection
-    const res = {WorkOrderDetails: await fetchDetails(user, sono, custNo)};
+    const res = {WorkOrderDetails: await fetchDetails(user, sono, custNo, additional_fields)};
     return res;
   } catch (error) {
     throw error;

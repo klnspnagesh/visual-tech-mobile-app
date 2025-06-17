@@ -530,7 +530,28 @@ console.log(inpObj,'inpObj')
 
       // For 'Add', just set additionalFields as-is
       if (type === 'Add') {
-        setAdditionalFields(additionalFields);
+        setEquipLoc(
+          originalFields?.find(i => i?.master_field === 'location')
+                ?.default_value || ''
+        );
+        setEquipModel(
+          originalFields?.find(i => i?.master_field === 'model_number')
+                ?.default_value || ''
+        );
+        setEquipSeqNo(
+          originalFields?.find(i => i?.master_field === 'serial_number')
+                ?.default_value || ''
+        );
+        setEquipNote(
+          originalFields?.find(i => i?.master_field === 'serial_number')
+                ?.default_value || ''
+        );
+        setAdditionalFields(
+           additionalFields?.map(item => ({
+              ...item,
+              value: item?.default_value || 'note',
+            })),
+        );
       }
     } catch (err) {
       console.error('Error while fetching preferences:', err);
@@ -746,7 +767,7 @@ console.log(inpObj,'inpObj')
                       ? 'phone-pad'
                       : 'default'
                   }
-                  value={item?.value ? item?.value : item?.default_value}
+                  value={item?.value}
                   onChangeText={text => onChangeTextHandler(text, item)}
                 />
               )
@@ -786,7 +807,6 @@ console.log(inpObj,'inpObj')
                     {' '}
                     {/* Add margin for spacing */}
                       {item?.value ? item.value
-                        : item?.default_value ? item?.default_value
                           : 'Select Date'}
                   </Text>
                 </View>
@@ -1248,13 +1268,7 @@ console.log(inpObj,'inpObj')
                             equipementUI_keys.EquipLocation_Placeholder
                           }
                           placeholderTextColor={Colors.black}
-                          value={
-                            params?.type === 'Add' ?
-                            showHideFields?.find((i)=>i?.master_field === 'location')?.default_value
-                            ? showHideFields?.find((i)=>i?.master_field === 'location')?.default_value
-                            : equipLoc
-                            : equipLoc
-                          }
+                          value={equipLoc}
                           onChangeText={text => {
                             const higlitField = highlightedFields.filter(
                               item =>
@@ -1362,13 +1376,7 @@ console.log(inpObj,'inpObj')
                         maxLength={50}
                         placeholder={equipementUI_keys.ModelNumber_Placeholder}
                         placeholderTextColor={Colors.black}
-                        value={
-                          params?.type === 'Add' ?
-                          showHideFields?.find((i)=>i?.master_field === 'model_number')?.default_value
-                          ? showHideFields?.find((i)=>i?.master_field === 'model_number')?.default_value
-                          : model || String(equipModel)
-                        : model || String(equipModel) 
-                        }
+                        value={model || String(equipModel)}
                         onChangeText={text => {
                           if (text?.length >= 50) {
                             Alert.alert(
@@ -1440,13 +1448,7 @@ console.log(inpObj,'inpObj')
                         maxLength={50}
                         placeholder={equipementUI_keys.SerialNumber_Placeholder}
                         placeholderTextColor={Colors.black}
-                        value={
-                          params?.type === 'Add' ?
-                          showHideFields?.find((i)=>i?.master_field === 'serial_number')?.default_value
-                          ? showHideFields?.find((i)=>i?.master_field === 'serial_number')?.default_value
-                          : serial || String(equipSeqNo)
-                        : serial || String(equipSeqNo)
-                        }
+                        value={serial || String(equipSeqNo)}
                         onChangeText={text => {
                           if (text?.length >= 50) {
                             Alert.alert(
@@ -1515,13 +1517,7 @@ console.log(inpObj,'inpObj')
                         ]}
                         placeholder={equipementUI_keys.Note_Placeholder}
                         placeholderTextColor={Colors.black}
-                        value={
-                          params?.type === 'Add' ?
-                          showHideFields?.find((i)=>i?.master_field === 'note')?.default_value
-                          ? showHideFields?.find((i)=>i?.master_field === 'note')?.default_valu
-                          : equipNote
-                        : equipNote
-                        }
+                        value={equipNote}
                         multiline={true}
                         onContentSizeChange={e => {
                           if (equipNote?.length > 50) {

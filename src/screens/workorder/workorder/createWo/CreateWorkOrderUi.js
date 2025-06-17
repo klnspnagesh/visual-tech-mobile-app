@@ -928,10 +928,22 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     setVisibleAI(false);
   };
 
+  const woShowHideValidation = (valid_name) => {
+    const item = showHideWoFields?.find((item)=>item?.master_field === valid_name);
+    const check = route?.params?.type === 'Add'
+            ? item?.create && item?.required
+            : route?.params?.type === 'Edit'
+            ? item?.edit && item?.required
+            : false
+
+    return check;
+  };
+
   const ValidationsFun = async () => {
     setSpinnerSave(true);
     let Errormsg = 0;
-    if (!customername) {
+    console.log(woShowHideValidation('customer_name'),showHideWoFields,'yte3hfdhvvhshv')
+    if (!customername && woShowHideValidation('customer_name')) {
       setvalidationErrors(prevState => ({
         ...prevState,
         customer_NameErr: true,
@@ -940,7 +952,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
       Errormsg = Errormsg + 1;
     }
 
-    if (!workOrderData.name) {
+    if (!workOrderData.name && woShowHideValidation('name')) {
       setvalidationErrors(prevState => ({
         ...prevState,
         name_Err: true,
@@ -949,7 +961,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
       Errormsg = Errormsg + 1;
     }
 
-    if (!workOrderData.address) {
+    if (!workOrderData.address && woShowHideValidation('address')) {
       setvalidationErrors(prevState => ({
         ...prevState,
         address_Err: true,
@@ -958,7 +970,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
       Errormsg = Errormsg + 1;
     }
 
-    if (!workOrderData.scheduled) {
+    if (!workOrderData.scheduled && woShowHideValidation('scheduled')) {
       setvalidationErrors(prevState => ({
         ...prevState,
         date_Err: true,
@@ -967,7 +979,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
       Errormsg = Errormsg + 1;
     }
 
-    if (!workOrderData.scheduled_time) {
+    if (!workOrderData.scheduled_time && woShowHideValidation('scheduled_time')) {
       setvalidationErrors(prevState => ({
         ...prevState,
         time_Err: true,
@@ -976,7 +988,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
       Errormsg = Errormsg + 1;
     }
 
-    if (Object.keys(WorkOrderTypeObj)?.length === 0) {
+    if (Object.keys(WorkOrderTypeObj)?.length === 0 && woShowHideValidation('work_order_type')) {
       setvalidationErrors(prevState => ({
         ...prevState,
         workOrder_TypeErr: true,
@@ -985,7 +997,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
       Errormsg = Errormsg + 1;
     }
 
-    if (Object.keys(StatusTypeObj).length === 0) {
+    if (Object.keys(StatusTypeObj).length === 0 && woShowHideValidation('status')) {
       setvalidationErrors(prevState => ({
         ...prevState,
         statusType_Err: true,
@@ -994,7 +1006,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
       Errormsg = Errormsg + 1;
     }
 
-    if (Object.keys(CallTypeObj).length === 0) {
+    if (Object.keys(CallTypeObj).length === 0 && woShowHideValidation('call_type_code')) {
       setvalidationErrors(prevState => ({
         ...prevState,
         type_Err: true,
@@ -1002,7 +1014,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
       setModalErrors(prevState => [...prevState, 'Call type']);
       Errormsg = Errormsg + 1;
     }
-    if (!workOrderData.description) {
+    if (!workOrderData.description && woShowHideValidation('description')) {
       setvalidationErrors(prevState => ({
         ...prevState,
         note_Err: true,
@@ -1011,7 +1023,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
       Errormsg = Errormsg + 1;
     }
 
-    if (!workOrderData.reason) {
+    if (!workOrderData.reason && woShowHideValidation('reason')) {
       setvalidationErrors(prevState => ({
         ...prevState,
         reason_Err: true,
@@ -1021,8 +1033,8 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     }
 
     if (
-      workOrderData.technician_code.length === 0 ||
-      workOrderData.technician_code.length === undefined
+      (workOrderData.technician_code.length === 0 ||
+      workOrderData.technician_code.length === undefined) && woShowHideValidation('technician_code')
     ) {
       setvalidationErrors(prevState => ({
         ...prevState,

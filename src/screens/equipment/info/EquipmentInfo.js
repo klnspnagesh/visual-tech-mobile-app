@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   FlatList,
   ScrollView,
@@ -8,7 +8,7 @@ import {
   View,
 } from 'react-native';
 import EquipmentInfoStyles from './EquipmentInfoStyles';
-import {Image} from 'react-native';
+import { Image } from 'react-native';
 import {
   PREFERENCES,
   Varaitions,
@@ -17,7 +17,7 @@ import {
   manufacture_type,
   notesTagsTypes,
 } from '../../../utils/constants';
-import {useFontSize} from '../../../components/FontSizeContext';
+import { useFontSize } from '../../../components/FontSizeContext';
 import {
   FlexProps,
   FontWeight,
@@ -31,27 +31,27 @@ import {
   increaseIconSize,
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
-import {WoDetailsStyles} from '../../workorderdetails/WoDetailsStyles';
+import { WoDetailsStyles } from '../../workorderdetails/WoDetailsStyles';
 import ColorModal from '../../workorderdetails/ColorModal';
 import CommonEquipObj from '../CommonEquipObj';
 import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
 import TagItems from '../../workorder/workorder/tags/TagItems';
-import {equipAdditionalFieldFun} from '../../../services/EquipmentServices';
+import { equipAdditionalFieldFun } from '../../../services/EquipmentServices';
 import AddMemoryBoardNote from '../../memoryBoard/AddMemoryBoardNote';
 import {
   fetchSingeResultSet,
   findByRecordeRcentViewExists,
 } from '../../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
-import {HandleModeChange} from '../../../utils/OrientationChange';
+import { HandleModeChange } from '../../../utils/OrientationChange';
 import DeleteTagModal from '../../workorder/modals/tagdeletemodal/DeleteTagModal';
 import MemoryBoardModalPreview from '../../memoryBoard/MemoryBoardModalPreview';
 import db from '../../../sqlDatabase/SqliteMainDb';
-import {useIsFocused} from '@react-navigation/native';
-import {Uuid} from '../../../services/Uuid';
+import { useIsFocused } from '@react-navigation/native';
+import { Uuid } from '../../../services/Uuid';
 import moment from 'moment';
 import { getDynamicPreferences } from '../../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 
-const EquipmentInfo = ({route, navigation}) => {
+const EquipmentInfo = ({ route, navigation }) => {
   let orientation = HandleModeChange();
   const [ColorModalVisible, setColorModalVisible] = React.useState(false);
   const [additionalFields, setAdditionalFields] = React.useState([]);
@@ -63,6 +63,7 @@ const EquipmentInfo = ({route, navigation}) => {
   const [DeleteTagModalVisible, setDeleteTagModalVisible] =
     React.useState(false);
   const [TagNameModalVisible, setTagNameModalVisible] = React.useState(false);
+  const [showHideFields, setShowHideFields] = useState([]);
   const [TagFullName, SetTagFullName] = React.useState({});
   const [DeleteTag, SetDeleteTag] = React.useState({});
   const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
@@ -72,10 +73,10 @@ const EquipmentInfo = ({route, navigation}) => {
   const [selectedItem, setSelectedItem] = React.useState(null);
   const [memoryBoardNote, setmemoryBoardNote] = React.useState([]);
   const [equipTags, setEquipTags] = React.useState();
-  const {fontSize, iconSize} = useFontSize();
+  const { fontSize, iconSize } = useFontSize();
   const uuid = Uuid();
   const isFocused = useIsFocused();
-  const {sono} = route?.params;
+  const { sono } = route?.params;
   const [data, setData] = React.useState(
     route?.params?.params
       ? route?.params?.params?.equipObj
@@ -126,11 +127,11 @@ const EquipmentInfo = ({route, navigation}) => {
   };
 
   const getAdditionalFieldsFun = React.useCallback(async () => {
-    console.log('hiiiiiiiii')
     const res = await getDynamicPreferences(PREFERENCES.Equipment);
     const parsed = JSON.parse(res[0].equipment_preferences);
-    const additional_fields = parsed?.filter((item)=>item?.additional);
-console.log(additional_fields,data,route,'additional_fields')
+    setShowHideFields(parsed);
+    const additional_fields = parsed?.filter((item) => item?.additional);
+    console.log(additional_fields, data, route, 'additional_fields>>>>')
     const filteredAndUpdatedFields = additional_fields
       ?.filter(item => (Object.keys(data).includes(item.master_field)) &&
         data[item.master_field]?.toString().trim() !== '')
@@ -138,25 +139,9 @@ console.log(additional_fields,data,route,'additional_fields')
         ...item,
         value: data[item.master_field] ?? ''
       }));
-    console.log(filteredAndUpdatedFields, 'filteredAndUpdatedFields')
+    console.log(filteredAndUpdatedFields, 'filteredAndUpdatedFields>>>>')
     setAdditionalFields(filteredAndUpdatedFields);
-    // if (Object.keys(data).length > 0) {
-    //   res.forEach(field => {
-    //     const fieldNumber = field.field_id;
-    //     const key = `extra_field_${fieldNumber}`;
-    //     if (key in data) {
-    //       field.value = data[key];
-    //     }
-    //   });
 
-    //   const filteredRes = res.filter(item => item.name.length > 0);
-    //   setAdditionalFields(filteredRes);
-    // } else {
-    //   try {
-    //     const filteredRes = res.filter(item => item.name.length > 0);
-    //     setAdditionalFields(filteredRes);
-    //   } catch (error) {}
-    // }
   }, [data]);
 
   const getMemoryInfo = React.useCallback(async () => {
@@ -187,6 +172,12 @@ console.log(additional_fields,data,route,'additional_fields')
       );
     });
   }, []);
+
+
+  React.useEffect(() => {
+    getAdditionalFieldsFun()
+  }, []);
+
 
   React.useEffect(() => {
     getMemoryInfo();
@@ -222,26 +213,27 @@ console.log(additional_fields,data,route,'additional_fields')
           } else {
           }
         },
-        (_, error) => {},
+        (_, error) => { },
       );
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [equipmentObject, route.params.equipmentId, route.params.sono]);
 
   React.useEffect(() => {
-    getAdditionalFieldsFun();
+    // getAdditionalFieldsFun();
     getEquipmentMemoryBoard();
   }, []);
 
-  const renderItemFun = ({item, index}) => {
+  const renderItemFun = ({ item, index }) => {
+    console.log(item, 'testasdas>>>>>>')
     return (
       <View style={styles.EquipView}>
         <View>
           {eqptAdditionalFields === true &&
             item?.additional === true &&
             item?.value?.trim() !== '' && (
-              <View style={{flexDirection: 'row'}}>
-                <View style={{flexDirection: 'row'}}>
+              <View style={{ flexDirection: 'row' }}>
+                <View style={{ flexDirection: 'row' }}>
                   <Text
                     style={{
                       width:
@@ -253,15 +245,15 @@ console.log(additional_fields,data,route,'additional_fields')
                     }}>
                     {item?.name} :
                     {item?.required === true ? (
-                      <View style={{paddingHorizontal: 3}}>
-                        <Text style={{color: 'red'}}>*</Text>
+                      <View style={{ paddingHorizontal: 3 }}>
+                        <Text style={{ color: 'red' }}>*</Text>
                       </View>
                     ) : (
                       <Text>{'  '}</Text>
                     )}
                   </Text>
                 </View>
-                <View style={{flexDirection: 'row'}}>
+                <View style={{ flexDirection: 'row' }}>
                   <Text
                     style={{
                       width: '75%',
@@ -320,8 +312,29 @@ console.log(additional_fields,data,route,'additional_fields')
     setEquipTags(updateTagArr);
   };
 
+const visibleFields = React.useMemo(() => {
+  const check = (field, objectValueCheck = true) => {
+    const fieldVisible = showHideFields?.some(i => i?.master_field === field && i?.view);
+    console.log(fieldVisible,'teasdasdas>>>>>>>')
+    return fieldVisible && (objectValueCheck === true || !!objectValueCheck);
+  };
+
+  return {
+    shouldShowModelNumber: check('model_number', equiObject?.model_number),
+    shouldShowEquipmentType: check('equipment_type', equiObject?.name?.equipment_type_name),
+    shouldShowSerialNumber: check('serial_number', equiObject?.serial_number),
+    shouldShowManufacturerCode: check('manufacturer_code', equiObject?.manufacturer_code),
+    shouldShowInstallDate: check('install_date', equiObject?.installed_date),
+    shouldShowLocation: check('location', equiObject?.location),
+    shouldShowWarrantyDate: check('warranty_date', equiObject?.warranty_date),
+    shouldShowStatus: check('status'),
+    shouldShowNote: check('note'),
+  };
+}, [showHideFields, equiObject]);
+
   return (
     <View style={EquipmentInfoStyles.topMainView}>
+      {console.log(visibleFields,'testt>>>>>>>>>>')}
       <View style={EquipmentInfoStyles.container}>
         <ScrollView>
           <View>
@@ -330,7 +343,7 @@ console.log(additional_fields,data,route,'additional_fields')
                 setinfoExpanded(!infoExpanded);
               }}>
               <View
-                style={{flexDirection: 'row', justifyContent: 'space-between'}}>
+                style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                 <View style={styles.addViewStyle}>
                   <Image
                     source={require('../../../assets/Images/Desk_alt_fill.png')}
@@ -346,9 +359,9 @@ console.log(additional_fields,data,route,'additional_fields')
                     <TouchableOpacity
                       onPress={() => {
                         setMemoryBoardPreview(!MemoryBoardPreview);
-                        setSelectedItem({...equiObject, type: 'EQUIPMENT'});
+                        setSelectedItem({ ...equiObject, type: 'EQUIPMENT' });
                       }}
-                      style={{marginRight: 10, marginTop: 10}}>
+                      style={{ marginRight: 10, marginTop: 10 }}>
                       <Image
                         source={require('../../../assets/Images/MBoardBlue.png')}
                         style={styles.addImageStyle(iconSize)}
@@ -359,7 +372,7 @@ console.log(additional_fields,data,route,'additional_fields')
                       onPress={() => {
                         setAddMemoryBoardModalVisible(true);
                       }}
-                      style={{marginRight: 10, marginTop: 10}}>
+                      style={{ marginRight: 10, marginTop: 10 }}>
                       <Image
                         source={require('../../../assets/Images/MBoard.png')}
                         style={styles.addImageStyle(iconSize)}
@@ -373,60 +386,85 @@ console.log(additional_fields,data,route,'additional_fields')
             {infoExpanded === true && (
               <View>
                 <View style={styles.EquipViewInfo}>
+
                   <View style={styles.row}>
-                    <Text style={styles.labelText(fontSize)}>{'Model :'}</Text>
-                    <Text style={styles.valueText(fontSize)}>
-                      {equiObject?.model_number}
-                    </Text>
+                    {visibleFields.shouldShowModelNumber && (
+                      <View>
+                        <Text style={styles.labelText(fontSize)}>Model :</Text>
+                        <Text style={styles.valueText(fontSize)}>
+                          {equiObject.model_number}
+                        </Text>
+                      </View>
+                    )}
+
+
                     <View style={styles.rightAlignedContainer}>
-                      <Text
-                        numberOfLines={1}
-                        style={styles.custnameeqptInputView(fontSize)}>
-                        {equiObject?.name?.equipment_type_name}
-                      </Text>
+                      {visibleFields.shouldShowEquipmentType && (
+                        <Text
+                          numberOfLines={1}
+                          style={styles.custnameeqptInputView(fontSize)}>
+                          {equiObject.name.equipment_type_name}
+                        </Text>
+                      )}
+
                     </View>
                   </View>
 
-                  {/* Row 2: Model */}
+
                   <View style={styles.row}>
-                    <Text style={styles.labelText(fontSize)}>{'Serial :'}</Text>
-                    <Text style={styles.valueText(fontSize)}>
-                      {equiObject?.serial_number}
-                    </Text>
+                    {visibleFields.shouldShowSerialNumber && (
+                      <>
+                        <Text style={styles.labelText(fontSize)}>{'Serial :'}</Text>
+                        <Text style={styles.valueText(fontSize)}>
+                          {equiObject.serial_number}
+                        </Text>
+                      </>
+                    )}
+
                     <View style={styles.rightAlignedContainer}>
-                      <Text style={styles.requiredStyles(fontSize)}>
-                        {equiObject?.manufacturer_code}
-                      </Text>
+                      {visibleFields.shouldShowManufacturerCode && (
+                        <Text style={styles.requiredStyles(fontSize)}>
+                          {equiObject.manufacturer_code}
+                        </Text>
+                      )}
+
                     </View>
                   </View>
 
-                  {/* Row 3: Serial */}
+
                   <View style={styles.row}>
-                    <Text style={styles.labelText(fontSize)}>
-                      {'Installed :'}
-                    </Text>
-                    <Text style={styles.valueText(fontSize)}>
-                      {moment(equiObject?.installed_date).format('MM/DD/YY')}
-                    </Text>
+                    {visibleFields.shouldShowInstallDate && (
+                      <>
+                        <Text style={styles.labelText(fontSize)}>
+                          {'Installed :'}
+                        </Text>
+                        <Text style={styles.valueText(fontSize)}>
+                          {moment(equiObject.installed_date).format('MM/DD/YY')}
+                        </Text>
+                      </>
+                    )}
+
                     <View style={styles.rightAlignedContainer}>
-                      <Text style={styles.requiredStyles(fontSize)}>
-                        {equiObject?.location}
-                      </Text>
+                      {visibleFields.shouldShowLocation && (
+                        <Text style={styles.requiredStyles(fontSize)}>
+                          {equiObject.location}
+                        </Text>
+                      )}
+
                     </View>
                   </View>
 
-                  {/* Row 4: Installed Date */}
+
                   <View style={styles.row}></View>
+                  {visibleFields.shouldShowWarrantyDate && (
+                    <View style={styles.row}>
+                      <Text style={styles.labelText(fontSize)}>{'Warranty :'}</Text>
+                      <Text style={styles.valueText(fontSize)}>
+                        {moment(equiObject?.warranty_date).format('MM/DD/YY')}
+                      </Text>
+                    </View>
+                  )}
 
-                  {/* Row 5: Warranty Date */}
-                  <View style={styles.row}>
-                    <Text style={styles.labelText(fontSize)}>
-                      {'Warranty :'}
-                    </Text>
-                    <Text style={styles.valueText(fontSize)}>
-                      {moment(equiObject?.warranty_date).format('MM/DD/YY')}
-                    </Text>
-                  </View>
                 </View>
 
                 <View
@@ -436,34 +474,37 @@ console.log(additional_fields,data,route,'additional_fields')
                     flexDirection: 'row',
                     justifyContent: 'space-between',
                   }}>
-                  <View style={{width: '20%'}}>
-                    {equiObject?.active?.statusId === 1 ? (
-                      <View
-                        style={{
-                          height: 20,
-                          backgroundColor: '#def2ed',
-                          justifyContent: 'center',
-                          alignItems: 'center',
-                          borderRadius: 15,
-                        }}>
-                        <Text style={{color: '#77c7b4'}}>Active</Text>
-                      </View>
-                    ) : (
-                      <View
-                        style={{
-                          height: 20,
-                          backgroundColor: '#e49342',
-                          justifyContent: 'center',
-                          alignItems: 'center',
-                          borderRadius: 15,
-                        }}>
-                        <Text>Inactive</Text>
-                      </View>
-                    )}
-                  </View>
+                  {visibleFields.shouldShowStatus && (
+                    <View style={{ width: '20%' }}>
+                      {equiObject?.active?.statusId === 1 ? (
+                        <View
+                          style={{
+                            height: 20,
+                            backgroundColor: '#def2ed',
+                            justifyContent: 'center',
+                            alignItems: 'center',
+                            borderRadius: 15,
+                          }}>
+                          <Text style={{ color: '#77c7b4' }}>Active</Text>
+                        </View>
+                      ) : (
+                        <View
+                          style={{
+                            height: 20,
+                            backgroundColor: '#e49342',
+                            justifyContent: 'center',
+                            alignItems: 'center',
+                            borderRadius: 15,
+                          }}>
+                          <Text>Inactive</Text>
+                        </View>
+                      )}
+                    </View>
+                  )}
+
 
                   <View
-                    style={{alignItems: 'flex-end', paddingRight: 8}}
+                    style={{ alignItems: 'flex-end', paddingRight: 8 }}
                     pointerEvents={
                       route?.params?.status === 'Completed' ? 'none' : 'auto'
                     }>
@@ -498,16 +539,19 @@ console.log(additional_fields,data,route,'additional_fields')
                     />
                   ))}
                 </View>
-                <View style={styles.EquipView}>
-                  <View>
-                    <Text style={styles.noteTextStyle(fontSize)}>
-                      {'Note: '}
-                      <Text style={styles.requiredStyles(fontSize)}>
-                        {equiObject?.note}
+                {visibleFields.shouldShowNote && (
+                  <View style={styles.EquipView}>
+                    <View>
+                      <Text style={styles.noteTextStyle(fontSize)}>
+                        {'Note: '}
+                        <Text style={styles.requiredStyles(fontSize)}>
+                          {equiObject?.note}
+                        </Text>
                       </Text>
-                    </Text>
+                    </View>
                   </View>
-                </View>
+                )}
+
               </View>
             )}
             <TouchableOpacity
@@ -524,7 +568,7 @@ console.log(additional_fields,data,route,'additional_fields')
                 </Text>
               </View>
             </TouchableOpacity>
-{console.log(data,'additionalFields')}
+
             <FlatList
               data={additionalFields?.sort((a, b) => a.field_id - b.field_id)}
               initialNumToRender={additionalFields.length}
@@ -554,7 +598,7 @@ console.log(additional_fields,data,route,'additional_fields')
         ModalVisible={() => setAddMemoryBoardModalVisible(false)}
         handleModal={AddMemoryBoardModalVisible}
         navigation={navigation}
-        mBoardProps={{sono: route?.params?.sono}}
+        mBoardProps={{ sono: route?.params?.sono }}
         equipment={true}
         EQUIPMENTINFO={true}
         EQUIPMENTID={route?.params?.equipmentId}
