@@ -220,7 +220,7 @@ const CreateContactModal = ({
     // Validate First Name
     if (
       firstName.trim() === '' &&
-      handleMatchedMasterField('first_name')?.required
+      handleMatchedMasterFieldValidation('first_name')
     ) {
       setvalidationErrors(prev => ({
         ...prev,
@@ -237,7 +237,7 @@ const CreateContactModal = ({
     // Validate Last Name
     if (
       lastName.trim() === '' &&
-      handleMatchedMasterField('last_name')?.required
+      handleMatchedMasterFieldValidation('last_name')
     ) {
       setvalidationErrors(prev => ({
         ...prev,
@@ -253,7 +253,7 @@ const CreateContactModal = ({
 
     if (
       description.trim() === '' &&
-      handleMatchedMasterField('note')?.required
+      handleMatchedMasterFieldValidation('note')
     ) {
       setvalidationErrors(prev => ({
         ...prev,
@@ -271,13 +271,13 @@ const CreateContactModal = ({
     const isEmailValid = emailRegex.test(email.trim());
 
     // Check if both fields are empty
-    console.log(handleMatchedMasterField('telephone'),'telephone')
+    console.log(handleMatchedMasterFieldValidation('telephone'),'telephone')
     if (
       !phNum.trim() &&
       !email.trim()
     ) {
-      phoneError = handleMatchedMasterField('telephone')?.required ? true : false;
-      emailError = handleMatchedMasterField('email')?.required ? true : false;
+      phoneError = handleMatchedMasterFieldValidation('telephone') ? true : false;
+      emailError = handleMatchedMasterFieldValidation('email') ? true : false;
       isValid = false;
     } else {
       // Validate phone number if it's not empty
@@ -630,6 +630,12 @@ const CreateContactModal = ({
   // Helper
   const handleMatchedMasterField = fieldName => {
     return showHideFields?.find(item => item?.master_field === fieldName);
+  };
+
+  const handleMatchedMasterFieldValidation = fieldName => {
+    const item = showHideFields?.find(item => item?.master_field === fieldName);
+    return ((editContactModal === true && item?.edit) || (editContactModal === false && item?.create)
+           && item?.required )
   };
 
   const isFieldVisible = fieldName =>

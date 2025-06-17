@@ -266,7 +266,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
 
     const utcScheduledTime = CombinedScheduledTime;
     const formattedscheduledTime = utcScheduledTime.format('HH:mm');
-console.log(workOrderData.scheduled,'workOrderData.scheduled')
+
     try {
       const createWorkOrderData = {
         customer_id: CustomerId ? CustomerId : 0,
@@ -325,10 +325,18 @@ console.log(workOrderData.scheduled,'workOrderData.scheduled')
           defaultDropDownValues.default_work_order_type,
         browse_type: workOrderData?.browse_type || '',
       };
+      const sanitizeInput = (obj) => {
+        const sanitized = {};
+        Object.keys(obj).forEach(key => {
+          sanitized[key] = obj[key] === undefined || obj[key] === null ? '' : obj[key];
+        });
+        return sanitized;
+      };
+      const sanitizedInpObj = sanitizeInput(createWorkOrderData);
 
-      console.log(createWorkOrderData,'createWorkOrderData>>>>>>>>>')
-      const res = await createWorkOrderasync(createWorkOrderData, uuid, route);
-console.log(res,'test>>>>>>>>>')
+
+      const res = await createWorkOrderasync(sanitizedInpObj, uuid, route);
+
       const autoWkflwData = res?.data?.workOrderResponse?.data?.autoworkflows;
       let result = null;
 
@@ -402,95 +410,95 @@ console.log(res,'test>>>>>>>>>')
     });
   }, []);
 
-  const getDefaultDropDownValues = (callTypes, Statuses, workOrderTypes) => {
-    return new Promise((resolve, reject) => {
-      db.transaction(tx => {
-        tx.executeSql('SELECT * FROM sponsor', [], async (_tx, tes) => {
-          try {
-            const sponsorValues = [];
-            for (let i = 0; i < tes.rows.length; i++) {
-              sponsorValues.push(tes.rows.item(i));
-            }
-            const parsedSettings = JSON.parse(
-              sponsorValues[0]?.setting || '{}',
-            );
-            setdefaultDropDownValues(parsedSettings);
+  // const getDefaultDropDownValues = (callTypes, Statuses, workOrderTypes) => {
+  //   return new Promise((resolve, reject) => {
+  //     db.transaction(tx => {
+  //       tx.executeSql('SELECT * FROM sponsor', [], async (_tx, tes) => {
+  //         try {
+  //           const sponsorValues = [];
+  //           for (let i = 0; i < tes.rows.length; i++) {
+  //             sponsorValues.push(tes.rows.item(i));
+  //           }
+  //           const parsedSettings = JSON.parse(
+  //             sponsorValues[0]?.setting || '{}',
+  //           );
+  //           setdefaultDropDownValues(parsedSettings);
 
-            const typeResObj = callTypes?.find(
-              item =>
-                item?.call_type_code === parsedSettings?.default_call_type,
-            );
+  //           const typeResObj = callTypes?.find(
+  //             item =>
+  //               item?.call_type_code === parsedSettings?.default_call_type,
+  //           );
 
-            const statusResObj = Statuses?.find(
-              item => item?.status === parsedSettings?.default_status,
-            );
+  //           const statusResObj = Statuses?.find(
+  //             item => item?.status === parsedSettings?.default_status,
+  //           );
 
-            const workOrderTypesObj = workOrderTypes?.find(
-              item =>
-                item?.work_order_type_code ===
-                parsedSettings?.default_work_order_type,
-            );
+  //           const workOrderTypesObj = workOrderTypes?.find(
+  //             item =>
+  //               item?.work_order_type_code ===
+  //               parsedSettings?.default_work_order_type,
+  //           );
 
-            if (typeResObj === undefined) {
-              setCallTypeObj({});
-            } else {
-              setCallTypeObj(typeResObj);
-              setWorkOrderData(prev => ({
-                ...prev,
-                call_type_code: typeResObj.call_type_code,
-              }));
-              setvalidationErrors({
-                ...validationErrors,
-                type_Err: false,
-              });
+  //           if (typeResObj === undefined) {
+  //             setCallTypeObj({});
+  //           } else {
+  //             setCallTypeObj(typeResObj);
+  //             setWorkOrderData(prev => ({
+  //               ...prev,
+  //               call_type_code: typeResObj.call_type_code,
+  //             }));
+  //             setvalidationErrors({
+  //               ...validationErrors,
+  //               type_Err: false,
+  //             });
 
-              setdropDownError(false);
-            }
+  //             setdropDownError(false);
+  //           }
 
-            if (statusResObj === undefined) {
-              setStatusTypeObj({});
-            } else {
-              setStatusTypeObj(statusResObj);
-              setWorkOrderData(prev => ({
-                ...prev,
-                status: statusResObj.status,
-              }));
-              setvalidationErrors({
-                ...validationErrors,
-                statusType_Err: false,
-              });
+  //           if (statusResObj === undefined) {
+  //             setStatusTypeObj({});
+  //           } else {
+  //             setStatusTypeObj(statusResObj);
+  //             setWorkOrderData(prev => ({
+  //               ...prev,
+  //               status: statusResObj.status,
+  //             }));
+  //             setvalidationErrors({
+  //               ...validationErrors,
+  //               statusType_Err: false,
+  //             });
 
-              setdropDownError(false);
-            }
+  //             setdropDownError(false);
+  //           }
 
-            if (workOrderTypesObj === undefined) {
-              setWorkOrderTypeObj({});
-            } else {
-              setWorkOrderTypeObj(workOrderTypesObj);
+  //           if (workOrderTypesObj === undefined) {
+  //             setWorkOrderTypeObj({});
+  //           } else {
+  //             setWorkOrderTypeObj(workOrderTypesObj);
 
-              setWorkOrderData(prev => ({
-                ...prev,
-                work_order_type: workOrderTypesObj.work_order_type_code,
-              }));
+  //             setWorkOrderData(prev => ({
+  //               ...prev,
+  //               work_order_type: workOrderTypesObj.work_order_type_code,
+  //             }));
 
-              setvalidationErrors({
-                ...validationErrors,
-                workOrder_TypeErr: false,
-              });
-              setdropDownError(false);
-            }
+  //             setvalidationErrors({
+  //               ...validationErrors,
+  //               workOrder_TypeErr: false,
+  //             });
+  //             setdropDownError(false);
+  //           }
 
-            resolve(parsedSettings);
-          } catch (error) {
-            setCallTypeObj({});
-            setWorkOrderTypeObj({});
-            setStatusTypeObj({});
-            reject(error);
-          }
-        });
-      });
-    });
-  };
+  //           resolve(parsedSettings);
+  //         } catch (error) {
+  //           setCallTypeObj({});
+  //           setWorkOrderTypeObj({});
+  //           setStatusTypeObj({});
+  //           reject(error);
+  //         }
+  //       });
+  //     });
+  //   });
+  // };
 
   React.useEffect(() => {
     getAllAssignments();
@@ -933,7 +941,11 @@ console.log(custDetails,'custDetails')
 
   const woShowHideValidation = (valid_name) => {
     const item = showHideWoFields?.find((item)=>item?.master_field === valid_name);
-    const check = item?.required
+    const check = route?.params?.type === 'Add'
+            ? item?.create && item?.required
+            : route?.params?.type === 'Edit'
+            ? item?.edit && item?.required
+            : false
     return check;
   };
 
@@ -1049,7 +1061,11 @@ console.log(custDetails,'custDetails')
     }
 
     getAddFields.forEach(item => {
-      if (item.required && !item.value) {
+      if (
+        ((route?.params?.type === 'Add' && item?.create) || (route?.params?.type === 'Edit' && item?.edit)) &&
+        item.required &&
+        !item.value
+      ) {
         setDynamicFieldErrors(prevState => ({
           ...prevState,
           [item.field_id]: true,
@@ -1422,78 +1438,98 @@ console.log(custDetails,'custDetails')
     });
   };
 
-  React.useEffect(() => {
-    const fetchPreferences = async () => {
-      if (route?.params?.type === 'Add') {
-        try {
-          const data = await getDynamicPreferences(PREFERENCES.WorkOrder);
-          console.log(data, 'line1406>>>>>>>>');
-          if (!data?.[0]?.work_order_preferences) {
-            console.warn('No preferences found for equipment.');
-            return;
-          }
+  const fetchPreferences = React.useCallback(async () => {
 
-          let parsedPreferences;
-          try {
-            parsedPreferences = JSON.parse(data[0].work_order_preferences);
-          } catch (jsonError) {
-            console.error(
-              'Failed to parse work_order_preferences JSON:',
-              jsonError,
-            );
-            return;
-          }
-          console.log(parsedPreferences, 'parsedPreferences>>>>>>>');
 
-          const original_fields = parsedPreferences?.filter(
-            item => !item?.additional,
-          );
-          console.log(original_fields, 'original_fields>>>>>>>>>>');
-          setShowHideWoFields(original_fields);
-          setWorkOrderData(prev => ({
-            ...prev,
-            address:
-              original_fields?.find(i => i?.master_field === 'address')
-                ?.default_value || '',
-            name:
-              original_fields?.find(i => i?.master_field === 'name')
-                ?.default_value || createworkorderUI_keys.Work_Order,
-            reason:
-              original_fields?.find(i => i?.master_field === 'reason')
-                ?.default_value || '',
-            description:
-              original_fields?.find(i => i?.master_field === 'description')
-                ?.default_value || '',
-            scheduled:
-              original_fields?.find(i => i?.master_field === 'work_order_date')
-                ?.default_value || scheduledDateFun(),
-            scheduled_time:
-              original_fields?.find(i => i?.master_field === 'scheduled_time')
-                ?.default_value || scheduledTimeFun(),
-          }));
-          const additional_fields = parsedPreferences?.filter(
-            item => item?.additional,
-          );
-          console.log(additional_fields, 'additional_fields>>>>>>>>>>');
-          setgetAddFields(
-            additional_fields?.map(item => ({
-              ...item,
-              value: item?.default_value || '',
-            }))
-            ?.filter((it)=> it?.create)
-          );
-          setWorkOrderData(prevWorkOrderData => ({
-            ...prevWorkOrderData,
-            work_order_additional_fields: additional_fields,
-          }));
-        } catch (err) {
-          console.error('Error while fetching preferences:', err);
-        }
+
+
+    try {
+      const data = await getDynamicPreferences(PREFERENCES.WorkOrder);
+      console.log(data, 'line1406>>>>>>>>');
+
+      if (!data?.[0]?.work_order_preferences) {
+        console.warn('No preferences found for equipment.');
+        return;
       }
-    };
 
-    fetchPreferences();
-  }, [route?.params?.type]);
+      let parsedPreferences;
+      try {
+        parsedPreferences = JSON.parse(data[0].work_order_preferences);
+      } catch (jsonError) {
+        console.error('Failed to parse work_order_preferences JSON:', jsonError);
+        return;
+      }
+
+      console.log(parsedPreferences, 'parsedPreferences>>>>>>>');
+
+      const original_fields = parsedPreferences?.filter(item => !item?.additional);
+      setShowHideWoFields(original_fields);
+
+      const getValue = (field) =>
+        original_fields?.find(i => i?.master_field === field)?.default_value || '';
+
+      const woTypeValue = getValue('work_order_type');
+      const statusValue = getValue('status');
+      const callTypeValue = getValue('call_type_code');
+
+      const woTypeObj =
+        getWoType?.find(it =>
+          it?.work_order_type_code?.toLowerCase() === woTypeValue?.toLowerCase()
+        ) ?? {};
+
+      const statusObj =
+        statusType?.find(it =>
+          it?.status?.toLowerCase() === statusValue?.toLowerCase()
+        ) ?? {};
+
+      const callTypeobj =
+        woCallType?.find(it =>
+          it?.call_type_code?.toLowerCase() === callTypeValue?.toLowerCase()
+        ) ?? {};
+
+      setWorkOrderTypeObj(woTypeObj);
+      setStatusTypeObj(statusObj);
+      setCallTypeObj(callTypeobj);
+
+      setWorkOrderData(prev => ({
+        ...prev,
+        address: getValue('address'),
+        name: getValue('name') || createworkorderUI_keys.Work_Order,
+        reason: getValue('reason'),
+        description: getValue('description'),
+        scheduled: getValue('work_order_date') || scheduledDateFun(),
+        scheduled_time: getValue('scheduled_time') || scheduledTimeFun(),
+        work_order_type: woTypeObj?.work_order_type_code || '',
+        call_type_code: callTypeobj?.call_type_code || '',
+        status: statusObj?.status || '',
+      }));
+
+      const additional_fields = parsedPreferences?.filter(item => item?.additional);
+      console.log(additional_fields, 'additional_fields>>>>>>>>>>');
+
+      setgetAddFields(
+        additional_fields
+          ?.filter(it => it?.create)
+          ?.map(item => ({
+            ...item,
+            value: item?.default_value || '',
+          }))
+      );
+
+      setWorkOrderData(prev => ({
+        ...prev,
+        work_order_additional_fields: additional_fields,
+      }));
+    } catch (err) {
+      console.error('Error while fetching preferences:', err);
+    }
+  }, [getWoType, statusType, woCallType]);
+
+  React.useEffect(() => {
+    if (route?.params?.type === 'Add') {
+      fetchPreferences();
+    }
+  }, [route?.params?.type, fetchPreferences]);
 
   return (
     <SafeAreaView
@@ -2034,16 +2070,7 @@ console.log(custDetails,'custDetails')
                               )?.required
                             }
                             // value={WorkOrderTypeObj?.['work_order_type_code']}
-                            value={
-                              route?.params?.type === 'Add'
-                                ? WorkOrderTypeObj?.['work_order_type_code']
-                                  ? WorkOrderTypeObj?.['work_order_type_code']
-                                  : showHideWoFields?.find(
-                                      i =>
-                                        i?.master_field === 'work_order_type',
-                                    )?.default_value
-                                : WorkOrderTypeObj?.['work_order_type_code']
-                            }
+                            value={WorkOrderTypeObj?.['work_order_type_code']}
                             placeholder={createworkorderUI_keys.Select_WoType}
                             activeDropdownId={activeDropdownId}
                             setActiveDropdownId={setActiveDropdownId}
@@ -2100,15 +2127,7 @@ console.log(custDetails,'custDetails')
                                 i => i?.master_field === 'status',
                               )?.required
                             }
-                            value={
-                              route?.params?.type === 'Add'
-                                ? StatusTypeObj?.['status']
-                                  ? StatusTypeObj?.['status']
-                                  : showHideWoFields?.find(
-                                      i => i?.master_field === 'status',
-                                    )?.default_value
-                                : StatusTypeObj?.['status']
-                            }
+                            value={StatusTypeObj?.['status']}
                             placeholder={createworkorderUI_keys.Select_WoStatus}
                             activeDropdownId={activeDropdownId}
                             setActiveDropdownId={setActiveDropdownId}
@@ -2163,15 +2182,7 @@ console.log(custDetails,'custDetails')
                                 i => i?.master_field === 'call_type_code',
                               )?.required
                             }
-                            value={
-                              route?.params?.type === 'Add'
-                                ? CallTypeObj?.['call_type_code']
-                                  ? CallTypeObj?.['call_type_code']
-                                  : showHideWoFields?.find(
-                                      i => i?.master_field === 'call_type_code',
-                                    )?.default_value
-                                : CallTypeObj?.['call_type_code']
-                            }
+                            value={CallTypeObj?.['call_type_code']}
                             placeholder={
                               createworkorderUI_keys.Select_WoCallType
                             }

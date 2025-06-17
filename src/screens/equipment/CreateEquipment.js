@@ -73,7 +73,8 @@ const CreateEquipment = ({route, navigation}) => {
     );
 
     const emptyFields = obj?.equipmentAdditionalField?.filter(
-      field => field.required && !field.value,
+      field => ((obj?.type === 'Add' && field?.create) || (obj?.type === 'Edit' && field?.edit)) &&
+      field.required && !field.value,
     );
 
     if (missingFields?.length > 0 || emptyFields?.length > 0) {
@@ -164,21 +165,34 @@ const CreateEquipment = ({route, navigation}) => {
    
       const equipRequiredFields = originalFields
         ?.filter(item =>
-          item?.required
+          route?.params?.type === 'Add'
+            ? item?.create && item?.required
+            : route?.params?.type === 'Edit'
+            ? item?.edit && item?.required
+            : false,
         )
         ?.map(item => item?.master_field === 'status' ? 'active' : item?.master_field);
-      console.log(equipRequiredFields,'equipRequiredFields')
+
       const isValidationPassed = validateNotNull(inpObj, equipRequiredFields);
       if (!isValidationPassed) {
         setSpinnerSave(false);
         return;
       }
+      const sanitizeInput = (obj) => {
+        const sanitized = {};
+        Object.keys(obj).forEach(key => {
+          sanitized[key] = obj[key] === undefined || obj[key] === null ? '' : obj[key];
+        });
+        return sanitized;
+      };
+      const sanitizedInpObj = sanitizeInput(inpObj);
+      
 
       const resOfAddEquip = await addEquipmentFun(
         user,
         sono,
         work_order_workflow_id,
-        inpObj,
+        sanitizedInpObj,
       );
 
       if (resOfAddEquip.success) {
