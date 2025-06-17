@@ -415,8 +415,10 @@ const WorkOrderDetails = ({route, navigation}) => {
   };
 
   const tagUpdated = value => {
-    const tagId = value?.id ? value?.id : value?.tag_id;
-    const updateTagArr = workodrDetailsTags?.filter(it => it.id !== tagId);
+    const tagId = value?.id ? parseInt(value?.id) : parseInt(value?.tag_id);
+    const updateTagArr = workodrDetailsTags?.filter(
+      it => parseInt(it.id) !== tagId,
+    );
     setworkodrDetailsTags(updateTagArr);
   };
 
@@ -706,6 +708,13 @@ const WorkOrderDetails = ({route, navigation}) => {
           tableName === 'work_order_equipment'
         ) {
           handleDeleteEquip(firstObject?.equipment_id);
+        } else if (operation === 'DELETE' && tableName === 'tag') {
+          const referenceID = firstObject?.reference_id.toString();
+          if (sono.toString() === referenceID) {
+            tagUpdated(firstObject);
+          } else {
+            getWorkOrdersDetails();
+          }
         }
       }
     },

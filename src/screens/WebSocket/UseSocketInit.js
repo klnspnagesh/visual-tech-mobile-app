@@ -3,6 +3,8 @@ import {io} from 'socket.io-client';
 import Environment from '../../config/Environment';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
+import {BottomTabValues} from '../../utils/constants';
+import {getUserFromStorageAsync} from '../../services/LocalStorage';
 
 export const useSocketInit = onUpdateEvent => {
   // ✅ Converted to custom hook
@@ -12,18 +14,20 @@ export const useSocketInit = onUpdateEvent => {
     async token => {
       const network = await InternetConnectionCheck();
       if (!network) {
-        console.warn('No internet connection. Socket initialization skipped.');
+        console.warn(
+          'No internet connection. Socket initialization skipped.>>>>>>>',
+        );
         return;
       }
 
-      if (socketRef.current) {
+      if (socketRef.current && socketRef.current.connected) {
         socketRef.current.off('updateEvent');
-        return; // ✅ Prevent multiple initializations
+        return; // ✅ Prevent multiple initializations while allowing reconnection if disconnected
       }
 
       socketRef.current = io(Environment.ninePackUrl, {
         reconnection: true,
-        reconnectionAttempts: 5, // ✅ Set max reconnection attempts
+        reconnectionAttempts: Infinity, // ✅ Set max reconnection attempts
         reconnectionDelay: 2000, // ✅ Delay between reconnections
       });
 
@@ -71,12 +75,24 @@ export const useSocketInit = onUpdateEvent => {
       });
 
       socketRef.current.on('disconnect', () => {
-        console.warn('Socket disconnected. Attempting to reconnect...');
-        setTimeout(() => {
-          if (!socketRef.current.connected) {
-            initializeSocket(token); // ✅ Auto-reconnect after disconnect
+        console.warn('Socket disconnected. Attempting to reconnect...>>>>>');
+        setTimeout(async () => {
+          if (socketRef.current && !socketRef.current.connected) {
+            try {
+              const token = await getUserFromStorageAsync(
+                BottomTabValues.DeviceId,
+              );
+
+              if (token) {
+                initializeSocket(token);
+              } else {
+                console.warn(
+                  'No token found, cannot reinitialize socket.>>>>>>',
+                );
+              }
+            } catch (error) {}
           }
-        }, 5000);
+        }, 2000);
       });
     },
     [onUpdateEvent],
