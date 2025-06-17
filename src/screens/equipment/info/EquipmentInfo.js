@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, {useEffect, useState} from 'react';
 import {
   FlatList,
   ScrollView,
@@ -8,7 +8,7 @@ import {
   View,
 } from 'react-native';
 import EquipmentInfoStyles from './EquipmentInfoStyles';
-import { Image } from 'react-native';
+import {Image} from 'react-native';
 import {
   PREFERENCES,
   Varaitions,
@@ -17,7 +17,7 @@ import {
   manufacture_type,
   notesTagsTypes,
 } from '../../../utils/constants';
-import { useFontSize } from '../../../components/FontSizeContext';
+import {useFontSize} from '../../../components/FontSizeContext';
 import {
   FlexProps,
   FontWeight,
@@ -31,27 +31,27 @@ import {
   increaseIconSize,
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
-import { WoDetailsStyles } from '../../workorderdetails/WoDetailsStyles';
+import {WoDetailsStyles} from '../../workorderdetails/WoDetailsStyles';
 import ColorModal from '../../workorderdetails/ColorModal';
 import CommonEquipObj from '../CommonEquipObj';
 import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
 import TagItems from '../../workorder/workorder/tags/TagItems';
-import { equipAdditionalFieldFun } from '../../../services/EquipmentServices';
+import {equipAdditionalFieldFun} from '../../../services/EquipmentServices';
 import AddMemoryBoardNote from '../../memoryBoard/AddMemoryBoardNote';
 import {
   fetchSingeResultSet,
   findByRecordeRcentViewExists,
 } from '../../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
-import { HandleModeChange } from '../../../utils/OrientationChange';
+import {HandleModeChange} from '../../../utils/OrientationChange';
 import DeleteTagModal from '../../workorder/modals/tagdeletemodal/DeleteTagModal';
 import MemoryBoardModalPreview from '../../memoryBoard/MemoryBoardModalPreview';
 import db from '../../../sqlDatabase/SqliteMainDb';
-import { useIsFocused } from '@react-navigation/native';
-import { Uuid } from '../../../services/Uuid';
+import {useIsFocused} from '@react-navigation/native';
+import {Uuid} from '../../../services/Uuid';
 import moment from 'moment';
-import { getDynamicPreferences } from '../../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
+import {getDynamicPreferences} from '../../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 
-const EquipmentInfo = ({ route, navigation }) => {
+const EquipmentInfo = ({route, navigation}) => {
   let orientation = HandleModeChange();
   const [ColorModalVisible, setColorModalVisible] = React.useState(false);
   const [additionalFields, setAdditionalFields] = React.useState([]);
@@ -73,10 +73,10 @@ const EquipmentInfo = ({ route, navigation }) => {
   const [selectedItem, setSelectedItem] = React.useState(null);
   const [memoryBoardNote, setmemoryBoardNote] = React.useState([]);
   const [equipTags, setEquipTags] = React.useState();
-  const { fontSize, iconSize } = useFontSize();
+  const {fontSize, iconSize} = useFontSize();
   const uuid = Uuid();
   const isFocused = useIsFocused();
-  const { sono } = route?.params;
+  const {sono} = route?.params;
   const [data, setData] = React.useState(
     route?.params?.params
       ? route?.params?.params?.equipObj
@@ -130,18 +130,20 @@ const EquipmentInfo = ({ route, navigation }) => {
     const res = await getDynamicPreferences(PREFERENCES.Equipment);
     const parsed = JSON.parse(res[0].equipment_preferences);
     setShowHideFields(parsed);
-    const additional_fields = parsed?.filter((item) => item?.additional);
-    console.log(additional_fields, data, route, 'additional_fields>>>>')
+    const additional_fields = parsed?.filter(item => item?.additional);
+    console.log(additional_fields, data, route, 'additional_fields>>>>');
     const filteredAndUpdatedFields = additional_fields
-      ?.filter(item => (Object.keys(data).includes(item.master_field)) &&
-        data[item.master_field]?.toString().trim() !== '')
+      ?.filter(
+        item =>
+          Object.keys(data).includes(item.master_field) &&
+          data[item.master_field]?.toString().trim() !== '',
+      )
       .map(item => ({
         ...item,
-        value: data[item.master_field] ?? ''
+        value: data[item.master_field] ?? '',
       }));
-    console.log(filteredAndUpdatedFields, 'filteredAndUpdatedFields>>>>')
+    console.log(filteredAndUpdatedFields, 'filteredAndUpdatedFields>>>>');
     setAdditionalFields(filteredAndUpdatedFields);
-
   }, [data]);
 
   const getMemoryInfo = React.useCallback(async () => {
@@ -173,11 +175,9 @@ const EquipmentInfo = ({ route, navigation }) => {
     });
   }, []);
 
-
   React.useEffect(() => {
-    getAdditionalFieldsFun()
+    getAdditionalFieldsFun();
   }, []);
-
 
   React.useEffect(() => {
     getMemoryInfo();
@@ -213,7 +213,7 @@ const EquipmentInfo = ({ route, navigation }) => {
           } else {
           }
         },
-        (_, error) => { },
+        (_, error) => {},
       );
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -224,16 +224,16 @@ const EquipmentInfo = ({ route, navigation }) => {
     getEquipmentMemoryBoard();
   }, []);
 
-  const renderItemFun = ({ item, index }) => {
-    console.log(item, 'testasdas>>>>>>')
+  const renderItemFun = ({item, index}) => {
+    console.log(item, 'testasdas>>>>>>');
     return (
       <View style={styles.EquipView}>
         <View>
           {eqptAdditionalFields === true &&
             item?.additional === true &&
             item?.value?.trim() !== '' && (
-              <View style={{ flexDirection: 'row' }}>
-                <View style={{ flexDirection: 'row' }}>
+              <View style={{flexDirection: 'row'}}>
+                <View style={{flexDirection: 'row'}}>
                   <Text
                     style={{
                       width:
@@ -245,15 +245,15 @@ const EquipmentInfo = ({ route, navigation }) => {
                     }}>
                     {item?.name} :
                     {item?.required === true ? (
-                      <View style={{ paddingHorizontal: 3 }}>
-                        <Text style={{ color: 'red' }}>*</Text>
+                      <View style={{paddingHorizontal: 3}}>
+                        <Text style={{color: 'red'}}>*</Text>
                       </View>
                     ) : (
                       <Text>{'  '}</Text>
                     )}
                   </Text>
                 </View>
-                <View style={{ flexDirection: 'row' }}>
+                <View style={{flexDirection: 'row'}}>
                   <Text
                     style={{
                       width: '75%',
@@ -312,29 +312,37 @@ const EquipmentInfo = ({ route, navigation }) => {
     setEquipTags(updateTagArr);
   };
 
-const visibleFields = React.useMemo(() => {
-  const check = (field, objectValueCheck = true) => {
-    const fieldVisible = showHideFields?.some(i => i?.master_field === field && i?.view);
-    console.log(fieldVisible,'teasdasdas>>>>>>>')
-    return fieldVisible && (objectValueCheck === true || !!objectValueCheck);
-  };
+  const visibleFields = React.useMemo(() => {
+    const check = (field, objectValueCheck = true) => {
+      const fieldVisible = showHideFields?.some(
+        i => i?.master_field === field && i?.view,
+      );
+      console.log(fieldVisible, 'teasdasdas>>>>>>>');
+      return fieldVisible && (objectValueCheck === true || !!objectValueCheck);
+    };
 
-  return {
-    shouldShowModelNumber: check('model_number', equiObject?.model_number),
-    shouldShowEquipmentType: check('equipment_type', equiObject?.name?.equipment_type_name),
-    shouldShowSerialNumber: check('serial_number', equiObject?.serial_number),
-    shouldShowManufacturerCode: check('manufacturer_code', equiObject?.manufacturer_code),
-    shouldShowInstallDate: check('install_date', equiObject?.installed_date),
-    shouldShowLocation: check('location', equiObject?.location),
-    shouldShowWarrantyDate: check('warranty_date', equiObject?.warranty_date),
-    shouldShowStatus: check('status'),
-    shouldShowNote: check('note'),
-  };
-}, [showHideFields, equiObject]);
+    return {
+      shouldShowModelNumber: check('model_number', equiObject?.model_number),
+      shouldShowEquipmentType: check(
+        'equipment_type',
+        equiObject?.name?.equipment_type_name,
+      ),
+      shouldShowSerialNumber: check('serial_number', equiObject?.serial_number),
+      shouldShowManufacturerCode: check(
+        'manufacturer_code',
+        equiObject?.manufacturer_code,
+      ),
+      shouldShowInstallDate: check('install_date', equiObject?.installed_date),
+      shouldShowLocation: check('location', equiObject?.location),
+      shouldShowWarrantyDate: check('warranty_date', equiObject?.warranty_date),
+      shouldShowStatus: check('status'),
+      shouldShowNote: check('note'),
+    };
+  }, [showHideFields, equiObject]);
 
   return (
     <View style={EquipmentInfoStyles.topMainView}>
-      {console.log(visibleFields,'testt>>>>>>>>>>')}
+      {console.log(visibleFields, 'testt>>>>>>>>>>')}
       <View style={EquipmentInfoStyles.container}>
         <ScrollView>
           <View>
@@ -343,7 +351,7 @@ const visibleFields = React.useMemo(() => {
                 setinfoExpanded(!infoExpanded);
               }}>
               <View
-                style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                style={{flexDirection: 'row', justifyContent: 'space-between'}}>
                 <View style={styles.addViewStyle}>
                   <Image
                     source={require('../../../assets/Images/Desk_alt_fill.png')}
@@ -359,9 +367,9 @@ const visibleFields = React.useMemo(() => {
                     <TouchableOpacity
                       onPress={() => {
                         setMemoryBoardPreview(!MemoryBoardPreview);
-                        setSelectedItem({ ...equiObject, type: 'EQUIPMENT' });
+                        setSelectedItem({...equiObject, type: 'EQUIPMENT'});
                       }}
-                      style={{ marginRight: 10, marginTop: 10 }}>
+                      style={{marginRight: 10, marginTop: 10}}>
                       <Image
                         source={require('../../../assets/Images/MBoardBlue.png')}
                         style={styles.addImageStyle(iconSize)}
@@ -372,7 +380,7 @@ const visibleFields = React.useMemo(() => {
                       onPress={() => {
                         setAddMemoryBoardModalVisible(true);
                       }}
-                      style={{ marginRight: 10, marginTop: 10 }}>
+                      style={{marginRight: 10, marginTop: 10}}>
                       <Image
                         source={require('../../../assets/Images/MBoard.png')}
                         style={styles.addImageStyle(iconSize)}
@@ -386,7 +394,6 @@ const visibleFields = React.useMemo(() => {
             {infoExpanded === true && (
               <View>
                 <View style={styles.EquipViewInfo}>
-
                   <View style={styles.row}>
                     {visibleFields.shouldShowModelNumber && (
                       <View>
@@ -397,7 +404,6 @@ const visibleFields = React.useMemo(() => {
                       </View>
                     )}
 
-
                     <View style={styles.rightAlignedContainer}>
                       {visibleFields.shouldShowEquipmentType && (
                         <Text
@@ -406,15 +412,15 @@ const visibleFields = React.useMemo(() => {
                           {equiObject.name.equipment_type_name}
                         </Text>
                       )}
-
                     </View>
                   </View>
-
 
                   <View style={styles.row}>
                     {visibleFields.shouldShowSerialNumber && (
                       <>
-                        <Text style={styles.labelText(fontSize)}>{'Serial :'}</Text>
+                        <Text style={styles.labelText(fontSize)}>
+                          {'Serial :'}
+                        </Text>
                         <Text style={styles.valueText(fontSize)}>
                           {equiObject.serial_number}
                         </Text>
@@ -427,10 +433,8 @@ const visibleFields = React.useMemo(() => {
                           {equiObject.manufacturer_code}
                         </Text>
                       )}
-
                     </View>
                   </View>
-
 
                   <View style={styles.row}>
                     {visibleFields.shouldShowInstallDate && (
@@ -450,21 +454,20 @@ const visibleFields = React.useMemo(() => {
                           {equiObject.location}
                         </Text>
                       )}
-
                     </View>
                   </View>
-
 
                   <View style={styles.row}></View>
                   {visibleFields.shouldShowWarrantyDate && (
                     <View style={styles.row}>
-                      <Text style={styles.labelText(fontSize)}>{'Warranty :'}</Text>
+                      <Text style={styles.labelText(fontSize)}>
+                        {'Warranty :'}
+                      </Text>
                       <Text style={styles.valueText(fontSize)}>
                         {moment(equiObject?.warranty_date).format('MM/DD/YY')}
                       </Text>
                     </View>
                   )}
-
                 </View>
 
                 <View
@@ -475,7 +478,7 @@ const visibleFields = React.useMemo(() => {
                     justifyContent: 'space-between',
                   }}>
                   {visibleFields.shouldShowStatus && (
-                    <View style={{ width: '20%' }}>
+                    <View style={{width: '20%'}}>
                       {equiObject?.active?.statusId === 1 ? (
                         <View
                           style={{
@@ -485,7 +488,7 @@ const visibleFields = React.useMemo(() => {
                             alignItems: 'center',
                             borderRadius: 15,
                           }}>
-                          <Text style={{ color: '#77c7b4' }}>Active</Text>
+                          <Text style={{color: '#77c7b4'}}>Active</Text>
                         </View>
                       ) : (
                         <View
@@ -502,9 +505,8 @@ const visibleFields = React.useMemo(() => {
                     </View>
                   )}
 
-
                   <View
-                    style={{ alignItems: 'flex-end', paddingRight: 8 }}
+                    style={{alignItems: 'flex-end', paddingRight: 8}}
                     pointerEvents={
                       route?.params?.status === 'Completed' ? 'none' : 'auto'
                     }>
@@ -551,7 +553,6 @@ const visibleFields = React.useMemo(() => {
                     </View>
                   </View>
                 )}
-
               </View>
             )}
             <TouchableOpacity
@@ -598,7 +599,7 @@ const visibleFields = React.useMemo(() => {
         ModalVisible={() => setAddMemoryBoardModalVisible(false)}
         handleModal={AddMemoryBoardModalVisible}
         navigation={navigation}
-        mBoardProps={{ sono: route?.params?.sono }}
+        mBoardProps={{sono: route?.params?.sono}}
         equipment={true}
         EQUIPMENTINFO={true}
         EQUIPMENTID={route?.params?.equipmentId}
