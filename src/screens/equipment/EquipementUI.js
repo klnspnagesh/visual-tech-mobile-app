@@ -546,10 +546,32 @@ console.log(inpObj,'inpObj')
           originalFields?.find(i => i?.master_field === 'serial_number')
                 ?.default_value || ''
         );
+        const equipmentTypeValue = originalFields?.find(i => i?.master_field === 'equipment_type')?.default_value;
+        const manufacturerValue = originalFields?.find(i => i?.master_field === 'manufacturer_code')?.default_value;
+        const matchedEquipType = equipement_type?.find(it => it?.equipment_type_name === equipmentTypeValue) ?? {};
+        const matchedManType = manufacture_type?.find(it => it?.manufacturer_code === manufacturerValue) ?? {};
+                 console.log(manufacturerValue,matchedManType,'originalFields')
+        setEquipType(matchedEquipType);
+        setManfactureID(matchedManType);
+        const installDateValue = originalFields?.find(i => i?.master_field === 'install_date')
+          ?.default_value
+        const warrantyDateValue = originalFields?.find(i => i?.master_field === 'warranty_date')
+          ?.default_value
+        if (installDateValue?.trim() !== '') {
+          handleDateConfirm(installDateValue);
+        }else{
+          setInstallDate('');
+        }
+        if (warrantyDateValue?.trim() !== '') {
+          handleDateConfirmWarranty(warrantyDateValue);
+        }else{
+          setWarrantyDate('');
+        }
+
         setAdditionalFields(
            additionalFields?.map(item => ({
               ...item,
-              value: item?.default_value || 'note',
+              value: item?.default_value || '',
             })),
         );
       }
@@ -1201,13 +1223,7 @@ console.log(inpObj,'inpObj')
                   equipementUI_keys.Equipment_Type,
                 )}
                 isRequired={showHideFields?.find((i)=>i?.master_field === 'equipment_type')?.required}
-                value={
-                  params?.type === 'Add' ?
-                  equipType?.['equipment_type_name']
-                  ? equipType?.['equipment_type_name']
-                  : showHideFields?.find((i)=>i?.master_field === 'equipment_type')?.default_value
-                  : equipType?.['equipment_type_name']
-                }
+                value={equipType?.['equipment_type_name']}
                 placeholder={equipementUI_keys.EquipType_Placeholder}
                 openAbove={openAboveMap[equipementUI_keys.Equipment_Type]} // Pass it in
                 onDropDownActive={label => {
@@ -1309,13 +1325,7 @@ console.log(inpObj,'inpObj')
                   equipementUI_keys.Equipment_Manufacturer,
                 )}
                 isRequired={showHideFields?.find((i)=>i?.master_field === 'manufacturer_code')?.required}
-                value={
-                  params?.type === 'Add' ?
-                  manufactureID?.['manufacturer_code']
-                  ? manufactureID?.['manufacturer_code']
-                  : showHideFields?.find((i)=>i?.master_field === 'manufacturer_code')?.default_value
-                : manufactureID?.['manufacturer_code']
-                }
+                value={manufactureID?.['manufacturer_code']}
                 placeholder={equipementUI_keys.Manufacturer_Placeholder}
                 activeDropdownId={activeDropdownId}
                 setActiveDropdownId={setActiveDropdownId}
@@ -1586,13 +1596,7 @@ console.log(inpObj,'inpObj')
                         editable={false}
                         placeholder={'Select Install Date'}
                         placeholderTextColor={Colors.black}
-                        value={
-                          params?.type === 'Add' ?
-                          convertToDateFormat(String(installDate))
-                          ? convertToDateFormat(String(installDate))
-                          : showHideFields?.find((i)=>i?.master_field === 'install_date')?.default_value
-                        : convertToDateFormat(String(installDate))
-                        }
+                        value={convertToDateFormat(String(installDate))}
                         onChangeText={() => {
                           const higlitField = highlightedFields.filter(
                             it => it !== equipementUI_keys.Install_Date,
@@ -1653,13 +1657,7 @@ console.log(inpObj,'inpObj')
                         editable={false}
                         placeholder={'Select Warranty Date'}
                         placeholderTextColor={Colors.black}
-                        value={
-                          params?.type === 'Add' ?
-                          convertToDateFormat(String(warrantyDate))
-                          ? convertToDateFormat(String(warrantyDate))
-                          : showHideFields?.find((i)=>i?.master_field === 'warranty_date')?.default_value
-                        : convertToDateFormat(String(warrantyDate))
-                        }
+                        value={convertToDateFormat(String(warrantyDate))}
                         onChangeText={() => {
                           const higlitField = highlightedFields.filter(
                             it => it !== equipementUI_keys.Warranty_Date,

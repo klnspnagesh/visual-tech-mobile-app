@@ -266,7 +266,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
 
     const utcScheduledTime = CombinedScheduledTime;
     const formattedscheduledTime = utcScheduledTime.format('HH:mm');
-
+console.log(workOrderData.scheduled,'workOrderData.scheduled')
     try {
       const createWorkOrderData = {
         customer_id: CustomerId ? CustomerId : 0,
@@ -326,8 +326,9 @@ const CreateWorkOrderUi = ({route, navigation}) => {
         browse_type: workOrderData?.browse_type || '',
       };
 
+      console.log(createWorkOrderData,'createWorkOrderData>>>>>>>>>')
       const res = await createWorkOrderasync(createWorkOrderData, uuid, route);
-
+console.log(res,'test>>>>>>>>>')
       const autoWkflwData = res?.data?.workOrderResponse?.data?.autoworkflows;
       let result = null;
 
@@ -634,7 +635,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                   technicianIds.push(workOrderDetails.technician_code);
                 }
                 const workOrderDetails = results.rows.item(0);
-
+console.log(workOrderDetails,'workOrderDetails')
                 const custDetails = await getCustDeatils(
                   workOrderDetails.customer_id,
                 );
@@ -932,12 +933,7 @@ console.log(custDetails,'custDetails')
 
   const woShowHideValidation = (valid_name) => {
     const item = showHideWoFields?.find((item)=>item?.master_field === valid_name);
-    const check = route?.params?.type === 'Add'
-            ? item?.create && item?.required
-            : route?.params?.type === 'Edit'
-            ? item?.edit && item?.required
-            : false
-
+    const check = item?.required
     return check;
   };
 
@@ -1468,6 +1464,12 @@ console.log(custDetails,'custDetails')
             description:
               original_fields?.find(i => i?.master_field === 'description')
                 ?.default_value || '',
+            scheduled:
+              original_fields?.find(i => i?.master_field === 'work_order_date')
+                ?.default_value || scheduledDateFun(),
+            scheduled_time:
+              original_fields?.find(i => i?.master_field === 'scheduled_time')
+                ?.default_value || scheduledTimeFun(),
           }));
           const additional_fields = parsedPreferences?.filter(
             item => item?.additional,
@@ -1607,7 +1609,7 @@ console.log(custDetails,'custDetails')
                                 style={CreateWoUiStyles.headingText(fontSize)}>
                                 {showHideWoFields?.find(
                                   i => i?.master_field === 'customer_name',
-                                )?.name || createworkorderUI_keys.Customer_Name}
+                                )?.name || createworkorderUI_keys.Customer_Name}:
                               </Text>
                               {showHideWoFields?.find(
                                 i => i?.master_field === 'customer_name',
@@ -1698,7 +1700,7 @@ console.log(custDetails,'custDetails')
                                 style={CreateWoUiStyles.headingText(fontSize)}>
                                 {showHideWoFields?.find(
                                   i => i?.master_field === 'name',
-                                )?.name || createworkorderUI_keys.Name}
+                                )?.name || createworkorderUI_keys.Name}:
                               </Text>
                               {showHideWoFields?.find(
                                 i => i?.master_field === 'name',
@@ -1778,7 +1780,7 @@ console.log(custDetails,'custDetails')
                                 style={CreateWoUiStyles.headingText(fontSize)}>
                                 {showHideWoFields?.find(
                                   i => i?.master_field === 'address',
-                                )?.name || createworkorderUI_keys.Address}
+                                )?.name || createworkorderUI_keys.Address}:
                               </Text>
                               {showHideWoFields?.find(
                                 i => i?.master_field === 'address',
@@ -1844,7 +1846,7 @@ console.log(custDetails,'custDetails')
                         {/* //Date View  */}
                         {showHideWoFields?.some(
                           item =>
-                            item?.master_field === 'scheduled' &&
+                            item?.master_field === 'work_order_date' &&
                             ((route?.params?.type === 'Add' && item?.create) ||
                               (route?.params?.type === 'Edit' && item?.edit)),
                         ) && (
@@ -1858,11 +1860,11 @@ console.log(custDetails,'custDetails')
                               <Text
                                 style={CreateWoUiStyles.headingText(fontSize)}>
                                 {showHideWoFields?.find(
-                                  i => i?.master_field === 'scheduled',
-                                )?.name || createworkorderUI_keys.Date}
+                                  i => i?.master_field === 'work_order_date',
+                                )?.name || createworkorderUI_keys.Date}:
                               </Text>
                               {showHideWoFields?.find(
-                                i => i?.master_field === 'scheduled',
+                                i => i?.master_field === 'work_order_date',
                               )?.required && (
                                 <View style={CreateWoUiStyles.MarginProp}>
                                   <Text style={CreateWoUiStyles.starfields}>
@@ -1899,24 +1901,7 @@ console.log(custDetails,'custDetails')
                                     //       )
                                     //     : scheduledDateFun()
                                     // }
-                                    value={
-                                      route?.params?.type === 'Add'
-                                        ? (workOrderData?.scheduled &&
-                                            convertToDateFormat(
-                                              workOrderData.scheduled,
-                                            )) ||
-                                          scheduledDateFun() ||
-                                          (showHideWoFields?.find(
-                                            i =>
-                                              i?.master_field === 'scheduled',
-                                          )?.default_value && convertToDateFormat(
-                                            showHideWoFields?.find(
-                                            i =>
-                                              i?.master_field === 'scheduled',
-                                          )?.default_value
-                                          ) ) ||
-                                          ''
-                                        : (workOrderData?.scheduled &&
+                                    value={(workOrderData?.scheduled &&
                                             convertToDateFormat(
                                               workOrderData.scheduled,
                                             )) ||
@@ -1956,7 +1941,7 @@ console.log(custDetails,'custDetails')
                                 style={CreateWoUiStyles.headingText(fontSize)}>
                                 {showHideWoFields?.find(
                                   i => i?.master_field === 'scheduled_time',
-                                )?.name || createworkorderUI_keys.Time}
+                                )?.name || createworkorderUI_keys.Time}:
                               </Text>
                               {showHideWoFields?.find(
                                 i => i?.master_field === 'scheduled_time',
@@ -1997,20 +1982,7 @@ console.log(custDetails,'custDetails')
                                     //       )
                                     //     : scheduledTimeFun()
                                     // }
-                                    value={
-                                      route?.params?.type === 'Add'
-                                        ? workOrderData?.scheduled_time
-                                          ? convertTo12HourFormat(
-                                              workOrderData?.scheduled_time,
-                                            )
-                                          : scheduledTimeFun() ||
-                                            showHideWoFields?.find(
-                                              i =>
-                                                i?.master_field ===
-                                                'scheduled_time',
-                                            )?.default_value ||
-                                            ''
-                                        : workOrderData?.scheduled_time
+                                    value={ workOrderData?.scheduled_time
                                           ? convertTo12HourFormat(
                                               workOrderData?.scheduled_time,
                                             )
@@ -2249,7 +2221,7 @@ console.log(custDetails,'custDetails')
                                 style={CreateWoUiStyles.headingText(fontSize)}>
                                 {showHideWoFields?.find(
                                   i => i?.master_field === 'reason',
-                                )?.name || createworkorderUI_keys.Reason}
+                                )?.name || createworkorderUI_keys.Reason}:
                               </Text>
                               {showHideWoFields?.find(
                                 i => i?.master_field === 'reason',
@@ -2317,7 +2289,7 @@ console.log(custDetails,'custDetails')
                                 style={CreateWoUiStyles.headingText(fontSize)}>
                                 {showHideWoFields?.find(
                                   i => i?.master_field === 'description',
-                                )?.name || createworkorderUI_keys.Description}
+                                )?.name || createworkorderUI_keys.Description}:
                               </Text>
                               {showHideWoFields?.find(
                                 i => i?.master_field === 'description',
@@ -2396,7 +2368,7 @@ console.log(custDetails,'custDetails')
                                 style={CreateWoUiStyles.headingText(fontSize)}>
                                 {showHideWoFields?.find(
                                   i => i?.master_field === 'technician_code',
-                                )?.name || createworkorderUI_keys.Technicians}
+                                )?.name || createworkorderUI_keys.Technicians}:
                               </Text>
                               {showHideWoFields?.find(
                                 i => i?.master_field === 'technician_code',
@@ -2751,8 +2723,10 @@ console.log(custDetails,'custDetails')
                                     )}
                                   </View>
                                   <View>
+                                    {console.log(item,'item')}
                                     {item?.additional === true &&
                                     item?.name &&
+                                    
                                     Number(item?.browse) > 0 ? (
                                       <View
                                         style={{

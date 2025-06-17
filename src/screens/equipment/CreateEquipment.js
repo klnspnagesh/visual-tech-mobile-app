@@ -133,7 +133,7 @@ const CreateEquipment = ({route, navigation}) => {
     const user = await getUserFromStorageAsync(Strings.TECH_ID);
     const {sono, work_order_workflow_id} = route?.params;
     let inpObj = {...equipObj};
-console.log(inpObj,'inpObj')
+
     inpObj = {
       ...equipObj,
       type: route?.params?.type,
@@ -145,13 +145,14 @@ console.log(inpObj,'inpObj')
           ? clientID
           : uuid,
     };
+    console.log(inpObj,'inpObj')
     if (
       route?.params?.type !== 'Add' &&
       (equipObj?.equipment_id === null || equipObj?.equipment_id === '')
     ) {
       return;
     }
-    await createEquipFun(inpObj, user, sono, work_order_workflow_id);
+    // await createEquipFun(inpObj, user, sono, work_order_workflow_id);
   };
 
   const createEquipFun = React.useCallback(
@@ -163,11 +164,7 @@ console.log(inpObj,'inpObj')
    
       const equipRequiredFields = originalFields
         ?.filter(item =>
-          route?.params?.type === 'Add'
-            ? item?.create && item?.required
-            : route?.params?.type === 'Edit'
-            ? item?.edit && item?.required
-            : false,
+          item?.required
         )
         ?.map(item => item?.master_field === 'status' ? 'active' : item?.master_field);
       console.log(equipRequiredFields,'equipRequiredFields')

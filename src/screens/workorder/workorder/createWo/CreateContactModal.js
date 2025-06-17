@@ -251,18 +251,33 @@ const CreateContactModal = ({
       }));
     }
 
+    if (
+      description.trim() === '' &&
+      handleMatchedMasterField('note')?.required
+    ) {
+      setvalidationErrors(prev => ({
+        ...prev,
+        descriptionErr: true,
+      }));
+      isValid = false;
+    } else {
+      setvalidationErrors(prev => ({
+        ...prev,
+        descriptionErr: false,
+      }));
+    }
+
     const isPhoneValid = phoneRegex.test(phNum.trim());
     const isEmailValid = emailRegex.test(email.trim());
 
     // Check if both fields are empty
+    console.log(handleMatchedMasterField('telephone'),'telephone')
     if (
       !phNum.trim() &&
-      !email.trim() &&
-      handleMatchedMasterField('telephone')?.required &&
-      handleMatchedMasterField('email')?.required
+      !email.trim()
     ) {
-      phoneError = true;
-      emailError = true;
+      phoneError = handleMatchedMasterField('telephone')?.required ? true : false;
+      emailError = handleMatchedMasterField('email')?.required ? true : false;
       isValid = false;
     } else {
       // Validate phone number if it's not empty
@@ -877,13 +892,30 @@ const CreateContactModal = ({
 
                     {isNoteFieldVisible && (
                       <View style={{marginTop: 5}}>
-                        <View>
+
+                          <View>
+                          <Text
+                            style={CreateWoUiStyles.headingTextCc(fontSize)}>
+                            {validationErrors.descriptionErr ? (
+                              <Text
+                                style={CreateWoUiStyles.headingTextred(
+                                  fontSize,
+                                )}>
+                                Please Enter Description
+                              </Text>
+                            ) : (
+                              handleMatchedMasterField('note')?.name ||
+                              'Description'
+                            )}
+                          </Text>
+                        </View>
+                        {/* <View>
                           <Text
                             style={CreateWoUiStyles.headingTextCc(fontSize)}>
                             {handleMatchedMasterField('note')?.name ||
                               'Description'}
                           </Text>
-                        </View>
+                        </View> */}
                         <View
                           style={CreateWoUiStyles.CcnameInputView(
                             validationErrors.descriptionErr,

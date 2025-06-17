@@ -755,12 +755,12 @@ const WorkOrderDetails = ({route, navigation}) => {
       checkAndUpdateData();
       checkMemoryBoard();
       // getWorkOrdersDetails();
-    }, [getWorkOrdersDetails, checkAndUpdateData]),
+    }, [checkAndUpdateData]),
   );
 
-  // React.useEffect(() => {
-  //   getWorkOrdersDetails();
-  // }, [getWorkOrdersDetails]);
+  React.useEffect(() => {
+    getWorkOrdersDetails();
+  }, [getWorkOrdersDetails]);
 
   const checkMemoryBoard = async () => {
     const flag = await findByRecordeRcentViewExists(
