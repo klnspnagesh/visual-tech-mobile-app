@@ -24,34 +24,36 @@ const Field = ({field}) => {
 
   return (
     <View style={styles.autoLayout(orientation)}>
-      {console.log(field,'field')}
-      {field?.additional === true && field?.value?.trim() !== '' && (
-        <View
-          style={{
-            flexDirection: 'row',
-            paddingHorizontal:
-              orientation === Varaitions.LANDSCAPE
-                ? (WINDOWHEIGHT * 2) / 100
-                : (WINDOWWIDTH * 4) / 100,
-            width:
-              orientation === Varaitions.LANDSCAPE
-                ? (WINDOWHEIGHT * 50) / 100
-                : WINDOWWIDTH,
-          }}>
-          <View style={styles.extraField(orientation)}>
-            <Text style={styles.subTitle(fontSize)}>{field.name}</Text>
-            <Text> : </Text>
-            {field?.additional === true && field?.required === true && (
-              <Text style={{color: 'red', marginLeft: 3}}>* </Text>
-            )}
-            <View style={styles.selfTextField(orientation)}>
-              <Text style={styles.keyFieldInput(orientation, fontSize)}>
-                {field?.value}
-              </Text>
+      {console.log(field, 'field')}
+      {field?.additional === true &&
+        field?.view === true &&
+        field?.value?.trim() !== '' && (
+          <View
+            style={{
+              flexDirection: 'row',
+              paddingHorizontal:
+                orientation === Varaitions.LANDSCAPE
+                  ? (WINDOWHEIGHT * 2) / 100
+                  : (WINDOWWIDTH * 4) / 100,
+              width:
+                orientation === Varaitions.LANDSCAPE
+                  ? (WINDOWHEIGHT * 50) / 100
+                  : WINDOWWIDTH,
+            }}>
+            <View style={styles.extraField(orientation)}>
+              <Text style={styles.subTitle(fontSize)}>{field.name}</Text>
+              <Text> : </Text>
+              {field?.additional === true && field?.required === true && (
+                <Text style={{color: 'red', marginLeft: 3}}>* </Text>
+              )}
+              <View style={styles.selfTextField(orientation)}>
+                <Text style={styles.keyFieldInput(orientation, fontSize)}>
+                  {field?.value}
+                </Text>
+              </View>
             </View>
           </View>
-        </View>
-      )}
+        )}
     </View>
   );
 };

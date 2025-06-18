@@ -396,7 +396,11 @@ const EquipmentInfo = ({route, navigation}) => {
                 <View style={styles.EquipViewInfo}>
                   <View style={styles.row}>
                     {visibleFields.shouldShowModelNumber && (
-                      <View>
+                      <View
+                        style={{
+                          flexDirection: 'row',
+                          width: '70%',
+                        }}>
                         <Text style={styles.labelText(fontSize)}>Model :</Text>
                         <Text style={styles.valueText(fontSize)}>
                           {equiObject.model_number}

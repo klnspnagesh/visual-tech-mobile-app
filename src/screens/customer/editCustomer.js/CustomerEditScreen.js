@@ -214,7 +214,7 @@ const CustomerEditScreen = ({route, navigation}) => {
               {/* Adjust icon size and color */}
             </View>
           </TouchableOpacity>
-        ) : item?.additional === true && item?.browsecheck === true ? (
+        ) : item?.additional === true && Number(item?.browse) > 0 ? (
           <View
             style={{
               width:
@@ -254,7 +254,7 @@ const CustomerEditScreen = ({route, navigation}) => {
           <>
             {item?.additional &&
               item?.control_type !== 'date' &&
-              !item?.browsecheck && (
+              Number(item?.browse) <= 0 && (
                 <TextInput
                   style={styles.custAddInputStyle(
                     validationErrors[item.name],
@@ -265,7 +265,7 @@ const CustomerEditScreen = ({route, navigation}) => {
                   placeholder={'Enter Text'}
                   editable={!Boolean(activeDropdownId)}
                   placeholderTextColor={Colors.black}
-                  value={item?.value ? item?.value : item?.default_value}
+                  value={item?.value}
                   onChangeText={text => onChangeTextHandler(text, item)}
                 />
               )}
@@ -361,24 +361,24 @@ const CustomerEditScreen = ({route, navigation}) => {
     const newValidationErrors = {...validationErrors};
 
     // Validate customer data
-    if (!customerData.name && handleMatchedMasterField('name')?.required) {
+    if (!customerData.name && handleMatchedMasterFieldValidation('name')) {
       newValidationErrors.name = true;
       isValid = false;
     }
     if (
       !customerData.telephone &&
-      handleMatchedMasterField('telephone')?.required
+      handleMatchedMasterFieldValidation('telephone')
     ) {
       newValidationErrors.telephone = true;
       isValid = false;
     }
-    if (!customerData.email && handleMatchedMasterField('email')?.required) {
+    if (!customerData.email && handleMatchedMasterFieldValidation('email')) {
       newValidationErrors.email = true;
       isValid = false;
     }
     if (
       !customerData.address &&
-      handleMatchedMasterField('address')?.required
+      handleMatchedMasterFieldValidation('address')
     ) {
       newValidationErrors.address = true;
       isValid = false;
@@ -505,15 +505,17 @@ const CustomerEditScreen = ({route, navigation}) => {
       setShowHideFields(originalFields);
       const additionalFields = parsed.filter(item => item?.additional);
       console.log(additionalFields, 'additionalFields>>>>>');
-      setcustAdditionalFields(additionalFields);
+      // setcustAdditionalFields(additionalFields);
 
       console.log(customerData, 'asdasd>>>>>>>>>>>');
-      if (Object.keys(customerData)?.length === 0) {
-        const mappedFields = additionalFields.map(item => {
-          const key = item?.master_field;
-          const value = customerData?.[key] ?? '';
-          return {...item, value};
-        });
+      if (Object.keys(customerData)) {
+        const mappedFields = additionalFields
+          ?.filter(item => item?.edit)
+          ?.map(item => {
+            const key = item?.master_field;
+            const value = customerData?.[key] ?? '';
+            return {...item, value};
+          });
         console.log(mappedFields, 'mappedfields>>>>>>>');
         setcustAdditionalFields(mappedFields);
       } else {
@@ -531,6 +533,11 @@ const CustomerEditScreen = ({route, navigation}) => {
 
   const handleMatchedMasterField = fieldName => {
     return showHideFields?.find(item => item?.master_field === fieldName);
+  };
+
+  const handleMatchedMasterFieldValidation = fieldName => {
+    const item = showHideFields?.find(item => item?.master_field === fieldName);
+    return item?.edit && item?.required;
   };
 
   const isFieldVisible = fieldName =>
@@ -831,7 +838,9 @@ const CustomerEditScreen = ({route, navigation}) => {
                       Contacts:
                     </Text>
                     <View style={styles.MarginProp}>
-                      <Text style={styles.StarMandate}> *</Text>
+                      {isFieldRequired('contact_id') && (
+                        <Text style={styles.StarMandate}> *</Text>
+                      )}
                     </View>
                   </View>
                 </TouchableOpacity>
