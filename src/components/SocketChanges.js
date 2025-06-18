@@ -1,4 +1,6 @@
 import {storeLocalDeviceAttachments} from '../services/LocalDeviceStorage';
+import { getUserFromStorageAsync } from '../services/LocalStorage';
+import insertOrReplaceBulkObjects from '../sqlDatabase/DownloadWoData';
 import {insertAttachment} from '../sqlDatabase/LocalDbComponents/DbAttachments';
 import socketInsertBulkObjects from '../sqlDatabase/SocketDBComponents/SocketDownloadDb';
 import db from '../sqlDatabase/SqliteMainDb';
@@ -74,36 +76,3 @@ export const SocketDataDeleteFunction = async (
   }
 };
 
-const upsertDivision = (data_object, preference_type,) => {
-  const columnMap = {
-    workorder: PREFERENCES.WorkOrder,
-    equipment: PREFERENCES.Equipment,
-    customer: PREFERENCES.Customer,
-    contact: PREFERENCES.Contact,
-  };
-  
-  const columnName = columnMap[preference_type?.toLowerCase()];
-  const division_id = data_object?.division_id;
-  const preference_data = data_object[columnName];
-  if (!columnName) {
-    console.warn(`Unknown preference_type: ${preference_type}`);
-    return Promise.resolve(null);
-  }
-
-
-  return new Promise((resolve, reject) => {
-    db.transaction(tx => {
-      tx.executeSql(
-        `UPDATE division SET ${columnName} = ? WHERE division_id = ?`,
-        [JSON.stringify(preference_data), division_id],
-        (_, result) => {
-          console.log(result,'result');
-          resolve(result)},
-        (_, error) => {
-          console.error(`[updateDivisionPreference] SQL error updating ${columnName}:`, error);
-          reject(error);
-        }
-      );
-    });
-  });
-};
