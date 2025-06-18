@@ -978,32 +978,38 @@ export const woFlowResponse = async (sono, workflowId) => {
         let workflow_steps = [];
 
         // Fetch all required data concurrently at the top level
-        const [workorderstep, woEquipment, workflows] = await Promise.all([
+        const [workorderstep, woEquipment] = await Promise.all([
           getwoworkflowstep(sono, woworkflowitem.work_order_workflow_id),
           fetchWOEquipmentDetails(woworkflowitem.work_order_workflow_id), //not added sponsor
-          getworkflows(woworkflowitem.workflow_id).then(res => res[0]),
+          // getworkflows(woworkflowitem.workflow_id).then(res => res[0]),
         ]);
+
+        const workflow_parse = JSON.parse(woworkflowitem?.attribute);
+        let workflows;
+        try {
+          workflows = workflow_parse[0] ? workflow_parse[0] : {};
+        } catch (error) {
+          console.error('Invalid JSON in woworkflowitem.attribute:', error);
+        }
+
         // Use `Promise.all` to handle nested async calls in a batch
         const setPromises = workorderstep.map(async wostepitem => {
-          const [workflowstepsres, choiceRes, notesDetails, attachmentDetails] =
-            await Promise.all([
-              getworkflowsteps(wostepitem?.workflow_step_id),
-              getworkflowstepchoice(
-                wostepitem?.workflow_step_id,
-                wostepitem.sponsor_id,
-                workflows.workflow_id,
-              ),
-              getnotesDetails(
-                sono,
-                wostepitem.work_order_workflow_id,
-                wostepitem.work_order_workflow_step_id,
-              ),
-              getAttachmentDetails(
-                sono,
-                wostepitem.work_order_workflow_id,
-                wostepitem.work_order_workflow_step_id,
-              ),
-            ]);
+          let attributeParse = JSON.parse(wostepitem?.attribute);
+          let workflowstepsres = attributeParse ? attributeParse : [];
+          // workflowstepsres?.push(workflows_steps);
+          const choiceRes = JSON.parse(wostepitem?.choice_attribute) || [];
+          const [notesDetails, attachmentDetails] = await Promise.all([
+            getnotesDetails(
+              sono,
+              wostepitem.work_order_workflow_id,
+              wostepitem.work_order_workflow_step_id,
+            ),
+            getAttachmentDetails(
+              sono,
+              wostepitem.work_order_workflow_id,
+              wostepitem.work_order_workflow_step_id,
+            ),
+          ]);
 
           // Map choices if available
           const step_choice = choiceRes.map(choice => ({
@@ -1087,10 +1093,14 @@ export const woFlowResponse = async (sono, workflowId) => {
           workflow_id: workflows.workflow_id,
           sponsor_id: workflows.sponsor_id,
           work_order_workflow_id: woworkflowitem.work_order_workflow_id,
-          workflow_name: workflows.workflow_name,
-          workflow_notification_email_list: workflows.notification_email_list,
+          workflow_name: workflows?.name
+            ? workflows?.name
+            : workflows?.workflow_name,
+          workflow_notification_email_list: workflows?.notification_email_list
+            ? workflows?.notification_email_list
+            : [],
           workflow_team_id_list: workflows.team_id_list,
-          workflow_category: workflows.category,
+          workflow_category: workflows?.category ? workflows?.category : 0,
           work_order_label: woworkflowitem.label_workflow,
           workflow_note: woworkflowitem.note,
           isInMemoryBoard: flag,

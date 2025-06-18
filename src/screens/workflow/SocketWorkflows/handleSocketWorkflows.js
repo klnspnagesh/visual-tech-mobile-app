@@ -10,7 +10,7 @@ export async function processSocketWorkOrderData({
   notesTagsTypes,
   resetFlagForSocketRender,
 }) {
-  if (fetchFlag && Array.isArray(workOrderData)) {
+  if (fetchFlag && Array.isArray(workOrderData) && workOrderData[0]?.tableName !== 'work_order_equipment') {
     const workOrderId =
       workOrderData?.[0]?.work_order_id ||
       workOrderData?.[0]?.[0]?.work_order_id;
