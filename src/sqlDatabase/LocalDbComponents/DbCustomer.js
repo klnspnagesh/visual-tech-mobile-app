@@ -23,6 +23,7 @@ const insertcustomerlistFn = async item => {
 };
 
 export const getCustDeatils = async customer_id => {
+  console.log(customer_id,'customer_id')
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(

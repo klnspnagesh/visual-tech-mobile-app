@@ -45,6 +45,10 @@ export const addEquipmentFun = async (
   workOrderWorkflowid,
   inpObj,
 ) => {
+  console.log(technician,
+  workorder,
+  workOrderWorkflowid,
+  inpObj,'workOrderWorkflowid')
   try {
     await addTransactionInUUID(
       inpObj,
@@ -56,15 +60,15 @@ export const addEquipmentFun = async (
     const token = await getUserFromStorageAsync(TOKEN);
     let onlineInpObj = {...inpObj};
     const {equipmentAdditionalFields, ...rest} = onlineInpObj;
-
+console.log(inpObj,'additionalFieldsObj')
     const additionalFieldsObj = inpObj?.equipmentAdditionalField?.reduce(
       (acc, field) => {
-        acc[`extra_field_${field?.field_id}`] = field?.value || '';
+        acc[field?.master_field] = field?.value || '';
         return acc;
       },
       {},
     );
-
+console.log(additionalFieldsObj,'additionalFieldsObj')
     const updatedRest = {...rest, ...additionalFieldsObj};
 
     let obj = {
@@ -75,7 +79,7 @@ export const addEquipmentFun = async (
       reference_type: referenceType?.EQUIPMENT,
       data: updatedRest,
     };
-
+console.log(obj,'yrwefdhhcshchvsd')
     const requestUrl = `${Environment.ninePackUrl}/equipment/trans/add/${technician}/${workorder}/${workOrderWorkflowid}`;
 
     await insertTransactionFun(

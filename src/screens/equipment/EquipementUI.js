@@ -21,11 +21,13 @@ import moment from 'moment';
 import {
   GEMINI_VERSION,
   GoogleGenerativeAI_KEY,
+  PREFERENCES,
   Varaitions,
   WINDOWHEIGHT,
   WINDOWWIDTH,
   equipementUI_keys,
   equipement_type,
+  equipmentPreferencesDummy,
   manufacture_type,
   notesTagsTypes,
 } from '../../utils/constants';
@@ -79,6 +81,8 @@ import db from '../../sqlDatabase/SqliteMainDb';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
 import AttachmentDeleteModal from '../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
+import { fieldsShowHidePreference, getDynamicPreferences } from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
+import { checkWorkFlowDb } from '../../services/DbInteractor';
 
 // let previousDate = new Date();
 // let previousWarrentyDate = new Date();
@@ -110,6 +114,7 @@ const EquipementUI = ({
   };
 
   const paramsObj = params;
+  const [showHideFields, setShowHideFields] = useState([]);
   const [equipID, setEquipID] = useState(0);
   const [equipLoc, setEquipLoc] = useState('');
   const [equipModel, setEquipModel] = useState('');
@@ -164,6 +169,14 @@ const EquipementUI = ({
   const [equipmentSerialHeights, setEquipmentSerialHeights] = React.useState(
     equipSeqNo?.length ?? 36,
   );
+  // const [preferenceData, setPreferenceData] = React.useState([]);
+
+  // const [preferredFields, setPreferredFields] = React.useState(
+  //    preferenceData?.reduce((acc, item) => {
+  //   acc[item?.name] = false;
+  //   return acc;
+  // }, {})
+  // );
   const orientation = HandleModeChange();
 
   const getWoEquipmentAttachments = React.useCallback(async () => {
@@ -446,7 +459,7 @@ const EquipementUI = ({
         equipmentAdditionalField: addtionalFields,
         IsConnected: IsConnected,
       };
-
+console.log(inpObj,'inpObj')
       parametersFun(inpObj);
     }
   }, [
@@ -475,7 +488,103 @@ const EquipementUI = ({
       // previousDate = new Date();
       // previousWarrentyDate = new Date();
     };
-  }, [setInputObject]);
+  }, [setInputObject]); 
+
+  const fetchAndSetPreferences = async (type, setShowHideFields, setAdditionalFields, data, getData) => {
+    try {
+      console.log(getData,'getData')
+      const response = await getDynamicPreferences(PREFERENCES.Equipment);
+      const raw = response?.[0]?.equipment_preferences;
+
+      if (!raw) {
+        console.warn('No preferences found for equipment.');
+        return;
+      }
+
+      let parsed;
+      try {
+        parsed = JSON.parse(raw);
+      } catch (err) {
+        console.error('Failed to parse equipment_preferences JSON:', err);
+        return;
+      }
+
+      const originalFields = parsed.filter(item => !item?.additional);
+      const additionalFields = parsed.filter(item => item?.additional);
+
+      setShowHideFields(originalFields);
+
+      // For 'Edit', if getData is empty, map values from `data?.equipObj`
+      if (type === 'Edit') {
+        if (Object.keys(getData || {})?.length === 0) {
+          const mappedFields = additionalFields.map(item => {
+            const key = item?.master_field;
+            const value = data?.equipObj?.[key] ?? '';
+            return { ...item, value };
+          });
+          setAdditionalFields(mappedFields);
+        } else {
+          setAdditionalFields(additionalFields);
+        }
+      }
+
+      // For 'Add', just set additionalFields as-is
+      if (type === 'Add') {
+        setEquipLoc(
+          originalFields?.find(i => i?.master_field === 'location')
+                ?.default_value || ''
+        );
+        setEquipModel(
+          originalFields?.find(i => i?.master_field === 'model_number')
+                ?.default_value || ''
+        );
+        setEquipSeqNo(
+          originalFields?.find(i => i?.master_field === 'serial_number')
+                ?.default_value || ''
+        );
+        setEquipNote(
+          originalFields?.find(i => i?.master_field === 'serial_number')
+                ?.default_value || ''
+        );
+        const equipmentTypeValue = originalFields?.find(i => i?.master_field === 'equipment_type')?.default_value;
+        const manufacturerValue = originalFields?.find(i => i?.master_field === 'manufacturer_code')?.default_value;
+        const matchedEquipType = equipement_type?.find(it => it?.equipment_type_name?.toLowerCase() === equipmentTypeValue?.toLowerCase()) ?? {};
+        const matchedManType = manufacture_type?.find(it => it?.manufacturer_code?.toLowerCase() === manufacturerValue?.toLowerCase()) ?? {};
+                 console.log(manufacturerValue,matchedManType,'originalFields')
+        setEquipType(matchedEquipType);
+        setManfactureID(matchedManType);
+        const installDateValue = originalFields?.find(i => i?.master_field === 'install_date')
+          ?.default_value
+        const warrantyDateValue = originalFields?.find(i => i?.master_field === 'warranty_date')
+          ?.default_value
+        if (installDateValue?.trim() !== '') {
+          handleDateConfirm(installDateValue);
+        }else{
+          setInstallDate('');
+        }
+        if (warrantyDateValue?.trim() !== '') {
+          handleDateConfirmWarranty(warrantyDateValue);
+        }else{
+          setWarrantyDate('');
+        }
+
+        setAdditionalFields(
+           additionalFields?.map(item => ({
+              ...item,
+              value: item?.default_value || '',
+            })),
+        );
+      }
+    } catch (err) {
+      console.error('Error while fetching preferences:', err);
+    }
+  };
+
+  React.useEffect(() => {
+    if (params?.type === 'Add' || params?.type === 'Edit') {
+      fetchAndSetPreferences(params.type, setShowHideFields, setAdditionalFields, data, getData);
+    }
+  }, [params?.type]);
 
   const getEquipTypeandManufacture = React.useCallback(async () => {
     setEquipTypeArr(equipement_type);
@@ -518,37 +627,15 @@ const EquipementUI = ({
     equipObject?.active,
   ]);
 
-  const getAdditionalFieldsFun = React.useCallback(async () => {
-    const res = await equipAdditionalFieldFun();
-
-    if (Object.keys(getData)?.length === 0) {
-      try {
-        const filteredRes = res.filter(item => item?.name?.length > 0);
-
-        setAdditionalFields(filteredRes);
-      } catch (error) {}
-    } else {
-      res.forEach(field => {
-        const fieldNumber = field.field_id;
-        const key = `extra_field_${fieldNumber}`;
-        if (key in getData) {
-          field.value = getData[key] || '';
-        }
-      });
-      const filteredRes = res.filter(item => item?.name?.length > 0);
-      setAdditionalFields(filteredRes);
-    }
-  }, [getData]);
 
   React.useEffect(() => {
     getEquipTypeandManufacture();
-    getAdditionalFieldsFun();
     getWoEquipmentAttachments();
   }, [
-    getAdditionalFieldsFun,
     getEquipTypeandManufacture,
     getWoEquipmentAttachments,
   ]);
+
 
   const onChangeTextHandler = (text, item) => {
     setAdditionalFields(prevValues => {
@@ -600,15 +687,13 @@ const EquipementUI = ({
   };
 
   const renderItemFun = (item, index) => {
+    console.log(item,'item123')
     return (
-      <View
-        key={index}
-        style={[
-          Platform.OS === 'ios' && {
-            zIndex: item?.name === activeDropdownId ? 999 : 0,
-          },
-        ]}>
-        {item?.active && (
+      <View key={index} style={[Platform.OS === "ios" && {zIndex: item?.name === activeDropdownId ? 999 : 0}]}>
+        {(item?.additional && (
+          (params?.type === 'Add' && item?.create) ||
+          (params?.type === 'Edit' && item?.edit)
+        )) && (
           <View style={styles.addItemViewStyle}>
             <View
               style={{
@@ -633,7 +718,7 @@ const EquipementUI = ({
             </View>
 
             {item.control_type !== 'date' ? (
-              item?.active === true && item?.browsecheck === true ? (
+              item?.additional === true && Number(item?.browse) > 0 ? (
                 <View
                   style={{
                     marginLeft: 10,
@@ -743,7 +828,8 @@ const EquipementUI = ({
                     }}>
                     {' '}
                     {/* Add margin for spacing */}
-                    {item?.value ? item.value : 'Select Date'}
+                      {item?.value ? item.value
+                          : 'Select Date'}
                   </Text>
                 </View>
               </TouchableOpacity>
@@ -1179,24 +1265,127 @@ const EquipementUI = ({
               <Text style={styles.addTextStyles(fontSize)}>Info</Text>
             </View>
           </TouchableOpacity>
+          {console.log(showHideFields,'showHideFields')}
           {InfoViewExpanded === true && (
-            <View
-              style={[
-                Platform.OS === 'ios' && {zIndex: dropdownZIndex ? 0 : 999},
-              ]}>
+            <View style={[Platform.OS === "ios" && {zIndex: dropdownZIndex ? 0 : 999}]}>
+              {/* EQUIPMENT TYPE DROPDOWN */}
+             {showHideFields?.some((item)=>item?.master_field === 'equipment_type' &&
+              ((params?.type === 'Add' && item?.create) ||
+               (params?.type === 'Edit' && item?.edit))
+             ) &&
+              <CustomSearchDropdown
+                isLabelRequired={true}
+                ref={dropdownRefs.equipmentType}
+                data={equipTypeArr}
+                dropDownLabel={showHideFields?.find((i)=>i?.master_field === 'equipment_type')?.name || equipementUI_keys.Equipment_Type}
+                dropdownIdLabel={'equipment_type_id'}
+                dropdownNameLabel={'equipment_type_name'}
+                isHighlight={highlightedFields.includes(
+                  equipementUI_keys.Equipment_Type,
+                )}
+                isRequired={showHideFields?.find((i)=>i?.master_field === 'equipment_type')?.required}
+                value={equipType?.['equipment_type_name']}
+                placeholder={equipementUI_keys.EquipType_Placeholder}
+                openAbove={openAboveMap[equipementUI_keys.Equipment_Type]} // Pass it in
+                onDropDownActive={label => {
+                  handleBgColorForDropDown(label);
+                  handleDropdownOpen(label, dropdownRefs.equipmentType);
+                }}
+                activeDropdownId={activeDropdownId}
+                setActiveDropdownId={setActiveDropdownId}
+                onItemSelect={item => {
+                  const higlitField = highlightedFields.filter(
+                    value => value !== equipementUI_keys.Equipment_Type,
+                  );
+                  setHighlightedFields(higlitField);
+                  setEquipType(item);
+                }}
+                pointerEvents={Boolean(activeDropdownId)}
+              />
+             }
+            {showHideFields?.some((item)=>item?.master_field === 'location' &&
+              ((params?.type === 'Add' && item?.create) ||
+               (params?.type === 'Edit' && item?.edit))
+             ) &&
+              <View>
+                <View style={EquipmentUiStyles.EquipView(orientation)}>
+                  <View>
+                    <Text style={EquipmentUiStyles.headingText(fontSize)}>
+                      {showHideFields?.find((i)=>i?.master_field === 'location')?.name ||
+                      equipementUI_keys.Equipment_Loacation}:
+                      {showHideFields?.find((i)=>i?.master_field === 'location')?.required &&
+                      <Text style={EquipmentUiStyles.requiredAsterisk}> *</Text>
+                      }
+                    </Text>
+                  </View>
+                  <TouchableOpacity>
+                    <View
+                      style={EquipmentUiStyles.custnameInputView(
+                        highlightedFields,
+                        equipementUI_keys.Equipment_Loacation,
+                        orientation,
+                      )}>
+                      <View style={EquipmentUiStyles.textinputIcon}>
+                        <TextInput
+                          style={[
+                            EquipmentUiStyles.eqptIdView(fontSize),
+                            {
+                              height: equipmentLocationHeights,
+                              fontSize: increaseFontSize(
+                                FontsValues.SMALL,
+                                fontSize,
+                              ),
+                              color: Colors.black,
+                              paddingVertical: 0,
+                            },
+                          ]}
+                          multiline={true}
+                          editable={!Boolean(activeDropdownId)}
+                          placeholder={
+                            equipementUI_keys.EquipLocation_Placeholder
+                          }
+                          placeholderTextColor={Colors.black}
+                          value={equipLoc}
+                          onChangeText={text => {
+                            const higlitField = highlightedFields.filter(
+                              item =>
+                                item !== equipementUI_keys.Equipment_Loacation,
+                            );
+                            setHighlightedFields(higlitField);
+                            setEquipLoc(text);
+                          }}
+                          onContentSizeChange={e => {
+                            if (equipLoc?.length > 40) {
+                              setEquipmentLocationHeights(
+                                0 + e.nativeEvent.contentSize.height,
+                              );
+                            } else {
+                              setEquipmentLocationHeights(36);
+                            }
+                          }}
+                        />
+                      </View>
+                    </View>
+                  </TouchableOpacity>
+                </View>
+              </View>
+            }
               {/* MANUFACTURER */}
-
+            {showHideFields?.some((item)=>item?.master_field === 'manufacturer_code' &&
+              ((params?.type === 'Add' && item?.create) ||
+               (params?.type === 'Edit' && item?.edit))
+             ) &&
               <CustomSearchDropdown
                 isLabelRequired={true}
                 ref={dropdownRefs.manufacturer}
                 data={manfArr}
-                dropDownLabel={equipementUI_keys.Equipment_Manufacturer}
+                dropDownLabel={showHideFields?.find((i)=>i?.master_field === 'manufacturer_code')?.name || equipementUI_keys.Equipment_Manufacturer}
                 dropdownIdLabel={'manufacturer_id'}
                 dropdownNameLabel={'manufacturer_code'}
                 isHighlight={highlightedFields.includes(
                   equipementUI_keys.Equipment_Manufacturer,
                 )}
-                isRequired={true}
+                isRequired={showHideFields?.find((i)=>i?.master_field === 'manufacturer_code')?.required}
                 value={manufactureID?.['manufacturer_code']}
                 placeholder={equipementUI_keys.Manufacturer_Placeholder}
                 activeDropdownId={activeDropdownId}
@@ -1217,13 +1406,20 @@ const EquipementUI = ({
                   setManfactureID(item);
                 }}
               />
-
+            }
+            {showHideFields?.some((item)=>item?.master_field === 'model_number' &&
+              ((params?.type === 'Add' && item?.create) ||
+               (params?.type === 'Edit' && item?.edit))
+             ) &&
               <View>
                 <View style={EquipmentUiStyles.EquipView(orientation)}>
                   <View>
                     <Text style={EquipmentUiStyles.headingText(fontSize)}>
-                      {equipementUI_keys.Model_Number}:
+                      {showHideFields?.find((i)=>i?.master_field === 'model_number')?.name ||
+                      equipementUI_keys.Model_Number}:
+                      {showHideFields?.find((i)=>i?.master_field === 'model_number')?.required &&
                       <Text style={EquipmentUiStyles.requiredAsterisk}> *</Text>
+                      }
                     </Text>
                   </View>
                   <View
@@ -1283,44 +1479,20 @@ const EquipementUI = ({
                   </View>
                 </View>
               </View>
-              {/* EQUIPMENT TYPE DROPDOWN */}
-
-              <CustomSearchDropdown
-                isLabelRequired={true}
-                ref={dropdownRefs.equipmentType}
-                data={equipTypeArr}
-                dropDownLabel={equipementUI_keys.Equipment_Type}
-                dropdownIdLabel={'equipment_type_id'}
-                dropdownNameLabel={'equipment_type_name'}
-                isHighlight={highlightedFields.includes(
-                  equipementUI_keys.Equipment_Type,
-                )}
-                isRequired={true}
-                value={equipType?.['equipment_type_name']}
-                placeholder={equipementUI_keys.EquipType_Placeholder}
-                openAbove={openAboveMap[equipementUI_keys.Equipment_Type]} // Pass it in
-                onDropDownActive={label => {
-                  handleBgColorForDropDown(label);
-                  handleDropdownOpen(label, dropdownRefs.equipmentType);
-                }}
-                activeDropdownId={activeDropdownId}
-                setActiveDropdownId={setActiveDropdownId}
-                onItemSelect={item => {
-                  const higlitField = highlightedFields.filter(
-                    value => value !== equipementUI_keys.Equipment_Type,
-                  );
-                  setHighlightedFields(higlitField);
-                  setEquipType(item);
-                }}
-                pointerEvents={Boolean(activeDropdownId)}
-              />
-              {/* ...serial number */}
+            }
+            {showHideFields?.some((item)=>item?.master_field === 'serial_number' &&
+              ((params?.type === 'Add' && item?.create) ||
+               (params?.type === 'Edit' && item?.edit))
+             ) &&
               <View>
                 <View style={EquipmentUiStyles.EquipView(orientation)}>
                   <View>
                     <Text style={EquipmentUiStyles.headingText(fontSize)}>
-                      {equipementUI_keys.Serial_Number}:
+                      {showHideFields?.find((i)=>i?.master_field === 'serial_number')?.name ||
+                      equipementUI_keys.Serial_Number}:
+                      {showHideFields?.find((i)=>i?.master_field === 'serial_number')?.required &&
                       <Text style={EquipmentUiStyles.requiredAsterisk}> *</Text>
+                      }
                     </Text>
                   </View>
                   <View
@@ -1380,14 +1552,20 @@ const EquipementUI = ({
                   </View>
                 </View>
               </View>
-
-              {/* ..location */}
+            }
+            {showHideFields?.some((item)=>item?.master_field === 'note' &&
+              ((params?.type === 'Add' && item?.create) ||
+               (params?.type === 'Edit' && item?.edit))
+             ) &&
               <View>
                 <View style={EquipmentUiStyles.EquipView(orientation)}>
                   <View>
                     <Text style={EquipmentUiStyles.headingText(fontSize)}>
-                      {equipementUI_keys.Equipment_Loacation}:
+                      {showHideFields?.find((i)=>i?.master_field === 'note')?.name ||
+                      equipementUI_keys.Note}:
+                      {showHideFields?.find((i)=>i?.master_field === 'note')?.required &&
                       <Text style={EquipmentUiStyles.requiredAsterisk}> *</Text>
+                      }
                     </Text>
                   </View>
                   <TouchableOpacity>
@@ -1441,44 +1619,19 @@ const EquipementUI = ({
                   </TouchableOpacity>
                 </View>
               </View>
-
-              {/* STATUS */}
-              <CustomSearchDropdown
-                isLabelRequired={true}
-                ref={dropdownRefs.status}
-                data={statusArray}
-                dropDownLabel={equipementUI_keys.Equipment_Status}
-                dropdownIdLabel={'statusId'}
-                dropdownNameLabel={'status'}
-                isHighlight={highlightedFields.includes(
-                  equipementUI_keys.Equipment_Status,
-                )}
-                isRequired={true}
-                value={selectedStatus?.['status']}
-                placeholder={'status'}
-                activeDropdownId={activeDropdownId}
-                setActiveDropdownId={setActiveDropdownId}
-                pointerEvents={Boolean(activeDropdownId)}
-                openAbove={openAboveMap[equipementUI_keys.Equipment_Status]} // Pass it in
-                onDropDownActive={label => {
-                  handleBgColorForDropDown(label);
-                  handleDropdownOpen(label, dropdownRefs.status);
-                }}
-                onItemSelect={item => {
-                  const higlitField = highlightedFields.filter(
-                    value => value !== equipementUI_keys.Equipment_Status,
-                  );
-                  setHighlightedFields(higlitField);
-                  setselectedStatus(item);
-                }}
-              />
-
+            }
+            {showHideFields?.some((item)=>item?.master_field === 'install_date' &&
+              ((params?.type === 'Add' && item?.create) ||
+               (params?.type === 'Edit' && item?.edit))
+             ) &&
               <View>
                 <View style={EquipmentUiStyles.EquipView(orientation)}>
                   <View>
                     <Text style={EquipmentUiStyles.headingText(fontSize)}>
-                      Install Date :
+                      {showHideFields?.find((i)=>i?.master_field === 'install_date')?.name || 'Install Date'} :
+                      {showHideFields?.find((i)=>i?.master_field === 'install_date')?.required &&
                       <Text style={EquipmentUiStyles.requiredAsterisk}> *</Text>
+                      }
                     </Text>
                   </View>
 
@@ -1527,13 +1680,19 @@ const EquipementUI = ({
                   </TouchableOpacity>
                 </View>
               </View>
-
+            }
+            {showHideFields?.some((item)=>item?.master_field === 'warranty_date' &&
+              ((params?.type === 'Add' && item?.create) ||
+               (params?.type === 'Edit' && item?.edit))
+             ) &&
               <View>
                 <View style={EquipmentUiStyles.EquipView(orientation)}>
                   <View>
                     <Text style={EquipmentUiStyles.headingText(fontSize)}>
-                      Warranty Date :
+                     {showHideFields?.find((i)=>i?.master_field === 'warranty_date')?.name || 'Warranty Date'} :
+                     {showHideFields?.find((i)=>i?.master_field === 'warranty_date')?.required &&
                       <Text style={EquipmentUiStyles.requiredAsterisk}> *</Text>
+                     }
                     </Text>
                   </View>
 
@@ -1582,68 +1741,48 @@ const EquipementUI = ({
                   </TouchableOpacity>
                 </View>
               </View>
-
-              <View>
-                <View style={EquipmentUiStyles.EquipView(orientation)}>
-                  <View>
-                    <Text style={EquipmentUiStyles.headingText(fontSize)}>
-                      {equipementUI_keys.Note}:
-                      <Text style={EquipmentUiStyles.requiredAsterisk}> *</Text>
-                    </Text>
-                  </View>
-                  <View
-                    style={EquipmentUiStyles.custnameInputView(
-                      highlightedFields,
-                      equipementUI_keys.Note,
-                    )}>
-                    <View style={EquipmentUiStyles.textinputIcon}>
-                      <TextInput
-                        editable={!Boolean(activeDropdownId)}
-                        style={[
-                          EquipmentUiStyles.eqptIdView(fontSize),
-                          {height: inputHeight},
-                          {
-                            fontSize: increaseFontSize(
-                              FontsValues.SMALL,
-                              fontSize,
-                            ),
-                            color: Colors.black,
-                            paddingVertical: 0,
-                          },
-                        ]}
-                        placeholder={equipementUI_keys.Note_Placeholder}
-                        placeholderTextColor={Colors.black}
-                        value={equipNote}
-                        multiline={true}
-                        onContentSizeChange={e => {
-                          if (equipNote?.length > 50) {
-                            setInputHeight(
-                              0 + e.nativeEvent.contentSize.height,
-                            );
-                          } else {
-                            setInputHeight(36);
-                          }
-                        }}
-                        onChangeText={text => {
-                          if (text.length > 480) {
-                            Alert.alert(
-                              'Character Limit Exceeded',
-                              'You can only enter up to 500 characters.',
-                            );
-                          } else {
-                            const higlitField = highlightedFields.filter(
-                              it => it !== equipementUI_keys.Note,
-                            );
-                            setHighlightedFields(higlitField);
-                            setEquipNote(text);
-                          }
-                        }}
-                        maxLength={480}
-                      />
-                    </View>
-                  </View>
-                </View>
-              </View>
+            }
+              {/* STATUS */}
+            {showHideFields?.some((item)=>item?.master_field === 'status' &&
+              ((params?.type === 'Add' && item?.create) ||
+               (params?.type === 'Edit' && item?.edit))
+             ) &&
+              <CustomSearchDropdown
+                isLabelRequired={true}
+                ref={dropdownRefs.status}
+                data={statusArray}
+                dropDownLabel={showHideFields?.find((i)=>i?.master_field === 'status')?.name || equipementUI_keys.Equipment_Status}
+                dropdownIdLabel={'statusId'}
+                dropdownNameLabel={'status'}
+                isHighlight={highlightedFields.includes(
+                  equipementUI_keys.Equipment_Status,
+                )}
+                isRequired={showHideFields?.find((i)=>i?.master_field === 'status')?.required}
+                value={
+                  params?.type === 'Add' ?
+                  selectedStatus?.['status']
+                  ? selectedStatus?.['status']
+                  : showHideFields?.find((i)=>i?.master_field === 'status')?.default_value
+                : selectedStatus?.['status']
+                }
+                placeholder={'status'}
+                activeDropdownId={activeDropdownId}
+                setActiveDropdownId={setActiveDropdownId}
+                pointerEvents={Boolean(activeDropdownId)}
+                openAbove={openAboveMap[equipementUI_keys.Equipment_Status]} // Pass it in
+                onDropDownActive={label => {
+                  handleBgColorForDropDown(label);
+                  handleDropdownOpen(label, dropdownRefs.status);
+                }}
+                onItemSelect={item => {
+                  const higlitField = highlightedFields.filter(
+                    value => value !== equipementUI_keys.Equipment_Status,
+                  );
+                  setHighlightedFields(higlitField);
+                  setselectedStatus(item);
+                }}
+              />
+            }
             </View>
           )}
 
@@ -1668,18 +1807,18 @@ const EquipementUI = ({
           {/* {AddfieldsExpanded === true && (
             
             <FlatList
-            data={addtionalFields?.sort((a, b) => a.field_id - b.field_id)}
-            initialNumToRender={addtionalFields?.length}
-            keyExtractor={item => item?.field_id}
-            renderItem={renderItemFun}
-            keyboardShouldPersistTaps={'handled'}
+              data={preferenceData?.filter((item)=>item?.additional)
+                ?.sort((a, b) => a.field_id - b.field_id)
+              }
+              initialNumToRender={addtionalFields?.length}
+              keyExtractor={item => item?.field_id}
+              renderItem={renderItemFun}
+              keyboardShouldPersistTaps={'handled'}
             />
           )} */}
-          {AddfieldsExpanded === true &&
-            addtionalFields
-              ?.sort((a, b) => a.field_id - b.field_id)
-              .map((item, idx) => renderItemFun(item, idx))}
-
+          {console.log(addtionalFields,'addtionalFields')}
+          {AddfieldsExpanded === true && addtionalFields?.sort((a, b) => a.field_id - b.field_id).map((item, idx)=> renderItemFun(item, idx))}
+          
           <TouchableOpacity
             onPress={() => funExpand(LibraryCategories.GALLERY)}>
             <View style={styles.addViewStyle}>
