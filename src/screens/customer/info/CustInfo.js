@@ -442,10 +442,8 @@ const CustInfo = ({route, navigation, data}) => {
     const res = await getDynamicPreferences(PREFERENCES.Customer);
     const parsed = JSON.parse(res[0].customer_preferences);
     const originalFields = parsed.filter(item => !item?.additional);
-    console.log(originalFields, 'originalFields>>>>>>>>>>>');
     setShowHideFields(originalFields);
     const additional_fields = parsed?.filter(item => item?.additional);
-    console.log(additional_fields, 'test>>>>>>>>>>', customerData);
     const filteredAndUpdatedFields = additional_fields
       ?.filter(
         item =>
@@ -457,7 +455,6 @@ const CustInfo = ({route, navigation, data}) => {
         value: customerData[0]?.[item.master_field] ?? '',
       }));
 
-    console.log(filteredAndUpdatedFields, 'filteredAndUpdatedFields>>>>');
     setcustomerAdditionalFields(filteredAndUpdatedFields);
   }, [customerData]);
 

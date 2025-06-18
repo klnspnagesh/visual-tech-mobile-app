@@ -172,7 +172,7 @@ const CustomerEditScreen = ({route, navigation}) => {
             zIndex: item?.name === activeDropdownId ? 999 : 0,
           },
         ]}>
-        {item?.additional === true && item?.edit === true &&(
+        {item?.additional === true && item?.edit === true && (
           <Text style={styles.addItemTextStyle(fontSize)}>
             {item?.name}
             {':'}
@@ -182,7 +182,9 @@ const CustomerEditScreen = ({route, navigation}) => {
           </Text>
         )}
 
-        {item?.additional === true && item?.edit === true && item?.control_type === 'date' ? (
+        {item?.additional === true &&
+        item?.edit === true &&
+        item?.control_type === 'date' ? (
           <TouchableOpacity
             onPress={() => showDatePicker(index, item.field_id, item)}>
             <View
@@ -214,7 +216,9 @@ const CustomerEditScreen = ({route, navigation}) => {
               {/* Adjust icon size and color */}
             </View>
           </TouchableOpacity>
-        ) : item?.additional === true && item?.edit === true && Number(item?.browse) > 0 ? (
+        ) : item?.additional === true &&
+          item?.edit === true &&
+          Number(item?.browse) > 0 ? (
           <View
             style={{
               width:
@@ -252,7 +256,8 @@ const CustomerEditScreen = ({route, navigation}) => {
           </View>
         ) : (
           <>
-            {item?.additional && item?.edit === true &&
+            {item?.additional &&
+              item?.edit === true &&
               item?.control_type !== 'date' &&
               Number(item?.browse) <= 0 && (
                 <TextInput
@@ -263,13 +268,14 @@ const CustomerEditScreen = ({route, navigation}) => {
                   )}
                   multiline={true}
                   placeholder={
-                    item?.control_type === 'Character' 
-                    ? 'Enter Text'
-                    : 'Enter Numeric Value'}
+                    item?.control_type === 'Character'
+                      ? 'Enter Text'
+                      : 'Enter Numeric Value'
+                  }
                   keyboardType={
-                    item?.control_type === 'Character' 
-                    ? 'default'
-                    : 'number-pad'
+                    item?.control_type === 'Character'
+                      ? 'default'
+                      : 'number-pad'
                   }
                   editable={!Boolean(activeDropdownId)}
                   placeholderTextColor={Colors.black}
@@ -349,7 +355,7 @@ const CustomerEditScreen = ({route, navigation}) => {
             for (let i = 0; i < len; i++) {
               rows.push(results.rows.item(i));
             }
-            console.log(rows[0], 'teasdasd>>>>>>>>>');
+
             setCustomerData(rows[0]);
             setEditCustName(rows[0]?.name);
             // getAdditionalFieldsFun(rows[0]);
@@ -493,7 +499,6 @@ const CustomerEditScreen = ({route, navigation}) => {
 
   const fetchAndSetPreferences = async type => {
     try {
-      console.log(type, 'getData>>>>>>>>>');
       const response = await getDynamicPreferences(PREFERENCES.Customer);
       const raw = response?.[0]?.customer_preferences;
       if (!raw) {
@@ -507,23 +512,20 @@ const CustomerEditScreen = ({route, navigation}) => {
         console.error('Failed to parse contact_preferences JSON:', err);
         return;
       }
-      console.log(parsed, 'akhdajs>>>>>>>>');
+
       const originalFields = parsed.filter(item => !item?.additional);
-      console.log(originalFields, 'originalFieldscustomer>>>>>>>');
+
       setShowHideFields(originalFields);
       const additionalFields = parsed.filter(item => item?.additional);
-      console.log(additionalFields, 'additionalFields>>>>>');
       // setcustAdditionalFields(additionalFields);
 
-      console.log(customerData, 'asdasd>>>>>>>>>>>');
       if (Object.keys(customerData)) {
-        const mappedFields = additionalFields
-          ?.map(item => {
-            const key = item?.master_field;
-            const value = customerData?.[key] ?? '';
-            return {...item, value};
-          });
-        console.log(mappedFields, 'mappedfields>>>>>>>');
+        const mappedFields = additionalFields?.map(item => {
+          const key = item?.master_field;
+          const value = customerData?.[key] ?? '';
+          return {...item, value};
+        });
+
         setcustAdditionalFields(mappedFields);
       } else {
         setcustAdditionalFields(additionalFields);
@@ -647,7 +649,6 @@ const CustomerEditScreen = ({route, navigation}) => {
                 {width: '100%'},
                 Platform.OS === 'ios' && {zIndex: dropdownZIndex ? 0 : 999},
               ]}>
-              {console.log(showHideFields, 'adas>>>>>')}
               {isCustomerNameFieldVisible && (
                 <View style={{width: '100%'}}>
                   <View style={EquipmentUiStyles.EquipcustView(orientation)}>
@@ -691,7 +692,6 @@ const CustomerEditScreen = ({route, navigation}) => {
               )}
 
               <View>
-                {console.log(showHideFields, 'showHideFields???????>>>>>>')}
                 {isPhoneNumFieldVisible && (
                   <View style={EquipmentUiStyles.EquipcustView(orientation)}>
                     <View>

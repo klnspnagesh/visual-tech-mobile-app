@@ -480,7 +480,6 @@ const WorkOrderDetails = ({route, navigation}) => {
       const response = await getDynamicPreferences(PREFERENCES.WorkOrder);
       const parsed = JSON.parse(response[0].work_order_preferences);
       const filteredParse = parsed?.filter(item => !item?.additional);
-      console.log(filteredParse, 'parsed>>>>>>>');
       setShowHideFields(filteredParse);
       const additional_fields = parsed?.filter(item => item?.additional);
 
@@ -490,15 +489,10 @@ const WorkOrderDetails = ({route, navigation}) => {
         custNo,
         additional_fields,
       );
-      console.log(res, 'yetdhvdchv');
       if (res) {
         const workordertechs = await wolinkedTechs(res);
         const uniqueArray = Array.from(
           new Map(workordertechs.map(tech => [tech.id, tech])).values(),
-        );
-        console.log(
-          res?.WorkOrderDetails?.additional_fields,
-          'res?.WorkOrderDetails?.additional_fields',
         );
         setWoTechinicians(uniqueArray);
         await Promise.all([
@@ -1063,7 +1057,6 @@ const WorkOrderDetails = ({route, navigation}) => {
               </TouchableOpacity>
             </CollapseHeader>
             <CollapseBody>
-              {console.log(isCustomerNameVisible, 'reasdasd>>>>>>>>>>')}
               <View style={WoDetailsStyles.detailsMainView}></View>
               <View style={WoDetailsStyles.detailsMainView}>
                 <View
@@ -1550,7 +1543,6 @@ const WorkOrderDetails = ({route, navigation}) => {
               )}
             </CollapseBody>
           </Collapse>
-          {console.log(additionalFieldsRes, 'additionalFieldsRes')}
           <AdditionalFields
             additionalFields={additionalFields}
             setAdditionalFields={() => setAdditionalFields(!additionalFields)}
@@ -2057,24 +2049,3 @@ const styles = StyleSheet.create({
     marginTop: 1,
   }),
 });
-
-// import { FlatList, StyleSheet, Text, View } from 'react-native'
-// import React from 'react'
-
-// const WorkOrderDetails = () => {
-//   console.log("rendertime999t")
-//   return (
-//     <View>
-//       <FlatList
-//       data={Array(100).fill('list')}
-//       renderItem={(({item,index})=>{
-//          return <Text style={{color:'black'}}>{item}{index}</Text>
-//       })}
-//       />
-//     </View>
-//   )
-// }
-
-// export default WorkOrderDetails
-
-// const styles = StyleSheet.create({})

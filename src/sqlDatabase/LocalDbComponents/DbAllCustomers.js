@@ -227,9 +227,7 @@ export const insertOneCustomerOnSelect = async item => {
           item?.extra_field_29 || '',
           item?.extra_field_30 || '',
         ],
-        (_tx, results) => {
-          console.log(results, 'primaryjgdvhhvd');
-        },
+        (_tx, results) => {},
         (tx, error) => {
           return false;
         },
@@ -250,7 +248,6 @@ export const getAllExistedCustomers = async () => {
             for (let i = 0; i < results.rows.length; i++) {
               customerAllData.push(results.rows.item(i));
             }
-            console.log(customerAllData, 'customerAllData');
             resolve(customerAllData);
           } else {
             resolve([]);

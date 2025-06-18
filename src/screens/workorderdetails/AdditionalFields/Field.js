@@ -24,7 +24,6 @@ const Field = ({field}) => {
 
   return (
     <View style={styles.autoLayout(orientation)}>
-      {console.log(field, 'field')}
       {field?.additional === true &&
         field?.view === true &&
         field?.value?.trim() !== '' && (
