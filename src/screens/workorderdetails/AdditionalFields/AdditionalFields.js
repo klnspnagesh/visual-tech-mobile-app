@@ -60,7 +60,6 @@ const AdditionalFields = ({
         </TouchableOpacity>
       </CollapseHeader>
       <CollapseBody>
-      {console.log(additionalFieldsRes,'additionalFieldsRes')}
         {additionalFieldsRes?.map((field, index) => (
           <View key={index}>
             <Field field={field} />

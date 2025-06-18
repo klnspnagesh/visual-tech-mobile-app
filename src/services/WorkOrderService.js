@@ -23,10 +23,22 @@ import db from '../sqlDatabase/SqliteMainDb';
 import Environment from '../config/Environment';
 import insertOrReplaceBulkObjects from '../sqlDatabase/DownloadWoData';
 
-export const getWorkorderDetailsasync = async (sono, user, custNo,additional_fields) => {
+export const getWorkorderDetailsasync = async (
+  sono,
+  user,
+  custNo,
+  additional_fields,
+) => {
   try {
     // Check if there is an internet connection
-    const res = {WorkOrderDetails: await fetchDetails(user, sono, custNo, additional_fields)};
+    const res = {
+      WorkOrderDetails: await fetchDetails(
+        user,
+        sono,
+        custNo,
+        additional_fields,
+      ),
+    };
     return res;
   } catch (error) {
     throw error;
@@ -447,7 +459,7 @@ export const downloadPreferences = async () => {
       objects: response?.data?.objects,
       tableName: response?.data?.tableName,
     };
-    console.log(response, insert_body, 'insert_body');
+
     await insertOrReplaceBulkObjects(insert_body);
   } catch (error) {
     console.error('Error in localdbAllTechnicians:', error.message);
@@ -473,7 +485,7 @@ const getPreferenceAync = async () => {
     }
 
     const resJson = await response.json();
-    console.log(resJson, 'linetest>>>>>>>>>');
+
     return resJson;
   } catch (error) {
     throw error;

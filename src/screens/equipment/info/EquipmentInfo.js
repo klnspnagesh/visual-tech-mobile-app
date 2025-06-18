@@ -131,7 +131,6 @@ const EquipmentInfo = ({route, navigation}) => {
     const parsed = JSON.parse(res[0].equipment_preferences);
     setShowHideFields(parsed);
     const additional_fields = parsed?.filter(item => item?.additional);
-    console.log(additional_fields, data, route, 'additional_fields>>>>');
     const filteredAndUpdatedFields = additional_fields
       ?.filter(
         item =>
@@ -142,7 +141,7 @@ const EquipmentInfo = ({route, navigation}) => {
         ...item,
         value: data[item.master_field] ?? '',
       }));
-    console.log(filteredAndUpdatedFields, 'filteredAndUpdatedFields>>>>');
+
     setAdditionalFields(filteredAndUpdatedFields);
   }, [data]);
 
@@ -220,12 +219,10 @@ const EquipmentInfo = ({route, navigation}) => {
   }, [equipmentObject, route.params.equipmentId, route.params.sono]);
 
   React.useEffect(() => {
-    // getAdditionalFieldsFun();
     getEquipmentMemoryBoard();
   }, []);
 
   const renderItemFun = ({item, index}) => {
-    console.log(item, 'testasdas>>>>>>');
     return (
       <View style={styles.EquipView}>
         <View>
@@ -317,7 +314,6 @@ const EquipmentInfo = ({route, navigation}) => {
       const fieldVisible = showHideFields?.some(
         i => i?.master_field === field && i?.view,
       );
-      console.log(fieldVisible, 'teasdasdas>>>>>>>');
       return fieldVisible && (objectValueCheck === true || !!objectValueCheck);
     };
 
@@ -342,7 +338,6 @@ const EquipmentInfo = ({route, navigation}) => {
 
   return (
     <View style={EquipmentInfoStyles.topMainView}>
-      {console.log(visibleFields, 'testt>>>>>>>>>>')}
       <View style={EquipmentInfoStyles.container}>
         <ScrollView>
           <View>

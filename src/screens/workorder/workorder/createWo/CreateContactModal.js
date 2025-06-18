@@ -11,6 +11,7 @@ import {
   ActivityIndicator,
   ScrollView,
   Platform,
+  Dimensions,
 } from 'react-native';
 import React, {useEffect, useState} from 'react';
 import {
@@ -83,6 +84,8 @@ const CreateContactModal = ({
   const [description, setdescription] = useState('');
   const [phNum, setPhNum] = useState('');
   const [email, setEmail] = useState('');
+  const [contentHeight, setContentHeight] = useState(0);
+  const screenHeight = Dimensions.get('window').height;
   const [custContacts, setcustContacts] = useState('');
   const [dataPhoto, setDataPhoto] = useState([{id: 1, text: 'Image 1'}]);
   const [rowEffected, setRowEffected] = useState(false);
@@ -270,27 +273,42 @@ const CreateContactModal = ({
     const isPhoneValid = phoneRegex.test(phNum.trim());
     const isEmailValid = emailRegex.test(email.trim());
 
-    // Check if both fields are empty
-    console.log(handleMatchedMasterFieldValidation('telephone'), 'telephone');
-    if (!phNum.trim() && !email.trim()) {
-      phoneError = handleMatchedMasterFieldValidation('telephone')
-        ? true
-        : false;
-      emailError = handleMatchedMasterFieldValidation('email') ? true : false;
+    if (!phNum.trim()) {
+      phoneError = handleMatchedMasterFieldValidation('telephone');
+      if (phoneError) isValid = false;
+    } else if (!isPhoneValid) {
+      phoneError = true;
       isValid = false;
-    } else {
-      // Validate phone number if it's not empty
-      if (phNum.trim() && !isPhoneValid) {
-        phoneError = true;
-        isValid = false;
-      }
-
-      // Validate email if it's not empty
-      if (email.trim() && !isEmailValid) {
-        emailError = true;
-        isValid = false;
-      }
     }
+
+    if (!email.trim()) {
+      emailError = handleMatchedMasterFieldValidation('email');
+      if (emailError) isValid = false;
+    } else if (!isEmailValid) {
+      emailError = true;
+      isValid = false;
+    }
+
+    // Check if both fields are empty
+    // if (!phNum.trim() && !email.trim()) {
+    //   phoneError = handleMatchedMasterFieldValidation('telephone')
+    //     ? true
+    //     : false;
+    //   emailError = handleMatchedMasterFieldValidation('email') ? true : false;
+    //   isValid = (phoneError || emailError) ? false : true;
+    // } else {
+    //   // Validate phone number if it's not empty
+    //   if (phNum.trim() && !isPhoneValid) {
+    //     phoneError = true;
+    //     isValid = false;
+    //   }
+
+    //   // Validate email if it's not empty
+    //   if (email.trim() && !isEmailValid) {
+    //     emailError = true;
+    //     isValid = false;
+    //   }
+    // }
 
     setvalidationErrors(prev => ({
       ...prev,
@@ -576,7 +594,6 @@ const CreateContactModal = ({
 
   const fetchAndSetPreferences = async type => {
     try {
-      console.log(type, 'getData>>>>>>>>>');
       const response = await getDynamicPreferences(PREFERENCES.Contact);
       const raw = response?.[0]?.contact_preferences;
       if (!raw) {
@@ -592,7 +609,6 @@ const CreateContactModal = ({
       }
 
       const originalFields = parsed.filter(item => !item?.additional);
-      console.log(originalFields, 'originalFields>>>>>>>');
       setShowHideFields(originalFields);
       if (!editContactModal) {
         setFirstName(
@@ -604,6 +620,10 @@ const CreateContactModal = ({
             .default_value,
         );
         setFormattedNumber(
+          originalFields?.find(it => it?.master_field === 'telephone')
+            .default_value,
+        );
+        setPhNum(
           originalFields?.find(it => it?.master_field === 'telephone')
             .default_value,
         );
@@ -634,8 +654,9 @@ const CreateContactModal = ({
   const handleMatchedMasterFieldValidation = fieldName => {
     const item = showHideFields?.find(item => item?.master_field === fieldName);
     return (
-      (editContactModal === true && item?.edit) ||
-      (editContactModal === false && item?.create && item?.required)
+      ((editContactModal === true && item?.edit) ||
+        (editContactModal === false && item?.create)) &&
+      item?.required
     );
   };
 
@@ -654,324 +675,354 @@ const CreateContactModal = ({
   const isNoteFieldVisible = isFieldVisible('note');
 
   return (
-    console.log(editContactModal, 'editContactModal'),
-    (
-      <View>
+    <View>
+      <Modal
+        animationType="fade"
+        transparent
+        visible={handleModal}
+        propagateSwipe>
+        <View style={styles.modalfirst}>
+          <View style={[styles.centeredView, {maxHeight: screenHeight * 0.9}]}>
+            <TouchableWithoutFeedback>
+              <View
+                style={[
+                  styles.pswdmodalView(orientation),
+                  {
+                    maxHeight: screenHeight * 0.9,
+                    height:
+                      contentHeight > screenHeight * 0.7
+                        ? screenHeight * 0.7
+                        : undefined,
+                  },
+                ]}>
+                {/* Header */}
+                <View style={styles.headerView}>
+                  <Text style={styles.headerText(fontSize)}>
+                    {editContactModal ? 'Edit Contact' : 'Create Contact'}
+                  </Text>
+                  <TouchableOpacity
+                    onPress={() => {
+                      closeModalAndNavigateBack();
+                      resetFields();
+                    }}>
+                    <Image
+                      source={require('../../../../assets/Images/Overlay_Close.png')}
+                      style={styles.imageline(iconSize)}
+                    />
+                  </TouchableOpacity>
+                </View>
+
+                {/* User Image */}
+                <View style={{justifyContent: 'center', alignItems: 'center'}}>
+                  <TouchableOpacity
+                    onPress={handleAttachModal}
+                    style={{position: 'relative'}}>
+                    {thumbnail ? (
+                      <Image
+                        source={{uri: getImageUri(thumbnail)}}
+                        style={styles.ThumbView}
+                      />
+                    ) : (
+                      <Image
+                        source={require('../../../../assets/Images/user_circle_outline_main.png')}
+                        style={styles.OutlineView}
+                      />
+                    )}
+                    <View
+                      style={{
+                        position: 'absolute',
+                        bottom: 0,
+                        right: 0,
+                        backgroundColor: 'white',
+                        borderRadius: 12,
+                        padding: 2,
+                        elevation: 5,
+                        shadowColor: '#000',
+                        shadowOffset: {width: 0, height: 2},
+                        shadowOpacity: 0.2,
+                        shadowRadius: 3,
+                      }}>
+                      <Icon
+                        name={
+                          thumbnail && thumbnail.includes('base64')
+                            ? 'pencil'
+                            : 'camera'
+                        }
+                        size={18}
+                        color={'black'}
+                      />
+                    </View>
+                  </TouchableOpacity>
+                </View>
+
+                {/* Inputs */}
+                <ScrollView
+                  onLayout={e => setContentHeight(e.nativeEvent.layout.height)}
+                  contentContainerStyle={{paddingBottom: 20}}
+                  showsVerticalScrollIndicator={false}>
+                  {/* First Name */}
+                  {isFirstNameFieldVisible && (
+                    <View style={{marginTop: 5}}>
+                      <Text
+                        style={
+                          validationErrors.FirstNamErr
+                            ? CreateWoUiStyles.headingTextred(fontSize)
+                            : CreateWoUiStyles.headingTextCc(fontSize)
+                        }>
+                        {validationErrors.FirstNamErr
+                          ? 'Please Enter First Name'
+                          : handleMatchedMasterField('first_name')?.name ||
+                            'First Name'}
+                      </Text>
+                      <View
+                        style={CreateWoUiStyles.CcnameInputView(
+                          validationErrors.FirstNamErr,
+                        )}>
+                        <TextInput
+                          style={CreateWoUiStyles.custEquipNbrInput(fontSize)}
+                          multiline
+                          placeholder={Strings.MEDIA_FIRST_NAME}
+                          onChangeText={handleFirstName}
+                          value={firstName}
+                        />
+                      </View>
+                    </View>
+                  )}
+
+                  {/* Last Name */}
+                  {isLastNameFieldVisible && (
+                    <View style={{marginTop: 5}}>
+                      <Text
+                        style={
+                          validationErrors.LastNamErr
+                            ? CreateWoUiStyles.headingTextred(fontSize)
+                            : CreateWoUiStyles.headingTextCc(fontSize)
+                        }>
+                        {validationErrors.LastNamErr
+                          ? 'Please Enter Last Name'
+                          : handleMatchedMasterField('last_name')?.name ||
+                            'Last Name'}
+                      </Text>
+                      <View
+                        style={CreateWoUiStyles.CcnameInputView(
+                          validationErrors.LastNamErr,
+                        )}>
+                        <TextInput
+                          style={CreateWoUiStyles.custEquipNbrInput(fontSize)}
+                          multiline
+                          placeholder={Strings.MEDIA_LAST_NAME}
+                          onChangeText={handleLastName}
+                          value={lastName}
+                        />
+                      </View>
+                    </View>
+                  )}
+
+                  {/* Phone */}
+                  {isTelephoneFieldVisible && (
+                    <View style={{marginTop: 5}}>
+                      <Text style={CreateWoUiStyles.headingTextCc(fontSize)}>
+                        {validationErrors.PhoneErr ? (
+                          <Text
+                            style={CreateWoUiStyles.headingTextred(fontSize)}>
+                            Please Enter Valid Phone Number
+                          </Text>
+                        ) : (
+                          handleMatchedMasterField('telephone')?.name ||
+                          'Phone Number'
+                        )}
+                      </Text>
+                      <View
+                        style={CreateWoUiStyles.CcnameInputView(
+                          validationErrors.PhoneErr,
+                        )}>
+                        <View style={CreateWoUiStyles.textinputIcon}>
+                          <Text style={{fontSize: 16, alignSelf: 'center'}}>
+                            {`+${countryCode}`} -{' '}
+                          </Text>
+                          <TextInput
+                            style={CreateWoUiStyles.custEquipNbrInput(fontSize)}
+                            multiline
+                            placeholder={Strings.MEDIA_PHONE_NUMBER}
+                            onChangeText={handlePhNum}
+                            value={formattedNumber}
+                            keyboardType="numeric"
+                          />
+                        </View>
+                      </View>
+                    </View>
+                  )}
+
+                  {/* Email */}
+                  {isEmailFieldVisible && (
+                    <View style={{marginTop: 5}}>
+                      <Text style={CreateWoUiStyles.headingTextCc(fontSize)}>
+                        {validationErrors.EmailErr ? (
+                          <Text
+                            style={CreateWoUiStyles.headingTextred(fontSize)}>
+                            Please Enter Valid Email Address
+                          </Text>
+                        ) : (
+                          handleMatchedMasterField('email')?.name ||
+                          'Email Address'
+                        )}
+                      </Text>
+                      <View
+                        style={CreateWoUiStyles.CcnameInputView(
+                          validationErrors.EmailErr,
+                        )}>
+                        <TextInput
+                          style={CreateWoUiStyles.custEquipNbrInput(fontSize)}
+                          multiline
+                          placeholder={Strings.MEDIA_EMAIL}
+                          onChangeText={handleEmail}
+                          value={email}
+                        />
+                      </View>
+                    </View>
+                  )}
+
+                  {/* Description */}
+                  {isNoteFieldVisible && (
+                    <View style={{marginTop: 5}}>
+                      <Text style={CreateWoUiStyles.headingTextCc(fontSize)}>
+                        {validationErrors.descriptionErr ? (
+                          <Text
+                            style={CreateWoUiStyles.headingTextred(fontSize)}>
+                            Please Enter Description
+                          </Text>
+                        ) : (
+                          handleMatchedMasterField('note')?.name ||
+                          'Description'
+                        )}
+                      </Text>
+                      <View
+                        style={CreateWoUiStyles.CcnameInputView(
+                          validationErrors.descriptionErr,
+                        )}>
+                        <TextInput
+                          style={CreateWoUiStyles.custEquipNbrInput(fontSize)}
+                          multiline
+                          placeholder={Strings.MEDIA_DESCRIPTION}
+                          onChangeText={handledescription}
+                          value={description}
+                        />
+                      </View>
+                    </View>
+                  )}
+                </ScrollView>
+
+                {/* Footer Buttons */}
+                <View style={styles.footerView}>
+                  <CustomButton
+                    btnStyle={styles.customBtn}
+                    IconUrl={CancelIcon}
+                    text={Strings.CANCEL}
+                    iconStyle={styles.iconStyle}
+                    textStyle={{
+                      fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+                      letterSpacing: 0.5,
+                    }}
+                    onClick={() => {
+                      closeModalAndNavigateBack();
+                      resetFields();
+                    }}
+                  />
+                  <CustomButton
+                    btnStyle={styles.customBtn}
+                    IconUrl={loading ? '' : SaveIcon}
+                    text={
+                      loading ? (
+                        <ActivityIndicator size="small" color={Colors.blue7} />
+                      ) : (
+                        Strings.SAVE
+                      )
+                    }
+                    iconStyle={styles.iconSaveStyle}
+                    textStyle={styles.buttonText(fontSize)}
+                    onClick={handleSaveData}
+                  />
+                </View>
+              </View>
+            </TouchableWithoutFeedback>
+          </View>
+        </View>
+      </Modal>
+
+      {/* camera modal  */}
+      {mediaStatus && (
         <Modal
           animationType="fade"
           transparent={true}
           propagateSwipe={true}
           visible={handleModal}>
-          <View style={styles.modalfirst}>
+          <TouchableOpacity
+            onPress={() => {
+              handleMediaModal();
+            }}
+            style={styles.modalfirst}>
             <View style={styles.centeredView}>
-              <TouchableWithoutFeedback
-                style={styles.pswdmodalView(orientation)}>
-                <View style={styles.pswdmodalView(orientation)}>
-                  <View style={styles.headerView}>
-                    {console.log(editContactModal, 'editContactModal>>>>>')}
-                    <View>
-                      <Text style={styles.headerText(fontSize)}>
-                        {editContactModal ? 'Edit Contact' : 'Create Contact'}
-                      </Text>
-                    </View>
+              <View style={styles.mediamodalView}>
+                <View style={styles.headerView}>
+                  <View>
+                    <Text style={styles.headerText(fontSize)}>
+                      Media Upload
+                    </Text>
+                  </View>
 
+                  <TouchableOpacity onPress={() => {}}>
+                    <Image
+                      source={require('../../../../assets/Images/Overlay_Close.png')}
+                      style={styles.imageline(iconSize)}
+                    />
+                  </TouchableOpacity>
+                </View>
+
+                <View style={styles.mediaMainView}>
+                  <View style={styles.mediaListView}>
                     <TouchableOpacity
+                      style={styles.mediaImageView}
                       onPress={() => {
-                        closeModalAndNavigateBack();
-                        resetFields();
+                        handleCameraOpen();
                       }}>
-                      <Image
-                        source={require('../../../../assets/Images/Overlay_Close.png')}
-                        style={styles.imageline(iconSize)}
-                      />
+                      <Text>Camera</Text>
                     </TouchableOpacity>
-                  </View>
 
-                  <View
-                    style={{justifyContent: 'center', alignItems: 'center'}}>
                     <TouchableOpacity
-                      onPress={handleAttachModal}
-                      style={{position: 'relative'}}>
-                      {/* Display User Image or Default Placeholder */}
-                      {thumbnail ? (
-                        <Image
-                          source={{
-                            uri: getImageUri(thumbnail),
-                          }}
-                          style={styles.ThumbView}
-                        />
-                      ) : (
-                        <Image
-                          source={require('../../../../assets/Images/user_circle_outline_main.png')}
-                          style={styles.OutlineView}
-                        />
-                      )}
-
-                      {/* Conditional Icon: Edit if Thumbnail Exists, Camera Otherwise */}
-                      <View
-                        style={{
-                          position: 'absolute',
-                          bottom: 0,
-                          right: 0,
-                          backgroundColor: 'white',
-                          borderRadius: 12,
-                          padding: 2,
-                          elevation: 5,
-                          shadowColor: '#000',
-                          shadowOffset: {width: 0, height: 2},
-                          shadowOpacity: 0.2,
-                          shadowRadius: 3,
-                          transform:
-                            thumbnail && thumbnail.includes('base64')
-                              ? []
-                              : [{translateY: -2}],
-                        }}>
-                        <Icon
-                          name={
-                            thumbnail && thumbnail.includes('base64')
-                              ? 'pencil'
-                              : 'camera'
-                          }
-                          size={18}
-                          color={'black'}
-                        />
-                      </View>
+                      style={styles.mediaImageView}
+                      onPress={() => {
+                        handleGalary();
+                      }}>
+                      <Text>Image</Text>
                     </TouchableOpacity>
-                  </View>
-                  {console.log(
-                    handleMatchedMasterField('first_name'),
-                    'yrwdhfhdff',
-                  )}
-                  <View style={styles.UserImageView}></View>
-                  <ScrollView>
-                    {/* Create Contact first name view */}
-                    {console.log(showHideFields, 'showHideFields>>>>>>>>')}
-                    <View>
-                      {isFirstNameFieldVisible && (
-                        <View style={{marginTop: 5}}>
-                          <Text
-                            style={
-                              validationErrors.FirstNamErr
-                                ? CreateWoUiStyles.headingTextred(fontSize)
-                                : CreateWoUiStyles.headingTextCc(fontSize)
-                            }>
-                            {validationErrors.FirstNamErr
-                              ? 'Please Enter First Name'
-                              : handleMatchedMasterField('first_name')?.name ||
-                                'First Name'}
-                          </Text>
 
-                          <View
-                            style={CreateWoUiStyles.CcnameInputView(
-                              validationErrors.FirstNamErr,
-                            )}>
-                            <View style={CreateWoUiStyles.textinputIcon}>
-                              <TextInput
-                                style={CreateWoUiStyles.custEquipNbrInput(
-                                  fontSize,
-                                )}
-                                multiline
-                                placeholder={Strings.MEDIA_FIRST_NAME}
-                                onChangeText={handleFirstName}
-                                value={firstName}
-                              />
-                            </View>
-                          </View>
-                        </View>
-                      )}
+                    <View style={{height: '69.5%'}}>
+                      <FlatList
+                        data={dataPhoto}
+                        renderItem={renderItem}
+                        keyExtractor={item => item.id.toString()}
+                        numColumns={3}
+                        contentContainerStyle={styles.container}
+                      />
                     </View>
+                  </View>
 
-                    {/* Create Contact last name view */}
-                    {isLastNameFieldVisible && (
-                      <View style={{marginTop: 5}}>
-                        <Text
-                          style={
-                            validationErrors.LastNamErr
-                              ? CreateWoUiStyles.headingTextred(fontSize)
-                              : CreateWoUiStyles.headingTextCc(fontSize)
-                          }>
-                          {validationErrors.LastNamErr
-                            ? 'Please Enter Last Name'
-                            : handleMatchedMasterField('last_name')?.name ||
-                              'Last Name'}
-                        </Text>
-
-                        <View
-                          style={CreateWoUiStyles.CcnameInputView(
-                            validationErrors.LastNamErr,
-                          )}>
-                          <View style={CreateWoUiStyles.textinputIcon}>
-                            <TextInput
-                              style={CreateWoUiStyles.custEquipNbrInput(
-                                fontSize,
-                              )}
-                              multiline
-                              placeholder={Strings.MEDIA_LAST_NAME}
-                              onChangeText={handleLastName}
-                              value={lastName}
-                            />
-                          </View>
-                        </View>
-                      </View>
-                    )}
-
-                    {/* Create Contact phone number view */}
-                    {isTelephoneFieldVisible && (
-                      <View style={{marginTop: 5}}>
-                        <View>
-                          <Text
-                            style={CreateWoUiStyles.headingTextCc(fontSize)}>
-                            {validationErrors.PhoneErr ? (
-                              <Text
-                                style={CreateWoUiStyles.headingTextred(
-                                  fontSize,
-                                )}>
-                                Please Enter Valid Phone Number
-                              </Text>
-                            ) : (
-                              handleMatchedMasterField('telephone')?.name ||
-                              'Phone Number'
-                            )}
-                          </Text>
-                        </View>
-
-                        <View
-                          style={CreateWoUiStyles.CcnameInputView(
-                            validationErrors.PhoneErr,
-                          )}>
-                          <View style={CreateWoUiStyles.textinputIcon}>
-                            <Text style={{fontSize: 16, alignSelf: 'center'}}>
-                              {`+${countryCode}`} -{' '}
-                            </Text>
-                            <TextInput
-                              style={CreateWoUiStyles.custEquipNbrInput(
-                                fontSize,
-                              )}
-                              multiline
-                              placeholder={Strings.MEDIA_PHONE_NUMBER}
-                              onChangeText={handlePhNum}
-                              value={formattedNumber}
-                              keyboardType="numeric"
-                            />
-                          </View>
-                        </View>
-                      </View>
-                    )}
-
-                    {/* Create Contact Email view */}
-                    {isEmailFieldVisible && (
-                      <View style={{marginTop: 5}}>
-                        <View>
-                          <Text
-                            style={CreateWoUiStyles.headingTextCc(fontSize)}>
-                            {validationErrors.EmailErr ? (
-                              <Text
-                                style={CreateWoUiStyles.headingTextred(
-                                  fontSize,
-                                )}>
-                                Please Enter Valid Email Address
-                              </Text>
-                            ) : (
-                              handleMatchedMasterField('email')?.name ||
-                              'Email Address'
-                            )}
-                          </Text>
-                        </View>
-
-                        <View
-                          style={CreateWoUiStyles.CcnameInputView(
-                            validationErrors.EmailErr,
-                          )}>
-                          <View style={CreateWoUiStyles.textinputIcon}>
-                            <TextInput
-                              style={CreateWoUiStyles.custEquipNbrInput(
-                                fontSize,
-                              )}
-                              multiline
-                              placeholder={Strings.MEDIA_EMAIL}
-                              onChangeText={handleEmail}
-                              value={email}
-                            />
-                          </View>
-                        </View>
-                      </View>
-                    )}
-
-                    {isNoteFieldVisible && (
-                      <View style={{marginTop: 5}}>
-                        <View>
-                          <Text
-                            style={CreateWoUiStyles.headingTextCc(fontSize)}>
-                            {validationErrors.descriptionErr ? (
-                              <Text
-                                style={CreateWoUiStyles.headingTextred(
-                                  fontSize,
-                                )}>
-                                Please Enter Description
-                              </Text>
-                            ) : (
-                              handleMatchedMasterField('note')?.name ||
-                              'Description'
-                            )}
-                          </Text>
-                        </View>
-                        {/* <View>
-                          <Text
-                            style={CreateWoUiStyles.headingTextCc(fontSize)}>
-                            {handleMatchedMasterField('note')?.name ||
-                              'Description'}
-                          </Text>
-                        </View> */}
-                        <View
-                          style={CreateWoUiStyles.CcnameInputView(
-                            validationErrors.descriptionErr,
-                          )}>
-                          <View style={CreateWoUiStyles.textinputIcon}>
-                            <TextInput
-                              style={[
-                                CreateWoUiStyles.custEquipNbrInput(fontSize),
-                              ]}
-                              multiline={true}
-                              placeholder={Strings.MEDIA_DESCRIPTION}
-                              onChangeText={handledescription}
-                              value={description}
-                            />
-                          </View>
-                        </View>
-                      </View>
-                    )}
-                  </ScrollView>
-                  <View style={styles.footerView}>
+                  <View style={styles.footerViewMedia}>
                     <View>
                       <CustomButton
                         btnStyle={styles.customBtn}
                         IconUrl={CancelIcon}
                         text={Strings.CANCEL}
                         iconStyle={styles.iconStyle}
-                        textStyle={{
-                          fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-                          letterSpacing: 0.5,
-                        }}
-                        onClick={() => {
-                          closeModalAndNavigateBack();
-                          resetFields();
-                        }}
+                        textStyle={styles.buttonText(fontSize)}
+                        onClick={closeModalAndNavigateBack}
                       />
                     </View>
                     <View>
                       <CustomButton
                         btnStyle={styles.customBtn}
-                        IconUrl={loading ? '' : SaveIcon}
-                        text={
-                          loading ? (
-                            <ActivityIndicator
-                              size="small"
-                              color={Colors.blue7}
-                            />
-                          ) : (
-                            Strings.SAVE
-                          )
-                        }
+                        IconUrl={SaveIcon}
+                        text={Strings.SAVE_AND_UPLOAD}
                         iconStyle={styles.iconSaveStyle}
                         textStyle={styles.buttonText(fontSize)}
                         onClick={() => handleSaveData()}
@@ -979,117 +1030,28 @@ const CreateContactModal = ({
                     </View>
                   </View>
                 </View>
-              </TouchableWithoutFeedback>
-            </View>
-          </View>
-        </Modal>
-
-        {/* camera modal  */}
-        {mediaStatus && (
-          <Modal
-            animationType="fade"
-            transparent={true}
-            propagateSwipe={true}
-            visible={handleModal}>
-            <TouchableOpacity
-              onPress={() => {
-                handleMediaModal();
-              }}
-              style={styles.modalfirst}>
-              <View style={styles.centeredView}>
-                <View style={styles.mediamodalView}>
-                  <View style={styles.headerView}>
-                    <View>
-                      <Text style={styles.headerText(fontSize)}>
-                        Media Upload
-                      </Text>
-                    </View>
-
-                    <TouchableOpacity onPress={() => {}}>
-                      <Image
-                        source={require('../../../../assets/Images/Overlay_Close.png')}
-                        style={styles.imageline(iconSize)}
-                      />
-                    </TouchableOpacity>
-                  </View>
-
-                  <View style={styles.mediaMainView}>
-                    <View style={styles.mediaListView}>
-                      <TouchableOpacity
-                        style={styles.mediaImageView}
-                        onPress={() => {
-                          handleCameraOpen();
-                        }}>
-                        <Text>Camera</Text>
-                      </TouchableOpacity>
-
-                      <TouchableOpacity
-                        style={styles.mediaImageView}
-                        onPress={() => {
-                          handleGalary();
-                        }}>
-                        <Text>Image</Text>
-                      </TouchableOpacity>
-
-                      <View style={{height: '69.5%'}}>
-                        <FlatList
-                          data={dataPhoto}
-                          renderItem={renderItem}
-                          keyExtractor={item => item.id.toString()}
-                          numColumns={3}
-                          contentContainerStyle={styles.container}
-                        />
-                      </View>
-                    </View>
-
-                    <View style={styles.footerViewMedia}>
-                      <View>
-                        <CustomButton
-                          btnStyle={styles.customBtn}
-                          IconUrl={CancelIcon}
-                          text={Strings.CANCEL}
-                          iconStyle={styles.iconStyle}
-                          textStyle={styles.buttonText(fontSize)}
-                          onClick={closeModalAndNavigateBack}
-                        />
-                      </View>
-                      <View>
-                        <CustomButton
-                          btnStyle={styles.customBtn}
-                          IconUrl={SaveIcon}
-                          text={Strings.SAVE_AND_UPLOAD}
-                          iconStyle={styles.iconSaveStyle}
-                          textStyle={styles.buttonText(fontSize)}
-                          onClick={() => handleSaveData()}
-                        />
-                      </View>
-                    </View>
-                  </View>
-                </View>
               </View>
-            </TouchableOpacity>
-          </Modal>
-        )}
-        <AttachPickerContactModal
-          handleAttachPickerModal={() =>
-            setSelectedDocPickerModalVisible(false)
-          }
-          handleAttachPickerCloseModal={selectedDocPickerModalVisible}
-          handleimg={handleimgChange}
-          handleNextPageNavigation={handleTakeaPhoto}
-        />
-        <CameraModal
-          handleCameraModal={() => setcameraModalVisible(false)}
-          handleCameraCloseModal={cameraModalVisible}
-          takePicture={takePicture}
-          switchCameraFun={switchCameraFun}
-          cameraFlip={cameraSwitch}
-          setcameraSwitch={setcameraSwitch}
-          loading={cameraLoading}
-          setloading={setcameraLoading}
-        />
-      </View>
-    )
+            </View>
+          </TouchableOpacity>
+        </Modal>
+      )}
+      <AttachPickerContactModal
+        handleAttachPickerModal={() => setSelectedDocPickerModalVisible(false)}
+        handleAttachPickerCloseModal={selectedDocPickerModalVisible}
+        handleimg={handleimgChange}
+        handleNextPageNavigation={handleTakeaPhoto}
+      />
+      <CameraModal
+        handleCameraModal={() => setcameraModalVisible(false)}
+        handleCameraCloseModal={cameraModalVisible}
+        takePicture={takePicture}
+        switchCameraFun={switchCameraFun}
+        cameraFlip={cameraSwitch}
+        setcameraSwitch={setcameraSwitch}
+        loading={cameraLoading}
+        setloading={setcameraLoading}
+      />
+    </View>
   );
 };
 

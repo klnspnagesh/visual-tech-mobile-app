@@ -24,7 +24,6 @@ async function fetchWorkOrders(workorder) {
               for (let i = 0; i < res.rows.length; i++) {
                 woDetails.push(res.rows.item(i));
               }
-console.log(woDetails,'woDetails')
               resolve(woDetails);
             },
             (_, error) => {
@@ -631,7 +630,12 @@ const customerContactDetail = async contactId => {
   }
 };
 
-export async function fetchDetails(_techcode, workorder, customer, additional_fields) {
+export async function fetchDetails(
+  _techcode,
+  workorder,
+  customer,
+  additional_fields,
+) {
   try {
     const [
       woDetails,
@@ -665,8 +669,10 @@ export async function fetchDetails(_techcode, workorder, customer, additional_fi
             .catch(() => [])
         : [];
 
-    const resAdditional = await getadditionalFields(workorder, additional_fields);
-console.log(resAdditional,'resAdditional')
+    const resAdditional = await getadditionalFields(
+      workorder,
+      additional_fields,
+    );
     const serviceOrder = {
       id: woDetails[0]?.work_order_id || '',
       interfacenumber: woDetails[0]?.interface_number || '',

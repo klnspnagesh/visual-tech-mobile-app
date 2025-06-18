@@ -149,7 +149,6 @@ const CreateEquipment = ({route, navigation}) => {
           ? clientID
           : uuid,
     };
-    console.log(inpObj, 'inpObj');
     if (
       route?.params?.type !== 'Add' &&
       (equipObj?.equipment_id === null || equipObj?.equipment_id === '')
@@ -255,7 +254,6 @@ const CreateEquipment = ({route, navigation}) => {
           };
           await PostAttachMediaAsync(EqImageInpObj);
         }
-        console.log(item, 'utdhfvshvvs');
         navigation.navigate(Strings.TOP_EQUIP_TABS_NAVIGATION, {
           screen: Strings.EQUIPMENT_INFO,
           params: {
