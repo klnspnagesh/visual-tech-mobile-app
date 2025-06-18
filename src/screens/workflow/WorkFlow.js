@@ -61,6 +61,7 @@ import woresponse, {
   checkWorkflowCompletion,
   getIncompleteStepsBySeriesNumber,
   getIncompleteStepsByWorkOrderAndWorkflow,
+  getNonCompletedWorkflowStepLevelForCheck,
   getSeriesCompletedstepsFormatted,
   woFlowResponse,
   woresponseNonComplited,
@@ -633,9 +634,9 @@ useEffect(()=>{
   const checkIfAllChidCompleteDone = async step => {
     try {
       // ✅ Fetch series steps
-      const seriesSteps = await getSeriesCompletedstepsFormatted(step);
+      const seriesSteps = await getNonCompletedWorkflowStepLevelForCheck(step, false, sono);
       // ✅ Check if all steps are complete
-      const isParentStepValid = seriesSteps?.Workflows_steps?.every(
+      const isParentStepValid = seriesSteps?.every(
         s => s.step_complete === 1,
       );
       return isParentStepValid;
@@ -709,7 +710,6 @@ useEffect(()=>{
     ) {
       const incompleteChildren =
         item.children?.filter(child => child.step_complete !== 1) || [];
-
       if (item?.step_complete !== 1) {
         AttachContentRules.push(`Parent Step "${item.name}" is incomplete.`);
       }
@@ -1795,7 +1795,6 @@ useEffect(()=>{
   }));
 };
 
-console.log(lastExpandedSectionIndex, onPageLoad, "lastExpandedSectionIndex")
 
 const headerExpandHandler = (id, idx) => {
   if(lastExpandedSectionIndex === idx) {
@@ -2244,7 +2243,6 @@ const SectionsListComponent = () => {
     );
 };
 
-console.log(collapsedSections, "collapsedSections")
   return (
     <View style={{flex: 1}}>
       {initialLoading ? (
