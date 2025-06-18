@@ -548,8 +548,8 @@ console.log(inpObj,'inpObj')
         );
         const equipmentTypeValue = originalFields?.find(i => i?.master_field === 'equipment_type')?.default_value;
         const manufacturerValue = originalFields?.find(i => i?.master_field === 'manufacturer_code')?.default_value;
-        const matchedEquipType = equipement_type?.find(it => it?.equipment_type_name === equipmentTypeValue) ?? {};
-        const matchedManType = manufacture_type?.find(it => it?.manufacturer_code === manufacturerValue) ?? {};
+        const matchedEquipType = equipement_type?.find(it => it?.equipment_type_name?.toLowerCase() === equipmentTypeValue?.toLowerCase()) ?? {};
+        const matchedManType = manufacture_type?.find(it => it?.manufacturer_code?.toLowerCase() === manufacturerValue?.toLowerCase()) ?? {};
                  console.log(manufacturerValue,matchedManType,'originalFields')
         setEquipType(matchedEquipType);
         setManfactureID(matchedManType);

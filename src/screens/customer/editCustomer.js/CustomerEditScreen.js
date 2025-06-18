@@ -519,7 +519,8 @@ const CustomerEditScreen = ({route, navigation}) => {
         console.log(mappedFields, 'mappedfields>>>>>>>');
         setcustAdditionalFields(mappedFields);
       } else {
-        setcustAdditionalFields(additionalFields);
+        setcustAdditionalFields(additionalFields
+          ?.filter(item => item?.edit));
       }
       // }
     } catch (err) {
