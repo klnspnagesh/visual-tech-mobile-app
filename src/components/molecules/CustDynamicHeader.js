@@ -149,7 +149,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
     }
   };
   const refreshnewEquipment = () => {
-    navigation.goBack();
+    s;
   };
   const custData = () => {
     db.transaction(tx => {
@@ -162,6 +162,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
             for (let i = 0; i < results.rows.length; i++) {
               customerAllData.push(results.rows.item(i));
             }
+            console.log(customerAllData, 'customerAllData>>>>>>>>>>>');
             setcustomerTotalData(customerAllData);
           } else {
             /* empty */
@@ -410,7 +411,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
                       </Text>
                       <Text numberOfLines={1} style={styles.title2(fontSize)}>
                         {' '}
-                        ({item.customer_id})
+                        ({item?.interface_number})
                       </Text>
                     </View>
                   </TouchableOpacity>

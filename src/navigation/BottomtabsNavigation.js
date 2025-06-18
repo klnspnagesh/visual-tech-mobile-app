@@ -33,12 +33,11 @@ import {HandleModeChange} from '../utils/OrientationChange';
 import {UseAppContext} from '../screens/AppContextLogin/LoginAppContext';
 import {useFontSize} from '../components/FontSizeContext';
 import {useWebSocket} from '../screens/WebSocket/WebSocketContext';
-import {UseSocketInit} from '../screens/WebSocket/UseSocketInit';
 import {
   SocketChangesFunction,
   SocketDataDeleteFunction,
 } from '../components/SocketChanges';
-import useIsConnected from '../components/atoms/useIsConnected';
+import {useSocketInit} from '../screens/WebSocket/UseSocketInit';
 
 const Tab = createBottomTabNavigator();
 const handleBIcon = (focused, tabName, iconSize) => {
@@ -88,30 +87,36 @@ const handleBIcon = (focused, tabName, iconSize) => {
 const BottomtabsNavigation = ({navigation, _route}) => {
   const {iconSize} = useFontSize();
   const [communicationEnable, setCommunicationenable] = useState(false);
-  const isConnected = useIsConnected();
 
   const {handleIconStatusHide} = UseAppContext();
 
   const {saveFlagForSocketRender} = useWebSocket();
 
-  const {initializeSocket, disconnectSocket} = UseSocketInit(async data => {
-    if (isConnected) {
-      if (typeof data === 'object' && data?.operation === 'DELETE') {
-        await SocketDataDeleteFunction(data, saveFlagForSocketRender);
-      } else if (
-        data[0]?.operation === 'UPDATE' &&
-        data[0]?.tableName === 'work_order_workflow'
-      ) {
-        await SocketChangesFunction(data);
-        await saveFlagForSocketRender({flag: true, data});
-      } else {
-        for (const dataBatch of data) {
-          const socketData = await SocketChangesFunction(dataBatch);
-          socketData &&
-            data[0]?.tableName !== 'work_order_equipment' &&
-            (await saveFlagForSocketRender({flag: true, data}));
-        }
+  const {initializeSocket, disconnectSocket} = useSocketInit(async data => {
+    let socketData = false;
+    if (typeof data === 'object' && data?.operation === 'DELETE') {
+      await SocketDataDeleteFunction(data, saveFlagForSocketRender);
+    } else if (
+      data[0].length > 0 && // Ensure the nested array has data
+      data[0][0]?.tableName === 'work_order_workflow'
+    ) {
+      // Step 1: Separate batches
+      const multiObjectBatches = data.filter(batch => batch.length > 1);
+      const singleObjectBatches = data.filter(batch => batch.length === 1);
+
+      // Step 2: Process multi-object batches first
+      for (const dataBatch of multiObjectBatches) {
+        socketData = await SocketChangesFunction(dataBatch);
       }
+
+      // Step 3: Then process single-object batches
+      for (const dataBatch of singleObjectBatches) {
+        socketData = await SocketChangesFunction(dataBatch);
+      }
+      socketData && (await saveFlagForSocketRender({flag: true, data}));
+    } else {
+      await SocketChangesFunction(data, saveFlagForSocketRender);
+      // (await saveFlagForSocketRender({flag: true, data}));
     }
   });
 
@@ -123,16 +128,14 @@ const BottomtabsNavigation = ({navigation, _route}) => {
       setCommunicationenable(communication_enable);
     };
     updateCommunication();
-    if (isConnected) {
-      const setupSocket = async () => {
-        const token = await getUserFromStorageAsync(BottomTabValues.DeviceId);
-        if (token) {
-          initializeSocket(token);
-        }
-      };
+    const setupSocket = async () => {
+      const token = await getUserFromStorageAsync(BottomTabValues.DeviceId);
+      if (token) {
+        initializeSocket(token);
+      }
+    };
 
-      setupSocket();
-    }
+    setupSocket();
   }, []);
 
   return (

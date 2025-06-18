@@ -204,13 +204,13 @@ const ColorModal = ({
       seterrTxt(error);
       setIsTagSaving(false);
     }
-    title && setOldColor(Colors.gray_7);
+    title && setOldColor(Colors.TXTINPT);
   };
 
   const handleCancelColor = () => {
     setTitle('');
     setIsValid(false);
-    setOldColor(Colors.gray_7);
+    setOldColor(Colors.TXTINPT);
     handleClearAction();
     setIsTagSaving(false);
     handlecolorModal();

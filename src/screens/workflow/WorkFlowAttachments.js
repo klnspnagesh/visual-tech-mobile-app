@@ -183,7 +183,6 @@ const WorkFlowAttachments = ({
             item?.filename?.toString() === normalizedId
           ),
       );
-
       const currentIndex = attachments.findIndex(
         item =>
           item?.attachment_name?.toString() === normalizedId ||

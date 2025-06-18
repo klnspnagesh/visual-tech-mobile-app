@@ -85,13 +85,10 @@ const CustomerEditScreen = ({route, navigation}) => {
   const [customerAllContactsList, setcustomerAllContactsList] = useState([]);
   const [bgColorHandle, setBgColorHandle] = useState(null);
   const [activeDropdownId, setActiveDropdownId] = useState(null);
-  const DimensionsHeight = useWindowDimensions().height;
-  const [openAboveMap, setOpenAboveMap] = useState(false);
-  const [dropdownZIndex, setDropdownZIndex] = useState(false);
-  const [heightHandlerValues, setHeightHandlerValues] = useState({
-    spaceAbove: 0,
-    spaceBelow: 0,
-  });
+  const DimensionsHeight = useWindowDimensions().height
+  const [openAboveMap,setOpenAboveMap] = useState(false)
+  const [dropdownZIndex, setDropdownZIndex] = useState(false)
+  const [heightHandlerValues, setHeightHandlerValues] = useState({})
   const scrollRef = useRef(null);
   const dropdownRefs = {
     additionalField: useRef(new Map()),
@@ -240,7 +237,7 @@ const CustomerEditScreen = ({route, navigation}) => {
               setActiveDropdownId={setActiveDropdownId}
               openAbove={openAboveMap[item?.name]}
               onDropDownActive={bool => {
-                setDropdownZIndex(bool);
+                  setDropdownZIndex(bool)
                 handleBgColorForDropDown(bool);
                 handleAdditDropdownOpen(
                   bool,
@@ -452,12 +449,12 @@ const CustomerEditScreen = ({route, navigation}) => {
       return;
     }
 
-    ref?.measureInWindow?.((x, y, width, height) => {
-      // const screenHeight = Dimensions.get('window').height;
-      const spaceAbove = y;
-      const spaceBelow = DimensionsHeight - (y + height); // space below input
-      const shouldOpenAbove = spaceAbove > spaceBelow;
-      setHeightHandlerValues({spaceAbove, spaceBelow});
+  ref?.measureInWindow?.((x, y, width, height) => {
+    // const screenHeight = Dimensions.get('window').height;
+    const spaceAbove = y;
+    const spaceBelow = DimensionsHeight - (y + height); // space below input
+    const shouldOpenAbove = spaceAbove > spaceBelow;
+      setHeightHandlerValues({spaceAbove,spaceBelow})
       setOpenAboveMap(prev => ({...prev, [label]: shouldOpenAbove}));
 
       // Now scroll to input

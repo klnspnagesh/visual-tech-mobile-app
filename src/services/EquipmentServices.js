@@ -575,3 +575,31 @@ export const getViewEqptManualsAsync = async (
     throw error;
   }
 };
+
+export const getManualCountAsync = async (manufacturecode, modalnumber) => {
+  console.log(manufacturecode, modalnumber, 'serviceeee>>>>>>>>>>');
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const response = await fetch(
+      Environment.middleWareUrl +
+        `/Manuals/ManualsCount?modelCode=${modalnumber}&manufacturerCode=${manufacturecode}`,
+      {
+        method: APIMETHODS.GET,
+        headers: {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `${BEARER_VALUE} ${token}`,
+        },
+      },
+    );
+    if (!response.ok) {
+      throw new Error('Failed to fetch contacts');
+    }
+
+    const resJson = await response.json();
+    console.log(resJson, 'COUNTAPIIIIII>>>>>>>');
+    return resJson;
+  } catch (error) {
+    throw error;
+  }
+};

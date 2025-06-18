@@ -131,8 +131,7 @@ export const checkStepRules = ({
     !stepRequired &&
     !noteRequired &&
     !imageRequired &&
-    item.step_complete === 1
-    // isContentValid
+    item?.step_complete === 1
   ) {
     return true;
   }

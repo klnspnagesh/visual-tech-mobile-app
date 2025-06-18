@@ -6,13 +6,18 @@ import {
   TouchableOpacity,
   StyleSheet,
   Image,
-  ScrollView,
+  FlatList,
 } from 'react-native';
 
 import Icon from 'react-native-vector-icons/Ionicons';
-
-import {FontsFamily, FontsValues, increaseFontSize} from '../../utils/Values';
-
+import {
+  alignProps,
+  FlexProps,
+  FontsFamily,
+  FontsValues,
+  increaseFontSize,
+  JustifyContentProps,
+} from '../../utils/Values';
 import Colors from '../../utils/Colors';
 
 import {useFontSize} from '../../components/FontSizeContext';
@@ -74,6 +79,7 @@ const DynamicTableInfo = ({route}) => {
     assignment: require('../../assets/Images/AssgnmentTable.png'),
 
     Contact: require('../../assets/Images/ContactTables.png'),
+    'Equipment type': require('../../assets/Images/ContactTables.png'),
   };
 
   const imageSource = titleImageMap[totalObj?.title];
@@ -97,9 +103,7 @@ const DynamicTableInfo = ({route}) => {
       Notes: `note_id : ${item?.note_id}`,
 
       Sponsor: item?.name,
-
       Contact: item?.name,
-
       'WorkOrder Equipment': `equipment_id : ${item?.equipment_id}`,
 
       UUID: item?.uuid_id,
@@ -115,7 +119,7 @@ const DynamicTableInfo = ({route}) => {
       WorkFlows: item?.workflow_name,
 
       manufacturer: item?.manufacturer_name,
-
+      'Equipment type': item?.equipment_code,
       'Work Order Step': `Workorder WorkflowStepId : ${item?.work_order_workflow_step_id}`,
     };
 
@@ -127,16 +131,23 @@ const DynamicTableInfo = ({route}) => {
   };
 
   return (
-    <SafeAreaView style={{flex: 1, backgroundColor: 'white'}}>
-      <View style={styles.header}>
+    <SafeAreaView style={styles.mainView}>
+      <View style={styles.subMainView}>
         <TouchableOpacity
           onPress={() => navigation.goBack()}
           style={styles.backButton}
           hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
           <Icon name={Strings.ARROWBACK} size={24} color={Colors.shadow} />
         </TouchableOpacity>
-        <View style={styles.titleWrapper}>
-          <Text style={styles.headerTitle(fontSize)}>{totalObj?.title}</Text>
+
+        <View style={styles.titleStyle}>
+          <Text
+            style={{
+              fontSize: 18,
+              fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+            }}>
+            {totalObj?.title}
+          </Text>
         </View>
       </View>
 
@@ -146,50 +157,69 @@ const DynamicTableInfo = ({route}) => {
         <Text style={styles.headerTextStyle(fontSize)}>{totalObj?.title}</Text>
       </View>
 
-      <ScrollView contentContainerStyle={{paddingHorizontal: 8}}>
-        {Array.isArray(totalObj?.content) && totalObj.content.length > 0 ? (
-          totalObj.content.map((item, index) => (
-            <TouchableOpacity
-              key={index}
-              style={styles.itemContainer}
-              onPress={() => toggleExpand(index)}
-              activeOpacity={0.7}>
-              <View style={styles.row}>
-                <View style={{flexDirection: 'row'}}>
-                  {imageSource && (
-                    <Image source={imageSource} style={styles.image} />
-                  )}
-
-                  {renderItemText(item)}
-                </View>
+      <FlatList
+        data={Array.isArray(totalObj?.content) ? totalObj.content : []}
+        keyExtractor={(item, index) => index.toString()}
+        renderItem={({item, index}) => (
+          <TouchableOpacity
+            style={styles.itemContainer}
+            onPress={() => toggleExpand(index)}
+            activeOpacity={0.7}>
+            <View style={styles.row}>
+              <View style={{flexDirection: 'row'}}>
+                {imageSource && (
+                  <Image source={imageSource} style={styles.image} />
+                )}
+                {renderItemText(item)}
               </View>
+            </View>
 
-              {expandedItems.includes(index) && (
-                <Text style={styles.itemDetails(fontSize)}>
-                  {JSON.stringify(item, null, 2)}
-                </Text>
-              )}
-            </TouchableOpacity>
-          ))
-        ) : (
-          <View style={{alignItems: 'center', paddingTop: 20}}>
+            {expandedItems.includes(index) && (
+              <Text style={styles.itemDetails(fontSize)}>
+                {JSON.stringify(item, null, 2)}
+              </Text>
+            )}
+          </TouchableOpacity>
+        )}
+        ListEmptyComponent={
+          <View style={styles.listEmptyComponent}>
             <Text style={styles.noDataText}>No {totalObj?.title} found</Text>
           </View>
-        )}
-      </ScrollView>
+        }
+        contentContainerStyle={{paddingHorizontal: 8}}
+      />
     </SafeAreaView>
   );
 };
 
 const styles = StyleSheet.create({
-  header: {
+  listEmptyComponent: {
+    flex: 1,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+  },
+  itemContainer: {
+    marginBottom: 10,
+    borderRadius: 8,
+    paddingVertical: 10,
+    paddingHorizontal: 10,
+    backgroundColor: '#fff',
+    elevation: 2,
+    overflow: 'hidden',
+    marginTop: 5,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    borderWidth: 1,
+    borderColor: '#CCCCCC',
     width: '100%',
-
-    padding: 8,
-
-    flexDirection: 'row',
-
-    alignItems: 'center',
+  },
+  noDataText: {
+    textAlign: 'center',
+    fontSize: 16,
+    color: 'gray',
+  },
+  row: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    alignItems: alignProps.ITEMSCENTER,
   },
 
   backButton: {
@@ -266,6 +296,7 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
 
     color: Colors.black,
+    width: '90%',
   }),
 
   uuidtext: fontSize => ({
@@ -299,6 +330,48 @@ const styles = StyleSheet.create({
 
     marginTop: 1,
   }),
+  headerContainer: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    alignItems: alignProps.ITEMSCENTER,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
+    height: 25,
+    backgroundColor: Colors.white,
+  },
+
+  backButton: {
+    // width: 40,
+    // height: 30,
+    padding: 10,
+    zIndex: 10,
+  },
+  headerFixed: {
+    width: '100%',
+    paddingVertical: 8,
+    paddingHorizontal: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+
+  titleStyle: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    marginTop: 9,
+    alignItems: 'center',
+  },
+
+  title: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    fontWeight: 'bold',
+    color: Colors.black,
+  }),
+  mainView: {flex: 1, backgroundColor: 'white'},
+  subMainView: {
+    width: '100%',
+    // padding: 8,
+    flexDirection: 'row',
+  },
 });
 
 export default DynamicTableInfo;

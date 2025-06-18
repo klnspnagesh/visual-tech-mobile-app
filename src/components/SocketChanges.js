@@ -1,23 +1,24 @@
 import {storeLocalDeviceAttachments} from '../services/LocalDeviceStorage';
-import insertOrReplaceBulkObjects from '../sqlDatabase/DownloadWoData';
 import {insertAttachment} from '../sqlDatabase/LocalDbComponents/DbAttachments';
+import socketInsertBulkObjects from '../sqlDatabase/SocketDBComponents/SocketDownloadDb';
 import db from '../sqlDatabase/SqliteMainDb';
 import NetInfo from '@react-native-community/netinfo';
 
-export const SocketChangesFunction = async data => {
+export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
   const netState = await NetInfo.fetch();
 
   if (!netState.isConnected) {
     console.log('No internet connection');
     return false; // or handle offline case as required
   }
-
-  if (data && data.tableName !== 'attachment') {
-    const socketData = await insertOrReplaceBulkObjects(data);
+  if (Array.isArray(data) && data[0].tableName !== 'attachment') {
+    const socketData = await socketInsertBulkObjects(
+      data,
+      saveFlagForSocketRender,
+    );
     return socketData;
   } else {
-    const attachments = data?.objects || [];
-
+    let attachments = data[0]?.objects ? data[0]?.objects : [];
     for (const attachment of attachments) {
       const localfileattachmentsthumbnail = await storeLocalDeviceAttachments(
         attachment.filename,
@@ -34,6 +35,10 @@ export const SocketChangesFunction = async data => {
         localfileattachmentsoriginal,
       );
     }
+    await saveFlagForSocketRender({
+      flag: true,
+      data: data,
+    });
     return true;
   }
 };
@@ -70,11 +75,11 @@ export const SocketDataDeleteFunction = async (
         `DELETE FROM ${tableName} WHERE ${conditions}`,
         values,
         async (_, result) => {
-          await saveFlagForSocketRender({flag: true, data});
+          if (result.rowsAffected > 0) {
+            await saveFlagForSocketRender({flag: true, data});
+          }
         },
-        error => {
-          console.error('Deletion error:', error);
-        },
+        error => {},
       );
     });
   }
