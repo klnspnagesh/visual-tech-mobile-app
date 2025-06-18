@@ -146,8 +146,8 @@ const EquipementUI = ({
   const [deleteModal, setDeleteModal] = React.useState(false);
   const [attachmentItem, setAttachmentItem] = React.useState({});
   const [openAboveMap, setOpenAboveMap] = useState(false);
-  const [dropdownZIndex, setDropdownZIndex] = useState(false)
-  const [heightHandlerValues, setHeightHandlerValues] = useState({})
+  const [dropdownZIndex, setDropdownZIndex] = useState(false);
+  const [heightHandlerValues, setHeightHandlerValues] = useState({});
   const uuid = Uuid();
 
   const statusArray = [
@@ -315,7 +315,7 @@ const EquipementUI = ({
       // const screenHeight = Dimensions.get('window').height;
       const spaceBelow = DimensionsHeight - (y + height); // space below input
       const shouldOpenAbove = spaceBelow < 150; // threshold
-      
+
       setOpenAboveMap(prev => ({...prev, [label]: shouldOpenAbove}));
 
       // Now scroll to input
@@ -335,7 +335,7 @@ const EquipementUI = ({
       const spaceAbove = y;
       const spaceBelow = DimensionsHeight - (y + height); // space below input
       const shouldOpenAbove = spaceAbove > spaceBelow;
-      setHeightHandlerValues({spaceAbove,spaceBelow})
+      setHeightHandlerValues({spaceAbove, spaceBelow});
       setOpenAboveMap(prev => ({...prev, [label]: shouldOpenAbove}));
 
       // Now scroll to input
@@ -601,7 +601,13 @@ const EquipementUI = ({
 
   const renderItemFun = (item, index) => {
     return (
-      <View key={index} style={[Platform.OS === "ios" && {zIndex: item?.name === activeDropdownId ? 999 : 0}]}>
+      <View
+        key={index}
+        style={[
+          Platform.OS === 'ios' && {
+            zIndex: item?.name === activeDropdownId ? 999 : 0,
+          },
+        ]}>
         {item?.active && (
           <View style={styles.addItemViewStyle}>
             <View
@@ -656,7 +662,7 @@ const EquipementUI = ({
                     openAbove={openAboveMap[item?.name]}
                     heightHandlerValues={heightHandlerValues}
                     onDropDownActive={bool => {
-                      setDropdownZIndex(bool)
+                      setDropdownZIndex(bool);
                       handleBgColorForDropDown(bool);
                       handleAdditDropdownOpen(
                         bool,
@@ -1088,6 +1094,67 @@ const EquipementUI = ({
     } catch (error) {}
   };
 
+  // Inside your component
+  const hasShownAlertRef = React.useRef(false);
+  const isSerialAlertShown = React.useRef(false);
+
+  const handleModelNumberChange = text => {
+    if (text.length >= 50) {
+      if (!hasShownAlertRef.current) {
+        hasShownAlertRef.current = true;
+        Alert.alert(
+          'Maximum Length Exceeded',
+          'Model Number cannot be longer than 50 characters.',
+          [
+            {
+              text: 'OK',
+              onPress: () => {
+                hasShownAlertRef.current = false; // Reset when user dismisses alert
+              },
+            },
+          ],
+        );
+      }
+      return;
+    }
+    hasShownAlertRef.current = false; // Reset if text is within limit
+    const higlitField = highlightedFields.filter(
+      it => it !== equipementUI_keys.Model_Number,
+    );
+    setHighlightedFields(higlitField);
+    setEquipModel(text);
+    setModel(text);
+  };
+
+  const handleSerialNumberChange = text => {
+    if (text?.length >= 50) {
+      if (!hasShownAlertRef.current) {
+        hasShownAlertRef.current = true;
+        Alert.alert(
+          'Maximum Length Exceesded',
+          'Serial Number cannot be longer than 50 characters.',
+          [
+            {
+              text: 'OK',
+              onPress: () => {
+                hasShownAlertRef.current = false; // Reset when user dismisses alert
+              },
+            },
+          ],
+        );
+      }
+      return;
+    }
+
+    const updatedHighlightedFields = highlightedFields.filter(
+      it => it !== equipementUI_keys.Serial_Number,
+    );
+    hasShownAlertRef.current = false; // Reset if text is within limit
+    setHighlightedFields(updatedHighlightedFields);
+    setEquipSeqNo(text);
+    setSerial(text);
+  };
+
   return (
     <View style={EquipmentInfoStyles.container}>
       {Loading && (
@@ -1113,99 +1180,10 @@ const EquipementUI = ({
             </View>
           </TouchableOpacity>
           {InfoViewExpanded === true && (
-            <View style={[Platform.OS === "ios" && {zIndex: dropdownZIndex ? 0 : 999}]}>
-              {/* EQUIPMENT TYPE DROPDOWN */}
-
-              <CustomSearchDropdown
-                isLabelRequired={true}
-                ref={dropdownRefs.equipmentType}
-                data={equipTypeArr}
-                dropDownLabel={equipementUI_keys.Equipment_Type}
-                dropdownIdLabel={'equipment_type_id'}
-                dropdownNameLabel={'equipment_type_name'}
-                isHighlight={highlightedFields.includes(
-                  equipementUI_keys.Equipment_Type,
-                )}
-                isRequired={true}
-                value={equipType?.['equipment_type_name']}
-                placeholder={equipementUI_keys.EquipType_Placeholder}
-                openAbove={openAboveMap[equipementUI_keys.Equipment_Type]} // Pass it in
-                onDropDownActive={label => {
-                  handleBgColorForDropDown(label);
-                  handleDropdownOpen(label, dropdownRefs.equipmentType);
-                }}
-                activeDropdownId={activeDropdownId}
-                setActiveDropdownId={setActiveDropdownId}
-                onItemSelect={item => {
-                  const higlitField = highlightedFields.filter(
-                    value => value !== equipementUI_keys.Equipment_Type,
-                  );
-                  setHighlightedFields(higlitField);
-                  setEquipType(item);
-                }}
-                pointerEvents={Boolean(activeDropdownId)}
-              />
-
-              <View>
-                <View style={EquipmentUiStyles.EquipView(orientation)}>
-                  <View>
-                    <Text style={EquipmentUiStyles.headingText(fontSize)}>
-                      {equipementUI_keys.Equipment_Loacation}:
-                      <Text style={EquipmentUiStyles.requiredAsterisk}> *</Text>
-                    </Text>
-                  </View>
-                  <TouchableOpacity>
-                    <View
-                      style={EquipmentUiStyles.custnameInputView(
-                        highlightedFields,
-                        equipementUI_keys.Equipment_Loacation,
-                        orientation,
-                      )}>
-                      <View style={EquipmentUiStyles.textinputIcon}>
-                        <TextInput
-                          style={[
-                            EquipmentUiStyles.eqptIdView(fontSize),
-                            {
-                              height: equipmentLocationHeights,
-                              fontSize: increaseFontSize(
-                                FontsValues.SMALL,
-                                fontSize,
-                              ),
-                              color: Colors.black,
-                              paddingVertical: 0,
-                            },
-                          ]}
-                          multiline={true}
-                          editable={!Boolean(activeDropdownId)}
-                          placeholder={
-                            equipementUI_keys.EquipLocation_Placeholder
-                          }
-                          placeholderTextColor={Colors.black}
-                          value={equipLoc}
-                          onChangeText={text => {
-                            const higlitField = highlightedFields.filter(
-                              item =>
-                                item !== equipementUI_keys.Equipment_Loacation,
-                            );
-                            setHighlightedFields(higlitField);
-                            setEquipLoc(text);
-                          }}
-                          onContentSizeChange={e => {
-                            if (equipLoc?.length > 40) {
-                              setEquipmentLocationHeights(
-                                0 + e.nativeEvent.contentSize.height,
-                              );
-                            } else {
-                              setEquipmentLocationHeights(36);
-                            }
-                          }}
-                        />
-                      </View>
-                    </View>
-                  </TouchableOpacity>
-                </View>
-              </View>
-
+            <View
+              style={[
+                Platform.OS === 'ios' && {zIndex: dropdownZIndex ? 0 : 999},
+              ]}>
               {/* MANUFACTURER */}
 
               <CustomSearchDropdown
@@ -1274,22 +1252,23 @@ const EquipementUI = ({
                         placeholder={equipementUI_keys.ModelNumber_Placeholder}
                         placeholderTextColor={Colors.black}
                         value={model || String(equipModel)}
-                        onChangeText={text => {
-                          if (text?.length >= 50) {
-                            Alert.alert(
-                              'Maximum Length Exceeded',
-                              'Model Number cannot be longer than 50 characters.',
-                            );
-                            return;
-                          }
+                        onChangeText={handleModelNumberChange}
+                        // onChangeText={text => {
+                        //   if (text?.length >= 50) {
+                        //     Alert.alert(
+                        //       'Maximum Length Exceeded',
+                        //       'Model Number cannot be longer than 50 characters.',
+                        //     );
+                        //     return;
+                        //   }
 
-                          const higlitField = highlightedFields.filter(
-                            it => it !== equipementUI_keys.Model_Number,
-                          );
-                          setHighlightedFields(higlitField);
-                          setEquipModel(text);
-                          setModel(text);
-                        }}
+                        //   const higlitField = highlightedFields.filter(
+                        //     it => it !== equipementUI_keys.Model_Number,
+                        //   );
+                        //   setHighlightedFields(higlitField);
+                        //   setEquipModel(text);
+                        //   setModel(text);
+                        // }}
                         onContentSizeChange={e => {
                           if (equipModel?.length > 50) {
                             setEquipmentModelHeights(
@@ -1304,7 +1283,38 @@ const EquipementUI = ({
                   </View>
                 </View>
               </View>
+              {/* EQUIPMENT TYPE DROPDOWN */}
 
+              <CustomSearchDropdown
+                isLabelRequired={true}
+                ref={dropdownRefs.equipmentType}
+                data={equipTypeArr}
+                dropDownLabel={equipementUI_keys.Equipment_Type}
+                dropdownIdLabel={'equipment_type_id'}
+                dropdownNameLabel={'equipment_type_name'}
+                isHighlight={highlightedFields.includes(
+                  equipementUI_keys.Equipment_Type,
+                )}
+                isRequired={true}
+                value={equipType?.['equipment_type_name']}
+                placeholder={equipementUI_keys.EquipType_Placeholder}
+                openAbove={openAboveMap[equipementUI_keys.Equipment_Type]} // Pass it in
+                onDropDownActive={label => {
+                  handleBgColorForDropDown(label);
+                  handleDropdownOpen(label, dropdownRefs.equipmentType);
+                }}
+                activeDropdownId={activeDropdownId}
+                setActiveDropdownId={setActiveDropdownId}
+                onItemSelect={item => {
+                  const higlitField = highlightedFields.filter(
+                    value => value !== equipementUI_keys.Equipment_Type,
+                  );
+                  setHighlightedFields(higlitField);
+                  setEquipType(item);
+                }}
+                pointerEvents={Boolean(activeDropdownId)}
+              />
+              {/* ...serial number */}
               <View>
                 <View style={EquipmentUiStyles.EquipView(orientation)}>
                   <View>
@@ -1339,22 +1349,23 @@ const EquipementUI = ({
                         placeholder={equipementUI_keys.SerialNumber_Placeholder}
                         placeholderTextColor={Colors.black}
                         value={serial || String(equipSeqNo)}
-                        onChangeText={text => {
-                          if (text?.length >= 50) {
-                            Alert.alert(
-                              'Maximum Length Exceeded',
-                              'Serial Number cannot be longer than 50 characters.',
-                            );
-                            return;
-                          }
+                        // onChangeText={text => {
+                        //   if (text?.length >= 50) {
+                        //     Alert.alert(
+                        //       'Maximum Length Exceeded',
+                        //       'Serial Number cannot be longer than 50 characters.',
+                        //     );
+                        //     return;
+                        //   }
 
-                          const higlitField = highlightedFields.filter(
-                            it => it !== equipementUI_keys.Serial_Number,
-                          );
-                          setHighlightedFields(higlitField);
-                          setEquipSeqNo(text);
-                          setSerial(text);
-                        }}
+                        //   const higlitField = highlightedFields.filter(
+                        //     it => it !== equipementUI_keys.Serial_Number,
+                        //   );
+                        //   setHighlightedFields(higlitField);
+                        //   setEquipSeqNo(text);
+                        //   setSerial(text);
+                        // }}
+                        onChangeText={handleSerialNumberChange}
                         onContentSizeChange={e => {
                           if (equipSeqNo?.length > 50) {
                             setEquipmentSerialHeights(
@@ -1369,67 +1380,98 @@ const EquipementUI = ({
                   </View>
                 </View>
               </View>
+
+              {/* ..location */}
               <View>
                 <View style={EquipmentUiStyles.EquipView(orientation)}>
                   <View>
                     <Text style={EquipmentUiStyles.headingText(fontSize)}>
-                      {equipementUI_keys.Note}:
+                      {equipementUI_keys.Equipment_Loacation}:
                       <Text style={EquipmentUiStyles.requiredAsterisk}> *</Text>
                     </Text>
                   </View>
-                  <View
-                    style={EquipmentUiStyles.custnameInputView(
-                      highlightedFields,
-                      equipementUI_keys.Note,
-                    )}>
-                    <View style={EquipmentUiStyles.textinputIcon}>
-                      <TextInput
-                        editable={!Boolean(activeDropdownId)}
-                        style={[
-                          EquipmentUiStyles.eqptIdView(fontSize),
-                          {height: inputHeight},
-                          {
-                            fontSize: increaseFontSize(
-                              FontsValues.SMALL,
-                              fontSize,
-                            ),
-                            color: Colors.black,
-                            paddingVertical: 0,
-                          },
-                        ]}
-                        placeholder={equipementUI_keys.Note_Placeholder}
-                        placeholderTextColor={Colors.black}
-                        value={equipNote}
-                        multiline={true}
-                        onContentSizeChange={e => {
-                          if (equipNote?.length > 50) {
-                            setInputHeight(
-                              0 + e.nativeEvent.contentSize.height,
-                            );
-                          } else {
-                            setInputHeight(36);
+                  <TouchableOpacity>
+                    <View
+                      style={EquipmentUiStyles.custnameInputView(
+                        highlightedFields,
+                        equipementUI_keys.Equipment_Loacation,
+                        orientation,
+                      )}>
+                      <View style={EquipmentUiStyles.textinputIcon}>
+                        <TextInput
+                          style={[
+                            EquipmentUiStyles.eqptIdView(fontSize),
+                            {
+                              height: equipmentLocationHeights,
+                              fontSize: increaseFontSize(
+                                FontsValues.SMALL,
+                                fontSize,
+                              ),
+                              color: Colors.black,
+                              paddingVertical: 0,
+                            },
+                          ]}
+                          multiline={true}
+                          editable={!Boolean(activeDropdownId)}
+                          placeholder={
+                            equipementUI_keys.EquipLocation_Placeholder
                           }
-                        }}
-                        onChangeText={text => {
-                          if (text.length > 480) {
-                            Alert.alert(
-                              'Character Limit Exceeded',
-                              'You can only enter up to 500 characters.',
-                            );
-                          } else {
+                          placeholderTextColor={Colors.black}
+                          value={equipLoc}
+                          onChangeText={text => {
                             const higlitField = highlightedFields.filter(
-                              it => it !== equipementUI_keys.Note,
+                              item =>
+                                item !== equipementUI_keys.Equipment_Loacation,
                             );
                             setHighlightedFields(higlitField);
-                            setEquipNote(text);
-                          }
-                        }}
-                        maxLength={480}
-                      />
+                            setEquipLoc(text);
+                          }}
+                          onContentSizeChange={e => {
+                            if (equipLoc?.length > 40) {
+                              setEquipmentLocationHeights(
+                                0 + e.nativeEvent.contentSize.height,
+                              );
+                            } else {
+                              setEquipmentLocationHeights(36);
+                            }
+                          }}
+                        />
+                      </View>
                     </View>
-                  </View>
+                  </TouchableOpacity>
                 </View>
               </View>
+
+              {/* STATUS */}
+              <CustomSearchDropdown
+                isLabelRequired={true}
+                ref={dropdownRefs.status}
+                data={statusArray}
+                dropDownLabel={equipementUI_keys.Equipment_Status}
+                dropdownIdLabel={'statusId'}
+                dropdownNameLabel={'status'}
+                isHighlight={highlightedFields.includes(
+                  equipementUI_keys.Equipment_Status,
+                )}
+                isRequired={true}
+                value={selectedStatus?.['status']}
+                placeholder={'status'}
+                activeDropdownId={activeDropdownId}
+                setActiveDropdownId={setActiveDropdownId}
+                pointerEvents={Boolean(activeDropdownId)}
+                openAbove={openAboveMap[equipementUI_keys.Equipment_Status]} // Pass it in
+                onDropDownActive={label => {
+                  handleBgColorForDropDown(label);
+                  handleDropdownOpen(label, dropdownRefs.status);
+                }}
+                onItemSelect={item => {
+                  const higlitField = highlightedFields.filter(
+                    value => value !== equipementUI_keys.Equipment_Status,
+                  );
+                  setHighlightedFields(higlitField);
+                  setselectedStatus(item);
+                }}
+              />
 
               <View>
                 <View style={EquipmentUiStyles.EquipView(orientation)}>
@@ -1541,36 +1583,67 @@ const EquipementUI = ({
                 </View>
               </View>
 
-              {/* STATUS */}
-              <CustomSearchDropdown
-                isLabelRequired={true}
-                ref={dropdownRefs.status}
-                data={statusArray}
-                dropDownLabel={equipementUI_keys.Equipment_Status}
-                dropdownIdLabel={'statusId'}
-                dropdownNameLabel={'status'}
-                isHighlight={highlightedFields.includes(
-                  equipementUI_keys.Equipment_Status,
-                )}
-                isRequired={true}
-                value={selectedStatus?.['status']}
-                placeholder={'status'}
-                activeDropdownId={activeDropdownId}
-                setActiveDropdownId={setActiveDropdownId}
-                pointerEvents={Boolean(activeDropdownId)}
-                openAbove={openAboveMap[equipementUI_keys.Equipment_Status]} // Pass it in
-                onDropDownActive={label => {
-                  handleBgColorForDropDown(label);
-                  handleDropdownOpen(label, dropdownRefs.status);
-                }}
-                onItemSelect={item => {
-                  const higlitField = highlightedFields.filter(
-                    value => value !== equipementUI_keys.Equipment_Status,
-                  );
-                  setHighlightedFields(higlitField);
-                  setselectedStatus(item);
-                }}
-              />
+              <View>
+                <View style={EquipmentUiStyles.EquipView(orientation)}>
+                  <View>
+                    <Text style={EquipmentUiStyles.headingText(fontSize)}>
+                      {equipementUI_keys.Note}:
+                      <Text style={EquipmentUiStyles.requiredAsterisk}> *</Text>
+                    </Text>
+                  </View>
+                  <View
+                    style={EquipmentUiStyles.custnameInputView(
+                      highlightedFields,
+                      equipementUI_keys.Note,
+                    )}>
+                    <View style={EquipmentUiStyles.textinputIcon}>
+                      <TextInput
+                        editable={!Boolean(activeDropdownId)}
+                        style={[
+                          EquipmentUiStyles.eqptIdView(fontSize),
+                          {height: inputHeight},
+                          {
+                            fontSize: increaseFontSize(
+                              FontsValues.SMALL,
+                              fontSize,
+                            ),
+                            color: Colors.black,
+                            paddingVertical: 0,
+                          },
+                        ]}
+                        placeholder={equipementUI_keys.Note_Placeholder}
+                        placeholderTextColor={Colors.black}
+                        value={equipNote}
+                        multiline={true}
+                        onContentSizeChange={e => {
+                          if (equipNote?.length > 50) {
+                            setInputHeight(
+                              0 + e.nativeEvent.contentSize.height,
+                            );
+                          } else {
+                            setInputHeight(36);
+                          }
+                        }}
+                        onChangeText={text => {
+                          if (text.length > 480) {
+                            Alert.alert(
+                              'Character Limit Exceeded',
+                              'You can only enter up to 500 characters.',
+                            );
+                          } else {
+                            const higlitField = highlightedFields.filter(
+                              it => it !== equipementUI_keys.Note,
+                            );
+                            setHighlightedFields(higlitField);
+                            setEquipNote(text);
+                          }
+                        }}
+                        maxLength={480}
+                      />
+                    </View>
+                  </View>
+                </View>
+              </View>
             </View>
           )}
 
@@ -1590,7 +1663,7 @@ const EquipementUI = ({
               </View>
             </View>
           </TouchableOpacity>
-          
+
           {/* Due to dropdown zIndex issue in ios, changed from the FlatList to regular map function*/}
           {/* {AddfieldsExpanded === true && (
             
@@ -1602,8 +1675,11 @@ const EquipementUI = ({
             keyboardShouldPersistTaps={'handled'}
             />
           )} */}
-          {AddfieldsExpanded === true && addtionalFields?.sort((a, b) => a.field_id - b.field_id).map((item, idx)=> renderItemFun(item, idx))}
-          
+          {AddfieldsExpanded === true &&
+            addtionalFields
+              ?.sort((a, b) => a.field_id - b.field_id)
+              .map((item, idx) => renderItemFun(item, idx))}
+
           <TouchableOpacity
             onPress={() => funExpand(LibraryCategories.GALLERY)}>
             <View style={styles.addViewStyle}>
