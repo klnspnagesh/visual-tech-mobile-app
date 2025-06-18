@@ -997,9 +997,9 @@ useEffect(()=>{
     }
   }, [workflowStepNoteDeleteUpdate]);
 
-  useEffect(() => {
-    getWoResponse();
-  }, [RequiredStepExistAllModalVisible]);
+  // useEffect(() => {
+  //   getWoResponse();
+  // }, [RequiredStepExistAllModalVisible]);
 
   const triggerApiIfNeeded = useCallback(() => {
     checkMemoryBoard();
@@ -1016,8 +1016,8 @@ useEffect(()=>{
     if (loading) return;
     const parsedTabFlag = await getFlagForTabRender();
     const {fetchFlag, workOrderData} = getFlagForSocketRender();
-    workOrderData[0]?.tableName !== 'work_order_equipment' &&
-      (await processSocketWorkOrderData({
+    
+    await processSocketWorkOrderData({
         fetchFlag,
         workOrderData,
         sono,
@@ -1025,7 +1025,7 @@ useEffect(()=>{
         setworkflows,
         notesTagsTypes,
         resetFlagForSocketRender,
-      }));
+      });
 
     if (workflows?.length === 0 || parsedTabFlag) {
       if (workflows?.length === 0) {

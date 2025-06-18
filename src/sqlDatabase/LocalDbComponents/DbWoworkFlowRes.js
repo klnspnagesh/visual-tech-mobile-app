@@ -947,48 +947,53 @@ export default woresponse;
 export const woFlowResponse = async (sono, workflowId) => {
   try {
     let workorderWorkflowResponse = [];
-
+ 
     // Fetch initial workflow data
     const workordworkflowarray = await getWoWorkFlowbasedonId(
       sono,
       workflowId,
     ).catch(() => []);
-
+ 
     const results = await Promise.all(
       workordworkflowarray.map(async woworkflowitem => {
         // Initialize workflow-specific arrays
         let work_order_step = [];
         let workflow_steps = [];
-
+ 
         // Fetch all required data concurrently at the top level
-        const [workorderstep, woEquipment, workflows] = await Promise.all([
+        const [workorderstep, woEquipment] = await Promise.all([
           getwoworkflowstep(sono, woworkflowitem.work_order_workflow_id),
           fetchWOEquipmentDetails(woworkflowitem.work_order_workflow_id), //not added sponsor
-          getworkflows(woworkflowitem.workflow_id).then(res => res[0]),
+          // getworkflows(woworkflowitem.workflow_id).then(res => res[0]),
         ]);
-
+ 
+        const workflow_parse = JSON.parse(woworkflowitem?.attribute);
+        let workflows;
+        try {
+          workflows = workflow_parse[0] ? workflow_parse[0] : {};
+        } catch (error) {
+          console.error('Invalid JSON in woworkflowitem.attribute:', error);
+        }
+ 
         // Use `Promise.all` to handle nested async calls in a batch
         const setPromises = workorderstep.map(async wostepitem => {
-          const [workflowstepsres, choiceRes, notesDetails, attachmentDetails] =
-            await Promise.all([
-              getworkflowsteps(wostepitem.workflow_step_id),
-              getworkflowstepchoice(
-                wostepitem.workflow_step_id,
-                wostepitem.sponsor_id,
-                workflows.workflow_id,
-              ),
-              getnotesDetails(
-                sono,
-                wostepitem.work_order_workflow_id,
-                wostepitem.work_order_workflow_step_id,
-              ),
-              getAttachmentDetails(
-                sono,
-                wostepitem.work_order_workflow_id,
-                wostepitem.work_order_workflow_step_id,
-              ),
-            ]);
-
+          let attributeParse = JSON.parse(wostepitem?.attribute);
+          let workflowstepsres = attributeParse ? attributeParse : [];
+          // workflowstepsres?.push(workflows_steps);
+          const choiceRes = JSON.parse(wostepitem?.choice_attribute) || [];
+          const [notesDetails, attachmentDetails] = await Promise.all([
+            getnotesDetails(
+              sono,
+              wostepitem.work_order_workflow_id,
+              wostepitem.work_order_workflow_step_id,
+            ),
+            getAttachmentDetails(
+              sono,
+              wostepitem.work_order_workflow_id,
+              wostepitem.work_order_workflow_step_id,
+            ),
+          ]);
+ 
           // Map choices if available
           const step_choice = choiceRes.map(choice => ({
             choice_id: choice.workflow_step_choice_id,
@@ -1001,14 +1006,14 @@ export const woFlowResponse = async (sono, workflowId) => {
             created_date: choice.created_date,
             modified_date: choice.modified_date,
           }));
-
+ 
           // Push data to work_order_step and workflow_steps arrays
           work_order_step.push({
             work_order_step_id: wostepitem.work_order_workflow_step_id || '',
             content_note: wostepitem.content_note || '',
             attachment_list: '',
           });
-
+ 
           workflow_steps.push({
             workflow_step_id: workflowstepsres[0].workflow_step_id,
             workflow_id: workflowstepsres[0].workflow_id,
@@ -1052,9 +1057,9 @@ export const woFlowResponse = async (sono, workflowId) => {
             isWfStepsRemaining: false,
           });
         });
-
+ 
         await Promise.all(setPromises);
-
+ 
         // Fetch tags and flag in parallel
         const [workflowtagdetails, flag] = await Promise.all([
           gettagDetails(sono, woworkflowitem.work_order_workflow_id),
@@ -1065,16 +1070,20 @@ export const woFlowResponse = async (sono, workflowId) => {
             sono,
           ),
         ]);
-
+ 
         // Push to response
         workorderWorkflowResponse.push({
           workflow_id: workflows.workflow_id,
           sponsor_id: workflows.sponsor_id,
           work_order_workflow_id: woworkflowitem.work_order_workflow_id,
-          workflow_name: workflows.workflow_name,
-          workflow_notification_email_list: workflows.notification_email_list,
+          workflow_name: workflows?.name
+            ? workflows?.name
+            : workflows?.workflow_name,
+          workflow_notification_email_list: workflows?.notification_email_list
+            ? workflows?.notification_email_list
+            : [],
           workflow_team_id_list: workflows.team_id_list,
-          workflow_category: workflows.category,
+          workflow_category: workflows?.category ? workflows?.category : 0,
           work_order_label: woworkflowitem.label_workflow,
           workflow_note: woworkflowitem.note,
           isInMemoryBoard: flag,
@@ -1093,11 +1102,11 @@ export const woFlowResponse = async (sono, workflowId) => {
           Equipments: woEquipment,
           intial_Workflows_steps: workflow_steps,
         });
-
+ 
         return workorderWorkflowResponse;
       }),
     );
-
+ 
     return results[0];
   } catch (error) {
     throw error;
