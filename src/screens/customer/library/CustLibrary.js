@@ -368,7 +368,7 @@ const CustLibrary = ({route, navigation, data}) => {
                 {customerAttachments?.length > 0 && (
                   <View style={Workorderstyles.apiImage}>
                     {customerAttachments?.map((docAttachItem, index) => (
-                      <View style={{paddingHorizontal: 0.3}} key={index}>
+                      <View style={{paddingHorizontal: 0.3}} key={docAttachItem?.attachment_name || parseInt(docAttachItem?.attachment_id)}>
                         {docAttachItem?.attachment_type?.startsWith(
                           'application/pdf',
                         ) && (
@@ -380,7 +380,7 @@ const CustLibrary = ({route, navigation, data}) => {
                               HandleAttachmentDeleteModal(docAttachItem)
                             }>
                             <Image
-                              key={docAttachItem?.id}
+                              key={parseInt(docAttachItem?.attachment_id)|| parseInt(docAttachItem?.id)}
                               source={PdfIcon}
                               style={Workorderstyles.mediaImageStyle(iconSize)}
                             />

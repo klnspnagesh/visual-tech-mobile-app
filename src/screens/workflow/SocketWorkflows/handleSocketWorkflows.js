@@ -111,7 +111,6 @@ const handleWorkflowSocket = async (
       ...updatedWorkflows,
       ...fetchedWorkflows.filter(Boolean),
     ];
-
     // ✅ Now merge line number updates from `workflowOnlyRecords`
     updatedWorkflows = updatedWorkflows.map(workflow => {
       const matchingRecord = workflowOnlyRecords.find(
@@ -243,6 +242,7 @@ async function handleWorkOrderOperation(
           ...workflow,
           Equipments: [...workflow.Equipments, ...newEquipments],
           workflow_note: record1?.objects[0]?.note || '', // ✅ Handles empty string case
+          line_number: record1?.objects[0]?.line_number ?? workflow.line_number, // ✅ Ensures update only if available
         };
       }),
     );
