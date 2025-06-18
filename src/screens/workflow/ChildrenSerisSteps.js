@@ -991,19 +991,21 @@ const ChildrenSerisSteps = ({
   };
 
   const renderWorkFlowAttachments = () => {
+    if (!workOrderAttachments || workOrderAttachments.length === 0) {
+      return null; // ✅ Prevent rendering an empty component
+    }
     return (
       <View style={ChildrenworkflowStyles.attachmentView}>
-        <View key={workOrderAttachments}>
+        <View key={workOrderAttachments?.attachment_name}>
           <WorkFlowAttachments
-            showwoListModal={showwoListModal}
-            setShowWoListModal={setShowWoListModal}
-            key={workOrderAttachments}
-            media={workOrderAttachments}
-            route={route}
-            showPdfFun={showPdfFun}
-            showWoListFun={showWoListFun}
-            deleteAttachment={deleteAttachment}
-            activeAttachment={activeAttachment}
+            showwoListModal={showwoListModal ?? false} // ✅ Prevents undefined issues
+            media={workOrderAttachments ?? []} // ✅ Ensures media is always an array
+            route={route ?? {}}
+            showPdfFun={showPdfFun ?? (() => {})} // ✅ Provides a safe empty function
+            setShowWoListModal={setShowWoListModal ?? (() => {})}
+            showWoListFun={showWoListFun ?? (() => {})}
+            deleteAttachment={deleteAttachment ?? (() => {})}
+            activeAttachment={activeAttachment ?? null}
           />
         </View>
       </View>
@@ -2197,7 +2199,7 @@ const ChildrenSerisSteps = ({
   };
   return (
     <View
-      key={item?.workorder_step_id}
+      key={parseInt(item.workorder_step_id)}
       pointerEvents={jobStatus === 'Completed' ? 'none' : 'auto'}
       style={{
         width: '100%',
@@ -2205,7 +2207,7 @@ const ChildrenSerisSteps = ({
         justifyContent: 'flex-end',
       }}>
       <View
-        key={item?.workorder_step_id}
+        key={parseInt(item.workorder_step_id)}
         style={{
           width: '100%',
         }}>

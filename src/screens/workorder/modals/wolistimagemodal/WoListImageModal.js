@@ -8,9 +8,7 @@ import {
   StyleSheet,
   PermissionsAndroid,
   Platform,
-  NativeModules,
   useWindowDimensions,
-  PixelRatio,
 } from 'react-native';
 import {
   AttachmentDimensions,
@@ -89,7 +87,6 @@ export const WoListImageModal = ({
   const [toastVisible, setToastVisible] = React.useState(false);
 
   const {width: deviceWidth, height: deviceHeight} = useWindowDimensions();
-  const pixelRatio = PixelRatio.get();
   const orientation = HandleModeChange();
 
   const zoomFactor = deviceWidth / 400; // Adjust base 400 as needed
@@ -246,13 +243,6 @@ export const WoListImageModal = ({
       }
     } catch (error) {
       return false;
-    }
-  };
-
-  const refreshGalleryAndroid = filePath => {
-    const {MediaScannerConnection} = NativeModules;
-    if (MediaScannerConnection) {
-      MediaScannerConnection.scanFile(filePath, 'image/*');
     }
   };
 
@@ -548,7 +538,7 @@ export const WoListImageModal = ({
                             }}>
                             <ReactNativeZoomableView
                               key={
-                                Math.trunc(activeObject?.id) ||
+                                Math.trunc(activeObject?.attachment_name) ||
                                 Math.trunc(activeObject?.attachment_id)
                               }
                               maxZoom={3 * zoomFactor} // Adjust based on device width

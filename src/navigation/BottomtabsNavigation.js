@@ -123,15 +123,16 @@ const BottomtabsNavigation = ({navigation, _route}) => {
       setCommunicationenable(communication_enable);
     };
     updateCommunication();
+    if (isConnected) {
+      const setupSocket = async () => {
+        const token = await getUserFromStorageAsync(BottomTabValues.DeviceId);
+        if (token) {
+          initializeSocket(token);
+        }
+      };
 
-    const setupSocket = async () => {
-      const token = await getUserFromStorageAsync(BottomTabValues.DeviceId);
-      if (token) {
-        initializeSocket(token);
-      }
-    };
-
-    setupSocket();
+      setupSocket();
+    }
   }, []);
 
   return (

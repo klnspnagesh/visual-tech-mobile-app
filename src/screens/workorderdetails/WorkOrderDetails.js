@@ -64,7 +64,7 @@ import {
   getModifiedWoByDate,
   readMailsFromCust,
 } from '../../services/AuthService';
-import {Client} from '@twilio/conversations';
+// import {Client} from '@twilio/conversations';
 import SelectComTypeModal from './modals/SelectComTypeModal';
 import AdditionalFields from './AdditionalFields/AdditionalFields';
 import EquipmentCard from '../equipment/components/EquipmentCard';
@@ -379,7 +379,7 @@ const WorkOrderDetails = ({route, navigation}) => {
       db.transaction(tx => {
         tx.executeSql(
           'SELECT * FROM assignment where work_order_id=?',
-          [isConnected ? Math.trunc(sono) : sono],
+          [Math.trunc(sono)],
           (_, {rows}) => {
             const data = rows.raw();
             setwoScheduledDate(data[0]);
@@ -511,42 +511,42 @@ const WorkOrderDetails = ({route, navigation}) => {
     SetTagFullName(tag);
   };
 
-  const getConverstaionList = useCallback(async () => {
-    // setLoading(true);
-    if (isConnected) {
-      const Ttoken = await getUserFromStorageAsync(TWILIO_TOKEN);
-      const client = TwilioClient(Ttoken);
-      const conversationList = (await client.getSubscribedConversations())
-        .items;
-      const targetConversation = conversationList.filter(conversation => {
-        if (conversation.attributes.wono === JSON.parse(sono)) {
-          return conversation;
-        }
-      });
-      let inpObj = {
-        user: EMAIL,
-        password: PASSWORD,
-      };
-      const res = await readMailsFromCust(inpObj);
-      let emailArr = res?.data?.emails?.sort(
-        (a, b) => new Date(b.date) - new Date(a.date),
-      );
-      emailArr = emailArr === undefined ? [] : emailArr;
-      const conversationArr = targetConversation.toSorted(
-        (a, b) => new Date(b.dateCreated) - new Date(a.dateCreated),
-      );
-      const communicationArr = [...conversationArr, ...emailArr];
-      setDataArr(communicationArr);
-      setLoading(false);
-    } else {
-      setDataArr([]);
-      setLoading(false);
-    }
-  }, [sono]);
+  // const getConverstaionList = useCallback(async () => {
+  //   // setLoading(true);
+  //   if (isConnected) {
+  //     const Ttoken = await getUserFromStorageAsync(TWILIO_TOKEN);
+  //     const client = TwilioClient(Ttoken);
+  //     const conversationList = (await client.getSubscribedConversations())
+  //       .items;
+  //     const targetConversation = conversationList.filter(conversation => {
+  //       if (conversation.attributes.wono === JSON.parse(sono)) {
+  //         return conversation;
+  //       }
+  //     });
+  //     let inpObj = {
+  //       user: EMAIL,
+  //       password: PASSWORD,
+  //     };
+  //     const res = await readMailsFromCust(inpObj);
+  //     let emailArr = res?.data?.emails?.sort(
+  //       (a, b) => new Date(b.date) - new Date(a.date),
+  //     );
+  //     emailArr = emailArr === undefined ? [] : emailArr;
+  //     const conversationArr = targetConversation.toSorted(
+  //       (a, b) => new Date(b.dateCreated) - new Date(a.dateCreated),
+  //     );
+  //     const communicationArr = [...conversationArr, ...emailArr];
+  //     setDataArr(communicationArr);
+  //     setLoading(false);
+  //   } else {
+  //     setDataArr([]);
+  //     setLoading(false);
+  //   }
+  // }, [sono]);
 
-  const TwilioClient = Ttoken => {
-    return new Client(Ttoken);
-  };
+  // const TwilioClient = Ttoken => {
+  //   return new Client(Ttoken);
+  // };
 
   const getMemoryInfo = React.useCallback(async () => {
     db.transaction(tx => {

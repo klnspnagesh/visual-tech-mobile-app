@@ -1599,25 +1599,28 @@ const WorkFlowSteps = ({
   };
 
   const renderWorkFlowAttachments = () => {
+    if (!workOrderAttachments || workOrderAttachments.length === 0) {
+      return null; // ✅ Prevent rendering an empty component
+    }
     return (
-      <View style={WorkFlowStyles.attachmentView}>
-        <View key={workOrderAttachments}>
+      <View
+        style={WorkFlowStyles.attachmentView}
+        key={workOrderAttachments?.attachment_name}>
+        <View>
           <WorkFlowAttachments
-            showwoListModal={showwoListModal}
-            setShowWoListModal={setShowWoListModal}
-            key={workOrderAttachments}
-            media={workOrderAttachments}
-            route={route}
-            showPdfFun={showPdfFun}
-            showWoListFun={showWoListFun}
-            deleteAttachment={deleteAttachment}
-            activeAttachment={activeAttachment}
+            showwoListModal={showwoListModal ?? false} // ✅ Prevent undefined errors
+            setShowWoListModal={setShowWoListModal ?? (() => {})} // ✅ Ensure valid function
+            media={workOrderAttachments ?? []} // ✅ Ensure media is always an array
+            route={route ?? {}}
+            showPdfFun={showPdfFun ?? (() => {})} // ✅ Avoid undefined functions
+            showWoListFun={showWoListFun ?? (() => {})}
+            deleteAttachment={deleteAttachment ?? (() => {})}
+            activeAttachment={activeAttachment ?? null}
           />
         </View>
       </View>
     );
   };
-
   const editNoteForStepSoftReload = async (
     target,
     reference_id,
@@ -2992,9 +2995,9 @@ const WorkFlowSteps = ({
 
   return (
     <View
-      key={item.workorder_step_id}
+      key={parseInt(item.workorder_step_id)}
       pointerEvents={jobStatus === 'Completed' ? 'none' : 'auto'}>
-      <View key={item.workorder_step_id}>
+      <View key={parseInt(item.workorder_step_id)}>
         {ContentTypes.CONTENT_TYPE === item.type ? (
           <View
             style={
