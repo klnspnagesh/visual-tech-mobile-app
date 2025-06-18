@@ -53,7 +53,8 @@ const styles = StyleSheet.create({
     // borderColor: 'gray',
   },
   itemText: fontSize => ({
-    marginLeft: 2,
+    marginLeft: 3,
+    // padding: 4,
     color: Colors.black,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPRO,

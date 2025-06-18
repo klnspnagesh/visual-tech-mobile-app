@@ -414,6 +414,15 @@ const WorkOrderDetails = ({route, navigation}) => {
     });
   };
 
+  const handleDeleteEquip = deletedEquipId => {
+    setWorkOrderList(prev => {
+      const updatedWF = prev.filter(
+        Equip => parseInt(Equip?.equipment_id) !== parseInt(deletedEquipId),
+      );
+      return updatedWF;
+    });
+  };
+
   const handleClearAction = () => {
     setServiceId('');
     setEquipmentId('');
@@ -422,7 +431,9 @@ const WorkOrderDetails = ({route, navigation}) => {
 
   const tagUpdated = value => {
     const tagId = value?.id ? parseInt(value?.id) : parseInt(value?.tag_id);
-    const updateTagArr = workodrDetailsTags?.filter(it => parseInt(it.id) !== tagId);
+    const updateTagArr = workodrDetailsTags?.filter(
+      it => parseInt(it.id) !== tagId,
+    );
     setworkodrDetailsTags(updateTagArr);
   };
 
@@ -677,7 +688,9 @@ const WorkOrderDetails = ({route, navigation}) => {
           workOrderData[0]?.tableName === 'work_order_equipment'
         ) {
           if (Array.isArray(workOrderData) && workOrderData.length > 1) {
+            const eqptData = workOrderData[0]?.objects?.[0];
             const noteData = workOrderData[1]?.objects?.[0];
+
             // Only update if there's a valid note to push
             if (
               noteData &&
@@ -702,9 +715,8 @@ const WorkOrderDetails = ({route, navigation}) => {
         if (String(workOrderId) !== String(sono)) {
           return; // Exit early if IDs don't match
         }
-
         if (operation === 'DELETE' && tableName === 'note') {
-          handleDeletedNotePush(firstObject?.note_id?.toString());
+          handleDeletedNotePush(firstObject?.note_id.toString());
         } else if (
           operation === 'DELETE' &&
           tableName === 'work_order_equipment'

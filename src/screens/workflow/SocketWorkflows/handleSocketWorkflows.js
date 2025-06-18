@@ -107,7 +107,10 @@ const handleWorkflowSocket = async (
     );
 
     // ✅ Ensure fetched workflows are correctly merged before applying updates
-    updatedWorkflows = [...updatedWorkflows, ...fetchedWorkflows.filter(Boolean)];
+    updatedWorkflows = [
+      ...updatedWorkflows,
+      ...fetchedWorkflows.filter(Boolean),
+    ];
 
     // ✅ Now merge line number updates from `workflowOnlyRecords`
     updatedWorkflows = updatedWorkflows.map(workflow => {
@@ -117,15 +120,16 @@ const handleWorkflowSocket = async (
           record.objects.some(
             obj =>
               parseInt(obj.work_order_workflow_id) ===
-              parseInt(workflow.work_order_workflow_id)
-          )
+              parseInt(workflow.work_order_workflow_id),
+          ),
       );
 
       if (matchingRecord) {
         return {
           ...workflow,
-          line_number: matchingRecord.objects[0]?.line_number ?? workflow.line_number, // ✅ Ensures update only if available
-          workflow_note: matchingRecord.objects[0]?.note || ''
+          line_number:
+            matchingRecord.objects[0]?.line_number ?? workflow.line_number, // ✅ Ensures update only if available
+          workflow_note: matchingRecord.objects[0]?.note || '',
         };
       }
       return workflow;
@@ -238,7 +242,7 @@ async function handleWorkOrderOperation(
         return {
           ...workflow,
           Equipments: [...workflow.Equipments, ...newEquipments],
-          workflow_note: record1?.objects[0]?.note || ''// ✅ Handles empty string case
+          workflow_note: record1?.objects[0]?.note || '', // ✅ Handles empty string case
         };
       }),
     );
@@ -283,8 +287,7 @@ async function handleWorkOrderOperation(
   } else if (record1?.operation === 'INSERT' && record1?.tableName === 'tag') {
     const refId = record1?.objects[0]?.reference_id;
     const newTagData = record1?.objects[0];
-    setworkflows(
-      prev =>
+    setworkflows(prev =>
       prev.map(workflow => {
         if (parseInt(workflow.work_order_workflow_id) === refId) {
           // ✅ Match workflow by reference ID
@@ -292,7 +295,7 @@ async function handleWorkOrderOperation(
             ...workflow,
             tags: [...(workflow.tags || []), newTagData], // ✅ Add new attachment to tags
           };
-        } else{
+        } else {
         }
         return workflow;
       }),

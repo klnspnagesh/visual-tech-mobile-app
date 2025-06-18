@@ -3,19 +3,23 @@ import {io} from 'socket.io-client';
 import Environment from '../../config/Environment';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
-import { BottomTabValues } from '../../utils/constants';
-import { getUserFromStorageAsync } from '../../services/LocalStorage';
+import {BottomTabValues} from '../../utils/constants';
+import {getUserFromStorageAsync} from '../../services/LocalStorage';
 
-export const useSocketInit = (onUpdateEvent) => { // ✅ Converted to custom hook
+export const useSocketInit = onUpdateEvent => {
+  // ✅ Converted to custom hook
   const socketRef = useRef(null);
 
   const initializeSocket = useCallback(
     async token => {
       const network = await InternetConnectionCheck();
       if (!network) {
-        console.warn('No internet connection. Socket initialization skipped.');
+        console.warn(
+          'No internet connection. Socket initialization skipped.>>>>>>>',
+        );
         return;
       }
+
       if (socketRef.current && socketRef.current.connected) {
         socketRef.current.off('updateEvent');
         return; // ✅ Prevent multiple initializations while allowing reconnection if disconnected
@@ -30,7 +34,6 @@ export const useSocketInit = (onUpdateEvent) => { // ✅ Converted to custom hoo
       socketRef.current.on('connect', () => {
         socketRef.current.emit('join', `device-${token}`);
       });
- 
       let batchData = []; // Temporary batch data
       let batchTimer = null; // Timer to delay saving batched records
  
@@ -85,8 +88,7 @@ export const useSocketInit = (onUpdateEvent) => { // ✅ Converted to custom hoo
                   'No token found, cannot reinitialize socket.>>>>>>',
                 );
               }
-            } catch (error) {
-            }
+            } catch (error) {}
           }
         }, 2000);
       });

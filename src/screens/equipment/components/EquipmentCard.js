@@ -15,6 +15,7 @@ import TagNameModal from '../../workorder/modals/tagdeletemodal/TagNameModal';
 import ColorModal from '../../workorderdetails/ColorModal';
 import {useNavigation} from '@react-navigation/native';
 import CommonEquipObj from '../CommonEquipObj';
+import AnchorIcon from '../../../assets/Images/Manuals.svg';
 import {
   APPLICATIONSLASH,
   notesTagsTypes,
@@ -34,7 +35,10 @@ import db from '../../../sqlDatabase/SqliteMainDb';
 import {generateUuidGlobal, Uuid} from '../../../services/Uuid';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 import EquipmentDeleteModal from '../modals/EquipmentDeleteModal';
-import {equipmentDelete} from '../../../services/EquipmentServices';
+import {
+  equipmentDelete,
+  getManualCountAsync,
+} from '../../../services/EquipmentServices';
 import {WoListImageModal} from '../../workorder/modals/wolistimagemodal/WoListImageModal';
 import FileViewer from 'react-native-file-viewer';
 import AttachmentDeleteModal from '../../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
@@ -43,6 +47,7 @@ import {useTabData} from '../../../navigation/CreateTopTabContext/TabDataContext
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import {DeleteAttachmnetById} from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
 import {FontsFamily} from '../../../utils/Values';
+import {SubNavigation} from '../../../navigation/SubNavigation';
 
 const EquipmentCard = ({
   item,
@@ -86,6 +91,7 @@ const EquipmentCard = ({
     React.useState(false);
 
   const [cardViewExpanded, setcardViewExpanded] = React.useState(true);
+  const [eqptmanualCount, seteqptmanualCount] = React.useState(0);
 
   const [eqID, setEqID] = useState(null);
   const [memoryBoardNote, setmemoryBoardNote] = React.useState([]);
@@ -175,6 +181,18 @@ const EquipmentCard = ({
     });
   }, []);
 
+  const manualsCount = async () => {
+    if (isConnected) {
+      const EqptManualCount = await getManualCountAsync(
+        item?.manufacturer_code,
+        item?.model_number,
+      );
+      seteqptmanualCount(EqptManualCount?.count);
+    } else {
+      seteqptmanualCount(0);
+    }
+  };
+
   React.useEffect(() => {
     getMemoryInfo();
   }, [getMemoryInfo]);
@@ -200,6 +218,7 @@ const EquipmentCard = ({
       setIsInMemoryBoard(flag);
     };
     checkMemoryBoard();
+    manualsCount();
   }, [item?.equipment_id, route?.params?.sono]);
 
   const getWoEquipmentAttachments = React.useCallback(async () => {
@@ -411,6 +430,46 @@ const EquipmentCard = ({
       seteqptWoAttachments(attachments);
     } catch (error) {}
   };
+
+  const handleManualPress = () => {
+    SubNavigation({
+      to: Strings.TOP_EQUIP_TABS_NAVIGATION,
+      params: {
+        equipmentName: item?.equipment_type,
+        equipmentId: item?.equipment_id,
+        id: uId,
+        route: newBuildRoute,
+        equipObj: item,
+        editable: false,
+        pageName:
+          route?.params?.pageName === 'equipment'
+            ? route?.params?.pageName
+            : pageName || route?.pageName,
+        from_screen: route?.params?.from_screen,
+        sono: woId || route?.params?.sono,
+        mBoardProps,
+        status: route?.params?.jobStatus
+          ? route?.params?.jobStatus
+          : route?.params?.status,
+        custName: route?.params?.custName
+          ? route?.params?.custName
+          : route.params.customerName,
+        custNo: route?.params?.custNo
+          ? route?.params?.custNo
+          : route?.params?.custItem,
+        interfacenumber: route?.params?.interfacenumber
+          ? route?.params?.interfacenumber
+          : route?.params?.route?.params?.interfacenumber
+          ? route?.params?.route?.params?.interfacenumber
+          : route?.params?.interface_number
+          ? route?.params?.interface_number
+          : null,
+        work_order_workflow_id: workorderworkflowid,
+        screen: 'Library',
+      },
+      navigation: navigation,
+    });
+  };
   return (
     <View style={EquipmentStyles.equipViewDetails}>
       <TouchableOpacity
@@ -464,6 +523,7 @@ const EquipmentCard = ({
           <View style={EquipmentStyles.eqptMainView}>
             <View
               style={{
+                flexDirection: 'row',
                 width:
                   orientation === Varaitions.LANDSCAPE
                     ? '85%'
@@ -476,7 +536,16 @@ const EquipmentCard = ({
                 {'  '}
                 {eqItem?.manufacturer_code}
               </Text>
+
+              {eqptmanualCount > 0 && (
+                <TouchableOpacity onPress={handleManualPress}>
+                  <View style={{paddingHorizontal: 5}}>
+                    <AnchorIcon width={25} height={25} />
+                  </View>
+                </TouchableOpacity>
+              )}
             </View>
+
             <View
               style={EquipmentStyles.srNoView}
               pointerEvents={

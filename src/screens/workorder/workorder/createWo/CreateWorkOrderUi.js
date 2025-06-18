@@ -205,12 +205,9 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   });
   const [bgColorHandle, setBgColorHandle] = useState(null);
   const [activeDropdownId, setActiveDropdownId] = useState(null);
-  const [openAboveMap, setOpenAboveMap] = useState(false);
-  const [dropdownZIndex, setDropdownZIndex] = useState(false);
-  const [heightHandlerValues, setHeightHandlerValues] = useState({
-    spaceAbove: 0,
-    spaceBelow: 0,
-  });
+  const [openAboveMap,setOpenAboveMap] = useState(false)
+  const [dropdownZIndex, setDropdownZIndex] = useState(false)
+  const [heightHandlerValues, setHeightHandlerValues] = useState({})
   const dropdownRefs = {
     workOrderType: useRef(null),
     status: useRef(null),
@@ -1346,12 +1343,12 @@ const CreateWorkOrderUi = ({route, navigation}) => {
       return;
     }
 
-    ref?.measureInWindow?.((x, y, width, height) => {
-      // const screenHeight = Dimensions.get('window').height;
-      const spaceAbove = y;
-      const spaceBelow = DimensionsHeight - (y + height); // space below input
-      const shouldOpenAbove = spaceAbove > spaceBelow;
-      setHeightHandlerValues({spaceAbove, spaceBelow});
+  ref?.measureInWindow?.((x, y, width, height) => {
+    // const screenHeight = Dimensions.get('window').height;
+    const spaceAbove = y;
+    const spaceBelow = DimensionsHeight - (y + height); // space below input
+    const shouldOpenAbove = spaceAbove > spaceBelow;
+    setHeightHandlerValues({spaceAbove,spaceBelow})
       setOpenAboveMap(prev => ({...prev, [label]: shouldOpenAbove}));
 
       // Now scroll to input
@@ -2359,15 +2356,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                     fieldRefs.current[item?.name] = ref;
                                   }}
                                   key={item?.field_id}
-                                  style={[
-                                    CreateWoUiStyles.addFields,
-                                    Platform.OS === 'ios' && {
-                                      zIndex:
-                                        item?.name === activeDropdownId
-                                          ? 999
-                                          : 0,
-                                    },
-                                  ]}>
+                                  style={[CreateWoUiStyles.addFields, Platform.OS === "ios" && {zIndex: item?.name === activeDropdownId ? 999 : 0}]}>
                                   <View
                                     style={CreateWoUiStyles.addFieldsSubView}>
                                     <View style={CreateWoUiStyles.extraFields}>
@@ -2433,8 +2422,8 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                           }
                                           openAbove={openAboveMap[item?.name]}
                                           onDropDownActive={bool => {
-                                            setDropdownZIndex(bool);
-                                            handleBgColorForDropDown(bool);
+                                              setDropdownZIndex(bool)
+                                        handleBgColorForDropDown(bool);
                                             handleAdditDropdownOpen(
                                               bool,
                                               dropdownRefs.additionalField.current.get(
@@ -2442,9 +2431,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                               ),
                                             );
                                           }}
-                                          heightHandlerValues={
-                                            heightHandlerValues
-                                          }
+                                          heightHandlerValues={heightHandlerValues}
                                         />
                                       </View>
                                     ) : (
