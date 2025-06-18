@@ -185,6 +185,10 @@ const Library = ({route, navigation}) => {
          const fileName = workOrderData?.objects?.[0]?.file_name.toString(); // ✅ Ensure objects exist safely
         TotalAttachmentsFilter(fileName)
       }
+       else if (typeof workOrderData === 'object' && workOrderData !== null) {
+         const fileName = workOrderData?.objects?.[0]?.file_name.toString(); // ✅ Ensure objects exist safely
+        TotalAttachmentsFilter(fileName)
+      }
     },
     [],
   );

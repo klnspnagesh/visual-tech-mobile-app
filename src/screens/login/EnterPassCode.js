@@ -343,6 +343,7 @@ const EnterPassCode = ({navigation, route}) => {
                 justifyContent: 'center',
                 alignItems: 'center',
               }}
+              editable={false}
               keyboardType="number-pad"
               renderCell={({index, symbol, isFocused}) => (
                 <Text

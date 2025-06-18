@@ -134,7 +134,7 @@ const NoteEditDeleteModal = ({
       <NoteDeleteModal
         props={() => setNoteDeleteModal(false)}
         props3={noteDeleteModal}
-        when={when}
+        when={(i)=>{when(i)}}
         owner={item?.owner}
         noteId={item?.id}
         content={item?.content}

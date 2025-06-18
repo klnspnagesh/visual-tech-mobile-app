@@ -109,7 +109,7 @@ const translateX = useRef(new Animated.Value(0)).current;
             accessibilityRole="button"
             accessibilityState={isFocused ? { selected: true } : {}}
             accessibilityLabel={options.tabBarAccessibilityLabel}
-
+            key={index}
             onPress={onPress}
             onLongPress={onLongPress}
             style={styles.tabContainer(isFocused)}

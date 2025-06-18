@@ -30,6 +30,7 @@ import EquipmentInfoStyles from '../../equipment/info/EquipmentInfoStyles';
 import EquipmentUiStyles from '../../equipment/EquipmentUiStyles';
 import {useFontSize} from '../../../components/FontSizeContext';
 import {
+  PREFERENCES,
   Varaitions,
   WINDOWHEIGHT,
   WINDOWWIDTH,
@@ -59,6 +60,7 @@ import Strings from '../../../utils/Strings';
 
 import {WorkOrderUseContext} from '../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
+import {getDynamicPreferences} from '../../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 
 const CustomerEditScreen = ({route, navigation}) => {
   const {custNo} = route?.params;
@@ -70,6 +72,7 @@ const CustomerEditScreen = ({route, navigation}) => {
   const [customerData, setCustomerData] = React.useState({});
   const [editCustName, setEditCustName] = React.useState('');
   const [spinnerSave, setSpinnerSave] = React.useState(false);
+  const [showHideFields, setShowHideFields] = React.useState([]);
   const [validationErrors, setValidationErrors] = React.useState({
     name: false,
     telephone: false,
@@ -85,10 +88,10 @@ const CustomerEditScreen = ({route, navigation}) => {
   const [customerAllContactsList, setcustomerAllContactsList] = useState([]);
   const [bgColorHandle, setBgColorHandle] = useState(null);
   const [activeDropdownId, setActiveDropdownId] = useState(null);
-  const DimensionsHeight = useWindowDimensions().height
-  const [openAboveMap,setOpenAboveMap] = useState(false)
-  const [dropdownZIndex, setDropdownZIndex] = useState(false)
-  const [heightHandlerValues, setHeightHandlerValues] = useState({})
+  const DimensionsHeight = useWindowDimensions().height;
+  const [openAboveMap, setOpenAboveMap] = useState(false);
+  const [dropdownZIndex, setDropdownZIndex] = useState(false);
+  const [heightHandlerValues, setHeightHandlerValues] = useState({});
   const scrollRef = useRef(null);
   const dropdownRefs = {
     additionalField: useRef(new Map()),
@@ -169,17 +172,19 @@ const CustomerEditScreen = ({route, navigation}) => {
             zIndex: item?.name === activeDropdownId ? 999 : 0,
           },
         ]}>
-        {item?.active === true && (
+        {item?.additional === true && item?.edit === true && (
           <Text style={styles.addItemTextStyle(fontSize)}>
             {item?.name}
             {':'}
-            {item?.active === true && item?.required === true && (
+            {item?.additional === true && item?.required === true && (
               <Text style={EquipmentUiStyles.requiredStyles(fontSize)}> *</Text>
             )}
           </Text>
         )}
 
-        {item?.active === true && item?.control_type === 'date' ? (
+        {item?.additional === true &&
+        item?.edit === true &&
+        item?.control_type === 'date' ? (
           <TouchableOpacity
             onPress={() => showDatePicker(index, item.field_id, item)}>
             <View
@@ -211,7 +216,9 @@ const CustomerEditScreen = ({route, navigation}) => {
               {/* Adjust icon size and color */}
             </View>
           </TouchableOpacity>
-        ) : item?.active === true && item?.browsecheck === true ? (
+        ) : item?.additional === true &&
+          item?.edit === true &&
+          Number(item?.browse) > 0 ? (
           <View
             style={{
               width:
@@ -237,7 +244,7 @@ const CustomerEditScreen = ({route, navigation}) => {
               setActiveDropdownId={setActiveDropdownId}
               openAbove={openAboveMap[item?.name]}
               onDropDownActive={bool => {
-                  setDropdownZIndex(bool)
+                setDropdownZIndex(bool);
                 handleBgColorForDropDown(bool);
                 handleAdditDropdownOpen(
                   bool,
@@ -249,9 +256,10 @@ const CustomerEditScreen = ({route, navigation}) => {
           </View>
         ) : (
           <>
-            {item?.active &&
+            {item?.additional &&
+              item?.edit === true &&
               item?.control_type !== 'date' &&
-              !item?.browsecheck && (
+              Number(item?.browse) <= 0 && (
                 <TextInput
                   style={styles.custAddInputStyle(
                     validationErrors[item.name],
@@ -259,7 +267,16 @@ const CustomerEditScreen = ({route, navigation}) => {
                     fontSize,
                   )}
                   multiline={true}
-                  placeholder={'Enter Text'}
+                  placeholder={
+                    item?.control_type === 'Character'
+                      ? 'Enter Text'
+                      : 'Enter Numeric Value'
+                  }
+                  keyboardType={
+                    item?.control_type === 'Character'
+                      ? 'default'
+                      : 'number-pad'
+                  }
                   editable={!Boolean(activeDropdownId)}
                   placeholderTextColor={Colors.black}
                   value={item?.value}
@@ -341,7 +358,7 @@ const CustomerEditScreen = ({route, navigation}) => {
 
             setCustomerData(rows[0]);
             setEditCustName(rows[0]?.name);
-            getAdditionalFieldsFun(rows[0]);
+            // getAdditionalFieldsFun(rows[0]);
           } else {
             // No rows found
             setCustomerData([]);
@@ -350,7 +367,7 @@ const CustomerEditScreen = ({route, navigation}) => {
         error => {},
       );
     });
-  }, [custNo, getAdditionalFieldsFun]);
+  }, [custNo]);
 
   const onSaveEditFun = async () => {
     let isValid = true;
@@ -358,25 +375,31 @@ const CustomerEditScreen = ({route, navigation}) => {
     const newValidationErrors = {...validationErrors};
 
     // Validate customer data
-    if (!customerData.name) {
+    if (!customerData.name && handleMatchedMasterFieldValidation('name')) {
       newValidationErrors.name = true;
       isValid = false;
     }
-    if (!customerData.telephone) {
+    if (
+      !customerData.telephone &&
+      handleMatchedMasterFieldValidation('telephone')
+    ) {
       newValidationErrors.telephone = true;
       isValid = false;
     }
-    if (!customerData.email) {
+    if (!customerData.email && handleMatchedMasterFieldValidation('email')) {
       newValidationErrors.email = true;
       isValid = false;
     }
-    if (!customerData.address) {
+    if (
+      !customerData.address &&
+      handleMatchedMasterFieldValidation('address')
+    ) {
       newValidationErrors.address = true;
       isValid = false;
     }
 
     custAdditionalFields.forEach(field => {
-      if (field?.required && !field.value) {
+      if (field?.edit && field?.required && !field.value) {
         newValidationErrors[field.name] = true;
         isValid = false;
       }
@@ -449,12 +472,12 @@ const CustomerEditScreen = ({route, navigation}) => {
       return;
     }
 
-  ref?.measureInWindow?.((x, y, width, height) => {
-    // const screenHeight = Dimensions.get('window').height;
-    const spaceAbove = y;
-    const spaceBelow = DimensionsHeight - (y + height); // space below input
-    const shouldOpenAbove = spaceAbove > spaceBelow;
-      setHeightHandlerValues({spaceAbove,spaceBelow})
+    ref?.measureInWindow?.((x, y, width, height) => {
+      // const screenHeight = Dimensions.get('window').height;
+      const spaceAbove = y;
+      const spaceBelow = DimensionsHeight - (y + height); // space below input
+      const shouldOpenAbove = spaceAbove > spaceBelow;
+      setHeightHandlerValues({spaceAbove, spaceBelow});
       setOpenAboveMap(prev => ({...prev, [label]: shouldOpenAbove}));
 
       // Now scroll to input
@@ -472,6 +495,76 @@ const CustomerEditScreen = ({route, navigation}) => {
     } else {
       return '';
     }
+  };
+
+  const fetchAndSetPreferences = async type => {
+    try {
+      const response = await getDynamicPreferences(PREFERENCES.Customer);
+      const raw = response?.[0]?.customer_preferences;
+      if (!raw) {
+        console.warn('No preferences found for equipment.');
+        return;
+      }
+      let parsed;
+      try {
+        parsed = JSON.parse(raw);
+      } catch (err) {
+        console.error('Failed to parse contact_preferences JSON:', err);
+        return;
+      }
+
+      const originalFields = parsed.filter(item => !item?.additional);
+
+      setShowHideFields(originalFields);
+      const additionalFields = parsed.filter(item => item?.additional);
+      // setcustAdditionalFields(additionalFields);
+
+      if (Object.keys(customerData)) {
+        const mappedFields = additionalFields?.map(item => {
+          const key = item?.master_field;
+          const value = customerData?.[key] ?? '';
+          return {...item, value};
+        });
+
+        setcustAdditionalFields(mappedFields);
+      } else {
+        setcustAdditionalFields(additionalFields);
+      }
+      // }
+    } catch (err) {
+      console.error('Error while fetching preferences:', err);
+    }
+  };
+
+  React.useEffect(() => {
+    fetchAndSetPreferences('Edit');
+  }, [customerData]);
+
+  const handleMatchedMasterField = fieldName => {
+    return showHideFields?.find(item => item?.master_field === fieldName);
+  };
+
+  const handleMatchedMasterFieldValidation = fieldName => {
+    const item = showHideFields?.find(item => item?.master_field === fieldName);
+    return item?.edit && item?.required;
+  };
+
+  const isFieldVisible = fieldName =>
+    showHideFields?.some(
+      item => item?.master_field === fieldName && item?.edit,
+    );
+
+  const isCustomerNameFieldVisible = isFieldVisible('name');
+  const isPhoneNumFieldVisible = isFieldVisible('telephone');
+  const isEmailFieldVisible = isFieldVisible('email');
+  const isAddressFieldVisible = isFieldVisible('address');
+  const isContactFieldVisible = isFieldVisible('contact_id');
+
+  const isFieldRequired = fieldName => {
+    return (
+      showHideFields?.find(item => item?.master_field === fieldName)
+        ?.required || false
+    );
   };
 
   return (
@@ -557,257 +650,295 @@ const CustomerEditScreen = ({route, navigation}) => {
                 {width: '100%'},
                 Platform.OS === 'ios' && {zIndex: dropdownZIndex ? 0 : 999},
               ]}>
-              <View style={{width: '100%'}}>
-                <View style={EquipmentUiStyles.EquipcustView(orientation)}>
-                  <View>
-                    <Text
-                      style={EquipmentUiStyles.headingcustText(
-                        fontSize,
-                        orientation,
-                      )}>
-                      {'Customer Name'}:
-                      <Text style={EquipmentUiStyles.requiredStyles(fontSize)}>
-                        {' '}
-                        *
-                      </Text>
-                    </Text>
-                  </View>
+              {isCustomerNameFieldVisible && (
+                <View style={{width: '100%'}}>
+                  <View style={EquipmentUiStyles.EquipcustView(orientation)}>
+                    <View>
+                      <Text
+                        style={EquipmentUiStyles.headingcustText(
+                          fontSize,
+                          orientation,
+                        )}>
+                        {handleMatchedMasterField('name')?.name ||
+                          'Customer Name'}
 
-                  <View style={styles.custnameInputView(validationErrors.name)}>
-                    <View style={EquipmentUiStyles.textinputIcon}>
-                      <TextInput
-                        style={EquipmentUiStyles.eqptIdViewCustomer(fontSize)}
-                        placeholder={'Please enter customer name'}
-                        placeholderTextColor={Colors.black}
-                        editable={!Boolean(activeDropdownId)}
-                        value={customerData?.name}
-                        onChangeText={text => {
-                          validationErrors.name = false;
-                          setCustomerData({...customerData, name: text});
-                        }}
-                      />
+                        {isFieldRequired('name') && (
+                          <Text
+                            style={EquipmentUiStyles.requiredStyles(fontSize)}>
+                            {' '}
+                            *
+                          </Text>
+                        )}
+                      </Text>
                     </View>
-                  </View>
-                </View>
-              </View>
 
-              <View>
-                <View style={EquipmentUiStyles.EquipcustView(orientation)}>
-                  <View>
-                    <Text
-                      style={EquipmentUiStyles.headingcustText(
-                        fontSize,
-                        orientation,
-                      )}>
-                      {'Phone Number'}:
-                      <Text style={EquipmentUiStyles.requiredStyles(fontSize)}>
-                        {' '}
-                        *
-                      </Text>
-                    </Text>
-                  </View>
-                  <TouchableOpacity disabled={Boolean(activeDropdownId)}>
                     <View
-                      style={styles.custnameInputView(
-                        validationErrors.telephone,
-                      )}>
+                      style={styles.custnameInputView(validationErrors.name)}>
                       <View style={EquipmentUiStyles.textinputIcon}>
                         <TextInput
-                          style={[EquipmentUiStyles.eqptIdView(fontSize)]}
-                          placeholder={'Please enter phone number'}
+                          style={EquipmentUiStyles.eqptIdViewCustomer(fontSize)}
+                          placeholder={'Please enter customer name'}
                           placeholderTextColor={Colors.black}
-                          keyboardType="number-pad"
-                          value={customerData?.telephone}
                           editable={!Boolean(activeDropdownId)}
+                          value={customerData?.name}
                           onChangeText={text => {
-                            validationErrors.telephone = false;
-                            setCustomerData({
-                              ...customerData,
-                              telephone: text,
-                            });
+                            validationErrors.name = false;
+                            setCustomerData({...customerData, name: text});
                           }}
                           returnKeyType="done"
                         />
                       </View>
                     </View>
-                  </TouchableOpacity>
-                </View>
-              </View>
-
-              <View>
-                <View style={EquipmentUiStyles.EquipcustView(orientation)}>
-                  <View>
-                    <Text
-                      style={EquipmentUiStyles.headingcustText(
-                        fontSize,
-                        orientation,
-                      )}>
-                      {'Email'}:
-                      <Text style={EquipmentUiStyles.requiredStyles(fontSize)}>
-                        {' '}
-                        *
-                      </Text>
-                    </Text>
-                  </View>
-                  <View
-                    style={styles.custnameInputView(validationErrors.email)}>
-                    <View style={EquipmentUiStyles.textinputIcon}>
-                      <TextInput
-                        style={[EquipmentUiStyles.eqptIdView(fontSize)]}
-                        placeholder={'Please enter email'}
-                        placeholderTextColor={Colors.black}
-                        value={customerData?.email}
-                        editable={!Boolean(activeDropdownId)}
-                        onChangeText={text => {
-                          validationErrors.email = false;
-                          setCustomerData({...customerData, email: text});
-                        }}
-                      />
-                    </View>
                   </View>
                 </View>
-              </View>
+              )}
 
               <View>
-                <View style={EquipmentUiStyles.EquipcustView(orientation)}>
-                  <View>
-                    <Text
-                      style={EquipmentUiStyles.headingcustText(
-                        fontSize,
-                        orientation,
-                      )}>
-                      {'Address'}:
-                      <Text style={EquipmentUiStyles.requiredStyles(fontSize)}>
-                        {' '}
-                        *
-                      </Text>
-                    </Text>
-                  </View>
+                {isPhoneNumFieldVisible && (
+                  <View style={EquipmentUiStyles.EquipcustView(orientation)}>
+                    <View>
+                      <Text
+                        style={EquipmentUiStyles.headingcustText(
+                          fontSize,
+                          orientation,
+                        )}>
+                        {handleMatchedMasterField('telephone')?.name ||
+                          'Phone Number'}
 
-                  <View
-                    style={styles.custnameInputView(validationErrors.address)}>
-                    <View style={EquipmentUiStyles.textinputIcon}>
-                      <TextInput
-                        style={[EquipmentUiStyles.eqptIdView(fontSize)]}
-                        placeholder={'Please enter address'}
-                        placeholderTextColor={Colors.black}
-                        editable={!Boolean(activeDropdownId)}
-                        value={addressValueHandler(
-                          customerData?.address,
-                          customerData?.country,
+                        {isFieldRequired('telephone') && (
+                          <Text
+                            style={EquipmentUiStyles.requiredStyles(fontSize)}>
+                            {' '}
+                            *
+                          </Text>
                         )}
-                        onChangeText={text => {
-                          validationErrors.address = false;
-                          setCustomerData({...customerData, address: text});
-                        }}
-                      />
+                      </Text>
                     </View>
-                  </View>
-                </View>
-              </View>
-            </View>
-          )}
-
-          <View style={styles.addViewStyle}>
-            <TouchableOpacity
-              disabled={Boolean(activeDropdownId)}
-              onPress={() => setContactsViewExpanded(!ContactsViewExpanded)}>
-              <View style={CreateWoUiStyles.contactSymb}>
-                <Image
-                  source={CONTACT_ICON}
-                  style={styles.addImageStyle(iconSize)}
-                />
-
-                <Text style={styles.addTextStyles(fontSize)}>Contacts:</Text>
-                <View style={styles.MarginProp}>
-                  <Text style={styles.StarMandate}> *</Text>
-                </View>
-              </View>
-            </TouchableOpacity>
-          </View>
-
-          {ContactsViewExpanded === true &&
-            customerAllContactsList.slice(0, 1).map((data, index) => {
-              return (
-                <View>
-                  <View style={styles.contactsView}>
-                    <View style={styles.contactsCard}>
-                      <View>
-                        <View style={styles.cardInnerView}>
-                          <View style={styles.cardFlexRow}>
-                            <TouchableOpacity
-                              style={styles.UserIconView}
-                              disabled={Boolean(activeDropdownId)}
-                              onPress={() => {
-                                setEditContactModal(!editContactModal);
-                                handleEditDetails(data);
-                              }}>
-                              {data?.picture ? (
-                                <Image
-                                  source={{
-                                    uri: getImageUri(data?.picture),
-                                  }}
-                                  style={WoDetailsStyles.contactUserPic(
-                                    iconSize,
-                                  )}
-                                />
-                              ) : (
-                                <Image
-                                  source={require('../../../assets/Images/ChatUser.png')}
-                                  style={WoDetailsStyles.contactImgView}
-                                />
-                              )}
-                            </TouchableOpacity>
-                            <View style={styles.textsView}>
-                              <Text
-                                style={CreateWoUiStyles.headingTextNAME(
-                                  fontSize,
-                                )}>
-                                {data?.name}
-                              </Text>
-                              {data?.telephone && (
-                                <Text
-                                  style={CreateWoUiStyles.headingPhoneText(
-                                    fontSize,
-                                  )}>
-                                  {data?.telephone}
-                                </Text>
-                              )}
-                              {data?.email && (
-                                <Text
-                                  numberOfLines={1}
-                                  style={CreateWoUiStyles.headingEmailText(
-                                    fontSize,
-                                  )}>
-                                  {data?.email}
-                                </Text>
-                              )}
-                            </View>
-                          </View>
-                          <View
-                            style={{
-                              justifyContent: 'center',
-                              alignItems: 'center',
-                              flexDirection: 'row',
-                            }}>
-                            <Image
-                              resizeMode="contain"
-                              source={require('../../../assets/Images/Callimg.png')}
-                              style={styles.callimageStyle(iconSize)}
-                            />
-                            <Image
-                              resizeMode="contain"
-                              source={require('../../../assets/Images/Chatbubbleimg.png')}
-                              style={styles.chatbubbleImageStyle(iconSize)}
-                            />
-                          </View>
+                    <TouchableOpacity disabled={Boolean(activeDropdownId)}>
+                      <View
+                        style={styles.custnameInputView(
+                          validationErrors.telephone,
+                        )}>
+                        <View style={EquipmentUiStyles.textinputIcon}>
+                          <TextInput
+                            style={[EquipmentUiStyles.eqptIdView(fontSize)]}
+                            placeholder={'Please enter phone number'}
+                            placeholderTextColor={Colors.black}
+                            keyboardType="number-pad"
+                            value={customerData?.telephone}
+                            editable={!Boolean(activeDropdownId)}
+                            onChangeText={text => {
+                              validationErrors.telephone = false;
+                              setCustomerData({
+                                ...customerData,
+                                telephone: text,
+                              });
+                            }}
+                          />
                         </View>
+                      </View>
+                    </TouchableOpacity>
+                  </View>
+                )}
+              </View>
+
+              {isEmailFieldVisible && (
+                <View>
+                  <View style={EquipmentUiStyles.EquipcustView(orientation)}>
+                    <View>
+                      <Text
+                        style={EquipmentUiStyles.headingcustText(
+                          fontSize,
+                          orientation,
+                        )}>
+                        {handleMatchedMasterField('email')?.name || 'Email'}
+
+                        {isFieldRequired('email') && (
+                          <Text
+                            style={EquipmentUiStyles.requiredStyles(fontSize)}>
+                            {' '}
+                            *
+                          </Text>
+                        )}
+                      </Text>
+                    </View>
+                    <View
+                      style={styles.custnameInputView(validationErrors.email)}>
+                      <View style={EquipmentUiStyles.textinputIcon}>
+                        <TextInput
+                          style={[EquipmentUiStyles.eqptIdView(fontSize)]}
+                          placeholder={'Please enter email'}
+                          placeholderTextColor={Colors.black}
+                          value={customerData?.email}
+                          editable={!Boolean(activeDropdownId)}
+                          onChangeText={text => {
+                            validationErrors.email = false;
+                            setCustomerData({...customerData, email: text});
+                          }}
+                        />
                       </View>
                     </View>
                   </View>
                 </View>
-              );
-            })}
+              )}
+
+              <View>
+                {isAddressFieldVisible && (
+                  <View style={EquipmentUiStyles.EquipcustView(orientation)}>
+                    <View>
+                      <Text
+                        style={EquipmentUiStyles.headingcustText(
+                          fontSize,
+                          orientation,
+                        )}>
+                        {handleMatchedMasterField('address')?.name || 'Address'}
+                        {isFieldRequired('address') && (
+                          <Text
+                            style={EquipmentUiStyles.requiredStyles(fontSize)}>
+                            {' '}
+                            *
+                          </Text>
+                        )}
+                      </Text>
+                    </View>
+
+                    <View
+                      style={styles.custnameInputView(
+                        validationErrors.address,
+                      )}>
+                      <View style={EquipmentUiStyles.textinputIcon}>
+                        <TextInput
+                          style={[EquipmentUiStyles.eqptIdView(fontSize)]}
+                          placeholder={'Please enter address'}
+                          placeholderTextColor={Colors.black}
+                          editable={!Boolean(activeDropdownId)}
+                          value={addressValueHandler(
+                            customerData?.address,
+                            customerData?.country,
+                          )}
+                          onChangeText={text => {
+                            validationErrors.address = false;
+                            setCustomerData({...customerData, address: text});
+                          }}
+                        />
+                      </View>
+                    </View>
+                  </View>
+                )}
+              </View>
+            </View>
+          )}
+
+          {isContactFieldVisible && (
+            <>
+              <View style={styles.addViewStyle}>
+                <TouchableOpacity
+                  disabled={Boolean(activeDropdownId)}
+                  onPress={() =>
+                    setContactsViewExpanded(!ContactsViewExpanded)
+                  }>
+                  <View style={CreateWoUiStyles.contactSymb}>
+                    <Image
+                      source={CONTACT_ICON}
+                      style={styles.addImageStyle(iconSize)}
+                    />
+
+                    <Text style={styles.addTextStyles(fontSize)}>
+                      Contacts:
+                    </Text>
+                    <View style={styles.MarginProp}>
+                      {isFieldRequired('contact_id') && (
+                        <Text style={styles.StarMandate}> *</Text>
+                      )}
+                    </View>
+                  </View>
+                </TouchableOpacity>
+              </View>
+
+              {ContactsViewExpanded === true &&
+                customerAllContactsList.slice(0, 1).map((data, index) => {
+                  return (
+                    <View>
+                      <View style={styles.contactsView}>
+                        <View style={styles.contactsCard}>
+                          <View>
+                            <View style={styles.cardInnerView}>
+                              <View style={styles.cardFlexRow}>
+                                <TouchableOpacity
+                                  style={styles.UserIconView}
+                                  disabled={Boolean(activeDropdownId)}
+                                  onPress={() => {
+                                    setEditContactModal(!editContactModal);
+                                    handleEditDetails(data);
+                                  }}>
+                                  {data?.picture ? (
+                                    <Image
+                                      source={{
+                                        uri: getImageUri(data?.picture),
+                                      }}
+                                      style={WoDetailsStyles.contactUserPic(
+                                        iconSize,
+                                      )}
+                                    />
+                                  ) : (
+                                    <Image
+                                      source={require('../../../assets/Images/ChatUser.png')}
+                                      style={WoDetailsStyles.contactImgView}
+                                    />
+                                  )}
+                                </TouchableOpacity>
+                                <View style={styles.textsView}>
+                                  <Text
+                                    style={CreateWoUiStyles.headingTextNAME(
+                                      fontSize,
+                                    )}>
+                                    {data?.name}
+                                  </Text>
+                                  {data?.telephone && (
+                                    <Text
+                                      style={CreateWoUiStyles.headingPhoneText(
+                                        fontSize,
+                                      )}>
+                                      {data?.telephone}
+                                    </Text>
+                                  )}
+                                  {data?.email && (
+                                    <Text
+                                      numberOfLines={1}
+                                      style={CreateWoUiStyles.headingEmailText(
+                                        fontSize,
+                                      )}>
+                                      {data?.email}
+                                    </Text>
+                                  )}
+                                </View>
+                              </View>
+                              <View
+                                style={{
+                                  justifyContent: 'center',
+                                  alignItems: 'center',
+                                  flexDirection: 'row',
+                                }}>
+                                <Image
+                                  resizeMode="contain"
+                                  source={require('../../../assets/Images/Callimg.png')}
+                                  style={styles.callimageStyle(iconSize)}
+                                />
+                                <Image
+                                  resizeMode="contain"
+                                  source={require('../../../assets/Images/Chatbubbleimg.png')}
+                                  style={styles.chatbubbleImageStyle(iconSize)}
+                                />
+                              </View>
+                            </View>
+                          </View>
+                        </View>
+                      </View>
+                    </View>
+                  );
+                })}
+            </>
+          )}
 
           <TouchableOpacity
             disabled={Boolean(activeDropdownId)}

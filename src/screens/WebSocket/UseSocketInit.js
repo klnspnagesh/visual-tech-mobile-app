@@ -5,6 +5,8 @@ import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import {BottomTabValues} from '../../utils/constants';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
+import Strings from '../../utils/Strings';
+import { upsertDivision } from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 
 export const useSocketInit = onUpdateEvent => {
   // ✅ Converted to custom hook
@@ -38,8 +40,9 @@ export const useSocketInit = onUpdateEvent => {
       let batchTimer = null; // Timer to delay saving batched records
  
       socketRef.current.on('updateEvent', async data => {
+            console.log(data,'uywdbjendcvjd')
         if (
-          ['workflow', 'workflow_step', 'workflow_step_choice'].includes(
+          ['workflow', 'workflow_step', 'workflow_step_choice', 'division'].includes(
             data[0]?.tableName,
           )
         ) {
@@ -53,7 +56,24 @@ export const useSocketInit = onUpdateEvent => {
               },
             ];
             await insertOrReplaceBulkObjects(bulkData);
-          } else {
+          }else if (tableName === 'division') {
+                
+                const storedDivisionId = Number(await getUserFromStorageAsync(Strings.DIVISION_ID));
+                const incomingDivisionId = Number(data[0]?.objects[0]?.division_id);
+                if (storedDivisionId === incomingDivisionId) {
+                  try {
+                    const result = await upsertDivision(
+                      data[0]?.objects[0],
+                      data[0]?.preference_type,
+                    );
+                    console.log('Division upserted:', result);
+                    return result;
+                  } catch (err) {
+                    console.error('Error upserting division:', err);
+                  }
+                }
+              }
+           else {
             await insertOrReplaceBulkObjects(data);
           }
         } else if (

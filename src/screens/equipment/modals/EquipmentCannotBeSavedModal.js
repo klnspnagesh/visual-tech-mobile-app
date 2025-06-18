@@ -36,15 +36,16 @@ const EquipmentCannotBeSavedModal = ({
   const {fontSize} = useFontSize();
   const handleDiscard = () => {
     let transformedData = {};
-    if (equipObj?.equipmentAdditionalField) {
-      transformedData = {
-        ...equipObj,
-        ...equipObj.equipmentAdditionalField.reduce((acc, field, index) => {
-          acc[`extra_field_${index + 1}`] = field.value;
-          return acc;
-        }, {}),
-      };
-    }
+    let equipObj = route?.params?.equipObj;
+    // if (equipObj?.equipmentAdditionalField) {
+    //   transformedData = {
+    //     ...equipObj,
+    //     ...equipObj.equipmentAdditionalField.reduce((acc, field, index) => {
+    //       acc[field?.master_field] = field.value;
+    //       return acc;
+    //     }, {}),
+    //   };
+    // }
     setEquipObj(equipObj);
     onClose();
 
@@ -59,9 +60,7 @@ const EquipmentCannotBeSavedModal = ({
           equipmentId: equipObj?.equipment_id,
           id: equipObj?.id,
           route: route,
-          equipObj: equipObj?.equipmentAdditionalField
-            ? transformedData
-            : equipObj,
+          equipObj: equipObj,
           editable: false,
           sono: route?.params?.sono,
           pageName: route?.params?.pageName,
@@ -74,6 +73,7 @@ const EquipmentCannotBeSavedModal = ({
             ? route?.params?.custName
             : route.params.customerName,
           route: route?.params,
+          from_screen: route?.params?.from_screen,
         },
       });
     } else {

@@ -21,6 +21,7 @@ import {
   Varaitions,
   notesTagsTypes,
   WINDOWWIDTH,
+  PREFERENCES,
 } from '../../../utils/constants';
 import {
   IconSizes,
@@ -63,6 +64,7 @@ import {
   convertToBase64,
   getImageUri,
 } from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
+import {getDynamicPreferences} from '../../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 
 const CustInfo = ({route, navigation, data}) => {
   const sono = route?.params?.wonum;
@@ -103,6 +105,7 @@ const CustInfo = ({route, navigation, data}) => {
   const [communicationEnable, setCommunicationenable] = useState(false);
   const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
   const [editData, setEditData] = useState();
+  const [showHideFields, setShowHideFields] = React.useState([]);
   const uuid = useUuid();
 
   const orientation = HandleModeChange();
@@ -244,37 +247,37 @@ const CustInfo = ({route, navigation, data}) => {
     }));
     setEquipTags(renameTagArr);
 
-    const res = await getcustomerWoAdditionalFieldsAync();
+    // const res = await getcustomerWoAdditionalFieldsAync();
 
-    if (route?.params?.custItem) {
-      db.transaction(tx => {
-        tx.executeSql(
-          'SELECT * FROM customer WHERE customer_id = ?',
-          [route?.params?.custItem],
-          async (_txn, results) => {
-            try {
-              if (results.rows.length > 0) {
-                const CustomerDetails = results.rows.item(0);
-                const updatedFields = res?.map((field, i) => {
-                  const fieldName = 'extra_field_' + (i + 1);
+    // if (route?.params?.custItem) {
+    //   db.transaction(tx => {
+    //     tx.executeSql(
+    //       'SELECT * FROM customer WHERE customer_id = ?',
+    //       [parseInt(route?.params?.custItem)],
+    //       async (_txn, results) => {
+    //         try {
+    //           if (results.rows.length > 0) {
+    //             const CustomerDetails = results.rows.item(0);
+    //             const updatedFields = res?.map((field, i) => {
+    //               const fieldName = 'extra_field_' + (i + 1);
 
-                  const updatedValue =
-                    CustomerDetails[fieldName] || field.value;
-                  return {...field, value: updatedValue};
-                });
+    //               const updatedValue =
+    //                 CustomerDetails[fieldName] || field.value;
+    //               return {...field, value: updatedValue};
+    //             });
 
-                setcustomerAdditionalFields(updatedFields);
-              }
-            } catch (error) {}
-          },
-          _error => {},
-        );
-      });
-    }
+    //             setcustomerAdditionalFields(updatedFields);
+    //           }
+    //         } catch (error) {}
+    //       },
+    //       _error => {},
+    //     );
+    //   });
+    // }
 
-    setcustomerAdditionalFields(res);
+    // setcustomerAdditionalFields(res);
 
-    setLoading(false);
+    // setLoading(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [route?.params?.custItem]);
 
@@ -442,6 +445,58 @@ const CustInfo = ({route, navigation, data}) => {
     setEditData(data);
   };
 
+  const getAdditionalFieldsFun = React.useCallback(async () => {
+    const res = await getDynamicPreferences(PREFERENCES.Customer);
+    const parsed = JSON.parse(res[0].customer_preferences);
+    const originalFields = parsed.filter(item => !item?.additional);
+    setShowHideFields(originalFields);
+    const additional_fields = parsed?.filter(item => item?.additional);
+    const filteredAndUpdatedFields = additional_fields
+      ?.filter(
+        item =>
+          Object.keys(customerData[0]).includes(item?.master_field) &&
+          customerData[0]?.[item.master_field]?.toString().trim() !== '',
+      )
+      .map(item => ({
+        ...item,
+        value: customerData[0]?.[item.master_field] ?? '',
+      }));
+
+    setcustomerAdditionalFields(filteredAndUpdatedFields);
+  }, [customerData]);
+
+  React.useEffect(() => {
+    getAdditionalFieldsFun();
+  }, [customerData]);
+
+  const isNameVisible = showHideFields?.some(
+    i => i?.master_field === 'name' && i?.view,
+  );
+
+  const isAddressVisible = showHideFields?.some(
+    i => i?.master_field === 'address' && i?.view,
+  );
+
+  const isCountryVisible = showHideFields?.some(
+    i => i?.master_field === 'country' && i?.view,
+  );
+
+  const isZipCodeVisible = showHideFields?.some(
+    i => i?.master_field === 'zip_code' && i?.view,
+  );
+
+  const isEmailVisible = showHideFields?.some(
+    i => i?.master_field === 'email' && i?.view,
+  );
+
+  const isPhoneVisible = showHideFields?.some(
+    i => i?.master_field === 'telephone' && i?.view,
+  );
+
+  const isContactVisible = showHideFields?.some(
+    i => i?.master_field === 'contact_id' && i?.view,
+  );
+
   return (
     <ScrollView
       style={WoDetailsStyles.mainView}
@@ -564,18 +619,16 @@ const CustInfo = ({route, navigation, data}) => {
                       }}>
                       {customerData?.map((item, _index) => (
                         <View>
-                          <View>
-                            {item?.name && (
-                              <View>
-                                <Text style={styles.addressView(fontSize)}>
-                                  {item?.name}
-                                </Text>
-                              </View>
-                            )}
-                          </View>
+                          {isNameVisible && item?.name && (
+                            <View>
+                              <Text style={styles.addressView(fontSize)}>
+                                {item?.name}
+                              </Text>
+                            </View>
+                          )}
 
                           <View>
-                            {item?.address && (
+                            {isAddressVisible && item?.name && (
                               <View>
                                 <Text style={styles.addressView(fontSize)}>
                                   {item?.address}, {item?.city}
@@ -585,21 +638,25 @@ const CustInfo = ({route, navigation, data}) => {
                           </View>
 
                           <View>
-                            {item?.country && (
-                              <View>
-                                <Text style={styles.addressView(fontSize)}>
-                                  {item?.country}
-                                </Text>
-                              </View>
-                            )}
+                            {isCountryVisible &&
+                              item?.name &&
+                              item?.country && (
+                                <View>
+                                  <Text style={styles.addressView(fontSize)}>
+                                    {item?.country}
+                                  </Text>
+                                </View>
+                              )}
                           </View>
 
                           <View>
-                            {item?.zip_code && (
-                              <Text style={styles.addressView(fontSize)}>
-                                {item?.zip_code}
-                              </Text>
-                            )}
+                            {isZipCodeVisible &&
+                              item?.name &&
+                              item?.zip_code && (
+                                <Text style={styles.addressView(fontSize)}>
+                                  {item?.zip_code}
+                                </Text>
+                              )}
                           </View>
 
                           <View
@@ -610,7 +667,7 @@ const CustInfo = ({route, navigation, data}) => {
                               justifyContent: 'space-between',
                             }}>
                             <View>
-                              {item?.email && (
+                              {isEmailVisible && item?.name && (
                                 <View style={{width: '90%'}}>
                                   <Text style={styles.addressView(fontSize)}>
                                     {item?.email}
@@ -643,15 +700,17 @@ const CustInfo = ({route, navigation, data}) => {
                               </TouchableOpacity>
                             </View>
                           </View>
-                          <View>
-                            <Text style={styles.addressView(fontSize)}>
-                              {item?.telephone.replace(
-                                /(\d{3})(\d{3})(\d{4})/,
-                                (_, areaCode, prefix, lineNumber) =>
-                                  `${areaCode}-${prefix}-${lineNumber}`,
-                              )}
-                            </Text>
-                          </View>
+                          {isPhoneVisible && item?.name && (
+                            <View>
+                              <Text style={styles.addressView(fontSize)}>
+                                {item?.telephone.replace(
+                                  /(\d{3})(\d{3})(\d{4})/,
+                                  (_, areaCode, prefix, lineNumber) =>
+                                    `${areaCode}-${prefix}-${lineNumber}`,
+                                )}
+                              </Text>
+                            </View>
+                          )}
                         </View>
                       ))}
                     </View>
@@ -685,216 +744,218 @@ const CustInfo = ({route, navigation, data}) => {
                 </View>
               )}
             </View>
-
-            <View>
-              <TouchableOpacity
-                style={WoDetailsStyles.collapseHeaderView}
-                onPress={() => {
-                  setContactExpanded(!ContactExpanded);
-                }}>
-                <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
-                  <View style={WoDetailsStyles.contactView}>
-                    <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
-                      <TouchableOpacity
-                        onPress={() => {
-                          SubNavigation({
-                            to: 'CustomerContacts',
-                            navigation: navigation,
-                            customerIdforContact: route?.params?.custItem,
-                            params: {
-                              getContactFromStorage,
+            {isContactVisible && (
+              <View>
+                <TouchableOpacity
+                  style={WoDetailsStyles.collapseHeaderView}
+                  onPress={() => {
+                    setContactExpanded(!ContactExpanded);
+                  }}>
+                  <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
+                    <View style={WoDetailsStyles.contactView}>
+                      <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
+                        <TouchableOpacity
+                          onPress={() => {
+                            SubNavigation({
+                              to: 'CustomerContacts',
+                              navigation: navigation,
                               customerIdforContact: route?.params?.custItem,
-                              custinfoParam: true,
-                            },
-                          });
-                        }}>
-                        <View style={{marginRight: 6, left: 0}}>
-                          <Image
-                            source={require('../../../assets/Images/contactsimg.png')}
-                            style={WoDetailsStyles.contactImgView(iconSize)}
-                          />
-                        </View>
-                      </TouchableOpacity>
-                      <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
-                        Contacts ({customerAllContactsList?.length})
-                      </Text>
-                    </View>
-                    {createCnctenable === true && (
-                      <TouchableOpacity
-                        onPress={() => {
-                          setCreateContactModal(!createContactModal);
-                        }}>
-                        <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
-                          <View style={WoDetailsStyles.servicedateView}>
-                            <View style={styles.singleIcon}>
-                              <Icon
-                                name={'add'}
-                                size={increaseIconSize(
-                                  IconSizes.MEDIUM,
-                                  iconSize,
-                                )}
-                                color={Colors.shadow}
-                                style={WoDetailsStyles.iconsView}
-                              />
+                              params: {
+                                getContactFromStorage,
+                                customerIdforContact: route?.params?.custItem,
+                                custinfoParam: true,
+                              },
+                            });
+                          }}>
+                          <View style={{marginRight: 6, left: 0}}>
+                            <Image
+                              source={require('../../../assets/Images/contactsimg.png')}
+                              style={WoDetailsStyles.contactImgView(iconSize)}
+                            />
+                          </View>
+                        </TouchableOpacity>
+                        <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
+                          Contacts ({customerAllContactsList?.length})
+                        </Text>
+                      </View>
+                      {createCnctenable === true && (
+                        <TouchableOpacity
+                          onPress={() => {
+                            setCreateContactModal(!createContactModal);
+                          }}>
+                          <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
+                            <View style={WoDetailsStyles.servicedateView}>
+                              <View style={styles.singleIcon}>
+                                <Icon
+                                  name={'add'}
+                                  size={increaseIconSize(
+                                    IconSizes.MEDIUM,
+                                    iconSize,
+                                  )}
+                                  color={Colors.shadow}
+                                  style={WoDetailsStyles.iconsView}
+                                />
+                              </View>
                             </View>
                           </View>
-                        </View>
-                      </TouchableOpacity>
-                    )}
+                        </TouchableOpacity>
+                      )}
+                    </View>
                   </View>
-                </View>
-              </TouchableOpacity>
-              {ContactExpanded === true && (
-                <View>
-                  {Array.isArray(customerAllContactsList) &&
-                    customerAllContactsList
-                      .sort((a, b) => b.contact_id - a.contact_id)
-                      .slice(0, 3)
-                      .map((it, index) => {
-                        return (
-                          <View
-                            style={WoDetailsStyles.flexAdddetails}
-                            key={index}>
-                            <View style={{width: '100%', alignSelf: 'center'}}>
+                </TouchableOpacity>
+                {ContactExpanded === true && (
+                  <View>
+                    {Array.isArray(customerAllContactsList) &&
+                      customerAllContactsList
+                        .sort((a, b) => b.contact_id - a.contact_id)
+                        .slice(0, 3)
+                        .map((it, index) => {
+                          return (
+                            <View
+                              style={WoDetailsStyles.flexAdddetails}
+                              key={index}>
                               <View
-                                style={{
-                                  marginTop: 4,
-                                  width: '100%',
-                                  alignSelf: 'center',
-                                }}>
+                                style={{width: '100%', alignSelf: 'center'}}>
                                 <View
                                   style={{
-                                    flex: 1,
+                                    marginTop: 4,
                                     width: '100%',
                                     alignSelf: 'center',
                                   }}>
                                   <View
                                     style={{
                                       flex: 1,
-                                      padding: 2,
-                                      height: 'auto',
-                                      width:
-                                        orientation === Varaitions.LANDSCAPE
-                                          ? '98%'
-                                          : (WINDOWWIDTH * 97) / 100,
-                                      borderWidth: 1,
-                                      borderColor: Colors.TXTINPT,
-                                      borderRadius: 8,
+                                      width: '100%',
                                       alignSelf: 'center',
                                     }}>
                                     <View
                                       style={{
-                                        flexDirection: 'row',
-                                        justifyContent: 'space-between',
+                                        flex: 1,
+                                        padding: 2,
+                                        height: 'auto',
+                                        width:
+                                          orientation === Varaitions.LANDSCAPE
+                                            ? '98%'
+                                            : (WINDOWWIDTH * 97) / 100,
+                                        borderWidth: 1,
+                                        borderColor: Colors.TXTINPT,
+                                        borderRadius: 8,
+                                        alignSelf: 'center',
                                       }}>
-                                      <View style={{flexDirection: 'row'}}>
-                                        <TouchableOpacity
-                                          onPress={() => {
-                                            handleEditDetails(it);
-                                            setEditContactModal(
-                                              !editContactModal,
-                                            );
-                                          }}>
-                                          {it?.picture ? (
-                                            <Image
-                                              source={{
-                                                uri: getImageUri(it?.picture),
-                                              }}
-                                              style={styles.chatUserImageStylePic(
-                                                iconSize,
-                                              )}
-                                            />
-                                          ) : (
-                                            <Image
-                                              resizeMode="contain"
-                                              source={require('../../../assets/Images/ChatUser.png')}
-                                              style={styles.chatUserImageStyle(
-                                                iconSize,
-                                              )}
-                                            />
-                                          )}
-                                        </TouchableOpacity>
-
-                                        <View>
-                                          <View>
-                                            <View>
-                                              <Text
-                                                style={CreateWoUiStyles.headingTextNAME(
-                                                  fontSize,
-                                                )}>
-                                                {it?.name
-                                                  ? it?.name
-                                                  : `${it.first_name} ${it.last_name}`}
-                                              </Text>
-                                            </View>
-                                          </View>
-                                          {it?.telephone && (
-                                            <View>
-                                              <Text
-                                                style={CreateWoUiStyles.headingPhoneText(
-                                                  fontSize,
-                                                )}>
-                                                {it?.telephone.replace(
-                                                  /(\d{3})(\d{3})(\d{4})/,
-                                                  (
-                                                    _,
-                                                    areaCode,
-                                                    prefix,
-                                                    lineNumber,
-                                                  ) =>
-                                                    `${areaCode}-${prefix}-${lineNumber}`,
-                                                )}
-                                              </Text>
-                                            </View>
-                                          )}
-                                          {it?.email && (
-                                            <View>
-                                              <Text
-                                                style={CreateWoUiStyles.headingEmailText(
-                                                  fontSize,
-                                                )}>
-                                                {it?.email}
-                                              </Text>
-                                            </View>
-                                          )}
-                                        </View>
-                                      </View>
                                       <View
                                         style={{
-                                          justifyContent: 'center',
-                                          alignItems: 'center',
                                           flexDirection: 'row',
+                                          justifyContent: 'space-between',
                                         }}>
-                                        {communicationEnable === true && (
-                                          <>
-                                            <Image
-                                              resizeMode="contain"
-                                              source={require('../../../assets/Images/Callimg.png')}
-                                              style={styles.callimageStyle(
-                                                iconSize,
-                                              )}
-                                            />
-                                            <Image
-                                              resizeMode="contain"
-                                              source={require('../../../assets/Images/Chatbubbleimg.png')}
-                                              style={styles.chatbubbleImageStyle(
-                                                iconSize,
-                                              )}
-                                            />
-                                          </>
-                                        )}
+                                        <View style={{flexDirection: 'row'}}>
+                                          <TouchableOpacity
+                                            onPress={() => {
+                                              setEditContactModal(
+                                                !editContactModal,
+                                              );
+                                              handleEditDetails(it);
+                                            }}>
+                                            {it?.picture ? (
+                                              <Image
+                                                source={{
+                                                  uri: getImageUri(it?.picture),
+                                                }}
+                                                style={styles.chatUserImageStylePic(
+                                                  iconSize,
+                                                )}
+                                              />
+                                            ) : (
+                                              <Image
+                                                resizeMode="contain"
+                                                source={require('../../../assets/Images/ChatUser.png')}
+                                                style={styles.chatUserImageStyle(
+                                                  iconSize,
+                                                )}
+                                              />
+                                            )}
+                                          </TouchableOpacity>
+
+                                          <View>
+                                            <View>
+                                              <View>
+                                                <Text
+                                                  style={CreateWoUiStyles.headingTextNAME(
+                                                    fontSize,
+                                                  )}>
+                                                  {it?.name
+                                                    ? it?.name
+                                                    : `${it.first_name} ${it.last_name}`}
+                                                </Text>
+                                              </View>
+                                            </View>
+                                            {it?.telephone && (
+                                              <View>
+                                                <Text
+                                                  style={CreateWoUiStyles.headingPhoneText(
+                                                    fontSize,
+                                                  )}>
+                                                  {it?.telephone.replace(
+                                                    /(\d{3})(\d{3})(\d{4})/,
+                                                    (
+                                                      _,
+                                                      areaCode,
+                                                      prefix,
+                                                      lineNumber,
+                                                    ) =>
+                                                      `${areaCode}-${prefix}-${lineNumber}`,
+                                                  )}
+                                                </Text>
+                                              </View>
+                                            )}
+                                            {it?.email && (
+                                              <View>
+                                                <Text
+                                                  style={CreateWoUiStyles.headingEmailText(
+                                                    fontSize,
+                                                  )}>
+                                                  {it?.email}
+                                                </Text>
+                                              </View>
+                                            )}
+                                          </View>
+                                        </View>
+                                        <View
+                                          style={{
+                                            justifyContent: 'center',
+                                            alignItems: 'center',
+                                            flexDirection: 'row',
+                                          }}>
+                                          {communicationEnable === true && (
+                                            <>
+                                              <Image
+                                                resizeMode="contain"
+                                                source={require('../../../assets/Images/Callimg.png')}
+                                                style={styles.callimageStyle(
+                                                  iconSize,
+                                                )}
+                                              />
+                                              <Image
+                                                resizeMode="contain"
+                                                source={require('../../../assets/Images/Chatbubbleimg.png')}
+                                                style={styles.chatbubbleImageStyle(
+                                                  iconSize,
+                                                )}
+                                              />
+                                            </>
+                                          )}
+                                        </View>
                                       </View>
                                     </View>
                                   </View>
                                 </View>
                               </View>
                             </View>
-                          </View>
-                        );
-                      })}
-                </View>
-              )}
-            </View>
+                          );
+                        })}
+                  </View>
+                )}
+              </View>
+            )}
 
             <AdditionalFields
               additionalFields={!additionalFields}

@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import EquipmentInfoStyles from './EquipmentInfoStyles';
 import {
+  PREFERENCES,
   Varaitions,
   WINDOWHEIGHT,
   WINDOWWIDTH,
@@ -54,6 +55,7 @@ import Addround from '../../../assets/Images/addround.png';
 import LeftIcon from '../../../assets/Images/Left_Icon.png';
 import DeskAlt from '../../../assets/Images/Desk_alt_fill.png';
 import useIsConnected from '../../../components/atoms/useIsConnected';
+import {getDynamicPreferences} from '../../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 
 const EquipmentInfo = ({route, navigation}) => {
   console.log(route, 'EquipmentInfo???');
@@ -69,6 +71,7 @@ const EquipmentInfo = ({route, navigation}) => {
   const [DeleteTagModalVisible, setDeleteTagModalVisible] =
     React.useState(false);
   const [TagNameModalVisible, setTagNameModalVisible] = React.useState(false);
+  const [showHideFields, setShowHideFields] = useState([]);
   const [TagFullName, SetTagFullName] = React.useState({});
   const [DeleteTag, SetDeleteTag] = React.useState({});
   const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
@@ -115,24 +118,22 @@ const EquipmentInfo = ({route, navigation}) => {
   }, [data?.equipment_id, sono, route, isFocused, ColorModalVisible]);
 
   const getAdditionalFieldsFun = React.useCallback(async () => {
-    const res = await equipAdditionalFieldFun();
-    if (Object.keys(data).length > 0) {
-      res.forEach(field => {
-        const fieldNumber = field.field_id;
-        const key = `extra_field_${fieldNumber}`;
-        if (key in data) {
-          field.value = data[key];
-        }
-      });
+    const res = await getDynamicPreferences(PREFERENCES.Equipment);
+    const parsed = JSON.parse(res[0].equipment_preferences);
+    setShowHideFields(parsed);
+    const additional_fields = parsed?.filter(item => item?.additional);
+    const filteredAndUpdatedFields = additional_fields
+      ?.filter(
+        item =>
+          Object.keys(data).includes(item.master_field) &&
+          data[item.master_field]?.toString().trim() !== '',
+      )
+      .map(item => ({
+        ...item,
+        value: data[item.master_field] ?? '',
+      }));
 
-      const filteredRes = res.filter(item => item.name.length > 0);
-      setAdditionalFields(filteredRes);
-    } else {
-      try {
-        const filteredRes = res.filter(item => item.name.length > 0);
-        setAdditionalFields(filteredRes);
-      } catch (error) {}
-    }
+    setAdditionalFields(filteredAndUpdatedFields);
   }, [data]);
 
   const getMemoryInfo = React.useCallback(async () => {
@@ -162,6 +163,10 @@ const EquipmentInfo = ({route, navigation}) => {
         },
       );
     });
+  }, []);
+
+  React.useEffect(() => {
+    getAdditionalFieldsFun();
   }, []);
 
   React.useEffect(() => {
@@ -210,7 +215,6 @@ const EquipmentInfo = ({route, navigation}) => {
   }, [equipmentObject, route.params.equipmentId, route.params.sono]);
 
   React.useEffect(() => {
-    getAdditionalFieldsFun();
     getEquipmentMemoryBoard();
   }, []);
 
@@ -219,7 +223,7 @@ const EquipmentInfo = ({route, navigation}) => {
       <View style={styles.EquipView}>
         <View>
           {eqptAdditionalFields === true &&
-            item?.active === true &&
+            item?.additional === true &&
             item?.value?.trim() !== '' && (
               <View style={{flexDirection: 'row'}}>
                 <View style={{flexDirection: 'row'}}>
@@ -301,6 +305,33 @@ const EquipmentInfo = ({route, navigation}) => {
     setEquipTags(updateTagArr);
   };
 
+  const visibleFields = React.useMemo(() => {
+    const check = (field, objectValueCheck = true) => {
+      const fieldVisible = showHideFields?.some(
+        i => i?.master_field === field && i?.view,
+      );
+      return fieldVisible && (objectValueCheck === true || !!objectValueCheck);
+    };
+
+    return {
+      shouldShowModelNumber: check('model_number', equiObject?.model_number),
+      shouldShowEquipmentType: check(
+        'equipment_type',
+        equiObject?.name?.equipment_type_name,
+      ),
+      shouldShowSerialNumber: check('serial_number', equiObject?.serial_number),
+      shouldShowManufacturerCode: check(
+        'manufacturer_code',
+        equiObject?.manufacturer_code,
+      ),
+      shouldShowInstallDate: check('install_date', equiObject?.installed_date),
+      shouldShowLocation: check('location', equiObject?.location),
+      shouldShowWarrantyDate: check('warranty_date', equiObject?.warranty_date),
+      shouldShowStatus: check('status'),
+      shouldShowNote: check('note'),
+    };
+  }, [showHideFields, equiObject]);
+
   return (
     <View style={EquipmentInfoStyles.topMainView}>
       <View style={EquipmentInfoStyles.container}>
@@ -355,59 +386,83 @@ const EquipmentInfo = ({route, navigation}) => {
               <View>
                 <View style={styles.EquipViewInfo}>
                   <View style={styles.row}>
-                    <Text style={styles.labelText(fontSize)}>{'Model :'}</Text>
-                    <Text style={styles.valueText(fontSize)}>
-                      {equiObject?.model_number}
-                    </Text>
+                    {visibleFields.shouldShowModelNumber && (
+                      <View
+                        style={{
+                          flexDirection: 'row',
+                          width: '70%',
+                        }}>
+                        <Text style={styles.labelText(fontSize)}>Model :</Text>
+                        <Text style={styles.valueText(fontSize)}>
+                          {equiObject.model_number}
+                        </Text>
+                      </View>
+                    )}
+
                     <View style={styles.rightAlignedContainer}>
-                      <Text
-                        numberOfLines={1}
-                        style={styles.custnameeqptInputView(fontSize)}>
-                        {equiObject?.name?.equipment_type_name}
-                      </Text>
+                      {visibleFields.shouldShowEquipmentType && (
+                        <Text
+                          numberOfLines={1}
+                          style={styles.custnameeqptInputView(fontSize)}>
+                          {equiObject.name.equipment_type_name}
+                        </Text>
+                      )}
                     </View>
                   </View>
 
-                  {/* Row 2: Model */}
                   <View style={styles.row}>
-                    <Text style={styles.labelText(fontSize)}>{'Serial :'}</Text>
-                    <Text style={styles.valueText(fontSize)}>
-                      {equiObject?.serial_number}
-                    </Text>
+                    {visibleFields.shouldShowSerialNumber && (
+                      <>
+                        <Text style={styles.labelText(fontSize)}>
+                          {'Serial :'}
+                        </Text>
+                        <Text style={styles.valueText(fontSize)}>
+                          {equiObject.serial_number}
+                        </Text>
+                      </>
+                    )}
+
                     <View style={styles.rightAlignedContainer}>
-                      <Text style={styles.requiredStyles(fontSize)}>
-                        {equiObject?.manufacturer_code}
-                      </Text>
+                      {visibleFields.shouldShowManufacturerCode && (
+                        <Text style={styles.requiredStyles(fontSize)}>
+                          {equiObject.manufacturer_code}
+                        </Text>
+                      )}
                     </View>
                   </View>
 
-                  {/* Row 3: Serial */}
                   <View style={styles.row}>
-                    <Text style={styles.labelText(fontSize)}>
-                      {'Installed :'}
-                    </Text>
-                    <Text style={styles.valueText(fontSize)}>
-                      {moment(equiObject?.installed_date).format('MM/DD/YY')}
-                    </Text>
+                    {visibleFields.shouldShowInstallDate && (
+                      <>
+                        <Text style={styles.labelText(fontSize)}>
+                          {'Installed :'}
+                        </Text>
+                        <Text style={styles.valueText(fontSize)}>
+                          {moment(equiObject.installed_date).format('MM/DD/YY')}
+                        </Text>
+                      </>
+                    )}
+
                     <View style={styles.rightAlignedContainer}>
-                      <Text style={styles.requiredStyles(fontSize)}>
-                        {equiObject?.location}
-                      </Text>
+                      {visibleFields.shouldShowLocation && (
+                        <Text style={styles.requiredStyles(fontSize)}>
+                          {equiObject.location}
+                        </Text>
+                      )}
                     </View>
                   </View>
 
-                  {/* Row 4: Installed Date */}
                   <View style={styles.row}></View>
-
-                  {/* Row 5: Warranty Date */}
-                  <View style={styles.row}>
-                    <Text style={styles.labelText(fontSize)}>
-                      {'Warranty :'}
-                    </Text>
-                    <Text style={styles.valueText(fontSize)}>
-                      {moment(equiObject?.warranty_date).format('MM/DD/YY')}
-                    </Text>
-                  </View>
+                  {visibleFields.shouldShowWarrantyDate && (
+                    <View style={styles.row}>
+                      <Text style={styles.labelText(fontSize)}>
+                        {'Warranty :'}
+                      </Text>
+                      <Text style={styles.valueText(fontSize)}>
+                        {moment(equiObject?.warranty_date).format('MM/DD/YY')}
+                      </Text>
+                    </View>
+                  )}
                 </View>
 
                 <View
@@ -417,31 +472,33 @@ const EquipmentInfo = ({route, navigation}) => {
                     flexDirection: 'row',
                     justifyContent: 'space-between',
                   }}>
-                  <View style={{width: '20%'}}>
-                    {equiObject?.active?.statusId === 1 ? (
-                      <View
-                        style={{
-                          height: 20,
-                          backgroundColor: '#def2ed',
-                          justifyContent: 'center',
-                          alignItems: 'center',
-                          borderRadius: 15,
-                        }}>
-                        <Text style={{color: '#77c7b4'}}>Active</Text>
-                      </View>
-                    ) : (
-                      <View
-                        style={{
-                          height: 20,
-                          backgroundColor: '#e49342',
-                          justifyContent: 'center',
-                          alignItems: 'center',
-                          borderRadius: 15,
-                        }}>
-                        <Text>Inactive</Text>
-                      </View>
-                    )}
-                  </View>
+                  {visibleFields.shouldShowStatus && (
+                    <View style={{width: '20%'}}>
+                      {equiObject?.active?.statusId === 1 ? (
+                        <View
+                          style={{
+                            height: 20,
+                            backgroundColor: '#def2ed',
+                            justifyContent: 'center',
+                            alignItems: 'center',
+                            borderRadius: 15,
+                          }}>
+                          <Text style={{color: '#77c7b4'}}>Active</Text>
+                        </View>
+                      ) : (
+                        <View
+                          style={{
+                            height: 20,
+                            backgroundColor: '#e49342',
+                            justifyContent: 'center',
+                            alignItems: 'center',
+                            borderRadius: 15,
+                          }}>
+                          <Text>Inactive</Text>
+                        </View>
+                      )}
+                    </View>
+                  )}
 
                   <View
                     style={{alignItems: 'flex-end', paddingRight: 8}}
@@ -479,16 +536,18 @@ const EquipmentInfo = ({route, navigation}) => {
                     />
                   ))}
                 </View>
-                <View style={styles.EquipView}>
-                  <View>
-                    <Text style={styles.noteTextStyle(fontSize)}>
-                      {'Note: '}
-                      <Text style={styles.requiredStyles(fontSize)}>
-                        {equiObject?.note}
+                {visibleFields.shouldShowNote && (
+                  <View style={styles.EquipView}>
+                    <View>
+                      <Text style={styles.noteTextStyle(fontSize)}>
+                        {'Note: '}
+                        <Text style={styles.requiredStyles(fontSize)}>
+                          {equiObject?.note}
+                        </Text>
                       </Text>
-                    </Text>
+                    </View>
                   </View>
-                </View>
+                )}
               </View>
             )}
             <TouchableOpacity

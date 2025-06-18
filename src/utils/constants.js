@@ -401,20 +401,20 @@ export const equipementUI_keys = {
 };
 
 export const createworkorderUI_keys = {
-  Customer_Name: 'Customer Name:',
-  Address: 'Address:',
+  Customer_Name: 'Customer Name',
+  Address: 'Address',
   Country: 'Country:',
-  Date: 'Date:',
+  Date: 'Date',
   Scheduled_Date: 'Scheduled Date:',
-  Time: 'Time:',
+  Time: 'Time',
   WorkOrder_Type: 'Work Order Type',
   WorkOrder_Status: 'Status',
   WorkOrder_CallTypes: 'Call Type',
   Work_Order_Contact: 'Work Order Contact:',
-  Description: 'Description:',
-  Name: 'Work Order Name:',
-  Reason: 'Reason:',
-  Technicians: 'Technicians:',
+  Description: 'Description',
+  Name: 'Work Order Name',
+  Reason: 'Reason',
+  Technicians: 'Technicians',
   Info: 'Info',
   Additional_Fields: 'Additional Fields',
   Contacts: 'Contacts',
@@ -875,3 +875,24 @@ export const daysOfMonth = [
   '30',
   '31',
 ];
+
+export const PREFERENCES = {
+  Equipment: 'equipment_preferences',
+  WorkOrder: 'work_order_preferences',
+  Customer: 'customer_preferences',
+  Contact: 'contact_preferences',
+};
+
+export const ORIGINALWOMASTERFIELDS = {
+  CUSTOMERNAME: 'customer_name',
+  WORKORDERNAME: 'name',
+  ADDRESS: 'address',
+  WODATE: 'work_order_date',
+  WOTIME: 'scheduled_time',
+  WOTYPE: 'work_order_type',
+  WOSTATUS: 'status',
+  CALLTYPECODE: 'call_type_code',
+  WOREASON: 'reason',
+  WODESCRIPTION: 'description',
+  WOTECHNICIAN: 'technician_code',
+};
