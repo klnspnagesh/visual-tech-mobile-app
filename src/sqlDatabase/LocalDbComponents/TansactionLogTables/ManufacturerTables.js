@@ -24,7 +24,6 @@ import {TransactionTable_Values} from '../../../utils/constants';
 import {useFontSize} from '../../../components/FontSizeContext';
 
 const ManufacturerTables = ({context}) => {
-  console.log(context, 'line2878878>>>>>>>>>>>');
   const {fontSize, iconSize} = useFontSize();
   const [expandedId, setExpandedId] = React.useState(null);
   const toggleAccordion = id => {
@@ -47,7 +46,6 @@ const ManufacturerTables = ({context}) => {
           isExpanded={expandedId === item?.manufacturer_name}
           onToggle={() => toggleAccordion(item?.manufacturer_name)}>
           <CollapseHeader>
-            {console.log(item, 'newwwwww>>>>>>')}
             <TouchableOpacity
               onPress={() => toggleAccordion(item?.manufacturer_name)}
               style={styles.collapseHeaderView}>

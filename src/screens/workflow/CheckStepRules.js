@@ -89,33 +89,33 @@ export const checkStepRules = ({
   // Normalize values to booleans
   const stepRequired = item.step_required === true || item.step_required === 1;
   const noteRequired = item.note_required === true || item.note_required === 1;
-  const imageRequired = item.image_required === true || item.image_required === 1;
- 
+  const imageRequired =
+    item.image_required === true || item.image_required === 1;
+
   // Helper function to recursively check children
   const areChildrenValid = children => {
     const childrenStepCheck = children.every(
       child => child.step_complete === 1,
     );
- 
-    updateStepComplete(item?.workorder_step_id, !childrenStepCheck);
-    item.step_complete = childrenStepCheck ? 1 : 0;
- 
+
+    // updateStepComplete(item?.workorder_step_id, !childrenStepCheck);
+    // item.step_complete = childrenStepCheck ? 1 : 0;
+
     return childrenStepCheck;
   };
- 
+
   // Independent validation for notes and images
   const isNoteValid = noteRequired
     ? item.notes?.workorder_workflow_step_notes?.length > 0
     : true;
- 
-  const isImageValid = imageRequired
-    ? item.attachment_list?.length > 0
-    : true;
- 
+
+  const isImageValid = imageRequired ? item.attachment_list?.length > 0 : true;
+
   // Content validity check based on item type
   const isContentValid =
     (item.type === ContentTypes.NUMERIC && item.content_note) ||
-    (item.type === ContentTypes.CREATEEQUIPMENT && it?.Equipments?.length > 0) ||
+    (item.type === ContentTypes.CREATEEQUIPMENT &&
+      it?.Equipments?.length > 0) ||
     (item.type === ContentTypes.CONTENT_TYPE &&
       item.attachment_list?.length > 0) ||
     (item.type === ContentTypes.COMPLETEFORM && isImageValid && isNoteValid) ||
@@ -125,18 +125,17 @@ export const checkStepRules = ({
       item.notes?.workorder_workflow_step_notes?.length > 0) ||
     (item.type === ContentTypes.MULTIPLECHOICE && item.choice_result) ||
     (item.type === ContentTypes.YESNO && item.choice_result);
- 
+
   // Step not required, no note/image required, not completed, but content is valid
   if (
     !stepRequired &&
     !noteRequired &&
     !imageRequired &&
-    item.step_complete !== 1 &&
-    isContentValid
+    item?.step_complete === 1
   ) {
     return true;
   }
- 
+
   // Step is required and all validations pass
   if (stepRequired) {
     if (isNoteValid && isImageValid && isContentValid) {
@@ -152,12 +151,12 @@ export const checkStepRules = ({
       return true;
     }
   }
- 
+
   // Step not required but already marked as complete
   if (!stepRequired && item.step_complete === 1) {
     return true;
   }
- 
+
   // Step not required, but notes or images are required and valid
   if (!stepRequired && isNoteValid && isImageValid) {
     if (item.type === ContentTypes.CREATESERIES && item.children?.length > 0) {
@@ -168,12 +167,10 @@ export const checkStepRules = ({
     }
     return false;
   }
- 
+
   // Fallback
   return false;
 };
-
-
 
 export const checkChildrenStepRules = item => {
   const incompleteChildren = item?.children?.filter(

@@ -342,14 +342,14 @@ const ChildrenSerisSteps = ({
       const res = await PostAttachMediaAsync(inpObj);
 
       if (
-         checkStepRules({
-        item: item,
-        flag: true,
-        replaceWorkflowStep: replaceWorkflowStep,
-        it: it,
-        autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
-        isConnected: isConnected,
-      })
+        checkStepRules({
+          item: item,
+          flag: true,
+          replaceWorkflowStep: replaceWorkflowStep,
+          it: it,
+          autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
+          isConnected: isConnected,
+        })
       ) {
         await updateStepComplete(item?.workorder_step_id, false);
         if (item?.numeric_unit === 'Phone number input') {
@@ -859,54 +859,71 @@ const ChildrenSerisSteps = ({
   }, []);
 
   const addinputFunction = async (inputitem, addInput, inputFrom, uuidNO) => {
-      if (inputFrom === 'dropdown') {
-        inputitem.choice_result = addInput;
-      }
-      await new Promise(async (resolve, reject) => {
-        try {
-          const uuidNo = await generateUuidGlobal();
-          let shouldMarkComplete;
+    if (inputFrom === 'dropdown') {
+      inputitem.choice_result = addInput;
+    }
+    await new Promise(async (resolve, reject) => {
+      try {
+        const uuidNo = await generateUuidGlobal();
+        let shouldMarkComplete;
 
-          if (['Phone number input', 'Email input'].includes(item?.numeric_unit)) {
-            const isValid = item.numeric_unit === 'Phone number input'
+        if (
+          ['Phone number input', 'Email input'].includes(item?.numeric_unit)
+        ) {
+          const isValid =
+            item.numeric_unit === 'Phone number input'
               ? testMobileNumber(inputitem?.content_note)
               : testEmail(inputitem?.content_note);
 
-            const hasContent = item?.content_note?.trim()?.length > 0;
-            shouldMarkComplete = hasContent ? (isValid ? NonRequiredStepRules(item) : false) : NonRequiredStepRules(item);
-          } 
-          
-          else if (item?.numeric_type === 'General Fields' && item?.numeric_unit === 'Max/Min input') {
-            const parts = (item?.content_note || '').split('-');
-            shouldMarkComplete = parts.length === 2 && parts.every(part => part.trim().length > 0)
+          const hasContent = item?.content_note?.trim()?.length > 0;
+          shouldMarkComplete = hasContent
+            ? isValid
+              ? NonRequiredStepRules(item)
+              : false
+            : NonRequiredStepRules(item);
+        } else if (
+          item?.numeric_type === 'General Fields' &&
+          item?.numeric_unit === 'Max/Min input'
+        ) {
+          const parts = (item?.content_note || '').split('-');
+          shouldMarkComplete =
+            parts.length === 2 && parts.every(part => part.trim().length > 0)
               ? NonRequiredStepRules(item)
               : false;
-          } 
-          
-          else {
-            shouldMarkComplete = NonRequiredStepRules(item);
-          }
-          await updateStepComplete(item?.workorder_step_id, !shouldMarkComplete, uuidNo);
-          // ✅ Pass the updated object directly
-          await backwardworkflowfun({ ...item, step_complete: shouldMarkComplete ? 1 : 0 }, shouldMarkComplete);
-
-          // ✅ Update Workorder Step
-          UpdateWorkorderstep({
-            workorder_step_id: inputitem.workorder_step_id,
-            workorder_id: sono,
-            workorder_workflow_id: inputitem.work_order_workflow_id,
-            content_note: inputFrom === 'dropdown' ? '' : addInput,
-            choice_result: inputFrom === 'dropdown' ? addInput : '',
-            uuid_id: uuidNo,
-          });
-          await updateLocalDbWorkOrderStep(inputitem?.workorder_step_id, addInput, addInput);
-          resolve();
-        } catch (error) {
-          console.error("Error in workflow processing:", error);
-          reject(error);
+        } else {
+          shouldMarkComplete = NonRequiredStepRules(item);
         }
-      });
+        await updateStepComplete(
+          item?.workorder_step_id,
+          !shouldMarkComplete,
+          uuidNo,
+        );
+        // ✅ Pass the updated object directly
+        await backwardworkflowfun(
+          {...item, step_complete: shouldMarkComplete ? 1 : 0},
+          shouldMarkComplete,
+        );
 
+        // ✅ Update Workorder Step
+        UpdateWorkorderstep({
+          workorder_step_id: inputitem.workorder_step_id,
+          workorder_id: sono,
+          workorder_workflow_id: inputitem.work_order_workflow_id,
+          content_note: inputFrom === 'dropdown' ? '' : addInput,
+          choice_result: inputFrom === 'dropdown' ? addInput : '',
+          uuid_id: uuidNo,
+        });
+        await updateLocalDbWorkOrderStep(
+          inputitem?.workorder_step_id,
+          addInput,
+          addInput,
+        );
+        resolve();
+      } catch (error) {
+        console.error('Error in workflow processing:', error);
+        reject(error);
+      }
+    });
   };
 
   const selectedSeperateTimeFun = date => {
@@ -971,9 +988,9 @@ const ChildrenSerisSteps = ({
 
     if (item?.note_required === true) {
       await updateStepComplete(item?.workorder_step_id, true);
-      await backwardworkflowfun({ ...item, step_complete: 0 }, false);
+      await backwardworkflowfun({...item, step_complete: 0}, false);
     } else {
-      await backwardworkflowfun({ ...item, step_complete: 0 }, false);
+      await backwardworkflowfun({...item, step_complete: 0}, false);
     }
     setlocaldbnotes(afterDeleteNote);
     setIsNoteDeleteState(true);
@@ -1005,7 +1022,7 @@ const ChildrenSerisSteps = ({
 
       if (item?.image_required === true && item.attachment_list?.length === 0) {
         await updateStepComplete(item?.workorder_step_id, true);
-        await backwardworkflowfun({ ...item, step_complete: 0 }, false);
+        await backwardworkflowfun({...item, step_complete: 0}, false);
       } else {
         await backwardworkflowfun(item, false);
       }
@@ -1021,7 +1038,6 @@ const ChildrenSerisSteps = ({
       }
       setWorkOrderAttachments([...afterDeleteNote]);
       // await forwardworkflowfun(it);
-     
     },
     [workOrderAttachments],
   );
@@ -1422,7 +1438,7 @@ const ChildrenSerisSteps = ({
     [],
   );
 
-  const onFormSubmit = async(
+  const onFormSubmit = async (
     stepId,
     woworkflowId,
     workFlowId,
@@ -1440,7 +1456,7 @@ const ChildrenSerisSteps = ({
     });
     if (dataFlag && woItem.step_complete === 0) {
       await updateStepComplete(woItem?.workorder_step_id, false);
-      await backwardworkflowfun({ ...woItem, step_complete: 1 }, true);
+      await backwardworkflowfun({...woItem, step_complete: 1}, true);
     }
     setTimeout(async () => {
       try {

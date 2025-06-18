@@ -172,7 +172,6 @@ export const EquipmentStyles = StyleSheet.create({
     color: 'black',
     letterSpacing: 0.5,
     fontFamily: FontsFamily.SOFIAPROBOLD,
-    // width: 170,
   }),
   eqCardRowView: {
     flexDirection: 'row',
@@ -259,6 +258,12 @@ export const EquipmentStyles = StyleSheet.create({
     height: increaseIconSize(24, iconSize),
     width: increaseIconSize(24, iconSize),
     marginRight: 5,
+  }),
+  manualImg: iconSize => ({
+    height: increaseIconSize(24, iconSize),
+    width: increaseIconSize(24, iconSize),
+    // marginTop: 4,
+    // marginRight: 5,
   }),
   imgStyle: {
     height: ImageDimensions.HEIGHT,

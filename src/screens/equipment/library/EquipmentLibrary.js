@@ -32,6 +32,8 @@ import {
   getEqptManualsAsync,
   getViewEqptManualsAsync,
 } from '../../../services/EquipmentServices';
+import AnchorIcon from '../../../assets/Images/Manuals.svg';
+import GalleryIcon from '../../../assets/Images/Gallery.svg';
 
 const EquipmentLibrary = ({route, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -254,10 +256,7 @@ const EquipmentLibrary = ({route, navigation}) => {
                 onPress={() => funExpand(LibraryCategories.GALLERY)}>
                 <View style={EquipmentLibraryStyles.mainIconTxt}>
                   <View style={EquipmentLibraryStyles.iconTxt}>
-                    <Image
-                      source={require('../../../assets/Images/GalleryLib.png')}
-                      style={EquipmentLibraryStyles.forwardIcon(iconSize)}
-                    />
+                    <GalleryIcon width={25} height={25} />
                     <Text style={EquipmentLibraryStyles.typeText(fontSize)}>
                       {Strings.GALLERY}
                     </Text>
@@ -358,10 +357,7 @@ const EquipmentLibrary = ({route, navigation}) => {
                 onPress={() => funExpand(LibraryCategories.MANUALS)}>
                 <View style={EquipmentLibraryStyles.mainIconTxt}>
                   <View style={EquipmentLibraryStyles.iconTxt}>
-                    <Image
-                      source={require('../../../assets/Images/GalleryLib.png')}
-                      style={EquipmentLibraryStyles.forwardIcon(iconSize)}
-                    />
+                    <AnchorIcon width={25} height={25} />
                     <Text style={EquipmentLibraryStyles.typeText(fontSize)}>
                       {Strings.MANUALS}
                     </Text>
@@ -396,7 +392,7 @@ const EquipmentLibrary = ({route, navigation}) => {
                             fontSize: 10,
                             color: 'blue',
                             textDecorationLine: 'underline',
-                          }} >
+                          }}>
                           {item?.manual_name}
                         </Text>
                       </TouchableOpacity>

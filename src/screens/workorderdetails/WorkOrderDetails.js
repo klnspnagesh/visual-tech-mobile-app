@@ -104,7 +104,10 @@ import CHAT_DETAILS from '../../assets/Images/Chatbubbleimg.png';
 import CUSTOMER_DETAILS from '../../assets/Images/contactsimg.png';
 import {useWorkflowContext} from '../workflow/WorkflowContext';
 import {HandleModeChange} from '../../utils/OrientationChange';
-import {convertToBase64, getImageUri} from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
+import {
+  convertToBase64,
+  getImageUri,
+} from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import {deleteWorkflowEquipFun} from '../equipment/workflows/workflowEquipUtils';
 
 const WorkOrderDetails = ({route, navigation}) => {
@@ -390,9 +393,18 @@ const WorkOrderDetails = ({route, navigation}) => {
   const handleDeletedNotePush = deletedNoteId => {
     setServiceOrderNotes(prevNotes => {
       const updatedNotes = prevNotes.filter(
-        note => note.note_id !== deletedNoteId,
+        note => String(note.note_id) !== deletedNoteId,
       );
       return updatedNotes;
+    });
+  };
+
+  const handleDeleteEquip = deletedEquipId => {
+    setWorkOrderList(prev => {
+      const updatedWF = prev.filter(
+        Equip => parseInt(Equip?.equipment_id) !== parseInt(deletedEquipId),
+      );
+      return updatedWF;
     });
   };
 
@@ -403,8 +415,10 @@ const WorkOrderDetails = ({route, navigation}) => {
   };
 
   const tagUpdated = value => {
-    const tagId = value?.id ? value?.id : value?.tag_id;
-    const updateTagArr = workodrDetailsTags?.filter(it => it.id !== tagId);
+    const tagId = value?.id ? parseInt(value?.id) : parseInt(value?.tag_id);
+    const updateTagArr = workodrDetailsTags?.filter(
+      it => parseInt(it.id) !== tagId,
+    );
     setworkodrDetailsTags(updateTagArr);
   };
 
@@ -612,6 +626,15 @@ const WorkOrderDetails = ({route, navigation}) => {
         Array.isArray(workOrderData) &&
         workOrderData.length > 0
       ) {
+        const eqptData = workOrderData[0]?.objects?.[0];
+
+        const workOrderId = eqptData?.work_order_id;
+
+        // Check if the work order ID matches the expected 'sono'
+        if (String(workOrderId) !== String(sono)) {
+          return; // Exit early if IDs don't match
+        }
+
         if (
           (workOrderData[0]?.operation === 'INSERT' ||
             workOrderData[0]?.operation === 'UPDATE') &&
@@ -637,10 +660,10 @@ const WorkOrderDetails = ({route, navigation}) => {
             if (operationData?.operation === 'UPDATE') {
               return Array.isArray(prev)
                 ? prev.map(note =>
-                  String(note.note_id) === String(newNoteID)
-                    ? { ...note, ...newNote }
-                    : note
-                )
+                    String(note.note_id) === String(newNoteID)
+                      ? {...note, ...newNote}
+                      : note,
+                  )
                 : [newNote];
             }
 
@@ -651,19 +674,15 @@ const WorkOrderDetails = ({route, navigation}) => {
           workOrderData[0]?.tableName === 'work_order_equipment'
         ) {
           if (Array.isArray(workOrderData) && workOrderData.length > 1) {
-
             const eqptData = workOrderData[0]?.objects?.[0];
             const noteData = workOrderData[1]?.objects?.[0];
 
-            const workOrderId = eqptData?.work_order_id;
-
-            // Check if the work order ID matches the expected 'sono'
-            if (String(workOrderId) !== String(sono)) {
-              return; // Exit early if IDs don't match
-            }
-
             // Only update if there's a valid note to push
-            if (noteData && typeof noteData === 'object' && Object.keys(noteData).length > 0) {
+            if (
+              noteData &&
+              typeof noteData === 'object' &&
+              Object.keys(noteData).length > 0
+            ) {
               setWorkOrderList(prevList => [...prevList, noteData]);
             }
           }
@@ -678,8 +697,24 @@ const WorkOrderDetails = ({route, navigation}) => {
         const tableName = workOrderData?.tableName; // "work_order_workflow"
         const operation = workOrderData?.operation;
         const firstObject = workOrderData?.objects[0];
+        const workOrderId = firstObject?.work_order_id;
+        if (String(workOrderId) !== String(sono)) {
+          return; // Exit early if IDs don't match
+        }
         if (operation === 'DELETE' && tableName === 'note') {
           handleDeletedNotePush(firstObject?.note_id.toString());
+        } else if (
+          operation === 'DELETE' &&
+          tableName === 'work_order_equipment'
+        ) {
+          handleDeleteEquip(firstObject?.equipment_id);
+        } else if (operation === 'DELETE' && tableName === 'tag') {
+          const referenceID = firstObject?.reference_id.toString();
+          if (sono.toString() === referenceID) {
+            tagUpdated(firstObject);
+          } else {
+            getWorkOrdersDetails();
+          }
         }
       }
     },
@@ -1136,12 +1171,12 @@ const WorkOrderDetails = ({route, navigation}) => {
                       style={{
                         width:
                           tagsStartY <= rightEndY - 1
-                          ? orientation !== Varaitions.LANDSCAPE
-                            ? WINDOWWIDTH - (32 / 100) * WINDOWWIDTH
-                            : WINDOWWIDTH * 1.6
-                          : orientation !== Varaitions.LANDSCAPE
+                            ? orientation !== Varaitions.LANDSCAPE
+                              ? WINDOWWIDTH - (32 / 100) * WINDOWWIDTH
+                              : WINDOWWIDTH * 1.6
+                            : orientation !== Varaitions.LANDSCAPE
                             ? WINDOWWIDTH
-                            : WINDOWWIDTH * 1.9
+                            : WINDOWWIDTH * 1.9,
                       }}>
                       <ScrollView
                         horizontal={false}
@@ -1177,12 +1212,12 @@ const WorkOrderDetails = ({route, navigation}) => {
                         {
                           width:
                             reasonStartY <= rightEndY - 1
-                            ? orientation !== Varaitions.LANDSCAPE
-                              ? WINDOWWIDTH - (33 / 100) * WINDOWWIDTH
-                              : WINDOWWIDTH * 1.5
-                            : orientation !== Varaitions.LANDSCAPE
-                            ? WINDOWWIDTH - 2
-                            : WINDOWWIDTH * 1.9  
+                              ? orientation !== Varaitions.LANDSCAPE
+                                ? WINDOWWIDTH - (33 / 100) * WINDOWWIDTH
+                                : WINDOWWIDTH * 1.5
+                              : orientation !== Varaitions.LANDSCAPE
+                              ? WINDOWWIDTH - 2
+                              : WINDOWWIDTH * 1.9,
                         },
                       ]}>
                       <Text style={WoDetailsStyles.descView(fontSize)}>
@@ -1203,12 +1238,12 @@ const WorkOrderDetails = ({route, navigation}) => {
                         {
                           width:
                             descStartY <= rightEndY - 1
-                            ? orientation !== Varaitions.LANDSCAPE
-                              ? WINDOWWIDTH - (33 / 100) * WINDOWWIDTH
-                              : WINDOWWIDTH * 1.5
-                            : orientation !== Varaitions.LANDSCAPE
+                              ? orientation !== Varaitions.LANDSCAPE
+                                ? WINDOWWIDTH - (33 / 100) * WINDOWWIDTH
+                                : WINDOWWIDTH * 1.5
+                              : orientation !== Varaitions.LANDSCAPE
                               ? WINDOWWIDTH - 2
-                              : WINDOWWIDTH * 1.9
+                              : WINDOWWIDTH * 1.9,
                         },
                       ]}>
                       <Text style={WoDetailsStyles.descView(fontSize)}>
@@ -1372,10 +1407,10 @@ const WorkOrderDetails = ({route, navigation}) => {
                       <View style={WoDetailsStyles.iconTxtView}>
                         <View style={WoDetailsStyles.iconTxtView}>
                           <View>
-                          {contactDisplayObj?.picture ? (
+                            {contactDisplayObj?.picture ? (
                               <Image
                                 source={{
-                                  uri: getImageUri(contactDisplayObj?.picture ),
+                                  uri: getImageUri(contactDisplayObj?.picture),
                                 }}
                                 style={WoDetailsStyles.contactUserPic(iconSize)}
                               />

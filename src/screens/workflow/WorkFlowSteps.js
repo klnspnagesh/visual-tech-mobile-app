@@ -332,12 +332,12 @@ const WorkFlowSteps = ({
       const res = await PostAttachMediaAsync(inpObj);
 
       const dataFlag = checkStepRules({
-      item: item,
-      flag: true,
-      replaceWorkflowStep: replaceWorkflowStep,
-      it: it,
-      autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
-    });
+        item: item,
+        flag: true,
+        replaceWorkflowStep: replaceWorkflowStep,
+        it: it,
+        autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
+      });
       if (dataFlag) {
         const uuidNo = await generateUuidGlobal();
         await updateStepComplete(item?.workorder_step_id, false, uuidNo);
@@ -2263,7 +2263,7 @@ const WorkFlowSteps = ({
 
   const [pdfPath, setPdfPath] = useState(null);
 
-  const onFormSubmit = async(
+  const onFormSubmit = async (
     stepId,
     woworkflowId,
     workFlowId,
