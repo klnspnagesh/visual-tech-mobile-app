@@ -405,14 +405,6 @@ const WorkOrderDetails = ({route, navigation}) => {
       return updatedNotes;
     });
   };
-  const handleDeleteEquip = deletedEquipId => {
-    setWorkOrderList(prev => {
-      const updatedWF = prev.filter(
-        Equip => parseInt(Equip?.equipment_id) !== parseInt(deletedEquipId),
-      );
-      return updatedWF;
-    });
-  };
 
   const handleDeleteEquip = deletedEquipId => {
     setWorkOrderList(prev => {

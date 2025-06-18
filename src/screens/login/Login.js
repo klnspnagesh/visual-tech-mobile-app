@@ -55,9 +55,7 @@ import {
   CustomisedBGActions,
   scheduleLoginSuccess,
   stopBackgroundTasks,
-} from '../../services/CustomisedBGActions';
-// import {getManualCountAsync} from '../../services/EquipmentServices';
-// import {downloadPreferences} from '../../sqlDatabase/LocalDbComponents/DbPreferences';
+} from '../../services/CustomisedBGActions.android';
 
 const Login = ({navigation, EsLintIssues}) => {
   const {fontSize} = useFontSize();
