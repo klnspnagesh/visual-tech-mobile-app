@@ -397,7 +397,7 @@ const WorkOrderDetails = ({route, navigation}) => {
   const handleDeletedNotePush = deletedNoteId => {
     setServiceOrderNotes(prevNotes => {
       const updatedNotes = prevNotes.filter(
-        note => String(note.note_id) !== deletedNoteId,
+        note => String(note.note_id) !== String(deletedNoteId),
       );
       return updatedNotes;
     });
@@ -1819,7 +1819,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                       selectedNoteId={selectedNoteId2}
                       id={id}
                       isEdited={true}
-                      when={handleDeletedNotePush}
+                      when={(i)=>{handleDeletedNotePush(i)}}
                       isDetailsNotes={true}
                       handleDetailsSelectedNoteId={handleDetailsSelectedNoteId}
                       handleinstantNotePush={handleinstantNotePush}
