@@ -1,0 +1,410 @@
+import {getAttachmentDetailsByFilename} from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
+import {woFlowResponse} from '../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
+
+export async function processSocketWorkOrderData({
+  fetchFlag,
+  workOrderData,
+  sono,
+  workflows,
+  setworkflows,
+  notesTagsTypes,
+  resetFlagForSocketRender,
+}) {
+  if (fetchFlag && Array.isArray(workOrderData)) {
+    const workOrderId =
+      workOrderData?.[0]?.work_order_id ||
+      workOrderData?.[0]?.[0]?.work_order_id;
+    if (String(workOrderId) !== String(sono)) return;
+
+    if (workOrderData.length > 0) {
+      const firstItem = workOrderData[0][0];
+      if (
+        Array.isArray(workOrderData[0]) &&
+        firstItem?.tableName === 'work_order_workflow'
+      ) {
+        const workflowStepRecords = [];
+        const workflowOnlyRecords = [];
+
+        workOrderData.forEach(batch => {
+          const hasWorkflow = batch.some(
+            record => record.tableName === 'work_order_workflow',
+          );
+          const hasWorkflowStep = batch.some(
+            record => record.tableName === 'work_order_workflow_step',
+          );
+
+          if (hasWorkflow && hasWorkflowStep) {
+            workflowStepRecords.push(batch);
+          } else if (hasWorkflow) {
+            workflowOnlyRecords.push(...batch);
+          }
+        });
+
+        if (workflowStepRecords.length > 0 || workflowOnlyRecords.length > 0) {
+          await handleWorkflowSocket(
+            workflowStepRecords,
+            workflowOnlyRecords,
+            sono,
+            workflows,
+            setworkflows,
+          );
+        }
+      } else if (workOrderData[0]?.work_order_id !== '') {
+        await handleWorkOrderOperation(
+          workOrderData,
+          sono,
+          setworkflows,
+          notesTagsTypes,
+        );
+      }
+
+      resetFlagForSocketRender();
+    }
+  } else if (typeof workOrderData === 'object' && workOrderData !== null) {
+    const workOrderId = Number(workOrderData?.work_order_id);
+    if (workOrderId !== Number(sono)) return;
+
+    await handleSingleWorkOrderObject(workOrderData, setworkflows);
+
+    resetFlagForSocketRender();
+  }
+}
+
+const handleWorkflowSocket = async (
+  workflowData,
+  workflowOnlyRecords,
+  sono,
+  workflows,
+  setworkflows,
+) => {
+  try {
+    let updatedWorkflows = [...workflows]; // Preserve existing workflows
+    const seenWorkflowIds = new Set(
+      updatedWorkflows.map(wf => wf.work_order_workflow_id),
+    );
+
+    // ✅ Extract unique workflow IDs from workflowData
+    const uniqueWorkflowIds = new Set();
+    workflowData.forEach(workflowBatch => {
+      workflowBatch.forEach(record => {
+        if (record.tableName === 'work_order_workflow') {
+          record.objects.forEach(obj => {
+            const workflowId = obj.work_order_workflow_id;
+            if (workflowId && !seenWorkflowIds.has(workflowId)) {
+              uniqueWorkflowIds.add(workflowId);
+            }
+          });
+        }
+      });
+    });
+
+    // ✅ Fetch workflows asynchronously **before updating state**
+    const fetchedWorkflows = await Promise.all(
+      Array.from(uniqueWorkflowIds).map(async workflowId => {
+        const addedWorkflow = await woFlowResponse(sono, workflowId);
+        return addedWorkflow?.[0] || null;
+      }),
+    );
+
+    // ✅ Ensure fetched workflows are correctly merged before applying updates
+    updatedWorkflows = [
+      ...updatedWorkflows,
+      ...fetchedWorkflows.filter(Boolean),
+    ];
+
+    // ✅ Now merge line number updates from `workflowOnlyRecords`
+    updatedWorkflows = updatedWorkflows.map(workflow => {
+      const matchingRecord = workflowOnlyRecords.find(
+        record =>
+          record.tableName === 'work_order_workflow' &&
+          record.objects.some(
+            obj =>
+              parseInt(obj.work_order_workflow_id) ===
+              parseInt(workflow.work_order_workflow_id),
+          ),
+      );
+
+      if (matchingRecord) {
+        return {
+          ...workflow,
+          line_number:
+            matchingRecord.objects[0]?.line_number ?? workflow.line_number, // ✅ Ensures update only if available
+          workflow_note: matchingRecord.objects[0]?.note || '',
+        };
+      }
+      return workflow;
+    });
+
+    // ✅ Final single state update
+    setworkflows(await sortWorkflowsAsync(updatedWorkflows));
+  } catch (error) {
+    console.error('Error processing workflow data:', error);
+  }
+};
+
+const sortWorkflowsAsync = async workflows => {
+  return workflows.sort((a, b) => a.line_number - b.line_number);
+};
+
+async function handleWorkOrderOperation(
+  data,
+  sono,
+  setworkflows,
+  notesTagsTypes,
+) {
+  const [record1, record2, record3] = data;
+  if (
+    (record1?.operation === 'INSERT' || record1?.operation === 'UPDATE') &&
+    record1?.tableName === 'note' &&
+    record1?.objects[0]?.reference_type ===
+      notesTagsTypes.work_order_workflow_step
+  ) {
+    // Note logic
+    const stepId = record1?.objects[0]?.reference_id;
+    const newNote = record1?.objects[0];
+
+    setworkflows(prev =>
+      prev.map(workflow => ({
+        ...workflow,
+        Workflows_steps: workflow.Workflows_steps.map(step => {
+          const updateStep = s => {
+            if (String(s.workorder_step_id) === String(stepId)) {
+              const updatedNotes =
+                record1.operation === 'INSERT'
+                  ? [...(s.notes?.workorder_workflow_step_notes || []), newNote]
+                  : [newNote];
+
+              return {
+                ...s,
+                notes: {
+                  ...s.notes,
+                  workorder_workflow_step_notes: updatedNotes,
+                },
+              };
+            }
+            return s;
+          };
+
+          return {
+            ...updateStep(step),
+            children: step.children?.map(updateStep) || step.children,
+          };
+        }),
+      })),
+    );
+  } else if (
+    record1?.operation === 'UPDATE' &&
+    record1?.tableName === 'work_order_workflow_step'
+  ) {
+    const stepId = record1?.objects[0]?.work_order_workflow_step_id;
+    const obj = record1?.objects[0];
+
+    setworkflows(prev =>
+      prev.map(workflow => ({
+        ...workflow,
+        Workflows_steps: workflow.Workflows_steps.map(step => {
+          const updateStep = s => {
+            if (String(s.workorder_step_id) === String(stepId)) {
+              return {
+                ...s,
+                content_note: obj.content_note,
+                choice_result: obj.choice_result,
+                step_complete: Number(obj.step_complete),
+              };
+            }
+            return s;
+          };
+
+          return {
+            ...updateStep(step),
+            children: step.children?.map(updateStep) || step.children,
+          };
+        }),
+      })),
+    );
+  } else if (
+    record1?.operation === 'UPDATE' &&
+    record1?.tableName === 'work_order_workflow'
+  ) {
+    const workflowId = record1?.objects[0]?.work_order_workflow_id;
+    const woequip = [{...record2?.objects?.[0], ...record3?.objects?.[0]}];
+
+    setworkflows(prev =>
+      prev.map(workflow => {
+        if (String(workflow.work_order_workflow_id) !== String(workflowId))
+          return workflow;
+
+        const existingIds = new Set(
+          (workflow.Equipments || []).map(e => String(e.equipment_id)),
+        );
+        const newEquipments = woequip.filter(
+          e => !existingIds.has(String(e.equipment_id)),
+        );
+
+        return {
+          ...workflow,
+          Equipments: [...workflow.Equipments, ...newEquipments],
+          workflow_note: record1?.objects[0]?.note || '', // ✅ Handles empty string case
+        };
+      }),
+    );
+  } else if (
+    record1?.operation === 'INSERT' &&
+    record1?.tableName === 'attachment'
+  ) {
+    const refId = record1?.objects[0]?.reference_id;
+    const newAttachment = record1?.objects[0];
+
+    const attachSocket = await getAttachmentDetailsByFilename(
+      sono,
+      '',
+      newAttachment.reference_id,
+      newAttachment.filename,
+    );
+
+    setworkflows(prev =>
+      prev.map(workflow => ({
+        ...workflow,
+        Workflows_steps: workflow.Workflows_steps.map(step => {
+          const updateStep = s => {
+            if (String(s.workorder_step_id) === String(refId)) {
+              return {
+                ...s,
+                attachment_list: [
+                  ...(s.attachment_list || []),
+                  ...attachSocket,
+                ],
+              };
+            }
+            return s;
+          };
+
+          return {
+            ...updateStep(step),
+            children: step.children?.map(updateStep) || step.children,
+          };
+        }),
+      })),
+    );
+  } else if (record1?.operation === 'INSERT' && record1?.tableName === 'tag') {
+    const refId = record1?.objects[0]?.reference_id;
+    const newTagData = record1?.objects[0];
+    setworkflows(prev =>
+      prev.map(workflow => {
+        if (parseInt(workflow.work_order_workflow_id) === refId) {
+          // ✅ Match workflow by reference ID
+          return {
+            ...workflow,
+            tags: [...(workflow.tags || []), newTagData], // ✅ Add new attachment to tags
+          };
+        } else {
+        }
+        return workflow;
+      }),
+    );
+  }
+}
+
+async function handleSingleWorkOrderObject(record, setworkflows) {
+  const {tableName, operation, objects = []} = record;
+  const obj = objects[0];
+  if (operation === 'DELETE' && tableName === 'work_order_workflow') {
+    setworkflows(prev =>
+      prev.filter(
+        w =>
+          String(w.work_order_workflow_id) !==
+          String(obj?.work_order_workflow_id),
+      ),
+    );
+  } else if (operation === 'DELETE' && tableName === 'note') {
+    const noteId = obj?.note_id;
+
+    setworkflows(prev =>
+      prev.map(workflow => ({
+        ...workflow,
+        Workflows_steps: workflow.Workflows_steps.map(step => {
+          const filterNotes = notes =>
+            notes?.filter(note => Number(note.note_id) !== Number(noteId)) ||
+            [];
+
+          return {
+            ...step,
+            notes: {
+              ...step.notes,
+              workorder_workflow_step_notes: filterNotes(
+                step.notes?.workorder_workflow_step_notes,
+              ),
+            },
+            children:
+              step.children?.map(child => ({
+                ...child,
+                notes: {
+                  ...child.notes,
+                  workorder_workflow_step_notes: filterNotes(
+                    child.notes?.workorder_workflow_step_notes,
+                  ),
+                },
+              })) || step.children,
+          };
+        }),
+      })),
+    );
+  } else if (operation === 'DELETE' && tableName === 'attachment') {
+    const attachmentId = obj?.id;
+
+    setworkflows(prev =>
+      prev.map(workflow => ({
+        ...workflow,
+        Workflows_steps: workflow.Workflows_steps.map(step => {
+          return {
+            ...step,
+            attachment_list:
+              step.attachment_list?.filter(
+                att => Number(att.attachment_id) !== Number(attachmentId),
+              ) ?? [], // ✅ Ensure default empty array if undefined
+
+            children:
+              step.children?.map(child => ({
+                ...child,
+                attachment_list:
+                  child.attachment_list?.filter(
+                    att => Number(att.attachment_id) !== Number(attachmentId),
+                  ) ?? [],
+              })) ?? step.children, // ✅ Ensure children updates properly
+          };
+        }),
+      })),
+    );
+  } else if (operation === 'DELETE' && tableName === 'work_order_equipment') {
+    const equipId = obj?.equipment_id;
+
+    setworkflows(prev =>
+      prev.map(workflow => ({
+        ...workflow,
+        Equipments:
+          workflow.Equipments?.filter(
+            equip => Number(equip.equipment_id) !== Number(equipId),
+          ) || [], // ✅ Ensure Equipments updates correctly
+      })),
+    );
+  } else if (operation === 'DELETE' && tableName === 'tag') {
+    const tagId = obj?.tag_id;
+    const refId = obj?.reference_id;
+    const removeTagFromWorkflows = (workflows, tagId, refId) => {
+      return workflows.map(workflow => {
+        if (parseInt(workflow.work_order_workflow_id) === parseInt(refId)) {
+          return {
+            ...workflow,
+            tags:
+              workflow.tags?.filter(
+                tag => parseInt(tag.id) !== parseInt(tagId),
+              ) || [],
+          };
+        }
+        return workflow;
+      });
+    };
+
+    setworkflows(prev => removeTagFromWorkflows(prev, tagId, refId));
+  }
+}

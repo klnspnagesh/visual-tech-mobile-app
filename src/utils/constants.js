@@ -367,7 +367,7 @@ export const equipementUI_keys = {
   Equipment_ID: 'Equipment ID:',
   EquipID_Placeholder: 'Please enter ID.',
   EquipName_Placeholder: 'Input Equipment Name',
-  Equipment_Type: 'Type',
+  Equipment_Type: 'Equipment Type',
   EquipType_Placeholder: 'Please select type.',
   EquipDropdownlabel: 'equipment_type_name',
   EquipDropdownvalue: 'equipment_code',

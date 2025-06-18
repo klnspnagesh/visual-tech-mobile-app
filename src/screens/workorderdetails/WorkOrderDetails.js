@@ -397,9 +397,18 @@ const WorkOrderDetails = ({route, navigation}) => {
   const handleDeletedNotePush = deletedNoteId => {
     setServiceOrderNotes(prevNotes => {
       const updatedNotes = prevNotes.filter(
-        note => note.note_id !== deletedNoteId,
+        note => String(note.note_id) !== deletedNoteId,
       );
       return updatedNotes;
+    });
+  };
+
+  const handleDeleteEquip = deletedEquipId => {
+    setWorkOrderList(prev => {
+      const updatedWF = prev.filter(
+        Equip => parseInt(Equip?.equipment_id) !== parseInt(deletedEquipId),
+      );
+      return updatedWF;
     });
   };
 
@@ -410,8 +419,10 @@ const WorkOrderDetails = ({route, navigation}) => {
   };
 
   const tagUpdated = value => {
-    const tagId = value?.id ? value?.id : value?.tag_id;
-    const updateTagArr = workodrDetailsTags?.filter(it => it.id !== tagId);
+    const tagId = value?.id ? parseInt(value?.id) : parseInt(value?.tag_id);
+    const updateTagArr = workodrDetailsTags?.filter(
+      it => parseInt(it.id) !== tagId,
+    );
     setworkodrDetailsTags(updateTagArr);
   };
 
@@ -635,6 +646,15 @@ const WorkOrderDetails = ({route, navigation}) => {
         Array.isArray(workOrderData) &&
         workOrderData.length > 0
       ) {
+        const eqptData = workOrderData[0]?.objects?.[0];
+
+        const workOrderId = eqptData?.work_order_id;
+
+        // Check if the work order ID matches the expected 'sono'
+        if (String(workOrderId) !== String(sono)) {
+          return; // Exit early if IDs don't match
+        }
+
         if (
           (workOrderData[0]?.operation === 'INSERT' ||
             workOrderData[0]?.operation === 'UPDATE') &&
@@ -677,13 +697,6 @@ const WorkOrderDetails = ({route, navigation}) => {
             const eqptData = workOrderData[0]?.objects?.[0];
             const noteData = workOrderData[1]?.objects?.[0];
 
-            const workOrderId = eqptData?.work_order_id;
-
-            // Check if the work order ID matches the expected 'sono'
-            if (String(workOrderId) !== String(sono)) {
-              return; // Exit early if IDs don't match
-            }
-
             // Only update if there's a valid note to push
             if (
               noteData &&
@@ -704,8 +717,24 @@ const WorkOrderDetails = ({route, navigation}) => {
         const tableName = workOrderData?.tableName; // "work_order_workflow"
         const operation = workOrderData?.operation;
         const firstObject = workOrderData?.objects[0];
+        const workOrderId = firstObject?.work_order_id;
+        if (String(workOrderId) !== String(sono)) {
+          return; // Exit early if IDs don't match
+        }
         if (operation === 'DELETE' && tableName === 'note') {
           handleDeletedNotePush(firstObject?.note_id.toString());
+        } else if (
+          operation === 'DELETE' &&
+          tableName === 'work_order_equipment'
+        ) {
+          handleDeleteEquip(firstObject?.equipment_id);
+        } else if (operation === 'DELETE' && tableName === 'tag') {
+          const referenceID = firstObject?.reference_id.toString();
+          if (sono.toString() === referenceID) {
+            tagUpdated(firstObject);
+          } else {
+            getWorkOrdersDetails();
+          }
         }
       }
     },

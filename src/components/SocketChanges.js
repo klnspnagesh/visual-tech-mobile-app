@@ -1,40 +1,19 @@
 import {storeLocalDeviceAttachments} from '../services/LocalDeviceStorage';
-import { getUserFromStorageAsync } from '../services/LocalStorage';
-import insertOrReplaceBulkObjects from '../sqlDatabase/DownloadWoData';
 import {insertAttachment} from '../sqlDatabase/LocalDbComponents/DbAttachments';
+import socketInsertBulkObjects from '../sqlDatabase/SocketDBComponents/SocketDownloadDb';
 import db from '../sqlDatabase/SqliteMainDb';
 import { PREFERENCES } from '../utils/constants';
 import Strings from '../utils/Strings';
 
-export const SocketChangesFunction = async data => {
-  let tableData = [];
-  
-console.log(data,'testong>>>>>>>>>')
-  if (data && data.tableName !== 'attachment') {
-
-    if (data.tableName === 'division') {
-       const storedDivisionId = Number(await getUserFromStorageAsync(Strings.DIVISION_ID));
-  const incomingDivisionId = Number(data?.objects[0]?.division_id);
-        if(storedDivisionId === incomingDivisionId){
-          try {
-            const result = await upsertDivision(
-              data.objects[0],
-              data?.preference_type,
-            );
-            console.log('Division upserted:', result);
-            return result;
-          } catch (err) {
-            console.error('Error upserting division:', err);
-          }
-        }
-    } else {
-      const socketData = await insertOrReplaceBulkObjects(data);
-      console.log(socketData, 'socketData')
-      return socketData;
-    }
+export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
+  if (Array.isArray(data) && data[0].tableName !== 'attachment') {
+    const socketData = await socketInsertBulkObjects(
+      data,
+      saveFlagForSocketRender,
+    );
+    return socketData;
   } else {
-    let attachments = data?.objects ? data?.objects : [];
-
+    let attachments = data[0]?.objects ? data[0]?.objects : [];
     for (const attachment of attachments) {
       const localfileattachmentsthumbnail = await storeLocalDeviceAttachments(
         attachment.filename,
@@ -51,16 +30,22 @@ console.log(data,'testong>>>>>>>>>')
         localfileattachmentsoriginal,
       );
     }
+    await saveFlagForSocketRender({
+      flag: true,
+      data: data,
+    });
     return true;
   }
 };
 
-export const SocketDataDeleteFunction = async (data, saveFlagForSocketRender) => {
+export const SocketDataDeleteFunction = async (
+  data,
+  saveFlagForSocketRender,
+) => {
   const {tableName, objects} = data;
   if (!tableName || !Array.isArray(objects) || objects.length === 0) {
     return;
   }
-
   // Iterate through each object in the objects array
   for (const obj of objects) {
     const conditionStrings = [];
@@ -78,7 +63,11 @@ export const SocketDataDeleteFunction = async (data, saveFlagForSocketRender) =>
       tx.executeSql(
         `DELETE FROM ${tableName} WHERE ${conditions}`,
         values,
-        async(_, result) => { await saveFlagForSocketRender({ flag: true, data });},
+        async (_, result) => {
+          if (result.rowsAffected > 0) {
+            await saveFlagForSocketRender({flag: true, data});
+          }
+        },
         error => {},
       );
     });

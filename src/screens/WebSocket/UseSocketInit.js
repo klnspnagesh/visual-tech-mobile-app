@@ -2,25 +2,38 @@ import {useRef, useEffect, useCallback} from 'react';
 import {io} from 'socket.io-client';
 import Environment from '../../config/Environment';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
+import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
+import {BottomTabValues} from '../../utils/constants';
+import {getUserFromStorageAsync} from '../../services/LocalStorage';
 
-export const UseSocketInit = onUpdateEvent => {
+export const useSocketInit = onUpdateEvent => {
+  // ✅ Converted to custom hook
   const socketRef = useRef(null);
 
   const initializeSocket = useCallback(
     async token => {
-      if (socketRef.current) {
-        socketRef.current.off('updateEvent');
-        return; // Prevent multiple initializations
+      const network = await InternetConnectionCheck();
+      if (!network) {
+        console.warn(
+          'No internet connection. Socket initialization skipped.>>>>>>>',
+        );
+        return;
       }
 
-      // ✅ Setup socket with reconnection options
+      if (socketRef.current && socketRef.current.connected) {
+        socketRef.current.off('updateEvent');
+        return; // ✅ Prevent multiple initializations while allowing reconnection if disconnected
+      }
+
       socketRef.current = io(Environment.ninePackUrl, {
         reconnection: true,
+        reconnectionAttempts: Infinity, // ✅ Set max reconnection attempts
+        reconnectionDelay: 2000, // ✅ Delay between reconnections
       });
 
-      socketRef.current.on('connect', () => {});
-
-      socketRef.current.emit('join', `device-${token}`);
+      socketRef.current.on('connect', () => {
+        socketRef.current.emit('join', `device-${token}`);
+      });
 
       let batchData = []; // Temporary batch data
       let batchTimer = null; // Timer to delay saving batched records
@@ -45,22 +58,8 @@ export const UseSocketInit = onUpdateEvent => {
             await insertOrReplaceBulkObjects(data);
           }
         } else if (
-          (data[0]?.operation === 'INSERT' &&
-            data[0]?.tableName === 'work_order_workflow') ||
-          Array.isArray(data[0])
-        ) {
-          batchData.push(data);
-          if (!batchTimer) {
-            batchTimer = setTimeout(() => {
-              onUpdateEvent(batchData);
-              batchData = [];
-              batchTimer = null;
-            }, 300);
-           }
-        } else if (
-          data[0]?.operation === 'UPDATE' &&
           data[0]?.tableName === 'work_order_workflow' &&
-          data.length === 1
+          data.length <= 2
         ) {
           batchData.push(data);
           if (!batchTimer) {
@@ -68,14 +67,33 @@ export const UseSocketInit = onUpdateEvent => {
               onUpdateEvent(batchData);
               batchData = [];
               batchTimer = null;
-            }, 400);
+            }, 1650);
           }
         } else {
           onUpdateEvent(data);
         }
       });
 
-      socketRef.current.on('disconnect', () => {});
+      socketRef.current.on('disconnect', () => {
+        console.warn('Socket disconnected. Attempting to reconnect...>>>>>');
+        setTimeout(async () => {
+          if (socketRef.current && !socketRef.current.connected) {
+            try {
+              const token = await getUserFromStorageAsync(
+                BottomTabValues.DeviceId,
+              );
+
+              if (token) {
+                initializeSocket(token);
+              } else {
+                console.warn(
+                  'No token found, cannot reinitialize socket.>>>>>>',
+                );
+              }
+            } catch (error) {}
+          }
+        }, 2000);
+      });
     },
     [onUpdateEvent],
   );

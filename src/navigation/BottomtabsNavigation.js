@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, {useEffect, useState} from 'react';
 import {
   View,
   StatusBar,
@@ -8,7 +8,7 @@ import {
 } from 'react-native';
 import io from 'socket.io-client';
 import Icon from 'react-native-vector-icons/Ionicons';
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
 import Workorder from '../screens/workorder/Workorder';
 import Communication from '../screens/communication/Communication';
 import Mediacenter from '../screens/mediacenter/Mediacenter';
@@ -27,19 +27,20 @@ import {
   increaseIconSize,
   FlexProps,
 } from '../utils/Values';
-import { getUserFromStorageAsync } from '../services/LocalStorage';
+import {getUserFromStorageAsync} from '../services/LocalStorage';
 
-import { SubNavigation } from './SubNavigation';
-import { HandleModeChange } from '../utils/OrientationChange';
-import { UseAppContext } from '../screens/AppContextLogin/LoginAppContext';
+import {SubNavigation} from './SubNavigation';
+import {HandleModeChange} from '../utils/OrientationChange';
+import {UseAppContext} from '../screens/AppContextLogin/LoginAppContext';
 
-import { useFontSize } from '../components/FontSizeContext';
-import { useWebSocket } from '../screens/WebSocket/WebSocketContext';
-import { UseSocketInit } from '../screens/WebSocket/UseSocketInit';
+import {useFontSize} from '../components/FontSizeContext';
+import {useWebSocket} from '../screens/WebSocket/WebSocketContext';
+import {useSocketInit} from '../screens/WebSocket/UseSocketInit';
 import {
   SocketChangesFunction,
   SocketDataDeleteFunction,
 } from '../components/SocketChanges';
+import insertOrReplaceBulkObjects from '../sqlDatabase/DownloadWoData';
 
 const Tab = createBottomTabNavigator();
 const handleBIcon = (focused, tabName, iconSize) => {
@@ -86,31 +87,39 @@ const handleBIcon = (focused, tabName, iconSize) => {
   }
 };
 
-const BottomtabsNavigation = ({ navigation, _route }) => {
-  const { iconSize } = useFontSize();
+const BottomtabsNavigation = ({navigation, _route}) => {
+  const {iconSize} = useFontSize();
   const [communicationEnable, setCommunicationenable] = useState(false);
 
-  const { handleIconStatusHide } = UseAppContext();
+  const {handleIconStatusHide} = UseAppContext();
 
-  const { saveFlagForSocketRender } = useWebSocket();
+  const {saveFlagForSocketRender} = useWebSocket();
 
-  const { initializeSocket, disconnectSocket } = UseSocketInit(async data => {
-
+  const {initializeSocket, disconnectSocket} = useSocketInit(async data => {
+    let socketData = false;
     if (typeof data === 'object' && data?.operation === 'DELETE') {
       await SocketDataDeleteFunction(data, saveFlagForSocketRender);
- 
     } else if (
-          (data[0]?.operation === 'UPDATE' &&
-            data[0]?.tableName === 'work_order_workflow') 
-        ) {
-        await SocketChangesFunction(data);
-        await saveFlagForSocketRender({flag: true, data});
-        } else {
+      data[0].length > 0 && // Ensure the nested array has data
+      data[0][0]?.tableName === 'work_order_workflow'
+    ) {
+      // Step 1: Separate batches
+      const multiObjectBatches = data.filter(batch => batch.length > 1);
+      const singleObjectBatches = data.filter(batch => batch.length === 1);
 
-      for (const dataBatch of data) {
-        const socketData = await SocketChangesFunction(dataBatch);
-        socketData && data[0]?.tableName !== 'work_order_equipment' && ( await saveFlagForSocketRender({flag: true, data})); 
+      // Step 2: Process multi-object batches first
+      for (const dataBatch of multiObjectBatches) {
+        socketData = await SocketChangesFunction(dataBatch);
       }
+
+      // Step 3: Then process single-object batches
+      for (const dataBatch of singleObjectBatches) {
+        socketData = await SocketChangesFunction(dataBatch);
+      }
+      socketData && (await saveFlagForSocketRender({flag: true, data}));
+    } else {
+      await SocketChangesFunction(data, saveFlagForSocketRender);
+      // (await saveFlagForSocketRender({flag: true, data}));
     }
   });
 
@@ -161,7 +170,7 @@ const BottomtabsNavigation = ({ navigation, _route }) => {
           options={{
             unmountOnBlur: true,
             headerShown: false,
-            tabBarIcon: ({ focused }) =>
+            tabBarIcon: ({focused}) =>
               handleBIcon(focused, WORK_ORDER, iconSize),
             tabBarButton: props => (
               <TouchableOpacity
@@ -185,7 +194,7 @@ const BottomtabsNavigation = ({ navigation, _route }) => {
             options={{
               unmountOnBlur: true,
               headerShown: false,
-              tabBarIcon: ({ focused }) =>
+              tabBarIcon: ({focused}) =>
                 handleBIcon(focused, COMMUNICATION, iconSize),
               tabBarButton: props => (
                 <TouchableOpacity
@@ -209,7 +218,7 @@ const BottomtabsNavigation = ({ navigation, _route }) => {
           options={{
             unmountOnBlur: true,
             headerShown: false,
-            tabBarIcon: ({ focused }) =>
+            tabBarIcon: ({focused}) =>
               handleBIcon(focused, MEDIA_FILE, iconSize),
             tabBarButton: props => (
               <TouchableOpacity
