@@ -9,7 +9,7 @@ import {
   RefreshControl,
   Animated,
   SectionList,
-  InteractionManager 
+  Platform
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {WorkFlowStyles} from './WorkFlowStyles';
@@ -137,14 +137,6 @@ const WorkFlow = ({
     setWorkOrderList,
     handleScrollVerticalPostion,
     scrollVertical,
-    handleSectionIndex,
-    handleItemIndex,
-      visibleSectionIndex,
-  visibleItemIndex,
-  setLastExpandedSectionIndex,
-  setLastExpandedItemIndex,
-  lastExpandedSectionIndex,
-  lastExpandedItemIndex,
   } = useTabData();
 
   const {
@@ -236,8 +228,6 @@ const WorkFlow = ({
   const [contentHeight, setContentHeight] = useState(0);
   const [containerHeight, setContainerHeight] = useState(0);
   const [expandedSections, setExpandedSections] = useState({});
-  const [onPageLoad, setOnPageLoad] = React.useState(false);
-  // const [collapsedSections, setCollapsedSections] = useState({});
   const { collapsedSections, setCollapsedSections} = useWorkflowContext();
   const orientation = HandleModeChange();
   const isScrollable = contentHeight > containerHeight;
@@ -348,42 +338,16 @@ const WorkFlow = ({
   };
 };
 
-useEffect(()=>{
-  if(lastExpandedSectionIndex) {
-    setOnPageLoad(true)
-  }
-    return ()=>{
-      setOnPageLoad(false)
+
+
+useEffect(() => {
+    if (isLayoutReady && scrollViewRef.current && scrollVertical > 0) {
+        setTimeout(()=>{
+          scrollViewRef.current?.getScrollResponder()?.scrollTo({ x: 0, y: scrollVertical, animated: true });
+          setIsLayoutReady(false)
+        },1)
     }
-},[])
-
-// useEffect(() => {
-//     if (
-//       isLayoutReady && scrollViewRef.current &&
-//       lastExpandedSectionIndex != null && onPageLoad
-//     ) {
-//       InteractionManager.runAfterInteractions(() => {
-//         setOnPageLoad(false)
-//         setTimeout(()=>{
-//         scrollViewRef.current.scrollToLocation({
-//           sectionIndex: lastExpandedSectionIndex,
-//           itemIndex: 0,
-//           viewPosition: 0, // controls vertical alignment: 0 = top, 1 = bottom,
-//           animated: true,
-//         });
-//         },3000)
-//       });
-//     }
-//   }, [isLayoutReady && scrollViewRef?.current && lastExpandedSectionIndex]);
-
-//   const onViewableItemsChanged = ({ viewableItems, changed }) => {
-//     viewableItems.forEach(item => {
-//     console.log("Section Item:", changed)
-//     if (item.section) {
-//       console.log("Section index:", sectionsData().findIndex(s => s.title === item.section.title));
-//     }
-//   });
-// };
+  }, [isLayoutReady && scrollViewRef?.current && scrollVertical > 0]);
 
   const uuid = useUuid();
 
@@ -1796,12 +1760,7 @@ useEffect(()=>{
 };
 
 
-const headerExpandHandler = (id, idx) => {
-  if(lastExpandedSectionIndex === idx) {
-    setLastExpandedSectionIndex(null);
-  } else {
-    setLastExpandedSectionIndex(idx)
-  }
+const headerExpandHandler = (id) => {
    setCollapsedSections((prev) => ({
     ...prev,
     [id]: !prev[id],
@@ -1813,7 +1772,7 @@ const SectionHeaderItems = ({section}) => {
   return (
     <View
       style={{backgroundColor: '#fff', elevation:4, margin:4, marginTop: 0, padding:4, borderRadius:8}}>
-      <TouchableOpacity onPress={() => headerExpandHandler(section.id, section.index)}>
+      <TouchableOpacity onPress={() => headerExpandHandler(section.id)}>
         <View style={WorkFlowStyles.wfnameStyle}>
           <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
             <View
@@ -2230,13 +2189,27 @@ const SectionsListComponent = () => {
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }
         ref={scrollViewRef}
-        onMomentumScrollEnd={event => handleScrollVerticalPostion(event.nativeEvent.contentOffset.y)}
+        // onMomentumScrollEnd={event => handleScrollVerticalPostion(event.nativeEvent.contentOffset.y)}
+         {...Platform.select({
+          ios: {
+            onScrollEndDrag: event =>
+              handleScrollVerticalPostion(event.nativeEvent.contentOffset.y),
+          },
+          android: {
+            onMomentumScrollEnd: event =>
+              handleScrollVerticalPostion(event.nativeEvent.contentOffset.y),
+          },
+        })}
         // onViewableItemsChanged={onViewableItemsChanged}
         // viewabilityConfig={{ 
         //   // itemVisiblePercentThreshold: 1,
         //    viewAreaCoveragePercentThreshold:100 }}
         onLayout={() => setIsLayoutReady(true)}
-        onContentSizeChange={handleContentSizeChange}
+        // onContentSizeChange={handleContentSizeChange}
+        onContentSizeChange={(w,h)=>{
+          handleContentSizeChange(w,h)
+          setIsLayoutReady(true);
+        }}
         scrollEventThrottle={16}
         keyboardShouldPersistTaps={'always'}
       />
