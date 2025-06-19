@@ -441,7 +441,7 @@ export const getWorkOrderStepsBasedOnWorkflowId2 =
 export const updateStepComplete = async (work_order_step_id, flag, uuid_id) => {
   const uuidNo = await generateUuiduuidv4();
   if (InternetConnectionCheck) {
-     workflowUpDateStep(0, work_order_step_id, flag ? 0 : 1, uuidNo);
+    workflowUpDateStep(0, work_order_step_id, flag ? 0 : 1, uuidNo);
   }
   return new Promise((resolve, reject) => {
     db.transaction(
@@ -470,7 +470,7 @@ export const updateWorkflowComplete = async (
   const uuidNo = await generateUuiduuidv4();
 
   if (internetConnection) {
-     workflowUpDateStep(work_order_workflowid, 0, 1, uuidNo);
+    workflowUpDateStep(work_order_workflowid, 0, 1, uuidNo);
   }
 
   return new Promise((resolve, reject) => {
@@ -499,21 +499,31 @@ export const updateWorkflowComplete = async (
 };
 
 export const workflowCmpltStatus = async (work_order_workflowid, id) => {
-  return new Promise((resolve, reject) => {
-    db.transaction(
-      tx => {
-        tx.executeSql(
-          `UPDATE work_order_workflow SET workflow_complete = ${id} WHERE work_order_workflow_id = ?`,
-          [Math.trunc(work_order_workflowid)],
-          (_, resultSet) => {
-            resolve(resultSet.rowsAffected > 0);
-          },
-          (_, error) => reject(error),
-        );
-      },
-      error => reject(error),
-    );
-  });
+  try {
+    return await new Promise((resolve, reject) => {
+      db.transaction(
+        tx => {
+          tx.executeSql(
+            `UPDATE work_order_workflow SET workflow_complete = ? WHERE work_order_workflow_id = ?`,
+            [id, Math.trunc(work_order_workflowid)], // ✅ Use parameterized values to avoid SQL injection
+            (_, resultSet) => {
+              resolve(resultSet.rowsAffected > 0);
+            },
+            (_, error) => {
+              reject(error);
+              return false; // must return false to indicate failure
+            },
+          );
+        },
+        error => {
+          reject(error);
+        },
+      );
+    });
+  } catch (err) {
+    console.error('Caught exception in workflowCmpltStatus:>>>>', err);
+    return false; // or handle fallback behavior
+  }
 };
 
 export const updateStepCompleteOffline = async data => {
