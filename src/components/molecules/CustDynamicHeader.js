@@ -205,6 +205,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
     try {
       setcameraModalVisible(false);
       setvideoModalVisible(false);
+      setcameraSwitch(false);
       setcameraLoading(false);
       EventRegister.emit('EventListener for Customer Library add', inpObj);
 

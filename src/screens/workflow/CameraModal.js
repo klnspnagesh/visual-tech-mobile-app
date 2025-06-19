@@ -60,23 +60,24 @@ const CameraModal = ({
   const [cameraDevice, setCameraDevice] = useState(null);
   const [zoom, setZoom] = useState(1);
 
-  // Dynamic selection of correct camera to avoid zoom issues on iPhone Pro/Pro Max
-  React.useEffect(() => {
-    if (devices.back?.devices?.length) {
-      const wideCamera = devices.back.devices.find(
-        d => d.deviceType === 'wide-angle-camera',
-      );
+  // // Dynamic selection of correct camera to avoid zoom issues on iPhone Pro/Pro Max
+  // React.useEffect(() => {
+  //   if (devices.back?.devices?.length) {
+  //     const wideCamera = devices.back.devices.find(
+  //       d => d.deviceType === 'wide-angle-camera',
+  //     );
 
-      const selectedDevice =
-        wideCamera ||
-        devices.back.devices.reduce((prev, curr) => {
-          return prev.minZoom < curr.minZoom ? prev : curr;
-        });
+  //     const selectedDevice =
+  //       wideCamera ||
+  //       devices.back.devices.reduce((prev, curr) => {
+  //         return prev.minZoom < curr.minZoom ? prev : curr;
+  //       });
 
-      setCameraDevice(selectedDevice);
-      setZoom(selectedDevice.minZoom ?? 1);
-    }
-  }, [devices, cameraFlip]);
+  //     setCameraDevice(selectedDevice);
+  //     setZoom(selectedDevice.minZoom ?? 1);
+  //   }
+  //   return () => setcameraSwitch(false);
+  // }, [devices, cameraFlip]);
 
   // Capture photo with high resolution and auto focus
   const capturePhoto = async () => {
@@ -110,10 +111,7 @@ const CameraModal = ({
               .catch(err => {});
           })
           .catch(error => {});
-      } catch (error) {
-      } finally {
-        setcameraSwitch(false);
-      }
+      } catch (error) {}
     }
   };
 

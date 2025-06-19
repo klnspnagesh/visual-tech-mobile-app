@@ -1758,7 +1758,10 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                       CreateWoUiStyles.custEquipNbrInput(
                                         fontSize,
                                       ),
-                                      {height: customerInputHeights},
+                                      {
+                                        height: customerInputHeights,
+                                        paddingTop: 10,
+                                      },
                                     ]}
                                     multiline={true}
                                     editable={false}
@@ -1845,7 +1848,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                       fontSize,
                                       orientation,
                                     ),
-                                    {height: inputnameHeights},
+                                    {height: inputnameHeights, paddingTop: 10},
                                   ]}
                                   multiline={true}
                                   placeholder={
@@ -1926,7 +1929,10 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                       CreateWoUiStyles.custEquipNbrInput(
                                         fontSize,
                                       ),
-                                      {height: addressInputHeights},
+                                      {
+                                        height: addressInputHeights,
+                                        paddingTop: 10,
+                                      },
                                       CreateWoUiStyles.textInput,
                                     ]}
                                     placeholder={
@@ -2303,6 +2309,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                     CreateWoUiStyles.custEquipNbrInput(
                                       fontSize,
                                     ),
+                                    {paddingTop: 10},
                                   ]}
                                   placeholder={
                                     createworkorderUI_keys.Reason_Placeholder
@@ -2368,7 +2375,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                     CreateWoUiStyles.custEquipNbrInput(
                                       fontSize,
                                     ),
-                                    {height: inputHeights},
+                                    {height: inputHeights, paddingTop: 10},
                                   ]}
                                   maxLength={2000}
                                   editable={!Boolean(activeDropdownId)}
@@ -2452,6 +2459,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                       ),
                                       {
                                         height: inputHeight,
+                                        paddingTop: 10,
                                       },
                                     ]}
                                     placeholder={
@@ -2778,7 +2786,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                   <View>
                                     {item?.additional === true &&
                                     item?.name &&
-                                    Number(item?.browse) > 0 ? (
+                                    item?.control_type === 'Browse' ? (
                                       <View
                                         style={{
                                           marginLeft: 10,

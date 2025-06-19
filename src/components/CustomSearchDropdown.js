@@ -245,11 +245,21 @@ const styles = StyleSheet.create({
     const calulatedHeight = openAbove
       ? isLabelRequired
         ? screenHeight - 200
-        : heightHandlerValues?.spaceAbove - 80 ?? screenHeight - 200
+        : heightHandlerValues?.spaceAbove
+        ? heightHandlerValues?.spaceAbove - 80
+        : screenHeight - 200
       : isLabelRequired
       ? screenHeight - 120
-      : heightHandlerValues?.spaceBelow - 80 ?? screenHeight - 120;
-
+      : heightHandlerValues?.spaceBelow
+      ? heightHandlerValues?.spaceBelow - 80
+      : screenHeight - 120;
+    console.log(
+      isLabelRequired,
+      screenHeight,
+      heightHandlerValues,
+      calulatedHeight,
+      'DropdownValuessss',
+    );
     return {
       maxHeight: calulatedHeight,
       position: 'absolute',

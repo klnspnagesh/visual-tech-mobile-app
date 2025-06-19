@@ -645,6 +645,7 @@ const ChildrenSerisSteps = ({
     setContentState(true);
     setcameraModalVisible(false);
     setvideoModalVisible(false);
+    setcameraSwitch(false);
     setcameraLoading(false);
     executeInBackground(
       item,

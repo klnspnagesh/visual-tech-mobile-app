@@ -111,6 +111,7 @@ const CustInfo = ({route, navigation, data}) => {
   const orientation = HandleModeChange();
 
   const handleCustomerSelectedNoteId = (noteObj, isEdited, isSocket) => {
+    console.log('handleCustomerSelectedNoteId', noteObj);
     const noteID = isSocket ? noteObj?.note_id : noteObj?.id;
     const targetObj = {
       work_order_id: noteObj?.workorder_id,
@@ -130,7 +131,9 @@ const CustInfo = ({route, navigation, data}) => {
     setSelectedNoteId2(noteID);
     if (isEdited) {
       const updatedNoteList = customerNotesData?.map(note => {
-        if (Math.trunc(note.note_id).toString() === noteID.toString()) {
+        if (
+          Math.trunc(note.note_id).toString() === Math.trunc(noteID).toString()
+        ) {
           return {...note, note: noteObj?.note};
         } else {
           return note;
@@ -196,7 +199,7 @@ const CustInfo = ({route, navigation, data}) => {
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM customer WHERE customer_id=?',
-        [route?.params?.custItem],
+        [Number(route?.params?.custItem)],
         async (_, results) => {
           if (results.rows.length > 0) {
             const customerData = [];

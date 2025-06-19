@@ -10,7 +10,11 @@ export async function processSocketWorkOrderData({
   notesTagsTypes,
   resetFlagForSocketRender,
 }) {
-  if (fetchFlag && Array.isArray(workOrderData) && workOrderData[0]?.tableName !== 'work_order_equipment') {
+  if (
+    fetchFlag &&
+    Array.isArray(workOrderData) &&
+    workOrderData[0]?.tableName !== 'work_order_equipment'
+  ) {
     const workOrderId =
       workOrderData?.[0]?.work_order_id ||
       workOrderData?.[0]?.[0]?.work_order_id;
@@ -103,7 +107,7 @@ const handleWorkflowSocket = async (
       Array.from(uniqueWorkflowIds).map(async workflowId => {
         const addedWorkflow = await woFlowResponse(sono, workflowId);
         return addedWorkflow?.[0] || null;
-      })
+      }),
     );
 
     // ✅ Ensure fetched workflows are correctly merged before applying updates

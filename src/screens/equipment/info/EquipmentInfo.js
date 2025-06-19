@@ -272,20 +272,20 @@ const EquipmentInfo = ({route, navigation}) => {
     setServiceId('');
   };
 
-  // React.useEffect(() => {
-  //   const checkMemoryBoard = async () => {
-  //     const flag = await findByRecordeRcentViewExists(
-  //       10,
-  //       route?.params?.equipmentId,
-  //       notesTagsTypes.equipment,
-  //       sono,
-  //     );
+  React.useEffect(() => {
+    const checkMemoryBoard = async () => {
+      const flag = await findByRecordeRcentViewExists(
+        10,
+        route?.params?.equipmentId,
+        notesTagsTypes.equipment,
+        sono,
+      );
 
-  //     setIsInMemoryBoard(flag);
-  //   };
+      setIsInMemoryBoard(flag);
+    };
 
-  //   checkMemoryBoard();
-  // }, [route?.params?.equipmentId, sono]);
+    checkMemoryBoard();
+  }, [route?.params?.equipmentId, sono]);
 
   const handlerLongClick = tag => {
     setDeleteTagModalVisible(true);

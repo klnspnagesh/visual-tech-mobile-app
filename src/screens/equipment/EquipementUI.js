@@ -514,7 +514,7 @@ const EquipementUI = ({
             ?.default_value || '',
         );
         setEquipNote(
-          originalFields?.find(i => i?.master_field === 'serial_number')
+          originalFields?.find(i => i?.master_field === 'note')
             ?.default_value || '',
         );
         const equipmentTypeValue = originalFields?.find(
@@ -709,7 +709,7 @@ const EquipementUI = ({
               </View>
 
               {item.control_type !== 'date' ? (
-                item?.additional === true && Number(item?.browse) > 0 ? (
+                item?.additional === true && item?.control_type === 'Browse' ? (
                   <View
                     style={{
                       marginLeft: 10,
@@ -751,11 +751,14 @@ const EquipementUI = ({
                   </View>
                 ) : (
                   <TextInput
-                    style={styles.addInputStyle(
-                      emptyRequiredFields,
-                      item?.field_id,
-                      fontSize,
-                    )}
+                    style={[
+                      styles.addInputStyle(
+                        emptyRequiredFields,
+                        item?.field_id,
+                        fontSize,
+                      ),
+                      {paddingTop: 8},
+                    ]}
                     multiline={true}
                     paddingVertical={6}
                     editable={!Boolean(activeDropdownId)}
@@ -1350,6 +1353,7 @@ const EquipementUI = ({
                                 ),
                                 color: Colors.black,
                                 paddingVertical: 0,
+                                paddingTop: 10,
                               },
                             ]}
                             multiline={true}
@@ -1462,6 +1466,7 @@ const EquipementUI = ({
                               ),
                               color: Colors.black,
                               paddingVertical: 0,
+                              paddingTop: 10,
                             },
                           ]}
                           multiline={true}
@@ -1541,6 +1546,7 @@ const EquipementUI = ({
                               ),
                               color: Colors.black,
                               paddingVertical: 0,
+                              paddingTop: 10,
                             },
                           ]}
                           multiline={true}
@@ -1604,48 +1610,53 @@ const EquipementUI = ({
                       <View
                         style={EquipmentUiStyles.custnameInputView(
                           highlightedFields,
-                          equipementUI_keys.Equipment_Loacation,
-                          orientation,
+                          equipementUI_keys.Note,
+                          // orientation,
                         )}>
                         <View style={EquipmentUiStyles.textinputIcon}>
                           <TextInput
+                            editable={!Boolean(activeDropdownId)}
                             style={[
                               EquipmentUiStyles.eqptIdView(fontSize),
+                              {height: inputHeight},
                               {
-                                height: equipmentLocationHeights,
                                 fontSize: increaseFontSize(
                                   FontsValues.SMALL,
                                   fontSize,
                                 ),
                                 color: Colors.black,
                                 paddingVertical: 0,
+                                paddingTop: 10,
                               },
                             ]}
-                            multiline={true}
-                            editable={!Boolean(activeDropdownId)}
-                            placeholder={
-                              equipementUI_keys.EquipLocation_Placeholder
-                            }
+                            placeholder={equipementUI_keys.Note_Placeholder}
                             placeholderTextColor={Colors.black}
-                            value={equipLoc}
-                            onChangeText={text => {
-                              const higlitField = highlightedFields.filter(
-                                item =>
-                                  item !==
-                                  equipementUI_keys.Equipment_Loacation,
-                              );
-                              setHighlightedFields(higlitField);
-                              setEquipLoc(text);
-                            }}
+                            value={equipNote}
+                            multiline={true}
                             onContentSizeChange={e => {
-                              if (equipLoc?.length > 40) {
-                                setEquipmentLocationHeights(
+                              if (equipNote?.length > 50) {
+                                setInputHeight(
                                   0 + e.nativeEvent.contentSize.height,
                                 );
                               } else {
-                                setEquipmentLocationHeights(36);
+                                setInputHeight(36);
                               }
                             }}
+                            onChangeText={text => {
+                              if (text.length > 480) {
+                                Alert.alert(
+                                  'Character Limit Exceeded',
+                                  'You can only enter up to 500 characters.',
+                                );
+                              } else {
+                                const higlitField = highlightedFields.filter(
+                                  it => it !== equipementUI_keys.Note,
+                                );
+                                setHighlightedFields(higlitField);
+                                setEquipNote(text);
+                              }
+                            }}
+                            maxLength={480}
                           />
                         </View>
                       </View>

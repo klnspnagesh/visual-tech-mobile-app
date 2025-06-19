@@ -67,6 +67,7 @@ export const addWorkFlowNotesAsync = async (
   item,
   refId,
 ) => {
+  console.log('addWorkFlowNotesAsync');
   try {
     const uuidNo1 = await generateUuidGlobal();
     await addTransactionInUUID(inpObj, uuidNo1);
@@ -180,7 +181,9 @@ export const addWorkFlowNotesAsync = async (
 
       return res;
     }
-  } catch (error) {}
+  } catch (error) {
+    console.log(error, 'addWorkFlowNotesAsync');
+  }
 };
 
 export const offlinenote = async (

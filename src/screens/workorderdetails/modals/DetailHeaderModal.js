@@ -230,6 +230,7 @@ const DetailHeaderModal = ({
       EventRegister.emit('EventListener for Library add', tempInpObj);
       setcameraModalVisible(false);
       setvideoModalVisible(false);
+      setcameraSwitch(false);
       setcameraLoading(false);
       handleWorkFlowHeaderModal();
       if (res.success) {
