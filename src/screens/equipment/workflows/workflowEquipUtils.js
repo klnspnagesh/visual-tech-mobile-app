@@ -113,14 +113,14 @@ export const deleteWorkflowEquipFun = async (
   sono,
   internetConnection,
 ) => {
-  const equipIdStr = Math.trunc(equip?.equipment_id)?.toString();
+  const equipIdStr = parseInt(equipId);
   let forwardStatus = false;
   setworkflows &&
     setworkflows(prevWorkflows =>
       prevWorkflows.map((workflow, index) => {
         const equipments = workflow?.Equipments || [];
         const filteredEquipments = equipments.filter(
-          equip => equip?.equipment_id?.toString() !== equipIdStr,
+          equip => parseInt(equip?.equipment_id) !== equipIdStr,
         );
         const equipmentDeleted =
           equipments.length > 0 && filteredEquipments.length === 0;
@@ -164,11 +164,9 @@ export const deleteWorkflowEquipFun = async (
       }),
     );
 
-  if (setWorkOrderList) {
+  if (typeof setWorkOrderList === 'function') {
     setWorkOrderList(prevList =>
-      prevList.filter(
-        equip => Math.trunc(equip.equipment_id).toString() !== equipIdStr,
-      ),
+      prevList.filter(equip => parseInt(equip.equipment_id) !== equipIdStr),
     );
   }
 };
