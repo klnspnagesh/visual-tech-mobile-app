@@ -235,6 +235,7 @@ const CreateContactModal = ({
         ...prev,
         FirstNamErr: false,
       }));
+      isValid = true;
     }
 
     // Validate Last Name
@@ -252,6 +253,7 @@ const CreateContactModal = ({
         ...prev,
         LastNamErr: false,
       }));
+      isValid = true;
     }
 
     if (
@@ -268,23 +270,26 @@ const CreateContactModal = ({
         ...prev,
         descriptionErr: false,
       }));
+      isValid = true;
     }
 
     const isPhoneValid = phoneRegex.test(phNum.trim());
     const isEmailValid = emailRegex.test(email.trim());
 
-    if (!phNum.trim()) {
-      phoneError = handleMatchedMasterFieldValidation('telephone');
-      if (phoneError) isValid = false;
-    } else if (!isPhoneValid) {
+    if (phNum.trim()?.length <= 0) {
+      const check = handleMatchedMasterFieldValidation('telephone');
+      phoneError = check
+      isValid = phoneError ? false : true;
+    } else if (phNum.trim()?.length > 0 && !isPhoneValid) {
       phoneError = true;
       isValid = false;
     }
 
-    if (!email.trim()) {
-      emailError = handleMatchedMasterFieldValidation('email');
-      if (emailError) isValid = false;
-    } else if (!isEmailValid) {
+    if (email.trim()?.length <= 0) {
+      const check = handleMatchedMasterFieldValidation('email');
+      emailError = check
+      isValid = emailError ? false : true;
+    } else if (email.trim()?.length > 0 && !isEmailValid) {
       emailError = true;
       isValid = false;
     }
