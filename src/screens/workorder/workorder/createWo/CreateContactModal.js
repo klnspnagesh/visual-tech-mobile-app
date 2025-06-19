@@ -207,100 +207,64 @@ const CreateContactModal = ({
     }
   };
 
-  const handleValidation = () => {
-    const phoneRegex = /^(\d{3}-\d{3}-\d{4}|\d{10})$/;
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const handleValidation = () => {
+  const phoneRegex = /^(\d{3}-\d{3}-\d{4}|\d{10})$/;
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-    let isValid = true;
-    let phoneError = false;
-    let emailError = false;
+  let isValid = true;
+  let phoneError = false;
+  let emailError = false;
 
-    if (
-      firstName.trim() === '' &&
-      handleMatchedMasterFieldValidation(
-        ORIGINALCONTACTMASTERFIELDS.CONTACTFIRSTNAME,
-      )
-    ) {
-      setvalidationErrors(prev => ({
-        ...prev,
-        FirstNamErr: true,
-      }));
-      isValid = false;
-    } else {
-      setvalidationErrors(prev => ({
-        ...prev,
-        FirstNamErr: false,
-      }));
-    }
+  // First Name
+  const firstNameErr =
+    firstName.trim() === '' && handleMatchedMasterFieldValidation('first_name');
+  if (firstNameErr) isValid = false;
 
-    // Validate Last Name
-    if (
-      lastName.trim() === '' &&
-      handleMatchedMasterFieldValidation(
-        ORIGINALCONTACTMASTERFIELDS.CONTACTLASTNAME,
-      )
-    ) {
-      setvalidationErrors(prev => ({
-        ...prev,
-        LastNamErr: true,
-      }));
-      isValid = false;
-    } else {
-      setvalidationErrors(prev => ({
-        ...prev,
-        LastNamErr: false,
-      }));
-    }
+  // Last Name
+  const lastNameErr =
+    lastName.trim() === '' && handleMatchedMasterFieldValidation('last_name');
+  if (lastNameErr) isValid = false;
 
-    if (
-      description.trim() === '' &&
-      handleMatchedMasterFieldValidation(
-        ORIGINALCONTACTMASTERFIELDS.CONTACTNOTE,
-      )
-    ) {
-      setvalidationErrors(prev => ({
-        ...prev,
-        descriptionErr: true,
-      }));
-      isValid = false;
-    } else {
-      setvalidationErrors(prev => ({
-        ...prev,
-        descriptionErr: false,
-      }));
-    }
+  // Description
+  const descriptionErr =
+    description.trim() === '' && handleMatchedMasterFieldValidation('note');
+  if (descriptionErr) isValid = false;
 
-    const isPhoneValid = phoneRegex.test(phNum.trim());
-    const isEmailValid = emailRegex.test(email.trim());
+  // Phone & Email Validation
+  const isPhoneFilled = !!phNum.trim();
+  const isEmailFilled = !!email.trim();
+  const isPhoneValid = phoneRegex.test(phNum.trim());
+  const isEmailValid = emailRegex.test(email.trim());
 
-    if (!phNum.trim()) {
-      phoneError = handleMatchedMasterFieldValidation(
-        ORIGINALCONTACTMASTERFIELDS.CONTACTPHONE,
-      );
-      if (phoneError) isValid = false;
-    } else if (!isPhoneValid) {
-      phoneError = true;
-      isValid = false;
-    }
+  if (!isPhoneFilled) {
+    phoneError = handleMatchedMasterFieldValidation('telephone');
+    if (phoneError) isValid = false;
+  } else if (!isPhoneValid) {
+    phoneError = true;
+    isValid = false;
+  }
 
-    if (!email.trim()) {
-      emailError = handleMatchedMasterFieldValidation(
-        ORIGINALCONTACTMASTERFIELDS.CONTACTEMAIL,
-      );
-      if (emailError) isValid = false;
-    } else if (!isEmailValid) {
-      emailError = true;
-      isValid = false;
-    }
+  if (!isEmailFilled) {
+    emailError = handleMatchedMasterFieldValidation('email');
+    if (emailError) isValid = false;
+  } else if (!isEmailValid) {
+    emailError = true;
+    isValid = false;
+  }
 
-    setvalidationErrors(prev => ({
-      ...prev,
-      PhoneErr: phoneError,
-      EmailErr: emailError,
-    }));
+  // Set all validation errors at once
+  setvalidationErrors(prev => ({
+    ...prev,
+    FirstNamErr: firstNameErr,
+    LastNamErr: lastNameErr,
+    descriptionErr: descriptionErr,
+    PhoneErr: phoneError,
+    EmailErr: emailError,
+  }));
 
-    return isValid;
-  };
+  return isValid;
+};
+
 
   useEffect(() => {
     if (editData !== undefined && Object?.keys(editData).length > 0) {
