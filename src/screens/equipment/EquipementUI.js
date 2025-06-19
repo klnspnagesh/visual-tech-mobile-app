@@ -718,7 +718,7 @@ const EquipementUI = ({
               </View>
 
               {item.control_type !== 'date' ? (
-                item?.additional === true && Number(item?.browse) > 0 ? (
+                item?.additional === true && item?.control_type === 'Browse' ? (
                   <View
                     style={{
                       marginLeft: 10,

@@ -493,19 +493,33 @@ export const updateWorkflowComplete = async (work_order_workflowid, internetConn
 
 
 export const workflowCmpltStatus = async (work_order_workflowid, id) => {
-  return new Promise((resolve, reject) => {
-    db.transaction(tx => {
-      tx.executeSql(
-        `UPDATE work_order_workflow SET workflow_complete = ${id} WHERE work_order_workflow_id = ?`,
-        [work_order_workflowid],
-        (_, resultSet) => {
-          resolve(resultSet.rowsAffected > 0);
+  try {
+    return await new Promise((resolve, reject) => {
+      db.transaction(
+        tx => {
+          tx.executeSql(
+            `UPDATE work_order_workflow SET workflow_complete = ? WHERE work_order_workflow_id = ?`,
+            [id, work_order_workflowid], // ✅ Use parameterized values to avoid SQL injection
+            (_, resultSet) => {
+              resolve(resultSet.rowsAffected > 0);
+            },
+            (_, error) => {
+              reject(error);
+              return false; // must return false to indicate failure
+            }
+          );
         },
-        (_, error) => reject(error)
+        error => {
+          reject(error);
+        }
       );
-    }, error => reject(error));
-  });
+    });
+  } catch (err) {
+    console.error('Caught exception in workflowCmpltStatus:>>>>', err);
+    return false; // or handle fallback behavior
+  }
 };
+
 
 
 

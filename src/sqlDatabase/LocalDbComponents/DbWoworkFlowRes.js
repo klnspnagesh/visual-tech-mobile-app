@@ -1462,7 +1462,7 @@ export const getIncompleteStepsByWorkOrderAndWorkflow = async (
                 : 0,
               series_number: workflowsteps?.series_number, //added newly
               line_number: wostepitem?.line_number, //added newly
-              isWfStepsRemaining: wostepitem?.step_complete === 0 || false, //added newly
+              isWfStepsRemaining: [0, false, null, undefined].includes(wostepitem?.step_complete),
             });
           });
 
@@ -1631,7 +1631,7 @@ export const getIncompleteStepsBySeriesNumber = async (
           step_complete: step.step_complete ?? 0,
           series_number: workflowStepDetails?.series_number,
           line_number: step.line_number,
-          isWfStepsRemaining: step?.step_complete === 0 || false,
+         isWfStepsRemaining: [0, false, null, undefined].includes(step?.step_complete),
         };
       }),
     );
@@ -1825,23 +1825,6 @@ export const getNonCompletedWorkflowStepLevelForCheck = async (
 
             for (let i = 0; i < res.rows.length; i++) {
               const row = res.rows.item(i);
-              // Normalize step_complete (treat null as false)
-              let stepCompleteVal = row.step_complete;
-              let stepCompleteBoolFromDB;
-              if (stepCompleteVal === null || stepCompleteVal === undefined) {
-                stepCompleteBoolFromDB = false;
-              } else if (typeof stepCompleteVal === 'number') {
-                stepCompleteBoolFromDB = stepCompleteVal === 1;
-              } else if (typeof stepCompleteVal === 'string') {
-                stepCompleteBoolFromDB =
-                  stepCompleteVal.toLowerCase() === 'true' ||
-                  stepCompleteVal === '1';
-              } else {
-                stepCompleteBoolFromDB = Boolean(stepCompleteVal);
-              }
-
-              // Check if step is not completed and required
-              if (stepCompleteBoolFromDB === stepCompleteBool) {
                 try {
                   const attrArray = JSON.parse(row.attribute);
                   if (
@@ -1855,7 +1838,6 @@ export const getNonCompletedWorkflowStepLevelForCheck = async (
                 } catch {
                   // Ignore invalid JSON in attribute
                 }
-              }
             }
 
             resolve(records);
