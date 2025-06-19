@@ -16,6 +16,8 @@
 		25971151CCD24F92B8B4C5E7 /* RobotoMedium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = E3D3A80EC9C0479C89E17F7C /* RobotoMedium.ttf */; };
 		295D925A2DBC41E58B93F8A7 /* SofiaProMedium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = DC61DCE67FF34D4ABF4461F4 /* SofiaProMedium.ttf */; };
 		411C81082D6C8AF9009C0D34 /* VIsion-Camera.swift in Sources */ = {isa = PBXBuildFile; fileRef = 411C81072D6C8AF9009C0D34 /* VIsion-Camera.swift */; };
+		4192DA622E02DDDA00206FDA /* libsqlite3.0.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = 4192DA602E02DDDA00206FDA /* libsqlite3.0.tbd */; };
+		4192DA632E02DDDA00206FDA /* libsqlite3.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = 4192DA612E02DDDA00206FDA /* libsqlite3.tbd */; };
 		41B401DA2DE8307800DF3A5E /* RNBackgroundFetch+AppDelegate.m in Sources */ = {isa = PBXBuildFile; fileRef = 41B401D92DE8307800DF3A5E /* RNBackgroundFetch+AppDelegate.m */; };
 		41B47A0C2DE088660006ECC6 /* Roboto.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 41B47A0A2DE088660006ECC6 /* Roboto.ttf */; };
 		41B47A0D2DE088660006ECC6 /* RobotoBlack.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 41B47A0B2DE088660006ECC6 /* RobotoBlack.ttf */; };
@@ -54,6 +56,8 @@
 		320FD82365E36AE61DE80091 /* Pods_VTMAPP_VTMAPPTests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_VTMAPP_VTMAPPTests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		411C81062D6C8AF8009C0D34 /* VTMAPP-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "VTMAPP-Bridging-Header.h"; sourceTree = "<group>"; };
 		411C81072D6C8AF9009C0D34 /* VIsion-Camera.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "VIsion-Camera.swift"; sourceTree = "<group>"; };
+		4192DA602E02DDDA00206FDA /* libsqlite3.0.tbd */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.text-based-dylib-definition"; name = libsqlite3.0.tbd; path = usr/lib/libsqlite3.0.tbd; sourceTree = SDKROOT; };
+		4192DA612E02DDDA00206FDA /* libsqlite3.tbd */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.text-based-dylib-definition"; name = libsqlite3.tbd; path = usr/lib/libsqlite3.tbd; sourceTree = SDKROOT; };
 		41B401D92DE8307800DF3A5E /* RNBackgroundFetch+AppDelegate.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = "RNBackgroundFetch+AppDelegate.m"; path = "../node_modules/react-native-background-fetch/ios/RNBackgroundFetch/RNBackgroundFetch+AppDelegate.m"; sourceTree = SOURCE_ROOT; };
 		41B47A0A2DE088660006ECC6 /* Roboto.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = Roboto.ttf; path = ../src/assets/fonts/Roboto.ttf; sourceTree = "<group>"; };
 		41B47A0B2DE088660006ECC6 /* RobotoBlack.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = RobotoBlack.ttf; path = ../src/assets/fonts/RobotoBlack.ttf; sourceTree = "<group>"; };
@@ -83,6 +87,8 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				4192DA622E02DDDA00206FDA /* libsqlite3.0.tbd in Frameworks */,
+				4192DA632E02DDDA00206FDA /* libsqlite3.tbd in Frameworks */,
 				F13145A6577EDAAEAE297E04 /* Pods_VTMAPP.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -125,6 +131,8 @@
 		2D16E6871FA4F8E400B85C8A /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
+				4192DA612E02DDDA00206FDA /* libsqlite3.tbd */,
+				4192DA602E02DDDA00206FDA /* libsqlite3.0.tbd */,
 				ED297162215061F000B7C4FE /* JavaScriptCore.framework */,
 				AB383FC2879F0448E898742A /* Pods_VTMAPP.framework */,
 				320FD82365E36AE61DE80091 /* Pods_VTMAPP_VTMAPPTests.framework */,
