@@ -24,7 +24,6 @@ async function fetchWorkOrders(workorder) {
               for (let i = 0; i < res.rows.length; i++) {
                 woDetails.push(res.rows.item(i));
               }
-
               resolve(woDetails);
             },
             (_, error) => {
@@ -585,8 +584,8 @@ export const getadditionalFields = (wono, additionalFields) => {
             const workOrderDetails = results.rows.item(0);
 
             const updatedFields = additionalFields?.map((field, i) => {
-              const fieldName = 'extra_field_' + (i + 1);
-              const updatedValue = workOrderDetails[fieldName] || field.value;
+              const fieldName = field?.master_field;
+              const updatedValue = workOrderDetails[fieldName] ?? '';
 
               return {...field, value: updatedValue};
             });
@@ -631,7 +630,12 @@ const customerContactDetail = async contactId => {
   }
 };
 
-export async function fetchDetails(_techcode, workorder, customer) {
+export async function fetchDetails(
+  _techcode,
+  workorder,
+  customer,
+  additional_fields,
+) {
   try {
     const [
       woDetails,
@@ -665,8 +669,10 @@ export async function fetchDetails(_techcode, workorder, customer) {
             .catch(() => [])
         : [];
 
-    const resAdditional = await getadditionalFields(workorder, resAddFields);
-
+    const resAdditional = await getadditionalFields(
+      workorder,
+      additional_fields,
+    );
     const serviceOrder = {
       id: woDetails[0]?.work_order_id || '',
       interfacenumber: woDetails[0]?.interface_number || '',

@@ -28,7 +28,6 @@ export const getPreferenceAync = async () => {
     }
 
     const resJson = await response.json();
-    console.log(resJson, 'linetest>>>>>>>>>');
     return resJson;
   } catch (error) {
     throw error;

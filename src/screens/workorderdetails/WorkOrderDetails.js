@@ -46,6 +46,7 @@ import {
   notesTagsTypes,
   CREATEEQUIPMENT,
   Varaitions,
+  PREFERENCES,
 } from '../../utils/constants';
 
 import {
@@ -109,6 +110,7 @@ import {
   getImageUri,
 } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import {deleteWorkflowEquipFun} from '../equipment/workflows/workflowEquipUtils';
+import {getDynamicPreferences} from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 
 const WorkOrderDetails = ({route, navigation}) => {
   const {
@@ -184,6 +186,8 @@ const WorkOrderDetails = ({route, navigation}) => {
   const {getFlagForSocketRender, resetFlagForSocketRender} = useWebSocket();
 
   const [initialLoading, setInitialLoading] = useState(!WoData);
+
+  const [showHideFields, setShowHideFields] = useState([]);
 
   const [additionalFields, setAdditionalFields] = React.useState(false);
   const [equipList, setEquipList] = React.useState(0);
@@ -393,7 +397,7 @@ const WorkOrderDetails = ({route, navigation}) => {
   const handleDeletedNotePush = deletedNoteId => {
     setServiceOrderNotes(prevNotes => {
       const updatedNotes = prevNotes.filter(
-        note => String(note.note_id) !== deletedNoteId,
+        note => String(note.note_id) !== String(deletedNoteId),
       );
       return updatedNotes;
     });
@@ -473,8 +477,18 @@ const WorkOrderDetails = ({route, navigation}) => {
         getUserFromStorageAsync(Strings.EMPID),
       ]);
 
-      const res = await getWorkorderDetailsasync(sono, user, custNo);
+      const response = await getDynamicPreferences(PREFERENCES.WorkOrder);
+      const parsed = JSON.parse(response[0].work_order_preferences);
+      const filteredParse = parsed?.filter(item => !item?.additional);
+      setShowHideFields(filteredParse);
+      const additional_fields = parsed?.filter(item => item?.additional);
 
+      const res = await getWorkorderDetailsasync(
+        sono,
+        user,
+        custNo,
+        additional_fields,
+      );
       if (res) {
         const workordertechs = await wolinkedTechs(res);
         const uniqueArray = Array.from(
@@ -764,8 +778,12 @@ const WorkOrderDetails = ({route, navigation}) => {
       checkAndUpdateData();
       checkMemoryBoard();
       // getWorkOrdersDetails();
-    }, [getWorkOrdersDetails, checkAndUpdateData]),
+    }, [checkAndUpdateData]),
   );
+
+  React.useEffect(() => {
+    getWorkOrdersDetails();
+  }, [getWorkOrdersDetails]);
 
   const checkMemoryBoard = async () => {
     const flag = await findByRecordeRcentViewExists(
@@ -884,62 +902,36 @@ const WorkOrderDetails = ({route, navigation}) => {
     });
   };
 
-  // useEffect(()=>{
-  // let timeout
-  // if (workorderDetailsPosition?.length === 0) return;
-  // if(isFocused){
-  //   timeout = setTimeout(() => {
-  //     workorderDetailsPosition.forEach((item, index) => {
-  //       setTimeout(() => {
-  //         const parsedSono = /^\d+$/.test(sono) ? Number(sono) : String(sono);
-  //         const parsedWorkOrderId = /^\d+$/.test(item?.work_order_id) ? Number(item?.work_order_id) : String(item?.work_order_id);
-  //         if(parsedWorkOrderId === parsedSono){
-  //           scrollRef.current?.scrollTo({ y: item?.WorkOrderDetailslastScrollPosition, animated: false });
-  //         }
-  //       }, 100);
-  //     });
-  //   }, 500);
-  // }
-  // return () => clearTimeout(timeout);
-  // },[isFocused,initialLoading, sono, workorderDetailsPosition,interfacenumber])
-  //  const { tabChange,setTabChange}= WorkOrderUseContext();
+  const isFieldVisible = fieldName =>
+    showHideFields?.some(i => i?.master_field === fieldName && i?.view);
 
-  //  console.log(tabChange,'tabChange99999ttttt')
+  const isCustomerNameVisible =
+    isFieldVisible('customer_name') &&
+    !!WoData?.WorkOrderDetails?.Customer?.name;
 
-  //   useLayoutEffect(() => {
-  //     if (!isFocused || initialLoading || workorderDetailsPosition.length === 0) return;
+  const isAddressVisible =
+    isFieldVisible('address') && !!WoData?.WorkOrderDetails?.Customer?.address;
 
-  //     const matchingItem = workorderDetailsPosition.find((item) => {
-  //       const parsedSono = /^\d+$/.test(sono) ? Number(sono) : String(sono);
-  //       const parsedWorkOrderId = /^\d+$/.test(item?.work_order_id) ? Number(item?.work_order_id) : String(item?.work_order_id);
-  //       return parsedWorkOrderId === parsedSono;
-  //     });
-  //   console.log(matchingItem,'matchingItem9999999999999999999999999999')
-  //     if (matchingItem && scrollRef.current) {
-  //       requestAnimationFrame(() => {
-  //   console.log(matchingItem?.WorkOrderDetailslastScrollPosition,'matchingItem9999999999999999999999999999')
-  //     setTimeout(()=>{
-  // scrollRef.current?.scrollTo({ y: matchingItem?.WorkOrderDetailslastScrollPosition, animated: false });
-  //     },100)
+  const isReasonVisible =
+    isFieldVisible('reason') && !!WoData?.WorkOrderDetails?.reason?.length;
 
-  //       });
-  //     }
-  //   }, [isFocused, initialLoading, sono, workorderDetailsPosition, interfacenumber]);
+  const isDescriptionVisible =
+    isFieldVisible('description') &&
+    !!WoData?.WorkOrderDetails?.description?.length;
 
-  //     console.log(route,"xrdtyughcfyghvtfyg0987654")
-  //     console.log(workorderDetailsPosition,'xrdtyughcfyghvtfyg0987654')
+  const shouldShowWorkOrderType =
+    isFieldVisible('work_order_type') && !!woDetails?.work_order_type;
 
-  //     const handleScroll = useCallback((position) => {
-  //       setWorkorderDetailsPosition((prev) => {
-  //         const workOrderID = /^\d+$/.test(sono) ? Number(sono) : sono;
+  const shouldShowCallType =
+    isFieldVisible('call_type_code') && !!woDetails?.call_type_code;
 
-  //         // Remove any previous instance of the workOrderID
-  //         const filteredList = prev.filter((item) => item.work_order_id !== workOrderID);
+  const isScheduledVisible =
+    isFieldVisible('work_order_date') && !!woScheduledDate?.scheduled;
 
-  //         // Add the new entry with the updated step_id
-  //         return [...filteredList, { work_order_id: workOrderID, WorkOrderDetailslastScrollPosition: position }];
-  //       });
-  //     }, []);
+  const isScheduledTimeVisible =
+    isFieldVisible('scheduled_time') && !!woScheduledDate?.scheduled_time;
+
+  const isTechnicianVisible = isFieldVisible('technician_code');
 
   return (
     <ScrollView
@@ -1074,18 +1066,13 @@ const WorkOrderDetails = ({route, navigation}) => {
                     flexBasis: 0,
                     paddingRight: 8,
                   }}>
-                  {WoData?.WorkOrderDetails?.Customer?.name && (
+                  {isCustomerNameVisible && (
                     <View style={WoDetailsStyles.servicedateView}>
-                      <View
-                        style={{
-                          width: (WINDOWWIDTH * 70) / 100,
-                        }}>
+                      <View style={{width: (WINDOWWIDTH * 70) / 100}}>
                         <Text
                           numberOfLines={1}
                           style={WoDetailsStyles.servicetypeText(fontSize)}>
-                          {WoData && WoData.WorkOrderDetails
-                            ? WoData?.WorkOrderDetails?.Customer?.name
-                            : ''}
+                          {customerName}
                         </Text>
                       </View>
                     </View>
@@ -1113,10 +1100,11 @@ const WorkOrderDetails = ({route, navigation}) => {
                     </View>
                   )}
 
-                  {WoData?.WorkOrderDetails?.Customer?.address?.street_1 && (
-                    <View style={{width: '150%'}}>
-                      <View>
-                        <View>
+                  {isAddressVisible && (
+                    <>
+                      {WoData?.WorkOrderDetails?.Customer?.address
+                        ?.street_1 && (
+                        <View style={{width: '150%'}}>
                           <Text
                             style={WoDetailsStyles.servicetypeTextstreet(
                               fontSize,
@@ -1128,41 +1116,55 @@ const WorkOrderDetails = ({route, navigation}) => {
                             }
                           </Text>
                         </View>
-                      </View>
-                    </View>
-                  )}
-                  {WoData?.WorkOrderDetails?.Customer?.address?.city && (
-                    <View>
-                      <Text
-                        style={WoDetailsStyles.servicetypecityText(fontSize)}>
-                        {WoData?.WorkOrderDetails?.Customer?.address?.city}
-                      </Text>
-                    </View>
-                  )}
-                  {WoData?.WorkOrderDetails?.Customer?.address?.state && (
-                    <View>
-                      <Text
-                        style={WoDetailsStyles.servicetypecityText(fontSize)}>
-                        {WoData?.WorkOrderDetails?.Customer?.address?.state}{' '}
-                      </Text>
-                    </View>
-                  )}
+                      )}
 
-                  {WoData?.WorkOrderDetails?.Customer?.address?.country && (
-                    <View>
-                      <Text
-                        style={WoDetailsStyles.servicetypecityText(fontSize)}>
-                        {WoData?.WorkOrderDetails?.Customer?.address?.country}{' '}
-                      </Text>
-                    </View>
-                  )}
-                  {WoData?.WorkOrderDetails?.Customer?.address?.zip && (
-                    <View style={{marginLeft: 4}}>
-                      <Text
-                        style={WoDetailsStyles.servicetypestateText(fontSize)}>
-                        {WoData?.WorkOrderDetails?.Customer?.address?.zip}
-                      </Text>
-                    </View>
+                      {WoData?.WorkOrderDetails?.Customer?.address?.city && (
+                        <View>
+                          <Text
+                            style={WoDetailsStyles.servicetypecityText(
+                              fontSize,
+                            )}>
+                            {WoData?.WorkOrderDetails?.Customer?.address.city}
+                          </Text>
+                        </View>
+                      )}
+
+                      {WoData?.WorkOrderDetails?.Customer?.address?.state && (
+                        <View>
+                          <Text
+                            style={WoDetailsStyles.servicetypecityText(
+                              fontSize,
+                            )}>
+                            {WoData?.WorkOrderDetails?.Customer?.address.state}
+                          </Text>
+                        </View>
+                      )}
+
+                      {WoData?.WorkOrderDetails?.Customer?.address?.country && (
+                        <View>
+                          <Text
+                            style={WoDetailsStyles.servicetypecityText(
+                              fontSize,
+                            )}>
+                            {
+                              WoData?.WorkOrderDetails?.Customer?.address
+                                .country
+                            }
+                          </Text>
+                        </View>
+                      )}
+
+                      {WoData?.WorkOrderDetails?.Customer?.address?.zip && (
+                        <View style={{marginLeft: 4}}>
+                          <Text
+                            style={WoDetailsStyles.servicetypestateText(
+                              fontSize,
+                            )}>
+                            {WoData?.WorkOrderDetails?.Customer?.address.zip}
+                          </Text>
+                        </View>
+                      )}
+                    </>
                   )}
 
                   {workodrDetailsTags?.length > 0 && (
@@ -1204,7 +1206,8 @@ const WorkOrderDetails = ({route, navigation}) => {
                     </View>
                   )}
 
-                  {WoData?.WorkOrderDetails?.reason?.length > 0 && (
+                  {/* {.................* Reason............................... */}
+                  {isReasonVisible && (
                     <View
                       ref={reasonViewRef}
                       style={[
@@ -1221,7 +1224,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                         },
                       ]}>
                       <Text style={WoDetailsStyles.descView(fontSize)}>
-                        Reason :
+                        Reason:
                         <Text style={WoDetailsStyles.descTxt(fontSize)}>
                           {' '}
                           {WoData?.WorkOrderDetails?.reason}
@@ -1230,7 +1233,8 @@ const WorkOrderDetails = ({route, navigation}) => {
                     </View>
                   )}
 
-                  {WoData?.WorkOrderDetails?.description?.length > 0 && (
+                  {/* ............................Descriptiom ,,,,,,,,,,,,,,,,*/}
+                  {isDescriptionVisible && (
                     <View
                       ref={descViewRef}
                       style={[
@@ -1247,7 +1251,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                         },
                       ]}>
                       <Text style={WoDetailsStyles.descView(fontSize)}>
-                        Description :
+                        Description:
                         <Text style={WoDetailsStyles.descTxt(fontSize)}>
                           {' '}
                           {WoData?.WorkOrderDetails?.description}
@@ -1263,28 +1267,31 @@ const WorkOrderDetails = ({route, navigation}) => {
                     paddingLeft: 8,
                     alignItems: 'flex-end',
                   }}>
-                  {woDetails?.work_order_type && (
+                  {shouldShowWorkOrderType && (
                     <View style={WoDetailsStyles.servicedateView}>
                       <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
-                        {woDetails?.work_order_type}
+                        {woDetails.work_order_type}
                       </Text>
                     </View>
                   )}
-                  {woDetails?.call_type_code && (
+
+                  {shouldShowCallType && (
                     <View style={WoDetailsStyles.servicedateView}>
                       <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
                         {woDetails?.call_type_code}
                       </Text>
                     </View>
                   )}
-                  {woScheduledDate?.scheduled && (
+
+                  {isScheduledVisible && (
                     <View style={WoDetailsStyles.servicedateView}>
                       <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
                         {woScheduledDate?.scheduled}
                       </Text>
                     </View>
                   )}
-                  {woScheduledDate?.scheduled_time && (
+
+                  {isScheduledTimeVisible && (
                     <View>
                       <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
                         {moment(woScheduledDate?.scheduled_time, 'HH:mm:ss')
@@ -1314,39 +1321,46 @@ const WorkOrderDetails = ({route, navigation}) => {
                   </TouchableOpacity>
                 </View>
               </View>
-              <View style={WoDetailsStyles.descriptiontechview}>
-                <Text style={WoDetailsStyles.descView(fontSize)}>Techs :</Text>
-              </View>
-              <View
-                style={{
-                  flexDirection: 'row',
-                  flexWrap: 'wrap',
-                  width: '95%',
-                  alignSelf: 'center',
-                }}>
-                {WoTechinicians.map((item, index) => (
-                  <View key={index} style={WoDetailsStyles.techsView}>
-                    <TouchableOpacity
-                      onPress={() => {
-                        setTechnicianModalVisible(true, item);
-                        setTechName(item?.name);
-                        setTechId(item.id);
-                      }}>
-                      <View style={WoDetailsStyles.techsborderView}>
-                        <Image
-                          source={require('../../assets/Images/customerImg.png')}
-                          style={WoDetailsStyles.techImageView(iconSize)}
-                        />
-                        <Text
-                          numberOfLines={1}
-                          style={WoDetailsStyles.WOtypeTxttech(fontSize)}>
-                          {item?.name}
-                        </Text>
-                      </View>
-                    </TouchableOpacity>
+              {isTechnicianVisible && (
+                <>
+                  <View style={WoDetailsStyles.descriptiontechview}>
+                    <Text style={WoDetailsStyles.descView(fontSize)}>
+                      Techs:
+                    </Text>
                   </View>
-                ))}
-              </View>
+
+                  <View
+                    style={{
+                      flexDirection: 'row',
+                      flexWrap: 'wrap',
+                      width: '95%',
+                      alignSelf: 'center',
+                    }}>
+                    {WoTechinicians.map((item, index) => (
+                      <View key={index} style={WoDetailsStyles.techsView}>
+                        <TouchableOpacity
+                          onPress={() => {
+                            setTechnicianModalVisible(true, item);
+                            setTechName(item?.name);
+                            setTechId(item.id);
+                          }}>
+                          <View style={WoDetailsStyles.techsborderView}>
+                            <Image
+                              source={require('../../assets/Images/customerImg.png')}
+                              style={WoDetailsStyles.techImageView(iconSize)}
+                            />
+                            <Text
+                              numberOfLines={1}
+                              style={WoDetailsStyles.WOtypeTxttech(fontSize)}>
+                              {item?.name}
+                            </Text>
+                          </View>
+                        </TouchableOpacity>
+                      </View>
+                    ))}
+                  </View>
+                </>
+              )}
             </CollapseBody>
           </Collapse>
           <Collapse
@@ -1797,7 +1811,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                       selectedNoteId={selectedNoteId2}
                       id={id}
                       isEdited={true}
-                      when={handleDeletedNotePush}
+                      when={(i)=>{handleDeletedNotePush(i)}}
                       isDetailsNotes={true}
                       handleDetailsSelectedNoteId={handleDetailsSelectedNoteId}
                       handleinstantNotePush={handleinstantNotePush}
@@ -2035,24 +2049,3 @@ const styles = StyleSheet.create({
     marginTop: 1,
   }),
 });
-
-// import { FlatList, StyleSheet, Text, View } from 'react-native'
-// import React from 'react'
-
-// const WorkOrderDetails = () => {
-//   console.log("rendertime999t")
-//   return (
-//     <View>
-//       <FlatList
-//       data={Array(100).fill('list')}
-//       renderItem={(({item,index})=>{
-//          return <Text style={{color:'black'}}>{item}{index}</Text>
-//       })}
-//       />
-//     </View>
-//   )
-// }
-
-// export default WorkOrderDetails
-
-// const styles = StyleSheet.create({})

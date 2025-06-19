@@ -1,7 +1,11 @@
 import {storeLocalDeviceAttachments} from '../services/LocalDeviceStorage';
+import { getUserFromStorageAsync } from '../services/LocalStorage';
+import insertOrReplaceBulkObjects from '../sqlDatabase/DownloadWoData';
 import {insertAttachment} from '../sqlDatabase/LocalDbComponents/DbAttachments';
 import socketInsertBulkObjects from '../sqlDatabase/SocketDBComponents/SocketDownloadDb';
 import db from '../sqlDatabase/SqliteMainDb';
+import { PREFERENCES } from '../utils/constants';
+import Strings from '../utils/Strings';
 
 export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
   if (Array.isArray(data) && data[0].tableName !== 'attachment') {
@@ -71,3 +75,4 @@ export const SocketDataDeleteFunction = async (
     });
   }
 };
+

@@ -50,7 +50,10 @@ import {localEquipAndManufactureTypes} from '../equipment/components/EquipDropDo
 import {useFontSize} from '../../components/FontSizeContext';
 
 import {localdbMultiplePdfs} from '../../sqlDatabase/LocalDbComponents/DbMultiplePdfs';
-import {initialBrowseData} from '../../services/WorkOrderService';
+import {
+  downloadPreferences,
+  initialBrowseData,
+} from '../../services/WorkOrderService';
 import {
   CustomisedBGActions,
   scheduleLoginSuccess,
@@ -153,6 +156,7 @@ const Login = ({navigation, EsLintIssues}) => {
       localdbStepChoice(undefined),
       // downloadPreferences(),
       // localdbAllCustomers(),
+      downloadPreferences(),
       localdbSponsor(),
       localdbSponsorMaintanance(),
 
@@ -246,6 +250,7 @@ const Login = ({navigation, EsLintIssues}) => {
         [Strings.COMPANYID2]: companyId,
         [Strings.ISCHECKED]: isChecked, // Need to Cross check once, it is not using properly inside the navigation.js
         [Strings.EMPID]: responseData?.techcode,
+        [Strings.DIVISION_ID]: responseData?.company_id,
       };
 
       for (const [key, value] of Object.entries(storageData)) {
