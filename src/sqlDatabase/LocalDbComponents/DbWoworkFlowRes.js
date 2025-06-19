@@ -1807,3 +1807,82 @@ export const getSeriesCompletedstepsFormatted = async step => {
     throw error;
   }
 };
+
+
+
+export const getNonCompletedWorkflowStepLevelForCheck = async (
+  step, stepChoice, sono
+) => {
+  const {
+    work_order_workflow_id,
+    series_number } = step
+  try {
+    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        const baseQuery = `
+          SELECT *
+          FROM work_order_workflow_step
+          WHERE work_order_id = ?
+            AND work_order_workflow_id = ?
+            AND sponsor_id = ?
+        `;
+
+        const params = [sono, work_order_workflow_id, loggedInSponsor];
+
+        tx.executeSql(
+          baseQuery,
+          params,
+          (_tx, res) => {
+            const stepCompleteBool = !!stepChoice;
+            // const stepRequiredBool = !!steprequired;
+
+            const records = [];
+
+            for (let i = 0; i < res.rows.length; i++) {
+              const row = res.rows.item(i);
+              // Normalize step_complete (treat null as false)
+              let stepCompleteVal = row.step_complete;
+              let stepCompleteBoolFromDB;
+              if (stepCompleteVal === null || stepCompleteVal === undefined) {
+                stepCompleteBoolFromDB = false;
+              } else if (typeof stepCompleteVal === 'number') {
+                stepCompleteBoolFromDB = stepCompleteVal === 1;
+              } else if (typeof stepCompleteVal === 'string') {
+                stepCompleteBoolFromDB =
+                  stepCompleteVal.toLowerCase() === 'true' ||
+                  stepCompleteVal === '1';
+              } else {
+                stepCompleteBoolFromDB = Boolean(stepCompleteVal);
+              }
+
+              // Check if step is not completed and required
+              if (stepCompleteBoolFromDB === stepCompleteBool) {
+                try {
+                  const attrArray = JSON.parse(row.attribute);
+                  if (
+                    Array.isArray(attrArray)
+                  ) {
+                    // ✅ Filter by exact series_number if provided
+                    if (attrArray[0]?.series_number === series_number && attrArray[0]?.step_type !== 'Create Series') {
+                      records.push(row);
+                    }
+                  }
+                } catch {
+                  // Ignore invalid JSON in attribute
+                }
+              }
+            }
+
+            resolve(records);
+          },
+          (_tx, err) => reject(err),
+        );
+      });
+    });
+  } catch (error) {
+    console.error('Function error:', error);
+    throw error;
+  }
+};
