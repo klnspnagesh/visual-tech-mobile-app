@@ -1070,7 +1070,7 @@ export const woFlowResponse = async (sono, workflowId) => {
             resallowCustomerView: true,
             step_complete: wostepitem?.step_complete || 0,
             series_number: workflowstepsres[0].series_number, //added newly
-            line_number: workflowstepsres[0].line_number, //added newly
+            line_number: wostepitem?.line_number, //added newly
             isWfStepsRemaining: false,
           });
         });
@@ -1479,7 +1479,9 @@ export const getIncompleteStepsByWorkOrderAndWorkflow = async (
                 : 0,
               series_number: workflowsteps?.series_number, //added newly
               line_number: wostepitem?.line_number, //added newly
-              isWfStepsRemaining: [0, false, null, undefined].includes(wostepitem?.step_complete),
+              isWfStepsRemaining: [0, false, null, undefined].includes(
+                wostepitem?.step_complete,
+              ),
             });
           });
 
@@ -1648,7 +1650,9 @@ export const getIncompleteStepsBySeriesNumber = async (
           step_complete: step.step_complete ?? 0,
           series_number: workflowStepDetails?.series_number,
           line_number: step.line_number,
-         isWfStepsRemaining: [0, false, null, undefined].includes(step?.step_complete),
+          isWfStepsRemaining: [0, false, null, undefined].includes(
+            step?.step_complete,
+          ),
         };
       }),
     );
@@ -1808,14 +1812,12 @@ export const getSeriesCompletedstepsFormatted = async step => {
   }
 };
 
-
-
 export const getNonCompletedWorkflowStepLevelForCheck = async (
-  step, stepChoice, sono
+  step,
+  stepChoice,
+  sono,
 ) => {
-  const {
-    work_order_workflow_id,
-    series_number } = step
+  const {work_order_workflow_id, series_number} = step;
   try {
     const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
 
@@ -1842,19 +1844,20 @@ export const getNonCompletedWorkflowStepLevelForCheck = async (
 
             for (let i = 0; i < res.rows.length; i++) {
               const row = res.rows.item(i);
-                try {
-                  const attrArray = JSON.parse(row.attribute);
+              try {
+                const attrArray = JSON.parse(row.attribute);
+                if (Array.isArray(attrArray)) {
+                  // ✅ Filter by exact series_number if provided
                   if (
-                    Array.isArray(attrArray)
+                    attrArray[0]?.series_number === series_number &&
+                    attrArray[0]?.step_type !== 'Create Series'
                   ) {
-                    // ✅ Filter by exact series_number if provided
-                    if (attrArray[0]?.series_number === series_number && attrArray[0]?.step_type !== 'Create Series') {
-                      records.push(row);
-                    }
+                    records.push(row);
                   }
-                } catch {
-                  // Ignore invalid JSON in attribute
                 }
+              } catch {
+                // Ignore invalid JSON in attribute
+              }
             }
 
             resolve(records);

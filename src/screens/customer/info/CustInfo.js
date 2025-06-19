@@ -404,6 +404,7 @@ const CustInfo = ({route, navigation, data}) => {
         return [item, ...contactList];
       }
     });
+    getCustomerInfo();
   };
 
   const getContactFromStorage = React.useCallback(_item => {}, []);

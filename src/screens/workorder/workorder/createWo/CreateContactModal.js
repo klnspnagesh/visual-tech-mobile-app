@@ -214,112 +214,64 @@ const CreateContactModal = ({
     }
   };
 
-  const handleValidation = () => {
-    const phoneRegex = /^(\d{3}-\d{3}-\d{4}|\d{10})$/;
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const handleValidation = () => {
+  const phoneRegex = /^(\d{3}-\d{3}-\d{4}|\d{10})$/;
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-    let isValid = true;
-    let phoneError = false;
-    let emailError = false;
+  let isValid = true;
+  let phoneError = false;
+  let emailError = false;
 
-    // Validate First Name
-    if (
-      firstName.trim() === '' &&
-      handleMatchedMasterFieldValidation('first_name')
-    ) {
-      setvalidationErrors(prev => ({
-        ...prev,
-        FirstNamErr: true,
-      }));
-      isValid = false;
-    } else {
-      setvalidationErrors(prev => ({
-        ...prev,
-        FirstNamErr: false,
-      }));
-    }
+  // First Name
+  const firstNameErr =
+    firstName.trim() === '' && handleMatchedMasterFieldValidation('first_name');
+  if (firstNameErr) isValid = false;
 
-    // Validate Last Name
-    if (
-      lastName.trim() === '' &&
-      handleMatchedMasterFieldValidation('last_name')
-    ) {
-      setvalidationErrors(prev => ({
-        ...prev,
-        LastNamErr: true,
-      }));
-      isValid = false;
-    } else {
-      setvalidationErrors(prev => ({
-        ...prev,
-        LastNamErr: false,
-      }));
-    }
+  // Last Name
+  const lastNameErr =
+    lastName.trim() === '' && handleMatchedMasterFieldValidation('last_name');
+  if (lastNameErr) isValid = false;
 
-    if (
-      description.trim() === '' &&
-      handleMatchedMasterFieldValidation('note')
-    ) {
-      setvalidationErrors(prev => ({
-        ...prev,
-        descriptionErr: true,
-      }));
-      isValid = false;
-    } else {
-      setvalidationErrors(prev => ({
-        ...prev,
-        descriptionErr: false,
-      }));
-    }
+  // Description
+  const descriptionErr =
+    description.trim() === '' && handleMatchedMasterFieldValidation('note');
+  if (descriptionErr) isValid = false;
 
-    const isPhoneValid = phoneRegex.test(phNum.trim());
-    const isEmailValid = emailRegex.test(email.trim());
+  // Phone & Email Validation
+  const isPhoneFilled = !!phNum.trim();
+  const isEmailFilled = !!email.trim();
+  const isPhoneValid = phoneRegex.test(phNum.trim());
+  const isEmailValid = emailRegex.test(email.trim());
 
-    if (!phNum.trim()) {
-      phoneError = handleMatchedMasterFieldValidation('telephone');
-      if (phoneError) isValid = false;
-    } else if (!isPhoneValid) {
-      phoneError = true;
-      isValid = false;
-    }
+  if (!isPhoneFilled) {
+    phoneError = handleMatchedMasterFieldValidation('telephone');
+    if (phoneError) isValid = false;
+  } else if (!isPhoneValid) {
+    phoneError = true;
+    isValid = false;
+  }
 
-    if (!email.trim()) {
-      emailError = handleMatchedMasterFieldValidation('email');
-      if (emailError) isValid = false;
-    } else if (!isEmailValid) {
-      emailError = true;
-      isValid = false;
-    }
+  if (!isEmailFilled) {
+    emailError = handleMatchedMasterFieldValidation('email');
+    if (emailError) isValid = false;
+  } else if (!isEmailValid) {
+    emailError = true;
+    isValid = false;
+  }
 
-    // Check if both fields are empty
-    // if (!phNum.trim() && !email.trim()) {
-    //   phoneError = handleMatchedMasterFieldValidation('telephone')
-    //     ? true
-    //     : false;
-    //   emailError = handleMatchedMasterFieldValidation('email') ? true : false;
-    //   isValid = (phoneError || emailError) ? false : true;
-    // } else {
-    //   // Validate phone number if it's not empty
-    //   if (phNum.trim() && !isPhoneValid) {
-    //     phoneError = true;
-    //     isValid = false;
-    //   }
+  // Set all validation errors at once
+  setvalidationErrors(prev => ({
+    ...prev,
+    FirstNamErr: firstNameErr,
+    LastNamErr: lastNameErr,
+    descriptionErr: descriptionErr,
+    PhoneErr: phoneError,
+    EmailErr: emailError,
+  }));
 
-    //   // Validate email if it's not empty
-    //   if (email.trim() && !isEmailValid) {
-    //     emailError = true;
-    //     isValid = false;
-    //   }
-    // }
+  return isValid;
+};
 
-    setvalidationErrors(prev => ({
-      ...prev,
-      PhoneErr: phoneError,
-      EmailErr: emailError,
-    }));
-
-    return isValid;
-  };
 
   const handleReset = () => {
     setvalidationErrors({

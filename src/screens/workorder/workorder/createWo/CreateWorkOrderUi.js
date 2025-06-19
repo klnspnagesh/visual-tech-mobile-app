@@ -265,7 +265,17 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     const formattedscheduledTime = utcScheduledTime.format('HH:mm');
 
     try {
+
+      const additionalFieldsObj = getAddFields?.reduce(
+      (acc, field) => {
+        acc[field?.master_field] = field?.value || '';
+        return acc;
+      },
+      {},
+    );
+
       const createWorkOrderData = {
+        ...additionalFieldsObj,
         customer_id: CustomerId ? CustomerId : 0,
         technician_code: workOrderData?.technician_code,
         work_order_id: route?.params?.sono
@@ -285,36 +295,6 @@ const CreateWorkOrderUi = ({route, navigation}) => {
         scheduled_time: formattedscheduledTime,
         description: workOrderData.description,
         contact_id: customerContact.contact_id,
-        extra_field_1: getAddFields[0]?.value ? getAddFields[0]?.value : '',
-        extra_field_2: getAddFields[1]?.value ? getAddFields[1]?.value : '',
-        extra_field_3: getAddFields[2]?.value ? getAddFields[2]?.value : '',
-        extra_field_4: getAddFields[3]?.value ? getAddFields[3]?.value : '',
-        extra_field_5: getAddFields[4]?.value ? getAddFields[4]?.value : '',
-        extra_field_6: getAddFields[5]?.value ? getAddFields[5]?.value : '',
-        extra_field_7: getAddFields[6]?.value ? getAddFields[6]?.value : '',
-        extra_field_8: getAddFields[7]?.value ? getAddFields[7]?.value : '',
-        extra_field_9: getAddFields[8]?.value ? getAddFields[8]?.value : '',
-        extra_field_10: getAddFields[9]?.value ? getAddFields[9]?.value : '',
-        extra_field_11: getAddFields[10]?.value ? getAddFields[10]?.value : '',
-        extra_field_12: getAddFields[11]?.value ? getAddFields[11]?.value : '',
-        extra_field_13: getAddFields[12]?.value ? getAddFields[12]?.value : '',
-        extra_field_14: getAddFields[13]?.value ? getAddFields[13]?.value : '',
-        extra_field_15: getAddFields[14]?.value ? getAddFields[14]?.value : '',
-        extra_field_16: getAddFields[15]?.value ? getAddFields[15]?.value : '',
-        extra_field_17: getAddFields[16]?.value ? getAddFields[16]?.value : '',
-        extra_field_18: getAddFields[17]?.value ? getAddFields[17]?.value : '',
-        extra_field_19: getAddFields[18]?.value ? getAddFields[18]?.value : '',
-        extra_field_20: getAddFields[19]?.value ? getAddFields[19]?.value : '',
-        extra_field_21: getAddFields[20]?.value ? getAddFields[20]?.value : '',
-        extra_field_22: getAddFields[21]?.value ? getAddFields[21]?.value : '',
-        extra_field_23: getAddFields[22]?.value ? getAddFields[22]?.value : '',
-        extra_field_24: getAddFields[23]?.value ? getAddFields[23]?.value : '',
-        extra_field_25: getAddFields[24]?.value ? getAddFields[24]?.value : '',
-        extra_field_26: getAddFields[25]?.value ? getAddFields[25]?.value : '',
-        extra_field_27: getAddFields[26]?.value ? getAddFields[26]?.value : '',
-        extra_field_28: getAddFields[27]?.value ? getAddFields[27]?.value : '',
-        extra_field_29: getAddFields[28]?.value ? getAddFields[28]?.value : '',
-        extra_field_30: getAddFields[29]?.value ? getAddFields[29]?.value : '',
         uuid_id: uuid,
         show_on_grid: true,
         work_order_type:
@@ -667,7 +647,6 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                       const updatedValue = workOrderDetails?.[fieldName] ?? '';
                       return {...field, value: updatedValue};
                     })
-                    ?.filter(field => field?.edit);
                   setgetAddFields(updatedFields);
                 }
 
@@ -1560,7 +1539,6 @@ const CreateWorkOrderUi = ({route, navigation}) => {
 
       setgetAddFields(
         additional_fields
-          ?.filter(it => it?.create)
           ?.map(item => ({
             ...item,
             value: item?.default_value || '',
@@ -2735,7 +2713,8 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                           .sort((a, b) => a.field_id - b.field_id)
                           ?.map((item, index) => (
                             <>
-                              {item?.additional && (
+                              {item?.additional && ((route?.params?.type === 'Add' && item?.create) ||
+                                (route?.params?.type === 'Edit' && item?.edit)) && (
                                 <View
                                   ref={ref => {
                                     fieldRefs.current[item?.name] = ref;
