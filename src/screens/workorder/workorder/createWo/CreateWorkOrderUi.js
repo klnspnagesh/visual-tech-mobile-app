@@ -2782,7 +2782,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                   <View>
                                     {item?.additional === true &&
                                     item?.name &&
-                                    Number(item?.browse) > 0 ? (
+                                    item?.control_type === 'Browse' ? (
                                       <View
                                         style={{
                                           marginLeft: 10,

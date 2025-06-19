@@ -1,17 +1,6 @@
 import React, {useState, useEffect, useCallback} from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  FlatList,
-  ScrollView,
-  Platform,
-} from 'react-native';
-import {
-  TransactionTable_Values,
-  WINDOWWIDTH,
-  dropdownOptions,
-} from '../../utils/constants';
+import {View, Text, StyleSheet, FlatList} from 'react-native';
+import {TransactionTable_Values, dropdownOptions} from '../../utils/constants';
 import db from '../../sqlDatabase/SqliteMainDb';
 import TransactionList from './TransactionList';
 import THeader from './THeader';

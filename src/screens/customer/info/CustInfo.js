@@ -6,7 +6,6 @@ import {
   TouchableOpacity,
   Image,
   Linking,
-  Alert,
   StyleSheet,
   FlatList,
 } from 'react-native';
@@ -17,7 +16,6 @@ import Strings from '../../../utils/Strings';
 import Colors from '../../../utils/Colors';
 import {
   NOTES,
-  STATIC_EMIAL,
   Varaitions,
   notesTagsTypes,
   WINDOWWIDTH,
@@ -37,10 +35,7 @@ import db from '../../../sqlDatabase/SqliteMainDb';
 import CreateWoUiStyles from '../../workorder/workorder/createWo/CreateWoUiStyles';
 import {useFontSize} from '../../../components/FontSizeContext';
 import CreateContactModal from '../../workorder/workorder/createWo/CreateContactModal';
-import {
-  getContactList,
-  getcustomerWoAdditionalFieldsAync,
-} from '../../../services/CreateWoService';
+import {getContactList} from '../../../services/CreateWoService';
 import WorkOrderSkeleton from '../../../components/organisms/WorkOrderSkeleton';
 import {SubNavigation} from '../../../navigation/SubNavigation';
 import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
@@ -240,39 +235,6 @@ const CustInfo = ({route, navigation, data}) => {
       workorder_workflow: item?.workorder_workflow_id || 0,
     }));
     setEquipTags(renameTagArr);
-
-    // const res = await getcustomerWoAdditionalFieldsAync();
-
-    // if (route?.params?.custItem) {
-    //   db.transaction(tx => {
-    //     tx.executeSql(
-    //       'SELECT * FROM customer WHERE customer_id = ?',
-    //       [parseInt(route?.params?.custItem)],
-    //       async (_txn, results) => {
-    //         try {
-    //           if (results.rows.length > 0) {
-    //             const CustomerDetails = results.rows.item(0);
-    //             const updatedFields = res?.map((field, i) => {
-    //               const fieldName = 'extra_field_' + (i + 1);
-
-    //               const updatedValue =
-    //                 CustomerDetails[fieldName] || field.value;
-    //               return {...field, value: updatedValue};
-    //             });
-
-    //             setcustomerAdditionalFields(updatedFields);
-    //           }
-    //         } catch (error) {}
-    //       },
-    //       _error => {},
-    //     );
-    //   });
-    // }
-
-    // setcustomerAdditionalFields(res);
-
-    // setLoading(false);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [route?.params?.custItem]);
 
   const getMemoryInfo = customerData => {

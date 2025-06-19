@@ -5263,7 +5263,7 @@ const ChildrenSerisSteps = ({
                 Content :
               </Text>
               {it?.Equipments.length > 0 ? (
-                <View style={ChildrenworkflowStyles.addedEquipCard}>
+                <View>
                   {it?.Equipments?.map((item, eindex) => (
                     <EquipmentCard
                       key={eindex}
@@ -5354,7 +5354,7 @@ const ChildrenSerisSteps = ({
                 </Text>
               </View>
             )}
-            {localdbnotes?.length > 0 ? (
+            {localdbnotes?.length > 0 && (
               <View>
                 <View>
                   <FlatList
@@ -5385,8 +5385,6 @@ const ChildrenSerisSteps = ({
                   />
                 </View>
               </View>
-            ) : (
-              ''
             )}
             <ScrollView>
               {renderWorkFlowAttachments()}

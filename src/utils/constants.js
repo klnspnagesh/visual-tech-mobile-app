@@ -897,3 +897,31 @@ export const ORIGINALWOMASTERFIELDS = {
   WODESCRIPTION: 'description',
   WOTECHNICIAN: 'technician_code',
 };
+
+export const ORIGINALEQPTMASTERFIELDS = {
+  EQUIPMENTTYPE: 'equipment_type',
+  EQPTLOCATION: 'location',
+  EQPTMANUFACTURER: 'manufacturer_code',
+  EQPTMODAL: 'model_number',
+  EQPTSERIAL: 'serial_number',
+  EQPTNOTE: 'note',
+  EQPTINSTALLDATE: 'install_date',
+  EQPTWARRENTYDATE: 'warranty_date',
+  EQPTSTATUS: 'status',
+};
+
+export const ORIGINALCONTACTMASTERFIELDS = {
+  CONTACTFIRSTNAME: 'first_name',
+  CONTACTLASTNAME: 'last_name',
+  CONTACTPHONE: 'telephone',
+  CONTACTEMAIL: 'email',
+  CONTACTNOTE: 'note',
+};
+
+export const ORIGINALCUSTOMERMASTERFIELDS = {
+  CUSTOMERNAME: 'name',
+  CUSTOMERTELEPHONE: 'telephone',
+  CUSTOMEREMAIL: 'email',
+  CUSTOMERADDRESS: 'address',
+  CUSTOMERCONTACT: 'contact_id',
+};
