@@ -10,7 +10,7 @@ export async function processSocketWorkOrderData({
   notesTagsTypes,
   resetFlagForSocketRender,
 }) {
-  if (fetchFlag && Array.isArray(workOrderData)) {
+  if (fetchFlag && Array.isArray(workOrderData) && workOrderData[0]?.tableName !== 'work_order_equipment') {
     const workOrderId =
       workOrderData?.[0]?.work_order_id ||
       workOrderData?.[0]?.[0]?.work_order_id;
@@ -245,6 +245,7 @@ async function handleWorkOrderOperation(
           ...workflow,
           Equipments: [...workflow.Equipments, ...newEquipments],
           workflow_note: record1?.objects[0]?.note || '', // ✅ Handles empty string case
+          line_number: record1?.objects[0]?.line_number ?? workflow.line_number, // ✅ Ensures update only if available
         };
       }),
     );

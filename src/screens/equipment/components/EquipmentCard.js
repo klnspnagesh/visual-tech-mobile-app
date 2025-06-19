@@ -517,7 +517,9 @@ const EquipmentCard = ({
         }}
         // }}
       >
-        <View key={index} style={EquipmentStyles.eqCardStyles(orientation)}>
+        <View
+        //  key={index} 
+        style={EquipmentStyles.eqCardStyles(orientation)}>
           <View style={EquipmentStyles.eqptMainView}>
             <View
               style={{

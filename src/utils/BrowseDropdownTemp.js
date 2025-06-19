@@ -41,7 +41,7 @@ const BrowseDropdown = forwardRef(({
 
   useEffect(() => {
     if (browseData) {
-      fetchData(browseData?.browse);
+      fetchData(Number(browseData?.browse));
     }
   }, [browseData]);
 

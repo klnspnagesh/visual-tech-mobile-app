@@ -1,6 +1,7 @@
 export default {
   //............Local Strage Keys.............//
   EMPID: 'EmpID',
+  DIVISION_ID: 'Division_Id',
   MSG_TEXT: 'text',
   MSG_MEDIA: 'media',
   OFFLINEDATA: 'offlinedata',

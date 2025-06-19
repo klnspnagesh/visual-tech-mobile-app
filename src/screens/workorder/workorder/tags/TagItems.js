@@ -25,7 +25,8 @@ const TagItems = ({it, item, handlerClick, handlerLongClick}) => {
       onPress={handleTextClick}
       onLongPress={() => handlerLongClick(it)}
       style={styles.touchableOpacity}
-      key={it?.tag_id || it?.id}>
+      // key={it?.tag_id || it?.id}
+      >
       <View style={[styles.itemView]}>
         <Text style={styles.itemText(fontSize)}>
           {it?.name || it?.tag_data || EMPTY}
