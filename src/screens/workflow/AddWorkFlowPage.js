@@ -857,6 +857,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             work_order_workflow_id,
             equipmentResultValue,
             setWorkOrderList,
+            sono,
           ),
 
           deleteWorkorderWorkflowBasedOnIdTag(work_order_workflow_id),

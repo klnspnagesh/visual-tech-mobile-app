@@ -153,7 +153,6 @@ const Workorder = ({navigation, route}) => {
           [],
           (_, {rows}) => {
             const data = rows.raw();
-            console.log(data, 'ajdfhsdjkf???');
             resolve(data);
           },
           (_, error) => {
@@ -231,7 +230,7 @@ const Workorder = ({navigation, route}) => {
       ];
 
       const deviceName = await safeGetDeviceName();
-      const deviceId = await safeGetDeviceId();
+      const deviceId = await DeviceInfo.getUniqueId();
 
       const deviceInput = {
         name: deviceName || 'Unknown Device',
