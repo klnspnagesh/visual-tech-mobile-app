@@ -433,7 +433,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     // Ensure newdragarray exists and is an array
     if (Array.isArray(newdragarray) && newdragarray.length > 0) {
       const mappedlineArr = newdragarray.map((it, index) => ({
-        wo_workflow_id: it.work_order_workflow_id,
+        wo_workflow_id: parseInt(it.work_order_workflow_id),
         line_number: index + 1,
       }));
 
