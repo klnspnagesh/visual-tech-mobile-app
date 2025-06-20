@@ -149,7 +149,7 @@ const Workorder = ({navigation, route}) => {
           // 'SELECT * FROM equipment_type',
           [],
           (_, {rows}) => {
-            const data = rows.raw(); 
+            const data = rows.raw();
             resolve(data);
           },
           (_, error) => {
@@ -226,7 +226,7 @@ const Workorder = ({navigation, route}) => {
       ];
 
       const deviceName = await safeGetDeviceName();
-      const deviceId = await safeGetDeviceId();
+      const deviceId = await DeviceInfo.getUniqueId();
 
       const deviceInput = {
         name: deviceName || 'Unknown Device',

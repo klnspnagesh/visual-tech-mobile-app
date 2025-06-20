@@ -13,7 +13,7 @@ export const LoginValidation = async (username, password, companyId) => {
     return false;
   } else {
     try {
-      const deviceToken = await safeGetDeviceId();
+      const deviceToken = await DeviceInfo.getUniqueId();
       const location = await LocationService.getCurrentLocation();
       const deviceName = await DeviceInfo.getDeviceName();
 
