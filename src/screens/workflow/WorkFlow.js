@@ -227,7 +227,6 @@ const WorkFlow = ({
   const [isLayoutReady, setIsLayoutReady] = useState(scrollVertical > 0);
   const [test, setTest] = useState(0);
   const isConnected = useIsConnected();
-   const { expandedSections, setExpandedSections} = useWorkflowContext();
 
   const scrollY = useRef(new Animated.Value(0)).current;
   const fadeAnim = useRef(new Animated.Value(0)).current;
