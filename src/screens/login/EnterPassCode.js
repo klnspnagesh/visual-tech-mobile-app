@@ -41,6 +41,7 @@ import {
   CustomisedBGActions,
   scheduleUploadTransactions,
 } from '../../services/CustomisedBGActions.android';
+import {safeGetDeviceId} from './ValidateLogin';
 
 const EnterPassCode = ({navigation, route}) => {
   const {handleUsePasswordLoginHide} = UseAppContext();
@@ -249,7 +250,7 @@ const EnterPassCode = ({navigation, route}) => {
       const company_Id = await getUserFromStorageAsync(Strings.SPONSOR);
 
       if (user && pswd && company_Id) {
-        const deviceToken = await DeviceInfo.getUniqueId();
+        const deviceToken = await safeGetDeviceId();
         const location = await LocationService.getCurrentLocation();
         const deviceName = await DeviceInfo.getDeviceName();
 

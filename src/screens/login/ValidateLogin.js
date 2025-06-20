@@ -13,7 +13,7 @@ export const LoginValidation = async (username, password, companyId) => {
     return false;
   } else {
     try {
-      const deviceToken = await DeviceInfo.getUniqueId();
+      const deviceToken = await safeGetDeviceId();
       const location = await LocationService.getCurrentLocation();
       const deviceName = await DeviceInfo.getDeviceName();
 
@@ -34,5 +34,14 @@ export const LoginValidation = async (username, password, companyId) => {
 
       return false;
     }
+  }
+};
+
+export const safeGetDeviceId = async () => {
+  try {
+    return await DeviceInfo.getDeviceId();
+  } catch (e) {
+    console.warn('Device ID fetch failed:', e.message);
+    return 'unknown';
   }
 };
