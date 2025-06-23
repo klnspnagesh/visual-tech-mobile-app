@@ -261,80 +261,105 @@ export const deleteWorkorderWorkflowBasedOnId = async (
   work_order_workflow_id,
   equipId,
   setWorkOrderList,
+  sono,
 ) => {
-  return new Promise((resolve, reject) => {
-    db.transaction(tx => {
-      // First delete from work_order_workflow
-      tx.executeSql(
-        'DELETE FROM work_order_workflow WHERE work_order_workflow_id = ?',
-        [work_order_workflow_id],
-        (_tx, results) => {
-          if (results.rowsAffected > 0) {
-            // ✅ Only attempt to delete from equipment if equipId > 0
-            if (equipId > 0) {
-              _tx.executeSql(
-                'DELETE FROM equipment WHERE equipment_id = ?',
-                [equipId],
-                (_tx, equipResults) => {
-                  if (equipResults.rowsAffected > 0) {
-                    resolve({success: true});
-                  } else {
-                    reject(
-                      new Error('No equipment rows affected by deletion.'),
+  try {
+    return await new Promise((resolve, reject) => {
+      db.transaction(
+        tx => {
+          tx.executeSql(
+            'DELETE FROM work_order_workflow WHERE work_order_workflow_id = ?',
+            [work_order_workflow_id],
+            async (_tx, result) => {
+              if (result.rowsAffected > 0) {
+                if (equipId > 0) {
+                  try {
+                    await deleteEquipmentById(_tx, equipId, sono);
+                    deleteWorkflowEquipFun(
+                      equipId,
+                      null,
+                      setWorkOrderList,
+                      null,
+                      null,
+                      null,
                     );
+                    resolve({success: true});
+                  } catch (equipErr) {
+                    reject(equipErr);
                   }
-                },
-                (_, error) => {
-                  reject(error);
-                  return true;
-                },
-              );
-              deleteWorkflowEquipFun(
-                equipId,
-                null,
-                setWorkOrderList,
-                null,
-                null,
-                null,
-              );
-            } else {
-              // If no equipment deletion needed
-              resolve({success: true});
-            }
-          } else {
-            reject(
-              new Error('No workorder_workflow rows affected by deletion.'),
-            );
-          }
+                } else {
+                  resolve({success: true});
+                }
+              } else {
+                reject(
+                  new Error(
+                    'No work_order_workflow rows affected by deletion.',
+                  ),
+                );
+              }
+            },
+            (_tx, error) => {
+              reject(error);
+              return true;
+            },
+          );
         },
-        (_, error) => {
-          reject(error);
-          return true;
+        err => {
+          reject(err);
         },
       );
     });
+  } catch (err) {
+    throw err;
+  }
+};
+
+export const deleteEquipmentById = (tx, equipId, sono) => {
+  return new Promise((resolve, reject) => {
+    tx.executeSql(
+      'DELETE FROM work_order_equipment WHERE equipment_id = ? AND work_order_id = ?',
+      [equipId, sono],
+      (_tx, result) => {
+        if (result.rowsAffected > 0) {
+          resolve(true);
+        } else {
+          reject(new Error('No equipment rows affected by deletion.'));
+        }
+      },
+      (_tx, error) => {
+        console.error('Equipment DELETE error >>>', error);
+        reject(error);
+        return true;
+      },
+    );
   });
 };
 
 export const deleteWorkorderWorkflowBasedOnIdTag =
   async work_order_workflow_id => {
-    return new Promise((resolve, reject) => {
-      db.transaction(tx => {
-        tx.executeSql(
-          'DELETE FROM tag WHERE work_order_workflow_id = ?',
-          [work_order_workflow_id],
-          (_tx, results) => {
-            if (results.rowsAffected > 0) {
-              resolve(true);
-            } else {
-              reject(new Error('No rows affected by deletion.'));
-            }
-          },
-          (_, error) => {
-            reject(error);
-            return true; // Prevent further error handling by transaction
-          },
-        );
+    try {
+      return await new Promise((resolve, reject) => {
+        db.transaction(tx => {
+          tx.executeSql(
+            'DELETE FROM tag WHERE work_order_workflow_id = ?',
+            [work_order_workflow_id],
+            (_tx, results) => {
+              if (results.rowsAffected > 0) {
+                resolve(true);
+              } else {
+                reject(
+                  new Error('No rows affected during deletion.<<<<<>>>>>'),
+                );
+              }
+            },
+            (_tx, error) => {
+              reject(error);
+              return true;
+            },
+          );
+        });
       });
-    });
+    } catch (err) {
+      throw err;
+    }
   };
