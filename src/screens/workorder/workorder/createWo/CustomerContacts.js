@@ -90,7 +90,7 @@ const CustomerContacts = ({route, navigation, CustomerContacts}) => {
 
   const renderItem = ({item}) => {
     const processedPicture = item?.picture
-        ? getImageUri(item?.picture)// If already base64, use as is
+      ? getImageUri(item?.picture) // If already base64, use as is
       : CONTACT_USER;
 
     return (
@@ -238,6 +238,7 @@ const CustomerContacts = ({route, navigation, CustomerContacts}) => {
         handleModal={createContactModal}
         cidNo={route?.params?.customerIdforContact}
         setNewContact={setNewContact}
+        editContactModal={false}
       />
       <View style={{marginTop: 10}}></View>
     </SafeAreaView>
