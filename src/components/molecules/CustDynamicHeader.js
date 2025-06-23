@@ -296,7 +296,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
           base64Compressed: base64Compressed?.base64,
           uri: photo.path,
         };
-
+console.log(reqBody,'testt>>>>>>>>>')
         await PostAttachmentMedia(reqBody, DocumentPickerTabs.IMAGE);
 
         setcameraModalVisible(false);

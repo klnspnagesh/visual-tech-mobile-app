@@ -44,8 +44,10 @@ import {SubNavigation} from '../../navigation/SubNavigation';
 import {DYNAMICTABLEINFO} from '../../utils/constants';
 import ManufacturerTables from './TansactionLogTables/ManufacturerTables';
 import EquipmentTypeTables from './TansactionLogTables/EquipmentTypeTables';
+import DivisionTypeTable from './TansactionLogTables/DivisionTypeTable';
 
 const DynamicAccordion = ({allTablesData, navigation}) => {
+  console.log(allTablesData, 'testalltabledata>>>>>>>>>>>>>');
   const {fontSize, iconSize} = useFontSize();
   const accordionData = [
     {
@@ -157,6 +159,12 @@ const DynamicAccordion = ({allTablesData, navigation}) => {
       component: EquipmentTypeTables,
       content: allTablesData.equipment_type,
     },
+    {
+      id: 20,
+      title: 'Division',
+      component: DivisionTypeTable,
+      content: allTablesData.division,
+    },
   ];
 
   const titleImageMap = {
@@ -179,6 +187,7 @@ const DynamicAccordion = ({allTablesData, navigation}) => {
     Contact: require('../../assets/Images/ContactTables.png'),
     manufacturer: require('../../assets/Images/WoEqptTables.png'),
     'Equipment type': require('../../assets/Images/WoEqptTables.png'),
+    Division: require('../../assets/Images/woflowTable.png'),
   };
 
   const tableNavigate = item => () =>

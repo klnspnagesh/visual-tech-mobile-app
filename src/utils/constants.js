@@ -575,6 +575,7 @@ export const TransactionTable_Values = {
   SELECT_CALLTYPE: 'SELECT * from call_type',
   SELECT_MANUFACTURER: 'SELECT * from manufacturer',
   SELECT_EQUIPMENT_TYPE: 'SELECT * from equipment_type',
+  SELECT_DIVISION: 'SELECT * from division',
 };
 
 export const dropdownOptions = [

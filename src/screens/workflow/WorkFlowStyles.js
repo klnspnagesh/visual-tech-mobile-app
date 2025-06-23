@@ -397,10 +397,10 @@ export const WorkFlowStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.CONTENTCENTER,
-    height: 24,
-    width: 22,
+    height: 23,
+    width: 23,
     borderWidth: 1,
-    marginTop: 8,
+    marginTop: 6,
   },
   stepcheckmarkView: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -425,7 +425,9 @@ export const WorkFlowStyles = StyleSheet.create({
   nameStyle: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: 'flex-end',
-    width: '10%',
+    // width: '10%',
+
+    marginTop: 3,
   },
   starView: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -635,12 +637,12 @@ export const WorkFlowStyles = StyleSheet.create({
   editIconView2: {padding: 2, marginRight: 8, marginTop: 3},
   editimgstyle: iconSize => ({
     resizeMode: 'contain',
-    height: increaseIconSize(20, iconSize),
-    width: increaseIconSize(20, iconSize),
+    height: increaseIconSize(24, iconSize),
+    width: increaseIconSize(24, iconSize),
     marginLeft: 5,
-    marginTop: 4,
+    // marginTop: 4,
   }),
-  pencilView: {padding: 2, marginRight: 10, marginTop: 5},
+  pencilView: {padding: 2, marginRight: 10, marginTop: 3},
   pencilImgstyle: iconSize => ({
     resizeMode: 'contain',
     height: increaseIconSize(24, iconSize),
@@ -652,6 +654,12 @@ export const WorkFlowStyles = StyleSheet.create({
     width: increaseIconSize(24, iconSize),
     marginTop: 4,
   }),
+  userstepicon: iconSize => ({
+    height: increaseIconSize(23, iconSize),
+    width: increaseIconSize(23, iconSize),
+    marginTop: 3,
+  }),
+
   userIconView: {marginTop: 4},
   eyeImg: iconSize => ({
     height: increaseIconSize(15, iconSize),
