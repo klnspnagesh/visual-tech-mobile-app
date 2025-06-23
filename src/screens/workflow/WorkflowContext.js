@@ -10,6 +10,7 @@ export const WorkflowProvider = ({ children }) => {
   const [topTabStatus,setTopTabStatus] = useState('');
   const [expandedSections, setExpandedSections] = useState({});
   const [collapsedSections, setCollapsedSections] = useState({});
+  const [scrollVertical,handleScrollVerticalPostion] = useState(0);
 
   return (
     <WorkflowContext.Provider value={{
@@ -19,7 +20,9 @@ export const WorkflowProvider = ({ children }) => {
     workorderDetailsPosition,setWorkorderDetailsPosition,
     topTabStatus,setTopTabStatus,
     expandedSections, setExpandedSections,
-    collapsedSections, setCollapsedSections
+    collapsedSections, setCollapsedSections,
+    handleScrollVerticalPostion,
+    scrollVertical,
     }}>
       {children}
     </WorkflowContext.Provider>

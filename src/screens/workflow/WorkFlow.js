@@ -135,8 +135,6 @@ const WorkFlow = ({
     expandedSteps,
     setExpandedSteps,
     setWorkOrderList,
-    handleScrollVerticalPostion,
-    scrollVertical,
   } = useTabData();
 
   const {
@@ -144,7 +142,6 @@ const WorkFlow = ({
     saveFlagForSocketRender,
     resetFlagForSocketRender,
   } = useWebSocket();
-
   const [wWflows, setWWflowsMain] = React.useState([]);
   const [isInMemoryBoard, setIsInMemoryBoard] = React.useState(false);
   const [memoryBoardNote, setmemoryBoardNote] = React.useState([]);
@@ -228,7 +225,8 @@ const WorkFlow = ({
   const [contentHeight, setContentHeight] = useState(0);
   const [containerHeight, setContainerHeight] = useState(0);
   const [expandedSections, setExpandedSections] = useState({});
-  const { collapsedSections, setCollapsedSections} = useWorkflowContext();
+  const { collapsedSections, setCollapsedSections, handleScrollVerticalPostion,
+    scrollVertical,} = useWorkflowContext();
   const orientation = HandleModeChange();
   const isScrollable = contentHeight > containerHeight;
 
@@ -838,7 +836,18 @@ useEffect(() => {
       },
     }));
   };
-
+ const sectionCollapseExpandHandler = async () => {
+   const savedState = await getUserFromStorageAsync(
+     'WORKFLOW_SCROLL_POSITIONS',
+   );
+   if (savedState && Object.hasOwn(savedState, route?.params?.sono)) {
+     setCollapsedSections(savedState?.[route?.params?.sono]);
+     handleScrollVerticalPostion(savedState?.[route?.params?.sono]?.scrollPostion)
+   } else {
+    handleScrollVerticalPostion(0)
+    setCollapsedSections({})
+   }
+ };
   React.useEffect(() => {
     async function fetchData() {
       try {
@@ -850,6 +859,7 @@ useEffect(() => {
     }
     if (workflows?.length === 0) {
       fetchData();
+      sectionCollapseExpandHandler();
     }
   }, []);
 
@@ -1760,11 +1770,73 @@ useEffect(() => {
 };
 
 
-const headerExpandHandler = (id) => {
-   setCollapsedSections((prev) => ({
+const headerExpandHandler = async (id) => {
+  const savedState = await getUserFromStorageAsync('WORKFLOW_SCROLL_POSITIONS');
+  let handleHeaderData;
+  if (savedState) {
+    if (Object.hasOwn(savedState, route?.params?.sono)) {
+      handleHeaderData = {
+        ...savedState,
+        [route?.params?.sono]: {
+          ...savedState?.[route?.params?.sono],
+          [id]: !savedState?.[route?.params?.sono][id],
+        },
+      };
+    } else {
+      handleHeaderData = {
+        ...savedState,
+        [route?.params?.sono]: {
+          [id]: true,
+        },
+      };
+    }
+  } else {
+    handleHeaderData = {[route?.params?.sono]: {[id]: true}};
+  }
+
+  await saveUserInLocalStorageAsync(
+    handleHeaderData,
+    'WORKFLOW_SCROLL_POSITIONS',
+  );
+
+
+   setCollapsedSections((prev) => {
+    return({
     ...prev,
     [id]: !prev[id],
-  }));
+  })});
+}
+
+const handleScrollStorage = async (position) => {
+   const savedState = await getUserFromStorageAsync('WORKFLOW_SCROLL_POSITIONS');
+  let handleHeaderData;
+  if (savedState) {
+    if (Object.hasOwn(savedState, route?.params?.sono)) {
+      handleHeaderData = {
+        ...savedState,
+        [route?.params?.sono]: {
+          ...savedState?.[route?.params?.sono],
+          scrollPostion: position,
+        },
+      };
+    } else {
+      handleHeaderData = {
+        ...savedState,
+        [route?.params?.sono]: {
+          scrollPostion: position,
+        },
+      };
+    }
+  } else {
+    handleHeaderData = {[route?.params?.sono]: {scrollPostion: position}};
+  }
+
+  await saveUserInLocalStorageAsync(
+    handleHeaderData,
+    'WORKFLOW_SCROLL_POSITIONS',
+  );
+
+  handleScrollVerticalPostion(position)
 }
 
 const SectionHeaderItems = ({section}) => {
@@ -2189,15 +2261,17 @@ const SectionsListComponent = () => {
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }
         ref={scrollViewRef}
-        // onMomentumScrollEnd={event => handleScrollVerticalPostion(event.nativeEvent.contentOffset.y)}
-         {...Platform.select({
-          ios: {
+        
+        {...Platform.select({
+          ios: { 
+           onScrollBeginDrag:()=> handleScrollStorage(0), 
             onScrollEndDrag: event =>
-              handleScrollVerticalPostion(event.nativeEvent.contentOffset.y),
+              handleScrollStorage(event.nativeEvent.contentOffset.y),
           },
           android: {
+            onMomentumScrollBegin:()=> handleScrollStorage(0),
             onMomentumScrollEnd: event =>
-              handleScrollVerticalPostion(event.nativeEvent.contentOffset.y),
+              handleScrollStorage(event.nativeEvent.contentOffset.y),
           },
         })}
         // onViewableItemsChanged={onViewableItemsChanged}
