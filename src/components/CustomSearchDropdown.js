@@ -76,6 +76,7 @@ const CustomSearchDropdown = forwardRef(({ data, dropDownLabel, isRequired, plac
       if (handleDropdown) {
         onDropDownActive(null);
         setActiveDropdownId(null);
+        Keyboard.dismiss();
       } else {
         setActiveDropdownId(dropDownLabel);
         onDropDownActive(dropDownLabel);
@@ -96,7 +97,7 @@ const CustomSearchDropdown = forwardRef(({ data, dropDownLabel, isRequired, plac
 
     <View style={[styles.container(dropdownMargin), !isLabelRequired && { width: "100%", alignSelf: "center" }, handleDropdown && Platform.OS === "ios" &&{zIndex:999}]} ref={ref}>
       {isLabelRequired && <Text style={styles.dropdownLabelStyle(fontSize)}>{dropDownLabel}:{isRequired && <Text style={{ color: Colors.red }}>{" *"}</Text>}</Text>}
-      <Pressable style={styles.textInputContainer(isHighlight, handleDropdown)} onPress={dropDownHandler} disabled={pointerEvents}>
+      <Pressable style={styles.textInputContainer(isHighlight, handleDropdown)} onPress={dropDownHandler} disabled={handleDropdown ? false : pointerEvents}>
 
         <TextInput
           onLayout={onLayout}
