@@ -496,7 +496,8 @@ const EquipementUI = ({
 
       // For 'Edit', if getData is empty, map values from `data?.equipObj`
       if (type === 'Edit') {
-        if (Object.keys(getData || {})?.length === 0) {
+        console.log(getData,data,'twehcwdjvjwdjvwd')
+        if (Object.keys(data?.equipObj || {})?.length > 0) {
           const mappedFields = additionalFields.map(item => {
             const key = item?.master_field;
             const value = data?.equipObj?.[key] ?? '';
@@ -718,7 +719,7 @@ const EquipementUI = ({
               </View>
 
               {item.control_type !== 'date' ? (
-                item?.additional === true && Number(item?.browse) > 0 ? (
+                item?.additional === true && item?.control_type === 'Browse' ? (
                   <View
                     style={{
                       marginLeft: 10,

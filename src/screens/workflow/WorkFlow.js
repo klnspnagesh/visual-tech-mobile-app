@@ -9,7 +9,7 @@ import {
   RefreshControl,
   Animated,
   SectionList,
-  InteractionManager 
+  Platform
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {WorkFlowStyles} from './WorkFlowStyles';
@@ -135,16 +135,6 @@ const WorkFlow = ({
     expandedSteps,
     setExpandedSteps,
     setWorkOrderList,
-    handleScrollVerticalPostion,
-    scrollVertical,
-    handleSectionIndex,
-    handleItemIndex,
-      visibleSectionIndex,
-  visibleItemIndex,
-  setLastExpandedSectionIndex,
-  setLastExpandedItemIndex,
-  lastExpandedSectionIndex,
-  lastExpandedItemIndex,
   } = useTabData();
 
   const {
@@ -152,7 +142,6 @@ const WorkFlow = ({
     saveFlagForSocketRender,
     resetFlagForSocketRender,
   } = useWebSocket();
-
   const [wWflows, setWWflowsMain] = React.useState([]);
   const [isInMemoryBoard, setIsInMemoryBoard] = React.useState(false);
   const [memoryBoardNote, setmemoryBoardNote] = React.useState([]);
@@ -236,9 +225,8 @@ const WorkFlow = ({
   const [contentHeight, setContentHeight] = useState(0);
   const [containerHeight, setContainerHeight] = useState(0);
   const [expandedSections, setExpandedSections] = useState({});
-  const [onPageLoad, setOnPageLoad] = React.useState(false);
-  // const [collapsedSections, setCollapsedSections] = useState({});
-  const { collapsedSections, setCollapsedSections} = useWorkflowContext();
+  const { collapsedSections, setCollapsedSections, handleScrollVerticalPostion,
+    scrollVertical,} = useWorkflowContext();
   const orientation = HandleModeChange();
   const isScrollable = contentHeight > containerHeight;
 
@@ -348,42 +336,16 @@ const WorkFlow = ({
   };
 };
 
-useEffect(()=>{
-  if(lastExpandedSectionIndex) {
-    setOnPageLoad(true)
-  }
-    return ()=>{
-      setOnPageLoad(false)
+
+
+useEffect(() => {
+    if (isLayoutReady && scrollViewRef.current && scrollVertical > 0) {
+        setTimeout(()=>{
+          scrollViewRef.current?.getScrollResponder()?.scrollTo({ x: 0, y: scrollVertical, animated: true });
+          setIsLayoutReady(false)
+        },1)
     }
-},[])
-
-// useEffect(() => {
-//     if (
-//       isLayoutReady && scrollViewRef.current &&
-//       lastExpandedSectionIndex != null && onPageLoad
-//     ) {
-//       InteractionManager.runAfterInteractions(() => {
-//         setOnPageLoad(false)
-//         setTimeout(()=>{
-//         scrollViewRef.current.scrollToLocation({
-//           sectionIndex: lastExpandedSectionIndex,
-//           itemIndex: 0,
-//           viewPosition: 0, // controls vertical alignment: 0 = top, 1 = bottom,
-//           animated: true,
-//         });
-//         },3000)
-//       });
-//     }
-//   }, [isLayoutReady && scrollViewRef?.current && lastExpandedSectionIndex]);
-
-//   const onViewableItemsChanged = ({ viewableItems, changed }) => {
-//     viewableItems.forEach(item => {
-//     console.log("Section Item:", changed)
-//     if (item.section) {
-//       console.log("Section index:", sectionsData().findIndex(s => s.title === item.section.title));
-//     }
-//   });
-// };
+  }, [isLayoutReady && scrollViewRef?.current && scrollVertical > 0]);
 
   const uuid = useUuid();
 
@@ -874,7 +836,18 @@ useEffect(()=>{
       },
     }));
   };
-
+ const sectionCollapseExpandHandler = async () => {
+   const savedState = await getUserFromStorageAsync(
+     'WORKFLOW_SCROLL_POSITIONS',
+   );
+   if (savedState && Object.hasOwn(savedState, route?.params?.sono)) {
+     setCollapsedSections(savedState?.[route?.params?.sono]);
+     handleScrollVerticalPostion(savedState?.[route?.params?.sono]?.scrollPostion)
+   } else {
+    handleScrollVerticalPostion(0)
+    setCollapsedSections({})
+   }
+ };
   React.useEffect(() => {
     async function fetchData() {
       try {
@@ -886,6 +859,7 @@ useEffect(()=>{
     }
     if (workflows?.length === 0) {
       fetchData();
+      sectionCollapseExpandHandler();
     }
   }, []);
 
@@ -1798,16 +1772,73 @@ useEffect(()=>{
 
 
 
-const headerExpandHandler = (id, idx) => {
-  if(lastExpandedSectionIndex === idx) {
-    setLastExpandedSectionIndex(null);
+const headerExpandHandler = async (id) => {
+  const savedState = await getUserFromStorageAsync('WORKFLOW_SCROLL_POSITIONS');
+  let handleHeaderData;
+  if (savedState) {
+    if (Object.hasOwn(savedState, route?.params?.sono)) {
+      handleHeaderData = {
+        ...savedState,
+        [route?.params?.sono]: {
+          ...savedState?.[route?.params?.sono],
+          [id]: !savedState?.[route?.params?.sono][id],
+        },
+      };
+    } else {
+      handleHeaderData = {
+        ...savedState,
+        [route?.params?.sono]: {
+          [id]: true,
+        },
+      };
+    }
   } else {
-    setLastExpandedSectionIndex(idx)
+    handleHeaderData = {[route?.params?.sono]: {[id]: true}};
   }
-   setCollapsedSections((prev) => ({
+
+  await saveUserInLocalStorageAsync(
+    handleHeaderData,
+    'WORKFLOW_SCROLL_POSITIONS',
+  );
+
+
+   setCollapsedSections((prev) => {
+    return({
     ...prev,
     [id]: !prev[id],
-  }));
+  })});
+}
+
+const handleScrollStorage = async (position) => {
+   const savedState = await getUserFromStorageAsync('WORKFLOW_SCROLL_POSITIONS');
+  let handleHeaderData;
+  if (savedState) {
+    if (Object.hasOwn(savedState, route?.params?.sono)) {
+      handleHeaderData = {
+        ...savedState,
+        [route?.params?.sono]: {
+          ...savedState?.[route?.params?.sono],
+          scrollPostion: position,
+        },
+      };
+    } else {
+      handleHeaderData = {
+        ...savedState,
+        [route?.params?.sono]: {
+          scrollPostion: position,
+        },
+      };
+    }
+  } else {
+    handleHeaderData = {[route?.params?.sono]: {scrollPostion: position}};
+  }
+
+  await saveUserInLocalStorageAsync(
+    handleHeaderData,
+    'WORKFLOW_SCROLL_POSITIONS',
+  );
+
+  handleScrollVerticalPostion(position)
 }
 
 const SectionHeaderItems = ({section}) => {
@@ -1815,7 +1846,7 @@ const SectionHeaderItems = ({section}) => {
   return (
     <View
       style={{backgroundColor: '#fff', elevation:4, margin:4, marginTop: 0, padding:4, borderRadius:8}}>
-      <TouchableOpacity onPress={() => headerExpandHandler(section.id, section.index)}>
+      <TouchableOpacity onPress={() => headerExpandHandler(section.id)}>
         <View style={WorkFlowStyles.wfnameStyle}>
           <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
             <View
@@ -2232,13 +2263,29 @@ const SectionsListComponent = () => {
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }
         ref={scrollViewRef}
-        onMomentumScrollEnd={event => handleScrollVerticalPostion(event.nativeEvent.contentOffset.y)}
+        
+        {...Platform.select({
+          ios: { 
+           onScrollBeginDrag:()=> handleScrollStorage(0), 
+            onScrollEndDrag: event =>
+              handleScrollStorage(event.nativeEvent.contentOffset.y),
+          },
+          android: {
+            onMomentumScrollBegin:()=> handleScrollStorage(0),
+            onMomentumScrollEnd: event =>
+              handleScrollStorage(event.nativeEvent.contentOffset.y),
+          },
+        })}
         // onViewableItemsChanged={onViewableItemsChanged}
         // viewabilityConfig={{ 
         //   // itemVisiblePercentThreshold: 1,
         //    viewAreaCoveragePercentThreshold:100 }}
         onLayout={() => setIsLayoutReady(true)}
-        onContentSizeChange={handleContentSizeChange}
+        // onContentSizeChange={handleContentSizeChange}
+        onContentSizeChange={(w,h)=>{
+          handleContentSizeChange(w,h)
+          setIsLayoutReady(true);
+        }}
         scrollEventThrottle={16}
         keyboardShouldPersistTaps={'always'}
       />

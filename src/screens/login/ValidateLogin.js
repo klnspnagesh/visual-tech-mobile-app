@@ -35,3 +35,12 @@ export const LoginValidation = async (username, password, companyId) => {
     }
   }
 };
+
+export const safeGetDeviceId = async () => {
+  try {
+    return await DeviceInfo.getDeviceId();
+  } catch (e) {
+    console.warn('Device ID fetch failed:', e.message);
+    return 'unknown';
+  }
+};

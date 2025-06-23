@@ -772,7 +772,7 @@ export const HandleSeriesSubArr = data => {
 const woresponse = async sono => {
   try {
     let workorderWorkflowResponse = [];
- 
+
     // Fetch initial workflow data
     const workordworkflowarray = await getWoWorkFlow(sono).catch(() => []);
     const results = await Promise.all(
@@ -780,7 +780,7 @@ const woresponse = async sono => {
         // Initialize workflow-specific arrays
         let work_order_step = [];
         let workflow_steps = [];
- 
+
         // Fetch all required data concurrently at the top level
         // const [workorderstep, woEquipment, workflows] = await Promise.all([
         const [workorderstep, woEquipment] = await Promise.all([
@@ -796,20 +796,18 @@ const woresponse = async sono => {
         } catch (error) {
           console.error('Invalid JSON in woworkflowitem.attribute:', error);
         }
- 
+
         // const workflows = woworkflowitem?.attribute;
         // console.log(workflows, 'workflowsline608>>>>>>>>>>');
- 
+
         // Use `Promise.all` to handle nested async calls in a batch
         // let workflowstepsres = [];
- 
- 
- 
+
         const setPromises = workorderstep.map(async wostepitem => {
           let attributeParse = JSON.parse(wostepitem?.attribute);
           let workflowstepsres = attributeParse ? attributeParse : [];
           // workflowstepsres?.push(workflows_steps);
-          const choiceRes = JSON.parse(wostepitem?.choice_attribute) || []; 
+          const choiceRes = JSON.parse(wostepitem?.choice_attribute) || [];
           const [notesDetails, attachmentDetails] = await Promise.all([
             // getworkflowsteps(wostepitem.workflow_step_id),
             // getworkflowstepchoice(
@@ -828,7 +826,7 @@ const woresponse = async sono => {
               wostepitem.work_order_workflow_step_id,
             ),
           ]);
- 
+
           // Map choices if available
           const step_choice = choiceRes.map(choice => ({
             choice_id: choice?.workflow_step_choice_id,
@@ -841,14 +839,14 @@ const woresponse = async sono => {
             created_date: choice.created_date,
             modified_date: choice.modified_date,
           }));
- 
+
           // Push data to work_order_step and workflow_steps arrays
           work_order_step.push({
             work_order_step_id: wostepitem.work_order_workflow_step_id || '',
             content_note: wostepitem.content_note || '',
             attachment_list: '',
           });
- 
+
           workflow_steps.push({
             workflow_step_id: workflowstepsres[0].workflow_step_id,
             workflow_id: workflowstepsres[0].workflow_id,
@@ -892,11 +890,11 @@ const woresponse = async sono => {
             isWfStepsRemaining: false, // Initialize as false
           });
         });
- 
+
         await Promise.all(setPromises);
- 
+
         // Fetch tags and flag in parallel
- 
+
         const [workflowtagdetails, flag] = await Promise.all([
           gettagDetails(sono, woworkflowitem.work_order_workflow_id),
           findByRecordeRcentViewExists(
@@ -906,15 +904,19 @@ const woresponse = async sono => {
             sono,
           ),
         ]);
- 
+
         // Push to response
- 
+
         workorderWorkflowResponse.push({
           workflow_id: workflows.workflow_id,
           sponsor_id: workflows.sponsor_id,
           work_order_workflow_id: woworkflowitem.work_order_workflow_id,
-          workflow_name: workflows?.name ? workflows?.name  : workflows?.workflow_name,
-          workflow_notification_email_list: workflows?.notification_email_list ? workflows?.notification_email_list : [],
+          workflow_name: workflows?.name
+            ? workflows?.name
+            : workflows?.workflow_name,
+          workflow_notification_email_list: workflows?.notification_email_list
+            ? workflows?.notification_email_list
+            : [],
           workflow_team_id_list: workflows.team_id_list,
           workflow_category: workflows?.category ? workflows?.category : 0,
           work_order_label: woworkflowitem?.label_workflow,
@@ -953,26 +955,26 @@ export default woresponse;
 export const woFlowResponse = async (sono, workflowId) => {
   try {
     let workorderWorkflowResponse = [];
- 
+
     // Fetch initial workflow data
     const workordworkflowarray = await getWoWorkFlowbasedonId(
       sono,
       workflowId,
     ).catch(() => []);
- 
+
     const results = await Promise.all(
       workordworkflowarray.map(async woworkflowitem => {
         // Initialize workflow-specific arrays
         let work_order_step = [];
         let workflow_steps = [];
- 
+
         // Fetch all required data concurrently at the top level
         const [workorderstep, woEquipment] = await Promise.all([
           getwoworkflowstep(sono, woworkflowitem.work_order_workflow_id),
           fetchWOEquipmentDetails(woworkflowitem.work_order_workflow_id), //not added sponsor
           // getworkflows(woworkflowitem.workflow_id).then(res => res[0]),
         ]);
- 
+
         const workflow_parse = JSON.parse(woworkflowitem?.attribute);
         let workflows;
         try {
@@ -980,7 +982,7 @@ export const woFlowResponse = async (sono, workflowId) => {
         } catch (error) {
           console.error('Invalid JSON in woworkflowitem.attribute:', error);
         }
- 
+
         // Use `Promise.all` to handle nested async calls in a batch
         const setPromises = workorderstep.map(async wostepitem => {
           let attributeParse = JSON.parse(wostepitem?.attribute);
@@ -999,7 +1001,7 @@ export const woFlowResponse = async (sono, workflowId) => {
               wostepitem.work_order_workflow_step_id,
             ),
           ]);
- 
+
           // Map choices if available
           const step_choice = choiceRes.map(choice => ({
             choice_id: choice?.workflow_step_choice_id,
@@ -1012,14 +1014,14 @@ export const woFlowResponse = async (sono, workflowId) => {
             created_date: choice.created_date,
             modified_date: choice.modified_date,
           }));
- 
+
           // Push data to work_order_step and workflow_steps arrays
           work_order_step.push({
             work_order_step_id: wostepitem.work_order_workflow_step_id || '',
             content_note: wostepitem.content_note || '',
             attachment_list: '',
           });
- 
+
           workflow_steps.push({
             workflow_step_id: workflowstepsres[0].workflow_step_id,
             workflow_id: workflowstepsres[0].workflow_id,
@@ -1059,13 +1061,13 @@ export const woFlowResponse = async (sono, workflowId) => {
             resallowCustomerView: true,
             step_complete: wostepitem?.step_complete || 0,
             series_number: workflowstepsres[0].series_number, //added newly
-            line_number: workflowstepsres[0].line_number, //added newly
+            line_number: wostepitem?.line_number, //added newly
             isWfStepsRemaining: false,
           });
         });
- 
+
         await Promise.all(setPromises);
- 
+
         // Fetch tags and flag in parallel
         const [workflowtagdetails, flag] = await Promise.all([
           gettagDetails(sono, woworkflowitem.work_order_workflow_id),
@@ -1076,7 +1078,7 @@ export const woFlowResponse = async (sono, workflowId) => {
             sono,
           ),
         ]);
- 
+
         // Push to response
         workorderWorkflowResponse.push({
           workflow_id: workflows.workflow_id,
@@ -1108,11 +1110,11 @@ export const woFlowResponse = async (sono, workflowId) => {
           Equipments: woEquipment,
           intial_Workflows_steps: workflow_steps,
         });
- 
+
         return workorderWorkflowResponse;
       }),
     );
- 
+
     return results[0];
   } catch (error) {
     throw error;
@@ -1468,7 +1470,9 @@ export const getIncompleteStepsByWorkOrderAndWorkflow = async (
                 : 0,
               series_number: workflowsteps?.series_number, //added newly
               line_number: wostepitem?.line_number, //added newly
-              isWfStepsRemaining: wostepitem?.step_complete === 0 || false, //added newly
+              isWfStepsRemaining: [0, false, null, undefined].includes(
+                wostepitem?.step_complete,
+              ),
             });
           });
 
@@ -1637,7 +1641,9 @@ export const getIncompleteStepsBySeriesNumber = async (
           step_complete: step.step_complete ?? 0,
           series_number: workflowStepDetails?.series_number,
           line_number: step.line_number,
-          isWfStepsRemaining: step?.step_complete === 0 || false,
+          isWfStepsRemaining: [0, false, null, undefined].includes(
+            step?.step_complete,
+          ),
         };
       }),
     );
@@ -1797,14 +1803,12 @@ export const getSeriesCompletedstepsFormatted = async step => {
   }
 };
 
-
-
 export const getNonCompletedWorkflowStepLevelForCheck = async (
-  step, stepChoice, sono
+  step,
+  stepChoice,
+  sono,
 ) => {
-  const {
-    work_order_workflow_id,
-    series_number } = step
+  const {work_order_workflow_id, series_number} = step;
   try {
     const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
 
@@ -1831,36 +1835,19 @@ export const getNonCompletedWorkflowStepLevelForCheck = async (
 
             for (let i = 0; i < res.rows.length; i++) {
               const row = res.rows.item(i);
-              // Normalize step_complete (treat null as false)
-              let stepCompleteVal = row.step_complete;
-              let stepCompleteBoolFromDB;
-              if (stepCompleteVal === null || stepCompleteVal === undefined) {
-                stepCompleteBoolFromDB = false;
-              } else if (typeof stepCompleteVal === 'number') {
-                stepCompleteBoolFromDB = stepCompleteVal === 1;
-              } else if (typeof stepCompleteVal === 'string') {
-                stepCompleteBoolFromDB =
-                  stepCompleteVal.toLowerCase() === 'true' ||
-                  stepCompleteVal === '1';
-              } else {
-                stepCompleteBoolFromDB = Boolean(stepCompleteVal);
-              }
-
-              // Check if step is not completed and required
-              if (stepCompleteBoolFromDB === stepCompleteBool) {
-                try {
-                  const attrArray = JSON.parse(row.attribute);
+              try {
+                const attrArray = JSON.parse(row.attribute);
+                if (Array.isArray(attrArray)) {
+                  // ✅ Filter by exact series_number if provided
                   if (
-                    Array.isArray(attrArray)
+                    attrArray[0]?.series_number === series_number &&
+                    attrArray[0]?.step_type !== 'Create Series'
                   ) {
-                    // ✅ Filter by exact series_number if provided
-                    if (attrArray[0]?.series_number === series_number && attrArray[0]?.step_type !== 'Create Series') {
-                      records.push(row);
-                    }
+                    records.push(row);
                   }
-                } catch {
-                  // Ignore invalid JSON in attribute
                 }
+              } catch {
+                // Ignore invalid JSON in attribute
               }
             }
 

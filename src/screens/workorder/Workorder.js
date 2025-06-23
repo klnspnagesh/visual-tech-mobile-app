@@ -155,7 +155,6 @@ const Workorder = ({navigation, route}) => {
           [],
           (_, {rows}) => {
             const data = rows.raw();
-console.log('Datafetchedfromdatabase:', data);
             resolve(data);
           },
           (_, error) => {
@@ -232,7 +231,7 @@ console.log('Datafetchedfromdatabase:', data);
       ];
 
       const deviceName = await safeGetDeviceName();
-      const deviceId = await safeGetDeviceId();
+      const deviceId = await DeviceInfo.getUniqueId();
 
       const deviceInput = {
         name: deviceName || 'Unknown Device',

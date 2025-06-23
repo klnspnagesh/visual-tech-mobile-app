@@ -218,7 +218,7 @@ const CustomerEditScreen = ({route, navigation}) => {
           </TouchableOpacity>
         ) : item?.additional === true &&
           item?.edit === true &&
-          Number(item?.browse) > 0 ? (
+         item?.control_type === 'Browse' ? (
           <View
             style={{
               width:

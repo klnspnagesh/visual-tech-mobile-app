@@ -803,7 +803,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
 
                   if (addedWorkflow?.length > 0) {
                     let initialExpandedSteps = {...expandedSteps};
- 
+
                     updatedWorkflows?.forEach(workflow => {
                       workflow?.Workflows_steps?.forEach(step => {
                         if (step?.children?.length > 0) {
@@ -818,7 +818,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                     );
                     setExpandedSteps(initialExpandedSteps);
                   }
- 
                 } catch (err) {}
               }),
             );
@@ -1018,6 +1017,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             work_order_workflow_id,
             equipmentResultValue,
             setWorkOrderList,
+            sono,
           ),
 
           deleteWorkorderWorkflowBasedOnIdTag(work_order_workflow_id),

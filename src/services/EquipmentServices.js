@@ -208,7 +208,7 @@ export const addEquipmentFun = async (
       unit_reference: equipmentResponse?.unit_reference || unit_reference,
       equip_name: getEquipType(equipment_type)?.equipment_code,
       manufacture: getManufType(manufacturer_id)?.manufacturer_code,
-      equipmentAdditionalField,
+      additionalFieldsObj,
       uuid_id: isConnected ? uuid_id : equipment_id,
     };
 

@@ -26,7 +26,8 @@ const Field = ({field}) => {
     <View style={styles.autoLayout(orientation)}>
       {field?.additional === true &&
         field?.view === true &&
-        field?.value?.trim() !== '' && (
+        // field?.value?.trim() !== '' && 
+        (
           <View
             style={{
               flexDirection: 'row',

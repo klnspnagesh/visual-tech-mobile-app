@@ -114,22 +114,7 @@ export const TabDataProvider = ({children}) => {
     dispatch({type: 'RESET_STATE'});
   };
 
-  const handleScrollVerticalPostion = (position) => {
-    dispatch({type:"SET_SCROLL_POSITION", payload: position})
-  }
-  const handleSectionIndex = (idx) => {
-    dispatch({type:"SET_SECTION_INDEX", payload: idx})
-  }
-
-  const handleItemIndex = (idx) => {
-    dispatch({type:"SET_ITEM_INDEX", payload: idx})
-  }
-  const setLastExpandedSectionIndex = (idx) => {
-    dispatch({type: "SET_LAST_EXPANDED_SECTION_INDEX", payload: idx})
-  }
-  const setLastExpandedItemIndex = (idx) => {
-    dispatch({type: "SET_LAST_EXPANDED_ITEM_INDEX", payload: idx})
-  }
+  
 
   const contextValue = useMemo(
     () => ({
@@ -154,11 +139,6 @@ export const TabDataProvider = ({children}) => {
       getFlagForTabRender,
       resetFlagForTabRender,
       resetState, // Include the resetState function
-      handleScrollVerticalPostion,
-      handleSectionIndex,
-      handleItemIndex,
-      setLastExpandedSectionIndex,
-      setLastExpandedItemIndex
     }),
     [state],
   );
