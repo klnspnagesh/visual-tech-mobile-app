@@ -2676,7 +2676,7 @@ const ChildrenSerisSteps = ({
                     </View>
                   </View>
                 )}
-                
+
               {(item?.numeric_type === 'Date/Time' ||
                 item?.numeric_type === 'Date') &&
               item?.numeric_unit === 'Month/Year' ? (
@@ -4178,7 +4178,7 @@ const ChildrenSerisSteps = ({
                       })
                     }>
                     <Image
-                      source={require('../../assets/Images/Vector.png')}
+                      source={require('../../assets/Images/Eqptimg.png')}
                       style={ChildrenworkflowStyles.titleAttachEqptView(
                         iconSize,
                       )}

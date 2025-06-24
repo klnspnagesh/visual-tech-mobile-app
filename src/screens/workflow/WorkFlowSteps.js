@@ -5224,7 +5224,7 @@ const WorkFlowSteps = ({
                       })
                     }>
                     <Image
-                      source={require('../../assets/Images/Vector.png')}
+                      source={require('../../assets/Images/Eqptimg.png')}
                       style={WorkFlowStyles.titleAttachEqptView(iconSize)}
                     />
                   </TouchableOpacity>

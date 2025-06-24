@@ -171,8 +171,8 @@ export const ChildrenworkflowStyles = StyleSheet.create({
     marginTop: 6,
   }),
   titleAttachEqptView: iconSize => ({
-    height: increaseIconSize(25, iconSize),
-    width: increaseIconSize(25, iconSize),
+    height: increaseIconSize(28, iconSize),
+    width: increaseIconSize(28, iconSize),
     marginTop: 10,
     marginLeft: 5,
   }),
@@ -394,7 +394,9 @@ export const ChildrenworkflowStyles = StyleSheet.create({
   nameStyle: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: 'flex-end',
-    width: '10%',
+    // width: '10%',
+    marginTop: 4,
+    // backgroundColor: 'red',
   },
   starView: {
     flexDirection: FlexProps.DIRECTIONROW,
