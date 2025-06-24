@@ -22,11 +22,8 @@ import EditPencilIcon from '../../assets/Images/EditPencil.svg';
 import GalleryIcon from '../../assets/Images/ImageGallery.svg';
 import GalleryAddIcon from '../../assets/Images/GalleryAdd.svg';
 import ReqGalleryAddIcon from '../../assets/Images/ReqGallery.svg';
-import ReqEyeIcon from '../../assets/Images/Eye.svg';
-import AttachContentIcon from '../../assets/Images/AttachContent.svg';
 
 import {
-  FontWeight,
   FontsFamily,
   FontsValues,
   IconNames,
@@ -115,14 +112,6 @@ import RNFetchBlob from 'rn-fetch-blob';
 import AddEditNoteNewModal from '../notes/AddEditNoteNewModal';
 import {addWorkFlowNotesAsync} from '../../services/NotesService';
 import AttachmentDeleteModal from '../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
-import USER_ICON from '../../assets/Images/image_add_overlay.png';
-import GALLERY from '../../assets/Images/gallery.png';
-import REQ_IMG from '../../assets/Images/Req_Img.png';
-import REQ_IMAGE from '../../assets/Images/gallery.png';
-import PENCIL from '../../assets/Images/pencil_filled_add.png';
-import EDIT_ICON from '../../assets/Images/EditIcon.png';
-import REDADDPENCIL from '../../assets/Images/red-add-pencil.png';
-import REDEDITPENCIL from '../../assets/Images/EditIcon.png';
 import {checkWorkOrderAttachmentExists} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import YesOrNoModal from './WorkFlowModals/YesOrNoModal';
@@ -2920,26 +2909,6 @@ const WorkFlowSteps = ({
     }
   };
 
-  //fornew
-  // const handleYesNoPress = async (obj, item) => {
-  //   const uuidNo = await generateUuiduuidv4();
-  //   handleRadioYesNoButtonPress(obj.choice_id, uuidNo);
-  //   if (obj.response === 'Yes') {
-  //     setSelectedYesNoResponse('Yes');
-  //     insertWorkFlowForYes(obj.choice_id);
-  //     // Optional: Disable the radio button for 'Yes'
-  //   } else if (obj.response === 'No') {
-  //     setSelectedYesNoResponse('No');
-  //     insertWorkFlowForYes(obj.choice_id); // Use a separate function if needed for 'No'
-  //     // Optional: Disable the radio button for 'No'
-  //   } else {
-  //     // For 'Other' or anything else
-  //     setremoveUuid(uuidNo);
-  //     setremoveStepChoice(item.step_choice);
-  //     setremoveautomationWfModal(true);
-  //   }
-  // };
-
   const removeAutomationWorkFlows = async (removeItem, uuidNo) => {
     setIsRemoving(true);
     const yesOnly = removeItem.filter(item => item.response === 'Yes');
@@ -3025,7 +2994,6 @@ const WorkFlowSteps = ({
 
   const renderAttachmentIconButton = item => {
     const hasAttachments = item?.attachment_list?.length > 0;
-
     const isRequired =
       item?.type === ContentTypes.CONTENT_TYPE
         ? item?.step_required
@@ -3045,7 +3013,7 @@ const WorkFlowSteps = ({
           {
             height: 24,
             width: 24,
-             marginTop: 3,
+            marginTop: 3,
             justifyContent: 'center',
             alignItems: 'center',
           },
