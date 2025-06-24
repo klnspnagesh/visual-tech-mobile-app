@@ -10,7 +10,11 @@ export async function processSocketWorkOrderData({
   notesTagsTypes,
   resetFlagForSocketRender,
 }) {
-  if (fetchFlag && Array.isArray(workOrderData) && workOrderData[0]?.tableName !== 'work_order_equipment') {
+  if (
+    fetchFlag &&
+    Array.isArray(workOrderData) &&
+    workOrderData[0]?.tableName !== 'work_order_equipment'
+  ) {
     const workOrderId =
       workOrderData?.[0]?.work_order_id ||
       workOrderData?.[0]?.[0]?.work_order_id;
@@ -351,27 +355,32 @@ async function handleSingleWorkOrderObject(record, setworkflows) {
       })),
     );
   } else if (operation === 'DELETE' && tableName === 'attachment') {
-    const attachmentId = obj?.id;
-
+    const normalizedId = parseInt(obj?.file_name);
+    const refId = parseInt(obj?.reference_id);
     setworkflows(prev =>
       prev.map(workflow => ({
         ...workflow,
         Workflows_steps: workflow.Workflows_steps.map(step => {
-          return {
-            ...step,
-            attachment_list:
-              step.attachment_list?.filter(
-                att => Number(att.attachment_id) !== Number(attachmentId),
-              ) ?? [], // ✅ Ensure default empty array if undefined
-
-            children:
-              step.children?.map(child => ({
-                ...child,
+          const updateStep = s => {
+            if (parseInt(s.workorder_step_id) === refId) {
+              return {
+                ...s,
                 attachment_list:
-                  child.attachment_list?.filter(
-                    att => Number(att.attachment_id) !== Number(attachmentId),
+                  s.attachment_list?.filter(
+                    att =>
+                      !(
+                        parseInt(att?.attachment_name) === normalizedId ||
+                        parseInt(att?.filename) === normalizedId
+                      ),
                   ) ?? [],
-              })) ?? step.children, // ✅ Ensure children updates properly
+              };
+            }
+            return s;
+          };
+
+          return {
+            ...updateStep(step),
+            children: step.children?.map(updateStep) || step.children,
           };
         }),
       })),
