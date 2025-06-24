@@ -57,9 +57,7 @@ const DynamicTableInfo = ({route, navigation}) => {
 
   const imageSource = titleImageMap[totalObj?.title];
 
-  console.log(route, 'testroute>>>>>>>>>>>>>>');
   const renderItemText = item => {
-    console.log(item, 'alltables>>>>>>>>>>>>>>>>');
     const title = totalObj?.title;
     const mapping = {
       Equipments: item?.equipment_type,
@@ -154,7 +152,6 @@ const DynamicTableInfo = ({route, navigation}) => {
                 {renderItemText(item)}
               </View>
             </View>
-            {console.log(item, 'finalll>>>>>>>>>>>')}
             {expandedItems.includes(index) && (
               <Text style={styles.itemDetails(fontSize)}>
                 {JSON.stringify(item, null, 2)}

@@ -1727,9 +1727,10 @@ const WorkFlow = ({
     }
   };
 
-  const equipmentUpdate = equipId => {
+  const equipmentUpdate = (equipId, woWfId) => {
     deleteWorkflowEquipFun(
       equipId,
+      woWfId,
       setworkflows,
       setWorkOrderList,
       sono,

@@ -852,10 +852,11 @@ const WorkOrderDetails = ({route, navigation}) => {
     };
     return targetObj;
   }
-  const equipmentUpdate = equipId => {
+  const equipmentUpdate = (equipId, woWfId) => {
     const internetConnection = NetInfo.fetch().then(state => state.isConnected);
     deleteWorkflowEquipFun(
       equipId,
+      woWfId,
       setworkflows,
       setWorkOrderList,
       sono,

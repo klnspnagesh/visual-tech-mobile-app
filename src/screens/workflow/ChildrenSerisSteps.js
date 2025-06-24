@@ -2288,11 +2288,20 @@ const ChildrenSerisSteps = ({
       return isRequired ? ReqGalleryAddIcon : GalleryAddIcon;
     };
     const IconComponent = getIconComponent();
-    const iconSizeValue = increaseIconSize(25, iconSize);
+    const iconSizeValue = increaseIconSize(24, iconSize);
     return (
       <TouchableOpacity onPress={handleAttachModal}>
         <View style={WorkFlowStyles.userIconView}>
-          <IconComponent width={iconSizeValue} height={iconSizeValue} />
+          <View
+            style={{
+              height: 30,
+              width: 30,
+              justifyContent: 'center',
+              alignItems: 'center',
+              // backgroundColor: 'orange',
+            }}>
+            <IconComponent width={iconSizeValue} height={iconSizeValue} />
+          </View>
         </View>
       </TouchableOpacity>
     );
@@ -2322,11 +2331,20 @@ const ChildrenSerisSteps = ({
     return (
       <TouchableOpacity onPress={onPress}>
         <View style={ContainerStyle}>
-          <Icon
-            style={iconStyle}
-            width={increaseIconSize(23, iconSize)}
-            height={increaseIconSize(23, iconSize)}
-          />
+          <View
+            style={{
+              height: 30,
+              width: 30,
+              justifyContent: 'center',
+              alignItems: 'center',
+              //  backgroundColor: 'orange',
+            }}>
+            <Icon
+              style={iconStyle}
+              width={increaseIconSize(23, iconSize)}
+              height={increaseIconSize(23, iconSize)}
+            />
+          </View>
         </View>
       </TouchableOpacity>
     );

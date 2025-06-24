@@ -496,7 +496,6 @@ const EquipementUI = ({
       setShowHideFields(originalFields);
 
       if (type === 'Edit') {
-        console.log(getData,data,'twehcwdjvjwdjvwd')
         if (Object.keys(data?.equipObj || {})?.length > 0) {
           const mappedFields = additionalFields.map(item => {
             const key = item?.master_field;

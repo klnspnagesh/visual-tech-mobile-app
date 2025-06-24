@@ -368,8 +368,9 @@ export const ChildrenworkflowStyles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     height: 22,
     width: 22,
+    // backgroundColor: 'red',
     borderWidth: 1,
-    marginTop: 6,
+    marginTop: 8,
   },
   stepcheckmarkView: {
     flexDirection: FlexProps.DIRECTIONROW,

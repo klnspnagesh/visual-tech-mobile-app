@@ -397,8 +397,8 @@ export const WorkFlowStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.CONTENTCENTER,
-    height: 23,
-    width: 23,
+    height: 22,
+    width: 22,
     borderWidth: 1,
     marginTop: 6,
   },
@@ -424,10 +424,12 @@ export const WorkFlowStyles = StyleSheet.create({
   woname: {marginLeft: 2, flexDirection: FlexProps.DIRECTIONROW},
   nameStyle: {
     flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: 'flex-end',
+    // justifyContent: 'flex-end',
     // width: '10%',
-
-    marginTop: 3,
+    justifyContent: 'center',
+    alignItems: 'center',
+    // backgroundColor: 'red',
+    // marginTop: 5,
   },
   starView: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -640,7 +642,7 @@ export const WorkFlowStyles = StyleSheet.create({
     height: increaseIconSize(24, iconSize),
     width: increaseIconSize(24, iconSize),
     marginLeft: 5,
-    // marginTop: 4,
+    marginTop: 2,
   }),
   pencilView: {padding: 2, marginRight: 10, marginTop: 3},
   pencilImgstyle: iconSize => ({
@@ -648,6 +650,7 @@ export const WorkFlowStyles = StyleSheet.create({
     height: increaseIconSize(24, iconSize),
     width: increaseIconSize(24, iconSize),
     marginLeft: 5,
+    marginTop: 2,
   }),
   usericon: iconSize => ({
     height: increaseIconSize(24, iconSize),

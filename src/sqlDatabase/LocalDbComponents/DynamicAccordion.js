@@ -47,7 +47,6 @@ import EquipmentTypeTables from './TansactionLogTables/EquipmentTypeTables';
 import DivisionTypeTable from './TansactionLogTables/DivisionTypeTable';
 
 const DynamicAccordion = ({allTablesData, navigation}) => {
-  console.log(allTablesData, 'testalltabledata>>>>>>>>>>>>>');
   const {fontSize, iconSize} = useFontSize();
   const accordionData = [
     {

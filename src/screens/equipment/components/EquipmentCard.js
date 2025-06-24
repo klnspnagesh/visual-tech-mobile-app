@@ -365,7 +365,11 @@ const EquipmentCard = ({
         Math.trunc(eqpDeleteItem?.equipment_id),
         Math.trunc(workorderworkflowid),
       );
-      equipmentUpdate(eqpDeleteItem?.equipment_id);
+      console.log(eqpDeleteItem, 'eqpDeleteItem>>>>>>');
+      equipmentUpdate(
+        parseInt(eqpDeleteItem?.equipment_id),
+        parseInt(workorderworkflowid),
+      );
       // saveFlagForTabRender(true);
       setEquipDeleteProgress(false);
       setEqpDeleteModalVisible(false);
@@ -518,8 +522,8 @@ const EquipmentCard = ({
         // }}
       >
         <View
-        //  key={index} 
-        style={EquipmentStyles.eqCardStyles(orientation)}>
+          //  key={index}
+          style={EquipmentStyles.eqCardStyles(orientation)}>
           <View style={EquipmentStyles.eqptMainView}>
             <View
               style={{

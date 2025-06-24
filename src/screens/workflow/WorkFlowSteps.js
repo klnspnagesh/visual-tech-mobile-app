@@ -2982,11 +2982,20 @@ const WorkFlowSteps = ({
     return (
       <TouchableOpacity onPress={onPress}>
         <View style={ContainerStyle}>
-          <Icon
-            style={iconStyle}
-            width={increaseIconSize(23, iconSize)}
-            height={increaseIconSize(23, iconSize)}
-          />
+          <View
+            style={{
+              height: 30,
+              width: 30,
+              justifyContent: 'center',
+              alignItems: 'center',
+              marginTop: 1,
+            }}>
+            <Icon
+              style={iconStyle}
+              width={increaseIconSize(24, iconSize)}
+              height={increaseIconSize(24, iconSize)}
+            />
+          </View>
         </View>
       </TouchableOpacity>
     );
@@ -3011,9 +3020,9 @@ const WorkFlowSteps = ({
       ? [
           containerBaseStyle,
           {
-            height: 24,
-            width: 24,
-            marginTop: 3,
+            height: 25,
+            width: 25,
+            marginTop: 4,
             justifyContent: 'center',
             alignItems: 'center',
           },
@@ -3031,7 +3040,15 @@ const WorkFlowSteps = ({
     return (
       <TouchableOpacity onPress={onPress}>
         <View style={containerStyle}>
-          <Icon width={iconSizeValue} height={iconSizeValue} />
+          <View
+            style={{
+              height: 30,
+              width: 30,
+              justifyContent: 'center',
+              alignItems: 'center',
+            }}>
+            <Icon width={iconSizeValue} height={iconSizeValue} />
+          </View>
         </View>
       </TouchableOpacity>
     );
