@@ -61,6 +61,7 @@ import woresponse, {
   checkWorkflowCompletion,
   getIncompleteStepsBySeriesNumber,
   getIncompleteStepsByWorkOrderAndWorkflow,
+  getNonCompletedWorkflowStepLevelForCheck,
   getSeriesCompletedstepsFormatted,
   woFlowResponse,
   woresponseNonComplited,
@@ -134,8 +135,6 @@ const WorkFlow = ({
     expandedSteps,
     setExpandedSteps,
     setWorkOrderList,
-    handleScrollVerticalPostion,
-    scrollVertical,
   } = useTabData();
 
   const {
@@ -143,7 +142,6 @@ const WorkFlow = ({
     saveFlagForSocketRender,
     resetFlagForSocketRender,
   } = useWebSocket();
-
   const [wWflows, setWWflowsMain] = React.useState([]);
   const [isInMemoryBoard, setIsInMemoryBoard] = React.useState(false);
   const [memoryBoardNote, setmemoryBoardNote] = React.useState([]);
@@ -218,14 +216,21 @@ const WorkFlow = ({
   const [isLayoutReady, setIsLayoutReady] = useState(scrollVertical > 0);
   const [test, setTest] = useState(0);
   const isConnected = useIsConnected();
+
   const scrollY = useRef(new Animated.Value(0)).current;
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const scrollViewRef = useRef(null);
   const timeoutRef = useRef(null);
+
   const [contentHeight, setContentHeight] = useState(0);
   const [containerHeight, setContainerHeight] = useState(0);
   const [expandedSections, setExpandedSections] = useState({});
-  const {collapsedSections, setCollapsedSections} = useWorkflowContext();
+  const {
+    collapsedSections,
+    setCollapsedSections,
+    handleScrollVerticalPostion,
+    scrollVertical,
+  } = useWorkflowContext();
   const orientation = HandleModeChange();
   const isScrollable = contentHeight > containerHeight;
 
@@ -272,7 +277,7 @@ const WorkFlow = ({
 
   const handleScroll = e => {
     const y = e.nativeEvent.contentOffset.y;
-    console.log(y, 'lkasjdflksdjflksjdf');
+
     if (isScrollable) {
       // Immediately set scroll position
       scrollY.setValue(y);
@@ -290,6 +295,7 @@ const WorkFlow = ({
       }, FADE_OUT_DELAY);
     }
   };
+
   NetInfo.fetch().then(state => {
     if (state.isConnected === false) {
       setinternetConnection(state.isConnected);
@@ -594,11 +600,13 @@ const WorkFlow = ({
   const checkIfAllChidCompleteDone = async step => {
     try {
       // ✅ Fetch series steps
-      const seriesSteps = await getSeriesCompletedstepsFormatted(step);
-      // ✅ Check if all steps are complete
-      const isParentStepValid = seriesSteps?.Workflows_steps?.every(
-        s => s.step_complete === 1,
+      const seriesSteps = await getNonCompletedWorkflowStepLevelForCheck(
+        step,
+        false,
+        sono,
       );
+      // ✅ Check if all steps are complete
+      const isParentStepValid = seriesSteps?.every(s => s.step_complete === 1);
       return isParentStepValid;
     } catch (error) {
       console.error('Error checking parent step completion:', error);
@@ -670,7 +678,6 @@ const WorkFlow = ({
     ) {
       const incompleteChildren =
         item.children?.filter(child => child.step_complete !== 1) || [];
-
       if (item?.step_complete !== 1) {
         AttachContentRules.push(`Parent Step "${item.name}" is incomplete.`);
       }
@@ -749,6 +756,7 @@ const WorkFlow = ({
         setErrorMsgVisible(!ErrorMsgVisible);
         AttachContentRules.push(EquipmentWorkFlows_Values.Attachment_Required);
       }
+
       if (
         (item.type === EquipmentWorkFlows_Values.Add_Input_Field &&
           item.content_note === '') ||
@@ -834,7 +842,20 @@ const WorkFlow = ({
       },
     }));
   };
-
+  const sectionCollapseExpandHandler = async () => {
+    const savedState = await getUserFromStorageAsync(
+      'WORKFLOW_SCROLL_POSITIONS',
+    );
+    if (savedState && Object.hasOwn(savedState, route?.params?.sono)) {
+      setCollapsedSections(savedState?.[route?.params?.sono]);
+      handleScrollVerticalPostion(
+        savedState?.[route?.params?.sono]?.scrollPostion,
+      );
+    } else {
+      handleScrollVerticalPostion(0);
+      setCollapsedSections({});
+    }
+  };
   React.useEffect(() => {
     async function fetchData() {
       try {
@@ -846,6 +867,7 @@ const WorkFlow = ({
     }
     if (workflows?.length === 0) {
       fetchData();
+      sectionCollapseExpandHandler();
     }
   }, []);
 
@@ -908,6 +930,7 @@ const WorkFlow = ({
     try {
       const ifExist = await countByServiceOrderId(sono);
       const response = await woresponse(sono);
+
       if (ifExist > 0) {
         setworkflows(response[0]);
         setWWflowsMain(response[0]);
@@ -915,19 +938,16 @@ const WorkFlow = ({
         setworkflows([]);
         setWWflowsMain([]);
       }
+
       const expSteps = await getUserFromStorageAsync('expandedSteps');
-      let initialExpandedSteps = {...expSteps};
+      const initialExpandedSteps = {...expSteps};
       if (Object.keys(initialExpandedSteps).length > 0) {
         response[0]?.forEach((workflow, index) => {
           const result = areAllCompeted(workflow, index);
           workflow?.Workflows_steps?.forEach(step => {
             if (step?.children?.length > 0) {
-              if (initialExpandedSteps[step.workorder_step_id] !== undefined) {
-                initialExpandedSteps[step.workorder_step_id] =
-                  expSteps[step.workorder_step_id];
-              } else {
-                initialExpandedSteps[step.workorder_step_id] = true;
-              }
+              initialExpandedSteps[step.workorder_step_id] =
+                expSteps[step.workorder_step_id];
             }
           });
         });
@@ -943,6 +963,7 @@ const WorkFlow = ({
         });
         setExpandedSteps(initialExpandedSteps);
       }
+
       setLoading(false);
       setInitialLoading(false);
     } catch (error) {
@@ -1413,6 +1434,7 @@ const WorkFlow = ({
   const forciblyCompletes = async key => {
     const WoWfId = typeof key === 'object' ? key.work_order_workflow_id : key;
     const WoWfSpId = typeof key === 'object' ? key.workorder_step_id : null;
+
     const updatedWorkflows = await Promise.all(
       workflows.map(async workflow => {
         if (
@@ -1625,6 +1647,7 @@ const WorkFlow = ({
         return workflow;
       }
     });
+
     setworkflows(updatedWorkflows);
   };
 
@@ -1759,11 +1782,77 @@ const WorkFlow = ({
     }));
   };
 
-  const headerExpandHandler = id => {
-    setCollapsedSections(prev => ({
-      ...prev,
-      [id]: !prev[id],
-    }));
+  const headerExpandHandler = async id => {
+    const savedState = await getUserFromStorageAsync(
+      'WORKFLOW_SCROLL_POSITIONS',
+    );
+    let handleHeaderData;
+    if (savedState) {
+      if (Object.hasOwn(savedState, route?.params?.sono)) {
+        handleHeaderData = {
+          ...savedState,
+          [route?.params?.sono]: {
+            ...savedState?.[route?.params?.sono],
+            [id]: !savedState?.[route?.params?.sono][id],
+          },
+        };
+      } else {
+        handleHeaderData = {
+          ...savedState,
+          [route?.params?.sono]: {
+            [id]: true,
+          },
+        };
+      }
+    } else {
+      handleHeaderData = {[route?.params?.sono]: {[id]: true}};
+    }
+
+    await saveUserInLocalStorageAsync(
+      handleHeaderData,
+      'WORKFLOW_SCROLL_POSITIONS',
+    );
+
+    setCollapsedSections(prev => {
+      return {
+        ...prev,
+        [id]: !prev[id],
+      };
+    });
+  };
+
+  const handleScrollStorage = async position => {
+    const savedState = await getUserFromStorageAsync(
+      'WORKFLOW_SCROLL_POSITIONS',
+    );
+    let handleHeaderData;
+    if (savedState) {
+      if (Object.hasOwn(savedState, route?.params?.sono)) {
+        handleHeaderData = {
+          ...savedState,
+          [route?.params?.sono]: {
+            ...savedState?.[route?.params?.sono],
+            scrollPostion: position,
+          },
+        };
+      } else {
+        handleHeaderData = {
+          ...savedState,
+          [route?.params?.sono]: {
+            scrollPostion: position,
+          },
+        };
+      }
+    } else {
+      handleHeaderData = {[route?.params?.sono]: {scrollPostion: position}};
+    }
+
+    await saveUserInLocalStorageAsync(
+      handleHeaderData,
+      'WORKFLOW_SCROLL_POSITIONS',
+    );
+
+    handleScrollVerticalPostion(position);
   };
 
   const SectionHeaderItems = ({section}) => {
@@ -1777,10 +1866,6 @@ const WorkFlow = ({
           marginTop: 0,
           padding: 4,
           borderRadius: 8,
-          shadowColor: '#000',
-          shadowOpacity: 0.3,
-          shadowRadius: 4.65,
-          shadowOffset: {height: 2, width: 0},
         }}>
         <TouchableOpacity onPress={() => headerExpandHandler(section.id)}>
           <View style={WorkFlowStyles.wfnameStyle}>
@@ -2200,12 +2285,14 @@ const WorkFlow = ({
         ref={scrollViewRef}
         {...Platform.select({
           ios: {
+            onScrollBeginDrag: () => handleScrollStorage(0),
             onScrollEndDrag: event =>
-              handleScrollVerticalPostion(event.nativeEvent.contentOffset.y),
+              handleScrollStorage(event.nativeEvent.contentOffset.y),
           },
           android: {
+            onMomentumScrollBegin: () => handleScrollStorage(0),
             onMomentumScrollEnd: event =>
-              handleScrollVerticalPostion(event.nativeEvent.contentOffset.y),
+              handleScrollStorage(event.nativeEvent.contentOffset.y),
           },
         })}
         // onViewableItemsChanged={onViewableItemsChanged}
@@ -2213,6 +2300,7 @@ const WorkFlow = ({
         //   // itemVisiblePercentThreshold: 1,
         //    viewAreaCoveragePercentThreshold:100 }}
         onLayout={() => setIsLayoutReady(true)}
+        // onContentSizeChange={handleContentSizeChange}
         onContentSizeChange={(w, h) => {
           handleContentSizeChange(w, h);
           setIsLayoutReady(true);
@@ -2223,7 +2311,6 @@ const WorkFlow = ({
     );
   };
 
-  console.log(collapsedSections, 'collapsedSections');
   return (
     <View style={{flex: 1}}>
       {initialLoading ? (

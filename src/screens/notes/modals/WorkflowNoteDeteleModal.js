@@ -38,9 +38,9 @@ const WorkflowNoteDeleteModal = ({onClose, ...props}) => {
     let res3 = await UpdateForDeleteNote(noteId);
     handleworkflowStepNoteDeleteUpdate();
 
-    if (res) {
+    // if (res) {
       props?.removeNoteForStep(noteId, referenceId, referenceType);
-    }
+    // }
     props.props(false);
   };
 
