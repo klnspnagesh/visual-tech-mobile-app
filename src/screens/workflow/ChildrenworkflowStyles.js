@@ -13,6 +13,7 @@ import {
   IconSizes,
 } from '../../utils/Values';
 import {Varaitions, WINDOWHEIGHT, WINDOWWIDTH} from '../../utils/constants';
+import {backgroundUpload} from 'react-native-compressor';
 
 export const ChildrenworkflowStyles = StyleSheet.create({
   mainView: {
@@ -365,10 +366,10 @@ export const ChildrenworkflowStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.CONTENTCENTER,
-    height: 24,
+    height: 22,
     width: 22,
     borderWidth: 1,
-    marginTop: 8,
+    marginTop: 6,
   },
   stepcheckmarkView: {
     flexDirection: FlexProps.DIRECTIONROW,
