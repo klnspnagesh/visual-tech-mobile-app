@@ -17,7 +17,7 @@ const getConfig = () => {
   if (process.env.NODE_ENV === 'production') {
     return ENV.live;
   }
-  return ENV.live;
+  return ENV.dev;
 };
 
 export default getConfig();
