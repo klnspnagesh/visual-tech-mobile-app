@@ -1859,14 +1859,9 @@ const WorkFlow = ({
     const it = section.data[0];
     return (
       <View
-        style={{
-          backgroundColor: '#fff',
-          elevation: 4,
-          margin: 4,
-          marginTop: 0,
-          padding: 4,
-          borderRadius: 8,
-        }}>
+        style={styles.sectionHeaderContainerStyles(
+          collapsedSections[section.id],
+        )}>
         <TouchableOpacity onPress={() => headerExpandHandler(section.id)}>
           <View style={WorkFlowStyles.wfnameStyle}>
             <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
@@ -2083,7 +2078,7 @@ const WorkFlow = ({
     const it = item;
     if (!collapsedSections[section.id]) return null;
     return (
-      <View style={WorkFlowStyles.labelStyle}>
+      <View style={styles.renderItemContainerStyles}>
         <View
           style={{
             justifyContent: 'center',
@@ -2202,7 +2197,9 @@ const WorkFlow = ({
   };
 
   const SectionItemSeparator = () => {
-    return <View style={{height: 1, width: '100%', backgroundColor: '#fff'}} />;
+    return (
+      <View style={{height: 0.1, width: '100%', backgroundColor: '#fff'}} />
+    );
   };
 
   const SectionFooterItems = () => {
@@ -2274,6 +2271,7 @@ const WorkFlow = ({
         renderSectionHeader={SectionHeaderItems}
         SectionSeparatorComponent={SectionItemSeparator}
         renderItem={SectionRenderItems}
+        showsVerticalScrollIndicator={false}
         ListEmptyComponent={SectionEmptyItems}
         ListFooterComponent={SectionFooterItems}
         style={WorkFlowStyles.mainView}
@@ -2487,4 +2485,29 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.blue7, // Customize the color here
     borderRadius: 4,
   },
+  renderItemContainerStyles: {
+    marginHorizontal: 4,
+    marginBottom: 4,
+    borderColor: '#c9c9c9',
+    borderWidth: 1,
+    borderRadius: 8,
+    padding: 4,
+    borderTopWidth: 0,
+    borderTopStartRadius: 0,
+    borderTopEndRadius: 0,
+  },
+  sectionHeaderContainerStyles: flag => ({
+    backgroundColor: '#fff',
+    elevation: 4,
+    margin: 4,
+    marginTop: 0,
+    marginBottom: flag ? 0 : 8,
+    padding: 4,
+    borderRadius: 8,
+    borderColor: '#c9c9c9',
+    borderWidth: flag ? 1 : 0,
+    borderBottomWidth: flag ? 0 : 1,
+    borderBottomLeftRadius: flag ? 0 : 8,
+    borderBottomRightRadius: flag ? 0 : 8,
+  }),
 });
