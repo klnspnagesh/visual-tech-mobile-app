@@ -97,6 +97,7 @@ const CustomSearchDropdown = forwardRef(
       if (handleDropdown) {
         onDropDownActive(null);
         setActiveDropdownId(null);
+        Keyboard.dismiss();
       } else {
         setActiveDropdownId(dropDownLabel);
         onDropDownActive(dropDownLabel);
@@ -130,7 +131,7 @@ const CustomSearchDropdown = forwardRef(
         <Pressable
           style={styles.textInputContainer(isHighlight, handleDropdown)}
           onPress={dropDownHandler}
-          disabled={pointerEvents}>
+          disabled={handleDropdown ? false : pointerEvents}>
           <TextInput
             onLayout={onLayout}
             value={textInput}
@@ -253,13 +254,6 @@ const styles = StyleSheet.create({
       : heightHandlerValues?.spaceBelow
       ? heightHandlerValues?.spaceBelow - 80
       : screenHeight - 120;
-    console.log(
-      isLabelRequired,
-      screenHeight,
-      heightHandlerValues,
-      calulatedHeight,
-      'DropdownValuessss',
-    );
     return {
       maxHeight: calulatedHeight,
       position: 'absolute',

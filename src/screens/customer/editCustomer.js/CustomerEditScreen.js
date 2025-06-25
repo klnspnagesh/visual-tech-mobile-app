@@ -3,16 +3,12 @@ import {
   View,
   Text,
   StyleSheet,
-  FlatList,
   TouchableOpacity,
   TextInput,
   ScrollView,
   Image,
   InteractionManager,
-  KeyboardAvoidingView,
   Platform,
-  TouchableWithoutFeedback,
-  Keyboard,
   useWindowDimensions,
 } from 'react-native';
 import {
@@ -30,11 +26,11 @@ import EquipmentInfoStyles from '../../equipment/info/EquipmentInfoStyles';
 import EquipmentUiStyles from '../../equipment/EquipmentUiStyles';
 import {useFontSize} from '../../../components/FontSizeContext';
 import {
+  ORIGINALCUSTOMERMASTERFIELDS,
   PREFERENCES,
   Varaitions,
   WINDOWHEIGHT,
   WINDOWWIDTH,
-  equipementUI_keys,
 } from '../../../utils/constants';
 import CreateWoUiStyles from '../../workorder/workorder/createWo/CreateWoUiStyles';
 import {WoDetailsStyles} from '../info/CustInfoStyles';
@@ -43,18 +39,11 @@ import db from '../../../sqlDatabase/SqliteMainDb';
 import WorkflowSaveLoader from '../../workflow/WorkFlowModals/WorkflowSaveLoader';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {customerEditFunAsync} from '../../../services/CustomerService';
-import {
-  getcustomerWoAdditionalFieldsAync,
-  getContactList,
-} from '../../../services/CreateWoService';
+import {getContactList} from '../../../services/CreateWoService';
 import CreateContactModal from '../../workorder/workorder/createWo/CreateContactModal';
-import BrowseDropdown from '../../../utils/BrowseDropdown';
 import BrowseDropdownTemp from '../../../utils/BrowseDropdownTemp';
 import {HandleModeChange} from '../../../utils/OrientationChange';
-import {
-  convertToBase64,
-  getImageUri,
-} from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
+import {getImageUri} from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import Strings from '../../../utils/Strings';
 
@@ -68,7 +57,6 @@ const CustomerEditScreen = ({route, navigation}) => {
   const [InfoViewExpanded, setInfoViewExpanded] = React.useState(true);
   const [ContactsViewExpanded, setContactsViewExpanded] = React.useState(true);
   const [addfieldsViewExpand, setAddFieldsViewExpand] = React.useState(true);
-  const [addtionalFields, setAdditionalFields] = React.useState([]);
   const [customerData, setCustomerData] = React.useState({});
   const [editCustName, setEditCustName] = React.useState('');
   const [spinnerSave, setSpinnerSave] = React.useState(false);
@@ -99,19 +87,6 @@ const CustomerEditScreen = ({route, navigation}) => {
   let orientation = HandleModeChange();
   const CONTACT_ICON = require('../../../assets/Images/contacts.png');
   const BACK_ICON = require('../../../assets/Images/backArroweimg.png');
-
-  const funExpand = item => {
-    switch (item) {
-      case 'Additional Fields':
-        setAdditionalFields(!addtionalFields);
-        break;
-
-      default:
-        break;
-    }
-  };
-
-  const handleBrowseDropdown = value => {};
 
   const {handleAddFieldDateModal, addfieldsDatePickerStatus} = ContextData;
 
@@ -160,9 +135,9 @@ const CustomerEditScreen = ({route, navigation}) => {
 
   const showDatePicker = (index, field_id, _item) => {
     setSelectedAddFieldDate({index: index, field_id: field_id});
-
     handleAddFieldDateModal();
   };
+
   const renderItemFun = ({item, index}) => {
     return (
       <View
@@ -190,7 +165,6 @@ const CustomerEditScreen = ({route, navigation}) => {
             <View
               style={{
                 flexDirection: 'row',
-                // justifyContent: 'center',
                 paddingHorizontal: 8,
                 borderColor: Colors.TXTINPT,
                 borderRadius: 8,
@@ -209,11 +183,8 @@ const CustomerEditScreen = ({route, navigation}) => {
                   color: Colors.black,
                 }}>
                 {' '}
-                {/* Add margin for spacing */}
                 {item?.value ? item.value : 'Select Date'}
               </Text>
-
-              {/* Adjust icon size and color */}
             </View>
           </TouchableOpacity>
         ) : item?.additional === true &&
@@ -226,12 +197,6 @@ const CustomerEditScreen = ({route, navigation}) => {
                   ? (WINDOWHEIGHT * 56) / 100
                   : (WINDOWWIDTH * 62) / 100,
             }}>
-            {/* <BrowseDropdown
-              browseData={item}
-              validationError={validationErrors[item.name]}
-              handleDropdownChange={handleBrowseDropdown}
-              onChangeTextUpdate={onChangeTextHandler}
-            /> */}
             <BrowseDropdownTemp
               ref={el => {
                 if (el)
@@ -285,63 +250,15 @@ const CustomerEditScreen = ({route, navigation}) => {
               )}
           </>
         )}
-
-        {/* {item?.active === true && item?.browsecheck === true ? (
-          <View
-            style={{
-              width:
-                orientation === Varaitions.LANDSCAPE
-                  ? (WINDOWHEIGHT * 55) / 100
-                  : (WINDOWWIDTH * 60) / 100,
-            }}>
-            <BrowseDropdown
-              browseData={item}
-              validationError={validationErrors[item.name]}
-              handleDropdownChange={handleBrowseDropdown}
-              onChangeTextUpdate={onChangeTextHandler}
-            />
-          </View>
-        ) : (
-          <TextInput
-            style={styles.addInputStyle(
-              validationErrors[item.name],
-              item,
-              fontSize,
-            )}
-            placeholder={'Enter Text'}
-            value={item?.value}
-            onChangeText={text => onChangeTextHandler(text, item)}
-          />
-        )} */}
       </View>
     );
   };
-
-  const getAdditionalFieldsFun = React.useCallback(async customerObj => {
-    const res = await getcustomerWoAdditionalFieldsAync();
-    if (Object.keys(customerObj)?.length === 0) {
-      try {
-        const filteredRes = res.filter(item => item.name.length > 0);
-        setcustAdditionalFields(filteredRes);
-      } catch (error) {}
-    } else {
-      res.forEach(field => {
-        const fieldNumber = field.field_id;
-        const key = `extra_field_${fieldNumber}`;
-        if (key in customerObj) {
-          field.value = customerObj[key] || '';
-        }
-      });
-    }
-    const filteredRes = res.filter(item => item.name.length > 0);
-    setcustAdditionalFields(filteredRes);
-  }, []);
 
   const getCustomerDetailsById = React.useCallback(async () => {
     const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
     const query =
       'SELECT * FROM customer WHERE customer_id = ? AND sponsor_id=?';
-    const custNumber = custNo; // Replace 'your_custNo_value' with the actual value
+    const custNumber = custNo;
 
     db.transaction(tx => {
       tx.executeSql(
@@ -350,7 +267,6 @@ const CustomerEditScreen = ({route, navigation}) => {
         (_tx, results) => {
           const len = results.rows.length;
           if (len > 0) {
-            // Handle the results
             const rows = [];
             for (let i = 0; i < len; i++) {
               rows.push(results.rows.item(i));
@@ -358,9 +274,7 @@ const CustomerEditScreen = ({route, navigation}) => {
 
             setCustomerData(rows[0]);
             setEditCustName(rows[0]?.name);
-            // getAdditionalFieldsFun(rows[0]);
           } else {
-            // No rows found
             setCustomerData([]);
           }
         },
@@ -374,25 +288,38 @@ const CustomerEditScreen = ({route, navigation}) => {
 
     const newValidationErrors = {...validationErrors};
 
-    // Validate customer data
-    if (!customerData.name && handleMatchedMasterFieldValidation('name')) {
+    if (
+      !customerData.name &&
+      handleMatchedMasterFieldValidation(
+        ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERNAME,
+      )
+    ) {
       newValidationErrors.name = true;
       isValid = false;
     }
     if (
       !customerData.telephone &&
-      handleMatchedMasterFieldValidation('telephone')
+      handleMatchedMasterFieldValidation(
+        ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERTELEPHONE,
+      )
     ) {
       newValidationErrors.telephone = true;
       isValid = false;
     }
-    if (!customerData.email && handleMatchedMasterFieldValidation('email')) {
+    if (
+      !customerData.email &&
+      handleMatchedMasterFieldValidation(
+        ORIGINALCUSTOMERMASTERFIELDS.CUSTOMEREMAIL,
+      )
+    ) {
       newValidationErrors.email = true;
       isValid = false;
     }
     if (
       !customerData.address &&
-      handleMatchedMasterFieldValidation('address')
+      handleMatchedMasterFieldValidation(
+        ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERADDRESS,
+      )
     ) {
       newValidationErrors.address = true;
       isValid = false;
@@ -480,7 +407,6 @@ const CustomerEditScreen = ({route, navigation}) => {
       setHeightHandlerValues({spaceAbove, spaceBelow});
       setOpenAboveMap(prev => ({...prev, [label]: shouldOpenAbove}));
 
-      // Now scroll to input
       shouldOpenAbove ? null : scrollToTargetForAddlitonalDropdown(ref);
     });
   };
@@ -554,11 +480,21 @@ const CustomerEditScreen = ({route, navigation}) => {
       item => item?.master_field === fieldName && item?.edit,
     );
 
-  const isCustomerNameFieldVisible = isFieldVisible('name');
-  const isPhoneNumFieldVisible = isFieldVisible('telephone');
-  const isEmailFieldVisible = isFieldVisible('email');
-  const isAddressFieldVisible = isFieldVisible('address');
-  const isContactFieldVisible = isFieldVisible('contact_id');
+  const isCustomerNameFieldVisible = isFieldVisible(
+    ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERNAME,
+  );
+  const isPhoneNumFieldVisible = isFieldVisible(
+    ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERTELEPHONE,
+  );
+  const isEmailFieldVisible = isFieldVisible(
+    ORIGINALCUSTOMERMASTERFIELDS.CUSTOMEREMAIL,
+  );
+  const isAddressFieldVisible = isFieldVisible(
+    ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERADDRESS,
+  );
+  const isContactFieldVisible = isFieldVisible(
+    ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERCONTACT,
+  );
 
   const isFieldRequired = fieldName => {
     return (
@@ -659,10 +595,13 @@ const CustomerEditScreen = ({route, navigation}) => {
                           fontSize,
                           orientation,
                         )}>
-                        {handleMatchedMasterField('name')?.name ||
-                          'Customer Name'}
+                        {handleMatchedMasterField(
+                          ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERNAME,
+                        )?.name || 'Customer Name'}
 
-                        {isFieldRequired('name') && (
+                        {isFieldRequired(
+                          ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERNAME,
+                        ) && (
                           <Text
                             style={EquipmentUiStyles.requiredStyles(fontSize)}>
                             {' '}
@@ -702,10 +641,13 @@ const CustomerEditScreen = ({route, navigation}) => {
                           fontSize,
                           orientation,
                         )}>
-                        {handleMatchedMasterField('telephone')?.name ||
-                          'Phone Number'}
+                        {handleMatchedMasterField(
+                          ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERTELEPHONE,
+                        )?.name || 'Phone Number'}
 
-                        {isFieldRequired('telephone') && (
+                        {isFieldRequired(
+                          ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERTELEPHONE,
+                        ) && (
                           <Text
                             style={EquipmentUiStyles.requiredStyles(fontSize)}>
                             {' '}
@@ -751,9 +693,13 @@ const CustomerEditScreen = ({route, navigation}) => {
                           fontSize,
                           orientation,
                         )}>
-                        {handleMatchedMasterField('email')?.name || 'Email'}
+                        {handleMatchedMasterField(
+                          ORIGINALCUSTOMERMASTERFIELDS.CUSTOMEREMAIL,
+                        )?.name || 'Email'}
 
-                        {isFieldRequired('email') && (
+                        {isFieldRequired(
+                          ORIGINALCUSTOMERMASTERFIELDS.CUSTOMEREMAIL,
+                        ) && (
                           <Text
                             style={EquipmentUiStyles.requiredStyles(fontSize)}>
                             {' '}
@@ -791,8 +737,12 @@ const CustomerEditScreen = ({route, navigation}) => {
                           fontSize,
                           orientation,
                         )}>
-                        {handleMatchedMasterField('address')?.name || 'Address'}
-                        {isFieldRequired('address') && (
+                        {handleMatchedMasterField(
+                          ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERADDRESS,
+                        )?.name || 'Address'}
+                        {isFieldRequired(
+                          ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERADDRESS,
+                        ) && (
                           <Text
                             style={EquipmentUiStyles.requiredStyles(fontSize)}>
                             {' '}
@@ -847,9 +797,9 @@ const CustomerEditScreen = ({route, navigation}) => {
                       Contacts:
                     </Text>
                     <View style={styles.MarginProp}>
-                      {isFieldRequired('contact_id') && (
-                        <Text style={styles.StarMandate}> *</Text>
-                      )}
+                      {isFieldRequired(
+                        ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERCONTACT,
+                      ) && <Text style={styles.StarMandate}> *</Text>}
                     </View>
                   </View>
                 </TouchableOpacity>
@@ -858,7 +808,7 @@ const CustomerEditScreen = ({route, navigation}) => {
               {ContactsViewExpanded === true &&
                 customerAllContactsList.slice(0, 1).map((data, index) => {
                   return (
-                    <View>
+                    <View key={data?.id || data?.contact_id || index}>
                       <View style={styles.contactsView}>
                         <View style={styles.contactsCard}>
                           <View>
@@ -956,16 +906,7 @@ const CustomerEditScreen = ({route, navigation}) => {
               </View>
             </View>
           </TouchableOpacity>
-          {/* {addfieldsViewExpand === true && (
-            <FlatList
-              data={custAdditionalFields?.sort(
-                (a, b) => a.field_id - b.field_id,
-              )}
-              keyExtractor={item => item?.field_id}
-              renderItem={renderItemFun}
-              keyboardShouldPersistTaps={'handled'}
-            />
-          )} */}
+
           {addfieldsViewExpand === true &&
             custAdditionalFields
               ?.sort((a, b) => a.field_id - b.field_id)
@@ -1035,11 +976,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.blue7,
     marginVertical: 5,
   },
-  iconStyle: {
-    width: 30,
-    height: 30,
-    marginRight: 1,
-  },
+
   addViewStyle: {
     flexDirection: FlexProps.DIRECTIONROW,
     marginTop: 8,
@@ -1124,7 +1061,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
     paddingHorizontal: FontsValues.SMALLSEMI,
     paddingLeft: 5,
-    height: 36,
+    height: 37,
     width: '96%',
     borderWidth: 1,
     borderColor: highlightedFields ? Colors.requiredRed : Colors.TXTINPT,

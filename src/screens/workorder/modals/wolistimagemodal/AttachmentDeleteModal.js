@@ -154,6 +154,16 @@ const AttachmentDeleteModal = ({
                       btnStyle={WorkFlowModalStyles.customButtonEqpt(
                         orientation,
                       )}
+                      text={Strings.CANCEL}
+                      textStyle={WorkFlowModalStyles.buttonText(fontSize)}
+                      onClick={AttachmentCloseModal}
+                      imageUrl={require('../../../../assets/Images/AddMain.png')}
+                      imageStyle={ErrorModalStyles.cancelimageStyle(20)}
+                    />
+                    <CustomButton
+                      btnStyle={WorkFlowModalStyles.customButtonEqpt(
+                        orientation,
+                      )}
                       text={
                         attachDeleteProgress === true
                           ? Strings.DELETING
@@ -167,16 +177,6 @@ const AttachmentDeleteModal = ({
                           : require('../../../../assets/Images/trash.png')
                       }
                       imageStyle={ErrorModalStyles.deleteimageStyle(20)}
-                    />
-                    <CustomButton
-                      btnStyle={WorkFlowModalStyles.customButtonEqpt(
-                        orientation,
-                      )}
-                      text={Strings.CANCEL}
-                      textStyle={WorkFlowModalStyles.buttonText(fontSize)}
-                      onClick={AttachmentCloseModal}
-                      imageUrl={require('../../../../assets/Images/AddMain.png')}
-                      imageStyle={ErrorModalStyles.cancelimageStyle(20)}
                     />
                   </View>
                 </View>

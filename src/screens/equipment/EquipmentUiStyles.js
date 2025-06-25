@@ -438,9 +438,9 @@ const EquipmentUiStyles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPRO,
     letterSpacing: 0.5,
-    height: 36,
+    height: 37,
     color: Colors.black,
-    paddingVertical: 10,
+    paddingVertical: 9,
     width: '96%',
   }),
 

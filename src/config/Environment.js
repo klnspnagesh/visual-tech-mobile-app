@@ -28,4 +28,5 @@ const getEnvVar = () => {
     return ENV.dev;
   }
 };
+
 export default getEnvVar();

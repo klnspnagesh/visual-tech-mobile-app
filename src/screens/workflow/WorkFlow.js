@@ -946,8 +946,12 @@ const WorkFlow = ({
           const result = areAllCompeted(workflow, index);
           workflow?.Workflows_steps?.forEach(step => {
             if (step?.children?.length > 0) {
-              initialExpandedSteps[step.workorder_step_id] =
-                expSteps[step.workorder_step_id];
+              if (initialExpandedSteps[step.workorder_step_id] !== undefined) {
+                initialExpandedSteps[step.workorder_step_id] =
+                  expSteps[step.workorder_step_id];
+              } else {
+                initialExpandedSteps[step.workorder_step_id] = true;
+              }
             }
           });
         });
@@ -1728,9 +1732,10 @@ const WorkFlow = ({
     }
   };
 
-  const equipmentUpdate = equipId => {
+  const equipmentUpdate = (equipId, woWfId) => {
     deleteWorkflowEquipFun(
       equipId,
+      woWfId,
       setworkflows,
       setWorkOrderList,
       sono,

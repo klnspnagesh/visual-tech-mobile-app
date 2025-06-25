@@ -574,6 +574,7 @@ export const TransactionTable_Values = {
   SELECT_CALLTYPE: 'SELECT * from call_type',
   SELECT_MANUFACTURER: 'SELECT * from manufacturer',
   SELECT_EQUIPMENT_TYPE: 'SELECT * from equipment_type',
+  SELECT_DIVISION: 'SELECT * from division',
 };
 
 export const dropdownOptions = [
@@ -895,4 +896,32 @@ export const ORIGINALWOMASTERFIELDS = {
   WOREASON: 'reason',
   WODESCRIPTION: 'description',
   WOTECHNICIAN: 'technician_code',
+};
+
+export const ORIGINALEQPTMASTERFIELDS = {
+  EQUIPMENTTYPE: 'equipment_type',
+  EQPTLOCATION: 'location',
+  EQPTMANUFACTURER: 'manufacturer_code',
+  EQPTMODAL: 'model_number',
+  EQPTSERIAL: 'serial_number',
+  EQPTNOTE: 'note',
+  EQPTINSTALLDATE: 'install_date',
+  EQPTWARRENTYDATE: 'warranty_date',
+  EQPTSTATUS: 'status',
+};
+
+export const ORIGINALCONTACTMASTERFIELDS = {
+  CONTACTFIRSTNAME: 'first_name',
+  CONTACTLASTNAME: 'last_name',
+  CONTACTPHONE: 'telephone',
+  CONTACTEMAIL: 'email',
+  CONTACTNOTE: 'note',
+};
+
+export const ORIGINALCUSTOMERMASTERFIELDS = {
+  CUSTOMERNAME: 'name',
+  CUSTOMERTELEPHONE: 'telephone',
+  CUSTOMEREMAIL: 'email',
+  CUSTOMERADDRESS: 'address',
+  CUSTOMERCONTACT: 'contact_id',
 };

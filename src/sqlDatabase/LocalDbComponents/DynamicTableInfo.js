@@ -80,6 +80,7 @@ const DynamicTableInfo = ({route}) => {
 
     Contact: require('../../assets/Images/ContactTables.png'),
     'Equipment type': require('../../assets/Images/ContactTables.png'),
+    Division: require('../../assets/Images/WoWoFlowTable.png'),
   };
 
   const imageSource = titleImageMap[totalObj?.title];
@@ -121,9 +122,30 @@ const DynamicTableInfo = ({route}) => {
       manufacturer: item?.manufacturer_name,
       'Equipment type': item?.equipment_code,
       'Work Order Step': `Workorder WorkflowStepId : ${item?.work_order_workflow_step_id}`,
+      Division: ` ${item?.division_name}  ${item?.division_id}`,
     };
 
     const textValue = mapping[title];
+
+    if (title === 'UUID' || title === 'WorkFlows') {
+      return <Text style={styles.uuidtext(fontSize)}>{textValue}</Text>;
+    }
+
+    if (title === 'Contact') {
+      return (
+        <>
+          <Text style={styles.itemName(fontSize)}>{textValue}</Text>
+        </>
+      );
+    }
+
+    if (title === 'Contact') {
+      return (
+        <>
+          <Text style={styles.itemName(fontSize)}>{textValue}</Text>
+        </>
+      );
+    }
 
     return textValue ? (
       <Text style={styles.itemName(fontSize)}>{textValue}</Text>
@@ -173,7 +195,6 @@ const DynamicTableInfo = ({route}) => {
                 {renderItemText(item)}
               </View>
             </View>
-
             {expandedItems.includes(index) && (
               <Text style={styles.itemDetails(fontSize)}>
                 {JSON.stringify(item, null, 2)}

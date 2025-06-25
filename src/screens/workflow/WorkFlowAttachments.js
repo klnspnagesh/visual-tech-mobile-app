@@ -329,7 +329,7 @@ const styles = StyleSheet.create({
     height: increaseIconSize(IconSizes.SIZE44, iconSize),
     width: increaseIconSize(IconSizes.SIZE44, iconSize),
     marginTop: 3,
-    marginLeft: 3,
+    marginLeft: 2,
     borderRadius: 3,
   }),
 });

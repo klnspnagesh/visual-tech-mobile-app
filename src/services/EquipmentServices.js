@@ -576,7 +576,6 @@ export const getViewEqptManualsAsync = async (
 };
 
 export const getManualCountAsync = async (manufacturecode, modalnumber) => {
-  console.log(manufacturecode, modalnumber, 'serviceeee>>>>>>>>>>');
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const response = await fetch(
@@ -596,7 +595,6 @@ export const getManualCountAsync = async (manufacturecode, modalnumber) => {
     }
 
     const resJson = await response.json();
-    console.log(resJson, 'COUNTAPIIIIII>>>>>>>');
     return resJson;
   } catch (error) {
     throw error;
