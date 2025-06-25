@@ -96,7 +96,6 @@ export const deleteWorkflowEquipFun = async (
   internetConnection,
 ) => {
   const equipIdStr = equipId.toString();
-  console.log(equipIdStr, woWfId, 'HCFDDYRDHTHCG>>>>>');
   let forwardStatus = false;
   setworkflows &&
     setworkflows(prevWorkflows =>

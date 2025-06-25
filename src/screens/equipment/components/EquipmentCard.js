@@ -365,7 +365,6 @@ const EquipmentCard = ({
         Math.trunc(eqpDeleteItem?.equipment_id),
         Math.trunc(workorderworkflowid),
       );
-      console.log(eqpDeleteItem, 'eqpDeleteItem>>>>>>');
       equipmentUpdate(
         parseInt(eqpDeleteItem?.equipment_id),
         parseInt(workorderworkflowid),

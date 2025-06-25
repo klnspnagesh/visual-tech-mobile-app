@@ -4280,7 +4280,7 @@ const ChildrenSerisSteps = ({
                         />
                         <Text
                           style={ChildrenworkflowStyles.galleryText(fontSize)}>
-                          Manually Create
+                          Add Equipment
                         </Text>
                       </View>
                     </TouchableOpacity>

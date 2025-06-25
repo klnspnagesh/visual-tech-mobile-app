@@ -202,7 +202,7 @@ const EquipmentInfo = ({route, navigation}) => {
         <View>
           {eqptAdditionalFields === true &&
             item?.additional === true &&
-            // item?.value?.trim() !== '' && 
+            // item?.value?.trim() !== '' &&
             item?.view && (
               <View style={{flexDirection: 'row'}}>
                 <View style={{flexDirection: 'row'}}>
@@ -396,7 +396,7 @@ const EquipmentInfo = ({route, navigation}) => {
                         }}>
                         <Text style={styles.labelText(fontSize)}>Model :</Text>
                         <Text style={styles.valueText(fontSize)}>
-                          {equiObject.model_number}
+                          {equiObject?.model_number}
                         </Text>
                       </View>
                     )}
@@ -412,7 +412,7 @@ const EquipmentInfo = ({route, navigation}) => {
                           {'Serial :'}
                         </Text>
                         <Text style={styles.valueText(fontSize)}>
-                          {equiObject.serial_number}
+                          {equiObject?.serial_number}
                         </Text>
                       </View>
                     )}
@@ -428,7 +428,9 @@ const EquipmentInfo = ({route, navigation}) => {
                           {'Installed :'}
                         </Text>
                         <Text style={styles.valueText(fontSize)}>
-                          {moment(equiObject.installed_date).format('MM/DD/YY')}
+                          {moment(equiObject?.installed_date).format(
+                            'MM/DD/YY',
+                          )}
                         </Text>
                       </View>
                     )}
@@ -457,23 +459,23 @@ const EquipmentInfo = ({route, navigation}) => {
                       alignItems: 'flex-end', // Align text to the right
                     }}>
                     {visibleFields.shouldShowEquipmentType &&
-                      !!equiObject.name.equipment_type_name && (
+                      !!equiObject?.name.equipment_type_name && (
                         <Text style={styles.requiredStyles(fontSize)}>
-                          {equiObject.name.equipment_type_name}
+                          {equiObject?.name.equipment_type_name}
                         </Text>
                       )}
 
                     {visibleFields.shouldShowManufacturerCode &&
-                      !!equiObject.manufacturer_code && (
+                      !!equiObject?.manufacturer_code && (
                         <Text style={styles.requiredStyles(fontSize)}>
-                          {equiObject.manufacturer_code}
+                          {equiObject?.manufacturer_code}
                         </Text>
                       )}
 
                     {visibleFields.shouldShowLocation &&
-                      !!equiObject.location && (
+                      !!equiObject?.location && (
                         <Text style={styles.requiredStyles(fontSize)}>
-                          {equiObject.location}
+                          {equiObject?.location}
                         </Text>
                       )}
                   </View>

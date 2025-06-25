@@ -5334,7 +5334,7 @@ const WorkFlowSteps = ({
                           style={WorkFlowStyles.manual}
                         />
                         <Text style={WorkFlowStyles.galleryText(fontSize)}>
-                          Manually Create
+                          Add Equipment
                         </Text>
                       </View>
                     </TouchableOpacity>
