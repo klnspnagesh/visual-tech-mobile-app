@@ -673,12 +673,12 @@ const styles = StyleSheet.create({
   //   fontFamily: FontsFamily.SOFIAPROREGULAR,
   //   letterSpacing: 0.14,
   // }),
-  custnameeqptInputView: fontSize => ({
-    color: Colors.black3,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-    letterSpacing: 0.14,
-  }),
+  // custnameeqptInputView: fontSize => ({
+  //   color: Colors.black3,
+  //   fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+  //   fontFamily: FontsFamily.SOFIAPROREGULAR,
+  //   letterSpacing: 0.14,
+  // }),
   noteTextStyle: fontSize => ({
     color: Colors.black2,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),

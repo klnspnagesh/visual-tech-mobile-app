@@ -359,7 +359,7 @@ const EquipmentCard = ({
       await deleteAttachmentsEquipment(Math.trunc(eqpDeleteItem?.equipment_id));
       await equipmentDelete(
         eqpDeleteItem?.equipment_id,
-        eqpDeleteItem?.work_order_id,
+        eqpDeleteItem?.work_order_id || route?.params?.sono,
       );
       await deleteEquipmentByIdLocal(
         Math.trunc(eqpDeleteItem?.equipment_id),
