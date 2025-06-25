@@ -352,7 +352,7 @@ async function handleSingleWorkOrderObject(record, setworkflows) {
       })),
     );
   } else if (operation === 'DELETE' && tableName === 'attachment') {
-    const normalizedId = parseInt(obj?.file_name);
+    const normalizedId = String(obj?.file_name);
     const refId = parseInt(obj?.reference_id);
     setworkflows(prev =>
       prev.map(workflow => ({
@@ -366,8 +366,8 @@ async function handleSingleWorkOrderObject(record, setworkflows) {
                   s.attachment_list?.filter(
                     att =>
                       !(
-                        parseInt(att?.attachment_name) === normalizedId ||
-                        parseInt(att?.filename) === normalizedId
+                        String(att?.attachment_name) === normalizedId ||
+                        String(att?.filename) === normalizedId
                       ),
                   ) ?? [],
               };
