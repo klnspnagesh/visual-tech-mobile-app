@@ -1871,6 +1871,9 @@ const WorkFlow = ({
           marginTop: 0,
           padding: 4,
           borderRadius: 8,
+          shadowOffset: {width: 0, height: 2},
+          shadowOpacity: 0.25,
+          shadowRadius: 4,
         }}>
         <TouchableOpacity onPress={() => headerExpandHandler(section.id)}>
           <View style={WorkFlowStyles.wfnameStyle}>

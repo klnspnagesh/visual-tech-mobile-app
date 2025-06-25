@@ -155,10 +155,15 @@ const AddEquipment = ({route, navigation}) => {
     try {
       const updated_removedEquip = removedEquip?.filter(
         item =>
-          !woEquipList?.some(it => it?.equipment_id === item?.equipment_id),
+          !woEquipList?.some(
+            it =>
+              Math.trunc(it?.equipment_id) === Math.trunc(item?.equipment_id),
+          ),
       );
       if (updated_removedEquip?.length > 0) {
-        const eqipIds = updated_removedEquip?.map(it => it?.equipment_id);
+        const eqipIds = updated_removedEquip?.map(it =>
+          Math.trunc(it?.equipment_id),
+        );
         const uuidNo = await generateUuiduuidv4();
 
         if (!isConnected) {
@@ -184,7 +189,7 @@ const AddEquipment = ({route, navigation}) => {
       const filtered_list = woEquipList?.filter(item => !item?.work_order_id);
 
       if (filtered_list?.length > 0) {
-        const eqipIds = filtered_list?.map(it => it?.equipment_id);
+        const eqipIds = filtered_list?.map(it => Math.trunc(it?.equipment_id));
         const uuidNo = await generateUuiduuidv4();
         const transId = await getTransactionIdFun(uuidNo);
         if (!isConnected) {

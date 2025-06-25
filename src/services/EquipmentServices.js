@@ -368,7 +368,7 @@ export const handleBulkEquipmentSaveDelete = async (
       action: action === 'Add' ? 'post' : 'delete',
       uuid: uuidNo,
       reference_type: notesTagsTypes.equipment,
-      work_order_id: woId,
+      work_order_id: Math.trunc(woId),
       equipments: eqipIds,
     };
 

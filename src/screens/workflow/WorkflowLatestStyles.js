@@ -1,4 +1,4 @@
-import {StyleSheet} from 'react-native';
+import {Platform, StyleSheet} from 'react-native';
 import Colors from '../../utils/Colors';
 import {
   FontsFamily,
@@ -20,6 +20,7 @@ export const WorkflowLatestStyles = StyleSheet.create({
     borderRadius: 8,
     backgroundColor: Colors.white,
     width: '100%',
+    paddingBottom: Platform.OS === 'ios' ? 10 : 0,
   },
   SubmainBorderView: {
     marginTop: 5,

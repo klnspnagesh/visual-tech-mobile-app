@@ -1,4 +1,4 @@
-import {StyleSheet} from 'react-native';
+import {Platform, StyleSheet} from 'react-native';
 import Colors from '../../utils/Colors';
 import {
   FontsFamily,
@@ -635,6 +635,7 @@ export const WorkFlowStyles = StyleSheet.create({
     paddingHorizontal: 5,
     borderRadius: 8,
     backgroundColor: Colors.white,
+    paddingBottom: Platform.OS === 'ios' ? 10 : 0,
   },
   editIconView2: {padding: 2, marginRight: 8, marginTop: 3},
   editimgstyle: iconSize => ({
