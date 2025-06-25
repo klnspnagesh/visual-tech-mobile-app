@@ -2101,7 +2101,7 @@ const WorkFlow = ({
               <View
                 key={i}
                 style={{
-                  paddingHorizontal: 5,
+                  paddingHorizontal: 3,
                   width: '100%',
                   borderWidth: item.type === ContentTypes.CREATESERIES ? 3 : 0,
                   borderColor:
@@ -2202,9 +2202,7 @@ const WorkFlow = ({
   };
 
   const SectionItemSeparator = () => {
-    return (
-      <View style={{height: 0.1, width: '100%', backgroundColor: '#fff'}} />
-    );
+    return <View style={{height: 1, width: '100%', backgroundColor: '#fff'}} />;
   };
 
   const SectionFooterItems = () => {
@@ -2496,7 +2494,7 @@ const styles = StyleSheet.create({
     borderColor: '#c9c9c9',
     borderWidth: 1,
     borderRadius: 8,
-    padding: 4,
+    padding: 0,
     borderTopWidth: 0,
     borderTopStartRadius: 0,
     borderTopEndRadius: 0,
@@ -2514,5 +2512,8 @@ const styles = StyleSheet.create({
     borderBottomWidth: flag ? 0 : 1,
     borderBottomLeftRadius: flag ? 0 : 8,
     borderBottomRightRadius: flag ? 0 : 8,
+    shadowOffset: {width: 0, height: 2},
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
   }),
 });
