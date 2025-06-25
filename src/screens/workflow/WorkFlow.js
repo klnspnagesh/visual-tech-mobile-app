@@ -2197,9 +2197,7 @@ const WorkFlow = ({
   };
 
   const SectionItemSeparator = () => {
-    return (
-      <View style={{height: 0.1, width: '100%', backgroundColor: '#fff'}} />
-    );
+    return <View style={{height: 1, width: '100%', backgroundColor: '#fff'}} />;
   };
 
   const SectionFooterItems = () => {
@@ -2491,7 +2489,7 @@ const styles = StyleSheet.create({
     borderColor: '#c9c9c9',
     borderWidth: 1,
     borderRadius: 8,
-    padding: 4,
+    padding: 2,
     borderTopWidth: 0,
     borderTopStartRadius: 0,
     borderTopEndRadius: 0,
