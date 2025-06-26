@@ -8,6 +8,8 @@ import {
   StyleSheet,
 } from 'react-native';
 import EquipmentStyles from '../EquipmentStyles';
+import NetInfo from '@react-native-community/netinfo';
+
 import Strings from '../../../utils/Strings';
 import TagItems from '../../workorder/workorder/tags/TagItems';
 import DeleteTagModal from '../../workorder/modals/tagdeletemodal/DeleteTagModal';
@@ -182,17 +184,18 @@ const EquipmentCard = ({
   }, []);
 
   const manualsCount = async () => {
-    if (isConnected) {
+    const netState = await NetInfo.fetch();
+    if (netState.isConnected) {
       const EqptManualCount = await getManualCountAsync(
         item?.manufacturer_code,
         item?.model_number,
       );
+      console.log(EqptManualCount, '>>>>>>>>>>>>>');
       seteqptmanualCount(EqptManualCount?.count);
     } else {
       seteqptmanualCount(0);
     }
   };
-
   React.useEffect(() => {
     getMemoryInfo();
   }, [getMemoryInfo]);
