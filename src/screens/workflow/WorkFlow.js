@@ -214,7 +214,7 @@ const WorkFlow = ({
   const [refreshing, setRefreshing] = useState(false);
   const [createEqpenable, setCreateEqpenable] = useState(false);
   const [isLayoutReady, setIsLayoutReady] = useState(scrollVertical > 0);
-  const [test, setTest] = useState(0);
+  const [initialScroll, setInitialScroll] = useState(true);
   const isConnected = useIsConnected();
 
   const scrollY = useRef(new Animated.Value(0)).current;
@@ -347,9 +347,15 @@ const WorkFlow = ({
           ?.getScrollResponder()
           ?.scrollTo({x: 0, y: scrollVertical, animated: true});
         setIsLayoutReady(false);
+        setInitialScroll(false);
       }, 1);
     }
-  }, [isLayoutReady && scrollViewRef?.current && scrollVertical > 0]);
+  }, [
+    isLayoutReady &&
+      scrollViewRef?.current &&
+      scrollVertical > 0 &&
+      initialScroll,
+  ]);
 
   const uuid = useUuid();
 
@@ -1864,17 +1870,9 @@ const WorkFlow = ({
     const it = section.data[0];
     return (
       <View
-        style={{
-          backgroundColor: '#fff',
-          elevation: 4,
-          margin: 4,
-          marginTop: 0,
-          padding: 4,
-          borderRadius: 8,
-          shadowOffset: {width: 0, height: 2},
-          shadowOpacity: 0.25,
-          shadowRadius: 4,
-        }}>
+        style={styles.sectionHeaderContainerStyles(
+          collapsedSections[section.id],
+        )}>
         <TouchableOpacity onPress={() => headerExpandHandler(section.id)}>
           <View style={WorkFlowStyles.wfnameStyle}>
             <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
@@ -2091,7 +2089,7 @@ const WorkFlow = ({
     const it = item;
     if (!collapsedSections[section.id]) return null;
     return (
-      <View style={WorkFlowStyles.labelStyle}>
+      <View style={styles.renderItemContainerStyles}>
         <View
           style={{
             justifyContent: 'center',
@@ -2109,7 +2107,7 @@ const WorkFlow = ({
               <View
                 key={i}
                 style={{
-                  paddingHorizontal: 5,
+                  // paddingHorizontal: Platform.OS === 'ios' ? 3 : 5,
                   width: '100%',
                   borderWidth: item.type === ContentTypes.CREATESERIES ? 3 : 0,
                   borderColor:
@@ -2282,6 +2280,7 @@ const WorkFlow = ({
         renderSectionHeader={SectionHeaderItems}
         SectionSeparatorComponent={SectionItemSeparator}
         renderItem={SectionRenderItems}
+        showsVerticalScrollIndicator={false}
         ListEmptyComponent={SectionEmptyItems}
         ListFooterComponent={SectionFooterItems}
         style={WorkFlowStyles.mainView}
@@ -2495,4 +2494,37 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.blue7, // Customize the color here
     borderRadius: 4,
   },
+  renderItemContainerStyles: {
+    marginHorizontal: 4,
+    marginBottom: 4,
+    borderColor: '#c9c9c9',
+    borderWidth: 1,
+    borderRadius: 8,
+    padding: 2,
+    borderTopWidth: 0,
+    borderTopStartRadius: 0,
+    borderTopEndRadius: 0,
+  },
+  sectionHeaderContainerStyles: flag => ({
+    backgroundColor: '#fff',
+    elevation: 4,
+    margin: 4,
+    marginTop: 0,
+    marginBottom: flag ? 0 : 8,
+    padding: Platform.OS === 'ios' ? 0 : 4,
+    borderRadius: 8,
+    borderColor: '#c9c9c9',
+    borderWidth: flag ? 1 : 0,
+    borderBottomWidth: flag ? 0 : 1,
+    borderBottomLeftRadius: flag ? 0 : 8,
+    borderBottomRightRadius: flag ? 0 : 8,
+    ...Platform.select({
+      ios: {
+        shadowColor: '#000',
+        shadowOffset: {width: 0, height: 2},
+        shadowOpacity: 0.25,
+        shadowRadius: 3.84,
+      },
+    }),
+  }),
 });

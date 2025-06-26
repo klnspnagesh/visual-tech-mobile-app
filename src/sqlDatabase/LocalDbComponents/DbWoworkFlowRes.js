@@ -898,7 +898,7 @@ const woresponse = async sono => {
             resallowCustomerView: true,
             step_complete: wostepitem?.step_complete || 0,
             series_number: workflowstepsres[0].series_number, //added newly
-            line_number: wostepitem?.line_number, //added newly
+            line_number: workflowstepsres[0]?.line_number, //added newly
             isWfStepsRemaining: false, // Initialize as false
           });
         });
@@ -1070,7 +1070,7 @@ export const woFlowResponse = async (sono, workflowId) => {
             resallowCustomerView: true,
             step_complete: wostepitem?.step_complete || 0,
             series_number: workflowstepsres[0].series_number, //added newly
-            line_number: wostepitem?.line_number, //added newly
+            line_number: workflowstepsres[0]?.line_number, //added newly
             isWfStepsRemaining: false,
           });
         });
@@ -1272,7 +1272,7 @@ export const woresponseNonComplited = async (sono, stepCompleted) => {
               resallowCustomerView: true,
               step_complete: wostepitem?.step_complete,
               series_number: workflowsteps?.series_number, //added newly
-              line_number: wostepitem?.line_number, //added newly
+              line_number: workflowsteps?.line_number, //added newly
               isWfStepsRemaining: false,
             });
           });
@@ -1649,7 +1649,7 @@ export const getIncompleteStepsBySeriesNumber = async (
           resallowCustomerView: true,
           step_complete: step.step_complete ?? 0,
           series_number: workflowStepDetails?.series_number,
-          line_number: step.line_number,
+          line_number: workflowStepDetails?.line_number,
           isWfStepsRemaining: [0, false, null, undefined].includes(
             step?.step_complete,
           ),

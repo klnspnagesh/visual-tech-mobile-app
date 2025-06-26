@@ -300,7 +300,7 @@ export const equipAdditionalFieldFun = async () => {
 
 export const equipmentDelete = async (eqid, woid) => {
   const requestUrl =
-    ninePackUrl +
+    Environment.ninePackUrl +
     `/equipment/delete/${Math.trunc(eqid)}?workorder_id=${Math.trunc(woid)}`;
   const isConnected = await InternetConnectionCheck();
 
@@ -311,7 +311,7 @@ export const equipmentDelete = async (eqid, woid) => {
       Accept: ACCEPT,
       Authorization: `Bearer ${token}`,
     };
-
+    console.log(requestUrl, 'ninePackUrl>>>>>>');
     await RNFetchBlob.config({
       trusty: true,
     })
