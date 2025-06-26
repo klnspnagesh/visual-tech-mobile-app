@@ -8,6 +8,8 @@ import {
   StyleSheet,
 } from 'react-native';
 import EquipmentStyles from '../EquipmentStyles';
+import NetInfo from '@react-native-community/netinfo';
+
 import Strings from '../../../utils/Strings';
 import TagItems from '../../workorder/workorder/tags/TagItems';
 import DeleteTagModal from '../../workorder/modals/tagdeletemodal/DeleteTagModal';
@@ -182,17 +184,18 @@ const EquipmentCard = ({
   }, []);
 
   const manualsCount = async () => {
-    if (isConnected) {
+    const netState = await NetInfo.fetch();
+    if (netState.isConnected) {
       const EqptManualCount = await getManualCountAsync(
         item?.manufacturer_code,
         item?.model_number,
       );
+      console.log(EqptManualCount, '>>>>>>>>>>>>>');
       seteqptmanualCount(EqptManualCount?.count);
     } else {
       seteqptmanualCount(0);
     }
   };
-
   React.useEffect(() => {
     getMemoryInfo();
   }, [getMemoryInfo]);
@@ -359,13 +362,16 @@ const EquipmentCard = ({
       await deleteAttachmentsEquipment(Math.trunc(eqpDeleteItem?.equipment_id));
       await equipmentDelete(
         eqpDeleteItem?.equipment_id,
-        eqpDeleteItem?.work_order_id,
+        eqpDeleteItem?.work_order_id || route?.params?.sono,
       );
       await deleteEquipmentByIdLocal(
         Math.trunc(eqpDeleteItem?.equipment_id),
         Math.trunc(workorderworkflowid),
       );
-      equipmentUpdate(eqpDeleteItem?.equipment_id);
+      equipmentUpdate(
+        parseInt(eqpDeleteItem?.equipment_id),
+        parseInt(workorderworkflowid),
+      );
       // saveFlagForTabRender(true);
       setEquipDeleteProgress(false);
       setEqpDeleteModalVisible(false);
@@ -518,8 +524,8 @@ const EquipmentCard = ({
         // }}
       >
         <View
-        //  key={index} 
-        style={EquipmentStyles.eqCardStyles(orientation)}>
+          //  key={index}
+          style={EquipmentStyles.eqCardStyles(orientation)}>
           <View style={EquipmentStyles.eqptMainView}>
             <View
               style={{

@@ -163,7 +163,6 @@ const CustDynamicHeader = ({route, navigation, title}) => {
             for (let i = 0; i < results.rows.length; i++) {
               customerAllData.push(results.rows.item(i));
             }
-            console.log(customerAllData, 'customerAllData>>>>>>>>>>>');
             setcustomerTotalData(customerAllData);
           } else {
             /* empty */
@@ -296,7 +295,6 @@ const CustDynamicHeader = ({route, navigation, title}) => {
           base64Compressed: base64Compressed?.base64,
           uri: photo.path,
         };
-
         await PostAttachmentMedia(reqBody, DocumentPickerTabs.IMAGE);
 
         setcameraModalVisible(false);

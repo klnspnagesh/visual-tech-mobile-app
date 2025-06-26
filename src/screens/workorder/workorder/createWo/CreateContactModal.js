@@ -55,13 +55,14 @@ import {
 } from '../../../../components/organisms/CompressFunction';
 import {
   DocumentPickerTabs,
+  ORIGINALCONTACTMASTERFIELDS,
   PREFERENCES,
   Varaitions,
   WINDOWHEIGHT,
 } from '../../../../utils/constants';
 import {getUserFromStorageAsync} from '../../../../services/LocalStorage';
 import {HandleModeChange} from '../../../../utils/OrientationChange';
-import {convertToBase64, getImageUri} from '../workOrderUtils/WorkOrderUtils';
+import {getImageUri} from '../workOrderUtils/WorkOrderUtils';
 import {getDynamicPreferences} from '../../../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 
 const CancelIcon = require('../../../../assets/Images/AddMain.png');
@@ -78,7 +79,7 @@ const CreateContactModal = ({
 }) => {
   const {fontSize, iconSize} = useFontSize();
   const [loading, setLoading] = useState(false);
-  const [success, setSuccess] = useState(false);
+
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [description, setdescription] = useState('');
@@ -86,9 +87,8 @@ const CreateContactModal = ({
   const [email, setEmail] = useState('');
   const [contentHeight, setContentHeight] = useState(0);
   const screenHeight = Dimensions.get('window').height;
-  const [custContacts, setcustContacts] = useState('');
   const [dataPhoto, setDataPhoto] = useState([{id: 1, text: 'Image 1'}]);
-  const [rowEffected, setRowEffected] = useState(false);
+
   const [showHideFields, setShowHideFields] = useState([]);
   const [validationErrors, setvalidationErrors] = useState({
     FirstNamErr: false,
@@ -162,35 +162,30 @@ const CreateContactModal = ({
   };
 
   const handlePhNum = text => {
-    const rawNumber = text.replace(/[^\d+]/g, ''); // Strip non-numeric characters, except '+' for the country code.
+    const rawNumber = text.replace(/[^\d+]/g, '');
 
     try {
       const parsedNumber = parsePhoneNumberFromString(
         rawNumber,
         countryNameToCodeMap[country],
-      ); // Default country as 'US' (can be dynamic)
+      );
 
       const isValid = isValidPhoneNumber(parsedNumber.number);
       if (parsedNumber && isValid) {
-        let formatted = parsedNumber.formatInternational(); // Format the phone number to international format
+        let formatted = parsedNumber.formatInternational();
 
-        // Split the formatted number by the first space into country code and local number
         const [countryCode, ...localNumberParts] = formatted.split(' ');
 
-        // Join the local number parts back into a single string (e.g., "170 12 34567585")
         let localNumber = localNumberParts.join(' ');
 
-        // Replace spaces with hyphens in the local number part only
-        localNumber = localNumber.replace(/\s+/g, '-'); // Replace spaces with hyphens
+        localNumber = localNumber.replace(/\s+/g, '-');
 
-        // Combine the country code with the formatted local number
-        // let formattedNumber = `${localNumber}`;
-        setFormattedNumber(localNumber); // If invalid, just set the raw number
+        setFormattedNumber(localNumber);
       } else {
-        setFormattedNumber(rawNumber); // If invalid, just set the raw number
+        setFormattedNumber(rawNumber);
       }
     } catch (e) {
-      setFormattedNumber(rawNumber); // If error occurs, just set the raw number
+      setFormattedNumber(rawNumber);
     }
 
     setPhNum(text);
@@ -271,20 +266,6 @@ const handleValidation = () => {
 };
 
 
-  const handleReset = () => {
-    setvalidationErrors({
-      FirstNamErr: false,
-      LastNamErr: false,
-      PhoneErr: false,
-      EmailErr: false,
-    });
-
-    setEmail('');
-    setFirstName('');
-    setPhNum('');
-    setLastName('');
-  };
-
   useEffect(() => {
     if (editData !== undefined && Object?.keys(editData).length > 0) {
       setFirstName(editData.first_name ?? '');
@@ -332,23 +313,22 @@ const handleValidation = () => {
     let Type = custdata.contact_id === 0 ? 'Add' : 'Edit';
 
     try {
-      setLoading(true); // Show loading spinner
+      setLoading(true);
 
       if (network) {
         const responseData = await CustomerContactAsyn(custdata);
 
         if (responseData?.success) {
-          custdata.contact_id = responseData?.data?.contact_id; // Update with server-provided ID
+          custdata.contact_id = responseData?.data?.contact_id;
           custdata.name = responseData?.data?.name;
         } else {
           throw new Error('Failed to save contact on the server.');
         }
       } else {
         const getmaxContactId = await getContactId();
-        custdata.contact_id = custdata.contact_id || getmaxContactId?.data; // Use max contact ID for offline case
+        custdata.contact_id = custdata.contact_id || getmaxContactId?.data;
       }
 
-      // Save data to local database
       const resContactSave = await DbContactSave(
         custdata,
         custdata.contact_id,
@@ -361,7 +341,7 @@ const handleValidation = () => {
       closeModalAndNavigateBack();
     } catch (error) {
     } finally {
-      setLoading(false); // Hide loading spinner
+      setLoading(false);
     }
   };
 
@@ -426,12 +406,12 @@ const handleValidation = () => {
             for (let i = 0; i < results.rows.length; i++) {
               techDetails.push(results.rows.item(i));
             }
-            const userCountry = techDetails[0].country; // Full country name like 'Canada', 'India', etc.
+            const userCountry = techDetails[0].country;
             setCountry(userCountry);
-            // Get the ISO country code from the mapping
+
             const countryCode = countryNameToCodeMap[userCountry];
             if (countryCode) {
-              const callingCode = getCountryCallingCode(countryCode); // Retrieve calling code dynamically
+              const callingCode = getCountryCallingCode(countryCode);
               setCountryCode(callingCode);
             } else {
             }
@@ -496,7 +476,6 @@ const handleValidation = () => {
       ...inpObj,
       thumbnail: `data:${inpObj.file_type};base64,${data.base64Compressed}`,
       'thumbnail-name': inpObj.filename,
-      // thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content}`,
       attachment_name: inpObj.filename,
       file_path: localfileattachmentscompressed,
       original_file_path: localfileattachmentsoriginal,
@@ -564,27 +543,36 @@ const handleValidation = () => {
       setShowHideFields(originalFields);
       if (!editContactModal) {
         setFirstName(
-          originalFields?.find(it => it?.master_field === 'first_name')
-            .default_value,
+          originalFields?.find(
+            it =>
+              it?.master_field === ORIGINALCONTACTMASTERFIELDS.CONTACTFIRSTNAME,
+          ).default_value,
         );
         setLastName(
-          originalFields?.find(it => it?.master_field === 'last_name')
-            .default_value,
+          originalFields?.find(
+            it =>
+              it?.master_field === ORIGINALCONTACTMASTERFIELDS.CONTACTLASTNAME,
+          ).default_value,
         );
         setFormattedNumber(
-          originalFields?.find(it => it?.master_field === 'telephone')
-            .default_value,
+          originalFields?.find(
+            it => it?.master_field === ORIGINALCONTACTMASTERFIELDS.CONTACTPHONE,
+          ).default_value,
         );
         setPhNum(
-          originalFields?.find(it => it?.master_field === 'telephone')
-            .default_value,
+          originalFields?.find(
+            it => it?.master_field === ORIGINALCONTACTMASTERFIELDS.CONTACTPHONE,
+          ).default_value,
         );
         setEmail(
-          originalFields?.find(it => it?.master_field === 'email')
-            .default_value,
+          originalFields?.find(
+            it => it?.master_field === ORIGINALCONTACTMASTERFIELDS.CONTACTEMAIL,
+          ).default_value,
         );
         setdescription(
-          originalFields?.find(it => it?.master_field === 'note').default_value,
+          originalFields?.find(
+            it => it?.master_field === ORIGINALCONTACTMASTERFIELDS.CONTACTNOTE,
+          ).default_value,
         );
       }
     } catch (err) {
@@ -598,7 +586,6 @@ const handleValidation = () => {
     }
   }, [editContactModal]);
 
-  // Helper
   const handleMatchedMasterField = fieldName => {
     return showHideFields?.find(item => item?.master_field === fieldName);
   };
@@ -620,11 +607,25 @@ const handleValidation = () => {
           (editContactModal === false && item?.create)),
     );
 
-  const isFirstNameFieldVisible = isFieldVisible('first_name');
-  const isLastNameFieldVisible = isFieldVisible('last_name');
-  const isTelephoneFieldVisible = isFieldVisible('telephone');
-  const isEmailFieldVisible = isFieldVisible('email');
-  const isNoteFieldVisible = isFieldVisible('note');
+  const isFirstNameFieldVisible = isFieldVisible(
+    ORIGINALCONTACTMASTERFIELDS.CONTACTFIRSTNAME,
+  );
+  const isLastNameFieldVisible = isFieldVisible(
+    ORIGINALCONTACTMASTERFIELDS.CONTACTLASTNAME,
+  );
+  const isTelephoneFieldVisible = isFieldVisible(
+    ORIGINALCONTACTMASTERFIELDS.CONTACTPHONE,
+  );
+  const isEmailFieldVisible = isFieldVisible(
+    ORIGINALCONTACTMASTERFIELDS.CONTACTEMAIL,
+  );
+  const isNoteFieldVisible = isFieldVisible(
+    ORIGINALCONTACTMASTERFIELDS.CONTACTNOTE,
+  );
+
+  const getFieldLabel = (fieldName, defaultLabel) => {
+    return handleMatchedMasterField(fieldName)?.name || defaultLabel;
+  };
 
   return (
     <View>
@@ -723,8 +724,10 @@ const handleValidation = () => {
                         }>
                         {validationErrors.FirstNamErr
                           ? 'Please Enter First Name'
-                          : handleMatchedMasterField('first_name')?.name ||
-                            'First Name'}
+                          : getFieldLabel(
+                              ORIGINALCONTACTMASTERFIELDS.CONTACTFIRSTNAME,
+                              'First Name',
+                            )}
                       </Text>
                       <View
                         style={CreateWoUiStyles.CcnameInputView(
@@ -752,8 +755,10 @@ const handleValidation = () => {
                         }>
                         {validationErrors.LastNamErr
                           ? 'Please Enter Last Name'
-                          : handleMatchedMasterField('last_name')?.name ||
-                            'Last Name'}
+                          : getFieldLabel(
+                              ORIGINALCONTACTMASTERFIELDS.CONTACTLASTNAME,
+                              'Last Name',
+                            )}
                       </Text>
                       <View
                         style={CreateWoUiStyles.CcnameInputView(
@@ -780,8 +785,10 @@ const handleValidation = () => {
                             Please Enter Valid Phone Number
                           </Text>
                         ) : (
-                          handleMatchedMasterField('telephone')?.name ||
-                          'Phone Number'
+                          getFieldLabel(
+                            ORIGINALCONTACTMASTERFIELDS.CONTACTPHONE,
+                            'Phone Number',
+                          )
                         )}
                       </Text>
                       <View
@@ -815,8 +822,10 @@ const handleValidation = () => {
                             Please Enter Valid Email Address
                           </Text>
                         ) : (
-                          handleMatchedMasterField('email')?.name ||
-                          'Email Address'
+                          getFieldLabel(
+                            ORIGINALCONTACTMASTERFIELDS.CONTACTEMAIL,
+                            'Email Address',
+                          )
                         )}
                       </Text>
                       <View
@@ -844,8 +853,10 @@ const handleValidation = () => {
                             Please Enter Description
                           </Text>
                         ) : (
-                          handleMatchedMasterField('note')?.name ||
-                          'Description'
+                          getFieldLabel(
+                            ORIGINALCONTACTMASTERFIELDS.CONTACTNOTE,
+                            'Description',
+                          )
                         )}
                       </Text>
                       <View
@@ -864,7 +875,6 @@ const handleValidation = () => {
                   )}
                 </ScrollView>
 
-                {/* Footer Buttons */}
                 <View style={styles.footerView}>
                   <CustomButton
                     btnStyle={styles.customBtn}
@@ -901,7 +911,6 @@ const handleValidation = () => {
         </View>
       </Modal>
 
-      {/* camera modal  */}
       {mediaStatus && (
         <Modal
           animationType="fade"
@@ -1016,15 +1025,6 @@ const styles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     backgroundColor: Colors.modalbgColor,
   },
-
-  SubtitleLogout: {
-    fontSize: FontsValues.SMALLMEDIUM,
-    letterSpacing: LettersSpacing.EMSMALLWide,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    color: Colors.gray1,
-    textAlign: alignProps.ITEMSCENTER,
-  },
-
   pswdmodalView: orientation => ({
     backgroundColor: Colors.white,
     display: 'flex',
@@ -1061,7 +1061,6 @@ const styles = StyleSheet.create({
 
   headerText: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    // fontWeight: '700',
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     lineHeight: 21,
     color: '#050709',
@@ -1070,17 +1069,6 @@ const styles = StyleSheet.create({
   imageline: iconSize => ({
     width: increaseIconSize(IconSizes.SEMILARGE, iconSize),
     height: increaseIconSize(IconSizes.SEMILARGE, iconSize),
-  }),
-
-  UserImageView: {
-    display: 'flex',
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
-  },
-
-  UserImage: iconSize => ({
-    height: increaseIconSize(128, iconSize),
-    width: increaseIconSize(128, iconSize),
   }),
 
   footerView: {
@@ -1104,7 +1092,6 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     width: 158,
     alignSelf: alignProps.ITEMSCENTER,
-    // backgroundColor: Colors.inptContainerColor,
     height: 30,
     justifyContent: alignProps.ITEMSCENTER,
     alignItems: alignProps.ITEMSCENTER,
@@ -1137,11 +1124,6 @@ const styles = StyleSheet.create({
     marginLeft: 3,
   },
 
-  MediaView: {
-    height: 105,
-    width: 105,
-    backgroundColor: 'red',
-  },
   ThumbView: {height: 65, width: 65, borderRadius: 35},
   OutlineView: {height: 65, width: 65},
   container: {

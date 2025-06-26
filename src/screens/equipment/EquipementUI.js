@@ -19,6 +19,7 @@ import moment from 'moment';
 import {
   GEMINI_VERSION,
   GoogleGenerativeAI_KEY,
+  ORIGINALEQPTMASTERFIELDS,
   PREFERENCES,
   equipementUI_keys,
   equipement_type,
@@ -306,7 +307,7 @@ const EquipementUI = ({
     }
 
     ref.current.measureInWindow?.((x, y, width, height) => {
-      const spaceBelow = DimensionsHeight - (y + height); // space below input
+      const spaceBelow = DimensionsHeight - (y + height);
       const shouldOpenAbove = spaceBelow < 150;
 
       setOpenAboveMap(prev => ({...prev, [label]: shouldOpenAbove}));
@@ -324,7 +325,7 @@ const EquipementUI = ({
 
     ref?.measureInWindow?.((x, y, width, height) => {
       const spaceAbove = y;
-      const spaceBelow = DimensionsHeight - (y + height); // space below input
+      const spaceBelow = DimensionsHeight - (y + height);
       const shouldOpenAbove = spaceAbove > spaceBelow;
       setHeightHandlerValues({spaceAbove, spaceBelow});
       setOpenAboveMap(prev => ({...prev, [label]: shouldOpenAbove}));
@@ -494,9 +495,7 @@ const EquipementUI = ({
 
       setShowHideFields(originalFields);
 
-      // For 'Edit', if getData is empty, map values from `data?.equipObj`
       if (type === 'Edit') {
-        console.log(getData,data,'twehcwdjvjwdjvwd')
         if (Object.keys(data?.equipObj || {})?.length > 0) {
           const mappedFields = additionalFields.map(item => {
             const key = item?.master_field;
@@ -509,29 +508,32 @@ const EquipementUI = ({
         }
       }
 
-      // For 'Add', just set additionalFields as-is
       if (type === 'Add') {
         setEquipLoc(
-          originalFields?.find(i => i?.master_field === 'location')
-            ?.default_value || '',
+          originalFields?.find(
+            i => i?.master_field === ORIGINALEQPTMASTERFIELDS.EQPTLOCATION,
+          )?.default_value || '',
         );
         setEquipModel(
-          originalFields?.find(i => i?.master_field === 'model_number')
-            ?.default_value || '',
+          originalFields?.find(
+            i => i?.master_field === ORIGINALEQPTMASTERFIELDS.EQPTMODAL,
+          )?.default_value || '',
         );
         setEquipSeqNo(
-          originalFields?.find(i => i?.master_field === 'serial_number')
-            ?.default_value || '',
+          originalFields?.find(
+            i => i?.master_field === ORIGINALEQPTMASTERFIELDS.EQPTSERIAL,
+          )?.default_value || '',
         );
         setEquipNote(
-          originalFields?.find(i => i?.master_field === 'note')
-            ?.default_value || '',
+          originalFields?.find(
+            i => i?.master_field === ORIGINALEQPTMASTERFIELDS.EQPTNOTE,
+          )?.default_value || '',
         );
         const equipmentTypeValue = originalFields?.find(
-          i => i?.master_field === 'equipment_type',
+          i => i?.master_field === ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE,
         )?.default_value;
         const manufacturerValue = originalFields?.find(
-          i => i?.master_field === 'manufacturer_code',
+          i => i?.master_field === ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER,
         )?.default_value;
         const matchedEquipType =
           equipement_type?.find(
@@ -548,10 +550,10 @@ const EquipementUI = ({
         setEquipType(matchedEquipType);
         setManfactureID(matchedManType);
         const installDateValue = originalFields?.find(
-          i => i?.master_field === 'install_date',
+          i => i?.master_field === ORIGINALEQPTMASTERFIELDS.EQPTINSTALLDATE,
         )?.default_value;
         const warrantyDateValue = originalFields?.find(
-          i => i?.master_field === 'warranty_date',
+          i => i?.master_field === ORIGINALEQPTMASTERFIELDS.EQPTWARRENTYDATE,
         )?.default_value;
         if (installDateValue?.trim() !== '') {
           handleDateConfirm(installDateValue);
@@ -1254,6 +1256,13 @@ const EquipementUI = ({
     return showHideFields?.find(i => i?.master_field === fieldName)?.required;
   };
 
+  const getFieldName = (fieldKey, fallbackName) => {
+    return (
+      showHideFields?.find(i => i?.master_field === fieldKey)?.name ||
+      fallbackName
+    );
+  };
+
   return (
     <View style={EquipmentInfoStyles.container}>
       {Loading && (
@@ -1284,22 +1293,23 @@ const EquipementUI = ({
                 Platform.OS === 'ios' && {zIndex: dropdownZIndex ? 0 : 999},
               ]}>
               {/* EQUIPMENT TYPE DROPDOWN */}
-              {isFieldVisible('equipment_type') && (
+              {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE) && (
                 <CustomSearchDropdown
                   isLabelRequired={true}
                   ref={dropdownRefs.equipmentType}
                   data={equipTypeArr}
-                  dropDownLabel={
-                    showHideFields?.find(
-                      i => i?.master_field === 'equipment_type',
-                    )?.name || equipementUI_keys.Equipment_Type
-                  }
+                  dropDownLabel={getFieldName(
+                    ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE,
+                    equipementUI_keys.Equipment_Type,
+                  )}
                   dropdownIdLabel={'equipment_type_id'}
                   dropdownNameLabel={'equipment_type_name'}
                   isHighlight={highlightedFields.includes(
                     equipementUI_keys.Equipment_Type,
                   )}
-                  isRequired={isFieldRequired('equipment_type')}
+                  isRequired={isFieldRequired(
+                    ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE,
+                  )}
                   value={equipType?.['equipment_type_name']}
                   placeholder={equipementUI_keys.EquipType_Placeholder}
                   openAbove={openAboveMap[equipementUI_keys.Equipment_Type]} // Pass it in
@@ -1321,16 +1331,19 @@ const EquipementUI = ({
               )}
 
               {/* .............Location............ */}
-              {isFieldVisible('location') && (
+              {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTLOCATION) && (
                 <View>
                   <View style={EquipmentUiStyles.EquipView(orientation)}>
                     <View>
                       <Text style={EquipmentUiStyles.headingText(fontSize)}>
-                        {showHideFields?.find(
-                          i => i?.master_field === 'location',
-                        )?.name || equipementUI_keys.Equipment_Loacation}
+                        {getFieldName(
+                          ORIGINALEQPTMASTERFIELDS.EQPTLOCATION,
+                          equipementUI_keys.Equipment_Loacation,
+                        )}
                         :
-                        {isFieldRequired('location') && (
+                        {isFieldRequired(
+                          ORIGINALEQPTMASTERFIELDS.EQPTLOCATION,
+                        ) && (
                           <Text style={EquipmentUiStyles.requiredAsterisk}>
                             {' '}
                             *
@@ -1393,23 +1406,26 @@ const EquipementUI = ({
               )}
 
               {/*............. MANUFACTURER.......... */}
-              {isFieldVisible('manufacturer_code') && (
+              {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER) && (
                 <CustomSearchDropdown
                   isLabelRequired={true}
                   ref={dropdownRefs.manufacturer}
                   data={manfArr}
-                  dropDownLabel={
-                    showHideFields?.find(
-                      i => i?.master_field === 'manufacturer_code',
-                    )?.name || equipementUI_keys.Equipment_Manufacturer
-                  }
+                  dropDownLabel={getFieldName(
+                    ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER,
+                    equipementUI_keys.Equipment_Manufacturer,
+                  )}
                   dropdownIdLabel={'manufacturer_id'}
-                  dropdownNameLabel={'manufacturer_code'}
+                  dropdownNameLabel={ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER}
                   isHighlight={highlightedFields.includes(
                     equipementUI_keys.Equipment_Manufacturer,
                   )}
-                  isRequired={isFieldRequired('manufacturer_code')}
-                  value={manufactureID?.['manufacturer_code']}
+                  isRequired={isFieldRequired(
+                    ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER,
+                  )}
+                  value={
+                    manufactureID?.[ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER]
+                  }
                   placeholder={equipementUI_keys.Manufacturer_Placeholder}
                   activeDropdownId={activeDropdownId}
                   setActiveDropdownId={setActiveDropdownId}
@@ -1433,16 +1449,19 @@ const EquipementUI = ({
               )}
 
               {/* ...............modal................... */}
-              {isFieldVisible('model_number') && (
+              {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTMODAL) && (
                 <View>
                   <View style={EquipmentUiStyles.EquipView(orientation)}>
                     <View>
                       <Text style={EquipmentUiStyles.headingText(fontSize)}>
-                        {showHideFields?.find(
-                          i => i?.master_field === 'model_number',
-                        )?.name || equipementUI_keys.Model_Number}
+                        {getFieldName(
+                          ORIGINALEQPTMASTERFIELDS.EQPTMODAL,
+                          equipementUI_keys.Model_Number,
+                        )}
                         :
-                        {isFieldRequired('model_number') && (
+                        {isFieldRequired(
+                          ORIGINALEQPTMASTERFIELDS.EQPTMODAL,
+                        ) && (
                           <Text style={EquipmentUiStyles.requiredAsterisk}>
                             {' '}
                             *
@@ -1479,22 +1498,6 @@ const EquipementUI = ({
                           placeholderTextColor={Colors.black}
                           value={model || String(equipModel)}
                           onChangeText={handleModelNumberChange}
-                          // onChangeText={text => {
-                          //   if (text?.length >= 50) {
-                          //     Alert.alert(
-                          //       'Maximum Length Exceeded',
-                          //       'Model Number cannot be longer than 50 characters.',
-                          //     );
-                          //     return;
-                          //   }
-
-                          //   const higlitField = highlightedFields.filter(
-                          //     it => it !== equipementUI_keys.Model_Number,
-                          //   );
-                          //   setHighlightedFields(higlitField);
-                          //   setEquipModel(text);
-                          //   setModel(text);
-                          // }}
                           onContentSizeChange={e => {
                             if (equipModel?.length > 50) {
                               setEquipmentModelHeights(
@@ -1512,16 +1515,19 @@ const EquipementUI = ({
               )}
 
               {/* ....................serial.................. */}
-              {isFieldVisible('serial_number') && (
+              {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTSERIAL) && (
                 <View>
                   <View style={EquipmentUiStyles.EquipView(orientation)}>
                     <View>
                       <Text style={EquipmentUiStyles.headingText(fontSize)}>
-                        {showHideFields?.find(
-                          i => i?.master_field === 'serial_number',
-                        )?.name || equipementUI_keys.Serial_Number}
+                        {getFieldName(
+                          ORIGINALEQPTMASTERFIELDS.EQPTSERIAL,
+                          equipementUI_keys.Serial_Number,
+                        )}
                         :
-                        {isFieldRequired('serial_number') && (
+                        {isFieldRequired(
+                          ORIGINALEQPTMASTERFIELDS.EQPTSERIAL,
+                        ) && (
                           <Text style={EquipmentUiStyles.requiredAsterisk}>
                             {' '}
                             *
@@ -1557,22 +1563,6 @@ const EquipementUI = ({
                           }
                           placeholderTextColor={Colors.black}
                           value={serial || String(equipSeqNo)}
-                          // onChangeText={text => {
-                          //   if (text?.length >= 50) {
-                          //     Alert.alert(
-                          //       'Maximum Length Exceeded',
-                          //       'Serial Number cannot be longer than 50 characters.',
-                          //     );
-                          //     return;
-                          //   }
-
-                          //   const higlitField = highlightedFields.filter(
-                          //     it => it !== equipementUI_keys.Serial_Number,
-                          //   );
-                          //   setHighlightedFields(higlitField);
-                          //   setEquipSeqNo(text);
-                          //   setSerial(text);
-                          // }}
                           onChangeText={handleSerialNumberChange}
                           onContentSizeChange={e => {
                             if (equipSeqNo?.length > 50) {
@@ -1591,15 +1581,17 @@ const EquipementUI = ({
               )}
 
               {/* ....................note................... */}
-              {isFieldVisible('note') && (
+              {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTNOTE) && (
                 <View>
                   <View style={EquipmentUiStyles.EquipView(orientation)}>
                     <View>
                       <Text style={EquipmentUiStyles.headingText(fontSize)}>
-                        {showHideFields?.find(i => i?.master_field === 'note')
-                          ?.name || equipementUI_keys.Note}
+                        {getFieldName(
+                          ORIGINALEQPTMASTERFIELDS.EQPTNOTE,
+                          equipementUI_keys.Note,
+                        )}
                         :
-                        {isFieldRequired('note') && (
+                        {isFieldRequired(ORIGINALEQPTMASTERFIELDS.EQPTNOTE) && (
                           <Text style={EquipmentUiStyles.requiredAsterisk}>
                             {' '}
                             *
@@ -1619,7 +1611,7 @@ const EquipementUI = ({
                             editable={!Boolean(activeDropdownId)}
                             style={[
                               EquipmentUiStyles.eqptIdView(fontSize),
-                              { height: inputHeight },
+                              {height: inputHeight},
                               {
                                 fontSize: increaseFontSize(
                                   FontsValues.SMALL,
@@ -1666,16 +1658,19 @@ const EquipementUI = ({
               )}
 
               {/* ......................installdate............. */}
-              {isFieldVisible('install_date') && (
+              {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTINSTALLDATE) && (
                 <View>
                   <View style={EquipmentUiStyles.EquipView(orientation)}>
                     <View>
                       <Text style={EquipmentUiStyles.headingText(fontSize)}>
-                        {showHideFields?.find(
-                          i => i?.master_field === 'install_date',
-                        )?.name || 'Install Date'}{' '}
+                        {getFieldName(
+                          ORIGINALEQPTMASTERFIELDS.EQPTINSTALLDATE,
+                          equipementUI_keys.Install_Date,
+                        )}
                         :
-                        {isFieldRequired('install_date') && (
+                        {isFieldRequired(
+                          ORIGINALEQPTMASTERFIELDS.EQPTINSTALLDATE,
+                        ) && (
                           <Text style={EquipmentUiStyles.requiredAsterisk}>
                             {' '}
                             *
@@ -1732,16 +1727,19 @@ const EquipementUI = ({
               )}
 
               {/* ........................warrentydate........... */}
-              {isFieldVisible('warranty_date') && (
+              {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTWARRENTYDATE) && (
                 <View>
                   <View style={EquipmentUiStyles.EquipView(orientation)}>
                     <View>
                       <Text style={EquipmentUiStyles.headingText(fontSize)}>
-                        {showHideFields?.find(
-                          i => i?.master_field === 'warranty_date',
-                        )?.name || 'Warranty Date'}{' '}
+                        {getFieldName(
+                          ORIGINALEQPTMASTERFIELDS.EQPTWARRENTYDATE,
+                          equipementUI_keys.Warranty_Date,
+                        )}
                         :
-                        {isFieldRequired('warranty_date') && (
+                        {isFieldRequired(
+                          ORIGINALEQPTMASTERFIELDS.EQPTWARRENTYDATE,
+                        ) && (
                           <Text style={EquipmentUiStyles.requiredAsterisk}>
                             {' '}
                             *
@@ -1798,27 +1796,31 @@ const EquipementUI = ({
               )}
 
               {/* STATUS */}
-              {isFieldVisible('status') && (
+              {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTSTATUS) && (
                 <CustomSearchDropdown
                   isLabelRequired={true}
                   ref={dropdownRefs.status}
                   data={statusArray}
-                  dropDownLabel={
-                    showHideFields?.find(i => i?.master_field === 'status')
-                      ?.name || equipementUI_keys.Equipment_Status
-                  }
+                  dropDownLabel={getFieldName(
+                    ORIGINALEQPTMASTERFIELDS.EQPTSTATUS,
+                    equipementUI_keys.Equipment_Status,
+                  )}
                   dropdownIdLabel={'statusId'}
-                  dropdownNameLabel={'status'}
+                  dropdownNameLabel={ORIGINALEQPTMASTERFIELDS.EQPTSTATUS}
                   isHighlight={highlightedFields.includes(
                     equipementUI_keys.Equipment_Status,
                   )}
-                  isRequired={isFieldRequired('status')}
+                  isRequired={isFieldRequired(
+                    ORIGINALEQPTMASTERFIELDS.EQPTSTATUS,
+                  )}
                   value={
                     params?.type === 'Add'
                       ? selectedStatus?.['status']
                         ? selectedStatus?.['status']
                         : showHideFields?.find(
-                            i => i?.master_field === 'status',
+                            i =>
+                              i?.master_field ===
+                              ORIGINALEQPTMASTERFIELDS.EQPTSTATUS,
                           )?.default_value
                       : selectedStatus?.['status']
                   }
@@ -1826,7 +1828,7 @@ const EquipementUI = ({
                   activeDropdownId={activeDropdownId}
                   setActiveDropdownId={setActiveDropdownId}
                   pointerEvents={Boolean(activeDropdownId)}
-                  openAbove={openAboveMap[equipementUI_keys.Equipment_Status]} // Pass it in
+                  openAbove={openAboveMap[equipementUI_keys.Equipment_Status]}
                   onDropDownActive={label => {
                     handleBgColorForDropDown(label);
                     handleDropdownOpen(label, dropdownRefs.status);
@@ -1911,7 +1913,7 @@ const EquipementUI = ({
                                 }
                           }
                           style={[
-                            Workorderstyles.mediaImageStyle(iconSize), // Remove the extra comma here
+                            Workorderstyles.mediaImageStyle(iconSize),
                             {
                               transform: [
                                 {
@@ -1934,7 +1936,7 @@ const EquipementUI = ({
                           key={data.id}
                           source={require('../../assets/Images/audio.png')}
                           style={[
-                            Workorderstyles.mediaImageStyle(iconSize), // Remove the extra comma here
+                            Workorderstyles.mediaImageStyle(iconSize),
                             {
                               transform: [
                                 {
@@ -1956,7 +1958,7 @@ const EquipementUI = ({
                         <Image
                           source={require('../../assets/Images/videoimage.png')}
                           style={[
-                            Workorderstyles.mediaImageStyle(iconSize), // Remove the extra comma here
+                            Workorderstyles.mediaImageStyle(iconSize),
                             {
                               transform: [
                                 {

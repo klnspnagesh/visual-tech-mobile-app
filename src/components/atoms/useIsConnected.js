@@ -1,10 +1,10 @@
-import { useState , useEffect } from 'react';
+import {useState, useEffect} from 'react';
 import NetInfo from '@react-native-community/netinfo';
 
 const useIsConnected = () => {
-    const [isConnected,setIsConnected] = useState(false);
+  const [isConnected, setIsConnected] = useState(false);
 
-    // NetInfo to monitor network changes...
+  // NetInfo to monitor network changes...
   useEffect(() => {
     // Subscribe to network state changes
     const unsubscribeNetInfo = NetInfo.addEventListener(async state => {
@@ -18,4 +18,3 @@ const useIsConnected = () => {
 };
 
 export default useIsConnected;
-

@@ -1,10 +1,4 @@
-import React, {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from 'react';
+import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {
   View,
   Text,
@@ -31,7 +25,7 @@ import {getWorkorderDetailsasync} from '../../services/WorkOrderService';
 import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
 import TagNameModal from '../workorder/modals/tagdeletemodal/TagNameModal';
-import {FlexProps, IconSizes, increaseIconSize} from '../../utils/Values';
+import {IconSizes, increaseIconSize} from '../../utils/Values';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import {
   EQUIPMENT,
@@ -47,13 +41,10 @@ import {
   CREATEEQUIPMENT,
   Varaitions,
   PREFERENCES,
+  ORIGINALWOMASTERFIELDS,
 } from '../../utils/constants';
 
-import {
-  useFocusEffect,
-  useIsFocused,
-  useNavigationState,
-} from '@react-navigation/native';
+import {useFocusEffect, useIsFocused} from '@react-navigation/native';
 import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
 import DeleteTagModal from '../workorder/modals/tagdeletemodal/DeleteTagModal';
 
@@ -221,8 +212,6 @@ const WorkOrderDetails = ({route, navigation}) => {
   const [communicationEnable, setCommunicationenable] = useState(false);
   const [customerAllContactsList, setcustomerAllContactsList] =
     React.useState('');
-  const {workorderDetailsPosition, setWorkorderDetailsPosition} =
-    useWorkflowContext();
   const scrollRef = useRef(null);
   const rightViewRef = useRef(null);
   const tagsViewRef = useRef(null);
@@ -708,12 +697,12 @@ const WorkOrderDetails = ({route, navigation}) => {
         typeof workOrderData === 'object' &&
         workOrderData.objects?.length > 0
       ) {
-        const tableName = workOrderData?.tableName; // "work_order_workflow"
+        const tableName = workOrderData?.tableName;
         const operation = workOrderData?.operation;
         const firstObject = workOrderData?.objects[0];
         const workOrderId = firstObject?.work_order_id;
         if (String(workOrderId) !== String(sono)) {
-          return; // Exit early if IDs don't match
+          return;
         }
         if (operation === 'DELETE' && tableName === 'note') {
           handleDeletedNotePush(firstObject?.note_id.toString());
@@ -753,7 +742,6 @@ const WorkOrderDetails = ({route, navigation}) => {
       triggerApiIfNeeded();
     }
 
-    // If any flag is true, set loading
     if (tabFlag) {
       setLoading(true);
     }
@@ -864,10 +852,11 @@ const WorkOrderDetails = ({route, navigation}) => {
     };
     return targetObj;
   }
-  const equipmentUpdate = equipId => {
+  const equipmentUpdate = (equipId, woWfId) => {
     const internetConnection = NetInfo.fetch().then(state => state.isConnected);
     deleteWorkflowEquipFun(
       equipId,
+      woWfId,
       setworkflows,
       setWorkOrderList,
       sono,
@@ -906,32 +895,40 @@ const WorkOrderDetails = ({route, navigation}) => {
     showHideFields?.some(i => i?.master_field === fieldName && i?.view);
 
   const isCustomerNameVisible =
-    isFieldVisible('customer_name') &&
+    isFieldVisible(ORIGINALWOMASTERFIELDS.CUSTOMERNAME) &&
     !!WoData?.WorkOrderDetails?.Customer?.name;
 
   const isAddressVisible =
-    isFieldVisible('address') && !!WoData?.WorkOrderDetails?.Customer?.address;
+    isFieldVisible(ORIGINALWOMASTERFIELDS.ADDRESS) &&
+    !!WoData?.WorkOrderDetails?.Customer?.address;
 
   const isReasonVisible =
-    isFieldVisible('reason') && !!WoData?.WorkOrderDetails?.reason?.length;
+    isFieldVisible(ORIGINALWOMASTERFIELDS.WOREASON) &&
+    !!WoData?.WorkOrderDetails?.reason?.length;
 
   const isDescriptionVisible =
-    isFieldVisible('description') &&
+    isFieldVisible(ORIGINALWOMASTERFIELDS.WODESCRIPTION) &&
     !!WoData?.WorkOrderDetails?.description?.length;
 
   const shouldShowWorkOrderType =
-    isFieldVisible('work_order_type') && !!woDetails?.work_order_type;
+    isFieldVisible(ORIGINALWOMASTERFIELDS.WOTYPE) &&
+    !!woDetails?.work_order_type;
 
   const shouldShowCallType =
-    isFieldVisible('call_type_code') && !!woDetails?.call_type_code;
+    isFieldVisible(ORIGINALWOMASTERFIELDS.CALLTYPECODE) &&
+    !!woDetails?.call_type_code;
 
   const isScheduledVisible =
-    isFieldVisible('work_order_date') && !!woScheduledDate?.scheduled;
+    isFieldVisible(ORIGINALWOMASTERFIELDS.WODATE) &&
+    !!woScheduledDate?.scheduled;
 
   const isScheduledTimeVisible =
-    isFieldVisible('scheduled_time') && !!woScheduledDate?.scheduled_time;
+    isFieldVisible(ORIGINALWOMASTERFIELDS.WOTIME) &&
+    !!woScheduledDate?.scheduled_time;
 
-  const isTechnicianVisible = isFieldVisible('technician_code');
+  const isTechnicianVisible = isFieldVisible(
+    ORIGINALWOMASTERFIELDS.WOTECHNICIAN,
+  );
 
   return (
     <ScrollView
@@ -1206,7 +1203,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                     </View>
                   )}
 
-                  {/* {.................* Reason............................... */}
+                  {/* {...........* Reason................. */}
                   {isReasonVisible && (
                     <View
                       ref={reasonViewRef}
@@ -1233,7 +1230,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                     </View>
                   )}
 
-                  {/* ............................Descriptiom ,,,,,,,,,,,,,,,,*/}
+                  {/* ................Descriptiom ,,,,,,,,,,,,,,,,*/}
                   {isDescriptionVisible && (
                     <View
                       ref={descViewRef}
@@ -1811,7 +1808,9 @@ const WorkOrderDetails = ({route, navigation}) => {
                       selectedNoteId={selectedNoteId2}
                       id={id}
                       isEdited={true}
-                      when={(i)=>{handleDeletedNotePush(i)}}
+                      when={i => {
+                        handleDeletedNotePush(i);
+                      }}
                       isDetailsNotes={true}
                       handleDetailsSelectedNoteId={handleDetailsSelectedNoteId}
                       handleinstantNotePush={handleinstantNotePush}
