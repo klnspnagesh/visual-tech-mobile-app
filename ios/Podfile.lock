@@ -1899,7 +1899,7 @@ PODS:
     - ReactCommon/turbomodule/bridging
     - ReactCommon/turbomodule/core
     - Yoga
-  - RNScreens (4.11.1):
+  - RNScreens (4.4.0):
     - DoubleConversion
     - glog
     - RCT-Folly (= 2024.01.01.00)
@@ -2381,7 +2381,7 @@ SPEC CHECKSUMS:
   RNPermissions: 6d1ed9327aace4bf3d21899c665dc6db3007b0c9
   RNQrGenerator: afacf12b55dfba0e3aaca963eec23691e8426431
   RNReanimated: 3b305affcde8cb33e0a2635fbf8c02b8b13a1a48
-  RNScreens: 1cf1f2ba9f3e0528bb9943091d9b2c18b454ab18
+  RNScreens: 367861339c4119e3522991e8aed22211a2af8027
   RNSoundPlayer: 7961678d02c7339d9e9cfb78b9f3e8fde17f9df2
   RNSVG: e3ad69848b6357587545e0a49628b1148acf082c
   RNVectorIcons: 583bec7c6eebf5cb1bce8a8c2142b336ca7a22b6
