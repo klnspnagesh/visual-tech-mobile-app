@@ -45,6 +45,7 @@ const WorkFlowHeaderModal = ({
   EsLintIssues,
   title,
 }) => {
+  console.log(status, 'status>>>>>>>>>>');
   const {fontSize, iconSize} = useFontSize();
   const JobStatusValue = status;
   const item = {

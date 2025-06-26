@@ -63,7 +63,7 @@ import db from '../../../sqlDatabase/SqliteMainDb';
 import Environment from '../../../config/Environment';
 import AnchorIcon from '../../../assets/Images/sudheer.svg';
 
-const WoList = ({item, params, navigation}) => {
+const WoList = ({item, params, navigation, isFocused}) => {
   const {fontSize, iconSize} = useFontSize();
   const CustNo = item?.Customer?.id;
   const [woViewExpanded, setwoViewExpanded] = React.useState(true);
@@ -89,6 +89,7 @@ const WoList = ({item, params, navigation}) => {
   const [sharingModal, setSharingModal] = React.useState(false);
   const [shareURL, setShareURL] = React.useState('');
   const [memoryBoardNote, setmemoryBoardNote] = React.useState([]);
+  const [statusData, setStatusData] = React.useState('');
   const [attachCount, setAttachCount] = React.useState(
     item.attachments_count ?? (item?.attachments ? item.attachments.length : 0),
   );
@@ -137,9 +138,35 @@ const WoList = ({item, params, navigation}) => {
     });
   }, []);
 
+  const getStatusData = React.useCallback(newStatus => {
+    console.log('newStatus>>>>', newStatus);
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT * FROM status WHERE status = ?',
+        [newStatus],
+        async (_, results) => {
+          if (results.rows.length > 0) {
+            const statusData = [];
+            for (let i = 0; i < results.rows.length; i++) {
+              statusData.push(results.rows.item(i));
+            }
+            setStatusData(statusData[0]?.color);
+          } else {
+            setStatusData('');
+          }
+        },
+        (_, error) => {
+          console.error('Error fetching status:', error);
+          return true;
+        },
+      );
+    });
+  }, []);
+
   React.useEffect(() => {
     getMemoryInfo();
-  }, [getMemoryInfo]);
+    getStatusData(item?.status);
+  }, [getMemoryInfo, getStatusData, item?.status]);
 
   const removeItem = (woId, recentViewId) => {
     setmemoryBoardNote(prevNotes => {
@@ -254,8 +281,50 @@ const WoList = ({item, params, navigation}) => {
     ? item?.Technician[0].scheduled
     : item?.Technician?.scheduled || '';
 
+  const hexToRgb = hex => {
+    hex = hex?.replace('#', '') || 'cccccc';
+
+    if (hex.length === 3) {
+      hex = hex
+        .split('')
+        .map(c => c + c)
+        .join('');
+    }
+
+    const bigint = parseInt(hex, 16);
+    return {
+      r: (bigint >> 16) & 255,
+      g: (bigint >> 8) & 255,
+      b: bigint & 255,
+    };
+  };
+
+  const getLuminance = ({r, g, b}) => {
+    const a = [r, g, b].map(v => {
+      v /= 255;
+      return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * a[0] + 0.7152 * a[1] + 0.0722 * a[2];
+  };
+
+  const getContrastTextColor = hex => {
+    const rgb = hexToRgb(hex);
+    const luminance = getLuminance(rgb);
+    return luminance > 0.6 ? '#000000' : '#FFFFFF';
+  };
+
+  // const bgColor = !statusData ? Colors.todostatusbgColor : statusData;
+  const bgColor = item?.status_data?.color
+    ? item.status_data.color
+    : statusData
+    ? statusData
+    : Colors.todostatusbgColor;
+
+  const textColor = getContrastTextColor(bgColor);
+
   return (
     <View style={Workorderstyles.listPageMainView}>
+      {console.log(statusData, 'statusData>>>>>>')}
       <TouchableHighlight
         activeOpacity={0.6}
         underlayColor={Colors.tochableColor}
@@ -280,6 +349,7 @@ const WoList = ({item, params, navigation}) => {
           });
         }}>
         <View key={item.id}>
+          {console.log(item, 'item in WoList>>>>')}
           <View style={Workorderstyles.woView}>
             <TouchableOpacity
               style={Workorderstyles.woCustNameMainView}
@@ -338,7 +408,9 @@ const WoList = ({item, params, navigation}) => {
               <View>
                 <View
                   style={{
-                    backgroundColor: Colors.todostatusbgColor,
+                    backgroundColor: bgColor
+                      ? bgColor
+                      : item?.status_data?.color,
                     marginLeft: 3,
                     height: 20,
                     paddingHorizontal: 10,
@@ -349,9 +421,10 @@ const WoList = ({item, params, navigation}) => {
                     // height: 50,
                     flexWrap: 'wrap',
                   }}>
+                  {console.log('item?.status>>>>>>', item)}
                   <CustomText
                     txtStyle={{
-                      color: Colors.blue7,
+                      color: textColor,
                       fontSize: increaseFontSize(
                         FontsValues.VERYSMALL,
                         fontSize,
@@ -361,7 +434,7 @@ const WoList = ({item, params, navigation}) => {
                       letterSpacing: LettersSpacing.EMTIGHT,
                       fontWeight: FontWeight.BOLD,
                     }}
-                    text={item.status}
+                    text={item?.status}
                   />
                 </View>
               </View>
@@ -488,6 +561,7 @@ const WoList = ({item, params, navigation}) => {
                       flexWrap: 'wrap',
                       padding: 3,
                     }}>
+                    {console.log('tagsArr>>>>', tagsArr)}
                     {tagsArr?.map(it => (
                       <TagItems
                         key={it.id}

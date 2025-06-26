@@ -8,11 +8,11 @@ import {
   alignProps,
   increaseFontSize,
 } from '../../../../utils/Values';
-import Colors from '../../../../utils/Colors';
+import Colors, {getContrastTextColor} from '../../../../utils/Colors';
 import {EMPTY} from '../../../../utils/constants';
 import {useFontSize} from '../../../../components/FontSizeContext';
 
-const TagItems = ({it, item, handlerClick, handlerLongClick}) => {
+const TagItems = ({it, handlerLongClick}) => {
   const {fontSize} = useFontSize();
   const [isClicked, setIsClicked] = useState(false);
 
@@ -20,15 +20,16 @@ const TagItems = ({it, item, handlerClick, handlerLongClick}) => {
     setIsClicked(!isClicked);
   };
 
+  const bgColor = it?.color || Colors.TXTINPT;
+  const textColor = getContrastTextColor(bgColor);
+  console.log('TagItems it:>>>>>>>>>>', it);
   return (
     <TouchableOpacity
       onPress={handleTextClick}
       onLongPress={() => handlerLongClick(it)}
-      style={styles.touchableOpacity}
-      // key={it?.tag_id || it?.id}
-      >
-      <View style={[styles.itemView]}>
-        <Text style={styles.itemText(fontSize)}>
+      style={styles.touchableOpacity}>
+      <View style={[styles.itemView, {backgroundColor: bgColor}]}>
+        <Text style={styles.itemText(fontSize, textColor)}>
           {it?.name || it?.tag_data || EMPTY}
         </Text>
       </View>
@@ -48,15 +49,12 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     borderRadius: 4,
-    flexWrap: 'wrap', // Allows the content to wrap
+    flexWrap: 'wrap',
     backgroundColor: Colors.TXTINPT,
-    // borderWidth: 0.5,
-    // borderColor: 'gray',
   },
-  itemText: fontSize => ({
+  itemText: (fontSize, textColor) => ({
     marginLeft: 3,
-    // padding: 4,
-    color: Colors.black,
+    color: textColor,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPRO,
   }),

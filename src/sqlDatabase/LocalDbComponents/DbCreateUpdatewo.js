@@ -474,7 +474,6 @@ export const updateWorkOrderDb = (woitem, clientId) => {
 //   } catch (error) {}
 // };
 
-
 export const insertWorkOrderOfflineDb = (
   woitem,
   transID,
@@ -483,7 +482,7 @@ export const insertWorkOrderOfflineDb = (
   technician_code,
 ) => {
   try {
-    return new Promise(async(resolve, reject) => {
+    return new Promise(async (resolve, reject) => {
       const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
       db.transaction(async tx => {
         tx.executeSql(
@@ -561,7 +560,7 @@ export const insertWorkOrderOfflineDb = (
                       },
                     );
                   } else {
-                    reject({ success: false, error: 'No rows updated' });
+                    reject({success: false, error: 'No rows updated'});
                   }
                 },
                 error => {
@@ -658,7 +657,7 @@ export const insertWorkOrderOfflineDb = (
                       });
                     }
                   } else {
-                    reject({ success: false, error: 'Insert failed' });
+                    reject({success: false, error: 'Insert failed'});
                   }
                 },
                 error => {

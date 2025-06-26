@@ -52,16 +52,13 @@ const WoStatusUpdateModal = ({
   route,
 }) => {
   const {fontSize, iconSize} = useFontSize();
-  const [openStatus, setOpenStatus] = useState(false);
-  const [inProgressStatus, setInProgressStatus] = useState(false);
-  const [holdStatus, setHoldStatus] = useState(false);
-  const [completedStatus, setCompletedStatus] = useState(false);
-  const [prvStatus, setPrvStatus] = useState(status);
+
   const [allStatus, setallStatus] = useState([]);
   const [statusUpdagte, setStatusUpdagte] = useState('');
   const [internetConnection, setinternetConnection] = React.useState(true);
   const {handleWorkFlowModalOpen, dispatch} = WorkOrderUseContext();
   const [selectedStatus, setSelectedStatus] = useState(null);
+  const [selectedStatusColor, setselectedStatusColor] = useState('');
   const [loading, setLoading] = useState(false);
 
   const scrollY = useRef(new Animated.Value(0)).current;
@@ -147,12 +144,12 @@ const WoStatusUpdateModal = ({
     setinternetConnection(!state.isConnected);
   });
 
-  const handleStatusChange = async (newstatus, action) => {
+  const handleStatusChange = async (newstatus, statusColor) => {
     const updatedStatus = allStatus.find(it => it.status === newstatus);
 
     if (updatedStatus) {
       setSelectedStatus(updatedStatus.status);
-
+      setselectedStatusColor(statusColor);
       setStatusUpdagte(updatedStatus.status);
     } else {
     }
@@ -160,6 +157,12 @@ const WoStatusUpdateModal = ({
 
   const handleChangeStatusFun = async (newstatus, action) => {
     let res;
+
+    // const statusEventPayload = {
+    //   status: newstatus,
+    //   color: selectedStatusColor,
+    // };
+
     if (action) {
       setLoading(true);
       if (newstatus === 'COMPL' || newstatus === 'Completed') {
@@ -292,16 +295,20 @@ const WoStatusUpdateModal = ({
                         flexDirection: 'row', // Align items horizontally
                         flexWrap: 'wrap',
                       }}>
-                      {allStatus?.map((item,index) => (
-                        <View pointerEvents={loading ? 'none' : 'auto'} key={index}>
+                      {allStatus?.map((item, index) => (
+                        <View
+                          pointerEvents={loading ? 'none' : 'auto'}
+                          key={index}>
                           <TouchableOpacity
                             style={{
-                              flexDirection: 'row', // Ensure icons and text are in a row
-                              alignItems: 'center', // Vertically align icons and text
-                              marginHorizontal: 10, // Add spacing between items
+                              flexDirection: 'row',
+                              alignItems: 'center',
+                              marginHorizontal: 10,
                               marginVertical: 5,
                             }}
-                            onPress={() => handleStatusChange(item?.status)}>
+                            onPress={() =>
+                              handleStatusChange(item?.status, item?.color)
+                            }>
                             <Icon
                               name={
                                 selectedStatus === item.status
@@ -315,12 +322,14 @@ const WoStatusUpdateModal = ({
                             <Text
                               style={{
                                 width: 90,
+                                color: item?.color,
+                                fontFamily: FontsFamily.SOFIAPROMEDIUM,
                                 fontSize: increaseFontSize(
                                   FontsValues.SMALL,
                                   fontSize,
                                 ),
                               }}>
-                              {item.status}
+                              {item?.status}
                             </Text>
                           </TouchableOpacity>
                         </View>
@@ -365,7 +374,7 @@ const WoStatusUpdateModal = ({
                       </View>
                     </TouchableOpacity>
                     <TouchableOpacity
-                      onPress={() =>{
+                      onPress={() => {
                         handleChangeStatusFun(statusUpdagte, true);
                       }}>
                       <View style={styles.changestatussubview}>
