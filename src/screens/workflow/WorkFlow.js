@@ -214,7 +214,7 @@ const WorkFlow = ({
   const [refreshing, setRefreshing] = useState(false);
   const [createEqpenable, setCreateEqpenable] = useState(false);
   const [isLayoutReady, setIsLayoutReady] = useState(scrollVertical > 0);
-  const [test, setTest] = useState(0);
+  const [initialScroll, setInitialScroll] = useState(true);
   const isConnected = useIsConnected();
 
   const scrollY = useRef(new Animated.Value(0)).current;
@@ -347,9 +347,15 @@ const WorkFlow = ({
           ?.getScrollResponder()
           ?.scrollTo({x: 0, y: scrollVertical, animated: true});
         setIsLayoutReady(false);
+        setInitialScroll(false);
       }, 1);
     }
-  }, [isLayoutReady && scrollViewRef?.current && scrollVertical > 0]);
+  }, [
+    isLayoutReady &&
+      scrollViewRef?.current &&
+      scrollVertical > 0 &&
+      initialScroll,
+  ]);
 
   const uuid = useUuid();
 
@@ -2096,7 +2102,7 @@ const WorkFlow = ({
               <View
                 key={i}
                 style={{
-                  paddingHorizontal: 5,
+                  // paddingHorizontal: Platform.OS === 'ios' ? 3 : 5,
                   width: '100%',
                   borderWidth: item.type === ContentTypes.CREATESERIES ? 3 : 0,
                   borderColor:
@@ -2500,12 +2506,20 @@ const styles = StyleSheet.create({
     margin: 4,
     marginTop: 0,
     marginBottom: flag ? 0 : 8,
-    padding: 4,
+    padding: Platform.OS === 'ios' ? 0 : 4,
     borderRadius: 8,
     borderColor: '#c9c9c9',
     borderWidth: flag ? 1 : 0,
     borderBottomWidth: flag ? 0 : 1,
     borderBottomLeftRadius: flag ? 0 : 8,
     borderBottomRightRadius: flag ? 0 : 8,
+    ...Platform.select({
+      ios: {
+        shadowColor: '#000',
+        shadowOffset: {width: 0, height: 2},
+        shadowOpacity: 0.25,
+        shadowRadius: 3.84,
+      },
+    }),
   }),
 });
