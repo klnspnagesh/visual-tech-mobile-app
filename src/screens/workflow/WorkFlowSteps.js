@@ -2885,6 +2885,9 @@ console.log(customerData,workOrder,contactData,assignmentData,sponsorData,equipm
                 case 'division':
                   fieldValue = divisionData?.[sourceFieldName];
                   break;
+                default:
+                  console.warn(`Unhandled table name: ${matchedLocalField?.table_name} for field: ${fieldName}`);
+                  break;
               }
 
               if (fieldValue !== undefined) {
