@@ -5484,7 +5484,7 @@ const WorkFlowSteps = ({
       <DateTimePickerModal
         isVisible={isDatePickerVisible}
         mode="date"
-        minimumDate={new Date()}
+        // minimumDate={new Date()}
         onConfirm={handleConfirm}
         onCancel={hideDatePicker}
       />
@@ -5590,7 +5590,7 @@ const WorkFlowSteps = ({
       <DateTimePickerModal
         isVisible={startDateModalIsVisible}
         mode={'date'}
-        minimumDate={new Date()}
+        // minimumDate={new Date()}
         date={(() => {
           try {
             if (item.content_note && item.content_note !== null) {
@@ -5628,7 +5628,7 @@ const WorkFlowSteps = ({
       <DateTimePickerModal
         isVisible={endDateModalIsVisible}
         mode={'date'}
-        minimumDate={new Date()}
+        // minimumDate={new Date()}
         date={(() => {
           try {
             if (item.content_note && item.content_note !== null) {

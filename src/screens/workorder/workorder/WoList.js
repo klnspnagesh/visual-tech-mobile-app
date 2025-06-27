@@ -20,7 +20,7 @@ import {
   WORK_FLOW,
 } from '../../../utils/constants';
 import CustomText from '../../../components/atoms/CustomText';
-import Colors from '../../../utils/Colors';
+import Colors, {getContrastTextColor} from '../../../utils/Colors';
 import {WoListImageModal} from '../../workorder/modals/wolistimagemodal/WoListImageModal';
 import CustomerModal from '../../workorder/modals/customermodal/CustomerModal';
 import Strings from '../../../utils/Strings';
@@ -139,7 +139,6 @@ const WoList = ({item, params, navigation, isFocused}) => {
   }, []);
 
   const getStatusData = React.useCallback(newStatus => {
-    console.log('newStatus>>>>', newStatus);
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM status WHERE status = ?',
@@ -268,63 +267,35 @@ const WoList = ({item, params, navigation, isFocused}) => {
   };
   React.useEffect(() => {
     setAttachCount(
-      item.attachments_count ??
-        (item?.attachments ? item.attachments.length : 0),
+      item?.attachments_count ??
+        (item?.attachments ? item?.attachments?.length : 0),
     );
   }, [item?.attachments]);
 
   const scheduledTime = Array.isArray(item?.Technician)
-    ? item?.Technician[0].scheduled_time
+    ? item?.Technician[0]?.scheduled_time
     : item?.Technician?.scheduled_time || '';
 
   const scheduledDate = Array.isArray(item?.Technician)
-    ? item?.Technician[0].scheduled
+    ? item?.Technician[0]?.scheduled
     : item?.Technician?.scheduled || '';
 
-  const hexToRgb = hex => {
-    hex = hex?.replace('#', '') || 'cccccc';
-
-    if (hex.length === 3) {
-      hex = hex
-        .split('')
-        .map(c => c + c)
-        .join('');
-    }
-
-    const bigint = parseInt(hex, 16);
-    return {
-      r: (bigint >> 16) & 255,
-      g: (bigint >> 8) & 255,
-      b: bigint & 255,
-    };
-  };
-
-  const getLuminance = ({r, g, b}) => {
-    const a = [r, g, b].map(v => {
-      v /= 255;
-      return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
-    });
-    return 0.2126 * a[0] + 0.7152 * a[1] + 0.0722 * a[2];
-  };
-
-  const getContrastTextColor = hex => {
-    const rgb = hexToRgb(hex);
-    const luminance = getLuminance(rgb);
-    return luminance > 0.6 ? '#000000' : '#FFFFFF';
-  };
-
   // const bgColor = !statusData ? Colors.todostatusbgColor : statusData;
-  const bgColor = item?.status_data?.color
-    ? item.status_data.color
-    : statusData
-    ? statusData
-    : Colors.todostatusbgColor;
+  // const bgColor = item?.status_data?.color
+  //   ? item.status_data.color
+  //   : statusData
+  //   ? statusData
+  //   : Colors.todostatusbgColor;
+
+  // const bgColor = item?.status_data?.color || statusData;
+
+  const bgColor =
+    item?.status_data?.color || statusData || Colors.todostatusbgColor;
 
   const textColor = getContrastTextColor(bgColor);
 
   return (
     <View style={Workorderstyles.listPageMainView}>
-      {console.log(statusData, 'statusData>>>>>>')}
       <TouchableHighlight
         activeOpacity={0.6}
         underlayColor={Colors.tochableColor}
@@ -349,7 +320,6 @@ const WoList = ({item, params, navigation, isFocused}) => {
           });
         }}>
         <View key={item.id}>
-          {console.log(item, 'item in WoList>>>>')}
           <View style={Workorderstyles.woView}>
             <TouchableOpacity
               style={Workorderstyles.woCustNameMainView}
@@ -421,7 +391,6 @@ const WoList = ({item, params, navigation, isFocused}) => {
                     // height: 50,
                     flexWrap: 'wrap',
                   }}>
-                  {console.log('item?.status>>>>>>', item)}
                   <CustomText
                     txtStyle={{
                       color: textColor,
@@ -449,19 +418,19 @@ const WoList = ({item, params, navigation, isFocused}) => {
                   txtStyle={Workorderstyles.reqDate(fontSize)}
                   text={`${
                     item?.Customer?.address?.street_1
-                      ? `${item.Customer.address.street_1}, `
+                      ? `${item?.Customer?.address.street_1}, `
                       : ''
                   }${
                     item?.Customer?.address?.city
-                      ? `${item.Customer.address.city}, `
+                      ? `${item?.Customer?.address.city}, `
                       : ''
                   }${
                     item?.Customer?.address?.state
-                      ? `${item.Customer.address.state}, `
+                      ? `${item?.Customer?.address?.state}, `
                       : ''
                   }${
                     item?.Customer?.address?.zip
-                      ? `${item.Customer.address.zip}`
+                      ? `${item?.Customer?.address?.zip}`
                       : ''
                   }`}
                 />
@@ -561,7 +530,6 @@ const WoList = ({item, params, navigation, isFocused}) => {
                       flexWrap: 'wrap',
                       padding: 3,
                     }}>
-                    {console.log('tagsArr>>>>', tagsArr)}
                     {tagsArr?.map(it => (
                       <TagItems
                         key={it.id}
@@ -698,7 +666,7 @@ const WoList = ({item, params, navigation, isFocused}) => {
                   <View style={Workorderstyles.descriptionView}>
                     <CustomText
                       txtStyle={Workorderstyles.reqDate(fontSize)}
-                      text={item.description}
+                      text={item?.description}
                     />
                   </View>
                 ) : (

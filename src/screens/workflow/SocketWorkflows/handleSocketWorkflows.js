@@ -1,3 +1,4 @@
+import {saveUserInLocalStorageAsync} from '../../../services/LocalStorage';
 import {getAttachmentDetailsByFilename} from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
 import {woFlowResponse} from '../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
 
@@ -9,6 +10,8 @@ export async function processSocketWorkOrderData({
   setworkflows,
   notesTagsTypes,
   resetFlagForSocketRender,
+  expandedSteps,
+  setExpandedSteps,
 }) {
   if (
     fetchFlag &&
@@ -51,6 +54,8 @@ export async function processSocketWorkOrderData({
             sono,
             workflows,
             setworkflows,
+            expandedSteps,
+            setExpandedSteps,
           );
         }
       } else if (workOrderData[0]?.work_order_id !== '') {
@@ -80,6 +85,8 @@ const handleWorkflowSocket = async (
   sono,
   workflows,
   setworkflows,
+  expandedSteps,
+  setExpandedSteps,
 ) => {
   try {
     let updatedWorkflows = [...workflows]; // Preserve existing workflows
@@ -138,6 +145,17 @@ const handleWorkflowSocket = async (
       }
       return workflow;
     });
+
+    let initialExpandedSteps = {...expandedSteps};
+    updatedWorkflows?.forEach(workflow => {
+      workflow?.Workflows_steps?.forEach(step => {
+        if (step?.children?.length > 0) {
+          initialExpandedSteps[step.workorder_step_id] = true;
+        }
+      });
+    });
+    await saveUserInLocalStorageAsync(initialExpandedSteps, 'expandedSteps');
+    setExpandedSteps(initialExpandedSteps);
 
     // ✅ Final single state update
     setworkflows(await sortWorkflowsAsync(updatedWorkflows));
