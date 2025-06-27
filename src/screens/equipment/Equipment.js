@@ -218,7 +218,7 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
   const handleEqTypeFilter = bool => {
     bool === true ? etypeSort('asc') : etypeSort('desc');
   };
-  const equipmentUpdate = equipId => {
+  const equipmentUpdate = (equipId, woWfId) => {
     let temp_list = workOrderList?.filter(
       item => item?.equipment_id !== equipId,
     );

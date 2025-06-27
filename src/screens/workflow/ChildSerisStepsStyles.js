@@ -24,6 +24,9 @@ export const ChildSerisStepsStyles = StyleSheet.create({
   },
   nameTextView: orientation => ({
     flexDirection: FlexProps.DIRECTIONROW,
+    // backgroundColor: 'red',
+    marginTop: 5,
+    paddingHorizontal: 4,
     width:
       orientation === Varaitions.LANDSCAPE
         ? (WINDOWWIDTH * 65) / 100
@@ -46,7 +49,7 @@ export const ChildSerisStepsStyles = StyleSheet.create({
     fontWeight: FontWeight.BOLD,
     color: Colors.black3,
     fontFamily: FontsFamily.SOFIAPROBOLD,
-    marginTop: 5,
+    marginTop: 8,
   }),
   instructionStyle: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),

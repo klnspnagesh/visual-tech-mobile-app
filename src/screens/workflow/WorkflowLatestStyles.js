@@ -46,8 +46,9 @@ export const WorkflowLatestStyles = StyleSheet.create({
       orientation === Varaitions.LANDSCAPE
         ? WINDOWWIDTH
         : (WINDOWWIDTH * 55) / 100,
+    paddingHorizontal: 3,
     // backgroundColor: 'red',
-    // marginTop: 12,
+    marginTop: 2,
   }),
   StepName: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),

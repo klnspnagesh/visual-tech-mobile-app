@@ -198,8 +198,8 @@ export const WorkFlowStyles = StyleSheet.create({
     marginTop: 6,
   }),
   titleAttachEqptView: iconSize => ({
-    height: increaseIconSize(25, iconSize),
-    width: increaseIconSize(25, iconSize),
+    height: increaseIconSize(28, iconSize),
+    width: increaseIconSize(28, iconSize),
     marginTop: 10,
     marginLeft: 5,
   }),
@@ -397,10 +397,10 @@ export const WorkFlowStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.CONTENTCENTER,
-    height: 24,
+    height: 22,
     width: 22,
     borderWidth: 1,
-    marginTop: 8,
+    marginTop: 6,
   },
   stepcheckmarkView: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -424,8 +424,12 @@ export const WorkFlowStyles = StyleSheet.create({
   woname: {marginLeft: 2, flexDirection: FlexProps.DIRECTIONROW},
   nameStyle: {
     flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: 'flex-end',
-    width: '10%',
+    // justifyContent: 'flex-end',
+    // width: '10%',
+    justifyContent: 'center',
+    alignItems: 'center',
+    // backgroundColor: 'red',
+    // marginTop: 5,
   },
   starView: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -635,23 +639,30 @@ export const WorkFlowStyles = StyleSheet.create({
   editIconView2: {padding: 2, marginRight: 8, marginTop: 3},
   editimgstyle: iconSize => ({
     resizeMode: 'contain',
-    height: increaseIconSize(20, iconSize),
-    width: increaseIconSize(20, iconSize),
+    height: increaseIconSize(24, iconSize),
+    width: increaseIconSize(24, iconSize),
     marginLeft: 5,
-    marginTop: 4,
+    marginTop: 2,
   }),
-  pencilView: {padding: 2, marginRight: 10, marginTop: 5},
+  pencilView: {padding: 2, marginRight: 10, marginTop: 3},
   pencilImgstyle: iconSize => ({
     resizeMode: 'contain',
     height: increaseIconSize(24, iconSize),
     width: increaseIconSize(24, iconSize),
     marginLeft: 5,
+    marginTop: 2,
   }),
   usericon: iconSize => ({
     height: increaseIconSize(24, iconSize),
     width: increaseIconSize(24, iconSize),
     marginTop: 4,
   }),
+  userstepicon: iconSize => ({
+    height: increaseIconSize(23, iconSize),
+    width: increaseIconSize(23, iconSize),
+    marginTop: 3,
+  }),
+
   userIconView: {marginTop: 4},
   eyeImg: iconSize => ({
     height: increaseIconSize(15, iconSize),

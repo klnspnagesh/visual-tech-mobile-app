@@ -13,6 +13,7 @@ import {
   IconSizes,
 } from '../../utils/Values';
 import {Varaitions, WINDOWHEIGHT, WINDOWWIDTH} from '../../utils/constants';
+import {backgroundUpload} from 'react-native-compressor';
 
 export const ChildrenworkflowStyles = StyleSheet.create({
   mainView: {
@@ -44,7 +45,7 @@ export const ChildrenworkflowStyles = StyleSheet.create({
   },
   addedEquip: {height: 30},
   addedEquipCard: {
-    minHeight: (WINDOWHEIGHT * 10) / 100,
+    // minHeight: (WINDOWHEIGHT * 10) / 100,
   },
   collapseHeaderView: {},
   collapseHeaderIconTxtView: {
@@ -170,8 +171,8 @@ export const ChildrenworkflowStyles = StyleSheet.create({
     marginTop: 6,
   }),
   titleAttachEqptView: iconSize => ({
-    height: increaseIconSize(25, iconSize),
-    width: increaseIconSize(25, iconSize),
+    height: increaseIconSize(28, iconSize),
+    width: increaseIconSize(28, iconSize),
     marginTop: 10,
     marginLeft: 5,
   }),
@@ -365,8 +366,9 @@ export const ChildrenworkflowStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.CONTENTCENTER,
-    height: 24,
+    height: 22,
     width: 22,
+    // backgroundColor: 'red',
     borderWidth: 1,
     marginTop: 8,
   },
@@ -393,7 +395,9 @@ export const ChildrenworkflowStyles = StyleSheet.create({
   nameStyle: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: 'flex-end',
-    width: '10%',
+    // width: '10%',
+    marginTop: 4,
+    // backgroundColor: 'red',
   },
   starView: {
     flexDirection: FlexProps.DIRECTIONROW,
