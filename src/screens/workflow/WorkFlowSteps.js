@@ -2203,17 +2203,8 @@ const WorkFlowSteps = ({
     noteSummary,
     wowfstepId,
   ) => {
-    console.log(
-      textObj,
-      woStep,
-      field_stepType,
-      noteSummary,
-      wowfstepId,
-      'fieldType'
-    );
 
     const constructorName = textObj?.constructor?.name;
-    console.log('constructor Name:', constructorName);
 
     const isValidField =
       constructorName === 'PDFTextField' ||
@@ -2227,28 +2218,25 @@ const WorkFlowSteps = ({
     // 👇 Use woStep.content_note or fallback to empty string
     const updatedText = woStep?.content_note ?? '';
 
-    console.log('Setting text in PDF field:', updatedText);
     if (field_stepType !== 'Note') {
-      console.log()
       textObj.setText(updatedText);
     } else {
       // console.log(noteSummary,'noteSummary')
       const notes_item = noteSummary?.find((it) => it?.reference_id === wowfstepId)
 
       if (notes_item) {
-        console.log(textObj, notes_item?.note, 'noteSummary')
+        // console.log(textObj, notes_item?.note, 'noteSummary')
         textObj.setText(notes_item?.note);
       }
     }
 
 
-    console.log('Enabling editing on the text field');
     textObj.enableEditing();
   };
 
   const HandleUpdateCheckBox = useCallback(
     (checkBoxObj, value, fieldName) => {
-      console.log(checkBoxObj, value, fieldName, 'checkBoxName')
+      // console.log(checkBoxObj, value, fieldName, 'checkBoxName')
       if (!checkBoxObj) return;
 
       const isValidCheckBox =
@@ -2297,7 +2285,6 @@ const WorkFlowSteps = ({
   const [pdfPath, setPdfPath] = useState(null);
 
 
-console.log(route,'route')
   const onFormSubmit = async (
     stepId,
     woworkflowId,
@@ -2322,11 +2309,11 @@ console.log(route,'route')
     const masterFieldData = await getAllMasterfields();
     const localFields = masterFieldData?.filter(item => item?.field_connection === 'local');
     const calculationFields = masterFieldData?.filter(item => item?.field_connection === 'calculation')
-    console.log(masterFieldData,'masterFieldData')
+    // console.log(masterFieldData,'masterFieldData')
     setTimeout(async () => {
       try {
         const caliculation_data = await getWoCaliculations(Number(interfacenumber),'[Gross-amt], [Add-charges], [Pay-amt]');
-        console.log(Number(interfacenumber),caliculation_data,'caliculation_data')
+        // console.log(Number(interfacenumber),caliculation_data,'caliculation_data')
         const response = await getPdfmapping_fields(
           sono,
           stepId,
@@ -2630,7 +2617,7 @@ console.log(route,'route')
         const attribute = JSON.parse(item?.attribute);
         return attribute[0];
       });
-      console.log(workflowSteps, 'workflowSteps')
+      // console.log(workflowSteps, 'workflowSteps')
 
       // Fetch customer and contact data in parallel
       const [customerData, contactData] = await Promise.all([
@@ -2756,7 +2743,7 @@ console.log(route,'route')
 
       const mappingsFields = [];
       for (let master_form_id of masterformArr) {
-        console.log(master_form_id, 'master_form_id')
+        // console.log(master_form_id, 'master_form_id')
         const mappings = await new Promise((resolve, reject) => {
           db.transaction(tx => {
             tx.executeSql(
@@ -2773,7 +2760,7 @@ console.log(route,'route')
             );
           });
         });
-        console.log(mappings, 'mappings')
+        // console.log(mappings, 'mappings')
         if (!mappings) {
           return {
             success: false,
@@ -2829,15 +2816,15 @@ console.log(route,'route')
         );
         const form = existingPdfDoc.getForm();
 
-        console.log(noteSummary, 'noteSummary')
-        console.log(choicesRes, 'choicesRes')
+        // console.log(noteSummary, 'noteSummary')
+        // console.log(choicesRes, 'choicesRes')
 
         form.getFields()
           .filter(field => !field.getName()?.includes('.'))
           .forEach(async field => {
             const fieldName = field.getName();
             const textObj = form.getTextField(fieldName);
-console.log(localFields,calculationFields,fieldName,'hgefywfdhvhwdvhvhwhvvhd')
+// console.log(localFields,calculationFields,fieldName,'hgefywfdhvhwdvhvhwhvvhd')
             if (!textObj) {
               console.warn(`No text field found for ${fieldName}`);
               return;
@@ -2859,7 +2846,7 @@ console.log(localFields,calculationFields,fieldName,'hgefywfdhvhwdvhvhwhvvhd')
             if (matchedLocalField) {
               let fieldValue;
               const sourceFieldName = matchedLocalField.field_name;
-console.log(customerData,workOrder,contactData,assignmentData,sponsorData,equipmentData,sourceFieldName,matchedLocalField,'equipmentData')
+// console.log(customerData,workOrder,contactData,assignmentData,sponsorData,equipmentData,sourceFieldName,matchedLocalField,'equipmentData')
               switch (matchedLocalField?.table_name) {
                 case 'customer':
                   fieldValue = customerData?.[sourceFieldName];
@@ -2901,21 +2888,21 @@ console.log(customerData,workOrder,contactData,assignmentData,sponsorData,equipm
             // console.log(field,'jgdfuufdfuwdvjv')
             const actual_name = field.getName();
             let fieldName = field.getName();
-            console.log(fieldName, 'jgdfuufdfuwdvjv')
+            // console.log(fieldName, 'jgdfuufdfuwdvjv')
             let field_stepType;
 
             if (fieldName?.includes('.')) {
               const parts = fieldName.split('.');
               fieldName = parts[0];
               field_stepType = parts[1];
-              console.log(field_stepType, 'fieldName')
+              // console.log(field_stepType, 'fieldName')
             } else {
               fieldName = fieldName;
             }
-console.log(workflowSteps,fieldName,'hgfhwyfudgivjvhcshhffhd')
+// console.log(workflowSteps,fieldName,'hgfhwyfudgivjvhcshhffhd')
             // console.log(workflowSteps,fieldName,'hsufwhdfusvugiu')
             const matchedStep = workflowSteps?.find(step => step?.step_name?.trim().toLowerCase() === fieldName?.trim().toLowerCase());
-            console.log(matchedStep, 'matchedStep')
+            // console.log(matchedStep, 'matchedStep')
 
 
             const stepId = matchedStep ? matchedStep?.workflow_step_id : null;
@@ -2925,11 +2912,11 @@ console.log(workflowSteps,fieldName,'hgfhwyfudgivjvhcshhffhd')
               step => step?.workflow_step_id === stepId,
             );
 
-            console.log(woStep, 'hsufwhdfusvugiu')
+            // console.log(woStep, 'hsufwhdfusvugiu')
 
             const fieldType = field.constructor.name;
 
-            console.log(woStep, fieldType, field_stepType, fieldName, 'jeffdfuggdgg')
+            // console.log(woStep, fieldType, field_stepType, fieldName, 'jeffdfuggdgg')
             try {
               if (fieldType === 'PDFTextField') {
                 const textField = form.getTextField(actual_name);
@@ -2944,7 +2931,7 @@ console.log(workflowSteps,fieldName,'hgfhwyfudgivjvhcshhffhd')
                 const checkBoxObj = form.getCheckBox(actual_name);
                 let stepCompl;
                 let matched_choice = [];
-                console.log(choicesRes, woStep, field_stepType,fieldName, 'actual_name')
+                // console.log(choicesRes, woStep, field_stepType,fieldName, 'actual_name')
                 if(field_stepType === 'CheckBox'){
                    stepCompl = String(woStep?.step_complete) === '1'
                 }else{
@@ -2953,18 +2940,18 @@ console.log(workflowSteps,fieldName,'hgfhwyfudgivjvhcshhffhd')
                   item?.response?.toLowerCase() === field_stepType?.toLowerCase()
                 );
               }
-console.log(matched_choice,stepCompl,fieldType,fieldName,'jytsdjhsfkgjksjkbs')
+// console.log(matched_choice,stepCompl,fieldType,fieldName,'jytsdjhsfkgjksjkbs')
                 await HandleUpdateCheckBox(
                   checkBoxObj,
                   (matched_choice.length > 0 || stepCompl),
                   fieldName,
                 );
               } else if (fieldType === 'PDFDropdown') {
-                console.log(woStep, field_stepType, fieldName, 'PDFDropdown')
+                // console.log(woStep, field_stepType, fieldName, 'PDFDropdown')
                 const matched_choice = choicesRes?.filter((item) =>
                   Number(item.workflow_step_choice_id) === Number(woStep?.choice_result) 
                 );
-console.log(matched_choice,'matched_choice')
+// console.log(matched_choice,'matched_choice')
                 await Handledropdown(
                   form.getDropdown(actual_name),
                   matched_choice.response,

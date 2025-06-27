@@ -1411,10 +1411,7 @@ export const workflowUpDateStep = async (
   type,
   uuid,
 ) => {
-  console.log(woWorkflowid,
-  wostepId,
-  type,
-  uuid,'resJson')
+
   try {
     await addTransactionInUUID('', uuid);
     const token = await getUserFromStorageAsync(TOKEN);

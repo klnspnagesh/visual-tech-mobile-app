@@ -495,7 +495,6 @@ const getPreferenceAync = async () => {
 export const downloadMasterFields = async () => {
   try {
     const response = await getMasterFields();
-    console.log(response,'hgfyfdvhhvyf')
     const insert_body = {
       objects: response?.objects,
       tableName: response?.tableName,

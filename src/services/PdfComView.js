@@ -130,7 +130,7 @@ const PdfComView = ({route, navigation}) => {
     try {
       const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
       const techCode = await getUserFromStorageAsync(Strings.TECH_ID);
-      console.log(techCode,'techCode')
+
       try {
         // Execute main database fetches in parallel
         const [
@@ -191,12 +191,12 @@ const PdfComView = ({route, navigation}) => {
             });
           }),
         ]);
-console.log(workOrderWorkflowStep,'workOrderWorkflowStep')
+// console.log(workOrderWorkflowStep,'workOrderWorkflowStep')
         const workflowSteps = workOrderWorkflowStep?.map((item) => {
           const attribute = JSON.parse(item?.attribute);
           return attribute[0];
         });
-        console.log(workflowSteps, 'workflowSteps')
+        // console.log(workflowSteps, 'workflowSteps')
 
         // Fetch customer and contact data in parallel
         const [customerData, contactData] = await Promise.all([
@@ -268,13 +268,13 @@ console.log(workOrderWorkflowStep,'workOrderWorkflowStep')
 
         // Step 3: Create an array to store extracted field information
         const extractedFieldsArray = [];
-console.log(existingPdfDoc,form,'existingPdfDoc')
+// console.log(existingPdfDoc,form,'existingPdfDoc')
         // Step 4: Iterate through each field in the form
         form.getFields().forEach(async field => {
           const actual_name = field.getName();
           let fieldName = field.getName();
           const fieldType = field.constructor.name;
-console.log(fieldName,'hdyrwydfvhwdvyfdyfdhvs')
+// console.log(fieldName,'hdyrwydfvhwdvyfdyfdhvs')
           let fieldValue = '';
 
           let field_stepType
@@ -283,13 +283,13 @@ console.log(fieldName,'hdyrwydfvhwdvyfdyfdhvs')
             const parts = fieldName.split('.');
             fieldName = parts[0];
             field_stepType = parts[1];
-            console.log(field_stepType, 'fieldName')
+            // console.log(field_stepType, 'fieldName')
           } else {
             fieldName = fieldName;
           }
 
          const matchedStep = workflowSteps?.find(step => step?.step_name?.trim().toLowerCase() === fieldName?.trim().toLowerCase());
-            console.log(matchedStep,fieldName, 'matchedStep')
+            // console.log(matchedStep,fieldName, 'matchedStep')
 
             const stepId = matchedStep ? matchedStep?.workflow_step_id : null;
 
@@ -297,7 +297,7 @@ console.log(fieldName,'hdyrwydfvhwdvyfdyfdhvs')
               step => step?.workflow_step_id === stepId,
             );
 
-            console.log(woStep,stepId,fieldName, 'hsufwhdfusvugiu')
+            // console.log(woStep,stepId,fieldName, 'hsufwhdfusvugiu')
 
           try {
             if (fieldType === 'PDFTextField') {
@@ -406,7 +406,7 @@ console.log(fieldName,'hdyrwydfvhwdvyfdyfdhvs')
                     await updateStepComplete(matched_item?.workorder_step_id, false);
                   } catch (error) { }
                 }
-                console.log(check,fieldName,fieldValue,field_stepType,woStep,matched_item,it,'jytfjfwhjwqufwghcg')
+                // console.log(check,fieldName,fieldValue,field_stepType,woStep,matched_item,it,'jytfjfwhjwqufwghcg')
               }else{
                 // console.log(check,fieldName,fieldValue,field_stepType,woStep,matched_item,it,'jytfjfwhjwqufwghcg')
                 if (!check) {
@@ -416,23 +416,23 @@ console.log(fieldName,'hdyrwydfvhwdvyfdyfdhvs')
                   } catch (error) { }
                 }
               }
-              console.log(fieldValue, 'fieldValue')
+              // console.log(fieldValue, 'fieldValue')
             } else if (fieldType === 'PDFCheckBox') {
               fieldValue = field.isChecked() ? 'checked' : 'unchecked';
-              console.log(fieldName, fieldType, fieldValue, field_stepType, 'field_stepType')
+              // console.log(fieldName, fieldType, fieldValue, field_stepType, 'field_stepType')
 
               if (fieldValue === 'checked') {
                 await completeNonRequiredwoStep(woStep, false);
               }
               let choices;
-           console.log(choicesRes,'hfsdcshjsdwdufgwudfhs')
+          //  console.log(choicesRes,'hfsdcshjsdwdufgwudfhs')
                 choices = choicesRes?.find(
                   choic =>
                     choic?.workflow_step_id === stepId &&
                     choic?.response === field_stepType,
                 );
             
-console.log(choices,fieldName,fieldValue,field_stepType,'khdfigeugrvhscvjvjc')
+// console.log(choices,fieldName,fieldValue,field_stepType,'khdfigeugrvhscvjvjc')
               if (woStep && choices) {
                 if (fieldValue === 'checked') {
                   const updatedObject = {
@@ -508,7 +508,7 @@ console.log(choices,fieldName,fieldValue,field_stepType,'khdfigeugrvhscvjvjc')
         route?.params?.replaceWorkflowStep,
         route?.params?.it,
       );
-console.log(pdfMapping,'pdfMapping')
+// console.log(pdfMapping,'pdfMapping')
       // const pdfMapping = await updatePdfmapping_fields(
       //   workorder,
       //   workflow_step_id,
@@ -639,7 +639,7 @@ console.log(pdfMapping,'pdfMapping')
         const attribute = JSON.parse(item?.attribute);
         return attribute[0];
       });
-      console.log(workflowSteps, 'workflowSteps')
+      // console.log(workflowSteps, 'workflowSteps')
 
       // Fetch customer and contact data in parallel
       const [customerData, contactData] = await Promise.all([
