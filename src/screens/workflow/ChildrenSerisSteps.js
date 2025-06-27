@@ -1942,6 +1942,9 @@ const ChildrenSerisSteps = ({
                 case 'division':
                   fieldValue = divisionData?.[sourceFieldName];
                   break;
+                default:
+                  console.warn(`Unhandled table name: ${matchedLocalField?.table_name} for field: ${fieldName}`);
+                  break;
               }
 
               if (fieldValue !== undefined) {

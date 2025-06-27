@@ -7,7 +7,7 @@ import {SafeAreaView} from 'react-native-safe-area-context';
 import {PDFDocument} from 'pdf-lib';
 import RNFS from 'react-native-fs';
 
-import {addWorkFlowNotesAsync} from '../services/NotesService';
+import {addWorkFlowNotesAsync, deleteNoteAsync} from '../services/NotesService';
 import {ReadFilesFromLocalStorage} from '../services/LocalDeviceStorage';
 import {getUserFromStorageAsync} from '../services/LocalStorage';
 import db from '../sqlDatabase/SqliteMainDb';
@@ -126,7 +126,6 @@ const PdfComView = ({route, navigation}) => {
     workflow_id,
     replaceWorkflowStep,
     it,
-    item,
   ) => {
     try {
       const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
@@ -302,9 +301,11 @@ console.log(fieldName,'hdyrwydfvhwdvyfdyfdhvs')
 
           try {
             if (fieldType === 'PDFTextField') {
-
               fieldValue = field.getText() || '';
-              console.log(fieldName,fieldType,fieldValue,field_stepType,'field_stepType')
+              let matched_item = it?.Workflows_steps?.find((item) =>
+                Number(item?.workorder_step_id) === Number(woStep?.work_order_workflow_step_id))
+
+              console.log(fieldName,fieldType,fieldValue,field_stepType,matched_item,woStep,'field_stepType')
               if (field_stepType === 'Note') {
                 let note;
                 if (woStep) {
@@ -335,7 +336,11 @@ console.log(fieldName,'hdyrwydfvhwdvyfdyfdhvs')
                     );
                   }
                 } else {
-                  if (note?.notes != fieldValue) {
+                  if (fieldValue === '') {
+                    const uuidNo = await generateUuiduuidv4();
+                    const note_id = matched_item?.notes?.workorder_workflow_step_notes[0]?.id;
+                    await deleteNoteAsync(note_id, uuidNo);
+                  }else if(note?.notes != fieldValue) {
                     await addWorkFlowNotesAsync(
                       note?.note_id,
                       workOrder?.work_order_id,
@@ -380,38 +385,37 @@ console.log(fieldName,'hdyrwydfvhwdvyfdyfdhvs')
                   uuidNo,
                 );
 
-                // let Inputconditiions = {
-                //   work_order_workflow_step_id:
-                //     woStep?.work_order_workflow_step_id,
-                // };
-                // data = await frameWhereCondition(Inputconditiions);
-                // console.log(data,'datawhereconditions');
-                // await updateRecord(
-                //   'work_order_workflow_step',
-                //   'content_note',
-                //   updatedText,
-                //   data?.whereCondition,
-                //   data?.whereArgs,
-                // );
+                if (fieldValue !== '') {
+                  matched_item = { ...matched_item, content_note: fieldValue }
+                } else {
+                  matched_item = { ...matched_item, content_note: '' }
+                }
               }
-              // if (fieldValue !== '') {
-              //  const check = checkStepRules({
-              //     item: item,
-              //     flag: true,
-              //     replaceWorkflowStep: replaceWorkflowStep,
-              //     it: it,
-              //     autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
-              //     isConnected: isConnected,
-              //   })
-              //   if (check) {
-              //     try {
-              //       const uuidNo = await generateUuiduuidv4();
-              //       await updateStepComplete(item?.workorder_step_id, false, uuidNo);
-              //       woStep.step_complete = 1;
-              //     } catch (error) { }
-              //   }
-              //   console.log(check,fieldName,fieldValue,field_stepType,item,woStep,'jytfjfwhjwqufwghcg')
-              // }
+              
+              const check = checkStepRules({
+                item: matched_item,
+                flag: true,
+                replaceWorkflowStep: replaceWorkflowStep,
+                it: it,
+                autoCheck: matched_item?.type === ContentTypes.CHECKBOX ? false : true,
+                isConnected: isConnected,
+              })
+              if (fieldValue !== '') {
+                if (check) {
+                  try {
+                    await updateStepComplete(matched_item?.workorder_step_id, false);
+                  } catch (error) { }
+                }
+                console.log(check,fieldName,fieldValue,field_stepType,woStep,matched_item,it,'jytfjfwhjwqufwghcg')
+              }else{
+                // console.log(check,fieldName,fieldValue,field_stepType,woStep,matched_item,it,'jytfjfwhjwqufwghcg')
+                if (!check) {
+                  try {
+                    await updateStepComplete(matched_item?.workorder_step_id, true);
+                    woStep.step_complete = 1;
+                  } catch (error) { }
+                }
+              }
               console.log(fieldValue, 'fieldValue')
             } else if (fieldType === 'PDFCheckBox') {
               fieldValue = field.isChecked() ? 'checked' : 'unchecked';
@@ -503,7 +507,6 @@ console.log(choices,fieldName,fieldValue,field_stepType,'khdfigeugrvhscvjvjc')
         workflow_id,
         route?.params?.replaceWorkflowStep,
         route?.params?.it,
-        route?.params?.item,
       );
 console.log(pdfMapping,'pdfMapping')
       // const pdfMapping = await updatePdfmapping_fields(
