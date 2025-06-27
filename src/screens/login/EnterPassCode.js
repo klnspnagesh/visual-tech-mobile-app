@@ -40,6 +40,45 @@ import {
   CustomisedBGActions,
   scheduleUploadTransactions,
 } from '../../services/CustomisedBGActions';
+import RNFS from "react-native-fs"
+import RNFetchBlob from 'rn-fetch-blob';
+
+const allTables = [
+  "work_order",
+  "MobileTransLog",
+  "wo_details",
+  "note",
+  "tag",
+  "attachment",
+  "work_order_workflow",
+  "work_order_workflow_step",
+  "work_Flows",
+  "workflow_step_choice",
+  "work_order_equipment",
+  "contact",
+  "recent_view",
+  "customer",
+  "user",
+  "technician",
+  "equipment",
+  "sponsor",
+  "sponsor_form",
+  "integration_third_party",
+  "sponsor_maintenance",
+  "Transactions",
+  "equipment_type",
+  "manufacturer",
+  "workflow_step",
+  "uuid",
+  "assignment",
+  "status",
+  "call_type",
+  "work_order_type",
+  "master_form",
+  "browse",
+  "division"
+];
+
 
 const EnterPassCode = ({navigation, route}) => {
   const {handleUsePasswordLoginHide} = UseAppContext();
@@ -66,8 +105,26 @@ const EnterPassCode = ({navigation, route}) => {
     return () => backHandler.remove();
   }, []);
 
+  const clearAllTableData = async () => {
+  try {
+    await db.transaction(async (tx) => {
+      for (const tableName of allTables) {
+        try {
+          await tx.executeSql(`DELETE FROM ${tableName};`);
+        } catch (error) {}
+      }
+    });
+  } catch (error) {}
+};
+
   const handleLogout = async () => {
+    await clearAllTableData()
     await AsyncStorage.clear();
+    RNFetchBlob.fs.unlink(RNFS.CachesDirectoryPath).then((data)=>{})
+    // RNFetchBlob.fs.unlink(RNFS.DocumentDirectoryPath).then((data)=>{})
+    // RNFetchBlob.fs.unlink(RNFS.PicturesDirectoryPath).then((data)=>{})
+    RNFetchBlob.fs.unlink(RNFS.ExternalDirectoryPath+"/ninepack").then((data)=>{})
+    // RNFetchBlob.fs.unlink(RNFS.ExternalStorageDirectoryPath+'/Download').then((data)=>{})
     handleUsePasswordLoginHide();
     LogoutNavigation({
       to: Strings.AUTHPAGE,
