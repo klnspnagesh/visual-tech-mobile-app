@@ -57,6 +57,7 @@ const DbTransaction = ({navigation}) => {
       ['SELECT_MANUFACTURER', 'manufacturer'],
       ['SELECT_EQUIPMENT_TYPE', 'equipment_type'],
       ['SELECT_DIVISION', 'division'],
+      ['SELECT_MASTERFORM', 'master_form'],
     ];
 
     await Promise.all(
@@ -89,6 +90,7 @@ const DbTransaction = ({navigation}) => {
             for (let i = 0; i < res.rows.length; ++i) {
               temp.push(res.rows.item(i));
             }
+            console.log(temp, 'temp>>>>>>>>>>>>>>>>>>>>');
             setTransactionData(temp);
           },
         );

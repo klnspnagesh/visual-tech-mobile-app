@@ -49,6 +49,7 @@ import {EventRegister} from 'react-native-event-listeners';
 import {useFontSize} from '../FontSizeContext';
 import {saveUserInLocalStorageAsync} from '../../services/LocalStorage';
 import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
+import db from '../../sqlDatabase/SqliteMainDb';
 
 const DynamicHeader = ({
   route,
@@ -77,6 +78,7 @@ const DynamicHeader = ({
   const [isWorkflowTitleOpacity, setIsWorkflowTitleOpacity] =
     React.useState(false);
   const [nam, setNam] = useState('');
+  const [statusData, setStatusData] = React.useState('');
 
   const {resetState} = useTabData();
   let orientation;
@@ -90,6 +92,39 @@ const DynamicHeader = ({
     setPrevStatus(newStatus.data.status);
     handleWoStatusFun(newStatus);
   };
+
+  // const getColor = () => {
+  //   const color = getStatusColor();
+  //   return color;
+  // };
+
+  const getStatusData = newStatus => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT * FROM status where status = ?',
+        [newStatus],
+        async (_, results) => {
+          if (results.rows.length > 0) {
+            const statusData = [];
+            for (let i = 0; i < results.rows.length; i++) {
+              statusData.push(results.rows.item(i));
+            }
+            setStatusData(statusData[0]?.color);
+          } else {
+            setStatusData('');
+          }
+        },
+        (_, error) => {
+          console.error('Error fetching status:', error);
+          return true;
+        },
+      );
+    });
+  };
+
+  React.useEffect(() => {
+    getStatusData(route?.jobStatus);
+  }, [route?.jobStatus]);
 
   const getActionOnHeader = () => {
     if (title === Strings.WODETAIL) {
@@ -351,7 +386,7 @@ const DynamicHeader = ({
               marginRight: 1,
               marginTop: 3,
               fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-              color: Colors.blue7,
+              color: !statusData ? Colors.blue7 : statusData,
             }}>
             {route?.jobStatus}
           </Text>

@@ -230,6 +230,7 @@ const WoListAttachments = ({data, attachmentList, HandleAttachCount}) => {
         key={it?.id || index}
         onPress={() => showPdfFun(it, globalIndex + index)}
         onLongPress={() => HandleAttachmentDeleteModal(it)}
+        delayLongPress={300}
         style={{marginHorizontal: 2, marginVertical: 1}}>
         <Image
           source={

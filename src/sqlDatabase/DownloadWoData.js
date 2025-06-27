@@ -13,8 +13,9 @@ const insertOrReplaceBulkObjects = async tableData => {
             if (objects !== null) {
               if (
                 objects?.length &&
-                tableName !== 'attachment' &&
-                tableName !== 'master_field'
+                tableName !== 'attachment'
+                //  &&
+                // tableName !== 'master_field'
               ) {
                 const columns = Object.keys(objects[0]).join(', ');
                 const placeholders = Object.keys(objects[0])

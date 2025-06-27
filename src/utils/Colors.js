@@ -100,3 +100,33 @@ export default {
   Placeholder: '#6e6e6e',
   PLACEHOLDERGRAY: '#6e6e6e',
 };
+
+export const hexToRgb = hex => {
+  hex = hex?.replace('#', '') || 'cccccc';
+  if (hex.length === 3) {
+    hex = hex
+      .split('')
+      .map(c => c + c)
+      .join('');
+  }
+  const bigint = parseInt(hex, 16);
+  return {
+    r: (bigint >> 16) & 255,
+    g: (bigint >> 8) & 255,
+    b: bigint & 255,
+  };
+};
+
+export const getLuminance = ({r, g, b}) => {
+  const a = [r, g, b].map(v => {
+    v /= 255;
+    return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * a[0] + 0.7152 * a[1] + 0.0722 * a[2];
+};
+
+export const getContrastTextColor = hex => {
+  const rgb = hexToRgb(hex);
+  const luminance = getLuminance(rgb);
+  return luminance > 0.6 ? '#000000' : '#FFFFFF';
+};

@@ -40,6 +40,7 @@ export const useSocketInit = onUpdateEvent => {
       let batchTimer = null; // Timer to delay saving batched records
 
       socketRef.current.on('updateEvent', async data => {
+        // console.log(data, 'data from socket>>>>>>>>>');
         if (
           [
             'workflow',
@@ -51,7 +52,7 @@ export const useSocketInit = onUpdateEvent => {
           const tableName = data[0]?.tableName;
           const tableType = data[0]?.type;
 
-          if (tableType === 'maintenance') {
+          if (tableType === 'maintenance' && tableName !== 'division') {
             await processWorkflowUpdateBatch(data);
           } else if (tableName === 'division') {
             const storedDivisionId = Number(

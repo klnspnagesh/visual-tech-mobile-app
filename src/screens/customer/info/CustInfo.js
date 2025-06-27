@@ -420,8 +420,9 @@ const CustInfo = ({route, navigation, data}) => {
     const filteredAndUpdatedFields = additional_fields
       ?.filter(
         item =>
-          Object.keys(customerData[0]).includes(item?.master_field) &&
-          customerData[0]?.[item.master_field]?.toString().trim() !== '',
+          Object.keys(customerData[0]).includes(item?.master_field) 
+        // &&
+        //   customerData[0]?.[item.master_field]?.toString().trim() !== '',
       )
       .map(item => ({
         ...item,

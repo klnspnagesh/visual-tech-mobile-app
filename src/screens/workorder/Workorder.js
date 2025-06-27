@@ -410,7 +410,6 @@ const Workorder = ({navigation, route}) => {
             //   workOrderData[0]?.work_order_id,
             //   newNotes?.customer_id,
             // );
-            // console.log(Woresponce, 'Woresponce>>>>');
             // setWorkOrderList(previous => [...previous, newNotes]);
           } catch (error) {
           } finally {

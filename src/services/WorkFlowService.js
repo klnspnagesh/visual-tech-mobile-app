@@ -1409,6 +1409,7 @@ export const workflowUpDateStep = async (
   type,
   uuid,
 ) => {
+
   try {
     await addTransactionInUUID('', uuid);
     const token = await getUserFromStorageAsync(TOKEN);
@@ -1447,7 +1448,7 @@ export const workflowUpDateStep = async (
         JSON.stringify(updateStepobj),
       )
       .then(resp => resp.json())
-      .then(async resJson => {
+      .then(async resJson => {console.log(resJson,'resJson')
         if (resJson.success === true) {
           await UpdateTransactionFun(
             resJson.data !== null ? true : false,
