@@ -106,16 +106,15 @@ const EnterPassCode = ({navigation, route}) => {
   }, []);
 
   const clearAllTableData = async () => {
-  try {
-    await db.transaction(async (tx) => {
-      for (const tableName of allTables) {
-        try {
-          await tx.executeSql(`DELETE FROM ${tableName};`);
-        } catch (error) {}
-      }
-    });
-  } catch (error) {}
-};
+    try {
+      await db.transaction(async tx => {
+        const deletes = allTables.map(table =>
+          tx.executeSql(`DELETE FROM ${table}`),
+        );
+        await Promise.all(deletes);
+      });
+    } catch (err) {}
+  };
 
   const handleLogout = async () => {
     await clearAllTableData()
