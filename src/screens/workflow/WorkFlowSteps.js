@@ -5791,7 +5791,7 @@ console.log(matched_choice,'matched_choice')
       <DateTimePickerModal
         isVisible={isDatePickerVisible}
         mode="date"
-        minimumDate={new Date()}
+        // minimumDate={new Date()}
         onConfirm={handleConfirm}
         onCancel={hideDatePicker}
       />
@@ -5897,7 +5897,7 @@ console.log(matched_choice,'matched_choice')
       <DateTimePickerModal
         isVisible={startDateModalIsVisible}
         mode={'date'}
-        minimumDate={new Date()}
+        // minimumDate={new Date()}
         date={(() => {
           try {
             if (item.content_note && item.content_note !== null) {
@@ -5935,7 +5935,7 @@ console.log(matched_choice,'matched_choice')
       <DateTimePickerModal
         isVisible={endDateModalIsVisible}
         mode={'date'}
-        minimumDate={new Date()}
+        // minimumDate={new Date()}
         date={(() => {
           try {
             if (item.content_note && item.content_note !== null) {

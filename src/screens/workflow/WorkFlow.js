@@ -1017,6 +1017,8 @@ const WorkFlow = ({
       setworkflows,
       notesTagsTypes,
       resetFlagForSocketRender,
+      expandedSteps,
+      setExpandedSteps,
     });
 
     if (workflows?.length === 0 || parsedTabFlag) {
