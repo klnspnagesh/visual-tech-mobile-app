@@ -2138,6 +2138,7 @@ const WorkFlow = ({
                     }
                     itemEquipmets={it?.Equipments}
                     sono={sono}
+                    interfacenumber={route?.params?.interfacenumber}
                     jobStatus={jobStatus}
                     it={it}
                     replaceWorkflowStep={replaceWorkflowStep}
@@ -2180,6 +2181,7 @@ const WorkFlow = ({
                             }
                             itemEquipmets={it?.Equipments}
                             sono={sono}
+                            interfacenumber={route?.params?.interfacenumber}
                             jobStatus={jobStatus}
                             it={it}
                             replaceWorkflowStep={replaceWorkflowStep}

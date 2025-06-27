@@ -491,3 +491,70 @@ const getPreferenceAync = async () => {
     throw error;
   }
 };
+
+export const downloadMasterFields = async () => {
+  try {
+    const response = await getMasterFields();
+    console.log(response,'hgfyfdvhhvyf')
+    const insert_body = {
+      objects: response?.objects,
+      tableName: response?.tableName,
+    };
+
+    await insertOrReplaceBulkObjects(insert_body);
+  } catch (error) {
+    console.error('Error in localdbAllTechnicians:', error.message);
+  }
+};
+
+export const getMasterFields = async () => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const response = await fetch(
+      Environment.middleWareUrl + `/Maintenance/Download/Master_fields`,
+      {
+        method: APIMETHODS.GET,
+        headers: {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `${BEARER_VALUE} ${token}`,
+        },
+      },
+    );
+    if (!response.ok) {
+      throw new Error('Failed to fetch contacts');
+    }
+
+    const resJson = await response.json();
+
+    return resJson;
+  } catch (error) {
+    throw error;
+  }
+};
+
+export const getWoCaliculations = async (interfacenumber,column_values) => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const headers = {
+      'Content-Type': CONTENT_TYPE,
+      Accept: ACCEPT,
+      Authorization: `Bearer ${token}`,
+    };
+
+    const url =
+      Environment.middleWareUrl + `/CommonData/GetCalculation?interface_number=${interfacenumber}&columns=${column_values}`;
+
+    const res = await RNFetchBlob.config({
+      trusty: true,
+    })
+      .fetch(APIMETHODS.GET, url, headers)
+      .then(resp => resp.json())
+      .then(resJson => {
+        return resJson;
+      })
+      .catch(_err => {});
+
+    return res;
+  } catch (error) {}
+};
