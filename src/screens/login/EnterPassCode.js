@@ -106,25 +106,21 @@ const EnterPassCode = ({navigation, route}) => {
   }, []);
 
   const clearAllTableData = async () => {
-  try {
-    await db.transaction(async (tx) => {
-      for (const tableName of allTables) {
-        try {
-          await tx.executeSql(`DELETE FROM ${tableName};`);
-        } catch (error) {}
-      }
-    });
-  } catch (error) {}
-};
+    try {
+      await db.transaction(async tx => {
+        const deletes = allTables.map(table =>
+          tx.executeSql(`DELETE FROM ${table}`),
+        );
+        await Promise.all(deletes);
+      });
+    } catch (err) {}
+  };
 
   const handleLogout = async () => {
     await clearAllTableData()
     await AsyncStorage.clear();
     RNFetchBlob.fs.unlink(RNFS.CachesDirectoryPath).then((data)=>{})
-    // RNFetchBlob.fs.unlink(RNFS.DocumentDirectoryPath).then((data)=>{})
-    // RNFetchBlob.fs.unlink(RNFS.PicturesDirectoryPath).then((data)=>{})
     RNFetchBlob.fs.unlink(RNFS.ExternalDirectoryPath+"/ninepack").then((data)=>{})
-    // RNFetchBlob.fs.unlink(RNFS.ExternalStorageDirectoryPath+'/Download').then((data)=>{})
     handleUsePasswordLoginHide();
     LogoutNavigation({
       to: Strings.AUTHPAGE,
