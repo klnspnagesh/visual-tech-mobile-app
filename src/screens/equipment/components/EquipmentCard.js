@@ -190,7 +190,6 @@ const EquipmentCard = ({
         item?.manufacturer_code,
         item?.model_number,
       );
-      console.log(EqptManualCount, '>>>>>>>>>>>>>');
       seteqptmanualCount(EqptManualCount?.count);
     } else {
       seteqptmanualCount(0);

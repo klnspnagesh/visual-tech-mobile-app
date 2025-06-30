@@ -159,6 +159,8 @@ const DuplicateWoCreationModal = ({
             responseData?.data?.WorkOrderData?.data?.work_order_id;
           const newInterfaceNo =
             responseData?.data?.WorkOrderData?.data?.interface_number;
+          const newStatus =
+            responseData?.data?.WorkOrderData?.data?.status;
           const duplicateRes = await workorderListAsync(newWoId);
 
           const parsedRes = duplicateRes;
@@ -175,7 +177,7 @@ const DuplicateWoCreationModal = ({
             custNo: customerId,
             customerName: '',
             customerDesc: '',
-            jobStatus: 'To Do',
+            jobStatus: newStatus,
             attachment: [],
             woObject: res.WorkOrderDetails,
           };

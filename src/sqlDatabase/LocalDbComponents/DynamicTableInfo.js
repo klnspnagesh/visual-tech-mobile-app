@@ -81,6 +81,7 @@ const DynamicTableInfo = ({route}) => {
     Contact: require('../../assets/Images/ContactTables.png'),
     'Equipment type': require('../../assets/Images/ContactTables.png'),
     Division: require('../../assets/Images/WoWoFlowTable.png'),
+    master_form: require('../../assets/Images/NotesTable.png'),
   };
 
   const imageSource = titleImageMap[totalObj?.title];
@@ -123,6 +124,7 @@ const DynamicTableInfo = ({route}) => {
       'Equipment type': item?.equipment_code,
       'Work Order Step': `Workorder WorkflowStepId : ${item?.work_order_workflow_step_id}`,
       Division: ` ${item?.division_name}  ${item?.division_id}`,
+      master_form: `form_id :${item?.master_form_id}`,
     };
 
     const textValue = mapping[title];
@@ -182,26 +184,35 @@ const DynamicTableInfo = ({route}) => {
       <FlatList
         data={Array.isArray(totalObj?.content) ? totalObj.content : []}
         keyExtractor={(item, index) => index.toString()}
-        renderItem={({item, index}) => (
-          <TouchableOpacity
-            style={styles.itemContainer}
-            onPress={() => toggleExpand(index)}
-            activeOpacity={0.7}>
-            <View style={styles.row}>
-              <View style={{flexDirection: 'row'}}>
-                {imageSource && (
-                  <Image source={imageSource} style={styles.image} />
-                )}
-                {renderItemText(item)}
+        renderItem={({item, index}) => {
+          const masterData = Object.hasOwn(item, 'pdf_mapping_fields')
+            ? {
+                ...item,
+                pdf_mapping_fields: JSON.parse(item?.pdf_mapping_fields),
+              }
+            : item;
+
+          return (
+            <TouchableOpacity
+              style={styles.itemContainer}
+              onPress={() => toggleExpand(index)}
+              activeOpacity={0.7}>
+              <View style={styles.row}>
+                <View style={{flexDirection: 'row'}}>
+                  {imageSource && (
+                    <Image source={imageSource} style={styles.image} />
+                  )}
+                  {renderItemText(item)}
+                </View>
               </View>
-            </View>
-            {expandedItems.includes(index) && (
-              <Text style={styles.itemDetails(fontSize)}>
-                {JSON.stringify(item, null, 2)}
-              </Text>
-            )}
-          </TouchableOpacity>
-        )}
+              {expandedItems.includes(index) && (
+                <Text style={styles.itemDetails(fontSize)}>
+                  {JSON.stringify(masterData, null, 2)}
+                </Text>
+              )}
+            </TouchableOpacity>
+          );
+        }}
         ListEmptyComponent={
           <View style={styles.listEmptyComponent}>
             <Text style={styles.noDataText}>No {totalObj?.title} found</Text>
