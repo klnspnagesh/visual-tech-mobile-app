@@ -20,6 +20,13 @@ export const ChildrenworkflowStyles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.white,
   },
+  stepsIconsContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    // backgroundColor: 'red',
+    // paddingRight: 5,
+    marginRight: 5,
+  },
   txtInptStyle3: flag => ({
     marginTop: 1,
     height: 28,
@@ -370,7 +377,7 @@ export const ChildrenworkflowStyles = StyleSheet.create({
     width: 22,
     // backgroundColor: 'red',
     borderWidth: 1,
-    marginTop: 8,
+    marginTop: 7,
   },
   stepcheckmarkView: {
     flexDirection: FlexProps.DIRECTIONROW,

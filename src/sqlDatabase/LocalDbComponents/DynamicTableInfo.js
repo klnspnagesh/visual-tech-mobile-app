@@ -127,15 +127,16 @@ const DynamicTableInfo = ({route, navigation}) => {
               fontSize: 18,
               fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
             }}>
-            {totalObj?.title}
+            {totalObj?.title?.trim().toLowerCase().replace(/\s+/g, '_')}
           </Text>
         </View>
       </View>
       <View
         style={{borderBottomColor: Colors.blue7, borderBottomWidth: 2}}></View>
-
       <View style={{marginBottom: 10, marginTop: 10}}>
-        <Text style={styles.headerTextStyle(fontSize)}>{totalObj?.title}</Text>
+        <Text style={styles.headerTextStyle(fontSize)}>
+          {totalObj?.title?.trim().toLowerCase().replace(/\s+/g, '_')}
+        </Text>
       </View>
 
       <FlatList

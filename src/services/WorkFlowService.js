@@ -154,6 +154,8 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
     }
 
     // 🔒 Separated try-catch for the fetch block
+
+    console.log(newObj, 'newObj>>>>>>>>');
     let res = null;
     try {
       const response = await RNFetchBlob.config({
@@ -169,7 +171,7 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
         JSON.stringify(newObj),
       );
       const resJson = await response.json();
-
+      console.log(resJson, 'resJson>>>>>>>>>>>>');
       // if (inpObj.reference_type === notesTagsTypes.work_order) {
       //   EventRegister.emit('EventListener for Library add', inpObj);
       //   return;
@@ -1411,7 +1413,6 @@ export const workflowUpDateStep = async (
   type,
   uuid,
 ) => {
-
   try {
     await addTransactionInUUID('', uuid);
     const token = await getUserFromStorageAsync(TOKEN);
@@ -1450,7 +1451,8 @@ export const workflowUpDateStep = async (
         JSON.stringify(updateStepobj),
       )
       .then(resp => resp.json())
-      .then(async resJson => {console.log(resJson,'resJson')
+      .then(async resJson => {
+        console.log(resJson, 'resJson');
         if (resJson.success === true) {
           await UpdateTransactionFun(
             resJson.data !== null ? true : false,

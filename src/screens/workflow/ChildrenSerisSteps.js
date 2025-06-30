@@ -139,9 +139,12 @@ import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 import EquipmentCard from '../equipment/components/EquipmentCard';
 import CustomCalendarModal from './WorkFlowModals/CustomCalendarModal';
 import RemoveYesNoWorkFlows from './WorkFlowModals/RemoveYesNoWorkFlows';
-import {deleteWorkorderWorkflowBasedOnId, getAllMasterfields} from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
+import {
+  deleteWorkorderWorkflowBasedOnId,
+  getAllMasterfields,
+} from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import ShowMessageModal from './WorkFlowModals/ShowMessageModal';
-import { getWoCaliculations } from '../../services/WorkOrderService';
+import {getWoCaliculations} from '../../services/WorkOrderService';
 
 const USER_ICON = require('../../assets/Images/image_add_overlay.png');
 const GALLERY = require('../../assets/Images/gallery.png');
@@ -1395,8 +1398,7 @@ const ChildrenSerisSteps = ({
     // console.log('constructor Name:', constructorName);
 
     const isValidField =
-      constructorName === 'PDFTextField' ||
-      constructorName === 't';
+      constructorName === 'PDFTextField' || constructorName === 't';
 
     if (!isValidField) {
       console.warn('Invalid field type. Skipping update.');
@@ -1411,7 +1413,9 @@ const ChildrenSerisSteps = ({
       textObj.setText(updatedText);
     } else {
       // console.log(noteSummary,'noteSummary')
-      const notes_item = noteSummary?.find((it) => it?.reference_id === wowfstepId)
+      const notes_item = noteSummary?.find(
+        it => it?.reference_id === wowfstepId,
+      );
 
       if (notes_item) {
         // console.log(textObj, notes_item?.note, 'noteSummary')
@@ -1419,57 +1423,48 @@ const ChildrenSerisSteps = ({
       }
     }
 
-
     // console.log('Enabling editing on the text field');
     // textObj.enableEditing();
   };
 
-  const HandleUpdateCheckBox = useCallback(
-    (checkBoxObj, value) => {
-      // console.log(checkBoxObj, value, 'checkBoxName')
-      if (!checkBoxObj) return;
+  const HandleUpdateCheckBox = useCallback((checkBoxObj, value) => {
+    // console.log(checkBoxObj, value, 'checkBoxName')
+    if (!checkBoxObj) return;
 
-      const isValidCheckBox =
-        checkBoxObj.constructor?.name === 'PDFCheckBox' ||
-        checkBoxObj.constructor?.name === 't';
+    const isValidCheckBox =
+      checkBoxObj.constructor?.name === 'PDFCheckBox' ||
+      checkBoxObj.constructor?.name === 't';
 
-      if (!isValidCheckBox) return;
+    if (!isValidCheckBox) return;
 
-      // const matchedItem = field_values?.find(
-      //   item => item?.uuid === checkBoxName,
-      // );
+    // const matchedItem = field_values?.find(
+    //   item => item?.uuid === checkBoxName,
+    // );
 
-      if (value === true) {
-        checkBoxObj.check(); // Check the checkbox
-      } else {
-        checkBoxObj.uncheck(); // Uncheck if not checked
-      }
+    if (value === true) {
+      checkBoxObj.check(); // Check the checkbox
+    } else {
+      checkBoxObj.uncheck(); // Uncheck if not checked
+    }
 
-      // Ensure the checkbox remains editable
-      checkBoxObj.enableEditing();
-    },
-    [],
-  );
-  const Handledropdown = useCallback(
-    (dropdown, value) => {
-      if (!dropdown) return;
+    // Ensure the checkbox remains editable
+    checkBoxObj.enableEditing();
+  }, []);
+  const Handledropdown = useCallback((dropdown, value) => {
+    if (!dropdown) return;
 
-      const isValiddropdown =
-        dropdown.constructor?.name === 'PDFDropdown' ||
-        dropdown.constructor?.name === 't';
+    const isValiddropdown =
+      dropdown.constructor?.name === 'PDFDropdown' ||
+      dropdown.constructor?.name === 't';
 
+    if (!isValiddropdown) return;
 
+    // const matchedItem = field_values?.find(
+    //   item => item?.uuid === checkBoxName,
+    // );
 
-      if (!isValiddropdown) return;
-
-      // const matchedItem = field_values?.find(
-      //   item => item?.uuid === checkBoxName,
-      // );
-
-      dropdown.select(value);
-    },
-    [],
-  );
+    dropdown.select(value);
+  }, []);
 
   const onFormSubmit = async (
     stepId,
@@ -1492,11 +1487,18 @@ const ChildrenSerisSteps = ({
       await backwardworkflowfun({...woItem, step_complete: 1}, true);
     }
     const masterFieldData = await getAllMasterfields();
-    const localFields = masterFieldData?.filter(item => item?.field_connection === 'local');
-    const calculationFields = masterFieldData?.filter(item => item?.field_connection === 'calculation')
+    const localFields = masterFieldData?.filter(
+      item => item?.field_connection === 'local',
+    );
+    const calculationFields = masterFieldData?.filter(
+      item => item?.field_connection === 'calculation',
+    );
     setTimeout(async () => {
       try {
-        const caliculation_data = await getWoCaliculations(Number(interfacenumber),'[Gross-amt], [Add-charges], [Pay-amt]');
+        const caliculation_data = await getWoCaliculations(
+          Number(interfacenumber),
+          '[Gross-amt], [Add-charges], [Pay-amt]',
+        );
         const response = await getPdfmapping_fields(
           sono,
           stepId,
@@ -1698,7 +1700,7 @@ const ChildrenSerisSteps = ({
         }),
       ]);
 
-      const workflowSteps = workOrderWorkflowStep?.map((item) => {
+      const workflowSteps = workOrderWorkflowStep?.map(item => {
         const attribute = JSON.parse(item?.attribute);
         return attribute[0];
       });
@@ -1758,7 +1760,7 @@ const ChildrenSerisSteps = ({
           });
         }),
       ]);
-      const choicesRes = workOrderWorkflowStep?.flatMap((item) => {
+      const choicesRes = workOrderWorkflowStep?.flatMap(item => {
         try {
           const parsed = JSON.parse(item?.choice_attribute || '[]');
           return Array.isArray(parsed) ? parsed : [];
@@ -1888,7 +1890,8 @@ const ChildrenSerisSteps = ({
         // console.log(noteSummary, 'noteSummary')
         // console.log(choicesRes, 'choicesRes')
 
-        form.getFields()
+        form
+          .getFields()
           .filter(field => !field.getName()?.includes('.'))
           .forEach(async field => {
             const fieldName = field.getName();
@@ -1899,12 +1902,17 @@ const ChildrenSerisSteps = ({
               return;
             }
 
-            const matchedLocalField = localFields?.find(item => item?.pdf_field === fieldName);
-            const matchedCalculationField = calculationFields?.find(item => item?.pdf_field === fieldName);
+            const matchedLocalField = localFields?.find(
+              item => item?.pdf_field === fieldName,
+            );
+            const matchedCalculationField = calculationFields?.find(
+              item => item?.pdf_field === fieldName,
+            );
 
             // If calculation field matched, use its value
             if (matchedCalculationField) {
-              const calcValue = caliculation_data?.[matchedCalculationField?.field_name];
+              const calcValue =
+                caliculation_data?.[matchedCalculationField?.field_name];
               if (calcValue !== undefined) {
                 textObj.setText(String(calcValue));
               }
@@ -1941,7 +1949,9 @@ const ChildrenSerisSteps = ({
                   fieldValue = divisionData?.[sourceFieldName];
                   break;
                 default:
-                  console.warn(`Unhandled table name: ${matchedLocalField?.table_name} for field: ${fieldName}`);
+                  console.warn(
+                    `Unhandled table name: ${matchedLocalField?.table_name} for field: ${fieldName}`,
+                  );
                   break;
               }
 
@@ -1951,30 +1961,34 @@ const ChildrenSerisSteps = ({
             }
           });
 
-        form.getFields().filter(field => field.getName()?.includes('.'))
+        form
+          .getFields()
+          .filter(field => field.getName()?.includes('.'))
           .forEach(async field => {
             // console.log(field,'jgdfuufdfuwdvjv')
             const actual_name = field.getName();
             let fieldName = field.getName();
             // console.log(fieldName, 'jgdfuufdfuwdvjv')
-            let field_stepType
+            let field_stepType;
 
             if (fieldName?.includes('.')) {
               const parts = fieldName.split('.');
               fieldName = parts[0];
               field_stepType = parts[1];
-              console.log(field_stepType, 'fieldName')
+              console.log(field_stepType, 'fieldName');
             } else {
               fieldName = fieldName;
             }
-// console.log(workflowSteps,fieldName,'hgfhwyfudgivjvhcshhffhd')
+            // console.log(workflowSteps,fieldName,'hgfhwyfudgivjvhcshhffhd')
             // console.log(workflowSteps,fieldName,'hsufwhdfusvugiu')
-            const matchedStep = workflowSteps?.find(step => step?.step_name?.trim().toLowerCase() === fieldName?.trim().toLowerCase());
+            const matchedStep = workflowSteps?.find(
+              step =>
+                step?.step_name?.trim().toLowerCase() ===
+                fieldName?.trim().toLowerCase(),
+            );
             // console.log(matchedStep, 'matchedStep')
 
-
             const stepId = matchedStep ? matchedStep?.workflow_step_id : null;
-
 
             const woStep = workOrderWorkflowStep.find(
               step => step?.workflow_step_id === stepId,
@@ -2000,25 +2014,30 @@ const ChildrenSerisSteps = ({
                 let stepCompl;
                 let matched_choice = [];
                 // console.log(choicesRes, woStep, field_stepType, 'actual_name')
-                if(field_stepType === 'CheckBox'){
-                   stepCompl = woStep?.step_complete === '1' ? true : false
-                }else{
-                 matched_choice = choicesRes?.filter((item) =>
-                  Number(item.workflow_step_choice_id) === Number(woStep?.choice_result) &&
-                  item?.response?.toLowerCase() === field_stepType?.toLowerCase()
-                );
-              }
-// console.log(matched_choice,'jytsdjhsfkgjksjkbs')
+                if (field_stepType === 'CheckBox') {
+                  stepCompl = woStep?.step_complete === '1' ? true : false;
+                } else {
+                  matched_choice = choicesRes?.filter(
+                    item =>
+                      Number(item.workflow_step_choice_id) ===
+                        Number(woStep?.choice_result) &&
+                      item?.response?.toLowerCase() ===
+                        field_stepType?.toLowerCase(),
+                  );
+                }
+                // console.log(matched_choice,'jytsdjhsfkgjksjkbs')
                 await HandleUpdateCheckBox(
                   checkBoxObj,
-                  (matched_choice.length > 0 || stepCompl) ? true : false
+                  matched_choice.length > 0 || stepCompl ? true : false,
                 );
               } else if (fieldType === 'PDFDropdown') {
-                console.log(woStep, field_stepType, fieldName, 'PDFDropdown')
-                const matched_choice = choicesRes?.filter((item) =>
-                  Number(item.workflow_step_choice_id) === Number(woStep?.choice_result) 
+                console.log(woStep, field_stepType, fieldName, 'PDFDropdown');
+                const matched_choice = choicesRes?.filter(
+                  item =>
+                    Number(item.workflow_step_choice_id) ===
+                    Number(woStep?.choice_result),
                 );
-// console.log(matched_choice,'matched_choice')
+                // console.log(matched_choice,'matched_choice')
                 await Handledropdown(
                   form.getDropdown(actual_name),
                   matched_choice.response,
@@ -2044,11 +2063,11 @@ const ChildrenSerisSteps = ({
           to: PDFCOMVIEW,
           navigation: navigation,
           params: {
-            fileName : mappings?.name,
+            fileName: mappings?.name,
             filePath: newFilePath,
             workorder: sono,
-            replaceWorkflowStep:replaceWorkflowStep,
-            it:it,
+            replaceWorkflowStep: replaceWorkflowStep,
+            it: it,
             workflow_step_id: step,
             workorder_workflow: workorder_workflow_id,
             workflow_id: workflow_id,
@@ -2056,7 +2075,6 @@ const ChildrenSerisSteps = ({
             completeStepLevel,
           },
         });
-
 
         let pdfMappingFields;
         // try {
@@ -2765,7 +2783,7 @@ const ChildrenSerisSteps = ({
                   <View>{renderStepNameView(item, orientation, fontSize)}</View>
                 </View>
 
-                <View style={ChildrenworkflowStyles.nameStyle}>
+                <View style={ChildrenworkflowStyles.stepsIconsContainer}>
                   <View>
                     {renderAttachmentIcon(item, iconSize, handleAttachModal)}
                   </View>
@@ -2812,7 +2830,7 @@ const ChildrenSerisSteps = ({
                   <View>{renderStepNameView(item, orientation, fontSize)}</View>
                 </View>
 
-                <View style={ChildrenworkflowStyles.nameStyle}>
+                <View style={ChildrenworkflowStyles.stepsIconsContainer}>
                   <View>
                     {renderAttachmentIcon(item, iconSize, handleAttachModal)}
                   </View>
@@ -4035,7 +4053,7 @@ const ChildrenSerisSteps = ({
                   <View>{renderStepNameView(item, orientation, fontSize)}</View>
                 </View>
 
-                <View style={ChildrenworkflowStyles.nameStyle}>
+                <View style={ChildrenworkflowStyles.stepsIconsContainer}>
                   <View>
                     {renderAttachmentIcon(item, iconSize, handleAttachModal)}
                   </View>
@@ -4150,7 +4168,7 @@ const ChildrenSerisSteps = ({
                   <View>{renderStepNameView(item, orientation, fontSize)}</View>
                 </View>
 
-                <View style={ChildrenworkflowStyles.nameStyle}>
+                <View style={ChildrenworkflowStyles.stepsIconsContainer}>
                   <View>
                     {renderAttachmentIcon(item, iconSize, handleAttachModal)}
                   </View>
@@ -4205,7 +4223,7 @@ const ChildrenSerisSteps = ({
                   <View>{renderStepNameView(item, orientation, fontSize)}</View>
                 </View>
 
-                <View style={ChildrenworkflowStyles.nameStyle}>
+                <View style={ChildrenworkflowStyles.stepsIconsContainer}>
                   <View>
                     {renderAttachmentIcon(item, iconSize, handleAttachModal)}
                   </View>
@@ -4306,7 +4324,7 @@ const ChildrenSerisSteps = ({
                   <View>{renderStepNameView(item, orientation, fontSize)}</View>
                 </View>
 
-                <View style={ChildrenworkflowStyles.nameStyle}>
+                <View style={ChildrenworkflowStyles.stepsIconsContainer}>
                   <View>
                     {renderAttachmentIcon(item, iconSize, handleAttachModal)}
                   </View>
@@ -4483,7 +4501,7 @@ const ChildrenSerisSteps = ({
                   <View>{renderStepNameView(item, orientation, fontSize)}</View>
                 </View>
 
-                <View style={ChildrenworkflowStyles.nameStyle}>
+                <View style={ChildrenworkflowStyles.stepsIconsContainer}>
                   <View>
                     {renderAttachmentIcon(item, iconSize, handleAttachModal)}
                   </View>
@@ -4774,7 +4792,7 @@ const ChildrenSerisSteps = ({
                     </View>
                   </View>
 
-                  <View style={ChildrenworkflowStyles.nameStyle}>
+                  <View style={ChildrenworkflowStyles.stepsIconsContainer}>
                     <View>
                       {renderAttachmentIcon(item, iconSize, handleAttachModal)}
                     </View>
