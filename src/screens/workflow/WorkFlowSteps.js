@@ -468,8 +468,7 @@ const WorkFlowSteps = ({
         };
 
         await PostAttachmentMedia(reqBody, DocumentPickerTabs.IMAGE);
-        // setcameraModalVisible(false);
-        // setSelectedDocPickerModalVisible(false);
+        setcameraModalVisible(false);
       } catch (error) {}
     }
   };
@@ -2855,7 +2854,6 @@ const WorkFlowSteps = ({
                 caliculation_data?.[matchedCalculationField?.field_name];
               if (calcValue !== undefined) {
                 textObj.setText(String(calcValue));
-                return;
               }
             }
 
@@ -3370,6 +3368,7 @@ const WorkFlowSteps = ({
               width: 30,
               justifyContent: 'center',
               alignItems: 'center',
+              marginRight: 3,
             }}>
             <Icon width={iconSizeValue} height={iconSizeValue} />
           </View>
@@ -3528,7 +3527,7 @@ const WorkFlowSteps = ({
                   <View>{renderStepNameView(item, orientation, fontSize)}</View>
                 </View>
 
-                <View style={WorkFlowStyles.nameStyle}>
+                <View style={WorkFlowStyles.stepsIconsContainer}>
                   <View style={{marginTop: 3}}>
                     {renderAttachmentIconButton(item)}
                   </View>
@@ -3575,7 +3574,7 @@ const WorkFlowSteps = ({
                   <View>{renderStepNameView(item, orientation, fontSize)}</View>
                 </View>
 
-                <View style={WorkFlowStyles.nameStyle}>
+                <View style={WorkFlowStyles.stepsIconsContainer}>
                   <View>{renderAttachmentIconButton(item)}</View>
 
                   <View>{renderNoteIconButton(item)}</View>
@@ -5188,7 +5187,7 @@ const WorkFlowSteps = ({
                   <View>{renderStepNameView(item, orientation, fontSize)}</View>
                 </View>
 
-                <View style={WorkFlowStyles.nameStyle}>
+                <View style={WorkFlowStyles.stepsIconsContainer}>
                   <View>{renderAttachmentIconButton(item)}</View>
                   <View>{renderNoteIconButton(item)}</View>
                   <TouchableOpacity
@@ -5301,7 +5300,7 @@ const WorkFlowSteps = ({
                   <View>{renderStepNameView(item, orientation, fontSize)}</View>
                 </View>
 
-                <View style={WorkFlowStyles.nameStyle}>
+                <View style={WorkFlowStyles.stepsIconsContainer}>
                   <View>{renderAttachmentIconButton(item)}</View>
                   <View>{renderNoteIconButton(item)}</View>
 
@@ -5353,7 +5352,7 @@ const WorkFlowSteps = ({
                   <View>{renderStepNameView(item, orientation, fontSize)}</View>
                 </View>
 
-                <View style={WorkFlowStyles.nameStyle}>
+                <View style={WorkFlowStyles.stepsIconsContainer}>
                   <View>{renderAttachmentIconButton(item)}</View>
 
                   <View>{renderNoteIconButton(item)}</View>
@@ -5452,7 +5451,7 @@ const WorkFlowSteps = ({
                   <View>{renderStepNameView(item, orientation, fontSize)}</View>
                 </View>
 
-                <View style={WorkFlowStyles.nameStyle}>
+                <View style={WorkFlowStyles.stepsIconsContainer}>
                   <View>{renderAttachmentIconButton(item)}</View>
 
                   <View>{renderNoteIconButton(item)}</View>
@@ -5574,7 +5573,7 @@ const WorkFlowSteps = ({
                   <View>{renderStepNameView(item, orientation, fontSize)}</View>
                 </View>
 
-                <View style={WorkFlowStyles.nameStyle}>
+                <View style={WorkFlowStyles.stepsIconsContainer}>
                   <View>{renderAttachmentIconButton(item)}</View>
                   <View>{renderNoteIconButton(item)}</View>
 
@@ -5706,7 +5705,7 @@ const WorkFlowSteps = ({
                     </View>
                   </View>
 
-                  <View style={WorkFlowStyles.nameStyle}>
+                  <View style={WorkFlowStyles.stepsIconsContainer}>
                     <View>{renderAttachmentIconButton(item)}</View>
 
                     <View>{renderNoteIconButton(item)}</View>
@@ -5756,7 +5755,7 @@ const WorkFlowSteps = ({
                     </View>
                   </View>
 
-                  <View style={WorkFlowStyles.nameStyle}>
+                  <View style={WorkFlowStyles.stepsIconsContainer}>
                     <View>{renderAttachmentIconButton(item)}</View>
 
                     <View>{renderNoteIconButton(item)}</View>

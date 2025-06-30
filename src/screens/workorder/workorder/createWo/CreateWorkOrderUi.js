@@ -2552,7 +2552,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                       <View style={CreateWoUiStyles.custEquipNbrView}>
                         <Text
                           style={CreateWoUiStyles.headingcontactText(fontSize)}>
-                          Atleast one contact is required.
+                          At least one contact is required.
                         </Text>
                       </View>
                     ) : (

@@ -255,7 +255,7 @@ const DynamicAccordion = ({allTablesData, navigation}) => {
                       }}
                     />
                     <Text style={styles.headerTextStyle(fontSize)}>
-                      {item?.title}
+                      {item?.title?.toLowerCase().replace(/\s+/g, '_')}
                     </Text>
                   </View>
                   <Icon

@@ -1333,7 +1333,9 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
           <View style={styles.subView}>
             <TouchableOpacity
               onPress={() => {
-                navigation.goBack();
+                if (!spinnerSave) {
+                  navigation.goBack();
+                }
               }}>
               <View style={{width: 30}}>
                 <Image

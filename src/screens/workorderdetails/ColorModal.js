@@ -299,10 +299,13 @@ const ColorModal = ({
 
                 <View style={styles.buttons}>
                   <CustomButton
-                    btnStyle={styles.cancelButton}
+                    btnStyle={[
+                      styles.cancelButton,
+                      isTagSaving && {opacity: 0.5}, // make it look disabled
+                    ]}
                     text={Strings.CANCEL}
                     textStyle={styles.buttonText2(fontSize)}
-                    onClick={handleCancelColor}
+                    onClick={!isTagSaving ? handleCancelColor : undefined} // block touch
                     imageUrl={require('../../assets/Images/AddMain.png')}
                     imageStyle={{
                       transform: [{rotate: '45deg'}],

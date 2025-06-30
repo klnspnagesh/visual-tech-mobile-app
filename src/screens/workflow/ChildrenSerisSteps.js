@@ -1875,7 +1875,6 @@ const ChildrenSerisSteps = ({
                 caliculation_data?.[matchedCalculationField?.field_name];
               if (calcValue !== undefined) {
                 textObj.setText(String(calcValue));
-                return; // Avoid overwriting with local data
               }
             }
 
@@ -2738,7 +2737,7 @@ const ChildrenSerisSteps = ({
                   <View>{renderStepNameView(item, orientation, fontSize)}</View>
                 </View>
 
-                <View style={ChildrenworkflowStyles.nameStyle}>
+                <View style={ChildrenworkflowStyles.stepsIconsContainer}>
                   <View>
                     {renderAttachmentIcon(item, iconSize, handleAttachModal)}
                   </View>
@@ -2785,7 +2784,7 @@ const ChildrenSerisSteps = ({
                   <View>{renderStepNameView(item, orientation, fontSize)}</View>
                 </View>
 
-                <View style={ChildrenworkflowStyles.nameStyle}>
+                <View style={ChildrenworkflowStyles.stepsIconsContainer}>
                   <View>
                     {renderAttachmentIcon(item, iconSize, handleAttachModal)}
                   </View>
@@ -3999,7 +3998,7 @@ const ChildrenSerisSteps = ({
                   <View>{renderStepNameView(item, orientation, fontSize)}</View>
                 </View>
 
-                <View style={ChildrenworkflowStyles.nameStyle}>
+                <View style={ChildrenworkflowStyles.stepsIconsContainer}>
                   <View>
                     {renderAttachmentIcon(item, iconSize, handleAttachModal)}
                   </View>
@@ -4114,7 +4113,7 @@ const ChildrenSerisSteps = ({
                   <View>{renderStepNameView(item, orientation, fontSize)}</View>
                 </View>
 
-                <View style={ChildrenworkflowStyles.nameStyle}>
+                <View style={ChildrenworkflowStyles.stepsIconsContainer}>
                   <View>
                     {renderAttachmentIcon(item, iconSize, handleAttachModal)}
                   </View>
@@ -4169,7 +4168,7 @@ const ChildrenSerisSteps = ({
                   <View>{renderStepNameView(item, orientation, fontSize)}</View>
                 </View>
 
-                <View style={ChildrenworkflowStyles.nameStyle}>
+                <View style={ChildrenworkflowStyles.stepsIconsContainer}>
                   <View>
                     {renderAttachmentIcon(item, iconSize, handleAttachModal)}
                   </View>
@@ -4270,7 +4269,7 @@ const ChildrenSerisSteps = ({
                   <View>{renderStepNameView(item, orientation, fontSize)}</View>
                 </View>
 
-                <View style={ChildrenworkflowStyles.nameStyle}>
+                <View style={ChildrenworkflowStyles.stepsIconsContainer}>
                   <View>
                     {renderAttachmentIcon(item, iconSize, handleAttachModal)}
                   </View>
@@ -4410,7 +4409,7 @@ const ChildrenSerisSteps = ({
                   <View>{renderStepNameView(item, orientation, fontSize)}</View>
                 </View>
 
-                <View style={ChildrenworkflowStyles.nameStyle}>
+                <View style={ChildrenworkflowStyles.stepsIconsContainer}>
                   <View>
                     {renderAttachmentIcon(item, iconSize, handleAttachModal)}
                   </View>
@@ -4680,7 +4679,7 @@ const ChildrenSerisSteps = ({
                     </View>
                   </View>
 
-                  <View style={ChildrenworkflowStyles.nameStyle}>
+                  <View style={ChildrenworkflowStyles.stepsIconsContainer}>
                     <View>
                       {renderAttachmentIcon(item, iconSize, handleAttachModal)}
                     </View>
