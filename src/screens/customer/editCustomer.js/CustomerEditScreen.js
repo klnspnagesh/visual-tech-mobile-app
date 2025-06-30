@@ -159,7 +159,7 @@ const CustomerEditScreen = ({route, navigation}) => {
 
         {item?.additional === true &&
         item?.edit === true &&
-        item?.control_type === 'date' ? (
+        item?.control_type === 'Date' ? (
           <TouchableOpacity
             onPress={() => showDatePicker(index, item.field_id, item)}>
             <View
@@ -223,7 +223,7 @@ const CustomerEditScreen = ({route, navigation}) => {
           <>
             {item?.additional &&
               item?.edit === true &&
-              item?.control_type !== 'date' &&
+              item?.control_type !== 'Date' &&
               Number(item?.browse) <= 0 && (
                 <TextInput
                   style={styles.custAddInputStyle(

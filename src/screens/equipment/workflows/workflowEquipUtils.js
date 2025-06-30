@@ -100,7 +100,10 @@ export const deleteWorkflowEquipFun = async (
   setworkflows &&
     setworkflows(prevWorkflows =>
       prevWorkflows.map(workflow => {
-        if (workflow.work_order_workflow_id.toString() === woWfId.toString()) {
+           const isTargetWorkflow =
+          woWfId === 0 ||
+          workflow.work_order_workflow_id.toString() === woWfId.toString();
+        if (isTargetWorkflow) {
           const equipments = workflow?.Equipments || [];
           const filteredEquipments = equipments.filter(
             equip => equip?.equipment_id?.toString() !== equipIdStr,
