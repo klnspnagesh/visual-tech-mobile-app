@@ -1346,17 +1346,17 @@ const CreateWorkOrderUi = ({route, navigation}) => {
 
   const getPlaceholder = controlType => {
     const placeholders = {
-      numeric: 'Enter Numeric Value',
+      Numeric: 'Enter Numeric Value',
       integer: 'Enter Numbers',
       Character: 'Enter Text',
-      date: 'Select Date',
+      Date: 'Select Date',
     };
     return placeholders[controlType] || 'Enter Value';
   };
 
   const getKeyboardType = controlType => {
     const keyboardTypes = {
-      numeric: 'numeric',
+      Numeric: 'numeric',
       integer: 'phone-pad',
     };
     return keyboardTypes[controlType] || 'default';
@@ -2696,6 +2696,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                           <Text style={CreateWoUiStyles.StarMandate}>*</Text>
                         </View>
                       </View>
+                      {console.log(getAddFields,'getAddFields')}
                     </TouchableOpacity>
                     {AddFieldsExpanded === true && (
                       <View>
@@ -2820,7 +2821,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                               style={
                                                 CreateWoUiStyles.textinputIcon
                                               }>
-                                              {item.control_type !== 'date' ? (
+                                              {item.control_type !== 'Date' ? (
                                                 <TextInput
                                                   multiline={true}
                                                   maxLength={50}

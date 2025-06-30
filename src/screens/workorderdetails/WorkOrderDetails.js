@@ -102,6 +102,7 @@ import {
 } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import {deleteWorkflowEquipFun} from '../equipment/workflows/workflowEquipUtils';
 import {getDynamicPreferences} from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
+import AddEquipmentModal from '../equipment/modals/AddEquipmentModal';
 
 const WorkOrderDetails = ({route, navigation}) => {
   const {
@@ -210,6 +211,7 @@ const WorkOrderDetails = ({route, navigation}) => {
   const [editContactModal, setEditContactModal] = React.useState(false);
   const [createEqpenable, setCreateEqpenable] = React.useState(false);
   const [communicationEnable, setCommunicationenable] = useState(false);
+  const [addEquipmentModal, setAddEquipmentModal] = React.useState(false);
   const [customerAllContactsList, setcustomerAllContactsList] =
     React.useState('');
   const scrollRef = useRef(null);
@@ -1606,21 +1608,22 @@ const WorkOrderDetails = ({route, navigation}) => {
                         <TouchableOpacity
                           onPress={() => {
                             if (workOrderList?.length > 0 || equipList > 0) {
-                              SubNavigation({
-                                to: ADDEQUIPMENT,
-                                navigation: navigation,
-                                params: {
-                                  sono: route.params.sono,
-                                  jobStatus: route.params.jobStatus,
-                                  custNo: route.params.custNo,
-                                  customerName: route.params.customerName,
-                                  interfacenumber: route.params.interfacenumber,
-                                  customerDesc: route.params.customerDesc,
-                                  work_order_workflow_id: 0,
-                                  workorder_step_id: 0,
-                                  pageName: 'workorder',
-                                },
-                              });
+                              setAddEquipmentModal(true);
+                              // SubNavigation({
+                              //   to: ADDEQUIPMENT,
+                              //   navigation: navigation,
+                              //   params: {
+                              //     sono: route.params.sono,
+                              //     jobStatus: route.params.jobStatus,
+                              //     custNo: route.params.custNo,
+                              //     customerName: route.params.customerName,
+                              //     interfacenumber: route.params.interfacenumber,
+                              //     customerDesc: route.params.customerDesc,
+                              //     work_order_workflow_id: 0,
+                              //     workorder_step_id: 0,
+                              //     pageName: 'workorder',
+                              //   },
+                              // });
                             } else {
                               SubNavigation({
                                 to: CREATEEQUIPMENT,
@@ -2008,6 +2011,15 @@ const WorkOrderDetails = ({route, navigation}) => {
               customerDesc: WoData?.WorkOrderDetails?.description,
             }}
             setIsInMemoryBoardState={() => setIsInMemoryBoard(true)}
+          />
+
+          <AddEquipmentModal
+            addEquipmentModal={addEquipmentModal}
+            HandleModalClose={()=>{setAddEquipmentModal(false)}}
+            route={route}
+            navigation={navigation}
+            pageName={'workorder'}
+            refreshnewEquipment={refreshnewEquipment}
           />
         </View>
       )}
