@@ -712,7 +712,7 @@ const EquipementUI = ({
                 </Text>
               </View>
 
-              {item.control_type !== 'date' ? (
+              {item.control_type !== 'Date' ? (
                 item?.additional === true && item?.control_type === 'Browse' ? (
                   <View
                     style={{
@@ -769,19 +769,19 @@ const EquipementUI = ({
                     textAlign="left"
                     textAlignVertical="top"
                     placeholder={
-                      item.control_type === 'numeric'
+                      item.control_type === 'Numeric'
                         ? 'Enter Numeric Value'
                         : item.control_type === 'integer'
                         ? 'Enter Numbers'
                         : item.control_type === 'Character'
                         ? 'Enter Text'
-                        : item.control_type === 'date'
+                        : item.control_type === 'Date'
                         ? 'Select Date'
                         : 'Enter Value'
                     }
                     placeholderTextColor={Colors.black}
                     keyboardType={
-                      item.control_type === 'numeric'
+                      item.control_type === 'Numeric'
                         ? 'numeric'
                         : item.control_type === 'integer'
                         ? 'phone-pad'
