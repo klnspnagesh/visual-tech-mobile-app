@@ -2838,7 +2838,6 @@ const WorkFlowSteps = ({
               const calcValue = caliculation_data?.[matchedCalculationField?.field_name];
               if(calcValue !== undefined){
                 textObj.setText(String(calcValue));
-                return;
               }
             }
 

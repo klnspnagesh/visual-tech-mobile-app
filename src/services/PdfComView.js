@@ -351,7 +351,7 @@ const PdfComView = ({route, navigation}) => {
                       flag: true,
                       replaceWorkflowStep: replaceWorkflowStep,
                       it: it,
-                      autoCheck: matched_item?.type === ContentTypes.CHECKBOX ? false : true,
+                      autoCheck: true,
                       isConnected: isConnected,
                     })
                     if (!check) {
@@ -417,7 +417,7 @@ const PdfComView = ({route, navigation}) => {
                 flag: true,
                 replaceWorkflowStep: replaceWorkflowStep,
                 it: it,
-                autoCheck: matched_item?.type === ContentTypes.CHECKBOX ? false : true,
+                autoCheck: true,
                 isConnected: isConnected,
               })
               if (fieldValue !== '') {
@@ -447,7 +447,7 @@ const PdfComView = ({route, navigation}) => {
                 flag: true,
                 replaceWorkflowStep: replaceWorkflowStep,
                 it: it,
-                autoCheck: matched_item?.type === ContentTypes.CHECKBOX ? false : true,
+                autoCheck: true,
                 isConnected: isConnected,
               })
 
@@ -476,12 +476,23 @@ const PdfComView = ({route, navigation}) => {
                 }
               }
 
+            if(field_stepType === 'CheckBox'){
+              if (fieldValue === 'checked') {
+                
+                check === true
+                  ? await updateStepComplete(matched_item?.workorder_step_id, false)
+                  : await updateStepComplete(matched_item?.workorder_step_id, true)
+              }else if(fieldValue === 'unchecked'){
+                // console.log(check,choices,fieldName,fieldValue,field_stepType,matched_item,'khdfigeugrvhscvjvjc')
+                await updateStepComplete(matched_item?.workorder_step_id, true)
+              }
+            }else if(field_stepType !== 'CheckBox'){
               if (fieldValue === 'checked') {
                 check === true
                   ? await updateStepComplete(matched_item?.workorder_step_id, false)
                   : await updateStepComplete(matched_item?.workorder_step_id, true)
               }
-
+            }
 
             } else if (fieldType === 'PDFDropdown') {
               fieldValue = field.getSelected() || '';
@@ -489,19 +500,6 @@ const PdfComView = ({route, navigation}) => {
               fieldValue = field.isPressed ? 'pressed' : 'not pressed';
             }
 
-          // const folderName = 'ninepack';
-          // const item = response.data[0];
-          // const externalDir = RNFS.ExternalDirectoryPath;
-          // const folderPath = `${externalDir}/${folderName}`;
-          // const newFileName = `${selectedStep.work_order_workflow_step_id}_${item.name}`;
-          // const newFilePath = `${folderPath}/${newFileName}`;
-
-
-            // extractedFieldsArray.push({
-            //   key: fieldName,
-            //   value: fieldValue,
-            //   type: fieldType,
-            // });
           } catch (error) { }
         });
         const pdfContent = filedPath

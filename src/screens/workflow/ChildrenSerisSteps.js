@@ -1907,7 +1907,6 @@ const ChildrenSerisSteps = ({
               const calcValue = caliculation_data?.[matchedCalculationField?.field_name];
               if (calcValue !== undefined) {
                 textObj.setText(String(calcValue));
-                return; // Avoid overwriting with local data
               }
             }
 
