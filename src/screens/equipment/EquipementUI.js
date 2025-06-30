@@ -76,6 +76,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
 import AttachmentDeleteModal from '../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
 import {getDynamicPreferences} from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
+import {MathTruncHandler} from '../../components/MathTruncHandler';
 
 const EquipementUI = ({
   data,
@@ -171,7 +172,7 @@ const EquipementUI = ({
             tx.executeSql(
               'SELECT * FROM attachment WHERE reference_id=? AND reference_type=?',
               [
-                Math.trunc(data?.equipObj?.equipment_id),
+                MathTruncHandler(data?.equipObj?.equipment_id),
                 notesTagsTypes.equipment,
               ],
               async (_, results) => {
@@ -410,7 +411,7 @@ const EquipementUI = ({
       if (params?.type === 'Add') {
         equipment_id = IsConnected ? 0 : equipID;
       } else if (!isNaN(equipID)) {
-        equipment_id = Math.trunc(equipID);
+        equipment_id = MathTruncHandler(equipID);
       } else {
         equipment_id = equipID;
       }

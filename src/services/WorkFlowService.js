@@ -31,6 +31,10 @@ import {
 } from './DbInteractor';
 import Environment from '../config/Environment';
 import {workflowCmpltStatus} from '../sqlDatabase/LocalDbComponents/WorkflowsRepository';
+import {MathTruncHandler} from '../components/MathTruncHandler';
+import {Alert} from 'react-native';
+import useIsConnected from '../components/atoms/useIsConnected';
+import NetInfo from '@react-native-community/netinfo';
 
 export const getWorkFlowsAsync = async sono => {
   try {
@@ -41,7 +45,7 @@ export const getWorkFlowsAsync = async sono => {
       .fetch(
         APIMETHODS.GET,
         Environment.ninePackUrl +
-          `/workorder_workflow/workorder/${Math.trunc(sono)}`,
+          `/workorder_workflow/workorder/${MathTruncHandler(sono)}`,
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
@@ -107,13 +111,14 @@ export const getSpecificWorkFlowsAsync = async () => {
 };
 
 export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
+  const netState = await NetInfo.fetch();
   try {
     let UpdatedDBStatus;
     const token = await getUserFromStorageAsync(TOKEN);
     const newObj = {
       file_type: inpObj.file_type,
       filename: inpObj.filename,
-      content: inpObj.content,
+      content: inpObj?.content,
       work_order_id: isNaN(Number(inpObj.work_order_id))
         ? String(inpObj.work_order_id)
         : Number(inpObj.work_order_id),
@@ -127,7 +132,6 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
       Environment.ninePackUrl + '/attachment/AddAttachmentUUID';
 
     await addTransactionInUUID(inpObj, inpObj?.uuid_uuid);
-
     const results = await insertTransactionFun(
       'attachment',
       'Add',
@@ -144,40 +148,38 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
       transId[0]?.transaction_id,
       inpObj?.uuid_uuid,
     );
-
     UpdatedDBStatus = await insertOrUpdateAttachment(
       inpObj,
       handleAttachmentTable,
     );
-
     if (results.rowsAffected > 0) {
       await selectUUID();
     }
-
     // 🔒 Separated try-catch for the fetch block
     let res = null;
-    try {
-      const response = await RNFetchBlob.config({
-        trusty: true,
-      }).fetch(
-        APIMETHODS.POST,
-        requestUrl,
-        {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `Bearer ${token}`,
-        },
-        JSON.stringify(newObj),
-      );
-      const resJson = await response.json();
-
-      // if (inpObj.reference_type === notesTagsTypes.work_order) {
-      //   EventRegister.emit('EventListener for Library add', inpObj);
-      //   return;
-      // }
-      res = resJson;
-    } catch (fetchError) {
-      return false;
+    if (netState.isConnected) {
+      try {
+        const response = await RNFetchBlob.config({
+          trusty: true,
+        }).fetch(
+          APIMETHODS.POST,
+          requestUrl,
+          {
+            'Content-Type': CONTENT_TYPE,
+            Accept: ACCEPT,
+            Authorization: `Bearer ${token}`,
+          },
+          JSON.stringify(newObj),
+        );
+        const resJson = await response.json();
+        // if (inpObj.reference_type === notesTagsTypes.work_order) {
+        //   EventRegister.emit('EventListener for Library add', inpObj);
+        //   return;
+        // }
+        res = resJson;
+      } catch (fetchError) {
+        return false;
+      }
     }
 
     if (res?.success) {
@@ -248,9 +250,9 @@ export const UpdateWorkorderstep = async inpObj => {
       Environment.ninePackUrl + '/workorder_workflow/workorder_step/update';
 
     const UpdatedObject = {
-      workorder_step_id: Math.trunc(inpObj.workorder_step_id),
+      workorder_step_id: MathTruncHandler(inpObj.workorder_step_id),
       workorder_id: inpObj?.workorder_id,
-      workorder_workflow_id: Math.trunc(inpObj?.workorder_workflow_id),
+      workorder_workflow_id: MathTruncHandler(inpObj?.workorder_workflow_id),
       content_note: inpObj?.content_note,
       choice_result: inpObj?.choice_result,
     };
@@ -379,9 +381,9 @@ export const deleteWorkFlowAsync = async (
     const token = await getUserFromStorageAsync(TOKEN);
     const requestUrl =
       Environment.ninePackUrl +
-      `/workorder_workflow/workflow/${workflow_id}/workorder_workflow/${Math.trunc(
+      `/workorder_workflow/workflow/${workflow_id}/workorder_workflow/${MathTruncHandler(
         work_order_workflow_id,
-      )}/workorder_id/${Math.trunc(sono)}`;
+      )}/workorder_id/${MathTruncHandler(sono)}`;
     await addTransactionInUUID('', uuidNo);
     await insertTransactionFun(
       'workorder_workflow Delete',
@@ -673,7 +675,7 @@ export const InsertWorkorderWorkFlow = async inpObj => {
         uuid: data?.uuid_id,
         reference_type: 100,
         data: {
-          work_order_id: Math.trunc(inpObj?.work_order_id),
+          work_order_id: MathTruncHandler(inpObj?.work_order_id),
           label: data?.label,
           note: data?.note,
           workflow_id: data?.workflow,
@@ -1267,12 +1269,12 @@ export const InsertWorkorderstep = async inpObj => {
       uuid: inpObj?.uuid_id,
       reference_type: 100,
       data: {
-        work_order_id: Math.trunc(inpObj?.work_order_id),
+        work_order_id: MathTruncHandler(inpObj?.work_order_id),
         workflow_id: inpObj?.workflow_id,
         step_id: inpObj?.step_id,
         attachment_list: 0,
         content_note: inpObj?.content_note,
-        workorder_workflow_id: Math.trunc(inpObj?.workorder_workflow_id),
+        workorder_workflow_id: MathTruncHandler(inpObj?.workorder_workflow_id),
       },
     };
 
@@ -1334,9 +1336,9 @@ export const getworkFlowsAttachments = async (
       .fetch(
         APIMETHODS.GET,
         Environment.ninePackUrl +
-          `/workorder_workflow/getAttachmentsByStepID/${Math.trunc(
+          `/workorder_workflow/getAttachmentsByStepID/${MathTruncHandler(
             sono,
-          )}/${Math.trunc(workorder_workflow_id)}/${work_order_step_id}`,
+          )}/${MathTruncHandler(workorder_workflow_id)}/${work_order_step_id}`,
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
@@ -1360,7 +1362,7 @@ export const getEquipmentWorkFlows = async equipmentId => {
       .fetch(
         APIMETHODS.GET,
         Environment.ninePackUrl +
-          `/workorder_workflow/equipment/${Math.trunc(equipmentId)}`,
+          `/workorder_workflow/equipment/${MathTruncHandler(equipmentId)}`,
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
@@ -1386,7 +1388,7 @@ export const getEquipmentLibrary = async equipmentId => {
       .fetch(
         APIMETHODS.GET,
         Environment.ninePackUrl +
-          `/attachment/library/equipment/${Math.trunc(equipmentId)}`,
+          `/attachment/library/equipment/${MathTruncHandler(equipmentId)}`,
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
@@ -1409,15 +1411,14 @@ export const workflowUpDateStep = async (
   type,
   uuid,
 ) => {
-
   try {
     await addTransactionInUUID('', uuid);
     const token = await getUserFromStorageAsync(TOKEN);
     const requestUrl =
       Environment.ninePackUrl + `/workorder_workflow/upDateStep`;
     const updateStepobj = {
-      woWorkflowid: Math.trunc(woWorkflowid),
-      wostepId: Math.trunc(wostepId),
+      woWorkflowid: MathTruncHandler(woWorkflowid),
+      wostepId: MathTruncHandler(wostepId),
       Type: type ? String(type) : '0',
     };
 
@@ -1448,7 +1449,7 @@ export const workflowUpDateStep = async (
         JSON.stringify(updateStepobj),
       )
       .then(resp => resp.json())
-      .then(async resJson => {console.log(resJson,'resJson')
+      .then(async resJson => {
         if (resJson.success === true) {
           await UpdateTransactionFun(
             resJson.data !== null ? true : false,
@@ -1470,7 +1471,7 @@ export const workflowCompelteUpdate = async (woWorkflowid, type) => {
     const requestUrl =
       Environment.ninePackUrl + `/workorder_workflow/updateWorkflowComplete`;
     const updateStepobj = {
-      woWorkflowid: Math.trunc(woWorkflowid),
+      woWorkflowid: MathTruncHandler(woWorkflowid),
       Type: type ? String(type) : '0',
     };
 

@@ -36,7 +36,6 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
       GconsoleLog('No Internet Connection', isConnected);
       return;
     }
-
     // Fetch transactions to be uploaded from your local storage or state
     const transactions = await getTransactions();
     // Filter out transactions that have already been processed
@@ -112,20 +111,18 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
         transactions[0].transaction_type === transactionType?.TYPE_ADD
           ? transactionType?.TYPE_ADD_EQUIPMENT
           : transactionType?.TYPE_EDIT_EQUIPMENT;
-    }else if (transactions[0].table_name === tableName?.work_order_equipment) {
+    } else if (transactions[0].table_name === tableName?.work_order_equipment) {
       let jsonData = await JSON.parse(transactions[0].transaction_data);
       bodyData = {
-       ...jsonData,
+        ...jsonData,
       };
 
-
-      clientUuid = await transactions[0].client_id,
-      transType =
+      (clientUuid = await transactions[0].client_id),
+        (transType =
           transactions[0].transaction_type === transactionType?.TYPE_ADD
             ? transactionType?.TYPE_ADD_WORKORDER_EQUIPMENT
-            : transactionType?.TYPE_DELETE_WORKORDER_EQUIPMENT;
-    }
-     else if (transactions[0].table_name === tableName?.tags) {
+            : transactionType?.TYPE_DELETE_WORKORDER_EQUIPMENT);
+    } else if (transactions[0].table_name === tableName?.tags) {
       let jsonData = await JSON.parse(transactions[0].transaction_data);
       // bodyData = {
       //   device_local_db_id: transactions[0].transaction_id,
@@ -238,8 +235,8 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
       transType === transactionType?.TYPE_DELETE_WORKFLOW ||
       transType === transactionType?.TYPE_DELETE_MEMORY_BOARD_NOTE ||
       transType === transactionType?.TYPE_DELETE_WORKORDER_EQUIPMENT
-      ? APIMETHODS.DELETE
-      : APIMETHODS.POST;
+        ? APIMETHODS.DELETE
+        : APIMETHODS.POST;
 
     const fetchOptions = {
       method: apiMethod,
@@ -250,14 +247,17 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
       },
     };
 
-    if(apiMethod === APIMETHODS.DELETE && transactions[0].table_name === tableName?.work_order_equipment) {
-     fetchOptions.body = JSON.stringify(bodyData);
-     fetchOptions.method = APIMETHODS.POST;
-    }
-    else if(apiMethod !== APIMETHODS.DELETE) {
+    if (
+      apiMethod === APIMETHODS.DELETE &&
+      transactions[0].table_name === tableName?.work_order_equipment
+    ) {
       fetchOptions.body = JSON.stringify(bodyData);
-    }else{ /* empty */ }
-
+      fetchOptions.method = APIMETHODS.POST;
+    } else if (apiMethod !== APIMETHODS.DELETE) {
+      fetchOptions.body = JSON.stringify(bodyData);
+    } else {
+      /* empty */
+    }
 
     let response;
     try {
@@ -338,23 +338,24 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
       }
     }
 
-
-  if (transType === transactionType?.TYPE_DELETE_WORKORDER_EQUIPMENT || transType === transactionType?.TYPE_ADD_WORKORDER_EQUIPMENT) {
+    if (
+      transType === transactionType?.TYPE_DELETE_WORKORDER_EQUIPMENT ||
+      transType === transactionType?.TYPE_ADD_WORKORDER_EQUIPMENT
+    ) {
       let jsonData = await JSON.parse(transactions[0].transaction_data);
-      // console.log('jsonData999t', jsonData);
       const isWorkFlowPresent = await checkWorkOrderEquipment(
         transactions[0].client_id,
         transactions[0].index_id,
         jsonData?.equipments[0],
       );
 
-       if (!isWorkFlowPresent) {
+      if (!isWorkFlowPresent) {
         GconsoleLog(
           `WorkOrder Equipment Delete ${transactions[0].client_id} is not present in the local database.`,
         );
         return;
       }
-     }
+    }
 
     if (transactions.length > 0) {
       try {
@@ -376,10 +377,6 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
     }
 
     const result = await response.json();
-    // console.log(
-    //   'main999t',
-    //   result,
-    // );
 
     // Mark transaction as processed
     processedTransactionIds.add(transactions[0].transaction_id);

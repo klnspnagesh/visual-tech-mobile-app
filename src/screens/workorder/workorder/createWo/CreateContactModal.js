@@ -633,7 +633,6 @@ const CreateContactModal = ({
 
   return (
     <View>
-      {console.log(cameraModalVisible, 'akdsjflksdjflksjdfkl')}
       <Modal
         animationType="fade"
         transparent

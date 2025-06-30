@@ -1,3 +1,4 @@
+import {MathTruncHandler} from '../components/MathTruncHandler';
 import {GconsoleError, GconsoleLog, GconsoleWarning} from '../Helpers/Helpers';
 import {updateAssignments} from '../sqlDatabase/LocalDbComponents/DbAssignmentTable';
 import {updateAttachment} from '../sqlDatabase/LocalDbComponents/DbAttachments';
@@ -1691,7 +1692,9 @@ const getUnsyncAttachmentData = async (clientUuid, serverId) => {
                     if (typeof TransacData[key] === 'string') {
                       acc[key] = TransacData[key].replace(
                         new RegExp(TransacData?.reference_id, 'g'),
-                        Attachment_id[0]?.work_order_workflow_step_id,
+                        MathTruncHandler(
+                          Attachment_id[0]?.work_order_workflow_step_id,
+                        ),
                       );
                     } else {
                       acc[key] = TransacData[key];

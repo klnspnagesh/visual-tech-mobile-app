@@ -25,6 +25,7 @@ import {
 import {UpdateTransactionTransactionUploader} from './DbInteractor';
 import {generateUuidGlobal} from './Uuid';
 import Environment from '../config/Environment';
+import {MathTruncHandler} from '../components/MathTruncHandler';
 
 export const addWONotesAsync = async (user, sono, inpObj) => {
   try {
@@ -67,7 +68,6 @@ export const addWorkFlowNotesAsync = async (
   item,
   refId,
 ) => {
-  console.log('addWorkFlowNotesAsync');
   try {
     const uuidNo1 = await generateUuidGlobal();
     await addTransactionInUUID(inpObj, uuidNo1);
@@ -76,9 +76,9 @@ export const addWorkFlowNotesAsync = async (
     const referenceId = refId ? refId : wo;
     const requestUrl =
       Environment.ninePackUrl +
-      `/notes/addNoteswithuuid?woId=${Math.trunc(sono)}&id=${Math.trunc(
-        noteID_exit,
-      )}&referenceId=${Math.trunc(
+      `/notes/addNoteswithuuid?woId=${MathTruncHandler(
+        sono,
+      )}&id=${MathTruncHandler(noteID_exit)}&referenceId=${MathTruncHandler(
         referenceId,
       )}&referenceType=${ReferenceType}&Uuid=${uuidNo1}`;
 
@@ -168,15 +168,15 @@ export const addWorkFlowNotesAsync = async (
     } else {
       // Offline mode
       const res = await offlinenote(
-        Math.trunc(sono),
+        MathTruncHandler(sono),
         inpObj,
-        Math.trunc(transId[0].transaction_id),
+        MathTruncHandler(transId[0].transaction_id),
         identifier,
         customerId,
         uuidNo1,
-        Math.trunc(id),
+        MathTruncHandler(id),
         ReferenceType,
-        Math.trunc(referenceId),
+        MathTruncHandler(referenceId),
       );
 
       return res;
@@ -313,7 +313,7 @@ export const deleteNoteAsync = async (noteId, uuidNo) => {
   try {
     // Check for internet connection
     const requestUrl =
-      Environment.ninePackUrl + `/technician/notes/${Math.trunc(noteId)}`;
+      Environment.ninePackUrl + `/technician/notes/${MathTruncHandler(noteId)}`;
     const isConnected = await InternetConnectionCheck(); // Replace checkInternetConnection with the approprisate function from your library
 
     await addTransactionInUUID('', uuidNo);

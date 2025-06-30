@@ -51,6 +51,7 @@ import {getCustomerDataFromDb} from '../../../../utils/CustomerNameById';
 import {fetchDetails} from '../../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import CustomCheckbox from '../../../../utils/CustomCheckbox';
 import {generateUuidGlobal} from '../../../../services/Uuid';
+import {MathTruncHandler} from '../../../../components/MathTruncHandler';
 
 const CancelIcon = require('../../../../assets/Images/AddMain.png');
 const SaveIcon = require('../../../../assets/Images/saveLarge.png');
@@ -88,7 +89,9 @@ const DuplicateWoCreationModal = ({
 
   useEffect(() => {
     const workflowIDs = selectedWork.map(item => item.work_order_workflow_id);
-    const stringArray = workflowIDs.map(number => String(Math.trunc(number)));
+    const stringArray = workflowIDs.map(number =>
+      String(MathTruncHandler(number)),
+    );
     setWoWf(stringArray);
     const techIDs = selectedTech.map(item => item?.id);
     const tech = techIDs.map(number => String(number));
@@ -96,7 +99,7 @@ const DuplicateWoCreationModal = ({
     setTectUserId(tech);
 
     const updatedEqId = selectedEquip.map(selected =>
-      Math.trunc(selected.equipment_id),
+      MathTruncHandler(selected.equipment_id),
     );
     setEqId(updatedEqId);
   }, [eqData, selectedEquip, selectedTech, selectedWork]);
@@ -144,7 +147,7 @@ const DuplicateWoCreationModal = ({
 
       const uuidNo = await generateUuidGlobal();
       const data = {
-        workorder_id: Math.trunc(`${cID}`),
+        workorder_id: MathTruncHandler(`${cID}`),
         workorders_workflow: woWf,
         technician_code: techUserId.map(String),
         equipments: eqId,

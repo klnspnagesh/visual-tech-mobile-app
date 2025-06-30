@@ -61,6 +61,7 @@ import {checkWorkOrderAttachmentExists} from '../../sqlDatabase/LocalDbComponent
 import Back_Btn from '../../assets/Images/Backimg.png';
 import Edit_Icon from '../../assets/Images/EditIcon.png';
 import Add_Icon from '../../assets/Images/Addimg.png';
+import {MathTruncHandler} from '../MathTruncHandler';
 
 const EquipDynamicHeader = ({
   route,
@@ -575,7 +576,7 @@ const EquipDynamicHeader = ({
         route={attachpickerRoute}
         selectedStep={route?.params}
         handleimg={handleimgChange}
-        reference_id={Math.trunc(route?.params?.equipmentId)}
+        reference_id={MathTruncHandler(route?.params?.equipmentId)}
         handleNextPageNavigation={handleTakeaPhoto}
         handleVideoPageNavigation={handleTakeaVideo}
         reference_type={notesTagsTypes.equipment}

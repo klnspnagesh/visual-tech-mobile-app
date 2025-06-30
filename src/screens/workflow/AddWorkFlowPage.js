@@ -94,6 +94,7 @@ import {addWorkflowSummaryFromUuid} from '../../services/WorkFlowServicesDemo';
 import {GestureHandlerRootView} from 'react-native-gesture-handler';
 import Environment from '../../config/Environment';
 import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
+import {MathTruncHandler} from '../../components/MathTruncHandler';
 
 const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   const {
@@ -822,8 +823,8 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
           return;
         }
 
-        const workflow_id = Math.trunc(rawWorkflowId);
-        const work_order_workflow_id = Math.trunc(rawWorkOrderWorkflowId);
+        const workflow_id = MathTruncHandler(rawWorkflowId);
+        const work_order_workflow_id = MathTruncHandler(rawWorkOrderWorkflowId);
 
         deleteWorkFlowAsync(
           workflow_id,
@@ -1035,8 +1036,8 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     const deletedWFArr = combined
       .filter(
         item =>
-          Math.trunc(item?.work_order_workflow_id) !==
-          Math.trunc(rec?.work_order_workflow_id),
+          MathTruncHandler(item?.work_order_workflow_id) !==
+          MathTruncHandler(rec?.work_order_workflow_id),
       )
       .map((item, index) => ({
         ...item,
@@ -1045,8 +1046,8 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     // Find the removed workflows
     const removedWorkflowsArr = combined.filter(
       item =>
-        Math.trunc(item?.work_order_workflow_id) ===
-        Math.trunc(rec?.work_order_workflow_id),
+        MathTruncHandler(item?.work_order_workflow_id) ===
+        MathTruncHandler(rec?.work_order_workflow_id),
     );
 
     // Update the combinedWorkflowsRef
@@ -1101,8 +1102,8 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
       (workflow, index) => ({
         ...workflow,
         line_number: index + 1,
-        ...(Math.trunc(workflow.work_order_workflow_id) ===
-          Math.trunc(workOrderWorkflowId) && {
+        ...(MathTruncHandler(workflow.work_order_workflow_id) ===
+          MathTruncHandler(workOrderWorkflowId) && {
           note: newNotes,
         }),
       }),
@@ -1110,8 +1111,8 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
 
     setPreviousSelecetedWorkflows(prevWorkflows =>
       prevWorkflows.map(workflow =>
-        Math.trunc(workflow.work_order_workflow_id) ===
-        Math.trunc(workOrderWorkflowId)
+        MathTruncHandler(workflow.work_order_workflow_id) ===
+        MathTruncHandler(workOrderWorkflowId)
           ? {...workflow, note: newNotes}
           : workflow,
       ),

@@ -112,6 +112,7 @@ import inkedEqpt from '../../assets/Images/inkedEqpt.png';
 import EditIcon from '../../assets/Images/EditIcon.png';
 import useIsConnected from '../../components/atoms/useIsConnected';
 import {getDynamicPreferences} from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
+import {MathTruncHandler} from '../../components/MathTruncHandler';
 
 const WorkOrderDetails = ({route, navigation}) => {
   const {
@@ -372,7 +373,7 @@ const WorkOrderDetails = ({route, navigation}) => {
       db.transaction(tx => {
         tx.executeSql(
           'SELECT * FROM assignment where work_order_id=?',
-          [Math.trunc(sono)],
+          [MathTruncHandler(sono)],
           (_, {rows}) => {
             const data = rows.raw();
             setwoScheduledDate(data[0]);
@@ -786,7 +787,7 @@ const WorkOrderDetails = ({route, navigation}) => {
   }, [getWorkOrdersDetails]);
 
   const checkMemoryBoard = async () => {
-    let sonoUpdated = isConnected ? Math.trunc(sono) : sono;
+    let sonoUpdated = isConnected ? MathTruncHandler(sono) : sono;
     const flag = await findByRecordeRcentViewExists(
       10,
       sonoUpdated,
@@ -817,11 +818,11 @@ const WorkOrderDetails = ({route, navigation}) => {
     const noteData = instantnote?.data?.note;
 
     if (isEdited) {
-      setSelectedNoteId2(Math.trunc(noteData?.id));
+      setSelectedNoteId2(MathTruncHandler(noteData?.id));
       const updatedNoteList = serviceOrderNotes.map(note => {
         if (
-          Math.trunc(note?.note_id)?.toString() ===
-          Math.trunc(noteData?.id)?.toString()
+          MathTruncHandler(note?.note_id)?.toString() ===
+          MathTruncHandler(noteData?.id)?.toString()
         ) {
           return {...note, note: noteData?.note};
         } else {

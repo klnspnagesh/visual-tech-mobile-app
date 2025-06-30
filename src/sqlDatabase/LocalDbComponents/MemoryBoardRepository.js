@@ -1,3 +1,4 @@
+import {MathTruncHandler} from '../../components/MathTruncHandler';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import {equipement_type} from '../../utils/constants';
 import Strings from '../../utils/Strings';
@@ -136,9 +137,9 @@ export const findByRecordeRcentViewExists = async (
           'SELECT COUNT(*) AS count FROM recent_view WHERE view_type = ? AND reference_id = ? AND reference_type = ? AND work_order_id = ? AND sponsor_id = ?',
           [
             viewType,
-            Math.trunc(referenceId),
+            MathTruncHandler(referenceId),
             referenceType,
-            Math.trunc(workorderId),
+            MathTruncHandler(workorderId),
             loggedInSponsor,
           ],
           (tx2, results) => {

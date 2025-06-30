@@ -71,7 +71,7 @@ const executeBatch = (tx, queries, tableName) => {
           sql,
           args,
           (tx, results) => {
-            console.log(tableName, results, 'results');
+            console.log(tableName, 'results');
           },
           (tx, error) => {
             console.log(error, 'rakeshhhh');

@@ -45,7 +45,7 @@ target 'VTMAPP' do
 
   use_react_native!(
     :path => config[:reactNativePath],
-    :hermes_enabled => false, # 👈 Change this line
+    :hermes_enabled => true, # 👈 Change this line
     :app_path => "#{Pod::Config.instance.installation_root}/..",
   )
 

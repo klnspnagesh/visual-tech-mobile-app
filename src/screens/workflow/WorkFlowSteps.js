@@ -141,6 +141,7 @@ import {
 import {CommunicationStatusModalStyle} from '../communication/modals/CommunicationStatusModal/CommunicationStatusModalStyle';
 import ShowMessageModal from './WorkFlowModals/ShowMessageModal';
 import {getWoCaliculations} from '../../services/WorkOrderService';
+import {MathTruncHandler} from '../../components/MathTruncHandler';
 
 let debounceTimer;
 
@@ -343,7 +344,6 @@ const WorkFlowSteps = ({
   ) => {
     try {
       const res = await PostAttachMediaAsync(inpObj);
-
       const dataFlag = checkStepRules({
         item: item,
         flag: true,
@@ -406,10 +406,11 @@ const WorkFlowSteps = ({
 
       const inpObj = {
         file_type: imageObj.fileType,
-        filename: Math.trunc(item.workorder_step_id) + '_' + imageObj.fileName,
+        filename:
+          MathTruncHandler(item.workorder_step_id) + '_' + imageObj.fileName,
         content: imageObj.base64,
         work_order_id: sono,
-        reference_id: Math.trunc(item?.workorder_step_id),
+        reference_id: MathTruncHandler(item?.workorder_step_id),
         reference_type: notesTagsTypes.work_order_step,
         uuid_uuid: uuidNo,
         id: uuidNo,
@@ -1220,6 +1221,7 @@ const WorkFlowSteps = ({
     setvideoModalVisible(false);
     setcameraSwitch(false);
     setcameraLoading(false);
+
     executeInBackground(
       item,
       img,
@@ -1227,8 +1229,6 @@ const WorkFlowSteps = ({
       localfileattachmentsoriginal,
       conpanyId,
     );
-
-    setcameraModalVisible(false);
   };
 
   function chunkArray(arr, size) {
@@ -5803,7 +5803,7 @@ const WorkFlowSteps = ({
         handleimg={handleimgChange}
         handleNextPageNavigation={handleTakeaPhoto}
         handleVideoPageNavigation={handleTakeaVideo}
-        reference_id={Math.trunc(item?.workorder_step_id)}
+        reference_id={MathTruncHandler(item?.workorder_step_id)}
         reference_type={notesTagsTypes.work_order_step}
       />
       <DateTimePickerModal

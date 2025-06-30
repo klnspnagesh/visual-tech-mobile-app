@@ -30,6 +30,7 @@ import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import {useFontSize} from '../../components/FontSizeContext';
 import AddEditNoteNewModal from '../notes/AddEditNoteNewModal';
 import {HandleModeChange} from '../../utils/OrientationChange';
+import {MathTruncHandler} from '../../components/MathTruncHandler';
 
 const NotesItem = ({
   item,
@@ -119,8 +120,8 @@ const NotesItem = ({
         key={index}
         style={[
           WoDetailsStyles.NotesDisplayMainView,
-          Math.trunc(selectedNoteId) === Math.trunc(item?.note_id) &&
-            styles.SelectedNote,
+          MathTruncHandler(selectedNoteId) ===
+            MathTruncHandler(item?.note_id) && styles.SelectedNote,
         ]}>
         <TouchableOpacity
           style={{

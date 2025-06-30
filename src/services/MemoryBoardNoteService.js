@@ -12,6 +12,7 @@ import {UpdateTransactionFun} from './DbInteractor';
 import {uploadTransactions} from './TransactionUploader';
 import Environment from '../config/Environment';
 import Strings from '../utils/Strings';
+import {MathTruncHandler} from '../components/MathTruncHandler';
 
 export const deleteNoteAsync = async (noteId, uuidNo) => {
   try {
@@ -119,7 +120,6 @@ export const addMemoryBoardNoteAsync = async (InpObj, uuidNo) => {
         )
         .then(resp => resp.json())
         .then(async resJson => {
-          console.log(resJson, 'resJsonresJson123');
           if (resJson.success) {
             await UpdateTransactionFun(
               transId[0]?.transaction_id,
@@ -242,7 +242,9 @@ export const deleteMemoryBoardNoteAsync = async (
     const token = await getUserFromStorageAsync(TOKEN);
     const requestUrl =
       Environment.ninePackUrl +
-      `/customer/delete/recent/view/${recViewId}?workorder=${Math.trunc(woId)}`;
+      `/customer/delete/recent/view/${recViewId}?workorder=${MathTruncHandler(
+        woId,
+      )}`;
     const headers = {
       'Content-Type': CONTENT_TYPE,
       Accept: ACCEPT,

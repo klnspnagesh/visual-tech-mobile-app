@@ -53,6 +53,7 @@ import {generateUuidGlobal} from '../../services/Uuid';
 import useIsConnected from '../../components/atoms/useIsConnected';
 const CloseImg = require('../../assets/Images/CloseOverlay.png');
 import {useRef} from 'react';
+import {MathTruncHandler} from '../../components/MathTruncHandler';
 
 const MemoryBoardModalPreview = ({
   ModalVisible,
@@ -183,7 +184,7 @@ const MemoryBoardModalPreview = ({
   let orientation = HandleModeChange();
 
   const handlePress = React.useCallback(async (woId, recentViewId, uuidNo) => {
-    recentViewId = Math.trunc(recentViewId);
+    recentViewId = MathTruncHandler(recentViewId);
     try {
       setisRemoveProgress(true);
       let res = await findAndRemoveIfExists(woId, recentViewId);
@@ -220,11 +221,11 @@ const MemoryBoardModalPreview = ({
       const EditInpObj = {
         view_type: memoryBoardNote?.view_type,
         reference_type: memoryBoardNote?.reference_type,
-        reference_id: Math.trunc(memoryBoardNote?.reference_id),
+        reference_id: MathTruncHandler(memoryBoardNote?.reference_id),
         resolve: memoryBoardNote?.resolve,
         note: description,
-        work_order_id: Math.trunc(memoryBoardNote?.work_order_id),
-        recent_view_id: Math.trunc(memoryBoardNote?.recent_view_id),
+        work_order_id: MathTruncHandler(memoryBoardNote?.work_order_id),
+        recent_view_id: MathTruncHandler(memoryBoardNote?.recent_view_id),
       };
 
       const result = await addMemoryBoardNoteAsync(EditInpObj, uuidNo);

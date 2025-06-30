@@ -47,6 +47,7 @@ import {ProgressBar} from '@react-native-community/progress-bar-android';
 import {EquipmentCannotBeSavedModalStyles} from '../../../equipment/modals/EquipmentCannotBeSavedModalStyles';
 import Toast from '../../../../utils/Toast';
 import AttachmentDeleteModal from './AttachmentDeleteModal';
+import {MathTruncHandler} from '../../../../components/MathTruncHandler';
 const closeImg = '../../../../assets/Images/CloseOverlay.png';
 
 const bookImg = '../../../../assets/Images/bookmark.png';
@@ -538,8 +539,10 @@ export const WoListImageModal = ({
                             }}>
                             <ReactNativeZoomableView
                               key={
-                                Math.trunc(activeObject?.attachment_name) ||
-                                Math.trunc(activeObject?.attachment_id)
+                                MathTruncHandler(
+                                  activeObject?.attachment_name,
+                                ) ||
+                                MathTruncHandler(activeObject?.attachment_id)
                               }
                               maxZoom={3 * zoomFactor} // Adjust based on device width
                               contentWidth={contentWidth}

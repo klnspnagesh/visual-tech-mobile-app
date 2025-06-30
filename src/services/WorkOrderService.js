@@ -22,6 +22,7 @@ import {addTransactionInUUID} from './uuidOperations';
 import db from '../sqlDatabase/SqliteMainDb';
 import Environment from '../config/Environment';
 import insertOrReplaceBulkObjects from '../sqlDatabase/DownloadWoData';
+import {MathTruncHandler} from '../components/MathTruncHandler';
 
 export const getWorkorderDetailsasync = async (
   sono,
@@ -134,7 +135,7 @@ export const wostatusasync = async (sono, status) => {
       .fetch(
         'PUT',
         Environment.ninePackUrl +
-          `/workorder/update/${Math.trunc(sono)}/${status}`,
+          `/workorder/update/${MathTruncHandler(sono)}/${status}`,
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
@@ -154,7 +155,8 @@ export const wostatusasync = async (sono, status) => {
 
 export const deleteTagAsync = async (tagId, isConnected, tagData, uuidNo) => {
   try {
-    const requestUrl = Environment.ninePackUrl + `/tag/${Math.trunc(tagId)}`;
+    const requestUrl =
+      Environment.ninePackUrl + `/tag/${MathTruncHandler(tagId)}`;
     await addTransactionInUUID('', uuidNo);
     await insertTransactionFun(
       'Tag Delete',
@@ -286,7 +288,7 @@ export const getCustomerInfoAsync = async (
       };
       const url =
         Environment.ninePackUrl +
-        `/customer/${Math.trunc(
+        `/customer/${MathTruncHandler(
           custId,
         )}/${userId}/${startIndex}/${endIndex}/info`;
 
@@ -343,7 +345,7 @@ export const getDownloadData = async (user, sono) => {
     };
     const url =
       Environment.ninePackUrl +
-      `/workorder/downLoadData/${user}/${Math.trunc(sono)}`;
+      `/workorder/downLoadData/${user}/${MathTruncHandler(sono)}`;
     const res = await RNFetchBlob.config({
       trusty: true,
     })
@@ -373,9 +375,9 @@ export const getWorkorderPDF = async (
     };
     const url =
       Environment.ninePackUrl +
-      `/pdf/pdfmapping_fields/${Math.trunc(woId)}/${stepId}/${Math.trunc(
-        woWorkflowId,
-      )}/${workFlowId}`;
+      `/pdf/pdfmapping_fields/${MathTruncHandler(
+        woId,
+      )}/${stepId}/${MathTruncHandler(woWorkflowId)}/${workFlowId}`;
 
     const res = await RNFetchBlob.config({
       trusty: true,

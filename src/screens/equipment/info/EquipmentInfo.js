@@ -53,6 +53,7 @@ import LeftIcon from '../../../assets/Images/Left_Icon.png';
 import DeskAlt from '../../../assets/Images/Desk_alt_fill.png';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import {getDynamicPreferences} from '../../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
+import {MathTruncHandler} from '../../../components/MathTruncHandler';
 
 const EquipmentInfo = ({route, navigation}) => {
   console.log(route, 'EquipmentInfo???');
@@ -94,7 +95,11 @@ const EquipmentInfo = ({route, navigation}) => {
         db.transaction(tx => {
           tx.executeSql(
             'SELECT * FROM tag WHERE reference_id = ?  AND reference_type=11',
-            [isConnected ? Math.trunc(data?.equipment_id) : data?.equipment_id],
+            [
+              isConnected
+                ? MathTruncHandler(data?.equipment_id)
+                : data?.equipment_id,
+            ],
             (_, results) => {
               let tagsArray = [];
               for (let i = 0; i < results.rows.length; i++) {
@@ -182,9 +187,9 @@ const EquipmentInfo = ({route, navigation}) => {
         'SELECT * FROM recent_view WHERE reference_id = ? AND work_order_id = ?',
         [
           isConnected
-            ? Math.trunc(route.params.equipmentId)
+            ? MathTruncHandler(route.params.equipmentId)
             : route.params.equipmentId,
-          isConnected ? Math.trunc(route.params.sono) : route.params.sono,
+          isConnected ? MathTruncHandler(route.params.sono) : route.params.sono,
         ],
         async (_, results) => {
           if (results.rows.length > 0) {

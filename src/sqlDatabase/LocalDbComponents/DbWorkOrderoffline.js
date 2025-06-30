@@ -9,6 +9,7 @@ import Strings from '../../utils/Strings';
 import {getDateRelativeToToday} from '../../services/AuthService';
 import {notesTagsTypes} from '../../utils/constants';
 import {generateUuiduuidv4} from '../../services/Uuid';
+import {MathTruncHandler} from '../../components/MathTruncHandler';
 
 async function fetchWorkOrders(workorder) {
   try {
@@ -86,7 +87,7 @@ function fetchDetailsPageNotes(workorder) {
       tx => {
         tx.executeSql(
           'SELECT * FROM note WHERE  reference_id=?',
-          [workorder],
+          [Number(workorder)],
           (_, res) => {
             const detailsPageNotes = [];
             for (let i = 0; i < res.rows.length; i++) {
@@ -207,6 +208,7 @@ async function fetchTechnicians(_techId, workorder) {
 // }
 
 export async function fetchEquipmentDetails(workorderId) {
+  console.log(workorderId, 'workorderId4321', typeof workorderId);
   try {
     const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
     return new Promise((resolve, reject) => {
@@ -216,12 +218,14 @@ export async function fetchEquipmentDetails(workorderId) {
             `SELECT * FROM work_order_equipment woEquip
             INNER JOIN equipment equip ON woEquip.equipment_id = equip.equipment_id
             WHERE woEquip.work_order_id=? AND woEquip.sponsor_id=? `,
-            [workorderId, loggedInSponsor],
+            [Number(workorderId), Number(loggedInSponsor)],
             async (_, res) => {
+              console.log(res, 'workorderId54321');
               const equipments = [];
               for (let i = 0; i < res.rows.length; i++) {
                 equipments.push(res.rows.item(i));
               }
+              console.log(equipments, 'workorderId654321');
               resolve(equipments);
             },
             (_, error) => {
@@ -550,7 +554,7 @@ export async function fetchWoList(techcode, date, sponsor) {
         try {
           const workorder = await fetchDetails(
             techcode,
-            Math.trunc(wo.work_order_id),
+            MathTruncHandler(wo.work_order_id),
             wo.customer_id,
           );
 
@@ -578,11 +582,10 @@ export const getadditionalFields = (wono, additionalFields) => {
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM work_order WHERE work_order_id = ?',
-        [wono],
+        [Number(wono)],
         (_tx, results) => {
           if (results.rows.length > 0) {
             const workOrderDetails = results.rows.item(0);
-
             const updatedFields = additionalFields?.map((field, i) => {
               const fieldName = field?.master_field;
               const updatedValue = workOrderDetails[fieldName] ?? '';
@@ -672,8 +675,9 @@ export async function fetchDetails(
       workorder,
       additional_fields,
     );
+    console.log(resAdditional, 'resAdditional1234');
     const serviceOrder = {
-      id: Math.trunc(woDetails[0]?.work_order_id) || '',
+      id: MathTruncHandler(woDetails[0]?.work_order_id) || '',
       interfacenumber: woDetails[0]?.interface_number || '',
       contact_id: woDetails[0]?.contact_id || '',
       description: woDetails[0]?.description || '',

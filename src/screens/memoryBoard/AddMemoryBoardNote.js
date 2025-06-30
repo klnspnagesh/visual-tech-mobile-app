@@ -37,6 +37,7 @@ import {useFontSize} from '../../components/FontSizeContext';
 import {generateUuidGlobal} from '../../services/Uuid';
 import CustomButton from '../../components/atoms/CustomButton';
 import {useRef} from 'react';
+import {MathTruncHandler} from '../../components/MathTruncHandler';
 const CloseImg = require('../../assets/Images/CloseOverlay.png');
 
 const AddMemoryBoardNote = ({
@@ -90,27 +91,27 @@ const AddMemoryBoardNote = ({
           InpObj = {
             view_type: ViewType.MEMORY_BOARD,
             reference_type: notesTagsTypes.equipment,
-            reference_id: Math.trunc(EQUIPMENTID),
+            reference_id: MathTruncHandler(EQUIPMENTID),
             resolve: 1,
             note: description,
-            work_order_id: Math.trunc(mBoardProps.sono),
+            work_order_id: MathTruncHandler(mBoardProps.sono),
             recent_view_id: 0,
           };
         } else if (workflow) {
           InpObj = {
             view_type: ViewType?.MEMORY_BOARD,
             reference_type: notesTagsTypes?.work_order_work_flow,
-            reference_id: Math.trunc(mBoardProps.workflowId),
+            reference_id: MathTruncHandler(mBoardProps.workflowId),
             resolve: 1,
             note: description,
-            work_order_id: Math.trunc(mBoardProps.sono),
+            work_order_id: MathTruncHandler(mBoardProps.sono),
             recent_view_id: 0,
           };
         } else if (customer) {
           InpObj = {
             view_type: ViewType?.MEMORY_BOARD,
             reference_type: notesTagsTypes?.customer,
-            reference_id: Math.trunc(mBoardProps.sono), //sono here is customernum
+            reference_id: MathTruncHandler(mBoardProps.sono), //sono here is customernum
             resolve: 1,
             note: description,
             work_order_id: 0,
@@ -120,10 +121,10 @@ const AddMemoryBoardNote = ({
           InpObj = {
             view_type: ViewType?.MEMORY_BOARD,
             reference_type: notesTagsTypes.work_order,
-            reference_id: Math.trunc(mBoardProps.sono),
+            reference_id: MathTruncHandler(mBoardProps.sono),
             resolve: 1,
             note: description,
-            work_order_id: Math.trunc(mBoardProps.sono),
+            work_order_id: MathTruncHandler(mBoardProps.sono),
             recent_view_id: 0,
           };
         }

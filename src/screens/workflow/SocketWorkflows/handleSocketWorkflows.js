@@ -1,3 +1,4 @@
+import {useTabData} from '../../../navigation/CreateTopTabContext/TabDataContext';
 import {saveUserInLocalStorageAsync} from '../../../services/LocalStorage';
 import {getAttachmentDetailsByFilename} from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
 import {woFlowResponse} from '../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
@@ -142,9 +143,9 @@ const handleWorkflowSocket = async (
           workflow_note: matchingRecord.objects[0]?.note || '',
         };
       }
+
       return workflow;
     });
-
     let initialExpandedSteps = {...expandedSteps};
     updatedWorkflows?.forEach(workflow => {
       workflow?.Workflows_steps?.forEach(step => {
@@ -155,7 +156,6 @@ const handleWorkflowSocket = async (
     });
     await saveUserInLocalStorageAsync(initialExpandedSteps, 'expandedSteps');
     setExpandedSteps(initialExpandedSteps);
-
     // ✅ Final single state update
     setworkflows(await sortWorkflowsAsync(updatedWorkflows));
   } catch (error) {

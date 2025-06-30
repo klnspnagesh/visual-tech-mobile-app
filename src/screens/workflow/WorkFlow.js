@@ -102,6 +102,7 @@ import {deleteWorkflowEquipFun} from '../equipment/workflows/workflowEquipUtils'
 import {HandleModeChange} from '../../utils/OrientationChange';
 import {processSocketWorkOrderData} from './SocketWorkflows/handleSocketWorkflows';
 import {useWorkflowContext} from './WorkflowContext';
+import {MathTruncHandler} from '../../components/MathTruncHandler';
 const MBOARD_ICON = require('../../assets/Images/MBoardimg.png');
 const FADE_DURATION = 100; // in ms
 const FADE_OUT_DELAY = 1000; // in ms
@@ -1386,7 +1387,10 @@ const WorkFlow = ({
     try {
       setworkflows(prevWorkflows =>
         prevWorkflows.map(item => {
-          if (Math.trunc(item.work_order_workflow_id) === Math.trunc(WoWfId)) {
+          if (
+            MathTruncHandler(item.work_order_workflow_id) ===
+            MathTruncHandler(WoWfId)
+          ) {
             return {...item, workflow_complete: type};
           }
           return item;
@@ -1450,12 +1454,14 @@ const WorkFlow = ({
     const updatedWorkflows = await Promise.all(
       workflows.map(async workflow => {
         if (
-          Math.trunc(workflow.work_order_workflow_id) === Math.trunc(WoWfId)
+          MathTruncHandler(workflow.work_order_workflow_id) ===
+          MathTruncHandler(WoWfId)
         ) {
           const updatedSteps = workflow.Workflows_steps.map(step => {
             const originalStep = step.step_complete;
-            const isTargetStep = Math.trunc(WoWfSpId)
-              ? Math.trunc(step.workorder_step_id) === Math.trunc(WoWfSpId)
+            const isTargetStep = MathTruncHandler(WoWfSpId)
+              ? MathTruncHandler(step.workorder_step_id) ===
+                MathTruncHandler(WoWfSpId)
               : true;
 
             if (isTargetStep) {
@@ -1644,8 +1650,8 @@ const WorkFlow = ({
   const savePushInMemoryBoard = workflowIdToUpdate => {
     const updatedWorkflows = workflows.map(workflow => {
       if (
-        Math.trunc(workflow.work_order_workflow_id) ===
-        Math.trunc(workflowIdToUpdate)
+        MathTruncHandler(workflow.work_order_workflow_id) ===
+        MathTruncHandler(workflowIdToUpdate)
       ) {
         SetmemoryBoardObject({
           ...workflow,
@@ -1711,14 +1717,14 @@ const WorkFlow = ({
       to: CREATEEQUIPMENT,
       navigation: navigation,
       params: {
-        sono: Math.trunc(route?.params?.sono),
+        sono: MathTruncHandler(route?.params?.sono),
         jobStatus: route?.params?.jobStatus,
         custNo: route?.params?.custNo,
         customerName: route?.params?.customerName,
         pageName: 'workflows',
         interfacenumber: route.params.interfacenumber,
         customerDesc: route.params.customerDesc,
-        work_order_workflow_id: Math.trunc(work_order_workflow_id) || 0,
+        work_order_workflow_id: MathTruncHandler(work_order_workflow_id) || 0,
         workorder_step_id: 0,
         equipObj: item[0],
         type: 'Edit',
@@ -1766,7 +1772,6 @@ const WorkFlow = ({
   };
 
   const sectionsData = () => {
-    // console.log(JSON.stringify(workflows), "YYYYYYY")
     return [...workflows]
       .sort((a, b) => {
         if (isConnected) {

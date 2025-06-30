@@ -60,6 +60,7 @@ import {
   getImageUri,
 } from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import {getDynamicPreferences} from '../../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
+import {MathTruncHandler} from '../../../components/MathTruncHandler';
 
 const CustInfo = ({route, navigation, data}) => {
   const sono = route?.params?.wonum;
@@ -127,7 +128,8 @@ const CustInfo = ({route, navigation, data}) => {
     if (isEdited) {
       const updatedNoteList = customerNotesData?.map(note => {
         if (
-          Math.trunc(note.note_id).toString() === Math.trunc(noteID).toString()
+          MathTruncHandler(note.note_id).toString() ===
+          MathTruncHandler(noteID).toString()
         ) {
           return {...note, note: noteObj?.note};
         } else {
@@ -400,7 +402,8 @@ const CustInfo = ({route, navigation, data}) => {
     setCustomerNotesData(prevNotes => {
       const updatedNotes = prevNotes.filter(
         note =>
-          Math.trunc(note.note_id).toString() !== deletedNoteId.toString(),
+          MathTruncHandler(note.note_id).toString() !==
+          deletedNoteId.toString(),
       );
 
       return updatedNotes;
@@ -1007,11 +1010,13 @@ const CustInfo = ({route, navigation, data}) => {
                   <FlatList
                     data={customerNotesData
                       ?.sort(
-                        (a, b) => Math.trunc(b.note_id) - Math.trunc(a.note_id),
+                        (a, b) =>
+                          MathTruncHandler(b.note_id) -
+                          MathTruncHandler(a.note_id),
                       )
                       .slice(0, 3)}
                     extraData={customerNotesData}
-                    keyExtractor={item => Math.trunc(item.note_id)}
+                    keyExtractor={item => MathTruncHandler(item.note_id)}
                     // initialNumToRender={customerNotesData?.length}
                     renderItem={({item}) => (
                       <NotesItem

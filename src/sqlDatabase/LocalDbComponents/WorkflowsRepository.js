@@ -13,6 +13,8 @@ import {generateUuiduuidv4} from '../../services/Uuid';
 import Strings from '../../utils/Strings';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import Environment from '../../config/Environment';
+import {MathTruncHandler} from '../../components/MathTruncHandler';
+import {Alert} from 'react-native';
 
 export const countByServiceOrderId = async id => {
   try {
@@ -20,7 +22,7 @@ export const countByServiceOrderId = async id => {
       db.transaction(tx => {
         tx.executeSql(
           'SELECT COUNT(*) AS count FROM work_order_workflow WHERE work_order_id = ?',
-          [Math.trunc(id)],
+          [MathTruncHandler(id)],
           (tx2, results) => {
             const count = results.rows.item(0).count; // Retrieve the count value
             resolve(count);
@@ -407,7 +409,7 @@ export const updateAllStepCompleteAsOne = async work_order_workflow_id => {
       tx => {
         tx.executeSql(
           'UPDATE work_order_workflow_step SET step_complete = 1 WHERE work_order_workflow_id = ?',
-          [Math.trunc(work_order_workflow_id)],
+          [MathTruncHandler(work_order_workflow_id)],
           (_, resultSet) => {
             resolve(resultSet.rowsAffected > 0);
           },
@@ -441,7 +443,8 @@ export const getWorkOrderStepsBasedOnWorkflowId2 =
 export const updateStepComplete = async (work_order_step_id, flag, uuid_id) => {
   console.log(work_order_step_id, flag,'work_order_step_id')
   const uuidNo = await generateUuiduuidv4();
-  if (InternetConnectionCheck) {
+  const isConnected = await InternetConnectionCheck();
+  if (isConnected) {
     workflowUpDateStep(0, work_order_step_id, flag ? 0 : 1, uuidNo);
   }
   return new Promise((resolve, reject) => {
@@ -451,7 +454,7 @@ export const updateStepComplete = async (work_order_step_id, flag, uuid_id) => {
           `UPDATE work_order_workflow_step SET step_complete = ${
             flag ? 0 : 1
           } WHERE work_order_workflow_step_id = ?`,
-          [Math.trunc(work_order_step_id)],
+          [MathTruncHandler(work_order_step_id)],
           (_, resultSet) => {
             console.log(resultSet.rowsAffected,'work_order_step_id')
             resolve(resultSet.rowsAffected > 0);
@@ -480,7 +483,7 @@ export const updateWorkflowComplete = async (
       tx => {
         tx.executeSql(
           `UPDATE work_order_workflow_step SET step_complete = 1 WHERE work_order_workflow_id = ?`,
-          [Math.trunc(work_order_workflowid)],
+          [MathTruncHandler(work_order_workflowid)],
           async (_, stepResult) => {
             if (stepResult.rowsAffected > 0) {
               const workflowUpdated = await workflowCmpltStatus(
@@ -507,7 +510,7 @@ export const workflowCmpltStatus = async (work_order_workflowid, id) => {
         tx => {
           tx.executeSql(
             `UPDATE work_order_workflow SET workflow_complete = ? WHERE work_order_workflow_id = ?`,
-            [id, Math.trunc(work_order_workflowid)], // ✅ Use parameterized values to avoid SQL injection
+            [id, MathTruncHandler(work_order_workflowid)], // ✅ Use parameterized values to avoid SQL injection
             (_, resultSet) => {
               resolve(resultSet.rowsAffected > 0);
             },
@@ -759,7 +762,10 @@ export const getRequiredNonCompletedWorkflowStepsCount = (
           AND work_order_workflow_id = ?
       `;
 
-      const params = [Math.trunc(sono), Math.trunc(work_order_workflow_id)];
+      const params = [
+        MathTruncHandler(sono),
+        MathTruncHandler(work_order_workflow_id),
+      ];
 
       tx.executeSql(
         baseQuery,
@@ -865,8 +871,8 @@ export const getRequiredNonCompletedWorkflowSteps = (
           )
         `,
         [
-          Math.trunc(sono),
-          Math.trunc(work_order_workflow_id),
+          MathTruncHandler(sono),
+          MathTruncHandler(work_order_workflow_id),
           stepChoice,
           stepRequired.toString(),
         ],
@@ -892,8 +898,8 @@ export const updateWorkflowNote = async (workOrderId, woWorkflowId, note) => {
       Environment.ninePackUrl + '/workorder_workflow/upDateWorkflowNote';
     const token = await getUserFromStorageAsync(TOKEN);
     const requestBody = {
-      workOrderId: workOrderId,
-      woWorkflowId: woWorkflowId,
+      workOrderId: MathTruncHandler(workOrderId),
+      woWorkflowId: MathTruncHandler(woWorkflowId),
       note: note,
     };
     const res = await RNFetchBlob.config({trusty: true})

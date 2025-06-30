@@ -128,7 +128,6 @@ async function addWorkflow(data, token, uuid, sono) {
   const uuidSet = new Set();
 
   for (const workflow of data) {
-    console.log(workflow?.workflow_id, 'workflow?.workflow_id');
     try {
       let attributesWorkFlow = [];
       attributesWorkFlow = await getAttributeWorkFlowWithWfId(
@@ -319,7 +318,6 @@ function insertWorkflow(
 }
 
 function getWorkflowSteps(workflow_id) {
-  console.log('getWorkflowSteps', workflow_id);
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
@@ -330,7 +328,6 @@ function getWorkflowSteps(workflow_id) {
           for (let i = 0; i < rows.length; i++) {
             steps.push(rows.item(i));
           }
-          console.log('getWorkflowSteps1', steps);
           resolve(steps);
         },
         (_, error) => reject(error),
@@ -339,7 +336,6 @@ function getWorkflowSteps(workflow_id) {
   });
 }
 function insertSteps(stepEntries) {
-  console.log(stepEntries, 'stepEntries');
   return new Promise((resolve, reject) => {
     if (!stepEntries || stepEntries.length === 0) {
       return resolve(); // No entries to insert
@@ -378,7 +374,6 @@ function insertSteps(stepEntries) {
           work_order_workflow_step_id, exchangeId , uuid_id,attribute,choice_attribute) VALUES ${placeholders}`,
           values,
           (_, result) => {
-            console.log(result, 'stepEntries1');
             resolve(result);
           },
           (_, error) => {

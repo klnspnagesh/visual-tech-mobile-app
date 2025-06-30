@@ -49,6 +49,7 @@ import {fetchSingeResultSet} from '../../sqlDatabase/LocalDbComponents/MemoryBoa
 import {useFontSize} from '../../components/FontSizeContext';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
+import {MathTruncHandler} from '../../components/MathTruncHandler';
 
 const Mediacenter = ({route, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -191,8 +192,8 @@ const Mediacenter = ({route, navigation}) => {
   const onRefresh = async editedNote => {
     setmemoryBoardNote(prevNotes =>
       prevNotes.map(note =>
-        Math.trunc(note.recent_view_id) ===
-        Math.trunc(editedNote.recent_view_id)
+        MathTruncHandler(note.recent_view_id) ===
+        MathTruncHandler(editedNote.recent_view_id)
           ? {...note, ...editedNote}
           : note,
       ),

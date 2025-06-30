@@ -31,6 +31,7 @@ import {SubNavigation} from '../../navigation/SubNavigation';
 import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 import {createWorkflowEquipFun} from './workflows/workflowEquipUtils';
 import {getDynamicPreferences} from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
+import {MathTruncHandler} from '../../components/MathTruncHandler';
 
 const CreateEquipment = ({route, navigation}) => {
   const [equipObj, setEquipObj] = React.useState({});
@@ -162,7 +163,7 @@ const CreateEquipment = ({route, navigation}) => {
         inpObj,
         user,
         sono,
-        Math.trunc(work_order_workflow_id),
+        MathTruncHandler(work_order_workflow_id),
       );
     } catch (err) {
       console.log(err, 'ajfkjeuweuroiewur');
@@ -229,7 +230,7 @@ const CreateEquipment = ({route, navigation}) => {
             const localfileattachmentsoriginal =
               await storeLocalDeviceAttachments(
                 'original_' +
-                  Math.trunc(item.equipment_id) +
+                  MathTruncHandler(item.equipment_id) +
                   item.equipment_type +
                   new Date() +
                   '.jpg',
@@ -238,7 +239,7 @@ const CreateEquipment = ({route, navigation}) => {
 
             const localfileattachmentscompressed =
               await storeLocalDeviceAttachments(
-                Math.trunc(item.equipment_id) +
+                MathTruncHandler(item.equipment_id) +
                   item.equipment_type +
                   new Date() +
                   '.jpg',
@@ -248,25 +249,25 @@ const CreateEquipment = ({route, navigation}) => {
             const EqImageInpObj = {
               file_type: 'image/jpg',
               filename:
-                Math.trunc(item.equipment_id) +
+                MathTruncHandler(item.equipment_id) +
                 item.equipment_type +
                 new Date() +
                 '.jpg',
               content: EquipmentImage,
               work_order_id: sono,
-              reference_id: Math.trunc(item?.equipment_id),
+              reference_id: MathTruncHandler(item?.equipment_id),
               reference_type: notesTagsTypes.equipment,
               uuid_uuid: uuidNo,
               id: uuidNo,
               thumbnail: `data:'image/jpg';base64,${EquipmentImage}`,
               'thumbnail-name':
-                Math.trunc(item.equipment_id) +
+                MathTruncHandler(item.equipment_id) +
                 item.equipment_type +
                 new Date() +
                 '.jpg',
               // thumbnail_original: `data:'image/jpg';base64,${EquipmentImage}`,
               attachment_name:
-                Math.trunc(item.equipment_id) +
+                MathTruncHandler(item.equipment_id) +
                 item.equipment_type +
                 new Date() +
                 '.jpg',
