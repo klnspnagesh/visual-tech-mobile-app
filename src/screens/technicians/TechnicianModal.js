@@ -16,6 +16,7 @@ import {
   FontsValues,
   ModalPositions,
   increaseFontSize,
+  increaseIconSize,
 } from '../../utils/Values';
 import CustomText from '../../components/atoms/CustomText';
 import Strings from '../../utils/Strings';
@@ -33,10 +34,14 @@ const Close = '../../assets/Images/CloseOverlay.png';
 const CallImg = '../../assets/Images/FocussedCall.png';
 const ChatImg = '../../assets/Images/FocussedChat.png';
 const logout = '../../assets/Images/logout.png';
+
+import CloseIcon from '../../assets/Images/CloseOverlay.svg';
 const TechnicianModal = ({...props}) => {
   const {fontSize, iconSize} = useFontSize();
   const navigation = useNavigation();
   let orientation = HandleModeChange();
+
+  const iconSizeValue = increaseIconSize(22, iconSize);
   return (
     <Modal
       animationType={ModalPositions.FADE}
@@ -52,7 +57,8 @@ const TechnicianModal = ({...props}) => {
           <TouchableWithoutFeedback style={{width: '100%'}}>
             <View style={CustomerModalStyles.customerviewAlign1(orientation)}>
               <View style={CustomerModalStyles.customerviewAlign2(orientation)}>
-                <View style={CustomerModalStyles.viewAlign3(orientation)}>
+                <View
+                  style={CustomerModalStyles.viewAligncustomer3(orientation)}>
                   <View style={[CustomerModalStyles.fisrtView(orientation)]}>
                     <Image
                       source={CustomerImg}
@@ -65,13 +71,11 @@ const TechnicianModal = ({...props}) => {
                     />
                   </View>
 
-                  <View style={{}}>
-                    <TouchableOpacity onPress={props.props}>
-                      <Image
-                        source={require(Close)}
-                        resizeMode={AttachmentDimensions.AttachmentDimensions}
-                        style={CustomerModalStyles.closeIcon(iconSize)}
-                      />
+                  <View style={{justifyContent: 'flex-end'}}>
+                    <TouchableOpacity
+                      onPress={props.props}
+                      style={{marginBottom: 4}}>
+                      <CloseIcon width={iconSizeValue} height={iconSizeValue} />
                     </TouchableOpacity>
                   </View>
                 </View>

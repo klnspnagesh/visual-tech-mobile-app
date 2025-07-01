@@ -64,6 +64,7 @@ export const WoDetailsStyles = StyleSheet.create({
   mainSub: {
     flexDirection: FlexProps.DIRECTIONROW,
     marginLeft: 8,
+    // backgroundColor: 'red',
   },
   collapseHeaderView: {marginTop: 5},
   collapseHeaderIconTxtView: {
@@ -133,8 +134,9 @@ export const WoDetailsStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     color: Colors.shadow,
-    paddingLeft: 8,
-    marginTop: 5,
+    paddingLeft: 5,
+    alignSelf: 'center',
+    // marginTop: 5,
   }),
   lineView: {
     borderBottomColor: Colors.black3,
@@ -152,9 +154,15 @@ export const WoDetailsStyles = StyleSheet.create({
     alignItems: 'flex-end',
     marginTop: 2,
   },
+  servicedatenewView: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    alignItems: 'center',
+  },
+
   servicedateView: {
     flexDirection: FlexProps.DIRECTIONROW,
   },
+
   servicetagView: {
     flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,

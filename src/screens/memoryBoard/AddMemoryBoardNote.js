@@ -37,6 +37,9 @@ import CustomButton from '../../components/atoms/CustomButton';
 import {useRef} from 'react';
 const CloseImg = require('../../assets/Images/CloseOverlay.png');
 
+import CloseIcon from '../../assets/Images/CloseOverlay.svg';
+import CancelIcon from '../../assets/Images/CloseRound.svg';
+
 const AddMemoryBoardNote = ({
   ModalVisible,
   handleModal,
@@ -171,6 +174,7 @@ const AddMemoryBoardNote = ({
   const maxChars = 200;
   const remainingChars = maxChars - description.length;
   const orientation = HandleModeChange();
+  const iconSizeValue = increaseIconSize(24, iconSize);
   return (
     <View>
       <Modal
@@ -196,10 +200,7 @@ const AddMemoryBoardNote = ({
                   />
 
                   <TouchableOpacity onPress={handleCancelButton}>
-                    <CustomIcon
-                      imageUrl={CloseImg}
-                      imageStyle={styles.closeImg(iconSize)}
-                    />
+                    <CloseIcon width={iconSizeValue} height={iconSizeValue} />
                   </TouchableOpacity>
                 </View>
 

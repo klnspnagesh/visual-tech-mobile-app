@@ -113,8 +113,7 @@ const EquipmentInfo = ({route, navigation}) => {
     const additional_fields = parsed?.filter(item => item?.additional);
     const filteredAndUpdatedFields = additional_fields
       ?.filter(
-        item =>
-          Object.keys(data).includes(item.master_field) 
+        item => Object.keys(data).includes(item.master_field),
         // &&
         //   data[item.master_field]?.toString().trim() !== '',
       )
@@ -197,6 +196,18 @@ const EquipmentInfo = ({route, navigation}) => {
     getEquipmentMemoryBoard();
   }, []);
 
+  const formatViewDate = dateStr => {
+    if (!dateStr) return 'Select Date';
+    const parts = dateStr.split('-');
+    if (parts.length === 3) {
+      const year = parts[0];
+      const month = parts[1].padStart(2, '0');
+      const day = parts[2].padStart(2, '0');
+      return `${month}/${day}/${year}`;
+    }
+    return dateStr;
+  };
+
   const renderItemFun = ({item, index}) => {
     return (
       <View style={styles.EquipView}>
@@ -227,13 +238,17 @@ const EquipmentInfo = ({route, navigation}) => {
                   </Text>
                 </View>
                 <View style={{flexDirection: 'row'}}>
+                  {console.log(item, 'teneasd>>>>>')}
                   <Text
                     style={{
                       width: '75%',
+                      marginTop: 4,
                       fontFamily: FontsFamily.SOFIAPRO,
                       fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
                     }}>
-                    {item?.value}
+                    {item?.control_type === 'Date'
+                      ? formatViewDate(item?.value)
+                      : item?.value}
                   </Text>
                 </View>
               </View>
@@ -668,18 +683,7 @@ const styles = StyleSheet.create({
     height: increaseIconSize(IconSizes.MEDIUM, iconSize),
     resizeMode: 'contain',
   }),
-  // requiredStyles: fontSize => ({
-  //   color: Colors.black3,
-  //   fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-  //   fontFamily: FontsFamily.SOFIAPROREGULAR,
-  //   letterSpacing: 0.14,
-  // }),
-  // custnameeqptInputView: fontSize => ({
-  //   color: Colors.black3,
-  //   fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-  //   fontFamily: FontsFamily.SOFIAPROREGULAR,
-  //   letterSpacing: 0.14,
-  // }),
+
   noteTextStyle: fontSize => ({
     color: Colors.black2,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),

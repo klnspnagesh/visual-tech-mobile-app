@@ -47,6 +47,8 @@ import CustomButton from '../../components/atoms/CustomButton';
 
 const CloseImg = require('../../assets/Images/CloseOverlay.png');
 
+import CloseIcon from '../../assets/Images/CloseOverlay.svg';
+
 const AddEditNoteNewModal = ({
   NoteModalVisible,
   handleNoteModal,
@@ -523,6 +525,7 @@ const AddEditNoteNewModal = ({
     }
   }, [NoteModalVisible]);
 
+  const iconSizeValue = increaseIconSize(22, iconSize);
   return (
     <Modal
       animationType={Strings.FADE}
@@ -546,10 +549,7 @@ const AddEditNoteNewModal = ({
                 />
 
                 <TouchableOpacity onPress={handleCancelButton}>
-                  <CustomIcon
-                    imageUrl={CloseImg}
-                    imageStyle={styles.closeImg(iconSize)}
-                  />
+                  <CloseIcon width={iconSizeValue} height={iconSizeValue} />
                 </TouchableOpacity>
               </View>
               <View style={styles.memorycontainer}>

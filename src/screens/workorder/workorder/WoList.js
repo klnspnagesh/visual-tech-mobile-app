@@ -30,6 +30,7 @@ import {
   FontsValues,
   FontWeight,
   increaseFontSize,
+  increaseIconSize,
   JustifyContentProps,
   LettersSpacing,
 } from '../../../utils/Values';
@@ -46,7 +47,6 @@ import Vektor from '../../../assets/Images/Eqptimg.png';
 import Wrench from '../../../assets/Images/Wrench2img.png';
 import ShareImage from '../../../assets/Images/Shareimg.png';
 import NavButton from '../../../assets/Images/Navigation-Button.png';
-import LocationImage from '../../../assets/Images/location_main.png';
 import UserMainFill from '../../../assets/Images/Userimg.png';
 import {EventRegister} from 'react-native-event-listeners';
 import {
@@ -57,11 +57,10 @@ import MemoryBoardModalPreview from '../../memoryBoard/MemoryBoardModalPreview';
 import SharingOptionsModal from './modals/SharingOptionsModal';
 import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import 'react-native-get-random-values';
-
 import CryptoJS from 'crypto-js';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import Environment from '../../../config/Environment';
-import AnchorIcon from '../../../assets/Images/sudheer.svg';
+import LocationIcon from '../../../assets/Images/location.svg';
 
 const WoList = ({item, params, navigation, isFocused}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -245,16 +244,13 @@ const WoList = ({item, params, navigation, isFocused}) => {
 
       const secretKeyforPin = '1234';
 
-      // Encrypting the password
       const encryptedPin = CryptoJS.AES.encrypt(
         Password,
         secretKeyforPin,
       ).toString();
 
-      // Encoding to make the string URL-safe
       const encodedPass = encryptedPin.replace(/\//g, '_').replace(/\+/g, '-');
 
-      // Generating the shareable URL
       const Url = `${Environment.shareUrl}#/WoDetails/${item.id}/${item.Customer.id}/${User}/${encodedPass}/0/1`;
 
       http: setShareURL(Url);
@@ -280,20 +276,24 @@ const WoList = ({item, params, navigation, isFocused}) => {
     ? item?.Technician[0]?.scheduled
     : item?.Technician?.scheduled || '';
 
-  // const bgColor = !statusData ? Colors.todostatusbgColor : statusData;
-  // const bgColor = item?.status_data?.color
-  //   ? item.status_data.color
-  //   : statusData
-  //   ? statusData
-  //   : Colors.todostatusbgColor;
-
-  // const bgColor = item?.status_data?.color || statusData;
-
   const bgColor =
     item?.status_data?.color || statusData || Colors.todostatusbgColor;
 
   const textColor = getContrastTextColor(bgColor);
 
+  const formatViewDate = dateStr => {
+    if (!dateStr) return 'Select Date';
+    const parts = dateStr.split('-');
+    if (parts.length === 3) {
+      const year = parts[0];
+      const month = parts[1].padStart(2, '0');
+      const day = parts[2].padStart(2, '0');
+      return `${month}/${day}/${year}`;
+    }
+    return dateStr;
+  };
+
+  const iconSizeValue = increaseIconSize(22, iconSize);
   return (
     <View style={Workorderstyles.listPageMainView}>
       <TouchableHighlight
@@ -444,11 +444,6 @@ const WoList = ({item, params, navigation, isFocused}) => {
                   <View style={{flexDirection: 'row'}}>
                     <CustomText
                       txtStyle={Workorderstyles.reqDate(fontSize)}
-                      // text={moment
-                      //   .utc(item?.Technician[0]?.scheduled_time, 'HH:mm:ss')
-                      //   .local()
-                      //   .format('h:mm A')
-                      //   .replace(':00', '')}
                       text={moment(scheduledTime, 'HH:mm:ss')
                         .local()
                         .format('h:mm A')
@@ -459,10 +454,10 @@ const WoList = ({item, params, navigation, isFocused}) => {
                         on
                       </Text>
                     </View>
+                    {console.log(scheduledDate, 'scheduledDate>>>>>>')}
                     <CustomText
                       txtStyle={Workorderstyles.reqDate(fontSize)}
-                      // text={convertUtcToLocalDate(item?.Technician[0]?.scheduled)}
-                      text={scheduledDate}
+                      text={formatViewDate(scheduledDate)}
                     />
                   </View>
                 </View>
@@ -496,10 +491,12 @@ const WoList = ({item, params, navigation, isFocused}) => {
                         `https://www.google.com/maps?q=${item.Customer.latitude},${item.Customer.longitude}`,
                       )
                     }>
-                    <Image
-                      source={LocationImage}
-                      style={Workorderstyles.locationIconFigma(iconSize)}
-                    />
+                    <View style={Workorderstyles.locationIconFigma(iconSize)}>
+                      <LocationIcon
+                        width={iconSizeValue}
+                        height={iconSizeValue}
+                      />
+                    </View>
                   </TouchableOpacity>
                 ) : (
                   <TouchableOpacity>
@@ -651,13 +648,6 @@ const WoList = ({item, params, navigation, isFocused}) => {
                       <CustomText
                         txtStyle={Workorderstyles.WoEquipLibText(fontSize)}
                         text={`${Strings.MEDIA} (${attachCount})`}
-                        // text={`${Strings.MEDIA} (${
-                        //   item.attachments_count
-                        //     ? item.attachments_count
-                        //     : item?.attachments
-                        //     ? item?.attachments?.length
-                        //     : 0
-                        // })`}
                       />
                     </View>
                   </TouchableOpacity>
@@ -684,11 +674,6 @@ const WoList = ({item, params, navigation, isFocused}) => {
                 </View>
               </View>
             )}
-            {/* <View>
-              <View style={{alignItems: 'center', marginTop: 50}}>
-                <AnchorIcon width={100} height={100} />
-              </View>
-            </View> */}
           </View>
         </View>
       </TouchableHighlight>

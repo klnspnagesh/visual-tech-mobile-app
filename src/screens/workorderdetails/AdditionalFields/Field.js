@@ -22,38 +22,55 @@ const Field = ({field}) => {
     return null;
   }
 
+  const formatViewDate = dateStr => {
+    if (!dateStr) return 'Select Date';
+    const parts = dateStr.split('-');
+    if (parts.length === 3) {
+      const year = parts[0];
+      const month = parts[1].padStart(2, '0');
+      const day = parts[2].padStart(2, '0');
+      return `${month}/${day}/${year}`;
+    }
+    return dateStr;
+  };
+
   return (
     <View style={styles.autoLayout(orientation)}>
-      {field?.additional === true &&
-        field?.view === true &&
-        // field?.value?.trim() !== '' && 
-        (
-          <View
-            style={{
-              flexDirection: 'row',
-              paddingHorizontal:
-                orientation === Varaitions.LANDSCAPE
-                  ? (WINDOWHEIGHT * 2) / 100
-                  : (WINDOWWIDTH * 4) / 100,
-              width:
-                orientation === Varaitions.LANDSCAPE
-                  ? (WINDOWHEIGHT * 50) / 100
-                  : WINDOWWIDTH,
-            }}>
-            <View style={styles.extraField(orientation)}>
-              <Text style={styles.subTitle(fontSize)}>{field.name}</Text>
-              <Text> : </Text>
-              {field?.additional === true && field?.required === true && (
-                <Text style={{color: 'red', marginLeft: 3}}>* </Text>
-              )}
-              <View style={styles.selfTextField(orientation)}>
+      {field?.additional === true && field?.view === true && (
+        // field?.value?.trim() !== '' &&
+        <View
+          style={{
+            flexDirection: 'row',
+            paddingHorizontal:
+              orientation === Varaitions.LANDSCAPE
+                ? (WINDOWHEIGHT * 2) / 100
+                : (WINDOWWIDTH * 4) / 100,
+            width:
+              orientation === Varaitions.LANDSCAPE
+                ? (WINDOWHEIGHT * 50) / 100
+                : WINDOWWIDTH,
+          }}>
+          <View style={styles.extraField(orientation)}>
+            <Text style={styles.subTitle(fontSize)}>{field.name}</Text>
+            <Text> : </Text>
+            {field?.additional === true && field?.required === true && (
+              <Text style={{color: 'red', marginLeft: 3}}>* </Text>
+            )}
+            {console.log(field, 'tests>>>>>>>askjhd>>>>>>>>')}
+            <View style={styles.selfTextField(orientation)}>
+              {field?.control_type === 'Date' ? (
+                <Text style={styles.keyFieldInput(orientation, fontSize)}>
+                  {formatViewDate(field?.value)}
+                </Text>
+              ) : (
                 <Text style={styles.keyFieldInput(orientation, fontSize)}>
                   {field?.value}
                 </Text>
-              </View>
+              )}
             </View>
           </View>
-        )}
+        </View>
+      )}
     </View>
   );
 };

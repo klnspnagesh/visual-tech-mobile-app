@@ -684,7 +684,17 @@ const EquipementUI = ({
       return updatedFields;
     });
   };
-
+  const formatViewDate = dateStr => {
+    if (!dateStr) return 'Select Date';
+    const parts = dateStr.split('-');
+    if (parts.length === 3) {
+      const year = parts[0];
+      const month = parts[1].padStart(2, '0');
+      const day = parts[2].padStart(2, '0');
+      return `${month}/${day}/${year}`;
+    }
+    return dateStr;
+  };
   const renderItemFun = (item, index) => {
     return (
       <View
@@ -809,6 +819,7 @@ const EquipementUI = ({
                     item?.field_id,
                     fontSize,
                   )}>
+                  {console.log(item.value, 'new>>>>>>>>')}
                   <View
                     style={{
                       flexDirection: 'row',
@@ -830,8 +841,8 @@ const EquipementUI = ({
                         fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
                       }}>
                       {' '}
-                      {/* Add margin for spacing */}
-                      {item?.value ? item.value : 'Select Date'}
+                      {formatViewDate(item?.value)}
+                      {/* {item?.value ? item.value : 'Select Date'} */}
                     </Text>
                   </View>
                 </TouchableOpacity>

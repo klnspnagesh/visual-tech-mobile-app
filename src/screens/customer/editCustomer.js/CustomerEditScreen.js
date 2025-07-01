@@ -138,6 +138,18 @@ const CustomerEditScreen = ({route, navigation}) => {
     handleAddFieldDateModal();
   };
 
+  const formatViewDate = dateStr => {
+    if (!dateStr) return 'Select Date';
+    const parts = dateStr.split('-');
+    if (parts.length === 3) {
+      const year = parts[0];
+      const month = parts[1].padStart(2, '0');
+      const day = parts[2].padStart(2, '0');
+      return `${month}/${day}/${year}`;
+    }
+    return dateStr;
+  };
+
   const renderItemFun = ({item, index}) => {
     return (
       <View
@@ -183,13 +195,13 @@ const CustomerEditScreen = ({route, navigation}) => {
                   color: Colors.black,
                 }}>
                 {' '}
-                {item?.value ? item.value : 'Select Date'}
+                {item?.value ? formatViewDate(item?.value) : 'Select Date'}
               </Text>
             </View>
           </TouchableOpacity>
         ) : item?.additional === true &&
           item?.edit === true &&
-         item?.control_type === 'Browse' ? (
+          item?.control_type === 'Browse' ? (
           <View
             style={{
               width:
@@ -516,8 +528,7 @@ const CustomerEditScreen = ({route, navigation}) => {
             if (!spinnerSave) {
               navigation.goBack();
             }
-          }}
- >
+          }}>
           <View
             style={{
               alignItems: 'center',

@@ -307,7 +307,7 @@ const Login = ({navigation, EsLintIssues}) => {
         barStyle={Strings.DARKCONTENT}
       />
       <ScrollView
-        scrollEnabled={orientation === Varaitions.LANDSCAPE}
+        // scrollEnabled={orientation === Varaitions.LANDSCAPE}
         contentContainerStyle={{flexGrow: 1}}
         keyboardShouldPersistTaps="always">
         <LoginHeader />

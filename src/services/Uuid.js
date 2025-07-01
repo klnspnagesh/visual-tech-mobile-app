@@ -1,8 +1,7 @@
 import {useState, useEffect, useRef} from 'react';
 import DeviceInfo from 'react-native-device-info';
 import {Platform} from 'react-native';
-import { uuidv4 } from 'react-native-compressor';
-
+import {uuidv4} from 'react-native-compressor';
 
 // export const Uuid = () => {
 //   const [uuid, setUUid] = useState('');
@@ -28,7 +27,6 @@ import { uuidv4 } from 'react-native-compressor';
 //   return uuid;
 // };
 
-
 export const Uuid = () => {
   const [uuid, setUuid] = useState('');
 
@@ -52,7 +50,7 @@ export const Uuid = () => {
       ];
 
       const timestamp = parts.join('');
-      let combined = (id + timestamp).replace(/-/g, '');
+      let combined = (timestamp + id).replace(/-/g, '');
 
       // Ensure exactly 32 characters
       if (combined.length > 32) {
@@ -69,7 +67,6 @@ export const Uuid = () => {
 
   return uuid;
 };
-
 
 // export const useUuid = () => {
 //   const uuidRef = useRef(null);
@@ -100,7 +97,6 @@ export const Uuid = () => {
 //   return uuidRef.current;
 // };
 
-
 export const useUuid = () => {
   const uuidRef = useRef(null);
 
@@ -125,7 +121,7 @@ export const useUuid = () => {
         ];
 
         const timestamp = parts.join('');
-        let combined = (id + timestamp).replace(/-/g, '');
+        let combined = (timestamp + id).replace(/-/g, '');
 
         // Ensure exactly 32 characters
         if (combined.length > 32) {
@@ -145,7 +141,6 @@ export const useUuid = () => {
   return uuidRef.current;
 };
 
-
 export const generateUuidGlobal = async () => {
   // const now = new Date();
   // const year = now.getFullYear();
@@ -160,7 +155,7 @@ export const generateUuidGlobal = async () => {
   // }
   // return `${res}${day}${month}${year}${hours}${minutes}${seconds}`;
 
-    let id = await DeviceInfo.getUniqueId();
+  let id = await DeviceInfo.getUniqueId();
   if (Platform.OS === 'ios') {
     id = id.replace(/-/g, '');
   }
@@ -177,18 +172,17 @@ export const generateUuidGlobal = async () => {
   ];
 
   const timestamp = parts.join('');
-  let combined = (id + timestamp).replace(/-/g, '');
+  let combined = (timestamp + id).replace(/-/g, '');
 
   // Ensure exactly 32 characters
   if (combined.length > 32) {
     combined = combined.slice(0, 32);
   } else if (combined.length < 32) {
     const randomDigit = Math.floor(Math.random() * 10);
-    combined = combined.padEnd(32,`${randomDigit}`);
+    combined = combined.padEnd(32, `${randomDigit}`);
   }
   return combined;
 };
-
 
 export const generateUuiduuidv4 = async () => {
   // Retrieve the current date and time components
@@ -217,7 +211,7 @@ export const generateUuiduuidv4 = async () => {
   // // Combine the device id, timestamp, and generated UUID to create a unique identifier.
   // return `${deviceId}-${day}${month}${year}-${hours}${minutes}${seconds}${milliseconds}-${baseUuid}`;
 
-    let id = await DeviceInfo.getUniqueId();
+  let id = await DeviceInfo.getUniqueId();
   if (Platform.OS === 'ios') {
     id = id.replace(/-/g, '');
   }
@@ -234,21 +228,20 @@ export const generateUuiduuidv4 = async () => {
   ];
 
   const timestamp = parts.join('');
-  let combined = (id + timestamp).replace(/-/g, '');
+  let combined = (timestamp + id).replace(/-/g, '');
 
   // Ensure exactly 32 characters
   if (combined.length > 32) {
     combined = combined.slice(0, 32);
   } else if (combined.length < 32) {
     const randomDigit = Math.floor(Math.random() * 10);
-    combined = combined.padEnd(32,`${randomDigit}`);
+    combined = combined.padEnd(32, `${randomDigit}`);
   }
   return combined;
 };
 
-
 export const generateUuidV32 = async () => {
-    let id = await DeviceInfo.getUniqueId();
+  let id = await DeviceInfo.getUniqueId();
   if (Platform.OS === 'ios') {
     id = id.replace(/-/g, '');
   }
@@ -265,14 +258,14 @@ export const generateUuidV32 = async () => {
   ];
 
   const timestamp = parts.join('');
-  let combined = (id + timestamp).replace(/-/g, '');
+  let combined = (timestamp + id).replace(/-/g, '');
 
   // Ensure exactly 32 characters
   if (combined.length > 32) {
     combined = combined.slice(0, 32);
   } else if (combined.length < 32) {
     const randomDigit = Math.floor(Math.random() * 10);
-    combined = combined.padEnd(32,`${randomDigit}`);
+    combined = combined.padEnd(32, `${randomDigit}`);
   }
   return combined;
-}
+};
