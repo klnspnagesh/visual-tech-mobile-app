@@ -35,7 +35,10 @@ const AddEquipHeader = ({
     <View style={styles.container}>
       <View style={styles.threeViews}>
         <View style={styles.leftView(pageName)}>
-          <TouchableOpacity onPress={uiBackHandler}>
+          <TouchableOpacity
+            onPress={!bulkSave ? uiBackHandler : undefined} // disable touch
+            activeOpacity={bulkSave ? 1 : 0.7} // don't show press effect
+            style={bulkSave ? {opacity: 0.5} : null}>
             <Icon
               name={Strings.ARROWBACK}
               size={increaseIconSize(IconSizes.MEDIUM, iconSize)}

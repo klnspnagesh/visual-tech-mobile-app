@@ -114,8 +114,9 @@ const EquipmentInfo = ({route, navigation}) => {
     const filteredAndUpdatedFields = additional_fields
       ?.filter(
         item =>
-          Object.keys(data).includes(item.master_field) &&
-          data[item.master_field]?.toString().trim() !== '',
+          Object.keys(data).includes(item.master_field) 
+        // &&
+        //   data[item.master_field]?.toString().trim() !== '',
       )
       .map(item => ({
         ...item,

@@ -409,9 +409,9 @@ const CustInfo = ({route, navigation, data}) => {
     const additional_fields = parsed?.filter(item => item?.additional);
     const filteredAndUpdatedFields = additional_fields
       ?.filter(
-        item =>
-          Object.keys(customerData[0]).includes(item?.master_field) &&
-          customerData[0]?.[item.master_field]?.toString().trim() !== '',
+        item => Object.keys(customerData[0]).includes(item?.master_field),
+        // &&
+        //   customerData[0]?.[item.master_field]?.toString().trim() !== '',
       )
       .map(item => ({
         ...item,
@@ -582,12 +582,11 @@ const CustInfo = ({route, navigation, data}) => {
                               </Text>
                             </View>
                           )}
-
                           <View>
                             {isAddressVisible && item?.name && (
                               <View>
                                 <Text style={styles.addressView(fontSize)}>
-                                  {item?.address}, {item?.city}
+                                  {item?.address}, {item?.city}, {item?.state}
                                 </Text>
                               </View>
                             )}

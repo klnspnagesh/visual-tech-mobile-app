@@ -45,9 +45,11 @@ import {DYNAMICTABLEINFO} from '../../utils/constants';
 import ManufacturerTables from './TansactionLogTables/ManufacturerTables';
 import EquipmentTypeTables from './TansactionLogTables/EquipmentTypeTables';
 import DivisionTypeTable from './TansactionLogTables/DivisionTypeTable';
+import MasterFormTable from './TansactionLogTables/MasterFormTable';
 
 const DynamicAccordion = ({allTablesData, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
+
   const accordionData = [
     {
       id: 1,
@@ -164,6 +166,12 @@ const DynamicAccordion = ({allTablesData, navigation}) => {
       component: DivisionTypeTable,
       content: allTablesData.division,
     },
+    {
+      id: 21,
+      title: 'master_form',
+      component: MasterFormTable,
+      content: allTablesData?.master_form,
+    },
   ];
 
   const titleImageMap = {
@@ -187,6 +195,7 @@ const DynamicAccordion = ({allTablesData, navigation}) => {
     manufacturer: require('../../assets/Images/WoEqptTables.png'),
     'Equipment type': require('../../assets/Images/WoEqptTables.png'),
     Division: require('../../assets/Images/woflowTable.png'),
+    master_form: require('../../assets/Images/NotesTable.png'),
   };
 
   const tableNavigate = item => () =>
@@ -245,7 +254,7 @@ const DynamicAccordion = ({allTablesData, navigation}) => {
                       }}
                     />
                     <Text style={styles.headerTextStyle(fontSize)}>
-                      {item?.title}
+                      {item?.title?.toLowerCase().replace(/\s+/g, '_')}
                     </Text>
                   </View>
                   <Icon
