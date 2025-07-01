@@ -1090,7 +1090,7 @@ const styles = StyleSheet.create({
 
   customBtn: {
     flexDirection: FlexProps.DIRECTIONROW,
-    width: 158,
+    width: '49%',
     alignSelf: alignProps.ITEMSCENTER,
     height: 30,
     justifyContent: alignProps.ITEMSCENTER,
