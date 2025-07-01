@@ -1761,7 +1761,6 @@ const WorkFlow = ({
   };
 
   const sectionsData = () => {
-    // console.log(JSON.stringify(workflows), "YYYYYYY")
     return [...workflows]
       .sort((a, b) => {
         if (isConnected) {

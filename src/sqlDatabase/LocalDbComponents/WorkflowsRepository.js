@@ -441,7 +441,6 @@ export const getWorkOrderStepsBasedOnWorkflowId2 =
   };
 
 export const updateStepComplete = async (work_order_step_id, flag, uuid_id) => {
-  console.log(work_order_step_id, flag,'work_order_step_id')
   const uuidNo = await generateUuiduuidv4();
   if (InternetConnectionCheck) {
      workflowUpDateStep(0, work_order_step_id, flag ? 0 : 1, uuidNo);
@@ -454,7 +453,6 @@ export const updateStepComplete = async (work_order_step_id, flag, uuid_id) => {
           } WHERE work_order_workflow_step_id = ?`,
           [work_order_step_id],
           (_, resultSet) => {
-            console.log(resultSet.rowsAffected,'work_order_step_id')
             resolve(resultSet.rowsAffected > 0);
           },
           (_, error) => reject(error),
