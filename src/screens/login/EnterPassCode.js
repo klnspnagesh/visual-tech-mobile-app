@@ -120,9 +120,13 @@ const EnterPassCode = ({navigation, route}) => {
     await clearAllTableData();
     await AsyncStorage.clear();
     RNFetchBlob.fs.unlink(RNFS.CachesDirectoryPath).then(data => {});
-    RNFetchBlob.fs
-      .unlink(RNFS.ExternalDirectoryPath + '/ninepack')
-      .then(data => {});
+    Platform.OS === 'ios'
+      ? RNFetchBlob.fs
+          .unlink(RNFS.DocumentDirectoryPath + '/ninepack')
+          .then(data => {})
+      : RNFetchBlob.fs
+          .unlink(RNFS.ExternalDirectoryPath + '/ninepack')
+          .then(data => {});
     handleUsePasswordLoginHide();
     LogoutNavigation({
       to: Strings.AUTHPAGE,

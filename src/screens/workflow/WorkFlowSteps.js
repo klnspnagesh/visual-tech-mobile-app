@@ -2316,14 +2316,13 @@ const WorkFlowSteps = ({
     const calculationFields = masterFieldData?.filter(
       item => item?.field_connection === 'calculation',
     );
-    // console.log(masterFieldData,'masterFieldData')
     setTimeout(async () => {
       try {
         const caliculation_data = await getWoCaliculations(
           Number(interfacenumber),
           '[Gross-amt], [Add-charges], [Pay-amt]',
         );
-        // console.log(Number(interfacenumber),caliculation_data,'caliculation_data')
+
         const response = await getPdfmapping_fields(
           sono,
           stepId,
@@ -2560,7 +2559,7 @@ const WorkFlowSteps = ({
           db.transaction(tx => {
             tx.executeSql(
               'SELECT * FROM work_order WHERE work_order_id = ?',
-              [workorderId],
+              [Number(workorderId)],
               (_, results) => resolve(results.rows.item(0)),
               (_, err) => reject(err),
             );
@@ -2571,8 +2570,10 @@ const WorkFlowSteps = ({
             tx.executeSql(
               'SELECT * FROM work_order_workflow_step WHERE work_order_id = ? AND work_order_workflow_id = ?',
               [
-                workorderId ? workorderId : 0,
-                workorder_workflow_id ? workorder_workflow_id : 0,
+                Number(workorderId) ? Number(workorderId) : 0,
+                Number(workorder_workflow_id)
+                  ? Number(workorder_workflow_id)
+                  : 0,
               ],
               (_, results) => resolve(results.rows.raw()),
               (_, err) => reject(err),
@@ -2670,7 +2671,7 @@ const WorkFlowSteps = ({
           db.transaction(tx => {
             tx.executeSql(
               'SELECT * FROM note WHERE work_order_id = ?',
-              [workorderId ? workorderId : 0],
+              [Number(workorderId) ? Number(workorderId) : 0],
               (_, results) => {
                 const rows = [];
                 for (let i = 0; i < results.rows.length; i++) {
@@ -2701,7 +2702,7 @@ const WorkFlowSteps = ({
              INNER JOIN equipment e ON wow.equipment_id = e.equipment_id
              WHERE wow.work_order_workflow_id = ? 
              LIMIT 1`,
-            [workorder_workflow_id],
+            [Number(workorder_workflow_id)],
             (_, result) => {
               if (result.rows.length > 0) {
                 resolve(result.rows.item(0));
@@ -2795,9 +2796,11 @@ const WorkFlowSteps = ({
 
         const folderName = 'ninepack';
 
-        const externalDir = RNFS.ExternalDirectoryPath;
+        const externalDir =
+          Platform.OS === 'android'
+            ? RNFS.ExternalDirectoryPath
+            : RNFS.DocumentDirectoryPath;
         const folderPath = `${externalDir}/${folderName}`;
-
         const originalFileName = 'original_' + mappings.name;
         const originalFilePath = `${folderPath}/${originalFileName}`;
 

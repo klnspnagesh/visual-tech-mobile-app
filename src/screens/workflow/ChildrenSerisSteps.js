@@ -1816,9 +1816,11 @@ const ChildrenSerisSteps = ({
 
         const folderName = 'ninepack';
 
-        const externalDir = RNFS.ExternalDirectoryPath;
+        const externalDir =
+          Platform.OS === 'android'
+            ? RNFS.ExternalDirectoryPath
+            : RNFS.DocumentDirectoryPath;
         const folderPath = `${externalDir}/${folderName}`;
-
         const originalFileName = 'original_' + mappings.name;
         const originalFilePath = `${folderPath}/${originalFileName}`;
 

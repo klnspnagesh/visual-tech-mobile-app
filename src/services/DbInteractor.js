@@ -349,6 +349,8 @@ export const getTransactions = () => {
 };
 
 export const UpdateTransactionFun = (transId, indexID, data, serverId) => {
+  console.log(indexID, 'indexID1234');
+
   return new Promise((resolve, reject) => {
     db.transaction(
       tx => {
@@ -2332,16 +2334,18 @@ export const checkAttachmentInLocalDb = clientId => {
 };
 
 export const checkWorkFlowDb = (clientId, indexID) => {
+  console.log(clientId, indexID, 'indexID1234');
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM work_order_workflow WHERE work_order_workflow_id = ?',
-        [indexID],
+        [MathTruncHandler(indexID)],
         async (_, {rows}) => {
           const data = rows.raw();
           if (data.length === 0) {
             resolve(false);
-            await DeleteTransactionTransactionUploader(clientId);
+            await UpdateTransactionTransactionUploader(clientId);
+            // await DeleteTransactionTransactionUploader(clientId);
           } else {
             resolve(true);
           }
@@ -2355,16 +2359,18 @@ export const checkWorkFlowDb = (clientId, indexID) => {
 };
 
 export const checkTagDb = (clientId, indexID) => {
+  console.log(indexID, 'indexID1234');
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM tag WHERE tag_id = ?',
-        [indexID],
+        [MathTruncHandler(indexID)],
         async (_, {rows}) => {
           const data = rows.raw();
           if (data.length === 0) {
             resolve(false);
-            await DeleteTransactionTransactionUploader(clientId);
+            await UpdateTransactionTransactionUploader(clientId);
+            // await DeleteTransactionTransactionUploader(clientId);
             await uploadTransactions();
           } else {
             resolve(true);
@@ -2379,6 +2385,7 @@ export const checkTagDb = (clientId, indexID) => {
 };
 
 export const checkNotesDb = (clientId, indexID) => {
+  console.log(indexID, 'indexID1234');
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
@@ -2403,6 +2410,7 @@ export const checkNotesDb = (clientId, indexID) => {
 };
 
 export const checkRecentViewDb = (clientId, indexID) => {
+  console.log(indexID, 'indexID1234');
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
@@ -2427,6 +2435,7 @@ export const checkRecentViewDb = (clientId, indexID) => {
 };
 
 export const checkWorkOrderEquipment = (clientId, indexID, eqpId) => {
+  console.log(eqpId, 'indexID1234');
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(

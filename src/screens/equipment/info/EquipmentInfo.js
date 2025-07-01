@@ -56,7 +56,6 @@ import {getDynamicPreferences} from '../../../sqlDatabase/LocalDbComponents/DbDy
 import {MathTruncHandler} from '../../../components/MathTruncHandler';
 
 const EquipmentInfo = ({route, navigation}) => {
-  console.log(route, 'EquipmentInfo???');
   let orientation = HandleModeChange();
   const isConnected = useIsConnected();
   const [ColorModalVisible, setColorModalVisible] = React.useState(false);
@@ -125,8 +124,7 @@ const EquipmentInfo = ({route, navigation}) => {
     const additional_fields = parsed?.filter(item => item?.additional);
     const filteredAndUpdatedFields = additional_fields
       ?.filter(
-        item =>
-          Object.keys(data).includes(item.master_field) 
+        item => Object.keys(data).includes(item.master_field),
         // &&
         //   data[item.master_field]?.toString().trim() !== '',
       )

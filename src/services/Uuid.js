@@ -74,7 +74,7 @@ export const Uuid = () => {
       ];
 
       const timestamp = parts.join('');
-      let combined = (id + timestamp).replace(/-/g, '');
+      let combined = (timestamp + id).replace(/-/g, '');
 
       // Ensure exactly 32 characters
       if (combined.length > 32) {
@@ -174,7 +174,7 @@ export const useUuid = () => {
         ];
 
         const timestamp = parts.join('');
-        let combined = (id + timestamp).replace(/-/g, '');
+        let combined = (timestamp + id).replace(/-/g, '');
 
         // Ensure exactly 32 characters
         if (combined.length > 32) {
@@ -225,7 +225,7 @@ export const generateUuidGlobal = async () => {
   ];
 
   const timestamp = parts.join('');
-  let combined = (id + timestamp).replace(/-/g, '');
+  let combined = (timestamp + id).replace(/-/g, '');
 
   // Ensure exactly 32 characters
   if (combined.length > 32) {
@@ -281,7 +281,7 @@ export const generateUuiduuidv4 = async () => {
   ];
 
   const timestamp = parts.join('');
-  let combined = (id + timestamp).replace(/-/g, '');
+  let combined = (timestamp + id).replace(/-/g, '');
 
   // Ensure exactly 32 characters
   if (combined.length > 32) {
@@ -311,7 +311,7 @@ export const generateUuidV32 = async () => {
   ];
 
   const timestamp = parts.join('');
-  let combined = (id + timestamp).replace(/-/g, '');
+  let combined = (timestamp + id).replace(/-/g, '');
 
   // Ensure exactly 32 characters
   if (combined.length > 32) {

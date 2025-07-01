@@ -47,10 +47,8 @@ export const addEquipmentFun = async (
   workOrderWorkflowid,
   inpObj,
 ) => {
-  console.log('addEquipmentFun???');
   try {
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
-    console.log(isConnected, 'addEquipmentFun???');
     await addTransactionInUUID(
       inpObj,
       isConnected ? inpObj?.uuid_id : inpObj?.equipment_id,
@@ -101,7 +99,6 @@ export const addEquipmentFun = async (
 
     obj.device_local_db_id = transId[0].transaction_id;
     if (isConnected) {
-      console.log(isConnected, 'isConnected???');
       res = await RNFetchBlob.config({
         trusty: true,
       })
@@ -156,7 +153,6 @@ export const addEquipmentFun = async (
         })
         .catch(_err => {});
     } else {
-      console.log(isConnected, 'isConnectedoffline???');
       // Update Client TransactionId based on Client UUID
       await UpdateTransactionIdInUUID(
         transId[0].transaction_id, // Client-TransactionId
@@ -175,9 +171,7 @@ export const addEquipmentFun = async (
         reason: res?.data?.reason,
       };
     }
-    console.log(res, 'ajskdfjsdkjf???');
     const {equipmentResponse} = res?.data?.data || {};
-    console.log(equipmentResponse, 'equipmentResponse???');
     const {
       uuid_id,
       customer_id,
@@ -220,12 +214,10 @@ export const addEquipmentFun = async (
       additionalFieldsObj,
       uuid_id: isConnected ? uuid_id : equipment_id,
     };
-    console.log(offlineinpObj, 'offlineinpObj???');
     const existing = await getEquipmentById(
       offlineinpObj.equipment_id,
       isConnected,
     );
-    console.log(existing, 'existing???');
     if (!existing) {
       // Safe to insert
       const resp = await insertEquipment(
@@ -235,7 +227,6 @@ export const addEquipmentFun = async (
         workorder,
         workOrderWorkflowid,
       );
-      console.log(resp, 'insertEquipment???');
       return resp;
     } else {
       // Already exists, update instead
@@ -245,7 +236,6 @@ export const addEquipmentFun = async (
         workorder,
         workOrderWorkflowid,
       );
-      console.log(resp, 'updateEquipment???');
       return resp;
     }
     // Resolve with the result
