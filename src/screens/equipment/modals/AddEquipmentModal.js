@@ -49,10 +49,26 @@ const AddEquipmentModal = ({
                     <TouchableWithoutFeedback>
                         <View style={WorkFlowModalStyles.AddEqptmodalView(orientation)}>
                             {/* Header */}
-                            <View style={styles.modalHeader}>
+                            <View style={[styles.modalHeader, { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }]}>
+                                {/* Invisible placeholder for balancing */}
+                                {/* <View style={{ width: 18 }} /> */}
+
                                 <Text style={WorkFlowModalStyles.modalHeaderText(fontSize)}>
                                     {Strings.ADD_EQUIPMENT_TITLE}
                                 </Text>
+                                
+                                <TouchableOpacity
+                                    onPress={HandleModalClose}
+                                >
+                                    <Image
+                                        source={require('../../../assets/Images/Overlay_Close.png')}
+                                        style={{
+                                            height: 18,
+                                            width: 18,
+                                            resizeMode: 'contain',
+                                        }}
+                                    />
+                                </TouchableOpacity>
                             </View>
 
                             {/* Buttons */}
@@ -165,7 +181,7 @@ const styles = StyleSheet.create({
     }),
     modalHeader: {
         paddingVertical: 10,
-        paddingHorizontal: 20,
+        paddingHorizontal: 10,
         borderBottomWidth: 1,
         borderColor: '#ccc',
         backgroundColor: '#f9f9f9',

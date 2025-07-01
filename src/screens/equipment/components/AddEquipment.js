@@ -276,7 +276,7 @@ const AddEquipment = ({route, navigation}) => {
         work_order_workflow_id: route?.params?.work_order_workflow_id || 0,
         workorder_step_id: 0,
         equipObj: {...item, serial_number: ''},
-        type: 'Add',
+        type: 'Edit',
         refreshnewEquipment: refreshnewEquipment,
         screen: 'Duplicate_Equipment',
         pageName: route?.params?.pageName,
