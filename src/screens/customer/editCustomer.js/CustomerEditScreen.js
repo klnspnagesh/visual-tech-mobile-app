@@ -513,8 +513,11 @@ const CustomerEditScreen = ({route, navigation}) => {
         <TouchableOpacity
           disabled={Boolean(activeDropdownId)}
           onPress={() => {
-            navigation.goBack();
-          }}>
+            if (!spinnerSave) {
+              navigation.goBack();
+            }
+          }}
+ >
           <View
             style={{
               alignItems: 'center',
