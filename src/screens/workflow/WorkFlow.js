@@ -215,6 +215,7 @@ const WorkFlow = ({
   const [createEqpenable, setCreateEqpenable] = useState(false);
   const [isLayoutReady, setIsLayoutReady] = useState(scrollVertical > 0);
   const [initialScroll, setInitialScroll] = useState(true);
+  const [lockAutoScroll, setLockAutoScroll] = useState(true);
   const isConnected = useIsConnected();
 
   const scrollY = useRef(new Animated.Value(0)).current;
@@ -1829,6 +1830,7 @@ const WorkFlow = ({
   };
 
   const handleScrollStorage = async position => {
+    setLockAutoScroll(false)
     const savedState = await getUserFromStorageAsync(
       'WORKFLOW_SCROLL_POSITIONS',
     );
@@ -2309,7 +2311,10 @@ const WorkFlow = ({
         // onContentSizeChange={handleContentSizeChange}
         onContentSizeChange={(w, h) => {
           handleContentSizeChange(w, h);
-          setIsLayoutReady(true);
+          if(lockAutoScroll) {
+            setInitialScroll(true)
+            setIsLayoutReady(true);
+          }
         }}
         scrollEventThrottle={16}
         keyboardShouldPersistTaps={'always'}
