@@ -141,6 +141,8 @@ const handleWorkflowSocket = async (
           line_number:
             matchingRecord.objects[0]?.line_number ?? workflow.line_number, // ✅ Ensures update only if available
           workflow_note: matchingRecord.objects[0]?.note || '',
+          workflow_complete:
+            Number(matchingRecord?.objects?.[0]?.workflow_complete ?? 0) || 0,
         };
       }
       return workflow;
@@ -268,6 +270,8 @@ async function handleWorkOrderOperation(
           Equipments: [...workflow.Equipments, ...newEquipments],
           workflow_note: record1?.objects[0]?.note || '', // ✅ Handles empty string case
           line_number: record1?.objects[0]?.line_number ?? workflow.line_number, // ✅ Ensures update only if available
+          workflow_complete:
+            Number(record1?.objects[0]?.workflow_complete) || 0,
         };
       }),
     );
