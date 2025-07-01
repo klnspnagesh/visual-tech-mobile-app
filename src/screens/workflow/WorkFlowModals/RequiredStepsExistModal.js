@@ -33,6 +33,8 @@ import {WorkOrderUseContext} from '../../workorder/workorder/createWo/CreateWork
 import {HandleModeChange} from '../../../utils/OrientationChange';
 const Close = '../../../assets/Images/CloseOverlay.png';
 
+import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
+
 const RequiredStepsExistModal = ({...props}) => {
   const {fontSize, iconSize} = useFontSize();
 
@@ -44,7 +46,7 @@ const RequiredStepsExistModal = ({...props}) => {
   NetInfo.fetch().then(state => {
     setinternetConnection(!state.isConnected);
   });
-
+  const iconSizeValue = increaseIconSize(24, iconSize);
   return (
     <View>
       <Modal
@@ -75,11 +77,9 @@ const RequiredStepsExistModal = ({...props}) => {
                     </View>
                     <View>
                       <TouchableOpacity onPress={props.props}>
-                        <Image
-                          source={require(Close)}
-                          resizeMode={AttachmentDimensions.RESIZEMODE}
-                          style={{height: 23, width: 23}}
-                          // style={CustomerModalStyles.closestepsIcon(fontSize)}
+                        <CloseIcon
+                          width={iconSizeValue}
+                          height={iconSizeValue}
                         />
                       </TouchableOpacity>
                     </View>
@@ -98,12 +98,30 @@ const RequiredStepsExistModal = ({...props}) => {
                           disabled={props?.requiredCountWorkflow === null}
                           onPress={() => {
                             if (props?.allStepsChecked) {
-                              const isSingleCheckRequired = props?.requiredCountWorkflow === 0 ? props?.isAllRequiredStepsAreDone : false;
-                              props.viewRemaingOpenStepsFun(isSingleCheckRequired , props?.getIsReqWWID, 'children');
+                              const isSingleCheckRequired =
+                                props?.requiredCountWorkflow === 0
+                                  ? props?.isAllRequiredStepsAreDone
+                                  : false;
+                              props.viewRemaingOpenStepsFun(
+                                isSingleCheckRequired,
+                                props?.getIsReqWWID,
+                                'children',
+                              );
                             } else {
-                              const isSingleCheckRequired = props?.requiredCountWorkflow > 0 ? props?.isAllRequiredStepsAreDone : false;
-                           const isSingleCheckRequired2 = props?.requiredCountWorkflow > 0 ? props?.isAllNonRequiredStepsAreDone : false
-                              props.viewRemaingOpenStepsFun( isSingleCheckRequired, props?.getIsReqWWID, 'single', isSingleCheckRequired2);
+                              const isSingleCheckRequired =
+                                props?.requiredCountWorkflow > 0
+                                  ? props?.isAllRequiredStepsAreDone
+                                  : false;
+                              const isSingleCheckRequired2 =
+                                props?.requiredCountWorkflow > 0
+                                  ? props?.isAllNonRequiredStepsAreDone
+                                  : false;
+                              props.viewRemaingOpenStepsFun(
+                                isSingleCheckRequired,
+                                props?.getIsReqWWID,
+                                'single',
+                                isSingleCheckRequired2,
+                              );
                             }
                             props.props();
                           }}>
@@ -178,8 +196,11 @@ const RequiredStepsExistModal = ({...props}) => {
                           </Text>
                           <Icon
                             name={IconNames.SAVE}
-                            size={increaseIconSize(FontsValues.SMALL, iconSize)}
-                            color={Colors.G979797}
+                            size={increaseIconSize(
+                              FontsValues.SMALLMEDIUM,
+                              iconSize,
+                            )}
+                            // color={Colors.G979797}
                             style={styles.confirmIconStyles}
                           />
                         </View>
@@ -217,14 +238,14 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
-    backgroundColor: Colors.E9EBEC,
+    // backgroundColor: Colors.E9EBEC,
   },
   confirmIconStyles: {left: 5, marginTop: 2},
   confirmText: fontSize => ({
     textAlign: alignProps.ITEMSCENTER,
-    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     letterSpacing: 0.5,
-    color: Colors.G979797,
+    // color: Colors.G979797,
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
   }),
   confirmSub: {
@@ -238,7 +259,7 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
-    backgroundColor: Colors.E9EBEC,
+    // backgroundColor: Colors.E9EBEC,
   },
   closeIcon: {marginTop: 2, marginLeft: 4},
   cancelTxt: fontSize => ({

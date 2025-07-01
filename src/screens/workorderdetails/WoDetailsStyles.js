@@ -140,6 +140,7 @@ export const WoDetailsStyles = StyleSheet.create({
     color: Colors.shadow,
     paddingLeft: 9,
     marginTop: 5,
+    alignSelf: 'center',
   }),
   lineView: {
     borderBottomColor: Colors.black3,
@@ -157,9 +158,15 @@ export const WoDetailsStyles = StyleSheet.create({
     alignItems: 'flex-end',
     marginTop: 2,
   },
+  servicedatenewView: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    alignItems: 'center',
+  },
+
   servicedateView: {
     flexDirection: FlexProps.DIRECTIONROW,
   },
+
   servicetagView: {
     flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,

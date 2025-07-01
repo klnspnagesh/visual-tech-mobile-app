@@ -60,15 +60,15 @@ const AddEquipment = ({route, navigation}) => {
   const getCustomerEquipmentList = React.useCallback(async () => {
     const isWorkOrder = route?.params?.pageName !== 'workorder';
 
-    const query = isWorkOrder
+    const query = route?.params.creation_type === 'Duplicate'
       ? `SELECT * FROM equipment WHERE customer_id = ?`
-      : `SELECT * FROM equipment
-          WHERE customer_id = ?
+      : `SELECT * FROM equipment 
+          WHERE customer_id = ? 
           AND equipment_id NOT IN (
             SELECT equipment_id FROM work_order_equipment WHERE work_order_id = ?
           )`;
 
-    const params = isWorkOrder
+    const params = route?.params.creation_type === 'Duplicate'
       ? [route?.params?.custNo]
       : [route?.params?.custNo, route?.params?.sono];
 
@@ -265,6 +265,8 @@ const AddEquipment = ({route, navigation}) => {
         type: 'Add',
         refreshnewEquipment: refreshnewEquipment,
         pageName: route?.params?.pageName,
+        route: route?.params?.route,
+        from_screen: route?.params?.from_screen ? route?.params?.from_screen : '',
       },
     });
   };
@@ -282,11 +284,13 @@ const AddEquipment = ({route, navigation}) => {
         customerDesc: route?.params?.customerDesc,
         work_order_workflow_id: route?.params?.work_order_workflow_id || 0,
         workorder_step_id: 0,
-        equipObj: item,
-        type: 'Add',
+        equipObj: {...item, serial_number: ''},
+        type: 'Edit',
         refreshnewEquipment: refreshnewEquipment,
         screen: 'Duplicate_Equipment',
         pageName: route?.params?.pageName,
+        route: route?.params?.route,
+        from_screen: route?.params?.from_screen ? route?.params?.from_screen : '',
       },
     });
   };
@@ -306,6 +310,7 @@ const AddEquipment = ({route, navigation}) => {
       addToCurrentEquipments={addToCurrentEquipments}
       backWardItem={route?.params?.backWardItem}
       backwardworkflowfun={route?.params?.backwardworkflowfun}
+      creation_type={route?.params.creation_type}
     />
   );
 
@@ -333,6 +338,7 @@ const AddEquipment = ({route, navigation}) => {
         handleAddEquipmentSave={handleAddEquipmentSave}
         bulkSave={bulkSave}
         pageName={route?.params.pageName}
+        creation_type={route?.params.creation_type}
       />
       <View style={{height: 37, marginTop: 10}}>
         <TouchableOpacity
@@ -349,23 +355,31 @@ const AddEquipment = ({route, navigation}) => {
           </View>
         </TouchableOpacity>
       </View>
-      {route?.params.pageName !== 'workorder' && (
+      {route?.params.pageName === 'workflows' && (
         <View>
           <Text style={styles.descTextView(fontSize)}>
-            Select a piece of equipment from below to use on this work order.
+            Select a piece of equipment from below to use on this Workflow.
+          </Text>
+        </View>
+      )}
+
+      {route?.params.creation_type === 'Duplicate' && (
+        <View>
+          <Text style={styles.descTextView(fontSize)}>
+            Select a piece of equipment to duplicate.
           </Text>
         </View>
       )}
 
       {/* woequipment */}
-      {route?.params.pageName === 'workorder' && (
+      {route?.params.pageName === 'workorder' && route?.params.creation_type !== 'Duplicate' && (
         <View>
           <Text style={styles.equipListHeading(fontSize)}>
             Current Equipments:
           </Text>
         </View>
       )}
-      {route?.params.pageName === 'workorder' && (
+      {route?.params.pageName === 'workorder' && route?.params.creation_type !== 'Duplicate' && (
         <View
           style={{
             maxHeight: '30%',
@@ -390,7 +404,7 @@ const AddEquipment = ({route, navigation}) => {
           )}
         </View>
       )}
-      {route?.params.pageName === 'workorder' && (
+      {route?.params.pageName === 'workorder' && route?.params.creation_type !== 'Duplicate' && (
         <View>
           <Text style={styles.equipListHeading(fontSize)}>
             Customer Equipments:

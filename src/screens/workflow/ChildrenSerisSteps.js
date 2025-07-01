@@ -1345,17 +1345,8 @@ const ChildrenSerisSteps = ({
     noteSummary,
     wowfstepId,
   ) => {
-    // console.log(
-    //   textObj,
-    //   woStep,
-    //   field_stepType,
-    //   noteSummary,
-    //   wowfstepId,
-    //   'fieldType'
-    // );
 
     const constructorName = textObj?.constructor?.name;
-    // console.log('constructor Name:', constructorName);
 
     const isValidField =
       constructorName === 'PDFTextField' || constructorName === 't';
@@ -1368,27 +1359,21 @@ const ChildrenSerisSteps = ({
     // 👇 Use woStep.content_note or fallback to empty string
     const updatedText = woStep?.content_note ?? '';
 
-    // console.log('Setting text in PDF field:', updatedText);
     if (field_stepType !== 'Note') {
       textObj.setText(updatedText);
     } else {
-      // console.log(noteSummary,'noteSummary')
       const notes_item = noteSummary?.find(
         it => it?.reference_id === wowfstepId,
       );
 
       if (notes_item) {
-        // console.log(textObj, notes_item?.note, 'noteSummary')
         textObj.setText(notes_item?.note);
       }
     }
 
-    // console.log('Enabling editing on the text field');
-    // textObj.enableEditing();
   };
 
   const HandleUpdateCheckBox = useCallback((checkBoxObj, value) => {
-    // console.log(checkBoxObj, value, 'checkBoxName')
     if (!checkBoxObj) return;
 
     const isValidCheckBox =
@@ -1664,7 +1649,6 @@ const ChildrenSerisSteps = ({
         const attribute = JSON.parse(item?.attribute);
         return attribute[0];
       });
-      // console.log(workflowSteps, 'workflowSteps')
 
       // Fetch customer and contact data in parallel
       const [customerData, contactData] = await Promise.all([
@@ -1788,7 +1772,6 @@ const ChildrenSerisSteps = ({
 
       const mappingsFields = [];
       for (let master_form_id of masterformArr) {
-        // console.log(master_form_id, 'master_form_id')
         const mappings = await new Promise((resolve, reject) => {
           db.transaction(tx => {
             tx.executeSql(
@@ -1805,7 +1788,6 @@ const ChildrenSerisSteps = ({
             );
           });
         });
-        // console.log(mappings, 'mappings')
         if (!mappings) {
           return {
             success: false,
@@ -1849,9 +1831,6 @@ const ChildrenSerisSteps = ({
         );
         const form = existingPdfDoc.getForm();
 
-        // console.log(noteSummary, 'noteSummary')
-        // console.log(choicesRes, 'choicesRes')
-
         form
           .getFields()
           .filter(field => !field.getName()?.includes('.'))
@@ -1884,7 +1863,6 @@ const ChildrenSerisSteps = ({
             if (matchedLocalField) {
               let fieldValue;
               const sourceFieldName = matchedLocalField.field_name;
-              // console.log(customerData, workOrder, contactData, assignmentData, sponsorData, equipmentData, sourceFieldName, matchedLocalField, 'equipmentData')
               switch (matchedLocalField?.table_name) {
                 case 'customer':
                   fieldValue = customerData?.[sourceFieldName];
@@ -1927,28 +1905,22 @@ const ChildrenSerisSteps = ({
           .getFields()
           .filter(field => field.getName()?.includes('.'))
           .forEach(async field => {
-            // console.log(field,'jgdfuufdfuwdvjv')
             const actual_name = field.getName();
             let fieldName = field.getName();
-            // console.log(fieldName, 'jgdfuufdfuwdvjv')
             let field_stepType;
 
             if (fieldName?.includes('.')) {
               const parts = fieldName.split('.');
               fieldName = parts[0];
               field_stepType = parts[1];
-              console.log(field_stepType, 'fieldName');
             } else {
               fieldName = fieldName;
             }
-            // console.log(workflowSteps,fieldName,'hgfhwyfudgivjvhcshhffhd')
-            // console.log(workflowSteps,fieldName,'hsufwhdfusvugiu')
             const matchedStep = workflowSteps?.find(
               step =>
                 step?.step_name?.trim().toLowerCase() ===
                 fieldName?.trim().toLowerCase(),
             );
-            // console.log(matchedStep, 'matchedStep')
 
             const stepId = matchedStep ? matchedStep?.workflow_step_id : null;
 
@@ -1956,11 +1928,9 @@ const ChildrenSerisSteps = ({
               step => step?.workflow_step_id === stepId,
             );
 
-            // console.log(woStep, 'hsufwhdfusvugiu')
 
             const fieldType = field.constructor.name;
 
-            // console.log(woStep, fieldType, field_stepType, fieldName, 'jeffdfuggdgg')
             try {
               if (fieldType === 'PDFTextField') {
                 const textField = form.getTextField(actual_name);
@@ -1975,7 +1945,6 @@ const ChildrenSerisSteps = ({
                 const checkBoxObj = form.getCheckBox(actual_name);
                 let stepCompl;
                 let matched_choice = [];
-                // console.log(choicesRes, woStep, field_stepType, 'actual_name')
                 if (field_stepType === 'CheckBox') {
                   stepCompl = woStep?.step_complete === '1' ? true : false;
                 } else {
@@ -1987,19 +1956,16 @@ const ChildrenSerisSteps = ({
                         field_stepType?.toLowerCase(),
                   );
                 }
-                // console.log(matched_choice,'jytsdjhsfkgjksjkbs')
                 await HandleUpdateCheckBox(
                   checkBoxObj,
                   matched_choice.length > 0 || stepCompl ? true : false,
                 );
               } else if (fieldType === 'PDFDropdown') {
-                console.log(woStep, field_stepType, fieldName, 'PDFDropdown');
                 const matched_choice = choicesRes?.filter(
                   item =>
                     Number(item.workflow_step_choice_id) ===
                     Number(woStep?.choice_result),
                 );
-                // console.log(matched_choice,'matched_choice')
                 await Handledropdown(
                   form.getDropdown(actual_name),
                   matched_choice.response,

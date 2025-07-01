@@ -157,7 +157,6 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
     }
     // 🔒 Separated try-catch for the fetch block
 
-    console.log(newObj, 'newObj>>>>>>>>');
     let res = null;
     if (netState.isConnected) {
       try {

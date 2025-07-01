@@ -48,7 +48,6 @@ import DivisionTypeTable from './TansactionLogTables/DivisionTypeTable';
 import MasterFormTable from './TansactionLogTables/MasterFormTable';
 
 const DynamicAccordion = ({allTablesData, navigation}) => {
-  console.log(allTablesData, 'allTablesData>>>>>>>>');
   const {fontSize, iconSize} = useFontSize();
 
   const accordionData = [

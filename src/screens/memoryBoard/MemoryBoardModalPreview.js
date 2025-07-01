@@ -55,6 +55,8 @@ const CloseImg = require('../../assets/Images/CloseOverlay.png');
 import {useRef} from 'react';
 import {MathTruncHandler} from '../../components/MathTruncHandler';
 
+import CloseIcon from '../../assets/Images/CloseOverlay.svg';
+
 const MemoryBoardModalPreview = ({
   ModalVisible,
   handleModal,
@@ -262,6 +264,8 @@ const MemoryBoardModalPreview = ({
       return () => clearTimeout(timeout);
     }
   }, [handleModal]);
+
+  const iconSizeValue = increaseIconSize(20, iconSize);
   return (
     <Modal
       animationType={Strings.FADE}
@@ -321,10 +325,7 @@ const MemoryBoardModalPreview = ({
                     <TouchableOpacity
                       onPress={handleCancelButton}
                       disabled={isRemoveProgress}>
-                      <CustomIcon
-                        imageUrl={CloseImg}
-                        imageStyle={styles.closeImg(iconSize)}
-                      />
+                      <CloseIcon width={iconSizeValue} height={iconSizeValue} />
                     </TouchableOpacity>
                   </View>
 
@@ -590,10 +591,7 @@ const MemoryBoardModalPreview = ({
                     </View>
 
                     <TouchableOpacity onPress={handleCancelButton}>
-                      <CustomIcon
-                        imageUrl={CloseImg}
-                        imageStyle={styles.closeImg(iconSize)}
-                      />
+                      <CloseIcon width={iconSizeValue} height={iconSizeValue} />
                     </TouchableOpacity>
                   </View>
 
@@ -845,10 +843,7 @@ const MemoryBoardModalPreview = ({
                     </View>
 
                     <TouchableOpacity onPress={handleCancelButton}>
-                      <CustomIcon
-                        imageUrl={CloseImg}
-                        imageStyle={styles.closeImg(iconSize)}
-                      />
+                      <CloseIcon width={iconSizeValue} height={iconSizeValue} />
                     </TouchableOpacity>
                   </View>
                   <View style={{paddingHorizontal: 3}}>
@@ -1103,10 +1098,7 @@ const MemoryBoardModalPreview = ({
                     </View>
 
                     <TouchableOpacity onPress={handleCancelButton}>
-                      <CustomIcon
-                        imageUrl={CloseImg}
-                        imageStyle={styles.closeImg(iconSize)}
-                      />
+                      <CloseIcon width={iconSizeValue} height={iconSizeValue} />
                     </TouchableOpacity>
                   </View>
                   <View>

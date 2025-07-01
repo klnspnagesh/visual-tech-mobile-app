@@ -808,7 +808,6 @@ const woresponse = async sono => {
           fetchWOEquipmentDetails(woworkflowitem.work_order_workflow_id),
           // getworkflows(woworkflowitem.workflow_id).then(res => res[0]),
         ]);
-        // console.log(woworkflowitem, 'woworkflowitemline608>>>>>>>>>>');
         const workflow_parse = JSON.parse(woworkflowitem.attribute);
         let workflows;
         try {
@@ -818,7 +817,6 @@ const woresponse = async sono => {
         }
 
         // const workflows = woworkflowitem?.attribute;
-        // console.log(workflows, 'workflowsline608>>>>>>>>>>');
 
         // Use `Promise.all` to handle nested async calls in a batch
         // let workflowstepsres = [];

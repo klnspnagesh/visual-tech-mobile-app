@@ -28,7 +28,6 @@ const insertOrReplaceBulkObjects = async tableData => {
                   args: Object.values(object),
                 }));
                 // Execute queries in batch
-                console.log(queries, 'queries');
                 await executeBatch(tx, queries, tableName);
               }
             }
@@ -70,17 +69,12 @@ const executeBatch = (tx, queries, tableName) => {
         tx.executeSql(
           sql,
           args,
-          (tx, results) => {
-            console.log(tableName, 'results');
-          },
-          (tx, error) => {
-            console.log(error, 'rakeshhhh');
-          },
+          (tx, results) => {},
+          (tx, error) => {},
         );
       });
       resolve();
     } catch (error) {
-      console.log(error, 'rakeshhhh');
       reject(error);
     }
   });

@@ -595,7 +595,6 @@ const CustInfo = ({route, navigation, data}) => {
                               </Text>
                             </View>
                           )}
-                          {console.log(item, 'test>>>>>>>>>>>>>>')}
                           <View>
                             {isAddressVisible && item?.name && (
                               <View>

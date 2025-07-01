@@ -27,12 +27,17 @@ import {HandleModeChange} from '../../../../utils/OrientationChange';
 import {getUserFromStorageAsync} from '../../../../services/LocalStorage';
 import DeviceInfo from 'react-native-device-info';
 import Colors from '../../../../utils/Colors';
-import {convertToBase64, getImageUri} from '../../workorder/workOrderUtils/WorkOrderUtils';
+import {
+  convertToBase64,
+  getImageUri,
+} from '../../workorder/workOrderUtils/WorkOrderUtils';
 const CustomerImg = '../../../../assets/Images/customerImg.png';
 const Close = '../../../../assets/Images/CloseOverlay.png';
 const CallImg = '../../../../assets/Images/Callimg.png';
 const ChatImg = '../../../../assets/Images/Chatbubbleimg.png';
 const logout = '../../../../assets/Images/logout.png';
+
+import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
 
 const CustomerModal = ({
   closeCustomerModal,
@@ -83,8 +88,8 @@ const CustomerModal = ({
         !customerItem?.contact?.name?.includes('null')
       ? customerItem?.contact
       : {};
-  const telephone = 
-   Array.isArray(customerItem?.primaryContact) &&
+  const telephone =
+    Array.isArray(customerItem?.primaryContact) &&
     customerItem.primaryContact[0]?.telephone !== null &&
     !customerItem.primaryContact[0]?.telephone?.includes('null')
       ? customerItem.primaryContact[0]
@@ -94,6 +99,7 @@ const CustomerModal = ({
       ? customerItem?.contact
       : {};
 
+  const iconSizeValue = increaseIconSize(22, iconSize);
   return (
     <Modal
       animationType={ModalPositions.FADE}
@@ -139,14 +145,10 @@ const CustomerModal = ({
                       }
                     />
                   </View>
-                  <View style={{}}>
+                  <View style={{marginTop: 3}}>
                     <TouchableOpacity
                       onPress={() => handleCustomerCloseModal()}>
-                      <Image
-                        source={require(Close)}
-                        resizeMode={AttachmentDimensions.RESIZEMODE}
-                        style={CustomerModalStyles.closeIcon(iconSize)}
-                      />
+                      <CloseIcon width={iconSizeValue} height={iconSizeValue} />
                     </TouchableOpacity>
                   </View>
                 </View>

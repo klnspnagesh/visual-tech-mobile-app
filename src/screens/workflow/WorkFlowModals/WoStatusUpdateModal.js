@@ -39,6 +39,8 @@ import {WorkOrderUseContext} from '../../workorder/workorder/createWo/CreateWork
 
 import {selectAllStatus} from '../../equipment/components/EquipDropDownAPI';
 import {HandleModeChange} from '../../../utils/OrientationChange';
+
+import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 const FADE_DURATION = 100; // in ms
 const FADE_OUT_DELAY = 1000; // in ms
 const WoStatusUpdateModal = ({
@@ -243,6 +245,8 @@ const WoStatusUpdateModal = ({
     handleStatusChange(status);
     handleModal();
   };
+
+  const iconSizeValue = increaseIconSize(24, iconSize);
   return (
     <View>
       <Modal
@@ -264,16 +268,12 @@ const WoStatusUpdateModal = ({
                         text={Strings.WORKORDERSTATUS}
                       />
                     </View>
-                    <View style={styles.handleModalstyle}>
-                      <TouchableOpacity style={{}} onPress={handleCloseModal}>
-                        <Icon
-                          name={IconNames.CLOSE}
-                          size={increaseIconSize(
-                            IconSizes.LITTLESMALL,
-                            iconSize,
-                          )}
-                          style={styles.closeIcon}
-                          color={Colors.shadow}
+
+                    <View>
+                      <TouchableOpacity onPress={handleCloseModal}>
+                        <CloseIcon
+                          width={iconSizeValue}
+                          height={iconSizeValue}
                         />
                       </TouchableOpacity>
                     </View>

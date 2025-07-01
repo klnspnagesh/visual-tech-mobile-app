@@ -95,12 +95,8 @@ import CONTACT_USER from '../../assets/Images/ChatUser.png';
 import CALL_USER from '../../assets/Images/Callimg.png';
 import CHAT_DETAILS from '../../assets/Images/Chatbubbleimg.png';
 import CUSTOMER_DETAILS from '../../assets/Images/contactsimg.png';
-import {useWorkflowContext} from '../workflow/WorkflowContext';
 import {HandleModeChange} from '../../utils/OrientationChange';
-import {
-  convertToBase64,
-  getImageUri,
-} from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
+import {getImageUri} from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import {deleteWorkflowEquipFun} from '../equipment/workflows/workflowEquipUtils';
 import detailsImg from '../../assets/Images/detailsImg.png';
 import LocImag from '../../assets/Images/Locimg.png';
@@ -113,6 +109,7 @@ import EditIcon from '../../assets/Images/EditIcon.png';
 import useIsConnected from '../../components/atoms/useIsConnected';
 import {getDynamicPreferences} from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 import {MathTruncHandler} from '../../components/MathTruncHandler';
+import AddEquipmentModal from '../equipment/modals/AddEquipmentModal';
 
 const WorkOrderDetails = ({route, navigation}) => {
   const {
@@ -221,6 +218,7 @@ const WorkOrderDetails = ({route, navigation}) => {
   const [editContactModal, setEditContactModal] = React.useState(false);
   const [createEqpenable, setCreateEqpenable] = React.useState(false);
   const [communicationEnable, setCommunicationenable] = useState(false);
+  const [addEquipmentModal, setAddEquipmentModal] = React.useState(false);
   const [customerAllContactsList, setcustomerAllContactsList] =
     React.useState('');
   const scrollRef = useRef(null);
@@ -467,7 +465,6 @@ const WorkOrderDetails = ({route, navigation}) => {
     setNoteModalVisible(!isNoteModalVisible);
   };
   const getWorkOrdersDetails = React.useCallback(async () => {
-    // setLoading(true);
     try {
       const [isConnected, user] = await Promise.all([
         NetInfo.fetch().then(state => state.isConnected),
@@ -950,6 +947,18 @@ const WorkOrderDetails = ({route, navigation}) => {
     ORIGINALWOMASTERFIELDS.WOTECHNICIAN,
   );
 
+  const formatViewDate = dateStr => {
+    if (!dateStr) return 'Select Date';
+    const parts = dateStr.split('-');
+    if (parts.length === 3) {
+      const year = parts[0];
+      const month = parts[1].padStart(2, '0');
+      const day = parts[2].padStart(2, '0');
+      return `${month}/${day}/${year}`;
+    }
+    return dateStr;
+  };
+
   return (
     <ScrollView
       ref={scrollRef}
@@ -992,7 +1001,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                       </Text>
                     </View>
 
-                    <View style={WoDetailsStyles.servicedateView}>
+                    <View style={WoDetailsStyles.servicedatenewView}>
                       {woDetails?.Customer?.latitude &&
                       woDetails?.Customer?.longitude ? (
                         <TouchableOpacity
@@ -1267,13 +1276,17 @@ const WorkOrderDetails = ({route, navigation}) => {
                               : WINDOWWIDTH * 1.9,
                         },
                       ]}>
-                      <Text style={WoDetailsStyles.descView(fontSize)}>
-                        Description:
+                      <View>
+                        <Text style={WoDetailsStyles.descView(fontSize)}>
+                          Description:
+                        </Text>
+                      </View>
+                      <View>
                         <Text style={WoDetailsStyles.descTxt(fontSize)}>
                           {' '}
                           {WoData?.WorkOrderDetails?.description}
                         </Text>
-                      </Text>
+                      </View>
                     </View>
                   )}
                 </View>
@@ -1303,7 +1316,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                   {isScheduledVisible && (
                     <View style={WoDetailsStyles.servicedateView}>
                       <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
-                        {woScheduledDate?.scheduled}
+                        {formatViewDate(woScheduledDate?.scheduled)}
                       </Text>
                     </View>
                   )}
@@ -1626,21 +1639,22 @@ const WorkOrderDetails = ({route, navigation}) => {
                         <TouchableOpacity
                           onPress={() => {
                             if (workOrderList?.length > 0 || equipList > 0) {
-                              SubNavigation({
-                                to: ADDEQUIPMENT,
-                                navigation: navigation,
-                                params: {
-                                  sono: route.params.sono,
-                                  jobStatus: route.params.jobStatus,
-                                  custNo: route.params.custNo,
-                                  customerName: route.params.customerName,
-                                  interfacenumber: route.params.interfacenumber,
-                                  customerDesc: route.params.customerDesc,
-                                  work_order_workflow_id: 0,
-                                  workorder_step_id: 0,
-                                  pageName: 'workorder',
-                                },
-                              });
+                              setAddEquipmentModal(true);
+                              // SubNavigation({
+                              //   to: ADDEQUIPMENT,
+                              //   navigation: navigation,
+                              //   params: {
+                              //     sono: route.params.sono,
+                              //     jobStatus: route.params.jobStatus,
+                              //     custNo: route.params.custNo,
+                              //     customerName: route.params.customerName,
+                              //     interfacenumber: route.params.interfacenumber,
+                              //     customerDesc: route.params.customerDesc,
+                              //     work_order_workflow_id: 0,
+                              //     workorder_step_id: 0,
+                              //     pageName: 'workorder',
+                              //   },
+                              // });
                             } else {
                               SubNavigation({
                                 to: CREATEEQUIPMENT,
@@ -2025,6 +2039,17 @@ const WorkOrderDetails = ({route, navigation}) => {
               customerDesc: WoData?.WorkOrderDetails?.description,
             }}
             setIsInMemoryBoardState={() => setIsInMemoryBoard(true)}
+          />
+
+          <AddEquipmentModal
+            addEquipmentModal={addEquipmentModal}
+            HandleModalClose={() => {
+              setAddEquipmentModal(false);
+            }}
+            route={route}
+            navigation={navigation}
+            pageName={'workorder'}
+            refreshnewEquipment={refreshnewEquipment}
           />
         </View>
       )}

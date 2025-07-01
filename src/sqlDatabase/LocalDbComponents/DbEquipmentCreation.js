@@ -576,7 +576,6 @@ export const updateWorkorderEquipmentOffline = async (
             ],
             (_tx, results) => {
               if (results.rowsAffected > 0) {
-                // console.log(` Updated equipment_id: ${dataObj?.equipment_id}`);
               } else {
               }
               resolve();

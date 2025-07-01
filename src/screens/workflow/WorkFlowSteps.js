@@ -2232,13 +2232,11 @@ const WorkFlowSteps = ({
     if (field_stepType !== 'Note') {
       textObj.setText(updatedText);
     } else {
-      // console.log(noteSummary,'noteSummary')
       const notes_item = noteSummary?.find(
         it => it?.reference_id === wowfstepId,
       );
 
       if (notes_item) {
-        // console.log(textObj, notes_item?.note, 'noteSummary')
         textObj.setText(notes_item?.note);
       }
     }
@@ -2247,7 +2245,6 @@ const WorkFlowSteps = ({
   };
 
   const HandleUpdateCheckBox = useCallback((checkBoxObj, value, fieldName) => {
-    // console.log(checkBoxObj, value, fieldName, 'checkBoxName')
     if (!checkBoxObj) return;
 
     const isValidCheckBox =
@@ -2255,10 +2252,6 @@ const WorkFlowSteps = ({
       checkBoxObj.constructor?.name === 't';
 
     if (!isValidCheckBox) return;
-
-    // const matchedItem = field_values?.find(
-    //   item => item?.uuid === checkBoxName,
-    // );
 
     if (value === true) {
       checkBoxObj.check(); // Check the checkbox
@@ -2322,7 +2315,6 @@ const WorkFlowSteps = ({
           Number(interfacenumber),
           '[Gross-amt], [Add-charges], [Pay-amt]',
         );
-
         const response = await getPdfmapping_fields(
           sono,
           stepId,
@@ -2334,98 +2326,6 @@ const WorkFlowSteps = ({
           localFields,
           calculationFields,
         );
-
-        // if (!response?.success || !response?.data?.length) {
-        //   return;
-        // }
-
-        // const folderName = 'ninepack';
-        // const item = response.data[0];
-        // const externalDir = RNFS.ExternalDirectoryPath;
-        // const folderPath = `${externalDir}/${folderName}`;
-
-        // const originalFileName = 'original_' + item.name;
-        // const originalFilePath = `${folderPath}/${originalFileName}`;
-
-        // // const newFileName = 'original_' + `${wostepid}_${item.name}`;
-
-        // const newFileName = 'original_' + `${wostepid}_${item.name}`;
-        // const newFilePath = `${folderPath}/${newFileName}`;
-
-        // const originalExists = await RNFS.exists(originalFilePath);
-        // if (!originalExists) {
-        //   console.warn(`Original file does not exist: ${originalFilePath}`);
-        //   return;
-        // }
-        // const newFileExists = await RNFS.exists(newFilePath);
-        // if (!newFileExists) {
-        //   // await RNFS.unlink(newFilePath); // Remove the existing file
-        //   const originalBase64 = await RNFS.readFile(
-        //     originalFilePath,
-        //     'base64',
-        //   );
-        //   await RNFS.writeFile(newFilePath, originalBase64, 'base64');
-        // }
-        // const existingPdfDoc = await PDFDocument.load(
-        //   await RNFS.readFile(newFilePath, 'base64'),
-        // );
-        // const form = existingPdfDoc.getForm();
-
-        // // for (const item of response.data) {
-        // //   form.getFields().forEach(field => {
-        // //     const fieldName = field.getName();
-        // //     const fieldType = field.constructor.name;
-
-        // //     try {
-        // //       if (fieldType === 'PDFTextField') {
-        // //         HandleUpdateFields(
-        // //           form.getTextField(fieldName),
-        // //           fieldName,
-        // //           item?.field_values,
-        // //         );
-        // //       } else if (fieldType === 'PDFCheckBox') {
-        // //         HandleUpdateCheckBox(
-        // //           form.getCheckBox(fieldName),
-        // //           fieldName,
-        // //           item?.field_values,
-        // //         );
-        // //       } else if (fieldType === 'PDFDropdown') {
-        // //         Handledropdown(
-        // //           form.getDropdown(fieldName),
-        // //           fieldName,
-        // //           item?.field_values,
-        // //         );
-        // //       }
-
-        // //       const acroField = field.getAcroField();
-        // //       acroField.setFlag('ReadOnly', false);
-        // //     } catch (error) {
-        // //       // Handle field errors if needed
-        // //     }
-        // //   });
-        // // }
-
-        // const updatedPdfBytes = await existingPdfDoc.save({
-        //   useObjectStreams: false,
-        //   defaultUpdateAppearances: true,
-        // });
-
-        // const updatedPdfBase64 =
-        //   Buffer.from(updatedPdfBytes).toString('base64');
-        // await RNFetchBlob.fs.writeFile(newFilePath, updatedPdfBase64, 'base64');
-        // SubNavigation({
-        //   to: PDFCOMVIEW,
-        //   navigation: navigation,
-        //   params: {
-        //     filePath: newFilePath,
-        //     workorder: sono,
-        // workflow_step_id: stepId,
-        // workorder_workflow: woworkflowId,
-        //     workflow_id: workFlowId,
-        //     item: selectedstep,
-        //     completeStepLevel,
-        //   },
-        // });
       } catch (error) {
         console.log(error, 'sdjfsldjf');
       } finally {
@@ -2628,7 +2528,6 @@ const WorkFlowSteps = ({
         const attribute = JSON.parse(item?.attribute);
         return attribute[0];
       });
-      // console.log(workflowSteps, 'workflowSteps')
 
       // Fetch customer and contact data in parallel
       const [customerData, contactData] = await Promise.all([
@@ -2754,7 +2653,6 @@ const WorkFlowSteps = ({
 
       const mappingsFields = [];
       for (let master_form_id of masterformArr) {
-        // console.log(master_form_id, 'master_form_id')
         const mappings = await new Promise((resolve, reject) => {
           db.transaction(tx => {
             tx.executeSql(
@@ -2771,7 +2669,6 @@ const WorkFlowSteps = ({
             );
           });
         });
-        // console.log(mappings, 'mappings')
         if (!mappings) {
           return {
             success: false,
@@ -2829,16 +2726,12 @@ const WorkFlowSteps = ({
         );
         const form = existingPdfDoc.getForm();
 
-        // console.log(noteSummary, 'noteSummary')
-        // console.log(choicesRes, 'choicesRes')
-
         form
           .getFields()
           .filter(field => !field.getName()?.includes('.'))
           .forEach(async field => {
             const fieldName = field.getName();
             const textObj = form.getTextField(fieldName);
-            // console.log(localFields,calculationFields,fieldName,'hgefywfdhvhwdvhvhwhvvhd')
             if (!textObj) {
               console.warn(`No text field found for ${fieldName}`);
               return;
@@ -2864,7 +2757,6 @@ const WorkFlowSteps = ({
             if (matchedLocalField) {
               let fieldValue;
               const sourceFieldName = matchedLocalField.field_name;
-              // console.log(customerData,workOrder,contactData,assignmentData,sponsorData,equipmentData,sourceFieldName,matchedLocalField,'equipmentData')
               switch (matchedLocalField?.table_name) {
                 case 'customer':
                   fieldValue = customerData?.[sourceFieldName];
@@ -2907,28 +2799,22 @@ const WorkFlowSteps = ({
           .getFields()
           .filter(field => field.getName()?.includes('.'))
           .forEach(async field => {
-            // console.log(field,'jgdfuufdfuwdvjv')
             const actual_name = field.getName();
             let fieldName = field.getName();
-            // console.log(fieldName, 'jgdfuufdfuwdvjv')
             let field_stepType;
 
             if (fieldName?.includes('.')) {
               const parts = fieldName.split('.');
               fieldName = parts[0];
               field_stepType = parts[1];
-              // console.log(field_stepType, 'fieldName')
             } else {
               fieldName = fieldName;
             }
-            // console.log(workflowSteps,fieldName,'hgfhwyfudgivjvhcshhffhd')
-            // console.log(workflowSteps,fieldName,'hsufwhdfusvugiu')
             const matchedStep = workflowSteps?.find(
               step =>
                 step?.step_name?.trim().toLowerCase() ===
                 fieldName?.trim().toLowerCase(),
             );
-            // console.log(matchedStep, 'matchedStep')
 
             const stepId = matchedStep ? matchedStep?.workflow_step_id : null;
 
@@ -2936,11 +2822,8 @@ const WorkFlowSteps = ({
               step => step?.workflow_step_id === stepId,
             );
 
-            // console.log(woStep, 'hsufwhdfusvugiu')
-
             const fieldType = field.constructor.name;
 
-            // console.log(woStep, fieldType, field_stepType, fieldName, 'jeffdfuggdgg')
             try {
               if (fieldType === 'PDFTextField') {
                 const textField = form.getTextField(actual_name);
@@ -2955,7 +2838,6 @@ const WorkFlowSteps = ({
                 const checkBoxObj = form.getCheckBox(actual_name);
                 let stepCompl;
                 let matched_choice = [];
-                // console.log(choicesRes, woStep, field_stepType,fieldName, 'actual_name')
                 if (field_stepType === 'CheckBox') {
                   stepCompl = String(woStep?.step_complete) === '1';
                 } else {
@@ -2967,20 +2849,17 @@ const WorkFlowSteps = ({
                         field_stepType?.toLowerCase(),
                   );
                 }
-                // console.log(matched_choice,stepCompl,fieldType,fieldName,'jytsdjhsfkgjksjkbs')
                 await HandleUpdateCheckBox(
                   checkBoxObj,
                   matched_choice.length > 0 || stepCompl,
                   fieldName,
                 );
               } else if (fieldType === 'PDFDropdown') {
-                // console.log(woStep, field_stepType, fieldName, 'PDFDropdown')
                 const matched_choice = choicesRes?.filter(
                   item =>
                     Number(item.workflow_step_choice_id) ===
                     Number(woStep?.choice_result),
                 );
-                // console.log(matched_choice,'matched_choice')
                 await Handledropdown(
                   form.getDropdown(actual_name),
                   matched_choice.response,

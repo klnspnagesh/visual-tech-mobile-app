@@ -22,6 +22,7 @@ import {
   FlexProps,
   ModalPositions,
   increaseFontSize,
+  increaseIconSize,
 } from '../../utils/Values';
 import Strings from '../../utils/Strings';
 import CustomText from '../../components/atoms/CustomText';
@@ -40,6 +41,8 @@ import {postTagsAsync} from '../../services/TagService';
 import DeviceInfo from 'react-native-device-info';
 import {HandleModeChange} from '../../utils/OrientationChange';
 
+import CloseIcon from '../../assets/Images/CloseOverlay.svg';
+
 const ColorModal = ({
   handlecolorModal,
   handleCloseModal,
@@ -54,7 +57,7 @@ const ColorModal = ({
   referenceType,
   pageName,
 }) => {
-  const {fontSize} = useFontSize();
+  const {fontSize, iconSize} = useFontSize();
   const [oldColor, setOldColor] = React.useState(Colors.TXTINPT);
   const [title, setTitle] = React.useState('');
   const [isValid, setIsValid] = React.useState(false);
@@ -225,6 +228,7 @@ const ColorModal = ({
     }
   }, [handleCloseModal]);
 
+  const iconSizeValue = increaseIconSize(22, iconSize);
   return (
     <Modal
       useNativeDriver={true}
@@ -256,14 +260,7 @@ const ColorModal = ({
                 </View>
                 <TouchableOpacity onPress={handleCancelColor}>
                   <View>
-                    <Image
-                      source={require('../../assets/Images/Overlay_Close.png')}
-                      style={{
-                        height: 18,
-                        width: 18,
-                        resizeMode: 'contain',
-                      }}
-                    />
+                    <CloseIcon width={iconSizeValue} height={iconSizeValue} />
                   </View>
                 </TouchableOpacity>
               </View>

@@ -6,6 +6,7 @@ import EquipementUI from './EquipementUI';
 import {addEquipmentFun} from '../../services/EquipmentServices';
 import {
   ADD_EQUIPMENT,
+  CREATE_EQUIPMENT_HEADER,
   CreateEquipPage_values,
   PREFERENCES,
   equipRequiredFields,
@@ -144,7 +145,10 @@ const CreateEquipment = ({route, navigation}) => {
 
       inpObj = {
         ...equipObj,
-        type: route?.params?.type,
+        type:
+          route?.params?.screen === 'Duplicate_Equipment'
+            ? 'Add'
+            : route?.params?.type,
         uuid_id:
           isConnected === false &&
           clientID !== '' &&
@@ -347,8 +351,11 @@ const CreateEquipment = ({route, navigation}) => {
 
   let equipmentTypeName = '';
 
-  if (route?.params?.type === 'Add') {
-    equipmentTypeName = ADD_EQUIPMENT;
+  if (
+    route?.params?.type === 'Add' ||
+    route?.params?.screen === 'Duplicate_Equipment'
+  ) {
+    equipmentTypeName = CREATE_EQUIPMENT_HEADER;
   } else {
     const equipType = getEquipType(route?.params?.equipObj?.equipment_type);
     equipmentTypeName = equipType?.equipment_type_name || '';

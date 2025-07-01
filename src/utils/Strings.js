@@ -283,6 +283,9 @@ export default {
   WORKORDERFILTER: 'Work Flow Step Filter',
   WORKORDERSTATUS: 'Work Order Status',
   MEDIAUPLOAD: 'Media Upload',
+  CURRENT_EQUIPMENT: 'Current Equipment',
+  CREATE_NEW: 'Create New',
+  ADD_EQUIPMENT_TITLE: 'Add Equipment',
 
   ADDWORKFLOWMODALDESC: 'Please select which workflow you would like to use.',
   ATOZ: 'Sort A to Z',

@@ -36,6 +36,7 @@ const EquipmentCannotBeSavedModal = ({
   const {fontSize} = useFontSize();
   const handleDiscard = () => {
     let transformedData = {};
+    const screen = route?.params?.screen;
     let equipObj = route?.params?.equipObj;
     // if (equipObj?.equipmentAdditionalField) {
     //   transformedData = {
@@ -49,7 +50,7 @@ const EquipmentCannotBeSavedModal = ({
     setEquipObj(equipObj);
     onClose();
 
-    if (route?.params?.type === 'Edit') {
+    if (route?.params?.type === 'Edit' && screen !== 'Duplicate_Equipment') {
       SubNavigation({
         to: Strings.TOP_EQUIP_TABS_NAVIGATION,
         screen: Strings.EQUIPMENT_INFO,

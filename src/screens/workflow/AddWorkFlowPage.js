@@ -389,7 +389,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   }, [getSpecificWorkFlows]);
 
   // const updateLineNumbers = async (combined, updated) => {
-
   //   combined.forEach(combinedItem => {
   //     const matchingItem = updated.find(
   //       updatedItem =>
@@ -397,7 +396,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   //         combinedItem.work_order_workflow_id ||
   //         updatedItem.work_order_workflow_id === combinedItem.uuid_id,
   //     );
-
   //     if (matchingItem) {
   //       matchingItem.line_number = combinedItem.line_number;
   //     }
