@@ -13,7 +13,6 @@ export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
       data,
       saveFlagForSocketRender,
     );
-    // console.log(socketData, 'socketData>>>>>>>>>');
     return socketData;
   } else {
     let attachments = data[0]?.objects ? data[0]?.objects : [];

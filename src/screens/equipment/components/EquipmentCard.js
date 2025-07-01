@@ -270,31 +270,62 @@ const EquipmentCard = ({
     getWoEquipmentAttachments();
   }, [getWoEquipmentAttachments]);
 
-  const deleteEquipmentByIdLocal = (EquipmentId, workOrderWorkflowId) => {
+  const deleteEquipmentByIdLocal = (equipmentId, workOrderWorkflowId) => {
     return new Promise((resolve, reject) => {
+      const workOrderId = woId || route?.params?.sono;
+ 
+      if (!equipmentId || !workOrderId) {
+        return reject({
+          success: false,
+          message: 'Missing equipmentId or workOrderId',
+        });
+      }
+ 
       db.transaction(tx => {
         tx.executeSql(
-          'DELETE FROM work_order_equipment WHERE equipment_id = ?',
-          [EquipmentId],
+          'DELETE FROM work_order_equipment WHERE equipment_id = ? AND work_order_id = ?',
+          [equipmentId, workOrderId],
           (tx, deleteResults) => {
             const equipmentDeleted = deleteResults.rowsAffected > 0;
-            tx.executeSql(
-              `UPDATE work_order_workflow 
-             SET equipment_id = ? 
-             WHERE work_order_workflow_id = ?`,
-              ['', workOrderWorkflowId],
-              (tx, updateResults) => {
-                resolve({
-                  success: true,
-                  message: `Equipment ${
-                    equipmentDeleted ? 'deleted and' : 'not found but'
-                  } workflow updated`,
-                });
-              },
-              (tx, error) => ({}),
-            );
+ 
+            if (equipmentDeleted && workOrderWorkflowId !== 0) {
+              tx.executeSql(
+                `UPDATE work_order_workflow
+               SET equipment_id = ?
+               WHERE work_order_workflow_id = ?`,
+                ['', workOrderWorkflowId],
+                () => {
+                  resolve({
+                    success: true,
+                    message: 'Equipment deleted and workflow updated',
+                  });
+                },
+                (tx, error) => {
+                  console.error('Update failed:', error);
+                  reject({
+                    success: false,
+                    message: 'Equipment deleted but workflow update failed',
+                    error,
+                  });
+                },
+              );
+            } else {
+              resolve({
+                success: equipmentDeleted,
+                message: equipmentDeleted
+                  ? 'Equipment deleted'
+                  : 'No equipment found to delete',
+              });
+            }
           },
-          (tx, error) => ({}),
+          (tx, error) => {
+            console.error('Delete failed:', error);
+            reject({
+              success: false,
+              message: 'Failed to delete equipment',
+              error,
+            });
+          },
         );
       });
     });

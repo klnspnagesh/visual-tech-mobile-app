@@ -191,12 +191,10 @@ const PdfComView = ({route, navigation}) => {
             });
           }),
         ]);
-// console.log(workOrderWorkflowStep,'workOrderWorkflowStep')
         const workflowSteps = workOrderWorkflowStep?.map((item) => {
           const attribute = JSON.parse(item?.attribute);
           return attribute[0];
         });
-        // console.log(workflowSteps, 'workflowSteps')
 
         // Fetch customer and contact data in parallel
         const [customerData, contactData] = await Promise.all([
@@ -268,13 +266,11 @@ const PdfComView = ({route, navigation}) => {
 
         // Step 3: Create an array to store extracted field information
         const extractedFieldsArray = [];
-// console.log(existingPdfDoc,form,'existingPdfDoc')
         // Step 4: Iterate through each field in the form
         form.getFields().forEach(async field => {
           const actual_name = field.getName();
           let fieldName = field.getName();
           const fieldType = field.constructor.name;
-// console.log(fieldName,'hdyrwydfvhwdvyfdyfdhvs')
           let fieldValue = '';
 
           let field_stepType
@@ -283,13 +279,11 @@ const PdfComView = ({route, navigation}) => {
             const parts = fieldName.split('.');
             fieldName = parts[0];
             field_stepType = parts[1];
-            // console.log(field_stepType, 'fieldName')
           } else {
             fieldName = fieldName;
           }
 
          const matchedStep = workflowSteps?.find(step => step?.step_name?.trim().toLowerCase() === fieldName?.trim().toLowerCase());
-            // console.log(matchedStep,fieldName, 'matchedStep')
 
             const stepId = matchedStep ? matchedStep?.workflow_step_id : null;
 
@@ -297,15 +291,12 @@ const PdfComView = ({route, navigation}) => {
               step => step?.workflow_step_id === stepId,
             );
 
-            // console.log(woStep,stepId,fieldName, 'hsufwhdfusvugiu')
-
           try {
             if (fieldType === 'PDFTextField') {
               fieldValue = field.getText() || '';
               let matched_item = it?.Workflows_steps?.find((item) =>
                 Number(item?.workorder_step_id) === Number(woStep?.work_order_workflow_step_id))
 
-              console.log(fieldName,fieldType,fieldValue,field_stepType,matched_item,woStep,'field_stepType')
               if (field_stepType === 'Note') {
                 let note;
                 if (woStep) {
@@ -316,7 +307,6 @@ const PdfComView = ({route, navigation}) => {
                   );
                 }
                 const inpObj = { title: '', content: fieldValue };
-                // console.log(note,'gefhshdfjsdfgiufhfds')
                 if (!note) {
                   if (fieldValue) {
                     await addWorkFlowNotesAsync(
@@ -426,22 +416,18 @@ const PdfComView = ({route, navigation}) => {
                     await updateStepComplete(matched_item?.workorder_step_id, false);
                   } catch (error) { }
                 }
-                // console.log(check,fieldName,fieldValue,field_stepType,woStep,matched_item,it,'jytfjfwhjwqufwghcg')
               }else{
-                // console.log(check,fieldName,fieldValue,field_stepType,woStep,matched_item,it,'jytfjfwhjwqufwghcg')
                 if (!check) {
                   try {
                     await updateStepComplete(matched_item?.workorder_step_id, true);
                   } catch (error) { }
                 }
               }
-              // console.log(fieldValue, 'fieldValue')
             } else if (fieldType === 'PDFCheckBox') {
               let matched_item = it?.Workflows_steps?.find((item) =>
                 Number(item?.workorder_step_id) === Number(woStep?.work_order_workflow_step_id));
 
               fieldValue = field.isChecked() ? 'checked' : 'unchecked';
-              // console.log(fieldName, fieldType, fieldValue, field_stepType, 'field_stepType')
               const check = checkStepRules({
                 item: matched_item,
                 flag: true,
@@ -452,14 +438,12 @@ const PdfComView = ({route, navigation}) => {
               })
 
               let choices;
-          //  console.log(choicesRes,'hfsdcshjsdwdufgwudfhs')
                 choices = choicesRes?.find(
                   choic =>
                     choic?.workflow_step_id === stepId &&
                     choic?.response === field_stepType,
                 );
             
-// console.log(choices,fieldName,fieldValue,field_stepType,'khdfigeugrvhscvjvjc')
               if (woStep && choices) {
                 if (fieldValue === 'checked') {
                   const updatedObject = {
@@ -483,7 +467,6 @@ const PdfComView = ({route, navigation}) => {
                   ? await updateStepComplete(matched_item?.workorder_step_id, false)
                   : await updateStepComplete(matched_item?.workorder_step_id, true)
               }else if(fieldValue === 'unchecked'){
-                // console.log(check,choices,fieldName,fieldValue,field_stepType,matched_item,'khdfigeugrvhscvjvjc')
                 await updateStepComplete(matched_item?.workorder_step_id, true)
               }
             }else if(field_stepType !== 'CheckBox'){
@@ -539,15 +522,6 @@ const PdfComView = ({route, navigation}) => {
         route?.params?.replaceWorkflowStep,
         route?.params?.it,
       );
-// console.log(pdfMapping,'pdfMapping')
-      // const pdfMapping = await updatePdfmapping_fields(
-      //   workorder,
-      //   workflow_step_id,
-      //   workorder_workflow,
-      //   workflow_id,
-      //   extractedFields,
-      //   filedPath,
-      // );
 
       const pdfData = pdfMapping?.data?.[0];
       const fileName = `${selectedStep?.workorder_step_id}_${pdfData?.name}`;
@@ -670,7 +644,6 @@ const PdfComView = ({route, navigation}) => {
         const attribute = JSON.parse(item?.attribute);
         return attribute[0];
       });
-      // console.log(workflowSteps, 'workflowSteps')
 
       // Fetch customer and contact data in parallel
       const [customerData, contactData] = await Promise.all([
@@ -927,19 +900,6 @@ const PdfComView = ({route, navigation}) => {
                     uuidNo,
                   );
                 }
-                // let Inputconditiions = {
-                //   work_order_workflow_step_id:
-                //     woStep?.work_order_workflow_step_id,
-                // };
-                // data = await frameWhereCondition(Inputconditiions);
-                // console.log(data,'datawhereconditions');
-                // await updateRecord(
-                //   'work_order_workflow_step',
-                //   'content_note',
-                //   updatedText,
-                //   data?.whereCondition,
-                //   data?.whereArgs,
-                // );
               } else if (field.step_type_field === 'Comment') {
                 let note;
                 if (woStep) {
