@@ -20,7 +20,7 @@ import {
   WORK_FLOW,
 } from '../../../utils/constants';
 import CustomText from '../../../components/atoms/CustomText';
-import Colors from '../../../utils/Colors';
+import Colors, {getContrastTextColor} from '../../../utils/Colors';
 import {WoListImageModal} from '../../workorder/modals/wolistimagemodal/WoListImageModal';
 import CustomerModal from '../../workorder/modals/customermodal/CustomerModal';
 import Strings from '../../../utils/Strings';
@@ -63,7 +63,7 @@ import db from '../../../sqlDatabase/SqliteMainDb';
 import Environment from '../../../config/Environment';
 import AnchorIcon from '../../../assets/Images/sudheer.svg';
 
-const WoList = ({item, params, navigation}) => {
+const WoList = ({item, params, navigation, isFocused}) => {
   const {fontSize, iconSize} = useFontSize();
   const CustNo = item?.Customer?.id;
   const [woViewExpanded, setwoViewExpanded] = React.useState(true);
@@ -89,6 +89,7 @@ const WoList = ({item, params, navigation}) => {
   const [sharingModal, setSharingModal] = React.useState(false);
   const [shareURL, setShareURL] = React.useState('');
   const [memoryBoardNote, setmemoryBoardNote] = React.useState([]);
+  const [statusData, setStatusData] = React.useState('');
   const [attachCount, setAttachCount] = React.useState(
     item.attachments_count ?? (item?.attachments ? item.attachments.length : 0),
   );
@@ -137,9 +138,34 @@ const WoList = ({item, params, navigation}) => {
     });
   }, []);
 
+  const getStatusData = React.useCallback(newStatus => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT * FROM status WHERE status = ?',
+        [newStatus],
+        async (_, results) => {
+          if (results.rows.length > 0) {
+            const statusData = [];
+            for (let i = 0; i < results.rows.length; i++) {
+              statusData.push(results.rows.item(i));
+            }
+            setStatusData(statusData[0]?.color);
+          } else {
+            setStatusData('');
+          }
+        },
+        (_, error) => {
+          console.error('Error fetching status:', error);
+          return true;
+        },
+      );
+    });
+  }, []);
+
   React.useEffect(() => {
     getMemoryInfo();
-  }, [getMemoryInfo]);
+    getStatusData(item?.status);
+  }, [getMemoryInfo, getStatusData, item?.status]);
 
   const removeItem = (woId, recentViewId) => {
     setmemoryBoardNote(prevNotes => {
@@ -241,18 +267,32 @@ const WoList = ({item, params, navigation}) => {
   };
   React.useEffect(() => {
     setAttachCount(
-      item.attachments_count ??
-        (item?.attachments ? item.attachments.length : 0),
+      item?.attachments_count ??
+        (item?.attachments ? item?.attachments?.length : 0),
     );
   }, [item?.attachments]);
 
   const scheduledTime = Array.isArray(item?.Technician)
-    ? item?.Technician[0].scheduled_time
+    ? item?.Technician[0]?.scheduled_time
     : item?.Technician?.scheduled_time || '';
 
   const scheduledDate = Array.isArray(item?.Technician)
-    ? item?.Technician[0].scheduled
+    ? item?.Technician[0]?.scheduled
     : item?.Technician?.scheduled || '';
+
+  // const bgColor = !statusData ? Colors.todostatusbgColor : statusData;
+  // const bgColor = item?.status_data?.color
+  //   ? item.status_data.color
+  //   : statusData
+  //   ? statusData
+  //   : Colors.todostatusbgColor;
+
+  // const bgColor = item?.status_data?.color || statusData;
+
+  const bgColor =
+    item?.status_data?.color || statusData || Colors.todostatusbgColor;
+
+  const textColor = getContrastTextColor(bgColor);
 
   return (
     <View style={Workorderstyles.listPageMainView}>
@@ -338,7 +378,9 @@ const WoList = ({item, params, navigation}) => {
               <View>
                 <View
                   style={{
-                    backgroundColor: Colors.todostatusbgColor,
+                    backgroundColor: bgColor
+                      ? bgColor
+                      : item?.status_data?.color,
                     marginLeft: 3,
                     height: 20,
                     paddingHorizontal: 10,
@@ -351,7 +393,7 @@ const WoList = ({item, params, navigation}) => {
                   }}>
                   <CustomText
                     txtStyle={{
-                      color: Colors.blue7,
+                      color: textColor,
                       fontSize: increaseFontSize(
                         FontsValues.VERYSMALL,
                         fontSize,
@@ -361,7 +403,7 @@ const WoList = ({item, params, navigation}) => {
                       letterSpacing: LettersSpacing.EMTIGHT,
                       fontWeight: FontWeight.BOLD,
                     }}
-                    text={item.status}
+                    text={item?.status}
                   />
                 </View>
               </View>
@@ -376,19 +418,19 @@ const WoList = ({item, params, navigation}) => {
                   txtStyle={Workorderstyles.reqDate(fontSize)}
                   text={`${
                     item?.Customer?.address?.street_1
-                      ? `${item.Customer.address.street_1}, `
+                      ? `${item?.Customer?.address.street_1}, `
                       : ''
                   }${
                     item?.Customer?.address?.city
-                      ? `${item.Customer.address.city}, `
+                      ? `${item?.Customer?.address.city}, `
                       : ''
                   }${
                     item?.Customer?.address?.state
-                      ? `${item.Customer.address.state}, `
+                      ? `${item?.Customer?.address?.state}, `
                       : ''
                   }${
                     item?.Customer?.address?.zip
-                      ? `${item.Customer.address.zip}`
+                      ? `${item?.Customer?.address?.zip}`
                       : ''
                   }`}
                 />
@@ -624,7 +666,7 @@ const WoList = ({item, params, navigation}) => {
                   <View style={Workorderstyles.descriptionView}>
                     <CustomText
                       txtStyle={Workorderstyles.reqDate(fontSize)}
-                      text={item.description}
+                      text={item?.description}
                     />
                   </View>
                 ) : (

@@ -154,6 +154,7 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
     }
 
     // 🔒 Separated try-catch for the fetch block
+
     let res = null;
     try {
       const response = await RNFetchBlob.config({
@@ -169,7 +170,6 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
         JSON.stringify(newObj),
       );
       const resJson = await response.json();
-
       // if (inpObj.reference_type === notesTagsTypes.work_order) {
       //   EventRegister.emit('EventListener for Library add', inpObj);
       //   return;

@@ -275,7 +275,7 @@ const WoStatusUpdateModal2 = ({
                         flexDirection: 'row', // Align items horizontally
                         flexWrap: 'wrap',
                       }}>
-                      {allStatus?.map((item,index) => (
+                      {allStatus?.map((item, index) => (
                         <View key={index}>
                           <TouchableOpacity
                             style={{
@@ -297,13 +297,15 @@ const WoStatusUpdateModal2 = ({
                             />
                             <Text
                               style={{
+                                color: item?.color,
                                 width: 90,
                                 fontSize: increaseFontSize(
                                   FontsValues.SMALL,
                                   fontSize,
                                 ),
+                                fontFamily: FontsFamily.SOFIAPROMEDIUM,
                               }}>
-                              {item.status}
+                              {item?.status}
                             </Text>
                           </TouchableOpacity>
                         </View>
@@ -349,7 +351,8 @@ const WoStatusUpdateModal2 = ({
                       </View>
                     </TouchableOpacity>
                     <TouchableOpacity
-                      onPress={() =>{ handleStatusChange(prvStatus, true);
+                      onPress={() => {
+                        handleStatusChange(prvStatus, true);
                       }}>
                       <View style={styles.changestatussubview}>
                         <View style={styles.rowStyle}>

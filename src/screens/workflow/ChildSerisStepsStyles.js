@@ -15,12 +15,18 @@ export const ChildSerisStepsStyles = StyleSheet.create({
   mainBorderView: {
     borderWidth: 1,
     borderColor: Colors.TXTINPT,
-    marginTop: 5,
+    // marginTop: 5,
     paddingHorizontal: 5,
     borderRadius: 8,
     backgroundColor: Colors.white,
     width: 'auto',
     height: 'auto',
+  },
+
+  stepsIconsContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    // marginRight: 3,
   },
   nameTextView: orientation => ({
     flexDirection: FlexProps.DIRECTIONROW,
@@ -30,7 +36,7 @@ export const ChildSerisStepsStyles = StyleSheet.create({
     width:
       orientation === Varaitions.LANDSCAPE
         ? (WINDOWWIDTH * 65) / 100
-        : (WINDOWWIDTH * 55) / 100,
+        : (WINDOWWIDTH * 54) / 100,
   }),
 
   StepType: fontSize => ({

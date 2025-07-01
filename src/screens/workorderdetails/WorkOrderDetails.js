@@ -710,7 +710,11 @@ const WorkOrderDetails = ({route, navigation}) => {
           operation === 'DELETE' &&
           tableName === 'work_order_equipment'
         ) {
-          handleDeleteEquip(firstObject?.equipment_id);
+          // handleDeleteEquip(firstObject?.equipment_id);
+          equipmentUpdate(
+            firstObject?.equipment_id,
+            route?.params?.work_order_workflow_id || 0,
+          );
         } else if (operation === 'DELETE' && tableName === 'tag') {
           const referenceID = firstObject?.reference_id.toString();
           if (sono.toString() === referenceID) {

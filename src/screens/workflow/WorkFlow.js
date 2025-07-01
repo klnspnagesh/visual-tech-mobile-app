@@ -1017,6 +1017,8 @@ const WorkFlow = ({
       setworkflows,
       notesTagsTypes,
       resetFlagForSocketRender,
+      expandedSteps,
+      setExpandedSteps,
     });
 
     if (workflows?.length === 0 || parsedTabFlag) {
@@ -1759,7 +1761,6 @@ const WorkFlow = ({
   };
 
   const sectionsData = () => {
-    // console.log(JSON.stringify(workflows), "YYYYYYY")
     return [...workflows]
       .sort((a, b) => {
         if (isConnected) {
@@ -2091,7 +2092,7 @@ const WorkFlow = ({
             alignItems: 'center',
             width: '100%',
 
-            paddingHorizontal: 5,
+            paddingHorizontal: 4,
           }}>
           {it?.Workflows_steps?.sort(
             (a, b) => a.line_number - b.line_number,
@@ -2102,13 +2103,14 @@ const WorkFlow = ({
               <View
                 key={i}
                 style={{
-                  // paddingHorizontal: Platform.OS === 'ios' ? 3 : 5,
+                  paddingHorizontal: Platform.OS === 'ios' ? 3 : 2,
                   width: '100%',
                   borderWidth: item.type === ContentTypes.CREATESERIES ? 3 : 0,
                   borderColor:
                     item.type === ContentTypes.CREATESERIES ? '#d9d9d9' : '',
                   borderRadius: 10,
-                  marginTop: 5,
+                  marginTop: 1,
+                  // paddingHorizontal: 4,
                 }}>
                 {/* Parent Workflow Step */}
                 <TouchableOpacity
@@ -2138,6 +2140,7 @@ const WorkFlow = ({
                     }
                     itemEquipmets={it?.Equipments}
                     sono={sono}
+                    interfacenumber={route?.params?.interfacenumber}
                     jobStatus={jobStatus}
                     it={it}
                     replaceWorkflowStep={replaceWorkflowStep}
@@ -2180,6 +2183,7 @@ const WorkFlow = ({
                             }
                             itemEquipmets={it?.Equipments}
                             sono={sono}
+                            interfacenumber={route?.params?.interfacenumber}
                             jobStatus={jobStatus}
                             it={it}
                             replaceWorkflowStep={replaceWorkflowStep}

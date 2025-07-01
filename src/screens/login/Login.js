@@ -51,6 +51,7 @@ import {useFontSize} from '../../components/FontSizeContext';
 
 import {localdbMultiplePdfs} from '../../sqlDatabase/LocalDbComponents/DbMultiplePdfs';
 import {
+  downloadMasterFields,
   downloadPreferences,
   initialBrowseData,
 } from '../../services/WorkOrderService';
@@ -157,6 +158,7 @@ const Login = ({navigation, EsLintIssues}) => {
       // downloadPreferences(),
       // localdbAllCustomers(),
       downloadPreferences(),
+      downloadMasterFields(),
       localdbSponsor(),
       localdbSponsorMaintanance(),
 

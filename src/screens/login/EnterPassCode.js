@@ -314,7 +314,6 @@ const EnterPassCode = ({navigation, route}) => {
         //await saveUserInLocalStorageAsync(1, 'DownloadCount');
         if (network && res.success === true) {
           //const maintenanceData = await getmaintenanceData();
-          // console.log(maintenanceData,'maintenanceData>>')
 
           const downloadcount = await getUserFromStorageAsync('DownloadCount');
 

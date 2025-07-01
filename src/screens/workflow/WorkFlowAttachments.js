@@ -112,10 +112,21 @@ const WorkFlowAttachments = ({
     }
   };
 
+  // const handleImageIndex = activeIndex => {
+  //   if (media[activeIndex]?.file_type?.includes('application')) {
+  //     setImageModalVisible(false);
+  //     showPdfFun(media[activeIndex]);
+  //   } else {
+  //     setImageindex(activeIndex);
+  //     SetWoImage(media[activeIndex]);
+  //   }
+  // };
+
   const handleImageIndex = activeIndex => {
     if (media[activeIndex]?.file_type?.includes('application')) {
       setImageModalVisible(false);
-      showPdfFun(media[activeIndex]);
+      showWoListFun(false);
+      // showPdfFun(media[activeIndex]);
     } else {
       setImageindex(activeIndex);
       SetWoImage(media[activeIndex]);
