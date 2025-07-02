@@ -160,7 +160,6 @@ const AddEquipmentCard = ({
               await handlewfEqpt(item);
             }
           } else {
-            console.log(item, 'yrwegfdcbchgshfv');
             await handleEqipCard(item);
           }
         }}>

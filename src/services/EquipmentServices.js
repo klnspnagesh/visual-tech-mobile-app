@@ -302,7 +302,6 @@ export const equipmentDelete = async (eqid, woid) => {
       Accept: ACCEPT,
       Authorization: `Bearer ${token}`,
     };
-    console.log(requestUrl, 'ninePackUrl>>>>>>');
     await RNFetchBlob.config({
       trusty: true,
     })

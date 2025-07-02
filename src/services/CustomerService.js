@@ -268,7 +268,6 @@ export const insertWorkoredrDataDuplicate = async data => {
           } else {
             reject({success: false, message: 'Insertion failed'});
           }
-          console.log(rows.raw(), 'workorderDuplicaeDetails999t');
         },
         error => {
           reject({success: false, message: 'SQL execution failed', error});

@@ -254,7 +254,6 @@ const EquipmentInfo = ({route, navigation}) => {
                   </Text>
                 </View>
                 <View style={{flexDirection: 'row'}}>
-                  {console.log(item, 'teneasd>>>>>')}
                   <Text
                     style={{
                       width: '75%',

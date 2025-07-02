@@ -53,7 +53,6 @@ import {SubNavigation} from '../../navigation/SubNavigation';
 import {CREATEEQUIPMENT} from '../../utils/constants';
 
 const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
-  console.log(route, 'cousteake');
   const {fontSize, iconSize} = useFontSize();
   const {saveFlagForTabRender} = useTabData();
   const {getFlagForSocketRender, resetFlagForSocketRender} = useWebSocket();
@@ -343,7 +342,6 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
                       opacity: pressed ? 0.4 : 1,
                     })}
                     onPress={() => {
-                      console.log(route, 'akd543554');
                       route = route?.params;
                       SubNavigation({
                         to: CREATEEQUIPMENT,

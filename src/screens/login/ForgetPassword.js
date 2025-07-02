@@ -7,6 +7,7 @@ import {
   ScrollView,
   ActivityIndicator,
   Alert,
+  LayoutAnimation,
 } from 'react-native';
 import LoginStyles from './LoginStyles';
 import CustomTextInput from '../../components/molecules/CustomTextInput';
@@ -22,6 +23,7 @@ import {UseAppContext} from '../AppContextLogin/LoginAppContext';
 import {LOGIN, Varaitions} from '../../utils/constants';
 import CustomButton from '../../components/atoms/CustomButton';
 import PasswordResetModal from './PasswordResetModal';
+import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 
 const ForgetPassword = ({navigation}) => {
   const state = UseAppContext();
@@ -117,18 +119,21 @@ const ForgetPassword = ({navigation}) => {
     }
   };
 
+  // React.useEffect(() => {
+  //   LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+  // }, [orientation]);
+
   return (
-    <ScrollView
-      scrollEnabled={orientation === Varaitions.LANDSCAPE}
-      keyboardShouldPersistTaps="always">
-      <KeyboardAvoidingView
-        style={LoginStyles.mainView}
-        behavior={Strings.PADDINGS}>
-        <StatusBar
-          translucent={true}
-          backgroundColor={Colors.blue7}
-          barStyle={Strings.DARKCONTENT}
-        />
+    <View style={LoginStyles.mainView(orientation)}>
+      <StatusBar
+        translucent={true}
+        backgroundColor={Colors.blue7}
+        barStyle={Strings.DARKCONTENT}
+      />
+      <KeyboardAwareScrollView
+        contentContainerStyle={{flexGrow: 1}}
+        scrollEnabled={orientation === Varaitions.LANDSCAPE}
+        keyboardShouldPersistTaps="always">
         <LoginHeader />
         <View style={LoginStyles.container}>
           <View style={LoginStyles.bodyfogetContainer}>
@@ -210,14 +215,15 @@ const ForgetPassword = ({navigation}) => {
             </View>
           </View>
         </View>
-      </KeyboardAvoidingView>
+      </KeyboardAwareScrollView>
+
       <PasswordResetModal
         visible={isModalVisible}
         closeModal={handleCloseModal}
         navigation={navigation}
         TechEmail={resetEmail || userEmail}
       />
-    </ScrollView>
+    </View>
   );
 };
 

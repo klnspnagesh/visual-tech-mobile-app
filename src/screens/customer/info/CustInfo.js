@@ -107,7 +107,6 @@ const CustInfo = ({route, navigation, data}) => {
   const orientation = HandleModeChange();
 
   const handleCustomerSelectedNoteId = (noteObj, isEdited, isSocket) => {
-    console.log('handleCustomerSelectedNoteId', noteObj);
     const noteID = isSocket ? noteObj?.note_id : noteObj?.id;
     const targetObj = {
       work_order_id: noteObj?.workorder_id,

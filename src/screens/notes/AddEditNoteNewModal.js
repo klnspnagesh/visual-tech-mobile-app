@@ -10,6 +10,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   ActivityIndicator,
+  Dimensions,
 } from 'react-native';
 import {
   EMP_NAME,
@@ -115,7 +116,6 @@ const AddEditNoteNewModal = ({
   }, [isConnected, item, route]);
 
   const addEditNoteFun = async () => {
-    console.log('addEditNoteFun');
     try {
       setNoteLoading(true);
       const user = await getUserFromStorageAsync(Strings.EMPID);
@@ -138,28 +138,6 @@ const AddEditNoteNewModal = ({
               content: discription,
               title: '',
             };
-            console.log(
-              requestBody,
-              noteId,
-              isCustomerNotes === true ? custNo : sono,
-              sono || 0,
-              isCustomerNotes === true
-                ? notesTagsTypes.customer
-                : notesTagsTypes.work_order,
-
-              requestBody,
-              isCustomerNotes === true
-                ? notesTagsTypes.customer
-                : notesTagsTypes.work_order,
-              custNo,
-              identifier,
-              uuid,
-              isConnected,
-              noteId,
-              item,
-              noteIdForUrl || item?.reference_id,
-              'yfxvxubufbuufuufv',
-            );
             const response = await addWorkFlowNotesAsync(
               noteId,
               isCustomerNotes === true ? custNo : sono,
@@ -180,7 +158,6 @@ const AddEditNoteNewModal = ({
               item,
               noteIdForUrl || item?.reference_id,
             );
-            console.log(response, 'response457457');
             const {data} = response;
 
             res = {
@@ -299,7 +276,6 @@ const AddEditNoteNewModal = ({
               handleNoteModal();
             }
           } else if (isCustomerNotes) {
-            console.log(res, 'yfxvxubufbuufuufv');
             if (res?.success) {
               handleCustomerSelectedNoteId(res?.data?.note, isEdited);
 
@@ -734,16 +710,30 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
-  settingsmodalView: orientation => ({
-    backgroundColor: Colors.white,
-    shadowColor: Colors.shadow,
-    height: orientation === Varaitions.LANDSCAPE ? '80%' : '60%',
-    width: orientation === Varaitions.LANDSCAPE ? '60%' : '95%',
-    paddingHorizontal: 10,
-    paddingVertical: 10,
-    borderRadius: 14,
-    overflow: 'hidden',
-  }),
+  settingsmodalView: orientation => {
+    const {width: screenWidth, height: screenHeight} = Dimensions.get('window');
+
+    const modalHeight =
+      orientation === Varaitions.LANDSCAPE
+        ? screenHeight * 0.5
+        : screenHeight * 0.45;
+
+    const modalWidth =
+      orientation === Varaitions.LANDSCAPE
+        ? screenWidth * 0.6
+        : screenWidth * 0.95;
+
+    return {
+      backgroundColor: Colors.white,
+      shadowColor: Colors.shadow,
+      height: modalHeight,
+      width: modalWidth,
+      paddingHorizontal: 10,
+      paddingVertical: 10,
+      borderRadius: 14,
+      overflow: 'hidden',
+    };
+  },
   centeredView: {
     height: '100%',
     width: '100%',

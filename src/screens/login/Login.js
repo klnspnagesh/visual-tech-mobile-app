@@ -60,6 +60,7 @@ import {
   scheduleLoginSuccess,
   stopBackgroundTasks,
 } from '../../services/CustomisedBGActions.android';
+import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 
 const Login = ({navigation, EsLintIssues}) => {
   const {fontSize} = useFontSize();
@@ -300,15 +301,13 @@ const Login = ({navigation, EsLintIssues}) => {
   };
 
   return (
-    <KeyboardAvoidingView
-      style={{flexGrow: 1}}
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+    <View style={{flexGrow: 1}}>
       <StatusBar
         translucent={true}
         backgroundColor={Colors.blue7}
         barStyle={Strings.DARKCONTENT}
       />
-      <ScrollView
+      <KeyboardAwareScrollView
         // scrollEnabled={orientation === Varaitions.LANDSCAPE}
         contentContainerStyle={{flexGrow: 1}}
         keyboardShouldPersistTaps="always">
@@ -438,8 +437,8 @@ const Login = ({navigation, EsLintIssues}) => {
             />
           </View>
         </View>
-      </ScrollView>
-    </KeyboardAvoidingView>
+      </KeyboardAwareScrollView>
+    </View>
   );
 };
 

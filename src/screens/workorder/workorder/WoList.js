@@ -454,7 +454,6 @@ const WoList = ({item, params, navigation, isFocused}) => {
                         on
                       </Text>
                     </View>
-                    {console.log(scheduledDate, 'scheduledDate>>>>>>')}
                     <CustomText
                       txtStyle={Workorderstyles.reqDate(fontSize)}
                       text={formatViewDate(scheduledDate)}

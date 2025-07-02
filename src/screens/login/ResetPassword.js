@@ -26,6 +26,7 @@ import {Buffer} from 'buffer';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Loginstyles from './LoginStyles';
 import Environment from '../../config/Environment';
+import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 
 const ResetPassword = ({navigation}) => {
   const state = UseAppContext();
@@ -217,58 +218,54 @@ const ResetPassword = ({navigation}) => {
     });
   };
 
-  const renderCancel = () =>{
-    return(
+  const renderCancel = () => {
+    return (
       <TouchableOpacity
-      onPress={() => {
-        try {
-          SubNavigation({
-            to: BOTTOM_TAB_NAVIGATION,
-            params: '',
-            navigation: navigation,
-          });
-        } catch (error) {
-        }
-      }}>
-      <CustomText
-        txtStyle={LoginStyles.cancelButton(orientation, fontSize)}
-        text={Strings.CANCEL}
-      />
-    </TouchableOpacity>
-    )
-  }
+        onPress={() => {
+          try {
+            SubNavigation({
+              to: BOTTOM_TAB_NAVIGATION,
+              params: '',
+              navigation: navigation,
+            });
+          } catch (error) {}
+        }}>
+        <CustomText
+          txtStyle={LoginStyles.cancelButton(orientation, fontSize)}
+          text={Strings.CANCEL}
+        />
+      </TouchableOpacity>
+    );
+  };
 
   const renderSubmitContent = () => {
     return (
       <>
         <View
           style={{
-            width: orientation === Varaitions.LANDSCAPE ? '98%' : '98%',
+            width: orientation === Varaitions.LANDSCAPE ? '90%' : '90%',
+            alignSelf: 'center',
+            justifyContent: 'center',
           }}>
-          <View
-            style={{
-              paddingHorizontal: 20,
-            }}>
-            <View style={LoginStyles.loginInputBox}>
-              <CustomTextInput
-                style={LoginStyles.customTIResetstyle(fontSize)}
-                placeholder={Strings.CONFIRMOLDPASSWORD}
-                inputStyle={LoginStyles.inputStyle(fontSize, true)}
-                onChangeText={text => {
-                  userVerifyRef.current.newName = text;
-                  if (text.length > 0) {
-                    setEmailError('');
-                  }
-                  setisValid(false);
-                }}
-                imageurl={require('../../assets/Images/lock_main.png')}
-                secureText={pwdEye}
-                pwdIcon={pwdEye === false ? Strings.EYE : Strings.EYE_OFF}
-                pwdSize={20}
-                pwdIconColor={Colors.gray3}
-                handlePwdSecure={handlePwdEyeIcon}
-              />
-            </View>
+          <View style={LoginStyles.loginInputBox}>
+            <CustomTextInput
+              style={LoginStyles.customTIResetstyle(fontSize)}
+              placeholder={Strings.CONFIRMOLDPASSWORD}
+              inputStyle={LoginStyles.inputStyle(fontSize, true)}
+              onChangeText={text => {
+                userVerifyRef.current.newName = text;
+                if (text.length > 0) {
+                  setEmailError('');
+                }
+                setisValid(false);
+              }}
+              imageurl={require('../../assets/Images/lock_main.png')}
+              secureText={pwdEye}
+              pwdIcon={pwdEye === false ? Strings.EYE : Strings.EYE_OFF}
+              pwdSize={20}
+              pwdIconColor={Colors.gray3}
+              handlePwdSecure={handlePwdEyeIcon}
+            />
           </View>
         </View>
 
@@ -375,15 +372,16 @@ const ResetPassword = ({navigation}) => {
   };
 
   return (
-    <ScrollView>
-      <KeyboardAvoidingView
-        style={LoginStyles.mainView}
-        behavior={Strings.PADDINGS}>
-        <StatusBar
-          translucent={true}
-          backgroundColor={Colors.blue7}
-          barStyle={Strings.DARKCONTENT}
-        />
+    <View style={LoginStyles.mainView(orientation)}>
+      <StatusBar
+        translucent={true}
+        backgroundColor={Colors.blue7}
+        barStyle={Strings.DARKCONTENT}
+      />
+      <KeyboardAwareScrollView
+        contentContainerStyle={{flexGrow: 1}}
+        scrollEnabled={orientation === Varaitions.LANDSCAPE}
+        keyboardShouldPersistTaps="always">
         <LoginHeader />
 
         <View>
@@ -413,19 +411,15 @@ const ResetPassword = ({navigation}) => {
           {changePWDpage ? renderSendContent() : renderSubmitContent()}
 
           <View>
-            {!loading && (
-              <>
-                {renderCancel()}
-              </>
-            )}
+            {!loading && <>{renderCancel()}</>}
             <CustomText
               txtStyle={LoginStyles.resetcopyRight(orientation, fontSize)}
               text={Strings.COPYRIGHT}
             />
           </View>
         </View>
-      </KeyboardAvoidingView>
-    </ScrollView>
+      </KeyboardAwareScrollView>
+    </View>
   );
 };
 

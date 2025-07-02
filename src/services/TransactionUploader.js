@@ -39,7 +39,6 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
     }
     // Fetch transactions to be uploaded from your local storage or state
     const transactions = await getTransactions();
-    console.log(transactions, 'transactions1234');
     // Filter out transactions that have already been processed
     const newTransactions = transactions?.filter(
       data => !processedTransactionIds.has(data?.transaction_id),

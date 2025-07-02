@@ -117,7 +117,7 @@ async function fetchTagDetails(workorderId) {
         tx => {
           tx.executeSql(
             'SELECT * FROM tag WHERE work_order_id=? AND sponsor_id=?',
-            [workorderId, loggedInSponsor],
+            [Number(workorderId), loggedInSponsor],
             async (_, res) => {
               const tags = [];
               for (let i = 0; i < res.rows.length; i++) {
@@ -208,7 +208,6 @@ async function fetchTechnicians(_techId, workorder) {
 // }
 
 export async function fetchEquipmentDetails(workorderId) {
-  console.log(workorderId, 'workorderId4321', typeof workorderId);
   try {
     const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
     return new Promise((resolve, reject) => {
@@ -220,12 +219,10 @@ export async function fetchEquipmentDetails(workorderId) {
             WHERE woEquip.work_order_id=? AND woEquip.sponsor_id=? `,
             [Number(workorderId), Number(loggedInSponsor)],
             async (_, res) => {
-              console.log(res, 'workorderId54321');
               const equipments = [];
               for (let i = 0; i < res.rows.length; i++) {
                 equipments.push(res.rows.item(i));
               }
-              console.log(equipments, 'workorderId654321');
               resolve(equipments);
             },
             (_, error) => {
@@ -292,7 +289,7 @@ async function fetchWorkOrderWorkflowDetails(workorderId) {
              FROM work_order_workflow wo_wf
              INNER JOIN work_Flows wf ON wo_wf.workflow_id = wf.workflow_id
              WHERE wo_wf.work_order_id = ? AND wo_wf.sponsor_id = ?`,
-            [workorderId, loggedInSponsor],
+            [Number(workorderId), loggedInSponsor],
             async (_, res) => {
               const woWorkflowResponse = [];
               for (let i = 0; i < res.rows.length; i++) {
@@ -401,7 +398,7 @@ export const getwoAttachmentDetails = async work_order_id => {
         let attachmentArray = [];
         tx.executeSql(
           `SELECT * FROM attachment WHERE work_order_id = ? AND reference_type != ${notesTagsTypes.customer}`,
-          [work_order_id],
+          [Number(work_order_id)],
           async (innertx, results) => {
             if (results.rows.length > 0) {
               for (let i = 0; i < results.rows.length; i++) {
@@ -675,7 +672,6 @@ export async function fetchDetails(
       workorder,
       additional_fields,
     );
-    console.log(resAdditional, 'resAdditional1234');
     const serviceOrder = {
       id: MathTruncHandler(woDetails[0]?.work_order_id) || '',
       interfacenumber: woDetails[0]?.interface_number || '',
