@@ -2266,7 +2266,7 @@ const WorkFlow = ({
       keyboardVerticalOffset={Platform.OS === 'ios' ? 133 : 0}
       enabled={Platform.OS === "ios"}
       >
-        <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+        <View style={{flex:1}}>
       <SectionList
         getItemLayout={getItemLayout}
         stickySectionHeadersEnabled={true}
@@ -2329,7 +2329,7 @@ const WorkFlow = ({
         scrollEventThrottle={16}
         keyboardShouldPersistTaps={'always'}
       />
-      </TouchableWithoutFeedback>
+      </View>
       </KeyboardAvoidingView>
     );
   };
