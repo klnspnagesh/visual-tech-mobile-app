@@ -411,7 +411,7 @@ const EquipementUI = ({
       const {custNo} = paramsObj;
       let equipment_id;
 
-      if (params?.type === 'Add') {
+      if (params?.type === 'Add' || params?.screen === 'Duplicate_Equipment') {
         equipment_id = IsConnected ? 0 : equipID;
       } else if (!isNaN(equipID)) {
         equipment_id = Math.trunc(equipID);
