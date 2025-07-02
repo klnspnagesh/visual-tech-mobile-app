@@ -823,7 +823,10 @@ const CreateContactModal = ({
                             {`+${countryCode}`} -{' '}
                           </Text>
                           <TextInput
-                            style={CreateWoUiStyles.custEquipNbrInput(fontSize)}
+                            style={[
+                              CreateWoUiStyles.custEquipNbrInput(fontSize),
+                              {paddingTop: 8},
+                            ]}
                             multiline
                             placeholder={Strings.MEDIA_PHONE_NUMBER}
                             onChangeText={handlePhNum}

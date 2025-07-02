@@ -238,11 +238,14 @@ const CustomerEditScreen = ({route, navigation}) => {
               item?.control_type !== 'Date' &&
               Number(item?.browse) <= 0 && (
                 <TextInput
-                  style={styles.custAddInputStyle(
-                    validationErrors[item.name],
-                    item,
-                    fontSize,
-                  )}
+                  style={[
+                    styles.custAddInputStyle(
+                      validationErrors[item.name],
+                      item,
+                      fontSize,
+                    ),
+                    {paddingTop: 8},
+                  ]}
                   multiline={true}
                   placeholder={
                     item?.control_type === 'Character'
