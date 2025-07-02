@@ -67,6 +67,8 @@ import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 import {getImageUri} from '../workOrderUtils/WorkOrderUtils';
 import {getDynamicPreferences} from '../../../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 
+import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
+
 const CancelIcon = require('../../../../assets/Images/AddMain.png');
 const SaveIcon = require('../../../../assets/Images/saveLarge.png');
 
@@ -630,6 +632,16 @@ const CreateContactModal = ({
   const getFieldLabel = (fieldName, defaultLabel) => {
     return handleMatchedMasterField(fieldName)?.name || defaultLabel;
   };
+  const firstInputRef = React.useRef(null);
+  React.useEffect(() => {
+    if (handleModal) {
+      setTimeout(() => {
+        firstInputRef.current?.focus();
+      }, 300);
+    }
+  }, [handleModal]);
+
+  const iconSizeValue = increaseIconSize(22, iconSize);
 
   return (
     <View>
@@ -665,10 +677,7 @@ const CreateContactModal = ({
                       closeModalAndNavigateBack();
                       resetFields();
                     }}>
-                    <Image
-                      source={require('../../../../assets/Images/Overlay_Close.png')}
-                      style={styles.imageline(iconSize)}
-                    />
+                    <CloseIcon width={iconSizeValue} height={iconSizeValue} />
                   </TouchableOpacity>
                 </View>
 
@@ -749,6 +758,7 @@ const CreateContactModal = ({
                           placeholder={Strings.MEDIA_FIRST_NAME}
                           onChangeText={handleFirstName}
                           value={firstName}
+                          ref={firstInputRef}
                         />
                       </View>
                     </View>

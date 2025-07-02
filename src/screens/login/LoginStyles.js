@@ -61,6 +61,7 @@ const Loginstyles = StyleSheet.create({
     paddingHorizontal: 5,
     marginTop: 5,
     borderBottomColor: Colors.shadowColor,
+    width: SearchDimensions.WIDTH100,
   }),
 
   customTInputstyle: fontSize => ({
@@ -115,6 +116,7 @@ const Loginstyles = StyleSheet.create({
     borderBottomLeftRadius: 8,
     width: orientation === Varaitions.LANDSCAPE ? '90%' : '90%',
   }),
+
   errorText: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     color: Colors.red2,

@@ -28,6 +28,8 @@ import Toast from '../../../../utils/Toast';
 import Workorderstyles from '../WorkorderStyles';
 const CloseImg = require('../../../../assets/Images/CloseOverlay.png');
 
+import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
+
 const SharingOptionsModal = ({visible, close, url, item}) => {
   const [qrModal, setQRModal] = useState(false);
   const [isCopied, setIsCopied] = useState(false);
@@ -53,6 +55,8 @@ const SharingOptionsModal = ({visible, close, url, item}) => {
     }, 3000);
   };
 
+  const iconSizeValue = increaseIconSize(22, iconSize);
+
   return (
     <View>
       <Modal
@@ -76,10 +80,7 @@ const SharingOptionsModal = ({visible, close, url, item}) => {
                   </View>
 
                   <TouchableOpacity onPress={close}>
-                    <CustomIcon
-                      imageUrl={CloseImg}
-                      imageStyle={styles.closeImg(iconSize)}
-                    />
+                    <CloseIcon width={iconSizeValue} height={iconSizeValue} />
                   </TouchableOpacity>
                 </View>
                 <View style={styles.copyContainer}>

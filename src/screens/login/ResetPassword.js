@@ -3,8 +3,6 @@ import {
   View,
   StatusBar,
   TouchableOpacity,
-  KeyboardAvoidingView,
-  ScrollView,
   Alert,
   ActivityIndicator,
 } from 'react-native';
@@ -241,31 +239,28 @@ const ResetPassword = ({navigation}) => {
   const renderSubmitContent = () => {
     return (
       <>
-        <View
-          style={{
-            width: orientation === Varaitions.LANDSCAPE ? '90%' : '90%',
-            alignSelf: 'center',
-            justifyContent: 'center',
-          }}>
-          <View style={LoginStyles.loginInputBox}>
-            <CustomTextInput
-              style={LoginStyles.customTIResetstyle(fontSize)}
-              placeholder={Strings.CONFIRMOLDPASSWORD}
-              inputStyle={LoginStyles.inputStyle(fontSize, true)}
-              onChangeText={text => {
-                userVerifyRef.current.newName = text;
-                if (text.length > 0) {
-                  setEmailError('');
-                }
-                setisValid(false);
-              }}
-              imageurl={require('../../assets/Images/lock_main.png')}
-              secureText={pwdEye}
-              pwdIcon={pwdEye === false ? Strings.EYE : Strings.EYE_OFF}
-              pwdSize={20}
-              pwdIconColor={Colors.gray3}
-              handlePwdSecure={handlePwdEyeIcon}
-            />
+        <View style={{width: '90%', alignSelf: 'center'}}>
+          <View>
+            <View style={LoginStyles.loginInputBox}>
+              <CustomTextInput
+                style={LoginStyles.customTIResetstyle(fontSize)}
+                placeholder={Strings.CONFIRMOLDPASSWORD}
+                inputStyle={LoginStyles.inputStyle(fontSize, true)}
+                onChangeText={text => {
+                  userVerifyRef.current.newName = text;
+                  if (text.length > 0) {
+                    setEmailError('');
+                  }
+                  setisValid(false);
+                }}
+                imageurl={require('../../assets/Images/lock_main.png')}
+                secureText={pwdEye}
+                pwdIcon={pwdEye === false ? Strings.EYE : Strings.EYE_OFF}
+                pwdSize={20}
+                pwdIconColor={Colors.gray3}
+                handlePwdSecure={handlePwdEyeIcon}
+              />
+            </View>
           </View>
         </View>
 

@@ -52,6 +52,12 @@ import {WorkOrderUseContext} from '../../workorder/workorder/createWo/CreateWork
 import Environment from '../../../config/Environment';
 import {checkWorkOrderAttachmentExists} from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
 
+import StatusIcon from '../../../assets/Images/Status.svg';
+import GreytatusIcon from '../../../assets/Images/GreyStatus.svg';
+import ShareIcon from '../../../assets/Images/share.svg';
+import GlobalSearchIcons from '../../../assets/Images/global_search.svg';
+import AddIcons from '../../../assets/Images/plus.svg';
+
 const DetailHeaderModal = ({
   handleWorkFlowHeaderModal,
   handleWorkflowHeaderCloseModal,
@@ -69,6 +75,8 @@ const DetailHeaderModal = ({
   let orientation = HandleModeChange();
   const {handleAttachmentTable} = WorkOrderUseContext();
   const {fontSize, iconSize} = useFontSize();
+
+  const iconSizeValue = increaseIconSize(22, iconSize);
   const [CustomerModalVisible, setCustomerModalVisible] = React.useState(false);
   const [custName, setCustName] = React.useState('');
   const [custId, setCustId] = React.useState('');
@@ -393,10 +401,11 @@ const DetailHeaderModal = ({
               <View style={DetailModalStyles.wfHeadermodalView}>
                 {route?.jobStatus === Status.COMPLETED ? (
                   <View style={DetailModalStyles.headerModal}>
-                    <Image
-                      source={require('../../../assets/Images/newStatus.png')}
-                      style={styles.updateImagecomplete(iconSize)}
+                    <GreytatusIcon
+                      width={iconSizeValue}
+                      height={iconSizeValue}
                     />
+
                     <Text style={DetailModalStyles.sharetxtcomplete(fontSize)}>
                       Update Status
                     </Text>
@@ -404,9 +413,9 @@ const DetailHeaderModal = ({
                 ) : (
                   <TouchableOpacity onPress={handleUpdateStatus}>
                     <View style={DetailModalStyles.headerModal}>
-                      <Image
-                        source={require('../../../assets/Images/newStatus.png')}
-                        style={styles.updateImage(iconSize)}
+                      <StatusIcon
+                        width={iconSizeValue}
+                        height={iconSizeValue}
                       />
                       <Text style={DetailModalStyles.sharetxt(fontSize)}>
                         Update Status
@@ -422,11 +431,7 @@ const DetailHeaderModal = ({
                       handleWorkFlowHeaderModal();
                     }}
                     style={DetailModalStyles.headerModal}>
-                    <Icon
-                      name={IconNames.SHARESOCIAL}
-                      size={increaseIconSize(IconSizes.SMALL, iconSize)}
-                      style={DetailModalStyles.addIcon}
-                    />
+                    <ShareIcon width={iconSizeValue} height={iconSizeValue} />
                     <Text style={DetailModalStyles.sharetxt(fontSize)}>
                       Share
                     </Text>
@@ -454,11 +459,11 @@ const DetailHeaderModal = ({
                       <TouchableOpacity
                         onPress={handleAttachModal}
                         style={DetailModalStyles.headerModal}>
-                        <Icon
-                          name={IconNames.Add}
-                          size={increaseIconSize(IconSizes.SMALL, iconSize)}
-                          style={DetailModalStyles.addIcon}
+                        <AddIcons
+                          width={iconSizeValue}
+                          height={iconSizeValue}
                         />
+
                         <Text style={DetailModalStyles.sharetxt(fontSize)}>
                           Add Media
                         </Text>
@@ -469,11 +474,7 @@ const DetailHeaderModal = ({
                   <TouchableOpacity
                     onPress={handleAttachModal}
                     style={DetailModalStyles.headerModal}>
-                    <Icon
-                      name={IconNames.Add}
-                      size={increaseIconSize(IconSizes.SMALL, iconSize)}
-                      style={DetailModalStyles.addIcon}
-                    />
+                    <AddIcons width={iconSizeValue} height={iconSizeValue} />
                     <Text style={DetailModalStyles.sharetxt(fontSize)}>
                       Add Media
                     </Text>
@@ -491,9 +492,9 @@ const DetailHeaderModal = ({
                     handleWorkFlowHeaderModal();
                   }}>
                   <View style={DetailModalStyles.headerModal}>
-                    <CustomIcon
-                      imageUrl={require(GlobalSearchIcon)}
-                      imageStyle={styles.settingsIcon(iconSize)}
+                    <GlobalSearchIcons
+                      width={iconSizeValue}
+                      height={iconSizeValue}
                     />
                     <Text style={DetailModalStyles.sharetxt(fontSize)}>
                       Search

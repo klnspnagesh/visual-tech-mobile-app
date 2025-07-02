@@ -60,7 +60,15 @@ import 'react-native-get-random-values';
 import CryptoJS from 'crypto-js';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import Environment from '../../../config/Environment';
+
 import LocationIcon from '../../../assets/Images/location.svg';
+import WrenchIcon from '../../../assets/Images/Wrench.svg';
+import EqptOnlineIcon from '../../../assets/Images/EqptOutline.svg';
+import MediaIcon from '../../../assets/Images/Media.svg';
+import UserIcon from '../../../assets/Images/user.svg';
+import ShareIcon from '../../../assets/Images/share.svg';
+import MemoryBoardIcon from '../../../assets/Images/MemoryBoard.svg';
+import BlueMemoryBoardIcon from '../../../assets/Images/BlueMemoryBoard.svg';
 
 const WoList = ({item, params, navigation, isFocused}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -345,19 +353,20 @@ const WoList = ({item, params, navigation, isFocused}) => {
                     onPress={() => {
                       setMemoryBoardPreview(!MemoryBoardPreview);
                       setSelectedItem({...item, type: 'WORKORDER'});
-                    }}>
-                    <Image
-                      source={require('../../../assets/Images/MBoardBlue.png')}
-                      style={Workorderstyles.unCollapseIconFigma(iconSize)}
+                    }}
+                    style={Workorderstyles.unCollapseIconFigma(iconSize)}>
+                    <BlueMemoryBoardIcon
+                      width={iconSizeValue}
+                      height={iconSizeValue}
                     />
                   </TouchableOpacity>
                 ) : (
                   <TouchableOpacity
                     style={Workorderstyles.statusTouchableOpacity}
                     onPress={() => setAddMemoryBoardModalVisible(true, item)}>
-                    <Image
-                      source={require('../../../assets/Images/MBoardimg.png')}
-                      style={Workorderstyles.unCollapseIconFigma(iconSize)}
+                    <MemoryBoardIcon
+                      width={iconSizeValue}
+                      height={iconSizeValue}
                     />
                   </TouchableOpacity>
                 )}
@@ -469,19 +478,17 @@ const WoList = ({item, params, navigation, isFocused}) => {
                 item?.contact_id === null ||
                 (Array.isArray(item?.contact_id) &&
                   item?.contact_id.length === 0) ? (
-                  <Image
-                    source={UserMainFill}
-                    style={Workorderstyles.personIconFigmablur(iconSize)}
-                  />
+                  <View style={Workorderstyles.personIconFigmablur(iconSize)}>
+                    <UserIcon width={iconSizeValue} height={iconSizeValue} />
+                  </View>
                 ) : (
                   <TouchableOpacity
                     onPress={() => {
                       setCustomerModalVisible(true, item);
                     }}>
-                    <Image
-                      source={UserMainFill}
-                      style={Workorderstyles.personIconFigma(iconSize)}
-                    />
+                    <View style={Workorderstyles.personIconFigma(iconSize)}>
+                      <UserIcon width={iconSizeValue} height={iconSizeValue} />
+                    </View>
                   </TouchableOpacity>
                 )}
                 {item?.Customer?.latitude && item?.Customer?.longitude ? (
@@ -507,10 +514,7 @@ const WoList = ({item, params, navigation, isFocused}) => {
                   </TouchableOpacity>
                 )}
                 <TouchableOpacity onPress={() => shareOptionModalFun(item)}>
-                  <Image
-                    source={ShareImage}
-                    style={Workorderstyles.shareIconFigma(iconSize)}
-                  />
+                  <ShareIcon width={iconSizeValue} height={iconSizeValue} />
                 </TouchableOpacity>
               </View>
             </View>
@@ -562,10 +566,17 @@ const WoList = ({item, params, navigation, isFocused}) => {
                       });
                     }}>
                     <View style={Workorderstyles.woEqipLibInsideView}>
-                      <Image
+                      <View style={Workorderstyles.wrenchIconstyle(iconSize)}>
+                        <WrenchIcon
+                          width={iconSizeValue}
+                          height={iconSizeValue}
+                        />
+                      </View>
+
+                      {/* <Image
                         source={Wrench}
                         style={Workorderstyles.wrenchIconstyle(iconSize)}
-                      />
+                      /> */}
                       <CustomText
                         txtStyle={Workorderstyles.WoEquipLibText(fontSize)}
                         text={`${Strings.WORKFLOW}${
@@ -607,6 +618,11 @@ const WoList = ({item, params, navigation, isFocused}) => {
                         source={Vektor}
                         style={Workorderstyles.eqptIconStyle(iconSize)}
                       />
+
+                      {/* <EqptOnlineIcon
+                      // width={iconSizeValue}
+                      // height={iconSizeValue}
+                      /> */}
                       <View>
                         <CustomText
                           txtStyle={Workorderstyles.WoEquipLibText(fontSize)}
@@ -640,10 +656,16 @@ const WoList = ({item, params, navigation, isFocused}) => {
                       });
                     }}>
                     <View style={Workorderstyles.woEqipLibInsideView}>
-                      <Image
+                      {/* <Image
                         source={Librry}
                         style={Workorderstyles.libraryIcon(iconSize)}
-                      />
+                      /> */}
+                      <View style={Workorderstyles.libraryIcon(iconSize)}>
+                        <MediaIcon
+                          width={iconSizeValue}
+                          height={iconSizeValue}
+                        />
+                      </View>
 
                       <CustomText
                         txtStyle={Workorderstyles.WoEquipLibText(fontSize)}

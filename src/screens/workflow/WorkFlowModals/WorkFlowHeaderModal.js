@@ -35,6 +35,13 @@ const GlobalSearchIcon = '../../../assets/Images/GlobalSearch.png';
 import CryptoJS from 'crypto-js';
 import Environment from '../../../config/Environment';
 
+import ShareIcon from '../../../assets/Images/share.svg';
+import GlobalSearchIcons from '../../../assets/Images/global_search.svg';
+import StatusIcon from '../../../assets/Images/Status.svg';
+import GreytatusIcon from '../../../assets/Images/GreyStatus.svg';
+import StepInstructionIcon from '../../../assets/Images/StepIns.svg';
+import MenuIcon from '../../../assets/Images/menu.svg';
+
 const WorkFlowHeaderModal = ({
   handleWorkFlowHeaderModal,
   handleWorkflowHeaderCloseModal,
@@ -48,6 +55,7 @@ const WorkFlowHeaderModal = ({
 }) => {
   let orientation = HandleModeChange();
   const {fontSize, iconSize} = useFontSize();
+
   const JobStatusValue = status;
   const item = {
     id: route?.sono,
@@ -63,7 +71,7 @@ const WorkFlowHeaderModal = ({
   const handleClick = () => {
     handleWorkFlowHeaderModal();
   };
-
+  const iconSizeValue = increaseIconSize(22, iconSize);
   const handleUpdateStatus = () => {
     setWorkFlowStatusModalVisible(true);
     handleWorkFlowHeaderModal();
@@ -131,18 +139,25 @@ const WorkFlowHeaderModal = ({
                   }>
                   <TouchableOpacity onPress={handleUpdateStatus}>
                     <View style={ToggleSwitchStyles.headerModal}>
-                      <Image
-                        source={require('../../../assets/Images/newStatus.png')}
-                        style={styles.updateStatusImg(
-                          JobStatusValue === Status.COMPLETED,
-                          iconSize,
+                      <View>
+                        {JobStatusValue === Status.COMPLETED ? (
+                          <GreytatusIcon
+                            width={iconSizeValue}
+                            height={iconSizeValue}
+                          />
+                        ) : (
+                          <StatusIcon
+                            width={iconSizeValue}
+                            height={iconSizeValue}
+                          />
                         )}
-                      />
+                      </View>
+
                       <Text
                         style={
                           JobStatusValue === Status.COMPLETED
                             ? ToggleSwitchStyles.sharetxtNext(fontSize)
-                            : ToggleSwitchStyles.sharetxt(fontSize)
+                            : styles.shareText(fontSize)
                         }>
                         Update Status
                       </Text>
@@ -158,12 +173,12 @@ const WorkFlowHeaderModal = ({
                   <TouchableOpacity
                     style={ToggleSwitchStyles.headerModal}
                     onPress={() => handleShowInst()}>
-                    <CustomIcon
-                      imageUrl={require('../../../assets/Images/toggle-inst.png')}
-                      imageStyle={styles.toggleInstImg(iconSize)}
-                    />
-
-                    <Text style={styles.toggleInstTxt(fontSize)}>
+                    <MenuIcon width={iconSizeValue} height={iconSizeValue} />
+                    <Text
+                      style={[
+                        styles.shareText(fontSize),
+                        {minWidth: 160, textAlign: 'left'},
+                      ]}>
                       {enableInstructions
                         ? 'Enable Instructions'
                         : 'Disable Instructions'}
@@ -179,11 +194,11 @@ const WorkFlowHeaderModal = ({
                   <TouchableOpacity
                     style={ToggleSwitchStyles.headerModal}
                     onPress={() => handleShowOpenSteps()}>
-                    <CustomIcon
-                      imageUrl={require('../../../assets/Images/show-steps.png')}
-                      imageStyle={styles.showOpenStepsImg(iconSize)}
+                    <StepInstructionIcon
+                      width={iconSizeValue}
+                      height={iconSizeValue}
                     />
-                    <Text style={styles.showOpenStepsTxt(fontSize)}>
+                    <Text style={styles.shareText(fontSize)}>
                       {!showOpenSteps ? 'Show Open Steps' : 'Show All Steps'}
                     </Text>
                   </TouchableOpacity>
@@ -195,12 +210,7 @@ const WorkFlowHeaderModal = ({
                     handleWorkFlowHeaderModal();
                   }}>
                   <View style={ToggleSwitchStyles.headerModal}>
-                    <Icon
-                      name={'share-social'}
-                      size={increaseIconSize(IconSizes.SEMISMALL, iconSize)}
-                      style={ToggleSwitchStyles.woheadericon}
-                    />
-
+                    <ShareIcon width={iconSizeValue} height={iconSizeValue} />
                     <Text style={styles.shareText(fontSize)}>Share</Text>
                   </View>
                 </TouchableOpacity>
@@ -215,13 +225,12 @@ const WorkFlowHeaderModal = ({
                     handleWorkFlowHeaderModal();
                   }}>
                   <View style={ToggleSwitchStyles.headerModal}>
-                    <CustomIcon
-                      imageUrl={require(GlobalSearchIcon)}
-                      imageStyle={styles.globalSearchIcon(iconSize)}
+                    <GlobalSearchIcons
+                      width={iconSizeValue}
+                      height={iconSizeValue}
                     />
-                    <Text style={ToggleSwitchStyles.sharetxt(fontSize)}>
-                      Search
-                    </Text>
+
+                    <Text style={styles.shareText(fontSize)}>Search</Text>
                   </View>
                 </TouchableOpacity>
               </View>
@@ -266,10 +275,9 @@ const styles = StyleSheet.create({
     resizeMode: AttachmentDimensions.RESIZEMODE,
   }),
   shareText: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    marginLeft: 7,
-    fontFamily: FontsFamily.SOFIAPRO,
-    fontWeight: FontWeight.BOLD,
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+    marginLeft: 10,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
     letterSpacing: 0.5,
   }),
   showOpenStepsTxt: fontSize => ({

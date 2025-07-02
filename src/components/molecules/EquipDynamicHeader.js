@@ -257,7 +257,10 @@ const EquipDynamicHeader = ({
             params: {
               ...nestedParams,
               woObject: custItem,
-              custNo: route?.params?.custItem || route?.params?.custNo,
+              custNo:
+                route?.params?.custItem ||
+                route?.params?.custNo ||
+                route?.custNo,
             },
             navigation,
           });

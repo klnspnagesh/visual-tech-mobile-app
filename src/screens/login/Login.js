@@ -27,7 +27,6 @@ import {
   equipmentAssignArr,
   FORGET_PASSWORD,
   manufactureAssignArr,
-  Varaitions,
 } from '../../utils/constants';
 import db from '../../sqlDatabase/SqliteMainDb';
 import NetInfo from '@react-native-community/netinfo';
@@ -42,7 +41,6 @@ import {HandleModeChange} from '../../utils/OrientationChange';
 import {UseAppContext} from '../AppContextLogin/LoginAppContext';
 import insertUser from '../../sqlDatabase/LocalDbComponents/DbLoginUser';
 import {LoginValidation} from './ValidateLogin';
-// import {localdbAllCustomers} from '../../sqlDatabase/LocalDbComponents/DbAllCustomers';
 import {localdbAllTechnicians} from '../../sqlDatabase/LocalDbComponents/DbAllTechnicians';
 import {localdbSponsor} from '../../sqlDatabase/LocalDbComponents/DbSponsor';
 import {localdbSponsorMaintanance} from '../../sqlDatabase/LocalDbComponents/DbSponsorMaintenance';
@@ -87,7 +85,6 @@ const Login = ({navigation, EsLintIssues}) => {
     storedCompanyId;
 
   useEffect(() => {
-    // Need to Clarify on this method calling in both offline and online
     stopBackgroundTasks();
     fetchNetInfo();
     UserData();
@@ -170,26 +167,6 @@ const Login = ({navigation, EsLintIssues}) => {
 
   const createTable = async () => {
     try {
-      // await new Promise((resolve, reject) => {
-      //   db.transaction(tx => {
-      //     const executeQuery = query =>
-      //       new Promise((resolveQuery, rejectQuery) => {
-      //         tx.executeSql(
-      //           query,
-      //           [],
-      //           (_, resultSet) => resolveQuery(resultSet),
-      //           (_, error) => rejectQuery(error),
-      //         );
-      //       });
-
-      //     const queryPromises = [
-      //       ...maintenancequeries.map(executeQuery),
-      //       ...transactionqueries.map(executeQuery),
-      //     ];
-
-      //     Promise.all(queryPromises).then(resolve).catch(reject);
-      //   });
-      // });
       UserData();
       if (Platform.OS === 'android') {
         CustomisedBGActions(onLoginSuccessApiHandlers);
@@ -198,11 +175,6 @@ const Login = ({navigation, EsLintIssues}) => {
         await onLoginSuccessApiHandlers();
       }
 
-      // const val = await getUserFromStorageAsync('pin_login');
-      // await saveUserInLocalStorageAsync(String(val), Strings.PASSCODE);
-      // if (String(val).length > 0 && val !== null) {
-      //   SubNavigation({to: Strings.HOMEPAGE, params: username, navigation});
-      // } else {
       if (!hasPin) {
         SubNavigation({to: 'PinLogin', params: username, navigation});
       } else if (usePasswordLogin && hasPin) {
@@ -253,7 +225,7 @@ const Login = ({navigation, EsLintIssues}) => {
         [Strings.TECH_ID]: responseData?.techid,
         [Strings.PSWD]: password,
         [Strings.COMPANYID2]: companyId,
-        [Strings.ISCHECKED]: isChecked, // Need to Cross check once, it is not using properly inside the navigation.js
+        [Strings.ISCHECKED]: isChecked,
         [Strings.EMPID]: responseData?.techcode,
         [Strings.DIVISION_ID]: responseData?.company_id,
       };

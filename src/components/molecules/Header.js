@@ -17,7 +17,6 @@ import {
   JustifyContentProps,
   FlexProps,
   increaseIconSize,
-  IconSizes,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import SettingsModal from '../organisms/SettingsModal';
@@ -25,25 +24,27 @@ import {
   WINDOWWIDTH,
   TAGSEARCH,
   TOP_TABS_NAVIGATION,
+  Varaitions,
 } from '../../utils/constants';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import Strings from '../../utils/Strings';
-import {Varaitions} from '../../utils/constants';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import DataSyncModal from '../organisms/DataSyncModal';
 import {EventRegister} from 'react-native-event-listeners';
 import InternetConnectionCheck from './InternetConnectionCheck';
-import {Image} from 'react-native';
 import {UseAppContext} from '../../screens/AppContextLogin/LoginAppContext';
 import {useFontSize} from '../FontSizeContext';
-import {getTransactions} from '../../services/DbInteractor';
 import useIsConnected from '../atoms/useIsConnected';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import db from '../../sqlDatabase/SqliteMainDb';
-const SettingsIcon = require('../../assets/Images/settings.png');
+
 const SyncImg = require('../../assets/Images/syncImg.png');
 const GlobalSearchIcon = require('../../assets/Images/Gsearchimg.png');
 const BackArrowIcon = require('../../assets/Images/BackArrow.png');
+
+import AddIcon from '../../assets/Images/plus.svg';
+import GlobalSearchIcons from '../../assets/Images/global_search.svg';
+import PersonIcon from '../../assets/Images/PersonButton.svg';
 
 const Header = ({
   IconWidth,
@@ -73,7 +74,6 @@ const Header = ({
   const IsConnected = useIsConnected();
   const [createWOEnable, setCreateWOEnable] = useState(false);
   const [bgDownloadLoader, setBgDwonloadLoader] = useState(false);
-  const [shouldFetch, setShouldFetch] = useState(true);
   const [isLoader, setIsLoader] = useState(false);
   const [syncData, setSyncData] = useState(false);
 
@@ -107,7 +107,6 @@ const Header = ({
   // },[syncData])
 
   const getTransactions = setIsLoader => {
-    //TODO: select Top(1)
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
@@ -143,35 +142,10 @@ const Header = ({
       setTransData(data);
     }, 10000);
 
-    // Cleanup function
     return () => {
       clearTimeout(timer);
     };
   }, [IsConnected, isFocused, isLoader, syncData]);
-
-  // useEffect(() => {
-  //   if (!shouldFetch) return;
-
-  //   const timer = setTimeout(async () => {
-  //     const data = await getTransData();
-  //     if (Array.isArray(data) && data.length === 0) {
-  //       setShouldFetch(false);
-  //       return;
-  //     }
-
-  //     setTransData(data);
-  //   }, 10000);
-
-  //   return () => {
-  //     clearTimeout(timer);
-  //   };
-  // }, [IsConnected, isFocused, transData, shouldFetch]);
-
-  // useEffect(() => {
-  //   if (!shouldFetch && Array.isArray(transData) && transData.length > 0) {
-  //     setShouldFetch(true);
-  //   }
-  // }, [transData, shouldFetch]);
 
   React.useEffect(() => {
     const checkInternetConnection = async () => {
@@ -192,6 +166,8 @@ const Header = ({
     setcollapsableValue(!collapsableValue);
     EventRegister.emit('SHOW_OPEN_WORKORDERS', collapsableValue);
   };
+
+  const iconSizeValue = increaseIconSize(24, iconSize);
 
   const renderSearchIcon = () => {
     if (headerText === Strings.COMMUNICATION) {
@@ -254,14 +230,7 @@ const Header = ({
         {createWOEnable === true && (
           <TouchableOpacity onPress={handlePress}>
             <View style={styles.addWoImg}>
-              <Image
-                source={require('../../assets/Images/Addimg.png')}
-                style={{
-                  height: increaseIconSize(IconSizes.SEMISMALL, iconSize),
-                  width: increaseIconSize(IconSizes.SEMISMALL, iconSize),
-                  marginRight: 4,
-                }}
-              />
+              <AddIcon width={iconSizeValue} height={iconSizeValue} />
             </View>
           </TouchableOpacity>
         )}
@@ -274,10 +243,7 @@ const Header = ({
               navigation: navigation,
             });
           }}>
-          <CustomIcon
-            imageUrl={GlobalSearchIcon}
-            imageStyle={{height: IconHeight, width: IconWidth}}
-          />
+          <GlobalSearchIcons width={iconSizeValue} height={iconSizeValue} />
         </TouchableOpacity>
       </View>
     );
@@ -313,10 +279,7 @@ const Header = ({
           ) : (
             <View style={styles.mainView}>
               <TouchableOpacity onPress={() => setSettingsModalVisible(true)}>
-                <CustomIcon
-                  imageUrl={SettingsIcon}
-                  imageStyle={{height: IconHeight, width: IconWidth}}
-                />
+                <PersonIcon width={iconSizeValue} height={iconSizeValue} />
               </TouchableOpacity>
               {isConnected ? (
                 <View></View>
@@ -375,8 +338,8 @@ const Header = ({
 const styles = StyleSheet.create({
   mainView: {
     flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
     marginTop: 2,
     height: 40,
   },

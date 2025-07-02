@@ -27,6 +27,8 @@ import {check, request, PERMISSIONS, RESULTS} from 'react-native-permissions';
 
 const CloseImg = require('../../../../assets/Images/CloseOverlay.png');
 
+import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
+
 const staticURL = 'https://qa-app.9packsoftware.com/#/ImageShare'; // Replace with your actual static URL
 
 const QRGenerateModal = ({isVisible, requestClose, close, url, showToast}) => {
@@ -91,6 +93,7 @@ const QRGenerateModal = ({isVisible, requestClose, close, url, showToast}) => {
       })
       .catch(error => {});
   }, []);
+  const iconSizeValue = increaseIconSize(22, iconSize);
   return (
     <Modal
       animationType="fade"
@@ -114,10 +117,7 @@ const QRGenerateModal = ({isVisible, requestClose, close, url, showToast}) => {
                 </View>
 
                 <TouchableOpacity onPress={closeModal}>
-                  <CustomIcon
-                    imageUrl={CloseImg}
-                    imageStyle={styles.closeImg(iconSize)}
-                  />
+                  <CloseIcon width={iconSizeValue} height={iconSizeValue} />
                 </TouchableOpacity>
               </View>
               <View style={styles.qrImageView}>

@@ -32,6 +32,8 @@ import AddEditNoteNewModal from '../notes/AddEditNoteNewModal';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import {MathTruncHandler} from '../../components/MathTruncHandler';
 
+import UserCircleIcon from '../../assets/Images/UserCircle.svg';
+
 const NotesItem = ({
   item,
   params,
@@ -114,6 +116,8 @@ const NotesItem = ({
     setSelectedItemId('');
     setNotesHistoryModalVisible(false);
   };
+
+  const iconSizeValue = increaseIconSize(22, iconSize);
   return (
     <View>
       <View
@@ -141,16 +145,7 @@ const NotesItem = ({
           <View style={WoDetailsStyles.IconNoteView}>
             <View style={WoDetailsStyles.threeiconsView}>
               <View style={WoDetailsStyles.oneView}>
-                <Image
-                  source={
-                    notesViewExpanded
-                      ? require('../../assets/Images/ChatUser.png')
-                      : require('../../assets/Images/ChatUser.png')
-                  }
-                  style={styles.chatUserImage(iconSize)}
-                  color={Colors.shadow}
-                />
-
+                <UserCircleIcon width={iconSizeValue} height={iconSizeValue} />
                 <View style={styles.itemTitle}>
                   <Text
                     style={WoDetailsStyles.NoteSubjectView(fontSize)}

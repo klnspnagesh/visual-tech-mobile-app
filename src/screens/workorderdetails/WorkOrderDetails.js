@@ -111,6 +111,9 @@ import {getDynamicPreferences} from '../../sqlDatabase/LocalDbComponents/DbDynam
 import {MathTruncHandler} from '../../components/MathTruncHandler';
 import AddEquipmentModal from '../equipment/modals/AddEquipmentModal';
 
+import MemoryBoardIcon from '../../assets/Images/MemoryBoard.svg';
+import BlueMemoryBoardIcon from '../../assets/Images/BlueMemoryBoard.svg';
+
 const WorkOrderDetails = ({route, navigation}) => {
   const {
     sono,
@@ -126,6 +129,9 @@ const WorkOrderDetails = ({route, navigation}) => {
 
   const uuid = useUuid();
   const isConnected = useIsConnected();
+
+  const iconSizeValue = increaseIconSize(22, iconSize);
+
   const {fontSize, iconSize} = useFontSize();
   const [refreshing, setRefreshing] = useState(false);
   const [selectedNoteId2, setSelectedNoteId2] = useState(null);
@@ -1060,21 +1066,16 @@ const WorkOrderDetails = ({route, navigation}) => {
                               ...WoData.WorkOrderDetails,
                               type: 'WORKORDER',
                             });
-                          }}>
-                          <Image
-                            source={MBoardBlue}
-                            style={WoDetailsStyles.mboardblue(iconSize)}
-                          />
+                          }}
+                          style={{marginRight: 5}}>
+                          <BlueMemoryBoardIcon />
                         </TouchableOpacity>
                       ) : (
                         <TouchableOpacity
                           onPress={() => {
                             setAddMemoryBoardModalVisible(true);
                           }}>
-                          <Image
-                            source={MBoardNotBlue}
-                            style={styles.mboardImg(iconSize)}
-                          />
+                          <MemoryBoardIcon style={{marginRight: 5}} />
                         </TouchableOpacity>
                       )}
                     </View>

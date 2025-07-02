@@ -119,10 +119,6 @@ const ForgetPassword = ({navigation}) => {
     }
   };
 
-  // React.useEffect(() => {
-  //   LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
-  // }, [orientation]);
-
   return (
     <View style={LoginStyles.mainView(orientation)}>
       <StatusBar
