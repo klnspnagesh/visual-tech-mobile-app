@@ -182,7 +182,7 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
-    backgroundColor: Colors.E9EBEC,
+    // backgroundColor: Colors.E9EBEC,
   },
   confirmIconStyles: {left: 5, marginTop: 2},
   confirmText: fontSize => ({

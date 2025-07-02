@@ -410,8 +410,8 @@ export const ToggleSwitchStyles = StyleSheet.create({
   sharetxtNext: fontSize => ({
     color: '#ebe9e6',
     marginBottom: 1,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    marginLeft: 6,
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+    marginLeft: 10,
     fontFamily: FontsFamily.SOFIAPRO,
     fontWeight: FontWeight.BOLD,
     letterSpacing: 0.5,

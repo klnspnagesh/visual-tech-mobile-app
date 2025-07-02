@@ -29,7 +29,9 @@ import {useNavigation} from '@react-navigation/native';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import {useFontSize} from '../../components/FontSizeContext';
 import AddEditNoteNewModal from '../notes/AddEditNoteNewModal';
-import { HandleModeChange } from '../../utils/OrientationChange';
+import {HandleModeChange} from '../../utils/OrientationChange';
+
+import UserCircleIcon from '../../assets/Images/UserCircle.svg';
 
 const NotesItem = ({
   item,
@@ -52,7 +54,7 @@ const NotesItem = ({
   customerName,
   handleinstantNotePush,
   handleCustomerSelectedNoteId,
-  index
+  index,
 }) => {
   const {fontSize, iconSize} = useFontSize();
   const [notesViewExpanded] = useState(true);
@@ -67,7 +69,7 @@ const NotesItem = ({
   const [selectedNoteItem, setselectedNoteItem] = useState('');
   const navigation = useNavigation();
 
-const orientation = HandleModeChange();
+  const orientation = HandleModeChange();
   useEffect(() => {
     setSelectedItemId('');
     setNotesHistoryModalVisible(false);
@@ -113,6 +115,8 @@ const orientation = HandleModeChange();
     setSelectedItemId('');
     setNotesHistoryModalVisible(false);
   };
+
+  const iconSizeValue = increaseIconSize(22, iconSize);
   return (
     <View>
       <View
@@ -121,7 +125,13 @@ const orientation = HandleModeChange();
           WoDetailsStyles.NotesDisplayMainView,
           selectedNoteId === item?.note_id && styles.SelectedNote,
         ]}>
-        <TouchableOpacity style={{borderRadius:3,padding:7,borderWidth:1,borderColor:Colors.gray4}}
+        <TouchableOpacity
+          style={{
+            borderRadius: 3,
+            padding: 7,
+            borderWidth: 1,
+            borderColor: Colors.gray4,
+          }}
           onLongPress={() => handleLongPress(item.id)}
           delayLongPress={1000}
           onPressOut={handlePressOut}
@@ -133,24 +143,14 @@ const orientation = HandleModeChange();
           <View style={WoDetailsStyles.IconNoteView}>
             <View style={WoDetailsStyles.threeiconsView}>
               <View style={WoDetailsStyles.oneView}>
-                <Image
-                  source={
-                    notesViewExpanded
-                      ? require('../../assets/Images/ChatUser.png')
-                      : require('../../assets/Images/ChatUser.png')
-                  }
-                  style={styles.chatUserImage(iconSize)}
-                  color={Colors.shadow}
-                />
-
+                <UserCircleIcon width={iconSizeValue} height={iconSizeValue} />
                 <View style={styles.itemTitle}>
                   <Text
                     style={WoDetailsStyles.NoteSubjectView(fontSize)}
                     numberOfLines={1}>
                     {name}
                   </Text>
-                  <Text style={styles.itemYou(fontSize)}>
-                  </Text>
+                  <Text style={styles.itemYou(fontSize)}></Text>
                 </View>
               </View>
 
@@ -183,24 +183,35 @@ const orientation = HandleModeChange();
                 {item?.content ? (
                   numberOfLinesTwo === true ? (
                     <Text
-                      style={WoDetailsStyles.NotesDetailItemTextView(fontSize, orientation)}
-                      >
+                      style={WoDetailsStyles.NotesDetailItemTextView(
+                        fontSize,
+                        orientation,
+                      )}>
                       {item?.content}
                     </Text>
                   ) : (
-                    <Text style={WoDetailsStyles.NotesDetailItemTextView(fontSize, orientation)}>
+                    <Text
+                      style={WoDetailsStyles.NotesDetailItemTextView(
+                        fontSize,
+                        orientation,
+                      )}>
                       {item?.content}
                     </Text>
                   )
-                ) :
-                numberOfLinesTwo === true ? (
+                ) : numberOfLinesTwo === true ? (
                   <Text
-                    style={WoDetailsStyles.NotesDetailItemTextView(fontSize, orientation)}
-                    >
+                    style={WoDetailsStyles.NotesDetailItemTextView(
+                      fontSize,
+                      orientation,
+                    )}>
                     {item?.note}
                   </Text>
                 ) : (
-                  <Text style={WoDetailsStyles.NotesDetailItemTextView(fontSize, orientation)}>
+                  <Text
+                    style={WoDetailsStyles.NotesDetailItemTextView(
+                      fontSize,
+                      orientation,
+                    )}>
                     {item?.note}
                   </Text>
                 )}
@@ -220,7 +231,7 @@ const orientation = HandleModeChange();
           item={item}
           params={params}
           action={action}
-          when={(item)=>when(item)}
+          when={item => when(item)}
           iconPosition={iconPosition}
           isDetailsNotes={isDetailsNotes}
           handleDetailsSelectedNoteId={handleDetailsSelectedNoteId}
@@ -230,7 +241,7 @@ const orientation = HandleModeChange();
       <NoteDeleteModal
         props={() => setNoteDeleteModal(false)}
         props3={noteDeleteModal}
-        when={(item)=>when(item)}
+        when={item => when(item)}
         owner={item?.owner}
         noteId={item?.note_id}
         content={item?.note}
@@ -278,7 +289,7 @@ const styles = StyleSheet.create({
     // // padding: 10,
     // width:WINDOWWIDTH*99.5/100,
     //  backgroundColor: '#E9EBEC',
-    //  borderWidth:1,     
+    //  borderWidth:1,
     // // borderColor:Colors.gray4,
     //  width: '98%',
     // borderRadius: 4,

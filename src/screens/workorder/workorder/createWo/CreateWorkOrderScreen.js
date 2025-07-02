@@ -3,7 +3,6 @@ import {
   View,
   Text,
   TouchableOpacity,
-  Image,
   ScrollView,
   StyleSheet,
 } from 'react-native';
@@ -20,7 +19,6 @@ import {
   increaseFontSize,
   increaseIconSize,
 } from '../../../../utils/Values';
-const EMAIL_ICON = require('../../../../assets/Images/Backimg.png');
 import {SubNavigation} from '../../../../navigation/SubNavigation';
 import {getUserFromStorageAsync} from '../../../../services/LocalStorage';
 import {workorderListAsync} from '../../../../services/AuthService';
@@ -39,6 +37,9 @@ import WorkOrderSkeleton from '../../../../components/organisms/WorkOrderSkeleto
 import {WorkOrderUseContext} from './CreateWorkOrderContext/WorkOrderContext';
 import {getCustomerDataFromDb} from '../../../../utils/CustomerNameById';
 import {fetchWoListBasedOnTech} from '../../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+
+import ArrowIcon from '../../../../assets/Images/arrow.svg';
+
 const CreateWorkOrderScreen = ({route, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
   const [loading, setLoading] = React.useState(false);
@@ -50,6 +51,7 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
   const [interfaceNo, setinterfaceNo] = useState(data?.interface_number);
 
   let orientation = HandleModeChange();
+  const iconSizeValue = increaseIconSize(22, iconSize);
 
   const {handleDuplicateModal, duplicateModalStatus} = WorkOrderUseContext();
 
@@ -62,7 +64,7 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
       setWorkOrderList(res?.WorkOrderList);
     } catch (error) {
     } finally {
-      setLoading(false); // Ensures loading stops only after data is processed
+      setLoading(false);
     }
   }, []);
 
@@ -92,7 +94,7 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
         }
       } catch (error) {
       } finally {
-        setLoading(false); // Stops spinner only after the data is fetched
+        setLoading(false);
       }
     };
 
@@ -115,10 +117,7 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
             onPress={() => {
               navigation.goBack();
             }}>
-            <Image
-              source={EMAIL_ICON}
-              style={styles.emailIconStyle(iconSize)}
-            />
+            <ArrowIcon width={iconSizeValue} height={iconSizeValue} />
           </TouchableOpacity>
         </View>
 
@@ -263,10 +262,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  emailIconStyle: iconSize => ({
-    height: increaseIconSize(IconSizes.MEDIUM, iconSize),
-    width: increaseIconSize(IconSizes.MEDIUM, iconSize),
-  }),
   mainView: {
     width: WINDOWWIDTH,
     height: 30,
@@ -281,20 +276,13 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
   }),
-  backbtn: {paddingHorizontal: 10},
   headerTextView: fontSize => ({
     fontSize: increaseFontSize(FontsValues.LARGEMEDIUM, fontSize),
     letterSpacing: 0.5,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black,
   }),
-  borderView: {borderWidth: 0.7, borderColor: Colors.blue7, height: 2},
-  createView: orientation => ({
-    marginTop: 8,
-    marginLeft: 10,
-    borderWidth: 1,
-    borderColor: Colors.black,
-  }),
+
   innerView: {
     flexDirection: FlexProps.DIRECTIONROW,
   },
@@ -349,13 +337,5 @@ const styles = StyleSheet.create({
   centeredView: {
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
-  },
-  loaderView: {
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
-    marginTop: (WINDOWHEIGHT * 30) / 100,
-  },
-  lastItemMargin: {
-    marginBottom: 100, // Adjust the margin bottom for the last item
   },
 });

@@ -8,13 +8,11 @@ import {PREFERENCES} from '../utils/constants';
 import Strings from '../utils/Strings';
 
 export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
-  console.log(data, 'testsocket>>>>>>>>>>>>>>');
   if (Array.isArray(data) && data[0].tableName !== 'attachment') {
     const socketData = await socketInsertBulkObjects(
       data,
       saveFlagForSocketRender,
     );
-    console.log(socketData, 'socketData>>>>>>>>>');
     return socketData;
   } else {
     let attachments = data[0]?.objects ? data[0]?.objects : [];

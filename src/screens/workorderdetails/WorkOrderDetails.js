@@ -99,6 +99,9 @@ import {getImageUri} from '../workorder/workorder/workOrderUtils/WorkOrderUtils'
 import {deleteWorkflowEquipFun} from '../equipment/workflows/workflowEquipUtils';
 import {getDynamicPreferences} from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 
+import MemoryBoardIcon from '../../assets/Images/MemoryBoard.svg';
+import BlueMemoryBoardIcon from '../../assets/Images/BlueMemoryBoard.svg';
+
 const WorkOrderDetails = ({route, navigation}) => {
   const {
     sono,
@@ -113,6 +116,8 @@ const WorkOrderDetails = ({route, navigation}) => {
   const orientation = HandleModeChange();
 
   const uuid = useUuid();
+
+  const iconSizeValue = increaseIconSize(22, iconSize);
 
   const {fontSize, iconSize} = useFontSize();
   const [refreshing, setRefreshing] = useState(false);
@@ -1042,21 +1047,16 @@ const WorkOrderDetails = ({route, navigation}) => {
                               ...WoData.WorkOrderDetails,
                               type: 'WORKORDER',
                             });
-                          }}>
-                          <Image
-                            source={require('../../assets/Images/MBoardBlue.png')}
-                            style={WoDetailsStyles.mboardblue(iconSize)}
-                          />
+                          }}
+                          style={{marginRight: 5}}>
+                          <BlueMemoryBoardIcon />
                         </TouchableOpacity>
                       ) : (
                         <TouchableOpacity
                           onPress={() => {
                             setAddMemoryBoardModalVisible(true);
                           }}>
-                          <Image
-                            source={require('../../assets/Images/MBoardimg.png')}
-                            style={styles.mboardImg(iconSize)}
-                          />
+                          <MemoryBoardIcon style={{marginRight: 5}} />
                         </TouchableOpacity>
                       )}
                     </View>
