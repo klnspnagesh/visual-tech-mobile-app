@@ -204,6 +204,7 @@ export const DBTRANSACTION = 'DbTransaction';
 export const DYNAMICTABLEINFO = 'DynamicTableInfo';
 export const CREATE_EQUIPMENT = 'Equipment ID';
 export const ADD_EQUIPMENT = 'Add Equipment';
+export const CREATE_EQUIPMENT_HEADER = 'Create Equipment';
 export const EDIT_EQUIPMENT = 'Edit Equipment';
 export const FilterDate = 'YYYY-MM-DD';
 export const FilterDate2 = 'YYYY MM DD';

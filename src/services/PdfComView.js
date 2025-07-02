@@ -267,13 +267,32 @@ const PdfComView = ({route, navigation}) => {
         // Step 3: Create an array to store extracted field information
         const extractedFieldsArray = [];
         // Step 4: Iterate through each field in the form
+       
+        const allCheckBoxFields = form.getFields().filter(field => {
+          const fieldType = field.constructor.name;
+          return fieldType === 'PDFCheckBox';
+        });
+        const groupedyesnoFieldsObj = allCheckBoxFields.reduce((acc, field) => {
+          const actual_name = field.getName();
+          const parts = actual_name.split('.');
+          const stepname = parts[0];
+          const option = parts[1];
+          if (!["CheckBox"].includes(option)) {
+            if (!acc[stepname]) {
+              acc[stepname] = [];
+            }
+            acc[stepname].push(field);
+          }
+          return acc;
+        }, {});
+
+        const processedFieldNames = new Set();
         form.getFields().forEach(async field => {
           const actual_name = field.getName();
           let fieldName = field.getName();
           const fieldType = field.constructor.name;
           let fieldValue = '';
-
-          let field_stepType
+          let field_stepType;
 
           if (fieldName?.includes('.')) {
             const parts = fieldName.split('.');
@@ -443,7 +462,7 @@ const PdfComView = ({route, navigation}) => {
                     choic?.workflow_step_id === stepId &&
                     choic?.response === field_stepType,
                 );
-            
+
               if (woStep && choices) {
                 if (fieldValue === 'checked') {
                   const updatedObject = {
@@ -456,7 +475,19 @@ const PdfComView = ({route, navigation}) => {
                     choices['workflow_step_choice_id'],
                     'dropdown',
                     uuidNo,
+                    {...matched_item, choice_result: String(choices['workflow_step_choice_id'])}
                   );
+                  const check = checkStepRules({
+                    item: {...matched_item, choice_result: String(choices['workflow_step_choice_id'])},
+                    flag: true,
+                    replaceWorkflowStep: replaceWorkflowStep,
+                    it: it,
+                    autoCheck: true,
+                    isConnected: isConnected,
+                  })
+                  check === true
+                  ? await updateStepComplete(matched_item?.workorder_step_id, false)
+                  : await updateStepComplete(matched_item?.workorder_step_id, true)
                 }
               }
 
@@ -469,13 +500,51 @@ const PdfComView = ({route, navigation}) => {
               }else if(fieldValue === 'unchecked'){
                 await updateStepComplete(matched_item?.workorder_step_id, true)
               }
-            }else if(field_stepType !== 'CheckBox'){
-              if (fieldValue === 'checked') {
-                check === true
-                  ? await updateStepComplete(matched_item?.workorder_step_id, false)
-                  : await updateStepComplete(matched_item?.workorder_step_id, true)
-              }
             }
+            // else if(field_stepType !== 'CheckBox'){
+            //   if (fieldValue === 'checked') {
+            //     check === true
+            //       ? await updateStepComplete(matched_item?.workorder_step_id, false)
+            //       : await updateStepComplete(matched_item?.workorder_step_id, true)
+            //   }
+            // }
+
+            // uncheck functionality for yes/no steps
+              if (!["CheckBox"].includes(field_stepType)) {
+                if (!processedFieldNames.has(fieldName)) {
+                  processedFieldNames.add(fieldName);
+                  const allUnchecked = groupedyesnoFieldsObj[fieldName].every(field => !field.isChecked());
+
+                  if (allUnchecked) {
+                    const check = checkStepRules({
+                      item: { ...matched_item, choice_result: null },
+                      flag: true,
+                      replaceWorkflowStep: replaceWorkflowStep,
+                      it: it,
+                      autoCheck: true,
+                      isConnected: isConnected,
+                    })
+                    const updatedObject = {
+                      ...woStep,
+                      workorder_step_id: woStep?.work_order_workflow_step_id,
+                      choice_result: null,
+                    };
+                    const uuidNo = await generateUuidGlobal();
+                    await addinputFunction(
+                      updatedObject,
+                      null,
+                      'dropdown',
+                      uuidNo,
+                      {...matched_item, choice_result: null}
+                    );
+                    if (!check) {
+                      try {
+                        await updateStepComplete(matched_item?.workorder_step_id, true);
+                      } catch (error) { }
+                    }
+                  }
+                }
+              }
 
             } else if (fieldType === 'PDFDropdown') {
               fieldValue = field.getSelected() || '';
@@ -1150,7 +1219,7 @@ const PdfComView = ({route, navigation}) => {
       });
     } catch (error) {}
   };
-  const addinputFunction = async (inputitem, addInput, inputFrom, uuidNO) => {
+  const addinputFunction = async (inputitem, addInput, inputFrom, uuidNO, selectedStep) => {
     try {
       if (inputFrom === 'dropdown') {
         inputitem.choice_result = addInput;
@@ -1188,6 +1257,7 @@ const PdfComView = ({route, navigation}) => {
           );
         });
         const NonReq = NonRequiredStepRules(selectedStep);
+        console.log(NonReq,selectedStep,'NonReq')
         if (NonReq) {
           const uuidNo = await generateUuiduuidv4();
           updateStepComplete(inputitem?.workorder_step_id, false, uuidNo);

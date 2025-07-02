@@ -28,6 +28,7 @@ const AddEquipHeader = ({
   handleAddEquipmentSave,
   bulkSave,
   pageName,
+  creation_type,
 }) => {
   const {fontSize, iconSize} = useFontSize();
   const SaveIcon = require('../../../assets/Images/saveLarge.png');
@@ -48,9 +49,9 @@ const AddEquipHeader = ({
           </TouchableOpacity>
         </View>
         <View style={styles.titleView(pageName)}>
-          <Text style={styles.titleColor(fontSize)}>{'Add Equipment'}</Text>
+          <Text style={styles.titleColor(fontSize)}>{creation_type === 'Duplicate' ? 'Create Equipment' : 'Add Equipment'}</Text>
         </View>
-        {pageName === 'workorder' && (
+        {(pageName === 'workorder' && creation_type !== 'Duplicate') ? (
           <View style={styles.saveView}>
             {bulkSave === true ? (
               <View style={styles.preogressINdicator}>
@@ -65,6 +66,8 @@ const AddEquipHeader = ({
               </TouchableOpacity>
             )}
           </View>
+        ) : (
+          <View style={styles.saveView}> </View>
         )}
       </View>
       <View style={styles.subTitleView}>
