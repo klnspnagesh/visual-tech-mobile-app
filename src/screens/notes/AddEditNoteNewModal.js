@@ -8,6 +8,7 @@ import {
   TextInput,
   Alert,
   ActivityIndicator,
+  Dimensions,
 } from 'react-native';
 import {
   EMP_NAME,
@@ -780,16 +781,40 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
-  settingsmodalView: orientation => ({
-    backgroundColor: Colors.white,
-    shadowColor: Colors.shadow,
-    height: orientation === Varaitions.LANDSCAPE ? '50%' : '40%',
-    width: orientation === Varaitions.LANDSCAPE ? '60%' : '95%',
-    paddingHorizontal: 10,
-    paddingVertical: 10,
-    borderRadius: 14,
-    overflow: 'hidden',
-  }),
+
+  settingsmodalView: orientation => {
+    const {width: screenWidth, height: screenHeight} = Dimensions.get('window');
+    const modalHeight =
+      orientation === Varaitions.LANDSCAPE
+        ? screenHeight * 0.5
+        : screenHeight * 0.45;
+
+    const modalWidth =
+      orientation === Varaitions.LANDSCAPE
+        ? screenWidth * 0.6
+        : screenWidth * 0.95;
+
+    return {
+      backgroundColor: Colors.white,
+      shadowColor: Colors.shadow,
+      height: modalHeight,
+      width: modalWidth,
+      paddingHorizontal: 10,
+      paddingVertical: 10,
+      borderRadius: 14,
+      overflow: 'hidden',
+    };
+  },
+  // settingsmodalView: orientation => ({
+  //   backgroundColor: Colors.white,
+  //   shadowColor: Colors.shadow,
+  //   height: orientation === Varaitions.LANDSCAPE ? '50%' : '40%',
+  //   width: orientation === Varaitions.LANDSCAPE ? '60%' : '95%',
+  //   paddingHorizontal: 10,
+  //   paddingVertical: 10,
+  //   borderRadius: 14,
+  //   overflow: 'hidden',
+  // }),
   centeredView: {
     height: '100%',
     width: '100%',

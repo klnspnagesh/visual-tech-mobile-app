@@ -322,15 +322,18 @@ const WorkFlowSteps = ({
       return true;
     }
   };
+
   const testEmail = email => {
     const content = email === null || email === undefined ? '' : email;
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const emailRegex =
+      /^[^\s@]+@[^\s@]+\.(com|net|org|info|biz|us|uk|ca|de|jp|in|edu|gov)$/i;
     if (content?.trim() !== '' && !emailRegex.test(content)) {
       return false;
     } else {
       return true;
     }
   };
+
   const executeInBackground = async (
     item,
     inpObj,
@@ -1335,7 +1338,8 @@ const WorkFlowSteps = ({
       item?.numeric_type === 'General Fields' &&
       item?.numeric_unit === 'Email input'
     ) {
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      const emailRegex =
+        /^[^\s@]+@[^\s@]+\.(com|net|org|info|biz|us|uk|ca|de|jp|in|edu|gov)$/i;
 
       if (input.trim() !== '' && !emailRegex.test(input)) {
         setGenericFieldError(prev => ({
@@ -2243,7 +2247,6 @@ const WorkFlowSteps = ({
 
     if (!isValidCheckBox) return;
 
-
     if (value === true) {
       checkBoxObj.check(); // Check the checkbox
     } else {
@@ -2317,7 +2320,6 @@ const WorkFlowSteps = ({
           localFields,
           calculationFields,
         );
-
       } catch (error) {
         console.error('Error in onFormSubmit:', error);
       } finally {

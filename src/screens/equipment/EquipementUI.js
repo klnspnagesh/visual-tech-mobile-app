@@ -725,8 +725,8 @@ const EquipementUI = ({
               </View>
               <View>
                 <Text>
-                  :{!item?.required && ' '}
-                  {item?.required && <Text style={{color: 'red'}}>*</Text>}
+                  : {!item?.required && ' '}
+                  {item?.required && <Text style={{color: 'red'}}> *</Text>}
                 </Text>
               </View>
 
