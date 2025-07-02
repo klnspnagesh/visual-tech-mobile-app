@@ -123,6 +123,19 @@ export const WorkFlowModalStyles = StyleSheet.create({
 
     // paddingVertical: 10,
   }),
+  AddEqptmodalView: orientation => ({
+    backgroundColor: Colors.white,
+    width:
+      orientation === Varaitions.LANDSCAPE
+        ? (WINDOWWIDTH * 95) / 100
+        : (WINDOWWIDTH * 95) / 100,
+    borderRadius: 10,
+    height: 'auto',
+    // height: '80%',
+    justifyContent: JustifyContentProps.SPACEEVENLY,
+    overflow: 'hidden',
+    // paddingVertical: 10,
+  }),
   centeredView: {
     flex: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
@@ -187,6 +200,18 @@ export const WorkFlowModalStyles = StyleSheet.create({
   },
   buttonText: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    color: Colors.black3,
+    letterSpacing: LettersSpacing.EMWIDER,
+  }),
+  addEqipmentbuttontext: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    color: Colors.black3,
+    letterSpacing: LettersSpacing.EMWIDER,
+  }),
+  modalHeaderText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black3,
     letterSpacing: LettersSpacing.EMWIDER,

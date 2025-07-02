@@ -11,13 +11,7 @@ import {
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 import {useFontSize} from '../../../components/FontSizeContext';
-import {
-  APIMETHODS,
-  notesTagsTypes,
-  Varaitions,
-  WINDOWHEIGHT,
-  WINDOWWIDTH,
-} from '../../../utils/constants';
+import {APIMETHODS, notesTagsTypes, Varaitions, WINDOWHEIGHT, WINDOWWIDTH} from '../../../utils/constants';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import Strings from '../../../utils/Strings';
 import {useTabData} from '../../../navigation/CreateTopTabContext/TabDataContext';
@@ -44,6 +38,7 @@ const AddEquipmentCard = ({
   type,
   addToCurrentEquipments,
   removeFromCurrentEquipments,
+  creation_type,
 }) => {
   const eqItem = CommonEquipObj(item);
   const {fontSize} = useFontSize();
@@ -150,16 +145,17 @@ const AddEquipmentCard = ({
         style={styles.equipCard(orientation)}
         disabled={globalProcessing}
         onPress={async () => {
-          if (pageName === 'workorder') {
-            if (type === 'custEpmnt') {
-              addToCurrentEquipments(item);
+          if (creation_type !== 'Duplicate') {
+            if (pageName === 'workorder') {
+              if (type === 'custEpmnt') {
+                addToCurrentEquipments(item);
+              }
+            } else if (pageName === Strings.WOWORKFLOWS) {
+              await handlewfEqpt(item);
             }
           } else {
-            if (pageName === Strings.WOWORKFLOWS) {
-              await handlewfEqpt(item);
-            } else {
-              await handleEqipCard(item);
-            }
+console.log(item,'yrwegfdcbchgshfv')
+            await handleEqipCard(item);
           }
         }}>
         <View

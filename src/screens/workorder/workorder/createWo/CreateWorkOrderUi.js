@@ -2704,6 +2704,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                           <Text style={CreateWoUiStyles.StarMandate}>*</Text>
                         </View>
                       </View>
+                      {console.log(getAddFields,'getAddFields')}
                     </TouchableOpacity>
                     {AddFieldsExpanded === true && (
                       <View>
