@@ -79,7 +79,7 @@ const RequiredStepsExistAllModal = ({...props}) => {
                       {props?.requiredCount === 0 &&
                       props?.nonRequiredCount === 0 ? (
                         <View style={styles.remainStepsSub}>
-                          <Text style={styles.remainStepsTxt2(fontSize)}>
+                          <Text style={styles.cancelTxt(fontSize)}>
                             View Remaining Open Steps
                           </Text>
                         </View>
@@ -92,7 +92,7 @@ const RequiredStepsExistAllModal = ({...props}) => {
                             props.props();
                           }}>
                           <View style={styles.remainStepsSub}>
-                            <Text style={styles.remainStepsTxt(fontSize)}>
+                            <Text style={styles.cancelTxt(fontSize)}>
                               View Remaining Open Steps
                             </Text>
                           </View>
@@ -124,7 +124,7 @@ const RequiredStepsExistAllModal = ({...props}) => {
                             );
                           }}>
                           <View style={styles.confirmNoBlur}>
-                            <Text style={styles.confirmNoBlurTxt(fontSize)}>
+                            <Text style={styles.cancelTxt(fontSize)}>
                               Confirm
                             </Text>
                             <Icon
@@ -190,8 +190,13 @@ const styles = StyleSheet.create({
     textAlign: alignProps.ITEMSCENTER,
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     letterSpacing: 0.5,
-    // color: Colors.G979797,
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    color: Colors.INBLACK,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    // textAlign: alignProps.ITEMSCENTER,
+    // fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
+    // letterSpacing: 0.5,
+    // // color: Colors.G979797,
+    // fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
   }),
   confirmSub: {
     height: 30,
@@ -212,7 +217,7 @@ const styles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     letterSpacing: 0.5,
     color: Colors.INBLACK,
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
   }),
   cancelModalSub: {
     height: 30,

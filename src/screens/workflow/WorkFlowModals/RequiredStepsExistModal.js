@@ -89,7 +89,7 @@ const RequiredStepsExistModal = ({...props}) => {
                       {props?.requiredCountWorkflow === 0 &&
                       props?.nonRequiredCountWorkflow === 0 ? (
                         <View style={styles.remainStepsSub}>
-                          <Text style={styles.remainStepsTxt2(fontSize)}>
+                          <Text style={styles.cancelTxt(fontSize)}>
                             View Remaining Open Steps
                           </Text>
                         </View>
@@ -126,7 +126,7 @@ const RequiredStepsExistModal = ({...props}) => {
                             props.props();
                           }}>
                           <View style={styles.remainStepsSub}>
-                            <Text style={styles.remainStepsTxt(fontSize)}>
+                            <Text style={styles.cancelTxt(fontSize)}>
                               View Remaining Open Steps
                             </Text>
                           </View>
@@ -175,7 +175,7 @@ const RequiredStepsExistModal = ({...props}) => {
                             props?.props();
                           }}>
                           <View style={styles.confirmNoBlur}>
-                            <Text style={styles.confirmNoBlurTxt(fontSize)}>
+                            <Text style={styles.cancelTxt(fontSize)}>
                               Confirm
                             </Text>
                             <Icon
@@ -191,7 +191,7 @@ const RequiredStepsExistModal = ({...props}) => {
                         </TouchableOpacity>
                       ) : (
                         <View style={styles.confirmSub}>
-                          <Text style={styles.confirmText(fontSize)}>
+                          <Text style={styles.cancelTxt(fontSize)}>
                             Confirm
                           </Text>
                           <Icon

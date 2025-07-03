@@ -727,7 +727,7 @@ const CreateContactModal = ({
                 {/* Inputs */}
                 <ScrollView
                   onLayout={e => setContentHeight(e.nativeEvent.layout.height)}
-                  contentContainerStyle={{paddingBottom: 20}}
+                  // contentContainerStyle={{paddingBottom: 20}}
                   showsVerticalScrollIndicator={false}>
                   {/* First Name */}
                   {isFirstNameFieldVisible && (
