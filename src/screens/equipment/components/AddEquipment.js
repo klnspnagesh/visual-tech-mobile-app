@@ -64,7 +64,7 @@ const AddEquipment = ({route, navigation}) => {
   const getCustomerEquipmentList = React.useCallback(async () => {
     const isWorkOrder = route?.params?.pageName !== 'workorder';
 
-    const query = route?.params.creation_type === 'Duplicate'
+    const query = (route?.params.creation_type === 'Duplicate' || route?.params.pageName === 'workflows')
       ? `SELECT * FROM equipment WHERE customer_id = ?`
       : `SELECT * FROM equipment 
           WHERE customer_id = ? 
@@ -72,7 +72,7 @@ const AddEquipment = ({route, navigation}) => {
             SELECT equipment_id FROM work_order_equipment WHERE work_order_id = ?
           )`;
 
-    const params = route?.params.creation_type === 'Duplicate'
+    const params = (route?.params.creation_type === 'Duplicate' || route?.params.pageName === 'workflows')
       ? [route?.params?.custNo]
       : [route?.params?.custNo, route?.params?.sono];
 

@@ -103,6 +103,7 @@ import {deleteWorkflowEquipFun} from '../equipment/workflows/workflowEquipUtils'
 import {HandleModeChange} from '../../utils/OrientationChange';
 import {processSocketWorkOrderData} from './SocketWorkflows/handleSocketWorkflows';
 import {useWorkflowContext} from './WorkflowContext';
+import { getCustomerEquipmentCount } from '../../services/EquipmentServices';
 const MBOARD_ICON = require('../../assets/Images/MBoardimg.png');
 const FADE_DURATION = 100; // in ms
 const FADE_OUT_DELAY = 1000; // in ms
@@ -227,6 +228,7 @@ const WorkFlow = ({
   const [contentHeight, setContentHeight] = useState(0);
   const [containerHeight, setContainerHeight] = useState(0);
   const [expandedSections, setExpandedSections] = useState({});
+  const [custEquipCount, setCustEquipCount] = React.useState(0);
   const {
     collapsedSections,
     setCollapsedSections,
@@ -1090,7 +1092,12 @@ const WorkFlow = ({
         });
       });
     };
+    const getAllCustEquipCount = async () => {
+      const count = await getCustomerEquipmentCount(route.params.custNo);
+      setCustEquipCount(count);
+    }
     getMemoryBoardworkflowInfo();
+    getAllCustEquipCount();
   }, [workflows]);
 
   const handlerLongClick = tag => {
@@ -1960,23 +1967,46 @@ const WorkFlow = ({
                     </TouchableOpacity>
                   ) : (
                     <TouchableOpacity
-                      onPress={() =>
+                      onPress={() =>{
+                        if(custEquipCount <= 0){
+                          SubNavigation({
+                            to: CREATEEQUIPMENT,
+                            navigation: navigation,
+                            params: {
+                              equipment_id: 0,
+                              sono: route?.params?.sono,
+                              jobStatus: route?.params?.jobStatus,
+                              custNo: route?.params?.custNo,
+                              customerName: route?.params?.customerName,
+                              interfacenumber: route?.params?.interfacenumber,
+                              customerDesc: route?.params?.customerDesc,
+                              work_order_workflow_id: it?.work_order_workflow_id,
+                              workorder_step_id: 0,
+                              type: 'Add',
+                              refreshnewEquipment: refreshnewEquipment,
+                              pageName: 'workflows',
+                              // route: route?.params?.route,
+                              // from_screen: route?.params?.from_screen ? route?.params?.from_screen : '',
+                            },
+                          });
+                        }else{
                         SubNavigation({
                           to: ADDEQUIPMENT,
                           navigation: navigation,
                           params: {
-                            sono: route.params.sono,
-                            jobStatus: route.params.jobStatus,
-                            custNo: route.params.custNo,
-                            customerName: route.params.customerName,
+                            sono: route?.params?.sono,
+                            jobStatus: route?.params?.jobStatus,
+                            custNo: route?.params?.custNo,
+                            customerName: route?.params?.customerName,
                             work_order_workflow_id: it?.work_order_workflow_id,
                             workorder_step_id: 0,
                             pageName: 'workflows',
-                            interfacenumber: route.params.interfacenumber,
-                            customerDesc: route.params.customerDesc,
+                            interfacenumber: route?.params?.interfacenumber,
+                            customerDesc: route?.params?.customerDesc,
                             type: 'Add',
                           },
                         })
+                      }}
                       }>
                       <Image
                         source={require('../../assets/Images/AddEqptimg.png')}
