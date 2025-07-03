@@ -208,6 +208,43 @@ const WorkFlowSteps = ({
       return {};
     }
   });
+
+  const [originalSelectedEndDate, setOriginalSelectedEndDate] = React.useState(
+    () => {
+      try {
+        if (
+          (item?.numeric_type === 'Date/Time' ||
+            item?.numeric_type === 'Date') &&
+          item?.numeric_unit !== 'Day of the week selection' &&
+          item?.numeric_unit !== 'Month' &&
+          item?.numeric_unit !== 'Day' &&
+          typeof item?.content_note === 'string'
+        ) {
+          const parsed = JSON.parse(item?.content_note);
+          return parsed.selectedEndDate || '';
+        }
+      } catch (e) {}
+      return '';
+    },
+  );
+
+  const [originalSelectedStartDate, setOriginalSelectedStartDate] =
+    React.useState(() => {
+      try {
+        if (
+          (item?.numeric_type === 'Date/Time' ||
+            item?.numeric_type === 'Date') &&
+          item?.numeric_unit !== 'Day of the week selection' &&
+          item?.numeric_unit !== 'Month' &&
+          item?.numeric_unit !== 'Day' &&
+          typeof item?.content_note === 'string'
+        ) {
+          const parsed = JSON.parse(item?.content_note);
+          return parsed.selectedStartDate || '';
+        }
+      } catch (e) {}
+      return '';
+    });
   const [selectedDay, setSelectedDay] = useState(
     (item?.numeric_type === 'Date/Time' || item?.numeric_type === 'Date') &&
       item?.numeric_unit === 'Day of the week selection' &&
@@ -3493,7 +3530,12 @@ const WorkFlowSteps = ({
                           marginTop: 3,
                         }}>
                         <TouchableOpacity
-                          onPress={() => setStartDateModalIsVisible(true)}>
+                          onPress={() => {
+                            setOriginalSelectedStartDate(
+                              localDateAndTime.selectedStartDate,
+                            );
+                            setStartDateModalIsVisible(true);
+                          }}>
                           <View
                             style={{
                               height: 37,
@@ -3848,7 +3890,12 @@ const WorkFlowSteps = ({
                             marginLeft: 8,
                           }}>
                           <TouchableOpacity
-                            onPress={() => setStartDateModalIsVisible(true)}>
+                            onPress={() => {
+                              setOriginalSelectedStartDate(
+                                localDateAndTime.selectedStartDate,
+                              );
+                              setStartDateModalIsVisible(true);
+                            }}>
                             <View
                               style={{
                                 height: 40,
@@ -3991,7 +4038,12 @@ const WorkFlowSteps = ({
                           marginTop: 8,
                         }}>
                         <TouchableOpacity
-                          onPress={() => setStartDateModalIsVisible(true)}>
+                          onPress={() => {
+                            setOriginalSelectedStartDate(
+                              localDateAndTime.selectedStartDate,
+                            );
+                            setStartDateModalIsVisible(true);
+                          }}>
                           <View
                             style={{
                               height: 45,
@@ -4041,7 +4093,12 @@ const WorkFlowSteps = ({
                           </Text>
                         </View>
                         <TouchableOpacity
-                          onPress={() => setEndDateModalIsVisible(true)}>
+                          onPress={() => {
+                            setOriginalSelectedEndDate(
+                              localDateAndTime.selectedEndDate,
+                            );
+                            setEndDateModalIsVisible(true);
+                          }}>
                           <View
                             style={{
                               marginLeft: 10,
@@ -4271,7 +4328,12 @@ const WorkFlowSteps = ({
                       </View>
 
                       <TouchableOpacity
-                        onPress={() => setStartDateModalIsVisible(true)}>
+                        onPress={() => {
+                          setOriginalSelectedStartDate(
+                            localDateAndTime.selectedStartDate,
+                          );
+                          setStartDateModalIsVisible(true);
+                        }}>
                         <View
                           style={{
                             marginLeft: 10,
@@ -4378,7 +4440,12 @@ const WorkFlowSteps = ({
                       alignItems: 'center',
                     }}>
                     <TouchableOpacity
-                      onPress={() => setStartDateModalIsVisible(true)}>
+                      onPress={() => {
+                        setOriginalSelectedStartDate(
+                          localDateAndTime.selectedStartDate,
+                        );
+                        setStartDateModalIsVisible(true);
+                      }}>
                       <View
                         style={{
                           // marginLeft: 10,
@@ -4664,7 +4731,12 @@ const WorkFlowSteps = ({
                       </View>
 
                       <TouchableOpacity
-                        onPress={() => setStartDateModalIsVisible(true)}>
+                        onPress={() => {
+                          setOriginalSelectedStartDate(
+                            localDateAndTime.selectedStartDate,
+                          );
+                          setStartDateModalIsVisible(true);
+                        }}>
                         <View
                           style={{
                             marginLeft: 10,
@@ -5807,15 +5879,11 @@ const WorkFlowSteps = ({
         // minimumDate={new Date()}
         date={(() => {
           try {
-            if (item.content_note && item.content_note !== null) {
-              const parsedDate = moment(
-                localDateAndTime.selectedStartDate,
-                'M/D/Y',
-              );
-              return parsedDate.isValid() ? parsedDate.toDate() : new Date();
-            } else {
-              return new Date();
-            }
+            const parsedDate = moment(
+              localDateAndTime.selectedStartDate,
+              'M/D/Y',
+            );
+            return parsedDate.isValid() ? parsedDate.toDate() : new Date();
           } catch (e) {
             return new Date();
           }
@@ -5829,14 +5897,22 @@ const WorkFlowSteps = ({
           setStartDateModalIsVisible(false);
         }}
         onReset={() => {
-          setLocalDateAndTime({
-            ...localDateAndTime,
-            selectedStartDate: '',
+          const fallbackDate =
+            originalSelectedStartDate || moment().format('M/D/Y');
+
+          setLocalDateAndTime(prev => {
+            const updated = {...prev, selectedStartDate: fallbackDate};
+            const stringify = JSON.stringify(updated);
+
+            item.content_note = stringify;
+            addinputFunction(item, stringify, '');
+
+            return updated;
           });
-          item.content_note = '';
-          addinputFunction(item, '', '');
-          setStartDateModalIsVisible(false);
-        }} // Your reset function
+
+          // Don't close the modal
+          // setStartDateModalIsVisible(false);
+        }}
         clearTextIOS="Reset" // Optionally customize the button text
       />
       <DateTimePickerModal
@@ -5845,15 +5921,11 @@ const WorkFlowSteps = ({
         // minimumDate={new Date()}
         date={(() => {
           try {
-            if (item.content_note && item.content_note !== null) {
-              const parsedDate = moment(
-                localDateAndTime.selectedEndDate,
-                'M/D/Y',
-              );
-              return parsedDate.isValid() ? parsedDate.toDate() : new Date();
-            } else {
-              return new Date();
-            }
+            const parsedDate = moment(
+              localDateAndTime.selectedEndDate,
+              'M/D/Y',
+            );
+            return parsedDate.isValid() ? parsedDate.toDate() : new Date();
           } catch (e) {
             return new Date();
           }
@@ -5866,14 +5938,22 @@ const WorkFlowSteps = ({
           setEndDateModalIsVisible(false);
         }}
         onReset={() => {
-          setLocalDateAndTime({
-            ...localDateAndTime,
-            selectedEndDate: '',
+          const fallbackDate =
+            originalSelectedEndDate || moment().format('M/D/Y');
+
+          setLocalDateAndTime(prev => {
+            const updated = {...prev, selectedEndDate: fallbackDate};
+            const stringify = JSON.stringify(updated);
+
+            // Update the original item and call your external function
+            item.content_note = stringify;
+            addinputFunction(item, stringify, '');
+
+            return updated;
           });
-          item.content_note = '';
-          addinputFunction(item, '', '');
-          setEndDateModalIsVisible(false);
-        }} // Your reset function
+
+          // Don’t close the modal — keep it open
+        }}
         clearTextIOS="Reset" // Optionally customize the button text
       />
 
