@@ -765,8 +765,8 @@ const styles = StyleSheet.create({
   direction: {flexDirection: FlexProps.DIRECTIONROW},
   backbutton: iconSize => ({
     marginTop: 3,
-    width: increaseIconSize(IconSizes.MEDIUM, iconSize),
-    height: increaseIconSize(IconSizes.MEDIUM, iconSize),
+    width: increaseIconSize(IconSizes.LARGE, iconSize),
+    height: increaseIconSize(IconSizes.LARGE, iconSize),
   }),
   headerDetails: {marginTop: 45},
 

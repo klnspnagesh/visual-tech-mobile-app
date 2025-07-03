@@ -207,6 +207,42 @@ const ChildrenSerisSteps = ({
       return {};
     }
   });
+  const [originalSelectedEndDate, setOriginalSelectedEndDate] = React.useState(
+    () => {
+      try {
+        if (
+          (item?.numeric_type === 'Date/Time' ||
+            item?.numeric_type === 'Date') &&
+          item?.numeric_unit !== 'Day of the week selection' &&
+          item?.numeric_unit !== 'Month' &&
+          item?.numeric_unit !== 'Day' &&
+          typeof item?.content_note === 'string'
+        ) {
+          const parsed = JSON.parse(item?.content_note);
+          return parsed.selectedEndDate || '';
+        }
+      } catch (e) {}
+      return '';
+    },
+  );
+
+  const [originalSelectedStartDate, setOriginalSelectedStartDate] =
+    React.useState(() => {
+      try {
+        if (
+          (item?.numeric_type === 'Date/Time' ||
+            item?.numeric_type === 'Date') &&
+          item?.numeric_unit !== 'Day of the week selection' &&
+          item?.numeric_unit !== 'Month' &&
+          item?.numeric_unit !== 'Day' &&
+          typeof item?.content_note === 'string'
+        ) {
+          const parsed = JSON.parse(item?.content_note);
+          return parsed.selectedStartDate || '';
+        }
+      } catch (e) {}
+      return '';
+    });
   const [selectedDay, setSelectedDay] = useState(
     (item?.numeric_type === 'Date/Time' || item?.numeric_type === 'Date') &&
       item?.numeric_unit === 'Day of the week selection' &&
@@ -2787,7 +2823,12 @@ const ChildrenSerisSteps = ({
                           marginTop: 3,
                         }}>
                         <TouchableOpacity
-                          onPress={() => setStartDateModalIsVisible(true)}>
+                          onPress={() => {
+                            setOriginalSelectedStartDate(
+                              localDateAndTime.selectedStartDate,
+                            );
+                            setStartDateModalIsVisible(true);
+                          }}>
                           <View
                             style={{
                               height: 37,
@@ -3130,7 +3171,12 @@ const ChildrenSerisSteps = ({
                             marginLeft: 8,
                           }}>
                           <TouchableOpacity
-                            onPress={() => setStartDateModalIsVisible(true)}>
+                            onPress={() => {
+                              setOriginalSelectedStartDate(
+                                localDateAndTime.selectedStartDate,
+                              );
+                              setStartDateModalIsVisible(true);
+                            }}>
                             <View
                               style={{
                                 height: 40,
@@ -3270,7 +3316,12 @@ const ChildrenSerisSteps = ({
                           marginTop: 8,
                         }}>
                         <TouchableOpacity
-                          onPress={() => setStartDateModalIsVisible(true)}>
+                          onPress={() => {
+                            setOriginalSelectedStartDate(
+                              localDateAndTime.selectedStartDate,
+                            );
+                            setStartDateModalIsVisible(true);
+                          }}>
                           <View
                             style={{
                               height: 45,
@@ -3319,7 +3370,12 @@ const ChildrenSerisSteps = ({
                           </Text>
                         </View>
                         <TouchableOpacity
-                          onPress={() => setEndDateModalIsVisible(true)}>
+                          onPress={() => {
+                            setOriginalSelectedEndDate(
+                              localDateAndTime.selectedEndDate,
+                            );
+                            setEndDateModalIsVisible(true);
+                          }}>
                           <View
                             style={{
                               marginLeft: 10,
@@ -3543,7 +3599,12 @@ const ChildrenSerisSteps = ({
                       </View>
 
                       <TouchableOpacity
-                        onPress={() => setStartDateModalIsVisible(true)}>
+                        onPress={() => {
+                          setOriginalSelectedStartDate(
+                            localDateAndTime.selectedStartDate,
+                          );
+                          setStartDateModalIsVisible(true);
+                        }}>
                         <View
                           style={{
                             marginLeft: 10,
@@ -3602,7 +3663,12 @@ const ChildrenSerisSteps = ({
                         marginTop: 8,
                       }}>
                       <TouchableOpacity
-                        onPress={() => setEndDateModalIsVisible(true)}>
+                        onPress={() => {
+                          setOriginalSelectedEndDate(
+                            localDateAndTime.selectedEndDate,
+                          );
+                          setEndDateModalIsVisible(true);
+                        }}>
                         <View
                           style={{
                             marginLeft: 10,

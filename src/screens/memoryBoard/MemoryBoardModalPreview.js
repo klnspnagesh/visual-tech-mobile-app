@@ -133,7 +133,7 @@ const MemoryBoardModalPreview = ({
       db.transaction(tx => {
         tx.executeSql(
           'SELECT * FROM recent_view WHERE reference_id=? AND reference_type=?',
-          [referenceId, referenceType],
+          [MathTruncHandler(referenceId), referenceType],
           (_, results) => {
             if (results.rows.length > 0) {
               let memoryNoteDataPreview = [];

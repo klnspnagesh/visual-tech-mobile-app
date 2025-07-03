@@ -4393,7 +4393,12 @@ const WorkFlowSteps = ({
                         marginTop: 8,
                       }}>
                       <TouchableOpacity
-                        onPress={() => setEndDateModalIsVisible(true)}>
+                        onPress={() => {
+                          setOriginalSelectedEndDate(
+                            localDateAndTime.selectedEndDate,
+                          );
+                          setEndDateModalIsVisible(true);
+                        }}>
                         <View
                           style={{
                             marginLeft: 10,
@@ -4502,7 +4507,12 @@ const WorkFlowSteps = ({
                         // marginTop: 8,
                       }}>
                       <TouchableOpacity
-                        onPress={() => setEndDateModalIsVisible(true)}>
+                        onPress={() => {
+                          setOriginalSelectedEndDate(
+                            localDateAndTime.selectedEndDate,
+                          );
+                          setEndDateModalIsVisible(true);
+                        }}>
                         <View
                           style={{
                             marginLeft: 10,
@@ -4796,7 +4806,12 @@ const WorkFlowSteps = ({
                         marginTop: 8,
                       }}>
                       <TouchableOpacity
-                        onPress={() => setEndDateModalIsVisible(true)}>
+                        onPress={() => {
+                          setOriginalSelectedEndDate(
+                            localDateAndTime.selectedEndDate,
+                          );
+                          setEndDateModalIsVisible(true);
+                        }}>
                         <View
                           style={{
                             marginLeft: 10,

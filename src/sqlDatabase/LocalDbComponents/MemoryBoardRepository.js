@@ -54,8 +54,7 @@ const fetchSingeResultSet = request => {
             } else {
               innerReject(new Error('Invalid reference type'));
             }
-
-            parameters.push(requestBody?.reference_id);
+            parameters.push(MathTruncHandler(requestBody?.reference_id));
 
             tx.executeSql(
               query,
