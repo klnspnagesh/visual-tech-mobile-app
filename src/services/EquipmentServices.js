@@ -590,3 +590,27 @@ export const getManualCountAsync = async (manufacturecode, modalnumber) => {
     throw error;
   }
 };
+
+export const getCustomerEquipmentCount = (custId) => {
+    return new Promise((resolve, reject) => {
+      db.transaction(
+        tx => {
+          tx.executeSql(
+            'SELECT COUNT(*) as count FROM equipment WHERE customer_id = ?',
+            [custId],
+            (_, results) => {
+              if (results.rows.length > 0) {
+                const equipmentCount = results.rows.item(0).count;
+                resolve(equipmentCount);
+              } else {
+                resolve(0);
+              }
+            },
+            (_, error) => {
+              console.error('Error executing query:', error);
+            },
+          );
+        },
+      );
+    });
+  };

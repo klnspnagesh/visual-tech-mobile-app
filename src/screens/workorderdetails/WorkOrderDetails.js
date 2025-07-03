@@ -110,6 +110,7 @@ import useIsConnected from '../../components/atoms/useIsConnected';
 import {getDynamicPreferences} from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 import {MathTruncHandler} from '../../components/MathTruncHandler';
 import AddEquipmentModal from '../equipment/modals/AddEquipmentModal';
+import {getCustomerEquipmentCount} from '../../services/EquipmentServices';
 
 import MemoryBoardIcon from '../../assets/Images/MemoryBoard.svg';
 import BlueMemoryBoardIcon from '../../assets/Images/BlueMemoryBoard.svg';
@@ -892,26 +893,9 @@ const WorkOrderDetails = ({route, navigation}) => {
     getCustomerEquipmentList();
   }, [getCustomerEquipmentList]);
 
-  const getCustomerEquipmentList = () => {
-    return new Promise((resolve, reject) => {
-      db.transaction(
-        tx => {
-          tx.executeSql(
-            'SELECT COUNT(*) as count FROM equipment WHERE customer_id = ?',
-            [custNo],
-            (_, results) => {
-              if (results.rows.length > 0) {
-                const equipmentCount = results.rows.item(0).count;
-                setEquipList(equipmentCount);
-              } else {
-              }
-            },
-            (_, error) => {},
-          );
-        },
-        [custNo],
-      );
-    });
+  const getCustomerEquipmentList = async () => {
+    const count = await getCustomerEquipmentCount(custNo);
+    setEquipList(count);
   };
 
   const isFieldVisible = fieldName =>

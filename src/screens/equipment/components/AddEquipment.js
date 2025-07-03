@@ -7,6 +7,7 @@ import {
   FontsValues,
   IconSizes,
   JustifyContentProps,
+  SearchDimensions,
   alignProps,
   increaseFontSize,
   increaseIconSize,
@@ -30,14 +31,18 @@ import {
 } from '../../../services/EquipmentServices';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import {MathTruncHandler} from '../../../components/MathTruncHandler';
+import Search from '../../workorder/search/Search';
+import Strings from '../../../utils/Strings';
 
 const AddEquipment = ({route, navigation}) => {
   const {sono} = route?.params;
   const {fontSize, iconSize} = useFontSize();
   const [equipList, setEquipList] = React.useState([]);
+  const [filteredEquipments, setFilteredEquipments] = React.useState([]);
   const [woEquipList, setWoEquipList] = React.useState([]);
   const [removedEquip, setRemovedEquip] = React.useState([]);
   const [bulkSave, setBulkSave] = React.useState(false);
+  const [searchText, setSearchText] = React.useState('');
   const [globalProcessing, setGlobalProcessing] = React.useState(false); // Shared processing state
   let orientation = HandleModeChange();
   const isConnected = useIsConnected();
@@ -60,17 +65,19 @@ const AddEquipment = ({route, navigation}) => {
   const getCustomerEquipmentList = React.useCallback(async () => {
     const isWorkOrder = route?.params?.pageName !== 'workorder';
 
-    const query = route?.params.creation_type === 'Duplicate'
-      ? `SELECT * FROM equipment WHERE customer_id = ?`
-      : `SELECT * FROM equipment 
+    const query =
+      route?.params.creation_type === 'Duplicate'
+        ? `SELECT * FROM equipment WHERE customer_id = ?`
+        : `SELECT * FROM equipment 
           WHERE customer_id = ? 
           AND equipment_id NOT IN (
             SELECT equipment_id FROM work_order_equipment WHERE work_order_id = ?
           )`;
 
-    const params = route?.params.creation_type === 'Duplicate'
-      ? [route?.params?.custNo]
-      : [route?.params?.custNo, route?.params?.sono];
+    const params =
+      route?.params.creation_type === 'Duplicate'
+        ? [route?.params?.custNo]
+        : [route?.params?.custNo, route?.params?.sono];
 
     db.transaction(tx => {
       tx.executeSql(
@@ -83,8 +90,10 @@ const AddEquipment = ({route, navigation}) => {
               eqptAllData.push(results.rows.item(i));
             }
             setEquipList(eqptAllData);
+            setFilteredEquipments(eqptAllData);
           } else {
             setEquipList([]);
+            setFilteredEquipments([]);
           }
         },
         (_, error) => {},
@@ -135,6 +144,7 @@ const AddEquipment = ({route, navigation}) => {
     const updated_currentEquipments = [...woEquipList, item];
     setWoEquipList(updated_currentEquipments);
     setEquipList(updated_customerEquipments);
+    setFilteredEquipments(updated_customerEquipments);
   };
 
   const removeFromCurrentEquipments = item => {
@@ -148,6 +158,7 @@ const AddEquipment = ({route, navigation}) => {
       setRemovedEquip([...removedEquip, item]);
     }
     setEquipList([...equipList, item]);
+    setFilteredEquipments([...equipList, item]);
     setWoEquipList(updated_currentEquipments);
   };
 
@@ -266,7 +277,9 @@ const AddEquipment = ({route, navigation}) => {
         refreshnewEquipment: refreshnewEquipment,
         pageName: route?.params?.pageName,
         route: route?.params?.route,
-        from_screen: route?.params?.from_screen ? route?.params?.from_screen : '',
+        from_screen: route?.params?.from_screen
+          ? route?.params?.from_screen
+          : '',
       },
     });
   };
@@ -290,7 +303,9 @@ const AddEquipment = ({route, navigation}) => {
         screen: 'Duplicate_Equipment',
         pageName: route?.params?.pageName,
         route: route?.params?.route,
-        from_screen: route?.params?.from_screen ? route?.params?.from_screen : '',
+        from_screen: route?.params?.from_screen
+          ? route?.params?.from_screen
+          : '',
       },
     });
   };
@@ -329,6 +344,25 @@ const AddEquipment = ({route, navigation}) => {
       removeFromCurrentEquipments={removeFromCurrentEquipments}
     />
   );
+
+  const searchFilterFunction = text => {
+    const lowercaseText = text.toLowerCase();
+    const matchedEquipments = text
+      ? [...equipList].filter(
+          item =>
+            item?.equipment_type
+              ?.toString()
+              .toLowerCase()
+              .includes(lowercaseText) ||
+            item?.manufacturer_code?.toLowerCase().includes(lowercaseText) ||
+            item?.serial_number?.toLowerCase().includes(lowercaseText) ||
+            item?.model_number?.toLowerCase().includes(lowercaseText),
+        )
+      : equipList;
+    console.log(matchedEquipments, 'matchedEquipments');
+    setFilteredEquipments(matchedEquipments);
+    setSearchText(text);
+  };
 
   return (
     <SafeAreaView style={styles.container}>
@@ -370,47 +404,69 @@ const AddEquipment = ({route, navigation}) => {
           </Text>
         </View>
       )}
+      {equipList?.length > 5 && route?.params.creation_type === 'Duplicate' && (
+        <View style={{width: '99%', paddingBottom: 8}}>
+          <Search
+            onChangeText={text => searchFilterFunction(text)}
+            placeholder={Strings.SEARCH}
+            value={searchText}
+            width={'98%'}
+            height={SearchDimensions.HEIGHT}
+            borderWidth={1}
+            borderColor={Colors.gray4}
+            elevation={5}
+            backgroundColor={Colors.white}
+            inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
+            borderBottomWidth={4}
+            borderBottomColor={Colors.shadowColor}
+            isIconVisible={true}
+          />
+        </View>
+      )}
 
       {/* woequipment */}
-      {route?.params.pageName === 'workorder' && route?.params.creation_type !== 'Duplicate' && (
-        <View>
-          <Text style={styles.equipListHeading(fontSize)}>
-            Current Equipments:
-          </Text>
-        </View>
-      )}
-      {route?.params.pageName === 'workorder' && route?.params.creation_type !== 'Duplicate' && (
-        <View
-          style={{
-            maxHeight: '30%',
-            marginBottom: 10,
-            // alignItems: 'center',
-            width: '97%',
-            alignSelf: 'center',
-            justifyContent: 'center',
-          }}>
-          {woEquipList?.length > 0 ? (
-            <FlatList
-              data={woEquipList}
-              keyExtractor={item => {
-                Number(item.equipment_id);
-              }}
-              renderItem={renderWoEquipItem}
-            />
-          ) : (
-            <Text style={styles.noListHeading(fontSize)}>
-              No Current Equipments found
+      {route?.params.pageName === 'workorder' &&
+        route?.params.creation_type !== 'Duplicate' && (
+          <View>
+            <Text style={styles.equipListHeading(fontSize)}>
+              Current Equipments:
             </Text>
-          )}
-        </View>
-      )}
-      {route?.params.pageName === 'workorder' && route?.params.creation_type !== 'Duplicate' && (
-        <View>
-          <Text style={styles.equipListHeading(fontSize)}>
-            Customer Equipments:
-          </Text>
-        </View>
-      )}
+          </View>
+        )}
+      {route?.params.pageName === 'workorder' &&
+        route?.params.creation_type !== 'Duplicate' && (
+          <View
+            style={{
+              maxHeight: '30%',
+              marginBottom: 10,
+              // alignItems: 'center',
+              width: '97%',
+              alignSelf: 'center',
+              justifyContent: 'center',
+            }}>
+            {woEquipList?.length > 0 ? (
+              <FlatList
+                data={woEquipList}
+                keyExtractor={item => {
+                  Number(item.equipment_id);
+                }}
+                renderItem={renderWoEquipItem}
+              />
+            ) : (
+              <Text style={styles.noListHeading(fontSize)}>
+                No Current Equipments found
+              </Text>
+            )}
+          </View>
+        )}
+      {route?.params.pageName === 'workorder' &&
+        route?.params.creation_type !== 'Duplicate' && (
+          <View>
+            <Text style={styles.equipListHeading(fontSize)}>
+              Customer Equipments:
+            </Text>
+          </View>
+        )}
       <View
         style={{
           // flex:1,
@@ -420,9 +476,9 @@ const AddEquipment = ({route, navigation}) => {
           justifyContent: 'center',
           alignSelf: 'center',
         }}>
-        {equipList?.length > 0 ? (
+        {filteredEquipments?.length > 0 ? (
           <FlatList
-            data={equipList}
+            data={filteredEquipments}
             keyExtractor={item => {
               Number(item.equipment_id);
             }}

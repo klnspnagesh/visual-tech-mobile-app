@@ -20,6 +20,7 @@ import {
   increaseIconSize,
 } from '../../utils/Values';
 import {
+  ADDEQUIPMENT,
   CREATEEQUIPMENT,
   ENTERPIN,
   DocumentPickerTabs,
@@ -69,6 +70,7 @@ const EquipDynamicHeader = ({
   title,
   scrName,
   libraryProp,
+  navigateToDuplicateScreen,
 }) => {
   const {saveFlagForTabRender} = useTabData();
   const {fontSize, iconSize} = useFontSize();
@@ -515,15 +517,85 @@ const EquipDynamicHeader = ({
           </View>
           <View style={styles.cameraIcon}>
             <View>
-              {route?.params?.status !== 'Completed' && scrName && (
-                <TouchableOpacity
-                  onPress={handleCreateButton}
-                  style={styles.rightIcon}>
-                  <Image
-                    source={Edit_Icon}
-                    style={styles.editIconStyle(iconSize)}
-                  />
-                </TouchableOpacity>
+              {route?.pageName === 'equipmentList' ||
+              route?.pageName === 'equipment' ? (
+                <View style={styles.Addbutton}>
+                  <TouchableOpacity
+                    onPress={() => {
+                      if (navigateToDuplicateScreen === true) {
+                        SubNavigation({
+                          to: ADDEQUIPMENT,
+                          navigation: navigation,
+                          params: {
+                            sono: route?.sono,
+                            jobStatus: route?.jobStatus,
+                            custNo: route?.custNo,
+                            customerName: route?.customerName,
+                            interfacenumber:
+                              route?.route?.params?.interfacenumber ||
+                              route?.interfacenumber,
+                            customerDesc:
+                              route?.route?.params?.customerDesc ||
+                              route?.customerDesc,
+                            work_order_workflow_id:
+                              route?.route?.params?.work_order_workflow_id || 0,
+                            workorder_step_id: 0,
+                            pageName: route?.pageName,
+                            creation_type: 'Duplicate',
+                            // route: route,
+                            // from_screen: route?.from_screen,
+                          },
+                        });
+                      } else {
+                        SubNavigation({
+                          to: CREATEEQUIPMENT,
+                          navigation: navigation,
+                          params: {
+                            equipment_id: 0,
+                            sono: route?.sono,
+                            jobStatus: route?.jobStatus,
+                            custNo: route?.custNo,
+                            customerName: route?.customerName,
+                            interfacenumber:
+                              route?.route?.params?.interfacenumber ||
+                              route?.interfacenumber,
+                            customerDesc:
+                              route?.route?.params?.customerDesc ||
+                              route?.customerDesc,
+                            work_order_workflow_id:
+                              route?.route?.params?.work_order_workflow_id || 0,
+                            workorder_step_id: 0,
+                            type: 'Add',
+                            refreshnewEquipment: refreshnewEquipment,
+                            pageName: route?.pageName,
+                          },
+                        });
+                      }
+                    }}>
+                    <Image
+                      source={require('../../assets/Images/Addimg.png')}
+                      style={{
+                        width: 15,
+                        height: 17,
+                        padding: 8,
+                        marginRight: 7,
+                        resizeMode: 'contain',
+                      }}
+                    />
+                  </TouchableOpacity>
+                </View>
+              ) : (
+                route?.params?.status !== 'Completed' &&
+                scrName && (
+                  <TouchableOpacity
+                    onPress={handleCreateButton}
+                    style={styles.rightIcon}>
+                    <Image
+                      source={require('../../assets/Images/EditIcon.png')}
+                      style={styles.editIconStyle(iconSize)}
+                    />
+                  </TouchableOpacity>
+                )
               )}
             </View>
             <View style={{paddingHorizontal: 5}}>

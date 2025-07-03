@@ -50,7 +50,8 @@ import {useWorkflowContext} from '../workflow/WorkflowContext';
 import {useWebSocket} from '../WebSocket/WebSocketContext';
 import {equipmentDataDuplicateDetails} from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import {SubNavigation} from '../../navigation/SubNavigation';
-import {CREATEEQUIPMENT} from '../../utils/constants';
+import {ADDEQUIPMENT, CREATEEQUIPMENT} from '../../utils/constants';
+import {getCustomerEquipmentCount} from '../../services/EquipmentServices';
 
 const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -85,6 +86,7 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
   const [tagsArr, setTagsArr] = React.useState([]);
   const [settagViewExpanded] = React.useState(false);
   const [DeleteTag, SetDeleteTag] = React.useState({});
+  const [custEquipCount, setCustEquipCount] = React.useState(0);
   const [uId, setUId] = React.useState(null);
   const scrollRef = useRef(null);
   const {cusEquipmentPosition, setCustomerEquipmentPosition} =
@@ -152,7 +154,10 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
     },
     [eqptData],
   );
-
+  const getAllCustEquipCount = async () => {
+    const count = await getCustomerEquipmentCount(custId);
+    setCustEquipCount(count);
+  };
   const getWorkOrdersDetails = React.useCallback(async () => {
     setLoading(true);
     const user = await getUserFromStorageAsync(Strings.EMPID);
@@ -185,6 +190,7 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
       setWorkflowId('');
       setSearch('');
       getWorkOrdersDetails();
+      getAllCustEquipCount();
       return () => {};
     }, [getWorkOrdersDetails]),
   );
@@ -343,29 +349,55 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
                     })}
                     onPress={() => {
                       route = route?.params;
-                      SubNavigation({
-                        to: CREATEEQUIPMENT,
-                        navigation: navigation,
-                        params: {
-                          equipment_id: 0,
-                          sono: route?.sono,
-                          jobStatus: route?.jobStatus,
-                          custNo: route?.custNo,
-                          customerName: route?.customerName,
-                          interfacenumber:
-                            route?.route?.params?.interfacenumber ||
-                            route?.interfacenumber,
-                          customerDesc:
-                            route?.route?.params?.customerDesc ||
-                            route?.customerDesc,
-                          work_order_workflow_id:
-                            route?.route?.params?.work_order_workflow_id || 0,
-                          workorder_step_id: 0,
-                          type: 'Add',
-                          // refreshnewEquipment: refreshnewEquipment,
-                          pageName: route?.pageName,
-                        },
-                      });
+                      if (custEquipCount > 0 || workOrderList?.length > 0) {
+                        SubNavigation({
+                          to: ADDEQUIPMENT,
+                          navigation: navigation,
+                          params: {
+                            sono: route?.sono,
+                            jobStatus: route?.jobStatus,
+                            custNo: route?.custNo,
+                            customerName: route?.customerName,
+                            interfacenumber:
+                              route?.route?.params?.interfacenumber ||
+                              route?.interfacenumber,
+                            customerDesc:
+                              route?.route?.params?.customerDesc ||
+                              route?.customerDesc,
+                            work_order_workflow_id:
+                              route?.route?.params?.work_order_workflow_id || 0,
+                            workorder_step_id: 0,
+                            pageName: route?.pageName,
+                            creation_type: 'Duplicate',
+                            // route: route,
+                            // from_screen: route?.from_screen,
+                          },
+                        });
+                      } else {
+                        SubNavigation({
+                          to: CREATEEQUIPMENT,
+                          navigation: navigation,
+                          params: {
+                            equipment_id: 0,
+                            sono: route?.sono,
+                            jobStatus: route?.jobStatus,
+                            custNo: route?.custNo,
+                            customerName: route?.customerName,
+                            interfacenumber:
+                              route?.route?.params?.interfacenumber ||
+                              route?.interfacenumber,
+                            customerDesc:
+                              route?.route?.params?.customerDesc ||
+                              route?.customerDesc,
+                            work_order_workflow_id:
+                              route?.route?.params?.work_order_workflow_id || 0,
+                            workorder_step_id: 0,
+                            type: 'Add',
+                            // refreshnewEquipment: refreshnewEquipment,
+                            pageName: route?.pageName,
+                          },
+                        });
+                      }
                     }}>
                     <Image
                       source={require('../../assets/Images/Addimg.png')}
@@ -400,6 +432,7 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
           route={route.params}
           navigation={navigation}
           reload={''}
+          navigateToDuplicateScreen={(workOrderList?.length > 0 || custEquipCount > 0) ? true : false}
         />
       )} */}
 
