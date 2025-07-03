@@ -337,9 +337,11 @@ const ChildrenSerisSteps = ({
       return true;
     }
   };
+
   const testEmail = email => {
     const content = email === null || email === undefined ? '' : email;
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const emailRegex =
+      /^[^\s@]+@[^\s@]+\.(com|net|org|info|biz|us|uk|ca|de|jp|in|edu|gov)$/i;
     if (content?.trim() !== '' && !emailRegex.test(content)) {
       return false;
     } else {
@@ -763,7 +765,8 @@ const ChildrenSerisSteps = ({
       item?.numeric_type === 'General Fields' &&
       item?.numeric_unit === 'Email input'
     ) {
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      const emailRegex =
+        /^[^\s@]+@[^\s@]+\.(com|net|org|info|biz|us|uk|ca|de|jp|in|edu|gov)$/i;
 
       if (input.trim() !== '' && !emailRegex.test(input)) {
         setGenericFieldError(prev => ({
@@ -1385,7 +1388,6 @@ const ChildrenSerisSteps = ({
     noteSummary,
     wowfstepId,
   ) => {
-
     const constructorName = textObj?.constructor?.name;
 
     const isValidField =
@@ -1410,7 +1412,6 @@ const ChildrenSerisSteps = ({
         textObj.setText(notes_item?.note);
       }
     }
-
   };
 
   const HandleUpdateCheckBox = useCallback((checkBoxObj, value) => {
@@ -1965,7 +1966,6 @@ const ChildrenSerisSteps = ({
             const woStep = workOrderWorkflowStep.find(
               step => step?.workflow_step_id === stepId,
             );
-
 
             const fieldType = field.constructor.name;
 

@@ -84,7 +84,14 @@ export const CustomerModalStyles = StyleSheet.create({
     // display: 'flex',
     justifyContent: 'space-between',
     flexDirection: 'row',
-    width: orientation === Varaitions.LANDSCAPE ? '94%' : '100%',
+    width: orientation === Varaitions.LANDSCAPE ? '90%' : '100%',
+  }),
+
+  viewAligncustomer3: orientation => ({
+    // display: 'flex',
+    justifyContent: 'space-between',
+    flexDirection: 'row',
+    // width: orientation === Varaitions.LANDSCAPE ? '90%' : '100%',
   }),
 
   viewAlign33: orientation => ({

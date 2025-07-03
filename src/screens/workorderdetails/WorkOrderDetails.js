@@ -94,15 +94,14 @@ import CONTACT_USER from '../../assets/Images/ChatUser.png';
 import CALL_USER from '../../assets/Images/Callimg.png';
 import CHAT_DETAILS from '../../assets/Images/Chatbubbleimg.png';
 import CUSTOMER_DETAILS from '../../assets/Images/contactsimg.png';
-import {useWorkflowContext} from '../workflow/WorkflowContext';
 import {HandleModeChange} from '../../utils/OrientationChange';
-import {
-  convertToBase64,
-  getImageUri,
-} from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
+import {getImageUri} from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import {deleteWorkflowEquipFun} from '../equipment/workflows/workflowEquipUtils';
 import {getDynamicPreferences} from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 import AddEquipmentModal from '../equipment/modals/AddEquipmentModal';
+
+import MemoryBoardIcon from '../../assets/Images/MemoryBoard.svg';
+import BlueMemoryBoardIcon from '../../assets/Images/BlueMemoryBoard.svg';
 
 const WorkOrderDetails = ({route, navigation}) => {
   const {
@@ -118,6 +117,8 @@ const WorkOrderDetails = ({route, navigation}) => {
   const orientation = HandleModeChange();
 
   const uuid = useUuid();
+
+  const iconSizeValue = increaseIconSize(22, iconSize);
 
   const {fontSize, iconSize} = useFontSize();
   const [refreshing, setRefreshing] = useState(false);
@@ -461,7 +462,6 @@ const WorkOrderDetails = ({route, navigation}) => {
     setNoteModalVisible(!isNoteModalVisible);
   };
   const getWorkOrdersDetails = React.useCallback(async () => {
-    // setLoading(true);
     try {
       const [isConnected, user] = await Promise.all([
         NetInfo.fetch().then(state => state.isConnected),
@@ -936,6 +936,18 @@ const WorkOrderDetails = ({route, navigation}) => {
     ORIGINALWOMASTERFIELDS.WOTECHNICIAN,
   );
 
+  const formatViewDate = dateStr => {
+    if (!dateStr) return 'Select Date';
+    const parts = dateStr.split('-');
+    if (parts.length === 3) {
+      const year = parts[0];
+      const month = parts[1].padStart(2, '0');
+      const day = parts[2].padStart(2, '0');
+      return `${month}/${day}/${year}`;
+    }
+    return dateStr;
+  };
+
   return (
     <ScrollView
       ref={scrollRef}
@@ -978,7 +990,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                       </Text>
                     </View>
 
-                    <View style={WoDetailsStyles.servicedateView}>
+                    <View style={WoDetailsStyles.servicedatenewView}>
                       {woDetails?.Customer?.latitude &&
                       woDetails?.Customer?.longitude ? (
                         <TouchableOpacity
@@ -1037,21 +1049,16 @@ const WorkOrderDetails = ({route, navigation}) => {
                               ...WoData.WorkOrderDetails,
                               type: 'WORKORDER',
                             });
-                          }}>
-                          <Image
-                            source={require('../../assets/Images/MBoardBlue.png')}
-                            style={WoDetailsStyles.mboardblue(iconSize)}
-                          />
+                          }}
+                          style={{marginRight: 5}}>
+                          <BlueMemoryBoardIcon />
                         </TouchableOpacity>
                       ) : (
                         <TouchableOpacity
                           onPress={() => {
                             setAddMemoryBoardModalVisible(true);
                           }}>
-                          <Image
-                            source={require('../../assets/Images/MBoardimg.png')}
-                            style={styles.mboardImg(iconSize)}
-                          />
+                          <MemoryBoardIcon style={{marginRight: 5}} />
                         </TouchableOpacity>
                       )}
                     </View>
@@ -1253,13 +1260,17 @@ const WorkOrderDetails = ({route, navigation}) => {
                               : WINDOWWIDTH * 1.9,
                         },
                       ]}>
-                      <Text style={WoDetailsStyles.descView(fontSize)}>
-                        Description:
+                      <View>
+                        <Text style={WoDetailsStyles.descView(fontSize)}>
+                          Description:
+                        </Text>
+                      </View>
+                      <View>
                         <Text style={WoDetailsStyles.descTxt(fontSize)}>
                           {' '}
                           {WoData?.WorkOrderDetails?.description}
                         </Text>
-                      </Text>
+                      </View>
                     </View>
                   )}
                 </View>
@@ -1289,7 +1300,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                   {isScheduledVisible && (
                     <View style={WoDetailsStyles.servicedateView}>
                       <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
-                        {woScheduledDate?.scheduled}
+                        {formatViewDate(woScheduledDate?.scheduled)}
                       </Text>
                     </View>
                   )}

@@ -46,6 +46,7 @@ import {WorkOrderUseContext} from '../../screens/workorder/workorder/createWo/Cr
 import {getTransactions} from '../../services/DbInteractor';
 import {getSpecificUserDetails} from '../../services/AuthService';
 import {localdbAllCustomers} from '../../sqlDatabase/LocalDbComponents/DbAllCustomers';
+import CloseIcon from '../../assets/Images/CloseOverlay.svg';
 
 const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -127,6 +128,8 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
     const data = await getTransactions();
     setTransData(data);
   };
+
+  const iconSizeValue = increaseIconSize(22, iconSize);
   return (
     <ScrollView
       scrollEnabled={orientation === Varaitions.LANDSCAPE ? true : false}>
@@ -155,10 +158,11 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                     <TouchableOpacity
                       onPress={ModalVisible}
                       style={{marginTop: 2}}>
-                      <Image
+                      <CloseIcon width={iconSizeValue} height={iconSizeValue} />
+                      {/* <Image
                         source={require('../../assets/Images/CloseOverlay.png')}
                         style={styles.closeModalImage(iconSize)}
-                      />
+                      /> */}
                     </TouchableOpacity>
                   </View>
                 </View>
@@ -294,7 +298,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
 
                 <View style={styles.versionView}>
                   <Text style={styles.profileInfo(fontSize)}>
-                    App Version : Dev-01-07-2025
+                    App Version : Dev-02-07-2025
                   </Text>
                 </View>
               </View>

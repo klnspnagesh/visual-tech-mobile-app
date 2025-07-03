@@ -248,11 +248,6 @@ const CreateWorkOrderUi = ({route, navigation}) => {
       : `Work Order #${route?.params?.interfacenumber || ''}`;
 
   const CreateWoFun = async () => {
-    // const CombinedScheduledDate = moment.utc(
-    //   workOrderData.scheduled,
-    //   'YYYY-MM-DD',
-    // );
-
     const CombinedScheduledDate = moment(workOrderData.scheduled, 'YYYY-MM-DD');
     const formattedscheduledDate = CombinedScheduledDate.format('YYYY-MM-DD');
     const uuid = await generateUuidV32();
@@ -306,6 +301,8 @@ const CreateWorkOrderUi = ({route, navigation}) => {
         });
         return sanitized;
       };
+
+      console.log(createWorkOrderData, 'createWorkOrderData>>>>>>');
       const sanitizedInpObj = sanitizeInput(createWorkOrderData);
 
       const res = await createWorkOrderasync(sanitizedInpObj, uuid, route);
@@ -1181,7 +1178,6 @@ const CreateWorkOrderUi = ({route, navigation}) => {
       setCreateCnctenable(create_contact);
       try {
         const cusID = await getUserFromStorageAsync('CUST_ID');
-
         if (cusID) {
           const contactData = await getContactList(cusID);
           setContData(contactData);
@@ -1206,15 +1202,41 @@ const CreateWorkOrderUi = ({route, navigation}) => {
 
   const scheduledDateFun = () => {
     if (!workOrderData?.scheduled) {
-      const today = new Date();
-      const formattedDate = today.toISOString().split('T')[0];
-
+      const formattedDate = moment().format('YYYY-MM-DD');
       setWorkOrderData(prev => ({
         ...prev,
         scheduled: formattedDate,
       }));
     }
   };
+
+  // const scheduledDateFun = () => {
+  //   if (!workOrderData?.scheduled) {
+  //     const today = new Date();
+  //     const year = today.getFullYear();
+  //     const month = String(today.getMonth() + 1).padStart(2, '0'); // Months are 0-indexed
+  //     const date = String(today.getDate()).padStart(2, '0');
+
+  //     const formattedDate = `${month}-${date}-${year}`;
+
+  //     setWorkOrderData(prev => ({
+  //       ...prev,
+  //       scheduled: formattedDate,
+  //     }));
+  //   }
+  // };
+
+  // const scheduledDateFun = () => {
+  //   if (!workOrderData?.scheduled) {
+  //     const today = new Date();
+  //     const formattedDate = today.toISOString().split('T')[0];
+
+  //     setWorkOrderData(prev => ({
+  //       ...prev,
+  //       scheduled: formattedDate,
+  //     }));
+  //   }
+  // };
 
   const convertTo12HourFormat = time24 => {
     if (!time24 || typeof time24 !== 'string' || !time24.includes(':')) {
@@ -1595,6 +1617,18 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   const isFieldRequired = fieldName => {
     return showHideWoFields?.find(item => item?.master_field === fieldName)
       ?.required;
+  };
+
+  const formatViewDate = dateStr => {
+    if (!dateStr) return 'Select Date';
+    const parts = dateStr.split('-');
+    if (parts.length === 3) {
+      const year = parts[0];
+      const month = parts[1].padStart(2, '0');
+      const day = parts[2].padStart(2, '0');
+      return `${month}/${day}/${year}`;
+    }
+    return dateStr;
   };
 
   return (
@@ -2696,7 +2730,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                           <Text style={CreateWoUiStyles.StarMandate}>*</Text>
                         </View>
                       </View>
-                      {console.log(getAddFields,'getAddFields')}
+                      {console.log(getAddFields, 'getAddFields')}
                     </TouchableOpacity>
                     {AddFieldsExpanded === true && (
                       <View>
@@ -2817,6 +2851,10 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                               dynamicFieldErrors[item.field_id],
                                               orientation,
                                             )}>
+                                            {console.log(
+                                              item.value,
+                                              'tets>>>>>>>>>>>>',
+                                            )}
                                             <View
                                               style={
                                                 CreateWoUiStyles.textinputIcon
@@ -2888,13 +2926,10 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                                             : Colors.black,
                                                       }}>
                                                       {' '}
-                                                      {/* Add margin for spacing */}
-                                                      {item?.value
-                                                        ? item.value
-                                                        : 'Select Date'}
+                                                      {formatViewDate(
+                                                        item?.value,
+                                                      )}
                                                     </Text>
-
-                                                    {/* Adjust icon size and color */}
                                                   </View>
                                                 </TouchableOpacity>
                                               )}

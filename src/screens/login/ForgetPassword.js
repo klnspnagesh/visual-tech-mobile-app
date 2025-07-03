@@ -7,6 +7,8 @@ import {
   ScrollView,
   ActivityIndicator,
   Alert,
+  Platform,
+  Image,
 } from 'react-native';
 import LoginStyles from './LoginStyles';
 import CustomTextInput from '../../components/molecules/CustomTextInput';
@@ -17,26 +19,25 @@ import Colors from '../../utils/Colors';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import {useFontSize} from '../../components/FontSizeContext';
 import {forgetPasswordAPI} from '../../services/AuthService';
-import {SubNavigation} from '../../navigation/SubNavigation';
 import {UseAppContext} from '../AppContextLogin/LoginAppContext';
 import {LOGIN, Varaitions} from '../../utils/constants';
 import CustomButton from '../../components/atoms/CustomButton';
 import PasswordResetModal from './PasswordResetModal';
+import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 
 const ForgetPassword = ({navigation}) => {
   const state = UseAppContext();
-
   const {handleClearPassword, handleCloseLogoutModal, handleHideResetPin} =
     state;
   const {fontSize} = useFontSize();
+
   const [username, setUsername] = React.useState('');
   const [userEmail, setUserEmail] = React.useState('');
   const [resetEmail, setResetEmail] = React.useState('');
   const [isValid, setisValid] = React.useState(false);
   const orientation = HandleModeChange();
   const [emailError, setEmailError] = React.useState('');
-  const [isModalVisible, setIsModalVisible] = React.useState(false); 
-
+  const [isModalVisible, setIsModalVisible] = React.useState(false);
   const [loading, setLoading] = React.useState(false);
 
   const validateField = value => {
@@ -45,7 +46,6 @@ const ForgetPassword = ({navigation}) => {
       username: /^[a-zA-Z0-9._-]{3,16}$/,
       phone: /^\+?[1-9]\d{1,14}$/,
     };
-
     if (regexPatterns.email.test(value)) {
       return {isValid: true, type: 'email'};
     } else if (regexPatterns.username.test(value)) {
@@ -75,7 +75,7 @@ const ForgetPassword = ({navigation}) => {
   };
 
   const handleCloseModal = () => {
-    setIsModalVisible(false); 
+    setIsModalVisible(false);
   };
 
   const handleSendPress = async () => {
@@ -95,38 +95,32 @@ const ForgetPassword = ({navigation}) => {
 
     setisValid(false);
     setEmailError('');
-
     setLoading(true);
+
     try {
       const response = await forgetPasswordAPI(userEmail);
       setResetEmail(response?.data);
       handleClearPassword();
-      // SubNavigation({
-      //   to: LOGIN,
-      //   params: '',
-      //   navigation: navigation,
-      // });
       handleHideResetPin();
-      handleOpenModal()
-
-      // Alert.alert(response.reason);
+      handleOpenModal();
     } catch (error) {
-      setEmailError(error.message);
+      setEmailError(error.message || 'An error occurred');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <ScrollView scrollEnabled={orientation === Varaitions.LANDSCAPE} keyboardShouldPersistTaps="always">
-      <KeyboardAvoidingView
-        style={LoginStyles.mainView}
-        behavior={Strings.PADDINGS}>
-        <StatusBar
-          translucent={true}
-          backgroundColor={Colors.blue7}
-          barStyle={Strings.DARKCONTENT}
-        />
+    <View style={LoginStyles.mainView(orientation)}>
+      <StatusBar
+        translucent={true}
+        backgroundColor={Colors.blue7}
+        barStyle={Strings.DARKCONTENT}
+      />
+      <KeyboardAwareScrollView
+        contentContainerStyle={{flexGrow: 1}}
+        scrollEnabled={orientation === Varaitions.LANDSCAPE}
+        keyboardShouldPersistTaps="always">
         <LoginHeader />
         <View style={LoginStyles.container}>
           <View style={LoginStyles.bodyfogetContainer}>
@@ -208,14 +202,15 @@ const ForgetPassword = ({navigation}) => {
             </View>
           </View>
         </View>
-      </KeyboardAvoidingView>
+      </KeyboardAwareScrollView>
+
       <PasswordResetModal
         visible={isModalVisible}
         closeModal={handleCloseModal}
         navigation={navigation}
         TechEmail={resetEmail || userEmail}
       />
-    </ScrollView>
+    </View>
   );
 };
 

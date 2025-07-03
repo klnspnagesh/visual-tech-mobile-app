@@ -90,7 +90,6 @@ const DbTransaction = ({navigation}) => {
             for (let i = 0; i < res.rows.length; ++i) {
               temp.push(res.rows.item(i));
             }
-            console.log(temp, 'temp>>>>>>>>>>>>>>>>>>>>');
             setTransactionData(temp);
           },
         );

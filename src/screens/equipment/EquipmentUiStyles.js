@@ -206,12 +206,12 @@ const EquipmentUiStyles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
     // paddingHorizontal: 8,
   }),
-  headingcustText: (fontSize,orientation) => ({
+  headingcustText: (fontSize, orientation) => ({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     letterSpacing: 0.5,
     color: Colors.black,
     fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
-    paddingHorizontal:  orientation === Varaitions.LANDSCAPE ? '2%' : '2%',
+    paddingHorizontal: orientation === Varaitions.LANDSCAPE ? '2%' : '2%',
   }),
   requiredStyles: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
@@ -221,8 +221,8 @@ const EquipmentUiStyles = StyleSheet.create({
     paddingLeft: 5,
     textAlign: 'center',
   }),
-  requiredAsterisk:{
-    color: Colors.red
+  requiredAsterisk: {
+    color: Colors.red,
   },
   EquipView: orientation => ({
     marginTop: 4,
@@ -370,8 +370,8 @@ const EquipmentUiStyles = StyleSheet.create({
     borderRadius: 7,
   }),
 
-  custnamescanInputView: (highlightedFields = [], fieldKey, model) => {
-    const isHighlighted = highlightedFields.includes(fieldKey) && !model;
+  custnamescanInputView: (highlightedFields, fieldKey, model) => {
+    const isHighlighted = highlightedFields.includes(fieldKey);
     return {
       borderColor: isHighlighted ? Colors.requiredRed : Colors.TXTINPT,
       borderWidth: 1,
@@ -381,8 +381,8 @@ const EquipmentUiStyles = StyleSheet.create({
     };
   },
 
-  custserialnameInputView: (highlightedFields = [], fieldKey, serial) => {
-    const isHighlighted = highlightedFields.includes(fieldKey) && !serial;
+  custserialnameInputView: (highlightedFields, fieldKey, serial) => {
+    const isHighlighted = highlightedFields.includes(fieldKey);
     return {
       borderColor: isHighlighted ? Colors.requiredRed : Colors.TXTINPT,
       borderWidth: 1,
