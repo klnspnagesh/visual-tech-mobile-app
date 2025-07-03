@@ -1202,15 +1202,41 @@ const CreateWorkOrderUi = ({route, navigation}) => {
 
   const scheduledDateFun = () => {
     if (!workOrderData?.scheduled) {
-      const today = new Date();
-      const formattedDate = today.toISOString().split('T')[0];
-
+      const formattedDate = moment().format('YYYY-MM-DD');
       setWorkOrderData(prev => ({
         ...prev,
         scheduled: formattedDate,
       }));
     }
   };
+
+  // const scheduledDateFun = () => {
+  //   if (!workOrderData?.scheduled) {
+  //     const today = new Date();
+  //     const year = today.getFullYear();
+  //     const month = String(today.getMonth() + 1).padStart(2, '0'); // Months are 0-indexed
+  //     const date = String(today.getDate()).padStart(2, '0');
+
+  //     const formattedDate = `${month}-${date}-${year}`;
+
+  //     setWorkOrderData(prev => ({
+  //       ...prev,
+  //       scheduled: formattedDate,
+  //     }));
+  //   }
+  // };
+
+  // const scheduledDateFun = () => {
+  //   if (!workOrderData?.scheduled) {
+  //     const today = new Date();
+  //     const formattedDate = today.toISOString().split('T')[0];
+
+  //     setWorkOrderData(prev => ({
+  //       ...prev,
+  //       scheduled: formattedDate,
+  //     }));
+  //   }
+  // };
 
   const convertTo12HourFormat = time24 => {
     if (!time24 || typeof time24 !== 'string' || !time24.includes(':')) {
@@ -2704,7 +2730,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                           <Text style={CreateWoUiStyles.StarMandate}>*</Text>
                         </View>
                       </View>
-                      {console.log(getAddFields,'getAddFields')}
+                      {console.log(getAddFields, 'getAddFields')}
                     </TouchableOpacity>
                     {AddFieldsExpanded === true && (
                       <View>
