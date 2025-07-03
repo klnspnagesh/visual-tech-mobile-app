@@ -54,6 +54,7 @@ import {
   originalImageCompressFun,
 } from '../../../../components/organisms/CompressFunction';
 import {
+  countryNameToCodeMap,
   DocumentPickerTabs,
   ORIGINALCONTACTMASTERFIELDS,
   PREFERENCES,
@@ -64,6 +65,7 @@ import {getUserFromStorageAsync} from '../../../../services/LocalStorage';
 import {HandleModeChange} from '../../../../utils/OrientationChange';
 import {getImageUri} from '../workOrderUtils/WorkOrderUtils';
 import {getDynamicPreferences} from '../../../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
+import {fetchSponsorCountryDetails} from '../../../../sqlDatabase/LocalDbComponents/DbSponsor';
 
 import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
 
@@ -101,7 +103,6 @@ const CreateContactModal = ({
   });
   const [countryCode, setCountryCode] = useState(1);
   const [country, setCountry] = useState('US');
-  const [formattedNumber, setFormattedNumber] = useState('');
   const [selectedDocPickerModalVisible, setSelectedDocPickerModalVisible] =
     React.useState(false);
   const [cameraModalVisible, setcameraModalVisible] = React.useState(false);
@@ -144,54 +145,26 @@ const CreateContactModal = ({
     }
   };
 
-  const countryNameToCodeMap = {
-    Canada: 'CA',
-    India: 'IN',
-    USA: 'US',
-    UK: 'GB',
-    Australia: 'AU',
-    Brazil: 'BR',
-    China: 'CN',
-    France: 'FR',
-    Germany: 'DE',
-    Italy: 'IT',
-    Japan: 'JP',
-    Mexico: 'MX',
-    Russia: 'RU',
-    'South Africa': 'ZA',
-    Spain: 'ES',
-    'United Arab Emirates': 'AE',
-  };
-
-  const handlePhNum = text => {
+  const handlePhoneFormatting = text => {
     const rawNumber = text.replace(/[^\d+]/g, '');
-
     try {
       const parsedNumber = parsePhoneNumberFromString(
         rawNumber,
-        countryNameToCodeMap[country],
+        countryNameToCodeMap[country] || country,
       );
 
-      const isValid = isValidPhoneNumber(parsedNumber.number);
-      if (parsedNumber && isValid) {
+      if (parsedNumber && isValidPhoneNumber(parsedNumber.number)) {
         let formatted = parsedNumber.formatInternational();
-
-        const [countryCode, ...localNumberParts] = formatted.split(' ');
-
-        let localNumber = localNumberParts.join(' ');
-
-        localNumber = localNumber.replace(/\s+/g, '-');
-
-        setFormattedNumber(localNumber);
+        const [, ...localParts] = formatted.split(' ');
+        let localNumber = localParts.join('-');
+        setPhNum(localNumber); // Update the input with formatted number
       } else {
-        setFormattedNumber(rawNumber);
+        setPhNum(rawNumber); // Fallback to raw if invalid
       }
-    } catch (e) {
-      setFormattedNumber(rawNumber);
+    } catch {
+      setPhNum(rawNumber);
     }
-
-    setPhNum(text);
-    if (text) {
+    if (rawNumber) {
       setvalidationErrors(prev => ({
         ...prev,
         PhoneErr: false,
@@ -234,9 +207,10 @@ const CreateContactModal = ({
     if (descriptionErr) isValid = false;
 
     // Phone & Email Validation
-    const isPhoneFilled = !!phNum.trim();
+    const rawPhNumber = phNum.replace(/[^\d+]/g, '');
+    const isPhoneFilled = !!rawPhNumber.trim();
     const isEmailFilled = !!email.trim();
-    const isPhoneValid = phoneRegex.test(phNum.trim());
+    const isPhoneValid = phoneRegex.test(rawPhNumber.trim());
     const isEmailValid = emailRegex.test(email.trim());
 
     if (!isPhoneFilled) {
@@ -275,7 +249,6 @@ const CreateContactModal = ({
       setPhNum(editData.telephone ?? '');
       setEmail(editData.email ?? '');
       setdescription(editData.note ?? '');
-      setFormattedNumber(editData.telephone ?? '');
       setThumbnail(editData?.picture ?? '');
     } else {
       setFirstName('');
@@ -283,7 +256,6 @@ const CreateContactModal = ({
       setPhNum('');
       setEmail('');
       setdescription('');
-      setFormattedNumber('');
       setThumbnail('');
     }
   }, [editData]);
@@ -302,7 +274,7 @@ const CreateContactModal = ({
       city: '',
       state: '',
       zip_code: '',
-      telephone: `${formattedNumber}`,
+      telephone: `${phNum}`,
       email: `${email}`,
       note: `${description}`,
       telephone_2: '',
@@ -381,7 +353,6 @@ const CreateContactModal = ({
       setPhNum(editData?.telephone);
       setEmail(editData?.email);
       setdescription(editData?.note);
-      setFormattedNumber(editData?.telephone);
       setThumbnail(editData?.picture);
     }
   }, [
@@ -398,30 +369,17 @@ const CreateContactModal = ({
   }, []);
 
   const getSpecificUserDetails = () => {
-    db.transaction(tx => {
-      tx.executeSql(
-        'SELECT * FROM sponsor where sponsor_id =?',
-        [1],
-        (_, results) => {
-          if (results.rows.length > 0) {
-            let techDetails = [];
-            for (let i = 0; i < results.rows.length; i++) {
-              techDetails.push(results.rows.item(i));
-            }
-            const userCountry = techDetails[0].country;
-            setCountry(userCountry);
-
-            const countryCode = countryNameToCodeMap[userCountry];
-            if (countryCode) {
-              const callingCode = getCountryCallingCode(countryCode);
-              setCountryCode(callingCode);
-            } else {
-            }
-          }
-        },
-        (_, error) => {},
-      );
-    });
+    fetchSponsorCountryDetails(
+      ({country, callingCode}) => {
+        setCountry(country);
+        if (callingCode) {
+          setCountryCode(callingCode);
+        }
+      },
+      error => {
+        console.error('Error fetching user details:', error);
+      },
+    );
   };
 
   const resetFields = () => {
@@ -437,7 +395,6 @@ const CreateContactModal = ({
       EmailErr: false,
       descriptionErr: false,
     });
-    setFormattedNumber('');
     setThumbnail('');
   };
 
@@ -554,11 +511,6 @@ const CreateContactModal = ({
           originalFields?.find(
             it =>
               it?.master_field === ORIGINALCONTACTMASTERFIELDS.CONTACTLASTNAME,
-          ).default_value,
-        );
-        setFormattedNumber(
-          originalFields?.find(
-            it => it?.master_field === ORIGINALCONTACTMASTERFIELDS.CONTACTPHONE,
           ).default_value,
         );
         setPhNum(
@@ -813,8 +765,11 @@ const CreateContactModal = ({
                             style={CreateWoUiStyles.custEquipNbrInput(fontSize)}
                             multiline
                             placeholder={Strings.MEDIA_PHONE_NUMBER}
-                            onChangeText={handlePhNum}
-                            value={formattedNumber}
+                            onChangeText={text => {
+                              setPhNum(text);
+                            }}
+                            onBlur={() => handlePhoneFormatting(phNum)}
+                            value={phNum}
                             keyboardType="numeric"
                           />
                         </View>
