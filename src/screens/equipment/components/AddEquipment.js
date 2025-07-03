@@ -66,7 +66,8 @@ const AddEquipment = ({route, navigation}) => {
     const isWorkOrder = route?.params?.pageName !== 'workorder';
 
     const query =
-      route?.params.creation_type === 'Duplicate'
+      route?.params.creation_type === 'Duplicate' ||
+      route?.params.pageName === 'workflows'
         ? `SELECT * FROM equipment WHERE customer_id = ?`
         : `SELECT * FROM equipment 
           WHERE customer_id = ? 
@@ -75,7 +76,8 @@ const AddEquipment = ({route, navigation}) => {
           )`;
 
     const params =
-      route?.params.creation_type === 'Duplicate'
+      route?.params.creation_type === 'Duplicate' ||
+      route?.params.pageName === 'workflows'
         ? [route?.params?.custNo]
         : [route?.params?.custNo, route?.params?.sono];
 

@@ -63,7 +63,7 @@ const WorningCancelDeleteModal = ({
                     style={WorningCancelDeleteModalStyles.custdescTxtStyle2(
                       fontSize,
                     )}>
-                    {'Would You still like to delete the workflow?'}
+                    {'Are you sure you would like to proceed?'}
                   </Text>
                 </View>
                 <View>

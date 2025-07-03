@@ -90,6 +90,30 @@ export const getChoiceResultBasedOnWOrderWorkflowId = async id => {
   } catch (error) {}
 };
 
+export const getStepCompleteBasedOnWOrderWorkflowId = async id => {
+  try {
+    const step_complete_value = 1;
+    return await new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          'SELECT * FROM work_order_workflow_step WHERE step_complete = ? AND work_order_workflow_id = ?',
+          [step_complete_value,id],
+          (tx2, results) => {
+            let stepCompleteResult = false;
+            if(results.rows.length > 0) {
+                stepCompleteResult = true;
+            }
+            resolve(stepCompleteResult);
+          },
+          error => {
+            reject(error);
+          },
+        );
+      });
+    });
+  } catch (error) { }
+};
+
 export const getWorkflowEquipmentsOnWorkorderWorkflowId =
   async workOrderWorkflowId => {
     try {
