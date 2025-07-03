@@ -21,6 +21,7 @@ import {
   IconSizes,
   increaseFontSize,
   increaseIconSize,
+  SearchDimensions,
 } from '../../utils/Values';
 const EMAIL_ICON = require('../../assets/Images/Backimg.png');
 import NetInfo from '@react-native-community/netinfo';
@@ -92,6 +93,7 @@ import {
 import {addWorkflowSummaryFromUuid} from '../../services/WorkFlowServicesDemo';
 import {GestureHandlerRootView} from 'react-native-gesture-handler';
 import Environment from '../../config/Environment';
+import Search from '../workorder/search/Search';
 
 const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   const {
@@ -831,7 +833,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     });
   };
 
-
   const forEachRemoveWorkflows = React.useCallback(
     async (rec, uuidNo) => {
       try {
@@ -1336,12 +1337,13 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
         <View style={{flex: 1}}>
           <View style={styles.subView}>
             <TouchableOpacity
+              disabled={spinnerSave}
               onPress={() => {
                 if (!spinnerSave) {
                   navigation.goBack();
                 }
               }}>
-              <View style={{width: 30}}>
+              <View style={{width: 30, opacity: spinnerSave ? 0.2 : 1}}>
                 <Image
                   source={EMAIL_ICON}
                   style={{
@@ -1383,9 +1385,28 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                   will display below.
                 </Text>
               </View>
-
-              <View style={styles.searchView}>
-                <View style={styles.workflowsearch}>
+              <View>
+                <Search
+                  onChangeText={handleSearchQueryChange}
+                  placeholder={Strings.SEARCH}
+                  value={searchQuery}
+                  borderWidth={1}
+                  borderColor={Colors.gray4}
+                  elevation={5}
+                  width={SearchDimensions.WIDTH98}
+                  height={SearchDimensions.HEIGHT}
+                  backgroundColor={Colors.white}
+                  inputStyle={{
+                    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                    fontSize: 15,
+                    height: 42,
+                    marginTop: 2,
+                  }}
+                  borderBottomWidth={4}
+                  borderBottomColor={Colors.shadowColor}
+                  isIconVisible={true}
+                />
+                {/* <View style={styles.workflowsearch}>
                   <Icon
                     name={'search'}
                     size={increaseIconSize(IconSizes.SMALL, iconSize)}
@@ -1396,13 +1417,16 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                     value={searchQuery}
                     onChangeText={handleSearchQueryChange}
                     placeholder={Strings.ENTERSEARCH}
-                    placeholderTextColor={Colors.black3}
+                    // placeholderTextColor={Colors.black3}
+                    textAlignVertical="center"
                   />
-                </View>
+                </View> */}
               </View>
             </View>
           )}
-          <View pointerEvents={spinnerSave ? 'none' : 'auto'} style={{flex: 1}}>
+          <View
+            pointerEvents={spinnerSave ? 'none' : 'auto'}
+            style={{flex: 1, marginTop: 8}}>
             {orientation ? (
               <ScrollView>
                 <View

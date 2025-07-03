@@ -31,6 +31,9 @@ import {useFontSize} from '../../components/FontSizeContext';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import AddEditNoteNewModal from '../notes/AddEditNoteNewModal';
 
+import UserCircleIcon from '../../assets/Images/UserCircle.svg';
+import Strings from '../../utils/Strings';
+
 const WorkflowNoteItem = ({
   item,
   params,
@@ -60,13 +63,17 @@ const WorkflowNoteItem = ({
   const [techname, settechName] = React.useState('');
   const [isNoteModalVisible, setNoteModalVisible] = React.useState(false);
   const [selectedNoteItem, setselectedNoteItem] = useState('');
+  const [techAvatar, setTechAvatar] = useState('');
 
   const navigation = useNavigation();
 
   const getTechName = async () => {
     const name = await getUserFromStorageAsync(EMP_NAME);
+    const avatar = await getUserFromStorageAsync(Strings.TECH_AVATAR);
     settechName(name);
+    setTechAvatar(avatar);
   };
+
   useEffect(() => {
     getTechName();
   }, []);
@@ -108,6 +115,8 @@ const WorkflowNoteItem = ({
     setSelectedItemId('');
     setNotesHistoryModalVisible(false);
   };
+
+  const iconSizeValue = increaseIconSize(22, iconSize);
   return (
     <View>
       <View
@@ -128,7 +137,23 @@ const WorkflowNoteItem = ({
           <View style={WoDetailsStyles.IconNoteView}>
             <View style={WoDetailsStyles.threeiconsView}>
               <View style={WoDetailsStyles.oneView}>
-                <Image
+                {techAvatar ? (
+                  <Image
+                    source={{uri: techAvatar}}
+                    style={{
+                      height: increaseIconSize(IconSizes.LARGE, iconSize),
+                      width: increaseIconSize(IconSizes.LARGE, iconSize),
+                      // marginRight: 4,
+                      borderRadius: 20,
+                    }}
+                  />
+                ) : (
+                  <UserCircleIcon
+                    width={iconSizeValue}
+                    height={iconSizeValue}
+                  />
+                )}
+                {/* <Image
                   source={
                     notesViewExpanded
                       ? require('../../assets/Images/profile.png')
@@ -136,8 +161,8 @@ const WorkflowNoteItem = ({
                   }
                   size={increaseIconSize(IconSizes.SMALL, iconSize)}
                   color={Colors.shadow}
-                  style={{marginTop: 4}}
-                />
+                  style={{marginTop: 4}} */}
+                {/* /> */}
                 <View style={styles.itemTitle}>
                   <Text
                     style={WoDetailsStyles.NoteSubjectView(fontSize)}

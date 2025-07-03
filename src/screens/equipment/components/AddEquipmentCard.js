@@ -11,7 +11,13 @@ import {
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 import {useFontSize} from '../../../components/FontSizeContext';
-import {APIMETHODS, notesTagsTypes, Varaitions, WINDOWHEIGHT, WINDOWWIDTH} from '../../../utils/constants';
+import {
+  APIMETHODS,
+  notesTagsTypes,
+  Varaitions,
+  WINDOWHEIGHT,
+  WINDOWWIDTH,
+} from '../../../utils/constants';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import Strings from '../../../utils/Strings';
 import {useTabData} from '../../../navigation/CreateTopTabContext/TabDataContext';
@@ -154,7 +160,6 @@ const AddEquipmentCard = ({
               await handlewfEqpt(item);
             }
           } else {
-console.log(item,'yrwegfdcbchgshfv')
             await handleEqipCard(item);
           }
         }}>

@@ -1,18 +1,15 @@
-import BackgroundFetch from "react-native-background-fetch";
-import { uploadTransactions } from "./TransactionUploader";
-import { Flags } from "../utils/Values";
+import BackgroundFetch from 'react-native-background-fetch';
+import {uploadTransactions} from './TransactionUploader';
+import {Flags} from '../utils/Values';
 
-export const CustomisedBGActions = (event) => {
-    
-    const eventHandler = async (taskId) => {
-      
+export const CustomisedBGActions = event => {
+  const eventHandler = async taskId => {
     try {
-      
       switch (taskId) {
         case 'upload_transactions':
           if (Flags.isUploadTransactionsRunning) {
-              break;
-            }
+            break;
+          }
           Flags.isUploadTransactionsRunning = true;
           await uploadTransactions();
           break;
@@ -29,32 +26,31 @@ export const CustomisedBGActions = (event) => {
           console.log(`Unknown task: ${taskId}`);
       }
     } catch (err) {
-        console.error(`Catch [BackgroundFetch] Error in ${taskId}`, err);
+      console.error(`Catch [BackgroundFetch] Error in ${taskId}`, err);
     } finally {
-          Flags.isUploadTransactionsRunning = false;
-        Flags.isLoginSuccessRunning = false;
-        BackgroundFetch.finish(taskId);
-      }
-    };
-
-    const timeoutHandler = async (taskId) => {
+      Flags.isUploadTransactionsRunning = false;
+      Flags.isLoginSuccessRunning = false;
       BackgroundFetch.finish(taskId);
-    };
+    }
+  };
 
-    BackgroundFetch.configure(
-      {
-        stopOnTerminate: false,
-        enableHeadless: true,
-        requiredNetworkType: BackgroundFetch.NETWORK_TYPE_ANY,
-        forceAlarmManager:true,
-        
-      },
-      eventHandler,
-      timeoutHandler
-    );
+  const timeoutHandler = async taskId => {
+    BackgroundFetch.finish(taskId);
+  };
 
-    // Get current status
-}
+  BackgroundFetch.configure(
+    {
+      stopOnTerminate: false,
+      enableHeadless: true,
+      requiredNetworkType: BackgroundFetch.NETWORK_TYPE_ANY,
+      forceAlarmManager: true,
+    },
+    eventHandler,
+    timeoutHandler,
+  );
+
+  // Get current status
+};
 
 // Schedule Tasks
 
@@ -67,12 +63,10 @@ export const scheduleUploadTransactions = async () => {
     requiredNetworkType: BackgroundFetch.NETWORK_TYPE_ANY,
     periodic: true,
     forceAlarmManager: true,
-    
   });
 };
 
 export const scheduleLoginSuccess = async () => {
-  
   await BackgroundFetch.scheduleTask({
     taskId: 'on_login_success',
     delay: 1000,
@@ -91,5 +85,3 @@ export const stopBackgroundTasks = async () => {
     console.error('Failed to stop background tasks:', error);
   }
 };
-
-

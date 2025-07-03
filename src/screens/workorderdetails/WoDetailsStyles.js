@@ -900,8 +900,8 @@ export const WoDetailsStyles = StyleSheet.create({
   },
   chatImg: iconSize => ({
     marginTop: 5.5,
-    height: increaseIconSize(IconSizes.SMALL, iconSize),
-    width: increaseIconSize(IconSizes.SMALL, iconSize),
+    height: increaseIconSize(IconSizes.LARGE, iconSize),
+    width: increaseIconSize(IconSizes.LARGE, iconSize),
     marginLeft: 7,
   }),
   Notes: {

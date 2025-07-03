@@ -102,6 +102,13 @@ import AddEquipmentModal from '../equipment/modals/AddEquipmentModal';
 
 import MemoryBoardIcon from '../../assets/Images/MemoryBoard.svg';
 import BlueMemoryBoardIcon from '../../assets/Images/BlueMemoryBoard.svg';
+import ChatIcon from '../../assets/Images/chat.svg';
+import LocationIcon from '../../assets/Images/location.svg';
+import PhoneIcon from '../../assets/Images/phone.svg';
+import PersonIcon from '../../assets/Images/PersonButton.svg';
+import UserCircleIcon from '../../assets/Images/UserCircle.svg';
+import BlackIcon from '../../assets/Images/EditPencil.svg';
+import EquipIcon from '../../assets/Images/equipment.svg';
 
 const WorkOrderDetails = ({route, navigation}) => {
   const {
@@ -999,16 +1006,25 @@ const WorkOrderDetails = ({route, navigation}) => {
                               `https://www.google.com/maps?q=${woDetails?.Customer?.latitude},${woDetails?.Customer?.longitude}`,
                             )
                           }>
-                          <Image
+                          <LocationIcon
+                          // style={WoDetailsStyles.locImg(iconSize)}
+                          // color={'#dfe6e0'}
+                          />
+                          {/* <Image
                             source={require('../../assets/Images/Locimg.png')}
                             style={WoDetailsStyles.locImg(iconSize)}
-                          />
+                          /> */}
                         </TouchableOpacity>
                       ) : (
-                        <Image
-                          source={require('../../assets/Images/Locimg.png')}
-                          style={WoDetailsStyles.grayImg(iconSize)}
+                        <LocationIcon
+                        // color={'#dfe6e0'}
+                        // style={WoDetailsStyles.grayImg(iconSize)}
+                        // color={'gray'}
                         />
+                        // <Image
+                        //   source={require('../../assets/Images/Locimg.png')}
+                        //   style={WoDetailsStyles.grayImg(iconSize)}
+                        // />
                       )}
                       {communicationEnable === true && (
                         <TouchableOpacity
@@ -1017,10 +1033,13 @@ const WorkOrderDetails = ({route, navigation}) => {
                               `tel:${WoData?.WorkOrderDetails?.Customer?.phone}`,
                             );
                           }}>
-                          <Image
+                          <PhoneIcon
+                            style={WoDetailsStyles.grayImg(iconSize)}
+                          />
+                          {/* <Image
                             source={require('../../assets/Images/Callimg.png')}
                             style={styles.callImage(iconSize)}
-                          />
+                          /> */}
                         </TouchableOpacity>
                       )}
                       {communicationEnable === true && (
@@ -1033,11 +1052,15 @@ const WorkOrderDetails = ({route, navigation}) => {
                                 sono: sono,
                               },
                             })
-                          }>
-                          <Image
+                          }
+                          style={{marginRight: 8}}>
+                          <View>
+                            <ChatIcon />
+                          </View>
+                          {/* <Image
                             source={require('../../assets/Images/Chatbubbleimg.png')}
                             style={styles.chatBubble(iconSize)}
-                          />
+                          /> */}
                         </TouchableOpacity>
                       )}
 
@@ -1359,10 +1382,11 @@ const WorkOrderDetails = ({route, navigation}) => {
                             setTechId(item.id);
                           }}>
                           <View style={WoDetailsStyles.techsborderView}>
-                            <Image
+                            <PersonIcon />
+                            {/* <Image
                               source={require('../../assets/Images/customerImg.png')}
                               style={WoDetailsStyles.techImageView(iconSize)}
-                            />
+                            /> */}
                             <Text
                               numberOfLines={1}
                               style={WoDetailsStyles.WOtypeTxttech(fontSize)}>
@@ -1443,10 +1467,17 @@ const WorkOrderDetails = ({route, navigation}) => {
                                 style={WoDetailsStyles.contactUserPic(iconSize)}
                               />
                             ) : (
-                              <Image
-                                source={CONTACT_USER}
-                                style={WoDetailsStyles.contactUserImg(iconSize)}
-                              />
+                              <View
+                                style={WoDetailsStyles.contactUserImg(
+                                  iconSize,
+                                )}>
+                                <UserCircleIcon />
+                              </View>
+
+                              // <Image
+                              //   source={CONTACT_USER}
+                              //   style={WoDetailsStyles.contactUserImg(iconSize)}
+                              // />
                             )}
                           </View>
                           <View style={WoDetailsStyles.custText}>
@@ -1600,10 +1631,13 @@ const WorkOrderDetails = ({route, navigation}) => {
                         });
                       }}>
                       <View style={{marginRight: 6, left: 2}}>
-                        <Image
-                          source={require('../../assets/Images/inkedEqpt.png')}
+                        <EquipIcon
                           style={WoDetailsStyles.newVectorEqptIcon(iconSize)}
                         />
+                        {/* <Image
+                          source={require('../../assets/Images/inkedEqpt.png')}
+                          style={WoDetailsStyles.newVectorEqptIcon(iconSize)}
+                        /> */}
                       </View>
                     </TouchableOpacity>
                     <View>
@@ -1758,10 +1792,13 @@ const WorkOrderDetails = ({route, navigation}) => {
                           });
                         }}>
                         <View style={{marginRight: 10, left: 5}}>
-                          <Image
-                            source={require('../../assets/Images/EditIcon.png')}
+                          <BlackIcon
                             style={WoDetailsStyles.newPencilIcon(iconSize)}
                           />
+                          {/* <Image
+                            source={require('../../assets/Images/EditIcon.png')}
+                            style={WoDetailsStyles.newPencilIcon(iconSize)}
+                          /> */}
                         </View>
                       </TouchableOpacity>
                       <View>
@@ -1870,10 +1907,14 @@ const WorkOrderDetails = ({route, navigation}) => {
                           handleIconStatusShow();
                         }}>
                         <View style={{marginRight: 10, left: 5}}>
-                          <Image
+                          <ChatIcon
+                            style={WoDetailsStyles.chatImg(iconSize)}
+                            color={'black'}
+                          />
+                          {/* <Image
                             source={require('../../assets/Images/Chatbubbleimg.png')}
                             style={WoDetailsStyles.chatImg(iconSize)}
-                          />
+                          /> */}
                         </View>
                       </TouchableOpacity>
                       <View>
@@ -2030,7 +2071,9 @@ const WorkOrderDetails = ({route, navigation}) => {
 
           <AddEquipmentModal
             addEquipmentModal={addEquipmentModal}
-            HandleModalClose={()=>{setAddEquipmentModal(false)}}
+            HandleModalClose={() => {
+              setAddEquipmentModal(false);
+            }}
             route={route}
             navigation={navigation}
             pageName={'workorder'}

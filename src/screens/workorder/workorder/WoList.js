@@ -301,6 +301,31 @@ const WoList = ({item, params, navigation, isFocused}) => {
     return dateStr;
   };
 
+  const [hasValidCoordinates, setHasValidCoordinates] = React.useState(false);
+
+  React.useEffect(() => {
+    const checkCoordinates = () => {
+      const isValid =
+        item?.Customer?.latitude &&
+        item?.Customer?.longitude &&
+        item.Customer.latitude !== '0.0000' &&
+        item.Customer.longitude !== '0.0000' &&
+        item.Customer.latitude !== 0 &&
+        item.Customer.longitude !== 0;
+      setHasValidCoordinates(isValid);
+    };
+
+    checkCoordinates();
+  }, [item]);
+
+  // const hasValidCoordinates =
+  //   item?.Customer?.latitude &&
+  //   item?.Customer?.longitude &&
+  //   item.Customer.latitude !== '0.0000' &&
+  //   item.Customer.longitude !== '0.0000' &&
+  //   item.Customer.latitude !== 0 &&
+  //   item.Customer.longitude !== 0;
+
   const iconSizeValue = increaseIconSize(22, iconSize);
   return (
     <View style={Workorderstyles.listPageMainView}>
@@ -463,7 +488,7 @@ const WoList = ({item, params, navigation, isFocused}) => {
                         on
                       </Text>
                     </View>
-                    {console.log(scheduledDate, 'scheduledDate>>>>>>')}
+
                     <CustomText
                       txtStyle={Workorderstyles.reqDate(fontSize)}
                       text={formatViewDate(scheduledDate)}
@@ -491,7 +516,31 @@ const WoList = ({item, params, navigation, isFocused}) => {
                     </View>
                   </TouchableOpacity>
                 )}
-                {item?.Customer?.latitude && item?.Customer?.longitude ? (
+
+                {hasValidCoordinates ? (
+                  <TouchableOpacity
+                    onPress={() =>
+                      Linking.openURL(
+                        `https://www.google.com/maps?q=${item.Customer.latitude},${item.Customer.longitude}`,
+                      )
+                    }>
+                    <View style={Workorderstyles.locationIconFigma(iconSize)}>
+                      <LocationIcon
+                        width={iconSizeValue}
+                        height={iconSizeValue}
+                        style={{color: 'black'}}
+                      />
+                    </View>
+                  </TouchableOpacity>
+                ) : (
+                  <TouchableOpacity>
+                    <Image
+                      source={NavButton}
+                      style={Workorderstyles.locationIconFigma(iconSize)}
+                    />
+                  </TouchableOpacity>
+                )}
+                {/* {item?.Customer?.latitude && item?.Customer?.longitude ? (
                   <TouchableOpacity
                     onPress={() =>
                       Linking.openURL(
@@ -512,7 +561,7 @@ const WoList = ({item, params, navigation, isFocused}) => {
                       style={Workorderstyles.locationIconFigma(iconSize)}
                     />
                   </TouchableOpacity>
-                )}
+                )} */}
                 <TouchableOpacity onPress={() => shareOptionModalFun(item)}>
                   <ShareIcon width={iconSizeValue} height={iconSizeValue} />
                 </TouchableOpacity>

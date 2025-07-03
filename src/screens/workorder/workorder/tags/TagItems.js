@@ -13,7 +13,6 @@ import {EMPTY} from '../../../../utils/constants';
 import {useFontSize} from '../../../../components/FontSizeContext';
 
 const TagItems = ({it, handlerLongClick}) => {
-  console.log(it, 'testing>>>>>>>>>>>');
   const {fontSize} = useFontSize();
   const [isClicked, setIsClicked] = useState(false);
 
@@ -22,7 +21,7 @@ const TagItems = ({it, handlerLongClick}) => {
   };
 
   const bgColor = it?.color || Colors.TXTINPT;
-  console.log(bgColor, 'finallllll>>>>');
+
   const textColor = getContrastTextColor(bgColor);
   return (
     <TouchableOpacity

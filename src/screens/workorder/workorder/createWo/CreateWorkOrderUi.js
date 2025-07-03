@@ -302,7 +302,6 @@ const CreateWorkOrderUi = ({route, navigation}) => {
         return sanitized;
       };
 
-      console.log(createWorkOrderData, 'createWorkOrderData>>>>>>');
       const sanitizedInpObj = sanitizeInput(createWorkOrderData);
 
       const res = await createWorkOrderasync(sanitizedInpObj, uuid, route);
@@ -2730,7 +2729,6 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                           <Text style={CreateWoUiStyles.StarMandate}>*</Text>
                         </View>
                       </View>
-                      {console.log(getAddFields, 'getAddFields')}
                     </TouchableOpacity>
                     {AddFieldsExpanded === true && (
                       <View>
@@ -2851,10 +2849,6 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                               dynamicFieldErrors[item.field_id],
                                               orientation,
                                             )}>
-                                            {console.log(
-                                              item.value,
-                                              'tets>>>>>>>>>>>>',
-                                            )}
                                             <View
                                               style={
                                                 CreateWoUiStyles.textinputIcon

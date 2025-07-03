@@ -819,7 +819,6 @@ const EquipementUI = ({
                     item?.field_id,
                     fontSize,
                   )}>
-                  {console.log(item.value, 'new>>>>>>>>')}
                   <View
                     style={{
                       flexDirection: 'row',
