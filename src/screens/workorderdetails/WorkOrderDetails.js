@@ -216,6 +216,7 @@ const WorkOrderDetails = ({route, navigation}) => {
   };
 
   const [dataArr, setDataArr] = React.useState([]);
+  const [techAvatar, setTechAvatar] = useState('');
   const [selComTypeModal, setSelComTypeModal] = React.useState(false);
   const [totalCountStatus, setTotalCountStatus] = useState(0);
   const [completeCountStatus, setCompleteCountStatus] = useState(0);
@@ -477,6 +478,8 @@ const WorkOrderDetails = ({route, navigation}) => {
         NetInfo.fetch().then(state => state.isConnected),
         getUserFromStorageAsync(Strings.EMPID),
       ]);
+      const avatar = await getUserFromStorageAsync(Strings.TECH_AVATAR);
+      setTechAvatar(avatar);
 
       const response = await getDynamicPreferences(PREFERENCES.WorkOrder);
       const parsed = JSON.parse(response[0].work_order_preferences);
@@ -1369,7 +1372,19 @@ const WorkOrderDetails = ({route, navigation}) => {
                             setTechId(item.id);
                           }}>
                           <View style={WoDetailsStyles.techsborderView}>
-                            <PersonIcon />
+                            {techAvatar ? (
+                              <View>
+                                <Image
+                                  source={{ uri: techAvatar }}
+                                  style={{
+                                    height: increaseIconSize(IconSizes.LARGE, iconSize),
+                                    width: increaseIconSize(IconSizes.LARGE, iconSize),
+                                    // marginRight: 4,
+                                    borderRadius: 20,
+                                  }}
+                                />
+                              </View>
+                            ) : (<PersonIcon />)}
                             {/* <Image
                               source={require('../../assets/Images/customerImg.png')}
                               style={WoDetailsStyles.techImageView(iconSize)}
