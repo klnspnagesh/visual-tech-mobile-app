@@ -1,17 +1,6 @@
 import React, {useState, useEffect, useCallback} from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  FlatList,
-  ScrollView,
-  Platform,
-} from 'react-native';
-import {
-  TransactionTable_Values,
-  WINDOWWIDTH,
-  dropdownOptions,
-} from '../../utils/constants';
+import {View, Text, StyleSheet, FlatList} from 'react-native';
+import {TransactionTable_Values, dropdownOptions} from '../../utils/constants';
 import db from '../../sqlDatabase/SqliteMainDb';
 import TransactionList from './TransactionList';
 import THeader from './THeader';
@@ -67,6 +56,8 @@ const DbTransaction = ({navigation}) => {
       ['SELECT_CALLTYPE', 'calltype'],
       ['SELECT_MANUFACTURER', 'manufacturer'],
       ['SELECT_EQUIPMENT_TYPE', 'equipment_type'],
+      ['SELECT_DIVISION', 'division'],
+      ['SELECT_MASTERFORM', 'master_form'],
     ];
 
     await Promise.all(

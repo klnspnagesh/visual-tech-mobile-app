@@ -112,10 +112,21 @@ const WorkFlowAttachments = ({
     }
   };
 
+  // const handleImageIndex = activeIndex => {
+  //   if (media[activeIndex]?.file_type?.includes('application')) {
+  //     setImageModalVisible(false);
+  //     showPdfFun(media[activeIndex]);
+  //   } else {
+  //     setImageindex(activeIndex);
+  //     SetWoImage(media[activeIndex]);
+  //   }
+  // };
+
   const handleImageIndex = activeIndex => {
     if (media[activeIndex]?.file_type?.includes('application')) {
       setImageModalVisible(false);
-      showPdfFun(media[activeIndex]);
+      showWoListFun(false);
+      // showPdfFun(media[activeIndex]);
     } else {
       setImageindex(activeIndex);
       SetWoImage(media[activeIndex]);
@@ -285,7 +296,7 @@ const styles = StyleSheet.create({
     height: increaseIconSize(IconSizes.SIZE44, iconSize),
     width: increaseIconSize(IconSizes.SIZE44, iconSize),
     marginTop: 3,
-    marginLeft: 3,
+    marginLeft: 2,
     borderRadius: 3,
   }),
 });

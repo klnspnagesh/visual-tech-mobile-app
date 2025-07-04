@@ -277,6 +277,7 @@ export const deleteWorkorderWorkflowBasedOnId = async (
                     await deleteEquipmentById(_tx, equipId, sono);
                     deleteWorkflowEquipFun(
                       equipId,
+                      work_order_workflow_id,
                       null,
                       setWorkOrderList,
                       null,
@@ -363,3 +364,28 @@ export const deleteWorkorderWorkflowBasedOnIdTag =
       throw err;
     }
   };
+
+export const getAllMasterfields = async () => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT * FROM master_field',
+        [],
+        (_, results) => {
+          if (results.rows.length > 0) {
+            const masterFieldData = [];
+            for (let i = 0; i < results.rows.length; i++) {
+              masterFieldData.push(results.rows.item(i));
+            }
+            resolve(masterFieldData);
+          } else {
+            resolve([]); // return empty array if no data
+          }
+        },
+        (_, error) => {
+          reject(error); // reject the promise on error
+        }
+      );
+    });
+  });
+};

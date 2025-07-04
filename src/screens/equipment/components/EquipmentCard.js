@@ -8,6 +8,8 @@ import {
   StyleSheet,
 } from 'react-native';
 import EquipmentStyles from '../EquipmentStyles';
+import NetInfo from '@react-native-community/netinfo';
+
 import Strings from '../../../utils/Strings';
 import TagItems from '../../workorder/workorder/tags/TagItems';
 import DeleteTagModal from '../../workorder/modals/tagdeletemodal/DeleteTagModal';
@@ -182,7 +184,8 @@ const EquipmentCard = ({
   }, []);
 
   const manualsCount = async () => {
-    if (isConnected) {
+    const netState = await NetInfo.fetch();
+    if (netState.isConnected) {
       const EqptManualCount = await getManualCountAsync(
         item?.manufacturer_code,
         item?.model_number,
@@ -192,7 +195,6 @@ const EquipmentCard = ({
       seteqptmanualCount(0);
     }
   };
-
   React.useEffect(() => {
     getMemoryInfo();
   }, [getMemoryInfo]);
@@ -268,31 +270,62 @@ const EquipmentCard = ({
     getWoEquipmentAttachments();
   }, [getWoEquipmentAttachments]);
 
-  const deleteEquipmentByIdLocal = (EquipmentId, workOrderWorkflowId) => {
+  const deleteEquipmentByIdLocal = (equipmentId, workOrderWorkflowId) => {
     return new Promise((resolve, reject) => {
+      const workOrderId = woId || route?.params?.sono;
+ 
+      if (!equipmentId || !workOrderId) {
+        return reject({
+          success: false,
+          message: 'Missing equipmentId or workOrderId',
+        });
+      }
+ 
       db.transaction(tx => {
         tx.executeSql(
-          'DELETE FROM work_order_equipment WHERE equipment_id = ?',
-          [EquipmentId],
+          'DELETE FROM work_order_equipment WHERE equipment_id = ? AND work_order_id = ?',
+          [equipmentId, workOrderId],
           (tx, deleteResults) => {
             const equipmentDeleted = deleteResults.rowsAffected > 0;
-            tx.executeSql(
-              `UPDATE work_order_workflow 
-             SET equipment_id = ? 
-             WHERE work_order_workflow_id = ?`,
-              ['', workOrderWorkflowId],
-              (tx, updateResults) => {
-                resolve({
-                  success: true,
-                  message: `Equipment ${
-                    equipmentDeleted ? 'deleted and' : 'not found but'
-                  } workflow updated`,
-                });
-              },
-              (tx, error) => ({}),
-            );
+ 
+            if (equipmentDeleted && workOrderWorkflowId !== 0) {
+              tx.executeSql(
+                `UPDATE work_order_workflow
+               SET equipment_id = ?
+               WHERE work_order_workflow_id = ?`,
+                ['', workOrderWorkflowId],
+                () => {
+                  resolve({
+                    success: true,
+                    message: 'Equipment deleted and workflow updated',
+                  });
+                },
+                (tx, error) => {
+                  console.error('Update failed:', error);
+                  reject({
+                    success: false,
+                    message: 'Equipment deleted but workflow update failed',
+                    error,
+                  });
+                },
+              );
+            } else {
+              resolve({
+                success: equipmentDeleted,
+                message: equipmentDeleted
+                  ? 'Equipment deleted'
+                  : 'No equipment found to delete',
+              });
+            }
           },
-          (tx, error) => ({}),
+          (tx, error) => {
+            console.error('Delete failed:', error);
+            reject({
+              success: false,
+              message: 'Failed to delete equipment',
+              error,
+            });
+          },
         );
       });
     });
@@ -359,13 +392,16 @@ const EquipmentCard = ({
       await deleteAttachmentsEquipment(Math.trunc(eqpDeleteItem?.equipment_id));
       await equipmentDelete(
         eqpDeleteItem?.equipment_id,
-        eqpDeleteItem?.work_order_id,
+        eqpDeleteItem?.work_order_id || route?.params?.sono,
       );
       await deleteEquipmentByIdLocal(
         Math.trunc(eqpDeleteItem?.equipment_id),
         Math.trunc(workorderworkflowid),
       );
-      equipmentUpdate(eqpDeleteItem?.equipment_id);
+      equipmentUpdate(
+        parseInt(eqpDeleteItem?.equipment_id),
+        parseInt(workorderworkflowid),
+      );
       // saveFlagForTabRender(true);
       setEquipDeleteProgress(false);
       setEqpDeleteModalVisible(false);
@@ -518,8 +554,8 @@ const EquipmentCard = ({
         // }}
       >
         <View
-        //  key={index} 
-        style={EquipmentStyles.eqCardStyles(orientation)}>
+          //  key={index}
+          style={EquipmentStyles.eqCardStyles(orientation)}>
           <View style={EquipmentStyles.eqptMainView}>
             <View
               style={{

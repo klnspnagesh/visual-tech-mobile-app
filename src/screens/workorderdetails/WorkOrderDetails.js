@@ -1,10 +1,4 @@
-import React, {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from 'react';
+import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {
   View,
   Text,
@@ -31,7 +25,7 @@ import {getWorkorderDetailsasync} from '../../services/WorkOrderService';
 import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
 import TagNameModal from '../workorder/modals/tagdeletemodal/TagNameModal';
-import {FlexProps, IconSizes, increaseIconSize} from '../../utils/Values';
+import {IconSizes, increaseIconSize} from '../../utils/Values';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import {
   EQUIPMENT,
@@ -47,13 +41,10 @@ import {
   CREATEEQUIPMENT,
   Varaitions,
   PREFERENCES,
+  ORIGINALWOMASTERFIELDS,
 } from '../../utils/constants';
 
-import {
-  useFocusEffect,
-  useIsFocused,
-  useNavigationState,
-} from '@react-navigation/native';
+import {useFocusEffect, useIsFocused} from '@react-navigation/native';
 import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
 import DeleteTagModal from '../workorder/modals/tagdeletemodal/DeleteTagModal';
 
@@ -103,14 +94,14 @@ import CONTACT_USER from '../../assets/Images/ChatUser.png';
 import CALL_USER from '../../assets/Images/Callimg.png';
 import CHAT_DETAILS from '../../assets/Images/Chatbubbleimg.png';
 import CUSTOMER_DETAILS from '../../assets/Images/contactsimg.png';
-import {useWorkflowContext} from '../workflow/WorkflowContext';
 import {HandleModeChange} from '../../utils/OrientationChange';
-import {
-  convertToBase64,
-  getImageUri,
-} from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
+import {getImageUri} from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import {deleteWorkflowEquipFun} from '../equipment/workflows/workflowEquipUtils';
 import {getDynamicPreferences} from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
+import AddEquipmentModal from '../equipment/modals/AddEquipmentModal';
+
+import MemoryBoardIcon from '../../assets/Images/MemoryBoard.svg';
+import BlueMemoryBoardIcon from '../../assets/Images/BlueMemoryBoard.svg';
 
 const WorkOrderDetails = ({route, navigation}) => {
   const {
@@ -126,6 +117,8 @@ const WorkOrderDetails = ({route, navigation}) => {
   const orientation = HandleModeChange();
 
   const uuid = useUuid();
+
+  const iconSizeValue = increaseIconSize(22, iconSize);
 
   const {fontSize, iconSize} = useFontSize();
   const [refreshing, setRefreshing] = useState(false);
@@ -219,10 +212,9 @@ const WorkOrderDetails = ({route, navigation}) => {
   const [editContactModal, setEditContactModal] = React.useState(false);
   const [createEqpenable, setCreateEqpenable] = React.useState(false);
   const [communicationEnable, setCommunicationenable] = useState(false);
+  const [addEquipmentModal, setAddEquipmentModal] = React.useState(false);
   const [customerAllContactsList, setcustomerAllContactsList] =
     React.useState('');
-  const {workorderDetailsPosition, setWorkorderDetailsPosition} =
-    useWorkflowContext();
   const scrollRef = useRef(null);
   const rightViewRef = useRef(null);
   const tagsViewRef = useRef(null);
@@ -470,7 +462,6 @@ const WorkOrderDetails = ({route, navigation}) => {
     setNoteModalVisible(!isNoteModalVisible);
   };
   const getWorkOrdersDetails = React.useCallback(async () => {
-    // setLoading(true);
     try {
       const [isConnected, user] = await Promise.all([
         NetInfo.fetch().then(state => state.isConnected),
@@ -708,12 +699,12 @@ const WorkOrderDetails = ({route, navigation}) => {
         typeof workOrderData === 'object' &&
         workOrderData.objects?.length > 0
       ) {
-        const tableName = workOrderData?.tableName; // "work_order_workflow"
+        const tableName = workOrderData?.tableName;
         const operation = workOrderData?.operation;
         const firstObject = workOrderData?.objects[0];
         const workOrderId = firstObject?.work_order_id;
         if (String(workOrderId) !== String(sono)) {
-          return; // Exit early if IDs don't match
+          return;
         }
         if (operation === 'DELETE' && tableName === 'note') {
           handleDeletedNotePush(firstObject?.note_id.toString());
@@ -721,7 +712,11 @@ const WorkOrderDetails = ({route, navigation}) => {
           operation === 'DELETE' &&
           tableName === 'work_order_equipment'
         ) {
-          handleDeleteEquip(firstObject?.equipment_id);
+          // handleDeleteEquip(firstObject?.equipment_id);
+          equipmentUpdate(
+            firstObject?.equipment_id,
+            route?.params?.work_order_workflow_id || 0,
+          );
         } else if (operation === 'DELETE' && tableName === 'tag') {
           const referenceID = firstObject?.reference_id.toString();
           if (sono.toString() === referenceID) {
@@ -753,7 +748,6 @@ const WorkOrderDetails = ({route, navigation}) => {
       triggerApiIfNeeded();
     }
 
-    // If any flag is true, set loading
     if (tabFlag) {
       setLoading(true);
     }
@@ -864,10 +858,11 @@ const WorkOrderDetails = ({route, navigation}) => {
     };
     return targetObj;
   }
-  const equipmentUpdate = equipId => {
+  const equipmentUpdate = (equipId, woWfId) => {
     const internetConnection = NetInfo.fetch().then(state => state.isConnected);
     deleteWorkflowEquipFun(
       equipId,
+      woWfId,
       setworkflows,
       setWorkOrderList,
       sono,
@@ -906,32 +901,52 @@ const WorkOrderDetails = ({route, navigation}) => {
     showHideFields?.some(i => i?.master_field === fieldName && i?.view);
 
   const isCustomerNameVisible =
-    isFieldVisible('customer_name') &&
+    isFieldVisible(ORIGINALWOMASTERFIELDS.CUSTOMERNAME) &&
     !!WoData?.WorkOrderDetails?.Customer?.name;
 
   const isAddressVisible =
-    isFieldVisible('address') && !!WoData?.WorkOrderDetails?.Customer?.address;
+    isFieldVisible(ORIGINALWOMASTERFIELDS.ADDRESS) &&
+    !!WoData?.WorkOrderDetails?.Customer?.address;
 
   const isReasonVisible =
-    isFieldVisible('reason') && !!WoData?.WorkOrderDetails?.reason?.length;
+    isFieldVisible(ORIGINALWOMASTERFIELDS.WOREASON) &&
+    !!WoData?.WorkOrderDetails?.reason?.length;
 
   const isDescriptionVisible =
-    isFieldVisible('description') &&
+    isFieldVisible(ORIGINALWOMASTERFIELDS.WODESCRIPTION) &&
     !!WoData?.WorkOrderDetails?.description?.length;
 
   const shouldShowWorkOrderType =
-    isFieldVisible('work_order_type') && !!woDetails?.work_order_type;
+    isFieldVisible(ORIGINALWOMASTERFIELDS.WOTYPE) &&
+    !!woDetails?.work_order_type;
 
   const shouldShowCallType =
-    isFieldVisible('call_type_code') && !!woDetails?.call_type_code;
+    isFieldVisible(ORIGINALWOMASTERFIELDS.CALLTYPECODE) &&
+    !!woDetails?.call_type_code;
 
   const isScheduledVisible =
-    isFieldVisible('work_order_date') && !!woScheduledDate?.scheduled;
+    isFieldVisible(ORIGINALWOMASTERFIELDS.WODATE) &&
+    !!woScheduledDate?.scheduled;
 
   const isScheduledTimeVisible =
-    isFieldVisible('scheduled_time') && !!woScheduledDate?.scheduled_time;
+    isFieldVisible(ORIGINALWOMASTERFIELDS.WOTIME) &&
+    !!woScheduledDate?.scheduled_time;
 
-  const isTechnicianVisible = isFieldVisible('technician_code');
+  const isTechnicianVisible = isFieldVisible(
+    ORIGINALWOMASTERFIELDS.WOTECHNICIAN,
+  );
+
+  const formatViewDate = dateStr => {
+    if (!dateStr) return 'Select Date';
+    const parts = dateStr.split('-');
+    if (parts.length === 3) {
+      const year = parts[0];
+      const month = parts[1].padStart(2, '0');
+      const day = parts[2].padStart(2, '0');
+      return `${month}/${day}/${year}`;
+    }
+    return dateStr;
+  };
 
   return (
     <ScrollView
@@ -975,7 +990,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                       </Text>
                     </View>
 
-                    <View style={WoDetailsStyles.servicedateView}>
+                    <View style={WoDetailsStyles.servicedatenewView}>
                       {woDetails?.Customer?.latitude &&
                       woDetails?.Customer?.longitude ? (
                         <TouchableOpacity
@@ -1034,21 +1049,16 @@ const WorkOrderDetails = ({route, navigation}) => {
                               ...WoData.WorkOrderDetails,
                               type: 'WORKORDER',
                             });
-                          }}>
-                          <Image
-                            source={require('../../assets/Images/MBoardBlue.png')}
-                            style={WoDetailsStyles.mboardblue(iconSize)}
-                          />
+                          }}
+                          style={{marginRight: 5}}>
+                          <BlueMemoryBoardIcon />
                         </TouchableOpacity>
                       ) : (
                         <TouchableOpacity
                           onPress={() => {
                             setAddMemoryBoardModalVisible(true);
                           }}>
-                          <Image
-                            source={require('../../assets/Images/MBoardimg.png')}
-                            style={styles.mboardImg(iconSize)}
-                          />
+                          <MemoryBoardIcon style={{marginRight: 5}} />
                         </TouchableOpacity>
                       )}
                     </View>
@@ -1206,7 +1216,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                     </View>
                   )}
 
-                  {/* {.................* Reason............................... */}
+                  {/* {...........* Reason................. */}
                   {isReasonVisible && (
                     <View
                       ref={reasonViewRef}
@@ -1233,7 +1243,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                     </View>
                   )}
 
-                  {/* ............................Descriptiom ,,,,,,,,,,,,,,,,*/}
+                  {/* ................Descriptiom ,,,,,,,,,,,,,,,,*/}
                   {isDescriptionVisible && (
                     <View
                       ref={descViewRef}
@@ -1250,13 +1260,17 @@ const WorkOrderDetails = ({route, navigation}) => {
                               : WINDOWWIDTH * 1.9,
                         },
                       ]}>
-                      <Text style={WoDetailsStyles.descView(fontSize)}>
-                        Description:
+                      <View>
+                        <Text style={WoDetailsStyles.descView(fontSize)}>
+                          Description:
+                        </Text>
+                      </View>
+                      <View>
                         <Text style={WoDetailsStyles.descTxt(fontSize)}>
                           {' '}
                           {WoData?.WorkOrderDetails?.description}
                         </Text>
-                      </Text>
+                      </View>
                     </View>
                   )}
                 </View>
@@ -1286,7 +1300,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                   {isScheduledVisible && (
                     <View style={WoDetailsStyles.servicedateView}>
                       <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
-                        {woScheduledDate?.scheduled}
+                        {formatViewDate(woScheduledDate?.scheduled)}
                       </Text>
                     </View>
                   )}
@@ -1609,21 +1623,22 @@ const WorkOrderDetails = ({route, navigation}) => {
                         <TouchableOpacity
                           onPress={() => {
                             if (workOrderList?.length > 0 || equipList > 0) {
-                              SubNavigation({
-                                to: ADDEQUIPMENT,
-                                navigation: navigation,
-                                params: {
-                                  sono: route.params.sono,
-                                  jobStatus: route.params.jobStatus,
-                                  custNo: route.params.custNo,
-                                  customerName: route.params.customerName,
-                                  interfacenumber: route.params.interfacenumber,
-                                  customerDesc: route.params.customerDesc,
-                                  work_order_workflow_id: 0,
-                                  workorder_step_id: 0,
-                                  pageName: 'workorder',
-                                },
-                              });
+                              setAddEquipmentModal(true);
+                              // SubNavigation({
+                              //   to: ADDEQUIPMENT,
+                              //   navigation: navigation,
+                              //   params: {
+                              //     sono: route.params.sono,
+                              //     jobStatus: route.params.jobStatus,
+                              //     custNo: route.params.custNo,
+                              //     customerName: route.params.customerName,
+                              //     interfacenumber: route.params.interfacenumber,
+                              //     customerDesc: route.params.customerDesc,
+                              //     work_order_workflow_id: 0,
+                              //     workorder_step_id: 0,
+                              //     pageName: 'workorder',
+                              //   },
+                              // });
                             } else {
                               SubNavigation({
                                 to: CREATEEQUIPMENT,
@@ -1811,7 +1826,9 @@ const WorkOrderDetails = ({route, navigation}) => {
                       selectedNoteId={selectedNoteId2}
                       id={id}
                       isEdited={true}
-                      when={(i)=>{handleDeletedNotePush(i)}}
+                      when={i => {
+                        handleDeletedNotePush(i);
+                      }}
                       isDetailsNotes={true}
                       handleDetailsSelectedNoteId={handleDetailsSelectedNoteId}
                       handleinstantNotePush={handleinstantNotePush}
@@ -2009,6 +2026,15 @@ const WorkOrderDetails = ({route, navigation}) => {
               customerDesc: WoData?.WorkOrderDetails?.description,
             }}
             setIsInMemoryBoardState={() => setIsInMemoryBoard(true)}
+          />
+
+          <AddEquipmentModal
+            addEquipmentModal={addEquipmentModal}
+            HandleModalClose={()=>{setAddEquipmentModal(false)}}
+            route={route}
+            navigation={navigation}
+            pageName={'workorder'}
+            refreshnewEquipment={refreshnewEquipment}
           />
         </View>
       )}

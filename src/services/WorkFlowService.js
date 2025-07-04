@@ -154,6 +154,7 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
     }
 
     // 🔒 Separated try-catch for the fetch block
+
     let res = null;
     try {
       const response = await RNFetchBlob.config({
@@ -169,7 +170,6 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
         JSON.stringify(newObj),
       );
       const resJson = await response.json();
-
       // if (inpObj.reference_type === notesTagsTypes.work_order) {
       //   EventRegister.emit('EventListener for Library add', inpObj);
       //   return;
@@ -302,9 +302,12 @@ export const UpdateWorkorderstep = async inpObj => {
   } catch (error) {}
 };
 
-
-export const updateLocalDbWorkOrderStep = async (wostepId, contentNote, choiceResult) => {
- return new Promise((resolve, reject) => {
+export const updateLocalDbWorkOrderStep = async (
+  wostepId,
+  contentNote,
+  choiceResult,
+) => {
+  return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
         'UPDATE work_order_workflow_step SET content_note = ?, choice_result = ? WHERE work_order_workflow_step_id = ?',
@@ -313,12 +316,11 @@ export const updateLocalDbWorkOrderStep = async (wostepId, contentNote, choiceRe
         (_, error) => {
           console.error('DB update error:', error);
           reject(error);
-        }
+        },
       );
     });
   });
 };
-
 
 export const deleteTagAsync = async (tagId, isConnected, tagData, uuidNo) => {
   try {
@@ -436,14 +438,14 @@ export const DeleteOfflineCreatedWorkflow = async (
         async (_, {rows}) => {
           const data = rows.raw();
           let isDeleted = false; // Flag to track if a workflow has been deleted
- 
+
           for (let transData of data) {
             if (isDeleted) break; // Stop processing further if a deletion already occurred
- 
+
             let requestUrl = transData?.request_uri;
             let clientId = transData?.client_id;
             let transaction_data;
- 
+
             if (transData?.transaction_data) {
               let json;
               try {
@@ -451,9 +453,9 @@ export const DeleteOfflineCreatedWorkflow = async (
               } catch (error) {
                 continue; // Skip this iteration
               }
- 
+
               let workflows = json?.data?.workflows || [];
- 
+
               for (let i = 0; i < workflows.length; i++) {
                 if (
                   // json?.data?.workorder_id === sono &&
@@ -469,9 +471,9 @@ export const DeleteOfflineCreatedWorkflow = async (
                     //   workflows: workflows,
                     // },
                   };
- 
+
                   transaction_data = JSON.stringify(UpdatedData);
- 
+
                   // Perform the update
                   // await updatedTransactionListForDependentEndPoint(
                   //   requestUrl,
@@ -487,7 +489,7 @@ export const DeleteOfflineCreatedWorkflow = async (
               }
             }
           }
- 
+
           resolve(data); // Resolve the Promise with the data if needed
         },
         (_, error) => {
@@ -760,7 +762,6 @@ export const workflowApiCall = async (
       )
       .then(resp => resp.json())
       .then(async resJson => {
-
         if (resJson.success) {
           const res = resJson?.workflow?.workflowData?.map(
             async (data, index) => {
@@ -861,7 +862,7 @@ export const insertWorkflowData = (dataArray, steps) => {
                       : data?.line_number,
                     data?.WoWorkflow?.attribute
                       ? JSON.stringify(data?.WoWorkflow?.attribute)
-                      : []
+                      : [],
                   ],
                   (tx, result) => {
                     if (result.rowsAffected > 0) {

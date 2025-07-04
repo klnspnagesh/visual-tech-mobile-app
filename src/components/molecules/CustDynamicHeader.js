@@ -31,6 +31,7 @@ import {
   Varaitions,
   WINDOWWIDTH,
   DocumentPickerTabs,
+  ADDEQUIPMENT,
 } from '../../utils/constants';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
@@ -75,6 +76,8 @@ const CustDynamicHeader = ({route, navigation, title}) => {
   const orientation = HandleModeChange();
   const {fontSize, iconSize} = useFontSize();
   const [cameraSwitch, setcameraSwitch] = React.useState(false);
+  const [custEqptData, setCustEqptData] = React.useState([]);
+
   const {saveFlagForTabRender} = useTabData();
   const handleIconPress = () => {
     SubNavigation({
@@ -163,7 +166,6 @@ const CustDynamicHeader = ({route, navigation, title}) => {
             for (let i = 0; i < results.rows.length; i++) {
               customerAllData.push(results.rows.item(i));
             }
-            console.log(customerAllData, 'customerAllData>>>>>>>>>>>');
             setcustomerTotalData(customerAllData);
           } else {
             /* empty */
@@ -173,8 +175,28 @@ const CustDynamicHeader = ({route, navigation, title}) => {
       );
     });
   };
+  const getCustomerEquipmentList = () => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT * FROM equipment WHERE customer_id=?',
+        [route?.custItem],
+        (_, results) => {
+          if (results.rows.length > 0) {
+            let eqptAllData = [];
+            for (let i = 0; i < results.rows.length; i++) {
+              eqptAllData.push(results.rows.item(i));
+            }
+            setCustEqptData(eqptAllData);
+          } else {
+          }
+        },
+        (_, error) => {},
+      );
+    });
+  };
   React.useEffect(() => {
     custData();
+    getCustomerEquipmentList();
   }, []);
 
   React.useEffect(() => {
@@ -296,7 +318,6 @@ const CustDynamicHeader = ({route, navigation, title}) => {
           base64Compressed: base64Compressed?.base64,
           uri: photo.path,
         };
-
         await PostAttachmentMedia(reqBody, DocumentPickerTabs.IMAGE);
 
         setcameraModalVisible(false);
@@ -440,28 +461,49 @@ const CustDynamicHeader = ({route, navigation, title}) => {
                         </TouchableOpacity>
                       ) : title === Strings.TITLECUSTEQUIPMENTS ? (
                         <TouchableOpacity
-                          onPress={() => {
-                            SubNavigation({
-                              to: CREATEEQUIPMENT,
-                              navigation: navigation,
-                              params: {
-                                equipment_id: 0,
-                                sono: 0,
-                                jobStatus: route?.status,
-                                custNo: route?.custItem,
-                                customerName: route?.custName,
-                                interfacenumber: route?.interfacenumber,
-                                customerDesc: route?.customerDesc,
-                                work_order_workflow_id: 0,
-                                workorder_step_id: 0,
-                                type: 'Add',
-                                refreshnewEquipment: refreshnewEquipment,
-                                pageName: 'Customer',
-                                route: route,
-                                from_screen: route?.from_screen,
-                              },
-                            });
-                          }}>
+                                onPress={() => {
+                                  if (custEqptData?.length > 0) {
+                                    SubNavigation({
+                                      to: ADDEQUIPMENT,
+                                      navigation: navigation,
+                                      params: {
+                                        sono: 0,
+                                        jobStatus: route?.status,
+                                        custNo: route?.custItem,
+                                        customerName: route?.custName,
+                                        interfacenumber: route?.interfacenumber,
+                                        customerDesc: route?.customerDesc,
+                                        work_order_workflow_id: 0,
+                                        workorder_step_id: 0,
+                                        pageName: 'Customer',
+                                        creation_type: 'Duplicate',
+                                        route: route,
+                                        from_screen: route?.from_screen,
+                                      },
+                                    });
+                                  } else {
+                                    SubNavigation({
+                                      to: CREATEEQUIPMENT,
+                                      navigation: navigation,
+                                      params: {
+                                        equipment_id: 0,
+                                        sono: 0,
+                                        jobStatus: route?.status,
+                                        custNo: route?.custItem,
+                                        customerName: route?.custName,
+                                        interfacenumber: route?.interfacenumber,
+                                        customerDesc: route?.customerDesc,
+                                        work_order_workflow_id: 0,
+                                        workorder_step_id: 0,
+                                        type: 'Add',
+                                        refreshnewEquipment: refreshnewEquipment,
+                                        pageName: 'Customer',
+                                        route: route,
+                                        from_screen: route?.from_screen,
+                                      },
+                                    });
+                                  }
+                                }}>
                           <Image
                             source={require('../../assets/Images/Addimg.png')}
                             style={styles.customerPlusIcon}

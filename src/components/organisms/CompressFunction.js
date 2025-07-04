@@ -31,7 +31,6 @@ export const compressContactImagefun = async filepath => {
 };
 
 export const originalImageCompressFun = async filepath => {
-  // console.log();
   // const result = await Image.compress(filepath, {
   //   compressionMethod: 'manual',
   //   quality: imagequality.OriginalCompressQuality,

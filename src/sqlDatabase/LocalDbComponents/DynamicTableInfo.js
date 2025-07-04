@@ -52,6 +52,8 @@ const DynamicTableInfo = ({route, navigation}) => {
     assignment: require('../../assets/Images/AssgnmentTable.png'),
     Contact: require('../../assets/Images/ContactTables.png'),
     'Equipment type': require('../../assets/Images/ContactTables.png'),
+    Division: require('../../assets/Images/WoWoFlowTable.png'),
+    master_form: require('../../assets/Images/NotesTable.png'),
   };
 
   const imageSource = titleImageMap[totalObj?.title];
@@ -78,12 +80,22 @@ const DynamicTableInfo = ({route, navigation}) => {
       manufacturer: item?.manufacturer_name,
       'Equipment type': item?.equipment_code,
       'Work Order Step': `Workorder WorkflowStepId : ${item?.work_order_workflow_step_id}`,
+      Division: ` ${item?.division_name}  ${item?.division_id}`,
+      master_form: `form_id :${item?.master_form_id}`,
     };
 
     const textValue = mapping[title];
 
     if (title === 'UUID' || title === 'WorkFlows') {
       return <Text style={styles.uuidtext(fontSize)}>{textValue}</Text>;
+    }
+
+    if (title === 'Contact') {
+      return (
+        <>
+          <Text style={styles.itemName(fontSize)}>{textValue}</Text>
+        </>
+      );
     }
 
     if (title === 'Contact') {
@@ -115,41 +127,50 @@ const DynamicTableInfo = ({route, navigation}) => {
               fontSize: 18,
               fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
             }}>
-            {totalObj?.title}
+            {totalObj?.title?.trim().toLowerCase().replace(/\s+/g, '_')}
           </Text>
         </View>
       </View>
       <View
         style={{borderBottomColor: Colors.blue7, borderBottomWidth: 2}}></View>
-
       <View style={{marginBottom: 10, marginTop: 10}}>
-        <Text style={styles.headerTextStyle(fontSize)}>{totalObj?.title}</Text>
+        <Text style={styles.headerTextStyle(fontSize)}>
+          {totalObj?.title?.trim().toLowerCase().replace(/\s+/g, '_')}
+        </Text>
       </View>
 
       <FlatList
         data={Array.isArray(totalObj?.content) ? totalObj.content : []}
         keyExtractor={(item, index) => index.toString()}
-        renderItem={({item, index}) => (
-          <TouchableOpacity
-            style={styles.itemContainer}
-            onPress={() => toggleExpand(index)}
-            activeOpacity={0.7}>
-            <View style={styles.row}>
-              <View style={{flexDirection: 'row'}}>
-                {imageSource && (
-                  <Image source={imageSource} style={styles.image} />
-                )}
-                {renderItemText(item)}
-              </View>
-            </View>
+        renderItem={({item, index}) => {
+          const masterData = Object.hasOwn(item, 'pdf_mapping_fields')
+            ? {
+                ...item,
+                pdf_mapping_fields: JSON.parse(item?.pdf_mapping_fields),
+              }
+            : item;
 
-            {expandedItems.includes(index) && (
-              <Text style={styles.itemDetails(fontSize)}>
-                {JSON.stringify(item, null, 2)}
-              </Text>
-            )}
-          </TouchableOpacity>
-        )}
+          return (
+            <TouchableOpacity
+              style={styles.itemContainer}
+              onPress={() => toggleExpand(index)}
+              activeOpacity={0.7}>
+              <View style={styles.row}>
+                <View style={{flexDirection: 'row'}}>
+                  {imageSource && (
+                    <Image source={imageSource} style={styles.image} />
+                  )}
+                  {renderItemText(item)}
+                </View>
+              </View>
+              {expandedItems.includes(index) && (
+                <Text style={styles.itemDetails(fontSize)}>
+                  {JSON.stringify(masterData, null, 2)}
+                </Text>
+              )}
+            </TouchableOpacity>
+          );
+        }}
         ListEmptyComponent={
           <View style={styles.listEmptyComponent}>
             <Text style={styles.noDataText}>No {totalObj?.title} found</Text>

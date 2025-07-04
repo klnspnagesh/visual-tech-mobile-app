@@ -101,12 +101,6 @@ export const WoListImageModal = ({
     }
   }, [handleImage]);
 
-  // React.useEffect(() => {
-  //   console.log()
-  //   if (workOrderAttachments?.length === o) {
-  //     ImageModal()
-  //   }
-  // }, [workOrderAttachments]);
 
   React.useEffect(() => {
     if (!loading) {

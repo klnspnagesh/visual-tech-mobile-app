@@ -6,6 +6,7 @@ import EquipementUI from './EquipementUI';
 import {addEquipmentFun} from '../../services/EquipmentServices';
 import {
   ADD_EQUIPMENT,
+  CREATE_EQUIPMENT_HEADER,
   CreateEquipPage_values,
   PREFERENCES,
   equipRequiredFields,
@@ -67,17 +68,24 @@ const CreateEquipment = ({route, navigation}) => {
   }, [hardwareBackPressHandler]);
 
   const validateNotNull = React.useCallback((obj, requiredFields) => {
-    const missingFields = requiredFields.filter(
-      field =>
-        obj[field] === undefined || obj[field] === null || obj[field] === '',
-    );
+    const missingFields = requiredFields.filter(field => {
+      const value = obj[field];
+      if (value === undefined || value === null) {
+        return true;
+      }
+      if (typeof value === 'string') {
+        return value.trim() === '';
+      } else {
+        return value === '';
+      }
+    });
 
     const emptyFields = obj?.equipmentAdditionalField?.filter(
       field =>
         ((obj?.type === 'Add' && field?.create) ||
           (obj?.type === 'Edit' && field?.edit)) &&
         field.required &&
-        !field.value,
+        (!field.value || field?.value.trim() === ''),
     );
 
     if (missingFields?.length > 0 || emptyFields?.length > 0) {
@@ -140,7 +148,10 @@ const CreateEquipment = ({route, navigation}) => {
 
     inpObj = {
       ...equipObj,
-      type: route?.params?.type,
+      type:
+        route?.params?.screen === 'Duplicate_Equipment'
+          ? 'Add'
+          : route?.params?.type,
       uuid_id:
         isConnected === false &&
         clientID !== '' &&
@@ -318,8 +329,11 @@ const CreateEquipment = ({route, navigation}) => {
 
   let equipmentTypeName = '';
 
-  if (route?.params?.type === 'Add') {
-    equipmentTypeName = ADD_EQUIPMENT;
+  if (
+    route?.params?.type === 'Add' ||
+    route?.params?.screen === 'Duplicate_Equipment'
+  ) {
+    equipmentTypeName = CREATE_EQUIPMENT_HEADER;
   } else {
     const equipType = getEquipType(route?.params?.equipObj?.equipment_type);
     equipmentTypeName = equipType?.equipment_type_name || '';

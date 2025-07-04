@@ -50,15 +50,10 @@ export const useSocketInit = onUpdateEvent => {
           ].includes(data[0]?.tableName)
         ) {
           const tableName = data[0]?.tableName;
+          const tableType = data[0]?.type;
 
-          if (tableName === 'workflow') {
-            const bulkData = [
-              {
-                tableName: 'work_Flows',
-                objects: data[0]?.objects,
-              },
-            ];
-            await insertOrReplaceBulkObjects(bulkData);
+          if (tableType === 'maintenance' && tableName !== 'division') {
+            await processWorkflowUpdateBatch(data);
           } else if (tableName === 'division') {
             const storedDivisionId = Number(
               await getUserFromStorageAsync(Strings.DIVISION_ID),
@@ -75,8 +70,6 @@ export const useSocketInit = onUpdateEvent => {
                 console.error('Error upserting division:', err);
               }
             }
-          } else {
-            await insertOrReplaceBulkObjects(data);
           }
         } else if (
           data[0]?.tableName === 'work_order_workflow' &&
@@ -118,6 +111,33 @@ export const useSocketInit = onUpdateEvent => {
     },
     [onUpdateEvent],
   );
+
+  const processWorkflowUpdateBatch = async dataArray => {
+    try {
+      for (const record of dataArray) {
+        const {tableName, objects} = record;
+
+        if (!tableName || !Array.isArray(objects) || objects.length === 0) {
+          console.warn('Skipping invalid record:>>>>', record);
+          continue;
+        }
+
+        // Handle the special case for 'workflow' table
+        const mappedTableName =
+          tableName === 'workflow' ? 'work_Flows' : tableName;
+
+        const bulkData = [
+          {
+            tableName: mappedTableName,
+            objects,
+          },
+        ];
+        await insertOrReplaceBulkObjects(bulkData);
+      }
+    } catch (err) {
+      console.error('Error processing workflow batch:', err);
+    }
+  };
 
   const disconnectSocket = useCallback(() => {
     if (socketRef.current) {

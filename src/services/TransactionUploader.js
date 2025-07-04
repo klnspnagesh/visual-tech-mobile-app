@@ -342,7 +342,6 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
 
   if (transType === transactionType?.TYPE_DELETE_WORKORDER_EQUIPMENT || transType === transactionType?.TYPE_ADD_WORKORDER_EQUIPMENT) {
       let jsonData = await JSON.parse(transactions[0].transaction_data);
-      // console.log('jsonData999t', jsonData);
       const isWorkFlowPresent = await checkWorkOrderEquipment(
         transactions[0].client_id,
         transactions[0].index_id,
@@ -377,10 +376,6 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
     }
 
     const result = await response.json();
-    // console.log(
-    //   'main999t',
-    //   result,
-    // );
 
     // Mark transaction as processed
     processedTransactionIds.add(transactions[0].transaction_id);

@@ -10,22 +10,20 @@ import {
 import EquipmentInfoStyles from './EquipmentInfoStyles';
 import {Image} from 'react-native';
 import {
+  ORIGINALEQPTMASTERFIELDS,
   PREFERENCES,
   Varaitions,
   WINDOWHEIGHT,
   WINDOWWIDTH,
-  manufacture_type,
   notesTagsTypes,
 } from '../../../utils/constants';
 import {useFontSize} from '../../../components/FontSizeContext';
 import {
   FlexProps,
-  FontWeight,
   FontsFamily,
   FontsValues,
   IconSizes,
   JustifyContentProps,
-  SearchDimensions,
   alignProps,
   increaseFontSize,
   increaseIconSize,
@@ -36,7 +34,6 @@ import ColorModal from '../../workorderdetails/ColorModal';
 import CommonEquipObj from '../CommonEquipObj';
 import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
 import TagItems from '../../workorder/workorder/tags/TagItems';
-import {equipAdditionalFieldFun} from '../../../services/EquipmentServices';
 import AddMemoryBoardNote from '../../memoryBoard/AddMemoryBoardNote';
 import {
   fetchSingeResultSet,
@@ -67,7 +64,6 @@ const EquipmentInfo = ({route, navigation}) => {
   const [TagFullName, SetTagFullName] = React.useState({});
   const [DeleteTag, SetDeleteTag] = React.useState({});
   const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
-  const [MemoryBoardEqpt, setMemoryBoardEqpt] = React.useState([]);
   const [equipmentObject, setEquipmentObject] = useState([]);
   const [serviceId, setServiceId] = React.useState('');
   const [selectedItem, setSelectedItem] = React.useState(null);
@@ -84,17 +80,6 @@ const EquipmentInfo = ({route, navigation}) => {
   );
 
   const equiObject = CommonEquipObj(data);
-
-  const funExpand = item => {
-    switch (item) {
-      case 'Info':
-        setinfoExpanded(!infoExpanded);
-        break;
-
-      default:
-        break;
-    }
-  };
 
   useEffect(() => {
     const gettagDetails = async () => {
@@ -121,11 +106,6 @@ const EquipmentInfo = ({route, navigation}) => {
     gettagDetails();
   }, [data?.equipment_id, sono, route, isFocused, ColorModalVisible]);
 
-  const getManufType = key => {
-    return manufacture_type?.find(item => item?.manufacturer_id === key)
-      ?.manufacturer_code;
-  };
-
   const getAdditionalFieldsFun = React.useCallback(async () => {
     const res = await getDynamicPreferences(PREFERENCES.Equipment);
     const parsed = JSON.parse(res[0].equipment_preferences);
@@ -133,9 +113,9 @@ const EquipmentInfo = ({route, navigation}) => {
     const additional_fields = parsed?.filter(item => item?.additional);
     const filteredAndUpdatedFields = additional_fields
       ?.filter(
-        item =>
-          Object.keys(data).includes(item.master_field) &&
-          data[item.master_field]?.toString().trim() !== '',
+        item => Object.keys(data).includes(item.master_field),
+        // &&
+        //   data[item.master_field]?.toString().trim() !== '',
       )
       .map(item => ({
         ...item,
@@ -157,19 +137,15 @@ const EquipmentInfo = ({route, navigation}) => {
               memoryNoteData.push(results.rows.item(i));
             }
 
-            // Filter memoryNoteData to remove items with reference_type equal to 100
             const filteredData = memoryNoteData;
 
             let res = await fetchSingeResultSet(filteredData);
 
             setmemoryBoardNote(res);
           } else {
-            // Handle case when there are no results
           }
         },
-        (_, error) => {
-          // Handle SQL error
-        },
+        (_, error) => {},
       );
     });
   }, []);
@@ -204,7 +180,6 @@ const EquipmentInfo = ({route, navigation}) => {
               memoryNoteEqipmentData.push(results.rows.item(i));
             }
 
-            // Update equiObject state with memoryNoteEquipmentData
             setEquipmentObject(prevState => [
               ...prevState,
               ...memoryNoteEqipmentData,
@@ -215,12 +190,23 @@ const EquipmentInfo = ({route, navigation}) => {
         (_, error) => {},
       );
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [equipmentObject, route.params.equipmentId, route.params.sono]);
+  }, [equipmentObject, route?.params?.equipmentId, route?.params?.sono]);
 
   React.useEffect(() => {
     getEquipmentMemoryBoard();
   }, []);
+
+  const formatViewDate = dateStr => {
+    if (!dateStr) return 'Select Date';
+    const parts = dateStr.split('-');
+    if (parts.length === 3) {
+      const year = parts[0];
+      const month = parts[1].padStart(2, '0');
+      const day = parts[2].padStart(2, '0');
+      return `${month}/${day}/${year}`;
+    }
+    return dateStr;
+  };
 
   const renderItemFun = ({item, index}) => {
     return (
@@ -228,7 +214,7 @@ const EquipmentInfo = ({route, navigation}) => {
         <View>
           {eqptAdditionalFields === true &&
             item?.additional === true &&
-            // item?.value?.trim() !== '' && 
+            // item?.value?.trim() !== '' &&
             item?.view && (
               <View style={{flexDirection: 'row'}}>
                 <View style={{flexDirection: 'row'}}>
@@ -252,13 +238,17 @@ const EquipmentInfo = ({route, navigation}) => {
                   </Text>
                 </View>
                 <View style={{flexDirection: 'row'}}>
+                  {console.log(item, 'teneasd>>>>>')}
                   <Text
                     style={{
                       width: '75%',
+                      marginTop: 4,
                       fontFamily: FontsFamily.SOFIAPRO,
                       fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
                     }}>
-                    {item?.value}
+                    {item?.control_type === 'Date'
+                      ? formatViewDate(item?.value)
+                      : item?.value}
                   </Text>
                 </View>
               </View>
@@ -319,21 +309,36 @@ const EquipmentInfo = ({route, navigation}) => {
     };
 
     return {
-      shouldShowModelNumber: check('model_number', equiObject?.model_number),
+      shouldShowModelNumber: check(
+        ORIGINALEQPTMASTERFIELDS.EQPTMODAL,
+        equiObject?.model_number,
+      ),
       shouldShowEquipmentType: check(
-        'equipment_type',
+        ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE,
         equiObject?.name?.equipment_type_name,
       ),
-      shouldShowSerialNumber: check('serial_number', equiObject?.serial_number),
+      shouldShowSerialNumber: check(
+        ORIGINALEQPTMASTERFIELDS.EQPTSERIAL,
+        equiObject?.serial_number,
+      ),
       shouldShowManufacturerCode: check(
-        'manufacturer_code',
+        ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER,
         equiObject?.manufacturer_code,
       ),
-      shouldShowInstallDate: check('install_date', equiObject?.installed_date),
-      shouldShowLocation: check('location', equiObject?.location),
-      shouldShowWarrantyDate: check('warranty_date', equiObject?.warranty_date),
-      shouldShowStatus: check('status'),
-      shouldShowNote: check('note'),
+      shouldShowInstallDate: check(
+        ORIGINALEQPTMASTERFIELDS.EQPTINSTALLDATE,
+        equiObject?.installed_date,
+      ),
+      shouldShowLocation: check(
+        ORIGINALEQPTMASTERFIELDS.EQPTLOCATION,
+        equiObject?.location,
+      ),
+      shouldShowWarrantyDate: check(
+        ORIGINALEQPTMASTERFIELDS.EQPTWARRENTYDATE,
+        equiObject?.warranty_date,
+      ),
+      shouldShowStatus: check(ORIGINALEQPTMASTERFIELDS.EQPTSTATUS),
+      shouldShowNote: check(ORIGINALEQPTMASTERFIELDS.EQPTNOTE),
     };
   }, [showHideFields, equiObject]);
 
@@ -347,7 +352,10 @@ const EquipmentInfo = ({route, navigation}) => {
                 setinfoExpanded(!infoExpanded);
               }}>
               <View
-                style={{flexDirection: 'row', justifyContent: 'space-between'}}>
+                style={{
+                  flexDirection: FlexProps.DIRECTIONROW,
+                  justifyContent: JustifyContentProps.SPACEBETWEEN,
+                }}>
                 <View style={styles.addViewStyle}>
                   <Image
                     source={require('../../../assets/Images/Desk_alt_fill.png')}
@@ -389,85 +397,104 @@ const EquipmentInfo = ({route, navigation}) => {
 
             {infoExpanded === true && (
               <View>
-                <View style={styles.EquipViewInfo}>
-                  <View style={styles.row}>
+                <View style={{flexDirection: 'row'}}>
+                  <View
+                    style={{
+                      width: '70%',
+                      paddingHorizontal: 5,
+                    }}>
                     {visibleFields.shouldShowModelNumber && (
                       <View
                         style={{
                           flexDirection: 'row',
                           width: '70%',
+                          padding: 5,
                         }}>
                         <Text style={styles.labelText(fontSize)}>Model :</Text>
                         <Text style={styles.valueText(fontSize)}>
-                          {equiObject.model_number}
+                          {equiObject?.model_number}
                         </Text>
                       </View>
                     )}
 
-                    <View style={styles.rightAlignedContainer}>
-                      {visibleFields.shouldShowEquipmentType && (
-                        <Text
-                          numberOfLines={1}
-                          style={styles.custnameeqptInputView(fontSize)}>
-                          {equiObject.name.equipment_type_name}
-                        </Text>
-                      )}
-                    </View>
-                  </View>
-
-                  <View style={styles.row}>
                     {visibleFields.shouldShowSerialNumber && (
-                      <>
+                      <View
+                        style={{
+                          flexDirection: 'row',
+                          width: '70%',
+                          padding: 3,
+                        }}>
                         <Text style={styles.labelText(fontSize)}>
                           {'Serial :'}
                         </Text>
                         <Text style={styles.valueText(fontSize)}>
-                          {equiObject.serial_number}
+                          {equiObject?.serial_number}
                         </Text>
-                      </>
+                      </View>
                     )}
 
-                    <View style={styles.rightAlignedContainer}>
-                      {visibleFields.shouldShowManufacturerCode && (
-                        <Text style={styles.requiredStyles(fontSize)}>
-                          {equiObject.manufacturer_code}
-                        </Text>
-                      )}
-                    </View>
-                  </View>
-
-                  <View style={styles.row}>
                     {visibleFields.shouldShowInstallDate && (
-                      <>
+                      <View
+                        style={{
+                          flexDirection: 'row',
+                          width: '70%',
+                          padding: 3,
+                        }}>
                         <Text style={styles.labelText(fontSize)}>
                           {'Installed :'}
                         </Text>
                         <Text style={styles.valueText(fontSize)}>
-                          {moment(equiObject.installed_date).format('MM/DD/YY')}
+                          {moment(equiObject?.installed_date).format(
+                            'MM/DD/YY',
+                          )}
                         </Text>
-                      </>
+                      </View>
                     )}
 
-                    <View style={styles.rightAlignedContainer}>
-                      {visibleFields.shouldShowLocation && (
-                        <Text style={styles.requiredStyles(fontSize)}>
-                          {equiObject.location}
+                    {visibleFields.shouldShowWarrantyDate && (
+                      <View
+                        style={{
+                          flexDirection: 'row',
+                          width: '70%',
+                          padding: 3,
+                        }}>
+                        <Text style={styles.labelText(fontSize)}>
+                          {'Warranty :'}
                         </Text>
-                      )}
-                    </View>
+                        <Text style={styles.valueText(fontSize)}>
+                          {moment(equiObject?.warranty_date).format('MM/DD/YY')}
+                        </Text>
+                      </View>
+                    )}
                   </View>
 
-                  <View style={styles.row}></View>
-                  {visibleFields.shouldShowWarrantyDate && (
-                    <View style={styles.row}>
-                      <Text style={styles.labelText(fontSize)}>
-                        {'Warranty :'}
-                      </Text>
-                      <Text style={styles.valueText(fontSize)}>
-                        {moment(equiObject?.warranty_date).format('MM/DD/YY')}
-                      </Text>
-                    </View>
-                  )}
+                  <View
+                    style={{
+                      width: '30%',
+                      padding: 8,
+                      alignItems: 'flex-end', // Align text to the right
+                    }}>
+                    {visibleFields.shouldShowEquipmentType &&
+                      !!equiObject?.name.equipment_type_name && (
+                        <Text style={styles.requiredStyles(fontSize)}>
+                          {equiObject?.name.equipment_type_name}
+                        </Text>
+                      )}
+
+                    {visibleFields.shouldShowManufacturerCode &&
+                      !!equiObject?.manufacturer_code && (
+                        <Text style={styles.requiredStyles(fontSize)}>
+                          {equiObject?.manufacturer_code}
+                        </Text>
+                      )}
+
+                    {visibleFields.shouldShowLocation &&
+                      !!equiObject?.location && (
+                        <Text style={styles.requiredStyles(fontSize)}>
+                          {equiObject?.location}
+                        </Text>
+                      )}
+                  </View>
                 </View>
 
                 <View
@@ -636,36 +663,11 @@ const EquipmentInfo = ({route, navigation}) => {
 export default EquipmentInfo;
 
 const styles = StyleSheet.create({
-  placeholderStyle: {
-    fontSize: FontsValues.SMALL,
-    alignSelf: alignProps.SELFCENTER,
-    color: Colors.black,
-    letterSpacing: 0.5,
-    fontFamily: FontsFamily.SOFIAPRO,
-    paddingLeft: 10,
-  },
-  selectedTextStyle: {
-    fontSize: FontsValues.SMALL,
-    alignSelf: alignProps.SELFCENTER,
-    color: Colors.black,
-    letterSpacing: 0.5,
-    fontFamily: FontsFamily.SOFIAPRO,
-    paddingLeft: 10,
-  },
-  inputSearchStyle: {
-    height: 40,
-    fontSize: FontsValues.SEMIMEDIUM,
-  },
-  iconStyle: {
-    width: 30,
-    height: 30,
-    marginRight: 1,
-  },
   addViewStyle: {
     flexDirection: FlexProps.DIRECTIONROW,
     marginTop: 8,
     width: '42%',
-    alignItems: 'center',
+    alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.FLEXSTART,
     marginLeft: 2,
   },
@@ -681,82 +683,7 @@ const styles = StyleSheet.create({
     height: increaseIconSize(IconSizes.MEDIUM, iconSize),
     resizeMode: 'contain',
   }),
-  addItemViewStyle: {
-    flexDirection: FlexProps.DIRECTIONROW,
-    width: '100%',
-    alignItems: alignProps.ITEMSCENTER,
-    marginTop: 6,
-  },
-  addItemTextStyle: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    letterSpacing: 0.14,
-    color: Colors.details,
-    marginLeft: 4,
-    width: '35%',
-    textAlign: 'center',
-  }),
-  keyFieldInput: orientation => ({
-    fontFamily: FontsFamily.SOFIAPRO,
-    fontWeight: FontWeight.WEIGHT_500,
-    fontSize: 14,
-    color: Colors.Icon_black,
-    borderRadius: 5,
-    letterSpacing: 0.01,
-    width:
-      orientation === Varaitions.LANDSCAPE ? SearchDimensions.WIDTH75 : '70%',
-  }),
-  addInputStyle: (highlightedFields, field, fontSize) => ({
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    letterSpacing: 0.14,
-    color: Colors.details,
-    width: '60%',
-    height: 36,
-    borderRadius: 8,
-    paddingLeft: 10,
-    paddingVertical: 0,
-    borderWidth: 1,
-    borderColor: highlightedFields?.includes(field)
-      ? Colors.requiredRed
-      : Colors.TXTINPT,
-  }),
-  dropdown: (highlightedFields, field) => ({
-    width: '100%',
-    height: 40,
-    justifyContent: JustifyContentProps.FLEXSTART,
-    borderRadius: 7,
-    alignItems: alignProps.ITEMSCENTER,
-    marginTop: 5,
-    borderWidth: 1,
-    borderColor: highlightedFields?.includes(field)
-      ? Colors.requiredRed
-      : Colors.TXTINPT,
-  }),
-  headingText: fontSize => ({
-    color: Colors.black2,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    letterSpacing: 0.14,
-  }),
-  requiredStyles: fontSize => ({
-    color: Colors.black3,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-    letterSpacing: 0.14,
-  }),
-  custnameInputView: fontSize => ({
-    color: Colors.black3,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-    letterSpacing: 0.14,
-  }),
-  custnameeqptInputView: fontSize => ({
-    color: Colors.black3,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-    letterSpacing: 0.14,
-  }),
+
   noteTextStyle: fontSize => ({
     color: Colors.black2,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
@@ -764,44 +691,44 @@ const styles = StyleSheet.create({
     letterSpacing: 0.14,
   }),
   EquipView: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
     marginHorizontal: 10,
   },
   EquipViewInfo: {
     flex: 1,
     borderColor: '#ccc',
-    justifyContent: 'flex-start', // Align items at the top of the container
-    alignItems: 'flex-start', // Align content to the left
-    paddingHorizontal: 13, // Add padding from the left and right edges
+    justifyContent: 'flex-start',
+    alignItems: 'flex-start',
+    paddingHorizontal: 13,
   },
   row: {
-    flexDirection: 'row', // Arrange label and value in a row
-    alignItems: 'center', // Vertically center content
-    marginBottom: 5, // Add spacing between rows
-    width: '100%', // Ensure rows span the full width
+    flexDirection: FlexProps.DIRECTIONROW,
+    alignItems: alignProps.ITEMSCENTER,
+    marginBottom: 5,
+    width: '100%',
   },
   labelText: fontSize => ({
-    minWidth: 80, // Set a fixed minimum width for labels
+    minWidth: 80,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    textAlign: 'right', // Align label text to the right
-    paddingRight: 10, // Add spacing after label
+    textAlign: 'right',
+    paddingRight: 10,
     color: Colors.black3,
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     letterSpacing: 0.14,
   }),
   valueText: fontSize => ({
-    flex: 1, // Take up the remaining space
+    flex: 1,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    textAlign: 'left', // Align value text to the left
+    textAlign: 'left',
     color: Colors.black2,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     letterSpacing: 0.14,
   }),
   rightAlignedContainer: {
     flex: 1,
-    width: '45%', // Use a percentage for flexibility
-    alignItems: 'flex-end', // Align content to the right
+    width: '45%',
+    alignItems: 'flex-end',
   },
   custnameeqptInputView: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
@@ -814,18 +741,6 @@ const styles = StyleSheet.create({
     color: Colors.black3,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     letterSpacing: 0.14,
-  }),
-
-  extraField: orientation => ({
-    flexDirection: FlexProps.DIRECTIONROW,
-    width:
-      orientation === Varaitions.LANDSCAPE
-        ? SearchDimensions.WIDTH25
-        : SearchDimensions.WIDTHORIENTATION,
-    fontFamily: FontsFamily.SOFIAPRO,
-    fontWeight: FontWeight.WEIGHT_400,
-    fontSize: 14,
-    letterSpacing: 0.01,
-    color: Colors.details,
+    padding: 2,
   }),
 });

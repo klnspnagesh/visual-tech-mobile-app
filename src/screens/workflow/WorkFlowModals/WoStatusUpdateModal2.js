@@ -43,7 +43,8 @@ import {useFontSize} from '../../../components/FontSizeContext';
 
 import {selectAllStatus} from '../../equipment/components/EquipDropDownAPI';
 import {HandleModeChange} from '../../../utils/OrientationChange';
-const FilterMain = '../../../assets/Images/Overlay_Close.png';
+
+import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 
 const FADE_DURATION = 100; // in ms
 const FADE_OUT_DELAY = 1000; // in ms
@@ -225,7 +226,7 @@ const WoStatusUpdateModal2 = ({
     handleStatusChange(prvS);
     handleModal();
   };
-
+  const iconSizeValue = increaseIconSize(24, iconSize);
   return (
     <View>
       <Modal
@@ -246,15 +247,12 @@ const WoStatusUpdateModal2 = ({
                         text={Strings.WORKORDERSTATUS}
                       />
                     </View>
+
                     <View>
-                      <TouchableOpacity style={{}} onPress={handleCloseModal}>
-                        <Image
-                          style={{
-                            height: increaseIconSize(IconSizes.SMALL, iconSize),
-                            width: increaseIconSize(IconSizes.SMALL, iconSize),
-                          }}
-                          source={require(FilterMain)}
-                          color={Colors.shadow}
+                      <TouchableOpacity onPress={handleCloseModal}>
+                        <CloseIcon
+                          width={iconSizeValue}
+                          height={iconSizeValue}
                         />
                       </TouchableOpacity>
                     </View>
@@ -275,7 +273,7 @@ const WoStatusUpdateModal2 = ({
                         flexDirection: 'row', // Align items horizontally
                         flexWrap: 'wrap',
                       }}>
-                      {allStatus?.map((item,index) => (
+                      {allStatus?.map((item, index) => (
                         <View key={index}>
                           <TouchableOpacity
                             style={{
@@ -297,13 +295,15 @@ const WoStatusUpdateModal2 = ({
                             />
                             <Text
                               style={{
+                                color: item?.color,
                                 width: 90,
                                 fontSize: increaseFontSize(
                                   FontsValues.SMALL,
                                   fontSize,
                                 ),
+                                fontFamily: FontsFamily.SOFIAPROMEDIUM,
                               }}>
-                              {item.status}
+                              {item?.status}
                             </Text>
                           </TouchableOpacity>
                         </View>
@@ -349,7 +349,8 @@ const WoStatusUpdateModal2 = ({
                       </View>
                     </TouchableOpacity>
                     <TouchableOpacity
-                      onPress={() =>{ handleStatusChange(prvStatus, true);
+                      onPress={() => {
+                        handleStatusChange(prvStatus, true);
                       }}>
                       <View style={styles.changestatussubview}>
                         <View style={styles.rowStyle}>

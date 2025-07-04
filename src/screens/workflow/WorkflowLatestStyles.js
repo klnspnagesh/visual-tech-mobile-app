@@ -15,14 +15,14 @@ export const WorkflowLatestStyles = StyleSheet.create({
   mainBorderView: {
     borderWidth: 1,
     borderColor: Colors.TXTINPT,
-    marginTop: 5,
+    // marginTop: 5,
     paddingHorizontal: 5,
     borderRadius: 8,
     backgroundColor: Colors.white,
     width: '100%',
   },
   SubmainBorderView: {
-    marginTop: 5,
+    // marginTop: 5,
     paddingHorizontal: 5,
     borderRadius: 8,
     backgroundColor: Colors.white,
@@ -45,9 +45,10 @@ export const WorkflowLatestStyles = StyleSheet.create({
     width:
       orientation === Varaitions.LANDSCAPE
         ? WINDOWWIDTH
-        : (WINDOWWIDTH * 55) / 100,
+        : (WINDOWWIDTH * 53) / 100,
+    paddingHorizontal: 3,
     // backgroundColor: 'red',
-    // marginTop: 12,
+    marginTop: 2,
   }),
   StepName: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
