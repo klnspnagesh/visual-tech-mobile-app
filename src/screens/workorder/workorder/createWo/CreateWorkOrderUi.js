@@ -1630,6 +1630,8 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     return dateStr;
   };
 
+  const iconSizeValue = increaseIconSize(22, iconSize);
+
   return (
     <SafeAreaView
       style={{
@@ -2799,7 +2801,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                         <View
                                           style={{
                                             marginLeft: 10,
-                                            marginTop: 4,
+                                            // marginTop: 4,
                                             width:
                                               orientation ===
                                               Varaitions.LANDSCAPE
@@ -2896,7 +2898,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                                       flexDirection: 'row',
                                                       justifyContent: 'center',
                                                       alignItems: 'center',
-                                                      height: 36,
+                                                      height: 34,
                                                     }}>
                                                     <Icon
                                                       name="calendar"
@@ -2906,7 +2908,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                                     <Text
                                                       style={{
                                                         marginRight: 8,
-                                                        marginTop: 2,
+                                                        // marginTop: 2,
 
                                                         fontSize:
                                                           increaseFontSize(

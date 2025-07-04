@@ -47,6 +47,7 @@ import AddIcon from '../../assets/Images/plus.svg';
 import GlobalSearchIcons from '../../assets/Images/global_search.svg';
 import PersonIcon from '../../assets/Images/PersonButton.svg';
 import {Image} from 'react-native';
+import {SafeAreaView} from 'react-native-safe-area-context';
 
 const Header = ({
   IconWidth,
@@ -369,7 +370,7 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     marginTop: 2,
-    height: 54,
+    height: 40,
   },
   container: orientation => ({
     width:
@@ -405,7 +406,8 @@ const styles = StyleSheet.create({
   headerVTStyle: {
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.CONTENTCENTER,
-    height: 50,
+    height: 40,
+
     marginTop: 2,
     width: '70%',
   },

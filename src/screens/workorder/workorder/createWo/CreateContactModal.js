@@ -752,7 +752,6 @@ const CreateContactModal = ({
                           false,
                         ) ? (
                           <View style={{flexDirection: 'row'}}>
-                            <Text style={{marginTop: 1}}> :</Text>
                             <Text style={{color: 'red'}}> *</Text>
                           </View>
                         ) : (
@@ -796,7 +795,6 @@ const CreateContactModal = ({
                           false,
                         ) ? (
                           <View style={{flexDirection: 'row'}}>
-                            <Text style={{marginTop: 1}}> :</Text>
                             <Text style={{color: 'red'}}> *</Text>
                           </View>
                         ) : (
@@ -840,7 +838,6 @@ const CreateContactModal = ({
                           false,
                         ) ? (
                           <View style={{flexDirection: 'row'}}>
-                            <Text style={{marginTop: 1}}> :</Text>
                             <Text style={{color: 'red'}}> *</Text>
                           </View>
                         ) : (
@@ -889,7 +886,6 @@ const CreateContactModal = ({
                           false,
                         ) ? (
                           <View style={{flexDirection: 'row'}}>
-                            <Text style={{marginTop: 1}}> :</Text>
                             <Text style={{color: 'red'}}> *</Text>
                           </View>
                         ) : (
@@ -932,7 +928,6 @@ const CreateContactModal = ({
                           false,
                         ) ? (
                           <View style={{flexDirection: 'row'}}>
-                            <Text style={{marginTop: 1}}> :</Text>
                             <Text style={{color: 'red'}}> *</Text>
                           </View>
                         ) : (

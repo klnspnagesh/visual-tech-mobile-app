@@ -99,7 +99,8 @@ import {getImageUri} from '../workorder/workorder/workOrderUtils/WorkOrderUtils'
 import {deleteWorkflowEquipFun} from '../equipment/workflows/workflowEquipUtils';
 import {getDynamicPreferences} from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 import AddEquipmentModal from '../equipment/modals/AddEquipmentModal';
-import { getCustomerEquipmentCount } from '../../services/EquipmentServices';
+import {getCustomerEquipmentCount} from '../../services/EquipmentServices';
+import NavButton from '../../assets/Images/Navigation-Button.png';
 
 import MemoryBoardIcon from '../../assets/Images/MemoryBoard.svg';
 import BlueMemoryBoardIcon from '../../assets/Images/BlueMemoryBoard.svg';
@@ -110,6 +111,7 @@ import PersonIcon from '../../assets/Images/PersonButton.svg';
 import UserCircleIcon from '../../assets/Images/UserCircle.svg';
 import BlackIcon from '../../assets/Images/EditPencil.svg';
 import EquipIcon from '../../assets/Images/equipment.svg';
+import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 
 const WorkOrderDetails = ({route, navigation}) => {
   const {
@@ -126,7 +128,7 @@ const WorkOrderDetails = ({route, navigation}) => {
 
   const uuid = useUuid();
 
-  const iconSizeValue = increaseIconSize(22, iconSize);
+  const iconSizeValue = increaseIconSize(20, iconSize);
 
   const {fontSize, iconSize} = useFontSize();
   const [refreshing, setRefreshing] = useState(false);
@@ -881,7 +883,7 @@ const WorkOrderDetails = ({route, navigation}) => {
   React.useEffect(() => {
     getCustomerEquipmentList();
   }, [getCustomerEquipmentList]);
-  const getCustomerEquipmentList = async() => {
+  const getCustomerEquipmentList = async () => {
     const count = await getCustomerEquipmentCount(custNo);
     setEquipList(count);
   };
@@ -937,6 +939,23 @@ const WorkOrderDetails = ({route, navigation}) => {
     return dateStr;
   };
 
+  const [hasValidCoordinates, setHasValidCoordinates] = React.useState(false);
+
+  React.useEffect(() => {
+    const checkCoordinates = () => {
+      const isValid =
+        woDetails?.Customer?.latitude &&
+        woDetails?.Customer?.longitude &&
+        woDetails?.Customer.latitude !== '0.0000' &&
+        woDetails?.Customer.longitude !== '0.0000' &&
+        woDetails?.Customer.latitude !== '0' &&
+        woDetails?.Customer.longitude !== '0';
+      setHasValidCoordinates(isValid);
+    };
+
+    checkCoordinates();
+  }, [woDetails]);
+
   return (
     <ScrollView
       ref={scrollRef}
@@ -980,8 +999,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                     </View>
 
                     <View style={WoDetailsStyles.servicedatenewView}>
-                      {woDetails?.Customer?.latitude &&
-                      woDetails?.Customer?.longitude ? (
+                      {hasValidCoordinates ? (
                         <TouchableOpacity
                           onPress={() =>
                             Linking.openURL(
@@ -989,24 +1007,16 @@ const WorkOrderDetails = ({route, navigation}) => {
                             )
                           }>
                           <LocationIcon
-                          // style={WoDetailsStyles.locImg(iconSize)}
-                          // color={'#dfe6e0'}
+                            width={iconSizeValue}
+                            height={iconSizeValue}
+                            style={{color: 'black'}}
                           />
-                          {/* <Image
-                            source={require('../../assets/Images/Locimg.png')}
-                            style={WoDetailsStyles.locImg(iconSize)}
-                          /> */}
                         </TouchableOpacity>
                       ) : (
-                        <LocationIcon
-                        // color={'#dfe6e0'}
-                        // style={WoDetailsStyles.grayImg(iconSize)}
-                        // color={'gray'}
+                        <Image
+                          source={NavButton}
+                          style={Workorderstyles.locationIconFigma(iconSize)}
                         />
-                        // <Image
-                        //   source={require('../../assets/Images/Locimg.png')}
-                        //   style={WoDetailsStyles.grayImg(iconSize)}
-                        // />
                       )}
                       {communicationEnable === true && (
                         <TouchableOpacity
@@ -1015,13 +1025,12 @@ const WorkOrderDetails = ({route, navigation}) => {
                               `tel:${WoData?.WorkOrderDetails?.Customer?.phone}`,
                             );
                           }}>
-                          <PhoneIcon
-                            style={WoDetailsStyles.grayImg(iconSize)}
-                          />
-                          {/* <Image
-                            source={require('../../assets/Images/Callimg.png')}
-                            style={styles.callImage(iconSize)}
-                          /> */}
+                          <View style={{marginRight: 8}}>
+                            <PhoneIcon
+                              style={{color: 'black'}}
+                              // style={{color: 'black', marginRight: 5}}
+                            />
+                          </View>
                         </TouchableOpacity>
                       )}
                       {communicationEnable === true && (
@@ -1039,10 +1048,6 @@ const WorkOrderDetails = ({route, navigation}) => {
                           <View>
                             <ChatIcon />
                           </View>
-                          {/* <Image
-                            source={require('../../assets/Images/Chatbubbleimg.png')}
-                            style={styles.chatBubble(iconSize)}
-                          /> */}
                         </TouchableOpacity>
                       )}
 
@@ -1509,24 +1514,13 @@ const WorkOrderDetails = ({route, navigation}) => {
                                     `tel:${contactDisplayObj?.telephone}`,
                                   );
                                 }}>
-                                <Image
-                                  source={CALL_USER}
-                                  style={WoDetailsStyles.calluserImg(iconSize)}
+                                <PhoneIcon
+                                  style={{color: 'black', marginRight: 5}}
                                 />
                               </TouchableOpacity>
                             ) : (
                               <View>
-                                <Icon
-                                  name={'call'}
-                                  size={increaseIconSize(
-                                    IconSizes.SMALL,
-                                    iconSize,
-                                  )}
-                                  color={Colors.shadow}
-                                  style={WoDetailsStyles.callusericonImg(
-                                    iconSize,
-                                  )}
-                                />
+                                <PhoneIcon style={{color: '#F0F0F0'}} />
                               </View>
                             )}
 
@@ -1540,10 +1534,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                                   },
                                 })
                               }>
-                              <Image
-                                source={CHAT_DETAILS}
-                                style={styles.chatDetails(iconSize)}
-                              />
+                              <ChatIcon />
                             </TouchableOpacity>
                           </View>
                         )}

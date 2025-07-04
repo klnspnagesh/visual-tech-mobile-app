@@ -310,8 +310,8 @@ const WoList = ({item, params, navigation, isFocused}) => {
         item?.Customer?.longitude &&
         item.Customer.latitude !== '0.0000' &&
         item.Customer.longitude !== '0.0000' &&
-        item.Customer.latitude !== 0 &&
-        item.Customer.longitude !== 0;
+        item.Customer.latitude !== '0' &&
+        item.Customer.longitude !== '0';
       setHasValidCoordinates(isValid);
     };
 
@@ -504,7 +504,11 @@ const WoList = ({item, params, navigation, isFocused}) => {
                 (Array.isArray(item?.contact_id) &&
                   item?.contact_id.length === 0) ? (
                   <View style={Workorderstyles.personIconFigmablur(iconSize)}>
-                    <UserIcon width={iconSizeValue} height={iconSizeValue} />
+                    <UserIcon
+                      width={iconSizeValue}
+                      height={iconSizeValue}
+                      style={{color: '#F0F0F0'}}
+                    />
                   </View>
                 ) : (
                   <TouchableOpacity
@@ -512,7 +516,11 @@ const WoList = ({item, params, navigation, isFocused}) => {
                       setCustomerModalVisible(true, item);
                     }}>
                     <View style={Workorderstyles.personIconFigma(iconSize)}>
-                      <UserIcon width={iconSizeValue} height={iconSizeValue} />
+                      <UserIcon
+                        width={iconSizeValue}
+                        height={iconSizeValue}
+                        style={{color: 'black'}}
+                      />
                     </View>
                   </TouchableOpacity>
                 )}
@@ -540,28 +548,7 @@ const WoList = ({item, params, navigation, isFocused}) => {
                     />
                   </TouchableOpacity>
                 )}
-                {/* {item?.Customer?.latitude && item?.Customer?.longitude ? (
-                  <TouchableOpacity
-                    onPress={() =>
-                      Linking.openURL(
-                        `https://www.google.com/maps?q=${item.Customer.latitude},${item.Customer.longitude}`,
-                      )
-                    }>
-                    <View style={Workorderstyles.locationIconFigma(iconSize)}>
-                      <LocationIcon
-                        width={iconSizeValue}
-                        height={iconSizeValue}
-                      />
-                    </View>
-                  </TouchableOpacity>
-                ) : (
-                  <TouchableOpacity>
-                    <Image
-                      source={NavButton}
-                      style={Workorderstyles.locationIconFigma(iconSize)}
-                    />
-                  </TouchableOpacity>
-                )} */}
+
                 <TouchableOpacity onPress={() => shareOptionModalFun(item)}>
                   <ShareIcon width={iconSizeValue} height={iconSizeValue} />
                 </TouchableOpacity>

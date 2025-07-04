@@ -36,12 +36,15 @@ const ChatImg = '../../assets/Images/FocussedChat.png';
 const logout = '../../assets/Images/logout.png';
 
 import CloseIcon from '../../assets/Images/CloseOverlay.svg';
+import PhoneIcon from '../../assets/Images/phone.svg';
+import ChatIcon from '../../assets/Images/chat.svg';
+
 const TechnicianModal = ({...props}) => {
   const {fontSize, iconSize} = useFontSize();
   const navigation = useNavigation();
   let orientation = HandleModeChange();
 
-  const iconSizeValue = increaseIconSize(22, iconSize);
+  const iconSizeValue = increaseIconSize(20, iconSize);
   return (
     <Modal
       animationType={ModalPositions.FADE}
@@ -114,16 +117,17 @@ const TechnicianModal = ({...props}) => {
                         style={{
                           textAlign: 'center',
                           fontSize: increaseFontSize(
-                            FontsValues.SMALL,
+                            FontsValues.MEDIUM,
                             fontSize,
                           ),
                           fontFamily: FontsFamily.SOFIAPROMEDIUM,
                         }}>
                         Call
                       </Text>
-                      <Image
-                        source={require(CallImg)}
-                        style={{marginLeft: 4}}
+                      <PhoneIcon
+                        width={iconSizeValue}
+                        height={iconSizeValue}
+                        style={{marginLeft: 5}}
                       />
                     </View>
                   </TouchableOpacity>
@@ -158,16 +162,17 @@ const TechnicianModal = ({...props}) => {
                         style={{
                           textAlign: 'center',
                           fontSize: increaseFontSize(
-                            FontsValues.SMALL,
+                            FontsValues.MEDIUM,
                             fontSize,
                           ),
                           fontFamily: FontsFamily.SOFIAPROMEDIUM,
                         }}>
                         Message
                       </Text>
-                      <Image
-                        source={require(ChatImg)}
-                        style={{marginLeft: 4, resizeMode: 'contain'}}
+                      <ChatIcon
+                        width={iconSizeValue}
+                        height={iconSizeValue}
+                        style={{marginLeft: 5}}
                       />
                     </View>
                   </TouchableOpacity>

@@ -48,6 +48,9 @@ import {Uuid} from '../../../services/Uuid';
 import moment from 'moment';
 import {getDynamicPreferences} from '../../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 
+import MemoryBoardIcon from '../../../assets/Images/MemoryBoard.svg';
+import BlueMemoryBoardIcon from '../../../assets/Images/BlueMemoryBoard.svg';
+
 const EquipmentInfo = ({route, navigation}) => {
   let orientation = HandleModeChange();
   const [ColorModalVisible, setColorModalVisible] = React.useState(false);
@@ -80,7 +83,7 @@ const EquipmentInfo = ({route, navigation}) => {
   );
 
   const equiObject = CommonEquipObj(data);
-
+  const iconSizeValue = increaseIconSize(22, iconSize);
   useEffect(() => {
     const gettagDetails = async () => {
       return new Promise((resolve, reject) => {
@@ -373,10 +376,14 @@ const EquipmentInfo = ({route, navigation}) => {
                         setSelectedItem({...equiObject, type: 'EQUIPMENT'});
                       }}
                       style={{marginRight: 10, marginTop: 10}}>
-                      <Image
+                      <BlueMemoryBoardIcon
+                        width={iconSizeValue}
+                        height={iconSizeValue}
+                      />
+                      {/* <Image
                         source={require('../../../assets/Images/MBoardBlue.png')}
                         style={styles.addImageStyle(iconSize)}
-                      />
+                      /> */}
                     </TouchableOpacity>
                   ) : (
                     <TouchableOpacity
@@ -384,9 +391,13 @@ const EquipmentInfo = ({route, navigation}) => {
                         setAddMemoryBoardModalVisible(true);
                       }}
                       style={{marginRight: 10, marginTop: 10}}>
-                      <Image
+                      {/* <Image
                         source={require('../../../assets/Images/MBoard.png')}
                         style={styles.addImageStyle(iconSize)}
+                      /> */}
+                      <MemoryBoardIcon
+                        width={iconSizeValue}
+                        height={iconSizeValue}
                       />
                     </TouchableOpacity>
                   )}

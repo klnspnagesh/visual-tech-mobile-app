@@ -25,6 +25,8 @@ import {
   increaseIconSize,
 } from '../../utils/Values';
 
+import RNFS from 'react-native-fs';
+
 import {
   ADD_WORKFLOW_PAGE,
   DYNAMICHEADER,
@@ -61,11 +63,14 @@ import {
   originalImageCompressFun,
 } from '../organisms/CompressFunction';
 import VideoModal from '../../screens/workflow/VideoModal';
-import Video from 'react-native-video';
+import {Video} from 'react-native-compressor';
 import {PostAttachMediaAsync} from '../../services/WorkFlowService';
 import {checkWorkOrderAttachmentExists} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 import {storeLocalDeviceAttachments} from '../../services/LocalDeviceStorage';
 import {WorkOrderUseContext} from '../../screens/workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
+import ArrowIcon from '../../assets/Images/arrow.svg';
+import {Uuid} from '../../services/Uuid';
+import useIsConnected from '../atoms/useIsConnected';
 
 const DynamicHeader = ({
   route,
@@ -227,7 +232,6 @@ const DynamicHeader = ({
           base64Compressed: base64Compressed?.base64,
           uri: photo.path,
         };
-
         const res = await PostAttachmentMedia(
           reqBody,
           DocumentPickerTabs.IMAGE,
@@ -237,6 +241,8 @@ const DynamicHeader = ({
     }
   };
 
+  const uuid_id = Uuid();
+  const isConnected = useIsConnected();
   const switchCameraFun = () => {
     setcameraSwitch(!cameraSwitch);
   };
@@ -270,7 +276,6 @@ const DynamicHeader = ({
         const uri = video.path;
         const fileInfo = await RNFS.stat(uri);
         const fileSizeInBytes = fileInfo.size;
-
         const maxFileSize = 20 * 1024 * 1024;
         if (fileSizeInBytes > maxFileSize) {
           Alert.alert(
@@ -293,6 +298,7 @@ const DynamicHeader = ({
           base64: base64Original,
           uri: uri,
         };
+
         await PostAttachmentMedia(data, DocumentPickerTabs.VIDEO);
       } catch (error) {}
     }
@@ -331,7 +337,6 @@ const DynamicHeader = ({
   ) => {
     try {
       const res = await PostAttachMediaAsync(inpObj, handleAttachmentTable);
-
       let tempInpObj = {
         ...inpObj,
         id: res?.data?.attachment?.attachResponses?.attachment_id,
@@ -354,10 +359,10 @@ const DynamicHeader = ({
     if (!data?.uri) {
       return;
     }
-
     const conpanyId = await getUserFromStorageAsync('companyId');
     const fileName = data?.uri ? data?.uri.split('/').pop() : '';
     const mimeType = data.uri.startsWith('/9j/') ? 'image/jpeg' : 'image/png';
+
     const imageObj = {
       base64: data.base64,
       fileType: type === DocumentPickerTabs.IMAGE ? mimeType : 'video/mp4',
@@ -437,6 +442,8 @@ const DynamicHeader = ({
   //   setattachpickerRoute(routeObj);
   // }, [route]);
 
+  const iconSizeValue = increaseIconSize(25, iconSize);
+
   return (
     <View style={{width: '100%'}}>
       <View style={styles.threeViews(orientation)}>
@@ -496,7 +503,7 @@ const DynamicHeader = ({
                 });
               }
             }}>
-            <Image source={BACK_ICON} style={styles.backbutton(iconSize)} />
+            <ArrowIcon width={iconSizeValue} height={iconSizeValue} />
           </TouchableOpacity>
         </View>
         <View style={styles.titileView}>
@@ -582,7 +589,7 @@ const DynamicHeader = ({
             <View />
           )}
 
-          {/* {title === Strings.MEDIACENTER2 ? (
+          {title === Strings.MEDIACENTER2 ? (
             <View
               style={{
                 flexDirection: 'row',
@@ -602,7 +609,7 @@ const DynamicHeader = ({
             </View>
           ) : (
             <View />
-          )} */}
+          )}
           <TouchableOpacity onPress={() => getActionOnHeader()}>
             <Icon
               name={IconNames.ELLIPSISVERTICAL}

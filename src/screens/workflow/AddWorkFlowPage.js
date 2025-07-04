@@ -1734,6 +1734,7 @@ const styles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     letterSpacing: 0.2,
+    paddingHorizontal: 2,
   }),
   contentView: {padding: 5},
   contentTopSelf: {height: 1, borderWidth: 1, borderColor: 'black'},

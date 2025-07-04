@@ -38,6 +38,8 @@ const ChatImg = '../../../../assets/Images/Chatbubbleimg.png';
 const logout = '../../../../assets/Images/logout.png';
 
 import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
+import ChatIcon from '../../../../assets/Images/chat.svg';
+import PhoneIcon from '../../../../assets/Images/phone.svg';
 
 const CustomerModal = ({
   closeCustomerModal,
@@ -99,7 +101,7 @@ const CustomerModal = ({
       ? customerItem?.contact
       : {};
 
-  const iconSizeValue = increaseIconSize(22, iconSize);
+  const iconSizeValue = increaseIconSize(20, iconSize);
   return (
     <Modal
       animationType={ModalPositions.FADE}
@@ -194,13 +196,18 @@ const CustomerModal = ({
                             style={{
                               textAlign: 'center',
                               fontSize: increaseFontSize(
-                                FontsValues.SEMIMEDIUM,
+                                FontsValues.SMALLMEDIUM,
                                 fontSize,
                               ),
+                              // marginLeft: 7,
                               fontFamily: FontsFamily.SOFIAPROMEDIUM,
                             }}>
                             Call
                           </Text>
+                          {/* <PhoneIcon
+                            width={iconSizeValue}
+                            height={iconSizeValue}
+                          /> */}
                           <Image
                             source={require(CallImg)}
                             style={{
@@ -245,13 +252,17 @@ const CustomerModal = ({
                             style={{
                               textAlign: 'center',
                               fontSize: increaseFontSize(
-                                FontsValues.SMALL,
+                                FontsValues.SMALLMEDIUM,
                                 fontSize,
                               ),
                               fontFamily: FontsFamily.SOFIAPROMEDIUM,
                             }}>
                             Message
                           </Text>
+                          {/* <ChatIcon
+                            width={iconSizeValue}
+                            height={iconSizeValue}
+                          /> */}
                           <Image
                             source={require(ChatImg)}
                             style={{
