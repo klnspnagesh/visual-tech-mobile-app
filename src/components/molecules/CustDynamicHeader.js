@@ -177,7 +177,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
     });
   };
   const getCustomerEquipmentList = async () => {
-    const count = await getCustomerEquipmentCount(route.params.custNo);
+    const count = await getCustomerEquipmentCount(route?.custItem);
     setCustEquipCount(count);
   };
   React.useEffect(() => {

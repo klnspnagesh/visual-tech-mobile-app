@@ -113,10 +113,11 @@ const CustomerModal = ({
         style={CustomerModalStyles.mainView}
         onPress={closeCustomerModal}>
         <View style={{width: '100%'}}>
-          <TouchableWithoutFeedback style={{width: '100%'}}>
+          <TouchableWithoutFeedback
+            style={{width: '100%', backgroundColor: 'yellow'}}>
             <View style={CustomerModalStyles.customerviewAlign1(orientation)}>
               <View style={CustomerModalStyles.customerviewAlign2(orientation)}>
-                <View style={CustomerModalStyles.viewAlign3(orientation)}>
+                <View style={CustomerModalStyles.viewAlignNOte3(orientation)}>
                   <View style={[CustomerModalStyles.fisrtView(orientation)]}>
                     <View>
                       {customerItem?.contact?.picture ? (
