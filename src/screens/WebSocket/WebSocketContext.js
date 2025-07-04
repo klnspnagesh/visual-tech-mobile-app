@@ -4,6 +4,7 @@ import React, {
   useContext,
   useCallback,
   useMemo,
+  useRef,
 } from 'react';
 
 const initialState = {
@@ -21,12 +22,11 @@ const ActionTypes = {
 const reducer = (state, action) => {
   switch (action.type) {
     case ActionTypes.SET_SOCKET_FLAG:
-      // Avoid unnecessary updates if the state is the same
       if (
         state.fetchFlag === action.payload.flag &&
         state.workOrderData === action.payload.data
       ) {
-        return state;
+        return state; // Avoid unnecessary updates
       }
       return {
         ...state,
@@ -47,9 +47,30 @@ const WebSocketContext = createContext();
 export const WebSocketProvider = ({children}) => {
   const [state, dispatch] = useReducer(reducer, initialState);
 
-  const saveFlagForSocketRender = useCallback(value => {
-    dispatch({type: ActionTypes.SET_SOCKET_FLAG, payload: value});
+  const eventQueue = useRef([]);
+  const isProcessing = useRef(false);
+
+  const processNextEvent = useCallback(() => {
+    if (isProcessing.current || eventQueue.current.length === 0) return;
+
+    isProcessing.current = true;
+
+    const next = eventQueue.current.shift();
+    dispatch({type: ActionTypes.SET_SOCKET_FLAG, payload: next});
+
+    setTimeout(() => {
+      isProcessing.current = false;
+      processNextEvent(); // Continue processing the next item
+    }, 650); // Adjust delay as needed
   }, []);
+
+  const saveFlagForSocketRender = useCallback(
+    value => {
+      eventQueue.current.push(value);
+      processNextEvent();
+    },
+    [processNextEvent],
+  );
 
   const resetFlagForSocketRender = useCallback(() => {
     dispatch({type: ActionTypes.RESET_SOCKET_FLAG});

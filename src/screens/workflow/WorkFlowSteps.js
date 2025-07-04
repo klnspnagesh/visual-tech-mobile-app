@@ -141,6 +141,10 @@ import ShowMessageModal from './WorkFlowModals/ShowMessageModal';
 import {getWoCaliculations} from '../../services/WorkOrderService';
 import {isValidPhoneNumber} from 'libphonenumber-js';
 import {fetchSponsorCountryDetails} from '../../sqlDatabase/LocalDbComponents/DbSponsor';
+import {
+  emailValidation,
+  mobileNumberValidation,
+} from '../../utils/MobileEmailValidations';
 
 let debounceTimer;
 
@@ -315,47 +319,6 @@ const WorkFlowSteps = ({
     Item.resallowNote = true;
     setlocaldbnotes(Item.notes.workorder_workflow_step_notes);
   };
-  const testMobileNumber = async number => {
-    const content = number === null || number === undefined ? '' : number;
-    const phoneRegex =
-      /^(?:\+\d{1,2}\s?)?(?:\d{1,3}[-\s]?)?(?:\(\d{3}\)|\d{3})[-\s]?\d{3}[-\s]?\d{4}$/;
-    const rawNumber = content.replace(/[^\d+]/g, '');
-
-    let countryCode = 'US'; // Default fallback
-
-    try {
-      const {country} = await new Promise((resolve, reject) => {
-        fetchSponsorCountryDetails(
-          data => resolve(data),
-          error => reject(error),
-        );
-      });
-
-      countryCode = country || 'US';
-    } catch (error) {
-      console.error('Error fetching user details:', error);
-    }
-
-    const isoCode = countryNameToCodeMap[countryCode] || countryCode;
-    const isValid = isValidPhoneNumber(rawNumber, isoCode);
-
-    if (content?.trim() !== '' && phoneRegex.test(content) && isValid) {
-      return true;
-    } else {
-      return false;
-    }
-  };
-
-  const testEmail = email => {
-    const content = email === null || email === undefined ? '' : email;
-    const emailRegex =
-      /^[^\s@]+@[^\s@]+\.(com|net|org|info|biz|us|uk|ca|de|jp|in|edu|gov)$/i;
-    if (content?.trim() !== '' && !emailRegex.test(content)) {
-      return false;
-    } else {
-      return true;
-    }
-  };
 
   const executeInBackground = async (
     item,
@@ -380,9 +343,9 @@ const WorkFlowSteps = ({
         let isValid = false;
 
         if (numeric_unit === 'Phone number input') {
-          isValid = await testMobileNumber(trimmedNote);
+          isValid = await mobileNumberValidation(trimmedNote);
         } else if (numeric_unit === 'Email input') {
-          isValid = testEmail(trimmedNote);
+          isValid = emailValidation(trimmedNote);
         } else {
           isValid = true; // Default case: assume valid
         }
@@ -1165,9 +1128,9 @@ const WorkFlowSteps = ({
       let isValid = false;
 
       if (numeric_unit === 'Phone number input') {
-        isValid = await testMobileNumber(trimmedNote);
+        isValid = await mobileNumberValidation(trimmedNote);
       } else if (numeric_unit === 'Email input') {
-        isValid = testEmail(trimmedNote);
+        isValid = emailValidation(trimmedNote);
       } else {
         isValid = true; // Default case: assume valid
       }
@@ -1233,9 +1196,9 @@ const WorkFlowSteps = ({
       let isValid = false;
 
       if (numeric_unit === 'Phone number input') {
-        isValid = await testMobileNumber(trimmedNote);
+        isValid = await mobileNumberValidation(trimmedNote);
       } else if (numeric_unit === 'Email input') {
-        isValid = testEmail(trimmedNote);
+        isValid = emailValidation(trimmedNote);
       } else {
         isValid = true; // Default case: assume valid
       }
@@ -1473,9 +1436,9 @@ const WorkFlowSteps = ({
         const contentNote = inputitem?.content_note?.trim() || '';
 
         if (item?.numeric_unit === 'Phone number input') {
-          isValid = await testMobileNumber(inputitem?.content_note);
+          isValid = await mobileNumberValidation(inputitem?.content_note);
         } else if (item?.numeric_unit === 'Email input') {
-          isValid = testEmail(inputitem?.content_note);
+          isValid = emailValidation(inputitem?.content_note);
         }
 
         const isChecked = NonRequiredStepRules(item);
@@ -1664,10 +1627,10 @@ const WorkFlowSteps = ({
       })
     ) {
       if (item?.numeric_unit === 'Phone number input') {
-        const res = await testMobileNumber(item?.content_note);
+        const res = await mobileNumberValidation(item?.content_note);
         res === true && (item.step_complete = 1);
       } else if (item?.numeric_unit === 'Email input') {
-        const res = testEmail(item?.content_note);
+        const res = emailValidation(item?.content_note);
         res === true && (item.step_complete = 1);
       } else {
         item.step_complete = 1;
@@ -1703,9 +1666,9 @@ const WorkFlowSteps = ({
       let isValid = false;
 
       if (numeric_unit === 'Phone number input') {
-        isValid = await testMobileNumber(trimmedNote);
+        isValid = await mobileNumberValidation(trimmedNote);
       } else if (numeric_unit === 'Email input') {
-        isValid = testEmail(trimmedNote);
+        isValid = emailValidation(trimmedNote);
       } else {
         isValid = true; // Default case: assume valid
       }
@@ -2261,7 +2224,7 @@ const WorkFlowSteps = ({
 
       if (notes_item) {
         textObj.setText(notes_item?.note);
-      }else{
+      } else {
         textObj.setText('');
       }
     }

@@ -148,6 +148,10 @@ import ShowMessageModal from './WorkFlowModals/ShowMessageModal';
 import {getWoCaliculations} from '../../services/WorkOrderService';
 import {fetchSponsorCountryDetails} from '../../sqlDatabase/LocalDbComponents/DbSponsor';
 import {isValidPhoneNumber} from 'libphonenumber-js';
+import {
+  emailValidation,
+  mobileNumberValidation,
+} from '../../utils/MobileEmailValidations';
 
 const USER_ICON = require('../../assets/Images/image_add_overlay.png');
 const GALLERY = require('../../assets/Images/gallery.png');
@@ -330,47 +334,6 @@ const ChildrenSerisSteps = ({
     Item.resallowNote = true;
     setlocaldbnotes(Item.notes.workorder_workflow_step_notes);
   };
-  const testMobileNumber = async number => {
-    const content = number === null || number === undefined ? '' : number;
-    const phoneRegex =
-      /^(?:\+\d{1,2}\s?)?(?:\d{1,3}[-\s]?)?(?:\(\d{3}\)|\d{3})[-\s]?\d{3}[-\s]?\d{4}$/;
-    const rawNumber = content.replace(/[^\d+]/g, '');
-
-    let countryCode = 'US'; // Default fallback
-
-    try {
-      const {country} = await new Promise((resolve, reject) => {
-        fetchSponsorCountryDetails(
-          data => resolve(data),
-          error => reject(error),
-        );
-      });
-
-      countryCode = country || 'US';
-    } catch (error) {
-      console.error('Error fetching user details:', error);
-    }
-
-    const isoCode = countryNameToCodeMap[countryCode] || countryCode;
-    const isValid = isValidPhoneNumber(rawNumber, isoCode);
-
-    if (content?.trim() !== '' && phoneRegex.test(content) && isValid) {
-      return true;
-    } else {
-      return false;
-    }
-  };
-
-  const testEmail = email => {
-    const content = email === null || email === undefined ? '' : email;
-    const emailRegex =
-      /^[^\s@]+@[^\s@]+\.(com|net|org|info|biz|us|uk|ca|de|jp|in|edu|gov)$/i;
-    if (content?.trim() !== '' && !emailRegex.test(content)) {
-      return false;
-    } else {
-      return true;
-    }
-  };
 
   const executeInBackground = async (item, inpObj) => {
     try {
@@ -391,9 +354,9 @@ const ChildrenSerisSteps = ({
         let isValid = false;
 
         if (numeric_unit === 'Phone number input') {
-          isValid = await testMobileNumber(trimmedNote);
+          isValid = await mobileNumberValidation(trimmedNote);
         } else if (numeric_unit === 'Email input') {
-          isValid = testEmail(trimmedNote);
+          isValid = emailValidation(trimmedNote);
         } else {
           isValid = true; // Default case: assume valid
         }
@@ -618,9 +581,9 @@ const ChildrenSerisSteps = ({
       let isValid = false;
 
       if (numeric_unit === 'Phone number input') {
-        isValid = await testMobileNumber(trimmedNote);
+        isValid = await mobileNumberValidation(trimmedNote);
       } else if (numeric_unit === 'Email input') {
-        isValid = testEmail(trimmedNote);
+        isValid = emailValidation(trimmedNote);
       } else {
         isValid = true; // Default case: assume valid
       }
@@ -685,9 +648,9 @@ const ChildrenSerisSteps = ({
       let isValid = false;
 
       if (numeric_unit === 'Phone number input') {
-        isValid = await testMobileNumber(trimmedNote);
+        isValid = await mobileNumberValidation(trimmedNote);
       } else if (numeric_unit === 'Email input') {
-        isValid = testEmail(trimmedNote);
+        isValid = emailValidation(trimmedNote);
       } else {
         isValid = true; // Default case: assume valid
       }
@@ -914,8 +877,8 @@ const ChildrenSerisSteps = ({
         ) {
           const isValid =
             item.numeric_unit === 'Phone number input'
-              ? await testMobileNumber(inputitem?.content_note)
-              : testEmail(inputitem?.content_note);
+              ? await mobileNumberValidation(inputitem?.content_note)
+              : emailValidation(inputitem?.content_note);
 
           const isChecked = NonRequiredStepRules(item);
 
@@ -1141,9 +1104,9 @@ const ChildrenSerisSteps = ({
       let isValid = false;
 
       if (numeric_unit === 'Phone number input') {
-        isValid = await testMobileNumber(trimmedNote);
+        isValid = await mobileNumberValidation(trimmedNote);
       } else if (numeric_unit === 'Email input') {
-        isValid = testEmail(trimmedNote);
+        isValid = emailValidation(trimmedNote);
       } else {
         isValid = true; // Default case: assume valid
       }
