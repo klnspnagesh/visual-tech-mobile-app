@@ -10,6 +10,7 @@ import {
   Animated,
   SectionList,
   Platform,
+  KeyboardAvoidingView,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {WorkFlowStyles} from './WorkFlowStyles';
@@ -217,6 +218,7 @@ const WorkFlow = ({
   const [createEqpenable, setCreateEqpenable] = useState(false);
   const [isLayoutReady, setIsLayoutReady] = useState(scrollVertical > 0);
   const [initialScroll, setInitialScroll] = useState(true);
+  const [lockAutoScroll, setLockAutoScroll] = useState(true);
   const isConnected = useIsConnected();
 
   const scrollY = useRef(new Animated.Value(0)).current;
@@ -1847,6 +1849,7 @@ const WorkFlow = ({
   };
 
   const handleScrollStorage = async position => {
+    setLockAutoScroll(false)
     const savedState = await getUserFromStorageAsync(
       'WORKFLOW_SCROLL_POSITIONS',
     );
@@ -2298,6 +2301,12 @@ const WorkFlow = ({
 
   const SectionsListComponent = () => {
     return (
+      <KeyboardAvoidingView
+      style={{flex:1}}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 133 : 0}
+      enabled={Platform.OS === "ios"}
+      ><View style={{flex:1}}>
       <SectionList
         getItemLayout={getItemLayout}
         stickySectionHeadersEnabled={true}
@@ -2352,11 +2361,15 @@ const WorkFlow = ({
         // onContentSizeChange={handleContentSizeChange}
         onContentSizeChange={(w, h) => {
           handleContentSizeChange(w, h);
-          setIsLayoutReady(true);
+           if(lockAutoScroll) {
+            setInitialScroll(true)
+            setIsLayoutReady(true);
+          }
         }}
         scrollEventThrottle={16}
         keyboardShouldPersistTaps={'always'}
       />
+      </View></KeyboardAvoidingView>
     );
   };
 

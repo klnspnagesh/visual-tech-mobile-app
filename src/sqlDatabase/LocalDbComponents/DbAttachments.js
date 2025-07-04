@@ -438,10 +438,11 @@ export const insertAttachment = async (
 ) => {
   try {
     const selectQuery =
-      'SELECT COUNT(*) AS count FROM attachment WHERE work_order_id = ? AND file_name = ?;';
+      'SELECT COUNT(*) AS count FROM attachment WHERE work_order_id = ? AND file_name = ? AND reference_id = ? ;';
     const selectValues = [
       attachmentData.work_order_id,
       attachmentData.filename,
+      attachmentData.reference_id,
     ];
 
     db.transaction(
