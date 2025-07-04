@@ -244,6 +244,7 @@ const TopTabsNavigation = ({route, navigation}) => {
           name={Strings.WORKFLOW}
           component={WorkFlowCompoenent}
           listeners={() => setTitle(WORKFLOWS)}
+          options={{animationEnabled:false}}
         />
 
         <Tab.Screen

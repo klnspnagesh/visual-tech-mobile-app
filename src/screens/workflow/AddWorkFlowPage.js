@@ -73,6 +73,7 @@ import {
   getNoteCountBasedOnWorkOrderWorkflowId,
   updateWorkflowNote,
   getWorkflowEquipmentsOnWorkorderWorkflowId,
+  getStepCompleteBasedOnWOrderWorkflowId,
 } from '../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import WorningCancelDeleteModal from './WorkFlowModals/WorningCancelDeleteModal';
 import WorningNotSelectedModal from './WorkFlowModals/WorningNotSelectedModal';
@@ -260,18 +261,21 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
           contentNoteValue,
           choiceResultValue,
           equipmentResultValue,
+          stepCompleteValue,
         ] = await Promise.all([
           getNoteCountBasedOnWorkOrderWorkflowId(work_order_workflow_id),
           getAttachmentsCountBasedOnWorkOrderWorkflowId(work_order_workflow_id),
           getContentNoteBasedOnWOrderWorkflowId(work_order_workflow_id),
           getChoiceResultBasedOnWOrderWorkflowId(work_order_workflow_id),
           getWorkflowEquipmentsOnWorkorderWorkflowId(work_order_workflow_id),
+          getStepCompleteBasedOnWOrderWorkflowId(work_order_workflow_id),
         ]);
         const isAttachContent =
           notesCount > 0 ||
           attachmentsCount > 0 ||
           contentNoteValue ||
           choiceResultValue ||
+          stepCompleteValue ||
           (equipmentResultValue && equipmentResultValue !== '0');
 
         return {

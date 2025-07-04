@@ -116,7 +116,7 @@ const styles = StyleSheet.create({
         backgroundColor: Colors.white,
         width: '94%',
         borderRadius: 10,
-        height: (WINDOWHEIGHT * 15) / 100,
+        height: (WINDOWHEIGHT * 18) / 100,
         // height: '80%',
         justifyContent: JustifyContentProps.SPACEEVENLY,
     },
