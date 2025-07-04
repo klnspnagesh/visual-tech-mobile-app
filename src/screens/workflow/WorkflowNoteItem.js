@@ -122,7 +122,7 @@ const WorkflowNoteItem = ({
       <View
         key={item?.id}
         style={[
-          WoDetailsStyles.NotesDisplayMainView,
+          WoDetailsStyles.NotesWorkflowDisplayMainView,
           selectedNoteId === item?.id && styles.SelectedNote,
         ]}>
         <TouchableOpacity
@@ -130,7 +130,6 @@ const WorkflowNoteItem = ({
           onPressOut={handlePressOut}
           onPress={() => {
             const {date_created, ...newItem} = item;
-
             setNoteModalVisible(!isNoteModalVisible);
             setselectedNoteItem(item);
           }}>

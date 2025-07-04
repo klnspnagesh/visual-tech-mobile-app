@@ -623,6 +623,10 @@ export const WoDetailsStyles = StyleSheet.create({
     marginTop: 5,
     paddingHorizontal: 10,
   },
+  NotesWorkflowDisplayMainView: {
+    marginTop: 5,
+    // paddingHorizontal: 10,
+  },
   NoteSubjectView: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROBOLD,
