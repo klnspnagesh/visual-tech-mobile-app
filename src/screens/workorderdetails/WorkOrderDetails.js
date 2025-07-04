@@ -99,6 +99,7 @@ import {getImageUri} from '../workorder/workorder/workOrderUtils/WorkOrderUtils'
 import {deleteWorkflowEquipFun} from '../equipment/workflows/workflowEquipUtils';
 import {getDynamicPreferences} from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 import AddEquipmentModal from '../equipment/modals/AddEquipmentModal';
+import { getCustomerEquipmentCount } from '../../services/EquipmentServices';
 
 import MemoryBoardIcon from '../../assets/Images/MemoryBoard.svg';
 import BlueMemoryBoardIcon from '../../assets/Images/BlueMemoryBoard.svg';
@@ -873,28 +874,9 @@ const WorkOrderDetails = ({route, navigation}) => {
   React.useEffect(() => {
     getCustomerEquipmentList();
   }, [getCustomerEquipmentList]);
-  const getCustomerEquipmentList = () => {
-    return new Promise((resolve, reject) => {
-      db.transaction(
-        tx => {
-          tx.executeSql(
-            'SELECT COUNT(*) as count FROM equipment WHERE customer_id = ?',
-            [custNo],
-            (_, results) => {
-              if (results.rows.length > 0) {
-                const equipmentCount = results.rows.item(0).count;
-                setEquipList(equipmentCount);
-              } else {
-              }
-            },
-            (_, error) => {
-              console.error('Error executing query:', error);
-            },
-          );
-        },
-        [custNo],
-      );
-    });
+  const getCustomerEquipmentList = async() => {
+    const count = await getCustomerEquipmentCount(custNo);
+    setEquipList(count);
   };
 
   const isFieldVisible = fieldName =>

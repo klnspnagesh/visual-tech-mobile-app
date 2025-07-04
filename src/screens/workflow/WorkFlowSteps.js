@@ -2244,6 +2244,8 @@ const WorkFlowSteps = ({
 
       if (notes_item) {
         textObj.setText(notes_item?.note);
+      }else{
+        textObj.setText('');
       }
     }
 

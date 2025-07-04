@@ -29,6 +29,7 @@ import {NonRequiredStepRules} from '../screens/workflow/NonRequiredStepRules';
 import {updateStepComplete} from '../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import OverlayLoader from '../utils/OverlayLoader';
 import { checkStepRules } from '../screens/workflow/CheckStepRules';
+import ShowMessageModal from '../screens/workflow/WorkFlowModals/ShowMessageModal';
 
 const PdfComView = ({route, navigation}) => {
   const {
@@ -49,6 +50,8 @@ const PdfComView = ({route, navigation}) => {
   const readerRef = useRef();
   const [loading, setLoading] = React.useState(false);
   const [isInitialized, setIsInitialized] = useState(false);
+  const [showMessage, setShowMessage] = React.useState('');
+  const [messageModalVisible, setMessageModalVisible] = React.useState(false);
 
   useEffect(() => {
     getVersionCode();
@@ -285,6 +288,26 @@ const PdfComView = ({route, navigation}) => {
           }
           return acc;
         }, {});
+
+        for (const field of form.getFields()) {
+          let fieldName = field.getName();
+          let field_stepType;
+
+          if (fieldName?.includes('.')) {
+            const parts = fieldName.split('.');
+            fieldName = parts[0];
+            field_stepType = parts[1];
+          }
+
+          if (!["CheckBox"].includes(field_stepType)) {
+            const checkedCount = groupedyesnoFieldsObj[fieldName]?.filter(field => field.isChecked()).length;
+            if (checkedCount > 1) {
+              setShowMessage(`You should only select one checkbox for the mentioned step "${fieldName}"`);
+              setMessageModalVisible(true);
+              return {success: false, reason: `multiple checkbox selections happened at "${fieldName}"`};
+            }
+          }
+        }
 
         const processedFieldNames = new Set();
         form.getFields().forEach(async field => {
@@ -592,42 +615,46 @@ const PdfComView = ({route, navigation}) => {
         route?.params?.it,
       );
 
-      const pdfData = pdfMapping?.data?.[0];
-      const fileName = `${selectedStep?.workorder_step_id}_${pdfData?.name}`;
-      const pdfContent = pdfData?.pdf || '';
+      if (pdfMapping?.success === false) {
+        return;
+      } else {
+        const pdfData = pdfMapping?.data?.[0];
+        const fileName = `${selectedStep?.workorder_step_id}_${pdfData?.name}`;
+        const pdfContent = pdfData?.pdf || '';
 
-      setPdfMap(pdfMapping?.success);
+        setPdfMap(pdfMapping?.success);
 
-      const attachmentPayload = {
-        file_type: 'application/pdf',
-        filename: fileName,
-        content: pdfContent,
-        work_order_id: workorder,
-        reference_id: selectedStep?.workorder_step_id,
-        reference_type: notesTagsTypes.work_order_step,
-        content_original: pdfContent,
-        uuid_uuid: uuid,
-        id: uuid,
-        isConnected,
-        pdfExists: selectedStep?.attachment_list?.some(item =>
-          item.file_path.includes(filedPath),
-        ),
-      };
+        const attachmentPayload = {
+          file_type: 'application/pdf',
+          filename: fileName,
+          content: pdfContent,
+          work_order_id: workorder,
+          reference_id: selectedStep?.workorder_step_id,
+          reference_type: notesTagsTypes.work_order_step,
+          content_original: pdfContent,
+          uuid_uuid: uuid,
+          id: uuid,
+          isConnected,
+          pdfExists: selectedStep?.attachment_list?.some(item =>
+            item.file_path.includes(filedPath),
+          ),
+        };
 
-      const mediaPayload = {
-        thumbnail: `data:${attachmentPayload.file_type};base64,${attachmentPayload.content}`,
-        // thumbnail_original: `data:${attachmentPayload.file_type};base64,${attachmentPayload.content_original}`,
-        'thumbnail-name': attachmentPayload.filename,
-        filename: attachmentPayload.filename,
-        file_path: `file://${filedPath}`,
-        original_file_path: `file://${filedPath}`,
-        file_type: attachmentPayload.file_type,
-      };
+        const mediaPayload = {
+          thumbnail: `data:${attachmentPayload.file_type};base64,${attachmentPayload.content}`,
+          // thumbnail_original: `data:${attachmentPayload.file_type};base64,${attachmentPayload.content_original}`,
+          'thumbnail-name': attachmentPayload.filename,
+          filename: attachmentPayload.filename,
+          file_path: `file://${filedPath}`,
+          original_file_path: `file://${filedPath}`,
+          file_type: attachmentPayload.file_type,
+        };
 
-      await PostAttachMediaAsync({...attachmentPayload, ...mediaPayload});
+        await PostAttachMediaAsync({ ...attachmentPayload, ...mediaPayload });
 
-      saveFlagForTabRender(true);
-      navigation.goBack();
+        saveFlagForTabRender(true);
+        navigation.goBack();
+      }
     } catch (error) {
       console.error('Error in updateDatabaseFields:', {
         message: error.message,
@@ -1326,6 +1353,14 @@ const PdfComView = ({route, navigation}) => {
         configuration={config}
         style={{flex: 1}}
         onError={error => console.error('Error loading PDF:', error)}
+      />
+      <ShowMessageModal
+        handleMessageModal={() => {
+          setMessageModalVisible(false);
+          setShowMessage('');
+        }}
+        messageModalVisible={messageModalVisible}
+        showMessage={showMessage}
       />
     </SafeAreaView>
   );

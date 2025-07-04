@@ -30,6 +30,7 @@ import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 import {useWorkflowContext} from '../workflow/WorkflowContext';
 import {useWebSocket} from '../WebSocket/WebSocketContext';
 import {equipmentDataDuplicateDetails} from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import { getCustomerEquipmentCount } from '../../services/EquipmentServices';
 const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
   const {fontSize} = useFontSize();
   const {saveFlagForTabRender} = useTabData();
@@ -63,6 +64,7 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
   const [tagsArr, setTagsArr] = React.useState([]);
   const [settagViewExpanded] = React.useState(false);
   const [DeleteTag, SetDeleteTag] = React.useState({});
+  const [custEquipCount, setCustEquipCount] = React.useState(0);
   const [uId, setUId] = React.useState(null);
   const scrollRef = useRef(null);
   const {cusEquipmentPosition, setCustomerEquipmentPosition} =
@@ -129,7 +131,10 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
     },
     [eqptData],
   );
-
+  const getAllCustEquipCount = async () => {
+    const count = await getCustomerEquipmentCount(custId);
+    setCustEquipCount(count);
+  }
   const getWorkOrdersDetails = React.useCallback(async () => {
     setLoading(true);
     const user = await getUserFromStorageAsync(Strings.EMPID);
@@ -162,6 +167,7 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
       setWorkflowId('');
       setSearch('');
       getWorkOrdersDetails();
+      getAllCustEquipCount();
       return () => {};
     }, [getWorkOrdersDetails]),
   );
@@ -276,6 +282,7 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
           route={route.params}
           navigation={navigation}
           reload={''}
+          navigateToDuplicateScreen={(workOrderList?.length > 0 || custEquipCount > 0) ? true : false}
         />
       )}
 
