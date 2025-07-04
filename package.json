@@ -18,7 +18,7 @@
     "release-live": "cross-env MY_ENV=production ./android/gradlew.bat -p android assembleRelease"
   },
   "dependencies": {
-    "@compdfkit_pdf_sdk/react_native": "^2.4.1",
+    "@compdfkit_pdf_sdk/react_native": "^2.4.3",
     "@google/genai": "^1.0.1",
     "@google/generative-ai": "^0.22.0",
     "@kesha-antonov/react-native-background-downloader": "^3.2.6",
