@@ -4839,6 +4839,20 @@ const ChildrenSerisSteps = ({
       )}
       <DateTimePickerModal
         isVisible={startTimeModalIsVisible}
+        modalPropsIOS={{supportedOrientations: ['portrait', 'landscape']}}
+        pickerStyleIOS={{
+          alignSelf: 'center',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+        pickerContainerStyleIOS={{
+          flexDirection:
+            orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
+          justifyContent: 'center',
+        }}
+        pickerComponentStyleIOS={{
+          height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',
+        }}
         mode={'time'}
         date={(() => {
           const timeStr = localDateAndTime?.selectedStartTime?.[0];
@@ -4868,6 +4882,20 @@ const ChildrenSerisSteps = ({
       />
       <DateTimePickerModal
         isVisible={endTimeModalIsVisible}
+        modalPropsIOS={{supportedOrientations: ['portrait', 'landscape']}}
+        pickerStyleIOS={{
+          alignSelf: 'center',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+        pickerContainerStyleIOS={{
+          flexDirection:
+            orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
+          justifyContent: 'center',
+        }}
+        pickerComponentStyleIOS={{
+          height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',
+        }}
         mode={'time'}
         date={(() => {
           const timeStr = localDateAndTime?.selectedEndTime?.[0];
@@ -4884,30 +4912,31 @@ const ChildrenSerisSteps = ({
           // removeLocalDateAndTimeKey('selectedEndTime');
           setEndTimeModalIsVisible(false);
         }}
-        onReset={() => {
-          setLocalDateAndTime({
-            ...localDateAndTime,
-            selectedEndDate: '',
-          });
-          item.content_note = '';
-          addinputFunction(item, '', '');
-          setEndDateModalIsVisible(false);
-        }} // Your reset function
       />
       <DateTimePickerModal
         isVisible={startDateModalIsVisible}
+        modalPropsIOS={{supportedOrientations: ['portrait', 'landscape']}}
+        pickerStyleIOS={{
+          alignSelf: 'center',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+        pickerContainerStyleIOS={{
+          flexDirection:
+            orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
+          justifyContent: 'center',
+        }}
+        pickerComponentStyleIOS={{
+          height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',
+        }}
         mode={'date'}
         date={(() => {
           try {
-            if (item.content_note && item.content_note !== null) {
-              const parsedDate = moment(
-                localDateAndTime.selectedStartDate,
-                'M/D/Y',
-              );
-              return parsedDate.isValid() ? parsedDate.toDate() : new Date();
-            } else {
-              return new Date();
-            }
+            const parsedDate = moment(
+              localDateAndTime.selectedStartDate,
+              'M/D/Y',
+            );
+            return parsedDate.isValid() ? parsedDate.toDate() : new Date();
           } catch (e) {
             return new Date();
           }
@@ -4921,30 +4950,45 @@ const ChildrenSerisSteps = ({
           setStartDateModalIsVisible(false);
         }}
         onReset={() => {
-          setLocalDateAndTime({
-            ...localDateAndTime,
-            selectedStartDate: '',
+          const fallbackDate = originalSelectedStartDate || '';
+
+          setLocalDateAndTime(prev => {
+            const updated = {...prev, selectedStartDate: fallbackDate};
+            const stringify = JSON.stringify(updated);
+            item.content_note = stringify;
+            addinputFunction(item, stringify, '');
+            return updated;
           });
-          item.content_note = '';
-          addinputFunction(item, '', '');
-          setStartDateModalIsVisible(false);
-        }} // Your reset function
+
+          // Don't close the modal
+          // setStartDateModalIsVisible(false);
+        }}
         clearTextIOS="Reset"
       />
       <DateTimePickerModal
         isVisible={endDateModalIsVisible}
+        modalPropsIOS={{supportedOrientations: ['portrait', 'landscape']}}
+        pickerStyleIOS={{
+          alignSelf: 'center',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+        pickerContainerStyleIOS={{
+          flexDirection:
+            orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
+          justifyContent: 'center',
+        }}
+        pickerComponentStyleIOS={{
+          height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',
+        }}
         mode={'date'}
         date={(() => {
           try {
-            if (item.content_note && item.content_note !== null) {
-              const parsedDate = moment(
-                localDateAndTime.selectedEndDate,
-                'M/D/Y',
-              );
-              return parsedDate.isValid() ? parsedDate.toDate() : new Date();
-            } else {
-              return new Date();
-            }
+            const parsedDate = moment(
+              localDateAndTime.selectedEndDate,
+              'M/D/Y',
+            );
+            return parsedDate.isValid() ? parsedDate.toDate() : new Date();
           } catch (e) {
             return new Date();
           }
@@ -4958,14 +5002,21 @@ const ChildrenSerisSteps = ({
           setEndDateModalIsVisible(false);
         }}
         onReset={() => {
-          setLocalDateAndTime({
-            ...localDateAndTime,
-            selectedEndDate: '',
+          const fallbackDate = originalSelectedEndDate || '';
+
+          setLocalDateAndTime(prev => {
+            const updated = {...prev, selectedEndDate: fallbackDate};
+            const stringify = JSON.stringify(updated);
+
+            // Update the original item and call your external function
+            item.content_note = stringify;
+            addinputFunction(item, stringify, '');
+
+            return updated;
           });
-          item.content_note = '';
-          addinputFunction(item, '', '');
-          setEndDateModalIsVisible(false);
-        }} // Your reset function
+
+          // Don’t close the modal — keep it open
+        }}
         clearTextIOS="Reset"
       />
       <AddEditNoteNewModal
@@ -4999,6 +5050,20 @@ const ChildrenSerisSteps = ({
       />
       <DateTimePickerModal
         isVisible={seperateTimeModalIsVisible}
+        modalPropsIOS={{supportedOrientations: ['portrait', 'landscape']}}
+        pickerStyleIOS={{
+          alignSelf: 'center',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+        pickerContainerStyleIOS={{
+          flexDirection:
+            orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
+          justifyContent: 'center',
+        }}
+        pickerComponentStyleIOS={{
+          height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',
+        }}
         mode={'time'}
         date={
           item.content_note !== '' && item.content_note !== null

@@ -2279,7 +2279,7 @@ const WorkFlowSteps = ({
 
       if (notes_item) {
         textObj.setText(notes_item?.note);
-      }else{
+      } else {
         textObj.setText('');
       }
     }
@@ -5854,6 +5854,20 @@ const WorkFlowSteps = ({
       />
       <DateTimePickerModal
         isVisible={startTimeModalIsVisible}
+        modalPropsIOS={{supportedOrientations: ['portrait', 'landscape']}}
+        pickerStyleIOS={{
+          alignSelf: 'center',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+        pickerContainerStyleIOS={{
+          flexDirection:
+            orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
+          justifyContent: 'center',
+        }}
+        pickerComponentStyleIOS={{
+          height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',
+        }}
         mode={'time'}
         date={(() => {
           const timeStr = localDateAndTime?.selectedStartTime?.[0];
@@ -5873,6 +5887,20 @@ const WorkFlowSteps = ({
       />
       <DateTimePickerModal
         isVisible={endTimeModalIsVisible}
+        modalPropsIOS={{supportedOrientations: ['portrait', 'landscape']}}
+        pickerStyleIOS={{
+          alignSelf: 'center',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+        pickerContainerStyleIOS={{
+          flexDirection:
+            orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
+          justifyContent: 'center',
+        }}
+        pickerComponentStyleIOS={{
+          height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',
+        }}
         mode={'time'}
         date={(() => {
           const timeStr = localDateAndTime?.selectedEndTime?.[0];
@@ -5892,6 +5920,20 @@ const WorkFlowSteps = ({
       />
       <DateTimePickerModal
         isVisible={startDateModalIsVisible}
+        modalPropsIOS={{supportedOrientations: ['portrait', 'landscape']}}
+        pickerStyleIOS={{
+          alignSelf: 'center',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+        pickerContainerStyleIOS={{
+          flexDirection:
+            orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
+          justifyContent: 'center',
+        }}
+        pickerComponentStyleIOS={{
+          height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',
+        }}
         mode={'date'}
         // minimumDate={new Date()}
         date={(() => {
@@ -5914,16 +5956,13 @@ const WorkFlowSteps = ({
           setStartDateModalIsVisible(false);
         }}
         onReset={() => {
-          const fallbackDate =
-            originalSelectedStartDate || moment().format('M/D/Y');
+          const fallbackDate = originalSelectedStartDate || '';
 
           setLocalDateAndTime(prev => {
             const updated = {...prev, selectedStartDate: fallbackDate};
             const stringify = JSON.stringify(updated);
-
             item.content_note = stringify;
             addinputFunction(item, stringify, '');
-
             return updated;
           });
 
@@ -5934,6 +5973,7 @@ const WorkFlowSteps = ({
       />
       <DateTimePickerModal
         isVisible={endDateModalIsVisible}
+        modalPropsIOS={{supportedOrientations: ['portrait', 'landscape']}}
         mode={'date'}
         // minimumDate={new Date()}
         date={(() => {
@@ -5955,8 +5995,7 @@ const WorkFlowSteps = ({
           setEndDateModalIsVisible(false);
         }}
         onReset={() => {
-          const fallbackDate =
-            originalSelectedEndDate || moment().format('M/D/Y');
+          const fallbackDate = originalSelectedEndDate || '';
 
           setLocalDateAndTime(prev => {
             const updated = {...prev, selectedEndDate: fallbackDate};
@@ -5976,6 +6015,20 @@ const WorkFlowSteps = ({
 
       <DateTimePickerModal
         isVisible={seperateTimeModalIsVisible}
+        modalPropsIOS={{supportedOrientations: ['portrait', 'landscape']}}
+        pickerStyleIOS={{
+          alignSelf: 'center',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+        pickerContainerStyleIOS={{
+          flexDirection:
+            orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
+          justifyContent: 'center',
+        }}
+        pickerComponentStyleIOS={{
+          height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',
+        }}
         mode={'time'}
         date={
           item.content_note !== '' && item.content_note !== null

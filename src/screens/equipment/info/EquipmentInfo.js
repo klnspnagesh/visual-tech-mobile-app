@@ -490,9 +490,9 @@ const EquipmentInfo = ({route, navigation}) => {
                       alignItems: 'flex-end', // Align text to the right
                     }}>
                     {visibleFields.shouldShowEquipmentType &&
-                      !!equiObject?.name.equipment_type_name && (
+                      !!equiObject?.name?.equipment_type_name && (
                         <Text style={styles.requiredStyles(fontSize)}>
-                          {equiObject?.name.equipment_type_name}
+                          {equiObject?.name?.equipment_type_name}
                         </Text>
                       )}
 
