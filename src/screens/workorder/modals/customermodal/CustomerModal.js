@@ -32,14 +32,11 @@ import {
   getImageUri,
 } from '../../workorder/workOrderUtils/WorkOrderUtils';
 const CustomerImg = '../../../../assets/Images/customerImg.png';
-const Close = '../../../../assets/Images/CloseOverlay.png';
-const CallImg = '../../../../assets/Images/Callimg.png';
-const ChatImg = '../../../../assets/Images/Chatbubbleimg.png';
-const logout = '../../../../assets/Images/logout.png';
 
 import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
 import ChatIcon from '../../../../assets/Images/chat.svg';
 import PhoneIcon from '../../../../assets/Images/phone.svg';
+import LogOutIcon from '../../../../assets/Images/logout.svg';
 
 const CustomerModal = ({
   closeCustomerModal,
@@ -197,7 +194,7 @@ const CustomerModal = ({
                             style={{
                               textAlign: 'center',
                               fontSize: increaseFontSize(
-                                FontsValues.SMALLMEDIUM,
+                                FontsValues.SMALL,
                                 fontSize,
                               ),
                               // marginLeft: 7,
@@ -205,24 +202,10 @@ const CustomerModal = ({
                             }}>
                             Call
                           </Text>
-                          {/* <PhoneIcon
+                          <PhoneIcon
                             width={iconSizeValue}
                             height={iconSizeValue}
-                          /> */}
-                          <Image
-                            source={require(CallImg)}
-                            style={{
-                              marginLeft: 7,
-                              height: increaseIconSize(
-                                IconSizes.ICONSIZE13,
-                                iconSize,
-                              ),
-                              width: increaseIconSize(
-                                IconSizes.ICONSIZE13,
-                                iconSize,
-                              ),
-                              marginTop: 3,
-                            }}
+                            style={{marginLeft: 4}}
                           />
                         </View>
                       </TouchableOpacity>
@@ -253,31 +236,17 @@ const CustomerModal = ({
                             style={{
                               textAlign: 'center',
                               fontSize: increaseFontSize(
-                                FontsValues.SMALLMEDIUM,
+                                FontsValues.SMALL,
                                 fontSize,
                               ),
                               fontFamily: FontsFamily.SOFIAPROMEDIUM,
                             }}>
                             Message
                           </Text>
-                          {/* <ChatIcon
+                          <ChatIcon
                             width={iconSizeValue}
                             height={iconSizeValue}
-                          /> */}
-                          <Image
-                            source={require(ChatImg)}
-                            style={{
-                              marginLeft: 7,
-                              height: increaseIconSize(
-                                IconSizes.ICONSIZE13,
-                                iconSize,
-                              ),
-                              width: increaseIconSize(
-                                IconSizes.ICONSIZE13,
-                                iconSize,
-                              ),
-                              marginTop: 2,
-                            }}
+                            style={{marginLeft: 4}}
                           />
                         </View>
                       </TouchableOpacity>
@@ -321,10 +290,15 @@ const CustomerModal = ({
                           }}>
                           See customer
                         </Text>
-                        <Image
-                          source={require(logout)}
+                        <LogOutIcon
+                          width={iconSizeValue}
+                          height={iconSizeValue}
                           style={{marginLeft: 8}}
                         />
+                        {/* <Image
+                          source={require(logout)}
+                          style={{marginLeft: 8}}
+                        /> */}
                       </View>
                     </TouchableOpacity>
                   </View>

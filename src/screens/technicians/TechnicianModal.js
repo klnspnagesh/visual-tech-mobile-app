@@ -38,6 +38,7 @@ const logout = '../../assets/Images/logout.png';
 import CloseIcon from '../../assets/Images/CloseOverlay.svg';
 import PhoneIcon from '../../assets/Images/phone.svg';
 import ChatIcon from '../../assets/Images/chat.svg';
+import LogOutIcon from '../../assets/Images/logout.svg';
 
 const TechnicianModal = ({...props}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -72,15 +73,29 @@ const TechnicianModal = ({...props}) => {
                       txtStyle={CustomerModalStyles.ImageGallerytxt(fontSize)}
                       text={props.technicianName}
                     />
+                    <View style={{marginLeft: (WINDOWWIDTH * 8) / 100}}>
+                      <TouchableOpacity
+                        onPress={props.props}
+                        style={{marginBottom: 4}}>
+                        <CloseIcon
+                          width={iconSizeValue}
+                          height={iconSizeValue}
+                        />
+                      </TouchableOpacity>
+                    </View>
                   </View>
 
-                  <View style={{justifyContent: 'flex-end'}}>
+                  {/* <View style={{justifyContent: 'flex-end'}}>
                     <TouchableOpacity
                       onPress={props.props}
-                      style={{marginBottom: 4}}>
-                      <CloseIcon width={iconSizeValue} height={iconSizeValue} />
+                      style={{marginBottom: 4, marginRight: 10}}>
+                      <CloseIcon
+                        width={iconSizeValue}
+                        height={iconSizeValue}
+                        style={{marginRight: 10}}
+                      />
                     </TouchableOpacity>
-                  </View>
+                  </View> */}
                 </View>
                 <View
                   style={{
@@ -117,7 +132,7 @@ const TechnicianModal = ({...props}) => {
                         style={{
                           textAlign: 'center',
                           fontSize: increaseFontSize(
-                            FontsValues.MEDIUM,
+                            FontsValues.SMALL,
                             fontSize,
                           ),
                           fontFamily: FontsFamily.SOFIAPROMEDIUM,
@@ -162,7 +177,7 @@ const TechnicianModal = ({...props}) => {
                         style={{
                           textAlign: 'center',
                           fontSize: increaseFontSize(
-                            FontsValues.MEDIUM,
+                            FontsValues.SMALL,
                             fontSize,
                           ),
                           fontFamily: FontsFamily.SOFIAPROMEDIUM,
@@ -205,8 +220,13 @@ const TechnicianModal = ({...props}) => {
                           }}>
                           Remove From Wo
                         </Text>
-                        <Image
+                        {/* <Image
                           source={require(logout)}
+                          style={{marginLeft: 8}}
+                        /> */}
+                        <LogOutIcon
+                          width={iconSizeValue}
+                          height={iconSizeValue}
                           style={{marginLeft: 8}}
                         />
                       </View>

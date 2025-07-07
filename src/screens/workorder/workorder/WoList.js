@@ -64,7 +64,7 @@ import Environment from '../../../config/Environment';
 import LocationIcon from '../../../assets/Images/location.svg';
 import WrenchIcon from '../../../assets/Images/Wrench.svg';
 import EqptOnlineIcon from '../../../assets/Images/EqptOutline.svg';
-import MediaIcon from '../../../assets/Images/Media.svg';
+import MediaIcon from '../../../assets/Images/bookOutline.svg';
 import UserIcon from '../../../assets/Images/user.svg';
 import ShareIcon from '../../../assets/Images/share.svg';
 import MemoryBoardIcon from '../../../assets/Images/MemoryBoard.svg';

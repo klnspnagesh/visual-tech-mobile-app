@@ -1264,7 +1264,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                         },
                       ]}>
                       <Text style={WoDetailsStyles.descView(fontSize)}>
-                        Reason:
+                        Reason :
                         <Text style={WoDetailsStyles.descTxt(fontSize)}>
                           {' '}
                           {WoData?.WorkOrderDetails?.reason}
@@ -1292,7 +1292,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                       ]}>
                       <View>
                         <Text style={WoDetailsStyles.descView(fontSize)}>
-                          Description:
+                          Description :
                         </Text>
                       </View>
                       <View>
@@ -1369,7 +1369,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                 <>
                   <View style={WoDetailsStyles.descriptiontechview}>
                     <Text style={WoDetailsStyles.descView(fontSize)}>
-                      Techs:
+                      Techs :
                     </Text>
                   </View>
 

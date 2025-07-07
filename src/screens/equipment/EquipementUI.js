@@ -77,6 +77,9 @@ import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImage
 import AttachmentDeleteModal from '../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
 import {getDynamicPreferences} from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 
+import ListIcon from '../../assets/Images/list.svg';
+import AddFieldsIcon from '../../assets/Images/addFields.svg';
+
 const EquipementUI = ({
   data,
   params,
@@ -162,6 +165,7 @@ const EquipementUI = ({
   );
 
   const orientation = HandleModeChange();
+  const iconSizeValue = increaseIconSize(22, iconSize);
 
   const getWoEquipmentAttachments = React.useCallback(async () => {
     if (data?.equipObj?.equipment_id !== undefined) {
@@ -1290,10 +1294,7 @@ const EquipementUI = ({
             onPress={() => funExpand('INFOVIEW')}
             disabled={Boolean(activeDropdownId)}>
             <View style={styles.addViewStyle}>
-              <Image
-                source={require('../../assets/Images/Desk_alt_fill.png')}
-                style={styles.addImageStyle(iconSize)}
-              />
+              <ListIcon width={iconSizeValue} height={iconSizeValue} />
               <Text style={styles.addTextStyles(fontSize)}>Info</Text>
             </View>
           </TouchableOpacity>
@@ -1859,10 +1860,11 @@ const EquipementUI = ({
             onPress={() => funExpand('ADDFIELDSVIEW')}
             disabled={Boolean(activeDropdownId)}>
             <View style={styles.addViewStyle}>
-              <Image
+              <AddFieldsIcon width={iconSizeValue} height={iconSizeValue} />
+              {/* <Image
                 source={require('../../assets/Images/Left_Icon.png')}
                 style={styles.addImageStyle(iconSize)}
-              />
+              /> */}
               <Text style={styles.addTextStyles(fontSize)}>
                 Additional Fields:
               </Text>

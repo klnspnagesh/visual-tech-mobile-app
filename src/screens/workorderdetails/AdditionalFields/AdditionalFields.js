@@ -45,7 +45,11 @@ const AdditionalFields = ({
                 style={{
                   flexDirection: FlexProps.DIRECTIONROW,
                 }}>
-                <View style={{marginRight: custDetails ? 14 : 11, left: 6}}>
+                <View
+                  style={{
+                    marginRight: custDetails ? 9 : 11,
+                    left: custDetails ? 10 : 6,
+                  }}>
                   <AddFieldsIcon
                     width={iconSizeValue}
                     height={iconSizeValue}
@@ -58,7 +62,14 @@ const AdditionalFields = ({
                 </View>
 
                 <View style={styles.addFieldsView}>
-                  <Text style={styles.addFieldsText(fontSize)}>
+                  <Text
+                    style={{
+                      fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+                      fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+                      color: Colors.shadow,
+                      paddingLeft: custDetails ? 8 : 0,
+                    }}>
+                    {/* <Text style={styles.addFieldsText(fontSize)}></Text> */}
                     Additional Fields
                   </Text>
                 </View>
@@ -83,7 +94,7 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     color: Colors.shadow,
-    // paddingLeft: 7,
+    // paddingLeft: 8,
     // marginTop: 3,
   }),
   addFieldsView: {flexDirection: FlexProps.DIRECTIONROW},
