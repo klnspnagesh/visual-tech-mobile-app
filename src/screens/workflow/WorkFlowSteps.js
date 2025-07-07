@@ -141,8 +141,6 @@ import {
 import {CommunicationStatusModalStyle} from '../communication/modals/CommunicationStatusModal/CommunicationStatusModalStyle';
 import ShowMessageModal from './WorkFlowModals/ShowMessageModal';
 import {getWoCaliculations} from '../../services/WorkOrderService';
-import {isValidPhoneNumber} from 'libphonenumber-js';
-import {fetchSponsorCountryDetails} from '../../sqlDatabase/LocalDbComponents/DbSponsor';
 import {
   emailValidation,
   mobileNumberValidation,

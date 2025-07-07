@@ -148,8 +148,6 @@ import {
 } from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import ShowMessageModal from './WorkFlowModals/ShowMessageModal';
 import {getWoCaliculations} from '../../services/WorkOrderService';
-import {fetchSponsorCountryDetails} from '../../sqlDatabase/LocalDbComponents/DbSponsor';
-import {isValidPhoneNumber} from 'libphonenumber-js';
 import {
   emailValidation,
   mobileNumberValidation,
