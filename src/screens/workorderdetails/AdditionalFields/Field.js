@@ -56,7 +56,6 @@ const Field = ({field}) => {
             {field?.additional === true && field?.required === true && (
               <Text style={{color: 'red', marginLeft: 3}}>* </Text>
             )}
-            {console.log(field, 'tests>>>>>>>askjhd>>>>>>>>')}
             <View style={styles.selfTextField(orientation)}>
               {field?.control_type === 'Date' ? (
                 <Text style={styles.keyFieldInput(orientation, fontSize)}>

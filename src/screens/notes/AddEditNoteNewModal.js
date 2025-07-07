@@ -9,6 +9,7 @@ import {
   Alert,
   ActivityIndicator,
   Dimensions,
+  Keyboard,
 } from 'react-native';
 import {
   EMP_NAME,
@@ -93,6 +94,24 @@ const AddEditNoteNewModal = ({
     const user = await getUserFromStorageAsync(Strings.EMPID);
     await getWorkorderDetailsasync(sono, user, custNo);
   }, [sono, custNo]);
+  const [keyboardVisible, setKeyboardVisible] = React.useState(false);
+  const [inputHeight, setInputHeight] = React.useState(100); // initial height
+
+  useEffect(() => {
+    const keyboardDidShowListener = Keyboard.addListener(
+      'keyboardDidShow',
+      () => setKeyboardVisible(true),
+    );
+    const keyboardDidHideListener = Keyboard.addListener(
+      'keyboardDidHide',
+      () => setKeyboardVisible(false),
+    );
+
+    return () => {
+      keyboardDidShowListener.remove();
+      keyboardDidHideListener.remove();
+    };
+  }, [keyboardVisible]);
 
   React.useEffect(() => {
     getWorkOrdersDetails();
@@ -541,7 +560,11 @@ const AddEditNoteNewModal = ({
           <TouchableWithoutFeedback
             style={styles.settingsmodalView(orientation)}>
             <View
-              style={styles.settingsmodalView(orientation)}
+              style={styles.settingsmodalView(
+                orientation,
+                inputHeight,
+                keyboardVisible,
+              )}
               pointerEvents={noteLoading ? 'none' : 'auto'}>
               <View style={styles.settingstxtView}>
                 <CustomText
@@ -561,6 +584,10 @@ const AddEditNoteNewModal = ({
                     value={discription}
                     onChangeText={text => setDiscription(text)}
                     editable={!noteLoading}
+                    onContentSizeChange={event => {
+                      const newHeight = event.nativeEvent.contentSize.height;
+                      setInputHeight(newHeight);
+                    }}
                     // autoFocus={true}
                     ref={noteRef}
                   />
@@ -781,23 +808,23 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
-
-  settingsmodalView: orientation => {
+  settingsmodalView: (orientation, inputHeight, keyboardVisible) => {
     const {width: screenWidth, height: screenHeight} = Dimensions.get('window');
-    const modalHeight =
-      orientation === Varaitions.LANDSCAPE
-        ? screenHeight * 0.5
-        : screenHeight * 0.45;
-
+    const MAX_MODAL_HEIGHT = screenHeight * 0.8;
+    const BASE_MODAL_PADDING = 150;
     const modalWidth =
       orientation === Varaitions.LANDSCAPE
         ? screenWidth * 0.6
         : screenWidth * 0.95;
 
+    const dynamicHeight = keyboardVisible
+      ? screenHeight * 0.5 // Fixed height when keyboard is open
+      : Math.min(inputHeight + BASE_MODAL_PADDING, MAX_MODAL_HEIGHT);
+
     return {
       backgroundColor: Colors.white,
       shadowColor: Colors.shadow,
-      height: modalHeight,
+      height: dynamicHeight,
       width: modalWidth,
       paddingHorizontal: 10,
       paddingVertical: 10,

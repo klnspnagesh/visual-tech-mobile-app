@@ -493,28 +493,38 @@ export const fetchWOEquipmentDetails = async workorderworkflow => {
         tx => {
           tx.executeSql(
             `
-            SELECT 
-              eq.*,
-              woflow.work_order_workflow_id,
-              woflow.work_order_id,
-              woflow.sponsor_id,
-              woflow.label_workflow,
-              woflow.created_by AS woflow_created_by,
-              woflow.modified_by AS woflow_modified_by,
-              woflow.created_date AS woflow_created_date,
-              woflow.modified_date AS woflow_modified_date,
-              woflow.workflow_id,
-              woflow.equipment_id,
-              woflow.exchangeId,
-              woflow.line_number
-            FROM 
-              equipment eq
-            INNER JOIN 
-              work_order_workflow woflow
-            ON 
-              woflow.equipment_id = eq.equipment_id
-            WHERE 
-              woflow.work_order_workflow_id = ? AND woflow.sponsor_id = ?
+ SELECT 
+    eq.*,
+    woflow.work_order_workflow_id,
+    woflow.work_order_id,
+    woflow.sponsor_id,
+    woflow.label_workflow,
+    woflow.created_by AS woflow_created_by,
+    woflow.modified_by AS woflow_modified_by,
+    woflow.created_date AS woflow_created_date,
+    woflow.modified_date AS woflow_modified_date,
+    woflow.workflow_id,
+    woflow.equipment_id,
+    woflow.exchangeId,
+    woflow.line_number,
+    woe.created_date AS woe_created_date,
+    woe.modified_date AS woe_modified_date,
+    woe.created_by AS woe_created_by,
+    woe.modified_by AS woe_modified_by,
+    woe.transaction_id
+  FROM 
+    equipment eq
+  INNER JOIN 
+    work_order_workflow woflow
+    ON woflow.equipment_id = eq.equipment_id
+  INNER JOIN 
+    work_order_equipment woe
+    ON woe.equipment_id = woflow.equipment_id
+    AND woe.work_order_id = woflow.work_order_id
+    AND woe.sponsor_id = woflow.sponsor_id
+  WHERE 
+    woflow.work_order_workflow_id = ? 
+    AND woflow.sponsor_id = ?
             `,
             [workorderworkflow, loggedInSponsor],
             async (_, res) => {

@@ -99,7 +99,7 @@ import {getImageUri} from '../workorder/workorder/workOrderUtils/WorkOrderUtils'
 import {deleteWorkflowEquipFun} from '../equipment/workflows/workflowEquipUtils';
 import {getDynamicPreferences} from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 import AddEquipmentModal from '../equipment/modals/AddEquipmentModal';
-import { getCustomerEquipmentCount } from '../../services/EquipmentServices';
+import {getCustomerEquipmentCount} from '../../services/EquipmentServices';
 
 import MemoryBoardIcon from '../../assets/Images/MemoryBoard.svg';
 import BlueMemoryBoardIcon from '../../assets/Images/BlueMemoryBoard.svg';
@@ -651,9 +651,13 @@ const WorkOrderDetails = ({route, navigation}) => {
             const newNote = operationData?.objects?.[0];
             const workOrderId = newNote?.work_order_id;
             const newNoteID = newNote?.note_id;
+            const referenceType = newNote?.reference_type;
 
             // Only proceed if the work order ID matches the current service order (sono)
-            if (String(workOrderId) !== String(sono)) {
+            if (
+              String(workOrderId) !== String(sono) ||
+              referenceType !== notesTagsTypes?.work_order
+            ) {
               return prev; // Do nothing if the IDs don't match
             }
 
@@ -874,7 +878,7 @@ const WorkOrderDetails = ({route, navigation}) => {
   React.useEffect(() => {
     getCustomerEquipmentList();
   }, [getCustomerEquipmentList]);
-  const getCustomerEquipmentList = async() => {
+  const getCustomerEquipmentList = async () => {
     const count = await getCustomerEquipmentCount(custNo);
     setEquipList(count);
   };
@@ -2012,7 +2016,9 @@ const WorkOrderDetails = ({route, navigation}) => {
 
           <AddEquipmentModal
             addEquipmentModal={addEquipmentModal}
-            HandleModalClose={()=>{setAddEquipmentModal(false)}}
+            HandleModalClose={() => {
+              setAddEquipmentModal(false);
+            }}
             route={route}
             navigation={navigation}
             pageName={'workorder'}
