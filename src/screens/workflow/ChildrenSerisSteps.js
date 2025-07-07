@@ -82,6 +82,8 @@ import EditPencilIcon from '../../assets/Images/EditPencil.svg';
 import GalleryIcon from '../../assets/Images/ImageGallery.svg';
 import GalleryAddIcon from '../../assets/Images/GalleryAdd.svg';
 import ReqGalleryAddIcon from '../../assets/Images/ReqGallery.svg';
+import AttachContentIcon from '../../assets/Images/AttachContent.svg';
+import CheildIcon from '../../assets/Images/Cheild.svg';
 
 const DEFAULT_HEIGHT = 500;
 const DEFAULT_WITH = 600;
@@ -154,8 +156,6 @@ const PENCIL = require('../../assets/Images/pencil_filled_add.png');
 const EDIT_ICON = require('../../assets/Images/EditIcon.png');
 const REDADDPENCIL = require('../../assets/Images/red-add-pencil.png');
 const REDEDITPENCIL = require('../../assets/Images/EditIcon.png');
-
-import AttachContentIcon from '../../assets/Images/AttachContent.svg';
 
 let debounceTimer;
 
@@ -2723,10 +2723,12 @@ const ChildrenSerisSteps = ({
             <View style={ChildrenworkflowStyles.mainItemView}>
               <View style={ChildSerisStepsStyles.ImageNameView}>
                 <View style={ChildrenworkflowStyles.titleSubView}>
-                  <Image
+                  {/* <Image
                     source={require('../../assets/Images/Chield_alt_fill_Step.png')}
                     style={ChildrenworkflowStyles.titleAttachImgView(iconSize)}
-                  />
+                  /> */}
+
+                  <CheildIcon width={30} height={30} style={{marginTop: 10}} />
                   <View>{renderStepNameView(item, orientation, fontSize)}</View>
                 </View>
 
