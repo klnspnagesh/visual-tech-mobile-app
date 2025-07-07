@@ -1624,7 +1624,7 @@ const ChildrenSerisSteps = ({
           db.transaction(tx => {
             tx.executeSql(
               'SELECT * FROM work_order WHERE work_order_id = ?',
-              [workorderId],
+              [Number(workorderId)],
               (_, results) => resolve(results.rows.item(0)),
               (_, err) => reject(err),
             );
@@ -1635,8 +1635,8 @@ const ChildrenSerisSteps = ({
             tx.executeSql(
               'SELECT * FROM work_order_workflow_step WHERE work_order_id = ? AND work_order_workflow_id = ?',
               [
-                workorderId ? workorderId : 0,
-                workorder_workflow_id ? workorder_workflow_id : 0,
+                workorderId ? Number(workorderId) : 0,
+                workorder_workflow_id ? Number(workorder_workflow_id) : 0,
               ],
               (_, results) => resolve(results.rows.raw()),
               (_, err) => reject(err),
@@ -2041,7 +2041,7 @@ const ChildrenSerisSteps = ({
             workorder_workflow: workorder_workflow_id,
             workflow_id: workflow_id,
             item: selectedstep,
-            completeStepLevel,
+            // completeStepLevel,
           },
         });
 

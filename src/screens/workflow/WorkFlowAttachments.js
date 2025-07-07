@@ -149,7 +149,7 @@ const WorkFlowAttachments = ({
         )
       ) {
         setShowWoListModal(false); // This closes the parent modal if the current item is a PDF
-        showPdfFun(galleryAttachments?.data[activeIndex]);
+        // showPdfFun(galleryAttachments?.data[activeIndex]);
       } else {
         setImageindex(activeIndex);
         SetWoImage(galleryAttachments?.data[activeIndex]);
