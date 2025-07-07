@@ -318,9 +318,17 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       );
       break;
 
+    case transactionType.TYPE_DELETE_ATTACHMENT:
+      await UpdateTransactionFunOfflineDelete(
+        transID, // zero
+        JSON.stringify(data),
+      );
+      break;
+    
+
+
     default:
       GconsoleWarning('No Switch Type Matched:', type);
-
       break;
   }
   await uploadTransactions();
@@ -2274,6 +2282,7 @@ export const DeleteTransactionTransactionUploader = clientId => {
 };
 
 export const UpdateTransactionTransactionUploader = clientId => {
+  console.log('UpdateTransactionTransactionUploadercalledwithclientId:', clientId);
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
@@ -2339,12 +2348,12 @@ export const DeleteTransactionClientIdNotPresentTagTable = clientId => {
   });
 };
 
-export const checkAttachmentInLocalDb = clientId => {
+export const checkAttachmentInLocalDb = (clientId,indexId) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM attachment WHERE id = ?',
-        [clientId],
+        [indexId],
         async (_, {rows}) => {
           const data = rows.raw();
           if (data.length === 0) {

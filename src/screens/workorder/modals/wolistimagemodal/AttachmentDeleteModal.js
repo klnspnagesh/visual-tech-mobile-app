@@ -15,6 +15,7 @@ import {useFontSize} from '../../../../components/FontSizeContext';
 import {generateUuidGlobal} from '../../../../services/Uuid';
 import {
   DeleteAttachmentFromDb,
+  DeleteAttachmentsRecordInTransactionList,
   DeleteAttachmnetById,
   getAttachmentId,
 } from '../../../../sqlDatabase/LocalDbComponents/DbAttachments';
@@ -57,6 +58,7 @@ const AttachmentDeleteModal = ({
         attachmentItem?.reference_id,
         attachName,
       );
+      await DeleteAttachmentsRecordInTransactionList(response?.id);
 
       specificStepItem &&
         setworkflows(prevWorkflows =>

@@ -225,13 +225,11 @@ export const insertEquipment = async (
                       transID[0].transaction_id,
                     );
                   }
-                  if (workOrderWorkflowid > 0) {
                     await updateWorkFlowEquipment(
                       item.equipment_id,
                       workOrderWorkflowid,
                       workorder,
                     );
-                  }
 
                   resolve(dataObj);
                 },
