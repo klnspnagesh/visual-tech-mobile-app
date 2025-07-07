@@ -2428,7 +2428,6 @@ export const checkRecentViewDb = (clientId, indexID) => {
 };
 
 export const checkWorkOrderEquipment = (clientId, indexID, eqpId) => {
-  console.log(eqpId, 'indexID1234');
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
@@ -2466,7 +2465,6 @@ export const updateWorkorderEquipmentOfflineDbInteractor = async (
           [server_woId, client_woId],
           (_tx, results) => {
             if (results.rowsAffected > 0) {
-              // console.log(`Updated ${results.rowsAffected} rows with new work_order_id: ${server_woId}`);
             } else {
             }
             resolve();
@@ -2494,7 +2492,6 @@ export const updateWorkorderEquipmentOfflineDbInteractorFromAddEquipment =
             [server_EQPId, client_EQPId],
             (_tx, results) => {
               if (results.rowsAffected > 0) {
-                // console.log(`updateWorkorderEquipmentOfflineDbInteractorFromAddEquipment Updated ${results.rowsAffected} rows with new work_order_id: ${server_EQPId}`);
               } else {
               }
               resolve();

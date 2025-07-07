@@ -62,62 +62,6 @@ export const addWorkflowSummaryFromUuid = async (
   };
 };
 
-// const generateUuid = async () => {
-//  let id = await DeviceInfo.getUniqueId();
-//         if (Platform.OS === 'ios') {
-//           id = id.replace(/-/g, '');
-//         }
-
-//         const now = new Date();
-//         const parts = [
-//           now.getDate().toString().padStart(2, '0'),
-//           (now.getMonth() + 1).toString().padStart(2, '0'),
-//           now.getFullYear().toString().slice(-2),
-//           now.getHours().toString().padStart(2, '0'),
-//           now.getMinutes().toString().padStart(2, '0'),
-//           now.getSeconds().toString().padStart(2, '0'),
-//           now.getMilliseconds().toString().padStart(3, '0'),
-//         ];
-
-//         const timestamp = parts.join('');
-//         let combined = (id + timestamp).replace(/-/g, '');
-
-//         // Ensure exactly 32 characters
-//         if (combined.length > 32) {
-//           combined = combined.slice(0, 32);
-//         } else if (combined.length < 32) {
-//           const randomDigit = Math.floor(Math.random() * 10);
-//           combined = combined.padEnd(32,`${randomDigit}`);
-//         }
-//       console.log(combined,"lllllllllll98765456789")
-//       console.log(combined.length,"lllllllllll98765456789")
-//         return combined;
-// };
-
-// const generateUuid = async () => {
-//   // Retrieve the current date and time components
-//   const now = new Date();
-//   const year = now.getFullYear();
-//   const month = now.getMonth() + 1; // Note: Month is zero-indexed in JavaScript.
-//   const day = now.getDate();
-//   const hours = now.getHours();
-//   const minutes = now.getMinutes();
-//   const seconds = now.getSeconds();
-//   const milliseconds = now.getMilliseconds();
-
-//   // Get the device unique ID
-//   let deviceId = await DeviceInfo.getUniqueId();
-//   if (Platform.OS === 'ios') {
-//     // Remove dashes from the iOS device ID if present
-//     deviceId = deviceId.replace(/-/g, '');
-//   }
-
-//   // Generate a base UUID using uuidv4 (ensuring a new UUID on every call)
-//   const baseUuid = uuidv4();
-//   // Combine the device id, timestamp, and generated UUID to create a unique identifier.
-//   return `${deviceId}-${day}${month}${year}-${hours}${minutes}${seconds}${milliseconds}-${baseUuid}`;
-// };
-
 const generateUuid = () => {
   return uuidv4().replace(/-/g, '');
 };
@@ -387,73 +331,6 @@ function insertSteps(stepEntries) {
   });
 }
 
-// function insertSteps(stepEntries) {
-//   console.log('Inserting steps:', stepEntries);
-//   Alert.alert('Debug', `Starting step insert. Count: ${stepEntries?.length ?? 0}`);
-
-//   return new Promise((resolve, reject) => {
-//     if (!stepEntries || stepEntries.length === 0) {
-//       console.log('No step entries to insert.');
-//       Alert.alert('Info', 'No steps to insert.');
-//       return resolve();
-//     }
-
-//     db.transaction(
-//       tx => {
-//         const placeholders = stepEntries
-//           .map(() => `(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? )`)
-//           .join(', '); // Create batch placeholders
-
-//         const values = stepEntries.flatMap(step => [
-//           step.sponsor_id,
-//           step.work_order_id,
-//           step.workflow_step_id,
-//           step.content_note,
-//           step.workflow_id,
-//           step.line_number,
-//           step.work_order_workflow_id,
-//           step.created_by,
-//           step.modified_by,
-//           step.created_date,
-//           step.modified_date,
-//           step.step_complete,
-//           step.work_order_workflow_step_id,
-//           false,
-//           step?.uuid_id,
-//         ]);
-
-//         console.log('Step placeholders:', placeholders);
-//         console.log('Step values:', values);
-//         Alert.alert('Debug', `Prepared SQL insert for ${stepEntries.length} steps`);
-
-//         tx.executeSql(
-//           `INSERT INTO work_order_workflow_step
-//           (sponsor_id, work_order_id, workflow_step_id, content_note, workflow_id, line_number,
-//           work_order_workflow_id, created_by, modified_by, created_date, modified_date, step_complete,
-//           work_order_workflow_step_id, exchangeId , uuid_id) VALUES ${placeholders}`,
-//           values,
-//           (_, result) => {
-//             console.log('Step insert success:', result);
-//             Alert.alert('Success', 'Steps inserted successfully');
-//             resolve(result);
-//           },
-//           (_, error) => {
-//             console.error('Step insert error:', error);
-//             Alert.alert('Error', `Insert failed: ${error.message}`);
-//             reject(error);
-//             return false; // required to abort tx
-//           }
-//         );
-//       },
-//       error => {
-//         console.error('Transaction error inserting steps:', error);
-//         Alert.alert('Transaction Error', error.message);
-//         reject(error);
-//       }
-//     );
-//   });
-// }
-
 export const insertStepsCommon = stepEntries => {
   return new Promise((resolve, reject) => {
     if (!stepEntries || stepEntries.length === 0) {
@@ -490,6 +367,7 @@ export const insertStepsCommon = stepEntries => {
                 ],
                 (_, result) => res(result),
                 (_, error) => {
+                  console.error('Error inserting step:', error);
                   rej(error);
                 },
               );

@@ -26,6 +26,7 @@ import GalleryIcon from '../../assets/Images/ImageGallery.svg';
 import GalleryAddIcon from '../../assets/Images/GalleryAdd.svg';
 import ReqGalleryAddIcon from '../../assets/Images/ReqGallery.svg';
 import AttachContentIcon from '../../assets/Images/AttachContent.svg';
+import CheildIcon from '../../assets/Images/Cheild.svg';
 
 import {
   FontsFamily,
@@ -3495,10 +3496,7 @@ const WorkFlowSteps = ({
             <View style={WorkFlowStyles.mainItemView}>
               <View style={WorkflowLatestStyles.ImageNameView}>
                 <View style={WorkFlowStyles.titleSubView}>
-                  <Image
-                    source={require('../../assets/Images/Chield_alt_fill_Step.png')}
-                    style={WorkFlowStyles.titleAttachImgView(iconSize)}
-                  />
+                  <CheildIcon width={30} height={30} style={{marginTop: 10}} />
 
                   <View>{renderStepNameView(item, orientation, fontSize)}</View>
                 </View>

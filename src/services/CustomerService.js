@@ -927,51 +927,6 @@ const workorderDuplicaeDetails = async data => {
   });
 };
 
-// const assignmentDataDuplicaeDetails = async (data , woId) =>{
-//  console.log(data,"assignmentDataDuplicaeDetails999t")
-//  console.log(woId,"assignmentDataDuplicaeDetails999t")
-//  return new Promise((resolve, reject) => {
-//    db.transaction(tx => {
-//      tx.executeSql(
-//        `SELECT * FROM assignment WHERE work_order_id = ?`,
-//        [data?.workorder_id],
-//        async(_tx, {rows}) => {
-//       if(rows.raw().length > 0 ){
-//        const uuidNo = await generateUuiduuidv4();
-//        const data = rows.raw();
-//        const AssignmentDetails = {
-//                        assignment_id:uuidNo || null,
-//                        sponsor_id: data[0]?.sponsor_id || null,
-//                        work_order_id: woId || null,
-//                        status: data[0]?.status || null,
-//                        note:data[0]?.note || null,
-//                        created_date: data[0]?.created_date || null,
-//                        modified_date:data[0]?.modified_date || null,
-//                        created_by: data[0]?.created_by || '',
-//                        modified_by: data[0]?.modified_by || '',
-//                        scheduled: data[0]?.scheduled || '',
-//                        received: data[0]?.received || '',
-//                        arrived: data[0]?.arrived || null,
-//                        departed: data[0]?.departed || null ,
-//                        scheduled_time:data[0]?.scheduled_time || null,
-//                        transaction_id: data[0]?.transaction_id || null,
-//                        uuid_id: uuidNo,
-//                        technician_code: data[0]?.technician_code || null,
-//                        interface_number: data[0]?.interface_number || null,
-//        };
-//        console.log(AssignmentDetails,"assignmentDataDuplicaeDetails")
-//        resolve(AssignmentDetails);
-//       }
-//        console.log(rows.raw(),"assignmentDataDuplicaeDetails")
-//        },
-//        error => {
-//          reject(error, 'error in assignmentDataDuplicaeDetails');
-//        },
-//      );
-//    });
-//  });
-// }
-
 const assignmentDataDuplicaeDetails = async (data, woId) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {

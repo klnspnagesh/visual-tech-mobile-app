@@ -87,32 +87,6 @@ const ColorModal = ({
     return `${res}${day}${month}${year}${hours}${minutes}${seconds}`;
   };
 
-  //   const isEquipmTiedToWo = async(eqpId) => {
-  //     console.log(eqpId,'eqpId')
-  //   return new Promise((resolve, reject) => {
-  //     db.transaction(tx => {
-  //       tx.executeSql(
-  //         'SELECT * FROM work_order_equipment WHERE equipment_id = ?',
-  //         [eqpId],
-  //         (_, results) => {
-  //           if (results.rows.length > 0) {
-  //             for(let i=0; i<results.rows.length; i++){
-  // console.log(results.rows.item(i),'consolehghgh')
-  //             }
-  //             resolve(true);
-  //           }else{
-  //             resolve(false);
-  //           }
-
-  //         },
-  //         (_, error) => {
-  //           reject(error);
-  //         },
-  //       );
-  //     });
-  //   });
-  //   }
-
   const handleSaveColor = async () => {
     if (title && title.trim() === '') {
       return;

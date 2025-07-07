@@ -302,13 +302,9 @@ const Header = ({
                       height: increaseIconSize(IconSizes.LARGE, iconSize),
                       width: increaseIconSize(IconSizes.LARGE, iconSize),
                       backgroundColor: Colors.gray1,
-                      // marginRight: 4,
                       borderRadius: 20,
                     }}
                     resizeMode="cover"
-                    onError={e => {
-                      console.log('Image load error:', e.nativeEvent);
-                    }}
                   />
                 ) : (
                   <PersonIcon width={iconSizeValue} height={iconSizeValue} />

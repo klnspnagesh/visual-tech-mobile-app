@@ -223,6 +223,13 @@ export const WorkFlowModalStyles = StyleSheet.create({
     color: Colors.black3,
     letterSpacing: LettersSpacing.EMWIDER,
   }),
+
+  buttonText3: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    color: Colors.black3,
+    letterSpacing: LettersSpacing.EMSMALLWide,
+  }),
   buttons: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEEVENLY,

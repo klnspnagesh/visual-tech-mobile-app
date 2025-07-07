@@ -1283,27 +1283,6 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   };
 
   const aiFunction = async () => {
-    /*  try{
- const ai = new GoogleGenAI({ apiKey: "AIzaSyA_sVYR4A8Ffzqu1smTtA1YeCtrzNEVrqM" });
-    
-    const aiObject = {
-      "name": workOrderData?.name,
-      "reason": workOrderData?.reason,
-      "description": workOrderData?.description
-    }
-    const response = await ai.models.generateContent(
-      {
-        model: "gemini-2.0-flash",
-        contents: `
-          I will give you a JSON and I need that you paraphrase each field avoiding bad words. 
-          The response needs to be only a JSON. 
-          This is the JSON: ${JSON.stringify(aiObject)}
-          `,
-      });
-      console.log('response: ', response)
-    }catch(err){
-      console.log('err: ', err)
-    } */
     const ai = new GoogleGenAI({
       apiKey: 'AIzaSyA_sVYR4A8Ffzqu1smTtA1YeCtrzNEVrqM',
     });

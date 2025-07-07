@@ -18,6 +18,7 @@ import {SubNavigation} from '../../../navigation/SubNavigation';
 
 import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import AddIcon from '../../../assets/Images/plus.svg';
+import EqipmentIcon from '../../../assets/Images/equipment.svg';
 
 const AddEquipmentModal = ({
   HandleModalClose,
@@ -29,7 +30,7 @@ const AddEquipmentModal = ({
   const {fontSize, iconSize} = useFontSize();
   const orientation = HandleModeChange();
 
-  const iconSizeValue = increaseIconSize(22, iconSize);
+  const iconSizeValue = increaseIconSize(20, iconSize);
   return (
     <Modal
       animationType={ModalPositions.FADE}
@@ -86,13 +87,14 @@ const AddEquipmentModal = ({
                       },
                     })
                   }>
-                  <Image
-                    source={require('../../../assets/Images/inkedEqpt.png')}
-                    style={styles.cancelimageStyle(20)}
-                  />
-                  <Text style={WorkFlowModalStyles.buttonText(fontSize)}>
+                  <Text style={WorkFlowModalStyles.buttonText3(fontSize)}>
                     {Strings.CURRENT_EQUIPMENT}
                   </Text>
+                  <EqipmentIcon
+                    width={iconSizeValue}
+                    height={iconSizeValue}
+                    style={{marginLeft: 4}}
+                  />
                 </TouchableOpacity>
 
                 <TouchableOpacity
@@ -118,10 +120,10 @@ const AddEquipmentModal = ({
                       },
                     })
                   }>
-                  <AddIcon width={iconSizeValue} height={iconSizeValue} />
-                  <Text style={WorkFlowModalStyles.buttonText2(fontSize)}>
+                  <Text style={WorkFlowModalStyles.buttonText3(fontSize)}>
                     {Strings.CREATE_NEW}
                   </Text>
+                  <AddIcon width={iconSizeValue} height={iconSizeValue} />
                 </TouchableOpacity>
               </View>
             </View>
