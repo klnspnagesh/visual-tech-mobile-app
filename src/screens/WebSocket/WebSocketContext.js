@@ -47,6 +47,10 @@ const WebSocketContext = createContext();
 export const WebSocketProvider = ({children}) => {
   const [state, dispatch] = useReducer(reducer, initialState);
 
+  //  const saveFlagForSocketRender = useCallback(value => {
+  //   dispatch({type: ActionTypes.SET_SOCKET_FLAG, payload: value});
+  // }, []);
+
   const eventQueue = useRef([]);
   const isProcessing = useRef(false);
 
