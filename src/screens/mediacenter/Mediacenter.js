@@ -21,9 +21,7 @@ import Strings from '../../utils/Strings';
 import FileViewer from 'react-native-file-viewer';
 import {
   IconSizes,
-  IconNames,
   FontsValues,
-  FontsFamily,
   increaseFontSize,
   increaseIconSize,
 } from '../../utils/Values';
@@ -49,6 +47,7 @@ import db from '../../sqlDatabase/SqliteMainDb';
 import MemoryBoardNoteItem from '../memoryBoard/MemoryBoardNoteItem';
 import {fetchSingeResultSet} from '../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
 import {useFontSize} from '../../components/FontSizeContext';
+import {getUserFromStorageAsync} from '../../services/LocalStorage';
 
 const Mediacenter = ({route, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -112,10 +111,12 @@ const Mediacenter = ({route, navigation}) => {
   };
 
   const getMemoryInfo = React.useCallback(async () => {
+    const techId = await getUserFromStorageAsync(Strings.TECH_ID);
+    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
     db.transaction(tx => {
       tx.executeSql(
-        'SELECT * FROM recent_view',
-        [],
+        'SELECT * FROM recent_view where technician_code = ? AND sponsor_id = ?',
+        [techId, loggedInSponsor],
         async (_, results) => {
           if (results.rows.length > 0) {
             let memoryNoteData = [];
@@ -126,6 +127,7 @@ const Mediacenter = ({route, navigation}) => {
             const filteredData = memoryNoteData;
 
             let res = await fetchSingeResultSet(filteredData);
+
             setmemoryBoardNote(res);
             setLoading(false);
           } else {
@@ -190,7 +192,7 @@ const Mediacenter = ({route, navigation}) => {
   const onRefresh = async editedNote => {
     setmemoryBoardNote(prevNotes =>
       prevNotes.map(note =>
-        note.recent_view_id === editedNote.recent_view_id
+        Number(note.recent_view_id) === editedNote.recent_view_id
           ? {...note, ...editedNote}
           : note,
       ),
@@ -208,10 +210,9 @@ const Mediacenter = ({route, navigation}) => {
         textSize={increaseFontSize(FontsValues.SEMILARGE, fontSize)}
         navigation={navigation}
       />
-      {/* <View style={MediacenterStyles.subView} /> */}
-      {/* {!loading ? ( */}
 
       <ScrollView
+        keyboardShouldPersistTaps="always"
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
@@ -239,11 +240,6 @@ const Mediacenter = ({route, navigation}) => {
           </CollapseHeader>
 
           <CollapseBody>
-            {/* {loading && memoryBoardNote?.length === 0 ? (
-              <View>
-                <WorkOrderSkeleton />
-              </View>
-            ) :  */}
             {memoryBoardNote?.length > 0 ? (
               <View style={{flex: 1, alignItems: 'center'}}>
                 {memoryBoardNote?.map((item, index) => (
@@ -271,9 +267,6 @@ const Mediacenter = ({route, navigation}) => {
 
         <View style={MediacenterStyles.bottomLineTop} />
       </ScrollView>
-      {/* ) : (
-        <Loader />
-      )} */}
       <WoListImageModal
         ImageModal={() => setImageModalVisible(false)}
         handleImage={ImageModalVisible}

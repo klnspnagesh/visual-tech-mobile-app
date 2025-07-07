@@ -47,14 +47,9 @@ export const WoDetailsStyles = StyleSheet.create({
     marginRight: 10,
   }),
   contactsMainView: {
-    // flex: 1,
     width: '100%',
-    // justifyContent: 'center',
-    // alignItems: 'center',
-    // padding: 10,
     marginTop: 7,
     paddingHorizontal: 10,
-    // backgroundColor: 'red',
   },
   contactsSubView: {
     flex: 1,
@@ -69,6 +64,7 @@ export const WoDetailsStyles = StyleSheet.create({
   mainSub: {
     flexDirection: FlexProps.DIRECTIONROW,
     marginLeft: 8,
+    // backgroundColor: 'red',
   },
   collapseHeaderView: {marginTop: 5},
   collapseHeaderIconTxtView: {
@@ -88,14 +84,8 @@ export const WoDetailsStyles = StyleSheet.create({
     width: increaseIconSize(IconSizes.SEMISMALL, iconSize),
     marginRight: 10,
   }),
-  calluserImg: iconSize => ({
-    marginTop: 3,
-    height: increaseIconSize(IconSizes.SEMISMALL, iconSize),
-    width: increaseIconSize(IconSizes.SEMISMALL, iconSize),
-    marginRight: 10,
-  }),
+
   callusericonImg: iconSize => ({
-    // marginTop: 3,
     height: increaseIconSize(IconSizes.SMALL, iconSize),
     width: increaseIconSize(IconSizes.SMALL, iconSize),
     marginRight: 10,
@@ -112,6 +102,12 @@ export const WoDetailsStyles = StyleSheet.create({
     height: increaseIconSize(IconSizes.LARGE, iconSize),
     width: increaseIconSize(IconSizes.LARGE, iconSize),
   }),
+  contactUserPic: iconSize => ({
+    marginTop: 3,
+    height: increaseIconSize(IconSizes.LITTLELARGE, iconSize),
+    width: increaseIconSize(IconSizes.LITTLELARGE, iconSize),
+    borderRadius: 20,
+  }),
   DetailsiconTxtView: {
     flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
@@ -124,7 +120,7 @@ export const WoDetailsStyles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     color: Colors.shadow,
     paddingLeft: paddingValues.PADDING_5,
-    marginTop: 3,
+    marginTop: 3.5,
   }),
   OpenPageStyle: {
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
@@ -138,8 +134,9 @@ export const WoDetailsStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     color: Colors.shadow,
-    paddingLeft: 8,
-    marginTop: 2,
+    paddingLeft: 5,
+    alignSelf: 'center',
+    // marginTop: 5,
   }),
   lineView: {
     borderBottomColor: Colors.black3,
@@ -155,13 +152,17 @@ export const WoDetailsStyles = StyleSheet.create({
   detailsMaintimeView: {
     paddingHorizontal: paddingValues.PADDING_10,
     alignItems: 'flex-end',
-    // flexDirection: FlexProps.DIRECTIONROW,
-    // justifyContent: ,
     marginTop: 2,
   },
+  servicedatenewView: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    alignItems: 'center',
+  },
+
   servicedateView: {
     flexDirection: FlexProps.DIRECTIONROW,
   },
+
   servicetagView: {
     flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
@@ -198,7 +199,6 @@ export const WoDetailsStyles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     letterSpacing: 0.5,
     color: Colors.black3,
-    // marginLeft: 5,
     marginTop: 1,
   }),
   nameservicetypeText: {
@@ -234,8 +234,6 @@ export const WoDetailsStyles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.FONTSIZE13, fontSize),
     color: Colors.details,
     marginLeft: 10,
-    // padding: 10,
-    // width: 90,
   }),
   DetailsRighttagView: {
     height: 20,
@@ -343,6 +341,22 @@ export const WoDetailsStyles = StyleSheet.create({
     marginLeft: 4,
   },
   descriptionView: {
+    // flex: 1,
+    marginTop: 4,
+    // paddingHorizontal: 11,
+    flexDirection: FlexProps.DIRECTIONROW,
+    flexWrap: JustifyContentProps.WRAP,
+  },
+  descriptionViewText: orientation => ({
+    // flex: 1,
+    marginTop: 4,
+    // paddingHorizontal: 11,
+    flexDirection: FlexProps.DIRECTIONROW,
+    flexWrap: JustifyContentProps.WRAP,
+    width: WINDOWWIDTH,
+    // backgroundColor: 'red',
+  }),
+  descriptiontechview: {
     flex: 1,
     marginTop: 4,
     paddingHorizontal: 11,
@@ -561,6 +575,15 @@ export const WoDetailsStyles = StyleSheet.create({
     marginLeft: 5,
     width: (WINDOWWIDTH * 90) / 100,
   }),
+  NotesDetailItemTextView: (fontSize, orientation) => ({
+    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontStyle: FontWeight.NORMAL,
+    letterSpacing: LettersSpacing.EMSMALLWide,
+    color: Colors.details,
+    marginLeft: 5,
+    width: '100%',
+  }),
   NotesDetailTextfullView: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROREGULAR,
@@ -569,7 +592,6 @@ export const WoDetailsStyles = StyleSheet.create({
     color: Colors.details,
     marginLeft: 5,
     backgroundColor: 'red',
-    // width: (WINDOWWIDTH * 90) / 100,
   }),
   IconNoteView: {
     flex: 1,
@@ -599,10 +621,9 @@ export const WoDetailsStyles = StyleSheet.create({
   },
   NotesDisplayMainView: {
     marginTop: 5,
-    paddingHorizontal: 5,
+    paddingHorizontal: 10,
   },
   NoteSubjectView: fontSize => ({
-    // width: 120,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROBOLD,
     fontStyle: FontWeight.NORMAL,
@@ -814,12 +835,15 @@ export const WoDetailsStyles = StyleSheet.create({
     marginLeft: 5,
     height: increaseIconSize(IconSizes.SMALL, iconSize),
     width: increaseIconSize(IconSizes.SMALL, iconSize),
+    resizeMode: 'contain',
   }),
   newVectorEqptIcon: iconSize => ({
     marginTop: 5,
-    marginLeft: 8,
+    // marginLeft: 8,
+    marginLeft: 12,
     height: increaseIconSize(IconSizes.SMALL, iconSize),
     width: increaseIconSize(IconSizes.SMALL, iconSize),
+    resizeMode: 'contain',
   }),
   newPencilIcon: IconSize => ({
     height: increaseIconSize(IconSizes.SMALL, IconSize),
@@ -837,20 +861,22 @@ export const WoDetailsStyles = StyleSheet.create({
   iconsViewchat: {marginTop: 8, marginRight: 4},
   locationIcon: {marginTop: 2, marginRight: 7},
   techsView: {
-    paddingHorizontal: 14,
+    // paddingHorizontal: 14,
+    marginRight: 8,
     marginTop: 4,
     flexDirection: FlexProps.DIRECTIONROW,
   },
   techsborderView: {
     flexDirection: FlexProps.DIRECTIONROW,
     height: 42,
-    width: 'auto',
+    // width: 'auto',
     borderWidth: 1,
     borderColor: Colors.TXTINPT,
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 5,
-    padding: 10,
-    justifyContent: JustifyContentProps.SPACEEVENLY,
+    paddingHorizontal: 10,
+    // padding: 10,
+    // justifyContent: JustifyContentProps.SPACEEVENLY,
   },
   techImageView: iconSize => ({
     height: increaseIconSize(IconSizes.ICONFIGMA, iconSize),
@@ -876,7 +902,7 @@ export const WoDetailsStyles = StyleSheet.create({
     marginTop: 5.5,
     height: increaseIconSize(IconSizes.SMALL, iconSize),
     width: increaseIconSize(IconSizes.SMALL, iconSize),
-    marginLeft: 10,
+    marginLeft: 7,
   }),
   Notes: {
     flex: 1,
@@ -888,11 +914,18 @@ export const WoDetailsStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
   },
   collapseNotes: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     color: Colors.shadow,
-    paddingLeft: 8,
-    marginTop: 1,
+    paddingLeft: 5,
+    marginTop: 5,
+  }),
+  collapseNotesDetails: fontSize => ({
+    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    color: Colors.shadow,
+    paddingLeft: 5,
+    marginTop: 5,
   }),
   forwardArrowView: {marginTop: 5, height: 20, marginLeft: 5},
 });

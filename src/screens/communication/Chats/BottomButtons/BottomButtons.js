@@ -17,7 +17,7 @@ const BottomButtons = ({
   addMemembers,
   typeOfCommunication,
 }) => {
-  const {fontSize, iconSize} = useFontSize();
+  const {fontSize} = useFontSize();
 
   return (
     <View style={BottomButtonsStyles.container}>

@@ -1,13 +1,17 @@
 import RNFetchBlob from 'rn-fetch-blob';
+import {v4 as uuidv4} from 'uuid';
 import {
   ACCEPT,
   APIMETHODS,
   BEARER_VALUE,
   CONTENT_TYPE,
-  DEV_NINEPACK_URL,
+  ninePackUrl,
   TOKEN,
+  action,
   equipement_type,
   manufacture_type,
+  referenceType,
+  notesTagsTypes,
 } from '../utils/constants';
 import {getUserFromStorageAsync} from './LocalStorage';
 import NetInfo from '@react-native-community/netinfo';
@@ -19,6 +23,7 @@ import db from '../sqlDatabase/SqliteMainDb';
 import {
   UpdateTransactionIdInUUID,
   UpdateTransactionInUUID,
+  UpdateTransactionInUUIDForWOEquipment,
   addTransactionInUUID,
 } from './uuidOperations';
 import {
@@ -28,6 +33,11 @@ import {
 } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 
 import Strings from '../utils/Strings';
+import Environment from '../config/Environment';
+import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
+import DeviceInfo from 'react-native-device-info';
+import {generateUuidV32} from './Uuid';
+import {Alert} from 'react-native';
 
 export const addEquipmentFun = async (
   technician,
@@ -36,17 +46,19 @@ export const addEquipmentFun = async (
   inpObj,
 ) => {
   try {
-    await addTransactionInUUID(inpObj, inpObj?.uuid_id);
+    await addTransactionInUUID(
+      inpObj,
+      isConnected ? inpObj?.uuid_id : inpObj?.equipment_id,
+    );
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
     let res = {};
 
     const token = await getUserFromStorageAsync(TOKEN);
     let onlineInpObj = {...inpObj};
     const {equipmentAdditionalFields, ...rest} = onlineInpObj;
-
     const additionalFieldsObj = inpObj?.equipmentAdditionalField?.reduce(
       (acc, field) => {
-        acc[`extra_field_${field?.field_id}`] = field?.value || '';
+        acc[field?.master_field] = field?.value || '';
         return acc;
       },
       {},
@@ -54,31 +66,32 @@ export const addEquipmentFun = async (
 
     const updatedRest = {...rest, ...additionalFieldsObj};
 
-    const obj = {
+    let obj = {
       device_local_db_id: 2, //client side transaction id
-      device_id: 12,
-      action: 'post',
-      uuid: updatedRest?.uuid_id,
-      reference_type: 100,
+      device_id: referenceType?.device_id,
+      action: action?.POST,
+      uuid: isConnected ? updatedRest?.uuid_id : inpObj?.equipment_id,
+      reference_type: referenceType?.EQUIPMENT,
       data: updatedRest,
     };
 
-    const requestUrl = `${DEV_NINEPACK_URL}/equipment/trans/add/${technician}/${workorder}/${workOrderWorkflowid}`;
+    const requestUrl = `${Environment.ninePackUrl}/equipment/trans/add/${technician}/${workorder}/${workOrderWorkflowid}`;
 
     await insertTransactionFun(
       'equipment',
       inpObj.type === 'Add' ? 'Add' : 'Edit',
       0, //TODO: index id must  decide based on future requirement
       false,
-      obj.uuid, // Client-UUID
+      isConnected ? updatedRest?.uuid_id : inpObj?.equipment_id, // Client-UUID
       requestUrl,
-      JSON.stringify(obj),
+      obj,
       isConnected,
     );
 
     // Fetch TransactionId from DB
     const transId = await getTransactionIdFun(obj.uuid);
 
+    obj.device_local_db_id = transId[0].transaction_id;
     if (isConnected) {
       res = await RNFetchBlob.config({
         trusty: true,
@@ -96,29 +109,39 @@ export const addEquipmentFun = async (
         )
         .then(resp => resp.json())
         .then(async resJson => {
-          const isSuccess = resJson != null && resJson?.success;
+          const isSuccess = resJson?.data?.success;
           if (isSuccess) {
             // Update Transaction if Success
             await UpdateTransactionFun(
-              resJson.data != null ? true : false,
-              resJson.data != null &&
-                resJson.data?.equipmentResponse?.equipment_id != null
-                ? Number(resJson.data?.equipmentResponse?.equipment_id)
+              resJson?.data?.data != null ? true : false,
+              resJson?.data?.data != null &&
+                resJson?.data?.data?.equipmentResponse?.equipment_id != null
+                ? Number(resJson?.data?.data?.equipmentResponse?.equipment_id)
                 : 0, // zero
               obj.uuid, // Client-TransactionId
-              resJson.data?.equipmentResponse
-                ? JSON.stringify(resJson.data?.equipmentResponse)
+              resJson?.data?.data?.equipmentResponse
+                ? JSON.stringify(resJson?.data?.data?.equipmentResponse)
                 : null,
             );
 
             // Update Server UUID details based on Client UUID
             await UpdateTransactionInUUID(
-              resJson?.data,
+              resJson?.data?.data,
               transId[0].transaction_id, // Client-TransactionId
               obj.uuid,
             );
-          } else {
+          } else if (isSuccess === false) {
+            await UpdateTransactionFun(
+              resJson?.data != null ? true : false,
+              resJson?.data != null && typeof resJson?.data?.reason === String
+                ? 1
+                : 0, // zero
+              obj.uuid, // Client-TransactionId
+              resJson?.data ? JSON.stringify(resJson?.data) : null,
+            );
             // TODO : Ideally we should Update Transactions table for failure case also with error msg
+          } else {
+            Alert.alert('addEquipmentFun api call failed');
           }
           return resJson;
         })
@@ -136,8 +159,13 @@ export const addEquipmentFun = async (
     const getManufType = key => {
       return manufacture_type.find(item => item.manufacturer_id === key);
     };
-
-    const {equipmentResponse} = res?.data || {};
+    if (res?.data?.success === false) {
+      return {
+        success: false,
+        reason: res?.data?.reason,
+      };
+    }
+    const {equipmentResponse} = res?.data?.data || {};
 
     const {
       uuid_id,
@@ -178,7 +206,8 @@ export const addEquipmentFun = async (
       unit_reference: equipmentResponse?.unit_reference || unit_reference,
       equip_name: getEquipType(equipment_type)?.equipment_code,
       manufacture: getManufType(manufacturer_id)?.manufacturer_code,
-      equipmentAdditionalField,
+      additionalFieldsObj,
+      uuid_id: isConnected ? uuid_id : equipment_id,
     };
 
     if (
@@ -210,40 +239,9 @@ export const addEquipmentFun = async (
   }
 };
 
-// export const addEquipmentFun = async (
-//   technician,
-//   workorder,
-//   workOrderWorkflowid,
-//   inpObj,
-// ) => {
-//   const token = await getUserFromStorageAsync(TOKEN);
-//   const res = await RNFetchBlob.config({
-//     trusty: true,
-//   })
-//     .fetch(
-//       APIMETHODS.POST,
-//       DEV_NINEPACK_URL +
-//         `/equipment/add/${technician}/${workorder}/${workOrderWorkflowid}`,
-//       {
-//         'Content-Type': CONTENT_TYPE,
-//         Accept: ACCEPT,
-//         Authorization: `${BEARER_VALUE} ${token}`,
-//       },
-//       JSON.stringify(inpObj),
-//     )
-//     .then(resp => resp.json())
-//     .then(resJson => {
-//       return resJson;
-//     })
-//     .catch(_err => {});
-//   return res;
-// };
-
 export const equipAdditionalFieldFun = async () => {
   const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
   try {
-    // const isConnected = await NetInfo.fetch().then(state => state.isConnected);
-    // if () {
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
@@ -268,8 +266,8 @@ export const equipAdditionalFieldFun = async () => {
                 order: field.order,
                 active: field.active,
                 browse: field.browse,
-                browsecheck: field.browsecheck
-              
+                browsecheck: field.browsecheck,
+                packcolumn: field.packcolumn,
               });
             });
             resolve(n);
@@ -280,85 +278,333 @@ export const equipAdditionalFieldFun = async () => {
         );
       });
     });
-    // }
-    //  else {
-    //   const token = await getUserFromStorageAsync(TOKEN);
-    //   const response = await fetch(
-    //     DEV_NINEPACK_URL + '/workorder/additional/fields',
-    //     {
-    //       method: APIMETHODS.GET,
-    //       headers: {
-    //         'Content-Type': CONTENT_TYPE,
-    //         Accept: ACCEPT,
-    //         Authorization: `${BEARER_VALUE} ${token}`,
-    //       },
-    //     },
-    //   );
-    //   if (!response.ok) {
-    //     throw new Error('Failed to fetch contacts');
-    //   }
-    //   const resJson = await response.json();
-    //   return resJson;
-    // }
   } catch (error) {
     throw error;
   }
 };
 
-// export const equipAdditionalFieldFun = async () => {
-//   try {
-//     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
-//     if (!isConnected) {
-//       return new Promise((resolve, reject) => {
-//         db.transaction(
-//           tx => {
-//             tx.executeSql(
-//               'SELECT * FROM equipment',
-//               [],
-//               (_, res) => {
-//                 const equipments = [];
-//                 for (let i = 0; i < res.rows.length; i++) {
-//                   equipments.push(res.rows.item(i));
-//                 }
+export const equipmentDelete = async (eqid, woid) => {
+  const requestUrl =
+    ninePackUrl + `/equipment/delete/${eqid}?workorder_id=${woid}`;
+  const isConnected = await InternetConnectionCheck();
 
-//                 resolve(equipments);
-//               },
-//               (_, error) => {
-//                 reject(error);
-//               },
-//             );
-//           },
-//           error => {
-//             reject(error);
-//           },
-//           () => {
-//             // Transaction completed successfully if needed
-//           },
-//         );
-//       });
+  if (isConnected) {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const headers = {
+      'Content-Type': CONTENT_TYPE,
+      Accept: ACCEPT,
+      Authorization: `Bearer ${token}`,
+    };
 
-//       // Handle offline scenario
-//       // You can add your offline handling logic here
-//       // For example: showing an alert or loading cached data
-//     }
+    await RNFetchBlob.config({
+      trusty: true,
+    })
+      .fetch(APIMETHODS.DELETE, requestUrl, headers)
+      .then(resp => resp.json())
+      .then({})
+      .catch(_err => {});
+  }
+};
 
-//     const token = await getUserFromStorageAsync(TOKEN);
-//     const res = await RNFetchBlob.config({
-//       trusty: true,
-//     })
-//       .fetch(APIMETHODS.GET, DEV_NINEPACK_URL + EQUIPADDFIELDS_API, {
-//         'Content-Type': CONTENT_TYPE,
-//         Accept: ACCEPT,
-//         Authorization: `${BEARER_VALUE} ${token}`,
-//       })
-//       .then(resp => resp.json())
-//       .then(resJson => {
-//         return resJson;
-//       })
-//       .catch(_err => {});
+export const updateWoWfEquipment = async request_body => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const res = await RNFetchBlob.config({
+      trusty: true,
+    })
+      .fetch(
+        APIMETHODS.PUT,
+        Environment.ninePackUrl +
+          `/equipment/equipments/upDateworkflowEquipment`,
+        {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `Bearer ${token}`,
+        },
+        JSON.stringify(request_body),
+      )
+      .then(resp => resp.json())
+      .then(resJson => {
+        return resJson;
+      })
+      .catch(_err => {});
+    return res;
+  } catch (error) {}
+};
 
-//     return res;
-//   } catch (error) {
-//     throw error;
-//   }
-// };
+export const handleBulkEquipmentSaveDelete = async (
+  action,
+  uuidNo,
+  woId,
+  eqipIds,
+  interfacenumber,
+) => {
+  try {
+    let res = {};
+    const deviceToken = await DeviceInfo.getUniqueId();
+    const token = await getUserFromStorageAsync(TOKEN);
+    const requestUrl = `${Environment.ninePackUrl}/equipment/equipmentsinsertanddelete`;
+    const isConnected = await NetInfo.fetch().then(state => state.isConnected);
+    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+    const obj = {
+      device_local_db_id: 2,
+      device_id: 1,
+      action: action === 'Add' ? 'post' : 'delete',
+      uuid: uuidNo,
+      reference_type: notesTagsTypes.equipment,
+      work_order_id: woId,
+      equipments: eqipIds,
+    };
+
+    const request_body = {
+      sponsor_id: loggedInSponsor,
+      interface_number: interfacenumber,
+    };
+
+    await addTransactionInUUID(request_body, uuidNo);
+
+    await insertTransactionFun(
+      'work_order_equipment',
+      action === 'Add' ? 'Add' : 'Delete',
+      0, //TODO: index id must  decide based on future requirement
+      false,
+      uuidNo, // Client-UUID
+      requestUrl,
+      obj,
+      isConnected,
+    );
+
+    const transId = await getTransactionIdFun(uuidNo);
+    await UpdateTransactionIdInUUID(
+      transId[0].transaction_id, // Client-TransactionId
+      uuidNo,
+    );
+
+    if (isConnected) {
+      res = await RNFetchBlob.config({
+        trusty: true,
+      })
+        .fetch(
+          APIMETHODS.POST,
+          requestUrl,
+          {
+            'Content-Type': CONTENT_TYPE,
+            Accept: ACCEPT,
+            Authorization: `${BEARER_VALUE} ${token}`,
+          },
+
+          JSON.stringify(obj),
+        )
+        .then(resp => resp.json())
+        .then(async resJson => {
+          if (
+            resJson?.success === true &&
+            resJson?.data === 'Deleted successfully'
+          ) {
+            await UpdateTransactionFun(
+              isConnected ? true : false,
+              null, // zero
+              uuidNo, // Client-TransactionId
+              JSON.stringify({
+                equipmentsinsertanddelete: 'Deleted successfully',
+              }),
+            );
+          } else if (resJson?.success === true) {
+            await UpdateTransactionFun(
+              isConnected ? true : false,
+              resJson?.data?.workOrderEquipment[0] != null &&
+                resJson?.data?.workOrderEquipment[0]?.work_order_equipment_id !=
+                  null
+                ? Number(
+                    resJson?.data?.workOrderEquipment[0]
+                      ?.work_order_equipment_id,
+                  )
+                : 0, // zero
+              uuidNo, // Client-TransactionId
+              resJson?.data ? JSON.stringify(resJson?.data) : null,
+            );
+
+            await UpdateTransactionInUUIDForWOEquipment(
+              resJson?.data?.uuidEntries,
+              transId[0].transaction_id, // Client-TransactionId
+              uuidNo,
+            );
+          } else {
+          }
+          return resJson;
+        })
+        .catch(_err => {});
+    }
+  } catch (error) {}
+};
+
+const generateUuid = () => {
+  return uuidv4().replace(/-/g, '');
+};
+
+export const handleBulkEquipmentSaveDeleteOfline = async (
+  action,
+  uuid,
+  woId,
+  eqipIds,
+  interfacenumber,
+) => {
+  if (!Array.isArray(eqipIds)) {
+    try {
+      eqipIds = JSON.parse(eqipIds);
+    } catch (e) {
+      console.warn('⚠️ eqipIds is not an array and cannot be parsed:', eqipIds);
+      return;
+    }
+  }
+
+  try {
+    const isConnected = await NetInfo.fetch().then(state => state.isConnected);
+    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+    const requestUrl = `${Environment.ninePackUrl}/equipment/equipmentsinsertanddelete`;
+
+    // Run all operations in parallel using map + Promise.all
+    await Promise.all(
+      eqipIds.map(async equipmentId => {
+        const uuidNo = await generateUuid();
+
+        const request_body = {
+          sponsor_id: loggedInSponsor,
+          interface_number: interfacenumber,
+        };
+
+        await addTransactionInUUID(request_body, uuidNo);
+
+        const obj = {
+          device_local_db_id: 2,
+          device_id: 1,
+          action: action === 'Add' ? 'post' : 'delete',
+          uuid: uuidNo,
+          reference_type: notesTagsTypes.equipment,
+          work_order_id: woId,
+          equipments: [equipmentId], // single equipment
+        };
+
+        await insertTransactionFun(
+          'work_order_equipment',
+          action === 'Add' ? 'Add' : 'Delete',
+          0,
+          false,
+          uuidNo,
+          requestUrl,
+          obj,
+          isConnected,
+        );
+
+        const transId = await getTransactionIdFun(uuidNo);
+        await UpdateTransactionIdInUUID(transId[0].transaction_id, uuidNo);
+      }),
+    );
+  } catch (error) {}
+};
+
+export const getEqptManualsAsync = async (manufacturecode, modalnumber) => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const response = await fetch(
+      Environment.middleWareUrl +
+        `/Manuals/Download/Manuals?modelCode=${modalnumber}&manufacturerCode=${manufacturecode}`,
+      {
+        method: APIMETHODS.GET,
+        headers: {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `${BEARER_VALUE} ${token}`,
+        },
+      },
+    );
+    if (!response.ok) {
+      throw new Error('Failed to fetch contacts');
+    }
+
+    const resJson = await response.json();
+    return resJson;
+  } catch (error) {
+    throw error;
+  }
+};
+
+export const getViewEqptManualsAsync = async (
+  manualCode,
+  manualName,
+  manufCode,
+) => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const response = await fetch(
+      Environment.middleWareUrl +
+        `/Manuals/ManualsDocument?manualCode=${manualCode}&manualName=${manualName}&manufacturerCode=${manufCode}`,
+      {
+        method: APIMETHODS.GET,
+        headers: {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `${BEARER_VALUE} ${token}`,
+        },
+      },
+    );
+    if (!response.ok) {
+      throw new Error('Failed to fetch contacts');
+    }
+
+    const resJson = await response.json();
+    return resJson;
+  } catch (error) {
+    throw error;
+  }
+};
+
+export const getManualCountAsync = async (manufacturecode, modalnumber) => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const response = await fetch(
+      Environment.middleWareUrl +
+        `/Manuals/ManualsCount?modelCode=${modalnumber}&manufacturerCode=${manufacturecode}`,
+      {
+        method: APIMETHODS.GET,
+        headers: {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `${BEARER_VALUE} ${token}`,
+        },
+      },
+    );
+    if (!response.ok) {
+      throw new Error('Failed to fetch contacts');
+    }
+
+    const resJson = await response.json();
+    return resJson;
+  } catch (error) {
+    throw error;
+  }
+};
+
+export const getCustomerEquipmentCount = (custId) => {
+    return new Promise((resolve, reject) => {
+      db.transaction(
+        tx => {
+          tx.executeSql(
+            'SELECT COUNT(*) as count FROM equipment WHERE customer_id = ?',
+            [custId],
+            (_, results) => {
+              if (results.rows.length > 0) {
+                const equipmentCount = results.rows.item(0).count;
+                resolve(equipmentCount);
+              } else {
+                resolve(0);
+              }
+            },
+            (_, error) => {
+              console.error('Error executing query:', error);
+            },
+          );
+        },
+      );
+    });
+  };

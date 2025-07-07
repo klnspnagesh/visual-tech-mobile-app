@@ -20,23 +20,26 @@ import {
   increaseFontSize,
 } from '../../../utils/Values';
 import {ToggleSwitchStyles} from '../ToggleSwitchStyles';
-import AddWorkFlowModal from './AddWorkFlowModal';
-import {shareFun} from '../../../services/WorkOrderService';
-import {AZURE_SHAREURL, Status, TAGSEARCH} from '../../../utils/constants';
+import {Status, TAGSEARCH} from '../../../utils/constants';
 import {SubNavigation} from '../../../navigation/SubNavigation';
 import CustomIcon from '../../../components/atoms/CustomIcon';
 import WoStatusUpdateModal from './WoStatusUpdateModal';
 import {EventRegister} from 'react-native-event-listeners';
-import {
-  getUserFromStorageAsync,
-  saveUserInLocalStorageAsync,
-} from '../../../services/LocalStorage';
+import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import Strings from '../../../utils/Strings';
 import Colors from '../../../utils/Colors';
 import {useFontSize} from '../../../components/FontSizeContext';
 import SharingOptionsModal from '../../workorder/workorder/modals/SharingOptionsModal';
 const GlobalSearchIcon = '../../../assets/Images/GlobalSearch.png';
 import CryptoJS from 'crypto-js';
+import Environment from '../../../config/Environment';
+
+import ShareIcon from '../../../assets/Images/share.svg';
+import GlobalSearchIcons from '../../../assets/Images/global_search.svg';
+import StatusIcon from '../../../assets/Images/Status.svg';
+import GreytatusIcon from '../../../assets/Images/GreyStatus.svg';
+import StepInstructionIcon from '../../../assets/Images/StepIns.svg';
+import MenuIcon from '../../../assets/Images/menu.svg';
 
 const WorkFlowHeaderModal = ({
   handleWorkFlowHeaderModal,
@@ -50,13 +53,12 @@ const WorkFlowHeaderModal = ({
   title,
 }) => {
   const {fontSize, iconSize} = useFontSize();
+
   const JobStatusValue = status;
   const item = {
     id: route?.sono,
     Customer: {id: route?.custNo},
   };
-  // const [AddWorkFlowModalVisible, SetAddWorkFlowModalVisible] =
-  //   React.useState(false);
   const [workFlowStatusModalVisible, setWorkFlowStatusModalVisible] =
     React.useState(false);
   const [enableInstructions, setenableInstructions] = React.useState(false);
@@ -65,10 +67,9 @@ const WorkFlowHeaderModal = ({
   const [sharingModal, setSharingModal] = React.useState(false);
   EsLintIssues && handleClick;
   const handleClick = () => {
-    // SetAddWorkFlowModalVisible(true);
     handleWorkFlowHeaderModal();
   };
-
+  const iconSizeValue = increaseIconSize(22, iconSize);
   const handleUpdateStatus = () => {
     setWorkFlowStatusModalVisible();
     handleWorkFlowHeaderModal();
@@ -81,7 +82,6 @@ const WorkFlowHeaderModal = ({
   const handleShowOpenSteps = async () => {
     setShowOpenSteps(!showOpenSteps);
     EventRegister.emit('SHOW_OPEN_STEPS', showOpenSteps);
-    // handleWorkFlowHeaderModal();
   };
 
   React.useEffect(() => {
@@ -109,7 +109,7 @@ const WorkFlowHeaderModal = ({
     const encodedPass = encryptedPin.replace(/\//g, '_').replace(/\+/g, '-');
 
     const Url =
-      AZURE_SHAREURL +
+      Environment.shareUrl +
       `#/WoDetails/${item.id}/${item.Customer.id}/${User}/${encodedPass}/0/1`;
 
     http: setShareURL(Url);
@@ -136,18 +136,25 @@ const WorkFlowHeaderModal = ({
                   }>
                   <TouchableOpacity onPress={handleUpdateStatus}>
                     <View style={ToggleSwitchStyles.headerModal}>
-                      <Image
-                        source={require('../../../assets/Images/update.png')}
-                        style={styles.updateStatusImg(
-                          JobStatusValue === Status.COMPLETED,
-                          iconSize,
+                      <View>
+                        {JobStatusValue === Status.COMPLETED ? (
+                          <GreytatusIcon
+                            width={iconSizeValue}
+                            height={iconSizeValue}
+                          />
+                        ) : (
+                          <StatusIcon
+                            width={iconSizeValue}
+                            height={iconSizeValue}
+                          />
                         )}
-                      />
+                      </View>
+
                       <Text
                         style={
                           JobStatusValue === Status.COMPLETED
                             ? ToggleSwitchStyles.sharetxtNext(fontSize)
-                            : ToggleSwitchStyles.sharetxt(fontSize)
+                            : styles.shareText(fontSize)
                         }>
                         Update Status
                       </Text>
@@ -163,12 +170,12 @@ const WorkFlowHeaderModal = ({
                   <TouchableOpacity
                     style={ToggleSwitchStyles.headerModal}
                     onPress={() => handleShowInst()}>
-                    <CustomIcon
-                      imageUrl={require('../../../assets/Images/toggle-inst.png')}
-                      imageStyle={styles.toggleInstImg(iconSize)}
-                    />
-
-                    <Text style={styles.toggleInstTxt(fontSize)}>
+                    <MenuIcon width={iconSizeValue} height={iconSizeValue} />
+                    <Text
+                      style={[
+                        styles.shareText(fontSize),
+                        {minWidth: 160, textAlign: 'left'},
+                      ]}>
                       {enableInstructions
                         ? 'Enable Instructions'
                         : 'Disable Instructions'}
@@ -184,11 +191,11 @@ const WorkFlowHeaderModal = ({
                   <TouchableOpacity
                     style={ToggleSwitchStyles.headerModal}
                     onPress={() => handleShowOpenSteps()}>
-                    <CustomIcon
-                      imageUrl={require('../../../assets/Images/show-steps.png')}
-                      imageStyle={styles.showOpenStepsImg(iconSize)}
+                    <StepInstructionIcon
+                      width={iconSizeValue}
+                      height={iconSizeValue}
                     />
-                    <Text style={styles.showOpenStepsTxt(fontSize)}>
+                    <Text style={styles.shareText(fontSize)}>
                       {!showOpenSteps ? 'Show Open Steps' : 'Show All Steps'}
                     </Text>
                   </TouchableOpacity>
@@ -197,16 +204,10 @@ const WorkFlowHeaderModal = ({
                 <TouchableOpacity
                   onPress={() => {
                     shareOptionModalFun(item);
-                    // shareFun(item);
                     handleWorkFlowHeaderModal();
                   }}>
                   <View style={ToggleSwitchStyles.headerModal}>
-                    <Icon
-                      name={'share-social'}
-                      size={increaseIconSize(IconSizes.SEMISMALL, iconSize)}
-                      style={ToggleSwitchStyles.woheadericon}
-                    />
-
+                    <ShareIcon width={iconSizeValue} height={iconSizeValue} />
                     <Text style={styles.shareText(fontSize)}>Share</Text>
                   </View>
                 </TouchableOpacity>
@@ -221,13 +222,12 @@ const WorkFlowHeaderModal = ({
                     });
                   }}>
                   <View style={ToggleSwitchStyles.headerModal}>
-                    <CustomIcon
-                      imageUrl={require(GlobalSearchIcon)}
-                      imageStyle={styles.globalSearchIcon(iconSize)}
+                    <GlobalSearchIcons
+                      width={iconSizeValue}
+                      height={iconSizeValue}
                     />
-                    <Text style={ToggleSwitchStyles.sharetxt(fontSize)}>
-                      Search
-                    </Text>
+
+                    <Text style={styles.shareText(fontSize)}>Search</Text>
                   </View>
                 </TouchableOpacity>
               </View>
@@ -250,13 +250,6 @@ const WorkFlowHeaderModal = ({
         url={shareURL}
         item={item}
       />
-      {/* <AddWorkFlowModal
-        handleAddWorkFlowModal={() => SetAddWorkFlowModalVisible(false)}
-        handleAddWorkFlowCloseModal={AddWorkFlowModalVisible}
-        handleWorkFlowHeaderModal={handleWorkFlowHeaderModal}
-        navigation={navigation}
-        route={route}
-      /> */}
     </View>
   );
 };
@@ -271,15 +264,12 @@ const styles = StyleSheet.create({
     resizeMode: AttachmentDimensions.RESIZEMODE,
   }),
   shareText: fontSize => ({
-    // marginTop: 10,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    marginLeft: 7,
-    fontFamily: FontsFamily.SOFIAPRO,
-    fontWeight: FontWeight.BOLD,
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+    marginLeft: 10,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
     letterSpacing: 0.5,
   }),
   showOpenStepsTxt: fontSize => ({
-    // marginTop: 10,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     marginLeft: 7,
     fontFamily: FontsFamily.SOFIAPRO,
@@ -287,14 +277,12 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   }),
   showOpenStepsImg: iconSize => ({
-    // marginTop: 10,
     marginLeft: 4,
     width: increaseIconSize(IconSizes.SEMISMALL, iconSize),
     height: increaseIconSize(IconSizes.SEMISMALL, iconSize),
     resizeMode: AttachmentDimensions.RESIZEMODE,
   }),
   toggleInstTxt: fontSize => ({
-    // marginTop: 10,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     marginLeft: 7,
     fontFamily: FontsFamily.SOFIAPRO,
@@ -302,12 +290,10 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   }),
   toggleInstImg: iconSize => ({
-    // marginTop: 10,
     marginLeft: 5,
     resizeMode: AttachmentDimensions.RESIZEMODE,
   }),
   updateStatusImg: (val, iconSize) => ({
-    // marginTop: 10,
     marginLeft: 3,
     width: increaseIconSize(IconSizes.SMALL, iconSize),
     height: increaseIconSize(IconSizes.SMALL, iconSize),

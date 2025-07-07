@@ -1,14 +1,11 @@
 import {Share} from 'react-native';
 import RNFetchBlob from 'rn-fetch-blob';
 import {
-  DEV_NINEPACK_URL,
   CONTENT_TYPE,
   ACCEPT,
-  DEV_NINEPACK_URL_SHARE,
   APIMETHODS,
   TOKEN,
-  AZURE_SHAREURL,
-  DEV_AZUREMIDDLEWARENINEPACK_URL,
+  BEARER_VALUE,
 } from '../utils/constants';
 import {getUserFromStorageAsync} from '../services/LocalStorage';
 import CryptoJS from 'crypto-js';
@@ -23,39 +20,27 @@ import {
 } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 import {addTransactionInUUID} from './uuidOperations';
 import db from '../sqlDatabase/SqliteMainDb';
+import Environment from '../config/Environment';
+import insertOrReplaceBulkObjects from '../sqlDatabase/DownloadWoData';
 
-export const getWorkorderDetailsasync = async (sono, user, custNo) => {
+export const getWorkorderDetailsasync = async (
+  sono,
+  user,
+  custNo,
+  additional_fields,
+) => {
   try {
     // Check if there is an internet connection
-    // const isConnected = await NetInfo.fetch().then(state => state.isConnected);
-    // if (!isConnected) {
-    const res = {WorkOrderDetails: await fetchDetails(user, sono, custNo)};
-
+    const res = {
+      WorkOrderDetails: await fetchDetails(
+        user,
+        sono,
+        custNo,
+        additional_fields,
+      ),
+    };
     return res;
   } catch (error) {
-    // else {
-    //   const token = await getUserFromStorageAsync(TOKEN);
-    //   const headers = {
-    //     'Content-Type': CONTENT_TYPE,
-    //     Accept: ACCEPT,
-    //     Authorization: `Bearer ${token}`,
-    //   };
-    //   const url =
-    //     DEV_NINEPACK_URL + `/workorder/details/${sono}/${user}/${custNo}`;
-
-    //   const res = await RNFetchBlob.config({
-    //     trusty: true,
-    //   })
-    //     .fetch(APIMETHODS.GET, url, headers)
-    //     .then(resp => resp.json())
-    //     .then(resJson => {
-    //       return resJson;
-    //     })
-    //     .catch(_err => {});
-
-    //   return res;
-    // }
-    // }
     throw error;
   }
 };
@@ -77,7 +62,7 @@ export const getWorkorderAttachments = async (
       Authorization: `Bearer ${token}`,
     };
     const url =
-      DEV_NINEPACK_URL +
+      Environment.ninePackUrl +
       `/attachment/${imageId}?workorder_step=${wos_id}&workorder_workflow=${wowf_id}&customer=${custNum}&workorder=${woId}&equipment=${eqptId}&technician=${user}`;
 
     const res = await RNFetchBlob.config({
@@ -108,7 +93,7 @@ export const shareFun = async item => {
 
   Share.share({
     message:
-      AZURE_SHAREURL +
+      Environment.shareUrl +
       `#/WoDetails/${item.id}/${item.Customer.id}/${User}/${encodedPass}/0/1`,
   }).catch();
 };
@@ -121,7 +106,7 @@ export const addNewTag = async inpObj => {
     })
       .fetch(
         APIMETHODS.POST,
-        DEV_NINEPACK_URL + '/tag',
+        Environment.ninePackUrl + '/tag',
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
@@ -146,11 +131,15 @@ export const wostatusasync = async (sono, status) => {
     const res = await RNFetchBlob.config({
       trusty: true,
     })
-      .fetch('PUT', DEV_NINEPACK_URL + `/workorder/update/${sono}/${status}`, {
-        'Content-Type': CONTENT_TYPE,
-        Accept: ACCEPT,
-        Authorization: `Bearer ${token}`,
-      })
+      .fetch(
+        'PUT',
+        Environment.ninePackUrl + `/workorder/update/${sono}/${status}`,
+        {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `Bearer ${token}`,
+        },
+      )
 
       .then(resp => resp.json())
       .then(resJson => {
@@ -162,33 +151,9 @@ export const wostatusasync = async (sono, status) => {
   } catch (error) {}
 };
 
-// export const deleteTagAsync = async (tagId,isConnected) => {
-
-//   try {
-//     const token = await getUserFromStorageAsync(TOKEN);
-//     const headers = {
-//       'Content-Type': CONTENT_TYPE,
-//       Accept: ACCEPT,
-//       Authorization: `Bearer ${token}`,
-//     };
-//     const url = DEV_NINEPACK_URL + `/tag/${tagId}`;
-//     const res = await RNFetchBlob.config({
-//       trusty: true,
-//     })
-//       .fetch(APIMETHODS.DELETE, url, headers)
-//       .then(resp => resp.json())
-//       .then(resJson => {
-//         return resJson;
-//       })
-//       .catch(_err => {});
-
-//     return res;
-//   } catch (error) {}
-// };
-
 export const deleteTagAsync = async (tagId, isConnected, tagData, uuidNo) => {
   try {
-    const requestUrl = DEV_NINEPACK_URL + `/tag/${tagId}`;
+    const requestUrl = Environment.ninePackUrl + `/tag/${tagId}`;
     await addTransactionInUUID('', uuidNo);
     await insertTransactionFun(
       'Tag Delete',
@@ -197,7 +162,7 @@ export const deleteTagAsync = async (tagId, isConnected, tagData, uuidNo) => {
       false,
       uuidNo,
       requestUrl,
-      JSON.stringify({Tag: `Delete${tagId}`}),
+      {Tag: `Delete${tagId}`},
       isConnected,
     );
     const transId = await getTransactionIdFun(uuidNo);
@@ -231,23 +196,10 @@ export const deleteTagAsync = async (tagId, isConnected, tagData, uuidNo) => {
 
       return res;
     } else {
-      // Offline mode
-      // await insertTransactionFun(
-      //   'tags',
-      //   'Delete',
-      //   tagId, //TODO: index id must  decide based on future requirement
-      //   isConnected,
-      //   tagId, // Client-UUID
-      //   requestUrl,
-      //   JSON.stringify(tagData),
-      //   isConnected,
-      // );
-
       // Assuming you have a function to handle offline delete operations
       return {success: true, offline: true};
     }
   } catch (error) {
-    console.error('Error in deleteTagAsync:', error);
     return {success: false, error: error.message};
   }
 };
@@ -277,7 +229,6 @@ export const deleteTagOffline = async tagId => {
           }
         },
         (tx, error) => {
-          console.error('Error deleting records:', error.message);
           reject({
             success: false,
             message: 'Error occurred while deleting records.',
@@ -333,7 +284,7 @@ export const getCustomerInfoAsync = async (
         Authorization: `Bearer ${token}`,
       };
       const url =
-        DEV_NINEPACK_URL +
+        Environment.ninePackUrl +
         `/customer/${custId}/${userId}/${startIndex}/${endIndex}/info`;
 
       const res = await RNFetchBlob.config({
@@ -362,7 +313,8 @@ export const getPreviousWoList = async user => {
       Authorization: `Bearer ${token}`,
     };
 
-    const url = DEV_NINEPACK_URL + `/workorder/previous/technician/${user}`;
+    const url =
+      Environment.ninePackUrl + `/workorder/previous/technician/${user}`;
 
     const res = await RNFetchBlob.config({
       trusty: true,
@@ -386,7 +338,8 @@ export const getDownloadData = async (user, sono) => {
       Accept: ACCEPT,
       Authorization: `Bearer ${token}`,
     };
-    const url = DEV_NINEPACK_URL + `/workorder/downLoadData/${user}/${sono}`;
+    const url =
+      Environment.ninePackUrl + `/workorder/downLoadData/${user}/${sono}`;
     const res = await RNFetchBlob.config({
       trusty: true,
     })
@@ -415,10 +368,8 @@ export const getWorkorderPDF = async (
       Authorization: `Bearer ${token}`,
     };
     const url =
-      // DEV_NINEPACK_URL + `/pdf/field/mapping/workorder/${woId}/${stepId}`;
-      DEV_NINEPACK_URL +
+      Environment.ninePackUrl +
       `/pdf/pdfmapping_fields/${woId}/${stepId}/${woWorkflowId}/${workFlowId}`;
-    // /pdf/field/mapping/workorder/${woId}/workflowstep/${stepId}/workorder_workflow/${woWorkflowId}
 
     const res = await RNFetchBlob.config({
       trusty: true,
@@ -439,7 +390,7 @@ export const initialBrowseData = async () => {
     const token = await getUserFromStorageAsync(TOKEN);
 
     const response = await fetch(
-      `${DEV_AZUREMIDDLEWARENINEPACK_URL}/CommonData/GetBrowseDetails`,
+      `${Environment.middleWareUrl}/CommonData/GetBrowseDetails`,
       {
         method: 'GET',
         headers: {
@@ -494,13 +445,115 @@ export const localdbBrowse = async responseData => {
               // You can process browseArray here if needed
             });
           },
-          error => {
-            console.error('Error executing query: ', error);
-          },
+          error => {},
         );
       });
     });
+  } catch (error) {}
+};
+
+export const downloadPreferences = async () => {
+  try {
+    const response = await getPreferenceAync();
+    const insert_body = {
+      objects: response?.data?.objects,
+      tableName: response?.data?.tableName,
+    };
+
+    await insertOrReplaceBulkObjects(insert_body);
   } catch (error) {
-    console.error('Error: ', error);
+    console.error('Error in localdbAllTechnicians:', error.message);
   }
+};
+
+const getPreferenceAync = async () => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const response = await fetch(
+      Environment.middleWareUrl + `/Maintenance/GetDivisionPreferences`,
+      {
+        method: APIMETHODS.GET,
+        headers: {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `${BEARER_VALUE} ${token}`,
+        },
+      },
+    );
+    if (!response.ok) {
+      throw new Error('Failed to fetch contacts');
+    }
+
+    const resJson = await response.json();
+
+    return resJson;
+  } catch (error) {
+    throw error;
+  }
+};
+
+export const downloadMasterFields = async () => {
+  try {
+    const response = await getMasterFields();
+    const insert_body = {
+      objects: response?.objects,
+      tableName: response?.tableName,
+    };
+
+    await insertOrReplaceBulkObjects(insert_body);
+  } catch (error) {
+    console.error('Error in localdbAllTechnicians:', error.message);
+  }
+};
+
+export const getMasterFields = async () => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const response = await fetch(
+      Environment.middleWareUrl + `/Maintenance/Download/Master_fields`,
+      {
+        method: APIMETHODS.GET,
+        headers: {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `${BEARER_VALUE} ${token}`,
+        },
+      },
+    );
+    if (!response.ok) {
+      throw new Error('Failed to fetch contacts');
+    }
+
+    const resJson = await response.json();
+
+    return resJson;
+  } catch (error) {
+    throw error;
+  }
+};
+
+export const getWoCaliculations = async (interfacenumber,column_values) => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const headers = {
+      'Content-Type': CONTENT_TYPE,
+      Accept: ACCEPT,
+      Authorization: `Bearer ${token}`,
+    };
+
+    const url =
+      Environment.middleWareUrl + `/CommonData/GetCalculation?interface_number=${interfacenumber}&columns=${column_values}`;
+
+    const res = await RNFetchBlob.config({
+      trusty: true,
+    })
+      .fetch(APIMETHODS.GET, url, headers)
+      .then(resp => resp.json())
+      .then(resJson => {
+        return resJson;
+      })
+      .catch(_err => {});
+
+    return res;
+  } catch (error) {}
 };

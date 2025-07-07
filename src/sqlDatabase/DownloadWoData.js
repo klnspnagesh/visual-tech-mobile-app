@@ -1,48 +1,43 @@
 import {InteractionManager} from 'react-native';
 import db from './SqliteMainDb';
+import {EventRegister} from 'react-native-event-listeners';
 
 const insertOrReplaceBulkObjects = async tableData => {
-  console.log(tableData, 'kasdkasdhaskh');
+  const indTable = Array.isArray(tableData) ? tableData : [tableData];
   try {
     // Move to background using InteractionManager
     InteractionManager.runAfterInteractions(async () => {
       try {
         await executeTransaction(async tx => {
-          for (const {tableName, objects} of tableData) {
-            if (
-              objects?.length &&
-              tableName !== 'attachment' &&
-              tableName !== 'master_field'
-            ) {
-              const columns = Object.keys(objects[0]).join(', ');
-              const placeholders = Object.keys(objects[0])
-                .map(() => '?')
-                .join(', ');
-              const insertOrReplaceQuery = `INSERT OR REPLACE INTO ${tableName} (${columns}) VALUES (${placeholders})`;
-
-              console.log(`Executing query for ${tableName}`);
-
-              // Prepare batch execution
-              const queries = objects.map(object => ({
-                sql: insertOrReplaceQuery,
-                args: Object.values(object),
-              }));
-
-              // Execute queries in batch
-              await executeBatch(tx, queries);
+          for (const {tableName, objects} of indTable) {
+            if (objects !== null) {
+              if (
+                objects?.length &&
+                tableName !== 'attachment'
+                //  &&
+                // tableName !== 'master_field'
+              ) {
+                const columns = Object.keys(objects[0]).join(', ');
+                const placeholders = Object.keys(objects[0])
+                  .map(() => '?')
+                  .join(', ');
+                const insertOrReplaceQuery = `INSERT OR REPLACE INTO ${tableName} (${columns}) VALUES (${placeholders})`;
+                // Prepare batch execution
+                const queries = objects.map(object => ({
+                  sql: insertOrReplaceQuery,
+                  args: Object.values(object),
+                }));
+                // Execute queries in batch
+                await executeBatch(tx, queries, tableName);
+              }
             }
           }
         });
-
-        console.log('Bulk insert completed successfully');
-      } catch (error) {
-        console.error('Error in bulk insert', error.message);
-      }
+      } catch (error) {}
     });
 
     return true; // Immediately return to unblock UI
   } catch (error) {
-    console.error('Bulk insert start error', error.message);
     return false;
   }
 };
@@ -56,12 +51,10 @@ const executeTransaction = callback => {
           await callback(tx); // Execute all queries in a single transaction
           resolve();
         } catch (error) {
-          console.error('Transaction error:', error.message);
           reject(error);
         }
       },
       error => {
-        console.error('Transaction failed:', error.message);
         reject(error);
       },
     );
@@ -69,15 +62,23 @@ const executeTransaction = callback => {
 };
 
 // Execute multiple queries in batch
-const executeBatch = (tx, queries) => {
+const executeBatch = (tx, queries, tableName) => {
   return new Promise((resolve, reject) => {
     try {
       queries.forEach(({sql, args}) => {
-        tx.executeSql(sql, args);
+        tx.executeSql(
+          sql,
+          args,
+          (tx, results) => {
+
+          },
+          (tx, error) => {
+
+          },
+        );
       });
       resolve();
     } catch (error) {
-      console.error('Batch execution error:', error.message);
       reject(error);
     }
   });

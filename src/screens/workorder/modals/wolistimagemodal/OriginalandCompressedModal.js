@@ -50,23 +50,23 @@ export const OriginalandCompressedModal = ({
   const custNum = activeObject?.customer_id;
   const woId = activeObject?.workorder_id;
   const eqptId =
-    activeObject?.equipment_id !== null ? activeObject.equipment_id : 0;
+    activeObject?.equipment_id !== null ? activeObject?.equipment_id : 0;
   const user = activeObject?.technician_id;
   const wowf_id =
-    activeObject?.workorder_workflow_id || activeObject.woworkflowid;
-  const wos_id = activeObject?.workorder_step_id || activeObject.wostepid;
+    activeObject?.workorder_workflow_id || activeObject?.woworkflowid;
+  const wos_id = activeObject?.workorder_step_id || activeObject?.wostepid;
   const getImageSizes = React.useCallback(async () => {
-    const Original_URLPath = await RNFetchBlob.base64.decode(
-      activeObject?.thumbnail_original.split(',').pop(),
-    );
+    // const Original_URLPath = await RNFetchBlob.base64.decode(
+    //   activeObject?.thumbnail_original.split(',').pop(),
+    // );
     const Compressed_URLPath = await RNFetchBlob.base64.decode(
       activeObject?.thumbnail.split(',').pop(),
     );
-    const Original_SizeMB = Original_URLPath.length / (1024 * 1024);
-    setOriginalFileMB(Original_SizeMB);
+    // const Original_SizeMB = Original_URLPath.length / (1024 * 1024);
+    // setOriginalFileMB(Original_SizeMB);
     const Compressed_SizeMB = Compressed_URLPath.length / (1024 * 1024);
     setCompressedFileMB(Compressed_SizeMB);
-  }, [activeObject.thumbnail, activeObject.thumbnail_original]);
+  }, [activeObject?.thumbnail]);
 
   const getWoAttachments = React.useCallback(async () => {
     setLoading(true);
@@ -141,7 +141,7 @@ export const OriginalandCompressedModal = ({
   <source src="${
     workOrderAttachImage?.attachment
       ? workOrderAttachImage?.attachment
-      : activeObject.thumbnail
+      : activeObject?.thumbnail
   }" type="video/mp4">
         Your browser does not support the video tag.
   </video>
@@ -237,7 +237,7 @@ export const OriginalandCompressedModal = ({
                               source={{
                                 uri: workOrderAttachImage?.attachment
                                   ? workOrderAttachImage?.attachment
-                                  : activeObject.thumbnail,
+                                  : activeObject?.thumbnail,
                               }}
                               resizeMode={
                                 AttachmentDimensions.AttachmentDimensions
@@ -381,123 +381,3 @@ const styles = StyleSheet.create({
   },
   flexStyle: {flex: 1},
 });
-
-/** wrap the container with this container when comparing with original and compressed  */
-//  <View style={styles.container}>
-
-/** code is for original video size and diffrentiate */
-//  <View style={styles.webViewStyle}>
-//   <WebView
-//     source={{html: htmlOriginalContent}}
-//     style={styles.flexStyle}
-//     javaScriptEnabled={true}
-//     domStorageEnabled={true}
-//     allowsFullscreenVideo={true}
-//   />
-//   <View style={styles.originalView}>
-//     <Text style={{fontWeight: FontWeight.BOLD}}>
-//       Original
-//     </Text>
-//     <Text style={styles.compressed}>
-//       {activeObject.filename.split('.').pop()}
-//     </Text>
-//     <Text style={styles.compressed}>
-//       {originalFileMB.toFixed(2)}mb
-//     </Text>
-//   </View>
-// </View>
-// <View style={styles.lineView}/>
-// <View style={{marginBottom: 20}}></View>
-
-/** code is for original image size and diffrentiate */
-// {/* <ScrollView>
-//   <View>
-//     <View>
-//       <ImageZoom
-//         cropWidth={AttachmentDimensions.WIDTH}
-//         cropHeight={220}
-//         imageWidth={AttachmentDimensions.WIDTH}
-//         imageHeight={200}>
-//         <Image
-//           source={{
-//             uri: workOrderAttachImage?.attachment
-//               ? workOrderAttachImage?.attachment
-//               : activeObject.thumbnail_original,
-//           }}
-//           resizeMode="contain"
-//           style={styles.imgSize}
-//         />
-//       </ImageZoom>
-//       <View style={styles.fun}>
-//         <Text style={{ fontWeight: FontWeight.BOLD }}>
-//           Original size
-//         </Text>
-//         <Text style={styles.compressed}>
-//           {originalFileMB.toFixed(2)}mb
-//         </Text>
-//         <Text style={styles.compressed}>
-//           {activeObject?.filename?.split('.').pop()}
-//         </Text>
-//       </View>
-//     </View>
-//     <View style={styles.zoomView} />  */}
-// {/* </View> */ }
-// {/* </ScrollView> */ }
-
-/** Code is useful and needed for compressing images or videos */
-
-//   const htmlOriginalContent = `
-// <html lang="en">
-// <head>
-// <meta charset="UTF-8">
-// <meta name="viewport" content="width=device-width, initial-scale=1.0">
-// <style>
-//       body {
-//         margin: 0;
-//         padding: 0;
-//       }
-//       video {
-//         width: 100%;
-//         height: 100%;
-//       }
-//       /* Style the play button */
-//       video::-webkit-media-controls-play-button {
-//         background-color: #yourBackgroundColor; /* Set your desired background color */
-//         border: 1px solid #yourBorderColor; /* Set your desired border color */
-//         border-radius: 5px; /* Set your desired border radius */
-//         width: 30px; /* Set your desired width */
-//         height: 30px; /* Set your desired height */
-//       }
-//       /* Additional styles for better visibility */
-//       video::-webkit-media-controls {
-//         background-color: transparent; /* Set background color for the control bar */
-//         color: #yourButtonColor; /* Set color for other control buttons */
-//       }
-// </style>
-// </head>
-// <body>
-// <video id="myVideo" controls style="object-fit: contain;">
-// <source src="${workOrderAttachImage?.attachment
-//       ? workOrderAttachImage?.attachment
-//       : activeObject.thumbnail_original
-//     }" type="video/mp4">
-//       Your browser does not support the video tag.
-// </video>
-//     <script>
-//       document.getElementById('myVideo').addEventListener('loadedmetadata', function() {
-//         document.getElementById('myVideo').addEventListener('click', function() {
-//           if (this.requestFullscreen) {
-//             this.requestFullscreen();
-//           } else if (this.mozRequestFullScreen) { /* Firefox */
-//             this.mozRequestFullScreen();
-//           } else if (this.webkitRequestFullscreen) { /* Chrome, Safari and Opera */
-//             this.webkitRequestFullscreen();
-//           } else if (this.msRequestFullscreen) { /* IE/Edge */
-//             this.msRequestFullscreen();
-//           }
-//         });
-//       });
-// </script>
-// </body>
-// </html>
-// `;

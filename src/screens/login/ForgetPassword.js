@@ -1,13 +1,14 @@
-import React, {useRef, useState} from 'react';
+import React from 'react';
 import {
   View,
   StatusBar,
   TouchableOpacity,
   KeyboardAvoidingView,
   ScrollView,
-  Text,
   ActivityIndicator,
   Alert,
+  Platform,
+  Image,
 } from 'react-native';
 import LoginStyles from './LoginStyles';
 import CustomTextInput from '../../components/molecules/CustomTextInput';
@@ -18,33 +19,33 @@ import Colors from '../../utils/Colors';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import {useFontSize} from '../../components/FontSizeContext';
 import {forgetPasswordAPI} from '../../services/AuthService';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import {LogoutNavigation, SubNavigation} from '../../navigation/SubNavigation';
 import {UseAppContext} from '../AppContextLogin/LoginAppContext';
-import {LOGIN, Varaitions, WINDOWWIDTH} from '../../utils/constants';
+import {LOGIN, Varaitions} from '../../utils/constants';
 import CustomButton from '../../components/atoms/CustomButton';
+import PasswordResetModal from './PasswordResetModal';
+import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 
 const ForgetPassword = ({navigation}) => {
   const state = UseAppContext();
-
   const {handleClearPassword, handleCloseLogoutModal, handleHideResetPin} =
     state;
-  const {fontSize, iconSize} = useFontSize();
+  const {fontSize} = useFontSize();
+
   const [username, setUsername] = React.useState('');
   const [userEmail, setUserEmail] = React.useState('');
+  const [resetEmail, setResetEmail] = React.useState('');
   const [isValid, setisValid] = React.useState(false);
-  let orientation = HandleModeChange();
+  const orientation = HandleModeChange();
   const [emailError, setEmailError] = React.useState('');
-
+  const [isModalVisible, setIsModalVisible] = React.useState(false);
   const [loading, setLoading] = React.useState(false);
 
   const validateField = value => {
     const regexPatterns = {
       email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
       username: /^[a-zA-Z0-9._-]{3,16}$/,
-      phone: /^\+?[1-9]\d{1,14}$/, // Example pattern for phone numbers in E.164 format
+      phone: /^\+?[1-9]\d{1,14}$/,
     };
-
     if (regexPatterns.email.test(value)) {
       return {isValid: true, type: 'email'};
     } else if (regexPatterns.username.test(value)) {
@@ -69,6 +70,14 @@ const ForgetPassword = ({navigation}) => {
     setisValid(false);
   };
 
+  const handleOpenModal = () => {
+    setIsModalVisible(true);
+  };
+
+  const handleCloseModal = () => {
+    setIsModalVisible(false);
+  };
+
   const handleSendPress = async () => {
     setisValid(true);
     const trimmedUsername = username.trim();
@@ -79,11 +88,6 @@ const ForgetPassword = ({navigation}) => {
       return;
     }
 
-    // if (!trimmedUsername) {
-    //   setEmailError(Strings.USERNAME_REQUIRED);
-    //   return;
-    // }
-
     if (!trimmedEmail) {
       setEmailError(Strings.EMAIL_REQUIRED);
       return;
@@ -91,49 +95,39 @@ const ForgetPassword = ({navigation}) => {
 
     setisValid(false);
     setEmailError('');
-
     setLoading(true);
+
     try {
       const response = await forgetPasswordAPI(userEmail);
+      setResetEmail(response?.data);
       handleClearPassword();
-      SubNavigation({
-        to: LOGIN,
-        params: '',
-        navigation: navigation,
-      });
       handleHideResetPin();
-
-      Alert.alert(response.reason);
+      handleOpenModal();
     } catch (error) {
-      setEmailError(error.message);
+      setEmailError(error.message || 'An error occurred');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <ScrollView
-      scrollEnabled={orientation === Varaitions.LANDSCAPE ? true : false}>
-      <KeyboardAvoidingView
-        style={LoginStyles.mainView}
-        behavior={Strings.PADDINGS}>
-        <StatusBar
-          translucent={true}
-          backgroundColor={Colors.blue7}
-          barStyle={Strings.DARKCONTENT}
-        />
+    <View style={LoginStyles.mainView(orientation)}>
+      <StatusBar
+        translucent={true}
+        backgroundColor={Colors.blue7}
+        barStyle={Strings.DARKCONTENT}
+      />
+      <KeyboardAwareScrollView
+        contentContainerStyle={{flexGrow: 1}}
+        scrollEnabled={orientation === Varaitions.LANDSCAPE}
+        keyboardShouldPersistTaps="always">
         <LoginHeader />
         <View style={LoginStyles.container}>
           <View style={LoginStyles.bodyfogetContainer}>
             <CustomText
               txtStyle={LoginStyles.forgotText(fontSize)}
               text={'Forgot Password'}
-              // text={Strings.WELCOME}
             />
-            {/* <CustomText
-              txtStyle={LoginStyles.signintocontinue(fontSize)}
-              text={Strings.PLEASEFILLYOUREMAILBELOWFORGOT}
-            /> */}
             <View />
 
             <View style={LoginStyles.errorTextView}>
@@ -151,44 +145,28 @@ const ForgetPassword = ({navigation}) => {
             </View>
             <View
               style={{
-                width: orientation === Varaitions.LANDSCAPE ? '90%' : '90%',
+                width: '90%',
               }}>
-              {/* <View style={LoginStyles.loginInputBox}>
-                <CustomTextInput
-                  style={LoginStyles.customTIResetstyle(fontSize)}
-                  placeholder={Strings.USER_NAME}
-                  value={username}
-                  inputStyle={LoginStyles.inputStyle(fontSize)}
-                  onChangeText={text => handleFieldChange(text, 'username')}
-                  imageurl={require('../../assets/Images/user.png')}
-                />
-              </View> */}
-
               <View style={LoginStyles.loginInputBox}>
                 <CustomTextInput
                   style={LoginStyles.customTIResetstyle(fontSize)}
-                  placeholder={'Enter Username or Email or Phone number'}
-                  value={userEmail} // Corrected to use `userEmail`
+                  placeholder={'Username/Email/Phone number'}
+                  value={userEmail}
                   inputStyle={LoginStyles.inputStyle(fontSize)}
                   onChangeText={text => handleFieldChange(text, 'email')}
-                  imageurl={require('../../assets/Images/user.png')}
+                  imageurl={require('../../assets/Images/User_main_fill.png')}
+                  isUserIcon={true}
                 />
               </View>
             </View>
 
             <View
               style={{
-                // backgroundColor: 'red',
                 width: '100%',
-                // paddingHorizontal: '10%',
-                // justifyContent: 'center',
-                // alignItems: 'center',
               }}>
               <View
                 style={{
-                  // backgroundColor: 'blue',
                   width: '100%',
-                  // paddingHorizontal: '10%',
                   justifyContent: 'center',
                   alignItems: 'center',
                 }}>
@@ -224,8 +202,15 @@ const ForgetPassword = ({navigation}) => {
             </View>
           </View>
         </View>
-      </KeyboardAvoidingView>
-    </ScrollView>
+      </KeyboardAwareScrollView>
+
+      <PasswordResetModal
+        visible={isModalVisible}
+        closeModal={handleCloseModal}
+        navigation={navigation}
+        TechEmail={resetEmail || userEmail}
+      />
+    </View>
   );
 };
 

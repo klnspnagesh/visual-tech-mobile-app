@@ -11,7 +11,7 @@ import {
   increaseFontSize,
   increaseIconSize,
 } from '../../../utils/Values';
-import {Varaitions, WINDOWHEIGHT, WINDOWWIDTH} from '../../../utils/constants';
+import {Varaitions, WINDOWWIDTH} from '../../../utils/constants';
 
 export const WorkFlowModalStyles = StyleSheet.create({
   modalfirst: {
@@ -33,7 +33,7 @@ export const WorkFlowModalStyles = StyleSheet.create({
     backgroundColor: Colors.modalbgColor,
   },
   searchInput: {
-    height: 35,
+    height: 38,
     width: '100%',
   },
   wfaddHeadermodalfirst: {
@@ -74,12 +74,20 @@ export const WorkFlowModalStyles = StyleSheet.create({
     paddingHorizontal: 10,
     textAlign: 'center',
   }),
-  pswdmodalView: {
+  pswdmodalView: orientation => ({
     backgroundColor: Colors.white,
-    height: 165,
-    width: (WINDOWWIDTH * 95) / 100,
+    height: orientation === Varaitions.LANDSCAPE ? 'auto' : 'auto',
+    width: (WINDOWWIDTH * 94) / 100,
     borderRadius: 10,
-  },
+    maxHeight: orientation === Varaitions.LANDSCAPE ? '90%' : 'auto',
+  }),
+  eqptdel: orientation => ({
+    backgroundColor: Colors.red,
+    height: orientation === Varaitions.LANDSCAPE ? 'auto' : 'auto',
+    width: orientation === Varaitions.LANDSCAPE ? '50%' : '95%',
+    borderRadius: 10,
+    // maxHeight: orientation === Varaitions.LANDSCAPE ? '90%' : 'auto',
+  }),
   tagnamemodalView: {
     backgroundColor: 'red',
     height: 165,
@@ -94,12 +102,40 @@ export const WorkFlowModalStyles = StyleSheet.create({
   },
   DelTAGmodalView: {
     backgroundColor: Colors.white,
-    // height: 140,
-    width: (WINDOWWIDTH * 85) / 100,
+    width: '94%',
     borderRadius: 10,
+    height: 'auto',
+    // height: '80%',
     justifyContent: JustifyContentProps.SPACEEVENLY,
-    paddingVertical: 10,
+
+    // paddingVertical: 10,
   },
+  DelEqptmodalView: orientation => ({
+    backgroundColor: Colors.white,
+    width:
+      orientation === Varaitions.LANDSCAPE
+        ? (WINDOWWIDTH * 95) / 100
+        : (WINDOWWIDTH * 95) / 100,
+    borderRadius: 10,
+    height: 'auto',
+    // height: '80%',
+    justifyContent: JustifyContentProps.SPACEEVENLY,
+
+    // paddingVertical: 10,
+  }),
+  AddEqptmodalView: orientation => ({
+    backgroundColor: Colors.white,
+    width:
+      orientation === Varaitions.LANDSCAPE
+        ? (WINDOWWIDTH * 95) / 100
+        : (WINDOWWIDTH * 95) / 100,
+    borderRadius: 10,
+    height: 'auto',
+    // height: '80%',
+    justifyContent: JustifyContentProps.SPACEEVENLY,
+    overflow: 'hidden',
+    // paddingVertical: 10,
+  }),
   centeredView: {
     flex: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
@@ -110,20 +146,20 @@ export const WorkFlowModalStyles = StyleSheet.create({
     marginTop: 10,
     width: '30%',
     alignSelf: alignProps.SELFCENTER,
-    // backgroundColor: Colors.bgColor,
     height: 35,
     justifyContent: JustifyContentProps.SPACEEVENLY,
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 8,
     borderWidth: 1,
+    borderColor: Colors.gray4,
     paddingHorizontal: 15,
+    borderBottomWidth: 3,
   },
   customButton2: {
     marginTop: 10,
     flexDirection: FlexProps.DIRECTIONROW,
     width: '34%',
     alignSelf: alignProps.SELFCENTER,
-    // backgroundColor: Colors.bgColor,
     height: 35,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
@@ -131,8 +167,51 @@ export const WorkFlowModalStyles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'black',
   },
+
+  customButtonEqpt: orientation => ({
+    marginTop: 10,
+    flexDirection: FlexProps.DIRECTIONROW,
+    width:
+      orientation === Varaitions.LANDSCAPE
+        ? (WINDOWWIDTH * 43) / 100
+        : (WINDOWWIDTH * 43) / 100,
+    alignSelf: alignProps.SELFCENTER,
+    height: 35,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: Colors.gray4,
+    borderBottomWidth: 3,
+  }),
+
+  customButton2DEL: {
+    marginTop: 10,
+    flexDirection: FlexProps.DIRECTIONROW,
+    width: '34%',
+    alignSelf: alignProps.SELFCENTER,
+    height: 35,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: Colors.gray4,
+    borderBottomWidth: 3,
+  },
   buttonText: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    color: Colors.black3,
+    letterSpacing: LettersSpacing.EMWIDER,
+  }),
+  addEqipmentbuttontext: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    color: Colors.black3,
+    letterSpacing: LettersSpacing.EMWIDER,
+  }),
+  modalHeaderText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black3,
     letterSpacing: LettersSpacing.EMWIDER,
@@ -146,8 +225,10 @@ export const WorkFlowModalStyles = StyleSheet.create({
   buttons: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEEVENLY,
+    marginTop: 4,
+    marginBottom: 5,
   },
-  completeWoView: {paddingHorizontal: 15, marginTop: 6, borderColor: 'red'},
+  completeWoView: {paddingHorizontal: 15, marginTop: 2, borderColor: 'red'},
   completeWoTxt: fontSize => ({
     textAlign: 'center',
     fontSize: increaseFontSize(FontsValues.SEMILARGE, fontSize),
@@ -175,8 +256,8 @@ export const WorkFlowModalStyles = StyleSheet.create({
   }),
   deletetagname: fontSize => ({
     textAlign: 'center',
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: FontsFamily.SOFIAPRO,
     color: Colors.red,
   }),
   closeImg: iconSize => ({
@@ -200,7 +281,6 @@ export const WorkFlowModalStyles = StyleSheet.create({
     letterSpacing: LettersSpacing.EMSMALLWide,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black3,
-    // paddingTop: 10,
     paddingHorizontal: 10,
     textAlign: 'center',
   }),
@@ -299,7 +379,6 @@ export const WorkFlowModalStyles = StyleSheet.create({
   closeImgaddnote: iconSize => ({
     height: increaseIconSize(20, iconSize),
     width: increaseIconSize(20, iconSize),
-    // marginTop: 10,
     marginRight: 15,
   }),
   attachmediaIcons: {
@@ -442,16 +521,11 @@ export const WorkFlowModalStyles = StyleSheet.create({
   searchworkflownameView2: orientation => ({
     paddingHorizontal: 10,
     flexDirection: FlexProps.DIRECTIONROW,
-    // marginTop: 10,
     height: 34,
     borderRadius: 5,
     borderWidth: 1,
     borderColor: Colors.searchbgColor,
-    // width: '100%',
-
-    // width: (WINDOWWIDTH * 95) / 100,
     width: orientation === Varaitions.LANDSCAPE ? '98%' : '98%',
-    // backgroundColor: 'red',
   }),
   searchIcon: {marginTop: 3, color: Colors.grey35},
   searchTxt: {marginLeft: 10, marginTop: 5},

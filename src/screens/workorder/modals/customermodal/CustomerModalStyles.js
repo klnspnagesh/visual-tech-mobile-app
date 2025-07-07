@@ -22,7 +22,8 @@ export const CustomerModalStyles = StyleSheet.create({
   mainView: {
     flex: 1,
     justifyContent: 'center',
-    alignItems: 'center',
+    paddingHorizontal: 10,
+    // alignItems: 'center',
     backgroundColor: Colors.modalbgColor,
   },
 
@@ -33,41 +34,78 @@ export const CustomerModalStyles = StyleSheet.create({
         ? (WINDOWHEIGHT * 60) / 100
         : (WINDOWWIDTH * 95) / 100,
     alignSelf: 'center',
-    // height: 50,
-    // height: WINDOWHEIGHT,
+    backgroundColor: 'white',
+    borderRadius: 8,
   }),
 
-  viewAlign2: {
+  customerviewAlign1: orientation => ({
+    justifyContent: 'space-between',
+    width:
+      orientation === Varaitions.LANDSCAPE
+        ? (WINDOWHEIGHT * 50) / 100
+        : (WINDOWWIDTH * 95) / 100,
+    alignSelf: 'center',
+    // backgroundColor: 'red',
+    borderRadius: 8,
+  }),
+
+  newView: orientation => ({
+    justifyContent: 'space-between',
+    width:
+      orientation === Varaitions.LANDSCAPE
+        ? (WINDOWHEIGHT * 60) / 100
+        : (WINDOWWIDTH * 95) / 100,
+    alignSelf: 'center',
+    backgroundColor: 'white',
+    borderRadius: 8,
+  }),
+
+  viewAlign2: orientation => ({
     backgroundColor: '#fff',
     borderRadius: 5,
     paddingTop: 4,
-    // height:80,
-    // padding: 5,
-  },
-
-  viewAlign3: orientation => ({
-    display: 'flex',
-    justifyContent: 'space-between',
-    flexDirection: 'row',
-    // width: '90%',
-    width: orientation === Varaitions.LANDSCAPE ? '94%' : '100%',
-
-    // backgroundColor: 'red',
-    // padding: 6,
+    width:
+      orientation === Varaitions.LANDSCAPE
+        ? (WINDOWHEIGHT * 60) / 100
+        : (WINDOWWIDTH * 95) / 100,
+    alignSelf: 'center',
+    // height: 50,
+    // height: WINDOWHEIGHT,
+  }),
+  customerviewAlign2: orientation => ({
+    paddingHorizontal: 10,
+    backgroundColor: 'white',
+    borderRadius: 5,
+    paddingTop: 4,
+    width:
+      orientation === Varaitions.LANDSCAPE
+        ? (WINDOWHEIGHT * 50) / 100
+        : (WINDOWWIDTH * 95) / 100,
   }),
 
-  viewAlign33: orientation => ({
+  viewAlign3: orientation => ({
     // display: 'flex',
     justifyContent: 'space-between',
     flexDirection: 'row',
-    // width: '90%',
-
-    paddingHorizontal: orientation === Varaitions.LANDSCAPE ? 10 : 5,
-    // backgroundColor: 'red',
-    // padding: 6,
+    width: orientation === Varaitions.LANDSCAPE ? '90%' : '100%',
   }),
 
-  fisrtView: {flexDirection: 'row'},
+  viewAligncustomer3: orientation => ({
+    // display: 'flex',
+    justifyContent: 'space-between',
+    flexDirection: 'row',
+    // width: orientation === Varaitions.LANDSCAPE ? '90%' : '100%',
+  }),
+
+  viewAlign33: orientation => ({
+    justifyContent: 'space-between',
+    flexDirection: 'row',
+    paddingHorizontal: orientation === Varaitions.LANDSCAPE ? 10 : 5,
+  }),
+
+  fisrtView: orientation => ({
+    flexDirection: 'row',
+  }),
   modalView: {
     margin: 20,
     backgroundColor: Colors.white,
@@ -89,6 +127,12 @@ export const CustomerModalStyles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
+  contactUserPic: iconSize => ({
+    marginTop: 3,
+    height: increaseIconSize(IconSizes.LITTLELARGE, iconSize),
+    width: increaseIconSize(IconSizes.LITTLELARGE, iconSize),
+    borderRadius: 20,
+  }),
   custdescTxtStyle: {
     letterSpacing: LettersSpacing.NORMAL,
     paddingHorizontal: 10,
@@ -103,27 +147,21 @@ export const CustomerModalStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
     paddingLeft: 5,
-    // width: (WINDOWWIDTH * 60) / 100,
     width:
       orientation === Varaitions.LANDSCAPE
         ? (WINDOWWIDTH * 90) / 100
-        : (WINDOWWIDTH * 60) / 100,
+        : (WINDOWWIDTH * 70) / 100,
     marginTop: 5,
   }),
   closeIcon: iconSize => ({
     height: increaseIconSize(IconSizes.ICONFIGMA, iconSize),
     width: increaseIconSize(IconSizes.ICONFIGMA, iconSize),
-    // position: 'absolute',
-    // right: -35,
-
-    // justifyContent: 'flex-end',
   }),
   closestepsIcon: iconSize => ({
     height: increaseIconSize(IconSizes.ICONFIGMA, iconSize),
     width: increaseIconSize(IconSizes.ICONFIGMA, iconSize),
-    // marginTop: 8,
     position: 'absolute',
-    right: -40,
+    // right: -40,
   }),
   locationIcon: {
     height: 15,

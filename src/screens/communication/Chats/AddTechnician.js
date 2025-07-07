@@ -23,7 +23,6 @@ import {
   EMP_NAME,
   VIDEOROOM,
   CHAT_TYPE,
-  CHANNEL_SOUND,
   PN_BODY,
   ROOM_NAME,
   BEGINCHATERROR,
@@ -37,13 +36,12 @@ import Loader from '../../../utils/Loader';
 import {SubNavigation} from '../../../navigation/SubNavigation';
 import CheckPermissions from '../../../components/organisms/CheckPermissions';
 import Colors from '../../../utils/Colors';
-// import {Importance} from 'react-native-push-notification';
 import SelectedTechList from './TechnicianList/SelectedTechList';
 import {Client} from '@twilio/conversations';
 import {useFontSize} from '../../../components/FontSizeContext';
 
 const AddTechnician = ({navigation, route}) => {
-  const {fontSize, iconSize} = useFontSize();
+  const {fontSize} = useFontSize();
   const [search, setSearch] = useState('');
   const [chatId, setChatId] = useState('');
   const [techList, setTechList] = useState([]);
@@ -75,7 +73,6 @@ const AddTechnician = ({navigation, route}) => {
 
       deviceDetailsList.forEach(device => {
         const matchingTechnician = technicianList.find(
-          // tech => JSON.parse(tech.id) === device.technician_id,
           tech => tech.id === device.technician_code,
         );
 

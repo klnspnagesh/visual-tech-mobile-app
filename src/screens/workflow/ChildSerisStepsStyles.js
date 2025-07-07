@@ -9,26 +9,38 @@ import {
   increaseFontSize,
   FontsValues,
 } from '../../utils/Values';
-import {WINDOWWIDTH} from '../../utils/constants';
+import {Varaitions, WINDOWWIDTH} from '../../utils/constants';
 
 export const ChildSerisStepsStyles = StyleSheet.create({
   mainBorderView: {
     borderWidth: 1,
-    borderColor: '#f9f5f5',
-    marginTop: 5,
+    borderColor: Colors.TXTINPT,
+    // marginTop: 5,
     paddingHorizontal: 5,
     borderRadius: 8,
     backgroundColor: Colors.white,
-    // width: '100%',
-    // justifyContent: 'flex-end',
-    // backgroundColor: 'yellow',
-    width: '100%',
+    width: 'auto',
+    height: 'auto',
   },
+
+  stepsIconsContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    // marginRight: 3,
+  },
+  nameTextView: orientation => ({
+    flexDirection: FlexProps.DIRECTIONROW,
+    // backgroundColor: 'red',
+    marginTop: 5,
+    paddingHorizontal: 4,
+    width:
+      orientation === Varaitions.LANDSCAPE
+        ? (WINDOWWIDTH * 65) / 100
+        : (WINDOWWIDTH * 54) / 100,
+  }),
 
   StepType: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    // paddingHorizontal: ,
-    // fontWeight: FontWeight.BOLD,
     color: Colors.gray10,
     letterSpacing: 0.5,
     fontFamily: FontsFamily.SOFIAPRO,
@@ -37,15 +49,13 @@ export const ChildSerisStepsStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     flex: 1,
-    // backgroundColor: 'green',
   },
   StepName: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
-    // paddingHorizontal: ,
     fontWeight: FontWeight.BOLD,
     color: Colors.black3,
     fontFamily: FontsFamily.SOFIAPROBOLD,
-    marginTop: 5,
+    marginTop: 8,
   }),
   instructionStyle: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),

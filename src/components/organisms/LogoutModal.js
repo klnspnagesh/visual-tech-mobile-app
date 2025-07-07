@@ -9,7 +9,6 @@ import {
 } from 'react-native';
 import Colors from '../../utils/Colors';
 import {
-  ChangePswdModal,
   FlexProps,
   FontsFamily,
   FontsValues,
@@ -21,8 +20,7 @@ import {
 } from '../../utils/Values';
 import CustomText from '../atoms/CustomText';
 import Strings from '../../utils/Strings';
-import {SubNavigation} from '../../navigation/SubNavigation';
-import {LogoutNavigation} from '../../navigation/SubNavigation';
+import {SubNavigation, LogoutNavigation} from '../../navigation/SubNavigation';
 import {dropqueries} from '../../sqlDatabase/Script.json';
 import db from '../../sqlDatabase/SqliteMainDb';
 import {UseAppContext} from '../../screens/AppContextLogin/LoginAppContext';
@@ -30,8 +28,16 @@ import {
   removeUserFromStorageAsync,
   saveUserInLocalStorageAsync,
 } from '../../services/LocalStorage';
-import {ENTERPASSCODE, ENTERPIN} from '../../utils/constants';
+import {
+  ENTERPASSCODE,
+  Varaitions,
+  WINDOWHEIGHT,
+  WINDOWWIDTH,
+} from '../../utils/constants';
 import {useFontSize} from '../FontSizeContext';
+import {HandleModeChange} from '../../utils/OrientationChange';
+import Icon from 'react-native-vector-icons/Ionicons';
+import {WoDetailsStyles} from '../../screens/workorderdetails/WoDetailsStyles';
 
 const LogoutModal = ({handlePswdModal, handleModal, navigation, when}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -43,41 +49,45 @@ const LogoutModal = ({handlePswdModal, handleModal, navigation, when}) => {
     usePasswordLogin,
     handleShowResetPin,
   } = state;
-
+  const orientation = HandleModeChange();
   const logoutFun = async () => {
-    // await removeUserFromStorageAsync('DownloadCount');
-    await removeUserFromStorageAsync(Strings.EWWWDATE);
-    await removeUserFromStorageAsync(Strings.LASTDATE);
-    await removeUserFromStorageAsync(Strings.SET_SELECTED_STATUS);
+    try {
+      await removeUserFromStorageAsync(Strings.EWWWDATE);
+      await removeUserFromStorageAsync(Strings.LASTDATE);
+      await removeUserFromStorageAsync(Strings.SET_SELECTED_STATUS);
 
-    if (hasPin && usePasswordLogin) {
-      SubNavigation({
-        to: ENTERPASSCODE,
-        params: '',
-        navigation: navigation,
-      });
-      handleCloseLogoutModal();
-      handleHideResetPin();
-    } else {
-      db.transaction(tx => {
-        dropqueries.forEach(query => {
-          tx.executeSql(query, [], (_, resultSet) => {});
+      if (hasPin && usePasswordLogin) {
+        SubNavigation({
+          to: ENTERPASSCODE,
+          params: '',
+          navigation: navigation,
         });
-      });
-      LogoutNavigation({
-        to: Strings.AUTHPAGE,
-        params: '',
-        navigation: navigation,
-      });
-      handleCloseLogoutModal();
-    }
+        handleCloseLogoutModal();
+        handleHideResetPin();
+      } else {
+        // db.transaction(tx => {
+        //   dropqueries.forEach(query => {
+        //     tx.executeSql(query, [], (_, _resultSet) => {});
+        //   });
+        // });
+
+        setTimeout(() => {
+          LogoutNavigation({
+            to: Strings.AUTHPAGE,
+            params: '',
+            navigation: navigation,
+          });
+          handleCloseLogoutModal();
+        }, 500);
+      }
+    } catch (error) {}
   };
 
   const closeModalAndNavigateBack = () => {
-    handlePswdModal(); // Close the current modal
+    handlePswdModal();
 
     if (when === Strings.FORGETPASSWORD) {
-      navigation.goBack(); // Navigate back if 'FORGET_PASSWORD'
+      navigation.goBack();
     }
   };
 
@@ -92,8 +102,8 @@ const LogoutModal = ({handlePswdModal, handleModal, navigation, when}) => {
           onPress={closeModalAndNavigateBack}
           style={styles.modalfirst}>
           <View style={styles.centeredView}>
-            <TouchableWithoutFeedback style={styles.pswdmodalView}>
-              <View style={styles.pswdmodalView}>
+            <TouchableWithoutFeedback style={styles.pswdmodalView(orientation)}>
+              <View style={styles.pswdmodalView(orientation)}>
                 <View>
                   <CustomText
                     txtStyle={styles.headertextLogout(fontSize)}
@@ -107,31 +117,46 @@ const LogoutModal = ({handlePswdModal, handleModal, navigation, when}) => {
                     text={Strings.SUBTITLELOGOUT}
                   />
                 </View>
-
-                <View style={styles.ConformCancelMainView}>
-                  <TouchableOpacity
-                    onPress={() => {
-                      handleCloseLogoutModal();
-                    }}
-                    style={styles.CancelView}>
-                    <Text style={styles.ConformCancelText(fontSize)}>
-                      {Strings.CANCEL}
-                    </Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    onPress={() => {
-                      logoutFun();
-                      handleShowResetPin();
-                      saveUserInLocalStorageAsync(
-                        true,
-                        Strings.USE_PASSCODE_LOGIN,
-                      );
-                    }}
-                    style={styles.ConformView}>
-                    <Text style={styles.ConformCancelText(fontSize)}>
-                      {Strings.CONFIRM}
-                    </Text>
-                  </TouchableOpacity>
+                <View style={styles.buttonsView}>
+                  <View>
+                    <TouchableOpacity
+                      style={styles.cancelView}
+                      onPress={() => {
+                        handleCloseLogoutModal();
+                      }}>
+                      <View style={styles.rowStyle}>
+                        <Text style={styles.cancelTxt}>Cancel</Text>
+                        <Icon
+                          name={'close'}
+                          size={16}
+                          color={Colors.shadow}
+                          style={{marginTop: 3}}
+                        />
+                      </View>
+                    </TouchableOpacity>
+                  </View>
+                  <View>
+                    <TouchableOpacity
+                      style={styles.cancelView}
+                      onPress={() => {
+                        logoutFun();
+                        handleShowResetPin();
+                        saveUserInLocalStorageAsync(
+                          true,
+                          Strings.USE_PASSCODE_LOGIN,
+                        );
+                      }}>
+                      <View style={styles.rowStyle}>
+                        <Text style={styles.cancelTxt}>Confirm</Text>
+                        <Icon
+                          name={'checkmark-circle'}
+                          size={16}
+                          color={Colors.black}
+                          style={{marginTop: 3}}
+                        />
+                      </View>
+                    </TouchableOpacity>
+                  </View>
                 </View>
               </View>
             </TouchableWithoutFeedback>
@@ -145,14 +170,14 @@ const LogoutModal = ({handlePswdModal, handleModal, navigation, when}) => {
 export default LogoutModal;
 
 const styles = StyleSheet.create({
-  logoutView: {flex: 1, marginTop: 13, alignItems: alignProps.ITEMSCENTER},
+  // logoutView: {flex: 1, marginTop: 13, alignItems: alignProps.ITEMSCENTER},
   modalfirst: {
     flex: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     backgroundColor: Colors.modalbgColor,
   },
-
+  rowStyle: {flexDirection: FlexProps.DIRECTIONROW},
   headertextLogout: fontSize => ({
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     letterSpacing: LettersSpacing.EMSMALLWide,
@@ -168,13 +193,33 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     color: Colors.gray1,
     textAlign: alignProps.ITEMSCENTER,
+    marginTop: 8,
   }),
-
-  pswdmodalView: {
+  buttonsView: {
+    flexDirection: 'row',
+    justifyContent: 'space-evenly',
+    marginTop: 20,
+  },
+ 
+  pswdmodalView: orientation => ({
     backgroundColor: Colors.white,
-    height: '17%',
-    width: ChangePswdModal.WIDTH,
+    // height: '17%',
+    height:
+      orientation === Varaitions.LANDSCAPE
+        ? (WINDOWHEIGHT * 17) / 100
+        : (WINDOWWIDTH * 35) / 100,
+    width: (WINDOWWIDTH * 82) / 100,
     borderRadius: 15,
+  }),
+  cancelView: {
+    height: 40,
+    width: 100,
+    borderRadius: 8,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    borderWidth: 1,
+    borderColor: Colors.gray4,
+    borderBottomWidth: 3,
   },
   viewTxt: {
     padding: paddingValues.PADDING_10,
@@ -192,6 +237,11 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 8,
+  },
+  cancelTxt: {
+    fontSize: 14,
+    color: Colors.black,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
   },
   ConformCancelMainView: {
     display: FlexProps.FLEX,

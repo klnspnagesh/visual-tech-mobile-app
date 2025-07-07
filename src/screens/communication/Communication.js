@@ -1,5 +1,5 @@
 import React, {useCallback, useEffect, useState} from 'react';
-import {Image, SafeAreaView, Text, View} from 'react-native';
+import {SafeAreaView, Text, View} from 'react-native';
 import Header from '../../components/molecules/Header';
 import {
   FontsFamily,
@@ -15,28 +15,24 @@ import Colors from '../../utils/Colors';
 import Search from '../workorder/search/Search';
 import Loader from '../../utils/Loader';
 import DateTimePicker from '@react-native-community/datetimepicker';
-import CommunicationFilters from './filters/CommunicationFilters';
 import CommunicationTypeModal from './modals/CommunicationTypeModal/CommunicationTypeModal';
 import CommunicationStatusModal from './modals/CommunicationStatusModal/CommunicationStatusModal';
 import CommunicationList from './CommunicationList/CommunicationList';
 import {Client} from '@twilio/conversations';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import moment from 'moment';
-import CustomText from '../../components/atoms/CustomText';
 import {openComposer} from 'react-native-email-link';
 import {
   EMAIL,
   PASSWORD,
   FilterDate,
   TWILIO_TOKEN,
-  NO_CONVERSATIONS,
   FilterDate2,
   COVFILTERDATE,
   TODAY,
   YESTERDAY,
   ADDTECHNICIAN,
   CALL_TYPE,
-  CHAT_TYPE,
   ComType,
   NBPRESSED,
   SET,
@@ -46,16 +42,10 @@ import {
   Communications_Values,
 } from '../../utils/constants';
 import {readMailsFromCust} from '../../services/AuthService';
-// import ActionButton from 'react-native-action-button';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import CallConfirmationModal from './modals/CallConfirmationModal/CallConfirmationModal';
 import {useIsFocused} from '@react-navigation/native';
 import {useFontSize} from '../../components/FontSizeContext';
-
-const CHAT_ICON = require('../../assets/Images/add_chat.png');
-const EMAIL_ICON = require('../../assets/Images/EmailIcon.png');
-const CALL_ICON = require('../../assets/Images/Call_FAB.png');
-const FAB_OPEN_ICON = require('../../assets/Images/add_main.png');
 
 const Communication = ({route, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -78,42 +68,48 @@ const Communication = ({route, navigation}) => {
 
   const sortByDateList = list => {
     setLoading(true);
-    const Today = new Date();
-    const Yesterday = new Date().setDate(Today.getDate() - 1);
-    if (list.length > 0) {
-      const DATA = Object.values(
-        list.reduce((acc, item) => {
-          const itemDate = item.date ? item.date : item.dateCreated;
-          const dateCreated = moment(new Date(itemDate)).format(FilterDate);
-          if (!acc[dateCreated]) {
-            acc[dateCreated] = {
-              title: dateCreated,
-              data: [],
-            };
-          }
-          if (
-            moment(dateCreated).format(FilterDate2) ===
-            moment(Today).format(FilterDate2)
-          ) {
-            acc[dateCreated].title = TODAY;
-            acc[dateCreated].data.push(item);
-          } else if (
-            moment(dateCreated).format(FilterDate2) ===
-            moment(Yesterday).format(FilterDate2)
-          ) {
-            acc[dateCreated].title = YESTERDAY;
-            acc[dateCreated].data.push(item);
-          } else {
-            acc[dateCreated].title = moment(dateCreated).format(COVFILTERDATE);
-            acc[dateCreated].data.push(item);
-          }
-          return acc;
-        }, {}),
-      );
-      setFilteredConv(DATA);
-      setCommunicationList(DATA);
-      setLoading(false);
-    } else {
+    try {
+      const Today = new Date();
+      const Yesterday = new Date().setDate(Today.getDate() - 1);
+      if (list.length > 0) {
+        const DATA = Object.values(
+          list.reduce((acc, item) => {
+            const itemDate = item.date ? item.date : item.dateCreated;
+            const dateCreated = moment(new Date(itemDate)).format(FilterDate);
+            if (!acc[dateCreated]) {
+              acc[dateCreated] = {
+                title: dateCreated,
+                data: [],
+              };
+            }
+            if (
+              moment(dateCreated).format(FilterDate2) ===
+              moment(Today).format(FilterDate2)
+            ) {
+              acc[dateCreated].title = TODAY;
+              acc[dateCreated].data.push(item);
+            } else if (
+              moment(dateCreated).format(FilterDate2) ===
+              moment(Yesterday).format(FilterDate2)
+            ) {
+              acc[dateCreated].title = YESTERDAY;
+              acc[dateCreated].data.push(item);
+            } else {
+              acc[dateCreated].title =
+                moment(dateCreated).format(COVFILTERDATE);
+              acc[dateCreated].data.push(item);
+            }
+            return acc;
+          }, {}),
+        );
+        setFilteredConv(DATA);
+        setCommunicationList(DATA);
+        setLoading(false);
+      } else {
+        setnoCoverstaions(true);
+        setLoading(false);
+      }
+    } catch (error) {
       setnoCoverstaions(true);
       setLoading(false);
     }
@@ -129,37 +125,42 @@ const Communication = ({route, navigation}) => {
   };
   const getConverstaionList = useCallback(async () => {
     setLoading(true);
-    if (route?.params?.sono?.length > 0) {
-      const {ConArr} = route?.params;
-      sortByDateList(ConArr);
-      if (route?.params?.sono) {
-        setSono(route.params.sono);
-        route.params.sono = '';
-      }
-    } else {
-      const Ttoken = await getUserFromStorageAsync(TWILIO_TOKEN);
-      setToken(Ttoken);
-      const client = TwilioClient(Ttoken);
-      const conversationList = (await client.getSubscribedConversations())
-        .items;
+    try {
+      if (route?.params?.sono?.length > 0) {
+        const {ConArr} = route?.params;
+        sortByDateList(ConArr);
+        if (route?.params?.sono) {
+          setSono(route.params.sono);
+          route.params.sono = '';
+        }
+      } else {
+        const Ttoken = await getUserFromStorageAsync(TWILIO_TOKEN);
+        setToken(Ttoken);
+        const client = TwilioClient(Ttoken);
+        const conversationList = (await client.getSubscribedConversations())
+          .items;
 
-      let inpObj = {
-        user: EMAIL,
-        password: PASSWORD,
-      };
-      const res = await readMailsFromCust(inpObj);
-      let emailArr = res?.data?.emails?.sort(
-        (a, b) => new Date(b.date) - new Date(a.date),
-      );
-      emailArr = emailArr === undefined ? [] : emailArr;
-      const conversationArr = conversationList.sort(
-        (a, b) => new Date(b.dateCreated) - new Date(a.dateCreated),
-      );
-      setEmailListArr(emailArr);
-      setConverListArr(conversationArr);
-      const dataArr = [...conversationArr, ...emailArr];
-      setTempSearchArr(dataArr);
-      sortByDateList(dataArr);
+        let inpObj = {
+          user: EMAIL,
+          password: PASSWORD,
+        };
+        const res = await readMailsFromCust(inpObj);
+        let emailArr = res?.data?.emails?.sort(
+          (a, b) => new Date(b.date) - new Date(a.date),
+        );
+        emailArr = emailArr === undefined ? [] : emailArr;
+        const conversationArr = conversationList.sort(
+          (a, b) => new Date(b.dateCreated) - new Date(a.dateCreated),
+        );
+        setEmailListArr(emailArr);
+        setConverListArr(conversationArr);
+        const dataArr = [...conversationArr, ...emailArr];
+        setTempSearchArr(dataArr);
+        sortByDateList(dataArr);
+      }
+    } catch (err) {
+      setLoading(false);
+      setnoCoverstaions(true);
     }
   }, [route]);
 
@@ -292,20 +293,18 @@ const Communication = ({route, navigation}) => {
         data={route?.params?.data}
         isFocused={isFocused}
       />
-      {/* <CommunicationFilters
-        handleCTypefilter={handleCTypeFilter}
-        handleCDatefilter={handleCDatefilter}
-        handleCStatusFilter={handleCStatusFilter}
-      /> */}
       <Search
         value={search}
         placeholder={Strings.SEARCH}
         width={SearchDimensions.WIDTH}
         height={SearchDimensions.HEIGHT}
         onChangeText={text => searchFilterFunction(text)}
-        backgroundColor={Colors.searchbgColor}
+        backgroundColor={Colors.white}
+        borderWidth={1}
+        elevation={5}
+        borderColor={Colors.gray4}
         inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
-        borderBottomWidth={2}
+        borderBottomWidth={4}
         borderBottomColor={Colors.shadowColor}
         isIconVisible={true}
       />
@@ -320,10 +319,6 @@ const Communication = ({route, navigation}) => {
               token={token}
             />
           ) : (
-            // <CustomText
-            //   txtStyle={CommunicationsStyles.noCovStyle(fontSize)}
-            //   text={NO_CONVERSATIONS}
-            // />
             <View
               style={{flex: 1, justifyContent: 'center', alignItems: 'center'}}>
               <Text>No Conversations</Text>
@@ -333,71 +328,6 @@ const Communication = ({route, navigation}) => {
       ) : (
         <Loader />
       )}
-      {/* <ActionButton
-        buttonColor={Colors.FAB_BTNCOLOR}
-        useNativeFeedback={true}
-        fixNativeFeedbackRadius={true}
-        size={Communications_Values.size40}
-        renderIcon={active =>
-          !active ? (
-            <Image
-              source={FAB_OPEN_ICON}
-              style={[
-                CommunicationsStyles.actionButtonIcon(iconSize),
-                {transform: [{rotate: '45deg'}]},
-              ]}
-            />
-          ) : (
-            <Image
-              source={FAB_OPEN_ICON}
-              style={[
-                CommunicationsStyles.actionButtonIcon(iconSize),
-                {transform: [{rotate: '45deg'}]},
-              ]}
-            />
-          )
-        }>
-        <ActionButton.Item
-          buttonColor={Colors.FAB_BTNCOLOR}
-          onPress={shareContent}
-          // onPress={() =>
-          //   SubNavigation({
-          //     to: ADDEMAIL,
-          //     params: '',
-          //     navigation: navigation,
-          //   })
-          // }
-          size={30}>
-          <Image
-            source={EMAIL_ICON}
-            style={CommunicationsStyles.actionButtonIcon(iconSize)}
-          />
-        </ActionButton.Item>
-        <ActionButton.Item
-          buttonColor={Colors.FAB_BTNCOLOR}
-          onPress={callConfirmationFun}
-          size={Communications_Values.size30}>
-          <Image
-            source={CALL_ICON}
-            style={CommunicationsStyles.actionButtonIcon(iconSize)}
-          />
-        </ActionButton.Item>
-        <ActionButton.Item
-          buttonColor={Colors.FAB_BTNCOLOR}
-          onPress={() =>
-            SubNavigation({
-              to: ADDTECHNICIAN,
-              params: {type: CHAT_TYPE, sono: sono},
-              navigation: navigation,
-            })
-          }
-          size={Communications_Values.size30}>
-          <Image
-            source={CHAT_ICON}
-            style={CommunicationsStyles.actionButtonIcon(iconSize)}
-          />
-        </ActionButton.Item>
-      </ActionButton> */}
       {isDatePickerVisible && (
         <DateTimePicker
           value={selectedDate}

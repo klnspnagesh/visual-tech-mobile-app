@@ -1,11 +1,8 @@
-import React, {useRef, useState} from 'react';
+import React, {useRef} from 'react';
 import {
   View,
   StatusBar,
   TouchableOpacity,
-  KeyboardAvoidingView,
-  ScrollView,
-  Text,
   Alert,
   ActivityIndicator,
 } from 'react-native';
@@ -22,22 +19,18 @@ import {LogoutNavigation, SubNavigation} from '../../navigation/SubNavigation';
 import {UseAppContext} from '../AppContextLogin/LoginAppContext';
 import {changePasswordApi, resetPasswordApi} from '../../services/AuthService';
 import CustomButton from '../../components/atoms/CustomButton';
-import {
-  AZURE_SHAREURL,
-  BOTTOM_TAB_NAVIGATION,
-  Varaitions,
-} from '../../utils/constants';
+import {BOTTOM_TAB_NAVIGATION, Varaitions} from '../../utils/constants';
 import {Buffer} from 'buffer';
-import ChangePasswordModal from '../../components/organisms/ChangePasswordModal';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import PasswordResetModal from './PasswordResetModal';
 import Loginstyles from './LoginStyles';
+import Environment from '../../config/Environment';
+import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 
 const ResetPassword = ({navigation}) => {
   const state = UseAppContext();
 
   const {handleClearPassword, handleHideResetPin} = state;
-  const {fontSize, iconSize} = useFontSize();
+  const {fontSize} = useFontSize();
   const [realName, setRealName] = React.useState('');
 
   const userVerifyRef = useRef({newName: '', newEmail: ''});
@@ -61,21 +54,6 @@ const ResetPassword = ({navigation}) => {
     if (!newName?.trim()) {
       return Strings.PASSWORDS_REQUIRED;
     }
-    // if (!newEmail?.trim()) {
-    //   return Strings.EMAIL_REQUIRED;
-    // }
-    // if (!emailRegex.test(newEmail.trim())) {
-    //   return Strings.EMAIL_INVALID;
-    // }
-    // if (newEmail.trim().toLowerCase() !== email.trim().toLowerCase()) {
-    //   return Strings.EMAIL_MISMATCH;
-    // }
-    // if (!newPassword?.trim() || !confirmPassword?.trim()) {
-    //   return Strings.PASSWORDS_REQUIRED;
-    // }
-    // if (newPassword !== confirmPassword) {
-    //   return Strings.PASSWORDS_MISMATCH;
-    // }
 
     return null;
   };
@@ -123,10 +101,6 @@ const ResetPassword = ({navigation}) => {
       setisValid(true);
       return;
     }
-    // if (!newPassword?.trim() && !confirmPassword?.trim()) {
-    //   setisValid(true);
-    //   return;
-    // }
 
     const validationError = validateInputs(newName, TechEmail);
 
@@ -140,7 +114,7 @@ const ResetPassword = ({navigation}) => {
     const encryptedEmail = Buffer.from(TechEmail).toString('base64');
     const encryptedUserId = Buffer.from(newName).toString('base64');
 
-    const resetLink = `${AZURE_SHAREURL}#/resetPassword/${encryptedUserId}/${encryptedEmail}`;
+    const resetLink = `${Environment.shareUrl}#/resetPassword/${encryptedUserId}/${encryptedEmail}`;
     const emailContent = `<p>Please click the following link to change your password:</p><a href="${resetLink}" target="_blank">${resetLink}</a>`;
 
     try {
@@ -153,21 +127,6 @@ const ResetPassword = ({navigation}) => {
       if (responce.success) {
         setCHnagePWDpage(true);
       }
-      // handleClearPassword();
-      // Alert.alert(Strings.PASSWORDRESET, Strings.PSWDTXT(TechEmail), [
-      //   {
-      //     text: 'Return to Login Screen',
-      //     onPress: () => {
-      //       AsyncStorage.clear();
-      //       LogoutNavigation({
-      //         to: Strings.AUTHPAGE,
-      //         navigation: navigation,
-      //       });
-      //     },
-      //   },
-      // ]);
-      // setPasswordModalVisible(true);
-      // handleHideResetPin();
     } catch (error) {
       Alert.alert('Error', error.message || 'Network error, please try again.');
     } finally {
@@ -241,7 +200,6 @@ const ResetPassword = ({navigation}) => {
         // Clear password fields and close reset pin modal on success
         handleClearPassword();
         handleHideResetPin();
-        // setPasswordModalVisible(true);
         handleLogout();
       }
     } catch (error) {
@@ -258,22 +216,36 @@ const ResetPassword = ({navigation}) => {
     });
   };
 
+  const renderCancel = () => {
+    return (
+      <TouchableOpacity
+        onPress={() => {
+          try {
+            SubNavigation({
+              to: BOTTOM_TAB_NAVIGATION,
+              params: '',
+              navigation: navigation,
+            });
+          } catch (error) {}
+        }}>
+        <CustomText
+          txtStyle={LoginStyles.cancelButton(orientation, fontSize)}
+          text={Strings.CANCEL}
+        />
+      </TouchableOpacity>
+    );
+  };
+
   const renderSubmitContent = () => {
     return (
       <>
-        <View
-          style={{
-            width: orientation === Varaitions.LANDSCAPE ? '98%' : '98%',
-          }}>
-          <View
-            style={{
-              paddingHorizontal: 20,
-            }}>
+        <View style={{width: '90%', alignSelf: 'center'}}>
+          <View>
             <View style={LoginStyles.loginInputBox}>
               <CustomTextInput
                 style={LoginStyles.customTIResetstyle(fontSize)}
                 placeholder={Strings.CONFIRMOLDPASSWORD}
-                inputStyle={LoginStyles.inputStyle(fontSize)}
+                inputStyle={LoginStyles.inputStyle(fontSize, true)}
                 onChangeText={text => {
                   userVerifyRef.current.newName = text;
                   if (text.length > 0) {
@@ -281,7 +253,7 @@ const ResetPassword = ({navigation}) => {
                   }
                   setisValid(false);
                 }}
-                imageurl={require('../../assets/Images/lock1.png')}
+                imageurl={require('../../assets/Images/lock_main.png')}
                 secureText={pwdEye}
                 pwdIcon={pwdEye === false ? Strings.EYE : Strings.EYE_OFF}
                 pwdSize={20}
@@ -289,35 +261,23 @@ const ResetPassword = ({navigation}) => {
                 handlePwdSecure={handlePwdEyeIcon}
               />
             </View>
-            {/* <View style={LoginStyles.loginInputBox}>
-              <CustomTextInput
-                style={LoginStyles.customTIResetstyle(fontSize)}
-                placeholder={Strings.ENTEREMAIL}
-                inputStyle={LoginStyles.inputStyle(fontSize)}
-                onChangeText={text => {
-                  userVerifyRef.current.newEmail = text;
-                  setisValid(false);
-                }}
-                imageurl={require('../../assets/Images/user.png')}
-              />
-            </View> */}
           </View>
         </View>
 
-        <View style={{width: '100%'}}>
+        <View style={{width: '100%', position: 'relative'}}>
+          {loading && (
+            <View style={{position: 'absolute', left: 0, top: 0}}>
+              {renderCancel()}
+            </View>
+          )}
+
           <View
             style={{
               width: '100%',
               justifyContent: 'center',
               alignItems: 'center',
             }}>
-            {loading ? (
-              <ActivityIndicator
-                size="large"
-                color={Colors.blue7}
-                style={{marginTop: 4}}
-              />
-            ) : (
+            {!loading ? (
               <View style={LoginStyles.forgotsigninbutton(orientation)}>
                 <CustomButton
                   btnStyle={LoginStyles.customButton}
@@ -326,6 +286,12 @@ const ResetPassword = ({navigation}) => {
                   onClick={handleSendPress}
                 />
               </View>
+            ) : (
+              <ActivityIndicator
+                size="large"
+                color={Colors.blue7}
+                style={{marginTop: 4}}
+              />
             )}
           </View>
         </View>
@@ -351,7 +317,7 @@ const ResetPassword = ({navigation}) => {
                 inputStyle={LoginStyles.inputStyle(fontSize)}
                 value={newPassword}
                 onChangeText={handlePasswordChange}
-                imageurl={require('../../assets/Images/lock1.png')}
+                imageurl={require('../../assets/Images/lock_main.png')}
                 secureText={pwdEye}
                 pwdIcon={pwdEye === false ? Strings.EYE : Strings.EYE_OFF}
                 pwdSize={20}
@@ -366,7 +332,7 @@ const ResetPassword = ({navigation}) => {
                 inputStyle={LoginStyles.inputStyle(fontSize)}
                 value={confirmPassword}
                 onChangeText={handleConfirmPasswordChange}
-                imageurl={require('../../assets/Images/lock1.png')}
+                imageurl={require('../../assets/Images/lock_main.png')}
                 secureText={pwdEyeConfirm}
                 pwdIcon={
                   pwdEyeConfirm === false ? Strings.EYE : Strings.EYE_OFF
@@ -387,7 +353,7 @@ const ResetPassword = ({navigation}) => {
                 <View style={LoginStyles.signinbutton}>
                   <CustomButton
                     btnStyle={LoginStyles.customButton}
-                    text={'Reset Password'}
+                    text={Strings.RESETPASSWORD}
                     textStyle={LoginStyles.buttonText(fontSize)}
                     onClick={handleChangePassword}
                   />
@@ -401,34 +367,26 @@ const ResetPassword = ({navigation}) => {
   };
 
   return (
-    <ScrollView>
-      <KeyboardAvoidingView
-        style={LoginStyles.mainView}
-        behavior={Strings.PADDINGS}>
-        <StatusBar
-          translucent={true}
-          backgroundColor={Colors.blue7}
-          barStyle={Strings.DARKCONTENT}
-        />
+    <View style={LoginStyles.mainView(orientation)}>
+      <StatusBar
+        translucent={true}
+        backgroundColor={Colors.blue7}
+        barStyle={Strings.DARKCONTENT}
+      />
+      <KeyboardAwareScrollView
+        contentContainerStyle={{flexGrow: 1}}
+        scrollEnabled={orientation === Varaitions.LANDSCAPE}
+        keyboardShouldPersistTaps="always">
         <LoginHeader />
 
         <View>
           <View style={LoginStyles.bodyfogetContainer}>
             <CustomText
               txtStyle={LoginStyles.forgotText(fontSize)}
-              text={'Change Password'}
-              // text={Strings.WELCOME}
+              text={Strings.CHANGEPSWD}
             />
           </View>
           <View />
-          {/* <CustomText
-            txtStyle={LoginStyles.welcomeText(fontSize)}
-            text={Strings.WELCOME}
-          />
-          <CustomText
-            txtStyle={LoginStyles.signintocontinue(fontSize)}
-            text={Strings.PLEASEFILLYOUREMAILBELOWFORUPDATE}
-          /> */}
           <View />
           <View style={LoginStyles.errorTextView}>
             {emailError ? (
@@ -448,38 +406,15 @@ const ResetPassword = ({navigation}) => {
           {changePWDpage ? renderSendContent() : renderSubmitContent()}
 
           <View>
-            <TouchableOpacity
-              onPress={() => {
-                try {
-                  SubNavigation({
-                    to: BOTTOM_TAB_NAVIGATION,
-                    params: '',
-                    navigation: navigation,
-                  });
-                } catch (error) {
-                  console.error('Error in navigation:', error);
-                  // Optionally, show a toast or alert to inform the user of the error
-                }
-              }}>
-              <CustomText
-                txtStyle={LoginStyles.cancelButton(orientation, fontSize)}
-                text={Strings.CANCEL}
-              />
-            </TouchableOpacity>
+            {!loading && <>{renderCancel()}</>}
             <CustomText
-              txtStyle={LoginStyles.copyRight(orientation, fontSize)}
+              txtStyle={LoginStyles.resetcopyRight(orientation, fontSize)}
               text={Strings.COPYRIGHT}
             />
           </View>
         </View>
-        {/* <PasswordResetModal
-          visible={passwordModalVisible}
-          closeModal={() => setPasswordModalVisible(false)}
-          navigation={navigation}
-          TechEmail={techEmailId}
-        /> */}
-      </KeyboardAvoidingView>
-    </ScrollView>
+      </KeyboardAwareScrollView>
+    </View>
   );
 };
 

@@ -1,22 +1,28 @@
 import React from 'react';
-import {
-  View,
-  Text,
-  Modal,
-  TouchableOpacity,
-  TouchableWithoutFeedback,
-} from 'react-native';
+import {View, Text, Modal, ScrollView, StyleSheet} from 'react-native';
 import CustomButton from '../../../../components/atoms/CustomButton';
 import Strings from '../../../../utils/Strings';
 import {WorkFlowModalStyles} from '../../../workflow/WorkFlowModals/WorkFlowModalStyles';
-import {deleteTagAsync, deleteTagOffline} from '../../../../services/WorkOrderService';
+import {
+  deleteTagAsync,
+  deleteTagOffline,
+} from '../../../../services/WorkOrderService';
 import Colors from '../../../../utils/Colors';
-import {ModalPositions} from '../../../../utils/Values';
-// import {deleteTagByIdLocal} from '../../../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
+import {
+  alignProps,
+  FontsFamily,
+  FontsValues,
+  increaseFontSize,
+  JustifyContentProps,
+  LettersSpacing,
+  ModalPositions,
+} from '../../../../utils/Values';
 import {useFontSize} from '../../../../components/FontSizeContext';
 import db from '../../../../sqlDatabase/SqliteMainDb';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
-import { generateUuidGlobal } from '../../../../services/Uuid';
+import {generateUuidGlobal} from '../../../../services/Uuid';
+import {HandleModeChange} from '../../../../utils/OrientationChange';
+import {Varaitions} from '../../../../utils/constants';
 
 const DeleteTagModal = ({
   handleDeleteTagModal,
@@ -26,28 +32,15 @@ const DeleteTagModal = ({
   onHandleTagDeletePush,
   action,
 }) => {
-  const {fontSize, iconSize} = useFontSize();
+  const {fontSize} = useFontSize();
   const isConnected = useIsConnected();
-  // const DeleteTag = async () => {
-  //   const tagId = tagname?.id ? tagname?.id : tagname?.tag_id;
-  //   const res = await deleteTagAsync(tagId);
-  //   if (res.success === true) {
-  //     // await onHandleTagDeletePush(tagId);
-  //     await tagupdate(tagname);
-  //     await deleteTagByIdLocal(tagId);
-  //     await handleDeleteTagModal();
-  //   } else {
-  //     handleDeleteTagModal();
-  //     tagupdate(tagname);
-  //     deleteTagByIdLocal(tagId);
-  //   }
-  // };
+
+  const orientation = HandleModeChange();
   const DeleteTag = async () => {
     const tagId = tagname?.id ? tagname?.id : tagname?.tag_id;
     const uuidNo = await generateUuidGlobal();
-    const res = await deleteTagAsync(tagId, isConnected, tagname ,uuidNo);
-    const res1 = await deleteTagOffline(tagId);
-
+    const res = await deleteTagAsync(tagId, isConnected, tagname, uuidNo);
+    await deleteTagOffline(tagId);
 
     if (res.success && action === 'workflow') {
       await handleDeleteTagModal();
@@ -67,35 +60,20 @@ const DeleteTagModal = ({
         tx.executeSql(
           'DELETE FROM tag WHERE tag_id = ?',
           [tagId],
-          (tx, results) => {
+          (_tx, results) => {
             if (results.rowsAffected > 0) {
               resolve({success: true});
             } else {
               resolve({success: false, message: 'Tag not found'});
             }
           },
-          (tx, error) => {
+          (_tx, error) => {
             reject({success: false, error: error.message});
           },
         );
       });
     });
   };
-  //  const {fontSize, iconSize} = useFontSize();
-  // const DeleteTag = async () => {
-  //   const tagId = tagname?.id ? tagname?.id : tagname?.tag_id;
-  //   const res = await deleteTagAsync(tagId);
-  //   if (res.success && action === 'workflow') {
-  //     await handleDeleteTagModal();
-  //     await onHandleTagDeletePush(tagId);
-  //     await tagupdate(tagname);
-  //     await deleteTagByIdLocal(tagId);
-  //   } else {
-  //     handleDeleteTagModal();
-  //     tagupdate(tagname);
-  //     deleteTagByIdLocal(tagId);
-  //   }
-  // };
 
   return (
     <View>
@@ -104,57 +82,117 @@ const DeleteTagModal = ({
         transparent={true}
         propagateSwipe={true}
         visible={handleDeleteTagCloseModal}>
-        <TouchableOpacity
-          onPress={handleDeleteTagModal}
-          style={WorkFlowModalStyles.modalfirst}>
+        <View style={WorkFlowModalStyles.modalfirst}>
           <View style={WorkFlowModalStyles.centeredView}>
-            <TouchableWithoutFeedback style={WorkFlowModalStyles.pswdmodalView}>
+            <View style={WorkFlowModalStyles.pswdmodalView(orientation)}>
               <View style={WorkFlowModalStyles.DelTAGmodalView}>
                 <View style={WorkFlowModalStyles.completeWoView}>
                   <Text style={WorkFlowModalStyles.deletetagTxt(fontSize)}>
-                    {Strings.DELETEDESC}
+                    {Strings.DELETEDESC1}
                   </Text>
                   <View>
-                    <Text style={WorkFlowModalStyles.deletetagname(fontSize)}>
-                      {tagname.name}
-                      <Text style={{color: Colors.black}}> ?</Text>
-                    </Text>
+                    <ScrollView
+                      nestedScrollEnabled={true}
+                      style={{
+                        maxHeight:
+                          orientation === Varaitions.LANDSCAPE ? '80%' : 'auto',
+                      }}>
+                      <Text style={WorkFlowModalStyles.deletetagname(fontSize)}>
+                        {tagname?.name ? tagname?.name : tagname?.tag_data}
+                        <Text style={{color: Colors.black}}> ?</Text>
+                      </Text>
+                    </ScrollView>
+
+                    <View style={WorkFlowModalStyles.buttons}>
+                      <CustomButton
+                        btnStyle={styles.cancelButton}
+                        text={Strings.CANCEL}
+                        onClick={handleDeleteTagModal}
+                        textStyle={styles.buttonText2(fontSize)}
+                        imageUrl={require('../../../../assets/Images/AddMain.png')}
+                        imageStyle={{
+                          transform: [{rotate: '45deg'}],
+                          height: 18,
+                          width: 18,
+                          marginTop: 1,
+                          marginLeft: 1,
+                        }}
+                      />
+
+                      <CustomButton
+                        btnStyle={styles.saveButton}
+                        text={Strings.DELETE}
+                        onClick={DeleteTag}
+                        textStyle={styles.buttonText(fontSize)}
+                        imageUrl={require('../../../../assets/Images/trash.png')}
+                        imageStyle={{
+                          height: 18,
+                          width: 18,
+                          marginLeft: 1,
+                          marginLeft: 3,
+                        }}
+                      />
+                      {/* )} */}
+                    </View>
                   </View>
                 </View>
-                <View>
-                  <View style={WorkFlowModalStyles.buttons}>
-                    <CustomButton
-                      btnStyle={WorkFlowModalStyles.customButton2}
-                      text={Strings.DELETION}
-                      textStyle={WorkFlowModalStyles.buttonText2(fontSize)}
-                      onClick={DeleteTag}
-                      imageUrl={require('../../../../assets/Images/trash.png')}
-                      imageStyle={{
-                        height: 20,
-                        width: 20,
-                      }}
-                    />
-                    <CustomButton
-                      btnStyle={WorkFlowModalStyles.customButton}
-                      text={Strings.CANCEL}
-                      textStyle={WorkFlowModalStyles.buttonText(fontSize)}
-                      onClick={handleDeleteTagModal}
-                      imageUrl={require('../../../../assets/Images/AddMain.png')}
-                      imageStyle={{
-                        transform: [{rotate: '45deg'}],
-                        height: 20,
-                        width: 20,
-                      }}
-                    />
-                  </View>
-                </View>
+                <View></View>
               </View>
-            </TouchableWithoutFeedback>
+            </View>
           </View>
-        </TouchableOpacity>
+        </View>
       </Modal>
     </View>
   );
 };
 
 export default DeleteTagModal;
+const styles = StyleSheet.create({
+  saveButton: {
+    width: '48%',
+    backgroundColor: Colors.white,
+    height: 38,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    borderRadius: 8,
+    borderColor: Colors.gray4,
+    borderWidth: 1,
+    flexDirection: 'row',
+    borderBottomWidth: 3,
+    // elevation: 5,
+  },
+  cancelButton: {
+    width: '48%',
+    backgroundColor: Colors.white,
+    height: 38,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    borderRadius: 8,
+    borderColor: Colors.gray4,
+    borderWidth: 1,
+    flexDirection: 'row',
+    borderBottomWidth: 3,
+    // elevation: 5,
+  },
+  buttonText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    color: Colors.black,
+    letterSpacing: LettersSpacing.EMWIDER,
+    // textTransform: alignProps.UPPERCASE,
+  }),
+  buttonText2: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    color: Colors.black3,
+    letterSpacing: LettersSpacing.EMWIDER,
+    // textTransform: alignProps.UPPERCASE,
+  }),
+  buttonText3: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    color: Colors.black3,
+    letterSpacing: LettersSpacing.EMWIDER,
+    // textTransform: alignProps.UPPERCASE,
+  }),
+});

@@ -2,19 +2,19 @@ import React, {useState, useEffect} from 'react';
 import {
   View,
   Text,
-  Alert,
   TouchableOpacity,
   StyleSheet,
   BackHandler,
   StatusBar,
   ScrollView,
 } from 'react-native';
-import {CodeField, Cursor} from 'react-native-confirmation-code-field';
+import {CodeField} from 'react-native-confirmation-code-field';
 import {LogoutNavigation, SubNavigation} from '../../navigation/SubNavigation';
 import LoginHeader from '../../components/organisms/LoginHeader';
 import {
   getLoginTimeStampStorageAsync,
   getUserFromStorageAsync,
+  saveUserInLocalStorageAsync,
 } from '../../services/LocalStorage';
 import {useFontSize} from '../../components/FontSizeContext';
 import {
@@ -23,50 +23,73 @@ import {
   JustifyContentProps,
 } from '../../utils/Values';
 import {UseAppContext} from '../AppContextLogin/LoginAppContext';
-import {TOKEN} from '../../utils/constants';
-// import {hasUserSetPinCode} from '@haskkor/react-native-pincode';
+import {TOKEN, Varaitions} from '../../utils/constants';
 import Strings from '../../utils/Strings';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {getmaintenanceData, loginAsync} from '../../services/AuthService';
-import {insertWorkFlowlistFn} from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
-import {localdbStepSummary} from '../../sqlDatabase/LocalDbComponents/DbWorkFlowSteps';
-import localdbStepChoice from '../../sqlDatabase/LocalDbComponents/DbWorkFlowStepChoice';
-import {localEquipAndManufactureTypes} from '../equipment/components/EquipDropDownAPI';
+import {loginAsync} from '../../services/AuthService';
 import {localdbSponsor} from '../../sqlDatabase/LocalDbComponents/DbSponsor';
 import {localdbSponsorMaintanance} from '../../sqlDatabase/LocalDbComponents/DbSponsorMaintenance';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import db from '../../sqlDatabase/SqliteMainDb';
 import {dropqueries} from '../../sqlDatabase/Script.json';
-import {jsiConfigureProps} from 'react-native-reanimated/lib/typescript/core';
 import Colors from '../../utils/Colors';
+import {HandleModeChange} from '../../utils/OrientationChange';
+import DeviceInfo from 'react-native-device-info';
+import LocationService from '../../services/LocationService';
+import {
+  CustomisedBGActions,
+  scheduleUploadTransactions,
+} from '../../services/CustomisedBGActions';
+import RNFS from "react-native-fs"
+import RNFetchBlob from 'rn-fetch-blob';
+
+const allTables = [
+  "work_order",
+  "MobileTransLog",
+  "wo_details",
+  "note",
+  "tag",
+  "attachment",
+  "work_order_workflow",
+  "work_order_workflow_step",
+  "work_Flows",
+  "workflow_step_choice",
+  "work_order_equipment",
+  "contact",
+  "recent_view",
+  "customer",
+  "user",
+  "technician",
+  "equipment",
+  "sponsor",
+  "sponsor_form",
+  "integration_third_party",
+  "sponsor_maintenance",
+  "Transactions",
+  "equipment_type",
+  "manufacturer",
+  "workflow_step",
+  "uuid",
+  "assignment",
+  "status",
+  "call_type",
+  "work_order_type",
+  "master_form",
+  "browse",
+  "division"
+];
+
 
 const EnterPassCode = ({navigation, route}) => {
-  const {
-    handleClearPassword,
-    handleShowResetPin,
-    resetPin,
-    handleUsePasswordLogin,
-    handleUsePasswordLoginHide,
-  } = UseAppContext();
-
-  const {fontSize, iconSize} = useFontSize();
+  const {handleUsePasswordLoginHide} = UseAppContext();
+  const orientation = HandleModeChange();
+  const {fontSize} = useFontSize();
   const [value, setValue] = useState('');
-  const [isVerified, setIsVerified] = useState(false);
-  const [isPinSet, setIsPinSet] = useState(false); // To check if Pin is already set
-  const [storedPin, setStoredPin] = useState(''); // Store the previously entered Pin
   const [attempts, setAttempts] = useState(0); // Track number of incorrect attempts
-  const [showNewPinMessage, setShowNewPinMessage] = useState(false); // To control
   const [verifyFailed, setVerifyFailed] = useState(false);
   const [errText, seterrTxt] = useState('Login Passcode required');
   const [suberrText, setSubterrTxt] = useState('');
-  // showing the message
-
   const [storedUser, setStoredUser] = React.useState('');
-  const [storedPswd, setStoredPswd] = React.useState('');
-  const [storedCompanyId, setStoredCompanyId] = React.useState('');
-  const [timeStamp, setTimeStamp] = React.useState();
-  const [tokenAsync, setTokenAsync] = React.useState();
-  const [usePswLogin, setUsePswLogin] = React.useState(false);
 
   const codeLength = 4;
 
@@ -82,8 +105,22 @@ const EnterPassCode = ({navigation, route}) => {
     return () => backHandler.remove();
   }, []);
 
+  const clearAllTableData = async () => {
+    try {
+      await db.transaction(async tx => {
+        const deletes = allTables.map(table =>
+          tx.executeSql(`DELETE FROM ${table}`),
+        );
+        await Promise.all(deletes);
+      });
+    } catch (err) {}
+  };
+
   const handleLogout = async () => {
+    await clearAllTableData()
     await AsyncStorage.clear();
+    RNFetchBlob.fs.unlink(RNFS.CachesDirectoryPath).then((data)=>{})
+    RNFetchBlob.fs.unlink(RNFS.ExternalDirectoryPath+"/ninepack").then((data)=>{})
     handleUsePasswordLoginHide();
     LogoutNavigation({
       to: Strings.AUTHPAGE,
@@ -94,88 +131,11 @@ const EnterPassCode = ({navigation, route}) => {
   useEffect(() => {
     const getUserId = async () => {
       const user = await getUserFromStorageAsync(Strings.EMPID);
-      const use_passcode = await getUserFromStorageAsync(
-        Strings.USE_PASSCODE_LOGIN,
-      );
-
-      const pswd = await getUserFromStorageAsync(Strings.PSWD);
-
-      const company_Id = await getUserFromStorageAsync(Strings.SPONSOR);
-      const token = await getUserFromStorageAsync(TOKEN);
-
-      const timeStampAsync = await getLoginTimeStampStorageAsync(
-        Strings.LOGIN_TIME_STAMP,
-      );
-      setStoredPswd(pswd);
-      setStoredCompanyId(company_Id);
       setStoredUser(user);
-      setTimeStamp(timeStampAsync);
-      setTokenAsync(token);
-      setUsePswLogin(use_passcode);
     };
     getUserId();
   }, []);
 
-  // Handle Pin entry and verification
-  // useEffect(() => {
-  //   const handlePinCodeText = async () => {
-  //     try {
-  //       const storedPassCode = await getUserFromStorageAsync(Strings.PASSCODE);
-
-  //       if (value.length === codeLength) {
-  //         if (storedPassCode.length > 0 && value === storedPassCode) {
-  //           setStoredPin(value);
-  //           setIsPinSet(true);
-  //           setShowNewPinMessage(true);
-  //           refreshTokenFunction();
-  //           SubNavigation({
-  //             to: 'Homepage',
-  //             params: storedUser,
-  //             navigation: navigation,
-  //           });
-  //           setValue('');
-  //         } else {
-  //           if (attempts === 3) {
-  //             if (storedPswd && storedCompanyId) {
-  //               await AsyncStorage.removeItem(Strings.PASSCODE);
-  //               refreshTokenFunction();
-  //               SubNavigation({
-  //                 to: 'PinLogin',
-  //                 params: storedUser,
-  //                 navigation: navigation,
-  //               });
-  //             } else {
-  //               navigation.navigate('Login');
-  //             }
-  //           }
-  //           setAttempts(prevAttemts => prevAttemts + 1);
-  //           seterrTxt('Invalid Pin, please try again');
-  //           setTimeout(() => {
-  //             seterrTxt('');
-  //           }, 5000);
-
-  //           // seterrTxt('Passcode did not match');
-  //           // Set timeout for 2 seconds (2000ms)
-  //           // setTimeout(() => {
-  //           //   seterrTxt('Enter new passcode');
-  //           // }, 2000);
-
-  //           setIsPinSet(false); // Reset Pin set flag, prompting the user to set a new Pin
-  //           setValue('');
-  //         }
-  //       } else {
-  //         setValue(value);
-  //       }
-  //     } catch (error) {
-  //       console.error('Error in handlePinCodeText:', error);
-  //       // Optionally, you can set an error state or display a user-friendly message
-  //       // Example:
-  //       // setError('An error occurred. Please try again.');
-  //     }
-  //   };
-
-  //   handlePinCodeText();
-  // }, [value]);
   useEffect(() => {
     const handlePinCodeText = async () => {
       try {
@@ -185,9 +145,7 @@ const EnterPassCode = ({navigation, route}) => {
           if (value.length === codeLength) {
             if (storedPassCode.length > 0 && value === storedPassCode) {
               try {
-                setStoredPin(value);
-                setIsPinSet(true);
-                setShowNewPinMessage(true);
+                await saveUserInLocalStorageAsync(0, 'DownloadCount');
                 refreshTokenFunction();
                 SubNavigation({
                   to: 'Homepage',
@@ -195,17 +153,12 @@ const EnterPassCode = ({navigation, route}) => {
                   navigation: navigation,
                 });
                 setValue('');
+                CustomisedBGActions();
+                scheduleUploadTransactions();
               } catch (error) {}
             } else {
               if (attempts === 2) {
                 if (storedPassCode.length > 0) {
-                  // await AsyncStorage.removeItem(Strings.PASSCODE);
-                  // refreshTokenFunction();
-                  // SubNavigation({
-                  //   to: 'PinLogin',
-                  //   params: storedUser,
-                  //   navigation: navigation,
-                  // });
                   await AsyncStorage.removeItem(Strings.PASSCODE);
                   setSubterrTxt(
                     `Number of attempts exceeded. Account is locked.`,
@@ -230,17 +183,7 @@ const EnterPassCode = ({navigation, route}) => {
                     3 - (attempts + 1)
                   } Remaining.`,
                 );
-                // setTimeout(() => {
-                //   seterrTxt('');
-                // }, 5000);
-
-                // seterrTxt('Passcode did not match');
-                // Set timeout for 2 seconds (2000ms)
-                // setTimeout(() => {
-                //   seterrTxt('Enter new passcode');
-                // }, 2000);
               }
-              setIsPinSet(false); // Reset Pin set flag, prompting the user to set a new Pin
               setValue('');
             }
           } else {
@@ -260,15 +203,11 @@ const EnterPassCode = ({navigation, route}) => {
               } catch (error) {}
             } else {
               if (attempts === 2) {
-                // const techEmail = await getUserFromStorageAsync(
-                //   Strings.TECHEMAIL,
-                // );
                 await AsyncStorage.removeItem(Strings.PASSCODE);
                 setSubterrTxt(
                   `Number of attempts exceeded. Account is locked.`,
                 );
                 setVerifyFailed(true);
-                // navigation.navigate('Login');
               } else {
                 setAttempts(prevAttemts => prevAttemts + 1);
                 setSubterrTxt(
@@ -276,7 +215,6 @@ const EnterPassCode = ({navigation, route}) => {
                     3 - (attempts + 1)
                   } Remaining.`,
                 );
-                setIsPinSet(false); // Reset Pin set flag, prompting the user to set a new Pin
                 setValue('');
               }
             }
@@ -287,12 +225,7 @@ const EnterPassCode = ({navigation, route}) => {
             setValue(value);
           }
         }
-      } catch (error) {
-        console.error('Error in handlePinCodeText:', error);
-        // Optionally, you can set an error state or display a user-friendly message
-        // Example:
-        // setError('An error occurred. Please try again.');
-      }
+      } catch (error) {}
     };
 
     handlePinCodeText();
@@ -310,12 +243,6 @@ const EnterPassCode = ({navigation, route}) => {
     });
   };
   // Reset Pin to allow the user to set a new Pin
-  const handleSetNewPin = () => {
-    seterrTxt('Enter new passcode');
-    setIsPinSet(false); // Reset Pin set flag, prompting the user to set a new Pin
-    setValue(''); // Clear the value input
-    setShowNewPinMessage(false); // Hide the "Input new passcode" message
-  };
 
   const renderCustomNumberPad = () => {
     const rows = [
@@ -333,7 +260,6 @@ const EnterPassCode = ({navigation, route}) => {
             style={{
               flexDirection: 'row',
               justifyContent: 'center',
-              // marginBottom: 10,
             }}>
             {row.map(num => (
               <TouchableOpacity
@@ -373,102 +299,71 @@ const EnterPassCode = ({navigation, route}) => {
       const company_Id = await getUserFromStorageAsync(Strings.SPONSOR);
 
       if (user && pswd && company_Id) {
-        const res = await loginAsync(user, pswd, company_Id);
-        // const loginTime = await getUserFromStorageAsync(
-        //   Strings.LOGIN_TIME_STAMP,
-        // );
+        const deviceToken = await DeviceInfo.getUniqueId();
+        const location = await LocationService.getCurrentLocation();
+        const deviceName = await DeviceInfo.getDeviceName();
 
+        const inpObj = {
+          name: deviceName,
+          device_id: deviceToken,
+          longitude: location['longitude'],
+          latitude: location['latitude'],
+        };
+
+        const res = await loginAsync(user, pswd, company_Id, inpObj);
+        //await saveUserInLocalStorageAsync(1, 'DownloadCount');
         if (network && res.success === true) {
-          const maintenanceData = await getmaintenanceData();
+          //const maintenanceData = await getmaintenanceData();
+
+          const downloadcount = await getUserFromStorageAsync('DownloadCount');
 
           // Execute these methods in the background
           Promise.all([
-            insertWorkFlowlistFn(maintenanceData?.workflows),
-            localdbStepSummary(maintenanceData?.workflowSteps),
-            localdbStepChoice(maintenanceData?.workflowStepsChoices),
-            localEquipAndManufactureTypes(maintenanceData?.maintenanceData),
+            // insertWorkFlowlistFn(),
+            // localdbStepSummary(),
+            // localdbStepChoice(),
+            // localEquipAndManufactureTypes(),
             localdbSponsor(),
             localdbSponsorMaintanance(),
           ])
             .then(() => {})
-            .catch(error => {
-              console.error('Error in background tasks:', error);
-            });
+            .catch(error => {});
         }
 
         // Proceed with navigation immediately
-        if (res.user_name === user && res.password === pswd) {
-          SubNavigation({
-            to: Strings.HOMEPAGE,
-            params: user,
-            navigation: navigation,
-          });
-        }
+        // if (res.user_name === user && res.password === pswd) {
+
+        //   SubNavigation({
+        //     to: Strings.HOMEPAGE,
+        //     params: user,
+        //     navigation: navigation,
+        //   });
+        // }
       }
-    } catch (error) {
-      console.error('Error in refreshTokenFunction:', error);
-    }
+    } catch (error) {}
   };
 
-  // const handlePinCodeText = async text => {
-  //   try {
-  //     const storedPassCode = await getUserFromStorageAsync(Strings.PASSCODE);
-
-  //     if (text.length === codeLength) {
-  //       if (storedPassCode.length > 0 && text === storedPassCode) {
-  //         setStoredPin(text);
-  //         setIsPinSet(true);
-  //         setShowNewPinMessage(true);
-  //         refreshTokenFunction();
-  //         SubNavigation({
-  //           to: 'Homepage',
-  //           params: storedUser,
-  //           navigation: navigation,
-  //         });
-  //         setValue('');
-  //       } else if (storedPswd && storedCompanyId) {
-  //         await AsyncStorage.removeItem(Strings.PASSCODE);
-  //         refreshTokenFunction();
-  //         SubNavigation({
-  //           to: 'PinLogin',
-  //           params: storedUser,
-  //           navigation: navigation,
-  //         });
-  //       } else {
-  //         navigation.navigate('Login');
-  //       }
-  //     } else {
-  //       setValue(text);
-  //     }
-  //   } catch (error) {
-  //     console.error('Error in handlePinCodeText:', error);
-  //     // Optionally, you can set an error state or display a user-friendly message
-  //     // Example:
-  //     // setError('An error occurred. Please try again.');
-  //   }
-  // };
-
   return (
-    <View style={{flex: 1}}>
+    <ScrollView
+      style={{flex: 1}}
+      scrollEnabled={orientation === Varaitions.LANDSCAPE}>
       {/* LoginHeader at the top */}
       <StatusBar
         translucent={true}
         backgroundColor={Colors.blue7}
         barStyle={Strings.DARKCONTENT}
       />
-      <LoginHeader />
-
+      <View
+        style={{
+          height: 600,
+        }}>
+        <LoginHeader />
+      </View>
       {/* Pin-related UI below */}
       {verifyFailed ? (
-        <View style={{marginTop: 5}}>
-          <Text style={styles.PinCodeTextTitle(fontSize)}>
-            {errText}
-            {/* {isPinSet ? 'Verify your new passcode' : 'Enter new passcode'} */}
-          </Text>
-          <Text style={styles.PinCodeTextSubTitle(fontSize)}>
-            {suberrText}
-            {/* {isPinSet ? 'Verify your new passcode' : 'Enter new passcode'} */}
-          </Text>
+        <View style={{marginTop: -350}}>
+          <Text style={styles.PinCodeTextTitle(fontSize)}>{errText}</Text>
+          <Text style={styles.PinCodeTextSubTitle(fontSize)}>{suberrText}</Text>
           <TouchableOpacity
             onPress={() =>
               LogoutNavigation({
@@ -484,14 +379,10 @@ const EnterPassCode = ({navigation, route}) => {
         </View>
       ) : (
         <View>
-          <View style={{marginTop: 5}}>
-            <Text style={styles.PinCodeTextTitle(fontSize)}>
-              {errText}
-              {/* {isPinSet ? 'Verify your new passcode' : 'Enter new passcode'} */}
-            </Text>
+          <View style={{marginTop: -350}}>
+            <Text style={styles.PinCodeTextTitle(fontSize)}>{errText}</Text>
             <Text style={styles.PinCodeTextSubTitle(fontSize)}>
               {suberrText}
-              {/* {isPinSet ? 'Verify your new passcode' : 'Enter new passcode'} */}
             </Text>
             <CodeField
               value={value}
@@ -502,6 +393,7 @@ const EnterPassCode = ({navigation, route}) => {
                 justifyContent: 'center',
                 alignItems: 'center',
               }}
+              editable={false}
               keyboardType="number-pad"
               renderCell={({index, symbol, isFocused}) => (
                 <Text
@@ -521,10 +413,6 @@ const EnterPassCode = ({navigation, route}) => {
 
             {renderCustomNumberPad()}
 
-            {isVerified && (
-              <Text style={styles.successMessage}>Pin Verified!</Text>
-            )}
-
             {/* Delete button at the bottom right */}
           </View>
 
@@ -533,6 +421,7 @@ const EnterPassCode = ({navigation, route}) => {
               paddingHorizontal: 30,
               flexDirection: 'row',
               justifyContent: JustifyContentProps.SPACEBETWEEN,
+              marginBottom: orientation === Varaitions.LANDSCAPE ? 40 : 0,
             }}>
             <View>
               {!route?.params?.route?.length > 0 ? (
@@ -553,72 +442,11 @@ const EnterPassCode = ({navigation, route}) => {
           </View>
         </View>
       )}
-    </View>
+    </ScrollView>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#fff',
-  },
-  header: {
-    fontSize: 24,
-    marginBottom: 20,
-  },
-  codeFieldRoot: {
-    marginBottom: 20,
-    paddingHorizontal: 30,
-  },
-  cell: {
-    width: 50,
-    height: 50,
-    borderWidth: 1,
-    borderColor: '#000',
-    marginRight: 10,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  focusedCell: {
-    borderColor: '#007BFF',
-  },
-  cellText: {
-    fontSize: 24,
-  },
-  numberPad: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    marginTop: 20,
-    width: 240,
-  },
-  numberButton: {
-    width: 60,
-    height: 60,
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: '#ddd',
-    margin: 5,
-    borderRadius: 30,
-  },
-  numberText: {
-    fontSize: 24,
-  },
-  successMessage: {
-    marginTop: 20,
-    fontSize: 18,
-    color: 'green',
-  },
-  deleteButton: {
-    position: 'absolute',
-    bottom: 20,
-    right: 20,
-    borderRadius: 30,
-    paddingVertical: 10,
-    paddingHorizontal: 20,
-  },
   PinCodeTextTitle: fontSize => ({
     textAlign: 'center',
     fontSize: increaseFontSize(FontsValues.SIZE25, fontSize),
@@ -636,24 +464,6 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     marginTop: 5,
   }),
-  deleteButtonText: {
-    fontSize: 18,
-    fontWeight: 'bold',
-  },
-  newPinMessage: {
-    position: 'absolute',
-    bottom: 20,
-    // left: 20,
-    backgroundColor: '#4CAF50',
-    padding: 10,
-    borderRadius: 5,
-    marginTop: 5,
-  },
-  newPinMessageText: {
-    fontSize: 16,
-    color: '#fff',
-    fontWeight: 'bold',
-  },
 });
 
 export default EnterPassCode;

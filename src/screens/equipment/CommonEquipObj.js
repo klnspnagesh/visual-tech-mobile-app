@@ -22,7 +22,6 @@ export const CommonEquipObj = EObject => {
       typeof EObject?.active === 'object'
         ? getStatusType(EObject?.active?.statusId)
         : getStatusType(EObject?.active),
-    // active: getStatusType(EObject?.active),
     customer_id: EObject?.customer_id,
     equipment_id: EObject?.equipment_id,
     equipment_type: EObject?.equipment_type,
@@ -35,10 +34,9 @@ export const CommonEquipObj = EObject => {
     sequence_id: 0,
     manufacturer: getManufType(EObject?.manufacturer_code),
     serial_number: EObject?.serial || EObject?.serial_number,
-    unit_reference: '1',
+    unit_reference: EObject?.unit_reference,
     warranty_date: EObject?.warranty_start_date || EObject?.warranty_date,
   };
-
   return equipObject;
 };
 

@@ -29,11 +29,6 @@ export const getCustDeatils = async customer_id => {
         'SELECT * FROM customer WHERE customer_id=?',
         [customer_id],
         (_, results) => {
-          // let tagsArray = [];
-          // for (let i = 0; i < results.rows.length; i++) {
-          // tagsArray.push(results.rows.item(i));
-          // }
-
           resolve(results.rows.item(0));
         },
         (_, error) => {
@@ -88,13 +83,13 @@ export const updateCustomerInLocal = async (item, additionalFields) => {
             additionalFields[28]?.value || '',
             additionalFields[29]?.value || '',
             item?.customer_date || '',
-            additionalFields?.address_2 || '',
-            additionalFields?.country || '',
-            additionalFields?.interface_number || '',
-            additionalFields?.latitude || '',
-            additionalFields?.longitude || '',
-            additionalFields?.technician_id || '',
-            additionalFields?.sponsor_id || '',
+            item?.address_2 || '',
+            item?.country || '',
+            item?.interface_number || '',
+            item?.latitude || '',
+            item?.longitude || '',
+            item?.technician_id || '',
+            item?.sponsor_id || '',
             item?.customer_id || '', // Provide default value for customer_id
           ],
           (_, result) => {

@@ -1,4 +1,4 @@
-import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import {Alert, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import React from 'react';
 import CommonEquipObj from '../CommonEquipObj';
 import {
@@ -11,64 +11,212 @@ import {
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 import {useFontSize} from '../../../components/FontSizeContext';
-import {WINDOWHEIGHT, WINDOWWIDTH} from '../../../utils/constants';
+import {APIMETHODS, notesTagsTypes, Varaitions, WINDOWHEIGHT, WINDOWWIDTH} from '../../../utils/constants';
+import db from '../../../sqlDatabase/SqliteMainDb';
+import Strings from '../../../utils/Strings';
+import {useTabData} from '../../../navigation/CreateTopTabContext/TabDataContext';
+import {updateWoWfEquipment} from '../../../services/EquipmentServices';
+import InternetConnectionCheck from '../../../components/molecules/InternetConnectionCheck';
+import {createWorkflowEquipFun} from '../workflows/workflowEquipUtils';
+import Icon from 'react-native-vector-icons/Ionicons';
+import {generateUuiduuidv4} from '../../../services/Uuid';
+import {getTransactionIdFun} from '../../../sqlDatabase/LocalDbComponents/CommonTransaction';
+import {getUserFromStorageAsync} from '../../../services/LocalStorage';
+import {HandleModeChange} from '../../../utils/OrientationChange';
 
-const AddEquipmentCard = ({item, handleEqipCard}) => {
+const AddEquipmentCard = ({
+  item,
+  handleEqipCard,
+  pageName,
+  woWfId,
+  navigation,
+  sono,
+  globalProcessing,
+  setGlobalProcessing,
+  backWardItem,
+  backwardworkflowfun,
+  type,
+  addToCurrentEquipments,
+  removeFromCurrentEquipments,
+  creation_type,
+}) => {
   const eqItem = CommonEquipObj(item);
-  const {fontSize, iconSize} = useFontSize();
+  const {fontSize} = useFontSize();
+  let orientation = HandleModeChange();
+  const {setworkflows, setWorkOrderList} = useTabData();
+
+  const handlewfEqpt = async item => {
+    if (globalProcessing) return;
+    setGlobalProcessing(true);
+    const uuidNo = await generateUuiduuidv4();
+    const transId = await getTransactionIdFun(uuidNo);
+    const userId = await getUserFromStorageAsync(Strings.TECH_ID);
+    const isConnected = await InternetConnectionCheck();
+
+    if (isConnected) {
+      const request_body = {
+        device_local_db_id: 0,
+        device_id: '',
+        action: APIMETHODS.PUT,
+        uuid: uuidNo,
+        work_order_id: Number(sono),
+        work_order_woworkflowid: Number(woWfId),
+        equipmentid: Number(item?.equipment_id),
+        reference_type: notesTagsTypes.work_order_work_flow,
+      };
+
+      const resOfUpdateWoWfEquip = await updateWoWfEquipment(request_body);
+    }
+    if (backWardItem && 'step_complete' in backWardItem) {
+      const updatedBackWardItem = {...backWardItem, step_complete: 1};
+      await backwardworkflowfun(updatedBackWardItem, true);
+    }
+
+    await createWorkflowEquipFun(
+      setworkflows,
+      setWorkOrderList,
+      woWfId,
+      item,
+      sono,
+      isConnected,
+    );
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          `UPDATE work_order_workflow 
+           SET equipment_id = ? 
+           WHERE work_order_workflow_id = ?`,
+          [item?.equipment_id, woWfId],
+          (tx, updateResults) => {
+            if (updateResults.rowsAffected > 0) {
+              db.transaction(tx => {
+                tx.executeSql(
+                  `SELECT * FROM work_order_equipment WHERE equipment_id = ? AND work_order_id = ?`,
+                  [item?.equipment_id, sono],
+                  (tx, selectResults) => {
+                    if (selectResults.rows.length <= 0) {
+                      db.transaction(tx => {
+                        tx.executeSql(
+                          `INSERT INTO work_order_equipment (equipment_id, work_order_id, sponsor_id, created_date, modified_date, created_by, modified_by ,transaction_id)
+                           VALUES (?, ?, ?, ?, ?, ?, ? , ?)`,
+                          [
+                            item?.equipment_id,
+                            sono,
+                            item?.sponsor_id,
+                            item?.created_date || 'not available',
+                            '',
+                            userId,
+                            0,
+                            transId,
+                          ],
+                          (tx, insertResults) => {},
+                        );
+                      });
+                    }
+                  },
+                );
+              });
+            }
+            resolve({
+              success: true,
+              message: `workflow updated`,
+            });
+
+            // saveFlagForTabRender(true);
+            navigation.goBack();
+            setGlobalProcessing(false);
+          },
+          (tx, error) => {
+            reject({
+              success: false,
+              message: 'Failed to update workflow',
+              error,
+            });
+            setGlobalProcessing(false);
+          },
+        );
+      });
+    });
+  };
+
   return (
-    <TouchableOpacity
-      style={styles.equipCard}
-      onPress={() => handleEqipCard(item)}>
-      <Text style={styles.equipName(fontSize)}>
-        {eqItem?.name?.equipment_type_name}
-      </Text>
-      <View
-        style={{
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-          paddingHorizontal: 5,
+    <View style={{flex: 1, width: '100%'}}>
+      <TouchableOpacity
+        style={styles.equipCard(orientation)}
+        disabled={globalProcessing}
+        onPress={async () => {
+          if (creation_type !== 'Duplicate') {
+            if (pageName === 'workorder') {
+              if (type === 'custEpmnt') {
+                addToCurrentEquipments(item);
+              }
+            } else if (pageName === Strings.WOWORKFLOWS) {
+              await handlewfEqpt(item);
+            }
+          } else {
+console.log(item,'yrwegfdcbchgshfv')
+            await handleEqipCard(item);
+          }
         }}>
-        <View style={{width: (WINDOWWIDTH * 47) / 100}}>
-          <Text numberOfLines={1}>Model: {eqItem?.model_number}</Text>
-        </View>
-        <View style={{width: (WINDOWWIDTH * 47) / 100, flexDirection: 'row'}}>
-          <Text> Serial No: </Text>
-          <Text style={{color: ''}}>{eqItem?.serial_number}</Text>
-        </View>
-      </View>
-      {/* <View style={styles.secondLine}>
-        <Text style={styles.modalNoKey(fontSize)}>
-          Model:
-          <Text style={styles.modalNoValue(fontSize)}>
-            {eqItem?.model_number}
+        <View
+          style={{
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+          }}>
+          <Text style={styles.equipName(fontSize)}>
+            {eqItem?.equipment_type} {'  '}
+            {eqItem?.manufacturer_code}
           </Text>
-        </Text>
-        <Text style={styles.serialKey(fontSize)}>
-          Serial No:
-          <Text style={styles.modalNoValue(fontSize)}>
-            {eqItem?.serial_number}
-          </Text>
-        </Text>
-      </View> */}
-    </TouchableOpacity>
+          {type === 'woEpmnt' && (
+            <TouchableOpacity
+              onPress={() => {
+                removeFromCurrentEquipments(item);
+              }}>
+              <Icon
+                name={'trash'}
+                size={20}
+                color={Colors.black} // optional, depends on your design
+              />
+            </TouchableOpacity>
+          )}
+        </View>
+
+        <View style={styles.modalNum}>
+          <View style={{width: (WINDOWWIDTH * 47) / 100}}>
+            <Text> {eqItem?.model_number}</Text>
+          </View>
+          <View
+            style={{
+              width: (WINDOWWIDTH * 47) / 100,
+              alignItems: 'flex-end',
+              paddingHorizontal: 5,
+            }}>
+            <Text>{eqItem?.serial_number}</Text>
+          </View>
+        </View>
+      </TouchableOpacity>
+    </View>
   );
 };
 
 export default AddEquipmentCard;
 
 const styles = StyleSheet.create({
-  equipCard: {
-    width: '98%',
+  equipCard: orientation => ({
+    width: orientation === Varaitions.LANDSCAPE ? '100%' : '100%',
     height: 'auto',
     padding: 5,
     borderWidth: 1,
     alignSelf: alignProps.SELFCENTER,
     borderColor: Colors.TXTINPT,
-    // marginTop: 10,
-    // backgroundColor: 'red',
     borderRadius: 5,
     marginTop: 8,
+    marginHorizontal: -4,
+  }),
+  modalNum: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
+    paddingHorizontal: 5,
   },
   secondLine: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -81,7 +229,7 @@ const styles = StyleSheet.create({
   equipName: fontSize => ({
     color: Colors.black3,
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
-    fontFamily: FontsFamily.SOFIAPRO,
+    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
     letterSpacing: 0.18,
     paddingHorizontal: 5,
   }),
@@ -105,6 +253,5 @@ const styles = StyleSheet.create({
     letterSpacing: 0.18,
     backgroundColor: 'green',
     width: (WINDOWWIDTH * 50) / 100,
-    // marginLeft: 20,
   }),
 });

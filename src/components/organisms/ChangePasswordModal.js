@@ -22,9 +22,11 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {LogoutNavigation} from '../../navigation/SubNavigation';
 import {LOGIN} from '../../utils/constants';
 import {useFontSize} from '../FontSizeContext';
+import { stopBackgroundTasks } from '../../services/CustomisedBGActions';
 
 const logoutFun = navigation => {
   AsyncStorage.clear();
+  stopBackgroundTasks()
   LogoutNavigation({
     to: LOGIN,
     navigation: navigation,
@@ -37,7 +39,7 @@ const ChangePasswordModal = ({
   navigation,
   when,
 }) => {
-  const {fontSize, iconSize} = useFontSize();
+  const {fontSize} = useFontSize();
 
   const closeModalAndNavigateBack = () => {
     handlePswdModal(); // Close the current modal

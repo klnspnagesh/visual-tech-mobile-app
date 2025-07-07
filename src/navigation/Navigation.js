@@ -14,7 +14,6 @@ import {
   FORGET_PASSWORD,
   BOTTOM_TAB_NAVIGATION,
   DYNAMIC_HEADER,
-  CUSTOMER,
   WORKFLOW,
   EQUIPMENT,
   LIBRARY,
@@ -35,11 +34,12 @@ import {
   DBTRANSACTION,
   CREATEEQUIPMENT,
   ADD_WORKFLOW_PAGE,
-  ENTERPIN,
   ADDEQUIPMENT,
   CUSTOMERCONTACTS,
   RESET_PASSWORD,
   ENTERPASSCODE,
+  PDFCOMVIEW,
+  DYNAMICTABLEINFO,
 } from '../utils/constants';
 import TopTabsNavigation from '../navigation/TopTabsNavigation';
 import TopCustTabsNavigation from './TopCustTabsNavigation';
@@ -67,7 +67,6 @@ import Strings from '../utils/Strings';
 import CustEquipments from '../screens/customer/equipments/CustEquipments';
 import CreateEquipment from '../screens/equipment/CreateEquipment';
 import PinLogin from '../screens/login/PinLogin';
-import EnterPin from '../screens/login/EnterPin';
 import {UseAppContext} from '../screens/AppContextLogin/LoginAppContext';
 import AddEquipment from '../screens/equipment/components/AddEquipment';
 import CreateWorkOrderScreen from '../screens/workorder/workorder/createWo/CreateWorkOrderScreen';
@@ -81,6 +80,8 @@ import CustomerContacts from '../screens/workorder/workorder/createWo/CustomerCo
 import CustomerEditScreen from '../screens/customer/editCustomer.js/CustomerEditScreen';
 import ResetPassword from '../screens/login/ResetPassword';
 import EnterPassCode from '../screens/login/EnterPassCode';
+import PdfComView from '../services/PdfComView';
+import DynamicTableInfo from '../sqlDatabase/LocalDbComponents/DynamicTableInfo';
 const Stack = createNativeStackNavigator();
 
 const AuthStack = ({route}) => {
@@ -225,13 +226,13 @@ const HomepageStack = () => (
         headerShown: false,
       }}
     />
-    <Stack.Screen
+    {/* <Stack.Screen
       name={DYNAMIC_HEADER}
       component={DynamicHeader}
       options={{
         headerShown: false,
       }}
-    />
+    /> */}
     <Stack.Screen
       name={INFO_CUSTOMER}
       component={CustInfo}
@@ -299,6 +300,17 @@ const HomepageStack = () => (
     <Stack.Screen
       name={DBTRANSACTION}
       component={DbTransaction}
+      options={{
+        headerShown: false,
+        headerStyle: {backgroundColor: Colors.blue_6},
+        headerTitleStyle: {color: Colors.white},
+        headerTintColor: Colors.white,
+      }}
+    />
+
+    <Stack.Screen
+      name={DYNAMICTABLEINFO}
+      component={DynamicTableInfo}
       options={{
         headerShown: false,
         headerStyle: {backgroundColor: Colors.blue_6},
@@ -434,6 +446,13 @@ const HomepageStack = () => (
       }}
     />
     <Stack.Screen
+      name={PDFCOMVIEW}
+      component={PdfComView}
+      options={{
+        headerShown: false,
+      }}
+    />
+    <Stack.Screen
       name={CREATEEQUIPMENT}
       component={CreateEquipment}
       options={{
@@ -467,6 +486,7 @@ const Navigation = () => {
               headerShown: false,
             }}
           />
+
           <Stack.Screen
             name={'Homepage'}
             component={HomepageStack}

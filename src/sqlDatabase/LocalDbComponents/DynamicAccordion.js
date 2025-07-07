@@ -5,12 +5,8 @@ import {
   TouchableOpacity,
   StyleSheet,
   ScrollView,
+  FlatList,
 } from 'react-native';
-import {
-  Collapse,
-  CollapseHeader,
-  CollapseBody,
-} from 'accordion-collapse-react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import WorkOrderTables from './TansactionLogTables/WorkOrderTables';
 import TagTables from './TansactionLogTables/TagTables';
@@ -20,17 +16,19 @@ import CustomerTables from './TansactionLogTables/CustomerTables';
 import EquipmentTables from './TansactionLogTables/EquipmentTables';
 import {WoDetailsStyles} from '../../screens/workorderdetails/WoDetailsStyles';
 import {
+  alignProps,
   FlexProps,
   FontsFamily,
   FontsValues,
   IconSizes,
   increaseFontSize,
   increaseIconSize,
-  paddingValues,
+  JustifyContentProps,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import TechniciansTables from './TansactionLogTables/TechniciansTables';
 import WorkOrderWorkFlowTables from './TansactionLogTables/WorkOrderWorkFlowTables';
+
 import WorkOrderStepTables from './TansactionLogTables/WorkOrderStepTables';
 import WorkFlowTables from './TansactionLogTables/WorkFlowTables';
 import WorkFlowStepChoiceTables from './TansactionLogTables/WorkFlowStepChoiceTables';
@@ -40,9 +38,18 @@ import ContactTables from './TansactionLogTables/ContactTables';
 import work_order_equipmentTable from './TansactionLogTables/work_order_equipmentTable';
 import {useFontSize} from '../../components/FontSizeContext';
 import UuidTable from './TansactionLogTables/UuidTable';
+import AssignmentTable from './TansactionLogTables/AssignmentTable';
+import {Image} from 'react-native';
+import {SubNavigation} from '../../navigation/SubNavigation';
+import {DYNAMICTABLEINFO} from '../../utils/constants';
+import ManufacturerTables from './TansactionLogTables/ManufacturerTables';
+import EquipmentTypeTables from './TansactionLogTables/EquipmentTypeTables';
+import DivisionTypeTable from './TansactionLogTables/DivisionTypeTable';
+import MasterFormTable from './TansactionLogTables/MasterFormTable';
 
-const DynamicAccordion = ({allTablesData}) => {
+const DynamicAccordion = ({allTablesData, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
+
   const accordionData = [
     {
       id: 1,
@@ -91,7 +98,7 @@ const DynamicAccordion = ({allTablesData}) => {
       id: 9,
       title: 'Work Order Step',
       component: WorkOrderStepTables,
-      content: allTablesData.work_order_workflow_step,
+      content: allTablesData.work_order_step,
     },
     {
       id: 10,
@@ -135,7 +142,68 @@ const DynamicAccordion = ({allTablesData}) => {
       component: UuidTable,
       content: allTablesData.UUID,
     },
+    {
+      id: 17,
+      title: 'assignment',
+      component: AssignmentTable,
+      content: allTablesData.Assignment,
+    },
+    {
+      id: 18,
+      title: 'manufacturer',
+      component: ManufacturerTables,
+      content: allTablesData.manufacturer,
+    },
+    {
+      id: 19,
+      title: 'Equipment type',
+      component: EquipmentTypeTables,
+      content: allTablesData.equipment_type,
+    },
+    {
+      id: 20,
+      title: 'Division',
+      component: DivisionTypeTable,
+      content: allTablesData.division,
+    },
+    {
+      id: 21,
+      title: 'master_form',
+      component: MasterFormTable,
+      content: allTablesData?.master_form,
+    },
   ];
+
+  const titleImageMap = {
+    'Work Orders': require('../../assets/Images/wotable.png'),
+    Tags: require('../../assets/Images/TagTable.png'),
+    Customers: require('../../assets/Images/CustTable.png'),
+    Equipments: require('../../assets/Images/EqptTable.png'),
+    Attachments: require('../../assets/Images/AttachTable.png'),
+    Notes: require('../../assets/Images/NotesTable.png'),
+    Technicians: require('../../assets/Images/TechsTable.png'),
+    'Work Order Workflow': require('../../assets/Images/SettingsTable.png'),
+    WorkFlows: require('../../assets/Images/SettingsTable.png'),
+    'WorkFlow Step Choice': require('../../assets/Images/WoWoFlowTable.png'),
+    'Work Order Step': require('../../assets/Images/StairCaseTable.png'),
+    'Workflow Step Tables': require('../../assets/Images/woflowTable.png'),
+    Sponsor: require('../../assets/Images/StarTable.png'),
+    UUID: require('../../assets/Images/UuidTable.png'),
+    'WorkOrder Equipment': require('../../assets/Images/WoEqptTables.png'),
+    assignment: require('../../assets/Images/AssgnmentTable.png'),
+    Contact: require('../../assets/Images/ContactTables.png'),
+    manufacturer: require('../../assets/Images/WoEqptTables.png'),
+    'Equipment type': require('../../assets/Images/WoEqptTables.png'),
+    Division: require('../../assets/Images/woflowTable.png'),
+    master_form: require('../../assets/Images/NotesTable.png'),
+  };
+
+  const tableNavigate = item => () =>
+    SubNavigation({
+      to: DYNAMICTABLEINFO,
+      navigation: navigation,
+      params: {info: item},
+    });
 
   const [expandedId, setExpandedId] = useState(null);
 
@@ -143,63 +211,97 @@ const DynamicAccordion = ({allTablesData}) => {
     setExpandedId(prevId => (prevId === id ? null : id));
 
   return (
-    <ScrollView style={styles.container}>
-      {accordionData.map(item => (
-        <Collapse
-          key={item.id}
-          isExpanded={expandedId === item.id}
-          onToggle={() => toggleAccordion(item.id)}>
-          <CollapseHeader>
-            <TouchableOpacity
-              onPress={() => toggleAccordion(item.id)}
-              style={styles.collapseHeaderView}>
-              <View
-                style={[
-                  WoDetailsStyles.collapseHeaderIconTxtView,
-                  styles.contactView,
-                ]}>
-                <View style={styles.collpaseHedView}>
-                  <Text style={styles.headerTextStyle(fontSize)}>
-                    {item.title}
-                  </Text>
+    <View style={{flex: 1, paddingHorizontal: 10}}>
+      <FlatList
+        data={accordionData}
+        keyExtractor={item => item.id.toString()}
+        renderItem={({item}) => {
+          const isExpanded = expandedId === item.id;
+          return (
+            <View
+              style={[
+                styles.collapseHeaderView,
+                {
+                  marginBottom: 10,
+                  borderRadius: 8,
+                  backgroundColor: '#fff',
+                  elevation: 2,
+                  overflow: 'hidden',
+                },
+              ]}>
+              <TouchableOpacity onPress={tableNavigate(item)}>
+                <View
+                  style={[
+                    {
+                      padding: 10,
+                      flexDirection: FlexProps.DIRECTIONROW,
+                      justifyContent: JustifyContentProps.SPACEBETWEEN,
+                      alignItems: alignProps.ITEMSCENTER,
+                    },
+                  ]}>
+                  <View
+                    style={{
+                      flexDirection: FlexProps.DIRECTIONROW,
+                      alignItems: alignProps.ITEMSCENTER,
+                    }}>
+                    <Image
+                      source={titleImageMap[item?.title]}
+                      style={{
+                        width: 27,
+                        height: 27,
+                        resizeMode: 'contain',
+                        marginLeft: 6,
+                      }}
+                    />
+                    <Text style={styles.headerTextStyle(fontSize)}>
+                      {item?.title?.toLowerCase().replace(/\s+/g, '_')}
+                    </Text>
+                  </View>
                   <Icon
                     name={
-                      expandedId !== item.id
-                        ? 'chevron-down-outline'
-                        : 'chevron-up-outline'
+                      isExpanded ? 'chevron-forward-outline' : 'chevron-forward'
                     }
                     size={increaseIconSize(IconSizes.SMALL, iconSize)}
                     color={Colors.shadow}
                     style={{marginLeft: 3}}
                   />
                 </View>
-              </View>
-            </TouchableOpacity>
-          </CollapseHeader>
-          <CollapseBody>
-            {React.createElement(item.component, {context: item.content})}
-          </CollapseBody>
-        </Collapse>
-      ))}
-      <View style={{marginBottom: 20}} />
-    </ScrollView>
+              </TouchableOpacity>
+            </View>
+          );
+        }}
+        showsVerticalScrollIndicator={false}
+        ListFooterComponent={<View style={{marginBottom: 20}} />}
+      />
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
   collpaseHedView: {
     flexDirection: FlexProps.DIRECTIONROW,
-    alignItems: 'center',
-    marginLeft: 5,
+    alignItems: alignProps.ITEMSCENTER,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    borderWidth: 1.5,
+    marginTop: 5,
+    borderColor: Colors.gray4,
+    borderRadius: 5,
+    borderColor: '#CCCCCC',
+    width: '100%',
+    height: 40,
   },
   container: {flex: 1, padding: 5},
-  collapseHeaderView: {marginTop: 5, justifyContent: 'center'},
+  collapseHeaderView: {
+    marginTop: 5,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    borderWidth: 1,
+    borderColor: '#CCCCCC',
+  },
   headerTextStyle: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     fontSize: increaseFontSize(FontsValues.LARGEMEDIUM, fontSize),
-    textDecorationLine: 'underline',
     color: Colors.blue7,
-    paddingLeft: paddingValues.PADDING_5,
+    paddingLeft: 10,
     marginTop: 1,
   }),
 });

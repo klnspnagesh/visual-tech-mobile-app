@@ -1,0 +1,282 @@
+import React, {useState, useRef, forwardRef, useEffect} from 'react';
+import {
+  View,
+  Text,
+  FlatList,
+  TextInput,
+  StyleSheet,
+  Keyboard,
+  TouchableOpacity,
+  Pressable,
+  useWindowDimensions,
+  Platform,
+} from 'react-native';
+import Colors from '../utils/Colors';
+import {
+  FontsFamily,
+  FontsValues,
+  increaseFontSize,
+  IconSizes,
+} from '../utils/Values';
+import {useFontSize} from './FontSizeContext';
+import Icon from 'react-native-vector-icons/Ionicons';
+import Strings from '../utils/Strings';
+
+const EmptyListComponent = (filteredData, textInput) => {
+  if (filteredData?.length === 0 && textInput?.length > 0) {
+    return <Text style={{textAlign: 'center'}}>No Match Found</Text>;
+  }
+};
+
+const CustomSearchDropdown = forwardRef(
+  (
+    {
+      data,
+      dropDownLabel,
+      isRequired,
+      placeholder,
+      dropdownNameLabel,
+      dropdownIdLabel,
+      isHighlight,
+      onItemSelect,
+      onDropDownActive,
+      value,
+      activeDropdownId,
+      setActiveDropdownId,
+      isLabelRequired,
+      pointerEvents,
+      dropdownMargin,
+      openAbove,
+      heightHandlerValues,
+    },
+    ref,
+  ) => {
+    const {fontSize, iconSize} = useFontSize();
+    const textInputRef = useRef(null);
+    const {height} = useWindowDimensions();
+    const handleDropdown = activeDropdownId === dropDownLabel;
+    const [textInput, setTextInput] = useState('');
+    const [filteredData, setFilteredData] = useState(data);
+    const [allowKeyboard, setAllowKeyboard] = useState(false);
+    const [componentHeight, setComponentHeight] = useState(0);
+
+    useEffect(() => {
+      setTextInput(value);
+      setFilteredData(data);
+    }, [value, data]);
+
+    const onLayout = event => {
+      const {height} = event.nativeEvent.layout;
+      setComponentHeight(height);
+    };
+    const remainingHeight = height - componentHeight;
+
+    const textInputHandler = text => {
+      if (!handleDropdown) {
+        setActiveDropdownId(dropDownLabel);
+        onDropDownActive(dropDownLabel);
+      }
+      setTextInput(text);
+      const filtered = data.filter(item =>
+        item[dropdownNameLabel].toLowerCase().includes(text.toLowerCase()),
+      );
+      setFilteredData(filtered);
+    };
+
+    const itemSelectHandler = item => {
+      onItemSelect(item);
+      setTextInput(item[dropdownNameLabel]);
+      setActiveDropdownId(null);
+      onDropDownActive(null);
+      textInputRef.current?.blur();
+      setAllowKeyboard(false);
+      setFilteredData(data);
+    };
+
+    const dropDownHandler = () => {
+      if (handleDropdown) {
+        onDropDownActive(null);
+        setActiveDropdownId(null);
+        Keyboard.dismiss();
+      } else {
+        setActiveDropdownId(dropDownLabel);
+        onDropDownActive(dropDownLabel);
+      }
+      if (!allowKeyboard) {
+        Keyboard.dismiss();
+        setAllowKeyboard(true);
+      }
+    };
+
+    const handleFocus = () => {
+      if (textInputRef?.current) {
+        textInputRef.current?.focus();
+      }
+    };
+
+    return (
+      <View
+        style={[
+          styles.container(dropdownMargin),
+          !isLabelRequired && {width: '100%', alignSelf: 'center'},
+          handleDropdown && Platform.OS === 'ios' && {zIndex: 999},
+        ]}
+        ref={ref}>
+        {isLabelRequired && (
+          <Text style={styles.dropdownLabelStyle(fontSize)}>
+            {dropDownLabel}:
+            {isRequired && <Text style={{color: Colors.red}}>{' *'}</Text>}
+          </Text>
+        )}
+        <Pressable
+          style={styles.textInputContainer(isHighlight, handleDropdown)}
+          onPress={dropDownHandler}
+          disabled={handleDropdown ? false : pointerEvents}>
+          <TextInput
+            onLayout={onLayout}
+            value={textInput}
+            onChangeText={textInputHandler}
+            style={styles.inputSearchStyle(
+              fontSize,
+              handleDropdown,
+              isLabelRequired,
+            )}
+            placeholder={placeholder}
+            placeholderTextColor={Colors.black}
+            ref={textInputRef}
+            onPress={handleFocus}
+            onFocus={() => {
+              setActiveDropdownId(dropDownLabel);
+              onDropDownActive(dropDownLabel);
+            }}
+            onBlur={() => {
+              if (value !== undefined && value !== textInput) {
+                setTextInput(value);
+              }
+              setActiveDropdownId(null);
+              onDropDownActive(null);
+            }}
+            pointerEvents="box-none"
+            showSoftInputOnFocus={allowKeyboard}
+            editable={allowKeyboard}
+          />
+          <Pressable
+            onPress={dropDownHandler}
+            disabled={activeDropdownId !== dropDownLabel}
+            style={{marginRight: 10}}>
+            <Icon
+              name={handleDropdown ? Strings.ARROWUP : Strings.ARROWDOWN}
+              color={Colors.black2}
+              size={increaseFontSize(IconSizes.VERYSMALL, iconSize)}
+            />
+          </Pressable>
+        </Pressable>
+
+        {handleDropdown && (
+          <View style={{position: 'relative'}}>
+            <FlatList
+              data={textInput ? filteredData : data}
+              renderItem={({item}) => (
+                <TouchableOpacity
+                  style={styles.dropdownItem}
+                  onPress={() => itemSelectHandler(item)}>
+                  <Text style={{}}>{item[dropdownNameLabel]}</Text>
+                </TouchableOpacity>
+              )}
+              keyExtractor={item => item[dropdownIdLabel].toString()}
+              contentContainerStyle={{flexGrow: 1, paddingBottom: 8}}
+              nestedScrollEnabled
+              style={styles.dropdownContainer(
+                remainingHeight,
+                openAbove,
+                heightHandlerValues,
+                isLabelRequired,
+              )}
+              maxToRenderPerBatch={20}
+              keyboardShouldPersistTaps={'handled'}
+              ListEmptyComponent={() =>
+                EmptyListComponent(filteredData, textInput)
+              }
+            />
+          </View>
+        )}
+      </View>
+    );
+  },
+);
+
+export default CustomSearchDropdown;
+
+const styles = StyleSheet.create({
+  container: (margin = 8) => ({
+    marginHorizontal: margin,
+    marginTop: 4,
+  }),
+  dropdownLabelStyle: fontSize => ({
+    fontFamily: FontsFamily.SOFIAPRO,
+    letterSpacing: 0.5,
+    color: Colors.black,
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+    // paddingHorizontal: 8
+  }),
+  textInputContainer: (isHighlight, handleDropdown) => ({
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 2,
+    borderWidth: 1,
+    borderColor: isHighlight ? Colors.requiredRed : Colors.TXTINPT,
+    borderRadius: 8,
+    paddingHorizontal: 4,
+    backgroundColor: handleDropdown ? '#fff' : undefined,
+  }),
+  inputSearchStyle: (fontSize, handleDropdown, isLabelRequired) => ({
+    height: 36,
+    // width: isLabelRequired ? '95%' : '92%',
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    color: Colors.black,
+    backgroundColor: handleDropdown ? '#fff' : undefined,
+  }),
+  dropdownContainer: (
+    screenHeight,
+    openAbove,
+    heightHandlerValues,
+    isLabelRequired,
+  ) => {
+    const calulatedHeight = openAbove
+      ? isLabelRequired
+        ? screenHeight - 200
+        : heightHandlerValues?.spaceAbove - 80 ?? screenHeight - 200
+      : isLabelRequired
+      ? screenHeight - 120
+      : heightHandlerValues?.spaceBelow - 80 ?? screenHeight - 120;
+    return {
+      maxHeight: calulatedHeight,
+      position: 'absolute',
+      top: openAbove ? 'auto' : '100%',
+      bottom: openAbove ? '100%' : 'auto',
+      overflow: 'scroll',
+      left: 0,
+      right: 0,
+      zIndex: 999,
+      backgroundColor: '#fff',
+      borderRadius: 8,
+      marginTop: openAbove ? 0 : 4,
+      marginBottom: openAbove ? 44 : 0,
+      shadowColor: '#000',
+      shadowOffset: {width: 0, height: 2},
+      shadowOpacity: 0.2,
+      shadowRadius: 4,
+      elevation: 5,
+    };
+  },
+  dropdownItem: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    marginTop: 4,
+    width: '100%',
+    alignSelf: 'center',
+    justifyContent: 'center',
+    borderRadius: 5,
+  },
+});

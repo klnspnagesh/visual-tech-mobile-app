@@ -26,10 +26,14 @@ import {
 import {WINDOWWIDTH} from '../../../utils/constants';
 import Colors from '../../../utils/Colors';
 import {useFontSize} from '../../../components/FontSizeContext';
+import {HandleModeChange} from '../../../utils/OrientationChange';
 const Close = '../../../assets/Images/CloseOverlay.png';
+import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 
 const RequiredStepsExistAllModal = ({...props}) => {
   const {fontSize, iconSize} = useFontSize();
+  const iconSizeValue = increaseIconSize(24, iconSize);
+  const orientation = HandleModeChange();
   return (
     <View>
       <Modal
@@ -42,10 +46,15 @@ const RequiredStepsExistAllModal = ({...props}) => {
           onPress={props.props}>
           <View>
             <TouchableWithoutFeedback>
-              <View style={CustomerModalStyles.viewAlign1}>
-                <View style={CustomerModalStyles.viewAlign2}>
-                  <View style={CustomerModalStyles.viewAlign3}>
-                    <View style={CustomerModalStyles.fisrtView}>
+              <View style={CustomerModalStyles.newView(orientation)}>
+                <View>
+                  <View>
+                    <View
+                      style={{
+                        flexDirection: 'row',
+                        justifyContent: 'space-between',
+                        padding: 5,
+                      }}>
                       <View>
                         <Text style={styles.titleOfModal(fontSize)}>
                           {props?.requiredCount > 0
@@ -53,16 +62,14 @@ const RequiredStepsExistAllModal = ({...props}) => {
                             : 'Open Steps Remaining'}
                         </Text>
                       </View>
-                    </View>
-
-                    <View>
-                      <TouchableOpacity onPress={props.props}>
-                        <Image
-                          source={require(Close)}
-                          resizeMode={AttachmentDimensions.RESIZEMODE}
-                          style={CustomerModalStyles.closestepsIcon(iconSize)}
-                        />
-                      </TouchableOpacity>
+                      <View>
+                        <TouchableOpacity onPress={props.props}>
+                          <CloseIcon
+                            width={iconSizeValue}
+                            height={iconSizeValue}
+                          />
+                        </TouchableOpacity>
+                      </View>
                     </View>
                   </View>
 
@@ -71,7 +78,7 @@ const RequiredStepsExistAllModal = ({...props}) => {
                       {props?.requiredCount === 0 &&
                       props?.nonRequiredCount === 0 ? (
                         <View style={styles.remainStepsSub}>
-                          <Text style={styles.remainStepsTxt2(fontSize)}>
+                          <Text style={styles.cancelTxt(fontSize)}>
                             View Remaining Open Steps
                           </Text>
                         </View>
@@ -84,7 +91,7 @@ const RequiredStepsExistAllModal = ({...props}) => {
                             props.props();
                           }}>
                           <View style={styles.remainStepsSub}>
-                            <Text style={styles.remainStepsTxt(fontSize)}>
+                            <Text style={styles.cancelTxt(fontSize)}>
                               View Remaining Open Steps
                             </Text>
                           </View>
@@ -108,23 +115,20 @@ const RequiredStepsExistAllModal = ({...props}) => {
                       </TouchableOpacity>
                       {props?.requiredCount === 0 ? (
                         <TouchableOpacity
-                          onPress={() => {
-                            props?.forciblyCompletesAll(
+                          onPress={async () => {
+                            await props?.forciblyCompletesAll(
                               props?.wflows,
                               props?.work_order_id,
                               props?.status,
                             );
                           }}>
                           <View style={styles.confirmNoBlur}>
-                            <Text style={styles.confirmNoBlurTxt(fontSize)}>
+                            <Text style={styles.cancelTxt(fontSize)}>
                               Confirm
                             </Text>
                             <Icon
                               name={IconNames.SAVE}
-                              size={increaseIconSize(
-                                IconSizes.VERYSMALL,
-                                iconSize,
-                              )}
+                              size={increaseIconSize(IconSizes.SMALL, iconSize)}
                               color={Colors.INBLACK}
                               style={styles.confirmIconStyles}
                             />
@@ -138,10 +142,9 @@ const RequiredStepsExistAllModal = ({...props}) => {
                           <Icon
                             name={IconNames.SAVE}
                             size={increaseIconSize(
-                              IconSizes.VERYSMALL,
+                              IconSizes.SEMISMALL,
                               iconSize,
                             )}
-                            color={Colors.G979797}
                             style={styles.confirmIconStyles}
                           />
                         </View>
@@ -173,32 +176,39 @@ const styles = StyleSheet.create({
     width: (WINDOWWIDTH * 44) / 100,
     borderWidth: 1,
     borderRadius: 6,
-    borderColor: Colors.INBLACK,
+    borderColor: Colors.gray4,
+    borderBottomWidth: 3,
     marginBottom: 8,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
-    backgroundColor: Colors.E9EBEC,
+    // backgroundColor: Colors.E9EBEC,
   },
   confirmIconStyles: {left: 5, marginTop: 2},
   confirmText: fontSize => ({
     textAlign: alignProps.ITEMSCENTER,
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     letterSpacing: 0.5,
-    color: Colors.G979797,
+    color: Colors.INBLACK,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    // textAlign: alignProps.ITEMSCENTER,
+    // fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
+    // letterSpacing: 0.5,
+    // // color: Colors.G979797,
+    // fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
   }),
   confirmSub: {
     height: 30,
     width: (WINDOWWIDTH * 44) / 100,
     borderWidth: 1,
     borderRadius: 6,
-    borderColor: Colors.AEAEAE,
+    borderColor: Colors.gray4,
+    borderBottomWidth: 3,
     marginBottom: 8,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
-    backgroundColor: Colors.E9EBEC,
+    // backgroundColor: Colors.E9EBEC,
   },
   closeIcon: {marginTop: 2, marginLeft: 4},
   cancelTxt: fontSize => ({
@@ -212,14 +222,16 @@ const styles = StyleSheet.create({
     height: 30,
     width: (WINDOWWIDTH * 44) / 100,
     borderWidth: 1,
-    borderColor: Colors.INBLACK,
+    borderColor: Colors.gray4,
+    borderWidth: 1,
+    borderBottomWidth: 3,
     marginBottom: 8,
     borderRadius: 6,
     flexDirection: FlexProps.DIRECTIONROW,
     marginRight: 10,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
-    backgroundColor: Colors.E9EBEC,
+    // backgroundColor: Colors.E9EBEC,
   },
   concelModal: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -227,8 +239,8 @@ const styles = StyleSheet.create({
   },
   remainStepsTxt: fontSize => ({
     textAlign: alignProps.ITEMSCENTER,
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
+    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
     color: Colors.INBLACK,
   }),
   remainStepsTxt2: fontSize => ({
@@ -239,16 +251,18 @@ const styles = StyleSheet.create({
   }),
   remainStepsSub: {
     height: 30,
-    width: (WINDOWWIDTH * 55) / 100,
+    width: (WINDOWWIDTH * 62) / 100,
     borderWidth: 1,
-    borderColor: Colors.INBLACK,
+    borderColor: Colors.gray4,
+    borderBottomWidth: 3,
+    borderBottomColor: Colors.gray4,
     marginBottom: 8,
     borderRadius: 6,
     flexDirection: FlexProps.DIRECTIONROW,
     marginRight: 10,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
-    backgroundColor: Colors.E9EBEC,
+    // backgroundColor: Colors.E9EBEC,
   },
   remainSteps: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -259,5 +273,6 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
     letterSpacing: 0.5,
     color: Colors.black,
+    paddingHorizontal: 5,
   }),
 });

@@ -8,8 +8,10 @@ import {
   Image,
   TextInput,
   FlatList,
-  Alert,
   ActivityIndicator,
+  ScrollView,
+  Platform,
+  Dimensions,
 } from 'react-native';
 import React, {useEffect, useState} from 'react';
 import {
@@ -28,6 +30,7 @@ import CreateWoUiStyles from './CreateWoUiStyles';
 import {useFontSize} from '../../../../components/FontSizeContext';
 import CustomButton from '../../../../components/atoms/CustomButton';
 import Strings from '../../../../utils/Strings';
+import Icon from 'react-native-vector-icons/Ionicons';
 import {
   CustomerContactAsyn,
   getContactId,
@@ -35,26 +38,37 @@ import {
 import {WorkOrderUseContext} from './CreateWorkOrderContext/WorkOrderContext';
 import ImagePicker from 'react-native-image-crop-picker';
 import InternetConnectionCheck from '../../../../components/molecules/InternetConnectionCheck';
-import DbContact, {
-  DbContactSave,
-} from '../../../../sqlDatabase/LocalDbComponents/DbContactSave';
+import {DbContactSave} from '../../../../sqlDatabase/LocalDbComponents/DbContactSave';
 import {
   parsePhoneNumberFromString,
   isValidPhoneNumber,
-  isPossiblePhoneNumber,
   getCountryCallingCode,
 } from 'libphonenumber-js';
 import db from '../../../../sqlDatabase/SqliteMainDb';
 import AttachPickerContactModal from '../modals/AttachPickerContactModal';
 import CameraModal from '../../../workflow/CameraModal';
 import {storeLocalDeviceAttachments} from '../../../../services/LocalDeviceStorage';
-import {compressImagefun} from '../../../../components/organisms/CompressFunction';
-import {DocumentPickerTabs} from '../../../../utils/constants';
+import {
+  compressContactImagefun,
+  compressImagefun,
+  originalImageCompressFun,
+} from '../../../../components/organisms/CompressFunction';
+import {
+  DocumentPickerTabs,
+  ORIGINALCONTACTMASTERFIELDS,
+  PREFERENCES,
+  Varaitions,
+  WINDOWHEIGHT,
+} from '../../../../utils/constants';
 import {getUserFromStorageAsync} from '../../../../services/LocalStorage';
-// import DocumentPicker from 'react-native-document-picker';
+import {HandleModeChange} from '../../../../utils/OrientationChange';
+import {getImageUri} from '../workOrderUtils/WorkOrderUtils';
+import {getDynamicPreferences} from '../../../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
+
+import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
 
 const CancelIcon = require('../../../../assets/Images/AddMain.png');
-const SaveIcon = require('../../../../assets/Images/save.png');
+const SaveIcon = require('../../../../assets/Images/saveLarge.png');
 
 const CreateContactModal = ({
   handleModalContact,
@@ -67,15 +81,17 @@ const CreateContactModal = ({
 }) => {
   const {fontSize, iconSize} = useFontSize();
   const [loading, setLoading] = useState(false);
-  const [success, setSuccess] = useState(false);
+
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [description, setdescription] = useState('');
   const [phNum, setPhNum] = useState('');
   const [email, setEmail] = useState('');
-  const [custContacts, setcustContacts] = useState('');
+  const [contentHeight, setContentHeight] = useState(0);
+  const screenHeight = Dimensions.get('window').height;
   const [dataPhoto, setDataPhoto] = useState([{id: 1, text: 'Image 1'}]);
-  const [rowEffected, setRowEffected] = useState(false);
+
+  const [showHideFields, setShowHideFields] = useState([]);
   const [validationErrors, setvalidationErrors] = useState({
     FirstNamErr: false,
     LastNamErr: false,
@@ -91,14 +107,13 @@ const CreateContactModal = ({
   const [cameraModalVisible, setcameraModalVisible] = React.useState(false);
   const [cameraSwitch, setcameraSwitch] = React.useState(false);
   const [thumbnail, setThumbnail] = React.useState(false);
-
+  const [cameraLoading, setcameraLoading] = React.useState(false);
   const {handleMediaModal, mediaStatus} = WorkOrderUseContext();
 
   const closeModalAndNavigateBack = () => {
     handleModalContact();
-    // handleReset();
   };
-
+  let orientation = HandleModeChange();
   const handleFirstName = text => {
     setFirstName(text);
     if (text) {
@@ -149,35 +164,30 @@ const CreateContactModal = ({
   };
 
   const handlePhNum = text => {
-    const rawNumber = text.replace(/[^\d+]/g, ''); // Strip non-numeric characters, except '+' for the country code.
+    const rawNumber = text.replace(/[^\d+]/g, '');
 
     try {
       const parsedNumber = parsePhoneNumberFromString(
         rawNumber,
         countryNameToCodeMap[country],
-      ); // Default country as 'US' (can be dynamic)
+      );
 
       const isValid = isValidPhoneNumber(parsedNumber.number);
       if (parsedNumber && isValid) {
-        let formatted = parsedNumber.formatInternational(); // Format the phone number to international format
+        let formatted = parsedNumber.formatInternational();
 
-        // Split the formatted number by the first space into country code and local number
         const [countryCode, ...localNumberParts] = formatted.split(' ');
 
-        // Join the local number parts back into a single string (e.g., "170 12 34567585")
         let localNumber = localNumberParts.join(' ');
 
-        // Replace spaces with hyphens in the local number part only
-        localNumber = localNumber.replace(/\s+/g, '-'); // Replace spaces with hyphens
+        localNumber = localNumber.replace(/\s+/g, '-');
 
-        // Combine the country code with the formatted local number
-        // let formattedNumber = `${localNumber}`;
-        setFormattedNumber(localNumber); // If invalid, just set the raw number
+        setFormattedNumber(localNumber);
       } else {
-        setFormattedNumber(rawNumber); // If invalid, just set the raw number
+        setFormattedNumber(rawNumber);
       }
     } catch (e) {
-      setFormattedNumber(rawNumber); // If error occurs, just set the raw number
+      setFormattedNumber(rawNumber);
     }
 
     setPhNum(text);
@@ -207,118 +217,55 @@ const CreateContactModal = ({
     let phoneError = false;
     let emailError = false;
 
-    // Validate First Name
-    if (firstName.trim() === '') {
-      setvalidationErrors(prev => ({
-        ...prev,
-        FirstNamErr: true,
-      }));
-      isValid = false;
-    } else {
-      setvalidationErrors(prev => ({
-        ...prev,
-        FirstNamErr: false,
-      }));
-    }
+    // First Name
+    const firstNameErr =
+      firstName.trim() === '' &&
+      handleMatchedMasterFieldValidation('first_name');
+    if (firstNameErr) isValid = false;
 
-    // Validate Last Name
-    if (lastName.trim() === '') {
-      setvalidationErrors(prev => ({
-        ...prev,
-        LastNamErr: true,
-      }));
-      isValid = false;
-    } else {
-      setvalidationErrors(prev => ({
-        ...prev,
-        LastNamErr: false,
-      }));
-    }
+    // Last Name
+    const lastNameErr =
+      lastName.trim() === '' && handleMatchedMasterFieldValidation('last_name');
+    if (lastNameErr) isValid = false;
 
-    // if (description.trim() === '') {
-    //   setvalidationErrors(prev => ({
-    //     ...prev,
-    //     descriptionErr: true,
-    //   }));
-    //   isValid = false;
-    // }
-    // else {
-    //   setvalidationErrors(prev => ({
-    //     ...prev,
-    //     descriptionErr: false,
-    //   }));
-    // }
+    // Description
+    const descriptionErr =
+      description.trim() === '' && handleMatchedMasterFieldValidation('note');
+    if (descriptionErr) isValid = false;
 
-    // if (!phoneRegex.test(phNum.trim())) {
-    //   setvalidationErrors(prev => ({
-    //     ...prev,
-    //     PhoneErr: true,
-    //   }));
-    //   isValid = false;
-    // } else {
-    //   setvalidationErrors(prev => ({
-    //     ...prev,
-    //     PhoneErr: false,
-    //   }));
-    // }
-
-    // // Validate Email
-    // if (!emailRegex.test(email.trim())) {
-    //   setvalidationErrors(prev => ({
-    //     ...prev,
-    //     EmailErr: true,
-    //   }));
-    //   isValid = false;
-    // } else {
-    //   setvalidationErrors(prev => ({
-    //     ...prev,
-    //     EmailErr: false,
-    //   }));
-    // }
-
+    // Phone & Email Validation
+    const isPhoneFilled = !!phNum.trim();
+    const isEmailFilled = !!email.trim();
     const isPhoneValid = phoneRegex.test(phNum.trim());
     const isEmailValid = emailRegex.test(email.trim());
 
-    // Check if both fields are empty
-    if (!phNum.trim() && !email.trim()) {
+    if (!isPhoneFilled) {
+      phoneError = handleMatchedMasterFieldValidation('telephone');
+      if (phoneError) isValid = false;
+    } else if (!isPhoneValid) {
       phoneError = true;
-      emailError = true;
       isValid = false;
-    } else {
-      // Validate phone number if it's not empty
-      if (phNum.trim() && !isPhoneValid) {
-        phoneError = true;
-        isValid = false;
-      }
-
-      // Validate email if it's not empty
-      if (email.trim() && !isEmailValid) {
-        emailError = true;
-        isValid = false;
-      }
     }
 
+    if (!isEmailFilled) {
+      emailError = handleMatchedMasterFieldValidation('email');
+      if (emailError) isValid = false;
+    } else if (!isEmailValid) {
+      emailError = true;
+      isValid = false;
+    }
+
+    // Set all validation errors at once
     setvalidationErrors(prev => ({
       ...prev,
+      FirstNamErr: firstNameErr,
+      LastNamErr: lastNameErr,
+      descriptionErr: descriptionErr,
       PhoneErr: phoneError,
       EmailErr: emailError,
     }));
 
     return isValid;
-  };
-
-  const handleReset = () => {
-    setvalidationErrors({
-      FirstNamErr: false,
-      LastNamErr: false,
-      PhoneErr: false,
-      EmailErr: false,
-    });
-
-    setEmail('');
-    setFirstName('');
-    setPhNum('');
-    setLastName('');
   };
 
   useEffect(() => {
@@ -355,7 +302,7 @@ const CreateContactModal = ({
       city: '',
       state: '',
       zip_code: '',
-      telephone: `${phNum}`,
+      telephone: `${formattedNumber}`,
       email: `${email}`,
       note: `${description}`,
       telephone_2: '',
@@ -368,22 +315,22 @@ const CreateContactModal = ({
     let Type = custdata.contact_id === 0 ? 'Add' : 'Edit';
 
     try {
-      setLoading(true); // Show loading spinner
+      setLoading(true);
 
       if (network) {
         const responseData = await CustomerContactAsyn(custdata);
 
         if (responseData?.success) {
-          custdata.contact_id = responseData?.data?.contact_id; // Update with server-provided ID
+          custdata.contact_id = responseData?.data?.contact_id;
+          custdata.name = responseData?.data?.name;
         } else {
           throw new Error('Failed to save contact on the server.');
         }
       } else {
         const getmaxContactId = await getContactId();
-        custdata.contact_id = custdata.contact_id || getmaxContactId?.data; // Use max contact ID for offline case
+        custdata.contact_id = custdata.contact_id || getmaxContactId?.data;
       }
 
-      // Save data to local database
       const resContactSave = await DbContactSave(
         custdata,
         custdata.contact_id,
@@ -395,9 +342,8 @@ const CreateContactModal = ({
 
       closeModalAndNavigateBack();
     } catch (error) {
-      console.error('Error during save operation:', error);
     } finally {
-      setLoading(false); // Hide loading spinner
+      setLoading(false);
     }
   };
 
@@ -416,7 +362,7 @@ const CreateContactModal = ({
       cropping: true,
     })
       .then(res => {})
-      .catch(e => console.log('error in camera', e));
+      .catch();
   };
 
   const handleGalary = () => {
@@ -462,15 +408,14 @@ const CreateContactModal = ({
             for (let i = 0; i < results.rows.length; i++) {
               techDetails.push(results.rows.item(i));
             }
-            const userCountry = techDetails[0].country; // Full country name like 'Canada', 'India', etc.
+            const userCountry = techDetails[0].country;
             setCountry(userCountry);
-            // Get the ISO country code from the mapping
+
             const countryCode = countryNameToCodeMap[userCountry];
             if (countryCode) {
-              const callingCode = getCountryCallingCode(countryCode); // Retrieve calling code dynamically
+              const callingCode = getCountryCallingCode(countryCode);
               setCountryCode(callingCode);
             } else {
-              console.error(`No mapping found for country: ${userCountry}`);
             }
           }
         },
@@ -502,10 +447,8 @@ const CreateContactModal = ({
   };
 
   const PostAttachmentMedia = async (data, type) => {
-    // const user = await getUserFromStorageAsync(Strings.EMPID);
     const conpanyId = await getUserFromStorageAsync('companyId');
     if (!data?.uri) {
-      console.warn('Invalid data: URI is missing');
       return;
     }
 
@@ -535,7 +478,6 @@ const CreateContactModal = ({
       ...inpObj,
       thumbnail: `data:${inpObj.file_type};base64,${data.base64Compressed}`,
       'thumbnail-name': inpObj.filename,
-      thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content}`,
       attachment_name: inpObj.filename,
       file_path: localfileattachmentscompressed,
       original_file_path: localfileattachmentsoriginal,
@@ -543,17 +485,21 @@ const CreateContactModal = ({
 
     setThumbnail(attachmentData.thumbnail);
     setcameraModalVisible(false);
+    setcameraLoading(false);
   };
 
   const takePicture = async photo => {
     if (photo) {
       try {
         const uri = photo.path;
-        const base64Compressed = await compressImagefun(uri);
-
+        const base64Compressed =
+          Platform.OS === 'android'
+            ? await compressImagefun(uri)
+            : await compressContactImagefun(uri);
+        const base64Original = await originalImageCompressFun(uri);
         const reqBody = {
           ...photo,
-          base64: base64Compressed?.base64,
+          base64: base64Original?.base64_original,
           base64Compressed: base64Compressed?.base64,
           uri: photo.path,
         };
@@ -563,9 +509,7 @@ const CreateContactModal = ({
           DocumentPickerTabs.IMAGE,
         );
         setcameraModalVisible(false);
-      } catch (error) {
-        console.error('Failed to process photo!', error);
-      }
+      } catch (error) {}
     }
   };
 
@@ -581,263 +525,402 @@ const CreateContactModal = ({
     setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
   };
 
-  // const resetErrFields = () => {
-  //   setvalidationErrors({
-  //     FirstNamErr: false,
-  //     LastNamErr: false,
-  //     PhoneErr: false,
-  //     EmailErr: false,
-  //     descriptionErr: false,
-  //   });
-  // };
+  const fetchAndSetPreferences = async type => {
+    try {
+      const response = await getDynamicPreferences(PREFERENCES.Contact);
+      const raw = response?.[0]?.contact_preferences;
+      if (!raw) {
+        console.warn('No preferences found for equipment.');
+        return;
+      }
+      let parsed;
+      try {
+        parsed = JSON.parse(raw);
+      } catch (err) {
+        console.error('Failed to parse contact_preferences JSON:', err);
+        return;
+      }
+
+      const originalFields = parsed.filter(item => !item?.additional);
+      setShowHideFields(originalFields);
+      if (!editContactModal) {
+        setFirstName(
+          originalFields?.find(
+            it =>
+              it?.master_field === ORIGINALCONTACTMASTERFIELDS.CONTACTFIRSTNAME,
+          ).default_value,
+        );
+        setLastName(
+          originalFields?.find(
+            it =>
+              it?.master_field === ORIGINALCONTACTMASTERFIELDS.CONTACTLASTNAME,
+          ).default_value,
+        );
+        setFormattedNumber(
+          originalFields?.find(
+            it => it?.master_field === ORIGINALCONTACTMASTERFIELDS.CONTACTPHONE,
+          ).default_value,
+        );
+        setPhNum(
+          originalFields?.find(
+            it => it?.master_field === ORIGINALCONTACTMASTERFIELDS.CONTACTPHONE,
+          ).default_value,
+        );
+        setEmail(
+          originalFields?.find(
+            it => it?.master_field === ORIGINALCONTACTMASTERFIELDS.CONTACTEMAIL,
+          ).default_value,
+        );
+        setdescription(
+          originalFields?.find(
+            it => it?.master_field === ORIGINALCONTACTMASTERFIELDS.CONTACTNOTE,
+          ).default_value,
+        );
+      }
+    } catch (err) {
+      console.error('Error while fetching preferences:', err);
+    }
+  };
+
+  React.useEffect(() => {
+    if (editContactModal === true ? 'Edit' : 'Add') {
+      fetchAndSetPreferences(editContactModal);
+    }
+  }, [editContactModal]);
+
+  const handleMatchedMasterField = fieldName => {
+    return showHideFields?.find(item => item?.master_field === fieldName);
+  };
+
+  const handleMatchedMasterFieldValidation = fieldName => {
+    const item = showHideFields?.find(item => item?.master_field === fieldName);
+    return (
+      ((editContactModal === true && item?.edit) ||
+        (editContactModal === false && item?.create)) &&
+      item?.required
+    );
+  };
+
+  const isFieldVisible = fieldName =>
+    showHideFields?.some(
+      item =>
+        item?.master_field === fieldName &&
+        ((editContactModal === true && item?.edit) ||
+          (editContactModal === false && item?.create)),
+    );
+
+  const isFirstNameFieldVisible = isFieldVisible(
+    ORIGINALCONTACTMASTERFIELDS.CONTACTFIRSTNAME,
+  );
+  const isLastNameFieldVisible = isFieldVisible(
+    ORIGINALCONTACTMASTERFIELDS.CONTACTLASTNAME,
+  );
+  const isTelephoneFieldVisible = isFieldVisible(
+    ORIGINALCONTACTMASTERFIELDS.CONTACTPHONE,
+  );
+  const isEmailFieldVisible = isFieldVisible(
+    ORIGINALCONTACTMASTERFIELDS.CONTACTEMAIL,
+  );
+  const isNoteFieldVisible = isFieldVisible(
+    ORIGINALCONTACTMASTERFIELDS.CONTACTNOTE,
+  );
+
+  const getFieldLabel = (fieldName, defaultLabel) => {
+    return handleMatchedMasterField(fieldName)?.name || defaultLabel;
+  };
+  const firstInputRef = React.useRef(null);
+  React.useEffect(() => {
+    if (handleModal) {
+      setTimeout(() => {
+        firstInputRef.current?.focus();
+      }, 300);
+    }
+  }, [handleModal]);
+
+  const iconSizeValue = increaseIconSize(22, iconSize);
 
   return (
     <View>
       <Modal
         animationType="fade"
-        transparent={true}
-        propagateSwipe={true}
-        visible={handleModal}>
-        <TouchableOpacity
-          onPress={() => {
-            closeModalAndNavigateBack();
-            resetFields();
-          }}
-          style={styles.modalfirst}>
-          <View style={styles.centeredView}>
-            <TouchableWithoutFeedback style={styles.pswdmodalView}>
-              <View style={styles.pswdmodalView}>
+        transparent
+        visible={handleModal}
+        propagateSwipe>
+        <View style={styles.modalfirst}>
+          <View style={[styles.centeredView, {maxHeight: screenHeight * 0.9}]}>
+            <TouchableWithoutFeedback>
+              <View
+                style={[
+                  styles.pswdmodalView(orientation),
+                  {
+                    maxHeight: screenHeight * 0.9,
+                    height:
+                      contentHeight > screenHeight * 0.7
+                        ? screenHeight * 0.7
+                        : undefined,
+                  },
+                ]}>
+                {/* Header */}
                 <View style={styles.headerView}>
-                  <View>
-                    <Text style={styles.headerText}>
-                      {editContactModal ? 'Edit Contact' : 'Create Contact'}
-                    </Text>
-                  </View>
-
+                  <Text style={styles.headerText(fontSize)}>
+                    {editContactModal ? 'Edit Contact' : 'Create Contact'}
+                  </Text>
                   <TouchableOpacity
                     onPress={() => {
                       closeModalAndNavigateBack();
                       resetFields();
                     }}>
-                    <Image
-                      source={require('../../../../assets/Images/Overlay_Close.png')}
-                      style={styles.imageline(iconSize)}
-                    />
+                    <CloseIcon width={iconSizeValue} height={iconSizeValue} />
                   </TouchableOpacity>
                 </View>
 
+                {/* User Image */}
                 <View style={{justifyContent: 'center', alignItems: 'center'}}>
                   <TouchableOpacity
-                    onPress={() => {
-                      handleAttachModal();
-                      // handleMediaModal();
-                    }}>
-                    {thumbnail && thumbnail?.includes('base64') ? (
+                    onPress={handleAttachModal}
+                    style={{position: 'relative'}}>
+                    {thumbnail ? (
                       <Image
-                        source={{uri: thumbnail}}
-                        style={{height: 65, width: 65}}
+                        source={{uri: getImageUri(thumbnail)}}
+                        style={styles.ThumbView}
                       />
                     ) : (
                       <Image
                         source={require('../../../../assets/Images/user_circle_outline_main.png')}
-                        style={{height: 65, width: 65}}
+                        style={styles.OutlineView}
                       />
                     )}
+                    <View
+                      style={{
+                        position: 'absolute',
+                        bottom: 0,
+                        right: 0,
+                        backgroundColor: 'white',
+                        borderRadius: 12,
+                        padding: 2,
+                        elevation: 5,
+                        shadowColor: '#000',
+                        shadowOffset: {width: 0, height: 2},
+                        shadowOpacity: 0.2,
+                        shadowRadius: 3,
+                      }}>
+                      <Icon
+                        name={
+                          thumbnail && thumbnail.includes('base64')
+                            ? 'pencil'
+                            : 'camera'
+                        }
+                        size={18}
+                        color={'black'}
+                      />
+                    </View>
                   </TouchableOpacity>
                 </View>
 
-                <View style={styles.UserImageView}></View>
-
-                {/* Create Contact first name view */}
-                <View>
-                  <View style={{marginTop:5}}>
-                    <Text style={CreateWoUiStyles.headingTextCc(fontSize)}>
-                      {validationErrors.FirstNamErr ? (
-                        <Text style={CreateWoUiStyles.headingTextred(fontSize)}>
-                          Please Enter First Name
-                        </Text>
-                      ) : (
-                        'First Name'
-                      )}
-                    </Text>
-                  </View>
-                  <View
-                    style={CreateWoUiStyles.CcnameInputView(
-                      validationErrors.FirstNamErr,
-                    )}>
-                    <View style={CreateWoUiStyles.textinputIcon}>
-                      <TextInput
-                        style={[CreateWoUiStyles.custEquipNbrInput(fontSize)]}
-                        multiline={true}
-                        placeholder={Strings.MEDIA_FIRST_NAME}
-                        onChangeText={handleFirstName}
-                        value={firstName}
-                      />
-                    </View>
-                  </View>
-                </View>
-
-                {/* Create Contact last name view */}
-                <View style={{marginTop:5}}>
-                  <View >
-                    <Text style={CreateWoUiStyles.headingTextCc(fontSize)}>
-                      {validationErrors.LastNamErr ? (
-                        <Text style={CreateWoUiStyles.headingTextred(fontSize)}>
-                          Please Enter Last Name
-                        </Text>
-                      ) : (
-                        'Last Name'
-                      )}
-                    </Text>
-                  </View>
-                  <View
-                    style={CreateWoUiStyles.CcnameInputView(
-                      validationErrors.LastNamErr,
-                    )}>
-                    <View style={CreateWoUiStyles.textinputIcon}>
-                      <TextInput
-                        style={[CreateWoUiStyles.custEquipNbrInput(fontSize)]}
-                        multiline={true}
-                        placeholder={Strings.MEDIA_LAST_NAME}
-                        onChangeText={handleLastName}
-                        value={lastName}
-                      />
-                    </View>
-                  </View>
-                </View>
-
-                {/* Create Contact phone number view */}
-                <View style={{marginTop:5}}>
-                  <View >
-                    <Text style={CreateWoUiStyles.headingTextCc(fontSize)}>
-                      {validationErrors.PhoneErr ? (
-                        <Text style={CreateWoUiStyles.headingTextred(fontSize)}>
-                          Please Enter Valid Phone Number
-                        </Text>
-                      ) : (
-                        'Phone Number'
-                      )}
-                    </Text>
-                  </View>
-                  <View
-                    style={CreateWoUiStyles.CcnameInputView(
-                      validationErrors.PhoneErr,
-                    )}>
-                    <View style={CreateWoUiStyles.textinputIcon}>
-                      <Text style={{fontSize: 16, alignSelf: 'center'}}>
-                        {`+${countryCode}`} -
+                {/* Inputs */}
+                <ScrollView
+                  onLayout={e => setContentHeight(e.nativeEvent.layout.height)}
+                  // contentContainerStyle={{paddingBottom: 20}}
+                  showsVerticalScrollIndicator={false}>
+                  {/* First Name */}
+                  {isFirstNameFieldVisible && (
+                    <View style={{marginTop: 5}}>
+                      <Text
+                        style={
+                          validationErrors.FirstNamErr
+                            ? CreateWoUiStyles.headingTextred(fontSize)
+                            : CreateWoUiStyles.headingTextCc(fontSize)
+                        }>
+                        {validationErrors.FirstNamErr
+                          ? 'Please Enter First Name'
+                          : getFieldLabel(
+                              ORIGINALCONTACTMASTERFIELDS.CONTACTFIRSTNAME,
+                              'First Name',
+                            )}
                       </Text>
-                      <TextInput
-                        style={[CreateWoUiStyles.custEquipNbrInput(fontSize)]}
-                        multiline={true}
-                        placeholder={Strings.MEDIA_PHONE_NUMBER}
-                        onChangeText={handlePhNum}
-                        value={formattedNumber}
-                        keyboardType="numeric"
-                      />
+                      <View
+                        style={CreateWoUiStyles.CcnameInputView(
+                          validationErrors.FirstNamErr,
+                        )}>
+                        <TextInput
+                          style={CreateWoUiStyles.custEquipNbrInput(fontSize)}
+                          multiline
+                          placeholder={Strings.MEDIA_FIRST_NAME}
+                          onChangeText={handleFirstName}
+                          value={firstName}
+                          ref={firstInputRef}
+                        />
+                      </View>
                     </View>
-                  </View>
-                </View>
+                  )}
 
-                {/* Create Contact Email view */}
-                <View style={{marginTop:5}}>
-                  <View>
-                    <Text style={CreateWoUiStyles.headingTextCc(fontSize)}>
-                      {validationErrors.EmailErr ? (
-                        <Text style={CreateWoUiStyles.headingTextred(fontSize)}>
-                          Please Enter Valid Email Address
-                        </Text>
-                      ) : (
-                        'Email Address'
-                      )}
-                    </Text>
-                  </View>
-                  <View
-                    style={CreateWoUiStyles.CcnameInputView(
-                      validationErrors.EmailErr,
-                    )}>
-                    <View style={CreateWoUiStyles.textinputIcon}>
-                      <TextInput
-                        style={[CreateWoUiStyles.custEquipNbrInput(fontSize)]}
-                        multiline={true}
-                        placeholder={Strings.MEDIA_EMAIL}
-                        onChangeText={handleEmail}
-                        value={email}
-                      />
+                  {/* Last Name */}
+                  {isLastNameFieldVisible && (
+                    <View style={{marginTop: 5}}>
+                      <Text
+                        style={
+                          validationErrors.LastNamErr
+                            ? CreateWoUiStyles.headingTextred(fontSize)
+                            : CreateWoUiStyles.headingTextCc(fontSize)
+                        }>
+                        {validationErrors.LastNamErr
+                          ? 'Please Enter Last Name'
+                          : getFieldLabel(
+                              ORIGINALCONTACTMASTERFIELDS.CONTACTLASTNAME,
+                              'Last Name',
+                            )}
+                      </Text>
+                      <View
+                        style={CreateWoUiStyles.CcnameInputView(
+                          validationErrors.LastNamErr,
+                        )}>
+                        <TextInput
+                          style={CreateWoUiStyles.custEquipNbrInput(fontSize)}
+                          multiline
+                          placeholder={Strings.MEDIA_LAST_NAME}
+                          onChangeText={handleLastName}
+                          value={lastName}
+                        />
+                      </View>
                     </View>
-                  </View>
-                </View>
+                  )}
 
-                <View style={{marginTop:5}}>
-                  <View >
-                    <Text style={CreateWoUiStyles.headingTextCc(fontSize)}>
-                      {/* {validationErrors.descriptionErr ? (
-                        <Text style={CreateWoUiStyles.headingTextred(fontSize)}>
-                          Please Enter Description.
-                        </Text>
-                      ) : (
-                        'Description'
-                      )} */}
-                      Description
-                    </Text>
-                  </View>
-                  <View
-                    style={CreateWoUiStyles.CcnameInputView(
-                      validationErrors.descriptionErr,
-                    )}>
-                    <View style={CreateWoUiStyles.textinputIcon}>
-                      <TextInput
-                        style={[CreateWoUiStyles.custEquipNbrInput(fontSize)]}
-                        multiline={true}
-                        placeholder={Strings.MEDIA_DESCRIPTION}
-                        onChangeText={handledescription}
-                        value={description}
-                      />
+                  {/* Phone */}
+                  {isTelephoneFieldVisible && (
+                    <View style={{marginTop: 5}}>
+                      <Text style={CreateWoUiStyles.headingTextCc(fontSize)}>
+                        {validationErrors.PhoneErr ? (
+                          <Text
+                            style={CreateWoUiStyles.headingTextred(fontSize)}>
+                            Please Enter Valid Phone Number
+                          </Text>
+                        ) : (
+                          getFieldLabel(
+                            ORIGINALCONTACTMASTERFIELDS.CONTACTPHONE,
+                            'Phone Number',
+                          )
+                        )}
+                      </Text>
+                      <View
+                        style={CreateWoUiStyles.CcnameInputView(
+                          validationErrors.PhoneErr,
+                        )}>
+                        <View style={CreateWoUiStyles.textinputIcon}>
+                          <Text style={{fontSize: 16, alignSelf: 'center'}}>
+                            {`+${countryCode}`} -{' '}
+                          </Text>
+                          <TextInput
+                            style={CreateWoUiStyles.custEquipNbrInput(fontSize)}
+                            multiline
+                            placeholder={Strings.MEDIA_PHONE_NUMBER}
+                            onChangeText={handlePhNum}
+                            value={formattedNumber}
+                            keyboardType="numeric"
+                          />
+                        </View>
+                      </View>
                     </View>
-                  </View>
-                </View>
+                  )}
+
+                  {/* Email */}
+                  {isEmailFieldVisible && (
+                    <View style={{marginTop: 5}}>
+                      <Text style={CreateWoUiStyles.headingTextCc(fontSize)}>
+                        {validationErrors.EmailErr ? (
+                          <Text
+                            style={CreateWoUiStyles.headingTextred(fontSize)}>
+                            Please Enter Valid Email Address
+                          </Text>
+                        ) : (
+                          getFieldLabel(
+                            ORIGINALCONTACTMASTERFIELDS.CONTACTEMAIL,
+                            'Email Address',
+                          )
+                        )}
+                      </Text>
+                      <View
+                        style={CreateWoUiStyles.CcnameInputView(
+                          validationErrors.EmailErr,
+                        )}>
+                        <TextInput
+                          style={CreateWoUiStyles.custEquipNbrInput(fontSize)}
+                          multiline
+                          placeholder={Strings.MEDIA_EMAIL}
+                          onChangeText={handleEmail}
+                          value={email}
+                        />
+                      </View>
+                    </View>
+                  )}
+
+                  {/* Description */}
+                  {isNoteFieldVisible && (
+                    <View style={{marginTop: 5}}>
+                      <Text style={CreateWoUiStyles.headingTextCc(fontSize)}>
+                        {validationErrors.descriptionErr ? (
+                          <Text
+                            style={CreateWoUiStyles.headingTextred(fontSize)}>
+                            Please Enter Description
+                          </Text>
+                        ) : (
+                          getFieldLabel(
+                            ORIGINALCONTACTMASTERFIELDS.CONTACTNOTE,
+                            'Description',
+                          )
+                        )}
+                      </Text>
+                      <View
+                        style={CreateWoUiStyles.CcnameInputView(
+                          validationErrors.descriptionErr,
+                        )}>
+                        <TextInput
+                          style={CreateWoUiStyles.custEquipNbrInput(fontSize)}
+                          multiline
+                          placeholder={Strings.MEDIA_DESCRIPTION}
+                          onChangeText={handledescription}
+                          value={description}
+                        />
+                      </View>
+                    </View>
+                  )}
+                </ScrollView>
 
                 <View style={styles.footerView}>
-                  <View>
-                    <CustomButton
-                      btnStyle={styles.customBtn}
-                      IconUrl={CancelIcon}
-                      text={Strings.CANCEL}
-                      iconStyle={styles.iconStyle}
-                      textStyle={styles.buttonText}
-                      onClick={() => {
-                        closeModalAndNavigateBack();
-                        resetFields();
-                      }}
-                    />
-                  </View>
-                  <View>
-                    <CustomButton
-                      btnStyle={styles.customBtn}
-                      IconUrl={loading ? '' : SaveIcon}
-                      text={
-                        loading ? (
-                          <ActivityIndicator
-                            size="small"
-                            color={Colors.blue7}
-                          />
-                        ) : (
-                          Strings.SAVE
-                        )
-                      }
-                      iconStyle={styles.iconSaveStyle}
-                      textStyle={styles.buttonText(fontSize)}
-                      onClick={() => handleSaveData()}
-                    />
-                  </View>
+                  <CustomButton
+                    btnStyle={styles.customBtn}
+                    IconUrl={CancelIcon}
+                    text={Strings.CANCEL}
+                    iconStyle={styles.iconStyle}
+                    textStyle={{
+                      fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+                      letterSpacing: 0.5,
+                    }}
+                    onClick={() => {
+                      closeModalAndNavigateBack();
+                      resetFields();
+                    }}
+                  />
+                  <CustomButton
+                    btnStyle={styles.customBtn}
+                    IconUrl={loading ? '' : SaveIcon}
+                    text={
+                      loading ? (
+                        <ActivityIndicator size="small" color={Colors.blue7} />
+                      ) : (
+                        Strings.SAVE
+                      )
+                    }
+                    iconStyle={styles.iconSaveStyle}
+                    textStyle={styles.buttonText(fontSize)}
+                    onClick={handleSaveData}
+                  />
                 </View>
               </View>
             </TouchableWithoutFeedback>
           </View>
-        </TouchableOpacity>
+        </View>
       </Modal>
 
-      {/* camera modal  */}
       {mediaStatus && (
         <Modal
           animationType="fade"
@@ -858,10 +941,7 @@ const CreateContactModal = ({
                     </Text>
                   </View>
 
-                  <TouchableOpacity
-                    onPress={() => {
-                      // handleMediaModal();
-                    }}>
+                  <TouchableOpacity onPress={() => {}}>
                     <Image
                       source={require('../../../../assets/Images/Overlay_Close.png')}
                       style={styles.imageline(iconSize)}
@@ -886,18 +966,6 @@ const CreateContactModal = ({
                       }}>
                       <Text>Image</Text>
                     </TouchableOpacity>
-
-                    {/* <TouchableOpacity style={{
-      height:105,
-      width:105,
-      backgroundColor:'lightgray',
-      justifyContent:'center',
-      alignItems:'center',
-    }}
-    onPress={()=>{handleDocument()}}
-    >
-      <Text>Document</Text>
-      </TouchableOpacity> */}
 
                     <View style={{height: '69.5%'}}>
                       <FlatList
@@ -950,6 +1018,9 @@ const CreateContactModal = ({
         takePicture={takePicture}
         switchCameraFun={switchCameraFun}
         cameraFlip={cameraSwitch}
+        setcameraSwitch={setcameraSwitch}
+        loading={cameraLoading}
+        setloading={setcameraLoading}
       />
     </View>
   );
@@ -964,23 +1035,17 @@ const styles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     backgroundColor: Colors.modalbgColor,
   },
-
-  SubtitleLogout: {
-    fontSize: FontsValues.SMALLMEDIUM,
-    letterSpacing: LettersSpacing.EMSMALLWide,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    color: Colors.gray1,
-    textAlign: alignProps.ITEMSCENTER,
-  },
-
-  pswdmodalView: {
+  pswdmodalView: orientation => ({
     backgroundColor: Colors.white,
     display: 'flex',
-    width: 345,
+    // width: 345,
+    height:
+      orientation === Varaitions.LANDSCAPE ? (WINDOWHEIGHT * 40) / 100 : '78%',
+    width: orientation === Varaitions.LANDSCAPE ? '47.4%' : '90%',
     borderRadius: 8,
     paddingVertical: '2%',
     paddingHorizontal: '2%',
-  },
+  }),
 
   mediamodalView: {
     backgroundColor: Colors.white,
@@ -1005,8 +1070,7 @@ const styles = StyleSheet.create({
   },
 
   headerText: fontSize => ({
-    fontFamily: FontsFamily.ROBOTO,
-    fontWeight: '700',
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     lineHeight: 21,
     color: '#050709',
@@ -1015,17 +1079,6 @@ const styles = StyleSheet.create({
   imageline: iconSize => ({
     width: increaseIconSize(IconSizes.SEMILARGE, iconSize),
     height: increaseIconSize(IconSizes.SEMILARGE, iconSize),
-  }),
-
-  UserImageView: {
-    display: 'flex',
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
-  },
-
-  UserImage: iconSize => ({
-    height: increaseIconSize(128, iconSize),
-    width: increaseIconSize(128, iconSize),
   }),
 
   footerView: {
@@ -1043,25 +1096,27 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     alignItems: alignProps.ITEMSCENTER,
     backgroundColor: Colors.white,
-    // marginTop: 5,
   },
 
   customBtn: {
     flexDirection: FlexProps.DIRECTIONROW,
-    width: 158,
+    width: '49%',
     alignSelf: alignProps.ITEMSCENTER,
-    backgroundColor: Colors.inptContainerColor,
     height: 30,
     justifyContent: alignProps.ITEMSCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 8,
+    borderBottomWidth: 3,
     borderWidth: 1,
-    borderColor: Colors.black,
+    borderColor: Colors.gray4,
   },
 
   iconStyle: {
     tintColor: Colors.black,
     transform: [{rotate: '45deg'}],
+    height: 18,
+    width: 18,
+    marginTop: 2,
   },
 
   buttonText: fontSize => ({
@@ -1074,16 +1129,13 @@ const styles = StyleSheet.create({
 
   iconSaveStyle: {
     tintColor: Colors.black,
-    width: 20,
-    height: 20,
+    width: 18,
+    height: 18,
+    marginLeft: 3,
   },
 
-  MediaView: {
-    height: 105,
-    width: 105,
-    backgroundColor: 'red',
-  },
-
+  ThumbView: {height: 65, width: 65, borderRadius: 35},
+  OutlineView: {height: 65, width: 65},
   container: {
     display: 'flex',
     justifyContent: JustifyContentProps.CONTENTCENTER,

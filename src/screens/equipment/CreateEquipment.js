@@ -3,30 +3,33 @@ import {Alert, BackHandler, View} from 'react-native';
 import EquipmentInfoStyles from './info/EquipmentInfoStyles';
 import CreateEQHeader from './CreateEQHeader';
 import EquipementUI from './EquipementUI';
-import {
-  addEquipmentFun,
-  handleEqpDataDbApi,
-  handleEqpDataDbSave,
-  saveEquipment,
-  saveEquipmentData,
-} from '../../services/EquipmentServices';
+import {addEquipmentFun} from '../../services/EquipmentServices';
 import {
   ADD_EQUIPMENT,
-  CREATE_EQUIPMENT,
+  CREATE_EQUIPMENT_HEADER,
   CreateEquipPage_values,
-  EDIT_EQUIPMENT,
+  PREFERENCES,
   equipRequiredFields,
   equipement_type,
   fieldDisplayNames,
+  notesTagsTypes,
 } from '../../utils/constants';
+import NetInfo from '@react-native-community/netinfo';
 import EquipmentCannotBeSavedModal from './modals/EquipmentCannotBeSavedModal';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
-import {Uuid} from '../../services/Uuid';
-import {types} from 'react-native-document-picker';
-import {SubNavigation} from '../../navigation/SubNavigation';
+import {generateUuidGlobal, Uuid} from '../../services/Uuid';
 import db from '../../sqlDatabase/SqliteMainDb';
 import useIsConnected from '../../components/atoms/useIsConnected';
+import {storeLocalDeviceAttachments} from '../../services/LocalDeviceStorage';
+import {
+  PostAttachMediaAsync,
+  UpdateWorkorderstep,
+} from '../../services/WorkFlowService';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
+import {createWorkflowEquipFun} from './workflows/workflowEquipUtils';
+import {getDynamicPreferences} from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 
 const CreateEquipment = ({route, navigation}) => {
   const [equipObj, setEquipObj] = React.useState({});
@@ -38,13 +41,22 @@ const CreateEquipment = ({route, navigation}) => {
   const [interFaceNo, setInterFaceNo] = useState(null);
   const [clientID, setClientID] = useState('');
   const [cameraVisible, setCameraVisible] = React.useState(false);
+  const [internetConnection, setinternetConnection] = React.useState(true);
+  const [bgColorHandle, setBgColorHandle] = useState(null);
   const uuid = Uuid();
   const isConnected = useIsConnected();
+  const {setworkflows, setWorkOrderList} = useTabData();
 
   useEffect(() => {
     setCusNo(route?.params?.custNo);
     setInterFaceNo(route?.params?.interfacenumber);
   }, [route]);
+
+  NetInfo.fetch().then(state => {
+    if (state.isConnected === false) {
+      setinternetConnection(state.isConnected);
+    }
+  });
 
   React.useEffect(() => {
     const backHandler = BackHandler.addEventListener(
@@ -55,35 +67,32 @@ const CreateEquipment = ({route, navigation}) => {
     return () => backHandler.remove();
   }, [hardwareBackPressHandler]);
 
-  const equipmentTypeFun = async () => {
-    try {
-    } catch (err) {}
-  };
-
-  const getPartsNoFun = async () => {
-    try {
-    } catch (err) {}
-  };
-
-  const getManufacturDataFun = async () => {
-    try {
-    } catch (err) {}
-  };
-
   const validateNotNull = React.useCallback((obj, requiredFields) => {
-    // const missingFields = requiredFields.filter(field => !obj[field]);
-    const missingFields = requiredFields.filter(
-      field =>
-        obj[field] === undefined || obj[field] === null || obj[field] === '', // Exclude 0 from being flagged as missing
-    );
+    const missingFields = requiredFields.filter(field => {
+      const value = obj[field];
+      if (value === undefined || value === null) {
+        return true;
+      }
+      if (typeof value === 'string') {
+        return value.trim() === '';
+      } else {
+        return value === '';
+      }
+    });
+
     const emptyFields = obj?.equipmentAdditionalField?.filter(
-      field => field.required && !field.value,
+      field =>
+        ((obj?.type === 'Add' && field?.create) ||
+          (obj?.type === 'Edit' && field?.edit)) &&
+        field.required &&
+        (!field.value || field?.value.trim() === ''),
     );
 
     if (missingFields?.length > 0 || emptyFields?.length > 0) {
       const missingFieldNames = missingFields.map(
         field => fieldDisplayNames[field] || field,
       );
+
       setHighlightedFields(missingFieldNames);
       setEmptyRequiredFields(emptyFields.map(field => field.field_id));
       return false;
@@ -94,20 +103,16 @@ const CreateEquipment = ({route, navigation}) => {
   useEffect(() => {
     const getId = async () => {
       try {
-        if(route?.params?.screen !== "Duplicate_Equipment"){
-          const res = await getClientID(route.params?.equipObj?.equipment_id); // Passing data as an argument to getClientID
+        if (route?.params?.screen !== 'Duplicate_Equipment') {
+          const res = await getClientID(route.params?.equipObj?.equipment_id);
           setClientID(res);
-        }else{
+        } else {
           return;
         }
-        // setUuid(res);
-      } catch (error) {
-        console.error('Error fetching Client ID:', error);
-      }
+      } catch (error) {}
     };
 
     getId();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [route]);
 
   const getClientID = async equipmentData => {
@@ -116,32 +121,37 @@ const CreateEquipment = ({route, navigation}) => {
         tx.executeSql(
           `SELECT client_id FROM Transactions WHERE server_sync = 0 AND transaction_type = 'Add' AND client_id = ? `,
           [equipmentData],
-          async (_, {rows}) => {
-            try {
-              const transactionClientId = await rows.item(0);
-              resolve(transactionClientId?.client_id);
-            } catch (err) {
-              reject(err);
-            }
-          },
-          (_, error) => {
-            console.error('SQL Error:', error);
-            reject(error);
-          },
+          handleQuerySuccess(resolve, reject),
+          handleQueryError(reject),
         );
       });
     });
   };
-
+  const handleQuerySuccess =
+    (resolve, reject) =>
+    async (_, {rows}) => {
+      try {
+        const transactionClientId = await rows.item(0);
+        resolve(transactionClientId?.client_id);
+      } catch (err) {
+        reject(err);
+      }
+    };
+  const handleQueryError = reject => (_, error) => {
+    reject(error);
+  };
   const handleSaveFun = async () => {
     setSpinnerSave(true);
     const user = await getUserFromStorageAsync(Strings.TECH_ID);
     const {sono, work_order_workflow_id} = route?.params;
     let inpObj = {...equipObj};
-    // inpObj = {...equipObj, type:route?.params?.type,uuid_id: uuid};
+
     inpObj = {
       ...equipObj,
-      type: route?.params?.type,
+      type:
+        route?.params?.screen === 'Duplicate_Equipment'
+          ? 'Add'
+          : route?.params?.type,
       uuid_id:
         isConnected === false &&
         clientID !== '' &&
@@ -161,21 +171,99 @@ const CreateEquipment = ({route, navigation}) => {
 
   const createEquipFun = React.useCallback(
     async (inpObj, user, sono, work_order_workflow_id) => {
-      const isValidationPassed = validateNotNull(inpObj, equipRequiredFields);
+      const response = await getDynamicPreferences(PREFERENCES.Equipment);
+      const raw = response?.[0]?.equipment_preferences;
+      const parsed = JSON.parse(raw);
+      const originalFields = parsed.filter(item => !item?.additional);
 
+      const equipRequiredFields = originalFields
+        ?.filter(item =>
+          route?.params?.type === 'Add'
+            ? item?.create && item?.required
+            : route?.params?.type === 'Edit'
+            ? item?.edit && item?.required
+            : false,
+        )
+        ?.map(item =>
+          item?.master_field === 'status' ? 'active' : item?.master_field,
+        );
+
+      const isValidationPassed = validateNotNull(inpObj, equipRequiredFields);
       if (!isValidationPassed) {
         setSpinnerSave(false);
         return;
       }
+      const sanitizeInput = obj => {
+        const sanitized = {};
+        Object.keys(obj).forEach(key => {
+          sanitized[key] =
+            obj[key] === undefined || obj[key] === null ? '' : obj[key];
+        });
+        return sanitized;
+      };
+      const sanitizedInpObj = sanitizeInput(inpObj);
+
       const resOfAddEquip = await addEquipmentFun(
         user,
         sono,
         work_order_workflow_id,
-        inpObj,
+        sanitizedInpObj,
       );
       if (resOfAddEquip.success) {
         const item = resOfAddEquip?.data;
+        //add code
+        await createWorkflowEquipFun(
+          setworkflows,
+          setWorkOrderList,
+          work_order_workflow_id,
+          item,
+          sono,
+          internetConnection,
+        );
 
+        const EquipmentImage = await getUserFromStorageAsync(
+          Strings.EQUIPMENTIMAGE,
+        );
+        if (EquipmentImage !== undefined) {
+          const uuidNo = await generateUuidGlobal();
+          const localfileattachmentsoriginal =
+            await storeLocalDeviceAttachments(
+              'original_' +
+                item.equipment_id +
+                item.equipment_type +
+                new Date() +
+                '.jpg',
+              EquipmentImage,
+            );
+
+          const localfileattachmentscompressed =
+            await storeLocalDeviceAttachments(
+              item.equipment_id + item.equipment_type + new Date() + '.jpg',
+              EquipmentImage,
+            );
+
+          const EqImageInpObj = {
+            file_type: 'image/jpg',
+            filename:
+              item.equipment_id + item.equipment_type + new Date() + '.jpg',
+            content: EquipmentImage,
+            work_order_id: sono,
+            reference_id: item?.equipment_id,
+            reference_type: notesTagsTypes.equipment,
+            uuid_uuid: uuidNo,
+            id: uuidNo,
+            thumbnail: `data:'image/jpg';base64,${EquipmentImage}`,
+            'thumbnail-name':
+              item.equipment_id + item.equipment_type + new Date() + '.jpg',
+            // thumbnail_original: `data:'image/jpg';base64,${EquipmentImage}`,
+            attachment_name:
+              item.equipment_id + item.equipment_type + new Date() + '.jpg',
+            file_path: localfileattachmentscompressed,
+            original_file_path: localfileattachmentsoriginal,
+            isConnected: internetConnection,
+          };
+          await PostAttachMediaAsync(EqImageInpObj);
+        }
         navigation.navigate(Strings.TOP_EQUIP_TABS_NAVIGATION, {
           screen: Strings.EQUIPMENT_INFO,
           params: {
@@ -183,20 +271,20 @@ const CreateEquipment = ({route, navigation}) => {
             equipmentId: item?.equipment_id,
             custNo: route?.params?.custNo ? route?.params?.custNo : cusNo,
             id: item?.id,
-            route: route,
+            route: route?.params?.route || route?.params || route || {},
             equipObj: item,
             editable: false,
             sono: route?.params?.sono,
             pageName: route?.params?.pageName
               ? route?.params?.pageName
-              : 'workorder',
+              : 'workflows',
+            from_screen: route?.params?.from_screen,
             interfacenumber: route?.params?.interfacenumber
               ? route?.params?.interfacenumber
               : interFaceNo,
             customerDesc: route?.params?.customerDesc
               ? route?.params?.customerDesc
               : '',
-            // mBoardProps,
             status: route?.params?.jobStatus
               ? route?.params?.jobStatus
               : 'TO DO',
@@ -205,9 +293,10 @@ const CreateEquipment = ({route, navigation}) => {
               : route.params.customerName,
           },
         });
+        await AsyncStorage.removeItem(Strings.EQUIPMENTIMAGE);
         setSpinnerSave(false);
       } else {
-        Alert.alert(resOfAddEquip.reason);
+        Alert.alert(resOfAddEquip?.reason);
         setSpinnerSave(false);
       }
     },
@@ -218,51 +307,48 @@ const CreateEquipment = ({route, navigation}) => {
     setEquipObj(inpObj);
   }, []);
 
-  const backBtnFun = selected => {};
+  const backBtnFun = _selected => {};
 
   const hardwareBackPressHandler = React.useCallback(() => {
     setVisible(true);
     return true;
   }, []);
 
-  // const handleScanDataFun = () => {
-  //   Alert.alert('clikde');
-  //   // setScanDataCameraModal(true);
-  // };
-
   const handleScanDataFun = React.useCallback(() => {
-    // setScanDataCameraModal(true);
-    // Alert.alert('clicked');
     setCameraVisible(!cameraVisible);
-    // Alert.alert('clicked');
-    // return true;
   }, [cameraVisible]);
 
   const handleclose = () => {
     setCameraVisible(!cameraVisible);
   };
 
-  React.useEffect(() => {
-    equipmentTypeFun();
-    getManufacturDataFun();
-    getPartsNoFun();
-  }, []);
-
   const getEquipType = key => {
     return equipement_type.find(item => item.equipment_type_id === key);
   };
+
+  let equipmentTypeName = '';
+
+  if (
+    route?.params?.type === 'Add' ||
+    route?.params?.screen === 'Duplicate_Equipment'
+  ) {
+    equipmentTypeName = CREATE_EQUIPMENT_HEADER;
+  } else {
+    const equipType = getEquipType(route?.params?.equipObj?.equipment_type);
+    equipmentTypeName = equipType?.equipment_type_name || '';
+  }
+
+  const bgColorDropdownHandler = isTrue => {
+    setBgColorHandle(isTrue);
+  };
   return (
-    <View style={EquipmentInfoStyles.topMainView}>
+    <View
+      style={[
+        EquipmentInfoStyles.topMainView,
+        {backgroundColor: bgColorHandle ? 'rgba(0,0,0,.2)' : '#fff'},
+      ]}>
       <CreateEQHeader
-        title={
-          route?.params?.type === 'Add'
-            ? ADD_EQUIPMENT
-            : getEquipType(route?.params?.equipObj?.equipment_type)
-                ?.equipment_type_name
-            ? getEquipType(route?.params?.equipObj?.equipment_type)
-                ?.equipment_type_name
-            : ''
-        }
+        title={equipmentTypeName}
         route={route?.params}
         reload={''}
         handleBackFun={hardwareBackPressHandler}
@@ -270,6 +356,7 @@ const CreateEquipment = ({route, navigation}) => {
         type={route?.params?.type}
         handleScanDataFun={handleScanDataFun}
         spinnerSave={spinnerSave}
+        isDropodownOpen={bgColorHandle}
       />
       <EquipementUI
         data={
@@ -286,8 +373,9 @@ const CreateEquipment = ({route, navigation}) => {
         handleScanDataFun={handleScanDataFun}
         openCamera={cameraVisible}
         handleclose={handleclose}
-        // closeCamera={setCameraVisible(!cameraVisible)}
+        sono={route?.params?.sono}
         createEquipFun={createEquipFun}
+        handleBgColorForDropDown={bgColorDropdownHandler}
       />
       <EquipmentCannotBeSavedModal
         isVisible={isVisible}

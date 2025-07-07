@@ -13,47 +13,49 @@ import {
   FontsFamily,
   FontsValues,
   IconSizes,
-  YEARMONTHDATE,
   alignProps,
   increaseFontSize,
   increaseIconSize,
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
-import moment from 'moment';
 import {TransactionTable_Values} from '../../../utils/constants';
 import {useFontSize} from '../../../components/FontSizeContext';
 
 const WorkOrderTables = ({context}) => {
   const {fontSize, iconSize} = useFontSize();
   const [expandedId, setExpandedId] = React.useState(null);
-  const toggleAccordion = id => {
-    setExpandedId(prevId => (prevId === id ? null : id));
+  const toggleAccordion = work_order_id => {
+    setExpandedId(prevId => (prevId === work_order_id ? null : work_order_id));
   };
 
-  // const extraFields = Object.keys(data).filter(key =>
-  //   key.startsWith('extra_field_'),
-  // );
+  if (!context || context.length === 0) {
+    return (
+      <View style={styles.noDataView}>
+        <Text style={styles.noDataText(fontSize)}>No Data Found</Text>
+      </View>
+    );
+  }
 
   return (
     <View style={styles.container}>
       {context?.map((item, index) => (
         <Collapse
-          key={item.id}
-          isExpanded={expandedId === item.id}
-          onToggle={() => toggleAccordion(item.id)}>
+          key={item?.work_order_id}
+          isExpanded={expandedId === item?.work_order_id}
+          onToggle={() => toggleAccordion(item?.work_order_id)}>
           <CollapseHeader>
             <TouchableOpacity
-              onPress={() => toggleAccordion(item.id)}
+              onPress={() => toggleAccordion(item.work_order_id)}
               style={styles.collapseHeaderView}>
               <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
                 <View style={WoDetailsStyles.contactView}>
                   <View style={styles.collpaseHedView}>
                     <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
-                      {item.name}
+                      {item.name} {'#'} {item?.interface_number}
                     </Text>
                     <Icon
                       name={
-                        expandedId !== item.id
+                        expandedId !== item?.work_order_id
                           ? Strings.CHEVRONDOWNOUTLINE
                           : Strings.CHEVRONUPOUTLINE
                       }
@@ -68,66 +70,41 @@ const WorkOrderTables = ({context}) => {
           </CollapseHeader>
           <CollapseBody>
             <View style={styles.detailsContainer}>
-              <View style={styles.decBody}>
-                <Text style={styles.subHeddingText(fontSize)}>
-                  {TransactionTable_Values.Id}
-                </Text>
-                <Text style={styles.decText(fontSize)}>{item.work_order_id}</Text>
-              </View>
-              <View style={styles.decBody}>
-                <Text style={styles.subHeddingText(fontSize)}>
-                  {TransactionTable_Values.Date}
-                </Text>
-                <Text style={styles.decText(fontSize)}>
-                  {item.work_order_date}
-                </Text>
-              </View>
-              <View style={styles.decBody}>
-                <Text style={styles.subHeddingText(fontSize)}>
-                  {TransactionTable_Values.Customer_Id}
-                </Text>
-                <Text style={styles.decText(fontSize)}>{item.customer_id}</Text>
-              </View>
-              <View style={styles.decBody}>
-                <Text style={styles.subHeddingText(fontSize)}>
-                  {TransactionTable_Values.Status}
-                </Text>
-                <Text style={styles.decText(fontSize)}>{item.status}</Text>
-              </View>
-              <View style={styles.decBody}>
-                <Text style={styles.subHeddingText(fontSize)}>
-                  {TransactionTable_Values.Description}
-                </Text>
-                <Text style={styles.decText(fontSize)} numberOfLines={1}>
-                  {item.description}
-                </Text>
-              </View>
+              {Object.entries(item)
+                .filter(([key]) => !key.startsWith('extra_field_'))
+                .map(([key, value]) => (
+                  <View key={key} style={styles.decBody}>
+                    <Text style={styles.subHeddingText(fontSize)}>{key}</Text>
+                    <Text
+                      style={styles.decText(fontSize)}
+                      numberOfLines={
+                        typeof value === 'string' && value.length > 50
+                          ? 1
+                          : undefined
+                      }>
+                      : {String(value)}
+                    </Text>
+                  </View>
+                ))}
 
-              <View style={styles.decBody}>
-                <Text style={styles.subHeddingText(fontSize)}>
-                  {TransactionTable_Values.WorkOrder_Name}
-                </Text>
-                <Text style={styles.decText(fontSize)}>{item.name}</Text>
-              </View>
-
-              <View style={styles.decBody}>
-                <Text style={styles.subHeddingText(fontSize)}>
-                  {TransactionTable_Values.ReasonForWo}
-                </Text>
-                <Text style={styles.decText(fontSize)} numberOfLines={1}>
-                  {item.reason}
-                </Text>
-              </View>
-
-              <View key={index} style={{paddingHorizontal: 10}}>
-                {Object.entries(item).map(
-                  ([key, value]) =>
-                    key.startsWith('extra_field_') && (
-                      <Text key={key} style={styles.subHeddingText(fontSize)}>
-                        {key} : <Text>{value}</Text>
+              {/* Render extra fields separately */}
+              <View style={styles.extraFieldsContainer}>
+                {Object.entries(item)
+                  .filter(([key]) => key.startsWith('extra_field_'))
+                  .map(([key, value]) => (
+                    <View key={key} style={styles.decBody}>
+                      <Text style={styles.subHeddingText(fontSize)}>{key}</Text>
+                      <Text
+                        style={styles.decText(fontSize)}
+                        numberOfLines={
+                          typeof value === 'string' && value.length > 50
+                            ? 1
+                            : undefined
+                        }>
+                        : {value === null || value === '' ? '' : String(value)}
                       </Text>
-                    ),
-                )}
+                    </View>
+                  ))}
               </View>
             </View>
           </CollapseBody>
@@ -154,6 +131,12 @@ const styles = StyleSheet.create({
     marginLeft: 10,
     width: '90%',
   },
+  noDataText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
+    color: Colors.gray1,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    textAlign: 'center',
+  }),
   decText: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: Colors.gray1,

@@ -1,7 +1,6 @@
 import RNFetchBlob from 'rn-fetch-blob';
 import NetInfo from '@react-native-community/netinfo';
 import {
-  DEV_NINEPACK_URL,
   CONTENT_TYPE,
   ACCEPT,
   EMP_NAME,
@@ -14,7 +13,6 @@ import {
   CREATECHAT_ENDPOINT,
   ADDPARCIPANT_ENDPOINT,
   VIDEO_TOKEN_ENDPOINT,
-  FIREBASE_SERVER_KEY,
   FIREBASE_PUSH_NOTIFICATION,
   DEVICE_DETAILS_LIST,
   DEVICE_DETAIL_ADD,
@@ -23,7 +21,6 @@ import {
   Req_Failed_Status,
   BEARER_VALUE,
   WO_FIREBASE_PUSH_NOTIFICATION,
-  DEV_AZUREMIDDLEWARENINEPACK_URL,
 } from '../utils/constants';
 import {
   getLoginTimeStampStorageAsync,
@@ -31,70 +28,16 @@ import {
 } from './LocalStorage';
 import {getUserFromStorageAsync} from './LocalStorage';
 
-import {fetchWoList} from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import Strings from '../utils/Strings';
 
 import db from '../sqlDatabase/SqliteMainDb';
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
 import moment from 'moment';
-import {Alert} from 'react-native';
+import Environment from '../config/Environment';
+import {storeLocalDeviceAttachments} from './LocalDeviceStorage';
+import {insertAttachment} from '../sqlDatabase/LocalDbComponents/DbAttachments';
 
-// export const loginAsync = async (username, password, companyId) => {
-//   const network = await InternetConnectionCheck();
-//   try {
-//     if (network) {
-//       const res = await RNFetchBlob.config({
-//         trusty: true,
-//       })
-//         .fetch(
-//           APIMETHODS.GET,
-//           DEV_NINEPACK_URL +
-//             `/auth/${username}/${password}/company/${companyId}?ip_address=12&os=12&device=12&app_type=visual tech mobile`,
-//           {
-//             'Content-Type': CONTENT_TYPE,
-//             // Accept: ACCEPT,
-//           },
-//         )
-//         .then(resp => resp.json())
-//         .then(async resJson => {
-//           if (resJson.success) {
-//             await saveUserInLocalStorageAsync(
-//               resJson.data.technician_name,
-//               EMP_NAME,
-//             );
-//             await saveUserInLocalStorageAsync(resJson?.data.token, TOKEN);
-//             await saveUserInLocalStorageAsync(
-//               resJson?.data?.contact_number,
-//               'PHONENBR',
-//             );
-//             await saveUserInLocalStorageAsync(resJson?.data?.email, 'EMAIL');
-//             await saveUserInLocalStorageAsync(
-//               resJson?.data?.techcode,
-//               'USERNAME',
-//             );
-//           }
-
-//           return resJson;
-//         })
-//         .catch(err => {
-//           return err;
-//         });
-
-//       return res;
-//     } else {
-//       const success = await findByUserName(username, password);
-//       return success;
-//     }
-//   } catch (error) {}
-// };
-
-
-export const loginAsync = async (
-  username,
-  password,
-  companyId,
-  device_token,
-) => {
+export const loginAsync = async (username, password, companyId, inpObj) => {
   const network = await InternetConnectionCheck();
   try {
     if (network) {
@@ -103,8 +46,8 @@ export const loginAsync = async (
       })
         .fetch(
           APIMETHODS.GET,
-          DEV_NINEPACK_URL +
-            `/auth/${username}/${password}/company/${companyId}?ip_address=12&os=12&device=${device_token}&app_type=visual tech mobile`,
+          Environment.ninePackUrl +
+            `/auth/${username}/${password}/company/${companyId}?ip_address=2&os=2&latitude=0&longitude=0&device_name=${inpObj.name}&device=${inpObj.device_id}&app_type=visual%20tech%20mobile`,
           {
             'Content-Type': CONTENT_TYPE,
             Accept: ACCEPT,
@@ -170,7 +113,6 @@ export const middlewareloginAsync = async (clientCode, integrationCode) => {
 
     return resJson;
   } catch (error) {
-    console.error('Error during login:', error);
     throw error;
   }
 };
@@ -184,13 +126,12 @@ export const loginUserDataAsync = async () => {
     })
       .fetch(
         APIMETHODS.GET,
-        DEV_NINEPACK_URL + `/workorder/getUserData`,
+        Environment.ninePackUrl + `/workorder/getUserData`,
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
           Authorization: `Bearer ${token}`,
         },
-        // JSON.stringify(inpObj),
       )
       .then(resp => resp.json())
       .then(resJson => {
@@ -202,99 +143,37 @@ export const loginUserDataAsync = async () => {
   } catch (error) {}
 };
 
-// export const refreshWorkOrdersAsync = async (techId, loginDate) => {
-//   const token = await getUserFromStorageAsync(TOKEN);
-
-//   try {
-//     const res = await RNFetchBlob.config({
-//       trusty: true,
-//     }).fetch(
-//       APIMETHODS.POST,
-//       `https://vt-script-middleware.azurewebsites.net/api/CommonData/GetTechDetails`,
-//       {
-//         'Content-Type': CONTENT_TYPE,
-//         Accept: ACCEPT,
-//         Authorization: `Bearer ${token}`,
-//       },
-//       JSON.stringify({
-//         TechCode: techId,
-//         TechDate: loginDate,
-//       }),
-//     );
-
-//     let resJson = await res.json(); // Parse JSON
-
-//     resJson = JSON.parse(resJson);
-
-//     return resJson.data;
-//   } catch (err) {
-//     console.error(err, 'Error'); // Log the error
-//     return {success: false, error: err.message}; // Provide a clear response for errors
-//   }
-// };
-
 export const resetPasswordApi = async (email, newName) => {
   try {
+    const requestUrl = Environment.ninePackUrl + `/auth/invite`;
     const token = await getUserFromStorageAsync(TOKEN);
-    const response = await fetch(
-      `https://vtapi-qa.azurewebsites.net/auth/invite`,
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          email_id: email,
-          password: newName,
-        }),
+    const response = await fetch(requestUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': CONTENT_TYPE,
+        Accept: ACCEPT,
+        Authorization: `Bearer ${token}`,
       },
-    );
+      body: JSON.stringify({
+        email_id: email,
+        password: newName,
+      }),
+    });
 
     if (!response.ok) {
       const errorDetails = await response.json();
       throw new Error(errorDetails.reason || 'Something went wrong!');
     }
+
     return await response.json();
   } catch (error) {
     throw error;
   }
 };
 
-// export const resetPasswordApi = async (email, newName, resetLink) => {
-//   try {
-//     const token = await getUserFromStorageAsync(TOKEN);
-
-//     const response = await fetch(
-//       `https://vtapi-dev.azurewebsites.net/auth/validateUser/${email}/${newName}`,
-//       {
-//         method: 'POST',
-//         headers: {
-//           'Content-Type': 'application/json',
-//           Accept: 'application/json',
-//           Authorization: `Bearer ${token}`,
-//         },
-//         body: JSON.stringify({
-//           content: resetLink,
-//         }),
-//       },
-//     );
-
-//     if (!response.ok) {
-//       const errorDetails = await response.json();
-//       throw new Error(errorDetails.message || 'Something went wrong!');
-//     }
-
-//     return await response.json();
-//   } catch (error) {
-//     throw error;
-//   }
-// };
-
 export const forgetPasswordAPI = async userEmail => {
-  const url = DEV_NINEPACK_URL + `/auth/forgotPassword`;
-  const headers = {'Content-Type': 'application/json'};
+  const url = Environment.ninePackUrl + `/auth/forgotPassword`;
+  const headers = {'Content-Type': CONTENT_TYPE};
   const body = JSON.stringify({
     email_id_or_user_name_or_phone_number: userEmail.toLowerCase(),
   });
@@ -312,7 +191,6 @@ export const forgetPasswordAPI = async userEmail => {
     const data = await response.json();
     return data;
   } catch (error) {
-    console.error('Error:', error);
     throw error;
   }
 };
@@ -326,13 +204,12 @@ export const UsersDataAsync = async () => {
     })
       .fetch(
         APIMETHODS.GET,
-        DEV_NINEPACK_URL + `/maintenance/user/setup/fetch`,
+        Environment.ninePackUrl + `/maintenance/user/setup/fetch`,
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
           Authorization: `Bearer ${token}`,
         },
-        // JSON.stringify(inpObj),
       )
       .then(resp => resp.json())
       .then(resJson => {
@@ -403,21 +280,54 @@ async function findByUserName(userName, password) {
 export const getDateRelativeToToday = viewLimitStatus => {
   switch (viewLimitStatus) {
     case 1:
-      return 'Today';
+      return 'today';
     case 2:
-      return 'Today and Tomorrow'; // Format as YYYY-MM-DD
+      return 'today and tomorrow'; // Format as YYYY-MM-DD
     case 3:
-      return 'Today and Future';
+      return 'today and future';
     case 4:
-      return 'Today and Next Call';
+      return 'current and next call';
     case 5:
-      return 'Today and Next Two Upcoming Calls';
+      return 'current and next two upcoming calls';
     case 6:
-      return 'Today and Next Three Upcoming Calls';
+      return 'current and next three upcoming calls';
     default:
-      return 'Today'; // Default to Today if unexpected value
+      return 'today'; // Default to Today if unexpected value
   }
 };
+
+// switch (view_limit_name.toLowerCase()) {
+//   case 'today':
+//     startDate = formatDate(baseDate);
+//     endDate = formatDate(baseDate);
+//     break;
+
+//   case 'today and future':
+//     startDate = formatDate(baseDate);
+//     endDate = formatDate(addDays(baseDate, 365));
+//     break;
+
+//   case 'today and tomorrow':
+//   case 'current and next call':
+//     startDate = formatDate(baseDate);
+//     endDate = formatDate(addDays(baseDate, 1));
+//     break;
+
+//   case 'current and next two upcoming calls':
+//     startDate = formatDate(baseDate);
+//     endDate = formatDate(addDays(baseDate, 2));
+//     break;
+
+//   case 'current and next three upcoming calls':
+//     startDate = formatDate(baseDate);
+//     endDate = formatDate(addDays(baseDate, 3));
+//     break;
+
+//   default:
+//     startDate = formatDate(baseDate);
+//     endDate = formatDate(baseDate);
+//     break;
+// }
 
 export const workorderListAsync = async workOrderNum => {
   const ViewLimitStatus = await getUserFromStorageAsync(Strings.VIEWLIMIT);
@@ -429,30 +339,22 @@ export const workorderListAsync = async workOrderNum => {
   const integrationCode = 'AND';
   const sponsor_id = 1;
 
-  // let middlewaretoken = await middlewareloginAsync(
-  //   clientCode,
-  //   integrationCode,
-  //   sponsor_id,
-  // );
-
   const date = new Date();
 
   const TechncianDate = getDateRelativeToToday(ViewLimitStatus);
 
   const inpObj = {
     TechCode: Tech_Id,
-    TechDate: TechncianDate,
+    TechDate: getFormattedDate(),
     CallingType: 'TechCall',
     SponsorId: Sponsor,
     WoNo: Number(workOrderNum) ? Number(workOrderNum) : 0,
-    // CompanyId: CompanyID,
   };
-
   try {
     const token = await getUserFromStorageAsync(TOKEN);
 
     const response = await fetch(
-      DEV_AZUREMIDDLEWARENINEPACK_URL + `/CommonData/GetTechData`,
+      Environment.middleWareUrl + `/CommonData/GetTechData`,
       {
         method: APIMETHODS.POST,
         headers: {
@@ -476,27 +378,59 @@ export const workorderListAsync = async workOrderNum => {
   }
 };
 
+export const getRefAllMedia = async refId => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const response = await fetch(
+      Environment.middleWareUrl +
+        `/maintenance/AttachmentsByReferenceId?reference_id=${refId}`,
+      {
+        method: APIMETHODS.GET,
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+      },
+    );
+
+    if (!response.ok) {
+      throw new Error('Network response was not ok');
+    }
+    const responseData = await response.json();
+    return responseData;
+  } catch (err) {
+    return err;
+  }
+};
+
+const getFormattedDate = () => {
+  const now = new Date();
+  const pad = n => n.toString().padStart(2, '0');
+  const year = now.getFullYear();
+  const month = pad(now.getMonth() + 1); // Months are 0-based
+  const day = pad(now.getDate());
+
+  return `${year}-${month}-${day}`;
+};
 export const initialworkorderListAsync = async workOrderNum => {
   const ViewLimitStatus = await getUserFromStorageAsync(Strings.VIEWLIMIT);
   const Tech_Id = await getUserFromStorageAsync(Strings.TECH_ID);
   const Sponsor = await getUserFromStorageAsync(Strings.SPONSOR);
 
-  const TechncianDate = getDateRelativeToToday(ViewLimitStatus);
+  // const TechncianDate = getDateRelativeToToday(ViewLimitStatus);
+  // const TechncianDate = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
   const inpObj = {
     TechCode: Tech_Id,
-    TechDate: TechncianDate,
-    // CallingType: 'TechCall',
-    // SponsorId: Sponsor,
+    TechDate: getFormattedDate(),
     WoNo: workOrderNum ? workOrderNum : 0,
-    // CompanyId: CompanyID,
   };
-  // {"TechCode":"124","TechDate":"Today","wono":"0"}
   try {
     const token = await getUserFromStorageAsync(TOKEN);
 
     const response = await fetch(
-      DEV_AZUREMIDDLEWARENINEPACK_URL + `/CommonData/GetTechDetails`,
+      Environment.middleWareUrl + `/CommonData/GetTechDetails`,
       {
         method: APIMETHODS.POST,
         headers: {
@@ -509,6 +443,42 @@ export const initialworkorderListAsync = async workOrderNum => {
       },
     );
 
+    if (!response.ok) {
+      throw new Error('Network response was not ok');
+    }
+
+    const responseData = await response.json();
+    return responseData;
+  } catch (error) {
+    throw error;
+  }
+};
+
+export const getUpdatedWorkOrdersData = async workOrderNum => {
+  const Tech_Id = await getUserFromStorageAsync(Strings.TECH_ID);
+  const LoginDate = await getUserFromStorageAsync(Strings.FORMATTEDLOGINDATE);
+
+  const inpObj = {
+    TechCode: Tech_Id,
+    TechDate: LoginDate,
+    device_id: '',
+  };
+
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const response = await fetch(
+      Environment.middleWareUrl + `/CommonData/GetUpdatedWorkOrdersData`,
+      {
+        method: APIMETHODS.POST,
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+
+        body: JSON.stringify(inpObj),
+      },
+    );
     if (!response.ok) {
       throw new Error('Network response was not ok');
     }
@@ -537,7 +507,7 @@ export const getModifiedWoByDate = async workOrderNum => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const response = await fetch(
-      DEV_AZUREMIDDLEWARENINEPACK_URL + `/CommonData/GetWobydate`,
+      Environment.middleWareUrl + `/CommonData/GetWobydate`,
       {
         method: APIMETHODS.POST,
         headers: {
@@ -564,18 +534,12 @@ export const getModifiedWoByDate = async workOrderNum => {
 
 export const getmaintenanceData = async () => {
   const loginTime = await getUserFromStorageAsync(Strings.FORMATTEDLOGINDATE);
-
-  let formattedLoginDateTime = moment(loginTime, 'YYYY-MM-DD HH:mm:ss').format(
-    'DD-MM-YY',
-  );
-
   try {
     const token = await getUserFromStorageAsync(TOKEN);
 
     const response = await fetch(
-      DEV_NINEPACK_URL +
-        `/maintenance/getMaintainenceListByModifiedDate/${formattedLoginDateTime}`,
-      // `https://vtapi-dev.azurewebsites.net/maintenance/getMaintainenceListByModifiedDate/${formattedLoginDateTime}`,
+      Environment.ninePackUrl +
+        `/maintenance/getMaintainenceListByModifiedDate/${loginTime}`,
       {
         method: APIMETHODS.GET,
         headers: {
@@ -600,9 +564,8 @@ export const getloginworkOrders = async () => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const response = await fetch(
-      DEV_NINEPACK_URL +
+      Environment.ninePackUrl +
         `/maintenance/getMaintainenceListByModifiedDate/${formattedLoginDateTime}`,
-      // `https://vtapi-dev.azurewebsites.net/maintenance/getMaintainenceListByModifiedDate/${formattedLoginDateTime}`,
       {
         method: APIMETHODS.GET,
         headers: {
@@ -624,17 +587,14 @@ export const getloginworkOrders = async () => {
   }
 };
 
-//added newly
 export const refreshWorkOrdersAsync = async (techId, loginDate, wonum) => {
   const token = await getUserFromStorageAsync(TOKEN);
-  // Alert.alert('apicall');
   try {
     const res = await RNFetchBlob.config({
       trusty: true,
     }).fetch(
       APIMETHODS.POST,
-      DEV_AZUREMIDDLEWARENINEPACK_URL + `/CommonData/GetTechDetails`,
-      // `https://vt-script-middleware.azurewebsites.net/api/CommonData/GetTechDetails`,
+      Environment.middleWareUrl + `/CommonData/GetTechDetails`,
       {
         'Content-Type': CONTENT_TYPE,
         Accept: ACCEPT,
@@ -648,7 +608,6 @@ export const refreshWorkOrdersAsync = async (techId, loginDate, wonum) => {
     );
 
     let resJson = await res.json(); // Parse JSON
-    // resJson = JSON.parse(resJson);
     return resJson.data;
   } catch (err) {
     return {success: false, error: err.message}; // Provide a clear response for errors
@@ -661,7 +620,7 @@ export const generateTokenAsync = async user => {
   })
     .fetch(
       APIMETHODS.POST,
-      DEV_NINEPACK_URL + CHAT_AUTH_ENDPOINT,
+      Environment.ninePackUrl + CHAT_AUTH_ENDPOINT,
       {
         'Content-Type': CONTENT_TYPE,
         Accept: ACCEPT,
@@ -684,12 +643,19 @@ export const generateTokenAsync = async user => {
 export const changePasswordApi = async (email, newName) => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
-    const response = await fetch(DEV_NINEPACK_URL + `/auth/reset_password`, {
-      method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json',
-        Accept: 'application/json',
-        Authorization: `Bearer ${token}`,
+    const response = await fetch(
+      Environment.ninePackUrl + `/auth/reset_password`,
+      {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          user_email: email,
+          new_pass: newName,
+        }),
       },
       body: JSON.stringify({
         user_email: email,
@@ -713,7 +679,7 @@ export const getContactsAsync = async () => {
   const res = await RNFetchBlob.config({
     trusty: true,
   })
-    .fetch(APIMETHODS.GET, DEV_NINEPACK_URL + GET_TECH_ENDPOINT, {
+    .fetch(APIMETHODS.GET, Environment.ninePackUrl + GET_TECH_ENDPOINT, {
       'Content-Type': CONTENT_TYPE,
       Accept: ACCEPT,
       Authorization: `${BEARER_VALUE} ${token}`, // Add the authorization token here
@@ -740,7 +706,7 @@ export const readMailsFromCust = async inpObj => {
 
       .fetch(
         APIMETHODS.POST,
-        DEV_NINEPACK_URL + GET_EMAILS_ENDPOINT,
+        Environment.ninePackUrl + GET_EMAILS_ENDPOINT,
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
@@ -765,7 +731,7 @@ export const createConversationAsync = async name => {
   })
     .fetch(
       APIMETHODS.POST,
-      DEV_NINEPACK_URL + CREATECHAT_ENDPOINT,
+      Environment.ninePackUrl + CREATECHAT_ENDPOINT,
       {
         'Content-Type': CONTENT_TYPE,
         Accept: ACCEPT,
@@ -788,7 +754,7 @@ export const addParticipant = async (token, user) => {
   })
     .fetch(
       APIMETHODS.POST,
-      DEV_NINEPACK_URL + ADDPARCIPANT_ENDPOINT,
+      Environment.ninePackUrl + ADDPARCIPANT_ENDPOINT,
       {
         'Content-Type': CONTENT_TYPE,
         Accept: ACCEPT,
@@ -812,7 +778,7 @@ export const generateVideoToken = async (user, room) => {
   })
     .fetch(
       APIMETHODS.POST,
-      DEV_NINEPACK_URL + VIDEO_TOKEN_ENDPOINT,
+      Environment.ninePackUrl + VIDEO_TOKEN_ENDPOINT,
       {
         'Content-Type': CONTENT_TYPE,
         Accept: ACCEPT,
@@ -838,7 +804,7 @@ const getOAuthtoken = async () => {
     const res = await RNFetchBlob.config({
       trusty: true,
     })
-      .fetch(APIMETHODS.GET, DEV_NINEPACK_URL + '/firebasetoken/token', {
+      .fetch(APIMETHODS.GET, Environment.ninePackUrl + '/firebasetoken/token', {
         'Content-Type': CONTENT_TYPE,
         Accept: ACCEPT,
         Authorization: `${BEARER_VALUE} ${token}`, // Add the authorization token here
@@ -885,7 +851,7 @@ export const wopushnotifcationasync = async inpObj => {
     })
       .fetch(
         APIMETHODS.POST,
-        DEV_NINEPACK_URL + WO_FIREBASE_PUSH_NOTIFICATION,
+        Environment.ninePackUrl + WO_FIREBASE_PUSH_NOTIFICATION,
         {
           'Content-Type': CONTENT_TYPE,
           Authorization: `${BEARER_VALUE} ${FIREBASE_SERVER_KEY}`,
@@ -909,7 +875,7 @@ export const getMediaCenterGalleryAsync = async user => {
   })
     .fetch(
       APIMETHODS.GET,
-      DEV_NINEPACK_URL + `/attachment/library/${user}/date/0`,
+      Environment.ninePackUrl + `/attachment/library/${user}/date/0`,
       {
         'Content-Type': CONTENT_TYPE,
         Accept: ACCEPT,
@@ -929,7 +895,7 @@ export const getDeviceDetailsList = async () => {
   const res = await RNFetchBlob.config({
     trusty: true,
   })
-    .fetch(APIMETHODS.GET, DEV_NINEPACK_URL + DEVICE_DETAILS_LIST, {
+    .fetch(APIMETHODS.GET, Environment.ninePackUrl + DEVICE_DETAILS_LIST, {
       'Content-Type': CONTENT_TYPE,
       Accept: ACCEPT,
       Authorization: `${BEARER_VALUE} ${token}`, // Add the authorization token here
@@ -950,7 +916,7 @@ export const addDeviceDetailsfun = async inpObj => {
     })
       .fetch(
         APIMETHODS.POST,
-        DEV_NINEPACK_URL + DEVICE_DETAIL_ADD,
+        Environment.ninePackUrl + DEVICE_DETAIL_ADD,
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
@@ -975,7 +941,7 @@ export const removeParticipants = async (token, user) => {
   })
     .fetch(
       APIMETHODS.POST,
-      DEV_NINEPACK_URL + REMOVE_PARTICIPANT_API,
+      Environment.ninePackUrl + REMOVE_PARTICIPANT_API,
       {
         'Content-Type': CONTENT_TYPE,
         Accept: ACCEPT,
@@ -999,7 +965,7 @@ export const deleteCoversation = async token => {
   })
     .fetch(
       APIMETHODS.POST,
-      DEV_NINEPACK_URL + DELETE_CONVERSATION,
+      Environment.ninePackUrl + DELETE_CONVERSATION,
       {
         'Content-Type': CONTENT_TYPE,
         Accept: ACCEPT,
@@ -1031,7 +997,7 @@ export const downloadAttachmentsAsync = async requestData => {
       Authorization: `Bearer ${token}`,
     };
 
-    let url = DEV_NINEPACK_URL + `/attachment/technician/${userId}`; // TODO : WO should consider
+    let url = Environment.ninePackUrl + `/attachment/technician/${userId}`; // TODO : WO should consider
     url += `?toDate=${toDate}&fromDate=${fromDate}`;
 
     const response = await fetch(url, {
@@ -1062,7 +1028,8 @@ export const getWoThumbnails = async woNo => {
       Authorization: `Bearer ${token}`,
     };
 
-    let url = DEV_NINEPACK_URL + `/attachment/getthumbnails/${Number(woNo)}`; // TODO : WO should consider
+    let url =
+      Environment.ninePackUrl + `/attachment/getthumbnails/${Number(woNo)}`; // TODO : WO should consider
     const response = await fetch(url, {
       method: APIMETHODS.GET,
       headers: headers,
@@ -1091,7 +1058,8 @@ export const getWoOriginalImages = async woNo => {
     };
 
     let url =
-      DEV_NINEPACK_URL + `/attachment/getoriginalattachment/${Number(woNo)}`;
+      Environment.ninePackUrl +
+      `/attachment/getoriginalattachment/${Number(woNo)}`;
     const response = await fetch(url, {
       method: APIMETHODS.GET,
       headers: headers,
@@ -1108,6 +1076,32 @@ export const getWoOriginalImages = async woNo => {
   }
 };
 
+export const getMediaOriginalImg = async id => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const headers = {
+      'Content-Type': CONTENT_TYPE,
+      Accept: ACCEPT,
+      Authorization: `Bearer ${token}`,
+    };
+
+    let url =
+      Environment.ninePackUrl + `/attachment/getbyattachment_id/${Number(id)}`;
+    const response = await fetch(url, {
+      method: APIMETHODS.GET,
+      headers: headers,
+    });
+
+    if (!response.ok) {
+      throw new Error(Req_Failed_Status + response.status);
+    }
+    const responseJson = await response.json();
+    return responseJson;
+  } catch (error) {
+    throw error;
+  }
+};
+
 export const WolistdownloadAttachmentsAsync = async woNo => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
@@ -1116,8 +1110,7 @@ export const WolistdownloadAttachmentsAsync = async woNo => {
       trusty: true,
     }).fetch(
       APIMETHODS.POST,
-      DEV_AZUREMIDDLEWARENINEPACK_URL + `/CommonData/DownloadAttachments`,
-      // `https://vt-script-middleware.azurewebsites.net/api/CommonData/DownloadAttachments`,
+      Environment.middleWareUrl + `/CommonData/DownloadAttachments`,
       {
         'Content-Type': CONTENT_TYPE,
         Accept: ACCEPT,
@@ -1143,7 +1136,7 @@ export const getMultiplePdfs = async () => {
   const pdfres = await RNFetchBlob.config({
     trusty: true,
   })
-    .fetch(APIMETHODS.GET, DEV_NINEPACK_URL + `/pdf/masterform_fields`, {
+    .fetch(APIMETHODS.GET, Environment.ninePackUrl + `/pdf/masterform_fields`, {
       'Content-Type': CONTENT_TYPE,
       Accept: ACCEPT,
       Authorization: `${BEARER_VALUE} ${token}`, // Add the authorization token here
@@ -1153,7 +1146,6 @@ export const getMultiplePdfs = async () => {
       return resJson.data;
     })
     .catch(_err => {
-      console.error('Error fetching PDFs:', _err);
       return []; // return an empty array in case of error
     });
 
@@ -1164,7 +1156,7 @@ export const getMultiplePdfs = async () => {
         trusty: true,
       }).fetch(
         APIMETHODS.GET,
-        DEV_NINEPACK_URL + `/pdf/field/mapping/${it.master_form_id}`,
+        Environment.ninePackUrl + `/pdf/field/mapping/${it.master_form_id}`,
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
@@ -1175,7 +1167,6 @@ export const getMultiplePdfs = async () => {
       const data = await response.json(); // Await the json() promise
       return {master_form_id: it.master_form_id, pdfData: data}; // Return structured data
     } catch (err) {
-      console.error(`Error fetching PDF data for ${it.master_form_id}:`, err);
       return {master_form_id: it.master_form_id, pdfData: null}; // Return null if there's an error
     }
   });
@@ -1185,4 +1176,112 @@ export const getMultiplePdfs = async () => {
 
   // Return the data for each PDF
   return pdfDataResults;
+};
+
+export const postPasscode = async pin => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const response = await fetch(
+      Environment.ninePackUrl + `/maintenance/updatepinlogin`,
+      {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          pin_login: pin,
+        }),
+      },
+    );
+
+    if (!response.ok) {
+      const errorDetails = await response.json();
+
+      throw new Error(errorDetails.reason || 'Something went wrong!');
+    }
+    return await response.json();
+  } catch (error) {
+    throw error;
+  }
+};
+
+export const getSpecificUserDetails = id => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT * FROM user where technician_code=?',
+        [id],
+        (_, results) => {
+          if (results.rows.length > 0) {
+            const techDetails = [];
+            for (let i = 0; i < results.rows.length; i++) {
+              techDetails.push(results.rows.item(i));
+            }
+            resolve(techDetails[0]);
+          } else {
+            resolve(null);
+          }
+        },
+        _ => {},
+      );
+    });
+  });
+};
+
+export const originalWoDownLoadAttachments = async (inputList, woId) => {
+  try {
+    for (const attachment of inputList) {
+      const localFileThumbnail = await storeLocalDeviceAttachments(
+        attachment.filename,
+        attachment.thumbnail_content,
+      );
+
+      const localFileOriginal = await storeLocalDeviceAttachments(
+        'original_' + attachment.filename,
+        attachment.content,
+      );
+
+      const attachmentsUpload = await insertAttachment(
+        attachment,
+        localFileThumbnail,
+        localFileOriginal,
+      );
+    }
+  } catch (error) {}
+};
+
+export const getCustOriginalEquip = async customerData => {
+  try {
+    if (!Array.isArray(customerData) || customerData.length === 0) {
+      console.warn('Invalid or empty customer data.');
+      return null;
+    }
+
+    const customerId = customerData[0]?.Customer?.id;
+    if (!customerId) {
+      console.warn('Customer ID not found.');
+      return null;
+    }
+
+    const token = await getUserFromStorageAsync(TOKEN);
+    const headers = {
+      'Content-Type': CONTENT_TYPE,
+      Accept: ACCEPT,
+      Authorization: `Bearer ${token}`,
+    };
+
+    const url = `${Environment.middleWareUrl}/VTSEquipment/EquipmentsByCustomerId/?customer_id=${customerId}&reference_type=0`;
+    const response = await fetch(url, {method: APIMETHODS.GET, headers});
+
+    if (!response.ok) {
+      throw new Error(`${Req_Failed_Status} ${response.status}`);
+    }
+    const responceData = await response.json();
+    return responceData;
+  } catch (error) {
+    console.error('Error fetching customer equipment:', error);
+    return null;
+  }
 };

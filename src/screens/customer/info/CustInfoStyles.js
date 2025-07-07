@@ -4,9 +4,7 @@ import {
   FontsFamily,
   FontsValues,
   FlexProps,
-  LettersSpacing,
   alignProps,
-  FontWeight,
   paddingValues,
   JustifyContentProps,
   ModalPositions,
@@ -37,12 +35,28 @@ export const WoDetailsStyles = StyleSheet.create({
   iconStyle: {marginTop: 2, marginLeft: 4},
   eqptIcon: {marginTop: 5},
   headerTextStyle: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     color: Colors.shadow,
     paddingLeft: paddingValues.PADDING_5,
     marginTop: 2,
+    marginLeft: 0,
+  }),
+  headerInfoTextStyle: fontSize => ({
+    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    color: Colors.shadow,
+    paddingLeft: paddingValues.PADDING_5,
+    marginTop: 4,
     marginLeft: 4,
+  }),
+  headerNotesTextStyle: fontSize => ({
+    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    color: Colors.shadow,
+    paddingLeft: paddingValues.PADDING_5,
+    marginTop: 2,
+    marginLeft: 5,
   }),
   lineView: {
     borderBottomColor: Colors.black3,
@@ -56,6 +70,12 @@ export const WoDetailsStyles = StyleSheet.create({
   servicedateView: {
     flexDirection: FlexProps.DIRECTIONROW,
   },
+  contactUserPic: iconSize => ({
+    marginTop: 3,
+    height: increaseIconSize(IconSizes.LITTLELARGE, iconSize),
+    width: increaseIconSize(IconSizes.LITTLELARGE, iconSize),
+    borderRadius: 20,
+  }),
   DetailsRighttagView: {
     height: 20,
     width: 55,
@@ -401,9 +421,6 @@ export const WoDetailsStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     paddingHorizontal: 10,
     width: '100%',
-    // backgroundColor: 'skyblue',
-    // justifyContent: 'center',
-    // alignItems: 'center',
   },
   flexAdddetails: {
     flexDirection: FlexProps.DIRECTIONROW,

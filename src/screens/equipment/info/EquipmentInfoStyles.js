@@ -40,12 +40,9 @@ const EquipmentInfoStyles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     marginTop: 5,
     borderWidth: 1,
-    // backgroundColor: 'red',
+
     alignSelf: alignProps.SELFCENTER,
-    // width: '100%',
-    width: orientation === Varaitions.LANDSCAPE ? '100%' : '100%',
-    // marginLeft:
-    //   orientation === Varaitions.LANDSCAPE ? (WINDOWHEIGHT * 12) / 100 : 0,
+    width: '100%',
     borderColor: dropdownError ? Colors.requiredRed : Colors.TXTINPT,
   }),
   textItem: {
@@ -781,11 +778,59 @@ const EquipmentInfoStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
   },
   container: {flex: 1},
-  dropdownItem: {
-    padding: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.TXTINPT,
-  },
+  dropdownItem: orientation => ({
+    padding: 8,
+    paddingHorizontal: 10,
+    borderWidth: 1,
+    marginTop: 4,
+    // width: (WINDOWWIDTH * 92) / 100,
+    width: '98%',
+    // orientation === Varaitions.LANDSCAPE
+    //   ? (WINDOWHEIGHT * 40) / 100
+    //   : (WINDOWWIDTH * 92) / 100,
+    alignSelf: 'center',
+    borderRadius: 5,
+    borderColor: Colors.TXTINPT,
+    // justifyContent: 'center',
+    // alignItems: 'center',
+    // borderBottomWidth: 1,
+    // borderBottomColor: Colors.TXTINPT,
+  }),
+  dropdownItemday: orientation => ({
+    padding: 8,
+    paddingHorizontal: 10,
+    borderWidth: 1,
+    marginTop: 4,
+    // width: (WINDOWWIDTH * 92) / 100,
+    width: '98%',
+    // orientation === Varaitions.LANDSCAPE
+    //   ? (WINDOWHEIGHT * 40) / 100
+    //   : (WINDOWWIDTH * 92) / 100,
+    alignSelf: 'center',
+    borderRadius: 5,
+    borderColor: Colors.TXTINPT,
+
+    // justifyContent: 'center',
+    // alignItems: 'center',
+    // borderBottomWidth: 1,
+    // borderBottomColor: Colors.TXTINPT,
+  }),
+  browsedropdownItem: orientation => ({
+    padding: 8,
+    // paddingHorizontal: 10,
+    borderWidth: 1,
+    marginTop: 4,
+    width:
+      orientation === Varaitions.LANDSCAPE ? '100%' : (WINDOWWIDTH * 63) / 100,
+    // alignSelf: 'center',
+    borderRadius: 5,
+    borderColor: Colors.TXTINPT,
+    // backgroundColor: 'red',
+    // justifyContent: 'center',
+    // alignItems: 'center',
+    // borderBottomWidth: 1,
+    // borderBottomColor: Colors.TXTINPT,
+  }),
   dropdownmanufactureItem: {
     padding: 10,
     borderBottomWidth: 1,
@@ -798,6 +843,7 @@ const EquipmentInfoStyles = StyleSheet.create({
   itemText: fontSize => ({
     color: Colors.black,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: FontsFamily.SOFIAPRO,
   }),
   selectedTextStyle: {
     fontSize: FontsValues.SMALLSEMI,

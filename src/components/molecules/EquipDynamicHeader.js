@@ -1,6 +1,5 @@
-import React, {useEffect, useState} from 'react';
+import React from 'react';
 import {
-  // SafeAreaView,
   View,
   Text,
   TouchableOpacity,
@@ -8,7 +7,6 @@ import {
   Image,
   Alert,
 } from 'react-native';
-import {getStatusColor} from '../../utils/StatusColors';
 import {
   FontsValues,
   FontsFamily,
@@ -16,22 +14,18 @@ import {
   FontWeight,
   SearchDimensions,
   JustifyContentProps,
-  AttachmentDimensions,
   IconSizes,
   increaseFontSize,
   increaseIconSize,
 } from '../../utils/Values';
 import {
+  ADDEQUIPMENT,
   CREATEEQUIPMENT,
   DocumentPickerTabs,
+  EQUIPMENT,
   Status,
   TOP_TABS_NAVIGATION,
-  Varaitions,
-  WINDOWHEIGHT,
-  WINDOWWIDTH,
   WORK_FLOW,
-  equipement_type,
-  equipmentHeader_values,
   notesTagsTypes,
 } from '../../utils/constants';
 import Colors from '../../utils/Colors';
@@ -45,7 +39,6 @@ import {SubNavigation} from '../../navigation/SubNavigation';
 import {useFontSize} from '../FontSizeContext';
 import Strings from '../../utils/Strings';
 import {SafeAreaView} from 'react-native-safe-area-context';
-import db from '../../sqlDatabase/SqliteMainDb';
 import {Uuid} from '../../services/Uuid';
 import {getCustomerDataFromDb} from '../../utils/CustomerNameById';
 import {HandleModeChange} from '../../utils/OrientationChange';
@@ -54,25 +47,29 @@ import AttachPickerModal from '../../screens/workflow/WorkFlowModals/AttachPicke
 import {PostAttachMediaAsync} from '../../services/WorkFlowService';
 import CameraModal from '../../screens/workflow/CameraModal';
 import VideoModal from '../../screens/workflow/VideoModal';
-import {compressImagefun} from '../organisms/CompressFunction';
+import {
+  compressImagefun,
+  originalImageCompressFun,
+} from '../organisms/CompressFunction';
 import {EventRegister} from 'react-native-event-listeners';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import useIsConnected from '../atoms/useIsConnected';
 import {storeLocalDeviceAttachments} from '../../services/LocalDeviceStorage';
 import {Video} from 'react-native-compressor';
 import RNFS from 'react-native-fs';
+import {checkWorkOrderAttachmentExists} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 
 const EquipDynamicHeader = ({
   route,
   navigation,
   title,
-  onSave,
   scrName,
   libraryProp,
+  navigateToDuplicateScreen,
 }) => {
   const {saveFlagForTabRender} = useTabData();
   const {fontSize, iconSize} = useFontSize();
-
+  const [cameraLoading, setcameraLoading] = React.useState(false);
   const [attachpickerRoute, setattachpickerRoute] = React.useState({
     params: {sono: route?.params?.sono, eqptId: route?.params?.equipmentId},
   });
@@ -109,32 +106,15 @@ const EquipDynamicHeader = ({
 
   const uuid_id = Uuid();
   const isConnected = useIsConnected();
-  const getEquipType = value => {
-    return equipement_type?.find(item => item.equipment_type_id === value)
-      ?.equipment_type_name;
-  };
-  let orientation = HandleModeChange();
-  const getColor = () => {
-    return getStatusColor(prevStatus);
-  };
+
+  const orientation = HandleModeChange();
 
   React.useEffect(() => {
-    let routeObj = {
+    const routeObj = {
       params: {sono: route?.params?.sono, eqptId: route?.params?.equipmentId},
     };
     setattachpickerRoute(routeObj);
   }, [route]);
-
-  const handlePinManager = async () => {
-    const hasPinApp = await hasUserSetPinCode();
-    if (hasPinApp) {
-      SubNavigation({
-        to: ENTERPIN,
-        params: Strings.PINMANAGER,
-        navigation: navigation,
-      });
-    }
-  };
 
   const getcustName = async () => {
     const customerNameFromDb = await getCustomerDataFromDb(
@@ -152,12 +132,12 @@ const EquipDynamicHeader = ({
     setPrevStatus(route?.jobStatus ? route?.jobStatus : route?.params?.status);
   }, [prevStatus, isFocused, title, route?.jobStatus, route?.params?.status]);
 
-  const refreshnewEquipment = equipement => {
+  const refreshnewEquipment = () => {
     navigation.goBack();
   };
 
   const handleCreateButton = () => {
-    const params = route?.route ? route?.route?.params : route?.params;
+    const params = route?.route?.params || route?.params;
 
     SubNavigation({
       to: CREATEEQUIPMENT,
@@ -166,15 +146,15 @@ const EquipDynamicHeader = ({
         sono: params?.sono,
         jobStatus: params?.jobStatus ? params?.jobStatus : params?.status,
         custNo: params?.custNo ? params?.custNo : params?.custnum,
-        // custNo: params?.custNo,
         interfacenumber: params?.interfacenumber,
         customerName: params?.customerName
           ? params?.customerName
           : params?.custName,
-        work_order_workflow_id: 0,
+        work_order_workflow_id: params?.work_order_workflow_id || 0,
         workorder_step_id: 0,
         equipObj: route?.params?.equipObj,
         pageName: params?.pageName,
+        from_screen: params?.from_screen,
         refreshnewEquipment: refreshnewEquipment,
 
         type: 'Edit',
@@ -188,8 +168,7 @@ const EquipDynamicHeader = ({
         setRecVideo(true);
         await cameraRef.current.startRecording({
           flash: 'off',
-          onRecordingError: error => {
-            console.error('Recording failed!', error);
+          onRecordingError: _error => {
             setRecVideo(false);
           },
           onRecordingFinished: video => {
@@ -198,7 +177,6 @@ const EquipDynamicHeader = ({
           },
         });
       } catch (error) {
-        console.error('Failed to start recording!', error);
         setRecVideo(false);
       }
     }
@@ -224,7 +202,6 @@ const EquipDynamicHeader = ({
         const base64Original = await RNFS.readFile(uri, 'base64');
         const compressedUri = await Video.compress(uri, {
           compressionMethod: 'manual',
-          // maxSize: 1080,
         });
         const base64Compressed = await RNFS.readFile(compressedUri, 'base64');
 
@@ -235,9 +212,7 @@ const EquipDynamicHeader = ({
           uri: uri,
         };
         await PostAttachmentMedia(data, DocumentPickerTabs.VIDEO);
-      } catch (error) {
-        console.error(error);
-      }
+      } catch (error) {}
     }
   };
 
@@ -246,178 +221,103 @@ const EquipDynamicHeader = ({
       try {
         await cameraRef.current.stopRecording();
         setRecVideo(false);
-      } catch (error) {
-        console.error('Failed to stop recording!', error);
-      }
+      } catch (error) {}
     }
   };
 
-  // const handleBackButton = () => {
-  //   const params = route?.route ? route?.route?.params : route?.params;
-
-  //   if (params?.pageName) {
-  //     if (params?.pageName === 'workorder') {
-  //       saveFlagForTabRender(true);
-  //       SubNavigation({
-  //         to: TOP_TABS_NAVIGATION,
-  //         screen: Strings.DETAILS,
-  //         params: {
-  //           sono: route?.params?.route?.params?.sono,
-  //           interfacenumber: route?.params?.route?.params?.interfacenumber,
-  //           custNo: route?.params?.route?.params?.custNo,
-  //           customerName: route?.params?.route?.params?.customerName,
-  //           customerDesc: route?.params?.route?.params?.customerDesc,
-  //           jobStatus: route?.params?.route?.params?.jobStatus,
-  //           // cookies: params?.cookies,
-  //           // attachment: route?.params?.custItem?.attachments,
-  //           // woObject: route?.params?.custItem,
-  //         },
-  //         navigation: navigation,
-  //       });
-  //     } else if (route?.params?.pageName === 'workflows') {
-  //       saveFlagForTabRender(true);
-  //       SubNavigation({
-  //         to: TOP_TABS_NAVIGATION,
-  //         params: {
-  //           sono: route?.params?.route?.params?.sono,
-  //           interfacenumber: route?.params?.route?.params?.interfacenumber,
-  //           custNo: route?.params?.route?.params?.custNo,
-  //           customerName: route?.params?.route?.params?.customerName,
-  //           customerDesc: route?.params?.route?.params?.customerDesc,
-  //           jobStatus: route?.params?.route?.params?.jobStatus,
-  //           screen: WORK_FLOW,
-  //           // cookies: params?.cookies,
-  //           // attachment: route?.params?.custItem?.attachments,
-  //           // woObject: route?.params?.custItem,
-  //         },
-  //         navigation: navigation,
-  //       });
-  //     }
-  //   } else {
-  //     navigation.goBack();
-  //   }
-  // };
+  const getCustItem = (params, route) => {
+    if (params?.route?.custItem) {
+      return params?.route?.custNo
+        ? params?.route?.custNo
+        : params?.route?.custItem;
+    }
+    return route?.params?.route?.params?.custNo;
+  };
 
   const handleBackButton = () => {
-    const params = route?.route ? route?.route?.params : route?.params;
+    const params = route?.route?.params || route?.params;
+    let pageName = params?.pageName;
 
-    if (params?.pageName) {
-      if (params?.pageName === 'workorder') {
-        saveFlagForTabRender(true);
-        SubNavigation({
-          to: TOP_TABS_NAVIGATION,
-          screen: Strings.DETAILS,
-          params: {
-            sono: route?.params?.route?.params?.sono,
-            interfacenumber: route?.params?.route?.params?.interfacenumber,
-            custNo: route?.params?.route?.params?.custNo,
-            customerName: route?.params?.route?.params?.customerName,
-            customerDesc: route?.params?.route?.params?.customerDesc,
-            jobStatus: route?.params?.route?.params?.jobStatus,
-            // cookies: params?.cookies,
-            // attachment: route?.params?.custItem?.attachments,
-            woObject: route?.params?.custItem,
-          },
-          navigation: navigation,
-        });
-        // SubNavigation({
-        //   to: TOP_TABS_NAVIGATION,
-        //   screen: Strings.DETAILS,
-        //   params: {
-        //     sono: route?.params?.route?.params?.sono,
-        //     interfacenumber: route?.params?.route?.params?.interfacenumber,
-        //     custNo: route?.params?.route?.params?.custNo,
-        //     customerName: route?.params?.route?.params?.customerName,
-        //     customerDesc: route?.params?.route?.params?.customerDesc,
-        //     jobStatus: route?.params?.route?.params?.jobStatus,
-        //     // cookies: params?.cookies,
-        //     // attachment: route?.params?.custItem?.attachments,
-        //     // woObject: route?.params?.custItem,
-        //   },
-        //   navigation: navigation,
-        // });
-      } else if (route?.params?.pageName === 'workflows') {
-        saveFlagForTabRender(true);
+    if (route?.from_screen === 'workorder details') {
+      pageName = 'workorder';
+    }
+    if (route?.params?.from_screen === 'File Room') {
+      pageName = '';
+    }
+    if (!pageName) {
+      navigation.goBack();
+      return;
+    }
+    const nestedParams = route?.params?.route || route?.params || route || {};
+    const custItem =
+      route?.params?.custItem || route?.params?.custNo || route?.custNo;
+
+    switch (pageName) {
+      case 'workorder':
+        if (Object.keys(nestedParams).length > 0) {
+          SubNavigation({
+            to: TOP_TABS_NAVIGATION,
+            screen: Strings.DETAILS,
+            params: {
+              ...nestedParams,
+              woObject: custItem,
+              custNo: route?.params?.custItem || route?.params?.custNo || route?.custNo,
+            },
+            navigation,
+          });
+          route?.params?.screen === 'Work Orders' && saveFlagForTabRender(true);
+        } else {
+          navigation.goBack();
+          route?.params?.screen === 'Work Orders' && saveFlagForTabRender(true);
+        }
+        break;
+
+      case 'workflows':
         SubNavigation({
           to: TOP_TABS_NAVIGATION,
           params: {
-            sono: route?.params?.route?.params?.sono,
-            interfacenumber: route?.params?.route?.params?.interfacenumber,
-            custNo: route?.params?.route?.params?.custNo,
-            customerName: route?.params?.route?.params?.customerName,
-            customerDesc: route?.params?.route?.params?.customerDesc,
-            jobStatus: route?.params?.route?.params?.jobStatus,
+            ...nestedParams,
             screen: WORK_FLOW,
-            // cookies: params?.cookies,
-            // attachment: route?.params?.custItem?.attachments,
-            // woObject: route?.params?.custItem,
           },
-          navigation: navigation,
+          navigation,
         });
-      } else if (params?.pageName === 'Customer') {
+        break;
+
+      case 'Customer':
         navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
           screen: Strings.TITLECUSTEQUIPMENTS,
-          custItem: params?.route?.custItem
-            ? params?.route?.custNo
-              ? params?.route?.custNo
-              : params?.route?.custItem
-            : route?.params?.route?.params?.custNo,
-          wonum: params?.route?.wonum
-            ? params?.route?.wonum
-            : route?.params?.route?.params?.sono,
-          status: params?.route?.status
-            ? params?.route?.status
-            : route?.params?.route?.params?.jobStatus,
-          interfacenumber: params?.route?.interfacenumber
-            ? params?.route?.interfacenumber
-            : route?.params?.route?.params?.interfacenumber,
-          custName: params?.route?.custName
-            ? params?.route?.custName
-            : route?.params?.route?.params?.customerName,
+          custItem: params?.custNo || params?.custItem,
+          wonum: params?.route?.wonum || nestedParams?.sono,
+          status: params?.route?.status || nestedParams?.jobStatus,
+          interfacenumber:
+            params?.route?.interfacenumber || nestedParams?.interfacenumber,
+          custName: params?.route?.custName || nestedParams?.customerName,
           pageName: 'Customer',
-          // setCustName(route?.Customer?.name),
-          //    setCustDesc(route?.Customer?.description)
-          //    setcustPhone(route?.Customer?.phone)
-          //   setLatitude(route?.Customer?.latitude || '38.8951')
-          //    setLongitude(route?.Customer?.longitude || '-77.0364')
-          // params: {
-          //   ...props,
-          // },
+          from_screen: route?.params?.from_screen,
         });
-        // navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
-        //   screen: Strings.TITLECUSTEQUIPMENTS,
-        //   custItem: params?.route?.custItem
-        //     ? params?.route?.custItem
-        //     : route?.params?.route?.params?.custNo,
-        //   wonum: params?.route?.wonum
-        //     ? params?.route?.wonum
-        //     : route?.params?.route?.params?.sono,
-        //   status: params?.route?.status
-        //     ? params?.route?.status
-        //     : route?.params?.route?.params?.jobStatus,
-        //   interfacenumber: params?.route?.interfacenumber
-        //     ? params?.route?.interfacenumber
-        //     : route?.params?.route?.params?.interfacenumber,
-        //   custName: params?.route?.custName
-        //     ? params?.route?.custName
-        //     : route?.params?.route?.params?.customerName,
-        //   pageName: 'Customer',
+        break;
 
-        //   // setCustName(route?.Customer?.name),
-        //   //    setCustDesc(route?.Customer?.description)
-        //   //    setcustPhone(route?.Customer?.phone)
-        //   //   setLatitude(route?.Customer?.latitude || '38.8951')
-        //   //    setLongitude(route?.Customer?.longitude || '-77.0364')
-        //   // params: {
-        //   //   ...props,
-        //   // },
-        // }
-        // );
-      } else {
+      case 'equipment':
+        SubNavigation({
+          to: EQUIPMENT,
+          params: {
+            woId: route?.params?.sono,
+            custId: route?.params?.custNo || route?.params?.custItem,
+            sono: route?.params?.sono,
+            interfacenumber: route?.params?.interfacenumber,
+            jobStatus: route?.params?.status || route?.params?.jobStatus,
+            custNo: route?.params?.custNo || route?.params?.custItem,
+            customerName: route?.params?.custName,
+            equipmentId: '',
+            pageName: 'equipment',
+            from_screen: route?.params?.from_screen,
+          },
+          navigation: navigation,
+        });
+        break;
+
+      default:
         navigation.goBack();
-      }
-    } else {
-      navigation.goBack();
     }
   };
 
@@ -442,39 +342,17 @@ const EquipDynamicHeader = ({
     localinpObj,
     companyId,
   ) => {
-    const newObj = {
-      ...inpObj,
-      created_by: localinpObj?.technician,
-      modified_by: localinpObj?.technician,
-      created_date: '',
-      modified_date: '',
-    };
     EventRegister.emit('EventListener for Equipment Library add', inpObj);
     setSelectedDocPickerModalVisible(false);
-    // handleWorkFlowHeaderModal();
-    // await insertattachmentlistFn(
-    //   selectedStep,
-    //   newObj,
-    //   localinpObj.file_path,
-    //   localinpObj.compressed_uri,
-    //   companyId,
-    // );
     await PostAttachMediaAsync(inpObj);
   };
 
   const handlenoteImageFun = async (
     img,
-    // item,
     localfileattachmentscompressed,
     localfileattachmentsoriginal,
     conpanyId,
   ) => {
-    // const res = await getWorkOrderAttachments(route.sono);
-    // // item?.attachment_list?.push(img);
-    // setWorkOrderAttachments(item?.attachment_list);
-    // item.resallowAttachment = true;
-    // setContentState(true);
-
     executeInBackground(
       {},
       img,
@@ -482,50 +360,23 @@ const EquipDynamicHeader = ({
       localfileattachmentsoriginal,
       conpanyId,
     );
-
-    // setcameraModalVisible(false);
   };
 
   const executeInBackground = async (
     {},
     inpObj,
-    localfileattachmentscompressed,
-    localfileattachmentsoriginal,
-    conpanyId,
+    _localfileattachmentscompressed,
+    _localfileattachmentsoriginal,
+    _conpanyId,
   ) => {
     try {
       setcameraModalVisible(false);
       setvideoModalVisible(false);
-      // handleWorkFlowHeaderModal();
       EventRegister.emit('EventListener for Equipment Library add', inpObj);
-      // let localAttachFun = await insertattachmentlistFn(
-      //   {},
-      //   inpObj,
-      //   localfileattachmentscompressed,
-      //   localfileattachmentsoriginal,
-      //   conpanyId,
-      // );
-
+      setcameraLoading(false);
       const res = await PostAttachMediaAsync(inpObj);
 
-      // if (checkStepRules(item)) {
-      //   updateStepComplete(item?.workorder_step_id, false);
-      //   item.step_complete = 1;
-      // }
-
       if (res.success) {
-        // setcameraModalVisible(false);
-        // setvideoModalVisible(false);
-        // handleWorkFlowHeaderModal();
-
-        // Inside attachmentData called base64forpathUrl base64forOriginalpathUrl for offline
-        // const base64forpathUrl = await ReadFilesFromLocalStorage(
-        //   localAttachFun.path_url,
-        // );
-        // const base64forOriginalpathUrl = await ReadFilesFromLocalStorage(
-        //   localAttachFun.original_path_url,
-        // );
-
         return true;
       } else {
         return false;
@@ -540,30 +391,22 @@ const EquipDynamicHeader = ({
       try {
         const uri = photo.path;
         const base64Compressed = await compressImagefun(uri);
-
+        const base64Original = await originalImageCompressFun(uri);
         const reqBody = {
           ...photo,
-          base64: base64Compressed?.base64,
+          base64: base64Original?.base64_original,
           base64Compressed: base64Compressed?.base64,
           uri: photo.path,
         };
 
-        const res = await PostAttachmentMedia(
-          reqBody,
-          DocumentPickerTabs.IMAGE,
-        );
+        await PostAttachmentMedia(reqBody, DocumentPickerTabs.IMAGE);
         setcameraModalVisible(false);
-      } catch (error) {
-        console.error('Failed to process photo!', error);
-      }
+      } catch (error) {}
     }
   };
 
   const PostAttachmentMedia = async (data, type) => {
-    // const user = await getUserFromStorageAsync(Strings.EMPID);
-
     if (!data?.uri) {
-      console.warn('Invalid data: URI is missing');
       return;
     }
 
@@ -578,10 +421,8 @@ const EquipDynamicHeader = ({
 
     const inpObj = {
       file_type: imageObj.fileType,
-      // filename: uuid_id + '_' + imageObj.fileName,
       filename: route?.params?.equipmentId + '_' + imageObj.fileName,
       content: imageObj.base64,
-      // work_order_id: route?.params?.id,
       work_order_id: route?.params?.sono,
       reference_id: route?.params?.equipmentId,
       reference_type: notesTagsTypes.equipment,
@@ -589,34 +430,40 @@ const EquipDynamicHeader = ({
       isConnected: isConnected,
       id: uuid_id,
     };
-
-    const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
-      'original_' + inpObj.filename,
-      inpObj.content,
-    );
-    const localfileattachmentscompressed = await storeLocalDeviceAttachments(
+    const ifFileExists = await checkWorkOrderAttachmentExists(
+      inpObj.reference_id,
       inpObj.filename,
-      data.base64Compressed,
     );
+    if (ifFileExists) {
+      Alert.alert('File Already Exsits!');
+      return;
+    } else {
+      const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
+        'original_' + inpObj.filename,
+        inpObj.content,
+      );
+      const localfileattachmentscompressed = await storeLocalDeviceAttachments(
+        inpObj.filename,
+        data.base64Compressed,
+      );
 
-    let attachmentData = {
-      ...inpObj,
-      thumbnail: `data:${inpObj.file_type};base64,${data.base64Compressed}`,
-      'thumbnail-name': inpObj.filename,
-      thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content}`,
-      attachment_name: inpObj.filename,
-      file_path: localfileattachmentscompressed,
-      original_file_path: localfileattachmentsoriginal,
-    };
+      const attachmentData = {
+        ...inpObj,
+        thumbnail: `data:${inpObj.file_type};base64,${data.base64Compressed}`,
+        'thumbnail-name': inpObj.filename,
+        // thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content}`,
+        attachment_name: inpObj.filename,
+        file_path: localfileattachmentscompressed,
+        original_file_path: localfileattachmentsoriginal,
+      };
 
-    handlenoteImageFun(
-      attachmentData,
-      // item,
-      localfileattachmentscompressed,
-      localfileattachmentsoriginal,
-      conpanyId,
-    );
-    // Execute in background
+      handlenoteImageFun(
+        attachmentData,
+        localfileattachmentscompressed,
+        localfileattachmentsoriginal,
+        conpanyId,
+      );
+    }
   };
 
   const switchCameraFun = () => {
@@ -633,42 +480,131 @@ const EquipDynamicHeader = ({
           <View style={styles.backButtonView}>
             <TouchableOpacity onPress={handleBackButton}>
               <Image
-                source={require('../../assets/Images/BackArrow.png')}
+                source={require('../../assets/Images/Backimg.png')}
                 style={styles.backButtonIcon(iconSize)}
               />
             </TouchableOpacity>
           </View>
-
           <View style={styles.titleView}>
-            <Text style={styles.titleColor(fontSize)}>
-              {route?.params?.equipmentName
-                ? route?.params?.equipmentName
-                : 'Equipment'}
-            </Text>
-          </View>
+            <View
+              style={{
+                flexDirection: 'row',
+                width: '80%',
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}>
+              <View>
+                <Text style={styles.titleColor(fontSize)} numberOfLines={1}>
+                  {route?.params?.equipmentName
+                    ? route?.params?.equipmentName
+                    : 'Equipment'}{' '}
+                </Text>
+              </View>
 
+              <View style={{marginTop: 1}}>
+                <View>
+                  {route?.params?.equipObj?.unit_reference && (
+                    <Text
+                      numberOfLines={1}
+                      style={{
+                        fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+                        fontWeight: 'bold',
+                      }}>
+                      ({route?.params?.equipObj?.unit_reference})
+                    </Text>
+                  )}
+                </View>
+              </View>
+            </View>
+          </View>
           <View style={styles.cameraIcon}>
             <View>
-              {route?.params?.status !== 'Completed' && scrName && (
-                <TouchableOpacity
-                  onPress={handleCreateButton}
-                  style={styles.rightIcon}>
-                  <Image
-                    source={require('../../assets/Images/EditIcon.png')}
-                    style={styles.editIconStyle(iconSize)}
-                  />
-                </TouchableOpacity>
+              {route?.pageName === 'equipmentList' ||
+              route?.pageName === 'equipment' ? (
+                <View style={styles.Addbutton}>
+                  <TouchableOpacity
+                      onPress={() => {
+                        if (navigateToDuplicateScreen === true) {
+                          SubNavigation({
+                            to: ADDEQUIPMENT,
+                            navigation: navigation,
+                            params: {
+                              sono: route?.sono,
+                              jobStatus: route?.jobStatus,
+                              custNo: route?.custNo,
+                              customerName: route?.customerName,
+                              interfacenumber: route?.route?.params?.interfacenumber ||
+                                route?.interfacenumber,
+                              customerDesc: route?.route?.params?.customerDesc ||
+                                route?.customerDesc,
+                              work_order_workflow_id: route?.route?.params?.work_order_workflow_id || 0,
+                              workorder_step_id: 0,
+                              pageName: route?.pageName,
+                              creation_type: 'Duplicate',
+                              // route: route,
+                              // from_screen: route?.from_screen,
+                            },
+                          })
+                        } else {
+                          SubNavigation({
+                            to: CREATEEQUIPMENT,
+                            navigation: navigation,
+                            params: {
+                              equipment_id: 0,
+                              sono: route?.sono,
+                              jobStatus: route?.jobStatus,
+                              custNo: route?.custNo,
+                              customerName: route?.customerName,
+                              interfacenumber:
+                                route?.route?.params?.interfacenumber ||
+                                route?.interfacenumber,
+                              customerDesc:
+                                route?.route?.params?.customerDesc ||
+                                route?.customerDesc,
+                              work_order_workflow_id:
+                                route?.route?.params?.work_order_workflow_id || 0,
+                              workorder_step_id: 0,
+                              type: 'Add',
+                              refreshnewEquipment: refreshnewEquipment,
+                              pageName: route?.pageName,
+                            },
+                          });
+                        }
+                      }}>
+                    <Image
+                      source={require('../../assets/Images/Addimg.png')}
+                      style={{
+                        width: 15,
+                        height: 17,
+                        padding: 8,
+                        marginRight: 7,
+                        resizeMode: 'contain',
+                      }}
+                    />
+                  </TouchableOpacity>
+                </View>
+              ) : (
+                route?.params?.status !== 'Completed' &&
+                scrName && (
+                  <TouchableOpacity
+                    onPress={handleCreateButton}
+                    style={styles.rightIcon}>
+                    <Image
+                      source={require('../../assets/Images/EditIcon.png')}
+                      style={styles.editIconStyle(iconSize)}
+                    />
+                  </TouchableOpacity>
+                )
               )}
             </View>
-            <View>
+            <View style={{marginBottom: 5}}>
               {libraryProp && (
                 <TouchableOpacity onPress={handleAttachModal}>
-                  {/* <Text>hiii</Text> */}
                   <Image
-                    source={require('../../assets/Images/image_add_overlay.png')}
+                    source={require('../../assets/Images/Addimg.png')}
                     style={{
-                      width: 20,
-                      height: 20,
+                      width: 16,
+                      height: 15,
                       resizeMode: 'contain',
                     }}
                   />
@@ -688,7 +624,6 @@ const EquipDynamicHeader = ({
           </Text>
         </View>
 
-        {/* <View style={[styles.bottomLine, {borderBottomColor: getColor()}]} /> */}
         <View style={[styles.bottomLine]} />
         <WorkFlowHeaderModal
           handleWorkFlowHeaderModal={() =>
@@ -704,6 +639,7 @@ const EquipDynamicHeader = ({
           navigation={navigation}
           route={route}
           isFocused={isFocused}
+          reference_type={notesTagsTypes.equipment}
         />
         <WorkFlowFilterModal
           modalVisible={filterHeaderModalVisable}
@@ -734,6 +670,8 @@ const EquipDynamicHeader = ({
         handleimg={handleimgChange}
         handleNextPageNavigation={handleTakeaPhoto}
         handleVideoPageNavigation={handleTakeaVideo}
+        reference_id={route?.params?.equipmentId}
+        reference_type={notesTagsTypes.equipment}
       />
 
       <CameraModal
@@ -744,6 +682,9 @@ const EquipDynamicHeader = ({
         takePicture={takePicture}
         switchCameraFun={switchCameraFun}
         cameraFlip={cameraSwitch}
+        setcameraSwitch={setcameraSwitch}
+        loading={cameraLoading}
+        setloading={setcameraLoading}
       />
       <VideoModal
         handleVideoModal={() => setvideoModalVisible(false)}
@@ -781,9 +722,12 @@ const styles = StyleSheet.create({
   },
   cameraIcon: {
     flexDirection: FlexProps.DIRECTIONROW,
-    width: '10%',
-    alignSelf: 'flex-end',
-    justifyContent: 'flex-end',
+    // width: '8%',
+    justifyContent: 'center',
+    alignItems: 'center',
+    // backgroundColor: 'violet',
+    // alignSelf: 'flex-end',
+    // justifyContent: 'flex-end',
   },
   eqinfoDetailsText: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
@@ -800,30 +744,24 @@ const styles = StyleSheet.create({
     color: Colors.black3,
     fontSize: increaseFontSize(FontsValues.SEMILARGE, fontSize),
     fontWeight: FontWeight.BOLD,
-    // width: (WINDOWWIDTH * 60) / 100,
+    // backgroundColor: 'red',
+    // width: (WINDOWWIDTH * 50) / 100,
   }),
   backButtonIcon: iconSize => ({
     marginTop: 2,
-    width: increaseIconSize(IconSizes.SMALL, iconSize),
-    height: increaseIconSize(IconSizes.SMALL, iconSize),
+    width: increaseIconSize(IconSizes.MEDIUM, iconSize),
+    height: increaseIconSize(IconSizes.MEDIUM, iconSize),
   }),
   headerDetails: {
     marginTop: 40,
   },
-  threeViews: orientation => ({
-    // height:
-    //   orientation === Varaitions.LANDSCAPE
-    //     ? (WINDOWWIDTH * 70) / 100
-    //     : (WINDOWHEIGHT * 80) / 100,
+  threeViews: _orientation => ({
     width: '100%',
 
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
-    // alignItems: 'center',
-    // alignSelf: 'center',
     paddingHorizontal: 5,
     marginTop: 1,
-    // backgroundColor: 'red',
   }),
   filterMain: {
     marginTop: 2,
@@ -842,6 +780,9 @@ const styles = StyleSheet.create({
     resizeMode: 'contain',
   }),
   backButtonView: {
-    width: '5%',
+    // width: '8%',
+    justifyContent: 'center',
+    alignItems: 'center',
+    // backgroundColor: 'orange',
   },
 });

@@ -8,7 +8,7 @@ const defaultConfig = getDefaultConfig(__dirname);
  *
  * @type {import('metro-config').MetroConfig}
  */
-
+process.env.MY_ENV = process.env.MY_ENV || 'dev';
 const config = {
   transformer: {
     getTransformOptions: async () => ({
@@ -25,11 +25,11 @@ const config = {
         keep_fnames: true,
       },
     },
+    babelTransformerPath: require.resolve('react-native-svg-transformer'),
   },
   resolver: {
-    // Add custom extensions to handle custom file types
-    assetExts: [...defaultConfig.resolver.assetExts],
-    sourceExts: [...defaultConfig.resolver.sourceExts], // Make sure to include any custom extensions (e.g., .ts, .tsx)
+    assetExts: defaultConfig.resolver.assetExts.filter(ext => ext !== 'svg'),
+    sourceExts: [...defaultConfig.resolver.sourceExts, 'svg'],
   },
   resetCache: true,
 };

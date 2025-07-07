@@ -15,7 +15,6 @@ import {
   increaseIconSize,
 } from '../../../utils/Values';
 import CustomText from '../../../components/atoms/CustomText';
-import Strings from '../../../utils/Strings';
 import {WorningCancelDeleteModalStyles} from './WorningCancelDeleteModalStyles.js';
 import {useFontSize} from '../../../components/FontSizeContext';
 
@@ -56,14 +55,14 @@ const WorningCancelDeleteModal = ({
                     style={WorningCancelDeleteModalStyles.custdescTxtStyle(
                       fontSize,
                     )}>
-                    {'This workflow has information attached to it, Would'}
+                    {'This workflow has information attached to it,'}
                   </Text>
                   <Text
                     numberOfLines={1}
                     style={WorningCancelDeleteModalStyles.custdescTxtStyle2(
                       fontSize,
                     )}>
-                    {'You still like to delete the workflow?'}
+                    {'Are you sure you would like to proceed?'}
                   </Text>
                 </View>
                 <View>

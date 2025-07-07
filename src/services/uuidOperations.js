@@ -10,7 +10,6 @@ export const generateUUID = async () => {
   const minutes = now.getMinutes();
   const seconds = now.getSeconds();
   const deviceId = await DeviceInfo.getUniqueId();
-  // UUID format: device id + dd-mm-yyyy + hr-min-sec
   return `${deviceId}${day}${month}${year}${hours}${minutes}${seconds}`;
 };
 
@@ -56,13 +55,11 @@ export const addTransactionInUUID = (items, uuid) => {
             resolve(results);
           },
           (_, error) => {
-            console.error('Insert error:', error);
             reject(error);
           },
         );
       },
       error => {
-        console.error('Transaction error:', error);
         reject(error);
       },
     );
@@ -82,17 +79,14 @@ export const UpdateTransactionIdInUUID = (transId, clientUUID) => {
             clientUUID,
           ],
           (_, results) => {
-            console.error('UUID Update Successfull:', results);
             resolve(results);
           },
           (_, error) => {
-            console.error('UUID Update error:', error);
             reject(error);
           },
         );
       },
       error => {
-        console.error('Transaction error:', error);
         reject(error);
       },
     );
@@ -120,17 +114,47 @@ export const UpdateTransactionInUUID = (item, transId, clientUUID) => {
             clientUUID,
           ],
           (_, results) => {
-            console.error('UUID Update Successfull:', results);
             resolve(results);
           },
           (_, error) => {
-            console.error('UUID Update error:', error);
             reject(error);
           },
         );
       },
       error => {
-        console.error('Transaction error:', error);
+        reject(error);
+      },
+    );
+  });
+};
+
+export const UpdateTransactionInUUIDForWOEquipment = (item, transId, clientUUID) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(
+      tx => {
+        tx.executeSql(
+          'UPDATE uuid SET uuid_uuid = ? ,sponsor_id = ?, modified_date = ?, modified_by = ?, reference_id = ?, reference_type = ?, interface_number = ?, interface_sub_number = ?, transaction_id = ? WHERE uuid_id = ?',
+          [
+            item[0]?.uuid_id, // updated server side uuid
+            item[0]?.sponsor_id,
+            item[0]?.modified_date,
+            item[0]?.modified_by,
+            item[0]?.reference_id,
+            item[0]?.reference_type,
+            item[0]?.interface_number,
+            item[0]?.interface_sub_number,
+            transId, // Client-TransactionId // item?.mobileTranslog?.transaction_id,
+            clientUUID,
+          ],
+          (_, results) => {
+            resolve(results);
+          },
+          (_, error) => {
+            reject(error);
+          },
+        );
+      },
+      error => {
         reject(error);
       },
     );

@@ -13,7 +13,6 @@ import {SafeAreaView} from 'react-native-safe-area-context';
 import Search from '../../search/Search';
 import {useFontSize} from '../../../../components/FontSizeContext';
 import Strings from '../../../../utils/Strings';
-import {WoDetailsStyles} from '../../../workorderdetails/WoDetailsStyles';
 import Colors from '../../../../utils/Colors';
 import {
   FlexProps,
@@ -28,12 +27,7 @@ import {
 } from '../../../../utils/Values';
 import CreateContactModal from './CreateContactModal';
 import {getContactList} from '../../../../services/CreateWoService';
-import {
-  Varaitions,
-  WINDOWHEIGHT,
-  WINDOWWIDTH,
-} from '../../../../utils/constants';
-import {HandleModeChange} from '../../../../utils/OrientationChange';
+import {convertToBase64, getImageUri} from '../workOrderUtils/WorkOrderUtils';
 
 const CONTACT_USER = require('../../../../assets/Images/UserCircle.png');
 const CALL_USER = require('../../../../assets/Images/Callimg.png');
@@ -48,18 +42,7 @@ const CustomerContacts = ({route, navigation, CustomerContacts}) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [filteredData, setFilteredData] = useState([]);
   const [createContactModal, setCreateContactModal] = useState(false);
-  // const [cidNo, setCIdNo] = React.useState(null);
-  // const [conData, setConData] = useState([]);
-  // const [customerContactsList, setcustomerContactsList] = useState('');
   const [customerAllContactsList, setcustomerAllContactsList] = useState([]);
-
-  // let orientation = HandleModeChange();
-
-  // useEffect(() => {
-  //   setData(contextData?.data);
-  //   setFilteredData(contextData?.data);
-  // }, [contextData, navigation]);
-
   useEffect(() => {
     let sortedData = [];
 
@@ -89,14 +72,7 @@ const CustomerContacts = ({route, navigation, CustomerContacts}) => {
 
       const reverse = res.reverse();
       setcustomerAllContactsList(reverse);
-      // network ? setCustomerList(res.data) : setCustomerList(res);
-      // setCustomerList(res);
-      // setFilteredCustomerList(res.data[0].objects);
-      // network
-      //   ? setFilteredCustomerList(res.data[0].objects)
-      //   : setFilteredCustomerList(res); // Initialize filtered list with all customers
     } catch (error) {}
-    // setLoading(false);
   }, [route?.params?.customerIdforContact]);
 
   React.useEffect(() => {
@@ -104,128 +80,99 @@ const CustomerContacts = ({route, navigation, CustomerContacts}) => {
   }, [getCustomerContactsList, createContactModal]);
 
   const setNewContact = item => {
-    // setLoading(true);
     setcustomerAllContactsList(contactList => [item, ...contactList]);
-    // setLoading(false);
   };
-
-  // React.useEffect(() => {
-  //   const fetchData = async () => {
-  //     try {
-  //       const cusID = await getUserFromStorageAsync('CUST_ID');
-  //       if (cusID !== null) {
-  //         const contactData = await getContactList(cusID);
-
-  //         if (contactData) {
-  //           setConData(contactData);
-  //           setFilteredData(contactData);
-  //         }
-  //         setCIdNo(cusID);
-  //       }
-  //     } catch (error) {
-
-  //     }
-  //   };
-  //   fetchData();
-  // }, []);
 
   const handleContactPress = selectedItem => {
     route?.params?.getContactFromStorage(selectedItem);
     navigation.goBack();
-    // route.params.getUserFromStorage(item);
-    // navigation.goBack();
-    // Pass the selected item to the parent component
-    // onItemSelected(selectedItem);
   };
 
-  const renderItem = ({item}) => (
-    <TouchableOpacity
-      onPress={() => !route.params.custinfoParam && handleContactPress(item)}
-      disabled={!!route.params.custinfoParam}
-      // onPress={() => handleContactPress(item)}
-      style={{
-        justifyContent: JustifyContentProps.CONTENTCENTER,
-        alignItems: alignProps.ITEMSCENTER,
-      }}>
-      {/* onPress={handleContactPress} */}
-      <View
+  const renderItem = ({item}) => {
+    const processedPicture = item?.picture
+      ? getImageUri(item?.picture) // If already base64, use as is
+      : CONTACT_USER;
+
+    return (
+      <TouchableOpacity
+        onPress={() => !route.params.custinfoParam && handleContactPress(item)}
+        disabled={!!route.params.custinfoParam}
         style={{
-          flex: 1,
-          padding: 3,
-
-          // padding: 5,
-          borderWidth: 1,
-          borderColor: 'black',
-          borderRadius: 4,
-          marginTop: 7,
-          // marginBottom: 2,
-          width: '98%',
-          // width: (WINDOWWIDTH * 96) / 100,
+          justifyContent: JustifyContentProps.CONTENTCENTER,
+          alignItems: alignProps.ITEMSCENTER,
         }}>
-        <View style={{flexDirection: 'row'}}>
-          <View
-            style={{
-              flex: 1,
-              flexDirection: 'row',
-              justifyContent: 'space-between',
-            }}>
-            <View style={{flexDirection: 'row'}}>
-              <View>
-                {item?.picture && item?.picture?.includes('base64') ? (
-                  <Image
-                    source={{
-                      uri: item?.picture,
-                    }}
-                    style={styles.contactUserPic(iconSize)}
-                  />
-                ) : (
-                  <Image
-                    source={CONTACT_USER}
-                    style={styles.contactUser(iconSize)}
-                  />
-                )}
-              </View>
-              <View
-                style={{
-                  marginLeft: 3,
-                  // height: 40,
-                }}>
-                <Text style={CreateWoUiStyles.contactMainText(fontSize)}>
-                  {item?.name
-                    ? item?.name
-                    : `${item.first_name} ${item.last_name}`}
-                </Text>
-                {item?.telephone && (
-                  <Text style={CreateWoUiStyles.contactSubText(fontSize)}>
-                    {item.telephone}
+        <View
+          style={{
+            flex: 1,
+            padding: 3,
+            borderWidth: 1,
+            borderColor: 'black',
+            borderRadius: 4,
+            marginTop: 7,
+            width: '98%',
+          }}>
+          <View style={{flexDirection: 'row'}}>
+            <View
+              style={{
+                flex: 1,
+                flexDirection: 'row',
+                justifyContent: 'space-between',
+              }}>
+              <View style={{flexDirection: 'row'}}>
+                <View>
+                  {item?.picture ? (
+                    <Image
+                      source={{
+                        uri: processedPicture, // Fallback image
+                      }}
+                      style={styles.contactUserPic(iconSize)}
+                    />
+                  ) : (
+                    <Image
+                      source={CONTACT_USER}
+                      style={styles.contactUser(iconSize)}
+                    />
+                  )}
+                </View>
+                <View style={{marginLeft: 3}}>
+                  <Text style={CreateWoUiStyles.contactMainText(fontSize)}>
+                    {item?.name
+                      ? item?.name
+                      : `${item.first_name} ${item.last_name}`}
                   </Text>
-                )}
-
-                {item?.email && (
-                  <Text style={CreateWoUiStyles.contactSubText(fontSize)}>
-                    {item.email}
-                  </Text>
-                )}
+                  {item?.telephone && (
+                    <Text style={CreateWoUiStyles.contactSubText(fontSize)}>
+                      {item.telephone}
+                    </Text>
+                  )}
+                  {item?.email && (
+                    <Text style={CreateWoUiStyles.contactSubText(fontSize)}>
+                      {item.email}
+                    </Text>
+                  )}
+                </View>
               </View>
             </View>
-          </View>
-          <View
-            style={{
-              flexDirection: 'row',
-              justifyContent: 'center',
-              alignItems: 'center',
-              // marginTop: 3,
-            }}>
-            <Image source={CALL_USER} style={styles.callUserImage(iconSize)} />
-            <Image
-              source={CHAT_DETAILS}
-              style={styles.chatDetailsImage(iconSize)}
-            />
+            <View
+              style={{
+                flexDirection: 'row',
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}>
+              <Image
+                source={CALL_USER}
+                style={styles.callUserImage(iconSize)}
+              />
+              <Image
+                source={CHAT_DETAILS}
+                style={styles.chatDetailsImage(iconSize)}
+              />
+            </View>
           </View>
         </View>
-      </View>
-    </TouchableOpacity>
-  );
+      </TouchableOpacity>
+    );
+  };
 
   return (
     <SafeAreaView style={{flex: 1}}>
@@ -256,13 +203,14 @@ const CustomerContacts = ({route, navigation, CustomerContacts}) => {
         <Search
           onChangeText={setSearchQuery}
           placeholder={Strings.SEARCHCUSTOMER}
-          placeholderTextColor={Colors.detailsSearch}
+          placeholderTextColor={Colors.black}
           width={'98%'}
           height={SearchDimensions.HEIGHT}
-          backgroundColor={Colors.searchbgColor}
           inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
-          borderBottomWidth={2}
-          borderBottomColor={Colors.shadowColor}
+          borderBottomWidth={4}
+          borderWidth={1}
+          borderBottomColor={Colors.gray4}
+          borderColor={Colors.gray4}
           isIconVisible={true}
           iconColor={Colors.iconColor}
         />
@@ -290,6 +238,7 @@ const CustomerContacts = ({route, navigation, CustomerContacts}) => {
         handleModal={createContactModal}
         cidNo={route?.params?.customerIdforContact}
         setNewContact={setNewContact}
+        editContactModal={false}
       />
       <View style={{marginTop: 10}}></View>
     </SafeAreaView>

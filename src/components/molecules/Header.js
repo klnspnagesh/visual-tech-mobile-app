@@ -16,11 +16,8 @@ import {
   HeaderValues,
   alignProps,
   JustifyContentProps,
-  UpdateAppModal,
   FlexProps,
-  increaseFontSize,
   increaseIconSize,
-  IconSizes,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import SettingsModal from '../organisms/SettingsModal';
@@ -28,31 +25,27 @@ import {
   WINDOWWIDTH,
   TAGSEARCH,
   TOP_TABS_NAVIGATION,
+  Varaitions,
 } from '../../utils/constants';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import Strings from '../../utils/Strings';
-import {Varaitions} from '../../utils/constants';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import DataSyncModal from '../organisms/DataSyncModal';
 import {EventRegister} from 'react-native-event-listeners';
 import InternetConnectionCheck from './InternetConnectionCheck';
-import {Image} from 'react-native';
 import {UseAppContext} from '../../screens/AppContextLogin/LoginAppContext';
-import {WoDetailsStyles} from '../../screens/workorderdetails/WoDetailsStyles';
 import {useFontSize} from '../FontSizeContext';
-import {getTransactions} from '../../services/DbInteractor';
-import NetInfo from '@react-native-community/netinfo';
 import useIsConnected from '../atoms/useIsConnected';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
-const SettingsIcon = require('../../assets/Images/settings.png');
+import db from '../../sqlDatabase/SqliteMainDb';
+
 const SyncImg = require('../../assets/Images/syncImg.png');
 const GlobalSearchIcon = require('../../assets/Images/Gsearchimg.png');
 const BackArrowIcon = require('../../assets/Images/BackArrow.png');
-const AddWo = require('../../assets/Images/Addimg.png');
-//This code is required for offline sync
-// const FilterMain = require('../../assets/Images/FilterIcon.png');
-// const LightDownload = require('../../assets/Images/LightDownload.png');
-// const DarkDownload = require('../../assets/Images/DarkDownload.png');
+
+import AddIcon from '../../assets/Images/plus.svg';
+import GlobalSearchIcons from '../../assets/Images/global_search.svg';
+import PersonIcon from '../../assets/Images/PersonButton.svg';
 
 const Header = ({
   IconWidth,
@@ -81,26 +74,79 @@ const Header = ({
   const [transData, setTransData] = useState([]);
   const IsConnected = useIsConnected();
   const [createWOEnable, setCreateWOEnable] = useState(false);
+  const [bgDownloadLoader, setBgDwonloadLoader] = useState(false);
+  const [isLoader, setIsLoader] = useState(false);
+  const [syncData, setSyncData] = useState(false);
 
   useEffect(() => {
     setDetails(data);
   }, [isFocused, data]);
 
-  const getTransData = async () => {
-    const data = await getTransactions();
+  React.useEffect(() => {
+    const showInst = EventRegister.addEventListener(
+      'LASTWORKORDER',
+      newStatus => {
+        setBgDwonloadLoader(newStatus);
+      },
+    );
+    return () => {
+      EventRegister.removeEventListener(showInst);
+    };
+  }, []);
+
+  const getTransData = async setIsLoader => {
+    const data = await getTransactions(setIsLoader);
     setTransData(data);
+    return data;
+  };
+
+  // useEffect(()=>{
+  //    if(syncData){
+  //     getTransData();
+  //     setSyncData(false);
+  //    }
+  // },[syncData])
+
+  const getTransactions = setIsLoader => {
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          `SELECT * FROM transactions WHERE server_sync = 0`,
+          [],
+          (_tx, results) => {
+            const transactions = [];
+            if (results.rows.length > 1) {
+              setSyncData(true);
+            } else {
+              setSyncData(false);
+            }
+            for (let i = 0; i < results.rows.length; i++) {
+              transactions.push(results.rows.item(i));
+            }
+            resolve(transactions);
+            setIsLoader(true);
+          },
+          error => {
+            reject(error);
+          },
+        );
+      });
+    });
   };
 
   useEffect(() => {
     const timer = setTimeout(async () => {
-      await getTransData();
+      const data = await getTransData(setIsLoader);
+      if (data.length > 0) {
+        setSyncData(true);
+      }
+      setTransData(data);
     }, 10000);
 
-    // Cleanup function
     return () => {
       clearTimeout(timer);
     };
-  }, [IsConnected, isFocused]);
+  }, [IsConnected, isFocused, isLoader, syncData]);
 
   React.useEffect(() => {
     const checkInternetConnection = async () => {
@@ -115,38 +161,14 @@ const Header = ({
     checkInternetConnection();
   }, []);
 
-  //This code is required for offline sync
-  // const [iconSource, setIconSource] = useState(LightDownload);
-  // const [shouldChangeIcons, setShouldChangeIcons] = useState(loading);
-  // const [preAuthTracker, setPreAuthTracker] = useState(false);
   let orientation = HandleModeChange();
-
-  // need this code for offline sync and download indicator for future use
-
-  //Need terse commented code for offline sync indicator as well downloader for future ref
-  // useEffect(() => {
-  //   setShouldChangeIcons(loading && preAuthTracker);
-  //   const intervalId = setInterval(async () => {
-  //     const getPreAuthTracker = (await getUserFromStorageAsync(
-  //       'preAuthTracker',
-  //     ))
-  //       ? true
-  //       : false;
-  //     setPreAuthTracker(getPreAuthTracker);
-  //     if (shouldChangeIcons && getPreAuthTracker) {
-  //       setIconSource(prevSource =>
-  //         prevSource === LightDownload ? DarkDownload : LightDownload,
-  //       );
-  //     }
-  //   }, 400); // Change icons every 500 milliseconds
-
-  //   return () => clearInterval(intervalId); // Cleanup interval on component unmount
-  // }, [loading, preAuthTracker, shouldChangeIcons]); // Re-run effect when shouldChangeIcons changes
 
   const expandAllWorkOrdersHandle = async () => {
     setcollapsableValue(!collapsableValue);
     EventRegister.emit('SHOW_OPEN_WORKORDERS', collapsableValue);
   };
+
+  const iconSizeValue = increaseIconSize(24, iconSize);
 
   const renderSearchIcon = () => {
     if (headerText === Strings.COMMUNICATION) {
@@ -175,9 +197,6 @@ const Header = ({
               imageStyle={{
                 height: IconHeight,
                 width: IconWidth,
-
-                // alignItems: 'center',
-                // marginTop: 18,
               }}
             />
           </View>
@@ -212,14 +231,7 @@ const Header = ({
         {createWOEnable === true && (
           <TouchableOpacity onPress={handlePress}>
             <View style={styles.addWoImg}>
-              <Image
-                source={require('../../assets/Images/Addimg.png')}
-                style={{
-                  height: increaseIconSize(IconSizes.SIZE17, iconSize),
-                  width: increaseIconSize(IconSizes.SIZE17, iconSize),
-                  marginRight: 4,
-                }}
-              />
+              <AddIcon width={iconSizeValue} height={iconSizeValue} />
             </View>
           </TouchableOpacity>
         )}
@@ -232,10 +244,7 @@ const Header = ({
               navigation: navigation,
             });
           }}>
-          <CustomIcon
-            imageUrl={GlobalSearchIcon}
-            imageStyle={{height: IconHeight, width: IconWidth}}
-          />
+          <GlobalSearchIcons width={iconSizeValue} height={iconSizeValue} />
         </TouchableOpacity>
       </View>
     );
@@ -271,10 +280,7 @@ const Header = ({
           ) : (
             <View style={styles.mainView}>
               <TouchableOpacity onPress={() => setSettingsModalVisible(true)}>
-                <CustomIcon
-                  imageUrl={SettingsIcon}
-                  imageStyle={{height: IconHeight, width: IconWidth}}
-                />
+                <PersonIcon width={iconSizeValue} height={iconSizeValue} />
               </TouchableOpacity>
               {isConnected ? (
                 <View></View>
@@ -289,6 +295,13 @@ const Header = ({
                     }}
                   />
                 </TouchableOpacity>
+              )}
+              {!bgDownloadLoader ? (
+                <View></View>
+              ) : (
+                <View>
+                  <ActivityIndicator size="small" />
+                </View>
               )}
             </View>
           )}
@@ -326,8 +339,8 @@ const Header = ({
 const styles = StyleSheet.create({
   mainView: {
     flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
     marginTop: 2,
     height: 54,
   },
@@ -337,7 +350,6 @@ const styles = StyleSheet.create({
         ? HeaderValues.WIDTH
         : Dimensions.get(Varaitions.WINDOW).width,
     height: HeaderValues.HEIGHT,
-    // backgroundColor: 'orange',
   }),
   borderLine: orientation => ({
     width:
@@ -346,18 +358,14 @@ const styles = StyleSheet.create({
         : WINDOWWIDTH,
     height: 2,
     backgroundColor: Colors.blue7,
-    // marginVertical: 5,
   }),
   iconStyle: orientation => ({
     justifyContent: JustifyContentProps.SPACEBETWEEN,
-    // backgroundColor: 'red',
     width: '15%',
     alignItems: 'flex-end',
-    // marginTop: orientation === Varaitions.LANDSCAPE ? '1.5%' : 16,
   }),
   backbtnIconStyle: {
     justifyContent: JustifyContentProps.SPACEBETWEEN,
-    // backgroundColor: 'green',
     width: '15%',
     alignItems: 'flex-start',
   },
@@ -366,7 +374,6 @@ const styles = StyleSheet.create({
     fontSize: textSize,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: LettersSpacing.NORMAL,
-    // color: 'white',
   }),
   headerVTStyle: {
     alignItems: alignProps.ITEMSCENTER,
@@ -374,8 +381,6 @@ const styles = StyleSheet.create({
     height: 50,
     marginTop: 2,
     width: '70%',
-    // marginBottom: 3,
-    // backgroundColor: 'green',
   },
   settingsIcon: (IconWidth, IconHeight) => ({
     width: IconWidth,

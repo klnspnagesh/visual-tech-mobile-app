@@ -6,10 +6,10 @@ import {
   Image,
   Text,
   ScrollView,
+  Alert,
 } from 'react-native';
 import Strings from '../../../utils/Strings';
 import CustomText from '../../../components/atoms/CustomText';
-// import CustomTextInput from '../../../components/molecules/CustomTextInput';
 import {WorkFlowModalStyles} from './WorkFlowModalStyles';
 import {
   IconSizes,
@@ -28,6 +28,7 @@ import AttachPickerModal from './AttachPickerModal';
 import {WoListImageModal} from '../../workorder/modals/wolistimagemodal/WoListImageModal';
 import {notesTagsTypes} from '../../../utils/constants';
 import {useFontSize} from '../../../components/FontSizeContext';
+import {checkWorkOrderAttachmentExists} from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
 
 const AttachMediaModal = ({
   handleAttachMediaModal,
@@ -56,9 +57,6 @@ const AttachMediaModal = ({
   const [discription, setDiscription] = React.useState('');
 
   const [loading, setLoading] = React.useState(false);
-  // const [titleIsValid, setTitleIsValid] = React.useState(true);
-  // const [descriptionIsValid, setDescriptionIsValid] = React.useState(true);
-  // const [isNoteWithAttach, setIsNoteWithAttach] = React.useState(false);
   const [selectedDocPickerModalVisible, setSelectedDocPickerModalVisible] =
     React.useState(false);
   const [ImageModalVisible, setImageModalVisible] = React.useState(false);
@@ -112,16 +110,24 @@ const AttachMediaModal = ({
         reference_type: notesTagsTypes.work_order_step,
         uuid: '',
       };
+      const ifFileExists = await checkWorkOrderAttachmentExists(
+        inpObj.reference_id,
+        inpObj.filename,
+      );
+      if (ifFileExists) {
+        Alert.alert('File Already Exsits!');
+        return;
+      } else {
+        const res = await PostAttachMediaAsync(inpObj);
 
-      const res = await PostAttachMediaAsync(inpObj);
-
-      if (res.success) {
-        handlenoteimg(res?.data?.attachment);
-        indexNo++;
-        handleAttachMediaModal();
-        setBase64Data([]);
-        setLoading(false);
-        if (base64Data.length === indexNo) {
+        if (res.success) {
+          handlenoteimg(res?.data?.attachment);
+          indexNo++;
+          handleAttachMediaModal();
+          setBase64Data([]);
+          setLoading(false);
+          if (base64Data.length === indexNo) {
+          }
         }
       }
     });
@@ -160,34 +166,7 @@ const AttachMediaModal = ({
   }, [photoObj]);
 
   const handleSaveNoteAndAttachment = async () => {
-    // let isValid = true;
-
-    // if (title.length === 0) {
-    //   setTitleIsValid(false);
-    //   isValid = false;
-    // } else {
-    //   setTitleIsValid(true);
-    // }
-
-    // if (discription.length === 0) {
-    //   setDescriptionIsValid(false);
-    //   isValid = false;
-    // } else {
-    //   setDescriptionIsValid(true);
-    // }
     await PostAttachmentMedia();
-
-    // if (base64Data.length === 0) {
-    //   setIsNoteWithAttach(false);
-    // } else {
-    //   setIsNoteWithAttach(true);
-    // }
-
-    // if (isValid) {
-    //   isNoteWithAttach
-    //     ? await PostAttachmentMedia()
-    //     : await WorkFlowaddNoteFun();
-    // }
   };
 
   const combinedImages = [
@@ -287,53 +266,6 @@ const AttachMediaModal = ({
                   </View>
                 </View>
 
-                {/* <View style={WorkFlowModalStyles.errMainView}>
-                  {!titleIsValid && !descriptionIsValid && (
-                    <Text style={WorkFlowModalStyles.errtxt}>
-                      {Strings.ENTERALLFIELDS}
-                    </Text>
-                  )}
-
-                  {!titleIsValid && !descriptionIsValid && (
-                    <Text style={WorkFlowModalStyles.errtxt}>
-                      {Strings.ENTERTITLEDESC}
-                    </Text>
-                  )}
-                  {!titleIsValid && descriptionIsValid && (
-                    <Text style={WorkFlowModalStyles.errtxt}>
-                      {Strings.ENTERTITLE}
-                    </Text>
-                  )}
-                  {titleIsValid && !descriptionIsValid && (
-                    <Text style={WorkFlowModalStyles.errtxt}>
-                      {Strings.ENTERDESC}
-                    </Text>
-                  )}
-                </View>
-
-                <View style={WorkFlowModalStyles.txtinptMainView}>
-                  <View style={WorkFlowModalStyles.txtInptSubView}>
-                    <CustomTextInput
-                      style={WorkFlowModalStyles.customtxtnptTxt}
-                      placeholder={Strings.ENTERINPTTITLE}
-                      value={title}
-                      onChangeText={text => {
-                        setTitle(text);
-                      }}
-                    />
-                    <View style={WorkFlowModalStyles.inptDivider} />
-                    <CustomTextInput
-                      style={WorkFlowModalStyles.customtxtnptTxttitle}
-                      multiline={true}
-                      value={discription}
-                      onChangeText={text => {
-                        setDiscription(text);
-                      }}
-                      placeholder={Strings.ENTERINPDESC}
-                    />
-                  </View>
-                </View> */}
-
                 <View style={WorkFlowModalStyles.firstView}>
                   {combinedImages.length > 0
                     ? (console.assert(
@@ -417,6 +349,8 @@ const AttachMediaModal = ({
         selectedStep={Item}
         mediapicker="true"
         handleMediaImg={handleimgChange}
+        reference_id={workordStepId}
+        reference_type={notesTagsTypes.work_order_step}
       />
       <WoListImageModal
         ImageModal={() => setImageModalVisible(false)}

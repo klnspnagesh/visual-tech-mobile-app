@@ -44,7 +44,7 @@ const CustomerTables = ({context}) => {
                 <View style={WoDetailsStyles.contactView}>
                   <View style={styles.collpaseHedView}>
                     <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
-                      {item.name}
+                      {item.name} # {item.customer_id}
                     </Text>
                     <Icon
                       name={
@@ -61,54 +61,53 @@ const CustomerTables = ({context}) => {
               </View>
             </TouchableOpacity>
           </CollapseHeader>
-          <CollapseBody>
-            <View style={styles.detailsContainer}>
-              <View style={styles.detailsRow}>
-                <Text style={styles.detailsLabel(fontSize)}>
-                  {TransactionTable_Values.Customer_Id}
-                </Text>
-                <Text style={styles.detailsText(fontSize)}>
-                  {item.customer_id}
-                </Text>
-              </View>
-              <View style={styles.detailsRow}>
-                <Text style={styles.detailsLabel(fontSize)}>
-                  {TransactionTable_Values.City}
-                </Text>
-                <Text style={styles.detailsText(fontSize)}>{item.city}</Text>
-              </View>
-              <View style={styles.detailsRow}>
-                <Text style={styles.detailsLabel(fontSize)}>
-                  {TransactionTable_Values.Address}
-                </Text>
-                <Text style={styles.detailsText(fontSize)}>{item.address}</Text>
-              </View>
-              <View style={styles.detailsRow}>
-                <Text style={styles.detailsLabel(fontSize)}>
-                  {TransactionTable_Values.Address_2}
-                </Text>
-                <Text style={styles.detailsText(fontSize)}>
-                  {item.address2}
-                </Text>
-              </View>
-              <View style={styles.detailsRow}>
-                <Text style={styles.detailsLabel(fontSize)}>
-                  {TransactionTable_Values.Telephone}
-                </Text>
-                <Text style={styles.detailsText(fontSize)}>
-                  {item.telephone}
-                </Text>
-              </View>
-              <View style={styles.detailsRow}>
-                <Text style={styles.detailsLabel(fontSize)}>
-                  {TransactionTable_Values.Telephone_2}
-                </Text>
-                <Text style={styles.detailsText(fontSize)}>
-                  {item.telephone_2}
-                </Text>
-              </View>
-            </View>
-          </CollapseBody>
+<CollapseBody>
+  <View style={styles.detailsContainer}>
+    {/* Main Fields (excluding extra_fields) */}
+    {Object.entries(item).map(([key, value]) => {
+      if (key.startsWith('extra_field_')) return null;
+
+      const formattedKey = key
+        .replace(/_/g, ' ')
+        .replace(/\b\w/g, l => l.toUpperCase());
+
+      return (
+        <View key={key} style={styles.detailsRow}>
+          <Text style={styles.detailsLabel(fontSize)}>{formattedKey} : </Text>
+          <Text style={styles.detailsText(fontSize)}>
+            {value !== null && value !== '' ? String(value) : '—'}
+          </Text>
+        </View>
+      );
+    })}
+
+    {/* Separator */}
+    <Text style={[styles.detailsLabel(fontSize), { marginTop: 10 }]}>
+      Extra Fields
+    </Text>
+
+    {/* Extra Fields (even null or empty) */}
+    {Object.entries(item).map(([key, value]) => {
+      if (!key.startsWith('extra_field_')) return null;
+
+      const formattedKey = key
+        .replace(/_/g, ' ')
+        .replace(/\b\w/g, l => l.toUpperCase());
+
+      return (
+        <View key={key} style={styles.detailsRow}>
+          <Text style={styles.detailsLabel(fontSize)}>{formattedKey} : </Text>
+          <Text style={styles.detailsText(fontSize)}> 
+            {value !== null && value !== '' ? String(value) : '—'}
+          </Text>
+        </View>
+      );
+    })}
+  </View>
+</CollapseBody>
+
+
+
         </Collapse>
       ))}
     </View>

@@ -11,7 +11,6 @@ import {
   ImageDimensions,
   ModalPositions,
   JustifyContentProps,
-  FontWeight,
   increaseFontSize,
   increaseIconSize,
 } from '../../../utils/Values';
@@ -50,9 +49,7 @@ export const NoteDeleteStyles = StyleSheet.create({
     borderRadius: 2,
   },
   modalView3: {
-    // margin: 20,
     backgroundColor: Colors.white,
-    // marginTop: 90,
     shadowColor: Colors.shadow,
     height: 'auto',
     padding: 10,
@@ -67,7 +64,6 @@ export const NoteDeleteStyles = StyleSheet.create({
     borderRadius: 3,
   },
   ImageGalleryView: {
-    // padding: paddingValues.PADDING_10,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: alignProps.SPACEBETWEEN,
   },
@@ -78,6 +74,15 @@ export const NoteDeleteStyles = StyleSheet.create({
     color: Colors.black3,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROREGULAR,
+  }),
+  custdescTxtdelStyle: fontSize => ({
+    letterSpacing: LettersSpacing.NORMAL,
+    paddingHorizontal: paddingValues.PADDING_10,
+    marginTop: 10,
+    color: Colors.red,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    textAlign: 'center',
   }),
   ImageGallerytxt3: fontSize => ({
     color: Colors.black3,
@@ -178,7 +183,6 @@ export const NoteDeleteStyles = StyleSheet.create({
   },
   pswdmodalView: {
     backgroundColor: Colors.white,
-    // maxHeight: '30%',
     borderRadius: 10,
     width: '95%',
   },
@@ -238,7 +242,6 @@ export const NoteDeleteStyles = StyleSheet.create({
   buttonContainerView4: {
     flexDirection: FlexProps.DIRECTIONROW,
     marginTop: 15,
-    // marginBottom: 20,
   },
   buttonContainer4: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -310,8 +313,6 @@ export const NoteDeleteStyles = StyleSheet.create({
     textAlign: alignProps.ITEMSCENTER,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPRO,
-    // fontWeight: FontWeight.BOLD,
-    // marginTop: 8,
     borderRadius: 5,
   }),
   button2View: {
@@ -338,8 +339,6 @@ export const NoteDeleteStyles = StyleSheet.create({
 
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPRO,
-    // fontWeight: FontWeight.BOLD,
-    // marginTop: 8,
   }),
   button4Text: {marginTop: 30},
   textViewAlert: {

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useRef, useEffect} from 'react';
 import {createMaterialTopTabNavigator} from '@react-navigation/material-top-tabs';
 import EquipmentInfo from '../screens/equipment/info/EquipmentInfo';
 import EquipmentLibrary from '../screens/equipment/library/EquipmentLibrary';
@@ -6,34 +6,122 @@ import EquipmentWorkFlows from '../screens/equipment/workflows/EquipmentWorkFlow
 import {
   FontsValues,
   FontsFamily,
-  LettersSpacing,
-  FlexProps,
-  JustifyContentProps,
   increaseFontSize,
   increaseIconSize,
-  IconNames,
   IconSizes,
+  AttachmentDimensions
 } from '../utils/Values';
-import {Dimensions, SafeAreaView, StyleSheet} from 'react-native';
-import {Image} from 'react-native';
+import {Dimensions, SafeAreaView, StyleSheet, TouchableOpacity, Image, Text, View, Animated} from 'react-native';
 import EquipDynamicHeader from '../components/molecules/EquipDynamicHeader';
 import Colors from '../utils/Colors';
 import Strings from '../utils/Strings';
-import {CREATEEQUIPMENT, Varaitions, WINDOWWIDTH} from '../utils/constants';
-import {SubNavigation} from './SubNavigation';
+import {Varaitions} from '../utils/constants';
 import {useFontSize} from '../components/FontSizeContext';
-import {useIsFocused} from '@react-navigation/native';
-
+import {useFocusEffect, useIsFocused} from '@react-navigation/native';
+ 
 const FilledDoc = '../assets/Images/docfilled.png';
 const UnFilledDoc = '../assets/Images/docunfilled.png';
 const FilledWrench = '../assets/Images/FilledDocument.png';
 const UnFilledWrench = '../assets/Images/UnFilledDoc.png';
 const FilledLibrary = '../assets/Images/bookshelf.png';
 const UnFilledLibrary = '../assets/Images/Library.png';
-const FilledNotes = '../assets/Images/Notes.png';
-const UnFilledNotes = '../assets/Images/UnFilledNotes.png';
-
+ 
 const Tab = createMaterialTopTabNavigator();
+
+function MyTabBar({ state, descriptors, navigation, position, fontSize, iconSize }) {
+const translateX = useRef(new Animated.Value(0)).current;
+  const tabWidth = Dimensions.get('window').width / state.routes.length;
+  useEffect(() => {
+    Animated.spring(translateX, {
+      toValue: state.index * tabWidth,
+      useNativeDriver: true,
+    }).start();
+  }, [state.index]);
+
+  const getLabelIcon = (label, focus) => {
+
+    switch (label) {
+      case "Details":
+        return focus ? require(FilledDoc) : require(UnFilledDoc)
+
+      case "Work Orders":
+        return focus ?  require(FilledWrench) : require(UnFilledWrench)
+
+      case "Library":
+        return focus ?  require(FilledLibrary) : require(UnFilledLibrary)
+      
+      default:
+        return focus ? require(FilledDoc) : require(UnFilledDoc)
+    }
+  }
+
+  return (
+    <View style={{ flexDirection: 'row', position:"relative" }}>
+       <Animated.View
+              style={{
+                position: 'absolute',
+                height: 2,
+                width: tabWidth,
+                bottom: 0,
+                backgroundColor: Colors.LibText,
+                transform: [{ translateX }],
+              }}
+            />
+      {state.routes.map((route, index) => {
+        const { options } = descriptors[route.key];
+        const label =
+          options.tabBarLabel !== undefined
+            ? options.tabBarLabel
+            : options.title !== undefined
+              ? options.title
+              : route.name;
+
+        const isFocused = state.index === index;
+
+        const onPress = () => {
+          const event = navigation.emit({
+            type: 'tabPress',
+            target: route.key,
+          });
+
+          if (!isFocused && !event.defaultPrevented) {
+            navigation.navigate(route.name);
+          }
+        };
+
+        const onLongPress = () => {
+          navigation.emit({
+            type: 'tabLongPress',
+            target: route.key,
+          });
+        };
+  
+      return (
+          
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityState={isFocused ? { selected: true } : {}}
+            accessibilityLabel={options.tabBarAccessibilityLabel}
+
+            onPress={onPress}
+            onLongPress={onLongPress}
+          style={styles.tabContainer(isFocused)}
+          >
+
+             <Image
+              source={getLabelIcon(label, isFocused)}
+              style={styles.iconTop(iconSize)}
+              resizeMode='contain'
+              />
+            <Text style={[styles.detailsText(isFocused, fontSize),{   }]}>{label}</Text>
+          </TouchableOpacity>
+        );
+      })}
+    </View>
+  );
+}
+
+
 const renderEquipmentInfo = (route, navigation) => (
   <EquipmentInfo
     route={route?.params?.params !== undefined ? route?.params : route}
@@ -61,89 +149,54 @@ const TopEquipTabsNavigation = ({route, navigation}) => {
   const [scrName, setScrName] = React.useState(false);
   const [orientation, setOrientation] = React.useState(null);
   const [libraryProp, setlibraryProp] = React.useState('');
-
+ 
   const EquipmentInfoComponent = () => {
     const isFocused = useIsFocused();
     const [shouldRender, setShouldRender] = React.useState(false);
-
-    React.useEffect(() => {
+ useFocusEffect(
+    React.useCallback(() => {
       if (isFocused) {
         setShouldRender(true);
       } else {
         setShouldRender(false);
       }
-    }, [isFocused]);
-
+    }, [isFocused]));
+ 
     return shouldRender ? renderEquipmentInfo(route, navigation) : null;
   };
-
+ 
   const EquipmentWorkOrdersComponent = () => {
     const isFocused = useIsFocused();
     const [shouldRender, setShouldRender] = React.useState(false);
-
-    React.useEffect(() => {
+ useFocusEffect(
+    React.useCallback(() => {
       if (isFocused) {
         setShouldRender(true);
       } else {
         setShouldRender(false);
       }
-    }, [isFocused]);
-
+    }, [isFocused]));
+ 
     return shouldRender ? renderEquipmentWorkFlows(route, navigation) : null;
   };
-
+ 
   const EquipmentLibraryComponent = () => {
     const isFocused = useIsFocused();
     const [shouldRender, setShouldRender] = React.useState(false);
-
-    React.useEffect(() => {
+ useFocusEffect(
+    React.useCallback(() => {
       if (isFocused) {
         setShouldRender(true);
-        setlibraryProp('Library');
       } else {
         setShouldRender(false);
-        setlibraryProp('');
       }
-    }, [isFocused]);
-
+    }, [isFocused]));
+ 
     return shouldRender ? renderEquipmentLibrary(route, navigation) : null;
   };
+ 
 
-  const handleBIcon = (focused, tabName) => {
-    switch (tabName) {
-      case Strings.EQUIPMENT_INFO:
-        return (
-          <Image
-            source={focused ? require(FilledDoc) : require(UnFilledDoc)}
-            style={styles.resizeImg1(iconSize)}
-          />
-        );
-      case Strings.EQUIPMENT_LIBRARY:
-        return (
-          <Image
-            source={focused ? require(FilledLibrary) : require(UnFilledLibrary)}
-            style={styles.resizeImg2(iconSize)}
-          />
-        );
-      case Strings.EQUIPMENT_NOTES:
-        return (
-          <Image
-            source={focused ? require(FilledNotes) : require(UnFilledNotes)}
-            style={styles.resizeImg3(iconSize)}
-          />
-        );
-      case Strings.EQUIPMENT_WORKFLOWS:
-        return (
-          <Image
-            source={focused ? require(FilledWrench) : require(UnFilledWrench)}
-            style={styles.resizeImg4(iconSize)}
-          />
-        );
-      default:
-        return null;
-    }
-  };
-
+ 
   const getOrientation = () => {
     const {width, height} = Dimensions.get(Varaitions.WINDOW);
     if (width > height) {
@@ -152,8 +205,8 @@ const TopEquipTabsNavigation = ({route, navigation}) => {
       setOrientation(Varaitions.PORTRAIT);
     }
   };
-
-  React.useEffect(() => {
+ useFocusEffect(
+  React.useCallback(() => {
     const onOrientationChange = () => {
       getOrientation();
     };
@@ -161,92 +214,44 @@ const TopEquipTabsNavigation = ({route, navigation}) => {
     Dimensions.addEventListener(Varaitions.CHANGE, onOrientationChange);
     // Initial orientation check
     getOrientation();
-  }, [orientation]);
-
+  }, [orientation]));
+ 
   return (
     <SafeAreaView style={styles.MainView}>
       <EquipDynamicHeader
         title={_title}
-        route={route.params}
+        // route={route.params}
+        route={route.params.params !== undefined ? route.params : route}
         navigation={navigation}
         reload={''}
         scrName={scrName}
         libraryProp={libraryProp}
       />
-
+ 
       <Tab.Navigator
+       tabBar={(props) => <MyTabBar {...props} fontSize={fontSize} iconSize={iconSize} />}
         initialRouteName={
           route.params?.screenName
             ? Strings.EQUIPMENT_WORKFLOWS
             : Strings.EQUIPMENT_INFO
         }
-        screenOptions={{
-          tabBarLabelStyle: {
-            textTransform: 'none',
-            fontFamily: FontsFamily.SOFIAPROBOLD,
-            letterSpacing: LettersSpacing.NORMAL,
-            fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-            height: 40,
-            marginHorizontal: 0,
-          },
-          tabBarScrollEnabled: false,
-          tabBarItemStyle: {
-            width: Dimensions.get(Varaitions.WINDOW).width / 3.2,
-            flexDirection: FlexProps.DIRECTIONROW,
-            height: 34,
-            // justifyContent: 'flex-start',
-            marginHorizontal: 0,
-          },
-          tabBarIndicatorStyle: {
-            backgroundColor: Colors.LibText,
-            width: Dimensions.get(Varaitions.WINDOW).width / 3.2,
-            justifyContent: JustifyContentProps.CONTENTCENTER,
-            marginHorizontal: 2,
-          },
-          tabBarStyle: {
-            elevation: 0,
-            shadowOpacity: 0,
-            marginHorizontal: (WINDOWWIDTH * 5) / 100,
-          },
-          tabBarIconStyle: {
-            height: 40,
-            alignItems: 'center',
-          },
-        }}>
+        >
         <Tab.Screen
           name={'Details'}
           component={EquipmentInfoComponent}
-          options={{
-            // unmountOnBlur: true,
-            headerShown: false,
-            tabBarIcon: ({focused}) =>
-              handleBIcon(focused, Strings.EQUIPMENT_INFO),
-          }}
-          listeners={() => setScrName(true)}
+          listeners={() => {setScrName(true); setlibraryProp("")}}
         />
-
+ 
         <Tab.Screen
           name={'Work Orders'}
           component={EquipmentWorkOrdersComponent}
-          options={{
-            // unmountOnBlur: true,
-            headerShown: false,
-            tabBarIcon: ({focused}) =>
-              handleBIcon(focused, Strings.EQUIPMENT_WORKFLOWS),
-          }}
-          listeners={() => setScrName(false)}
+          listeners={() => {setScrName(false); setlibraryProp("")}}
         />
-
+ 
         <Tab.Screen
           name={'Library'}
-          component={() => EquipmentLibraryComponent(route, navigation)}
-          options={{
-            // unmountOnBlur: true,
-            headerShown: false,
-            tabBarIcon: ({focused}) =>
-              handleBIcon(focused, Strings.EQUIPMENT_LIBRARY),
-          }}
-          listeners={() => setScrName(false)}
+          component={EquipmentLibraryComponent}
+          listeners={() => {setScrName(false); setlibraryProp('Library');}}
         />
       </Tab.Navigator>
     </SafeAreaView>
@@ -258,24 +263,28 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.white,
   },
-  resizeImg1: iconSize => ({
-    resizeMode: 'contain',
-    width: increaseIconSize(IconSizes.MEDIUM, iconSize),
-    height: increaseIconSize(IconSizes.MEDIUM, iconSize),
+  tabContainer:(isFocused) =>({ 
+    flex: 1, 
+    marginTop:8,
+    paddingBottom:2,
+    flexDirection:"row", 
+    justifyContent:"center",
+    alignItems:"center",
+    // borderBottomWidth: isFocused ? 2 : 0, 
+    // borderBottomColor:Colors.LibText
   }),
-  resizeImg2: iconSize => ({
-    resizeMode: 'contain',
-    width: increaseIconSize(IconSizes.MEDIUM, iconSize),
-    height: increaseIconSize(IconSizes.MEDIUM, iconSize),
-  }),
-  resizeImg3: iconSize => ({
-    resizeMode: 'contain',
-    width: increaseIconSize(IconSizes.SMALL, iconSize),
+  iconTop: iconSize => ({
     height: increaseIconSize(IconSizes.SMALL, iconSize),
-  }),
-  resizeImg4: iconSize => ({
-    resizeMode: 'contain',
     width: increaseIconSize(IconSizes.SMALL, iconSize),
-    height: increaseIconSize(IconSizes.SMALL, iconSize),
+    resizeMode: AttachmentDimensions.AttachmentDimensions,
+    marginRight: 5,
+    marginBottom:2,
+  }),
+  detailsText: (focused, fontSize) => ({
+    fontFamily: focused ? FontsFamily.SOFIAPROBOLD : FontsFamily.SOFIAPRO,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    color: focused ? Colors.black : Colors.grey35,
+    marginBottom:2,
   }),
 });
+ 

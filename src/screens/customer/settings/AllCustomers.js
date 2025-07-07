@@ -21,8 +21,10 @@ import {
   IconSizes,
 } from '../../../utils/Values';
 import {
+  getCustomerContactsOnlineAsync,
   getCustomerPrimaryContactbyId,
   getCustomersAsync,
+  getCustomersOnlineAsync,
 } from '../../../services/CustomerService';
 import Strings from '../../../utils/Strings';
 import Search from '../../workorder/search/Search';
@@ -30,9 +32,16 @@ import {WoDetailsStyles} from '../../workorderdetails/WoDetailsStyles';
 import Colors from '../../../utils/Colors';
 import {useFontSize} from '../../../components/FontSizeContext';
 import {saveUserInLocalStorageAsync} from '../../../services/LocalStorage';
-import {WINDOWHEIGHT, WINDOWWIDTH} from '../../../utils/constants';
-import WorkOrderSkeleton from '../../../components/organisms/WorkOrderSkeleton';
+import {tableName, WINDOWHEIGHT, WINDOWWIDTH} from '../../../utils/constants';
 import OverlayLoader from '../../../utils/OverlayLoader';
+import WorkOrderSkeleton from '../../../components/organisms/WorkOrderSkeleton';
+import {
+  getAllExistedCustomers,
+  insertOneCustomerOnSelect,
+} from '../../../sqlDatabase/LocalDbComponents/DbAllCustomers';
+import insertOrReplaceBulkObjects from '../../../sqlDatabase/DownloadWoData';
+import {getCustOriginalEquip} from '../../../services/AuthService';
+import db from '../../../sqlDatabase/SqliteMainDb';
 
 const EMAIL_ICON = require('../../../assets/Images/Backimg.png');
 const CHAT_USER = require('../../../assets/Images/UserCircle.png');
@@ -47,18 +56,58 @@ const AllCustomers = ({route, navigation}) => {
   const getCustomersList = React.useCallback(async () => {
     setLoading(true);
     try {
-      const res = await getCustomersAsync();
-      setCustomerList(res);
-      setFilteredCustomerList(res);
-    } catch (error) {
-      console.error('Error fetching customers:', error);
-    }
+      if (route?.params?.IsConnected) {
+        const res = await getCustomersOnlineAsync();
+        setCustomerList(res?.data[0]?.objects);
+        setFilteredCustomerList(res?.data[0]?.objects);
+      } else {
+        const response = await getAllExistedCustomers();
+        setCustomerList(response);
+        setFilteredCustomerList(response);
+      }
+    } catch (error) {}
     setLoading(false);
   }, []);
 
   React.useEffect(() => {
     getCustomersList();
   }, [getCustomersList]);
+
+  const customerExistorNot = async item => {
+    if (!item || !item.customer_id) {
+      console.warn('Invalid customer or customer_id');
+      return;
+    }
+
+    return new Promise(resolve => {
+      db.transaction(tx => {
+        tx.executeSql(
+          `SELECT * FROM customer`,
+          [],
+          (_tx, results) => {
+            const customers = [];
+
+            for (let i = 0; i < results.rows.length; i++) {
+              customers.push(results.rows.item(i));
+            }
+            const exists = customers.some(
+              c => String(c.customer_id) === String(item.customer_id),
+            );
+
+            if (exists) {
+              resolve(false); // already present
+            } else {
+              resolve(true); // new
+            }
+          },
+          (_tx, error) => {
+            console.error('SQL error during customer existence check:', error);
+            resolve(true);
+          },
+        );
+      });
+    });
+  };
 
   const handleSearchChange = text => {
     setSearchTerm(text);
@@ -76,27 +125,41 @@ const AllCustomers = ({route, navigation}) => {
   const handleCustomerPress = React.useCallback(
     async item => {
       setLoading(true);
+      const exists = await customerExistorNot(item);
+      await insertOneCustomerOnSelect(item);
+      if (exists) {
+        try {
+          const response = await getCustomerContactsOnlineAsync(
+            Number(item.customer_id),
+          );
+          const insert_body = {
+            objects: response?.data,
+            tableName: 'contact',
+          };
+          await insertOrReplaceBulkObjects(insert_body);
+          const customerData = [
+            {
+              Customer: {
+                id: Number(item.customer_id),
+              },
+            },
+          ];
+          const custData = await getCustOriginalEquip(customerData);
+          await insertOrReplaceBulkObjects(custData);
+        } catch (err) {
+          console.warn('Background contact sync failed:', err);
+        }
+      }
+
       try {
         const primaryById = await getCustomerPrimaryContactbyId(
           item.customer_id,
         );
-
-        const primaryContactData = primaryById?.data || [];
-
-        const contactIdToMatch = primaryContactData[0]?.contact_id || null;
-        const contactsArray = primaryContactData[0]?.contact || [];
-
+        const primaryContactData = primaryById[0].contact_id || [];
+        const contactIdToMatch = primaryContactData ? primaryContactData : null;
+        const contactsArray = primaryContactData ? primaryContactData : null;
         let contactToSave = null;
-
-        // Check for matching contact
-        if (contactIdToMatch && contactsArray.length > 0) {
-          const isMatch = contactsArray.find(
-            contact => contact?.contact_id === contactIdToMatch,
-          );
-
-          contactToSave = isMatch?.contact_id || null;
-        }
-
+        contactToSave = contactsArray;
         await Promise.all([
           saveUserInLocalStorageAsync(item?.customer_id, 'CUST_ID'),
           saveUserInLocalStorageAsync(contactToSave, 'CONTACT_ID'),
@@ -105,7 +168,6 @@ const AllCustomers = ({route, navigation}) => {
         route.params.getUserFromStorage(item);
         navigation.goBack();
       } catch (error) {
-        console.error('Error handling customer press:', error);
         Alert.alert('An error occurred while processing your request.');
       } finally {
         setLoading(false);
@@ -137,11 +199,14 @@ const AllCustomers = ({route, navigation}) => {
             placeholderTextColor={Colors.detailsSearch}
             width={'98%'}
             height={SearchDimensions.HEIGHT}
-            backgroundColor={Colors.searchbgColor}
+            // backgroundColor={Colors.searchbgColor}
             inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
-            borderBottomWidth={2}
+            borderBottomWidth={3}
             borderBottomColor={Colors.shadowColor}
             isIconVisible={true}
+            borderWidth={1}
+            backgroundColor={Colors.white}
+            borderColor={Colors.gray4}
             iconColor={Colors.iconColor}
           />
         </View>
@@ -149,7 +214,7 @@ const AllCustomers = ({route, navigation}) => {
         <ScrollView style={styles.mTop}>
           {loading && (
             <View>
-              <OverlayLoader />
+              <WorkOrderSkeleton />
             </View>
           )}
           {!loading && filteredCustomerList?.length === 0 && (
@@ -161,7 +226,7 @@ const AllCustomers = ({route, navigation}) => {
           )}
           {!loading &&
             filteredCustomerList
-              ?.sort((a, b) => a?.name.localeCompare(b?.name))
+              ?.sort((a, b) => a?.name?.localeCompare(b?.name))
               ?.map(item => (
                 <View key={item?.field_id} style={styles.main}>
                   <TouchableOpacity
@@ -194,7 +259,7 @@ const AllCustomers = ({route, navigation}) => {
 export default AllCustomers;
 
 const styles = StyleSheet.create({
-  safeView: {flex: 1},
+  safeView: {flex: 1, backgroundColor: 'white'},
   secondView: {
     flexDirection: FlexProps.DIRECTIONROW,
     paddingVertical: 4,

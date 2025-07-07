@@ -2,24 +2,29 @@ import {StyleSheet} from 'react-native';
 import Colors from '../../utils/Colors';
 import {
   FontsFamily,
-  FontStyle,
   FontsValues,
-  LettersSpacing,
   FlexProps,
   paddingValues,
   alignProps,
-  FontWeight,
   ImageDimensions,
   RadiusValues,
   increaseFontSize,
   increaseIconSize,
 } from '../../utils/Values';
-import {Varaitions, WINDOWHEIGHT, WINDOWWIDTH} from '../../utils/constants';
+import {Varaitions, WINDOWWIDTH} from '../../utils/constants';
 
 export const EquipmentStyles = StyleSheet.create({
   mainView: {
     flex: 1,
     backgroundColor: Colors.white,
+  },
+  equipViewDetails: {
+    marginTop: 5,
+    justifyContent: 'center',
+    alignItems: 'center',
+    alignSelf: 'center',
+    width: '100%',
+    paddingHorizontal: 6,
   },
   equipView: {
     marginTop: 5,
@@ -27,7 +32,7 @@ export const EquipmentStyles = StyleSheet.create({
     alignItems: 'center',
     alignSelf: 'center',
     width: '100%',
-    paddingHorizontal: 6,
+    // paddingHorizontal: 6,
   },
   collapseHeaderIconTxtView: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -146,6 +151,7 @@ export const EquipmentStyles = StyleSheet.create({
   }),
   eqptMainView: {
     marginTop: 5,
+    width: '100%',
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: alignProps.SPACEBETWEEN,
   },
@@ -153,22 +159,19 @@ export const EquipmentStyles = StyleSheet.create({
   eqCardStyles: orientation => ({
     height: 'auto',
     borderWidth: 1,
-    // borderColor: 'gray',
     borderColor: Colors.TXTINPT,
     borderRadius: 5,
     marginBottom: 5,
     justifyContent: 'center',
-    // alignItems: 'center',
     paddingHorizontal: 5,
-    width: orientation === Varaitions.LANDSCAPE ? '98%' : '98%',
-    // width: (WINDOWWIDTH * 98) / 100,
+    width: orientation === Varaitions.LANDSCAPE ? '98%' : '100%',
+    minWidth: (WINDOWWIDTH * 90) / 100,
   }),
   EqHeaderText: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
     color: 'black',
     letterSpacing: 0.5,
     fontFamily: FontsFamily.SOFIAPROBOLD,
-    width: 170,
   }),
   eqCardRowView: {
     flexDirection: 'row',
@@ -186,9 +189,9 @@ export const EquipmentStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPRO,
     marginLeft: 5,
     letterSpacing: 1,
-    width: 60,
+    // width: 60,
   }),
-  modelView: {flexDirection: FlexProps.DIRECTIONROW, marginRight: 45},
+  modelView: {flexDirection: FlexProps.DIRECTIONROW},
   modelText: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPRO,
@@ -200,7 +203,7 @@ export const EquipmentStyles = StyleSheet.create({
     marginLeft: 5,
     letterSpacing: 1,
     color: 'gray',
-    width: 60,
+    // width: 60,
   }),
   tagsBottomMargin: {marginTop: 7},
   imageIconView: {flexDirection: FlexProps.DIRECTIONROW},
@@ -255,6 +258,12 @@ export const EquipmentStyles = StyleSheet.create({
     height: increaseIconSize(24, iconSize),
     width: increaseIconSize(24, iconSize),
     marginRight: 5,
+  }),
+  manualImg: iconSize => ({
+    height: increaseIconSize(24, iconSize),
+    width: increaseIconSize(24, iconSize),
+    // marginTop: 4,
+    // marginRight: 5,
   }),
   imgStyle: {
     height: ImageDimensions.HEIGHT,

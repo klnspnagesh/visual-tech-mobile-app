@@ -19,7 +19,7 @@ import {WorningNotSelectedModalStyles} from './WorningNotSeinModalStyles';
 import {useFontSize} from '../../../components/FontSizeContext';
 
 const WorningNotSelectedModal = ({isVisible, onClose, navigation}) => {
-  const {fontSize, iconSize} = useFontSize();
+  const {iconSize} = useFontSize();
 
   return (
     <View>

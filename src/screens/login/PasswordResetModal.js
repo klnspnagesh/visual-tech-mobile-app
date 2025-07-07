@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React from 'react';
 import {
   Modal,
   View,
@@ -12,6 +12,7 @@ import {LogoutNavigation} from '../../navigation/SubNavigation';
 import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
 import {UseAppContext} from '../AppContextLogin/LoginAppContext';
+import { FontsFamily } from '../../utils/Values';
 
 const PasswordResetModal = ({visible, closeModal, navigation, TechEmail}) => {
   const state = UseAppContext();
@@ -26,14 +27,6 @@ const PasswordResetModal = ({visible, closeModal, navigation, TechEmail}) => {
       navigation: navigation,
     });
   };
-  // const handleLogout = async () => {
-  //   await AsyncStorage.clear();
-  //   closeModal();
-  //   LogoutNavigation({
-  //     to: Strings.AUTHPAGE,
-  //     navigation: navigation,
-  //   });
-  // };
 
   return (
     <Modal
@@ -45,9 +38,10 @@ const PasswordResetModal = ({visible, closeModal, navigation, TechEmail}) => {
         <View style={styles.modalContainer}>
           <Text style={styles.title}>Password Reset</Text>
           <Text style={styles.message}>
-            An email has been sent to {TechEmail}. If this is a valid email, you
-            should receive instructions on how to reset your password. Check
-            your Spam or Junk folder if you do not find it in your inbox.
+            An email has been sent to the account associated with your request.
+            If the account is valid, you should receive instructions to reset
+            your password. Please check your Spam or Junk folder if it doesn't
+            appear in your inbox.
           </Text>
           <TouchableOpacity style={styles.button} onPress={handleLogout}>
             <Text style={styles.buttonText}>Return to Login Screen</Text>
@@ -75,7 +69,7 @@ const styles = StyleSheet.create({
     width: '85%',
     backgroundColor: 'white',
     borderRadius: 10,
-    padding: 20,
+     padding: 10,
     shadowColor: '#000',
     shadowOffset: {width: 0, height: 2},
     shadowOpacity: 0.25,
@@ -86,7 +80,6 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 18,
     fontWeight: 'bold',
-    marginBottom: 15,
     textAlign: 'left',
     color: Colors.black,
   },
@@ -94,7 +87,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#555',
     textAlign: 'left',
-    marginBottom: 20,
+    fontFamily:FontsFamily.SOFIAPROMEDIUM,
     lineHeight: 20, // Adds better readability
   },
   button: {
@@ -103,14 +96,20 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     justifyContent: 'center',
     backgroundColor: Colors.white,
-    paddingVertical: 12,
-    paddingHorizontal: 20,
-    borderRadius: 5,
-    borderWidth: 0.2,
+     paddingVertical: 8,
+    paddingHorizontal: 10,
+    borderRadius: 10,
+    // borderWidth: 0.2,
+  
+    marginTop:8,
+     borderWidth: 1,
+        borderColor: Colors.gray4,
+        borderBottomWidth: 3,
   },
   buttonText: {
     color: Colors.black2,
     fontSize: 14,
     marginRight: 5,
+    fontFamily:FontsFamily.SOFIAPROMEDIUM,
   },
 });

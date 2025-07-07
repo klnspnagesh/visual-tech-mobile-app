@@ -4,20 +4,13 @@ import {
   Text,
   Modal,
   TouchableOpacity,
-  TouchableWithoutFeedback,
   Image,
   StyleSheet,
-  Button,
+  PermissionsAndroid,
+  Platform,
+  NativeModules,
+  useWindowDimensions,
 } from 'react-native';
-import {
-  Status,
-  // TOP_TABS_NAVIGATION,
-  EQUIPMENT,
-  // LIBRARY,
-  MEDIA,
-  WORK_FLOW,
-  APPLICATIONSLASH,
-} from '../../../../utils/constants';
 import {
   AttachmentDimensions,
   FlexProps,
@@ -25,19 +18,15 @@ import {
   JustifyContentProps,
   ModalPositions,
   alignProps,
-  SearchDimensions,
   FontWeight,
   increaseIconSize,
   FontsFamily,
+  IconSizes,
 } from '../../../../utils/Values';
-import {getWorkorderAttachments} from '../../../../services/WorkOrderService';
 import {WoListImgModalStyles} from './WoListImgModalStyles';
 import Strings from '../../../../utils/Strings';
 import Loader from '../../../../utils/Loader';
-import ImageZoom from 'react-native-image-pan-zoom';
 import Icon from 'react-native-vector-icons/Ionicons';
-import {IconSizes} from '../../../../utils/Values';
-import {WebView} from 'react-native-webview';
 import Colors from '../../../../utils/Colors';
 import {ReactNativeZoomableView} from '@openspacelabs/react-native-zoomable-view';
 import {
@@ -45,19 +34,22 @@ import {
   Varaitions,
   WINDOWHEIGHT,
   WINDOWWIDTH,
+  MEDIA,
+  TOP_TABS_NAVIGATION,
 } from '../../../../utils/constants';
+import RNFS from 'react-native-fs';
+import CameraRoll from '@react-native-camera-roll/camera-roll';
 import {SubNavigation} from '../../../../navigation/SubNavigation';
-import {TOP_TABS_NAVIGATION, LIBRARY} from '../../../../utils/constants';
-import NetInfo from '@react-native-community/netinfo';
 import {HandleModeChange} from '../../../../utils/OrientationChange';
 import Video from 'react-native-video';
-import {WorkFlowStyles} from '../../../workflow/WorkFlowStyles';
 import {useFontSize} from '../../../../components/FontSizeContext';
 import SoundPlayer from 'react-native-sound-player';
 import {ProgressBar} from '@react-native-community/progress-bar-android';
-import db from '../../../../sqlDatabase/SqliteMainDb';
+import {EquipmentCannotBeSavedModalStyles} from '../../../equipment/modals/EquipmentCannotBeSavedModalStyles';
+import Toast from '../../../../utils/Toast';
+import {PixelRatio} from 'react-native';
+const closeImg = '../../../../assets/Images/CloseOverlay.png';
 
-const closeImg = '../../../../assets/Images/close.png';
 const bookImg = '../../../../assets/Images/bookmark.png';
 
 export const WoListImageModal = ({
@@ -70,9 +62,10 @@ export const WoListImageModal = ({
   libProps,
   navigation,
   mediaButtonFlag,
+  HandleAttachmentDeleteModal,
 }) => {
   const {fontSize, iconSize} = useFontSize();
-  const webviewRef = React.useRef(null);
+
   const [workOrderAttachImage, setWorkOrderAttachImage] = React.useState([]);
   const [loading, setLoading] = React.useState(true);
   const [attachmentsLoaded, setAttachmentsLoaded] = React.useState(false);
@@ -80,22 +73,26 @@ export const WoListImageModal = ({
   const [showControls, setShowControls] = React.useState(true);
   const controlsTimeout = React.useRef(null);
   const lastIndex = workOrderAttachments?.length - 1;
-  const imageId = activeObject?.id;
-  const custNum = activeObject?.customer_id;
-  const woId = activeObject?.workorder_id;
-  const eqptId =
-    activeObject?.equipment_id !== null ? activeObject?.equipment_id : 0;
-  const user = activeObject?.technician_id;
-  const wowf_id =
-    activeObject?.workorder_workflow_id || activeObject?.woworkflowid;
-  const wos_id = activeObject?.workorder_step_id || activeObject?.wostepid;
   const [isPlaying, setIsPlaying] = React.useState(false);
   const [BackButton, setBackButton] = React.useState(false);
   const [NextButton, setNextButton] = React.useState(false);
   const [currentPosition, setCurrentPosition] = React.useState(0);
   const [duration, setDuration] = React.useState(0);
-  const [attachment, setAttachment] = React.useState(activeObject);
-  let orientation = HandleModeChange();
+  const [toastMessage, setToastMessage] = React.useState('');
+  const [toastVisible, setToastVisible] = React.useState(false);
+
+  const {width: deviceWidth, height: deviceHeight} = useWindowDimensions();
+
+  const orientation = HandleModeChange();
+
+  const zoomFactor = deviceWidth / 400; // Adjust base 400 as needed
+  const contentWidth = deviceWidth * 0.9;
+  const contentHeight = deviceHeight * 0.6;
+
+  const isLandscape = orientation === Varaitions.LANDSCAPE;
+
+  const imageWidth = isLandscape ? contentWidth : deviceWidth;
+  const imageHeight = isLandscape ? contentHeight : deviceHeight;
 
   React.useEffect(() => {
     if (handleImage) {
@@ -103,6 +100,7 @@ export const WoListImageModal = ({
       setLoading(false);
     }
   }, [handleImage]);
+
 
   React.useEffect(() => {
     if (!loading) {
@@ -159,16 +157,6 @@ export const WoListImageModal = ({
     }, 5000);
   };
 
-  const playSound = async () => {
-    try {
-      if (activeObject?.original_file_path) {
-        SoundPlayer.playUrl(activeObject?.original_file_path);
-      }
-    } catch (error) {
-      console.error('Error playing sound:', error);
-    }
-  };
-
   React.useEffect(() => {
     const onFinishedPlayingSubscription = SoundPlayer.addEventListener(
       'FinishedPlaying',
@@ -211,72 +199,268 @@ export const WoListImageModal = ({
 
   const progress = duration > 0 ? currentPosition / duration : 0;
 
+  const requestStoragePermission = async () => {
+    try {
+      if (Platform.OS === 'android') {
+        if (Platform.Version >= 33) {
+          // Android 13+ (Scoped Storage)
+          const readImages = await PermissionsAndroid.request(
+            PermissionsAndroid.PERMISSIONS.READ_MEDIA_IMAGES,
+          );
+          const readVideos = await PermissionsAndroid.request(
+            PermissionsAndroid.PERMISSIONS.READ_MEDIA_VIDEO,
+          );
+
+          if (
+            readImages === PermissionsAndroid.RESULTS.GRANTED ||
+            readVideos === PermissionsAndroid.RESULTS.GRANTED
+          ) {
+            return true;
+          } else {
+            showToast(
+              'Permission Denied, This app needs permission to access media files.',
+            );
+            return false;
+          }
+        } else {
+          // Android 12 and below
+          const granted = await PermissionsAndroid.request(
+            PermissionsAndroid.PERMISSIONS.READ_EXTERNAL_STORAGE,
+          );
+
+          if (granted === PermissionsAndroid.RESULTS.GRANTED) {
+            return true;
+          } else {
+            showToast(
+              'Permission Required, Please grant storage access to download files.',
+            );
+            return false;
+          }
+        }
+      }
+    } catch (error) {
+      return false;
+    }
+  };
+
+  const refreshGalleryAndroid = filePath => {
+    const {MediaScannerConnection} = NativeModules;
+    if (MediaScannerConnection) {
+      MediaScannerConnection.scanFile(filePath, 'image/*');
+    }
+  };
+
+  const getUniqueFilePath = async (basePath, fileName) => {
+    let filePath = `${basePath}/${fileName}`;
+    let fileExists = await RNFS.exists(filePath);
+    let counter = 1;
+
+    while (fileExists) {
+      const nameWithoutExt = fileName.replace(/\.[^/.]+$/, '');
+      const extension = fileName.split('.').pop();
+      filePath = `${basePath}/${nameWithoutExt}(${counter}).${extension}`;
+      fileExists = await RNFS.exists(filePath);
+      counter++;
+    }
+
+    return filePath;
+  };
+  const showToast = message => {
+    setToastMessage(message);
+    setToastVisible(true);
+    setTimeout(() => {
+      setToastVisible(false);
+    }, 3000);
+  };
+  const attachmentDownload = async () => {
+    try {
+      if (!activeObject?.original_file_path) {
+        showToast('Error, No file to download');
+        return;
+      }
+
+      let fileUri = activeObject.original_file_path;
+
+      if (!fileUri.startsWith('file://')) {
+        fileUri = `file://${fileUri}`;
+      }
+
+      // Check if the source file exists
+      const sourceFileExists = await RNFS.exists(fileUri);
+      if (!sourceFileExists) {
+        showToast('Error, Source file does not exist.');
+        return;
+      }
+      const currentTime = new Date().getTime();
+      const fileExtension = fileUri.split('.').pop();
+      const fileName =
+        activeObject.attachment_name ||
+        `downloaded_file_${currentTime}.${fileExtension}`;
+
+      const androidBasePath = `${RNFS.ExternalStorageDirectoryPath}/Download`;
+      const iosBasePath = RNFS.DocumentDirectoryPath;
+      const basePath =
+        Platform.OS === 'android' ? androidBasePath : iosBasePath;
+
+      // Ensure directory exists
+      await RNFS.mkdir(basePath).catch({});
+
+      // Generate a unique file path to avoid overwriting
+      const downloadPath = await getUniqueFilePath(basePath, fileName);
+
+      // Request storage permission
+      const hasPermission = await requestStoragePermission();
+      if (!hasPermission) {
+        return;
+      }
+
+      try {
+        const fileContent = await RNFS.readFile(fileUri, 'base64');
+        await RNFS.writeFile(downloadPath, fileContent, 'base64');
+      } catch (writeError) {
+        showToast(`Error, Failed to write file: ${writeError.message}`);
+        return;
+      }
+
+      // Verify the new file
+      if (await RNFS.exists(downloadPath)) {
+        if (Platform.OS === 'android') {
+          showToast(`Success, File saved as ${downloadPath.split('/').pop()}`);
+        } else {
+          await CameraRoll.save(downloadPath, {
+            type: fileExtension.includes('jpg') ? 'photo' : 'video',
+          });
+          showToast('Success, File saved to Photos!');
+        }
+      } else {
+        showToast('Error, Failed to save the file.');
+      }
+    } catch (error) {
+      showToast(
+        `Error, Something went wrong while downloading: ${error.message}`,
+      );
+    }
+  };
   return (
     <Modal
       animationType={ModalPositions.FADE}
       transparent={true}
-      // propagateSwipe={true}
       visible={handleImage}>
       <View
         style={{
           flex: 1,
           backgroundColor: 'white',
-          // backgroundColor: 'orange',
         }}>
         <View
           style={{
             flex: 1,
-            // backgroundColor: 'red',
             width:
               orientation === Varaitions.LANDSCAPE
                 ? (WINDOWHEIGHT * 90) / 100
                 : WINDOWWIDTH,
-            // height: WINDOWHEIGHT,
           }}>
-          <View
-            style={{
-              flex: 1,
-              flexDirection: 'row',
-              justifyContent: 'space-between',
-            }}>
-            <View style={{padding: 10}}>
-              <Text style={WoListImgModalStyles.ImageGallerytxt(fontSize)}>
-                {Strings.IMAGEGALLERY}
-              </Text>
-            </View>
-
-            <TouchableOpacity onPress={ImageModal}>
-              <View style={{padding: 10}}>
-                <Image
-                  source={require(closeImg)}
-                  resizeMode={AttachmentDimensions.RESIZEMODE}
-                  style={WoListImgModalStyles.closeIcon(iconSize)}
-                />
+          <View style={WoListImgModalStyles.attachmentView}>
+            <View style={WoListImgModalStyles.headerRow}>
+              <View style={WoListImgModalStyles.padding}>
+                <Text style={WoListImgModalStyles.ImageGallerytxt(fontSize)}>
+                  {Strings.IMAGEGALLERY}
+                </Text>
               </View>
-            </TouchableOpacity>
-          </View>
 
-          {/* <TouchableOpacity onPress={ImageModal}>
-            <Image
-              source={require(closeImg)}
-              resizeMode={AttachmentDimensions.RESIZEMODE}
-              style={WoListImgModalStyles.closeIcon(iconSize)}
-            />
-          </TouchableOpacity> */}
+              <View style={WoListImgModalStyles.buttonRow}>
+                {/* Delete Button */}
+                {typeof HandleAttachmentDeleteModal === 'function' && (
+                  <TouchableOpacity
+                    style={WoListImgModalStyles.padding}
+                    onPress={() => HandleAttachmentDeleteModal(activeObject)}>
+                    <Icon
+                      name={IconNames.TRASH}
+                      size={increaseIconSize(IconSizes.SMALL, iconSize)}
+                      style={WoListImgModalStyles.iconStyle}
+                    />
+                  </TouchableOpacity>
+                )}
+
+                {/* Close Button */}
+                <TouchableOpacity
+                  style={WoListImgModalStyles.padding}
+                  onPress={ImageModal}>
+                  <Image
+                    source={require(closeImg)}
+                    resizeMode={AttachmentDimensions.RESIZEMODE}
+                    style={WoListImgModalStyles.closeIcon(iconSize)}
+                  />
+                </TouchableOpacity>
+              </View>
+            </View>
+          </View>
         </View>
         <View style={WoListImgModalStyles.mainView}>
           <View>
             <View
               style={{
                 flex: 1,
-                // backgroundColor: 'green',
-                // height: (WINDOWHEIGHT * 30) / 100,
               }}>
               <View style={WoListImgModalStyles.mainImgView}>
                 {loading ? (
                   <Loader />
                 ) : (
                   <>
+                    <View
+                      style={{
+                        position: 'absolute',
+                        zIndex: 1,
+                        left: '2%',
+                      }}>
+                      {Index > 0 && (
+                        <TouchableOpacity
+                          onPress={handlePrevious}
+                          style={{
+                            color: 'white',
+                            height: 30,
+                            width: 30,
+                            borderRadius: 15,
+                            backgroundColor: Colors.gray9,
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                          }}>
+                          <Icon
+                            name={IconNames.CHEVRONBACKOUTLINE}
+                            size={increaseIconSize(IconSizes.LARGE, iconSize)}
+                            style={WoListImgModalStyles.iconStyle}
+                            color={Colors.white}
+                          />
+                        </TouchableOpacity>
+                      )}
+                    </View>
+
+                    <View
+                      style={{
+                        position: 'absolute',
+                        zIndex: 1,
+                        left: '90%',
+                      }}>
+                      {Index < lastIndex && (
+                        <TouchableOpacity
+                          onPress={handleNext}
+                          style={{
+                            color: 'white',
+                            height: 30,
+                            width: 30,
+                            borderRadius: 15,
+                            backgroundColor: Colors.gray9,
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                          }}>
+                          <Icon
+                            name={IconNames.CHEVRONFORWARD}
+                            size={increaseIconSize(IconSizes.LARGE, iconSize)}
+                            style={WoListImgModalStyles.iconStyle}
+                            color={Colors.white}
+                          />
+                        </TouchableOpacity>
+                      )}
+                    </View>
                     {workOrderAttachImage?.file_type?.startsWith(
                       PICK_MEDIA.VIDEO,
                     ) || activeObject?.file_type?.includes(PICK_MEDIA.VIDEO) ? (
@@ -284,13 +468,6 @@ export const WoListImageModal = ({
                         style={{
                           flex: 1,
                           marginBottom: (WINDOWHEIGHT * 30) / 100,
-                          // height:
-                          //   orientation === Varaitions.LANDSCAPE
-                          //     ? '100%'
-                          //     : WINDOWHEIGHT,
-                          // width: WINDOWWIDTH,
-
-                          // alignSelf: 'center',
                           justifyContent: 'center',
                         }}>
                         <View style={styles.webViewStyle(orientation)}>
@@ -332,187 +509,115 @@ export const WoListImageModal = ({
                         PICK_MEDIA.IMAGE,
                       ) ||
                       activeObject?.file_type?.includes(PICK_MEDIA.IMAGE) ? (
-                      // <View
-                      //   style={{
-                      //     flex: 1,
-                      //   }}>
                       <View
                         style={{
                           flex: 1,
-                          position: 'relative',
+                          // position: 'relative',
                           flexDirection: 'row',
-                          // justifyContent: 'space-between',
-                          // alignItems: 'center',
+                          justifyContent: 'center',
+                          alignItems: 'center',
                         }}>
                         <View
                           style={{
-                            position: 'absolute',
-                            zIndex: 1,
-                            // top: '50%',
-                            left: '2%',
-                          }}>
-                          {Index > 0 && (
-                            <TouchableOpacity
-                              onPress={handlePrevious}
-                              style={{
-                                color: 'white',
-                                height: 30,
-                                width: 30,
-                                // position: 'absolute',
-                                borderRadius: 15,
-                                backgroundColor: Colors.gray9,
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                // zIndex: 1,
-                              }}>
-                              <Icon
-                                name={IconNames.CHEVRONBACKOUTLINE}
-                                size={increaseIconSize(
-                                  IconSizes.LARGE,
-                                  iconSize,
-                                )}
-                                style={WoListImgModalStyles.iconStyle}
-                                color={Colors.white}
-                              />
-                            </TouchableOpacity>
-                          )}
-                        </View>
-                        {/* <View>
-                          <Image
-                            source={require('../../../../assets/Images/AttachImg.png')}
-                            style={WorkFlowStyles.titleAttachImgView}
-                          />
-                        </View> */}
-                        <View
-                          style={{
-                            // height:
-                            //   orientation === Varaitions.LANDSCAPE
-                            //     ? '100%'
-                            //     : '60%',
-                            // width: '100%',
+                            width: '100%',
                             alignSelf: 'center',
                             justifyContent: 'center',
-                            // position: 'relative',
+                            alignItems: 'center',
                           }}>
-                          {/* <ImageZoom
-                          cropWidth={'100%'}
-                          cropHeight={'100%'}
-                          imageWidth={'100%'}
-                          imageHeight={'100%'}
-                          centerOn={{x: 45, y: 0, scale: 1, duration: 0}}> */}
-
                           <View
                             style={{
-                              // borderWidth: 5,
-                              // flexShrink: 1,
                               height:
                                 orientation === Varaitions.LANDSCAPE
                                   ? (WINDOWHEIGHT * 30) / 100
-                                  : (WINDOWHEIGHT * 90) / 100,
+                                  : (WINDOWHEIGHT * 86) / 100,
                               width:
                                 orientation === Varaitions.LANDSCAPE
                                   ? (WINDOWWIDTH * 90) / 100
                                   : WINDOWWIDTH,
                               justifyContent: 'center',
                               alignItems: 'center',
+                              marginBottom: '7%',
+                              // backgroundColor: 'red',
                             }}>
-                            <ReactNativeZoomableView
+                            {/* <ReactNativeZoomableView
+                              key={
+                                activeObject?.id || activeObject?.attachment_id
+                              }
                               maxZoom={30}
-                              // Give these to the zoomable view so it can apply the boundaries around the actual content.
-                              // Need to make sure the content is actually centered and the width and height are
-                              // dimensions when it's rendered naturally. Not the intrinsic size.
-                              // For example, an image with an intrinsic size of 400x200 will be rendered as 300x150 in this case.
-                              // Therefore, we'll feed the zoomable view the 300x150 size.
-                              contentWidth={310}
+                              contentWidth={PixelRatio.getPixelSizeForLayoutSize(
+                                300,
+                              )}
                               contentHeight={500}>
                               <Image
                                 source={{
-                                  // priority: FastImage.priority.normal,
-                                  // uri: activeObject?.original_file_path?.includes(
-                                  //   'storage',
-                                  // )
-                                  //   ? `file://${activeObject?.original_file_path}`
-                                  //   : activeObject?.original_file_path,
-
-                                  uri: activeObject?.thumbnail
-                                    ? activeObject?.thumbnail?.includes(
-                                        Strings.BASE64,
-                                      )
-                                      ? activeObject?.thumbnail
-                                      : `data:${activeObject?.file_type};base64,${activeObject?.thumbnail}`
-                                    : activeObject?.original_file_path?.includes(
+                                  uri: activeObject?.original_file_path
+                                    ? activeObject?.original_file_path?.includes(
                                         'storage',
                                       )
-                                    ? `file://${activeObject?.original_file_path}`
-                                    : activeObject?.original_file_path,
+                                      ? `file://${activeObject?.original_file_path}`
+                                      : activeObject?.original_file_path
+                                    : activeObject?.thumbnail?.includes(
+                                        Strings.BASE64,
+                                      )
+                                    ? activeObject?.thumbnail
+                                    : `data:${activeObject?.file_type};base64,${activeObject?.thumbnail}`,
+                                  cache: 'immutable',
                                 }}
-                                resizeMode={
-                                  AttachmentDimensions.AttachmentDimensions
-                                }
                                 style={{
+                                  // flex: 1,
+                                  resizeMode: 'contain',
                                   height:
                                     orientation === Varaitions.LANDSCAPE
                                       ? '100%'
-                                      : WINDOWHEIGHT,
-                                  width: WINDOWWIDTH,
+                                      : '60%',
+                                  width:
+                                    orientation === Varaitions.LANDSCAPE
+                                      ? (WINDOWWIDTH * 90) / 100
+                                      : PixelRatio.getPixelSizeForLayoutSize(
+                                          240,
+                                        ),
 
                                   alignSelf: 'center',
                                   justifyContent: 'center',
-                                  transform: [
-                                    {
-                                      rotate:
-                                        activeObject?.attachment_name?.includes(
-                                          'undefined',
-                                        ) ||
-                                        activeObject?.attachment_name?.includes(
-                                          'Screenshot',
-                                        )
-                                          ? '0deg'
-                                          : '0deg',
-                                    },
-                                  ],
+                                }}
+                              />
+                            </ReactNativeZoomableView> */}
+
+                            <ReactNativeZoomableView
+                              key={
+                                activeObject?.id || activeObject?.attachment_id
+                              }
+                              maxZoom={3 * zoomFactor} // Adjust based on device width
+                              contentWidth={contentWidth}
+                              contentHeight={contentHeight}>
+                              <Image
+                                source={{
+                                  uri: activeObject?.original_file_path
+                                    ? activeObject?.original_file_path.includes(
+                                        'storage',
+                                      )
+                                      ? `file://${activeObject?.original_file_path}`
+                                      : activeObject?.original_file_path
+                                    : activeObject?.thumbnail?.includes(
+                                        Strings.BASE64,
+                                      )
+                                    ? activeObject?.thumbnail
+                                    : `data:${activeObject?.file_type};base64,${activeObject?.thumbnail}`,
+                                  cache: 'immutable',
+                                }}
+                                style={{
+                                  resizeMode: 'contain',
+                                  width: imageWidth,
+                                  height: imageHeight,
+                                  alignSelf: 'center',
+                                  justifyContent: 'center',
                                 }}
                               />
                             </ReactNativeZoomableView>
                           </View>
-
-                          {/* </ImageZoom> */}
-                        </View>
-
-                        <View
-                          style={{
-                            position: 'absolute',
-                            zIndex: 1,
-                            // top: '50%',
-                            left: '90%',
-                          }}>
-                          {Index < lastIndex && (
-                            <TouchableOpacity
-                              onPress={handleNext}
-                              style={{
-                                color: 'white',
-                                height: 30,
-                                width: 30,
-                                borderRadius: 15,
-                                backgroundColor: Colors.gray9,
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                              }}>
-                              <Icon
-                                name={IconNames.CHEVRONFORWARD}
-                                size={increaseIconSize(
-                                  IconSizes.LARGE,
-                                  iconSize,
-                                )}
-                                style={WoListImgModalStyles.iconStyle}
-                                color={Colors.white}
-                              />
-                            </TouchableOpacity>
-                          )}
                         </View>
                       </View>
-                    ) : // </View>
-                    workOrderAttachImage?.file_type?.startsWith(
+                    ) : workOrderAttachImage?.file_type?.startsWith(
                         PICK_MEDIA.AUDIOMP3,
                       ) ||
                       activeObject?.file_type?.includes(PICK_MEDIA.AUDIOMP3) ? (
@@ -568,10 +673,12 @@ export const WoListImageModal = ({
                   height: 30,
                   width: '47%',
                   borderWidth: 1,
-                  borderColor: 'black',
+                  borderColor: Colors.gray4,
                   justifyContent: 'center',
                   borderRadius: 8,
-                  backgroundColor: '#e9ebec',
+                  borderBottomWidth: 3,
+
+                  backgroundColor: Colors.white,
                 }}>
                 <View>
                   <View
@@ -579,20 +686,37 @@ export const WoListImageModal = ({
                       flexDirection: 'row',
                       justifyContent: 'center',
                     }}>
-                    <Image
-                      source={require(closeImg)}
-                      resizeMode={AttachmentDimensions.RESIZEMODE}
-                      style={WoListImgModalStyles.closeIconbtn(iconSize)}
-                    />
                     <Text
                       style={{
                         textAlign: 'center',
                         fontSize: 15,
-                        fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                        fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
                         letterSpacing: 0.5,
                       }}>
                       Close
                     </Text>
+                    <View style={{marginLeft: 5}}>
+                      <Image
+                        source={require(closeImg)}
+                        resizeMode={AttachmentDimensions.RESIZEMODE}
+                        style={WoListImgModalStyles.closeIconbtn(iconSize)}
+                      />
+                    </View>
+                  </View>
+                </View>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => attachmentDownload()}
+                style={styles.downloadAttachmentView}>
+                <View>
+                  <View style={styles.downloadAttachmentContent}>
+                    <Text style={styles.downloadAttachmentText}>Download</Text>
+                    <Icon
+                      name={IconNames.DOWNLOAD}
+                      size={IconSizes.VERYSMALL}
+                      // color={Colors.shadow}
+                      style={EquipmentCannotBeSavedModalStyles.icon2}
+                    />
                   </View>
                 </View>
               </TouchableOpacity>
@@ -615,13 +739,7 @@ export const WoListImageModal = ({
                         interfacenumber: libProps?.sono,
                         custNo: libProps?.custNo,
                         customerName: libProps?.customerName,
-                        // customerDesc: item?.Customer?.description
-                        //   ? item?.Customer?.description
-                        //   : '',
                         jobStatus: libProps?.jobStatus,
-                        // cookies: params?.cookies,
-                        // attachment: item?.attachments,
-                        // woObject: item,
                         screen: MEDIA,
                       },
                       navigation: navigation,
@@ -654,68 +772,10 @@ export const WoListImageModal = ({
                 ''
               )}
             </View>
-
-            {/* <View style={WoListImgModalStyles.bottomView}>
-              {!loading && Index > 0 && attachmentsLoaded && (
-                <View>
-                  <TouchableOpacity
-                    onPress={handlePrevious}
-                    disabled={Index > 0 ? false : true}>
-                    {Index > 0 && (
-                      <View style={WoListImgModalStyles.opnLibView}>
-                        <Icon
-                          name={IconNames.CHEVRONBACKOUTLINE}
-                          size={increaseIconSize(IconSizes.MEDIUM,iconSize)}
-                          style={WoListImgModalStyles.iconStyle}
-                        />
-                        <Text style={styles.previousTxt}>
-                          {Strings.PREVIOUS}
-                        </Text>
-                      </View>
-                    )}
-                  </TouchableOpacity>
-                </View>
-              )}
- 
-              {!loading && Index < lastIndex && attachmentsLoaded && (
-                <View style={styles.next}>
-                  <TouchableOpacity onPress={handleNext}>
-                    {Index < lastIndex && (
-                      <View style={WoListImgModalStyles.opnLibView}>
-                        <Text style={styles.previousTxt}>{Strings.NEXT}</Text>
-                        <View style={styles.forwardIcon}>
-                          <Icon
-                            name={IconNames.CHEVRONFORWARD}
-                            size={increaseIconSize(IconSizes.MEDIUM,iconSize)}
-                            style={WoListImgModalStyles.iconStyle}
-                          />
-                        </View>
-                      </View>
-                    )}
-                  </TouchableOpacity>
-                </View>
-              )}
-            </View>
-            <View style={styles.libMainView}>
-              {libProps ? (
-                <TouchableOpacity
-                  onPress={onPressOpenLibrary}
-                  pressDuration={1000}>
-                  <View style={styles.librarysubView}>
-                    <Image
-                      source={require('../../../../assets/Images/Library.png')}
-                      style={styles.libImage}
-                    />
-                    <Text style={styles.openlibTxt}>{Strings.OPENLIBRARY}</Text>
-                  </View>
-                </TouchableOpacity>
-              ) : (
-                ''
-              )}
-            </View> */}
           </View>
         </View>
       </View>
+      <Toast visible={toastVisible} message={toastMessage} />
     </Modal>
   );
 };
@@ -762,19 +822,13 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
   },
-  videoView: {
-    // flex: 1,
-    // justifyContent: JustifyContentProps.CONTENTCENTER,
-    // alignItems: alignProps.ITEMSCENTER,
-  },
+  videoView: {},
   webViewStyle: orientation => ({
     height:
       orientation === Varaitions.LANDSCAPE ? '100%' : (WINDOWHEIGHT * 60) / 100,
     width: WINDOWWIDTH,
     justifyContent: 'center',
     alignItems: 'center',
-    // paddingHorizontal: 15,
-    // marginTop: 30,
   }),
   webViewaudioStyle: orientation => ({
     height:
@@ -786,7 +840,6 @@ const styles = StyleSheet.create({
         ? (WINDOWHEIGHT * 40) / 100
         : (WINDOWWIDTH * 95) / 100,
     paddingHorizontal: 15,
-    // marginTop: 30,
     justifyContent: 'center',
     alignSelf: 'center',
   }),
@@ -828,13 +881,9 @@ const styles = StyleSheet.create({
   next: {flex: 1, alignItems: alignProps.FLEXEND},
   video: {
     flex: 1,
-    width: '100%', // Make the video fill the container horizontally
+    width: '100%',
     aspectRatio: 16 / 9,
     height: '100%',
-    // justifyContent: 'center',
-    // alignItems: 'center',
-    // zIndex: 1, // Adjust aspect ratio as per your video aspect ratio
-    // Add any other styles you need for the video container
   },
   controlsContainer: {
     position: 'absolute',
@@ -844,11 +893,32 @@ const styles = StyleSheet.create({
     bottom: 0,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: 'transparent', // Make controls container transparent so it doesn't block video
+    backgroundColor: 'transparent',
   },
   videoPlay: iconSize => ({
     resizeMode: 'contain',
     width: increaseIconSize(IconSizes.LARGE, iconSize),
     height: increaseIconSize(IconSizes.LARGE, iconSize),
   }),
+  downloadAttachmentView: {
+    height: 30,
+    width: '47%',
+    borderWidth: 1,
+    borderColor: Colors.gray4,
+    justifyContent: 'center',
+    borderRadius: 8,
+    borderBottomWidth: 3,
+    backgroundColor: Colors.white,
+  },
+  downloadAttachmentContent: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  downloadAttachmentText: {
+    textAlign: 'center',
+    fontSize: 15,
+    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    letterSpacing: 0.5,
+  },
 });

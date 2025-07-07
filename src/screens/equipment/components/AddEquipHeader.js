@@ -1,4 +1,11 @@
-import {Image, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import {
+  ActivityIndicator,
+  Image,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import React from 'react';
 import {
   FlexProps,
@@ -10,29 +17,58 @@ import {
   increaseIconSize,
 } from '../../../utils/Values';
 import Icon from 'react-native-vector-icons/Ionicons';
-import {Status, WINDOWWIDTH} from '../../../utils/constants';
+import {Status} from '../../../utils/constants';
 import Colors from '../../../utils/Colors';
 import {useFontSize} from '../../../components/FontSizeContext';
 import Strings from '../../../utils/Strings';
-import NotesStyles from '../../notes/notesStyles';
 
-const AddEquipHeader = ({uiBackHandler, route}) => {
+const AddEquipHeader = ({
+  uiBackHandler,
+  route,
+  handleAddEquipmentSave,
+  bulkSave,
+  pageName,
+  creation_type,
+}) => {
   const {fontSize, iconSize} = useFontSize();
+  const SaveIcon = require('../../../assets/Images/saveLarge.png');
   return (
     <View style={styles.container}>
       <View style={styles.threeViews}>
-        <TouchableOpacity onPress={uiBackHandler}>
-          <Icon
-            name={Strings.ARROWBACK}
-            size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
-            color={Colors.shadow}
-            style={styles.backbutton(iconSize)}
-            // style={NotesStyles.IconLeftMarginnotes}
-          />
-        </TouchableOpacity>
-        <View style={styles.titleView}>
-          <Text style={styles.titleColor(fontSize)}>{'Add Equipment'}</Text>
+        <View style={styles.leftView(pageName)}>
+          <TouchableOpacity
+            onPress={!bulkSave ? uiBackHandler : undefined} // disable touch
+            activeOpacity={bulkSave ? 1 : 0.7} // don't show press effect
+            style={bulkSave ? {opacity: 0.5} : null}>
+            <Icon
+              name={Strings.ARROWBACK}
+              size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
+              color={Colors.shadow}
+              style={styles.backbutton(iconSize)}
+            />
+          </TouchableOpacity>
         </View>
+        <View style={styles.titleView(pageName)}>
+          <Text style={styles.titleColor(fontSize)}>{creation_type === 'Duplicate' ? 'Create Equipment' : 'Add Equipment'}</Text>
+        </View>
+        {(pageName === 'workorder' && creation_type !== 'Duplicate') ? (
+          <View style={styles.saveView}>
+            {bulkSave === true ? (
+              <View style={styles.preogressINdicator}>
+                <ActivityIndicator size="small" color={Colors.blue7} />
+              </View>
+            ) : (
+              <TouchableOpacity
+                onPress={() => {
+                  handleAddEquipmentSave();
+                }}>
+                <Image source={SaveIcon} />
+              </TouchableOpacity>
+            )}
+          </View>
+        ) : (
+          <View style={styles.saveView}> </View>
+        )}
       </View>
       <View style={styles.subTitleView}>
         <Text numberOfLines={1} style={styles.subtitleColor(fontSize)}>
@@ -53,23 +89,26 @@ const styles = StyleSheet.create({
     width: '100%',
     backgroundColor: Colors.blue7,
   },
-  container: {
-    // height: 37,
-    // backgroundColor: 'red',
-  },
+  container: {},
   threeViews: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     paddingHorizontal: 5,
     marginTop: 1,
   },
-  titleView: {
-    // marginRight: '35%',
-    // marginLeft: 15,
-    width: '98%',
+  leftView: pageName => ({
+    width: pageName === 'workorder' ? '20%' : '5%',
+    alignItems: 'flex-start',
+  }),
+
+  titleView: pageName => ({
+    width: pageName === 'workorder' ? '60%' : '95%',
     justifyContent: 'center',
     alignItems: 'center',
-    // alignSelf: Status.AUTO,
+  }),
+  saveView: {
+    width: '20%',
+    alignItems: 'flex-end',
   },
   backbutton: iconSize => ({
     marginTop: 2,
@@ -88,12 +127,15 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     letterSpacing: 0.14,
     paddingHorizontal: 5,
-    // marginLeft: 10,
   }),
   subTitleView: {
     marginLeft: 5,
     width: '75%',
     alignSelf: Status.AUTO,
     marginVertical: 2,
+  },
+  preogressINdicator: {
+    marginRight: 5,
+    marginTop: 3,
   },
 });

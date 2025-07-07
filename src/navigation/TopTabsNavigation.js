@@ -1,4 +1,4 @@
-import React, {useEffect} from 'react';
+import React, {useEffect, useRef} from 'react';
 import {createMaterialTopTabNavigator} from '@react-navigation/material-top-tabs';
 import WorkFlow from '../screens/workflow/WorkFlow';
 import Library from '../screens/library/Library';
@@ -7,36 +7,22 @@ import Strings from '../utils/Strings';
 import {
   FontsValues,
   FontsFamily,
-  LettersSpacing,
   IconSizes,
-  FlexProps,
-  JustifyContentProps,
-  alignProps,
   increaseFontSize,
   increaseIconSize,
   AttachmentDimensions,
 } from '../utils/Values';
-import {Dimensions, StyleSheet} from 'react-native';
-import {Image, View, Text, Alert} from 'react-native';
+import {Image, View, StyleSheet, TouchableOpacity, Text, Dimensions, Animated} from 'react-native';
 import {
   WORK_ORDER_DETAILS,
-  WORK_FLOW,
   WORKFLOWS,
   MEDIA_CENTER,
-  WINDOWWIDTH,
-  WINDOWHEIGHT,
 } from '../utils/constants';
 import DynamicHeader from '../components/molecules/DynamicHeader';
 import Colors from '../utils/Colors';
-import {
-  getUserFromStorageAsync,
-  saveUserInLocalStorageAsync,
-} from '../services/LocalStorage';
-
-import {Varaitions} from '../utils/constants';
+import {saveUserInLocalStorageAsync} from '../services/LocalStorage';
 import {useIsFocused} from '@react-navigation/native';
 
-const screenWidth = Dimensions.get(Varaitions.WINDOW).width;
 const FilledDoc = '../assets/Images/docfilled.png';
 const UnFilledDoc = '../assets/Images/docunfilled.png';
 const FilledWrench = '../assets/Images/focusWrench.png';
@@ -47,8 +33,100 @@ const UnFilledLibrary = '../assets/Images/bookmarklight.png';
 import {useFontSize} from '../components/FontSizeContext';
 import {SafeAreaView} from 'react-native-safe-area-context';
 
-const Tab = createMaterialTopTabNavigator();
 
+const Tab = createMaterialTopTabNavigator();
+function MyTabBar({ state, descriptors, navigation, position, fontSize, iconSize }) {
+const translateX = useRef(new Animated.Value(0)).current;
+  const tabWidth = Dimensions.get('window').width / state.routes.length;
+  useEffect(() => {
+    Animated.spring(translateX, {
+      toValue: state.index * tabWidth,
+      useNativeDriver: true,
+    }).start();
+  }, [state.index]);
+
+  const getLabelIcon = (label, focus) => {
+
+    switch (label) {
+      case "Details":
+        return focus ? require(FilledDoc) : require(UnFilledDoc)
+
+      case "Workflows":
+        return focus ? require(FilledWrench) : require(UnFilledWrench)
+
+      case "Media Center":
+        return focus ? require(FilledLibrary) : require(UnFilledLibrary)
+
+      default:
+        return focus ? require(FilledDoc) : require(UnFilledDoc)
+    }
+  }
+
+  return (
+    <View style={{ flexDirection: 'row',position: 'relative' }}>
+       <Animated.View
+        style={{
+          position: 'absolute',
+          height: 2,
+          width: tabWidth,
+          bottom: 0,
+          backgroundColor: Colors.LibText,
+          transform: [{ translateX }],
+        }}
+      />
+      {state.routes.map((route, index) => {
+        const { options } = descriptors[route.key];
+        const label =
+          options.tabBarLabel !== undefined
+            ? options.tabBarLabel
+            : options.title !== undefined
+              ? options.title
+              : route.name;
+
+        const isFocused = state.index === index;
+
+        const onPress = () => {
+          const event = navigation.emit({
+            type: 'tabPress',
+            target: route.key,
+          });
+
+          if (!isFocused && !event.defaultPrevented) {
+            navigation.navigate(route.name);
+          }
+        };
+
+        const onLongPress = () => {
+          navigation.emit({
+            type: 'tabLongPress',
+            target: route.key,
+          });
+        };
+  
+      return (
+          
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityState={isFocused ? { selected: true } : {}}
+            accessibilityLabel={options.tabBarAccessibilityLabel}
+            key={index}
+            onPress={onPress}
+            onLongPress={onLongPress}
+            style={styles.tabContainer(isFocused)}
+          >
+
+             <Image
+              source={getLabelIcon(label, isFocused)}
+              style={styles.iconTop(iconSize)}
+              resizeMode='contain'
+              />
+            <Text style={[styles.detailsText(isFocused, fontSize),{   }]}>{label}</Text>
+          </TouchableOpacity>
+        );
+      })}
+    </View>
+  );
+}
 const renderWoDetails = (route, navigation, _title) =>
   _title === WORK_ORDER_DETAILS && (
     <WorkOrderDetails
@@ -130,89 +208,9 @@ const TopTabsNavigation = ({route, navigation}) => {
       : null;
   };
 
-  const [orientation, setOrientation] = React.useState(null);
-
-  const handleLabel = (focused, tabLabel, fontSize) => {
-    if (tabLabel === WORK_ORDER_DETAILS) {
-      return (
-        <View style={styles.detailsView}>
-          <Image
-            source={focused ? require(FilledDoc) : require(UnFilledDoc)}
-            style={styles.iconTop(iconSize)}
-          />
-          <Text style={styles.detailsText(focused, fontSize)} numberOfLines={1}>
-            {Strings.DETAILS}
-          </Text>
-        </View>
-      );
-    }
-    if (tabLabel === WORK_FLOW) {
-      return (
-        <View style={styles.workflowView}>
-          <Image
-            source={focused ? require(FilledWrench) : require(UnFilledWrench)}
-            style={styles.iconTop(iconSize)}
-          />
-          <Text
-            style={styles.workflowText(focused, fontSize)}
-            numberOfLines={1}>
-            {Strings.WORKFLOW}
-          </Text>
-        </View>
-      );
-    }
-    if (tabLabel === MEDIA_CENTER) {
-      return (
-        <View style={styles.mediacenter}>
-          <Image
-            source={focused ? require(FilledLibrary) : require(UnFilledLibrary)}
-            style={styles.iconTop(iconSize)}
-          />
-          <Text style={styles.mediatext(focused, fontSize)} numberOfLines={1}>
-            {Strings.MEDIACENTER2}
-          </Text>
-        </View>
-      );
-    }
-  };
-
   React.useEffect(() => {
     setParams(route?.params?.params ? route?.params?.params : route?.params);
   }, [route?.params]);
-
-  const handleBIcon = (focused, tabName, iconSize) => {
-    if (tabName === WORK_ORDER_DETAILS) {
-      return (
-        <View style={styles.iconStyles}>
-          <Image
-            source={focused ? require(FilledDoc) : require(UnFilledDoc)}
-            style={styles.iconTop(iconSize)}
-          />
-        </View>
-      );
-    }
-
-    if (tabName === WORK_FLOW) {
-      return (
-        <View style={styles.iconStyles}>
-          <Image
-            source={focused ? require(FilledWrench) : require(UnFilledWrench)}
-            style={styles.iconTop(iconSize)}
-          />
-        </View>
-      );
-    }
-    if (tabName === MEDIA_CENTER) {
-      return (
-        <View style={styles.iconStyles}>
-          <Image
-            source={focused ? require(FilledLibrary) : require(UnFilledLibrary)}
-            style={styles.iconTop(iconSize)}
-          />
-        </View>
-      );
-    }
-  };
 
   const WoStatusFun = res => {
     if (res?.data?.status) {
@@ -234,100 +232,24 @@ const TopTabsNavigation = ({route, navigation}) => {
         isFocused={isFocused}
       />
       <Tab.Navigator
-        lazy={true}
-        unmountOnBlur={true}
-        screenOptions={{
-          useNativeDriver: true,
-          tabBarLabelStyle: {
-            textTransform: Strings.NONE,
-            fontFamily: FontsFamily.SOFIAPROBOLD,
-            letterSpacing: LettersSpacing.NORMAL,
-            fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-            height: 40,
-            width:
-              orientation === Varaitions.LANDSCAPE
-                ? (WINDOWHEIGHT * 33) / 100
-                : (WINDOWWIDTH * 33) / 100,
-            // paddingTop: 4,
-          },
-          tabBarScrollEnabled: true,
-          tabBarItemStyle: {
-            width:
-              orientation === Varaitions.LANDSCAPE
-                ? (WINDOWHEIGHT * 33) / 100
-                : (WINDOWWIDTH * 33) / 100,
-
-            flexDirection: FlexProps.DIRECTIONROW,
-            height: 30,
-            justifyContent: 'center',
-            alignItems: 'center',
-          },
-          tabBarIndicatorStyle: {
-            backgroundColor: Colors.LibText,
-            width:
-              orientation === Varaitions.LANDSCAPE
-                ? (WINDOWHEIGHT * 33) / 100
-                : (WINDOWWIDTH * 33) / 100,
-            // marginLeft: 8,
-            justifyContent: JustifyContentProps.CONTENTCENTER,
-            alignItems: 'center',
-          },
-          tabBarStyle: {
-            elevation: 0,
-            shadowOpacity: 0,
-            flexDirection: 'row',
-            justifyContent: alignProps.SPACEBETWEEN,
-            width:
-              orientation === Varaitions.LANDSCAPE ? WINDOWHEIGHT : WINDOWWIDTH,
-            alignSelf: 'center',
-            // alignItems: 'stretch',
-          },
-          tabBarIconStyle: {
-            height: 40,
-          },
-        }}>
+      tabBar={(props) => <MyTabBar {...props} fontSize={fontSize} iconSize={iconSize} />}
+        >
         <Tab.Screen
           name={Strings.DETAILS}
           component={WorkdetailsComponent}
-          options={{
-            // lazy: true,
-            // unmountOnBlur: true,
-            headerShown: false,
-            tabBarLabel: ({focused}) =>
-              handleLabel(focused, WORK_ORDER_DETAILS, fontSize),
-            // tabBarIcon: ({focused}) =>
-            //   handleBIcon(focused, WORK_ORDER_DETAILS, iconSize),
-          }}
           listeners={() => setTitle(WORK_ORDER_DETAILS)}
         />
 
         <Tab.Screen
           name={Strings.WORKFLOW}
           component={WorkFlowCompoenent}
-          options={{
-            // lazy: true,
-            // unmountOnBlur: true,
-            headerShown: false,
-            tabBarLabel: ({focused}) =>
-              handleLabel(focused, WORK_FLOW, fontSize),
-            // tabBarIcon: ({focused}) =>
-            //   handleBIcon(focused, WORK_FLOW, iconSize),
-          }}
           listeners={() => setTitle(WORKFLOWS)}
+          options={{animationEnabled:false}}
         />
 
         <Tab.Screen
           name={Strings.MEDIACENTER2}
           component={LibraryComponent}
-          options={{
-            // lazy: true,
-            // unmountOnBlur: true,
-            headerShown: false,
-            tabBarLabel: ({focused}) =>
-              handleLabel(focused, MEDIA_CENTER, fontSize),
-            // tabBarIcon: ({focused}) =>
-            //   handleBIcon(focused, MEDIA_CENTER, iconSize),
-          }}
           listeners={() => setTitle(MEDIA_CENTER)}
         />
       </Tab.Navigator>
@@ -340,82 +262,27 @@ const styles = StyleSheet.create({
   MainView: {
     flex: 1,
     backgroundColor: Colors.white,
-  },
+  },  
+  tabContainer:(isFocused) =>({ 
+    flex: 1, 
+    marginTop:8,
+    flexDirection:"row", 
+    justifyContent:"center",
+    alignItems:"center",
+    // borderBottomWidth: isFocused ? 2 : 0, 
+    // borderBottomColor:Colors.LibText
+  }),
   iconTop: iconSize => ({
     height: increaseIconSize(IconSizes.SMALL, iconSize),
     width: increaseIconSize(IconSizes.SMALL, iconSize),
     resizeMode: AttachmentDimensions.AttachmentDimensions,
-    // marginBottom: 14,
     marginRight: 5,
+    marginBottom:2,
   }),
-  detailsView: {
-    flexDirection: 'row',
-    width: (WINDOWWIDTH * 33) / 100,
-    height: 40,
-    marginHorizontal: 0,
-    // marginBottom: 3,
-    // backgroundColor: 'red',
-
-    justifyContent: 'center',
-    alignItems: 'flex-start',
-  },
-  iconStyles: {
-    // height: 50,
-    justifyContent: alignProps.ITEMSCENTER,
-    alignItems: alignProps.ITEMSCENTER,
-  },
   detailsText: (focused, fontSize) => ({
     fontFamily: focused ? FontsFamily.SOFIAPROBOLD : FontsFamily.SOFIAPRO,
-    marginBottom: 10,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    letterSpacing: 0.3,
     color: focused ? Colors.black : Colors.grey35,
-  }),
-  workflowView: {
-    flexDirection: 'row',
-    width: (WINDOWWIDTH * 33) / 100,
-    height: 40,
-    marginHorizontal: 0,
-    // marginBottom: 3,
-    // backgroundColor: 'red',
-
-    justifyContent: 'center',
-    alignItems: 'flex-start',
-    // width: 80,
-    // height: 40,
-    // backgroundColor: 'red',
-    // // justifyContent: alignProps.ITEMSCENTER,
-    // justifyContent: 'flex-start',
-    // alignItems: alignProps.ITEMSCENTER,
-    // marginRight: 10,
-  },
-  workflowText: (focused, fontSize) => ({
-    fontFamily: focused ? FontsFamily.SOFIAPROBOLD : FontsFamily.SOFIAPRO,
-    marginBottom: 10,
-    color: focused ? Colors.black : Colors.grey35,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    letterSpacing: 0.3,
-  }),
-  mediacenter: {
-    flexDirection: 'row',
-    width: (WINDOWWIDTH * 33) / 100,
-    height: 40,
-    marginHorizontal: 0,
-    // marginBottom: 3,
-    // backgroundColor: 'red',
-
-    justifyContent: 'center',
-    alignItems: 'flex-start',
-    // width: 95,
-    // justifyContent: 'flex-start',
-    // alignItems: alignProps.ITEMSCENTER,
-    // height: 40,
-  },
-  mediatext: (focused, fontSize) => ({
-    fontFamily: focused ? FontsFamily.SOFIAPROBOLD : FontsFamily.SOFIAPRO,
-    marginBottom: 10,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    // letterSpacing: 0.2,
-    color: focused ? Colors.black : Colors.grey35,
+    marginBottom:2,
   }),
 });

@@ -1,14 +1,6 @@
-import React, {useEffect} from 'react';
+import React from 'react';
 
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
-  // SafeAreaView,
-  StatusBar,
-  ToastAndroid,
-} from 'react-native';
+import {View, Text, TouchableOpacity, StyleSheet} from 'react-native';
 import {
   FontsValues,
   FontsFamily,
@@ -22,22 +14,16 @@ import {
   increaseFontSize,
 } from '../../utils/Values';
 import {Image} from 'react-native';
-import {
-  Status,
-  Varaitions,
-  WINDOWHEIGHT,
-  WINDOWWIDTH,
-} from '../../utils/constants';
+import {Varaitions, WINDOWHEIGHT, WINDOWWIDTH} from '../../utils/constants';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Colors from '../../utils/Colors';
 import {useFontSize} from '../../components/FontSizeContext';
 import WorkflowSaveLoader from '../workflow/WorkFlowModals/WorkflowSaveLoader';
-import {backgroundUpload} from 'react-native-compressor';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {HandleModeChange} from '../../utils/OrientationChange';
-import db from '../../sqlDatabase/SqliteMainDb';
 import Strings from '../../utils/Strings';
 import {getCustomerDataFromDb} from '../../utils/CustomerNameById';
+import useIsConnected from '../../components/atoms/useIsConnected';
 
 const CreateEQHeader = ({
   route,
@@ -46,10 +32,13 @@ const CreateEQHeader = ({
   handleSaveFun,
   spinnerSave,
   handleScanDataFun,
+  isDropodownOpen,
 }) => {
   const {fontSize, iconSize} = useFontSize();
   const [custNameFromdb, setcustNameFromdb] = React.useState('');
   let orientation = HandleModeChange();
+
+  const isConnected = useIsConnected();
 
   const getcustName = async () => {
     try {
@@ -58,17 +47,18 @@ const CreateEQHeader = ({
       );
 
       setcustNameFromdb(customerNameFromDb?.name || 'Unknown Customer'); // Use the name field
-    } catch (error) {
-      console.error('Error fetching customer name:', error);
-    }
+    } catch (error) {}
   };
 
   React.useEffect(() => {
     getcustName();
   }, []);
+
   return (
     <SafeAreaView style={{width: '100%'}}>
-      <View style={styles.headerDetails(orientation)}>
+      <View
+        style={styles.headerDetails(orientation)}
+        pointerEvents={isDropodownOpen ? 'none' : 'auto'}>
         <View style={styles.threeViews(orientation)}>
           <View style={styles.leftSideView}>
             <TouchableOpacity onPress={handleBackFun}>
@@ -77,36 +67,69 @@ const CreateEQHeader = ({
                 size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
                 color={Colors.shadow}
                 style={styles.backbutton(iconSize)}
-                // style={NotesStyles.IconLeftMarginnotes}
               />
-              {/* <Image
-                source={require('../../assets/Images/BackArrow.png')}
-                style={styles.backbutton(iconSize)}
-              /> */}
             </TouchableOpacity>
           </View>
+
           <View style={styles.titleView}>
             <Text style={styles.titleColor(fontSize)}>
-              {title ? title : route?.equipObj?.equipment_type}
+              <Text style={styles.titleColor(fontSize)}>
+                {title ? (
+                  title
+                ) : route?.equipObj?.equipment_type ? (
+                  <>
+                    {route.equipObj.equipment_type}
+                    {route?.equipObj?.unit_reference ? (
+                      <Text style={{fontSize: 15, marginBottom: 2}}>
+                        {''} ({route?.equipObj?.unit_reference})
+                      </Text>
+                    ) : null}
+                  </>
+                ) : null}
+              </Text>
             </Text>
+
+            {/* <View style={{marginTop: 3}}>
+              {isConnected ? (
+                <Text
+                  numberOfLines={1}
+                  style={{
+                    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+                    fontWeight: 'bold',
+                  }}>
+                  {' '}
+                  (
+                  {route?.equipObj?.unit_reference
+                    ? route?.equipObj?.unit_reference
+                    : route?.equipObj?.interfacenumber}
+                  )
+                </Text>
+              ) : (
+                <View>
+                  {route?.params?.interfacenumber && (
+                    <Text
+                      style={{
+                        fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+                        fontWeight: 'bold',
+                      }}>
+                      ({route?.params?.interfacenumber})
+                    </Text>
+                  )}
+                </View>
+              )}
+            </View> */}
           </View>
           <View style={styles.rightSideView(orientation)}>
-            {/* <View style={styles.rightSideButton}>
+            <View style={styles.rightSideIconButton}>
               <TouchableOpacity
                 onPress={handleScanDataFun}
-                // onPress={() => {
-                //   ToastAndroid.show(
-                //     'This feature will be available in a future update.',
-                //     ToastAndroid.SHORT,
-                //   );
-                // }}
                 style={styles.rightSideViewStyle}>
                 <Image
                   source={require('../../assets/Images/Cameraimg.png')}
                   style={styles.backbutton(iconSize)}
                 />
               </TouchableOpacity>
-            </View> */}
+            </View>
             <View style={styles.rightSideButton}>
               {!spinnerSave ? (
                 <TouchableOpacity onPress={handleSaveFun}>
@@ -116,7 +139,9 @@ const CreateEQHeader = ({
                   />
                 </TouchableOpacity>
               ) : (
-                <WorkflowSaveLoader />
+                <View style={styles.saveLoader}>
+                  <WorkflowSaveLoader />
+                </View>
               )}
             </View>
           </View>
@@ -139,6 +164,15 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     justifyContent: 'center',
     alignItems: 'center',
+    marginRight: '20%',
+  },
+
+  rightSideIconButton: {
+    width: '2%',
+    alignSelf: 'center',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: '70%',
   },
   leftSideView: {
     width: '10%',
@@ -163,7 +197,7 @@ const styles = StyleSheet.create({
     marginLeft: 5,
   },
   titleView: {
-    // marginLeft: 15,
+    flexDirection: 'row',
     width: '75%',
     alignItems: 'center',
     alignSelf: 'center',
@@ -194,9 +228,9 @@ const styles = StyleSheet.create({
   backbuttonsave: iconSize => ({
     marginTop: 2,
     resizeMode: 'contain',
+    marginRight: 12,
     width: increaseIconSize(IconSizes.MEDIUM, iconSize),
     height: increaseIconSize(IconSizes.MEDIUM, iconSize),
-    // marginRight: 20,
   }),
   headerDetails: orientation => ({
     width: '100%',
@@ -208,7 +242,6 @@ const styles = StyleSheet.create({
     width: '100%',
     alignSelf: 'center',
     alignItems: 'center',
-    // paddingHorizontal: 10,
   }),
   filterMain: {
     marginTop: 2,
@@ -217,6 +250,11 @@ const styles = StyleSheet.create({
     width: 20,
     height: 20,
   },
+  saveLoader: {
+    flex: 1,
+    marginTop: 3,
+    marginRight: 10,
+  },
   filterMainTop: {flexDirection: FlexProps.DIRECTIONROW},
   rightSideView: orientation => ({
     flexDirection: FlexProps.DIRECTIONROW,
@@ -224,6 +262,5 @@ const styles = StyleSheet.create({
     width: orientation === Varaitions.LANDSCAPE ? '10%' : '15%',
     alignSelf: 'center',
     justifyContent: 'space-around',
-    // marginRight: 99,
   }),
 });

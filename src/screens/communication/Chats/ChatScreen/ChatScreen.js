@@ -8,7 +8,6 @@ import {
   CAMERAPERMISSIONERROR,
   CAMERAPERMISSIONS,
   CAMERAUNAVAIL,
-  CHANNEL_SOUND,
   CHATSCREEN,
   COPYTO,
   ChatScreen_Values,
@@ -38,7 +37,6 @@ import {
   getDeviceDetailsList,
   pushnotifcationasync,
 } from '../../../../services/AuthService';
-import {Importance} from 'react-native-push-notification';
 import AttachLoader from './AttachLoader';
 import MessageLoader from './MessageLoader';
 
@@ -85,7 +83,6 @@ const ChatScreen = ({route, navigation}) => {
             deviceWithTechnician;
         }
       });
-      console.info(lastDeviceDetailsByTechnician, 'kfksdjflksjdklf');
       const Ttoken = await getUserFromStorageAsync(TWILIO_TOKEN);
       const client = TwilioClient(Ttoken);
       const conversation = await client.getConversationBySid(chatId);
@@ -155,10 +152,6 @@ const ChatScreen = ({route, navigation}) => {
             notification: {
               title: userId,
               body: message,
-              // sound: CHANNEL_SOUND,
-              // priority: Importance.HIGH,
-              // show_in_foreground: true,
-              // content_available: true,
             },
             data: {
               type: CHATSCREEN,
@@ -169,7 +162,6 @@ const ChatScreen = ({route, navigation}) => {
         };
         const res = await pushnotifcationasync(body);
         if (res?.error) {
-          // conversationId.sendMessage(message);
           Alert.alert(res?.error?.message);
           setMessage('');
           setMsgLoading(false);
@@ -181,7 +173,6 @@ const ChatScreen = ({route, navigation}) => {
           }
         }
       } catch (err) {
-        // conversationId.sendMessage(message);
         setMessage('');
         setMsgLoading(false);
       }

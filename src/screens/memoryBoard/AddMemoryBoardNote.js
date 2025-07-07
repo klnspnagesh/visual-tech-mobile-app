@@ -8,9 +8,9 @@ import {
   StyleSheet,
   TextInput,
   Alert,
+  ActivityIndicator,
 } from 'react-native';
-import {Varaitions, ViewType, referenceType} from '../../utils/constants';
-import Icon from 'react-native-vector-icons/Ionicons';
+import {notesTagsTypes, Varaitions, ViewType} from '../../utils/constants';
 
 import {
   FontsFamily,
@@ -19,8 +19,6 @@ import {
   alignProps,
   FlexProps,
   FontsValues,
-  IconNames,
-  IconSizes,
   increaseFontSize,
   increaseIconSize,
 } from '../../utils/Values';
@@ -31,21 +29,22 @@ import {HandleModeChange} from '../../utils/OrientationChange';
 import CustomIcon from '../../components/atoms/CustomIcon';
 import {addMemoryBoardNoteAsync} from '../../services/MemoryBoardNoteService';
 
-import {localdbAllMemoryBoardData} from '../../sqlDatabase/LocalDbComponents/DbMemoryBoard';
 import {findByRecordeRcentViewExists} from '../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
 import {useFontSize} from '../../components/FontSizeContext';
-import Loader from '../../utils/Loader';
-import {ActivityIndicator} from 'react-native';
-import { generateUuidGlobal } from '../../services/Uuid';
+
+import {generateUuidGlobal} from '../../services/Uuid';
+import CustomButton from '../../components/atoms/CustomButton';
+import {useRef} from 'react';
 const CloseImg = require('../../assets/Images/CloseOverlay.png');
+
+import CloseIcon from '../../assets/Images/CloseOverlay.svg';
+import CancelIcon from '../../assets/Images/CloseRound.svg';
 
 const AddMemoryBoardNote = ({
   ModalVisible,
   handleModal,
-  navigation,
   mBoardProps,
   workflow,
-  equipment,
   customer,
   EQUIPMENTINFO,
   EQUIPMENTID,
@@ -55,26 +54,14 @@ const AddMemoryBoardNote = ({
   const {fontSize, iconSize} = useFontSize();
   const [description, setDescription] = React.useState('');
   const [descriptionError, setDescriptionError] = React.useState(false);
-  const [loading, setLoading] = React.useState(false); // State for loading
+  const [loading, setLoading] = React.useState(false);
 
-  // const handleChange = text => {
-
-  //   if (text.length > 200) {
-  //     Alert.alert(
-  //       'Character Limit Exceeded',
-  //       'You can only enter up to 200 characters.',
-  //     );
-  //     return; // Do not update the state if the limit is exceeded
-  //   }
-  //   setDescription(text);
-  //   setDescriptionError(false);
-  // };
-
+  const memoryNoteRef = useRef(null);
   const handleChange = text => {
     if (text.length > 200) {
       text = text.slice(0, 200);
       setDescription(text);
-      setDescriptionError(true); // Show error message
+      setDescriptionError(true);
       Alert.alert(
         'Character Limit Exceeded',
         'You can only enter up to 200 characters.',
@@ -85,16 +72,25 @@ const AddMemoryBoardNote = ({
     }
   };
 
-  const saveMemoryBoardNote = async (uuidNo) => {
+  React.useEffect(() => {
+    if (handleModal) {
+      const timeout = setTimeout(() => {
+        memoryNoteRef.current?.focus();
+      }, 100); // slight delay to ensure modal is mounted
+      return () => clearTimeout(timeout);
+    }
+  }, [handleModal]);
+
+  const saveMemoryBoardNote = async uuidNo => {
     try {
       if (description.trim() !== '') {
-        setLoading(true); // Start loading
+        setLoading(true);
         let InpObj = {};
 
         if (EQUIPMENTINFO) {
           InpObj = {
-            view_type: 10,
-            reference_type: 11,
+            view_type: ViewType.MEMORY_BOARD,
+            reference_type: notesTagsTypes.equipment,
             reference_id: EQUIPMENTID,
             resolve: 1,
             note: description,
@@ -104,7 +100,7 @@ const AddMemoryBoardNote = ({
         } else if (workflow) {
           InpObj = {
             view_type: ViewType?.MEMORY_BOARD,
-            reference_type: 101,
+            reference_type: notesTagsTypes?.work_order_work_flow,
             reference_id: mBoardProps.workflowId,
             resolve: 1,
             note: description,
@@ -114,17 +110,17 @@ const AddMemoryBoardNote = ({
         } else if (customer) {
           InpObj = {
             view_type: ViewType?.MEMORY_BOARD,
-            reference_type: 10,
-            reference_id: mBoardProps.sono, //sono here is customernum
+            reference_type: notesTagsTypes?.customer,
+            reference_id: mBoardProps.sono,
             resolve: 1,
             note: description,
-            work_order_id: mBoardProps.workordno,
+            work_order_id: 0,
             recent_view_id: 0,
           };
         } else {
           InpObj = {
             view_type: ViewType?.MEMORY_BOARD,
-            reference_type: 100,
+            reference_type: notesTagsTypes.work_order,
             reference_id: mBoardProps.sono,
             resolve: 1,
             note: description,
@@ -133,7 +129,7 @@ const AddMemoryBoardNote = ({
           };
         }
 
-        let flag = await findByRecordeRcentViewExists(
+        const flag = await findByRecordeRcentViewExists(
           InpObj?.view_type,
           InpObj?.reference_id,
           InpObj?.reference_type,
@@ -141,12 +137,11 @@ const AddMemoryBoardNote = ({
         );
 
         if (!flag) {
-          const result = await addMemoryBoardNoteAsync(InpObj,uuidNo);
+          const result = await addMemoryBoardNoteAsync(InpObj, uuidNo);
 
           if (result?.success) {
             !workflow && setIsInMemoryBoardState();
             workflow && savePushInMemoryBoard(InpObj?.reference_id);
-            await localdbAllMemoryBoardData(result);
             setDescription('');
             setLoading(false);
             ModalVisible(false);
@@ -176,8 +171,10 @@ const AddMemoryBoardNote = ({
     setDescription('');
     ModalVisible();
   };
-
-  let orientation = HandleModeChange();
+  const maxChars = 200;
+  const remainingChars = maxChars - description.length;
+  const orientation = HandleModeChange();
+  const iconSizeValue = increaseIconSize(24, iconSize);
   return (
     <View>
       <Modal
@@ -203,10 +200,7 @@ const AddMemoryBoardNote = ({
                   />
 
                   <TouchableOpacity onPress={handleCancelButton}>
-                    <CustomIcon
-                      imageUrl={CloseImg}
-                      imageStyle={styles.closeImg(iconSize)}
-                    />
+                    <CloseIcon width={iconSizeValue} height={iconSizeValue} />
                   </TouchableOpacity>
                 </View>
 
@@ -223,81 +217,64 @@ const AddMemoryBoardNote = ({
                   </Text>
                 </View>
                 <View style={styles.memorycontainer}>
-                  <View>
-                    <TextInput
-                      multiline
-                      placeholder="Please enter description."
-                      value={description}
-                      onChangeText={handleChange}
-                      style={{
-                        paddingLeft: 10, // Adjust the value as needed
-                      }}
-                    />
-                    {/* {descriptionError && (
-                      <Text style={{color: 'red'}}>
-                        Description exceeds 200 characters.
-                      </Text>
-                    )} */}
-                  </View>
+                  <TextInput
+                    multiline
+                    placeholder="Please enter description."
+                    value={description}
+                    onChangeText={handleChange}
+                    ref={memoryNoteRef}
+                    // style={styles.textInput}
+                  />
+                  <Text style={styles.remainingCount}>
+                    {remainingChars}/{maxChars}
+                  </Text>
                 </View>
 
                 <View>
-                  <View style={styles.btnsView}>
-                    <TouchableOpacity
-                      style={styles.firstBtn}
-                      onPress={handleCancelButton}>
-                      <View style={{flexDirection: 'row',alignItems:'center'}}>
-                        <Icon
-                          name={'close'}
-                          size={increaseIconSize(IconSizes.VERYSMALL, iconSize)}
-                          style={styles.IconStyle}
-                        />
-                        <Text
-                          style={{
-                            fontSize: increaseFontSize(
-                              FontsValues.SMALLSEMI,
-                              fontSize,
-                            ),
-                            fontFamily: FontsFamily.SOFIAPRO,
-                            color: Colors.black3,
-                          }}>
-                          {'Cancel'}
-                        </Text>
-                      </View>
-                    </TouchableOpacity>
+                  <View style={styles.buttons}>
+                    <CustomButton
+                      btnStyle={styles.cancelButton}
+                      text={Strings.CANCEL}
+                      textStyle={styles.buttonText2(fontSize)}
+                      onClick={handleCancelButton}
+                      imageUrl={require('../../assets/Images/AddMain.png')}
+                      imageStyle={{
+                        transform: [{rotate: '45deg'}],
+                        height: 18,
+                        width: 18,
+                        marginTop: 1,
+                        marginLeft: 1,
+                      }}
+                    />
 
-                    <TouchableOpacity
-                      style={styles.secondbtn}
-                      onPress={async()=>{
+                    <CustomButton
+                      btnStyle={styles.saveButton}
+                      text={
+                        loading ? (
+                          <ActivityIndicator
+                            size="small"
+                            color={Colors.blue7}
+                          />
+                        ) : (
+                          Strings.SAVE
+                        )
+                      }
+                      // text={Strings.SAVE}
+                      textStyle={styles.buttonText(fontSize)}
+                      onClick={async () => {
                         const uuidNo = await generateUuidGlobal();
                         saveMemoryBoardNote(uuidNo);
-                      }}>
-                      {loading ? (
-                        <ActivityIndicator />
-                      ) : (
-                        <View style={{flexDirection: 'row',alignItems:'center'}}>
-                          <Icon
-                            name={IconNames.SAVE}
-                            size={increaseIconSize(
-                              IconSizes.VERYSMALL,
-                              iconSize,
-                            )}
-                            style={styles.IconStyle}
-                          />
-                          <Text
-                            style={{
-                              fontSize: increaseFontSize(
-                                FontsValues.SMALLSEMI,
-                                fontSize,
-                              ),
-                              fontFamily: FontsFamily.SOFIAPRO,
-                              color: Colors.black3,
-                            }}>
-                            {Strings.SAVE}
-                          </Text>
-                        </View>
-                      )}
-                    </TouchableOpacity>
+                      }}
+                      imageUrl={
+                        !loading && require('../../assets/Images/saveLarge.png')
+                      }
+                      imageStyle={{
+                        height: 18,
+                        width: 18,
+                        // marginLeft: 1,
+                        marginLeft: 3,
+                      }}
+                    />
                   </View>
                 </View>
               </View>
@@ -336,7 +313,7 @@ const styles = StyleSheet.create({
     width: orientation === Varaitions.LANDSCAPE ? '60%' : '95%',
     paddingHorizontal: 10,
     paddingVertical: 10,
-    borderRadius: 14,
+    borderRadius: 8,
     overflow: 'hidden',
   }),
   centeredView: {
@@ -345,16 +322,19 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
   },
-
+  buttons: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEAROUND,
+    marginTop: 10,
+  },
   memorycontainer: {
     flex: 1,
     borderWidth: 1,
-    borderColor: 'gray',
+    borderColor: Colors.gray4,
     borderRadius: 8,
     marginTop: 5,
     backgroundColor: Colors.searchbgColor,
-    // padding: 8,
-    height: '70%', // Set the height of the container View
+    height: '70%',
   },
 
   closeImg: iconSize => ({
@@ -390,4 +370,70 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.searchbgColor,
   },
   IconStyle: {marginRight: 3, marginTop: 1},
+  saveButton: {
+    width: '48%',
+    backgroundColor: Colors.white,
+    height: 38,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    borderRadius: 8,
+    borderColor: Colors.gray4,
+    borderWidth: 1,
+    flexDirection: 'row',
+    borderBottomWidth: 3,
+    // elevation: 5,
+  },
+  cancelButton: {
+    width: '48%',
+    backgroundColor: Colors.white,
+    height: 38,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    borderRadius: 8,
+    borderColor: Colors.gray4,
+    borderWidth: 1,
+    flexDirection: 'row',
+    borderBottomWidth: 3,
+    // elevation: 5,
+  },
+  buttonText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    color: Colors.black,
+    letterSpacing: LettersSpacing.EMWIDER,
+    // textTransform: alignProps.UPPERCASE,
+  }),
+  buttonText2: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    color: Colors.black3,
+    letterSpacing: LettersSpacing.EMWIDER,
+    // textTransform: alignProps.UPPERCASE,
+  }),
+  buttonText3: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    color: Colors.black3,
+    letterSpacing: LettersSpacing.EMWIDER,
+    // textTransform: alignProps.UPPERCASE,
+  }),
+  textInput: {
+    margin: 8,
+    paddingLeft: 10,
+    paddingRight: 10,
+    paddingBottom: 14, // give bottom space for the character counter
+
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontSize: 14,
+    textAlignVertical: 'top',
+  },
+
+  remainingCount: {
+    position: 'absolute',
+    bottom: 6,
+    right: 10,
+    fontSize: 12,
+    color: Colors.gray3,
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+  },
 });

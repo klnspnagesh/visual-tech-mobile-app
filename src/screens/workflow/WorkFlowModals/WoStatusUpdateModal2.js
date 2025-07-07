@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useState, useRef} from 'react';
 import {
   View,
   Modal,
@@ -8,7 +8,8 @@ import {
   Image,
   Text,
   ActivityIndicator,
-  Alert,
+  ScrollView,
+  Animated,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {
@@ -20,7 +21,6 @@ import {
   ModalPositions,
   JustifyContentProps,
   IconNames,
-  AttachmentDimensions,
   increaseIconSize,
   increaseFontSize,
   FontsValues,
@@ -28,7 +28,6 @@ import {
 import Colors from '../../../utils/Colors';
 import CustomText from '../../../components/atoms/CustomText';
 import Strings from '../../../utils/Strings';
-import {ToggleSwitchStyles} from '../ToggleSwitchStyles';
 import {wostatusasync} from '../../../services/WorkOrderService';
 import {EventRegister} from 'react-native-event-listeners';
 import {updateOfflineStatus} from '../../../sqlDatabase/LocalDbComponents/WorkOrderRepository';
@@ -39,17 +38,16 @@ import {
   removeUserFromStorageAsync,
   saveUserInLocalStorageAsync,
 } from '../../../services/LocalStorage';
-import {
-  Status,
-  Varaitions,
-  WINDOWHEIGHT,
-  WINDOWWIDTH,
-} from '../../../utils/constants';
+import {Varaitions, WINDOWHEIGHT, WINDOWWIDTH} from '../../../utils/constants';
 import {useFontSize} from '../../../components/FontSizeContext';
 
 import {selectAllStatus} from '../../equipment/components/EquipDropDownAPI';
 import {HandleModeChange} from '../../../utils/OrientationChange';
-const FilterMain = '../../../assets/Images/Overlay_Close.png';
+
+import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
+
+const FADE_DURATION = 100; // in ms
+const FADE_OUT_DELAY = 1000; // in ms
 
 const WoStatusUpdateModal2 = ({
   modalVisible,
@@ -59,10 +57,7 @@ const WoStatusUpdateModal2 = ({
   handleWoStatusFun,
 }) => {
   const {fontSize, iconSize} = useFontSize();
-  const [openStatus, setOpenStatus] = useState(false);
-  const [inProgressStatus, setInProgressStatus] = useState(false);
-  const [holdStatus, setHoldStatus] = useState(false);
-  const [completedStatus, setCompletedStatus] = useState(false);
+
   const [prvStatus, setPrvStatus] = useState('');
   const [internetConnection, setinternetConnection] = React.useState(true);
   const [statusChangeAlertVisible, setStatusChangeAlertVisible] =
@@ -72,6 +67,79 @@ const WoStatusUpdateModal2 = ({
   const [selectedStatus, setSelectedStatus] = useState(null);
   const [loading, setLoading] = useState(false);
   let orientation = HandleModeChange();
+
+  const scrollY = useRef(new Animated.Value(0)).current;
+  const fadeAnim = useRef(new Animated.Value(0)).current;
+  const scrollViewRef = useRef(null);
+  const timeoutRef = useRef(null);
+
+  const [contentHeight, setContentHeight] = useState(0);
+  const [containerHeight, setContainerHeight] = useState(0);
+
+  const isScrollable = contentHeight > containerHeight;
+
+  const indicatorHeight = isScrollable
+    ? (containerHeight * containerHeight) / contentHeight
+    : 0;
+
+  const scrollableHeight = contentHeight - containerHeight;
+
+  const translateY = scrollY.interpolate({
+    inputRange: [0, scrollableHeight > 0 ? scrollableHeight : 1],
+    outputRange: [0, containerHeight - indicatorHeight],
+    extrapolate: 'clamp',
+  });
+
+  const handleLayout = e => {
+    const {height} = e.nativeEvent.layout;
+    if (height !== containerHeight) {
+      setContainerHeight(height);
+    }
+  };
+
+  const handleContentSizeChange = (_width, height) => {
+    if (height !== contentHeight) {
+      setContentHeight(height);
+    }
+  };
+
+  const fadeIn = () => {
+    Animated.timing(fadeAnim, {
+      toValue: 1,
+      duration: 0,
+      useNativeDriver: true,
+    }).start();
+  };
+
+  const fadeOut = () => {
+    Animated.timing(fadeAnim, {
+      toValue: 0,
+      duration: FADE_DURATION,
+      useNativeDriver: true,
+    }).start();
+  };
+
+  const handleScroll = e => {
+    const y = e.nativeEvent.contentOffset.y;
+
+    if (isScrollable) {
+      // Immediately set scroll position
+      scrollY.setValue(y);
+
+      // Instantly trigger fade in
+      fadeIn();
+
+      // Reset fade-out timer
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+      }
+
+      timeoutRef.current = setTimeout(() => {
+        fadeOut();
+      }, FADE_OUT_DELAY);
+    }
+  };
+
   React.useEffect(() => {
     setSelectedStatus(prvS);
     setPrvStatus(prvS);
@@ -88,13 +156,12 @@ const WoStatusUpdateModal2 = ({
       setSelectedStatus(updatedStatus.status);
       setPrvStatus(updatedStatus.status);
     } else {
-      console.error('Status not found!');
     }
     let res = null;
 
     if (action) {
       setLoading(true);
-      if (newstatus === 'COMPL') {
+      if (newstatus === 'COMPL' || newstatus === 'Completed') {
         handleModal(!modalVisible);
         setLoading(false);
         handleCloseModal();
@@ -102,12 +169,7 @@ const WoStatusUpdateModal2 = ({
           'EventListener for work order status change',
           newstatus,
         );
-        // res = await wostatusasync(params?.sono, newstatus);
-
-        // updateOfflineStatus(params?.sono, newstatus);
-      }
-
-      if (newstatus !== 'COMPL') {
+      } else if (newstatus !== 'COMPL' || newstatus !== 'Completed') {
         if (internetConnection) {
           await updateOfflineStatus(params?.sono, newstatus);
           res = {
@@ -138,7 +200,7 @@ const WoStatusUpdateModal2 = ({
         const flag = await getUserFromStorageAsync('GOBACKHOME');
         const status = await getUserFromStorageAsync('PrevS');
         setPrvS(status ? status : params?.jobStatus);
-        if (status === 'COMPL') {
+        if (status === 'COMPL' || status === 'Completed') {
           setStatusChangeAlertVisible(flag ? flag : statusChangeAlertVisible);
         }
       } catch (error) {}
@@ -149,12 +211,12 @@ const WoStatusUpdateModal2 = ({
     const fetchAllStatus = async () => {
       try {
         const data = await selectAllStatus();
+        const sortedData = data?.sort((a, b) =>
+          a?.status?.localeCompare(b?.status),
+        );
 
-        setallStatus(data);
-      } catch (err) {
-        console.error('Failed to fetch statuses:', err);
-        // setError(err);
-      }
+        setallStatus(sortedData);
+      } catch (err) {}
     };
 
     fetchAllStatus();
@@ -164,7 +226,7 @@ const WoStatusUpdateModal2 = ({
     handleStatusChange(prvS);
     handleModal();
   };
-
+  const iconSizeValue = increaseIconSize(24, iconSize);
   return (
     <View>
       <Modal
@@ -185,69 +247,84 @@ const WoStatusUpdateModal2 = ({
                         text={Strings.WORKORDERSTATUS}
                       />
                     </View>
+
                     <View>
-                      <TouchableOpacity style={{}} onPress={handleCloseModal}>
-                        <Image
-                          style={{
-                            height: increaseIconSize(IconSizes.SMALL, iconSize),
-                            width: increaseIconSize(IconSizes.SMALL, iconSize),
-                          }}
-                          source={require(FilterMain)}
-                          color={Colors.shadow}
+                      <TouchableOpacity onPress={handleCloseModal}>
+                        <CloseIcon
+                          width={iconSizeValue}
+                          height={iconSizeValue}
                         />
                       </TouchableOpacity>
                     </View>
                   </View>
-                  {/* <View
-                    style={[
-                      styles.bottomLine,
-                      {borderBottomColor: Colors.searchbgColor},
-                    ]}
-                  /> */}
                 </View>
-
                 <View
-                  pointerEvents={loading ? 'none' : 'auto'}
-                  style={{
-                    flexDirection: 'row', // Align items horizontally
-                    flexWrap: 'wrap',
-                  }}>
-                  {allStatus?.map(item => (
-                    <View>
-                      <TouchableOpacity
-                        style={{
-                          flexDirection: 'row', // Ensure icons and text are in a row
-                          alignItems: 'center', // Vertically align icons and text
-                          marginHorizontal: 10, // Add spacing between items
-                          marginVertical: 5,
-                        }}
-                        onPress={() => handleStatusChange(item?.status)}>
-                        <Icon
-                          // name={!openStatus ? 'ellipse-outline' : 'ellipse'}
-                          name={
-                            selectedStatus === item.status
-                              ? 'ellipse'
-                              : 'ellipse-outline'
-                          }
-                          size={increaseIconSize(IconSizes.SMALL, iconSize)}
-                          color={Colors.black}
-                          style={styles.iconStyle}
-                        />
-                        <Text style={{width: 90}}>{item.status}</Text>
-                      </TouchableOpacity>
+                  onLayout={handleLayout}
+                  style={{maxHeight: '85%', height: 'auto'}}>
+                  <ScrollView
+                    ref={scrollViewRef}
+                    showsVerticalScrollIndicator={false}
+                    onScroll={handleScroll}
+                    onContentSizeChange={handleContentSizeChange}
+                    scrollEventThrottle={16}>
+                    <View
+                      pointerEvents={loading ? 'none' : 'auto'}
+                      style={{
+                        flexDirection: 'row', // Align items horizontally
+                        flexWrap: 'wrap',
+                      }}>
+                      {allStatus?.map((item, index) => (
+                        <View key={index}>
+                          <TouchableOpacity
+                            style={{
+                              flexDirection: 'row', // Ensure icons and text are in a row
+                              alignItems: 'center', // Vertically align icons and text
+                              marginHorizontal: 10, // Add spacing between items
+                              marginVertical: 5,
+                            }}
+                            onPress={() => handleStatusChange(item?.status)}>
+                            <Icon
+                              name={
+                                selectedStatus === item.status
+                                  ? 'ellipse'
+                                  : 'ellipse-outline'
+                              }
+                              size={increaseIconSize(IconSizes.SMALL, iconSize)}
+                              color={Colors.black}
+                              style={styles.iconStyle}
+                            />
+                            <Text
+                              style={{
+                                color: item?.color,
+                                width: 90,
+                                fontSize: increaseFontSize(
+                                  FontsValues.SMALL,
+                                  fontSize,
+                                ),
+                                fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                              }}>
+                              {item?.status}
+                            </Text>
+                          </TouchableOpacity>
+                        </View>
+                      ))}
                     </View>
-                  ))}
-                  {/* {allStatus?.map(item => (
-                    <View style={styles.rowStyle}>
-                      <Icon
-                        name={!openStatus ? 'ellipse-outline' : 'ellipse'}
-                        size={increaseIconSize(IconSizes.SMALL, iconSize)}
-                        color={Colors.black}
-                        style={styles.iconStyle}
+                  </ScrollView>
+
+                  {isScrollable && (
+                    <View style={styles.scrollBar}>
+                      <Animated.View
+                        style={[
+                          styles.indicator,
+                          {
+                            height: indicatorHeight,
+                            transform: [{translateY}],
+                            opacity: fadeAnim, // Fade in/out
+                          },
+                        ]}
                       />
-                      <Text>{item.status}</Text>
                     </View>
-                  ))} */}
+                  )}
                 </View>
 
                 <View style={styles.changeStautsTopView}>
@@ -256,7 +333,9 @@ const WoStatusUpdateModal2 = ({
                       <View>
                         <View style={styles.cancelView}>
                           <View style={styles.rowStyle}>
-                            <Text style={styles.cancelTxt}>Cancel</Text>
+                            <Text style={styles.cancelTxt(fontSize)}>
+                              Cancel
+                            </Text>
                             <Icon
                               name={IconNames.CLOSE}
                               size={increaseIconSize(
@@ -264,14 +343,15 @@ const WoStatusUpdateModal2 = ({
                                 iconSize,
                               )}
                               style={styles.closebtn}
-                              // color={Colors.gray4}
                             />
                           </View>
                         </View>
                       </View>
                     </TouchableOpacity>
                     <TouchableOpacity
-                      onPress={() => handleStatusChange(prvStatus, true)}>
+                      onPress={() => {
+                        handleStatusChange(prvStatus, true);
+                      }}>
                       <View style={styles.changestatussubview}>
                         <View style={styles.rowStyle}>
                           {loading ? (
@@ -281,11 +361,11 @@ const WoStatusUpdateModal2 = ({
                             />
                           ) : (
                             <View style={{flexDirection: 'row'}}>
-                              <Text style={styles.changeStatusText}>
+                              <Text style={styles.changeStatusText(fontSize)}>
                                 Change Status
                               </Text>
                               <Image
-                                source={require('../../../assets/Images/update.png')}
+                                source={require('../../../assets/Images/newStatus.png')}
                                 style={{
                                   height: 15,
                                   width: 15,
@@ -326,15 +406,10 @@ export default WoStatusUpdateModal2;
 const styles = StyleSheet.create({
   statusView: {
     marginLeft: 40,
-    // marginTop: 5,
-    // alignItems: 'center',
-    // justifyContent: 'center',
-    // marginRight: 60,
   },
   filterMainimg: {
     marginTop: 2,
     marginRight: 20,
-    // resizeMode: AttachmentDimensions.AttachmentDimensions,
     width: 30,
     height: 30,
   },
@@ -362,46 +437,66 @@ const styles = StyleSheet.create({
     color: Colors.black3,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     paddingHorizontal: 5,
-    // paddingEnd: 80,
   }),
   cancelView: {
-    backgroundColor: Colors.bgColor,
-    height: 40,
-    width: 80,
+    // backgroundColor: Colors.bgColor,
+    height: 38,
+    width: 90,
     borderRadius: 5,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderWidth: 1,
-    borderColor: 'black',
+    borderBottomWidth: 3,
+    borderColor: Colors.gray4,
+  },
+
+  scrollBar: {
+    position: 'absolute',
+    top: 0,
+    right: 2,
+    bottom: 0,
+    width: 5,
+    backgroundColor: 'transparent',
+  },
+  indicator: {
+    width: 5,
+    backgroundColor: Colors.blue7, // Customize the color here
+    borderRadius: 4,
   },
 
   settingstxtView: {
-    // padding: 8,
-    // flex: 1,
     marginTop: 5,
     paddingHorizontal: 10,
   },
-  cancelTxt: {fontWeight: 'bold', fontSize: 14, color: Colors.grey35},
+  cancelTxt: fontSize => ({
+    // fontSize: 14,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    color: Colors.black,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+  }),
   statusupdatemodalView: orientation => ({
     backgroundColor: Colors.white,
     shadowColor: Colors.shadow,
     height: 'auto',
-    paddingBottom: 10,
-    // width: (WINDOWWIDTH * 90) / 100,
+    paddingVertical: 5,
     width:
       orientation === Varaitions.LANDSCAPE
         ? (WINDOWHEIGHT * 90) / 100
         : (WINDOWWIDTH * 90) / 100,
-    // margin: 25,
     borderRadius: 5,
+    maxHeight: '80%',
   }),
   closebtn: {
     borderRadius: 5,
     marginLeft: 8,
-    marginTop: 2,
+    marginTop: 3,
   },
 
-  changeStatusText: {fontWeight: 'bold', fontSize: 14, color: Colors.grey35},
+  changeStatusText: fontSize => ({
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    color: Colors.black,
+  }),
   centeredView: {
     flex: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
@@ -435,7 +530,6 @@ const styles = StyleSheet.create({
     height: 20,
   },
   filterIconView: {
-    // flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: 'space-between',
   },
@@ -450,7 +544,6 @@ const styles = StyleSheet.create({
     marginTop: 5,
   },
   changestatussubview: {
-    backgroundColor: Colors.bgColor,
     height: 40,
     width: 145,
     justifyContent: JustifyContentProps.CONTENTCENTER,
@@ -458,6 +551,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     borderWidth: 1,
     marginLeft: 18,
-    borderColor: Colors.black,
+    borderColor: Colors.gray4,
+    borderBottomWidth: 3,
   },
 });

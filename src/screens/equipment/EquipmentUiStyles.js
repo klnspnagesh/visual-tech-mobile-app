@@ -4,7 +4,6 @@ import {
   FlexProps,
   FontsFamily,
   JustifyContentProps,
-  LettersSpacing,
   alignProps,
   SearchDimensions,
   FontWeight,
@@ -12,12 +11,7 @@ import {
   FontsValues,
   increaseFontSize,
 } from '../../utils/Values';
-import {
-  Status,
-  Varaitions,
-  WINDOWHEIGHT,
-  WINDOWWIDTH,
-} from '../../utils/constants';
+import {Varaitions, WINDOWHEIGHT, WINDOWWIDTH} from '../../utils/constants';
 import Colors from '../../utils/Colors';
 
 const windowWidth = WINDOWWIDTH;
@@ -206,11 +200,18 @@ const EquipmentUiStyles = StyleSheet.create({
   iconCalender: {marginTop: 6, textAlign: alignProps.SELFCENTER},
 
   headingText: fontSize => ({
+    fontFamily: FontsFamily.SOFIAPRO,
+    letterSpacing: 0.5,
+    color: Colors.black,
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+    // paddingHorizontal: 8,
+  }),
+  headingcustText: (fontSize, orientation) => ({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     letterSpacing: 0.5,
     color: Colors.black,
     fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
-    paddingHorizontal: 5,
+    paddingHorizontal: orientation === Varaitions.LANDSCAPE ? '2%' : '2%',
   }),
   requiredStyles: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
@@ -218,20 +219,31 @@ const EquipmentUiStyles = StyleSheet.create({
     color: Colors.red,
     fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
     paddingLeft: 5,
-    // marginLeft: 10,
     textAlign: 'center',
   }),
+  requiredAsterisk: {
+    color: Colors.red,
+  },
   EquipView: orientation => ({
     marginTop: 4,
     alignSelf: 'center',
-    // marginHorizontal: FontsValues.SMALLSEMI,
-    // width: '95%',
+    width:
+      orientation === Varaitions.LANDSCAPE ? '98%' : (WINDOWWIDTH * 96) / 100,
+  }),
+  EquipcustView: orientation => ({
+    marginTop: 4,
+    alignSelf: 'center',
+    width:
+      orientation === Varaitions.LANDSCAPE ? '100%' : (WINDOWWIDTH * 98) / 100,
+  }),
+  EquipViewTest: orientation => ({
+    marginTop: 4,
+    alignSelf: 'center',
     width:
       orientation === Varaitions.LANDSCAPE ? '98%' : (WINDOWWIDTH * 96) / 100,
   }),
   custDropdown: {
     marginTop: 10,
-    // paddingHorizontal: 10,
     marginHorizontal: FontsValues.SMALLSEMI,
     width: '92%',
   },
@@ -308,8 +320,6 @@ const EquipmentUiStyles = StyleSheet.create({
     borderRadius: 7,
   }),
 
-  // custtimeInputView
-
   custdiscInputView: discriptionErr => ({
     marginTop: 4,
     paddingHorizontal: FontsValues.SMALLSEMI,
@@ -325,93 +335,60 @@ const EquipmentUiStyles = StyleSheet.create({
   custnameInputView: (highlightedFields, field, model, orientation) => ({
     marginTop: 4,
     paddingHorizontal: FontsValues.SMALLSEMI,
-    // paddingVertical: 10,
     paddingLeft: 5,
     height: 'auto',
     width: 'auto',
-    // backgroundColor: 'red',
-    // width: (windowWidth * 93) / 100,
-    // width:
-    //   orientation === Varaitions.LANDSCAPE ? '87%' : (WINDOWWIDTH * 93) / 100,
     borderWidth: 1,
     borderColor: highlightedFields?.includes(field)
       ? Colors.requiredRed
       : Colors.TXTINPT,
-    // backgroundColor: 'red',
-    // alignSelf: alignProps.SELFCENTER,
     borderRadius: 7,
   }),
   installDateErrorView: (highlightedFields, field, model, orientation) => ({
     marginTop: 4,
     paddingHorizontal: FontsValues.SMALLSEMI,
-    // paddingVertical: 10,
     paddingLeft: 5,
     height: 'auto',
     width: 'auto',
-    // backgroundColor: 'red',
-    // width: (windowWidth * 93) / 100,
-    // width:
-    //   orientation === Varaitions.LANDSCAPE ? '87%' : (WINDOWWIDTH * 93) / 100,
     borderWidth: 1,
     borderColor: highlightedFields?.includes(field)
       ? Colors.requiredRed
       : Colors.TXTINPT,
-    // backgroundColor: 'red',
-    // alignSelf: alignProps.SELFCENTER,
     borderRadius: 7,
   }),
 
   warrentyDateErrorView: (highlightedFields, field, model, orientation) => ({
     marginTop: 4,
     paddingHorizontal: FontsValues.SMALLSEMI,
-    // paddingVertical: 10,
     paddingLeft: 5,
     height: 'auto',
     width: 'auto',
-    // backgroundColor: 'red',
-    // width: (windowWidth * 93) / 100,
-    // width:
-    //   orientation === Varaitions.LANDSCAPE ? '87%' : (WINDOWWIDTH * 93) / 100,
     borderWidth: 1,
     borderColor: highlightedFields?.includes(field)
       ? Colors.requiredRed
       : Colors.TXTINPT,
-    // backgroundColor: 'red',
-    // alignSelf: alignProps.SELFCENTER,
     borderRadius: 7,
   }),
 
-  custnamescanInputView: (highlightedFields = [], fieldKey, model) => {
-    const isHighlighted = highlightedFields.includes(fieldKey) && !model;
+  custnamescanInputView: (highlightedFields, fieldKey, model) => {
+    const isHighlighted = highlightedFields.includes(fieldKey);
     return {
-      // backgroundColor: isHighlighted ? 'lightpink' : 'white',
       borderColor: isHighlighted ? Colors.requiredRed : Colors.TXTINPT,
       borderWidth: 1,
       paddingLeft: 5,
       height: 'auto',
-      // width: (windowWidth * 93) / 100,
       borderRadius: 7,
-      // padding: 10,
-      // margin: 5,
-
-      // Other style properties
     };
   },
 
-  custserialnameInputView: (highlightedFields = [], fieldKey, serial) => {
-    const isHighlighted = highlightedFields.includes(fieldKey) && !serial;
+  custserialnameInputView: (highlightedFields, fieldKey, serial) => {
+    const isHighlighted = highlightedFields.includes(fieldKey);
     return {
-      // backgroundColor: isHighlighted ? 'lightpink' : 'white',
       borderColor: isHighlighted ? Colors.requiredRed : Colors.TXTINPT,
       borderWidth: 1,
       paddingLeft: 5,
       height: 'auto',
-      // width: (windowWidth * 93) / 100,
       borderRadius: 7,
-      // padding: 10,
-      // margin: 5,
-
-      // Other style properties
     };
   },
   wonameInputView: woNameErr => ({
@@ -433,7 +410,6 @@ const EquipmentUiStyles = StyleSheet.create({
     height: 36,
     width: (windowWidth * 60) / 100,
     borderWidth: 1,
-    // backgroundColor: 'green',
     borderColor: highlightedFields ? Colors.requiredRed : Colors.TXTINPT,
     alignSelf: alignProps.SELFCENTER,
     borderRadius: 7,
@@ -455,7 +431,17 @@ const EquipmentUiStyles = StyleSheet.create({
     color: Colors.black,
     paddingVertical: 10,
     width: '98%',
-    // backgroundColor: 'orange',
+  }),
+
+  eqptIdViewCustomer: fontSize => ({
+    flex: 1,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: FontsFamily.SOFIAPRO,
+    letterSpacing: 0.5,
+    height: 37,
+    color: Colors.black,
+    paddingVertical: 9,
+    width: '96%',
   }),
 
   saveTxt: {color: Colors.white, fontWeight: FontWeight.BOLD},

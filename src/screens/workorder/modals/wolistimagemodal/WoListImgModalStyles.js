@@ -9,7 +9,6 @@ import {
   FlexProps,
   alignProps,
   IconSizes,
-  SearchDimensions,
   AttachmentDimensions,
   ChangePswdModal,
   increaseIconSize,
@@ -17,7 +16,6 @@ import {
 } from '../../../../utils/Values';
 import {
   Varaitions,
-  WINDOWHEIGHT,
   WINDOWWIDTH,
 } from '../../../../utils/constants';
 
@@ -26,8 +24,6 @@ export const WoListImgModalStyles = StyleSheet.create({
     flex: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
-    // backgroundColor: Colors.red,
-    // height: SearchDimensions.WIDTH100,
   },
   compressedImageView: (orientation, iconSize) => ({
     height:
@@ -38,21 +34,6 @@ export const WoListImgModalStyles = StyleSheet.create({
   }),
   modalView: orientation => ({
     backgroundColor: 'green',
-    // margin: 20,
-    // backgroundColor: Colors.white,
-    // shadowColor: Colors.shadow,
-    // flex: 1,
-    // height:
-    //   orientation === Varaitions.LANDSCAPE ? 300 : (WINDOWHEIGHT * 45) / 100,
-    // width: (WINDOWWIDTH * 90) / 100,
-    // shadowOffset: {
-    //   width: 0,
-    //   height: 2,
-    // },
-    // shadowOpacity: 0.25,
-    // shadowRadius: 4,
-    // elevation: 5,
-    // borderRadius: 16,
   }),
   CompressedmodalView: orientation => ({
     margin: 20,
@@ -86,15 +67,12 @@ export const WoListImgModalStyles = StyleSheet.create({
   closeIcon: iconSize => ({
     height: increaseIconSize(IconSizes.LARGE, iconSize),
     width: increaseIconSize(IconSizes.LARGE, iconSize),
-    // marginTop: 7,
   }),
   closeIconbtn: iconSize => ({
     height: increaseIconSize(IconSizes.SEMISMALL, iconSize),
     width: increaseIconSize(IconSizes.SEMISMALL, iconSize),
     marginTop: 2,
     marginRight: 5,
-    // justifyContent: 'center',
-    // alignItems: 'center',
   }),
   bookIconbtn: iconSize => ({
     height: increaseIconSize(IconSizes.VERYSMALL, iconSize),
@@ -104,9 +82,6 @@ export const WoListImgModalStyles = StyleSheet.create({
   }),
   mainImgView: {
     flex: 1,
-    // backgroundColor: 'yellow',
-    // height: WINDOWHEIGHT,
-    // WIDTH: WINDOWWIDTH,
   },
   bottomView: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -146,5 +121,23 @@ export const WoListImgModalStyles = StyleSheet.create({
     backgroundColor: Colors.SOMECOLOR,
     alignSelf: alignProps.ITEMSCENTER,
     padding: paddingValues.PADDING_2,
+  },
+   attachmentView: {
+    flex: 1,
+  },
+  headerRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  buttonRow: {
+    flexDirection: 'row',
+  },
+  padding: {
+    padding: 10,
+  },
+  iconStyle: {
+    marginRight: -5,
+    color: Colors.black3,
+    marginBottom: 2,
   },
 });

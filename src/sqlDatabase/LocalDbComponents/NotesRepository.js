@@ -1,9 +1,9 @@
+import Environment from '../../config/Environment';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import {
   ACCEPT,
   APIMETHODS,
   CONTENT_TYPE,
-  DEV_NINEPACK_URL,
   Mediacenter_values,
   TOKEN,
 } from '../../utils/constants';
@@ -85,8 +85,6 @@ export const editWorkflowStepNoteByIdsInLocal = async (
   id,
   reference_id,
   reference_type,
-  // workOrderWorkflowId,
-  // workOrderStepId,
   content, // new content to update
 ) => {
   return new Promise(async (resolve, reject) => {
@@ -141,13 +139,6 @@ export const deleteWorkflowNoteInLocal = async (
   });
 };
 
-// sono,
-// 0,
-// route?.params?.i?.workorder_step_id, //refId
-// notesTagsTypes.work_flow_step,
-
-// requestBody,
-
 export const addWorkFlowNotesAsyncV2 = async (
   sono,
   id,
@@ -158,10 +149,8 @@ export const addWorkFlowNotesAsyncV2 = async (
   try {
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
     if (!isConnected) {
-      // Alert.alert('nointernet');
       return new Promise((resolve, reject) => {
         let maxNoteId = 0;
-        //getmax Id
         db.transaction(tx => {
           tx.executeSql(
             'SELECT MAX(id) AS maxId FROM notes',
@@ -213,7 +202,7 @@ export const addWorkFlowNotesAsyncV2 = async (
         Authorization: `Bearer ${token}`,
       };
       const url =
-        DEV_NINEPACK_URL +
+        Environment.ninePackUrl +
         `/notes?woId=${sono}&id=${id}&referenceId=${workordStepId}&referenceType=${refType}&Uuid=test`;
 
       const res = await RNFetchBlob.config({
@@ -239,8 +228,6 @@ export const editWONotesAsyncV2 = async (user, sono, noteId, inpObj) => {
   try {
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
     if (!isConnected) {
-      // Alert.alert('nointernet');
-
       const InputNoteitem = [
         {
           id: noteId,
@@ -278,7 +265,7 @@ export const editWONotesAsyncV2 = async (user, sono, noteId, inpObj) => {
       })
         .fetch(
           APIMETHODS.PUT,
-          DEV_NINEPACK_URL +
+          Environment.ninePackUrl +
             `/technician/${user}/service_orders/${sono}/notes/${noteId}`,
           {
             'Content-Type': CONTENT_TYPE,

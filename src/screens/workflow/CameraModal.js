@@ -1,15 +1,9 @@
-import React, {useState, useRef, useEffect} from 'react';
-import {
-  View,
-  Modal,
-  TouchableOpacity,
-  Text,
-  StyleSheet,
-  Alert,
-} from 'react-native';
+import React, {useState, useRef} from 'react';
+import {View, Modal, TouchableOpacity, Text, StyleSheet} from 'react-native';
 import {
   Camera,
   useCameraDevices,
+  useCameraFormat,
   useCameraPermission,
 } from 'react-native-vision-camera';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -18,6 +12,8 @@ import Colors from '../../utils/Colors';
 import {WINDOWWIDTH} from '../../utils/constants';
 import Loader from '../../utils/Loader';
 import {useFontSize} from '../../components/FontSizeContext';
+import Exif from 'react-native-exif';
+import ImageResizer from 'react-native-image-resizer';
 import {
   FlexProps,
   FontsValues,
@@ -28,6 +24,7 @@ import {
   increaseFontSize,
   increaseIconSize,
 } from '../../utils/Values';
+import {Orientation} from 'react-native-video';
 
 const CameraModal = ({
   handleCameraModal,
@@ -36,39 +33,67 @@ const CameraModal = ({
   switchCameraFun,
   cameraFlip,
   scandata,
+  setcameraSwitch,
+  loading,
+  setloading,
 }) => {
   const {fontSize, iconSize} = useFontSize();
   const cameraRef = useRef(null);
-  const [loading, setLoading] = useState(false);
+  // const [loading, setLoading] = useState(false);
 
   const devices = useCameraDevices();
   const {hasPermission} = useCameraPermission();
-  const device = cameraFlip ? devices[0] : devices[1];
+  // const format = useCameraFormat(device, [
+  //   {
+  //     photoResolution: 'max',
+  //     photoHdr: true,
+  //     // autoFocusSystem: 'contrast-detection',
+  //     // iso: 'max',
+  //     enableDepthData: true,
+  //     // photoAspectRatio: 1,
+  //   }, // use max resolution possible.
+  // ]);
+  const device = cameraFlip ? devices[1] : devices[0];
 
   const capturePhoto = async () => {
     if (cameraRef.current) {
       try {
-        setLoading(true); // Show loader
-        // const photo = await cameraRef.current.takePhoto({
-        //   quality: 0.5,
-        // });
-
+        setloading(true);
         const photo = await cameraRef.current.takePhoto({
+          qualityPrioritization: 'quality',
           flash: 'off',
           enableShutterSound: false,
-          quality: 0.5,
         });
-
-        await takePicture(photo);
+        Exif.getExif(photo.path)
+          .then(exifData => {
+            ImageResizer.createResizedImage(
+              photo.path,
+              exifData?.ImageWidth,
+              exifData?.ImageHeight,
+              'JPEG',
+              80,
+              0,
+            ) // 0 = no forced rotation
+              .then(async resizedImage => {
+                const imageData = {
+                  path: resizedImage?.uri,
+                  name: resizedImage?.name,
+                  size: resizedImage?.size,
+                };
+                await takePicture(imageData);
+                // use resizedImage.uri which has correct orientation
+              })
+              .catch(err => {});
+          })
+          .catch(error => {});
       } catch (error) {
-        console.error('Failed to take photo!', error);
       } finally {
-        setLoading(false); // Hide loader
+        setcameraSwitch(false);
       }
     }
   };
 
-  if (device == null && !hasPermission) return <View />; // Return empty view if device is not yet loaded
+  if (device == null && !hasPermission) return <View />;
 
   return (
     <View>
@@ -84,6 +109,11 @@ const CameraModal = ({
             device={device}
             isActive={true}
             photo={true}
+            enableZoomGesture={true}
+            enableDepthData={true}
+            enableHighQualityPhotos={true}
+            photoQualityBalance="quality"
+            outputOrientation="preview"
           />
           <View style={styles.flipIconView}>
             <Icon
@@ -101,7 +131,10 @@ const CameraModal = ({
             </TouchableOpacity>
             <TouchableOpacity
               style={styles.capture}
-              onPress={handleCameraModal}>
+              onPress={() => {
+                handleCameraModal();
+                setcameraSwitch(false);
+              }}>
               <Text style={styles.cancelbutton(fontSize)}>
                 {Strings.CANCEL}
               </Text>
@@ -130,7 +163,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     justifyContent: JustifyContentProps.FLEXEND,
-    width: WINDOWWIDTH,
   },
   capture: {
     borderRadius: 10,

@@ -1,6 +1,7 @@
 export default {
   //............Local Strage Keys.............//
   EMPID: 'EmpID',
+  DIVISION_ID: 'Division_Id',
   MSG_TEXT: 'text',
   MSG_MEDIA: 'media',
   OFFLINEDATA: 'offlinedata',
@@ -20,6 +21,7 @@ export default {
   WINDOW: 'window',
   //............Note search keys.............//
   CONTENT: 'content',
+  NOTE: 'note',
   TITLE: 'title',
   NOTES1: 'notes',
   CREATEDBY: 'created_by',
@@ -33,7 +35,7 @@ export default {
   SIGININTOCONTINUE: 'Sign in to continue!',
   REMEMBERME: 'Remember Me',
   FORGOTPASSWORD: 'Forgot Password?',
-  COPYRIGHT: '© 2024 9PackSoftware - All Rights Reserved.',
+  COPYRIGHT: '© 2025 9PackSoftware - All Rights Reserved.',
   PLEASEENTERVALIDCREDENTIALS: 'Please Enter Valid Credentials',
   COMPANYID: 'Company ID',
   COMPANYID2: 'companyId',
@@ -77,6 +79,7 @@ export default {
     'Just a moment, we are loading your content',
   //............wolist.............//
   WORKORDERS: 'Work Orders',
+  WORKORDERLIST: 'workorder_list',
   DATE: 'Date',
   DATERANGE: 'Date Range',
   WORKORDERNAME: 'Work Order #',
@@ -84,7 +87,6 @@ export default {
   LIBRARY2: 'Library (0)',
   SEARCH: 'Search ',
   WORKORDER2: 'Workorder',
-  // MEDIACENTER: 'Mediacenter',
   WORKORDERDETAILS: 'WorkOrderDetails',
   THEREARENOWOTODISPLAY: 'There are no Work orders to display',
   DESCRIPTION:
@@ -96,6 +98,7 @@ export default {
   WORKFLOW: 'Workflows',
   LIBRARY: 'Library',
   MEDIA: 'Media',
+  WOWORKFLOWS: 'workflows',
   MEDIACENTER2: 'Media Center',
   OPENLIBRARY: 'Open Library',
   CLOSE: 'Close',
@@ -117,7 +120,7 @@ export default {
   PASSWORDRESET: 'Password Reset',
   FORGOTOTPRESET: 'Email Instructions Sent',
   LOGOUTDESIGN: 'Logout !',
-  SUBTITLELOGOUT: 'Are you sure? you want to logout?',
+  SUBTITLELOGOUT: 'Are you sure you want to logout?',
   CUSTOMER: 'CUSTOMER',
   PSWDTXT: emailId =>
     `An email has been sent to ${emailId}. If this is a valid email, you should receive instructions on how to change your password. Check your Spam or Junk folder if you do not find it in your inbox.`,
@@ -130,6 +133,7 @@ export default {
   TAG: 'tag',
   TAGS: 'TAG',
   EQUIPMENTS: 'Equipment',
+  EQUIPMENT_WORKORDERS: 'Equipment Workorders',
   SEARCHEQUIPMENT: 'Search Equipment',
   NOTES: 'Notes',
   COMMUNICATION: 'Communication',
@@ -144,6 +148,9 @@ export default {
   HISTORY: 'History',
   ADDTION: 'Add Note',
   DELETION: 'Delete',
+  DELETING: 'Deleting...',
+  REMOVE: 'Remove',
+  REMOVE1: 'Removing...',
   EDITION: 'Edit',
   NOTEUPDATE: 'Note updated successfully',
   NOTEHISTORY: 'Note History',
@@ -244,6 +251,7 @@ export default {
   CALENDER: 'Calender',
   PHOTOSCREEN: 'Photoscreen',
   NOWORKFLOWS: 'No Workflows.',
+  NOWORKFLOW: 'No workflows available.',
   NORELATEDSTEPS: 'There are no Related Steps',
   ADD_MEM_SEARCH: 'Type a name or number.',
   SUPPORT_CHAT: 'Support Chat',
@@ -275,6 +283,9 @@ export default {
   WORKORDERFILTER: 'Work Flow Step Filter',
   WORKORDERSTATUS: 'Work Order Status',
   MEDIAUPLOAD: 'Media Upload',
+  CURRENT_EQUIPMENT: 'Current Equipment',
+  CREATE_NEW: 'Create New',
+  ADD_EQUIPMENT_TITLE: 'Add Equipment',
 
   ADDWORKFLOWMODALDESC: 'Please select which workflow you would like to use.',
   ATOZ: 'Sort A to Z',
@@ -283,7 +294,9 @@ export default {
   SELECTWORKFLOW: 'Please select a workflow.',
   NOMATCHESFOUND: 'No matches found',
   ADDWORKFLOW: 'Add',
-  DELETEDESC: 'Are you sure you want to delete',
+  DELETEDESC: 'Are you sure you want to remove',
+  DELETEDESC1: 'Are you sure you want to delete',
+  DELETEATTACH: 'Are you sure you want to delete the Attachment ?',
   DELETESUCCESS: 'Deleted Successfully',
   ADDEDSUCCESS: 'Added Successfully',
   NOINTERNET: 'you are currently offline',
@@ -315,10 +328,10 @@ export default {
   PADDINGS: 'padding',
   HOMEPAGE: 'Homepage',
   PREAUTH: 'preAuthTracker',
-  PASWD: 'pswd',
   FORMATTEDLOGINDATE: 'formattedLoginDate',
   TITLECUSTSETTINGS: 'Work Orders',
   TITLECUSTEQUIPMENTS: 'Equipment',
+  EQUIPMENTIMAGE: 'EquipmentImage',
 
   //CAMERA PERMISSIONS
   TITTLE: 'Permission to use camera',
@@ -440,6 +453,7 @@ export default {
   SELECTDATE: 'Select Date',
   SET_SELECTED_STATUS: 'SET_SELECTED_STATUS',
   DATEE: 'date',
+  TIME: 'time',
   SCHEDULED_DATEE: 'scheduled_date',
   TEXTTAG: 'Add Tag - WorkOrder',
   TEXTCUSTTAG: 'Add Tag - Customer',
@@ -494,6 +508,7 @@ export default {
   MEDIA_EMAIL: 'Please enter email',
   MEDIA_DESCRIPTION: 'Please enter description',
   SPONSOR: 'Sponsor',
+  MANUALS: 'Manuals',
 
   //Validation Messages
   USERNAME_REQUIRED: 'Username field is required.',

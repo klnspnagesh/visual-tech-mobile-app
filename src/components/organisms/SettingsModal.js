@@ -12,10 +12,6 @@ import {
 } from 'react-native';
 
 import {
-  EMP_NAME,
-  ENTERPIN,
-  ENTERPASSCODE,
-  FORGET_PASSWORD,
   RESET_PASSWORD,
   settingsTechName,
   Varaitions,
@@ -31,7 +27,6 @@ import {
   JustifyContentProps,
   alignProps,
   FlexProps,
-  IconNames,
   increaseFontSize,
   increaseIconSize,
 } from '../../utils/Values';
@@ -44,15 +39,14 @@ import TextManagerModal from './TextManagerModal';
 import {LogoutNavigation, SubNavigation} from '../../navigation/SubNavigation';
 import {UseAppContext} from '../../screens/AppContextLogin/LoginAppContext';
 import {HandleModeChange} from '../../utils/OrientationChange';
-// import {hasUserSetPinCode} from '@haskkor/react-native-pincode';
 import Settingstyles from './Orientation';
 import {useFontSize} from '../FontSizeContext';
 import {uploadTransactions} from '../../services/TransactionUploader';
 import {WorkOrderUseContext} from '../../screens/workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import {getTransactions} from '../../services/DbInteractor';
-import db from '../../sqlDatabase/SqliteMainDb';
-import EnterPassCode from '../../screens/login/EnterPassCode';
-// import db from '../../utils/SqliteDb';
+import {getSpecificUserDetails} from '../../services/AuthService';
+import {localdbAllCustomers} from '../../sqlDatabase/LocalDbComponents/DbAllCustomers';
+import CloseIcon from '../../assets/Images/CloseOverlay.svg';
 
 const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -61,50 +55,21 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   const [textManagerModal, setTextManagerModal] = React.useState(false);
   const [updateModalVisible, setupdateModalVisible] = React.useState(false);
   const [messageDialogVisible, setMessageDialogVisible] = React.useState(false);
-  const [techname, settechName] = React.useState('');
-  const [techid, settechid] = React.useState('');
-  const [phone, setPhone] = React.useState('');
-  const [email, setEmail] = React.useState('');
   const [transData, setTransData] = useState([]);
-  const [techData, setTechData] = useState([]);
+  const [techData, setTechData] = useState({});
+  const [progress, setProgress] = useState(0);
   const state = UseAppContext();
   const workOrderState = WorkOrderUseContext();
   const {handleSyncInProgress, handleSyncComplete} = workOrderState;
   const {logoutModalStatus, handleOpenLogoutModal, handleUsePasswordLogin} =
     state;
 
-  let orientation = HandleModeChange();
+  const orientation = HandleModeChange();
 
   const getUserFromStorage = React.useCallback(async () => {
-    const name = await getUserFromStorageAsync(EMP_NAME);
-    settechName(name);
-    const id = await getUserFromStorageAsync(Strings.TECH_ID);
-    settechid(id);
-    getSpecificUserDetails(id); // Pass `id` to the function
-    const phonenbr = await getUserFromStorageAsync(Strings.PHONENBR);
-    setPhone(phonenbr);
-    const mail = await getUserFromStorageAsync(Strings.EMAILSTRING);
-    setEmail(mail);
-  }, []);
-
-  const getSpecificUserDetails = React.useCallback(id => {
-    db.transaction(tx => {
-      tx.executeSql(
-        'SELECT * FROM user where technician_code=?',
-        [id],
-        (_, results) => {
-          if (results.rows.length > 0) {
-            let techDetails = [];
-            for (let i = 0; i < results.rows.length; i++) {
-              techDetails.push(results.rows.item(i));
-            }
-            setTechData(techDetails[0]);
-          } else {
-          }
-        },
-        (_, error) => {},
-      );
-    });
+    const techId = await getUserFromStorageAsync(Strings.TECH_ID);
+    const resp = await getSpecificUserDetails(techId);
+    setTechData(resp);
   }, []);
 
   React.useEffect(() => {
@@ -121,20 +86,20 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
     navigation.navigate(Strings.DBTRANSACTION);
   };
 
-  // const handleProfile = () => {
-  //   setMessageDialogVisible(true);
-  // };
+  const [isDownloading, setIsDownloading] = useState(false);
+
+  const downloadCustomers = async () => {
+    setIsDownloading(true);
+    setProgress(0);
+
+    await localdbAllCustomers(percent => {
+      setProgress(percent);
+    });
+
+    setIsDownloading(false);
+  };
 
   const handlePinManager = async () => {
-    // const hasPinApp = await hasUserSetPinCode();
-    // if (hasPinApp) {
-    //   SubNavigation({
-    //     to: ENTERPASSCODE,
-    //     params: Strings.PINMANAGER,
-    //     navigation: navigation,
-    //   });
-    // }
-
     const storedPassCode = await getUserFromStorageAsync(Strings.PASSCODE);
 
     if (storedPassCode?.length > 0) {
@@ -155,23 +120,6 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
     }, 0);
   };
 
-  const DeleteFromTransaction = () => {
-    return new Promise((resolve, reject) => {
-      db.transaction(tx => {
-        tx.executeSql(
-          `DELETE FROM transactions`, // Fixed query
-          [],
-          (_tx, results) => {
-            resolve(results);
-          },
-          (_tx, error) => {
-            reject(error);
-          },
-        );
-      });
-    });
-  };
-
   useEffect(() => {
     getTransData();
   }, [ModalVisible]);
@@ -180,6 +128,8 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
     const data = await getTransactions();
     setTransData(data);
   };
+
+  const iconSizeValue = increaseIconSize(22, iconSize);
   return (
     <ScrollView
       scrollEnabled={orientation === Varaitions.LANDSCAPE ? true : false}>
@@ -200,7 +150,6 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                 <View style={styles.settingstxtView}>
                   <CustomText
                     txtStyle={styles.headertext(fontSize)}
-                    // text={settingsTechName(techname)}
                     text={settingsTechName(
                       `${techData?.first_name} ${techData?.last_name?.trim()}`,
                     )}
@@ -209,26 +158,14 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                     <TouchableOpacity
                       onPress={ModalVisible}
                       style={{marginTop: 2}}>
-                      <Image
+                      <CloseIcon width={iconSizeValue} height={iconSizeValue} />
+                      {/* <Image
                         source={require('../../assets/Images/CloseOverlay.png')}
                         style={styles.closeModalImage(iconSize)}
-                      />
+                      /> */}
                     </TouchableOpacity>
                   </View>
                 </View>
-
-                {/* {techData &&
-                Object.keys(techData).length > 0 &&
-                techData.phone ? (
-                  <View style={styles.profileView}>
-                    <Text style={styles.profileInfo(fontSize)}>
-                      Phone Number: {techData?.phone}
-                    </Text>
-                    <Text style={styles.profileInfo(fontSize)}>
-                      Email: {techData?.email}
-                    </Text>
-                  </View>
-                ) : null} */}
 
                 {techData && Object.keys(techData).length > 0 ? (
                   <View style={styles.profileView}>
@@ -246,7 +183,6 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                     orientation === Varaitions.LANDSCAPE ? true : false
                   }>
                   <TouchableOpacity
-                    // onPress={() => setchangePswdModalVisible(true)}>
                     onPress={() => {
                       ModalVisible();
                       SubNavigation({
@@ -260,12 +196,6 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                         txtStyle={styles.innerTextView(fontSize)}
                         text={Strings.CHANGEPSWD}
                       />
-                      {/* <Icon
-                        name={Strings.ICONAFO}
-                        size={IconSizes.SMALL}
-                        style={styles.iconSize}
-                        color={Colors.shadow}
-                      /> */}
                     </View>
                   </TouchableOpacity>
                   <TouchableOpacity onPress={transactionFun}>
@@ -274,26 +204,35 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                         txtStyle={styles.innerTextView(fontSize)}
                         text={Strings.TRANSACTIONLOG}
                       />
-                      {/* <Icon
-                        name={IconNames.ARROWFORWARD}
-                        size={IconSizes.SMALL}
-                        style={styles.iconSize}
-                        color={Colors.shadow}
-                      /> */}
                     </View>
                   </TouchableOpacity>
+                  {/* .............
+                  <TouchableOpacity
+                    style={styles.firstView}
+                    onPress={downloadCustomers}
+                    disabled={isDownloading}>
+                    <View style={styles.row}>
+                      <Text style={styles.innerTextView(fontSize)}>
+                        Downloading Customers
+                        {isDownloading ? `: ${progress}%` : ''}
+                      </Text>
+                      {isDownloading && (
+                        <ActivityIndicator
+                          size="small"
+                          color="#007bff"
+                          style={{marginLeft: 8}}
+                        />
+                      )}
+                    </View>
+                  </TouchableOpacity>
+............. */}
+
                   <TouchableOpacity onPress={() => setTextManagerModal(true)}>
                     <View style={styles.firstView}>
                       <CustomText
                         txtStyle={styles.innerTextView(fontSize)}
                         text={Strings.TEXT_ICON_SETTING}
                       />
-                      {/* <Icon
-                        name={Strings.ICONAFO}
-                        size={IconSizes.SMALL}
-                        style={styles.iconSize}
-                        color={Colors.shadow}
-                      /> */}
                     </View>
                   </TouchableOpacity>
 
@@ -306,12 +245,6 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                         txtStyle={styles.innerTextView(fontSize)}
                         text={Strings.PIN_MANAGER_MODAL}
                       />
-                      {/* <Icon
-                        name={IconNames.ARROWFORWARD}
-                        size={IconSizes.SMALL}
-                        style={styles.iconSize}
-                        color={Colors.shadow}
-                      /> */}
                     </View>
                   </TouchableOpacity>
 
@@ -320,7 +253,6 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                       onPress={async () => {
                         handleSyncOfflineTransactionsButtonClick();
                         handleSyncInProgress();
-                        // DeleteFromTransaction();
                       }}>
                       <View
                         style={[
@@ -360,19 +292,13 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                         txtStyle={styles.innerTextView(fontSize)}
                         text={Strings.LOGOUT}
                       />
-                      {/* <Icon
-                        name={IconNames.ARROWFORWARD}
-                        size={IconSizes.SMALL}
-                        style={styles.iconSize}
-                        color={Colors.shadow}
-                      /> */}
                     </View>
                   </TouchableOpacity>
                 </ScrollView>
 
                 <View style={styles.versionView}>
                   <Text style={styles.profileInfo(fontSize)}>
-                    App Version : 28-02-2025-QA
+                    App Version : Dev-02-07-2025
                   </Text>
                 </View>
               </View>
@@ -431,12 +357,10 @@ const styles = StyleSheet.create({
     letterSpacing: LettersSpacing.EMSMALLWide,
     color: Colors.black3,
     fontFamily: FontsFamily.SOFIAPROBOLD,
-    // paddingHorizontal: 10,
   }),
   firstView: {
     marginTop: 5,
     alignItems: alignProps.ITEMSCENTER,
-    // alignSelf: alignProps.ITEMSCENTER,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     paddingHorizontal: 10,
@@ -449,7 +373,6 @@ const styles = StyleSheet.create({
   settingstxtView: {
     flexDirection: 'row',
     justifyContent: JustifyContentProps.SPACEBETWEEN,
-    // padding: 5,
   },
   iconSize: {},
   settingsmodalView: {
@@ -466,8 +389,6 @@ const styles = StyleSheet.create({
     letterSpacing: LettersSpacing.EMSMALLWide,
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     fontFamily: FontsFamily.SOFIAPROBOLD,
-    // marginTop: 10,
-    // marginLeft: 5,
     color: Colors.black3,
   }),
   centeredView: {

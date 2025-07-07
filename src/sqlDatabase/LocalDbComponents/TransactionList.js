@@ -2,260 +2,132 @@ import {
   View,
   Text,
   StyleSheet,
-  FlatList,
   TouchableOpacity,
-  Image,
+  useWindowDimensions,
 } from 'react-native';
-import React, {useState} from 'react';
-import {
-  Collapse,
-  CollapseHeader,
-  CollapseBody,
-} from 'accordion-collapse-react-native';
-import Strings from '../../utils/Strings';
-import {WoDetailsStyles} from '../../screens/workorderdetails/WoDetailsStyles';
-import Icon from 'react-native-vector-icons/Ionicons';
-import {
-  FontsFamily,
-  FontsValues,
-  IconSizes,
-  increaseFontSize,
-  increaseIconSize,
-  paddingValues,
-} from '../../utils/Values';
+import React, {useState, useMemo} from 'react';
+import {FontsFamily, FontsValues, increaseFontSize} from '../../utils/Values';
 import Colors from '../../utils/Colors';
-import {TEXTPLAIN, WINDOWWIDTH} from '../../utils/constants';
 import {useFontSize} from '../../components/FontSizeContext';
-import Clipboard from '@react-native-clipboard/clipboard';
-
-const COPY_TEXT = require('../../assets/Images/copyIcon.png');
 
 export default function TransactionList({item}) {
-  const {fontSize, iconSize} = useFontSize();
-  const [DetailsExpanded, setDetailsExpanded] = React.useState(false);
-  const [copiedText, setCopiedText] = useState('');
+  const {fontSize} = useFontSize();
+  const [expanded, setExpanded] = useState(false);
+  const {width, height} = useWindowDimensions();
 
-  const copyToClipboard = () => {
-    Clipboard.setString(item?.transaction_data);
-  };
+  const isLandscape = width > height;
 
-  const fetchCopiedText = async () => {
-    const text = await Clipboard.getString();
-    setCopiedText(text);
-  };
+  const handleToggleExpand = () => setExpanded(prev => !prev);
 
-  const funExpand = expandname => {
-    if (expandname === Strings.WODETAILSDETAILS) {
-      setDetailsExpanded(!DetailsExpanded);
-    }
-  };
+  const transactionData =
+    item?.table_name === 'attachment'
+      ? item?.transaction_data?.substring(0, 100)
+      : item?.transaction_data;
+
+  const dataLines = transactionData?.split(/[\n,]+/) || [];
+
+  const containerStyle = useMemo(
+    () => ({
+      borderWidth: 1,
+      borderColor: '#e7dcdc',
+      paddingHorizontal: 10,
+      borderRadius: 8,
+      marginTop: 10,
+      backgroundColor: '#fff',
+      elevation: 1,
+      borderBottomWidth: 1,
+      padding: 8,
+    }),
+    [isLandscape, width],
+  );
 
   return (
-    <View>
-      <Collapse
-        isExpanded={DetailsExpanded}
-        onToggle={isExpanded => setDetailsExpanded(isExpanded)}>
-        <CollapseHeader>
-          <View style={{flex: 1, width: '100%'}}>
-            <TouchableOpacity
-              onPress={() => funExpand(Strings.WODETAILSDETAILS)}
-              style={{flex: 1, width: '100%'}}>
-              <View
-                style={{
-                  flex: 1,
-                  width: '98%',
-                  flexDirection: 'row',
-                  justifyContent: 'center',
-                }}>
-                <View style={WoDetailsStyles.iconTxtView}>
-                  <Icon
-                    name={
-                      DetailsExpanded
-                        ? Strings.CHEVRONDOWNOUTLINE
-                        : Strings.CHEVRONFORWARDOUTLINE
-                    }
-                    size={increaseIconSize(IconSizes.LARGE, iconSize)}
-                    color={Colors.shadow}
-                    style={WoDetailsStyles.iconStyle}
-                  />
-                  <View
-                    style={{
-                      flexDirection: 'row',
-                      flexWrap: 'wrap',
-                    }}>
-                    <Text style={styles.transactionIdText(fontSize)}>
-                      Transaction Id :
-                    </Text>
-                    <Text style={styles.transactionValue(fontSize)}>
-                      {item.transaction_id}
-                    </Text>
+    <View style={containerStyle}>
+      <TouchableOpacity onPress={handleToggleExpand}>
+        <Text style={styles.titleText}>
+          {item?.server_id} /{' '}
+          <Text style={styles.titleText}>
+            {item?.transaction_type === 'Add'
+              ? 'Post'
+              : item?.transaction_type === 'Edit'
+              ? 'Put'
+              : item?.transaction_type === 'Delete'
+              ? 'Delete'
+              : item?.transaction_type}
+          </Text>
+        </Text>
 
-                    {/* <Text
-                      style={{
-                        fontFamily: FontsFamily.SOFIAPROBOLD,
-                        fontSize: increaseFontSize(FontsValues.MEDIUM,fontSize),
-                        color: Colors.grey12,
-                        paddingLeft: paddingValues.PADDING_5,
-                        marginTop: 1,
-                      }}>
-                      Transaction Data :
-                    </Text>
-                    <Text
-                      style={{
-                        fontFamily: FontsFamily.SOFIAPROBOLD,
-                        fontSize: increaseFontSize(FontsValues.MEDIUM,fontSize),
-                        color: Colors.blue7,
-                        paddingLeft: paddingValues.PADDING_5,
-                        marginTop: 1,
-                      }}>
-                      {item.transaction_data}
-                    </Text> */}
-                  </View>
-                </View>
-                <View
-                  style={{
-                    flexDirection: 'row',
-                  }}>
-                  <Text style={styles.transactionIdText(fontSize)}>
-                    Server_Sync :
-                  </Text>
-                  <Text
-                    style={styles.serverSyncValue(fontSize, item.server_sync)}>
-                    {item.server_sync === 1 ? 'true' : 'false'}
-                  </Text>
-                </View>
-              </View>
-            </TouchableOpacity>
-          </View>
-        </CollapseHeader>
-        <CollapseBody>
-          <View
-            style={{
-              flex: 1,
-              width: '98%',
-              alignSelf: 'center',
-              borderWidth: 1,
-              paddingHorizontal: 10,
-              paddingVertical: 10,
-              position: 'relative',
-            }}>
-            <TouchableOpacity
-              style={{position: 'absolute', zIndex: 100, top: 5, right: 5}}
-              onPress={() => {
-                copyToClipboard();
-              }}>
-              <Image
-                source={COPY_TEXT}
-                style={{
-                  height: increaseIconSize(IconSizes.LARGE, iconSize),
-                  width: increaseIconSize(IconSizes.LARGE, iconSize),
-                }}
-              />
-            </TouchableOpacity>
+        <View style={styles.row}>
+          <Text style={styles.labelText}>Request Url : </Text>
+          <Text style={styles.valueText}>
+            {
+              item?.request_uri?.split(
+                'https://vtapi-dev.azurewebsites.net/',
+              )[1]
+            }
+          </Text>
+        </View>
 
-            <View
-              style={{
-                flexDirection: 'row',
-              }}>
-              <Text style={styles.transactionIdText(fontSize)}>
-                Table_Name :
-              </Text>
-              <Text style={styles.transactionValue(fontSize)}>
-                {item.table_name}
-              </Text>
-            </View>
-            <View
-              style={{
-                flexDirection: 'row',
-              }}>
-              <Text style={styles.transactionIdText(fontSize)}>Index_Id :</Text>
-              <Text style={styles.transactionValue(fontSize)}>
-                {item.index_id}
-              </Text>
-            </View>
-            <View
-              style={{
-                flexDirection: 'row',
-              }}>
-              <Text style={styles.transactionIdText(fontSize)}>
-                Transaction_Type :
-              </Text>
-              <Text style={styles.transactionValue(fontSize)}>
-                {item.transaction_type}
-              </Text>
-            </View>
-            <View
-              style={{
-                flexDirection: 'row',
-              }}>
-              <Text style={styles.transactionIdText(fontSize)}>
-                Server_Id :
-              </Text>
-              <Text style={styles.transactionValue(fontSize)}>
-                {item.server_id}
-              </Text>
-            </View>
-            <View
-              style={{
-                flexDirection: 'row',
-              }}>
-              <Text style={styles.transactionIdText(fontSize)}>
-                Transaction Data :
-              </Text>
-            </View>
-            <View style={{justifyContent: 'center', alignItems: 'center'}}>
-              <Text style={styles.transactionDataValue(fontSize)}>
-                {item.table_name === 'attachment'
-                  ? item.transaction_data.substring(0, 100)
-                  : item.transaction_data}
-              </Text>
-            </View>
-          </View>
-        </CollapseBody>
-      </Collapse>
+        <View style={styles.row}>
+          <Text style={styles.labelText}>Status : </Text>
+          <Text style={styles.valueText}>
+            {item?.server_sync === 1 ? '200' : '500'}
+          </Text>
+        </View>
+
+        <View style={styles.row}>
+          <Text style={styles.labelText}>Client Id : </Text>
+          <Text style={styles.valueText}>{item?.client_id}</Text>
+        </View>
+      </TouchableOpacity>
+
+      {expanded && (
+        <View style={{marginTop: 10}}>
+          {dataLines.map((line, index) => (
+            <Text
+              key={index}
+              style={[
+                styles.transactionDataValue(fontSize),
+                {marginBottom: 6},
+              ]}>
+              {line.trim()}
+            </Text>
+          ))}
+        </View>
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  serverSyncValue: (fontSize, server_sync) => ({
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
-    color: server_sync === 1 ? 'green' : 'red',
-    paddingLeft: paddingValues.PADDING_5,
-    marginTop: 1,
-  }),
-  transactionDataValue: fontSize => ({
-    width: 250,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+  titleText: {
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: FontsValues.LARGEMEDIUM,
+    marginTop: 4,
     color: Colors.blue7,
-    // letterSpacing: 1,
-    // paddingLeft: paddingValues.PADDING_5,
-    marginTop: 1,
-  }),
-  transactionValue: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
-    color: Colors.blue7,
-    paddingLeft: paddingValues.PADDING_5,
-    marginTop: 1,
-  }),
-  transactionIdText: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
-    color: Colors.grey12,
-    paddingLeft: paddingValues.PADDING_5,
-    marginTop: 1,
-  }),
-
-  container: {
+  },
+  row: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    marginTop: 5,
+    alignItems: 'flex-start',
+  },
+  labelText: {
+    fontSize: FontsValues.SEMIMEDIUM,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    color: Colors.darkGray,
+  },
+  valueText: {
+    flexShrink: 1,
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+    fontSize: FontsValues.SEMIMEDIUM,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    color: '#000',
   },
-  copiedText: {
-    marginTop: 10,
-    color: 'red',
-  },
+  transactionDataValue: fontSize => ({
+    width: '100%',
+    fontFamily: FontsFamily.SOFIAPRO,
+    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
+    // color: Colors.blue7,
+  }),
 });

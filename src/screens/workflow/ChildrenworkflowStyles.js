@@ -8,17 +8,24 @@ import {
   alignProps,
   JustifyContentProps,
   FontWeight,
-  SearchDimensions,
   increaseFontSize,
   increaseIconSize,
   IconSizes,
 } from '../../utils/Values';
 import {Varaitions, WINDOWHEIGHT, WINDOWWIDTH} from '../../utils/constants';
+import {backgroundUpload} from 'react-native-compressor';
 
 export const ChildrenworkflowStyles = StyleSheet.create({
   mainView: {
     flex: 1,
     backgroundColor: Colors.white,
+  },
+  stepsIconsContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    // backgroundColor: 'red',
+    // paddingRight: 5,
+    marginRight: 5,
   },
   txtInptStyle3: flag => ({
     marginTop: 1,
@@ -31,13 +38,7 @@ export const ChildrenworkflowStyles = StyleSheet.create({
     paddingVertical: 0,
   }),
   txtInptStylenew: flag => ({
-    // marginTop: 1,
-    // height: 28,
-    // borderColor: Colors.bgColor,
-    // borderWidth: 1,
     width: WINDOWWIDTH,
-    // borderRadius: 8,
-    // paddingHorizontal: 10,
     paddingVertical: 0,
   }),
   customTextInputsec2: {
@@ -50,6 +51,9 @@ export const ChildrenworkflowStyles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
   },
   addedEquip: {height: 30},
+  addedEquipCard: {
+    // minHeight: (WINDOWHEIGHT * 10) / 100,
+  },
   collapseHeaderView: {},
   collapseHeaderIconTxtView: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -153,10 +157,6 @@ export const ChildrenworkflowStyles = StyleSheet.create({
   },
   titleSubView: {
     flexDirection: FlexProps.DIRECTIONROW,
-
-    // width: 'auto',
-    // backgroundColor: 'blue',
-    // maxWidth: '80%',
   },
   textInptView: {paddingHorizontal: 15, flexDirection: FlexProps.DIRECTIONROW},
   titleSubView2: {
@@ -170,9 +170,6 @@ export const ChildrenworkflowStyles = StyleSheet.create({
     width: increaseIconSize(38, iconSize),
     borderRadius: 2,
     marginTop: 6,
-    // width: '1%',
-    // backgroundColor: 'violet',
-    // padding: 4,
   }),
   titleAttachImgYESView: iconSize => ({
     height: increaseIconSize(36, iconSize),
@@ -181,8 +178,8 @@ export const ChildrenworkflowStyles = StyleSheet.create({
     marginTop: 6,
   }),
   titleAttachEqptView: iconSize => ({
-    height: increaseIconSize(25, iconSize),
-    width: increaseIconSize(25, iconSize),
+    height: increaseIconSize(28, iconSize),
+    width: increaseIconSize(28, iconSize),
     marginTop: 10,
     marginLeft: 5,
   }),
@@ -262,10 +259,8 @@ export const ChildrenworkflowStyles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.red,
-    // lineHeight: 20,
-    marginTop: 5,
+    marginTop: 4,
     paddingHorizontal: 2,
-    // marginLeft: -6,
   }),
   mainItemView: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -320,7 +315,6 @@ export const ChildrenworkflowStyles = StyleSheet.create({
   customtxtinptView: {marginLeft: 2},
   customTextInput: {
     height: 30,
-    // width: (WINDOWWIDTH * 16) / 100,
     width: 'auto',
     padding: 7,
     borderWidth: 1,
@@ -341,7 +335,6 @@ export const ChildrenworkflowStyles = StyleSheet.create({
   customTextInputsecsound: {
     height: 30,
     paddingHorizontal: 5,
-    // width: (WINDOWWIDTH * 40) / 100,
     borderWidth: 1,
     borderColor: Colors.bgColor,
     borderRadius: 8,
@@ -380,11 +373,11 @@ export const ChildrenworkflowStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.CONTENTCENTER,
-    height: 24,
+    height: 22,
     width: 22,
+    // backgroundColor: 'red',
     borderWidth: 1,
-    marginTop: 8,
-    // marginVertical: 5,
+    marginTop: 7,
   },
   stepcheckmarkView: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -409,9 +402,9 @@ export const ChildrenworkflowStyles = StyleSheet.create({
   nameStyle: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: 'flex-end',
+    // width: '10%',
+    marginTop: 4,
     // backgroundColor: 'red',
-    width: '10%',
-    // paddingRight: 5,
   },
   starView: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -529,6 +522,8 @@ export const ChildrenworkflowStyles = StyleSheet.create({
     flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEEVENLY,
+    marginBottom: 8,
+    marginTop: 8,
   },
   camMainView: {
     height: 27,
@@ -612,15 +607,16 @@ export const ChildrenworkflowStyles = StyleSheet.create({
   },
   addInpt: {
     borderWidth: 1,
-    borderColor: '#F9F5F5',
+    borderColor: Colors.TXTINPT,
     marginTop: 5,
     padding: 5,
     borderRadius: 8,
     backgroundColor: Colors.white,
     width: '100%',
   },
-  editIconView2: {padding: 2, marginRight: 8, marginTop: 2},
+  editIconView2: {padding: 2, marginRight: 8, marginTop: 3},
   editimgstyle: iconSize => ({
+    resizeMode: 'contain',
     height: increaseIconSize(20, iconSize),
     width: increaseIconSize(20, iconSize),
     marginLeft: 5,
@@ -628,6 +624,7 @@ export const ChildrenworkflowStyles = StyleSheet.create({
   }),
   pencilView: {padding: 2, marginRight: 10, marginTop: 5},
   pencilImgstyle: iconSize => ({
+    resizeMode: 'contain',
     height: increaseIconSize(24, iconSize),
     width: increaseIconSize(24, iconSize),
     marginLeft: 5,
@@ -650,14 +647,8 @@ export const ChildrenworkflowStyles = StyleSheet.create({
   topview: {marginTop: 5},
   topradio: {
     marginTop: 8,
-    // width: '70%',
-    // margin: 8,
-    // backgroundColor: 'red',
-    //justifyContent: 'center',
-    justifyContent: 'center',
-    // alignSelf: 'center',
+    justifyContent: 'space-evenly',
     padding: 5,
-    // marginHorizontal: -50,
   },
   btnstyle2: {
     marginTop: 3,
@@ -672,10 +663,9 @@ export const ChildrenworkflowStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     borderWidth: 1,
     borderColor: Colors.gray4,
-    // marginLeft: 5,
     backgroundColor: Colors.bgColor,
     borderRadius: 4,
     width:
-      orientation === Varaitions.LANDSCAPE ? (WINDOWWIDTH * 70) / 100 : '98%',
+      orientation === Varaitions.LANDSCAPE ? (WINDOWWIDTH * 50) / 100 : '98%',
   }),
 });

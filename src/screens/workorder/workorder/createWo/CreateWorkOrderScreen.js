@@ -3,7 +3,6 @@ import {
   View,
   Text,
   TouchableOpacity,
-  Image,
   ScrollView,
   StyleSheet,
 } from 'react-native';
@@ -20,7 +19,6 @@ import {
   increaseFontSize,
   increaseIconSize,
 } from '../../../../utils/Values';
-const EMAIL_ICON = require('../../../../assets/Images/Backimg.png');
 import {SubNavigation} from '../../../../navigation/SubNavigation';
 import {getUserFromStorageAsync} from '../../../../services/LocalStorage';
 import {workorderListAsync} from '../../../../services/AuthService';
@@ -36,10 +34,12 @@ import DuplicateWoCreationModal from './DuplicateWoCreationModal';
 import Colors from '../../../../utils/Colors';
 import {useFontSize} from '../../../../components/FontSizeContext';
 import WorkOrderSkeleton from '../../../../components/organisms/WorkOrderSkeleton';
-import {getWODuplicateList} from '../../../../services/CreateWoService';
 import {WorkOrderUseContext} from './CreateWorkOrderContext/WorkOrderContext';
 import {getCustomerDataFromDb} from '../../../../utils/CustomerNameById';
 import {fetchWoListBasedOnTech} from '../../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+
+import ArrowIcon from '../../../../assets/Images/arrow.svg';
+
 const CreateWorkOrderScreen = ({route, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
   const [loading, setLoading] = React.useState(false);
@@ -51,6 +51,7 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
   const [interfaceNo, setinterfaceNo] = useState(data?.interface_number);
 
   let orientation = HandleModeChange();
+  const iconSizeValue = increaseIconSize(22, iconSize);
 
   const {handleDuplicateModal, duplicateModalStatus} = WorkOrderUseContext();
 
@@ -61,8 +62,10 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
       const res = await workorderListAsync(user);
 
       setWorkOrderList(res?.WorkOrderList);
-    } catch (error) {}
-    setLoading(false);
+    } catch (error) {
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
   React.useEffect(() => {
@@ -71,31 +74,28 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
 
   useEffect(() => {
     const fetchData = async () => {
+      setLoading(true);
       try {
         const res = await fetchWoListBasedOnTech();
-
         if (res) {
           const updatedData = await Promise.all(
             res.map(async item => {
-              const customerNameFromDb = await getCustomerDataFromDb(
-                item.customer_id,
-              );
-
-              return {...item, customer_name: customerNameFromDb.name};
+              try {
+                const customerNameFromDb = await getCustomerDataFromDb(
+                  item.customer_id,
+                );
+                return {...item, customer_name: customerNameFromDb?.name};
+              } catch (error) {}
             }),
           );
-
           setData(updatedData);
           setCID(updatedData?.work_order_id);
           setinterfaceNo(updatedData?.interface_number);
         }
-
-        // setData(updatedData);
-
-        // if (res) {
-        //   setCID(res?.work_order_id);
-        // }
-      } catch (error) {}
+      } catch (error) {
+      } finally {
+        setLoading(false);
+      }
     };
 
     fetchData();
@@ -117,10 +117,7 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
             onPress={() => {
               navigation.goBack();
             }}>
-            <Image
-              source={EMAIL_ICON}
-              style={styles.emailIconStyle(iconSize)}
-            />
+            <ArrowIcon width={iconSizeValue} height={iconSizeValue} />
           </TouchableOpacity>
         </View>
 
@@ -152,15 +149,11 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
           <View
             style={{
               flexDirection: 'row',
-
-              // width: '30%',
               width: orientation === Strings.LANDSCAPE ? 'auto' : 'auto',
               paddingHorizontal: 10,
               borderColor: 'gray',
               borderWidth: 1,
               borderRadius: 8,
-              // justifyContent: 'center',
-              // alignItems: 'center',
             }}>
             <View
               style={{
@@ -190,7 +183,6 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
       <ScrollView style={{height: '86%'}}>
         {loading ? (
           <View>
-            {/* <Loader /> */}
             <WorkOrderSkeleton />
           </View>
         ) : (
@@ -203,13 +195,6 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
                 <View style={styles.woViewcreate(orientation)}>
                   <View>
                     <View>
-                      {/* <CustomText
-                        txtStyle={styles.woNameText(fontSize)}
-                        text={`${item?.name || ''} #${
-                          item?.work_order_id || ''
-                        }`}
-                      /> */}
-
                       <CustomText
                         txtStyle={styles.woNameText(fontSize)}
                         text={`${item?.name || ''} #${
@@ -277,64 +262,34 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  emailIconStyle: iconSize => ({
-    height: increaseIconSize(IconSizes.MEDIUM, iconSize),
-    width: increaseIconSize(IconSizes.MEDIUM, iconSize),
-  }),
   mainView: {
-    // flex: 1,
     width: WINDOWWIDTH,
     height: 30,
     flexDirection: FlexProps.DIRECTIONROW,
-    // justifyContent: 'center',
-    // alignItems: 'center',
-    // paddingVertical: 4,
     paddingHorizontal: 10,
   },
   headerView: orientation => ({
-    // flex: 1,
     width:
       orientation === Varaitions.LANDSCAPE
         ? (WINDOWHEIGHT * 90) / 100
         : (WINDOWWIDTH * 90) / 100,
-    // marginTop: 1,
-    // height: 40,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
-    // backgroundColor: 'red',
   }),
-  backbtn: {paddingHorizontal: 10},
   headerTextView: fontSize => ({
     fontSize: increaseFontSize(FontsValues.LARGEMEDIUM, fontSize),
     letterSpacing: 0.5,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black,
   }),
-  borderView: {borderWidth: 0.7, borderColor: Colors.blue7, height: 2},
-  createView: orientation => ({
-    marginTop: 8,
-    marginLeft: 10,
-    // height: 'auto',
-    // width: 'auto',
-    // width: orientation === Varaitions.LANDSCAPE ? 'auto' : 'auto',
-    borderWidth: 1,
-    borderColor: Colors.black,
-    // borderRadius: 10,
-    // justifyContent: JustifyContentProps.CONTENTCENTER,
-    // alignItems: alignProps.ITEMSCENTER,
-    // backgroundColor: 'red',
-  }),
+
   innerView: {
     flexDirection: FlexProps.DIRECTIONROW,
-    // width: 'auto',
-    // backgroundColor: 'red',
   },
   wobtn: fontSize => ({
     marginLeft: 4,
-    // marginTop: 1,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    // backgroundColor: 'violet',
   }),
   descView: {paddingHorizontal: 10, marginTop: 4},
   descTextView: fontSize => ({
@@ -376,23 +331,11 @@ const styles = StyleSheet.create({
     marginTop: 2,
     width: '60%',
     paddingHorizontal: 5,
-
-    // width: 170,
-    // marginLeft: 5,
-    // backgroundColor: 'red',
     letterSpacing: LettersSpacing.NORMAL,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
   }),
   centeredView: {
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
-  },
-  loaderView: {
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
-    marginTop: (WINDOWHEIGHT * 30) / 100,
-  },
-  lastItemMargin: {
-    marginBottom: 100, // Adjust the margin bottom for the last item
   },
 });

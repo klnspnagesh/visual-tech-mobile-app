@@ -7,7 +7,6 @@ import {
   TouchableWithoutFeedback,
   Image,
   Linking,
-  Alert,
 } from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {CustomerModalStyles} from '../workorder/modals/customermodal/CustomerModalStyles';
@@ -17,6 +16,7 @@ import {
   FontsValues,
   ModalPositions,
   increaseFontSize,
+  increaseIconSize,
 } from '../../utils/Values';
 import CustomText from '../../components/atoms/CustomText';
 import Strings from '../../utils/Strings';
@@ -27,19 +27,21 @@ import {
 } from '../../utils/constants';
 import {useFontSize} from '../../components/FontSizeContext';
 import {HandleModeChange} from '../../utils/OrientationChange';
-import {deleteWoAssignment} from '../../sqlDatabase/LocalDbComponents/DbAssignmentTable';
-import { isTablet } from 'react-native-device-info';
+import {isTablet} from 'react-native-device-info';
+import Colors from '../../utils/Colors';
 const CustomerImg = require('../../assets/Images/customerImg.png');
 const Close = '../../assets/Images/CloseOverlay.png';
 const CallImg = '../../assets/Images/FocussedCall.png';
 const ChatImg = '../../assets/Images/FocussedChat.png';
 const logout = '../../assets/Images/logout.png';
- 
+
+import CloseIcon from '../../assets/Images/CloseOverlay.svg';
 const TechnicianModal = ({...props}) => {
   const {fontSize, iconSize} = useFontSize();
   const navigation = useNavigation();
   let orientation = HandleModeChange();
- 
+
+  const iconSizeValue = increaseIconSize(22, iconSize);
   return (
     <Modal
       animationType={ModalPositions.FADE}
@@ -51,12 +53,13 @@ const TechnicianModal = ({...props}) => {
       <TouchableOpacity
         style={CustomerModalStyles.mainView}
         onPress={props.props}>
-           <View style={{width:'100%'}}>
-               <TouchableWithoutFeedback style={{width:'100%'}}>
-            <View style={CustomerModalStyles.viewAlign1(orientation)}>
-              <View style={CustomerModalStyles.viewAlign2}>
-                <View style={CustomerModalStyles.viewAlign3(orientation)}>
-                   <View style={[CustomerModalStyles.fisrtView,{marginLeft:15}]}>
+        <View style={{width: '100%'}}>
+          <TouchableWithoutFeedback style={{width: '100%'}}>
+            <View style={CustomerModalStyles.customerviewAlign1(orientation)}>
+              <View style={CustomerModalStyles.customerviewAlign2(orientation)}>
+                <View
+                  style={CustomerModalStyles.viewAligncustomer3(orientation)}>
+                  <View style={[CustomerModalStyles.fisrtView(orientation)]}>
                     <Image
                       source={CustomerImg}
                       resizeMode={AttachmentDimensions.AttachmentDimensions}
@@ -67,17 +70,12 @@ const TechnicianModal = ({...props}) => {
                       text={props.technicianName}
                     />
                   </View>
- 
-                     <View style={{   paddingRight:
-                                             orientation === Varaitions.LANDSCAPE ? 0 : 10,
-                                             right: isTablet && orientation === Varaitions.LANDSCAPE ? 25 : 0,
-                                             }}>
-                    <TouchableOpacity onPress={props.props}>
-                      <Image
-                        source={require(Close)}
-                        resizeMode={AttachmentDimensions.AttachmentDimensions}
-                        style={CustomerModalStyles.closeIcon(iconSize)}
-                      />
+
+                  <View style={{justifyContent: 'flex-end'}}>
+                    <TouchableOpacity
+                      onPress={props.props}
+                      style={{marginBottom: 4}}>
+                      <CloseIcon width={iconSizeValue} height={iconSizeValue} />
                     </TouchableOpacity>
                   </View>
                 </View>
@@ -94,11 +92,6 @@ const TechnicianModal = ({...props}) => {
                     <View
                       style={{
                         height: 30,
-                        // width: 70,
-                        // width:
-                        //   orientation === Varaitions.LANDSCAPE ? 60 : 70,
-                        // paddingHorizontal:
-                        //   orientation === Varaitions.LANDSCAPE ? 10 : 10,
                         paddingHorizontal:
                           props?.techItem?.length === 1
                             ? orientation === Varaitions.LANDSCAPE
@@ -109,13 +102,13 @@ const TechnicianModal = ({...props}) => {
                             : 10, // Adjust these values as needed
                         borderWidth: 1,
                         borderRadius: 6,
-                        borderColor: 'black',
+                        borderColor: Colors.gray4,
                         marginBottom: 8,
                         flexDirection: 'row',
                         marginRight: 10,
+                        borderBottomWidth: 3,
                         justifyContent: 'center',
                         alignItems: 'center',
-                        backgroundColor: '#E9EBEC',
                       }}>
                       <Text
                         style={{
@@ -143,10 +136,6 @@ const TechnicianModal = ({...props}) => {
                     <View
                       style={{
                         height: 30,
-                        // paddingHorizontal:
-                        //   orientation === Varaitions.LANDSCAPE ? 10 : 10,
-                        // width:
-                        //   orientation === Varaitions.LANDSCAPE ? 130 : 100,
                         paddingHorizontal:
                           props?.techItem?.length === 1
                             ? orientation === Varaitions.LANDSCAPE
@@ -156,14 +145,14 @@ const TechnicianModal = ({...props}) => {
                             ? 10
                             : 10, // Adjust these values as needed
                         borderWidth: 1,
-                        borderColor: 'black',
+                        borderColor: Colors.gray4,
                         marginBottom: 8,
                         borderRadius: 6,
+                        borderBottomWidth: 3,
                         flexDirection: 'row',
                         marginRight: 10,
                         justifyContent: 'center',
                         alignItems: 'center',
-                        backgroundColor: '#E9EBEC',
                       }}>
                       <Text
                         style={{
@@ -191,16 +180,14 @@ const TechnicianModal = ({...props}) => {
                           height: 30,
                           paddingHorizontal:
                             orientation === Varaitions.LANDSCAPE ? 10 : 8,
-                          // width:
-                          //   orientation === Varaitions.LANDSCAPE ? 170 : 160,
                           borderWidth: 1,
                           borderRadius: 6,
-                          borderColor: 'black',
+                          borderColor: Colors.gray4,
                           marginBottom: 8,
+                          borderBottomWidth: 3,
                           flexDirection: 'row',
                           justifyContent: 'center',
                           alignItems: 'center',
-                          backgroundColor: '#E9EBEC',
                         }}>
                         <Text
                           style={{
@@ -221,75 +208,7 @@ const TechnicianModal = ({...props}) => {
                     </TouchableOpacity>
                   )}
                 </View>
- 
               </View>
- 
-              {/* {props.customerdesc && (
-                    <View>
-                      <Text
-                        numberOfLines={2}
-                        style={CustomerModalStyles.custdescTxtStyle}>
-                        {props.customerdesc}
-                      </Text>
-                    </View>
-                  )} */}
- 
-          
- 
-              {/* <View>
-                    <View style={CustomerModalStyles.footerView}>
-                      <TouchableOpacity
-                        style={CustomerModalStyles.callView}
-                        onPress={() => {
-                          Linking.openURL(`tel:${props.Phone}`);
-                        }}>
-                        <Image
-                          source={require(CallImg)}
-                          resizeMode={AttachmentDimensions.AttachmentDimensions}
-                          style={CustomerModalStyles.locationIcon}
-                        />
-                        <CustomText
-                          txtStyle={CustomerModalStyles.calltxtStyle}
-                          text={Strings.CALL}
-                        />
-                      </TouchableOpacity>
- 
-                      <TouchableOpacity
-                        onPress={() =>
-                          navigation.navigate(BOTTOM_TAB_NAVIGATION, {
-                            screen: Strings.COMMUNICATION,
-                          })
-                        }
-                        style={CustomerModalStyles.chatViewStyle}>
-                        <Image
-                          source={require(ChatImg)}
-                          resizeMode={AttachmentDimensions.AttachmentDimensions}
-                          style={CustomerModalStyles.locationIcon}
-                        />
-                        <CustomText
-                          txtStyle={CustomerModalStyles.chatTxtStyle}
-                          text={Strings.MESSAGE}
-                        />
-                      </TouchableOpacity>
-                      <TouchableOpacity
-                        onPress={() =>
-                          Linking.openURL(
-                            `google.navigation:q=${props.latitude}+${props.longitude}`,
-                          )
-                        }
-                        style={CustomerModalStyles.locationViewStyle}>
-                        <Image
-                          source={require(LocationImg)}
-                          resizeMode={AttachmentDimensions.AttachmentDimensions}
-                          style={CustomerModalStyles.locationIcon}
-                        />
-                        <CustomText
-                          txtStyle={CustomerModalStyles.locationTxtStyle}
-                          text={Strings.DIRECTION}
-                        />
-                      </TouchableOpacity>
-                    </View>
-                  </View> */}
             </View>
           </TouchableWithoutFeedback>
         </View>

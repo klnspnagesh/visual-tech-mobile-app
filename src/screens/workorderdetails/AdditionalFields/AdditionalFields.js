@@ -1,12 +1,10 @@
 import React from 'react';
 import {View, Image, Text, TouchableOpacity, StyleSheet} from 'react-native';
-import Icon from 'react-native-vector-icons/Ionicons';
 import Strings from '../../../utils/Strings';
 import {
   FlexProps,
   FontsFamily,
   FontsValues,
-  IconSizes,
   JustifyContentProps,
   increaseFontSize,
 } from '../../../utils/Values';
@@ -25,6 +23,7 @@ const AdditionalFields = ({
   setAdditionalFields,
   funExpand,
   additionalFieldsRes,
+  custDetails,
 }) => {
   const {fontSize, iconSize} = useFontSize();
   return (
@@ -40,26 +39,20 @@ const AdditionalFields = ({
               <View
                 style={{
                   flexDirection: FlexProps.DIRECTIONROW,
-                  padding: 5,
+
+                  // backgroundColor: 'red'
                 }}>
-                <Image
-                  source={require('../../../assets/Images/Left_Icon.png')}
-                  style={WoDetailsStyles.newVectorIcon(iconSize)}
-                />
+                <View style={{marginRight: custDetails ? 14 : 11, left: 6}}>
+                  <Image
+                    source={require('../../../assets/Images/Left_Icon.png')}
+                    style={WoDetailsStyles.newVectorIcon(iconSize)}
+                  />
+                </View>
+
                 <View style={styles.addFieldsView}>
                   <Text style={styles.addFieldsText(fontSize)}>
                     Additional Fields
                   </Text>
-                  {/* <Icon
-                    name={
-                      !additionalFields
-                        ? Strings.ARROWUP
-                        : Strings.CHEVRONDOWNOUTLINE
-                    }
-                    size={IconSizes.VERYSMALL}
-                    color={Colors.shadow}
-                    style={styles.iconStyle}
-                  /> */}
                 </View>
               </View>
             </View>
@@ -83,7 +76,7 @@ const styles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     color: Colors.shadow,
     paddingLeft: 7,
-    marginTop: 2,
+    marginTop: 1,
   }),
   addFieldsView: {marginTop: 2, flexDirection: FlexProps.DIRECTIONROW},
   iconStyle: {marginTop: 4, marginRight: 7},

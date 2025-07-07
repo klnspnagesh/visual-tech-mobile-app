@@ -12,6 +12,8 @@ import {
   JustifyContentProps,
 } from './Values';
 import EquipmentInfoStyles from '../screens/equipment/info/EquipmentInfoStyles';
+import {HandleModeChange} from './OrientationChange';
+import {Varaitions, WINDOWWIDTH} from './constants';
 
 const BrowseDropdown = ({
   browseData,
@@ -19,19 +21,21 @@ const BrowseDropdown = ({
   handleDropdownChange,
   onChangeTextUpdate,
 }) => {
-  const {fontSize, iconSize} = useFontSize();
+  const {fontSize} = useFontSize();
   const [dropdownData, setDropdownData] = useState([]);
   const [selectedValue, setSelectedValue] = useState(null);
 
-  const fetchData = async () => {
+  const orientation = HandleModeChange();
+
+  const fetchData = async (browseId) => {
     try {
-      const sql = `SELECT * FROM browse`;
-      const params = [];
+      const sql = `SELECT * FROM browse WHERE browse_id = ?`;
+      const params = [browseId];
       db.transaction(tx => {
         tx.executeSql(
           sql,
           params,
-          (tx, result) => {
+          (_tx, result) => {
             if (result.rows.length > 0) {
               const data = result.rows.item(0);
 
@@ -39,23 +43,20 @@ const BrowseDropdown = ({
 
               setDropdownData(parsedData);
             } else {
+              /* empty */
             }
           },
-          (tx, error) => {
-            console.error('Error executing SQL:', error);
-          },
+          (_tx, _error) => {},
         );
       });
-    } catch (error) {
-      console.error('Error fetching data from local DB:', error);
-    }
+    } catch (error) {}
   };
 
   useEffect(() => {
-    if (browseData) {
-      fetchData();
-    }
-  }, []);
+      if (browseData) {
+        fetchData(browseData?.browse);
+      }
+    }, [browseData]);
 
   const handleChange = value => {
     setSelectedValue(value);
@@ -65,7 +66,9 @@ const BrowseDropdown = ({
 
   const renderItemDrop = (item, index, isSelected) => {
     return (
-      <View key={index} style={EquipmentInfoStyles.dropdownItem}>
+      <View
+        key={index}
+        style={EquipmentInfoStyles.browsedropdownItem(orientation)}>
         <Text
           style={
             isSelected
@@ -81,6 +84,15 @@ const BrowseDropdown = ({
   return (
     <View style={styles.container}>
       <Dropdown
+        containerStyle={{
+          // flex: 1,
+
+          width:
+            orientation === Varaitions.LANDSCAPE
+              ? '50%'
+              : (WINDOWWIDTH * 63) / 100,
+          // alignSelf: 'center',
+        }}
         style={styles.dropdown(validationError)}
         placeholderStyle={styles.placeholderStyle(fontSize)}
         selectedTextStyle={styles.selectedTextStyle(fontSize)}
@@ -103,11 +115,11 @@ const styles = StyleSheet.create({
   placeholderStyle: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     alignSelf: alignProps.SELFCENTER,
-    // color: Colors.black,
     letterSpacing: 0.5,
     fontFamily: FontsFamily.SOFIAPRO,
     marginHorizontal: 8,
     alignItems: 'center',
+    color: Colors.black,
   }),
   selectedTextStyle: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),

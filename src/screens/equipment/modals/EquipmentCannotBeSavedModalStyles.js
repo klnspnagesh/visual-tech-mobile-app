@@ -10,8 +10,9 @@ import {
   JustifyContentProps,
   alignProps,
   ToggleSwitchPositions,
+  increaseFontSize,
 } from '../../../utils/Values';
-import {Varaitions, WINDOWHEIGHT, WINDOWWIDTH} from '../../../utils/constants';
+import {WINDOWHEIGHT, WINDOWWIDTH} from '../../../utils/constants';
 
 export const EquipmentCannotBeSavedModalStyles = StyleSheet.create({
   mainView: {
@@ -22,79 +23,53 @@ export const EquipmentCannotBeSavedModalStyles = StyleSheet.create({
   },
   fisrtView: {flexDirection: FlexProps.DIRECTIONROW},
   modalView: {
-    margin: 20,
+    // margin: 20,
     backgroundColor: Colors.white,
-    marginTop: 10,
+    // marginTop: 10,
     shadowColor: Colors.shadow,
-    height: (WINDOWHEIGHT * 19) / 100,
-    width: (WINDOWWIDTH * 95) / 100,
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.25,
-    shadowRadius: 4,
-    elevation: 5,
-    borderRadius: 3,
+    height: (WINDOWHEIGHT * 17) / 100,
+    width: (WINDOWWIDTH * 97) / 100,
+    justifyContent: 'center',
+
+    borderRadius: 8,
   },
-  // modalViewfornewDesign: {
-  //   // margin: 20,
-  //   backgroundColor: Colors.white,
-  //   // marginTop: 10,
-  //   shadowColor: Colors.shadow,
-  //   // backgroundColor: 'red',
-  //   height:
-  //     orientation === Varaitions.LANDSCAPE
-  //       ? WINDOWWIDTH
-  //       : (WINDOWHEIGHT * 18) / 100,
-  //   width: (WINDOWWIDTH * 95) / 100,
-  //   shadowOffset: {
-  //     width: 0,
-  //     height: 2,
-  //   },
-  //   shadowOpacity: 0.25,
-  //   shadowRadius: 4,
-  //   elevation: 5,
-  //   borderRadius: 10,
-  //   paddingVertical: 10,
-  //   justifyContent: 'space-between',
-  // },
   ImageGalleryView: {
-    padding: paddingValues.PADDING_5,
+    // padding: paddingValues.PADDING_5,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
-  custdescTxtStyle: {
+  custdescTxtStyle: fontSize => ({
+    // letterSpacing: LettersSpacing.NORMAL,
+    paddingHorizontal: 10,
+    color: Colors.black3,
+    fontSize: increaseFontSize(FontsValues.FONTSIZE13, fontSize),
+    fontFamily: FontsFamily.SOFIAPRO,
+    textAlign: alignProps.ITEMSCENTER,
+    // flexWrap: 'wrap',
+  }),
+  custdescTxtStyle2: fontSize => ({
     letterSpacing: LettersSpacing.NORMAL,
     paddingHorizontal: 10,
     color: Colors.black3,
-    fontSize: FontsValues.SMALL,
+    fontSize: increaseFontSize(FontsValues.FONTSIZE13, fontSize),
     fontFamily: FontsFamily.SOFIAPRO,
     textAlign: alignProps.ITEMSCENTER,
-  },
-  custdescTxtStyle2: {
+  }),
+  custdescTxtStyle3: fontSize => ({
     letterSpacing: LettersSpacing.NORMAL,
     paddingHorizontal: 10,
     color: Colors.black3,
-    fontSize: FontsValues.SMALL,
+    fontSize: increaseFontSize(FontsValues.FONTSIZE13, fontSize),
     fontFamily: FontsFamily.SOFIAPRO,
     textAlign: alignProps.ITEMSCENTER,
-  },
-  custdescTxtStyle3: {
-    letterSpacing: LettersSpacing.NORMAL,
-    paddingHorizontal: 10,
-    color: Colors.black3,
-    fontSize: FontsValues.SMALL,
-    fontFamily: FontsFamily.SOFIAPRO,
-    textAlign: alignProps.ITEMSCENTER,
-  },
+  }),
   ImageGallerytxt: {
     paddingHorizontal: 3,
     color: Colors.black3,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     fontSize: FontsValues.MEDIUM,
     marginLeft: 5,
-    marginBottom: 3,
+    // marginBottom: 3,
   },
   closeIcon: {
     height: 20,

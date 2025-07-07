@@ -46,19 +46,6 @@ const NoteSearchHeaderModal = ({
                 </Text>
               </View>
             </TouchableOpacity>
-            {/*Note*** Need this below functionality for global search in Future as referance*/}
-
-            {/*
-            const VectorSearchImg = '../../../assets/Images/Vectorsearch.png';
-            <TouchableOpacity onPress={() =>setNoteshistoryModal(true)}>
-              <View style={WoDetailsStyles.iconandText3}>
-                <Image
-                  source={require(VectorSearchImg)}
-                  style={WoDetailsStyles.searchImage}
-                />
-                <Text style={WoDetailsStyles.editText}>{Strings.SEARCH}</Text>
-              </View>
-            </TouchableOpacity> */}
           </View>
         </TouchableOpacity>
       </Modal>

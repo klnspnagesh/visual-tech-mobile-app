@@ -1,6 +1,5 @@
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
-import {UpdateTransactionInUUID} from '../../services/uuidOperations';
 import Strings from '../../utils/Strings';
 import db from '../SqliteMainDb';
 
@@ -33,17 +32,9 @@ export const insertWorkorderEquipment = async (dataObj, workorder, transID) => {
               created_by: userId,
               modified_by: 0,
             };
-            // await insertTransactionFun(
-            //   'work_order_equipment',
-            //   'add',
-            //   wequipmentdata.equipment_id,
-            //   network ? true : false,
-            //   wequipmentdata.equipment_id,
-            //   JSON.stringify(wequipmentdata),
-            // );
           }
         },
-        (_err, error) => console.error('Error inserting data: ', error.message),
+        (_err, error) => {},
       );
     });
   } catch (error) {
@@ -63,12 +54,11 @@ export const updateWorkorderEquipment = async (item, transID) => {
           if (results.rowsAffected > 0) {
           }
         },
-        (_err, error) => console.error('Error inserting data: ', error.message),
+        (_err, error) =>{},
       );
     });
   } catch (error) {
     // Handle any unexpected errors during insertion
-    console.error('Error in updateWorkorderEquipment:', error);
     throw error; // Rethrow the error to propagate it upwards
   }
 };
@@ -162,8 +152,9 @@ export const insertEquipment = async (
       extra_field_28,
       extra_field_29,
       extra_field_30,
-      note
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      note,
+      uuid_id
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `,
           [
             item.equipment_id || 0, // assuming item object has an equipment_id
@@ -182,39 +173,40 @@ export const insertEquipment = async (
             item.modified_date || '', // assuming item object has a modified_date property
             item.sequence_id || 0, // assuming item object has a sequence_id property
             sponcer_id || 0, // assuming item object has a sponsor_id property
-            item.active === '0' ? 0 : 1, // assuming item object has an active property
+            item.active, // assuming item object has an active property
             item.unit_reference || '', // assuming item object has a unit_reference property
-            item?.equipmentAdditionalField[0]?.value || '', // extra_field_1
-            item?.equipmentAdditionalField[1]?.value || '', // extra_field_2
-            item?.equipmentAdditionalField[2]?.value || '', // extra_field_3
-            item?.equipmentAdditionalField[3]?.value || '', // extra_field_4
-            item?.equipmentAdditionalField[4]?.value || '', // extra_field_5
-            item?.equipmentAdditionalField[5]?.value || '', // extra_field_6
-            item?.equipmentAdditionalField[6]?.value || '', // extra_field_7
-            item?.equipmentAdditionalField[7]?.value || '', // extra_field_8
-            item?.equipmentAdditionalField[8]?.value || '', // extra_field_9
-            item?.equipmentAdditionalField[9]?.value || '', // extra_field_10
-            item?.equipmentAdditionalField[10]?.value || '', // extra_field_11
-            item?.equipmentAdditionalField[11]?.value || '', // extra_field_12
-            item?.equipmentAdditionalField[12]?.value || '', // extra_field_13
-            item?.equipmentAdditionalField[13]?.value || '', // extra_field_14
-            item?.equipmentAdditionalField[14]?.value || '', // extra_field_15
-            item?.equipmentAdditionalField[15]?.value || '', // extra_field_16
-            item?.equipmentAdditionalField[16]?.value || '', // extra_field_17
-            item?.equipmentAdditionalField[17]?.value || '', // extra_field_18
-            item?.equipmentAdditionalField[18]?.value || '', // extra_field_19
-            item?.equipmentAdditionalField[19]?.value || '', // extra_field_20
-            item?.equipmentAdditionalField[20]?.value || '', // extra_field_21
-            item?.equipmentAdditionalField[21]?.value || '', // extra_field_22
-            item?.equipmentAdditionalField[22]?.value || '', // extra_field_23
-            item?.equipmentAdditionalField[23]?.value || '', // extra_field_24
-            item?.equipmentAdditionalField[24]?.value || '', // extra_field_25
-            item?.equipmentAdditionalField[25]?.value || '', // extra_field_26
-            item?.equipmentAdditionalField[26]?.value || '', // extra_field_27
-            item?.equipmentAdditionalField[27]?.value || '', // extra_field_28
-            item?.equipmentAdditionalField[28]?.value || '', // extra_field_29
-            item?.equipmentAdditionalField[29]?.value || '', // extra_field_30
+            item?.additionalFieldsObj?.extra_field_1 || '', // extra_field_1
+            item?.additionalFieldsObj?.extra_field_2 || '', // extra_field_2
+            item?.additionalFieldsObj?.extra_field_3, // extra_field_3
+            item?.additionalFieldsObj?.extra_field_4 || '', // extra_field_4
+            item?.additionalFieldsObj?.extra_field_5 || '', // extra_field_5
+            item?.additionalFieldsObj?.extra_field_6 || '', // extra_field_6
+            item?.additionalFieldsObj?.extra_field_7 || '', // extra_field_7
+            item?.additionalFieldsObj?.extra_field_8 || '', // extra_field_8
+            item?.additionalFieldsObj?.extra_field_9 || '', // extra_field_9
+            item?.additionalFieldsObj?.extra_field_10 || '', // extra_field_10
+            item?.additionalFieldsObj?.extra_field_11 || '', // extra_field_11
+            item?.additionalFieldsObj?.extra_field_12 || '', // extra_field_12
+            item?.additionalFieldsObj?.extra_field_13 || '', // extra_field_13
+            item?.additionalFieldsObj?.extra_field_14 || '', // extra_field_14
+            item?.additionalFieldsObj?.extra_field_15 || '', // extra_field_15
+            item?.additionalFieldsObj?.extra_field_16 || '', // extra_field_16
+            item?.additionalFieldsObj?.extra_field_17 || '', // extra_field_17
+            item?.additionalFieldsObj?.extra_field_18 || '', // extra_field_18
+            item?.additionalFieldsObj?.extra_field_19 || '', // extra_field_19
+            item?.additionalFieldsObj?.extra_field_20 || '', // extra_field_20
+            item?.additionalFieldsObj?.extra_field_21 || '', // extra_field_21
+            item?.additionalFieldsObj?.extra_field_22 || '', // extra_field_22
+            item?.additionalFieldsObj?.extra_field_23 || '', // extra_field_23
+            item?.additionalFieldsObj?.extra_field_24 || '', // extra_field_24
+            item?.additionalFieldsObj?.extra_field_25 || '', // extra_field_25
+            item?.additionalFieldsObj?.extra_field_26 || '', // extra_field_26
+            item?.additionalFieldsObj?.extra_field_27 || '', // extra_field_27
+            item?.additionalFieldsObj?.extra_field_28 || '', // extra_field_28
+            item?.additionalFieldsObj?.extra_field_29 || '', // extra_field_29
+            item?.additionalFieldsObj?.extra_field_30 || '', // extra_field_30
             item?.note || '', // assuming item object has a note property
+            item.uuid_id || '',
           ],
           async (txx, results) => {
             console.log(results, 'resultsresults');
@@ -227,12 +219,13 @@ export const insertEquipment = async (
                     data: tes.rows.item(tes.rows.length - 1),
                     success: true,
                   };
-
-                  await insertWorkorderEquipment(
-                    item,
-                    workorder,
-                    transID[0].transaction_id,
-                  );
+                  if (workorder) {
+                    await insertWorkorderEquipment(
+                      item,
+                      workorder,
+                      transID[0].transaction_id,
+                    );
+                  }
                   if (workOrderWorkflowid > 0) {
                     await updateWorkFlowEquipment(
                       item.equipment_id,
@@ -292,49 +285,42 @@ export const updateEquipment = async (
             item.modified_date || '', // modified_date
             item.sequence_id || 0, // local_id
             sponcer_id || 0, // server_id
-            item?.equipmentAdditionalField[0]?.value || '', // extra_field_1
-            item?.equipmentAdditionalField[1]?.value || '', // extra_field_2
-            item?.equipmentAdditionalField[2]?.value || '', // extra_field_3
-            item?.equipmentAdditionalField[3]?.value || '', // extra_field_4
-            item?.equipmentAdditionalField[4]?.value || '', // extra_field_5
-            item?.equipmentAdditionalField[5]?.value || '', // extra_field_6
-            item?.equipmentAdditionalField[6]?.value || '', // extra_field_7
-            item?.equipmentAdditionalField[7]?.value || '', // extra_field_8
-            item?.equipmentAdditionalField[8]?.value || '', // extra_field_9
-            item?.equipmentAdditionalField[9]?.value || '', // extra_field_10
-            item?.equipmentAdditionalField[10]?.value || '', // extra_field_11
-            item?.equipmentAdditionalField[11]?.value || '', // extra_field_12
-            item?.equipmentAdditionalField[12]?.value || '', // extra_field_13
-            item?.equipmentAdditionalField[13]?.value || '', // extra_field_14
-            item?.equipmentAdditionalField[14]?.value || '', // extra_field_15
-            item?.equipmentAdditionalField[15]?.value || '', // extra_field_16
-            item?.equipmentAdditionalField[16]?.value || '', // extra_field_17
-            item?.equipmentAdditionalField[17]?.value || '', // extra_field_18
-            item?.equipmentAdditionalField[18]?.value || '', // extra_field_19
-            item?.equipmentAdditionalField[19]?.value || '', // extra_field_20
-            item?.equipmentAdditionalField[20]?.value || '', // extra_field_21
-            item?.equipmentAdditionalField[21]?.value || '', // extra_field_22
-            item?.equipmentAdditionalField[22]?.value || '', // extra_field_23
-            item?.equipmentAdditionalField[23]?.value || '', // extra_field_24
-            item?.equipmentAdditionalField[24]?.value || '', // extra_field_25
-            item?.equipmentAdditionalField[25]?.value || '', // extra_field_26
-            item?.equipmentAdditionalField[26]?.value || '', // extra_field_27
-            item?.equipmentAdditionalField[27]?.value || '', // extra_field_28
-            item?.equipmentAdditionalField[28]?.value || '', // extra_field_29
-            item?.equipmentAdditionalField[29]?.value || '', // extra_field_30
+            item?.additionalFieldsObj?.extra_field_1 || '', // extra_field_1
+            item?.additionalFieldsObj?.extra_field_2 || '', // extra_field_2
+            item?.additionalFieldsObj?.extra_field_3, // extra_field_3
+            item?.additionalFieldsObj?.extra_field_4 || '', // extra_field_4
+            item?.additionalFieldsObj?.extra_field_5 || '', // extra_field_5
+            item?.additionalFieldsObj?.extra_field_6 || '', // extra_field_6
+            item?.additionalFieldsObj?.extra_field_7 || '', // extra_field_7
+            item?.additionalFieldsObj?.extra_field_8 || '', // extra_field_8
+            item?.additionalFieldsObj?.extra_field_9 || '', // extra_field_9
+            item?.additionalFieldsObj?.extra_field_10 || '', // extra_field_10
+            item?.additionalFieldsObj?.extra_field_11 || '', // extra_field_11
+            item?.additionalFieldsObj?.extra_field_12 || '', // extra_field_12
+            item?.additionalFieldsObj?.extra_field_13 || '', // extra_field_13
+            item?.additionalFieldsObj?.extra_field_14 || '', // extra_field_14
+            item?.additionalFieldsObj?.extra_field_15 || '', // extra_field_15
+            item?.additionalFieldsObj?.extra_field_16 || '', // extra_field_16
+            item?.additionalFieldsObj?.extra_field_17 || '', // extra_field_17
+            item?.additionalFieldsObj?.extra_field_18 || '', // extra_field_18
+            item?.additionalFieldsObj?.extra_field_19 || '', // extra_field_19
+            item?.additionalFieldsObj?.extra_field_20 || '', // extra_field_20
+            item?.additionalFieldsObj?.extra_field_21 || '', // extra_field_21
+            item?.additionalFieldsObj?.extra_field_22 || '', // extra_field_22
+            item?.additionalFieldsObj?.extra_field_23 || '', // extra_field_23
+            item?.additionalFieldsObj?.extra_field_24 || '', // extra_field_24
+            item?.additionalFieldsObj?.extra_field_25 || '', // extra_field_25
+            item?.additionalFieldsObj?.extra_field_26 || '', // extra_field_26
+            item?.additionalFieldsObj?.extra_field_27 || '', // extra_field_27
+            item?.additionalFieldsObj?.extra_field_28 || '', // extra_field_28
+            item?.additionalFieldsObj?.extra_field_29 || '', // extra_field_29
+            item?.additionalFieldsObj?.extra_field_30 || '', // extra_field_30
             item?.active,
             item.equipment_id, // equipment_id for WHERE clause
           ],
           async (ttx, results) => {
             if (results.rowsAffected > 0) {
-              // await insertTransactionFun(
-              //   'equipment',
-              //   'update',
-              //   item.equipment_id,
-              //   network ? true : false,
-              //   item.equipment_id,
-              //   JSON.stringify(item),
-              // );
+
               ttx.executeSql(
                 'SELECT * FROM equipment WHERE equipment_id = ?',
                 [item.equipment_id],
@@ -369,7 +355,7 @@ export const updateEquipmentAfterSync = async (item, clientId) => {
     return await new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          'UPDATE equipment SET equipment_id = ? , location = ?, customer_id = ?, equipment_type = ?, install_date = ?, note = ?,warranty_date = ?,manufacturer_code = ?, model_number = ?,serial_number = ?,created_by = ?, modified_by = ?, created_date = ?, modified_date = ?, sequence_id = ?, sponsor_id = ?, extra_field_1 = ?, extra_field_2 = ?, extra_field_3 = ?, extra_field_4 = ?, extra_field_5 = ?, extra_field_6 = ?, extra_field_7 = ?, extra_field_8 = ?, extra_field_9 = ?, extra_field_10 = ?, extra_field_11 = ?, extra_field_12 = ?, extra_field_13 = ?, extra_field_14 = ?, extra_field_15 = ?, extra_field_16 = ?, extra_field_17 = ?, extra_field_18 = ?, extra_field_19 = ?, extra_field_20 = ?, extra_field_21 = ?, extra_field_22 = ?, extra_field_23 = ?, extra_field_24 = ?, extra_field_25 = ?, extra_field_26 = ?, extra_field_27 = ?, extra_field_28 = ?, extra_field_29 = ?, extra_field_30 = ? WHERE equipment_id = ?',
+          'UPDATE equipment SET equipment_id = ? , location = ?, customer_id = ?, equipment_type = ?, install_date = ?, note = ?,warranty_date = ?,manufacturer_code = ?, model_number = ?,serial_number = ?,created_by = ?, modified_by = ?, created_date = ?, modified_date = ?, sequence_id = ?, sponsor_id = ?, extra_field_1 = ?, extra_field_2 = ?, extra_field_3 = ?, extra_field_4 = ?, extra_field_5 = ?, extra_field_6 = ?, extra_field_7 = ?, extra_field_8 = ?, extra_field_9 = ?, extra_field_10 = ?, extra_field_11 = ?, extra_field_12 = ?, extra_field_13 = ?, extra_field_14 = ?, extra_field_15 = ?, extra_field_16 = ?, extra_field_17 = ?, extra_field_18 = ?, extra_field_19 = ?, extra_field_20 = ?, extra_field_21 = ?, extra_field_22 = ?, extra_field_23 = ?, extra_field_24 = ?, extra_field_25 = ?, extra_field_26 = ?, extra_field_27 = ?, extra_field_28 = ?, extra_field_29 = ?, extra_field_30 = ? WHERE uuid_id  = ?',
           [
             item.equipment_id,
             item.location,
@@ -421,14 +407,6 @@ export const updateEquipmentAfterSync = async (item, clientId) => {
           ],
           async (ttx, results) => {
             if (results.rowsAffected > 0) {
-              // await insertTransactionFun(
-              //   'equipment',
-              //   'update',
-              //   item.equipment_id,
-              //   network ? true : false,
-              //   item.equipment_id,
-              //   JSON.stringify(item),
-              // );
               ttx.executeSql(
                 'SELECT * FROM equipment WHERE equipment_id = ?',
                 [item.equipment_id],
@@ -515,14 +493,6 @@ export const updateEquipmentAfterSyncEdit = async item => {
           ],
           async (ttx, results) => {
             if (results.rowsAffected > 0) {
-              // await insertTransactionFun(
-              //   'equipment',
-              //   'update',
-              //   item.equipment_id,
-              //   network ? true : false,
-              //   item.equipment_id,
-              //   JSON.stringify(item),
-              // );
               ttx.executeSql(
                 'SELECT * FROM equipment WHERE equipment_id = ?',
                 [item.equipment_id],
@@ -549,3 +519,55 @@ export const updateEquipmentAfterSyncEdit = async item => {
     throw error;
   }
 };
+
+
+export const updateWorkorderEquipmentOffline = async (dataObjArray, workorder, transID) => {
+  const sponcer_id = await getUserFromStorageAsync(Strings.SPONSOR);
+  const userId = await getUserFromStorageAsync(Strings.TECH_ID);
+  try {
+    const updatePromises = dataObjArray.map(dataObj => {
+      return new Promise((resolve, reject) => {
+        db.transaction(tx => {
+          tx.executeSql(
+            `UPDATE work_order_equipment 
+             SET 
+               sponsor_id = ?, 
+               created_date = ?, 
+               modified_date = ?, 
+               created_by = ?, 
+               modified_by = ?, 
+               transaction_id = ?,
+               work_order_id = ?
+             WHERE equipment_id = ? AND work_order_id = ?`,
+            [
+              sponcer_id,
+              dataObj?.created_date || 'not available',
+              dataObj?.modified_date, // modified_date
+              userId,
+              dataObj?.modified_by, // modified_by
+              transID,
+              workorder,
+              dataObj?.equipment_id,
+              workorder,
+            ],
+            (_tx, results) => {
+              if (results.rowsAffected > 0) {
+              } else {
+              }
+              resolve();
+            },
+            (_tx, error) => {
+              reject(error);
+            }
+          );
+        });
+      });
+    });
+
+    // Wait for all updates to finish
+    await Promise.all(updatePromises);
+  } catch (error) {
+    throw error;
+  }
+};
+

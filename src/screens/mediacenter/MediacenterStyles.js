@@ -3,11 +3,9 @@ import Colors from '../../utils/Colors';
 import {
   FontsValues,
   FontsFamily,
-  paddingValues,
   FlexProps,
   alignProps,
   JustifyContentProps,
-  IconSizes,
   increaseFontSize,
 } from '../../utils/Values';
 

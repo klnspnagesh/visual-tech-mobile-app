@@ -1,5 +1,5 @@
 import React from 'react';
-import {View, Text, Image, TouchableOpacity, Alert} from 'react-native';
+import {View, Text, Image, TouchableOpacity} from 'react-native';
 import {
   FontsFamily,
   FontsValues,
@@ -11,7 +11,6 @@ import {
   notesTagsTypes,
   TOP_TABS_NAVIGATION,
   Varaitions,
-  WINDOWHEIGHT,
   WINDOWWIDTH,
 } from '../../utils/constants';
 import MemoryBoardModalPreview from './MemoryBoardModalPreview';
@@ -19,7 +18,6 @@ import {SubNavigation} from '../../navigation/SubNavigation';
 import Strings from '../../utils/Strings';
 import {useNavigation} from '@react-navigation/native';
 import {useFontSize} from '../../components/FontSizeContext';
-import db from '../../sqlDatabase/SqliteMainDb';
 import {HandleModeChange} from '../../utils/OrientationChange';
 
 const MemoryBoardNoteItem = ({item, removeItem, onRefresh}) => {
@@ -40,19 +38,9 @@ const MemoryBoardNoteItem = ({item, removeItem, onRefresh}) => {
       return (
         <TouchableOpacity
           onPress={() => {
-            SubNavigation({
-              to: TOP_TABS_NAVIGATION,
-              screen: Strings.DETAILS,
-              params: {
-                sono: item.reference_id,
-                interfacenumber: item.interface_number,
-                custNo: item.customer_id,
-                customerName: item.customer_name,
-                customerDesc: item.note,
-                jobStatus: item.status,
-              },
-              navigation: navigation,
-            });
+            setMemoryBoardPreview(!MemoryBoardPreview);
+ 
+            setSelectedItem(item);
           }}>
           <View>
             <View
@@ -125,8 +113,6 @@ const MemoryBoardNoteItem = ({item, removeItem, onRefresh}) => {
           onPress={() => {
             setMemoryBoardPreview(!MemoryBoardPreview);
 
-            // setworkflowflag(true);
-            // seteqptflag(true);
             setSelectedItem(item);
           }}>
           <View>
@@ -140,13 +126,6 @@ const MemoryBoardNoteItem = ({item, removeItem, onRefresh}) => {
                 source={require('../../assets/Images/inkedEqpt.png')}
                 style={{height: 20, width: 22, marginTop: 2}}
               />
-              {/* <Image
-                style={{height: 20, width: 22, marginTop: 2}}
-                source={
-                  reference_type.find(it => it?.id === item?.reference_type)
-                    ?.imageUrl
-                }
-              /> */}
 
               <Text
                 style={{
@@ -157,19 +136,6 @@ const MemoryBoardNoteItem = ({item, removeItem, onRefresh}) => {
                 }}>
                 {item.equipment_type}
               </Text>
-
-              {/* <Text
-                numberOfLines={1}
-                style={{
-                  fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
-                  fontFamily: FontsFamily.SOFIAPROBOLD,
-                  color: 'black',
-                  paddingHorizontal: 5,
-                  // marginTop: 2,
-                  width: '90%',
-                }}>
-                {item?.equipment_type}
-              </Text> */}
             </View>
             <View>
               <View
@@ -216,23 +182,6 @@ const MemoryBoardNoteItem = ({item, removeItem, onRefresh}) => {
                     {item.serial_number}
                   </Text>
                 </View>
-                {/* <View
-              style={{
-                flex: 1,
-                flexDirection: 'row',
-                justifyContent: 'flex-end',
-              }}>
-              <Text
-                style={{
-                  fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                  color: 'black',
-                }}>
-                Address #:
-              </Text>
-              <Text numberOfLines={1} style={{width: 10, marginRight: 20}}>
-                {item.address}
-              </Text>
-            </View> */}
               </View>
             </View>
 
@@ -386,23 +335,6 @@ const MemoryBoardNoteItem = ({item, removeItem, onRefresh}) => {
                   {item.address}
                 </Text>
               </View>
-              {/* <View
-              style={{
-                flex: 1,
-                flexDirection: 'row',
-                justifyContent: 'flex-end',
-              }}>
-              <Text
-                style={{
-                  fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                  color: 'black',
-                }}>
-                Address #:
-              </Text>
-              <Text numberOfLines={1} style={{width: 10, marginRight: 20}}>
-                {item.address}
-              </Text>
-            </View> */}
             </View>
             <View>
               <View style={{flexDirection: 'row', paddingHorizontal: 9}}>
@@ -446,14 +378,11 @@ const MemoryBoardNoteItem = ({item, removeItem, onRefresh}) => {
   return (
     <View
       style={{
-        // maxHeight: (WINDOWWIDTH * 95) / 100,
-        // width: (WINDOWWIDTH * 90) / 100,
         width: orientation === Varaitions.LANDSCAPE ? '97%' : '97%',
         borderWidth: 1,
         borderColor: '#BDBDBD',
         marginTop: 5,
         borderRadius: 5,
-        // padding: 7,
       }}>
       {renderNoteType()}
 
@@ -466,12 +395,6 @@ const MemoryBoardNoteItem = ({item, removeItem, onRefresh}) => {
           removeItem={removeItem}
           pageName={'MediaCenter'}
           onRefresh={onRefresh}
-          // workflowpreview={true}
-          // // flag={workflowflag === true ? workflowpreview === true : ''}
-          // // flag={eqptflag === true ? eqptType === true : ''}
-          // eqptType={true}
-          // customermbnote={true}
-          // setIsInMemoryBoardState={() => setMemoryBoardPreview(false)}
           setIsInMemoryBoardState={() => setIsInMemoryBoard(false)}
           mBoardProps={{
             sono: item.id ? item?.id : item?.work_order_id,

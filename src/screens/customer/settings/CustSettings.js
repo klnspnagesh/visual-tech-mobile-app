@@ -24,7 +24,6 @@ import moment from 'moment';
 import {
   TOP_TABS_NAVIGATION,
   Varaitions,
-  WINDOWHEIGHT,
   WINDOWWIDTH,
 } from '../../../utils/constants';
 import db from '../../../sqlDatabase/SqliteMainDb';
@@ -33,8 +32,9 @@ import {useFontSize} from '../../../components/FontSizeContext';
 import WorkOrderSkeleton from '../../../components/organisms/WorkOrderSkeleton';
 import CustomText from '../../../components/atoms/CustomText';
 import {SubNavigation} from '../../../navigation/SubNavigation';
-import Loader from '../../../utils/Loader';
 import {HandleModeChange} from '../../../utils/OrientationChange';
+import {useWebSocket} from '../../WebSocket/WebSocketContext';
+import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
 
 const CustSettings = ({route, navigation, data}) => {
   const {fontSize} = useFontSize();
@@ -43,10 +43,10 @@ const CustSettings = ({route, navigation, data}) => {
   const [search, setSearch] = useState('');
   const [customerWorkOrders, setcustomerWorkOrders] = React.useState([]);
   let orientation = HandleModeChange();
-
+  const {getFlagForSocketRender, resetFlagForSocketRender} = useWebSocket();
+  const {saveFlagForTabRender} = useTabData();
   const searchFilterFunction = text => {
     const lowercaseText = text.toLowerCase();
-
     // Perform the search based on name, work_order_id, and description
     const searchResults = text
       ? [...woListforFilter].filter(
@@ -55,6 +55,7 @@ const CustSettings = ({route, navigation, data}) => {
               ?.toString()
               .toLowerCase()
               .includes(lowercaseText) || // Search by work_order_id
+            item?.interface_number?.toLowerCase().includes(lowercaseText) ||
             item?.description?.toLowerCase().includes(lowercaseText) || // Search by description
             item?.name?.toLowerCase().includes(lowercaseText), // Search by name
         )
@@ -63,6 +64,43 @@ const CustSettings = ({route, navigation, data}) => {
     setcustomerWorkOrders(searchResults); // Update filtered results
     setSearch(text); // Update search text
   };
+
+  React.useEffect(() => {
+    const {fetchFlag, workOrderData} = getFlagForSocketRender();
+    setSocketUpdate(fetchFlag, workOrderData);
+  }, [getFlagForSocketRender]);
+
+  const setSocketUpdate = React.useCallback(
+    async (fetchFlag, workOrderData) => {
+      if (Array.isArray(workOrderData) && workOrderData?.length > 0) {
+        const [firstEntry] = workOrderData;
+
+        if (
+          firstEntry?.operation === 'INSERT' &&
+          firstEntry?.tableName === 'work_order'
+        ) {
+          setcustomerWorkOrders(previous => [
+            ...previous, // Keep all the existing objects
+            firstEntry?.objects[0], // Add the new object
+          ]);
+        } else if (
+          firstEntry?.operation === 'UPDATE' &&
+          firstEntry?.tableName === 'work_order'
+        ) {
+          setcustomerWorkOrders(previous =>
+            previous.map(
+              workOrder =>
+                workOrder?.work_order_id?.toString() ===
+                firstEntry?.work_order_id?.toString()
+                  ? {...workOrder, ...firstEntry?.objects[0]} // Update the matching object
+                  : workOrder, // Keep other objects unchanged
+            ),
+          );
+        }
+      }
+    },
+    [customerWorkOrders],
+  );
 
   const getCustomerWoInfo = React.useCallback(() => {
     setLoading(true);
@@ -97,18 +135,23 @@ const CustSettings = ({route, navigation, data}) => {
 
   return (
     <SafeAreaView style={Workorderstyles.mainView}>
-      <Search
-        onChangeText={text => searchFilterFunction(text)}
-        placeholder={'Search'}
-        value={search}
-        width={SearchDimensions.WIDTH98}
-        height={SearchDimensions.HEIGHT}
-        backgroundColor={Colors.searchbgColor}
-        inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
-        borderBottomWidth={2}
-        borderBottomColor={Colors.shadowColor}
-        isIconVisible={true}
-      />
+      {woListforFilter?.length > 0 && (
+        <Search
+          onChangeText={text => searchFilterFunction(text)}
+          placeholder={'Search'}
+          value={search}
+          width={SearchDimensions.WIDTH98}
+          height={SearchDimensions.HEIGHT}
+          borderWidth={1}
+          elevation={5}
+          borderColor={Colors.gray4}
+          backgroundColor={Colors.white}
+          inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
+          borderBottomWidth={4}
+          borderBottomColor={Colors.shadowColor}
+          isIconVisible={true}
+        />
+      )}
       <ScrollView style={{flex: 1, marginTop: 10}}>
         <View>
           <View>
@@ -124,6 +167,7 @@ const CustSettings = ({route, navigation, data}) => {
                   key={item.id}
                   style={[styles.centeredView]}
                   onPress={() => {
+                    saveFlagForTabRender(true);
                     SubNavigation({
                       to: TOP_TABS_NAVIGATION,
                       screen: Strings.DETAILS,
@@ -135,6 +179,8 @@ const CustSettings = ({route, navigation, data}) => {
                         customerDesc: item.description,
                         jobStatus: item.status,
                         screen: Strings.CUSTOMER,
+                        from_screen: route?.params?.from_screen,
+                        route: route?.params,
                       },
                       navigation: navigation,
                     });
@@ -144,9 +190,8 @@ const CustSettings = ({route, navigation, data}) => {
                       <View>
                         <CustomText
                           numberOfLines={1}
-                          txtStyle={styles.woNameText(fontSize)}
+                          txtStyle={styles.woNameText(fontSize, orientation)}
                           text={item.name + ' #' + item?.interface_number}
-                          // text={item.name + ' #' + item?.work_order_id}
                         />
                       </View>
 
@@ -187,13 +232,16 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     paddingVertical: 4,
   },
-  woNameText: fontSize => ({
+  woNameText: (fontSize, orientation) => ({
     fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
     color: Colors.black2,
     letterSpacing: LettersSpacing.NORMAL,
     marginLeft: 5,
     fontFamily: FontsFamily.SOFIAPROBOLD,
-    width: (WINDOWWIDTH * 50) / 100,
+    width:
+      orientation === Varaitions.LANDSCAPE
+        ? (WINDOWWIDTH * 80) / 100
+        : (WINDOWWIDTH * 50) / 100,
   }),
   woCustNameandstatusView: {
     paddingHorizontal: 5,

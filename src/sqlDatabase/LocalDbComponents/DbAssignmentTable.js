@@ -1,7 +1,139 @@
-import {Alert} from 'react-native';
 import db from '../SqliteMainDb';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
+
+// export const insertWOinAssignmentTable = async (
+//   presentWorkOrder,
+//   scheduled,
+//   scheduled_time,
+//   technician,
+// ) => {
+//   console.log('insertWOinAssignmentTable', presentWorkOrder);
+//   const techId = await getUserFromStorageAsync(Strings.TECH_ID);
+//   const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+
+//   return new Promise((resolve, reject) => {
+//     let processedCount = 0; // Counter to track processed technicians
+//     let assignmentsData = []; // Store all the assignment data for all technicians
+
+//     technician.forEach((techCode, index) => {
+//       db.transaction(
+//         tx => {
+//           // Check if the record already exists for the technician and work order
+//           tx.executeSql(
+//             'SELECT COUNT(*) AS count FROM assignment WHERE work_order_id = ? AND technician_code = ?',
+//             [presentWorkOrder.work_order_id, techCode],
+//             (innertx, result) => {
+//               const techCount = result.rows.item(0).count;
+
+//               if (techCount > 0) {
+//                 innertx.executeSql(
+//                   'SELECT * FROM assignment WHERE work_order_id = ? AND technician_code = ?',
+//                   [presentWorkOrder.work_order_id, techCode],
+//                   (updatetx, result) => {
+//                     let techassignmentId = result.rows.item(0).assignment_id;
+//                     updatetx.executeSql(
+//                       'UPDATE assignment SET sponsor_id = ?, status = ?, note = ?, scheduled = ?, scheduled_time = ?, transaction_id = ?, uuid_id = ?, interface_number = ? WHERE assignment_id =?',
+//                       [
+//                         loggedInSponsor,
+//                         presentWorkOrder.status,
+//                         presentWorkOrder.description,
+//                         scheduled,
+//                         scheduled_time,
+//                         presentWorkOrder.transaction_id,
+//                         'test', // Assuming uuid_id is a fixed value 'test'
+//                         presentWorkOrder.interface_number,
+//                         techassignmentId,
+//                         // presentWorkOrder.work_order_id,
+//                         // techCode, // Assign each individual technician code
+//                       ],
+//                       (updateinnertx, updateResults) => {
+//                         handlePostUpdate(
+//                           updateinnertx,
+//                           updateResults,
+//                           techCode,
+//                         );
+//                       },
+//                       error => {
+//                         reject(error);
+//                       },
+//                     );
+//                   },
+//                 );
+//                 // Update existing record
+//               } else {
+//                 // Insert new record if not existing
+//                 innertx.executeSql(
+//                   'INSERT INTO assignment (sponsor_id, status, note, scheduled, scheduled_time, transaction_id, uuid_id, technician_code, interface_number, work_order_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+//                   [
+//                     loggedInSponsor,
+//                     presentWorkOrder.status,
+//                     presentWorkOrder.description,
+//                     scheduled,
+//                     scheduled_time,
+//                     presentWorkOrder.transaction_id,
+//                     'test', // Assuming uuid_id is a fixed value 'test'
+//                     techCode, // Assign each individual technician code
+//                     presentWorkOrder.interface_number,
+//                     presentWorkOrder.work_order_id,
+//                   ],
+//                   (innertx, insertResults) => {
+//                     handlePostUpdate(innertx, insertResults, techCode);
+//                   },
+//                   error => {
+//                     reject(error);
+//                   },
+//                 );
+//               }
+//             },
+//             error => {
+//               reject(error);
+//             },
+//           );
+
+//           function handlePostUpdate(innertx, result, techCode) {
+//             if (result.rowsAffected > 0) {
+//               let assignments = [];
+//               innertx.executeSql(
+//                 'SELECT * FROM assignment WHERE work_order_id = ? AND technician_code = ?',
+//                 [presentWorkOrder.work_order_id, techCode],
+//                 (_tx, tes) => {
+//                   for (let i = 0; i < tes.rows.length; i++) {
+//                     assignments.push(tes.rows.item(i));
+//                   }
+
+//                   assignmentsData = assignmentsData.concat(assignments); // Append to the final array
+//                   // Increment the counter and check if all are done
+//                   processedCount++;
+//                   if (processedCount === technician.length) {
+//                     const dataObj = {
+//                       data: {
+//                         workOrderResponse: {
+//                           data: assignmentsData,
+//                         },
+//                       },
+//                       success: true,
+//                     };
+// console.log(dataObj,"dataObj99t");
+//                     resolve(dataObj); // Resolve the promise when all are done
+//                   }
+//                 },
+//                 error => {
+//                   reject(error);
+//                 },
+//               );
+//             }
+//           }
+//         },
+
+//         error => {
+//           reject(error);
+//         },
+//       );
+//     });
+//   });
+// };
+
 
 export const insertWOinAssignmentTable = async (
   presentWorkOrder,
@@ -9,22 +141,26 @@ export const insertWOinAssignmentTable = async (
   scheduled_time,
   technician,
 ) => {
+
+
   const techId = await getUserFromStorageAsync(Strings.TECH_ID);
+  const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+
 
   return new Promise((resolve, reject) => {
-    let processedCount = 0; // Counter to track processed technicians
-    let assignmentsData = []; // Store all the assignment data for all technicians
+    let processedCount = 0;
+    let assignmentsData = [];
 
     technician.forEach((techCode, index) => {
+    
+
       db.transaction(
         tx => {
-          // Check if the record already exists for the technician and work order
           tx.executeSql(
             'SELECT COUNT(*) AS count FROM assignment WHERE work_order_id = ? AND technician_code = ?',
             [presentWorkOrder.work_order_id, techCode],
             (innertx, result) => {
               const techCount = result.rows.item(0).count;
-
               if (techCount > 0) {
                 innertx.executeSql(
                   'SELECT * FROM assignment WHERE work_order_id = ? AND technician_code = ?',
@@ -32,48 +168,44 @@ export const insertWOinAssignmentTable = async (
                   (updatetx, result) => {
                     let techassignmentId = result.rows.item(0).assignment_id;
                     updatetx.executeSql(
-                      'UPDATE assignment SET sponsor_id = ?, status = ?, note = ?, scheduled = ?, scheduled_time = ?, transaction_id = ?, uuid_id = ?, interface_number = ? WHERE assignment_id =?',
+                      'UPDATE assignment SET sponsor_id = ?, status = ?, note = ?, scheduled = ?, scheduled_time = ?, transaction_id = ?, uuid_id = ?, interface_number = ? WHERE work_order_id = ?',
                       [
-                        presentWorkOrder.sponsor_id,
+                        loggedInSponsor,
                         presentWorkOrder.status,
                         presentWorkOrder.description,
                         scheduled,
                         scheduled_time,
                         presentWorkOrder.transaction_id,
-                        'test', // Assuming uuid_id is a fixed value 'test'
+                        'test',
                         presentWorkOrder.interface_number,
-                        techassignmentId,
-                        // presentWorkOrder.work_order_id,
-                        // techCode, // Assign each individual technician code
+                        presentWorkOrder.work_order_id,
                       ],
                       (updateinnertx, updateResults) => {
-                        handlePostUpdate(
-                          updateinnertx,
-                          updateResults,
-                          techCode,
-                        );
+                        handlePostUpdate(updateinnertx, updateResults, techCode);
                       },
                       error => {
-                        console.error('Error updating record:', error);
+                        console.error(` Error updating assignment for ${techCode}:`, error);
                         reject(error);
                       },
                     );
                   },
+                  error => {
+                    console.error(` Error selecting assignment for update:`, error);
+                    reject(error);
+                  }
                 );
-                // Update existing record
               } else {
-                // Insert new record if not existing
                 innertx.executeSql(
                   'INSERT INTO assignment (sponsor_id, status, note, scheduled, scheduled_time, transaction_id, uuid_id, technician_code, interface_number, work_order_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
                   [
-                    presentWorkOrder.sponsor_id,
+                    loggedInSponsor,
                     presentWorkOrder.status,
                     presentWorkOrder.description,
                     scheduled,
                     scheduled_time,
                     presentWorkOrder.transaction_id,
-                    'test', // Assuming uuid_id is a fixed value 'test'
-                    techCode, // Assign each individual technician code
+                    'test',
+                    techCode,
                     presentWorkOrder.interface_number,
                     presentWorkOrder.work_order_id,
                   ],
@@ -81,20 +213,21 @@ export const insertWOinAssignmentTable = async (
                     handlePostUpdate(innertx, insertResults, techCode);
                   },
                   error => {
-                    console.error('Error inserting new record:', error);
+                    console.error(` Error inserting assignment for ${techCode}:`, error);
                     reject(error);
                   },
                 );
               }
             },
             error => {
-              console.error('Error checking for existing record:', error);
+              console.error(' Error checking record existence:', error);
               reject(error);
             },
           );
 
           function handlePostUpdate(innertx, result, techCode) {
             if (result.rowsAffected > 0) {
+
               let assignments = [];
               innertx.executeSql(
                 'SELECT * FROM assignment WHERE work_order_id = ? AND technician_code = ?',
@@ -104,9 +237,8 @@ export const insertWOinAssignmentTable = async (
                     assignments.push(tes.rows.item(i));
                   }
 
-                  assignmentsData = assignmentsData.concat(assignments); // Append to the final array
+                  assignmentsData = assignmentsData.concat(assignments);
 
-                  // Increment the counter and check if all are done
                   processedCount++;
                   if (processedCount === technician.length) {
                     const dataObj = {
@@ -117,21 +249,21 @@ export const insertWOinAssignmentTable = async (
                       },
                       success: true,
                     };
-
-                    resolve(dataObj); // Resolve the promise when all are done
+                    resolve(dataObj);
                   }
                 },
                 error => {
-                  console.error('Error fetching updated record:', error);
+                  console.error(` Error fetching inserted assignment for ${techCode}:`, error);
                   reject(error);
                 },
               );
+            } else {
+              console.warn(` No rows affected for ${techCode}`);
             }
           }
         },
-
         error => {
-          console.error('Error checking if record exists:', error);
+          console.error(` Transaction error:`, error);
           reject(error);
         },
       );
@@ -141,7 +273,6 @@ export const insertWOinAssignmentTable = async (
 
 export const deleteWoAssignment = async (technician, woId) => {
   if (!technician) {
-    console.error('Technician ID is required to delete the assignment');
     return;
   }
 
@@ -159,7 +290,6 @@ export const deleteWoAssignment = async (technician, woId) => {
           }
         },
         txError => {
-          console.error('Error deleting assignment:', txError);
           reject(txError); // Handle error
         },
       );
@@ -192,7 +322,6 @@ export const insertAssignments = async asigData => {
               // Success callback (optional, handle as needed)
             },
             error => {
-              console.error('Error inserting record:', error);
               reject(error);
             },
           );
@@ -200,7 +329,6 @@ export const insertAssignments = async asigData => {
         resolve(); // Resolve promise after all inserts
       },
       error => {
-        console.error('Transaction error:', error);
         reject(error);
       },
     );
@@ -219,7 +347,6 @@ export const updateAssignments = async (asigData, client_id) => {
           tx.executeSql(
             `UPDATE assignment 
              SET 
-               assignment_id = ?, 
                sponsor_id = ?, 
                status = ?, 
                note = ?, 
@@ -233,7 +360,6 @@ export const updateAssignments = async (asigData, client_id) => {
              WHERE 
                work_order_id = ?`,
             [
-              assignment.assignment_id,
               assignment.sponsor_id,
               assignment.status,
               assignment.note,
@@ -250,7 +376,6 @@ export const updateAssignments = async (asigData, client_id) => {
               // Success callback (optional, handle as needed)
             },
             error => {
-              console.error('Error updating record:', error);
               reject(error);
             },
           );
@@ -258,7 +383,6 @@ export const updateAssignments = async (asigData, client_id) => {
         resolve(); // Resolve promise after all updates
       },
       error => {
-        console.error('Transaction error:', error);
         reject(error);
       },
     );

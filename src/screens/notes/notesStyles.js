@@ -9,7 +9,6 @@ import {
   LettersSpacing,
   alignProps,
   FlexProps,
-  FontWeight,
   WINDOWWIDTH,
   increaseFontSize,
 } from '../../utils/Values';
@@ -213,7 +212,6 @@ const NotesStyles = StyleSheet.create({
   NotesDisplayMainView: {
     marginTop: 5,
     paddingHorizontal: paddingValues.PADDING_5,
-    // alignSelf: alignProps.ITEMSCENTER,
   },
 
   threeview: {flexDirection: FlexProps.DIRECTIONROW},
@@ -221,7 +219,6 @@ const NotesStyles = StyleSheet.create({
   addEditNoteHeader: {
     width: WINDOWWIDTH,
     flexDirection: FlexProps.DIRECTIONROW,
-    // marginTop: 30,
     justifyContent: alignProps.SPACEBETWEEN,
     alignItems: alignProps.ITEMSCENTER,
     paddingHorizontal: 5,
@@ -235,7 +232,6 @@ const NotesStyles = StyleSheet.create({
   headerView2: {
     flexDirection: FlexProps.DIRECTIONROW,
     marginTop: 35,
-    // justifyContent: 'space-',
     alignItems: alignProps.ITEMSCENTER,
   },
   noteTitleView: fontSize => ({
@@ -258,7 +254,6 @@ const NotesStyles = StyleSheet.create({
   arrowMargin2: {marginTop: 10, marginLeft: 12},
   arrowMargin3: {
     width: '20%',
-    // marginTop: 10,
   },
   titleMargin: {marginTop: 10},
   saveMargin: {marginLeft: 15, marginTop: 7},
@@ -310,13 +305,11 @@ const NotesStyles = StyleSheet.create({
     marginRight: 1,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: Colors.blue7,
-    // marginTop: 8,
   }),
 
   woView: {
     flexDirection: FlexProps.DIRECTIONROW,
     paddingHorizontal: paddingValues.PADDING_10,
-    // marginTop: 2,
     justifyContent: alignProps.SPACEBETWEEN,
   },
 
@@ -333,7 +326,6 @@ const NotesStyles = StyleSheet.create({
   iconMainView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: alignProps.SPACEBETWEEN,
-    // backgroundColor: 'red',
   },
   IconLeftMargin: {marginLeft: 15, marginTop: 4},
   IconLeftMarginnotes: {paddingHorizontal: 5, marginTop: 4},

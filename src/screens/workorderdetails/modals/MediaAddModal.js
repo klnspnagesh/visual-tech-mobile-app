@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useState} from 'react';
 import {
   View,
   Modal,
@@ -7,8 +7,8 @@ import {
   StyleSheet,
   Image,
   Text,
-  Alert,
   FlatList,
+  Alert,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {
@@ -27,34 +27,25 @@ import {
 import Colors from '../../../utils/Colors';
 import CustomText from '../../../components/atoms/CustomText';
 import Strings from '../../../utils/Strings';
-import {ToggleSwitchStyles} from '../ToggleSwitchStyles';
-import {wostatusasync} from '../../../services/WorkOrderService';
-const FilterMain = '../../../assets/Images/FilterAltFill.png';
-import {EventRegister} from 'react-native-event-listeners';
-import {updateOfflineStatus} from '../../../sqlDatabase/LocalDbComponents/WorkOrderRepository';
-import NetInfo from '@react-native-community/netinfo';
 import {useFontSize} from '../../../components/FontSizeContext';
 import {
   DocumentPickerTabs,
-  TOP_TABS_NAVIGATION,
   WINDOWHEIGHT,
   WINDOWWIDTH,
   notesTagsTypes,
 } from '../../../utils/constants';
-import {SubNavigation} from '../../../navigation/SubNavigation';
-import {WorkOrderUseContext} from '../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import DocumentPicker from 'react-native-document-picker';
-import {PickerTypes} from '../../../utils/constants';
 import CameraModal from '../../workflow/CameraModal';
-import {compressImagefun} from '../../../components/organisms/CompressFunction';
 import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import {storeLocalDeviceAttachments} from '../../../services/LocalDeviceStorage';
+import {checkWorkOrderAttachmentExists} from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
 
 const MediaAddModal = ({mediamodalVisible, handleCloseModal, item}) => {
   const {fontSize, iconSize} = useFontSize();
   const [cameraModalVisible, setcameraModalVisible] = React.useState(false);
   const [cameraSwitch, setcameraSwitch] = React.useState(false);
   const [selectedImage, setSelectedImage] = useState([]);
+  const [cameraLoading, setcameraLoading] = React.useState(false);
 
   const switchCameraFun = () => {
     setcameraSwitch(!cameraSwitch);
@@ -62,16 +53,12 @@ const MediaAddModal = ({mediamodalVisible, handleCloseModal, item}) => {
 
   const handleTakeaPhoto = () => {
     setcameraModalVisible(!cameraModalVisible);
-    // setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
   };
 
   const PostAttachmentMedia = async (data, type) => {
-    // const user = await getUserFromStorageAsync(Strings.EMPID);
     if (!data?.uri) {
-      console.warn('Invalid data: URI is missing');
       return;
     }
-
 
     const conpanyId = await getUserFromStorageAsync('companyId');
     const fileName = data?.uri ? data?.uri.split('/').pop() : '';
@@ -85,56 +72,44 @@ const MediaAddModal = ({mediamodalVisible, handleCloseModal, item}) => {
       file_type: imageObj.fileType,
       filename: item.workorder_step_id + '_' + imageObj.fileName,
       content: imageObj.base64,
-      // work_order_id: sono,
       reference_id: item?.workorder_step_id,
       reference_type: notesTagsTypes.work_order_step,
       uuid: '',
     };
-
-    const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
-      'original_' + inpObj.filename,
-      inpObj.content,
-    );
-    const localfileattachmentscompressed = await storeLocalDeviceAttachments(
+    const ifFileExists = await checkWorkOrderAttachmentExists(
+      inpObj.reference_id,
       inpObj.filename,
-      data.base64Compressed,
     );
-    let attachmentData = {
-      ...inpObj,
-      thumbnail: `data:${inpObj.file_type};base64,${data.base64Compressed}`,
-      'thumbnail-name': inpObj.filename,
-      thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content}`,
-      attachment_name: inpObj.filename,
-      file_path: localfileattachmentscompressed,
-      original_file_path: localfileattachmentsoriginal,
-    };
-    // handlenoteImageFun(
-    //   attachmentData,
-    //   item,
-    //   localfileattachmentscompressed,
-    //   localfileattachmentsoriginal,
-    //   conpanyId,
-    // );
-    // Execute in background
+    if (ifFileExists) {
+      Alert.alert('File Already Exsits!');
+      return;
+    } else {
+      const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
+        'original_' + inpObj.filename,
+        inpObj.content,
+      );
+      const localfileattachmentscompressed = await storeLocalDeviceAttachments(
+        inpObj.filename,
+        data.base64Compressed,
+      );
+      let attachmentData = {
+        ...inpObj,
+        thumbnail: `data:${inpObj.file_type};base64,${data.base64Compressed}`,
+        'thumbnail-name': inpObj.filename,
+        // thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content}`,
+        attachment_name: inpObj.filename,
+        file_path: localfileattachmentscompressed,
+        original_file_path: localfileattachmentsoriginal,
+      };
+    }
   };
 
   const takePicture = async function (camera) {
-    // setLoading(true);
     const options = {quality: 0.1, base64: true};
     const data = await camera.takePictureAsync(options);
     setcameraModalVisible(false);
-
+    setcameraLoading(false);
     setSelectedImage(prevList => [...prevList, data]);
-
-    // const base64Compressed = await compressImagefun(data.uri);
-
-    // const reqBody = {
-    //   ...data,
-    //   base64Original: data.base64,
-    //   base64Compressed: base64Compressed?.base64,
-    //   uri: data.uri,
-    // };
-    // const res = await PostAttachmentMedia(reqBody, DocumentPickerTabs.IMAGE);
   };
   const [selectedItem, setSelectedItem] = useState(null);
 
@@ -174,10 +149,7 @@ const MediaAddModal = ({mediamodalVisible, handleCloseModal, item}) => {
     }
   };
 
-  const handleSave = selectedItem => {
-    // Alert.alert('called image');
-    // Alert.alert('selected clicked');
-  };
+  const handleSave = selectedItem => {};
   const renderItem = ({item}) => {
     const isSelected = selectedItem && selectedItem.uri === item.uri;
 
@@ -298,17 +270,14 @@ const MediaAddModal = ({mediamodalVisible, handleCloseModal, item}) => {
                       </TouchableOpacity>
                     </View>
                   </View>
-                  {/* <View style={{flex: 1, padding: 10}}> */}
                   <View style={{marginTop: 5}}>
                     <FlatList
                       numColumns={3}
                       data={selectedImage}
                       renderItem={renderItem}
                       keyExtractor={(item, index) => index.toString()}
-                      // horizontal={true}
                     />
                   </View>
-                  {/* </View> */}
                 </View>
                 <View style={{alignItems: 'center', justifyContent: 'center'}}>
                   <TouchableOpacity onPress={handleSave(selectedItem)}>
@@ -333,11 +302,12 @@ const MediaAddModal = ({mediamodalVisible, handleCloseModal, item}) => {
       <CameraModal
         handleCameraModal={() => setcameraModalVisible(false)}
         handleCameraCloseModal={cameraModalVisible}
-        // navigation={navigation}
-        // route={route}
         takePicture={takePicture}
         switchCameraFun={switchCameraFun}
         cameraFlip={cameraSwitch}
+        setcameraSwitch={setcameraSwitch}
+        loading={cameraLoading}
+        setloading={setcameraLoading}
       />
     </View>
   );
@@ -360,11 +330,8 @@ const styles = StyleSheet.create({
   },
 
   statusView: {
-    // alignItems: 'flex-end',
     justifyContent: JustifyContentProps.CONTENTCENTER,
     marginLeft: (WINDOWWIDTH * 10) / 100,
-    // alignItems: alignProps.ITEMSCENTER,
-    // marginRight: 60,
   },
 
   checkBox: {
@@ -375,11 +342,8 @@ const styles = StyleSheet.create({
 
   saveButtonContainer: {
     flex: 1,
-    // position: 'absolute',
     bottom: 20, // Adjust as needed
     left: '50%',
-
-    // transform: [{translateX: '-50%'}],
     width: '100%',
     alignItems: 'center',
   },
@@ -387,7 +351,6 @@ const styles = StyleSheet.create({
   closeIcon: {borderRadius: 5},
 
   handleModalstyle: {
-    // marginRight: 40,
     backgroundColor: '#d2d6d3',
     borderRadius: 250,
     width: 22,
@@ -406,7 +369,6 @@ const styles = StyleSheet.create({
     letterSpacing: LettersSpacing.EMSMALLWide,
     color: Colors.black3,
     fontFamily: FontsFamily.SOFIAPROBOLD,
-    // paddingHorizontal: 18,
     alignSelf: JustifyContentProps.CONTENTCENTER,
   }),
 
@@ -419,13 +381,10 @@ const styles = StyleSheet.create({
     shadowColor: Colors.shadow,
     height: WINDOWHEIGHT,
     width: WINDOWWIDTH,
-    // borderRadius: 5,
   },
 
   centeredView: {
     flex: 1,
-    // justifyContent: JustifyContentProps.CONTENTCENTER,
-    // alignItems: JustifyContentProps.CONTENTCENTER,
   },
 
   text: {
@@ -450,6 +409,5 @@ const styles = StyleSheet.create({
   filterIconView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
-    // alignItems: alignProps.ITEMSCENTER,
   },
 });

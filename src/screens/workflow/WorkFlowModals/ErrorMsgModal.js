@@ -5,12 +5,11 @@ import {
   Modal,
   TouchableOpacity,
   TouchableWithoutFeedback,
-  Image,
   StyleSheet,
+  ScrollView,
 } from 'react-native';
 import {ErrorMsgModalStyles} from './ErrorMsgModalStyles';
 import {
-  AttachmentDimensions,
   FlexProps,
   FontsFamily,
   IconNames,
@@ -24,16 +23,15 @@ import {
 import CustomText from '../../../components/atoms/CustomText';
 import Colors from '../../../utils/Colors';
 import {useFontSize} from '../../../components/FontSizeContext';
-const ForwardImg = '../../../assets/Images/close.png';
 import Icon from 'react-native-vector-icons/Ionicons';
-import Strings from '../../../utils/Strings';
-import {ToggleSwitchStyles} from '../ToggleSwitchStyles';
-const FilterMain = '../../../assets/Images/FilterAltFill.png';
+import {Varaitions, WINDOWHEIGHT, WINDOWWIDTH} from '../../../utils/constants';
+import {HandleModeChange} from '../../../utils/OrientationChange';
 
 const ErrorMsgModal = ({...props}) => {
   let list = props?.message;
   const {fontSize, iconSize} = useFontSize();
 
+  const orientation = HandleModeChange();
   return (
     <View>
       <Modal
@@ -41,10 +39,10 @@ const ErrorMsgModal = ({...props}) => {
         transparent={true}
         propagateSwipe={true}
         visible={props.props3}>
-        <TouchableOpacity onPress={props.props} style={styles.modalfirst}>
+        <View style={styles.modalfirst}>
           <View style={styles.centeredView}>
-            <TouchableWithoutFeedback style={styles.statusupdatemodalView}>
-              <View style={styles.statusupdatemodalView}>
+            <View style={styles.statusupdatemodalView(orientation)}>
+              <View style={styles.statusupdatemodalView(orientation)}>
                 <View style={styles.settingstxtView}>
                   <View style={styles.filterIconView}>
                     <View style={styles.headerTextView}>
@@ -67,37 +65,31 @@ const ErrorMsgModal = ({...props}) => {
                       </TouchableOpacity>
                     </View>
                   </View>
-                  {/* <View
-                    style={[
-                      styles.bottomLine,
-                      {borderBottomColor: Colors.searchbgColor},
-                    ]}
-                  /> */}
                 </View>
-
-                <View>
-                  {list?.map((error, index) => (
-                    <View key={index}>
-                      <View style={[ErrorMsgModalStyles.prtText]}>
-                        <Text style={{letterSpacing: 0.3, color: 'black'}}>
-                          *
-                        </Text>
-                        <Text
-                          style={[
-                            ErrorMsgModalStyles.custdescTxtStyle(fontSize),
-                          ]}>
-                          {error}
-                        </Text>
+                <ScrollView>
+                  <View>
+                    {list?.map((error, index) => (
+                      <View key={index}>
+                        <View style={[ErrorMsgModalStyles.prtText]}>
+                          <Text style={{letterSpacing: 0.3, color: 'black'}}>
+                            *
+                          </Text>
+                          <Text
+                            style={[
+                              ErrorMsgModalStyles.custdescTxtStyle(fontSize),
+                            ]}>
+                            {error}
+                          </Text>
+                        </View>
                       </View>
-                    </View>
-                  ))}
-                  {/* </Text> */}
-                  <View style={{marginBottom: 10}}></View>
-                </View>
+                    ))}
+                    <View style={{marginBottom: 20}}></View>
+                  </View>
+                </ScrollView>
               </View>
-            </TouchableWithoutFeedback>
+            </View>
           </View>
-        </TouchableOpacity>
+        </View>
       </Modal>
     </View>
   );
@@ -114,11 +106,8 @@ const styles = StyleSheet.create({
   closeIcon: {borderRadius: 5},
   rowStyle: {flexDirection: FlexProps.DIRECTIONROW},
   handleModalstyle: {
-    // marginRight: 40,
     backgroundColor: '#d2d6d3',
     borderRadius: 250,
-    // width: 22,
-    // height: 22,
     marginBottom: 2,
     marginRight: 3,
     alignItems: alignProps.ITEMSCENTER,
@@ -153,13 +142,19 @@ const styles = StyleSheet.create({
     padding: 8,
   },
   cancelTxt: {fontWeight: 'bold', fontSize: 14},
-  statusupdatemodalView: {
+  statusupdatemodalView: orientation => ({
     backgroundColor: Colors.white,
     shadowColor: Colors.shadow,
     height: 'auto',
-    width: 260,
+    minHeight: 'auto',
+    maxHeight: (WINDOWHEIGHT * 40) / 100,
+    // height:
+    //   orientation === Varaitions.LANDSCAPE
+    //     ? (WINDOWHEIGHT * 40) / 100
+    //     : (WINDOWHEIGHT * 60) / 100,
+    width: (WINDOWWIDTH * 90) / 100,
     borderRadius: 3,
-  },
+  }),
   closebtn: {
     borderRadius: 5,
     marginLeft: 8,

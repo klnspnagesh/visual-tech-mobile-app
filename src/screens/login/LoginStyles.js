@@ -14,21 +14,22 @@ import {
   FontStyle,
   increaseFontSize,
 } from '../../utils/Values';
-import {Varaitions, WINDOWHEIGHT, WINDOWWIDTH} from '../../utils/constants';
+import {Varaitions, WINDOWHEIGHT} from '../../utils/constants';
 
 const Loginstyles = StyleSheet.create({
-  mainView: {
+  mainView: orientation => ({
     flex: 1,
     backgroundColor: Colors.white,
     height: WINDOWHEIGHT,
-  },
+  }),
   checkboxStyle: {
     height: 100,
     width: 100,
   },
   indicator: {marginTop: 10},
   container: {
-    // marginBottom: UpdateAppModal.MARGINBOTTOM10,
+    flex: 1,
+    backgroundColor: Colors.white,
   },
   inputContainer: {
     height: 100,
@@ -56,10 +57,10 @@ const Loginstyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEEVENLY,
     fontSize: increaseFontSize(FontsValues.SEMILARGE, fontSize),
-    // borderBottomWidth: 1,
     paddingHorizontal: 5,
     marginTop: 5,
     borderBottomColor: Colors.shadowColor,
+    width: SearchDimensions.WIDTH100,
   }),
 
   customTInputstyle: fontSize => ({
@@ -68,9 +69,7 @@ const Loginstyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEEVENLY,
     fontSize: increaseFontSize(FontsValues.SEMILARGE, fontSize),
-    // borderBottomWidth: 1,
     paddingHorizontal: 5,
-    // marginTop: 5,
     borderBottomColor: Colors.shadowColor,
   }),
   customTIPswdstyle: (orientation, fontSize) => ({
@@ -98,8 +97,6 @@ const Loginstyles = StyleSheet.create({
     color: Colors.black,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
 
-    // fontWeight: FontsFamily.SOFIAPROBOLD,
-    // lineHeight: 28,
     fontWeight: '400',
     letterSpacing: 0.6,
   }),
@@ -118,6 +115,7 @@ const Loginstyles = StyleSheet.create({
     borderBottomLeftRadius: 8,
     width: orientation === Varaitions.LANDSCAPE ? '90%' : '90%',
   }),
+
   errorText: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     color: Colors.red2,
@@ -134,9 +132,9 @@ const Loginstyles = StyleSheet.create({
     fontWeight: '400',
   }),
 
-  inputStyle: fontSize => ({
+  inputStyle: (fontSize, flag) => ({
     paddingVertical: 0,
-    paddingHorizontal: 0,
+    paddingHorizontal: flag ? 5 : 0,
     color: Colors.gray_7,
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
@@ -226,7 +224,7 @@ const Loginstyles = StyleSheet.create({
     letterSpacing: LettersSpacing.EMWIDER,
   },
   bodyContainer: {
-    backgroundColor: Colors.white,
+    flex: 1,
     width: SearchDimensions.WIDTH2,
     alignSelf: alignProps.ITEMSCENTER,
     marginTop: 20,
@@ -235,10 +233,7 @@ const Loginstyles = StyleSheet.create({
     backgroundColor: Colors.white,
     justifyContent: 'center',
     alignItems: 'center',
-    // width: SearchDimensions.WIDTH2,
-    // alignSelf: alignProps.ITEMSCENTER,
     marginTop: 20,
-    // justifyContent: 'center',
   },
   activityIndicator: {
     alignSelf: alignProps.ITEMSCENTER,
@@ -349,7 +344,6 @@ const Loginstyles = StyleSheet.create({
     fontFamily: FontsFamily.ROBOTO,
     fontStyle: FontStyle.NORMAL,
     fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
-    // lineHeight: 14,
     color: Colors.black3,
     paddingHorizontal: orientation === Varaitions.LANDSCAPE ? '5%' : '4.8%',
     flex: 0,
@@ -392,6 +386,16 @@ const Loginstyles = StyleSheet.create({
       orientation === Varaitions.LANDSCAPE
         ? UpdateAppModal.MARGNTOP25
         : UpdateAppModal.MARGINTOP45,
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontStyle: FontStyle.NORMAL,
+  }),
+  resetcopyRight: (orientation, fontSize) => ({
+    alignSelf: alignProps.ITEMSCENTER,
+    color: Colors.grey12,
+    marginTop:
+      orientation === Varaitions.LANDSCAPE
+        ? UpdateAppModal.MARGNTOP25
+        : UpdateAppModal.MARGINTOP65,
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     fontStyle: FontStyle.NORMAL,
   }),

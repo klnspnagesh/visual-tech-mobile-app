@@ -1,16 +1,16 @@
 import RNFetchBlob from 'rn-fetch-blob';
 import {
-  DEV_NINEPACK_URL,
   CONTENT_TYPE,
   ACCEPT,
   APIMETHODS,
   TOKEN,
   Mediacenter_values,
+  action,
+  referenceType,
 } from '../utils/constants';
 import {getUserFromStorageAsync} from './LocalStorage';
 import Strings from '../utils/Strings';
 import {
-  insertnotestoDb,
   insertOrUpdateNotesToDb,
   upDateNotes,
 } from '../sqlDatabase/LocalDbComponents/DbNotes';
@@ -22,8 +22,9 @@ import {
   insertTransactionFun,
   UpdateTransactionFun,
 } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
-import {updatedTransactionListForDependentEndPoint, UpdateTransactionTransactionUploader} from './DbInteractor';
+import {UpdateTransactionTransactionUploader} from './DbInteractor';
 import {generateUuidGlobal} from './Uuid';
+import Environment from '../config/Environment';
 
 export const addWONotesAsync = async (user, sono, inpObj) => {
   try {
@@ -33,7 +34,8 @@ export const addWONotesAsync = async (user, sono, inpObj) => {
     })
       .fetch(
         APIMETHODS.POST,
-        DEV_NINEPACK_URL + `/technician/${user}/workorder/${sono}/notes/create`,
+        Environment.ninePackUrl +
+          `/technician/${user}/workorder/${sono}/notes/create`,
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
@@ -61,8 +63,6 @@ export const addWorkFlowNotesAsync = async (
   identifier,
   uuid,
   isConnected,
-  // flag,
-  // item,
   noteId_url,
   item,
   refId,
@@ -70,40 +70,38 @@ export const addWorkFlowNotesAsync = async (
   try {
     const uuidNo1 = await generateUuidGlobal();
     await addTransactionInUUID(inpObj, uuidNo1);
-    const referenceType = refType ? refType : type;
+    const ReferenceType = refType ? refType : type;
     const noteID_exit = noteId_url;
     const referenceId = refId ? refId : wo;
     const requestUrl =
-      DEV_NINEPACK_URL +
-      `/notes/addNoteswithuuid?woId=${sono}&id=${noteID_exit}&referenceId=${referenceId}&referenceType=${referenceType}&Uuid=${uuidNo1}`;
-    const obj = {
-      device_local_db_id: 2, //client side transaction id
-      device_id: 12,
-      action: 'post',
-      uuid: uuidNo1,
-      reference_type: refType ? refType : type,
-      data: inpObj,
-    };
+      Environment.ninePackUrl +
+      `/notes/addNoteswithuuid?woId=${sono}&id=${noteID_exit}&referenceId=${referenceId}&referenceType=${ReferenceType}&Uuid=${uuidNo1}`;
+
 
     await insertTransactionFun(
       'Notes',
-      // id !== 0 && id !== null && id !== undefined
-      //   ? 'Edit'
-      //   : flag
-      //   ? 'Add'
-      //   : 'Edit',
       noteID_exit ? 'Edit' : 'Add',
       id, // Zero
       false,
       uuidNo1, // Client-UUID
       requestUrl,
-      JSON.stringify(inpObj),
+      inpObj,
       0,
     );
 
     // Check internet connection
     const network = await InternetConnectionCheck();
     const transId = await getTransactionIdFun(uuidNo1);
+
+    const obj = {
+      device_local_db_id:transId[0]?.transaction_id, //client side transaction id
+      device_id: referenceType?.device_id,
+      action: action?.POST,
+      uuid: uuidNo1,
+      reference_type: refType ? refType : type,
+      data: inpObj,
+    };
+
 
     if (network) {
       const token = await getUserFromStorageAsync(TOKEN);
@@ -175,7 +173,7 @@ export const addWorkFlowNotesAsync = async (
         customerId,
         uuidNo1,
         id,
-        referenceType,
+        ReferenceType,
         referenceId,
       );
 
@@ -201,7 +199,7 @@ export const offlinenote = async (
         {
           id: uuid,
           workorder_id: sono,
-          created_date: new Date().toDateString(),
+          created_date: new Date().toISOString(),
           note: inpObj.content,
           title: inpObj.title,
           transId: transId[0]?.transaction_id,
@@ -255,7 +253,7 @@ export const editWONotesAsync = async (noteId, sono, wo, type, inpObj) => {
         trusty: true,
       }).fetch(
         APIMETHODS.POST,
-        DEV_NINEPACK_URL +
+        Environment.ninePackUrl +
           `/notes?woId=${sono}&id=${noteId}&referenceId=${wo}&referenceType=${type}&Uuid=test`,
         {
           'Content-Type': CONTENT_TYPE,
@@ -279,17 +277,6 @@ export const editWONotesAsync = async (noteId, sono, wo, type, inpObj) => {
         title: inpObj.title,
         reference_type: type,
         reference_id: wo,
-        // transaction_id: resJson?.data?.transaction_id,
-        // uuid_id: resJson?.data?.uuid_id,
-        // workorder_id: resJson?.data?.work_order_id,
-        // id: noteId,
-        // workorder_id: sono,
-        // created_date: new Date(),
-        // technician_id: user,
-        // notes: inpObj.note,
-        // title: inpObj.title,
-        // workorder_workflow_id: 0,
-        // workorder_step_id: 0,
       },
     ];
 
@@ -321,7 +308,7 @@ export const editWONotesAsync = async (noteId, sono, wo, type, inpObj) => {
 export const deleteNoteAsync = async (noteId, uuidNo) => {
   try {
     // Check for internet connection
-    const requestUrl = DEV_NINEPACK_URL + `/technician/notes/${noteId}`;
+    const requestUrl = Environment.ninePackUrl + `/technician/notes/${noteId}`;
     const isConnected = await InternetConnectionCheck(); // Replace checkInternetConnection with the approprisate function from your library
 
     await addTransactionInUUID('', uuidNo);
@@ -332,7 +319,7 @@ export const deleteNoteAsync = async (noteId, uuidNo) => {
       false,
       uuidNo,
       requestUrl,
-      JSON.stringify({Notes: `Delete${noteId}`}),
+      {Notes: `Delete${noteId}`},
       isConnected,
     );
     const transId = await getTransactionIdFun(uuidNo);
@@ -497,7 +484,6 @@ export const DeleteTransaction = clientId => {
           resolve(result.rowsAffected); // Resolve the promise with the number of rows affected
         },
         (tx, error) => {
-          console.error('Error deleting records:', error.message);
           reject(error); // Reject the promise with the error
         },
       );
@@ -519,7 +505,7 @@ export const getNotesBasedOnIds = async (
     })
       .fetch(
         APIMETHODS.GET,
-        DEV_NINEPACK_URL +
+        Environment.ninePackUrl +
           `/notes?equipment=${equipmentId}&workorder=${sono}&workorder_workflow=${workordWorkflowId}&workorder_step=${workordStepId}&technician=${user}`,
         {
           'Content-Type': CONTENT_TYPE,

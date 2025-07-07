@@ -5,33 +5,30 @@ import {
   Modal,
   TouchableOpacity,
   TouchableWithoutFeedback,
+  StyleSheet,
 } from 'react-native';
-import Icon from 'react-native-vector-icons/Ionicons';
 
 import {
-  IconNames,
   ModalPositions,
-  IconSizes,
-  increaseIconSize,
+  JustifyContentProps,
+  alignProps,
+  increaseFontSize,
+  FontsValues,
+  FontsFamily,
+  LettersSpacing,
+  FlexProps,
 } from '../../../../utils/Values';
 import CustomText from '../../../../components/atoms/CustomText';
 import Strings from '../../../../utils/Strings';
 import {CreateWoSaveDiscardStyles} from './CreateWoSaveDiscardStyles';
 import {useFontSize} from '../../../../components/FontSizeContext';
 import CustomIcon from '../../../../components/atoms/CustomIcon';
+import CustomButton from '../../../../components/atoms/CustomButton';
+import Colors from '../../../../utils/Colors';
 
 const CloseImg = require('../../../../assets/Images/CloseOverlay.png');
 
-const CreateWoSaveDiscardModal = ({
-  isVisible,
-  onClose,
-  // onCloseAlert,
-  //   equipObj,
-  //   setEquipObj,
-  //   createEquipFun,
-  route,
-  navigation,
-}) => {
+const CreateWoSaveDiscardModal = ({isVisible, onClose, _route, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
   return (
     <View>
@@ -74,49 +71,37 @@ const CreateWoSaveDiscardModal = ({
                   </Text>
                 </View>
                 <View>
-                  <View style={CreateWoSaveDiscardStyles.iconTop}>
-                    <View style={CreateWoSaveDiscardStyles.button1}>
-                      <TouchableOpacity onPress={onClose}>
-                        <View style={CreateWoSaveDiscardStyles.buttonReturn}>
-                          <Text
-                            style={CreateWoSaveDiscardStyles.buttonReturnText(
-                              fontSize,
-                            )}>
-                            {'Cancel'}
-                          </Text>
-                          <Icon
-                            name={'close'}
-                            size={increaseIconSize(
-                              IconSizes.VERYSMALL,
-                              iconSize,
-                            )}
-                            style={CreateWoSaveDiscardStyles.icon1}
-                          />
-                        </View>
-                      </TouchableOpacity>
+                  <View style={styles.buttons}>
+                    <CustomButton
+                      btnStyle={styles.cancelButton}
+                      text={'Cancel'}
+                      textStyle={styles.buttonText2(fontSize)}
+                      onClick={onClose}
+                      imageUrl={require('../../../../assets/Images/AddMain.png')}
+                      imageStyle={{
+                        transform: [{rotate: '45deg'}],
+                        height: 18,
+                        width: 18,
+                        marginTop: 1,
+                        marginLeft: 1,
+                      }}
+                    />
 
-                      <TouchableOpacity
-                        onPress={() => {
-                          navigation.goBack();
-                        }}>
-                        <View style={CreateWoSaveDiscardStyles.buttonDiscard}>
-                          <Text
-                            style={CreateWoSaveDiscardStyles.buttonDiscardText(
-                              fontSize,
-                            )}>
-                            {Strings.DISCARD}
-                          </Text>
-                          <Icon
-                            name={IconNames.TRASH}
-                            size={increaseIconSize(
-                              IconSizes.VERYSMALL,
-                              iconSize,
-                            )}
-                            style={CreateWoSaveDiscardStyles.icon2}
-                          />
-                        </View>
-                      </TouchableOpacity>
-                    </View>
+                    <CustomButton
+                      btnStyle={styles.saveButton}
+                      text={Strings.DISCARD}
+                      textStyle={styles.buttonText(fontSize)}
+                      onClick={() => {
+                        navigation.goBack();
+                      }}
+                      imageUrl={require('../../../../assets/Images/saveLarge.png')}
+                      imageStyle={{
+                        height: 18,
+                        width: 18,
+                        marginLeft: 1,
+                        marginLeft: 3,
+                      }}
+                    />
                   </View>
                 </View>
               </View>
@@ -129,3 +114,52 @@ const CreateWoSaveDiscardModal = ({
 };
 
 export default CreateWoSaveDiscardModal;
+const styles = StyleSheet.create({
+  saveButton: {
+    width: '48%',
+    backgroundColor: Colors.white,
+    height: 38,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    borderRadius: 8,
+    borderColor: Colors.gray4,
+    borderWidth: 1,
+    flexDirection: 'row',
+    borderBottomWidth: 3,
+  },
+  cancelButton: {
+    width: '48%',
+    backgroundColor: Colors.white,
+    height: 38,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    borderRadius: 8,
+    borderColor: Colors.gray4,
+    borderWidth: 1,
+    flexDirection: 'row',
+    borderBottomWidth: 3,
+  },
+  buttonText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    color: Colors.black,
+    letterSpacing: LettersSpacing.EMWIDER,
+  }),
+  buttonText2: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    color: Colors.black3,
+    letterSpacing: LettersSpacing.EMWIDER,
+  }),
+  buttonText3: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    color: Colors.black3,
+    letterSpacing: LettersSpacing.EMWIDER,
+  }),
+  buttons: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEAROUND,
+    marginTop: 10,
+  },
+});

@@ -28,26 +28,35 @@ const UuidTable = ({context}) => {
   const toggleAccordion = id => {
     setExpandedId(prevId => (prevId === id ? null : id));
   };
+
+  if (!context || context.length === 0) {
+    return (
+      <View style={styles.noDataView}>
+        <Text style={styles.noDataText(fontSize)}>No Data Found</Text>
+      </View>
+    );
+  }
+
   return (
     <View style={styles.container}>
       {context?.map(item => (
         <Collapse
           key={item.contact_id}
-          isExpanded={expandedId === item.contact_id}
-          onToggle={() => toggleAccordion(item.contact_id)}>
+          isExpanded={expandedId === item?.uuid_id}
+          onToggle={() => toggleAccordion(item?.uuid_id)}>
           <CollapseHeader>
             <TouchableOpacity
-              onPress={() => toggleAccordion(item.contact_id)}
+              onPress={() => toggleAccordion(item?.uuid_id)}
               style={styles.collapseHeaderView}>
               <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
                 <View style={WoDetailsStyles.contactView}>
                   <View style={styles.collpaseHedView}>
                     <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
-                      uuid Name
+                      {item?.uuid_id}
                     </Text>
                     <Icon
                       name={
-                        expandedId !== item.contact_id
+                        expandedId !== item?.uuid_id
                           ? Strings.CHEVRONDOWNOUTLINE
                           : Strings.CHEVRONUPOUTLINE
                       }
@@ -62,40 +71,17 @@ const UuidTable = ({context}) => {
           </CollapseHeader>
           <CollapseBody>
             <View style={styles.detailsContainer}>
-              <View style={styles.decBody}>
-                <Text style={styles.subHeddingText(fontSize)}>
-                  Transaction ID:
-                </Text>
-                <Text style={styles.decText(fontSize)}>{item?.transaction_id}</Text>
-              </View>
-              <View style={styles.decBody}>
-                <Text style={styles.subHeddingText(fontSize)}>
-                  uuid:
-                </Text>
-                <Text style={styles.decText(fontSize)}>
-                  {item?.uuid_id}
-                </Text>
-              </View>
-              <View style={styles.decBody}>
-                <Text style={styles.subHeddingText(fontSize)}>
-                uuid_uuid:
-                </Text>
-                <Text style={styles.decText(fontSize)}>{item?.uuid_uuid}</Text>
-              </View>
-              <View style={styles.decBody}>
-                <Text style={styles.subHeddingText(fontSize)}>
-                  Reference ID:
-                </Text>
-                <Text style={styles.decText(fontSize)}>{item?.reference_id}</Text>
-              </View>
-              <View style={styles.decBody}>
-                <Text style={styles.subHeddingText(fontSize)}>
-                  Created Date:
-                </Text>
-                <Text style={styles.decText(fontSize)} numberOfLines={1}>
-                {moment(item.created_date).format(YEARMONTHDATE.DisplayDate)}
-                </Text>
-              </View>
+              {item &&
+                Object.entries(item).map(([key, value]) => (
+                  <View key={key} style={styles.decBody}>
+                    <Text style={styles.subHeddingText(fontSize)}>
+                      {key} :{' '}
+                    </Text>
+                    <Text style={styles.decText(fontSize)}>
+                      {String(value)}
+                    </Text>
+                  </View>
+                ))}
             </View>
           </CollapseBody>
         </Collapse>
@@ -140,4 +126,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 5,
     paddingVertical: 5,
   },
+  noDataText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
+    color: Colors.gray1,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    textAlign: 'center',
+  }),
 });

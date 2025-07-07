@@ -3,9 +3,8 @@ import {
   Text,
   TouchableOpacity,
   View,
-  ScrollView,
 } from 'react-native';
-import React, {useState, useRef} from 'react';
+import React, {useState} from 'react';
 import {
   Collapse,
   CollapseHeader,
@@ -65,35 +64,20 @@ const WorkFlowTables = ({context}) => {
             </TouchableOpacity>
           </CollapseHeader>
           <CollapseBody>
-            <View style={styles.detailsContainer}>
-              <View style={styles.detailsRow}>
-                <Text style={styles.detailsLabel(fontSize)}>{'Id : '}</Text>
-                <Text style={styles.detailsText(fontSize)}>{item.id}</Text>
-              </View>
-              <View style={styles.detailsRow}>
-                <Text style={styles.detailsLabel(fontSize)}>{'Date : '}</Text>
-                <Text style={styles.detailsText(fontSize)}>
-                  {moment(item.created_date).format('DD/MM/YYYY')}
-                </Text>
-              </View>
-              <View style={styles.detailsRow}>
-                <Text style={styles.detailsLabel(fontSize)}>
-                  {'Workflow Id : '}
-                </Text>
-                <Text style={styles.detailsText(fontSize)}>
-                  {item.workflow_id}
-                </Text>
-              </View>
-              <View style={styles.detailsRow}>
-                <Text style={styles.detailsLabel(fontSize)}>
-                  {'Sponsor Id : '}
-                </Text>
-                <Text style={styles.detailsText(fontSize)}>
-                  {item.sponsor_id}
-                </Text>
-              </View>
-            </View>
-          </CollapseBody>
+  <View style={styles.detailsContainer}>
+    {Object.entries(item).map(([key, value]) => (
+      <View style={styles.detailsRow} key={key}>
+        <Text style={styles.detailsLabel(fontSize)}>
+          {key + ' : '}
+        </Text>
+        <Text style={styles.detailsText(fontSize)}>
+          {value?.toString()}
+        </Text>
+      </View>
+    ))}
+  </View>
+</CollapseBody>
+
         </Collapse>
       ))}
     </View>
