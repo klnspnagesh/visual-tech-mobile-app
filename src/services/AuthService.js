@@ -657,15 +657,11 @@ export const changePasswordApi = async (email, newName) => {
           new_pass: newName,
         }),
       },
-      body: JSON.stringify({
-        user_email: email,
-        new_pass: newName,
-      }),
-    });
-
+    );
+ 
     if (!response.ok) {
       const errorDetails = await response.json();
-
+ 
       throw new Error(errorDetails.reason || 'Something went wrong!');
     }
     return await response.json();

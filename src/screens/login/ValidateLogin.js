@@ -1,4 +1,3 @@
-import PushNotification from 'react-native-push-notification';
 import {loginAsync} from '../../services/AuthService';
 import LocationService from '../../services/LocationService';
 import DeviceInfo from 'react-native-device-info';
