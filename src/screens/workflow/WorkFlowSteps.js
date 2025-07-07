@@ -54,6 +54,7 @@ import {
   PDFCOMVIEW,
   inputErrors,
   ADDEQUIPMENT,
+  countryNameToCodeMap,
 } from '../../utils/constants';
 import {OriginalandCompressedModal} from '../workorder/modals/wolistimagemodal/OriginalandCompressedModal';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
@@ -144,6 +145,10 @@ import {CommunicationStatusModalStyle} from '../communication/modals/Communicati
 import ShowMessageModal from './WorkFlowModals/ShowMessageModal';
 import {getWoCaliculations} from '../../services/WorkOrderService';
 import {MathTruncHandler} from '../../components/MathTruncHandler';
+import {
+  emailValidation,
+  mobileNumberValidation,
+} from '../../utils/MobileEmailValidations';
 
 let debounceTimer;
 
@@ -357,27 +362,6 @@ const WorkFlowSteps = ({
     Item.resallowNote = true;
     setlocaldbnotes(Item.notes.workorder_workflow_step_notes);
   };
-  const testMobileNumber = number => {
-    const content = number === null || number === undefined ? '' : number;
-    const phoneRegex =
-      /^(?:\+\d{1,2}\s?)?(?:\d{1,3}[-\s]?)?(?:\(\d{3}\)|\d{3})[-\s]?\d{3}[-\s]?\d{4}$/;
-    if (content?.trim() !== '' && !phoneRegex.test(content)) {
-      return false;
-    } else {
-      return true;
-    }
-  };
-
-  const testEmail = email => {
-    const content = email === null || email === undefined ? '' : email;
-    const emailRegex =
-      /^[^\s@]+@[^\s@]+\.(com|net|org|info|biz|us|uk|ca|de|jp|in|edu|gov)$/i;
-    if (content?.trim() !== '' && !emailRegex.test(content)) {
-      return false;
-    } else {
-      return true;
-    }
-  };
 
   const executeInBackground = async (
     item,
@@ -396,17 +380,21 @@ const WorkFlowSteps = ({
         autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
       });
       if (dataFlag) {
-        const uuidNo = await generateUuidGlobal();
-        await updateStepComplete(item?.workorder_step_id, false, uuidNo);
+        const {numeric_unit, content_note, workorder_step_id} = item;
+        const trimmedNote = content_note?.trim() || '';
+        let isValid = false;
 
-        if (item?.numeric_unit === 'Phone number input') {
-          const res = testMobileNumber(item?.content_note);
-          res === true && (item.step_complete = 1);
-        } else if (item?.numeric_unit === 'Email input') {
-          const res = testEmail(item?.content_note);
-          res === true && (item.step_complete = 1);
+        if (numeric_unit === 'Phone number input') {
+          isValid = await mobileNumberValidation(trimmedNote);
+        } else if (numeric_unit === 'Email input') {
+          isValid = emailValidation(trimmedNote);
         } else {
+          isValid = true; // Default case: assume valid
+        }
+
+        if (isValid) {
           item.step_complete = 1;
+          await updateStepComplete(workorder_step_id, false);
         }
       }
       const result = completeStepLevel(it);
@@ -1179,18 +1167,22 @@ const WorkFlowSteps = ({
     });
 
     if (dataFlag) {
-      const uuidNo = await generateUuidGlobal();
+      const {numeric_unit, content_note, workorder_step_id} = item;
+      const trimmedNote = content_note?.trim() || '';
+      let isValid = false;
 
-      if (item?.numeric_unit === 'Phone number input') {
-        const res = testMobileNumber(item?.content_note);
-        res === true && (item.step_complete = 1);
-      } else if (item?.numeric_unit === 'Email input') {
-        const res = testEmail(item?.content_note);
-        res === true && (item.step_complete = 1);
+      if (numeric_unit === 'Phone number input') {
+        isValid = await mobileNumberValidation(trimmedNote);
+      } else if (numeric_unit === 'Email input') {
+        isValid = emailValidation(trimmedNote);
       } else {
-        item.step_complete = 1;
+        isValid = true; // Default case: assume valid
       }
-      await updateStepComplete(item?.workorder_step_id, false, uuidNo);
+
+      if (isValid) {
+        item.step_complete = 1;
+        await updateStepComplete(workorder_step_id, false);
+      }
     }
     const result = completeStepLevel(it);
     setContentState(true);
@@ -1243,18 +1235,21 @@ const WorkFlowSteps = ({
         isConnected: isConnected,
       })
     ) {
-      try {
-        const uuidNo = await generateUuiduuidv4(); // Generate UUID inside setTimeout
-        await updateStepComplete(item?.workorder_step_id, false, uuidNo);
-      } catch (error) {}
-      if (item?.numeric_unit === 'Phone number input') {
-        const res = testMobileNumber(item?.content_note);
-        res === true && (item.step_complete = 1);
-      } else if (item?.numeric_unit === 'Email input') {
-        const res = testEmail(item?.content_note);
-        res === true && (item.step_complete = 1);
+      const {numeric_unit, content_note, workorder_step_id} = item;
+      const trimmedNote = content_note?.trim() || '';
+      let isValid = false;
+
+      if (numeric_unit === 'Phone number input') {
+        isValid = await mobileNumberValidation(trimmedNote);
+      } else if (numeric_unit === 'Email input') {
+        isValid = emailValidation(trimmedNote);
       } else {
+        isValid = true; // Default case: assume valid
+      }
+
+      if (isValid) {
         item.step_complete = 1;
+        await updateStepComplete(workorder_step_id, false);
       }
     }
     const result = completeStepLevel(it);
@@ -1463,7 +1458,6 @@ const WorkFlowSteps = ({
       }
 
       // ✅ Step validation logic
-      const uuidNo = await generateUuidGlobal();
 
       // const stepComplete = NonRequiredStepRules(item) ? 1 : 0;
 
@@ -1482,29 +1476,22 @@ const WorkFlowSteps = ({
         item?.numeric_unit === 'Phone number input' ||
         item?.numeric_unit === 'Email input'
       ) {
-        let isValid = true;
+        let isValid = false;
+        const contentNote = inputitem?.content_note?.trim() || '';
 
         if (item?.numeric_unit === 'Phone number input') {
-          isValid = testMobileNumber(inputitem?.content_note);
+          isValid = await mobileNumberValidation(inputitem?.content_note);
         } else if (item?.numeric_unit === 'Email input') {
-          isValid = testEmail(inputitem?.content_note);
+          isValid = emailValidation(inputitem?.content_note);
         }
 
+        const isChecked = NonRequiredStepRules(item);
+
         stepComplete =
-          item?.content_note?.trim()?.length > 0
-            ? isValid
-              ? NonRequiredStepRules(item)
-                ? 1
-                : 0
-              : 0
-            : NonRequiredStepRules(item)
-            ? 1
-            : 0;
-      } else {
-        stepComplete = NonRequiredStepRules(item) ? 1 : 0;
+          contentNote.length > 0 && isValid ? (isChecked ? 1 : 0) : 0;
       }
 
-      await updateStepComplete(item?.workorder_step_id, !stepComplete, uuidNo);
+      await updateStepComplete(item?.workorder_step_id, !stepComplete);
       item.step_complete = stepComplete;
 
       const trimmedContent = inputitem?.content_note?.trim() ?? '';
@@ -1586,9 +1573,8 @@ const WorkFlowSteps = ({
     item.notes.workorder_workflow_step_notes = updatedNotes;
 
     if (item?.note_required === true) {
-      const uuidNo = await generateUuiduuidv4();
       item.step_complete = 0;
-      await updateStepComplete(item?.workorder_step_id, true, uuidNo);
+      await updateStepComplete(item?.workorder_step_id, true);
     }
     const result = completeStepLevel(it);
     setlocaldbnotes(afterDeleteNote);
@@ -1697,10 +1683,10 @@ const WorkFlowSteps = ({
       })
     ) {
       if (item?.numeric_unit === 'Phone number input') {
-        const res = testMobileNumber(item?.content_note);
+        const res = await mobileNumberValidation(item?.content_note);
         res === true && (item.step_complete = 1);
       } else if (item?.numeric_unit === 'Email input') {
-        const res = testEmail(item?.content_note);
+        const res = emailValidation(item?.content_note);
         res === true && (item.step_complete = 1);
       } else {
         item.step_complete = 1;
@@ -1731,17 +1717,21 @@ const WorkFlowSteps = ({
         isConnected: isConnected,
       })
     ) {
-      const uuidNo = await generateUuiduuidv4();
-      await updateStepComplete(item?.workorder_step_id, false, uuidNo);
+      const {numeric_unit, content_note, workorder_step_id} = item;
+      const trimmedNote = content_note?.trim() || '';
+      let isValid = false;
 
-      if (item?.numeric_unit === 'Phone number input') {
-        const res = testMobileNumber(item?.content_note);
-        res === true && (item.step_complete = 1);
-      } else if (item?.numeric_unit === 'Email input') {
-        const res = testEmail(item?.content_note);
-        res === true && (item.step_complete = 1);
+      if (numeric_unit === 'Phone number input') {
+        isValid = await mobileNumberValidation(trimmedNote);
+      } else if (numeric_unit === 'Email input') {
+        isValid = emailValidation(trimmedNote);
       } else {
+        isValid = true; // Default case: assume valid
+      }
+
+      if (isValid) {
         item.step_complete = 1;
+        await updateStepComplete(workorder_step_id, false);
       }
     }
     const result = completeStepLevel(it);

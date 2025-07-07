@@ -48,6 +48,7 @@ import {
   ADDEQUIPMENT,
   inputErrors,
   PDFCOMVIEW,
+  countryNameToCodeMap,
 } from '../../utils/constants';
 import {OriginalandCompressedModal} from '../workorder/modals/wolistimagemodal/OriginalandCompressedModal';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
@@ -147,6 +148,10 @@ import {
 import ShowMessageModal from './WorkFlowModals/ShowMessageModal';
 import {getWoCaliculations} from '../../services/WorkOrderService';
 import {MathTruncHandler} from '../../components/MathTruncHandler';
+import {
+  emailValidation,
+  mobileNumberValidation,
+} from '../../utils/MobileEmailValidations';
 
 const USER_ICON = require('../../assets/Images/image_add_overlay.png');
 const GALLERY = require('../../assets/Images/gallery.png');
@@ -366,29 +371,6 @@ const ChildrenSerisSteps = ({
     Item.resallowNote = true;
     setlocaldbnotes(Item.notes.workorder_workflow_step_notes);
   };
-  const testMobileNumber = number => {
-    const content = number === null || number === undefined ? '' : number;
-    const phoneRegex =
-      /^(?:\+\d{1,2}\s?)?(?:\d{1,3}[-\s]?)?(?:\(\d{3}\)|\d{3})[-\s]?\d{3}[-\s]?\d{4}$/;
-    if (content?.trim() !== '' && !phoneRegex.test(content)) {
-      return false;
-    } else {
-      return true;
-    }
-  };
-
-  const iconSizeValue = increaseIconSize(22, iconSize);
-
-  const testEmail = email => {
-    const content = email === null || email === undefined ? '' : email;
-    const emailRegex =
-      /^[^\s@]+@[^\s@]+\.(com|net|org|info|biz|us|uk|ca|de|jp|in|edu|gov)$/i;
-    if (content?.trim() !== '' && !emailRegex.test(content)) {
-      return false;
-    } else {
-      return true;
-    }
-  };
 
   const executeInBackground = async (item, inpObj) => {
     try {
@@ -404,17 +386,22 @@ const ChildrenSerisSteps = ({
           isConnected: isConnected,
         })
       ) {
-        await updateStepComplete(item?.workorder_step_id, false);
-        if (item?.numeric_unit === 'Phone number input') {
-          const res = testMobileNumber(item?.content_note);
-          res === true && (item.step_complete = 1);
-        } else if (item?.numeric_unit === 'Email input') {
-          const res = testEmail(item?.content_note);
-          res === true && (item.step_complete = 1);
+        const {numeric_unit, content_note, workorder_step_id} = item;
+        const trimmedNote = content_note?.trim() || '';
+        let isValid = false;
+
+        if (numeric_unit === 'Phone number input') {
+          isValid = await mobileNumberValidation(trimmedNote);
+        } else if (numeric_unit === 'Email input') {
+          isValid = emailValidation(trimmedNote);
         } else {
-          item.step_complete = 1;
+          isValid = true; // Default case: assume valid
         }
-        // item.step_complete = 1;
+
+        if (isValid) {
+          item.step_complete = 1;
+          await updateStepComplete(workorder_step_id, false);
+        }
       }
 
       if (res.success) {
@@ -623,17 +610,22 @@ const ChildrenSerisSteps = ({
         isConnected: isConnected,
       })
     ) {
-      await updateStepComplete(item?.workorder_step_id, false);
-      if (item?.numeric_unit === 'Phone number input') {
-        const res = testMobileNumber(item?.content_note);
-        res === true && (item.step_complete = 1);
-      } else if (item?.numeric_unit === 'Email input') {
-        const res = testEmail(item?.content_note);
-        res === true && (item.step_complete = 1);
+      const {numeric_unit, content_note, workorder_step_id} = item;
+      const trimmedNote = content_note?.trim() || '';
+      let isValid = false;
+
+      if (numeric_unit === 'Phone number input') {
+        isValid = await mobileNumberValidation(trimmedNote);
+      } else if (numeric_unit === 'Email input') {
+        isValid = emailValidation(trimmedNote);
       } else {
-        item.step_complete = 1;
+        isValid = true; // Default case: assume valid
       }
-      // item.step_complete = 1;
+
+      if (isValid) {
+        item.step_complete = 1;
+        await updateStepComplete(workorder_step_id, false);
+      }
     }
     await backwardworkflowfun(item, true);
     setContentState(true);
@@ -685,17 +677,22 @@ const ChildrenSerisSteps = ({
         isConnected: isConnected,
       })
     ) {
-      await updateStepComplete(item?.workorder_step_id, false);
-      if (item?.numeric_unit === 'Phone number input') {
-        const res = testMobileNumber(item?.content_note);
-        res === true && (item.step_complete = 1);
-      } else if (item?.numeric_unit === 'Email input') {
-        const res = testEmail(item?.content_note);
-        res === true && (item.step_complete = 1);
+      const {numeric_unit, content_note, workorder_step_id} = item;
+      const trimmedNote = content_note?.trim() || '';
+      let isValid = false;
+
+      if (numeric_unit === 'Phone number input') {
+        isValid = await mobileNumberValidation(trimmedNote);
+      } else if (numeric_unit === 'Email input') {
+        isValid = emailValidation(trimmedNote);
       } else {
-        item.step_complete = 1;
+        isValid = true; // Default case: assume valid
       }
-      // item.step_complete = 1;
+
+      if (isValid) {
+        item.step_complete = 1;
+        await updateStepComplete(workorder_step_id, false);
+      }
     }
     item.resallowAttachment = true;
     setContentState(true);
@@ -868,15 +865,13 @@ const ChildrenSerisSteps = ({
         ) {
           const isValid =
             item.numeric_unit === 'Phone number input'
-              ? testMobileNumber(inputitem?.content_note)
-              : testEmail(inputitem?.content_note);
+              ? await mobileNumberValidation(inputitem?.content_note)
+              : emailValidation(inputitem?.content_note);
+
+          const isChecked = NonRequiredStepRules(item);
 
           const hasContent = item?.content_note?.trim()?.length > 0;
-          shouldMarkComplete = hasContent
-            ? isValid
-              ? NonRequiredStepRules(item)
-              : false
-            : NonRequiredStepRules(item);
+          shouldMarkComplete = hasContent && isValid ? (isChecked ? 1 : 0) : 0;
         } else if (
           item?.numeric_type === 'General Fields' &&
           item?.numeric_unit === 'Max/Min input'
@@ -889,11 +884,7 @@ const ChildrenSerisSteps = ({
         } else {
           shouldMarkComplete = NonRequiredStepRules(item);
         }
-        await updateStepComplete(
-          item?.workorder_step_id,
-          !shouldMarkComplete,
-          uuidNo,
-        );
+        await updateStepComplete(item?.workorder_step_id, !shouldMarkComplete);
         // ✅ Pass the updated object directly
         await backwardworkflowfun(
           {...item, step_complete: shouldMarkComplete ? 1 : 0},
@@ -1105,17 +1096,22 @@ const ChildrenSerisSteps = ({
         isConnected: isConnected,
       })
     ) {
-      await updateStepComplete(item?.workorder_step_id, false);
-      if (item?.numeric_unit === 'Phone number input') {
-        const res = testMobileNumber(item?.content_note);
-        res === true && (item.step_complete = 1);
-      } else if (item?.numeric_unit === 'Email input') {
-        const res = testEmail(item?.content_note);
-        res === true && (item.step_complete = 1);
+      const {numeric_unit, content_note, workorder_step_id} = item;
+      const trimmedNote = content_note?.trim() || '';
+      let isValid = false;
+
+      if (numeric_unit === 'Phone number input') {
+        isValid = await mobileNumberValidation(trimmedNote);
+      } else if (numeric_unit === 'Email input') {
+        isValid = emailValidation(trimmedNote);
       } else {
-        item.step_complete = 1;
+        isValid = true; // Default case: assume valid
       }
-      // item.step_complete = 1;
+
+      if (isValid) {
+        item.step_complete = 1;
+        await updateStepComplete(workorder_step_id, false);
+      }
     }
     await backwardworkflowfun(item, true);
   };

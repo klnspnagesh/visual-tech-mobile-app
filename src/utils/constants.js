@@ -928,3 +928,22 @@ export const ORIGINALCUSTOMERMASTERFIELDS = {
   CUSTOMERADDRESS: 'address',
   CUSTOMERCONTACT: 'contact_id',
 };
+
+export const countryNameToCodeMap = {
+  Canada: 'CA',
+  India: 'IN',
+  USA: 'US',
+  UK: 'GB',
+  Australia: 'AU',
+  Brazil: 'BR',
+  China: 'CN',
+  France: 'FR',
+  Germany: 'DE',
+  Italy: 'IT',
+  Japan: 'JP',
+  Mexico: 'MX',
+  Russia: 'RU',
+  'South Africa': 'ZA',
+  Spain: 'ES',
+  'United Arab Emirates': 'AE',
+};
