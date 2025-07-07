@@ -288,6 +288,7 @@ const PdfComView = ({route, navigation}) => {
           return acc;
         }, {});
 
+        const multipleCheckedFields = [];
         for (const field of form.getFields()) {
           let fieldName = field.getName();
           let field_stepType;
@@ -303,16 +304,25 @@ const PdfComView = ({route, navigation}) => {
               field => field.isChecked(),
             ).length;
             if (checkedCount > 1) {
-              setShowMessage(
-                `You should only select one checkbox for the mentioned step "${fieldName}"`,
-              );
-              setMessageModalVisible(true);
-              return {
-                success: false,
-                reason: `multiple checkbox selections happened at "${fieldName}"`,
-              };
+              multipleCheckedFields.push(fieldName);
             }
           }
+        }
+        // after the loop
+        if (multipleCheckedFields.length > 0) {
+          const uniqueFields = [...new Set(multipleCheckedFields)];
+          const stepsList = uniqueFields
+            .map((field, index) => `${index + 1}. ${field}`)
+            .join('\n'); // newline between items
+
+          setShowMessage(
+            `You should only select one checkbox for the following step(s):\n${stepsList}`
+          );
+          setMessageModalVisible(true);
+          return {
+            success: false,
+            reason: `multiple checkbox selections happened at: "${uniqueFields.join(', ')}"`,
+          };
         }
 
         const processedFieldNames = new Set();
