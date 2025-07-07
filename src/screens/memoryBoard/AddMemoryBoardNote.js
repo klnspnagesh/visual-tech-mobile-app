@@ -9,6 +9,7 @@ import {
   TextInput,
   Alert,
   ActivityIndicator,
+  Image,
 } from 'react-native';
 import {notesTagsTypes, Varaitions, ViewType} from '../../utils/constants';
 
@@ -33,12 +34,11 @@ import {findByRecordeRcentViewExists} from '../../sqlDatabase/LocalDbComponents/
 import {useFontSize} from '../../components/FontSizeContext';
 
 import {generateUuidGlobal} from '../../services/Uuid';
-import CustomButton from '../../components/atoms/CustomButton';
 import {useRef} from 'react';
-const CloseImg = require('../../assets/Images/CloseOverlay.png');
 
 import CloseIcon from '../../assets/Images/CloseOverlay.svg';
-import CancelIcon from '../../assets/Images/CloseRound.svg';
+import SaveIcon from '../../assets/Images/save.svg';
+import CloseMainIcon from '../../assets/Images/CloseMain.svg';
 
 const AddMemoryBoardNote = ({
   ModalVisible,
@@ -174,7 +174,7 @@ const AddMemoryBoardNote = ({
   const maxChars = 200;
   const remainingChars = maxChars - description.length;
   const orientation = HandleModeChange();
-  const iconSizeValue = increaseIconSize(24, iconSize);
+  const iconSizeValue = increaseIconSize(20, iconSize);
   return (
     <View>
       <Modal
@@ -232,49 +232,57 @@ const AddMemoryBoardNote = ({
 
                 <View>
                   <View style={styles.buttons}>
-                    <CustomButton
-                      btnStyle={styles.cancelButton}
-                      text={Strings.CANCEL}
-                      textStyle={styles.buttonText2(fontSize)}
-                      onClick={handleCancelButton}
-                      imageUrl={require('../../assets/Images/AddMain.png')}
-                      imageStyle={{
-                        transform: [{rotate: '45deg'}],
-                        height: 18,
-                        width: 18,
-                        marginTop: 1,
-                        marginLeft: 1,
-                      }}
-                    />
+                    <TouchableOpacity
+                      style={styles.cancelButton}
+                      onPress={handleCancelButton}>
+                      <View
+                        style={{
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                        }}>
+                        <Text style={styles.buttonText2(fontSize)}>
+                          {Strings.CANCEL}
+                        </Text>
 
-                    <CustomButton
-                      btnStyle={styles.saveButton}
-                      text={
-                        loading ? (
-                          <ActivityIndicator
-                            size="small"
-                            color={Colors.blue7}
-                          />
-                        ) : (
-                          Strings.SAVE
-                        )
-                      }
-                      // text={Strings.SAVE}
-                      textStyle={styles.buttonText(fontSize)}
-                      onClick={async () => {
+                        <CloseMainIcon
+                          width={iconSizeValue}
+                          height={iconSizeValue}
+                        />
+                      </View>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      style={styles.saveButton}
+                      onPress={async () => {
                         const uuidNo = await generateUuidGlobal();
                         saveMemoryBoardNote(uuidNo);
                       }}
-                      imageUrl={
-                        !loading && require('../../assets/Images/saveLarge.png')
-                      }
-                      imageStyle={{
-                        height: 18,
-                        width: 18,
-                        // marginLeft: 1,
-                        marginLeft: 3,
-                      }}
-                    />
+                      disabled={loading}>
+                      <View
+                        style={{
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                        }}>
+                        {loading ? (
+                          <ActivityIndicator
+                            size="small"
+                            color={Colors.blue7}
+                            style={{marginRight: 5}}
+                          />
+                        ) : (
+                          <>
+                            <Text style={styles.buttonText(fontSize)}>
+                              {Strings.SAVE}
+                            </Text>
+                            <SaveIcon
+                              width={iconSizeValue}
+                              height={iconSizeValue}
+                            />
+                          </>
+                        )}
+                      </View>
+                    </TouchableOpacity>
                   </View>
                 </View>
               </View>

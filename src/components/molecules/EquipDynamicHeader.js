@@ -261,7 +261,10 @@ const EquipDynamicHeader = ({
             params: {
               ...nestedParams,
               woObject: custItem,
-              custNo: route?.params?.custItem || route?.params?.custNo || route?.custNo,
+              custNo:
+                route?.params?.custItem ||
+                route?.params?.custNo ||
+                route?.custNo,
             },
             navigation,
           });
@@ -523,54 +526,57 @@ const EquipDynamicHeader = ({
               route?.pageName === 'equipment' ? (
                 <View style={styles.Addbutton}>
                   <TouchableOpacity
-                      onPress={() => {
-                        if (navigateToDuplicateScreen === true) {
-                          SubNavigation({
-                            to: ADDEQUIPMENT,
-                            navigation: navigation,
-                            params: {
-                              sono: route?.sono,
-                              jobStatus: route?.jobStatus,
-                              custNo: route?.custNo,
-                              customerName: route?.customerName,
-                              interfacenumber: route?.route?.params?.interfacenumber ||
-                                route?.interfacenumber,
-                              customerDesc: route?.route?.params?.customerDesc ||
-                                route?.customerDesc,
-                              work_order_workflow_id: route?.route?.params?.work_order_workflow_id || 0,
-                              workorder_step_id: 0,
-                              pageName: route?.pageName,
-                              creation_type: 'Duplicate',
-                              // route: route,
-                              // from_screen: route?.from_screen,
-                            },
-                          })
-                        } else {
-                          SubNavigation({
-                            to: CREATEEQUIPMENT,
-                            navigation: navigation,
-                            params: {
-                              equipment_id: 0,
-                              sono: route?.sono,
-                              jobStatus: route?.jobStatus,
-                              custNo: route?.custNo,
-                              customerName: route?.customerName,
-                              interfacenumber:
-                                route?.route?.params?.interfacenumber ||
-                                route?.interfacenumber,
-                              customerDesc:
-                                route?.route?.params?.customerDesc ||
-                                route?.customerDesc,
-                              work_order_workflow_id:
-                                route?.route?.params?.work_order_workflow_id || 0,
-                              workorder_step_id: 0,
-                              type: 'Add',
-                              refreshnewEquipment: refreshnewEquipment,
-                              pageName: route?.pageName,
-                            },
-                          });
-                        }
-                      }}>
+                    onPress={() => {
+                      if (navigateToDuplicateScreen === true) {
+                        SubNavigation({
+                          to: ADDEQUIPMENT,
+                          navigation: navigation,
+                          params: {
+                            sono: route?.sono,
+                            jobStatus: route?.jobStatus,
+                            custNo: route?.custNo,
+                            customerName: route?.customerName,
+                            interfacenumber:
+                              route?.route?.params?.interfacenumber ||
+                              route?.interfacenumber,
+                            customerDesc:
+                              route?.route?.params?.customerDesc ||
+                              route?.customerDesc,
+                            work_order_workflow_id:
+                              route?.route?.params?.work_order_workflow_id || 0,
+                            workorder_step_id: 0,
+                            pageName: route?.pageName,
+                            creation_type: 'Duplicate',
+                            // route: route,
+                            // from_screen: route?.from_screen,
+                          },
+                        });
+                      } else {
+                        SubNavigation({
+                          to: CREATEEQUIPMENT,
+                          navigation: navigation,
+                          params: {
+                            equipment_id: 0,
+                            sono: route?.sono,
+                            jobStatus: route?.jobStatus,
+                            custNo: route?.custNo,
+                            customerName: route?.customerName,
+                            interfacenumber:
+                              route?.route?.params?.interfacenumber ||
+                              route?.interfacenumber,
+                            customerDesc:
+                              route?.route?.params?.customerDesc ||
+                              route?.customerDesc,
+                            work_order_workflow_id:
+                              route?.route?.params?.work_order_workflow_id || 0,
+                            workorder_step_id: 0,
+                            type: 'Add',
+                            refreshnewEquipment: refreshnewEquipment,
+                            pageName: route?.pageName,
+                          },
+                        });
+                      }
+                    }}>
                     <Image
                       source={require('../../assets/Images/Addimg.png')}
                       style={{

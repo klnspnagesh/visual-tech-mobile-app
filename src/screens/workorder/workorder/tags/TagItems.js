@@ -21,6 +21,7 @@ const TagItems = ({it, handlerLongClick}) => {
   };
 
   const bgColor = it?.color || Colors.TXTINPT;
+
   const textColor = getContrastTextColor(bgColor);
   return (
     <TouchableOpacity

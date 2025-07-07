@@ -98,9 +98,9 @@ export const WoDetailsStyles = StyleSheet.create({
   },
   custText: {paddingHorizontal: 2, padding: 5},
   contactUserImg: iconSize => ({
-    marginTop: 3,
-    height: increaseIconSize(IconSizes.LARGE, iconSize),
-    width: increaseIconSize(IconSizes.LARGE, iconSize),
+    marginTop: 5,
+    // height: increaseIconSize(IconSizes.LARGE, iconSize),
+    // width: increaseIconSize(IconSizes.LARGE, iconSize),
   }),
   contactUserPic: iconSize => ({
     marginTop: 3,
@@ -623,6 +623,10 @@ export const WoDetailsStyles = StyleSheet.create({
     marginTop: 5,
     paddingHorizontal: 10,
   },
+  NotesWorkflowDisplayMainView: {
+    marginTop: 5,
+    // paddingHorizontal: 10,
+  },
   NoteSubjectView: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROBOLD,
@@ -839,8 +843,8 @@ export const WoDetailsStyles = StyleSheet.create({
   }),
   newVectorEqptIcon: iconSize => ({
     marginTop: 5,
-    // marginLeft: 8,
-    marginLeft: 12,
+    marginLeft: 8,
+    // marginLeft: 12,
     height: increaseIconSize(IconSizes.SMALL, iconSize),
     width: increaseIconSize(IconSizes.SMALL, iconSize),
     resizeMode: 'contain',
@@ -900,8 +904,8 @@ export const WoDetailsStyles = StyleSheet.create({
   },
   chatImg: iconSize => ({
     marginTop: 5.5,
-    height: increaseIconSize(IconSizes.SMALL, iconSize),
-    width: increaseIconSize(IconSizes.SMALL, iconSize),
+    height: increaseIconSize(IconSizes.LARGE, iconSize),
+    width: increaseIconSize(IconSizes.LARGE, iconSize),
     marginLeft: 7,
   }),
   Notes: {

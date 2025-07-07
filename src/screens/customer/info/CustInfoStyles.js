@@ -50,6 +50,23 @@ export const WoDetailsStyles = StyleSheet.create({
     marginTop: 4,
     marginLeft: 4,
   }),
+
+  headerInfoCustomerTextStyle: fontSize => ({
+    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    color: Colors.shadow,
+    paddingLeft: paddingValues.PADDING_5,
+    // marginTop: 4,
+    marginLeft: 4,
+  }),
+  headerInfoCustomerStyle: fontSize => ({
+    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    color: Colors.shadow,
+    paddingLeft: paddingValues.PADDING_5,
+    // marginTop: 4,
+    // marginLeft: 4,
+  }),
   headerNotesTextStyle: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),

@@ -134,7 +134,7 @@ export const WorkFlowStyles = StyleSheet.create({
   wfnameStyle: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
-    paddingHorizontal: 13,
+    paddingHorizontal: 5,
     alignItems: 'center',
   },
   wflabel: {
@@ -458,7 +458,7 @@ export const WorkFlowStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
-  addTagView: {flexDirection: FlexProps.DIRECTIONROW, marginRight: 10},
+  addTagView: {flexDirection: FlexProps.DIRECTIONROW, marginRight: 0},
   addTagsecondView: {marginRight: 5},
   delIconView: {marginTop: 9},
   tagsexpand: {paddingHorizontal: 13},

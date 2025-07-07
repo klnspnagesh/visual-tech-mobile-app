@@ -302,7 +302,6 @@ const CreateWorkOrderUi = ({route, navigation}) => {
         return sanitized;
       };
 
-      console.log(createWorkOrderData, 'createWorkOrderData>>>>>>');
       const sanitizedInpObj = sanitizeInput(createWorkOrderData);
 
       const res = await createWorkOrderasync(sanitizedInpObj, uuid, route);
@@ -1284,27 +1283,6 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   };
 
   const aiFunction = async () => {
-    /*  try{
- const ai = new GoogleGenAI({ apiKey: "AIzaSyA_sVYR4A8Ffzqu1smTtA1YeCtrzNEVrqM" });
-    
-    const aiObject = {
-      "name": workOrderData?.name,
-      "reason": workOrderData?.reason,
-      "description": workOrderData?.description
-    }
-    const response = await ai.models.generateContent(
-      {
-        model: "gemini-2.0-flash",
-        contents: `
-          I will give you a JSON and I need that you paraphrase each field avoiding bad words. 
-          The response needs to be only a JSON. 
-          This is the JSON: ${JSON.stringify(aiObject)}
-          `,
-      });
-      console.log('response: ', response)
-    }catch(err){
-      console.log('err: ', err)
-    } */
     const ai = new GoogleGenAI({
       apiKey: 'AIzaSyA_sVYR4A8Ffzqu1smTtA1YeCtrzNEVrqM',
     });
@@ -1630,6 +1608,8 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     }
     return dateStr;
   };
+
+  const iconSizeValue = increaseIconSize(22, iconSize);
 
   return (
     <SafeAreaView
@@ -2730,7 +2710,6 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                           <Text style={CreateWoUiStyles.StarMandate}>*</Text>
                         </View>
                       </View>
-                      {console.log(getAddFields, 'getAddFields')}
                     </TouchableOpacity>
                     {AddFieldsExpanded === true && (
                       <View>
@@ -2801,7 +2780,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                         <View
                                           style={{
                                             marginLeft: 10,
-                                            marginTop: 4,
+                                            // marginTop: 4,
                                             width:
                                               orientation ===
                                               Varaitions.LANDSCAPE
@@ -2851,10 +2830,6 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                               dynamicFieldErrors[item.field_id],
                                               orientation,
                                             )}>
-                                            {console.log(
-                                              item.value,
-                                              'tets>>>>>>>>>>>>',
-                                            )}
                                             <View
                                               style={
                                                 CreateWoUiStyles.textinputIcon
@@ -2902,7 +2877,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                                       flexDirection: 'row',
                                                       justifyContent: 'center',
                                                       alignItems: 'center',
-                                                      height: 36,
+                                                      height: 34,
                                                     }}>
                                                     <Icon
                                                       name="calendar"
@@ -2912,7 +2887,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                                     <Text
                                                       style={{
                                                         marginRight: 8,
-                                                        marginTop: 2,
+                                                        // marginTop: 2,
 
                                                         fontSize:
                                                           increaseFontSize(
