@@ -7,6 +7,7 @@ import {
   FontsValues,
   JustifyContentProps,
   increaseFontSize,
+  increaseIconSize,
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 import {
@@ -28,6 +29,8 @@ const AdditionalFields = ({
   custDetails,
 }) => {
   const {fontSize, iconSize} = useFontSize();
+
+  const iconSizeValue = increaseIconSize(22, iconSize);
   return (
     <Collapse
       isExpanded={!additionalFields}
@@ -41,12 +44,12 @@ const AdditionalFields = ({
               <View
                 style={{
                   flexDirection: FlexProps.DIRECTIONROW,
-
-                  // backgroundColor: 'red'
                 }}>
                 <View style={{marginRight: custDetails ? 14 : 11, left: 6}}>
                   <AddFieldsIcon
-                    style={WoDetailsStyles.newVectorIcon(iconSize)}
+                    width={iconSizeValue}
+                    height={iconSizeValue}
+                    style={{marginTop: 1}}
                   />
                   {/* <Image
                     source={require('../../../assets/Images/Left_Icon.png')}
@@ -80,10 +83,10 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     color: Colors.shadow,
-    paddingLeft: 7,
-    marginTop: 3,
+    // paddingLeft: 7,
+    // marginTop: 3,
   }),
-  addFieldsView: {marginTop: 2, flexDirection: FlexProps.DIRECTIONROW},
+  addFieldsView: {flexDirection: FlexProps.DIRECTIONROW},
   iconStyle: {marginTop: 4, marginRight: 7},
   mainView: {
     flex: 1,

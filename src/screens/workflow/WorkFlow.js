@@ -105,6 +105,11 @@ import {processSocketWorkOrderData} from './SocketWorkflows/handleSocketWorkflow
 import {useWorkflowContext} from './WorkflowContext';
 import {getCustomerEquipmentCount} from '../../services/EquipmentServices';
 const MBOARD_ICON = require('../../assets/Images/MBoardimg.png');
+
+import MemoryBoardIcon from '../../assets/Images/MemoryBoard.svg';
+import BlueMemoryBoardIcon from '../../assets/Images/BlueMemoryBoard.svg';
+import EquipmentAddIcon from '../../assets/Images/EquipAdd.svg';
+
 const FADE_DURATION = 100; // in ms
 const FADE_OUT_DELAY = 1000; // in ms
 const ITEM_HEIGHT = 50;
@@ -262,6 +267,8 @@ const WorkFlow = ({
       setContentHeight(height);
     }
   };
+
+  const iconSizeValue = increaseIconSize(22, iconSize);
 
   const fadeIn = () => {
     Animated.timing(fadeAnim, {
@@ -2010,8 +2017,9 @@ const WorkFlow = ({
                           });
                         }
                       }}>
-                      <Image
-                        source={require('../../assets/Images/AddEqptimg.png')}
+                      <EquipmentAddIcon
+                        width={iconSizeValue}
+                        height={iconSizeValue}
                         style={WorkFlowStyles.usericon(iconSize)}
                       />
                     </TouchableOpacity>
@@ -2024,8 +2032,9 @@ const WorkFlow = ({
                     setMemoryBoardPreview(!MemoryBoardPreview);
                     setSelectedItem({...it, type: 'WORKFLOW'});
                   }}>
-                  <Image
-                    source={require('../../assets/Images/MBoardBlue.png')}
+                  <BlueMemoryBoardIcon
+                    width={iconSizeValue}
+                    height={iconSizeValue}
                     style={WorkFlowStyles.usericon(iconSize)}
                   />
                 </TouchableOpacity>
@@ -2035,8 +2044,9 @@ const WorkFlow = ({
                     setAddMemoryBoardModalVisible(true);
                     setWfId(it.work_order_workflow_id);
                   }}>
-                  <Image
-                    source={MBOARD_ICON}
+                  <MemoryBoardIcon
+                    width={iconSizeValue}
+                    height={iconSizeValue}
                     style={WorkFlowStyles.usericon(iconSize)}
                   />
                 </TouchableOpacity>
@@ -2062,7 +2072,8 @@ const WorkFlow = ({
                   setWorkflowId(it?.workflow_id);
                   setServiceId(sono);
                   setWorkorderworkflowId(it?.work_order_workflow_id);
-                }}>
+                }}
+                style={{marginLeft: 20}}>
                 <View style={WorkFlowStyles.descTag}>
                   <Text style={WorkFlowStyles.descTagTxt(fontSize)}>Tag</Text>
                   <Image

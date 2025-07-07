@@ -173,7 +173,6 @@ const Header = ({
         console.error('Error fetching techId:', error);
       }
     };
-
     fetchTechAvatar();
   }, []);
 
@@ -205,7 +204,7 @@ const Header = ({
             style={{
               justifyContent: 'center',
               alignItems: 'center',
-              marginTop: 4,
+              // marginTop: 4,
               height: 50,
             }}>
             <CustomIcon
@@ -302,8 +301,12 @@ const Header = ({
                     style={{
                       height: increaseIconSize(IconSizes.LARGE, iconSize),
                       width: increaseIconSize(IconSizes.LARGE, iconSize),
-                      // marginRight: 4,
+                      // backgroundColor: 'gray',
                       borderRadius: 20,
+                    }}
+                    resizeMode="cover"
+                    onError={e => {
+                      console.log('Image load error:', e.nativeEvent);
                     }}
                   />
                 ) : (

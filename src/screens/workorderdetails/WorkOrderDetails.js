@@ -109,8 +109,10 @@ import LocationIcon from '../../assets/Images/location.svg';
 import PhoneIcon from '../../assets/Images/phone.svg';
 import PersonIcon from '../../assets/Images/PersonButton.svg';
 import UserCircleIcon from '../../assets/Images/UserCircle.svg';
+import PersonsIcon from '../../assets/Images/Persons.svg';
 import BlackIcon from '../../assets/Images/EditPencil.svg';
 import EquipIcon from '../../assets/Images/equipment.svg';
+import ClipBoardIcon from '../../assets/Images/clipboard.svg';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 
 const WorkOrderDetails = ({route, navigation}) => {
@@ -128,9 +130,8 @@ const WorkOrderDetails = ({route, navigation}) => {
 
   const uuid = useUuid();
 
-  const iconSizeValue = increaseIconSize(20, iconSize);
-
   const {fontSize, iconSize} = useFontSize();
+  const iconSizeValue = increaseIconSize(20, iconSize);
   const [refreshing, setRefreshing] = useState(false);
   const [selectedNoteId2, setSelectedNoteId2] = useState(null);
 
@@ -992,10 +993,12 @@ const WorkOrderDetails = ({route, navigation}) => {
                 <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
                   <View style={WoDetailsStyles.DetailsStyles}>
                     <View style={WoDetailsStyles.mainSub}>
-                      <Image
-                        style={WoDetailsStyles.infoImg(iconSize)}
-                        source={require('../../assets/Images/detailsImg.png')}
+                      <ClipBoardIcon
+                        width={iconSizeValue}
+                        height={iconSizeValue}
+                        style={{marginTop: 2}}
                       />
+
                       <Text style={WoDetailsStyles.headerTextStyle2(fontSize)}>
                         Info
                       </Text>
@@ -1012,14 +1015,17 @@ const WorkOrderDetails = ({route, navigation}) => {
                           <LocationIcon
                             width={iconSizeValue}
                             height={iconSizeValue}
-                            style={{color: 'black'}}
                           />
                         </TouchableOpacity>
                       ) : (
-                        <Image
-                          source={NavButton}
-                          style={Workorderstyles.locationIconFigma(iconSize)}
-                        />
+                        <View
+                          style={Workorderstyles.locationIconFigma(iconSize)}>
+                          <LocationIcon
+                            width={iconSizeValue}
+                            height={iconSizeValue}
+                            style={{color: 'gray'}}
+                          />
+                        </View>
                       )}
                       {communicationEnable === true && (
                         <TouchableOpacity
@@ -1030,8 +1036,9 @@ const WorkOrderDetails = ({route, navigation}) => {
                           }}>
                           <View style={{marginRight: 8}}>
                             <PhoneIcon
+                              width={iconSizeValue}
+                              height={iconSizeValue}
                               style={{color: 'black'}}
-                              // style={{color: 'black', marginRight: 5}}
                             />
                           </View>
                         </TouchableOpacity>
@@ -1049,7 +1056,10 @@ const WorkOrderDetails = ({route, navigation}) => {
                           }
                           style={{marginRight: 8}}>
                           <View>
-                            <ChatIcon />
+                            <ChatIcon
+                              width={iconSizeValue}
+                              height={iconSizeValue}
+                            />
                           </View>
                         </TouchableOpacity>
                       )}
@@ -1064,14 +1074,21 @@ const WorkOrderDetails = ({route, navigation}) => {
                             });
                           }}
                           style={{marginRight: 5}}>
-                          <BlueMemoryBoardIcon />
+                          <BlueMemoryBoardIcon
+                            width={iconSizeValue}
+                            height={iconSizeValue}
+                          />
                         </TouchableOpacity>
                       ) : (
                         <TouchableOpacity
                           onPress={() => {
                             setAddMemoryBoardModalVisible(true);
                           }}>
-                          <MemoryBoardIcon style={{marginRight: 5}} />
+                          <MemoryBoardIcon
+                            style={{marginRight: 5}}
+                            width={iconSizeValue}
+                            height={iconSizeValue}
+                          />
                         </TouchableOpacity>
                       )}
                     </View>
@@ -1375,16 +1392,24 @@ const WorkOrderDetails = ({route, navigation}) => {
                             {techAvatar ? (
                               <View>
                                 <Image
-                                  source={{ uri: techAvatar }}
+                                  source={{uri: techAvatar}}
                                   style={{
-                                    height: increaseIconSize(IconSizes.LARGE, iconSize),
-                                    width: increaseIconSize(IconSizes.LARGE, iconSize),
+                                    height: increaseIconSize(
+                                      IconSizes.LARGE,
+                                      iconSize,
+                                    ),
+                                    width: increaseIconSize(
+                                      IconSizes.LARGE,
+                                      iconSize,
+                                    ),
                                     // marginRight: 4,
                                     borderRadius: 20,
                                   }}
                                 />
                               </View>
-                            ) : (<PersonIcon />)}
+                            ) : (
+                              <PersonIcon />
+                            )}
                             {/* <Image
                               source={require('../../assets/Images/customerImg.png')}
                               style={WoDetailsStyles.techImageView(iconSize)}
@@ -1412,10 +1437,10 @@ const WorkOrderDetails = ({route, navigation}) => {
                 style={WoDetailsStyles.collapseHeaderView}>
                 <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
                   <View style={WoDetailsStyles.iconTxtView}>
-                    <View style={{marginRight: 5, left: 3}}>
-                      <Image
-                        source={CUSTOMER_DETAILS}
-                        style={styles.customerDetails(iconSize)}
+                    <View style={styles.customerDetails(iconSize)}>
+                      <PersonsIcon
+                        height={iconSizeValue}
+                        width={iconSizeValue}
                       />
                     </View>
 
@@ -1473,7 +1498,10 @@ const WorkOrderDetails = ({route, navigation}) => {
                                 style={WoDetailsStyles.contactUserImg(
                                   iconSize,
                                 )}>
-                                <UserCircleIcon />
+                                <UserCircleIcon
+                                  width={iconSizeValue}
+                                  height={iconSizeValue}
+                                />
                               </View>
 
                               // <Image
@@ -1530,12 +1558,18 @@ const WorkOrderDetails = ({route, navigation}) => {
                                   );
                                 }}>
                                 <PhoneIcon
+                                  width={iconSizeValue}
+                                  height={iconSizeValue}
                                   style={{color: 'black', marginRight: 5}}
                                 />
                               </TouchableOpacity>
                             ) : (
                               <View>
-                                <PhoneIcon style={{color: '#F0F0F0'}} />
+                                <PhoneIcon
+                                  style={{color: '#F0F0F0'}}
+                                  width={iconSizeValue}
+                                  height={iconSizeValue}
+                                />
                               </View>
                             )}
 
@@ -1549,7 +1583,10 @@ const WorkOrderDetails = ({route, navigation}) => {
                                   },
                                 })
                               }>
-                              <ChatIcon />
+                              <ChatIcon
+                                width={iconSizeValue}
+                                height={iconSizeValue}
+                              />
                             </TouchableOpacity>
                           </View>
                         )}
@@ -1618,14 +1655,12 @@ const WorkOrderDetails = ({route, navigation}) => {
                           navigation: navigation,
                         });
                       }}>
-                      <View style={{marginRight: 6, left: 2}}>
+                      <View style={WoDetailsStyles.newVectorEqptIcon(iconSize)}>
                         <EquipIcon
-                          style={WoDetailsStyles.newVectorEqptIcon(iconSize)}
+                          width={iconSizeValue}
+                          height={iconSizeValue}
+                          // style={WoDetailsStyles.newVectorEqptIcon(iconSize)}
                         />
-                        {/* <Image
-                          source={require('../../assets/Images/inkedEqpt.png')}
-                          style={WoDetailsStyles.newVectorEqptIcon(iconSize)}
-                        /> */}
                       </View>
                     </TouchableOpacity>
                     <View>
@@ -1779,14 +1814,13 @@ const WorkOrderDetails = ({route, navigation}) => {
                             navigation: navigation,
                           });
                         }}>
-                        <View style={{marginRight: 10, left: 5}}>
+                        <View
+                          style={WoDetailsStyles.newVectorEqptIcon(iconSize)}>
                           <BlackIcon
-                            style={WoDetailsStyles.newPencilIcon(iconSize)}
+                            width={iconSizeValue}
+                            height={iconSizeValue}
+                            // style={WoDetailsStyles.newPencilIcon(iconSize)}
                           />
-                          {/* <Image
-                            source={require('../../assets/Images/EditIcon.png')}
-                            style={WoDetailsStyles.newPencilIcon(iconSize)}
-                          /> */}
                         </View>
                       </TouchableOpacity>
                       <View>
@@ -1894,15 +1928,13 @@ const WorkOrderDetails = ({route, navigation}) => {
                           });
                           handleIconStatusShow();
                         }}>
-                        <View style={{marginRight: 10, left: 5}}>
+                        <View
+                          style={WoDetailsStyles.newVectorEqptIcon(iconSize)}>
                           <ChatIcon
-                            style={WoDetailsStyles.chatImg(iconSize)}
+                            width={iconSizeValue}
+                            height={iconSizeValue}
                             color={'black'}
                           />
-                          {/* <Image
-                            source={require('../../assets/Images/Chatbubbleimg.png')}
-                            style={WoDetailsStyles.chatImg(iconSize)}
-                          /> */}
                         </View>
                       </TouchableOpacity>
                       <View>
@@ -2082,8 +2114,8 @@ const styles = StyleSheet.create({
     width: increaseIconSize(IconSizes.SMALL, iconSize),
   }),
   customerDetails: iconSize => ({
-    height: increaseIconSize(IconSizes.LARGE, iconSize),
-    width: increaseIconSize(IconSizes.LARGE, iconSize),
+    justifyContent: 'center',
+    alignItems: 'center',
     marginLeft: 8,
     marginTop: 2,
   }),
