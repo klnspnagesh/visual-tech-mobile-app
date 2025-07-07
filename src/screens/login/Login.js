@@ -194,6 +194,7 @@ const Login = ({navigation, EsLintIssues}) => {
           internetConnection ? password : storedPswd,
           0,
         );
+
         if (internetConnection) {
           await onlineLoginHandler(res);
         } else {
@@ -223,6 +224,7 @@ const Login = ({navigation, EsLintIssues}) => {
         [Strings.ISCHECKED]: isChecked,
         [Strings.EMPID]: responseData?.techcode,
         [Strings.DIVISION_ID]: responseData?.company_id,
+        [Strings.TECH_AVATAR]: responseData?.technician_avatar,
       };
 
       for (const [key, value] of Object.entries(storageData)) {

@@ -1,5 +1,5 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
-import {SafeAreaView} from 'react-native';
+import {SafeAreaView, View} from 'react-native';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import Header from '../../components/molecules/Header';
 import WorkorderList from '../workorder/workorder/WorkorderList';
@@ -466,21 +466,28 @@ const Workorder = ({navigation, route}) => {
         woListLenth={workOrderList?.length}
       />
       {woListforFilter?.length > 0 && (
-        <Search
-          onChangeText={text => searchFilterFunction(text)}
-          placeholder={Strings.SEARCH}
-          value={search}
-          borderWidth={1}
-          borderColor={Colors.gray4}
-          elevation={5}
-          width={SearchDimensions.WIDTH98}
-          height={SearchDimensions.HEIGHT}
-          backgroundColor={Colors.white}
-          inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
-          borderBottomWidth={4}
-          borderBottomColor={Colors.shadowColor}
-          isIconVisible={true}
-        />
+        <View>
+          <Search
+            onChangeText={text => searchFilterFunction(text)}
+            placeholder={Strings.SEARCH}
+            value={search}
+            borderWidth={1}
+            borderColor={Colors.gray4}
+            elevation={5}
+            width={SearchDimensions.WIDTH98}
+            height={SearchDimensions.HEIGHT}
+            backgroundColor={Colors.white}
+            inputStyle={{
+              fontFamily: FontsFamily.SOFIAPROMEDIUM,
+              fontSize: 15,
+              height: 42,
+              marginTop: 2,
+            }}
+            borderBottomWidth={4}
+            borderBottomColor={Colors.shadowColor}
+            isIconVisible={true}
+          />
+        </View>
       )}
       {!loading || !isFirstLoad.current ? (
         <WorkorderList

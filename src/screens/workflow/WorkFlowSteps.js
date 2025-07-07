@@ -22,6 +22,8 @@ import EditPencilIcon from '../../assets/Images/EditPencil.svg';
 import GalleryIcon from '../../assets/Images/ImageGallery.svg';
 import GalleryAddIcon from '../../assets/Images/GalleryAdd.svg';
 import ReqGalleryAddIcon from '../../assets/Images/ReqGallery.svg';
+import AttachContentIcon from '../../assets/Images/AttachContent.svg';
+import CheildIcon from '../../assets/Images/Cheild.svg';
 
 import {
   FontsFamily,
@@ -309,6 +311,8 @@ const WorkFlowSteps = ({
   const isFocused = useIsFocused();
   const uuid_id = Uuid();
  
+
+  const iconSizeValue = increaseIconSize(22, iconSize);
 
   const NoteSuccess = (val, Item) => {
     Item.resallowNote = true;
@@ -2244,7 +2248,7 @@ const WorkFlowSteps = ({
 
       if (notes_item) {
         textObj.setText(notes_item?.note);
-      }else{
+      } else {
         textObj.setText('');
       }
     }
@@ -3406,9 +3410,10 @@ const WorkFlowSteps = ({
             <View style={WorkFlowStyles.mainItemView}>
               <View style={WorkflowLatestStyles.ImageNameView}>
                 <View style={WorkFlowStyles.titleSubView}>
-                  <Image
-                    source={require('../../assets/Images/AttachImg.png')}
-                    style={WorkFlowStyles.titleAttachImgView(iconSize)}
+                  <AttachContentIcon
+                    width={30}
+                    height={30}
+                    style={{marginTop: 10}}
                   />
                   <View>{renderStepNameView(item, orientation, fontSize)}</View>
                 </View>
@@ -3452,10 +3457,7 @@ const WorkFlowSteps = ({
             <View style={WorkFlowStyles.mainItemView}>
               <View style={WorkflowLatestStyles.ImageNameView}>
                 <View style={WorkFlowStyles.titleSubView}>
-                  <Image
-                    source={require('../../assets/Images/Chield_alt_fill_Step.png')}
-                    style={WorkFlowStyles.titleAttachImgView(iconSize)}
-                  />
+                  <CheildIcon width={30} height={30} style={{marginTop: 10}} />
 
                   <View>{renderStepNameView(item, orientation, fontSize)}</View>
                 </View>

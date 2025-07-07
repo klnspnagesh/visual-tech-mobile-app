@@ -7,6 +7,7 @@ import {
   FontsValues,
   JustifyContentProps,
   increaseFontSize,
+  increaseIconSize,
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 import {
@@ -18,6 +19,8 @@ import Field from './Field';
 import {WoDetailsStyles} from '../WoDetailsStyles';
 import {useFontSize} from '../../../components/FontSizeContext';
 
+import AddFieldsIcon from '../../../assets/Images/addFields.svg';
+
 const AdditionalFields = ({
   additionalFields,
   setAdditionalFields,
@@ -26,6 +29,8 @@ const AdditionalFields = ({
   custDetails,
 }) => {
   const {fontSize, iconSize} = useFontSize();
+
+  const iconSizeValue = increaseIconSize(22, iconSize);
   return (
     <Collapse
       isExpanded={!additionalFields}
@@ -39,18 +44,32 @@ const AdditionalFields = ({
               <View
                 style={{
                   flexDirection: FlexProps.DIRECTIONROW,
-
-                  // backgroundColor: 'red'
                 }}>
-                <View style={{marginRight: custDetails ? 14 : 11, left: 6}}>
-                  <Image
+                <View
+                  style={{
+                    marginRight: custDetails ? 9 : 11,
+                    left: custDetails ? 10 : 6,
+                  }}>
+                  <AddFieldsIcon
+                    width={iconSizeValue}
+                    height={iconSizeValue}
+                    style={{marginTop: 1}}
+                  />
+                  {/* <Image
                     source={require('../../../assets/Images/Left_Icon.png')}
                     style={WoDetailsStyles.newVectorIcon(iconSize)}
-                  />
+                  /> */}
                 </View>
 
                 <View style={styles.addFieldsView}>
-                  <Text style={styles.addFieldsText(fontSize)}>
+                  <Text
+                    style={{
+                      fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+                      fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+                      color: Colors.shadow,
+                      paddingLeft: custDetails ? 8 : 0,
+                    }}>
+                    {/* <Text style={styles.addFieldsText(fontSize)}></Text> */}
                     Additional Fields
                   </Text>
                 </View>
@@ -75,10 +94,10 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     color: Colors.shadow,
-    paddingLeft: 7,
-    marginTop: 1,
+    // paddingLeft: 8,
+    // marginTop: 3,
   }),
-  addFieldsView: {marginTop: 2, flexDirection: FlexProps.DIRECTIONROW},
+  addFieldsView: {flexDirection: FlexProps.DIRECTIONROW},
   iconStyle: {marginTop: 4, marginRight: 7},
   mainView: {
     flex: 1,

@@ -49,6 +49,9 @@ import {fetchSingeResultSet} from '../../sqlDatabase/LocalDbComponents/MemoryBoa
 import {useFontSize} from '../../components/FontSizeContext';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 
+import MboardIcon from '../../assets/Images/BlueMemoryBoard.svg';
+import ClipboardIcon from '../../assets/Images/clipboard.svg';
+
 const Mediacenter = ({route, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
   const isFocused = useIsFocused();
@@ -199,6 +202,7 @@ const Mediacenter = ({route, navigation}) => {
     );
   };
 
+  const iconSizeValue = increaseIconSize(24, iconSize);
   return (
     <View style={MediacenterStyles.mainView}>
       <Header
@@ -227,10 +231,7 @@ const Mediacenter = ({route, navigation}) => {
               onPress={() => funExpand(LibraryCategories.GALLERY)}>
               <View style={MediacenterStyles.MainIconsContainer}>
                 <View style={MediacenterStyles.iconTxt}>
-                  <Image
-                    source={require('../../assets/Images/MBoardBlue.png')}
-                    style={MediacenterStyles.forwardIcon(iconSize)}
-                  />
+                  <MboardIcon width={iconSizeValue} height={iconSizeValue} />
                   <Text style={MediacenterStyles.typeText(fontSize)}>
                     Memory Board
                   </Text>

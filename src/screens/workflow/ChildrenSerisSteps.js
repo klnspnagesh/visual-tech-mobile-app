@@ -82,6 +82,8 @@ import EditPencilIcon from '../../assets/Images/EditPencil.svg';
 import GalleryIcon from '../../assets/Images/ImageGallery.svg';
 import GalleryAddIcon from '../../assets/Images/GalleryAdd.svg';
 import ReqGalleryAddIcon from '../../assets/Images/ReqGallery.svg';
+import AttachContentIcon from '../../assets/Images/AttachContent.svg';
+import CheildIcon from '../../assets/Images/Cheild.svg';
 
 const DEFAULT_HEIGHT = 500;
 const DEFAULT_WITH = 600;
@@ -338,6 +340,8 @@ const ChildrenSerisSteps = ({
       return true;
     }
   };
+
+  const iconSizeValue = increaseIconSize(22, iconSize);
 
   const testEmail = email => {
     const content = email === null || email === undefined ? '' : email;
@@ -1506,98 +1510,6 @@ const ChildrenSerisSteps = ({
           localFields,
           calculationFields,
         );
-
-        // if (!response?.success || !response?.data?.length) {
-        //   return;
-        // }
-
-        // const folderName = 'ninepack';
-        // const item = response.data[0];
-        // const externalDir = RNFS.ExternalDirectoryPath;
-        // const folderPath = `${externalDir}/${folderName}`;
-
-        // const originalFileName = 'original_' + item.name;
-        // const originalFilePath = `${folderPath}/${originalFileName}`;
-
-        // // const newFileName = 'original_' + `${wostepid}_${item.name}`;
-
-        // const newFileName = 'original_' + `${wostepid}_${item.name}`;
-        // const newFilePath = `${folderPath}/${newFileName}`;
-
-        // const originalExists = await RNFS.exists(originalFilePath);
-        // if (!originalExists) {
-        //   console.warn(`Original file does not exist: ${originalFilePath}`);
-        //   return;
-        // }
-        // const newFileExists = await RNFS.exists(newFilePath);
-        // if (!newFileExists) {
-        //   // await RNFS.unlink(newFilePath); // Remove the existing file
-        //   const originalBase64 = await RNFS.readFile(
-        //     originalFilePath,
-        //     'base64',
-        //   );
-        //   await RNFS.writeFile(newFilePath, originalBase64, 'base64');
-        // }
-        // const existingPdfDoc = await PDFDocument.load(
-        //   await RNFS.readFile(newFilePath, 'base64'),
-        // );
-        // const form = existingPdfDoc.getForm();
-
-        // for (const item of response.data) {
-        //   form.getFields().forEach(field => {
-        //     const fieldName = field.getName();
-        //     const fieldType = field.constructor.name;
-
-        //     try {
-        //       if (fieldType === 'PDFTextField') {
-        //         HandleUpdateFields(
-        //           form.getTextField(fieldName),
-        //           fieldName,
-        //           item?.field_values,
-        //         );
-        //       } else if (fieldType === 'PDFCheckBox') {
-        //         HandleUpdateCheckBox(
-        //           form.getCheckBox(fieldName),
-        //           fieldName,
-        //           item?.field_values,
-        //         );
-        //       } else if (fieldType === 'PDFDropdown') {
-        //         Handledropdown(
-        //           form.getDropdown(fieldName),
-        //           fieldName,
-        //           item?.field_values,
-        //         );
-        //       }
-
-        //       const acroField = field.getAcroField();
-        //       acroField.setFlag('ReadOnly', false);
-        //     } catch (error) {
-        //       // Handle field errors if needed
-        //     }
-        //   });
-        // }
-
-        // const updatedPdfBytes = await existingPdfDoc.save({
-        //   useObjectStreams: false,
-        //   defaultUpdateAppearances: true,
-        // });
-
-        // const updatedPdfBase64 =
-        //   Buffer.from(updatedPdfBytes).toString('base64');
-        // await RNFetchBlob.fs.writeFile(newFilePath, updatedPdfBase64, 'base64');
-
-        // SubNavigation({
-        //   to: PDFCOMVIEW,
-        //   navigation: navigation,
-        //   params: {
-        //     filePath: newFilePath,
-        //     workorder: sono,
-        //     workflow_step_id: stepId,
-        //     workorder_workflow: woworkflowId,
-        //     workflow_id: workFlowId,
-        //     item: selectedstep,
-        //   },
-        // });
       } catch (error) {
         console.error('Error in onFormSubmit:', error);
       } finally {
@@ -1846,6 +1758,19 @@ const ChildrenSerisSteps = ({
             reason: `Mapping for sponsor ${sponsor_id} not found`,
           };
         }
+        let pdfMappingFields;
+        try {
+          pdfMappingFields =
+            typeof mappings.pdf_mapping_fields === 'string'
+              ? JSON.parse(mappings.pdf_mapping_fields)
+              : mappings.pdf_mapping_fields;
+        } catch (error) {
+          return {
+            success: false,
+            data: {},
+            reason: 'Invalid JSON format in pdf_mapping_fields.',
+          };
+        }
 
         const folderName = 'ninepack';
 
@@ -1886,7 +1811,6 @@ const ChildrenSerisSteps = ({
           .forEach(async field => {
             const fieldName = field.getName();
             const textObj = form.getTextField(fieldName);
-
             if (!textObj) {
               console.warn(`No text field found for ${fieldName}`);
               return;
@@ -1994,7 +1918,7 @@ const ChildrenSerisSteps = ({
                 let stepCompl;
                 let matched_choice = [];
                 if (field_stepType === 'CheckBox') {
-                  stepCompl = woStep?.step_complete === '1' ? true : false;
+                  stepCompl = String(woStep?.step_complete) === '1';
                 } else {
                   matched_choice = choicesRes?.filter(
                     item =>
@@ -2006,7 +1930,8 @@ const ChildrenSerisSteps = ({
                 }
                 await HandleUpdateCheckBox(
                   checkBoxObj,
-                  matched_choice.length > 0 || stepCompl ? true : false,
+                  matched_choice.length > 0 || stepCompl,
+                  fieldName,
                 );
               } else if (fieldType === 'PDFDropdown') {
                 const matched_choice = choicesRes?.filter(
@@ -2041,6 +1966,8 @@ const ChildrenSerisSteps = ({
           params: {
             fileName: mappings?.name,
             filePath: newFilePath,
+            // pdfMappingFields: pdfMappingFields,
+            // mappingPdf: mappings.pdf,
             workorder: sono,
             replaceWorkflowStep: replaceWorkflowStep,
             it: it,
@@ -2048,11 +1975,10 @@ const ChildrenSerisSteps = ({
             workorder_workflow: workorder_workflow_id,
             workflow_id: workflow_id,
             item: selectedstep,
-            completeStepLevel,
+            // completeStepLevel,
           },
         });
 
-        let pdfMappingFields;
         // try {
         //   pdfMappingFields =
         //     typeof mappings.pdf_mapping_fields === 'string'
@@ -2751,11 +2677,18 @@ const ChildrenSerisSteps = ({
             <View style={ChildrenworkflowStyles.mainItemView}>
               <View style={ChildSerisStepsStyles.ImageNameView}>
                 <View style={ChildrenworkflowStyles.titleSubView}>
-                  <Image
+                  {/* <Image
                     source={require('../../assets/Images/AttachImg.png')}
                     style={ChildrenworkflowStyles.titleAttachImgView(iconSize)}
-                  />
+                  /> */}
 
+                  <AttachContentIcon
+                    // width={iconSizeValue}
+                    // height={iconSizeValue}
+                    width={30}
+                    height={30}
+                    style={{marginTop: 10}}
+                  />
                   <View>{renderStepNameView(item, orientation, fontSize)}</View>
                 </View>
 
@@ -2799,10 +2732,12 @@ const ChildrenSerisSteps = ({
             <View style={ChildrenworkflowStyles.mainItemView}>
               <View style={ChildSerisStepsStyles.ImageNameView}>
                 <View style={ChildrenworkflowStyles.titleSubView}>
-                  <Image
+                  {/* <Image
                     source={require('../../assets/Images/Chield_alt_fill_Step.png')}
                     style={ChildrenworkflowStyles.titleAttachImgView(iconSize)}
-                  />
+                  /> */}
+
+                  <CheildIcon width={30} height={30} style={{marginTop: 10}} />
                   <View>{renderStepNameView(item, orientation, fontSize)}</View>
                 </View>
 

@@ -58,6 +58,7 @@ import {storeLocalDeviceAttachments} from '../../services/LocalDeviceStorage';
 import {Uuid} from '../../services/Uuid';
 import useIsConnected from '../atoms/useIsConnected';
 import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
+import {getCustomerEquipmentCount} from '../../services/EquipmentServices';
 const BackArrow = '../../assets/Images/backArroweimg.png';
 
 const CustDynamicHeader = ({route, navigation, title}) => {
@@ -76,7 +77,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
   const orientation = HandleModeChange();
   const {fontSize, iconSize} = useFontSize();
   const [cameraSwitch, setcameraSwitch] = React.useState(false);
-  const [custEqptData, setCustEqptData] = React.useState([]);
+  const [custEquipCount, setCustEquipCount] = React.useState(0);
 
   const {saveFlagForTabRender} = useTabData();
   const handleIconPress = () => {
@@ -175,29 +176,14 @@ const CustDynamicHeader = ({route, navigation, title}) => {
       );
     });
   };
-  const getCustomerEquipmentList = () => {
-    db.transaction(tx => {
-      tx.executeSql(
-        'SELECT * FROM equipment WHERE customer_id=?',
-        [route?.custItem],
-        (_, results) => {
-          if (results.rows.length > 0) {
-            let eqptAllData = [];
-            for (let i = 0; i < results.rows.length; i++) {
-              eqptAllData.push(results.rows.item(i));
-            }
-            setCustEqptData(eqptAllData);
-          } else {
-          }
-        },
-        (_, error) => {},
-      );
-    });
+  const getCustomerEquipmentList = async () => {
+    const count = await getCustomerEquipmentCount(route?.custItem);
+    setCustEquipCount(count);
   };
   React.useEffect(() => {
     custData();
     getCustomerEquipmentList();
-  }, []);
+  }, [route]);
 
   React.useEffect(() => {
     setDetailsHeaderModalVisable(false);
@@ -461,49 +447,49 @@ const CustDynamicHeader = ({route, navigation, title}) => {
                         </TouchableOpacity>
                       ) : title === Strings.TITLECUSTEQUIPMENTS ? (
                         <TouchableOpacity
-                                onPress={() => {
-                                  if (custEqptData?.length > 0) {
-                                    SubNavigation({
-                                      to: ADDEQUIPMENT,
-                                      navigation: navigation,
-                                      params: {
-                                        sono: 0,
-                                        jobStatus: route?.status,
-                                        custNo: route?.custItem,
-                                        customerName: route?.custName,
-                                        interfacenumber: route?.interfacenumber,
-                                        customerDesc: route?.customerDesc,
-                                        work_order_workflow_id: 0,
-                                        workorder_step_id: 0,
-                                        pageName: 'Customer',
-                                        creation_type: 'Duplicate',
-                                        route: route,
-                                        from_screen: route?.from_screen,
-                                      },
-                                    });
-                                  } else {
-                                    SubNavigation({
-                                      to: CREATEEQUIPMENT,
-                                      navigation: navigation,
-                                      params: {
-                                        equipment_id: 0,
-                                        sono: 0,
-                                        jobStatus: route?.status,
-                                        custNo: route?.custItem,
-                                        customerName: route?.custName,
-                                        interfacenumber: route?.interfacenumber,
-                                        customerDesc: route?.customerDesc,
-                                        work_order_workflow_id: 0,
-                                        workorder_step_id: 0,
-                                        type: 'Add',
-                                        refreshnewEquipment: refreshnewEquipment,
-                                        pageName: 'Customer',
-                                        route: route,
-                                        from_screen: route?.from_screen,
-                                      },
-                                    });
-                                  }
-                                }}>
+                          onPress={() => {
+                            if (custEquipCount > 0) {
+                              SubNavigation({
+                                to: ADDEQUIPMENT,
+                                navigation: navigation,
+                                params: {
+                                  sono: 0,
+                                  jobStatus: route?.status,
+                                  custNo: route?.custItem,
+                                  customerName: route?.custName,
+                                  interfacenumber: route?.interfacenumber,
+                                  customerDesc: route?.customerDesc,
+                                  work_order_workflow_id: 0,
+                                  workorder_step_id: 0,
+                                  pageName: 'Customer',
+                                  creation_type: 'Duplicate',
+                                  route: route,
+                                  from_screen: route?.from_screen,
+                                },
+                              });
+                            } else {
+                              SubNavigation({
+                                to: CREATEEQUIPMENT,
+                                navigation: navigation,
+                                params: {
+                                  equipment_id: 0,
+                                  sono: 0,
+                                  jobStatus: route?.status,
+                                  custNo: route?.custItem,
+                                  customerName: route?.custName,
+                                  interfacenumber: route?.interfacenumber,
+                                  customerDesc: route?.customerDesc,
+                                  work_order_workflow_id: 0,
+                                  workorder_step_id: 0,
+                                  type: 'Add',
+                                  refreshnewEquipment: refreshnewEquipment,
+                                  pageName: 'Customer',
+                                  route: route,
+                                  from_screen: route?.from_screen,
+                                },
+                              });
+                            }
+                          }}>
                           <Image
                             source={require('../../assets/Images/Addimg.png')}
                             style={styles.customerPlusIcon}

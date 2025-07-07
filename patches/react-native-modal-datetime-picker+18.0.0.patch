@@ -46,3 +46,251 @@ index 2add5cb..3eb734a 100644
   
  export { DateTimePickerModal };
 \ No newline at end of file
+diff --git a/node_modules/react-native-modal-datetime-picker/src/DateTimePickerModal.ios.js b/node_modules/react-native-modal-datetime-picker/src/DateTimePickerModal.ios.js
+index 6ef0b0a..32e48db 100644
+--- a/node_modules/react-native-modal-datetime-picker/src/DateTimePickerModal.ios.js
++++ b/node_modules/react-native-modal-datetime-picker/src/DateTimePickerModal.ios.js
+@@ -27,10 +27,13 @@ export class DateTimePickerModal extends React.PureComponent {
+     buttonTextColorIOS: PropTypes.string,
+     cancelButtonTestID: PropTypes.string,
+     confirmButtonTestID: PropTypes.string,
++    resetButtonTestID: PropTypes.string, // Added prop for Reset button test ID
+     cancelTextIOS: PropTypes.string,
+     confirmTextIOS: PropTypes.string,
++    resetTextIOS: PropTypes.string, // Added prop for Reset button text
+     customCancelButtonIOS: PropTypes.elementType,
+     customConfirmButtonIOS: PropTypes.elementType,
++    customResetButtonIOS: PropTypes.elementType, // Added prop for custom Reset button
+     customHeaderIOS: PropTypes.elementType,
+     customPickerIOS: PropTypes.elementType,
+     date: PropTypes.instanceOf(Date),
+@@ -44,6 +47,7 @@ export class DateTimePickerModal extends React.PureComponent {
+     pickerComponentStyleIOS: PropTypes.any,
+     onCancel: PropTypes.func.isRequired,
+     onConfirm: PropTypes.func.isRequired,
++    onReset: PropTypes.func, // Added prop for Reset button action
+     onChange: PropTypes.func,
+     onHide: PropTypes.func,
+     maximumDate: PropTypes.instanceOf(Date),
+@@ -53,6 +57,7 @@ export class DateTimePickerModal extends React.PureComponent {
+   static defaultProps = {
+     cancelTextIOS: "Cancel",
+     confirmTextIOS: "Confirm",
++    resetTextIOS: "Reset", // Default text for Reset button
+     modalPropsIOS: {},
+     date: new Date(),
+     isDarkModeEnabled: undefined,
+@@ -87,6 +92,17 @@ export class DateTimePickerModal extends React.PureComponent {
+     this.props.onConfirm(this.state.currentDate);
+   };
+  
++  handleReset = () => {
++    const { onReset } = this.props;
++    if (onReset) {
++      this.setState({ currentDate: this.props.date }, () => {
++        onReset(this.props.date);
++      });
++    } else {
++      this.setState({ currentDate: this.props.date });
++    }
++  };
++ 
+   handleHide = () => {
+     const { onHide } = this.props;
+     if (onHide) {
+@@ -106,10 +122,13 @@ export class DateTimePickerModal extends React.PureComponent {
+     const {
+       cancelButtonTestID,
+       confirmButtonTestID,
++      resetButtonTestID, // Added for Reset button
+       cancelTextIOS,
+       confirmTextIOS,
++      resetTextIOS, // Added for Reset button text
+       customCancelButtonIOS,
+       customConfirmButtonIOS,
++      customResetButtonIOS, // Added for custom Reset button
+       customHeaderIOS,
+       customPickerIOS,
+       date,
+@@ -123,6 +142,7 @@ export class DateTimePickerModal extends React.PureComponent {
+       pickerComponentStyleIOS,
+       onCancel,
+       onConfirm,
++      onReset, // Added for Reset button action
+       onChange,
+       onHide,
+       backdropStyleIOS,
+@@ -139,6 +159,7 @@ export class DateTimePickerModal extends React.PureComponent {
+  
+     const ConfirmButtonComponent = customConfirmButtonIOS || ConfirmButton;
+     const CancelButtonComponent = customCancelButtonIOS || CancelButton;
++    const ResetButtonComponent = customResetButtonIOS || ResetButton; // Added ResetButtonComponent
+     const PickerComponent = customPickerIOS || DateTimePicker;
+     const HeaderComponent = customHeaderIOS;
+  
+@@ -179,11 +200,6 @@ export class DateTimePickerModal extends React.PureComponent {
+               {...otherProps}
+               value={this.state.currentDate}
+               onChange={this.handleChange}
+-              // Recent versions @react-native-community/datetimepicker (at least starting with 6.7.0)
+-              // have a peculiar iOS behaviour where sometimes, for example in react-native Modal,
+-              // the inline picker is not rendered correctly if in datetime mode. Explicitly setting the height
+-              // of the native picker to 370 fixes this issue. This is dependent on the other styles applied to the picker
+-              // and may need to be adjusted if the other styles are changed.
+               style={[
+                 {
+                   height:
+@@ -197,21 +213,31 @@ export class DateTimePickerModal extends React.PureComponent {
+               ]}
+             />
+           </View>
+-          <ConfirmButtonComponent
+-            confirmButtonTestID={confirmButtonTestID}
+-            isDarkModeEnabled={_isDarkModeEnabled}
+-            onPress={this.handleConfirm}
+-            label={confirmTextIOS}
+-            buttonTextColorIOS={buttonTextColorIOS}
+-          />
++ 
+         </View>
+-        <CancelButtonComponent
+-          cancelButtonTestID={cancelButtonTestID}
+-          isDarkModeEnabled={_isDarkModeEnabled}
+-          onPress={this.handleCancel}
+-          label={cancelTextIOS}
+-          buttonTextColorIOS={buttonTextColorIOS}
+-        />
++        <View style={[pickerStyles.buttonContainer,themedContainerStyle]}>           
++            <ResetButtonComponent // Render the Reset button
++              resetButtonTestID={resetButtonTestID}
++              isDarkModeEnabled={_isDarkModeEnabled}
++              onPress={this.handleReset}
++              label={resetTextIOS}
++              buttonTextColorIOS={buttonTextColorIOS}
++            />
++             <CancelButtonComponent
++              cancelButtonTestID={cancelButtonTestID}
++              isDarkModeEnabled={_isDarkModeEnabled}
++              onPress={this.handleCancel}
++              label={cancelTextIOS}
++              buttonTextColorIOS={buttonTextColorIOS}
++            />
++            <ConfirmButtonComponent
++              confirmButtonTestID={confirmButtonTestID}
++              isDarkModeEnabled={_isDarkModeEnabled}
++              onPress={this.handleConfirm}
++              label={confirmTextIOS}
++              buttonTextColorIOS={buttonTextColorIOS}
++            />
++          </View>
+       </Modal>
+     );
+   }
+@@ -241,6 +267,12 @@ const pickerStyles = StyleSheet.create({
+   containerDark: {
+     backgroundColor: BACKGROUND_COLOR_DARK,
+   },
++  buttonContainer: {
++    flexDirection: "row",
++    justifyContent: "space-between",
++    borderRadius: BORDER_RADIUS,
++    overflow: "hidden",
++  },
+ });
+  
+ export const ConfirmButton = ({
+@@ -286,6 +318,7 @@ export const confirmButtonStyles = StyleSheet.create({
+     backgroundColor: "transparent",
+     height: 57,
+     justifyContent: "center",
++    flex: 1, // Added flex to distribute space
+   },
+   buttonLight: {
+     borderColor: BORDER_COLOR,
+@@ -340,15 +373,17 @@ export const CancelButton = ({
+  
+ export const cancelButtonStyles = StyleSheet.create({
+   button: {
+-    borderRadius: BORDER_RADIUS,
++    borderTopWidth: StyleSheet.hairlineWidth,
++    backgroundColor: "transparent",
+     height: 57,
+     justifyContent: "center",
++    flex: 1, // Added flex to distribute space
+   },
+   buttonLight: {
+-    backgroundColor: BACKGROUND_COLOR_LIGHT,
++    borderColor: BORDER_COLOR,
+   },
+   buttonDark: {
+-    backgroundColor: BACKGROUND_COLOR_DARK,
++    borderColor: BORDER_COLOR_DARK,
+   },
+   text: {
+     padding: 10,
+@@ -359,3 +394,64 @@ export const cancelButtonStyles = StyleSheet.create({
+     backgroundColor: "transparent",
+   },
+ });
++ 
++// Create the ResetButton component
++export const ResetButton = ({
++  resetButtonTestID,
++  isDarkModeEnabled,
++  onPress,
++  label,
++  buttonTextColorIOS,
++  style = resetButtonStyles,
++}) => {
++  const themedButtonStyle = isDarkModeEnabled
++    ? resetButtonStyles.buttonDark
++    : resetButtonStyles.buttonLight;
++  const underlayColor = isDarkModeEnabled
++    ? HIGHLIGHT_COLOR_DARK
++    : HIGHLIGHT_COLOR_LIGHT;
++  return (
++    <TouchableHighlight
++      testID={resetButtonTestID}
++      style={[themedButtonStyle, style.button]}
++      underlayColor={underlayColor}
++      onPress={onPress}
++      accessible={true}
++      accessibilityRole="button"
++      accessibilityLabel={label}
++    >
++      <Text
++        style={[
++          style.text,
++          buttonTextColorIOS && { color: buttonTextColorIOS },
++        ]}
++      >
++        {label}
++      </Text>
++    </TouchableHighlight>
++  );
++};
++ 
++// Create the resetButtonStyles
++export const resetButtonStyles = StyleSheet.create({
++  button: {
++    borderTopWidth: StyleSheet.hairlineWidth,
++    backgroundColor: "transparent",
++    height: 57,
++    justifyContent: "center",
++    flex: 1, // Added flex to distribute space
++  },
++  buttonLight: {
++    borderColor: BORDER_COLOR,
++  },
++  buttonDark: {
++    borderColor: BORDER_COLOR_DARK,
++  },
++  text: {
++    textAlign: "center",
++    color: BUTTON_FONT_COLOR,
++    fontSize: BUTTON_FONT_SIZE,
++    fontWeight: BUTTON_FONT_WEIGHT,
++    backgroundColor: "transparent",
++  },
++});
+\ No newline at end of file
