@@ -90,6 +90,19 @@ export const CustomerModalStyles = StyleSheet.create({
     width: orientation === Varaitions.LANDSCAPE ? '90%' : '100%',
   }),
 
+  viewAlignNOte3: orientation => ({
+    // display: 'flex',
+    justifyContent: 'space-between',
+    flexDirection: 'row',
+    width: '95%',
+  }),
+  viewAlign3: orientation => ({
+    // display: 'flex',
+    justifyContent: 'space-between',
+    flexDirection: 'row',
+    width: '97%',
+  }),
+
   viewAligncustomer3: orientation => ({
     // display: 'flex',
     justifyContent: 'space-between',
@@ -105,6 +118,7 @@ export const CustomerModalStyles = StyleSheet.create({
 
   fisrtView: orientation => ({
     flexDirection: 'row',
+    width: '100%',
   }),
   modalView: {
     margin: 20,

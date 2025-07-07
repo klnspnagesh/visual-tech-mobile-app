@@ -18,6 +18,7 @@ import {
   JustifyContentProps,
   FlexProps,
   increaseIconSize,
+  IconSizes,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import SettingsModal from '../organisms/SettingsModal';
@@ -46,6 +47,8 @@ const BackArrowIcon = require('../../assets/Images/BackArrow.png');
 import AddIcon from '../../assets/Images/plus.svg';
 import GlobalSearchIcons from '../../assets/Images/global_search.svg';
 import PersonIcon from '../../assets/Images/PersonButton.svg';
+import {Image} from 'react-native';
+import {SafeAreaView} from 'react-native-safe-area-context';
 
 const Header = ({
   IconWidth,
@@ -77,6 +80,7 @@ const Header = ({
   const [bgDownloadLoader, setBgDwonloadLoader] = useState(false);
   const [isLoader, setIsLoader] = useState(false);
   const [syncData, setSyncData] = useState(false);
+  const [techAvatar, setTechAvatar] = useState('');
 
   useEffect(() => {
     setDetails(data);
@@ -161,6 +165,18 @@ const Header = ({
     checkInternetConnection();
   }, []);
 
+  React.useEffect(() => {
+    const fetchTechAvatar = async () => {
+      try {
+        const avatar = await getUserFromStorageAsync(Strings.TECH_AVATAR);
+        setTechAvatar(avatar);
+      } catch (error) {
+        console.error('Error fetching techId:', error);
+      }
+    };
+    fetchTechAvatar();
+  }, []);
+
   let orientation = HandleModeChange();
 
   const expandAllWorkOrdersHandle = async () => {
@@ -189,7 +205,7 @@ const Header = ({
             style={{
               justifyContent: 'center',
               alignItems: 'center',
-              marginTop: 4,
+              // marginTop: 4,
               height: 50,
             }}>
             <CustomIcon
@@ -280,7 +296,20 @@ const Header = ({
           ) : (
             <View style={styles.mainView}>
               <TouchableOpacity onPress={() => setSettingsModalVisible(true)}>
-                <PersonIcon width={iconSizeValue} height={iconSizeValue} />
+                {techAvatar ? (
+                  <Image
+                    source={{uri: techAvatar}}
+                    style={{
+                      height: increaseIconSize(IconSizes.LARGE, iconSize),
+                      width: increaseIconSize(IconSizes.LARGE, iconSize),
+                      backgroundColor: 'gray',
+                      borderRadius: 20,
+                    }}
+                    resizeMode="cover"
+                  />
+                ) : (
+                  <PersonIcon width={iconSizeValue} height={iconSizeValue} />
+                )}
               </TouchableOpacity>
               {isConnected ? (
                 <View></View>
@@ -342,7 +371,7 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     marginTop: 2,
-    height: 54,
+    height: 40,
   },
   container: orientation => ({
     width:
@@ -378,7 +407,8 @@ const styles = StyleSheet.create({
   headerVTStyle: {
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.CONTENTCENTER,
-    height: 50,
+    height: 40,
+
     marginTop: 2,
     width: '70%',
   },

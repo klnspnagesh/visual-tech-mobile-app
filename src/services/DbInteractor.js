@@ -1,7 +1,5 @@
 import {GconsoleError, GconsoleLog, GconsoleWarning} from '../Helpers/Helpers';
-import {
-  updateAssignments,
-} from '../sqlDatabase/LocalDbComponents/DbAssignmentTable';
+import {updateAssignments} from '../sqlDatabase/LocalDbComponents/DbAssignmentTable';
 import {updateAttachment} from '../sqlDatabase/LocalDbComponents/DbAttachments';
 import {
   createandUpdateWoFn,
@@ -17,9 +15,7 @@ import {
   insertOrUpdateNotesToDbTransactionUploader,
   upDateNotesAfterAsyn,
 } from '../sqlDatabase/LocalDbComponents/DbNotes';
-import {
-  updateTagFnWithUUID,
-} from '../sqlDatabase/LocalDbComponents/DbTags';
+import {updateTagFnWithUUID} from '../sqlDatabase/LocalDbComponents/DbTags';
 import {updateStepCompleteOffline} from '../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import db from '../sqlDatabase/SqliteMainDb';
 import {transactionType} from '../utils/constants';
@@ -28,7 +24,10 @@ import {
   upDateRecentViewAfterAsyn,
 } from './MemoryBoardNoteService';
 import {uploadTransactions} from './TransactionUploader';
-import {UpdateTransactionInUUID, UpdateTransactionInUUIDForWOEquipment} from './uuidOperations';
+import {
+  UpdateTransactionInUUID,
+  UpdateTransactionInUUIDForWOEquipment,
+} from './uuidOperations';
 
 export const updateMobileClientOnSuccessfulServerRequest = async (
   transID,
@@ -38,7 +37,6 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
   type,
   tableName,
 ) => {
-
   // console.log('updateMobileClientOnSuccessfulServerRequest',transID)
   // console.log('updateMobileClientOnSuccessfulServerRequest',clientId)
   // console.log('updateMobileClientOnSuccessfulServerRequest',data)
@@ -89,10 +87,9 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
         data?.workOrderResponse?.data?.work_order_id,
       );
       await updateDependcyEndPointsWorkOrderEquipment(
-         clientId,
+        clientId,
         data?.workOrderResponse?.data?.work_order_id,
       );
-
 
       break;
 
@@ -130,7 +127,7 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       await getUnsyncTagDataEquipment(
         clientId,
         data?.data?.equipmentResponse?.equipment_id,
-      )
+      );
 
       await updateDependcyEndPointsMemoryBoard(
         clientId,
@@ -138,7 +135,7 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       );
 
       await updateDependcyEndPointsWorkOrderEquipmentFromEquipmetAdd(
-         clientId,
+        clientId,
         data?.data?.equipmentResponse?.equipment_id,
       );
 
@@ -159,35 +156,31 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
     case transactionType.TYPE_ADD_WORKORDER_EQUIPMENT:
       await UpdateTransactionFun(
         transID,
-        data?.workOrderEquipment[0]?.work_order_equipment_id ,
+        data?.workOrderEquipment[0]?.work_order_equipment_id,
         JSON.stringify(data),
       );
 
       await UpdateTransactionInUUIDForWOEquipment(
-                data?.uuidEntries,
-                transID, // Client-TransactionId
-                clientId,
-              );
+        data?.uuidEntries,
+        transID, // Client-TransactionId
+        clientId,
+      );
       await updateWorkorderEquipmentOffline(
         data?.workOrderEquipment,
         data?.workOrderEquipment[0]?.work_order_id,
         transID,
         clientId,
-      )
+      );
       break;
 
-      case transactionType.TYPE_DELETE_WORKORDER_EQUIPMENT:
-      await UpdateTransactionFun(
-        transID,
-        data ,
-        JSON.stringify(data),
-      );
+    case transactionType.TYPE_DELETE_WORKORDER_EQUIPMENT:
+      await UpdateTransactionFun(transID, data, JSON.stringify(data));
 
       await UpdateTransactionInUUIDForWOEquipment(
-                data?.uuidEntries ? data?.uuidEntries : [],
-                transID, // Client-TransactionId
-                clientId,
-              );
+        data?.uuidEntries ? data?.uuidEntries : [],
+        transID, // Client-TransactionId
+        clientId,
+      );
       break;
 
     case transactionType.TYPE_ADD_NOTES:
@@ -484,7 +477,6 @@ export const EditTransactionFun = async (clientId, tableName, responseID) => {
               transactionData.data.equipment_id = responseID;
               url = dataItem?.request_uri;
             } else if (tableName === 'Notes') {
-
               url = dataItem?.request_uri.replace(
                 new RegExp(clientId, 'g'),
                 responseID,
@@ -618,8 +610,7 @@ const updateDependcyEndPoints = async (clientUuid, serverId) => {
                   ),
                 );
               }
-            } catch (err) {
-            }
+            } catch (err) {}
           }
 
           try {
@@ -672,8 +663,7 @@ const updateDependcyEndPointsMemoryBoard = async (clientUuid, serverId) => {
                   ),
                 );
               }
-            } catch (err) {
-            }
+            } catch (err) {}
           }
 
           try {
@@ -689,7 +679,10 @@ const updateDependcyEndPointsMemoryBoard = async (clientUuid, serverId) => {
   });
 };
 
-const updateDependcyEndPointsWorkOrderEquipment = async (clientUuid, serverId) => {
+const updateDependcyEndPointsWorkOrderEquipment = async (
+  clientUuid,
+  serverId,
+) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
@@ -713,7 +706,10 @@ const updateDependcyEndPointsWorkOrderEquipment = async (clientUuid, serverId) =
                 );
 
                 transaction_data = UpdatedExchangeId;
-                await updateWorkorderEquipmentOfflineDbInteractor(serverId,clientUuid);
+                await updateWorkorderEquipmentOfflineDbInteractor(
+                  serverId,
+                  clientUuid,
+                );
               } else {
                 continue;
               }
@@ -727,8 +723,7 @@ const updateDependcyEndPointsWorkOrderEquipment = async (clientUuid, serverId) =
                   ),
                 );
               }
-            } catch (err) {
-            }
+            } catch (err) {}
           }
 
           try {
@@ -744,13 +739,16 @@ const updateDependcyEndPointsWorkOrderEquipment = async (clientUuid, serverId) =
   });
 };
 
-const updateDependcyEndPointsWorkOrderEquipmentFromEquipmetAdd = async (clientUuid, serverId) => {
+const updateDependcyEndPointsWorkOrderEquipmentFromEquipmetAdd = async (
+  clientUuid,
+  serverId,
+) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
         `SELECT * FROM Transactions WHERE server_sync = 0 AND table_name = 'work_order_equipment'`,
         [],
-        async (_, { rows }) => {
+        async (_, {rows}) => {
           const data = await rows.raw(); // or rows._array based on your SQLite lib
           const updatePromises = [];
 
@@ -763,9 +761,10 @@ const updateDependcyEndPointsWorkOrderEquipmentFromEquipmetAdd = async (clientUu
                 serverId,
               );
 
-              // console.log(transaction_data,"data9999ttt")
-
-              await updateWorkorderEquipmentOfflineDbInteractorFromAddEquipment(serverId, clientUuid);
+              await updateWorkorderEquipmentOfflineDbInteractorFromAddEquipment(
+                serverId,
+                clientUuid,
+              );
 
               if (requestUrl) {
                 updatePromises.push(
@@ -794,10 +793,10 @@ const updateDependcyEndPointsWorkOrderEquipmentFromEquipmetAdd = async (clientUu
   });
 };
 
-
-
-
-const updateDependcyEndPointsWorkFlowEquipment = async (clientUuid, serverId) => {
+const updateDependcyEndPointsWorkFlowEquipment = async (
+  clientUuid,
+  serverId,
+) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
@@ -834,8 +833,7 @@ const updateDependcyEndPointsWorkFlowEquipment = async (clientUuid, serverId) =>
                   ),
                 );
               }
-            } catch (err) {
-            }
+            } catch (err) {}
           }
 
           try {
@@ -885,8 +883,7 @@ const updateDependcyEndPointsNotes = async (clientUuid, serverId) => {
                   ),
                 );
               }
-            } catch (err) {
-            }
+            } catch (err) {}
           }
 
           try {
@@ -943,8 +940,7 @@ const updateDependcyEndPointsStepComplete = async (clientUuid, serverId) => {
                   ),
                 );
               }
-            } catch (err) {
-            }
+            } catch (err) {}
           }
 
           try {
@@ -1102,7 +1098,6 @@ export const updatedTransactionListForDependentEndPointStepsComplete = (
         );
       },
       error => {
-
         reject(error);
       },
       () => {},
@@ -1887,13 +1882,14 @@ const getUnsyncTagDataEquipment = async (clientUuid, serverId) => {
 
             if (transData?.table_name === 'tags') {
               const TransacData = JSON.parse(transData?.transaction_data);
-              const tag_id = await SelectServerIdfromRefIdEqp(
-                clientUuid,
-              );
+              const tag_id = await SelectServerIdfromRefIdEqp(clientUuid);
               clientId = transData?.client_id;
               requestUrl = transData?.request_uri;
 
-              if (tag_id[0].length > 0 && TransacData?.referenceId === clientUuid) {
+              if (
+                tag_id[0].length > 0 &&
+                TransacData?.referenceId === clientUuid
+              ) {
                 // Update only if Attachment_id is present
                 const UpdatedData = {
                   ...TransacData,
@@ -2508,7 +2504,7 @@ export const checkRecentViewDb = (clientId, indexID) => {
   });
 };
 
-export const checkWorkOrderEquipment = (clientId, indexID,eqpId) => {
+export const checkWorkOrderEquipment = (clientId, indexID, eqpId) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
@@ -2532,10 +2528,10 @@ export const checkWorkOrderEquipment = (clientId, indexID,eqpId) => {
   });
 };
 
-
-
-export const updateWorkorderEquipmentOfflineDbInteractor = async (server_woId, client_woId) => {
-
+export const updateWorkorderEquipmentOfflineDbInteractor = async (
+  server_woId,
+  client_woId,
+) => {
   try {
     await new Promise((resolve, reject) => {
       db.transaction(tx => {
@@ -2546,50 +2542,44 @@ export const updateWorkorderEquipmentOfflineDbInteractor = async (server_woId, c
           [server_woId, client_woId],
           (_tx, results) => {
             if (results.rowsAffected > 0) {
-              // console.log(`Updated ${results.rowsAffected} rows with new work_order_id: ${server_woId}`);
             } else {
             }
             resolve();
           },
           (_tx, error) => {
             reject(error);
-          }
+          },
         );
       });
     });
-
   } catch (error) {
     throw error;
   }
 };
 
-export const updateWorkorderEquipmentOfflineDbInteractorFromAddEquipment = async (server_EQPId, client_EQPId) => {
-
-  try {
-    await new Promise((resolve, reject) => {
-      db.transaction(tx => {
-        tx.executeSql(
-          `UPDATE work_order_equipment 
+export const updateWorkorderEquipmentOfflineDbInteractorFromAddEquipment =
+  async (server_EQPId, client_EQPId) => {
+    try {
+      await new Promise((resolve, reject) => {
+        db.transaction(tx => {
+          tx.executeSql(
+            `UPDATE work_order_equipment 
            SET equipment_id = ?
            WHERE equipment_id = ?`,
-          [server_EQPId, client_EQPId],
-          (_tx, results) => {
-            if (results.rowsAffected > 0) {
-              // console.log(`updateWorkorderEquipmentOfflineDbInteractorFromAddEquipment Updated ${results.rowsAffected} rows with new work_order_id: ${server_EQPId}`);
-            } else {
-            }
-            resolve();
-          },
-          (_tx, error) => {
-            reject(error);
-          }
-        );
+            [server_EQPId, client_EQPId],
+            (_tx, results) => {
+              if (results.rowsAffected > 0) {
+              } else {
+              }
+              resolve();
+            },
+            (_tx, error) => {
+              reject(error);
+            },
+          );
+        });
       });
-    });
-
-  } catch (error) {
-    throw error;
-  }
-};
-
-
+    } catch (error) {
+      throw error;
+    }
+  };

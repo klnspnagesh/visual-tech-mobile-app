@@ -282,7 +282,12 @@ const AllTechnicians = ({route, navigation}) => {
               borderColor={Colors.gray4}
               elevation={5}
               backgroundColor={Colors.white}
-              inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
+              inputStyle={{
+                fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                fontSize: 15,
+                height: 42,
+                marginTop: 2,
+              }}
               borderBottomWidth={4}
               borderBottomColor={Colors.shadowColor}
               isIconVisible={true}

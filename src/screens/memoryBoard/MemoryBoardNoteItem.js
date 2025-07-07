@@ -1,5 +1,5 @@
 import React from 'react';
-import {View, Text, Image, TouchableOpacity} from 'react-native';
+import {View, Text, Image, TouchableOpacity, StyleSheet} from 'react-native';
 import {
   FontsFamily,
   FontsValues,
@@ -20,8 +20,13 @@ import {useNavigation} from '@react-navigation/native';
 import {useFontSize} from '../../components/FontSizeContext';
 import {HandleModeChange} from '../../utils/OrientationChange';
 
+import EquipIcon from '../../assets/Images/equipment.svg';
+import PersonsIcon from '../../assets/Images/Persons.svg';
+import ClipBoardIcon from '../../assets/Images/clipboard.svg';
+
 const MemoryBoardNoteItem = ({item, removeItem, onRefresh}) => {
   const {fontSize, iconSize} = useFontSize();
+  const iconSizeValue = increaseIconSize(22, iconSize);
   const navigation = useNavigation();
 
   let orientation = HandleModeChange();
@@ -39,7 +44,6 @@ const MemoryBoardNoteItem = ({item, removeItem, onRefresh}) => {
         <TouchableOpacity
           onPress={() => {
             setMemoryBoardPreview(!MemoryBoardPreview);
- 
             setSelectedItem(item);
           }}>
           <View>
@@ -49,16 +53,8 @@ const MemoryBoardNoteItem = ({item, removeItem, onRefresh}) => {
                 flexDirection: 'row',
                 marginTop: 5,
               }}>
-              <Image
-                style={{
-                  height: increaseIconSize(IconSizes.SMALL, iconSize),
-                  width: increaseIconSize(IconSizes.SMALL, iconSize),
-                }}
-                source={
-                  reference_type.find(it => it?.id === item?.reference_type)
-                    ?.imageUrl
-                }
-              />
+              <ClipBoardIcon width={iconSizeValue} height={iconSizeValue} />
+
               <Text
                 style={{
                   fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
@@ -112,7 +108,6 @@ const MemoryBoardNoteItem = ({item, removeItem, onRefresh}) => {
         <TouchableOpacity
           onPress={() => {
             setMemoryBoardPreview(!MemoryBoardPreview);
-
             setSelectedItem(item);
           }}>
           <View>
@@ -122,10 +117,7 @@ const MemoryBoardNoteItem = ({item, removeItem, onRefresh}) => {
                 flexDirection: 'row',
                 marginTop: 5,
               }}>
-              <Image
-                source={require('../../assets/Images/inkedEqpt.png')}
-                style={{height: 20, width: 22, marginTop: 2}}
-              />
+              <EquipIcon width={iconSizeValue} height={iconSizeValue} />
 
               <Text
                 style={{
@@ -207,7 +199,6 @@ const MemoryBoardNoteItem = ({item, removeItem, onRefresh}) => {
         <TouchableOpacity
           onPress={() => {
             setMemoryBoardPreview(!MemoryBoardPreview);
-
             setSelectedItem(item);
           }}>
           <View>
@@ -277,19 +268,8 @@ const MemoryBoardNoteItem = ({item, removeItem, onRefresh}) => {
             setSelectedItem(item);
           }}>
           <View>
-            <View
-              style={{
-                paddingHorizontal: 7,
-                flexDirection: 'row',
-                marginTop: 5,
-              }}>
-              <Image
-                style={{height: 20, width: 28, resizeMethod: 'contain'}}
-                source={
-                  reference_type.find(it => it?.id === item?.reference_type)
-                    ?.imageUrl
-                }
-              />
+            <View style={styles.mainView}>
+              <PersonsIcon width={iconSizeValue} height={iconSizeValue} />
 
               <Text
                 numberOfLines={1}
@@ -406,5 +386,13 @@ const MemoryBoardNoteItem = ({item, removeItem, onRefresh}) => {
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  mainView: {
+    paddingHorizontal: 7,
+    flexDirection: 'row',
+    marginTop: 5,
+  },
+});
 
 export default MemoryBoardNoteItem;

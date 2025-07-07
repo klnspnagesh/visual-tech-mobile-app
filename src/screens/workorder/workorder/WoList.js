@@ -64,7 +64,7 @@ import Environment from '../../../config/Environment';
 import LocationIcon from '../../../assets/Images/location.svg';
 import WrenchIcon from '../../../assets/Images/Wrench.svg';
 import EqptOnlineIcon from '../../../assets/Images/EqptOutline.svg';
-import MediaIcon from '../../../assets/Images/Media.svg';
+import MediaIcon from '../../../assets/Images/bookOutline.svg';
 import UserIcon from '../../../assets/Images/user.svg';
 import ShareIcon from '../../../assets/Images/share.svg';
 import MemoryBoardIcon from '../../../assets/Images/MemoryBoard.svg';
@@ -301,6 +301,31 @@ const WoList = ({item, params, navigation, isFocused}) => {
     return dateStr;
   };
 
+  const [hasValidCoordinates, setHasValidCoordinates] = React.useState(false);
+
+  React.useEffect(() => {
+    const checkCoordinates = () => {
+      const isValid =
+        item?.Customer?.latitude &&
+        item?.Customer?.longitude &&
+        item.Customer.latitude !== '0.0000' &&
+        item.Customer.longitude !== '0.0000' &&
+        item.Customer.latitude !== '0' &&
+        item.Customer.longitude !== '0';
+      setHasValidCoordinates(isValid);
+    };
+
+    checkCoordinates();
+  }, [item]);
+
+  // const hasValidCoordinates =
+  //   item?.Customer?.latitude &&
+  //   item?.Customer?.longitude &&
+  //   item.Customer.latitude !== '0.0000' &&
+  //   item.Customer.longitude !== '0.0000' &&
+  //   item.Customer.latitude !== 0 &&
+  //   item.Customer.longitude !== 0;
+
   const iconSizeValue = increaseIconSize(22, iconSize);
   return (
     <View style={Workorderstyles.listPageMainView}>
@@ -463,6 +488,7 @@ const WoList = ({item, params, navigation, isFocused}) => {
                         on
                       </Text>
                     </View>
+
                     <CustomText
                       txtStyle={Workorderstyles.reqDate(fontSize)}
                       text={formatViewDate(scheduledDate)}
@@ -478,7 +504,11 @@ const WoList = ({item, params, navigation, isFocused}) => {
                 (Array.isArray(item?.contact_id) &&
                   item?.contact_id.length === 0) ? (
                   <View style={Workorderstyles.personIconFigmablur(iconSize)}>
-                    <UserIcon width={iconSizeValue} height={iconSizeValue} />
+                    <UserIcon
+                      width={iconSizeValue}
+                      height={iconSizeValue}
+                      style={{color: '#F0F0F0'}}
+                    />
                   </View>
                 ) : (
                   <TouchableOpacity
@@ -486,11 +516,16 @@ const WoList = ({item, params, navigation, isFocused}) => {
                       setCustomerModalVisible(true, item);
                     }}>
                     <View style={Workorderstyles.personIconFigma(iconSize)}>
-                      <UserIcon width={iconSizeValue} height={iconSizeValue} />
+                      <UserIcon
+                        width={iconSizeValue}
+                        height={iconSizeValue}
+                        style={{color: 'black'}}
+                      />
                     </View>
                   </TouchableOpacity>
                 )}
-                {item?.Customer?.latitude && item?.Customer?.longitude ? (
+
+                {hasValidCoordinates ? (
                   <TouchableOpacity
                     onPress={() =>
                       Linking.openURL(
@@ -501,6 +536,7 @@ const WoList = ({item, params, navigation, isFocused}) => {
                       <LocationIcon
                         width={iconSizeValue}
                         height={iconSizeValue}
+                        style={{color: 'black'}}
                       />
                     </View>
                   </TouchableOpacity>
@@ -512,6 +548,7 @@ const WoList = ({item, params, navigation, isFocused}) => {
                     />
                   </TouchableOpacity>
                 )}
+
                 <TouchableOpacity onPress={() => shareOptionModalFun(item)}>
                   <ShareIcon width={iconSizeValue} height={iconSizeValue} />
                 </TouchableOpacity>

@@ -12,6 +12,7 @@ import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
 import Workorder from '../screens/workorder/Workorder';
 import Communication from '../screens/communication/Communication';
 import Mediacenter from '../screens/mediacenter/Mediacenter';
+import {SafeAreaView} from 'react-native-safe-area-context';
 
 import {
   BottomTabValues,
@@ -143,7 +144,7 @@ const BottomtabsNavigation = ({navigation, _route}) => {
   }, []);
 
   return (
-    <View style={styles.bottomTabContainer}>
+    <SafeAreaView style={styles.bottomTabContainer}>
       <StatusBar
         translucent={true}
         backgroundColor={Colors.transparent}
@@ -236,7 +237,7 @@ const BottomtabsNavigation = ({navigation, _route}) => {
           }}
         />
       </Tab.Navigator>
-    </View>
+    </SafeAreaView>
   );
 };
 
@@ -246,7 +247,6 @@ const styles = StyleSheet.create({
   bottomTabContainer: {
     flex: 1,
     backgroundColor: Colors.white,
-    paddingTop: StatusBar.currentHeight - 10,
   },
   documentStyle: iconSize => ({
     height: increaseIconSize(IconSizes.SEMILARGE, iconSize),

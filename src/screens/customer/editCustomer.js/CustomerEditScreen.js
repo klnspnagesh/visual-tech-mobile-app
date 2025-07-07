@@ -523,12 +523,13 @@ const CustomerEditScreen = ({route, navigation}) => {
       }}>
       <View style={CreateWoUiStyles.custEditmainView}>
         <TouchableOpacity
-          disabled={Boolean(activeDropdownId)}
+          disabled={Boolean(activeDropdownId) || spinnerSave}
           onPress={() => {
             if (!spinnerSave) {
               navigation.goBack();
             }
-          }}>
+          }}
+          style={{opacity: spinnerSave ? 0.3 : 1}}>
           <View
             style={{
               alignItems: 'center',
@@ -537,7 +538,6 @@ const CustomerEditScreen = ({route, navigation}) => {
             }}>
             <Image
               source={BACK_ICON}
-              size={10}
               style={{
                 justifyContent: 'center',
                 alignItems: 'center',

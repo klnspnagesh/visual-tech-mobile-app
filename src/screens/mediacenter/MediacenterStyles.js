@@ -15,7 +15,7 @@ const MediacenterStyles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
     color: '#000',
     paddingLeft: 5,
-    marginTop: 3,
+    // marginTop: 3,
   }),
   borderLine: {
     borderBottomColor: '#eaeaea',
