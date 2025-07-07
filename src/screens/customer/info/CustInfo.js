@@ -62,6 +62,9 @@ import {
 import {getDynamicPreferences} from '../../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 import {MathTruncHandler} from '../../../components/MathTruncHandler';
 
+import PersonsIcon from '../../../assets/Images/Persons.svg';
+import UserIcon from '../../../assets/Images/UserCircle.svg';
+
 const CustInfo = ({route, navigation, data}) => {
   const sono = route?.params?.wonum;
   const {getFlagForSocketRender, resetFlagForSocketRender} = useWebSocket();
@@ -167,6 +170,8 @@ const CustInfo = ({route, navigation, data}) => {
         break;
     }
   };
+
+  const iconSizeValue = increaseIconSize(24, iconSize);
 
   const showCustomerDetailsHandle = React.useCallback(
     async newStatus => {
@@ -595,10 +600,20 @@ const CustInfo = ({route, navigation, data}) => {
                             </View>
                           )}
                           <View>
-                            {isAddressVisible && item?.name && (
+                            {/* {isAddressVisible && item?.name && (
                               <View>
                                 <Text style={styles.addressView(fontSize)}>
                                   {item?.address}, {item?.city}, {item?.state}
+                                </Text>
+                              </View>
+                            )} */}
+
+                            {isAddressVisible && item?.name && (
+                              <View>
+                                <Text style={styles.addressView(fontSize)}>
+                                  {[item?.address, item?.city, item?.state]
+                                    .filter(Boolean) // remove any undefined/null/empty parts
+                                    .join(', ')}
                                 </Text>
                               </View>
                             )}
@@ -734,10 +749,10 @@ const CustInfo = ({route, navigation, data}) => {
                               },
                             });
                           }}>
-                          <View style={{marginRight: 6, left: 0}}>
-                            <Image
-                              source={require('../../../assets/Images/contactsimg.png')}
-                              style={WoDetailsStyles.contactImgView(iconSize)}
+                          <View style={{marginTop: 2}}>
+                            <PersonsIcon
+                              width={iconSizeValue}
+                              height={iconSizeValue}
                             />
                           </View>
                         </TouchableOpacity>
@@ -832,17 +847,15 @@ const CustInfo = ({route, navigation, data}) => {
                                                 )}
                                               />
                                             ) : (
-                                              <Image
-                                                resizeMode="contain"
-                                                source={require('../../../assets/Images/ChatUser.png')}
-                                                style={styles.chatUserImageStyle(
-                                                  iconSize,
-                                                )}
+                                              <UserIcon
+                                                width={iconSizeValue}
+                                                height={iconSizeValue}
+                                                style={{marginTop: 5}}
                                               />
                                             )}
                                           </TouchableOpacity>
 
-                                          <View>
+                                          <View style={{padding: 5}}>
                                             <View>
                                               <View>
                                                 <Text

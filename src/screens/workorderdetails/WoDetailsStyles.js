@@ -102,9 +102,9 @@ export const WoDetailsStyles = StyleSheet.create({
   },
   custText: {paddingHorizontal: 2, padding: 5},
   contactUserImg: iconSize => ({
-    marginTop: 3,
-    height: increaseIconSize(IconSizes.LARGE, iconSize),
-    width: increaseIconSize(IconSizes.LARGE, iconSize),
+    marginTop: 5,
+    // height: increaseIconSize(IconSizes.LARGE, iconSize),
+    // width: increaseIconSize(IconSizes.LARGE, iconSize),
   }),
   contactUserPic: iconSize => ({
     marginTop: 3,
@@ -844,7 +844,9 @@ export const WoDetailsStyles = StyleSheet.create({
     resizeMode: 'contain',
   }),
   newVectorEqptIcon: iconSize => ({
-    marginLeft: 12,
+    marginTop: 5,
+    marginLeft: 8,
+    // marginLeft: 12,
     height: increaseIconSize(IconSizes.SMALL, iconSize),
     width: increaseIconSize(IconSizes.SMALL, iconSize),
     resizeMode: 'contain',

@@ -12,12 +12,16 @@ import {
   increaseIconSize,
   AttachmentDimensions,
 } from '../utils/Values';
-import {Image, View, StyleSheet, TouchableOpacity, Text, Dimensions, Animated} from 'react-native';
 import {
-  WORK_ORDER_DETAILS,
-  WORKFLOWS,
-  MEDIA_CENTER,
-} from '../utils/constants';
+  Image,
+  View,
+  StyleSheet,
+  TouchableOpacity,
+  Text,
+  Dimensions,
+  Animated,
+} from 'react-native';
+import {WORK_ORDER_DETAILS, WORKFLOWS, MEDIA_CENTER} from '../utils/constants';
 import DynamicHeader from '../components/molecules/DynamicHeader';
 import Colors from '../utils/Colors';
 import {saveUserInLocalStorageAsync} from '../services/LocalStorage';
@@ -33,10 +37,16 @@ const UnFilledLibrary = '../assets/Images/bookmarklight.png';
 import {useFontSize} from '../components/FontSizeContext';
 import {SafeAreaView} from 'react-native-safe-area-context';
 
-
 const Tab = createMaterialTopTabNavigator();
-function MyTabBar({ state, descriptors, navigation, position, fontSize, iconSize }) {
-const translateX = useRef(new Animated.Value(0)).current;
+function MyTabBar({
+  state,
+  descriptors,
+  navigation,
+  position,
+  fontSize,
+  iconSize,
+}) {
+  const translateX = useRef(new Animated.Value(0)).current;
   const tabWidth = Dimensions.get('window').width / state.routes.length;
   useEffect(() => {
     Animated.spring(translateX, {
@@ -46,42 +56,41 @@ const translateX = useRef(new Animated.Value(0)).current;
   }, [state.index]);
 
   const getLabelIcon = (label, focus) => {
-
     switch (label) {
-      case "Details":
-        return focus ? require(FilledDoc) : require(UnFilledDoc)
+      case 'Details':
+        return focus ? require(FilledDoc) : require(UnFilledDoc);
 
-      case "Workflows":
-        return focus ? require(FilledWrench) : require(UnFilledWrench)
+      case 'Workflows':
+        return focus ? require(FilledWrench) : require(UnFilledWrench);
 
-      case "Media Center":
-        return focus ? require(FilledLibrary) : require(UnFilledLibrary)
+      case 'Media Center':
+        return focus ? require(FilledLibrary) : require(UnFilledLibrary);
 
       default:
-        return focus ? require(FilledDoc) : require(UnFilledDoc)
+        return focus ? require(FilledDoc) : require(UnFilledDoc);
     }
-  }
+  };
 
   return (
-    <View style={{ flexDirection: 'row',position: 'relative' }}>
-       <Animated.View
+    <View style={{flexDirection: 'row', position: 'relative'}}>
+      <Animated.View
         style={{
           position: 'absolute',
           height: 2,
           width: tabWidth,
           bottom: 0,
           backgroundColor: Colors.LibText,
-          transform: [{ translateX }],
+          transform: [{translateX}],
         }}
       />
       {state.routes.map((route, index) => {
-        const { options } = descriptors[route.key];
+        const {options} = descriptors[route.key];
         const label =
           options.tabBarLabel !== undefined
             ? options.tabBarLabel
             : options.title !== undefined
-              ? options.title
-              : route.name;
+            ? options.title
+            : route.name;
 
         const isFocused = state.index === index;
 
@@ -102,25 +111,24 @@ const translateX = useRef(new Animated.Value(0)).current;
             target: route.key,
           });
         };
-  
-      return (
-          
+
+        return (
           <TouchableOpacity
             accessibilityRole="button"
-            accessibilityState={isFocused ? { selected: true } : {}}
+            accessibilityState={isFocused ? {selected: true} : {}}
             accessibilityLabel={options.tabBarAccessibilityLabel}
             key={index}
             onPress={onPress}
             onLongPress={onLongPress}
-            style={styles.tabContainer(isFocused)}
-          >
-
-             <Image
+            style={styles.tabContainer(isFocused)}>
+            <Image
               source={getLabelIcon(label, isFocused)}
               style={styles.iconTop(iconSize)}
-              resizeMode='contain'
-              />
-            <Text style={[styles.detailsText(isFocused, fontSize),{   }]}>{label}</Text>
+              resizeMode="contain"
+            />
+            <Text style={[styles.detailsText(isFocused, fontSize), {}]}>
+              {label}
+            </Text>
           </TouchableOpacity>
         );
       })}
@@ -232,8 +240,9 @@ const TopTabsNavigation = ({route, navigation}) => {
         isFocused={isFocused}
       />
       <Tab.Navigator
-      tabBar={(props) => <MyTabBar {...props} fontSize={fontSize} iconSize={iconSize} />}
-        >
+        tabBar={props => (
+          <MyTabBar {...props} fontSize={fontSize} iconSize={iconSize} />
+        )}>
         <Tab.Screen
           name={Strings.DETAILS}
           component={WorkdetailsComponent}
@@ -244,7 +253,7 @@ const TopTabsNavigation = ({route, navigation}) => {
           name={Strings.WORKFLOW}
           component={WorkFlowCompoenent}
           listeners={() => setTitle(WORKFLOWS)}
-          options={{animationEnabled:false}}
+          options={{animationEnabled: false}}
         />
 
         <Tab.Screen
@@ -263,14 +272,14 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
     backgroundColor: Colors.white,
-  },  
-  tabContainer:(isFocused) =>({ 
-    flex: 1, 
-    marginTop:8,
-    flexDirection:"row", 
-    justifyContent:"center",
-    alignItems:"center",
-    // borderBottomWidth: isFocused ? 2 : 0, 
+  },
+  tabContainer: isFocused => ({
+    flex: 1,
+    marginTop: 8,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    // borderBottomWidth: isFocused ? 2 : 0,
     // borderBottomColor:Colors.LibText
   }),
   iconTop: iconSize => ({
@@ -278,12 +287,12 @@ const styles = StyleSheet.create({
     width: increaseIconSize(IconSizes.SMALL, iconSize),
     resizeMode: AttachmentDimensions.AttachmentDimensions,
     marginRight: 5,
-    marginBottom:2,
+    marginBottom: 2,
   }),
   detailsText: (focused, fontSize) => ({
     fontFamily: focused ? FontsFamily.SOFIAPROBOLD : FontsFamily.SOFIAPRO,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: focused ? Colors.black : Colors.grey35,
-    marginBottom:2,
+    marginBottom: 2,
   }),
 });

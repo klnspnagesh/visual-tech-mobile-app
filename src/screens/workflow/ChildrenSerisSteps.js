@@ -154,6 +154,9 @@ const PENCIL = require('../../assets/Images/pencil_filled_add.png');
 const EDIT_ICON = require('../../assets/Images/EditIcon.png');
 const REDADDPENCIL = require('../../assets/Images/red-add-pencil.png');
 const REDEDITPENCIL = require('../../assets/Images/EditIcon.png');
+
+import AttachContentIcon from '../../assets/Images/AttachContent.svg';
+
 let debounceTimer;
 
 const ChildrenSerisSteps = ({
@@ -373,6 +376,8 @@ const ChildrenSerisSteps = ({
       return true;
     }
   };
+
+  const iconSizeValue = increaseIconSize(22, iconSize);
 
   const testEmail = email => {
     const content = email === null || email === undefined ? '' : email;
@@ -2733,11 +2738,18 @@ const ChildrenSerisSteps = ({
             <View style={ChildrenworkflowStyles.mainItemView}>
               <View style={ChildSerisStepsStyles.ImageNameView}>
                 <View style={ChildrenworkflowStyles.titleSubView}>
-                  <Image
+                  {/* <Image
                     source={require('../../assets/Images/AttachImg.png')}
                     style={ChildrenworkflowStyles.titleAttachImgView(iconSize)}
-                  />
+                  /> */}
 
+                  <AttachContentIcon
+                    // width={iconSizeValue}
+                    // height={iconSizeValue}
+                    width={30}
+                    height={30}
+                    style={{marginTop: 10}}
+                  />
                   <View>{renderStepNameView(item, orientation, fontSize)}</View>
                 </View>
 

@@ -17,6 +17,7 @@ import {
   LettersSpacing,
   FontsFamily,
   FlexProps,
+  increaseIconSize,
 } from '../../../utils/Values';
 import CustomText from '../../../components/atoms/CustomText';
 import Strings from '../../../utils/Strings';
@@ -24,6 +25,10 @@ import {SubNavigation} from '../../../navigation/SubNavigation';
 import CustomButton from '../../../components/atoms/CustomButton';
 import Colors from '../../../utils/Colors';
 import {useFontSize} from '../../../components/FontSizeContext';
+import {Image} from 'react-native';
+
+import BlackIcon from '../../../assets/Images/EditPencil.svg';
+import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
 
 const EquipmentCannotBeSavedModal = ({
   isVisible,
@@ -33,7 +38,8 @@ const EquipmentCannotBeSavedModal = ({
   route,
   navigation,
 }) => {
-  const {fontSize} = useFontSize();
+  const {fontSize, iconSize} = useFontSize();
+  const iconSizeValue = increaseIconSize(20, iconSize);
   const handleDiscard = () => {
     let transformedData = {};
     const screen = route?.params?.screen;
@@ -133,21 +139,15 @@ const EquipmentCannotBeSavedModal = ({
                 </View>
 
                 <View style={styles.buttons}>
-                  <CustomButton
-                    btnStyle={styles.cancelButton}
-                    text={'Continue Editing'}
-                    textStyle={styles.buttonText2(fontSize)}
-                    onClick={onClose}
-                    imageUrl={require('../../../assets/Images/AddMain.png')}
-                    imageStyle={{
-                      transform: [{rotate: '45deg'}],
-                      height: 18,
-                      width: 18,
-                      marginTop: 1,
-                      marginLeft: 1,
-                    }}
-                  />
-
+                  <TouchableOpacity
+                    style={styles.cancelButton}
+                    onPress={onClose}>
+                    <Text style={styles.buttonText2(fontSize)}>
+                      Continue Editing
+                    </Text>
+                    <BlackIcon width={iconSizeValue} height={iconSizeValue} />
+                  </TouchableOpacity>
+                  {/* 
                   <CustomButton
                     btnStyle={styles.saveButton}
                     text={Strings.DISCARD}
@@ -159,7 +159,19 @@ const EquipmentCannotBeSavedModal = ({
                       width: 18,
                       marginLeft: 1,
                     }}
-                  />
+                  /> */}
+
+                  <TouchableOpacity
+                    style={styles.saveButton}
+                    onPress={handleDiscard}>
+                    <Text style={styles.buttonText(fontSize)}>
+                      {Strings.DISCARD}
+                    </Text>
+                    <CloseMainIcon
+                      width={iconSizeValue}
+                      height={iconSizeValue}
+                    />
+                  </TouchableOpacity>
                 </View>
               </View>
             </TouchableWithoutFeedback>
