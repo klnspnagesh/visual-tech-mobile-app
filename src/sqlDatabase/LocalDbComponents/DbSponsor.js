@@ -134,7 +134,7 @@ export const fetchSponsorCountryDetails = async (onSuccess, onError) => {
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM sponsor WHERE sponsor_id = ?',
-        [sponsorId],
+        [Number(sponsorId)],
         (_, results) => {
           if (results.rows.length > 0) {
             const techDetails = [];
