@@ -132,7 +132,6 @@ const PdfComView = ({route, navigation}) => {
     try {
       const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
       const techCode = await getUserFromStorageAsync(Strings.TECH_ID);
-      console.log(workorderId,workorder_workflow_id'hiiiiiiiiiiiii');
       try {
         // Execute main database fetches in parallel
         const [
@@ -316,12 +315,14 @@ const PdfComView = ({route, navigation}) => {
             .join('\n'); // newline between items
 
           setShowMessage(
-            `You should only select one checkbox for the following step(s):\n${stepsList}`
+            `You should only select one checkbox for the following step(s):\n${stepsList}`,
           );
           setMessageModalVisible(true);
           return {
             success: false,
-            reason: `multiple checkbox selections happened at: "${uniqueFields.join(', ')}"`,
+            reason: `multiple checkbox selections happened at: "${uniqueFields.join(
+              ', ',
+            )}"`,
           };
         }
 

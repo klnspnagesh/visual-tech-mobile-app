@@ -138,7 +138,7 @@ export const WoDetailsStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     color: Colors.shadow,
-    paddingLeft: 9,
+    paddingLeft: 5,
     marginTop: 5,
     alignSelf: 'center',
   }),

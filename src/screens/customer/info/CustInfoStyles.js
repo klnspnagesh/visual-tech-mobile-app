@@ -448,6 +448,7 @@ export const WoDetailsStyles = StyleSheet.create({
   pencilIconView: {marginTop: 7},
   callIconView: {marginLeft: 8},
   contactView: {
+    paddingHorizontal: 5,
     flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
