@@ -390,7 +390,7 @@ const Workorderstyles = StyleSheet.create({
   locationIconFigma: iconSize => ({
     width: increaseIconSize(IconSizes.MEDIUM, iconSize),
     height: increaseIconSize(IconSizes.MEDIUM, iconSize),
-    marginRight: 12,
+    marginRight: 8,
   }),
   shareIconFigma: iconSize => ({
     width: increaseIconSize(IconSizes.MEDIUM, iconSize),

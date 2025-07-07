@@ -10,6 +10,7 @@ import {
   ActivityIndicator,
   Dimensions,
   Keyboard,
+  Text,
 } from 'react-native';
 import {
   EMP_NAME,
@@ -47,9 +48,13 @@ import {SubNavigation} from '../../navigation/SubNavigation';
 import {getWorkorderDetailsasync} from '../../services/WorkOrderService';
 import CustomButton from '../../components/atoms/CustomButton';
 
-const CloseImg = require('../../assets/Images/CloseOverlay.png');
+// const CloseImg = require('../../assets/Images/CloseOverlay.png');
 
 import CloseIcon from '../../assets/Images/CloseOverlay.svg';
+import SaveIcon from '../../assets/Images/save.svg';
+import CloseMainIcon from '../../assets/Images/CloseMain.svg';
+
+import {Image} from 'react-native';
 
 const AddEditNoteNewModal = ({
   NoteModalVisible,
@@ -545,7 +550,7 @@ const AddEditNoteNewModal = ({
     }
   }, [NoteModalVisible]);
 
-  const iconSizeValue = increaseIconSize(22, iconSize);
+  const iconSizeValue = increaseIconSize(20, iconSize);
   return (
     <Modal
       animationType={Strings.FADE}
@@ -655,45 +660,44 @@ const AddEditNoteNewModal = ({
               </View> */}
 
               <View style={styles.buttons}>
-                <CustomButton
-                  btnStyle={styles.cancelButton}
-                  text={Strings.CANCEL}
-                  textStyle={styles.buttonText2(fontSize)}
-                  onClick={handleCancelButton}
-                  imageUrl={require('../../assets/Images/AddMain.png')}
-                  imageStyle={{
-                    transform: [{rotate: '45deg'}],
-                    height: 18,
-                    width: 18,
-                    marginTop: 1,
-                    marginLeft: 1,
-                  }}
-                />
+                <TouchableOpacity
+                  onPress={handleCancelButton}
+                  style={styles.cancelButton}>
+                  <View
+                    style={{
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}>
+                    <Text style={styles.buttonText2(fontSize)}>
+                      {Strings.CANCEL}
+                    </Text>
+                    <CloseMainIcon
+                      width={iconSizeValue}
+                      height={iconSizeValue}
+                    />
+                  </View>
+                </TouchableOpacity>
 
                 {noteLoading ? (
                   <View style={styles.saveButton}>
                     <ActivityIndicator size={'small'} color={Colors.blue7} />
                   </View>
                 ) : (
-                  <CustomButton
-                    btnStyle={styles.saveButton}
-                    text={Strings.SAVE}
-                    textStyle={styles.buttonText(fontSize)}
-                    onClick={
+                  <TouchableOpacity
+                    style={styles.saveButton}
+                    onPress={
                       isWorkflowsAdd && isWorkflows
                         ? forWorkflowAddNote
                         : isWorkflows
                         ? forWorkflowEditNote
                         : addEditNoteFun
-                    }
-                    imageUrl={require('../../assets/Images/saveLarge.png')}
-                    imageStyle={{
-                      height: 18,
-                      width: 18,
-                      // marginLeft: 1,
-                      marginLeft: 3,
-                    }}
-                  />
+                    }>
+                    <Text style={styles.buttonText(fontSize)}>
+                      {Strings.SAVE}
+                    </Text>
+                    <SaveIcon width={iconSizeValue} height={iconSizeValue} />
+                  </TouchableOpacity>
                 )}
                 {/*
                 <TouchableOpacity

@@ -76,10 +76,10 @@ const CreateWoUiStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: 'black',
     width: (WINDOWWIDTH * 68) / 100,
- 
+
     textAlign: 'center',
   }),
- 
+
   woNumView: {
     flex: 1,
     marginTop: 1,
@@ -124,10 +124,10 @@ const CreateWoUiStyles = StyleSheet.create({
   savebtncust: {
     alignItems: 'center',
     justifyContent: 'center',
- 
+
     width: '10%',
   },
- 
+
   eqmodalno: {
     fontSize: FontsValues.SEMIMEDIUM,
     fontWeight: FontWeight.WEIGHT_600,

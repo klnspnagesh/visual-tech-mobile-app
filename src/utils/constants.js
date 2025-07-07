@@ -919,6 +919,7 @@ export const ORIGINALCONTACTMASTERFIELDS = {
   CONTACTPHONE: 'telephone',
   CONTACTEMAIL: 'email',
   CONTACTNOTE: 'note',
+  REQUIRED: 'required',
 };
 
 export const ORIGINALCUSTOMERMASTERFIELDS = {

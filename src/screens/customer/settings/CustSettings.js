@@ -34,7 +34,7 @@ import CustomText from '../../../components/atoms/CustomText';
 import {SubNavigation} from '../../../navigation/SubNavigation';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 import {useWebSocket} from '../../WebSocket/WebSocketContext';
-import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
+import {useTabData} from '../../../navigation/CreateTopTabContext/TabDataContext';
 
 const CustSettings = ({route, navigation, data}) => {
   const {fontSize} = useFontSize();
@@ -146,7 +146,12 @@ const CustSettings = ({route, navigation, data}) => {
           elevation={5}
           borderColor={Colors.gray4}
           backgroundColor={Colors.white}
-          inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
+          inputStyle={{
+            fontFamily: FontsFamily.SOFIAPROMEDIUM,
+            fontSize: 15,
+            height: 42,
+            marginTop: 2,
+          }}
           borderBottomWidth={4}
           borderBottomColor={Colors.shadowColor}
           isIconVisible={true}
