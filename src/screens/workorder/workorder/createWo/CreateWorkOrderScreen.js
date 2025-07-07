@@ -51,7 +51,7 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
   const [interfaceNo, setinterfaceNo] = useState(data?.interface_number);
 
   let orientation = HandleModeChange();
-  const iconSizeValue = increaseIconSize(22, iconSize);
+  const iconSizeValue = increaseIconSize(25, iconSize);
 
   const {handleDuplicateModal, duplicateModalStatus} = WorkOrderUseContext();
 

@@ -200,7 +200,12 @@ const AllCustomers = ({route, navigation}) => {
             width={'98%'}
             height={SearchDimensions.HEIGHT}
             // backgroundColor={Colors.searchbgColor}
-            inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
+            inputStyle={{
+              fontFamily: FontsFamily.SOFIAPROMEDIUM,
+              fontSize: 15,
+              height: 42,
+              marginTop: 2,
+            }}
             borderBottomWidth={3}
             borderBottomColor={Colors.shadowColor}
             isIconVisible={true}

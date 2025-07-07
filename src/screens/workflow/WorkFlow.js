@@ -1094,7 +1094,7 @@ const WorkFlow = ({
       });
     };
     const getAllCustEquipCount = async () => {
-      const count = await getCustomerEquipmentCount(route.params.custNo);
+      const count = await getCustomerEquipmentCount(route?.params?.custNo);
       setCustEquipCount(count);
     };
     getMemoryBoardworkflowInfo();
@@ -1849,7 +1849,7 @@ const WorkFlow = ({
   };
 
   const handleScrollStorage = async position => {
-    setLockAutoScroll(false)
+    setLockAutoScroll(false);
     const savedState = await getUserFromStorageAsync(
       'WORKFLOW_SCROLL_POSITIONS',
     );
@@ -2302,74 +2302,75 @@ const WorkFlow = ({
   const SectionsListComponent = () => {
     return (
       <KeyboardAvoidingView
-      style={{flex:1}}
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      keyboardVerticalOffset={Platform.OS === 'ios' ? 133 : 0}
-      enabled={Platform.OS === "ios"}
-      ><View style={{flex:1}}>
-      <SectionList
-        getItemLayout={getItemLayout}
-        stickySectionHeadersEnabled={true}
-        // sections={sectionsData() ?? []}
-        sections={[...workflows]
-          .sort((a, b) => {
-            if (isConnected) {
-              return a.line_number - b.line_number;
-            } else {
-              const aValue = String(a.work_order_workflow_id);
-              const bValue = String(b.work_order_workflow_id);
-              return aValue.localeCompare(bValue);
+        style={{flex: 1}}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 133 : 0}
+        enabled={Platform.OS === 'ios'}>
+        <View style={{flex: 1}}>
+          <SectionList
+            getItemLayout={getItemLayout}
+            stickySectionHeadersEnabled={true}
+            // sections={sectionsData() ?? []}
+            sections={[...workflows]
+              .sort((a, b) => {
+                if (isConnected) {
+                  return a.line_number - b.line_number;
+                } else {
+                  const aValue = String(a.work_order_workflow_id);
+                  const bValue = String(b.work_order_workflow_id);
+                  return aValue.localeCompare(bValue);
+                }
+              })
+              .map((workflow, index) => ({
+                title: workflow?.workflow_name,
+                id: workflow?.work_order_workflow_id,
+                data: [workflow],
+                index,
+              }))}
+            keyExtractor={({work_order_workflow_id}) => work_order_workflow_id}
+            renderSectionHeader={SectionHeaderItems}
+            SectionSeparatorComponent={SectionItemSeparator}
+            renderItem={SectionRenderItems}
+            showsVerticalScrollIndicator={false}
+            ListEmptyComponent={SectionEmptyItems}
+            ListFooterComponent={SectionFooterItems}
+            style={WorkFlowStyles.mainView}
+            contentContainerStyle={{flexGrow: 1, paddingTop: 4}}
+            onScrollToIndexFailed={({}) => {}} // don't remove this it's a fallback
+            refreshControl={
+              <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
             }
-          })
-          .map((workflow, index) => ({
-            title: workflow?.workflow_name,
-            id: workflow?.work_order_workflow_id,
-            data: [workflow],
-            index,
-          }))}
-        keyExtractor={({work_order_workflow_id}) => work_order_workflow_id}
-        renderSectionHeader={SectionHeaderItems}
-        SectionSeparatorComponent={SectionItemSeparator}
-        renderItem={SectionRenderItems}
-        showsVerticalScrollIndicator={false}
-        ListEmptyComponent={SectionEmptyItems}
-        ListFooterComponent={SectionFooterItems}
-        style={WorkFlowStyles.mainView}
-        contentContainerStyle={{flexGrow: 1, paddingTop: 4}}
-        onScrollToIndexFailed={({}) => {}} // don't remove this it's a fallback
-        refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-        }
-        ref={scrollViewRef}
-        {...Platform.select({
-          ios: {
-            onScrollBeginDrag: () => handleScrollStorage(0),
-            onScrollEndDrag: event =>
-              handleScrollStorage(event.nativeEvent.contentOffset.y),
-          },
-          android: {
-            onMomentumScrollBegin: () => handleScrollStorage(0),
-            onMomentumScrollEnd: event =>
-              handleScrollStorage(event.nativeEvent.contentOffset.y),
-          },
-        })}
-        // onViewableItemsChanged={onViewableItemsChanged}
-        // viewabilityConfig={{
-        //   // itemVisiblePercentThreshold: 1,
-        //    viewAreaCoveragePercentThreshold:100 }}
-        onLayout={() => setIsLayoutReady(true)}
-        // onContentSizeChange={handleContentSizeChange}
-        onContentSizeChange={(w, h) => {
-          handleContentSizeChange(w, h);
-           if(lockAutoScroll) {
-            setInitialScroll(true)
-            setIsLayoutReady(true);
-          }
-        }}
-        scrollEventThrottle={16}
-        keyboardShouldPersistTaps={'always'}
-      />
-      </View></KeyboardAvoidingView>
+            ref={scrollViewRef}
+            {...Platform.select({
+              ios: {
+                onScrollBeginDrag: () => handleScrollStorage(0),
+                onScrollEndDrag: event =>
+                  handleScrollStorage(event.nativeEvent.contentOffset.y),
+              },
+              android: {
+                onMomentumScrollBegin: () => handleScrollStorage(0),
+                onMomentumScrollEnd: event =>
+                  handleScrollStorage(event.nativeEvent.contentOffset.y),
+              },
+            })}
+            // onViewableItemsChanged={onViewableItemsChanged}
+            // viewabilityConfig={{
+            //   // itemVisiblePercentThreshold: 1,
+            //    viewAreaCoveragePercentThreshold:100 }}
+            onLayout={() => setIsLayoutReady(true)}
+            // onContentSizeChange={handleContentSizeChange}
+            onContentSizeChange={(w, h) => {
+              handleContentSizeChange(w, h);
+              if (lockAutoScroll) {
+                setInitialScroll(true);
+                setIsLayoutReady(true);
+              }
+            }}
+            scrollEventThrottle={16}
+            keyboardShouldPersistTaps={'always'}
+          />
+        </View>
+      </KeyboardAvoidingView>
     );
   };
 

@@ -626,6 +626,10 @@ export const WoDetailsStyles = StyleSheet.create({
     marginTop: 5,
     paddingHorizontal: 10,
   },
+  NotesWorkflowDisplayMainView: {
+    marginTop: 5,
+    // paddingHorizontal: 10,
+  },
   NoteSubjectView: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROBOLD,
@@ -900,10 +904,10 @@ export const WoDetailsStyles = StyleSheet.create({
     borderRadius: 5,
   },
   chatImg: iconSize => ({
-    height: increaseIconSize(IconSizes.SMALL, iconSize),
-    width: increaseIconSize(IconSizes.SMALL, iconSize),
-    marginLeft: 9,
-    resizeMode: 'contain',
+    marginTop: 5.5,
+    height: increaseIconSize(IconSizes.LARGE, iconSize),
+    width: increaseIconSize(IconSizes.LARGE, iconSize),
+    marginLeft: 7,
   }),
   Notes: {
     flex: 1,

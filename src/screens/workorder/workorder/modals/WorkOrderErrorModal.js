@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import {
   alignProps,
+  increaseIconSize,
   JustifyContentProps,
   ModalPositions,
 } from '../../../../utils/Values';
@@ -17,6 +18,9 @@ import {WINDOWWIDTH} from '../../../../utils/constants';
 import CustomIcon from '../../../../components/atoms/CustomIcon';
 const CloseImg = require('../../../../assets/Images/CloseOverlay.png');
 
+import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
+import {useFontSize} from '../../../../components/FontSizeContext';
+
 const WorkOrderErrorModal = ({
   errorModal,
   HandleCloseErrorModal,
@@ -24,6 +28,8 @@ const WorkOrderErrorModal = ({
   modalErrors,
   onErrorPress,
 }) => {
+  const {fontSize, iconSize} = useFontSize();
+  const iconSizeValue = increaseIconSize(22, iconSize);
   return (
     <View>
       <Modal
@@ -37,7 +43,7 @@ const WorkOrderErrorModal = ({
             <View style={styles.modalHeader}>
               <Text style={styles.header}>Error Details</Text>
               <TouchableOpacity onPress={HandleCloseErrorModal}>
-                <CustomIcon imageUrl={CloseImg} />
+                <CloseIcon width={iconSizeValue} height={iconSizeValue} />
               </TouchableOpacity>
             </View>
             <ScrollView style={styles.errorList}>

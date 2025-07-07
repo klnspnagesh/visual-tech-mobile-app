@@ -361,7 +361,6 @@ const AddEquipment = ({route, navigation}) => {
             item?.model_number?.toLowerCase().includes(lowercaseText),
         )
       : equipList;
-    console.log(matchedEquipments, 'matchedEquipments');
     setFilteredEquipments(matchedEquipments);
     setSearchText(text);
   };
@@ -418,7 +417,12 @@ const AddEquipment = ({route, navigation}) => {
             borderColor={Colors.gray4}
             elevation={5}
             backgroundColor={Colors.white}
-            inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
+            inputStyle={{
+              fontFamily: FontsFamily.SOFIAPROMEDIUM,
+              fontSize: 15,
+              height: 42,
+              marginTop: 2,
+            }}
             borderBottomWidth={4}
             borderBottomColor={Colors.shadowColor}
             isIconVisible={true}
@@ -524,7 +528,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  container: {height: '100%', width: '100%'},
+  container: {height: '100%', width: '100%', backgroundColor: 'white'},
   bodyTextStyle: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROREGULAR,

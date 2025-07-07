@@ -5,6 +5,7 @@ import {
   View,
   Dimensions,
   ActivityIndicator,
+  Image,
 } from 'react-native';
 import CustomText from '../atoms/CustomText';
 import CustomIcon from '../atoms/CustomIcon';
@@ -17,6 +18,7 @@ import {
   JustifyContentProps,
   FlexProps,
   increaseIconSize,
+  IconSizes,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import SettingsModal from '../organisms/SettingsModal';
@@ -45,6 +47,7 @@ const BackArrowIcon = require('../../assets/Images/BackArrow.png');
 import AddIcon from '../../assets/Images/plus.svg';
 import GlobalSearchIcons from '../../assets/Images/global_search.svg';
 import PersonIcon from '../../assets/Images/PersonButton.svg';
+import {SafeAreaView} from 'react-native-safe-area-context';
 
 const Header = ({
   IconWidth,
@@ -76,6 +79,7 @@ const Header = ({
   const [bgDownloadLoader, setBgDwonloadLoader] = useState(false);
   const [isLoader, setIsLoader] = useState(false);
   const [syncData, setSyncData] = useState(false);
+  const [techAvatar, setTechAvatar] = useState('');
 
   useEffect(() => {
     setDetails(data);
@@ -158,6 +162,19 @@ const Header = ({
     };
 
     checkInternetConnection();
+  }, []);
+
+  React.useEffect(() => {
+    const fetchTechAvatar = async () => {
+      try {
+        const avatar = await getUserFromStorageAsync(Strings.TECH_AVATAR);
+        setTechAvatar(avatar);
+      } catch (error) {
+        console.error('Error fetching techId:', error);
+      }
+    };
+
+    fetchTechAvatar();
   }, []);
 
   let orientation = HandleModeChange();
@@ -279,7 +296,20 @@ const Header = ({
           ) : (
             <View style={styles.mainView}>
               <TouchableOpacity onPress={() => setSettingsModalVisible(true)}>
-                <PersonIcon width={iconSizeValue} height={iconSizeValue} />
+                {techAvatar ? (
+                  <Image
+                    source={{uri: techAvatar}}
+                    style={{
+                      height: increaseIconSize(IconSizes.LARGE, iconSize),
+                      width: increaseIconSize(IconSizes.LARGE, iconSize),
+                      backgroundColor: Colors.gray1,
+                      // marginRight: 4,
+                      borderRadius: 20,
+                    }}
+                  />
+                ) : (
+                  <PersonIcon width={iconSizeValue} height={iconSizeValue} />
+                )}
               </TouchableOpacity>
               {isConnected ? (
                 <View></View>

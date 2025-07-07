@@ -33,6 +33,7 @@ import {HandleModeChange} from '../../utils/OrientationChange';
 import {MathTruncHandler} from '../../components/MathTruncHandler';
 
 import UserCircleIcon from '../../assets/Images/UserCircle.svg';
+import Strings from '../../utils/Strings';
 
 const NotesItem = ({
   item,
@@ -65,6 +66,7 @@ const NotesItem = ({
     useState(false);
   const [selectedItemId, setSelectedItemId] = useState('');
   const [name, setname] = useState('');
+  const [techAvatar, setTechAvatar] = useState('');
   const [iconPosition, setIconPosition] = useState(0);
   const [isNoteModalVisible, setNoteModalVisible] = React.useState(false);
   const [selectedNoteItem, setselectedNoteItem] = useState('');
@@ -103,7 +105,9 @@ const NotesItem = ({
 
   const getUserFromStorage = React.useCallback(async () => {
     const name = await getUserFromStorageAsync(EMP_NAME);
+    const avatar = await getUserFromStorageAsync(Strings.TECH_AVATAR);
     setname(name);
+    setTechAvatar(avatar);
   }, []);
 
   React.useEffect(() => {
@@ -145,7 +149,23 @@ const NotesItem = ({
           <View style={WoDetailsStyles.IconNoteView}>
             <View style={WoDetailsStyles.threeiconsView}>
               <View style={WoDetailsStyles.oneView}>
-                <UserCircleIcon width={iconSizeValue} height={iconSizeValue} />
+                {techAvatar ? (
+                  <Image
+                    source={{uri: techAvatar}}
+                    style={{
+                      height: increaseIconSize(IconSizes.LARGE, iconSize),
+                      width: increaseIconSize(IconSizes.LARGE, iconSize),
+                      // marginRight: 4,
+                      borderRadius: 20,
+                    }}
+                  />
+                ) : (
+                  <UserCircleIcon
+                    width={iconSizeValue}
+                    height={iconSizeValue}
+                  />
+                )}
+
                 <View style={styles.itemTitle}>
                   <Text
                     style={WoDetailsStyles.NoteSubjectView(fontSize)}

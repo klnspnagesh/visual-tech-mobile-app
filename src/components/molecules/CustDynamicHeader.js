@@ -57,7 +57,6 @@ import {Uuid} from '../../services/Uuid';
 import useIsConnected from '../atoms/useIsConnected';
 import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 import {getCustomerEquipmentCount} from '../../services/EquipmentServices';
-
 const BackArrow = '../../assets/Images/backArroweimg.png';
 
 const CustDynamicHeader = ({route, navigation, title}) => {

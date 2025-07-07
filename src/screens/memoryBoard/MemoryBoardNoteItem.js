@@ -1,5 +1,5 @@
 import React from 'react';
-import {View, Text, Image, TouchableOpacity} from 'react-native';
+import {View, Text, Image, TouchableOpacity, StyleSheet} from 'react-native';
 import {
   FontsFamily,
   FontsValues,
@@ -39,7 +39,6 @@ const MemoryBoardNoteItem = ({item, removeItem, onRefresh}) => {
         <TouchableOpacity
           onPress={() => {
             setMemoryBoardPreview(!MemoryBoardPreview);
-
             setSelectedItem(item);
           }}>
           <View>
@@ -112,7 +111,6 @@ const MemoryBoardNoteItem = ({item, removeItem, onRefresh}) => {
         <TouchableOpacity
           onPress={() => {
             setMemoryBoardPreview(!MemoryBoardPreview);
-
             setSelectedItem(item);
           }}>
           <View>
@@ -207,7 +205,6 @@ const MemoryBoardNoteItem = ({item, removeItem, onRefresh}) => {
         <TouchableOpacity
           onPress={() => {
             setMemoryBoardPreview(!MemoryBoardPreview);
-
             setSelectedItem(item);
           }}>
           <View>
@@ -277,12 +274,7 @@ const MemoryBoardNoteItem = ({item, removeItem, onRefresh}) => {
             setSelectedItem(item);
           }}>
           <View>
-            <View
-              style={{
-                paddingHorizontal: 7,
-                flexDirection: 'row',
-                marginTop: 5,
-              }}>
+            <View style={styles.mainView}>
               <Image
                 style={{height: 20, width: 28, resizeMethod: 'contain'}}
                 source={
@@ -406,5 +398,13 @@ const MemoryBoardNoteItem = ({item, removeItem, onRefresh}) => {
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  mainView: {
+    paddingHorizontal: 7,
+    flexDirection: 'row',
+    marginTop: 5,
+  },
+});
 
 export default MemoryBoardNoteItem;

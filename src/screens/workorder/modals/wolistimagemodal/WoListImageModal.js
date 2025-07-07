@@ -50,6 +50,8 @@ import AttachmentDeleteModal from './AttachmentDeleteModal';
 import {MathTruncHandler} from '../../../../components/MathTruncHandler';
 const closeImg = '../../../../assets/Images/CloseOverlay.png';
 
+import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
+
 const bookImg = '../../../../assets/Images/bookmark.png';
 
 export const WoListImageModal = ({
@@ -338,6 +340,8 @@ export const WoListImageModal = ({
       );
     }
   };
+
+  const iconSizeValue = increaseIconSize(22, iconSize);
   return (
     <Modal
       animationType={ModalPositions.FADE}
@@ -384,11 +388,7 @@ export const WoListImageModal = ({
                 <TouchableOpacity
                   style={WoListImgModalStyles.padding}
                   onPress={ImageModal}>
-                  <Image
-                    source={require(closeImg)}
-                    resizeMode={AttachmentDimensions.RESIZEMODE}
-                    style={WoListImgModalStyles.closeIcon(iconSize)}
-                  />
+                  <CloseIcon width={iconSizeValue} height={iconSizeValue} />
                 </TouchableOpacity>
               </View>
             </View>
@@ -646,18 +646,19 @@ export const WoListImageModal = ({
                     <Text
                       style={{
                         textAlign: 'center',
-                        fontSize: 15,
+                        fontSize: 16,
                         fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
                         letterSpacing: 0.5,
                       }}>
                       Close
                     </Text>
                     <View style={{marginLeft: 5}}>
-                      <Image
+                      <CloseIcon width={iconSizeValue} height={iconSizeValue} />
+                      {/* <Image
                         source={require(closeImg)}
                         resizeMode={AttachmentDimensions.RESIZEMODE}
                         style={WoListImgModalStyles.closeIconbtn(iconSize)}
-                      />
+                      /> */}
                     </View>
                   </View>
                 </View>

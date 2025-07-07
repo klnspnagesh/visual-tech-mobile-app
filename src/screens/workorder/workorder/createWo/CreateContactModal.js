@@ -532,6 +532,7 @@ const CreateContactModal = ({
   const fetchAndSetPreferences = async type => {
     try {
       const response = await getDynamicPreferences(PREFERENCES.Contact);
+
       const raw = response?.[0]?.contact_preferences;
       if (!raw) {
         console.warn('No preferences found for equipment.');
@@ -596,6 +597,11 @@ const CreateContactModal = ({
     return showHideFields?.find(item => item?.master_field === fieldName);
   };
 
+  const handlerequiredField = (fieldName, required) => {
+    return showHideFields?.find(
+      item => item?.master_field === fieldName && item?.required === required,
+    );
+  };
   const handleMatchedMasterFieldValidation = fieldName => {
     const item = showHideFields?.find(item => item?.master_field === fieldName);
     return (
@@ -631,6 +637,9 @@ const CreateContactModal = ({
 
   const getFieldLabel = (fieldName, defaultLabel) => {
     return handleMatchedMasterField(fieldName)?.name || defaultLabel;
+  };
+  const getFieldReq = (fieldName, defaultLabel) => {
+    return handlerequiredField(fieldName, true)?.required || defaultLabel;
   };
   const firstInputRef = React.useRef(null);
   React.useEffect(() => {
@@ -730,6 +739,7 @@ const CreateContactModal = ({
                   // contentContainerStyle={{paddingBottom: 20}}
                   showsVerticalScrollIndicator={false}>
                   {/* First Name */}
+
                   {isFirstNameFieldVisible && (
                     <View style={{marginTop: 5}}>
                       <Text
@@ -744,6 +754,16 @@ const CreateContactModal = ({
                               ORIGINALCONTACTMASTERFIELDS.CONTACTFIRSTNAME,
                               'First Name',
                             )}
+                        {getFieldReq(
+                          ORIGINALCONTACTMASTERFIELDS.CONTACTFIRSTNAME,
+                          false,
+                        ) ? (
+                          <View style={{flexDirection: 'row'}}>
+                            <Text style={{color: 'red'}}> *</Text>
+                          </View>
+                        ) : (
+                          ''
+                        )}
                       </Text>
                       <View
                         style={CreateWoUiStyles.CcnameInputView(
@@ -779,7 +799,19 @@ const CreateContactModal = ({
                               ORIGINALCONTACTMASTERFIELDS.CONTACTLASTNAME,
                               'Last Name',
                             )}
+
+                        {getFieldReq(
+                          ORIGINALCONTACTMASTERFIELDS.CONTACTLASTNAME,
+                          false,
+                        ) ? (
+                          <View style={{flexDirection: 'row'}}>
+                            <Text style={{color: 'red'}}> *</Text>
+                          </View>
+                        ) : (
+                          ''
+                        )}
                       </Text>
+
                       <View
                         style={CreateWoUiStyles.CcnameInputView(
                           validationErrors.LastNamErr,
@@ -812,6 +844,17 @@ const CreateContactModal = ({
                             ORIGINALCONTACTMASTERFIELDS.CONTACTPHONE,
                             'Phone Number',
                           )
+                        )}
+
+                        {getFieldReq(
+                          ORIGINALCONTACTMASTERFIELDS.CONTACTPHONE,
+                          false,
+                        ) ? (
+                          <View style={{flexDirection: 'row'}}>
+                            <Text style={{color: 'red'}}> *</Text>
+                          </View>
+                        ) : (
+                          ''
                         )}
                       </Text>
                       <View
@@ -853,6 +896,17 @@ const CreateContactModal = ({
                             'Email Address',
                           )
                         )}
+
+                        {getFieldReq(
+                          ORIGINALCONTACTMASTERFIELDS.CONTACTEMAIL,
+                          false,
+                        ) ? (
+                          <View style={{flexDirection: 'row'}}>
+                            <Text style={{color: 'red'}}> *</Text>
+                          </View>
+                        ) : (
+                          ''
+                        )}
                       </Text>
                       <View
                         style={CreateWoUiStyles.CcnameInputView(
@@ -886,6 +940,17 @@ const CreateContactModal = ({
                             ORIGINALCONTACTMASTERFIELDS.CONTACTNOTE,
                             'Description',
                           )
+                        )}
+
+                        {getFieldReq(
+                          ORIGINALCONTACTMASTERFIELDS.CONTACTNOTE,
+                          false,
+                        ) ? (
+                          <View style={{flexDirection: 'row'}}>
+                            <Text style={{color: 'red'}}> *</Text>
+                          </View>
+                        ) : (
+                          ''
                         )}
                       </Text>
                       <View

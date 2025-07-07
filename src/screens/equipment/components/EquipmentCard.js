@@ -48,9 +48,12 @@ import {ReadFilesFromLocalStorage} from '../../../services/LocalDeviceStorage';
 import {useTabData} from '../../../navigation/CreateTopTabContext/TabDataContext';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import {DeleteAttachmnetById} from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
-import {FontsFamily} from '../../../utils/Values';
+import {FontsFamily, increaseIconSize} from '../../../utils/Values';
 import {SubNavigation} from '../../../navigation/SubNavigation';
 import {MathTruncHandler} from '../../../components/MathTruncHandler';
+
+import MemoryBoardIcon from '../../../assets/Images/MemoryBoard.svg';
+import BlueMemoryBoardIcon from '../../../assets/Images/BlueMemoryBoard.svg';
 
 const EquipmentCard = ({
   item,
@@ -73,7 +76,7 @@ const EquipmentCard = ({
   const eqItem = CommonEquipObj(item);
 
   const orientation = HandleModeChange();
-
+  const iconSizeValue = increaseIconSize(23, iconSize);
   const navigation = useNavigation();
   const [tagsArr, setTagsArr] = React.useState([]);
   const [DeleteTagModalVisible, setDeleteTagModalVisible] =
@@ -274,21 +277,21 @@ const EquipmentCard = ({
   const deleteEquipmentByIdLocal = (equipmentId, workOrderWorkflowId) => {
     return new Promise((resolve, reject) => {
       const workOrderId = woId || route?.params?.sono;
- 
+
       if (!equipmentId || !workOrderId) {
         return reject({
           success: false,
           message: 'Missing equipmentId or workOrderId',
         });
       }
- 
+
       db.transaction(tx => {
         tx.executeSql(
           'DELETE FROM work_order_equipment WHERE equipment_id = ? AND work_order_id = ?',
           [equipmentId, workOrderId],
           (tx, deleteResults) => {
             const equipmentDeleted = deleteResults.rowsAffected > 0;
- 
+
             if (equipmentDeleted && workOrderWorkflowId !== 0) {
               tx.executeSql(
                 `UPDATE work_order_workflow
@@ -599,9 +602,13 @@ const EquipmentCard = ({
                       setMemoryBoardPreview(!MemoryBoardPreview);
                       setSelectedItem({...item, type: 'EQUIPMENT'});
                     }}>
-                    <Image
+                    {/* <Image
                       source={require('../../../assets/Images/MBoardBlue.png')}
                       style={EquipmentStyles.memoImg(iconSize)}
+                    /> */}
+                    <BlueMemoryBoardIcon
+                      width={iconSizeValue}
+                      height={iconSizeValue}
                     />
                   </TouchableOpacity>
                 </View>
@@ -612,9 +619,13 @@ const EquipmentCard = ({
                     setEqID(item?.equipment_id);
                   }}>
                   <View style={EquipmentStyles.memoView}>
-                    <Image
+                    {/* <Image
                       source={require('../../../assets/Images/MBoardimg.png')}
                       style={EquipmentStyles.memoImg(iconSize)}
+                    /> */}
+                    <MemoryBoardIcon
+                      width={iconSizeValue}
+                      height={iconSizeValue}
                     />
                   </View>
                 </TouchableOpacity>

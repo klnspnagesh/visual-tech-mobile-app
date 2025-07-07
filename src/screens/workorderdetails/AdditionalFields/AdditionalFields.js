@@ -18,6 +18,8 @@ import Field from './Field';
 import {WoDetailsStyles} from '../WoDetailsStyles';
 import {useFontSize} from '../../../components/FontSizeContext';
 
+import AddFieldsIcon from '../../../assets/Images/addFields.svg';
+
 const AdditionalFields = ({
   additionalFields,
   setAdditionalFields,
@@ -47,10 +49,13 @@ const AdditionalFields = ({
                     marginRight: custDetails ? 10 : 11,
                     left: custDetails ? 4 : 6,
                   }}>
-                  <Image
-                    source={require('../../../assets/Images/Left_Icon.png')}
+                  <AddFieldsIcon
                     style={WoDetailsStyles.newVectorIcon(iconSize)}
                   />
+                  {/* <Image
+                    source={require('../../../assets/Images/Left_Icon.png')}
+                    style={WoDetailsStyles.newVectorIcon(iconSize)}
+                  /> */}
                 </View>
 
                 <View style={styles.addFieldsView}>

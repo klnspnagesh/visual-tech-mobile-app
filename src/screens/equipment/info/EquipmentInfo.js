@@ -55,6 +55,9 @@ import useIsConnected from '../../../components/atoms/useIsConnected';
 import {getDynamicPreferences} from '../../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 import {MathTruncHandler} from '../../../components/MathTruncHandler';
 
+import MemoryBoardIcon from '../../../assets/Images/MemoryBoard.svg';
+import BlueMemoryBoardIcon from '../../../assets/Images/BlueMemoryBoard.svg';
+
 const EquipmentInfo = ({route, navigation}) => {
   let orientation = HandleModeChange();
   const isConnected = useIsConnected();
@@ -87,7 +90,7 @@ const EquipmentInfo = ({route, navigation}) => {
       : route?.params?.equipObj,
   );
   const equiObject = CommonEquipObj(data);
-
+  const iconSizeValue = increaseIconSize(22, iconSize);
   useEffect(() => {
     const gettagDetails = async () => {
       return new Promise((resolve, reject) => {
@@ -389,10 +392,14 @@ const EquipmentInfo = ({route, navigation}) => {
                         setSelectedItem({...equiObject, type: 'EQUIPMENT'});
                       }}
                       style={{marginRight: 10, marginTop: 10}}>
-                      <Image
-                        source={MemoryBrdBlue}
-                        style={styles.addImageStyle(iconSize)}
+                      <BlueMemoryBoardIcon
+                        width={iconSizeValue}
+                        height={iconSizeValue}
                       />
+                      {/* <Image
+                        source={require('../../../assets/Images/MBoardBlue.png')}
+                        style={styles.addImageStyle(iconSize)}
+                      /> */}
                     </TouchableOpacity>
                   ) : (
                     <TouchableOpacity
@@ -400,9 +407,13 @@ const EquipmentInfo = ({route, navigation}) => {
                         setAddMemoryBoardModalVisible(true);
                       }}
                       style={{marginRight: 10, marginTop: 10}}>
-                      <Image
-                        source={MemoryBrd}
+                      {/* <Image
+                        source={require('../../../assets/Images/MBoard.png')}
                         style={styles.addImageStyle(iconSize)}
+                      /> */}
+                      <MemoryBoardIcon
+                        width={iconSizeValue}
+                        height={iconSizeValue}
                       />
                     </TouchableOpacity>
                   )}

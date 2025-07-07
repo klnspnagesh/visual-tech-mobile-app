@@ -11,6 +11,7 @@ import {
   KeyboardAvoidingView,
   Alert,
   TextInput,
+  Text,
 } from 'react-native';
 import Colors from '../../utils/Colors';
 import {
@@ -42,6 +43,8 @@ import DeviceInfo from 'react-native-device-info';
 import {HandleModeChange} from '../../utils/OrientationChange';
 
 import CloseIcon from '../../assets/Images/CloseOverlay.svg';
+import SaveIcon from '../../assets/Images/save.svg';
+import CloseMainIcon from '../../assets/Images/CloseMain.svg';
 
 const ColorModal = ({
   handlecolorModal,
@@ -228,7 +231,7 @@ const ColorModal = ({
     }
   }, [handleCloseModal]);
 
-  const iconSizeValue = increaseIconSize(22, iconSize);
+  const iconSizeValue = increaseIconSize(20, iconSize);
   return (
     <Modal
       useNativeDriver={true}
@@ -295,41 +298,35 @@ const ColorModal = ({
                 </View>
 
                 <View style={styles.buttons}>
-                  <CustomButton
-                    btnStyle={[
-                      styles.cancelButton,
-                      isTagSaving && {opacity: 0.5}, // make it look disabled
-                    ]}
-                    text={Strings.CANCEL}
-                    textStyle={styles.buttonText2(fontSize)}
-                    onClick={!isTagSaving ? handleCancelColor : undefined} // block touch
-                    imageUrl={require('../../assets/Images/AddMain.png')}
-                    imageStyle={{
-                      transform: [{rotate: '45deg'}],
-                      height: 18,
-                      width: 18,
-                      marginTop: 1,
-                      marginLeft: 1,
-                    }}
-                  />
+                  <TouchableOpacity
+                    style={[styles.cancelButton, isTagSaving && {opacity: 0.5}]}
+                    onPress={!isTagSaving ? handleCancelColor : undefined}
+                    activeOpacity={0.7}>
+                    <View style={{flexDirection: 'row', alignItems: 'center'}}>
+                      <Text style={styles.buttonText2(fontSize)}>
+                        {Strings.CANCEL}
+                      </Text>
+                      <CloseMainIcon
+                        width={iconSizeValue}
+                        height={iconSizeValue}
+                      />
+                    </View>
+                  </TouchableOpacity>
 
                   {isTagSaving ? (
                     <View style={styles.saveButton}>
                       <ActivityIndicator size={'small'} color={Colors.blue7} />
                     </View>
                   ) : (
-                    <CustomButton
-                      btnStyle={styles.saveButton}
-                      text={Strings.SAVE}
-                      textStyle={styles.buttonText(fontSize)}
-                      onClick={handleSaveColor}
-                      imageUrl={require('../../assets/Images/saveLarge.png')}
-                      imageStyle={{
-                        height: 18,
-                        width: 18,
-                        marginLeft: 3,
-                      }}
-                    />
+                    <TouchableOpacity
+                      style={styles.saveButton}
+                      onPress={handleSaveColor}>
+                      <Text style={styles.buttonText(fontSize)}>
+                        {Strings.SAVE}
+                      </Text>
+
+                      <SaveIcon width={iconSizeValue} height={iconSizeValue} />
+                    </TouchableOpacity>
                   )}
                 </View>
               </View>

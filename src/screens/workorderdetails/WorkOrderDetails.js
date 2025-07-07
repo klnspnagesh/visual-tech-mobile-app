@@ -111,9 +111,18 @@ import {getDynamicPreferences} from '../../sqlDatabase/LocalDbComponents/DbDynam
 import {MathTruncHandler} from '../../components/MathTruncHandler';
 import AddEquipmentModal from '../equipment/modals/AddEquipmentModal';
 import {getCustomerEquipmentCount} from '../../services/EquipmentServices';
+import NavButton from '../../assets/Images/Navigation-Button.png';
 
 import MemoryBoardIcon from '../../assets/Images/MemoryBoard.svg';
 import BlueMemoryBoardIcon from '../../assets/Images/BlueMemoryBoard.svg';
+import ChatIcon from '../../assets/Images/chat.svg';
+import LocationIcon from '../../assets/Images/location.svg';
+import PhoneIcon from '../../assets/Images/phone.svg';
+import PersonIcon from '../../assets/Images/PersonButton.svg';
+import UserCircleIcon from '../../assets/Images/UserCircle.svg';
+import BlackIcon from '../../assets/Images/EditPencil.svg';
+import EquipIcon from '../../assets/Images/equipment.svg';
+import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 
 const WorkOrderDetails = ({route, navigation}) => {
   const {
@@ -131,7 +140,7 @@ const WorkOrderDetails = ({route, navigation}) => {
   const uuid = useUuid();
   const isConnected = useIsConnected();
 
-  const iconSizeValue = increaseIconSize(22, iconSize);
+  const iconSizeValue = increaseIconSize(20, iconSize);
 
   const {fontSize, iconSize} = useFontSize();
   const [refreshing, setRefreshing] = useState(false);
@@ -892,7 +901,6 @@ const WorkOrderDetails = ({route, navigation}) => {
   React.useEffect(() => {
     getCustomerEquipmentList();
   }, [getCustomerEquipmentList]);
-
   const getCustomerEquipmentList = async () => {
     const count = await getCustomerEquipmentCount(custNo);
     setEquipList(count);
@@ -949,6 +957,23 @@ const WorkOrderDetails = ({route, navigation}) => {
     return dateStr;
   };
 
+  const [hasValidCoordinates, setHasValidCoordinates] = React.useState(false);
+
+  React.useEffect(() => {
+    const checkCoordinates = () => {
+      const isValid =
+        woDetails?.Customer?.latitude &&
+        woDetails?.Customer?.longitude &&
+        woDetails?.Customer.latitude !== '0.0000' &&
+        woDetails?.Customer.longitude !== '0.0000' &&
+        woDetails?.Customer.latitude !== '0' &&
+        woDetails?.Customer.longitude !== '0';
+      setHasValidCoordinates(isValid);
+    };
+
+    checkCoordinates();
+  }, [woDetails]);
+
   return (
     <ScrollView
       ref={scrollRef}
@@ -992,8 +1017,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                     </View>
 
                     <View style={WoDetailsStyles.servicedatenewView}>
-                      {woDetails?.Customer?.latitude &&
-                      woDetails?.Customer?.longitude ? (
+                      {hasValidCoordinates ? (
                         <TouchableOpacity
                           onPress={() =>
                             Linking.openURL(
@@ -1360,10 +1384,11 @@ const WorkOrderDetails = ({route, navigation}) => {
                             setTechId(item.id);
                           }}>
                           <View style={WoDetailsStyles.techsborderView}>
-                            <Image
+                            <PersonIcon />
+                            {/* <Image
                               source={require('../../assets/Images/customerImg.png')}
                               style={WoDetailsStyles.techImageView(iconSize)}
-                            />
+                            /> */}
                             <Text
                               numberOfLines={1}
                               style={WoDetailsStyles.WOtypeTxttech(fontSize)}>
@@ -1444,10 +1469,17 @@ const WorkOrderDetails = ({route, navigation}) => {
                                 style={WoDetailsStyles.contactUserPic(iconSize)}
                               />
                             ) : (
-                              <Image
-                                source={CONTACT_USER}
-                                style={WoDetailsStyles.contactUserImg(iconSize)}
-                              />
+                              <View
+                                style={WoDetailsStyles.contactUserImg(
+                                  iconSize,
+                                )}>
+                                <UserCircleIcon />
+                              </View>
+
+                              // <Image
+                              //   source={CONTACT_USER}
+                              //   style={WoDetailsStyles.contactUserImg(iconSize)}
+                              // />
                             )}
                           </View>
                           <View style={WoDetailsStyles.custText}>
@@ -1497,24 +1529,13 @@ const WorkOrderDetails = ({route, navigation}) => {
                                     `tel:${contactDisplayObj?.telephone}`,
                                   );
                                 }}>
-                                <Image
-                                  source={CALL_USER}
-                                  style={WoDetailsStyles.calluserImg(iconSize)}
+                                <PhoneIcon
+                                  style={{color: 'black', marginRight: 5}}
                                 />
                               </TouchableOpacity>
                             ) : (
                               <View>
-                                <Icon
-                                  name={'call'}
-                                  size={increaseIconSize(
-                                    IconSizes.SMALL,
-                                    iconSize,
-                                  )}
-                                  color={Colors.shadow}
-                                  style={WoDetailsStyles.callusericonImg(
-                                    iconSize,
-                                  )}
-                                />
+                                <PhoneIcon style={{color: '#F0F0F0'}} />
                               </View>
                             )}
 
@@ -1528,10 +1549,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                                   },
                                 })
                               }>
-                              <Image
-                                source={CHAT_DETAILS}
-                                style={styles.chatDetails(iconSize)}
-                              />
+                              <ChatIcon />
                             </TouchableOpacity>
                           </View>
                         )}
@@ -1605,6 +1623,10 @@ const WorkOrderDetails = ({route, navigation}) => {
                           source={inkedEqpt}
                           style={WoDetailsStyles.newVectorEqptIcon(iconSize)}
                         />
+                        {/* <Image
+                          source={require('../../assets/Images/inkedEqpt.png')}
+                          style={WoDetailsStyles.newVectorEqptIcon(iconSize)}
+                        /> */}
                       </View>
                     </TouchableOpacity>
                     <View>
@@ -1763,6 +1785,10 @@ const WorkOrderDetails = ({route, navigation}) => {
                             source={EditIcon}
                             style={WoDetailsStyles.newPencilIcon(iconSize)}
                           />
+                          {/* <Image
+                            source={require('../../assets/Images/EditIcon.png')}
+                            style={WoDetailsStyles.newPencilIcon(iconSize)}
+                          /> */}
                         </View>
                       </TouchableOpacity>
                       <View>

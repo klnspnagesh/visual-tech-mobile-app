@@ -36,13 +36,15 @@ import {
   textManagerModalValues,
 } from '../../utils/constants';
 import Strings from '../../utils/Strings';
- 
+
 const SaveIcon = require('../../assets/Images/saveLarge.png');
 const CancelIcon = require('../../assets/Images/AddMain.png');
 const DecreaseIcon = require('../../assets/Images/Arrow_drop_down.png');
 const LogoIcon = require('../../assets/Images/SpacingFrame.png');
 const IncreaseIcon = require('../../assets/Images/Arrow_drop_up.png');
- 
+
+import CloseIcon from '../../assets/Images/CloseOverlay.svg';
+
 const TextManagerModal = ({handlePswdModal, handleModal}) => {
   const {
     fontSize,
@@ -51,21 +53,21 @@ const TextManagerModal = ({handlePswdModal, handleModal}) => {
     updateIconSize,
     fontChnageSaveFun,
   } = useFontSize();
- 
+
   const [fontSizeChange, setFontSizeChange] = useState(0);
   const [iconSizeChange, setIconSizeChange] = useState(0);
- 
+
   const [deviceName, setDeviceName] = useState('');
- 
+
   React.useEffect(() => {
     const getDeviceName = async () => {
       const name = await DeviceInfo.getDeviceName();
       setDeviceName(name);
     };
- 
+
     getDeviceName();
   }, []);
- 
+
   const handleCancel = () => {
     updateFontSize(fontSize - fontSizeChange);
     updateIconSize(iconSize - iconSizeChange);
@@ -73,7 +75,7 @@ const TextManagerModal = ({handlePswdModal, handleModal}) => {
     setIconSizeChange(0); // Reset tracking state
     handlePswdModal(); // Close the modal
   };
- 
+
   const handleSaveButton = () => {
     fontChnageSaveFun();
     setFontSizeChange(0); // Reset tracking state
@@ -87,7 +89,7 @@ const TextManagerModal = ({handlePswdModal, handleModal}) => {
     const maxFontSize = isPixelDevice
       ? FONTINCREASERANGEPIXEL
       : FONTINCREASERANGE;
- 
+
     if (fontSize < maxFontSize) {
       updateFontSize(fontSize + increment);
       setFontSizeChange(fontSizeChange + increment);
@@ -100,7 +102,7 @@ const TextManagerModal = ({handlePswdModal, handleModal}) => {
     const maxIconSize = isPixelDevice
       ? FONTINCREASERANGEPIXEL
       : FONTINCREASERANGE;
- 
+
     if (iconSize < maxIconSize) {
       updateIconSize(iconSize + increment);
       setIconSizeChange(iconSizeChange + increment);
@@ -113,7 +115,7 @@ const TextManagerModal = ({handlePswdModal, handleModal}) => {
     const minFontSize = isPixelDevice
       ? FONTDECREASERANGEPIXEL
       : FONTDECREASERANGE;
- 
+
     if (fontSize > minFontSize) {
       updateFontSize(fontSize - decrement);
       setFontSizeChange(fontSizeChange - decrement);
@@ -126,7 +128,7 @@ const TextManagerModal = ({handlePswdModal, handleModal}) => {
     const minIconSize = isPixelDevice
       ? FONTDECREASERANGEPIXEL
       : FONTDECREASERANGE;
- 
+
     if (iconSize > minIconSize) {
       updateIconSize(iconSize - decrement);
       setIconSizeChange(iconSizeChange - decrement);
@@ -137,6 +139,8 @@ const TextManagerModal = ({handlePswdModal, handleModal}) => {
     updateFontSize(0);
     updateIconSize(0);
   };
+
+  const iconSizeValue = increaseIconSize(22, iconSize);
 
   return (
     <View>
@@ -155,15 +159,9 @@ const TextManagerModal = ({handlePswdModal, handleModal}) => {
                     txtStyle={styles.headertext}
                     text={textManagerModalValues.HeaderText}
                   />
-                  <View style={styles.iconViewupdate}>
-                    <Icon
-                      name={textManagerModalValues.Close}
-                      size={14}
-                      color={Colors.black}
-                      onPress={handleCancel}
-                      style={styles.iconNewView}
-                    />
-                  </View>
+                  <TouchableOpacity onPress={handleCancel}>
+                    <CloseIcon width={iconSizeValue} height={iconSizeValue} />
+                  </TouchableOpacity>
                 </View>
                 <View style={styles.middleView}>
                   <View style={styles.viewTxt}>
