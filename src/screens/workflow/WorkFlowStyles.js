@@ -123,7 +123,8 @@ export const WorkFlowStyles = StyleSheet.create({
   },
   stepsIconsContainer: {
     flexDirection: 'row',
-    alignItems: 'center',
+    // backgroundColor: 'orange',
+    // alignItems: 'center',
     marginRight: 3,
   },
   descView: {paddingHorizontal: 34, flexDirection: FlexProps.DIRECTIONROW},
@@ -295,6 +296,7 @@ export const WorkFlowStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     alignItems: alignProps.FLEXSTART,
+    // backgroundColor: 'red',
   },
   textInptStyle: {marginTop: 5, paddingVertical: 0},
   searchandtextView: {flexDirection: FlexProps.DIRECTIONROW},
@@ -402,10 +404,10 @@ export const WorkFlowStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.CONTENTCENTER,
-    height: 22,
-    width: 22,
+    height: 21,
+    width: 21,
     borderWidth: 1,
-    marginTop: 6,
+    marginTop: 5,
   },
   stepcheckmarkView: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -451,7 +453,7 @@ export const WorkFlowStyles = StyleSheet.create({
     marginRight: 5,
   }),
   attachmentView: {
-    marginTop: 5,
+    // marginTop: 5,
     flexDirection: FlexProps.DIRECTIONROW,
   },
   iconView: {
@@ -642,7 +644,7 @@ export const WorkFlowStyles = StyleSheet.create({
     backgroundColor: Colors.white,
     paddingBottom: Platform.OS === 'ios' ? 10 : 0,
   },
-  editIconView2: {padding: 2, marginRight: 8, marginTop: 3},
+  editIconView2: {marginRight: 8},
   editimgstyle: iconSize => ({
     resizeMode: 'contain',
     height: increaseIconSize(24, iconSize),
@@ -650,7 +652,7 @@ export const WorkFlowStyles = StyleSheet.create({
     marginLeft: 5,
     marginTop: 2,
   }),
-  pencilView: {padding: 2, marginRight: 10, marginTop: 3},
+  pencilView: {marginRight: 10, marginTop: 1},
   pencilImgstyle: iconSize => ({
     resizeMode: 'contain',
     height: increaseIconSize(24, iconSize),
@@ -669,7 +671,7 @@ export const WorkFlowStyles = StyleSheet.create({
     marginTop: 3,
   }),
 
-  userIconView: {marginTop: 4},
+  userIconView: {marginTop: 2},
   eyeImg: iconSize => ({
     height: increaseIconSize(15, iconSize),
     width: increaseIconSize(15, iconSize),

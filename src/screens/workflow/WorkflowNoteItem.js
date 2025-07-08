@@ -30,6 +30,7 @@ import WorkflowNoteDeleteModal from '../notes/modals/WorkflowNoteDeteleModal';
 import {useFontSize} from '../../components/FontSizeContext';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import AddEditNoteNewModal from '../notes/AddEditNoteNewModal';
+import UserAvatar from 'react-native-user-avatar';
 
 import UserCircleIcon from '../../assets/Images/UserCircle.svg';
 import Strings from '../../utils/Strings';
@@ -69,7 +70,7 @@ const WorkflowNoteItem = ({
 
   const getTechName = async () => {
     const name = await getUserFromStorageAsync(EMP_NAME);
-    const avatar = await getUserFromStorageAsync(Strings.TECH_AVATAR);
+    const avatar = await getUserFromStorageAsync(Strings.TECH_NAME);
     settechName(name);
     setTechAvatar(avatar);
   };
@@ -137,14 +138,10 @@ const WorkflowNoteItem = ({
             <View style={WoDetailsStyles.threeiconsView}>
               <View style={WoDetailsStyles.oneView}>
                 {techAvatar ? (
-                  <Image
-                    source={{uri: techAvatar}}
-                    style={{
-                      height: increaseIconSize(IconSizes.LARGE, iconSize),
-                      width: increaseIconSize(IconSizes.LARGE, iconSize),
-                      // marginRight: 4,
-                      borderRadius: 20,
-                    }}
+                  <UserAvatar
+                    size={iconSizeValue}
+                    name={techAvatar}
+                    bgColor="gray"
                   />
                 ) : (
                   <UserCircleIcon
@@ -152,16 +149,7 @@ const WorkflowNoteItem = ({
                     height={iconSizeValue}
                   />
                 )}
-                {/* <Image
-                  source={
-                    notesViewExpanded
-                      ? require('../../assets/Images/profile.png')
-                      : require('../../assets/Images/profile.png')
-                  }
-                  size={increaseIconSize(IconSizes.SMALL, iconSize)}
-                  color={Colors.shadow}
-                  style={{marginTop: 4}} */}
-                {/* /> */}
+
                 <View style={styles.itemTitle}>
                   <Text
                     style={WoDetailsStyles.NoteSubjectView(fontSize)}

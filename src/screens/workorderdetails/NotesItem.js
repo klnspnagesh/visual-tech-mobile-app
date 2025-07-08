@@ -34,6 +34,7 @@ import {MathTruncHandler} from '../../components/MathTruncHandler';
 
 import UserCircleIcon from '../../assets/Images/UserCircle.svg';
 import Strings from '../../utils/Strings';
+import UserAvatar from 'react-native-user-avatar';
 
 const NotesItem = ({
   item,
@@ -105,7 +106,7 @@ const NotesItem = ({
 
   const getUserFromStorage = React.useCallback(async () => {
     const name = await getUserFromStorageAsync(EMP_NAME);
-    const avatar = await getUserFromStorageAsync(Strings.TECH_AVATAR);
+    const avatar = await getUserFromStorageAsync(Strings.TECH_NAME);
     setname(name);
     setTechAvatar(avatar);
   }, []);
@@ -150,14 +151,10 @@ const NotesItem = ({
             <View style={WoDetailsStyles.threeiconsView}>
               <View style={WoDetailsStyles.oneView}>
                 {techAvatar ? (
-                  <Image
-                    source={{uri: techAvatar}}
-                    style={{
-                      height: increaseIconSize(IconSizes.LARGE, iconSize),
-                      width: increaseIconSize(IconSizes.LARGE, iconSize),
-                      // marginRight: 4,
-                      borderRadius: 20,
-                    }}
+                  <UserAvatar
+                    size={iconSizeValue}
+                    name={techAvatar}
+                    bgColor="gray"
                   />
                 ) : (
                   <UserCircleIcon

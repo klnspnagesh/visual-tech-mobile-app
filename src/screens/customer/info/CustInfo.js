@@ -541,7 +541,7 @@ const CustInfo = ({route, navigation, data}) => {
                           <LocationIcon
                             width={iconSizeValue}
                             height={iconSizeValue}
-                            style={{color: 'gray', marginRight: 5}}
+                            style={{color: '#f0eeed', marginRight: 5}}
                           />
                         )}
                         {communicationEnable === true && (
@@ -1000,7 +1000,7 @@ const CustInfo = ({route, navigation, data}) => {
                             navigation: navigation,
                           });
                         }}>
-                        <View style={{marginRight: 7, left: 2, marginTop: 2}}>
+                        <View style={{marginTop: 4}}>
                           <BlackIcon
                             width={iconSizeValue}
                             height={iconSizeValue}
@@ -1015,7 +1015,8 @@ const CustInfo = ({route, navigation, data}) => {
                             fontSize,
                           ),
                           color: Colors.shadow,
-                          marginTop: 2,
+                          paddingLeft: 8,
+                          marginTop: 4,
                         }}>
                         Notes ({customerNotesData?.length})
                       </Text>

@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {Alert, BackHandler, View} from 'react-native';
 import EquipmentInfoStyles from './info/EquipmentInfoStyles';
 import CreateEQHeader from './CreateEQHeader';
@@ -49,6 +49,7 @@ const CreateEquipment = ({route, navigation}) => {
   const uuid = Uuid();
   const isConnected = useIsConnected();
   const {setworkflows, setWorkOrderList} = useTabData();
+  const hasEditedRef = useRef(false);
 
   useEffect(() => {
     setCusNo(route?.params?.custNo);
@@ -60,6 +61,10 @@ const CreateEquipment = ({route, navigation}) => {
       setinternetConnection(state.isConnected);
     }
   });
+
+  const setHasEdited = value => {
+    hasEditedRef.current = value;
+  };
 
   React.useEffect(() => {
     const backHandler = BackHandler.addEventListener(
@@ -340,8 +345,13 @@ const CreateEquipment = ({route, navigation}) => {
   const backBtnFun = _selected => {};
 
   const hardwareBackPressHandler = React.useCallback(() => {
-    setVisible(true);
-    return true;
+    if (hasEditedRef.current) {
+      setVisible(true);
+      return true; // prevent default back
+    } else {
+      navigation.goBack();
+      return true;
+    }
   }, []);
 
   const handleScanDataFun = React.useCallback(() => {
@@ -408,6 +418,7 @@ const CreateEquipment = ({route, navigation}) => {
           // closeCamera={setCameraVisible(!cameraVisible)}
           createEquipFun={createEquipFun}
           handleBgColorForDropDown={bgColorDropdownHandler}
+          setHasEdited={setHasEdited}
         />
         <EquipmentCannotBeSavedModal
           isVisible={isVisible}

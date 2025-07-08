@@ -94,6 +94,7 @@ const EquipementUI = ({
   openCamera,
   handleBgColorForDropDown,
   sono,
+  setHasEdited,
 }) => {
   const ContextData = WorkOrderUseContext();
   const {handleAddFieldDateModal, addfieldsDatePickerStatus} = ContextData;
@@ -230,6 +231,7 @@ const EquipementUI = ({
     const month = String(date.getMonth() + 1).padStart(2, '0');
     const day = String(date.getDate()).padStart(2, '0');
     const formattedDate = `${year}-${month}-${day}`;
+    setHasEdited(true);
     setInstallDate(formattedDate);
     setPreviousDate(dateVal);
     handleDatePickerModal();
@@ -246,6 +248,7 @@ const EquipementUI = ({
     const month = String(date.getMonth() + 1).padStart(2, '0');
     const day = String(date.getDate()).padStart(2, '0');
     const formattedDate = `${year}-${month}-${day}`;
+    setHasEdited(true);
     setWarrantyDate(formattedDate);
     setPreviousWarrentyDate(dateVal);
     handleDatePickerModalWarranty();
@@ -633,6 +636,7 @@ const EquipementUI = ({
   }, [getEquipTypeandManufacture, getWoEquipmentAttachments]);
 
   const onChangeTextHandler = (text, item) => {
+    setHasEdited(true);
     setAdditionalFields(prevValues => {
       const updatedFields = prevValues.map(field => {
         if (field.field_id === item?.field_id) {
@@ -674,7 +678,7 @@ const EquipementUI = ({
       const higlitField = emptyRequiredFields.filter(
         it => it !== selectedAddFieldDate?.item?.field_id,
       );
-
+      setHasEdited(true);
       setEmptyRequiredFields(higlitField);
       handleAddFieldDateModal();
       return updatedFields;
@@ -1223,6 +1227,7 @@ const EquipementUI = ({
     const higlitField = highlightedFields.filter(
       it => it !== equipementUI_keys.Model_Number,
     );
+    setHasEdited(true);
     setHighlightedFields(higlitField);
     setEquipModel(text);
     setModel(text);
@@ -1252,6 +1257,7 @@ const EquipementUI = ({
       it => it !== equipementUI_keys.Serial_Number,
     );
     hasShownAlertRef.current = false; // Reset if text is within limit
+    setHasEdited(true);
     setHighlightedFields(updatedHighlightedFields);
     setEquipSeqNo(text);
     setSerial(text);
@@ -1331,6 +1337,7 @@ const EquipementUI = ({
                   activeDropdownId={activeDropdownId}
                   setActiveDropdownId={setActiveDropdownId}
                   onItemSelect={item => {
+                    setHasEdited(true);
                     const higlitField = highlightedFields.filter(
                       value => value !== equipementUI_keys.Equipment_Type,
                     );
@@ -1392,6 +1399,7 @@ const EquipementUI = ({
                             placeholderTextColor={Colors.black}
                             value={equipLoc}
                             onChangeText={text => {
+                              setHasEdited(true);
                               const higlitField = highlightedFields.filter(
                                 item =>
                                   item !==
@@ -1450,6 +1458,7 @@ const EquipementUI = ({
                     handleDropdownOpen(label, dropdownRefs.manufacturer);
                   }}
                   onItemSelect={item => {
+                    setHasEdited(true);
                     const higlitField = highlightedFields.filter(
                       value =>
                         value !== equipementUI_keys.Equipment_Manufacturer,
@@ -1659,6 +1668,7 @@ const EquipementUI = ({
                                 const higlitField = highlightedFields.filter(
                                   it => it !== equipementUI_keys.Note,
                                 );
+                                setHasEdited(true);
                                 setHighlightedFields(higlitField);
                                 setEquipNote(text);
                               }
@@ -1852,6 +1862,7 @@ const EquipementUI = ({
                     const higlitField = highlightedFields.filter(
                       value => value !== equipementUI_keys.Equipment_Status,
                     );
+                    setHasEdited(true);
                     setHighlightedFields(higlitField);
                     setselectedStatus(item);
                   }}

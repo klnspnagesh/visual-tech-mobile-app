@@ -3,6 +3,7 @@ export default {
   EMPID: 'EmpID',
   DIVISION_ID: 'Division_Id',
   TECH_AVATAR: 'technician_avatar',
+  TECH_NAME: 'technician_name',
   MSG_TEXT: 'text',
   MSG_MEDIA: 'media',
   OFFLINEDATA: 'offlinedata',

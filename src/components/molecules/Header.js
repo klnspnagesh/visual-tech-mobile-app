@@ -39,6 +39,7 @@ import {useFontSize} from '../FontSizeContext';
 import useIsConnected from '../atoms/useIsConnected';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import db from '../../sqlDatabase/SqliteMainDb';
+import UserAvatar from 'react-native-user-avatar';
 
 const SyncImg = require('../../assets/Images/syncImg.png');
 const GlobalSearchIcon = require('../../assets/Images/Gsearchimg.png');
@@ -167,7 +168,7 @@ const Header = ({
   React.useEffect(() => {
     const fetchTechAvatar = async () => {
       try {
-        const avatar = await getUserFromStorageAsync(Strings.TECH_AVATAR);
+        const avatar = await getUserFromStorageAsync(Strings.TECH_NAME);
         setTechAvatar(avatar);
       } catch (error) {
         console.error('Error fetching techId:', error);
@@ -296,15 +297,10 @@ const Header = ({
             <View style={styles.mainView}>
               <TouchableOpacity onPress={() => setSettingsModalVisible(true)}>
                 {techAvatar ? (
-                  <Image
-                    source={{uri: techAvatar}}
-                    style={{
-                      height: increaseIconSize(IconSizes.LARGE, iconSize),
-                      width: increaseIconSize(IconSizes.LARGE, iconSize),
-                      backgroundColor: Colors.gray1,
-                      borderRadius: 20,
-                    }}
-                    resizeMode="cover"
+                  <UserAvatar
+                    size={iconSizeValue}
+                    name={techAvatar}
+                    bgColor="gray"
                   />
                 ) : (
                   <PersonIcon width={iconSizeValue} height={iconSizeValue} />

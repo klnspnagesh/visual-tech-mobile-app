@@ -543,9 +543,10 @@ const WoList = ({item, params, navigation, isFocused}) => {
                   </TouchableOpacity>
                 ) : (
                   <TouchableOpacity>
-                    <Image
-                      source={NavButton}
-                      style={Workorderstyles.locationIconFigma(iconSize)}
+                    <LocationIcon
+                      width={iconSizeValue}
+                      height={iconSizeValue}
+                      style={{color: '#f0eeed', marginRight: 10}}
                     />
                   </TouchableOpacity>
                 )}
