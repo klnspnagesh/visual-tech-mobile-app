@@ -4663,7 +4663,6 @@ const ChildrenSerisSteps = ({
             <View style={ChildrenworkflowStyles.mainItemView}>
               <View style={ChildSerisStepsStyles.ImageNameView}>
                 <View style={ChildrenworkflowStyles.titleSubView}>
-                  {' '}
                   <Icon
                     name={IconNames.CHECKMARK}
                     size={increaseIconSize(IconSizes.LARGE, iconSize)}
