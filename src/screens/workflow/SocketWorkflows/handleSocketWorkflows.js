@@ -124,27 +124,36 @@ const handleWorkflowSocket = async (
     ];
 
     // ✅ Now merge line number updates from `workflowOnlyRecords`
-    updatedWorkflows = updatedWorkflows.map(workflow => {
-      const matchingRecord = workflowOnlyRecords.find(
-        record =>
-          record.tableName === 'work_order_workflow' &&
-          record.objects.some(
-            obj =>
-              parseInt(obj.work_order_workflow_id) ===
-              parseInt(workflow.work_order_workflow_id),
-          ),
-      );
+    // Step 1: Flatten the nested array
+    const flattenedRecords = workflowOnlyRecords.flat();
 
-      if (matchingRecord) {
+    // Step 2: Create a map of the latest record per workflow ID
+    const latestWorkflowMap = new Map();
+
+    flattenedRecords.forEach(record => {
+      if (record.tableName !== 'work_order_workflow') return;
+
+      record.objects.forEach(obj => {
+        const id = parseInt(obj.work_order_workflow_id);
+        // Always overwrite to keep the latest one (or add logic to compare timestamps if needed)
+        latestWorkflowMap.set(id, obj);
+      });
+    });
+
+    // Step 3: Update workflows using the latest record
+    updatedWorkflows = updatedWorkflows.map(workflow => {
+      const id = parseInt(workflow.work_order_workflow_id);
+      const matchingObj = latestWorkflowMap.get(id);
+
+      if (matchingObj) {
         return {
           ...workflow,
-          line_number:
-            matchingRecord.objects[0]?.line_number ?? workflow.line_number, // ✅ Ensures update only if available
-          workflow_note: matchingRecord.objects[0]?.note || '',
-          workflow_complete:
-            Number(matchingRecord?.objects?.[0]?.workflow_complete ?? 0) || 0,
+          line_number: matchingObj.line_number ?? workflow.line_number,
+          workflow_note: matchingObj.note || '',
+          workflow_complete: Number(matchingObj.workflow_complete ?? 0) || 0,
         };
       }
+
       return workflow;
     });
 
@@ -250,28 +259,41 @@ async function handleWorkOrderOperation(
     record1?.operation === 'UPDATE' &&
     record1?.tableName === 'work_order_workflow'
   ) {
-    const workflowId = record1?.objects[0]?.work_order_workflow_id;
+    const workflowId = record1?.objects?.[0]?.work_order_workflow_id;
     const woequip = [{...record2?.objects?.[0], ...record3?.objects?.[0]}];
 
     setworkflows(prev =>
       prev.map(workflow => {
-        if (String(workflow.work_order_workflow_id) !== String(workflowId))
+        if (String(workflow.work_order_workflow_id) !== String(workflowId)) {
           return workflow;
+        }
+
+        // 🧹 Sanitize Equipments: remove null/undefined/empty objects
+        const validEquipments = Array.isArray(workflow.Equipments)
+          ? workflow.Equipments.filter(
+              e => e && typeof e === 'object' && e.equipment_id != null,
+            )
+          : [];
 
         const existingIds = new Set(
-          (workflow.Equipments || []).map(e => String(e.equipment_id)),
+          validEquipments.map(e => String(e.equipment_id)),
         );
+
         const newEquipments = woequip.filter(
-          e => !existingIds.has(String(e.equipment_id)),
+          e =>
+            e &&
+            e.equipment_id != null &&
+            !existingIds.has(String(e.equipment_id)),
         );
 
         return {
           ...workflow,
-          Equipments: [...workflow.Equipments, ...newEquipments],
-          workflow_note: record1?.objects[0]?.note || '', // ✅ Handles empty string case
-          line_number: record1?.objects[0]?.line_number ?? workflow.line_number, // ✅ Ensures update only if available
+          Equipments: [...validEquipments, ...newEquipments],
+          workflow_note: record1?.objects?.[0]?.note || '',
+          line_number:
+            record1?.objects?.[0]?.line_number ?? workflow.line_number,
           workflow_complete:
-            Number(record1?.objects[0]?.workflow_complete) || 0,
+            Number(record1?.objects?.[0]?.workflow_complete) || 0,
         };
       }),
     );

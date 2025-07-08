@@ -666,9 +666,13 @@ const WorkOrderDetails = ({route, navigation}) => {
             const newNote = operationData?.objects?.[0];
             const workOrderId = newNote?.work_order_id;
             const newNoteID = newNote?.note_id;
+            const referenceType = newNote?.reference_type;
 
             // Only proceed if the work order ID matches the current service order (sono)
-            if (String(workOrderId) !== String(sono)) {
+            if (
+              String(workOrderId) !== String(sono) ||
+              referenceType !== notesTagsTypes?.work_order
+            ) {
               return prev; // Do nothing if the IDs don't match
             }
 
