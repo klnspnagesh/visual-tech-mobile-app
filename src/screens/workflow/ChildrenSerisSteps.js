@@ -2453,6 +2453,8 @@ const ChildrenSerisSteps = ({
     </View>
   );
 
+  const iconSizeValue = increaseIconSize(24, iconSize);
+
   const renderAttachmentIcon = (item, iconSize, handleAttachModal) => {
     const isRequired =
       item?.type === ContentTypes.CONTENT_TYPE
@@ -2468,7 +2470,7 @@ const ChildrenSerisSteps = ({
       return isRequired ? ReqGalleryAddIcon : GalleryAddIcon;
     };
     const IconComponent = getIconComponent();
-    const iconSizeValue = increaseIconSize(24, iconSize);
+
     return (
       <TouchableOpacity onPress={handleAttachModal}>
         <View style={WorkFlowStyles.userIconView}>
