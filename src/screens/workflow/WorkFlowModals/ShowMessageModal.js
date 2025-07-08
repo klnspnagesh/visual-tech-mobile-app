@@ -1,5 +1,5 @@
 import React from 'react';
-import {View, Text, Modal, StyleSheet} from 'react-native';
+import {View, Text, Modal, StyleSheet, ScrollView,} from 'react-native';
 
 
 import CustomButton from '../../../components/atoms/CustomButton';
@@ -33,22 +33,20 @@ const ShowMessageModal = ({
             <View style={WorkFlowModalStyles.pswdmodalView(orientation)}>
               <View style={styles.modalView}>
                 <View style={WorkFlowModalStyles.completeWoView}>
-                  <Text style={styles.message(fontSize)}>
-                    {showMessage}
-                  </Text>
-                  <View>
-
-                    <View style={styles.customButtonView}>
-                      <CustomButton
-                        btnStyle={styles.cancelButton}
-                        text={Strings.BTNPOSITIVE}
-                        onClick={()=>handleMessageModal()}
-                        textStyle={styles.buttonText2(fontSize)}
-                      />
-                    </View>
+                  <ScrollView style={{ maxHeight: WINDOWHEIGHT * 0.5 }}>
+                    <Text style={styles.message(fontSize)}>
+                      {showMessage}
+                    </Text>
+                  </ScrollView>
+                  <View style={styles.customButtonView}>
+                    <CustomButton
+                      btnStyle={styles.cancelButton}
+                      text={Strings.BTNPOSITIVE}
+                      onClick={handleMessageModal}
+                      textStyle={styles.buttonText2(fontSize)}
+                    />
                   </View>
                 </View>
-                <View></View>
               </View>
             </View>
           </View>
@@ -112,14 +110,14 @@ const styles = StyleSheet.create({
         fontFamily: FontsFamily.SOFIAPROMEDIUM,
         color: Colors.black3,
     }),
-    modalView: {
-        backgroundColor: Colors.white,
-        width: '94%',
-        borderRadius: 10,
-        height: (WINDOWHEIGHT * 18) / 100,
-        // height: '80%',
-        justifyContent: JustifyContentProps.SPACEEVENLY,
-    },
+  modalView: {
+    backgroundColor: Colors.white,
+    width: '94%',
+    borderRadius: 10,
+    justifyContent: JustifyContentProps.SPACEEVENLY,
+    padding: 16,
+    maxHeight: '80%',
+  },
     customButtonView: {
         flexDirection: FlexProps.DIRECTIONROW,
         justifyContent: JustifyContentProps.SPACEEVENLY,

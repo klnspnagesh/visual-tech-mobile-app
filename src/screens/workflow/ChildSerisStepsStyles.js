@@ -15,10 +15,11 @@ export const ChildSerisStepsStyles = StyleSheet.create({
   mainBorderView: {
     borderWidth: 1,
     borderColor: Colors.TXTINPT,
-    // marginTop: 5,
-    paddingHorizontal: 5,
+    marginTop: 2,
+    // paddingHorizontal: 5,
+    // backgroundColor: 'red',
     borderRadius: 8,
-    backgroundColor: Colors.white,
+    // backgroundColor: Colors.white,
     width: 'auto',
     height: 'auto',
   },
@@ -30,9 +31,13 @@ export const ChildSerisStepsStyles = StyleSheet.create({
   },
   nameTextView: orientation => ({
     flexDirection: FlexProps.DIRECTIONROW,
+    // height: 'auto',
+    // width: 30,
+    // alignSelf: 'center',
     // backgroundColor: 'red',
-    marginTop: 5,
-    paddingHorizontal: 4,
+    // marginTop: 5,
+    // paddingHorizontal: 4,
+    alignItems: 'center',
     width:
       orientation === Varaitions.LANDSCAPE
         ? (WINDOWWIDTH * 65) / 100
@@ -49,19 +54,25 @@ export const ChildSerisStepsStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     flex: 1,
+    // backgroundColor: 'orange',
+    alignSelf: 'center',
+    // justifyContent: 'center',
   },
   StepName: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
     fontWeight: FontWeight.BOLD,
     color: Colors.black3,
     fontFamily: FontsFamily.SOFIAPROBOLD,
-    marginTop: 8,
+    // textAlign: 'center',
+    // padding: 5,
+    marginTop: 2,
   }),
   instructionStyle: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontWeight: FontWeight.BOLD,
     color: Colors.black3,
     fontFamily: FontsFamily.SOFIAPROBOLD,
+    paddingHorizontal: 5,
   }),
   Required: {
     fontSize: 12,

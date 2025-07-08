@@ -48,14 +48,14 @@ export const WorkflowLatestStyles = StyleSheet.create({
         : (WINDOWWIDTH * 53) / 100,
     paddingHorizontal: 3,
     // backgroundColor: 'red',
-    marginTop: 2,
+    // marginTop: 2,
   }),
   StepName: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
     fontWeight: FontWeight.BOLD,
     color: Colors.black3,
     fontFamily: FontsFamily.SOFIAPROBOLD,
-    marginTop: 8,
+    // marginTop: 8,
   }),
 
   StepImgName: fontSize => ({

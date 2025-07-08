@@ -529,7 +529,7 @@ const CustInfo = ({route, navigation, data}) => {
                           <LocationIcon
                             width={iconSizeValue}
                             height={iconSizeValue}
-                            style={{color: 'gray', marginRight: 5}}
+                            style={{color: '#f0eeed', marginRight: 5}}
                           />
                         )}
                         {communicationEnable === true && (
@@ -742,7 +742,6 @@ const CustInfo = ({route, navigation, data}) => {
             {isContactVisible && (
               <View>
                 <TouchableOpacity
-                  style={WoDetailsStyles.collapseHeaderView}
                   onPress={() => {
                     setContactExpanded(!ContactExpanded);
                   }}>
@@ -960,7 +959,6 @@ const CustInfo = ({route, navigation, data}) => {
             />
             <View>
               <TouchableOpacity
-                style={WoDetailsStyles.collapseHeaderView}
                 onPress={() => {
                   setNotesExpanded(!NotesExpanded);
                 }}>
@@ -990,7 +988,7 @@ const CustInfo = ({route, navigation, data}) => {
                             navigation: navigation,
                           });
                         }}>
-                        <View style={{marginRight: 9, left: 3, marginTop: 2}}>
+                        <View style={{marginTop: 4}}>
                           <BlackIcon
                             width={iconSizeValue}
                             height={iconSizeValue}
@@ -1005,8 +1003,8 @@ const CustInfo = ({route, navigation, data}) => {
                             fontSize,
                           ),
                           color: Colors.shadow,
-                          // paddingLeft: paddingValues.PADDING_5,
-                          marginTop: 2,
+                          paddingLeft: 8,
+                          marginTop: 4,
                         }}>
                         Notes ({customerNotesData?.length})
                       </Text>
