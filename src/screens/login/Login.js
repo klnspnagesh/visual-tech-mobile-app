@@ -225,6 +225,7 @@ const Login = ({navigation, EsLintIssues}) => {
         [Strings.EMPID]: responseData?.techcode,
         [Strings.DIVISION_ID]: responseData?.company_id,
         [Strings.TECH_AVATAR]: responseData?.technician_avatar,
+        [Strings.TECH_NAME]: responseData?.technician_name,
       };
 
       for (const [key, value] of Object.entries(storageData)) {

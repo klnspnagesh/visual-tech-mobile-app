@@ -3,6 +3,7 @@ import {StyleSheet, Text, View, Image, TouchableOpacity} from 'react-native';
 import {
   FontsFamily,
   FontsValues,
+  IconSizes,
   increaseFontSize,
   increaseIconSize,
 } from '../../utils/Values';
@@ -10,6 +11,7 @@ import {Varaitions, WINDOWHEIGHT, WINDOWWIDTH} from '../../utils/constants';
 import Colors from '../../utils/Colors';
 import {useFontSize} from '../../components/FontSizeContext';
 import Icon from 'react-native-vector-icons/Ionicons';
+import UserAvatar from 'react-native-user-avatar';
 
 const CHAT_USER = require('../../assets/Images/UserCircle.png');
 const TechsUi = ({it, handlerClick}) => {
@@ -26,12 +28,11 @@ const TechsUi = ({it, handlerClick}) => {
   React.useEffect(() => {
     handlerClick(it, it.checked);
   }, []);
-
   return (
     <TouchableOpacity onPress={handleCheckboxPress} style={styles.main}>
       <View style={styles.second}>
         <View style={styles.imageText}>
-          <Image source={CHAT_USER} style={styles.imageline(iconSize)} />
+          <UserAvatar size={30} name={it?.name} bgColor="gray" />
           <Text style={styles.nameText(fontSize)}>{it?.name}</Text>
         </View>
         <View>
@@ -52,7 +53,6 @@ const styles = StyleSheet.create({
   main: {
     flexDirection: 'row',
     alignItems: 'center',
-
   },
   second: {
     flex: 1,
