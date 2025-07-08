@@ -205,7 +205,7 @@ const Mediacenter = ({route, navigation}) => {
 
   const iconSizeValue = increaseIconSize(24, iconSize);
   return (
-    <SafeAreaView style={MediacenterStyles.mainView}>
+    <View style={MediacenterStyles.mainView}>
       <Header
         IconWidth={increaseIconSize(IconSizes.SEMILARGE, iconSize)}
         IconHeight={increaseIconSize(IconSizes.SEMILARGE, iconSize)}
@@ -279,7 +279,7 @@ const Mediacenter = ({route, navigation}) => {
         handleImageIndex={handleImageIndex}
       />
       <View style={MediacenterStyles.bottomLine} />
-    </SafeAreaView>
+    </View>
   );
 };
 
