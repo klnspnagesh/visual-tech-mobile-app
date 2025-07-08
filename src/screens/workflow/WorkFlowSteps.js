@@ -5966,6 +5966,19 @@ const WorkFlowSteps = ({
       <DateTimePickerModal
         isVisible={endDateModalIsVisible}
         modalPropsIOS={{supportedOrientations: ['portrait', 'landscape']}}
+        pickerStyleIOS={{
+          alignSelf: 'center',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+        pickerContainerStyleIOS={{
+          flexDirection:
+            orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
+          justifyContent: 'center',
+        }}
+        pickerComponentStyleIOS={{
+          height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',
+        }}
         mode={'date'}
         // minimumDate={new Date()}
         date={(() => {

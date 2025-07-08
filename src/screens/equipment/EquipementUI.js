@@ -879,7 +879,9 @@ const EquipementUI = ({
           openCamera = false;
           await recognizeText(base64Image, scannedImages[0]);
         } else {
-          Alert.alert('No documents found');
+          Alert.alert(
+            'No image could be uploaded or scanned. Please try again.',
+          );
         }
       } catch (error) {
         Alert.alert('Scanner Error', error.message || 'ERROR.');
