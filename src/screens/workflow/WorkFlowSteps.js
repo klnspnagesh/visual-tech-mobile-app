@@ -24,6 +24,11 @@ import GalleryAddIcon from '../../assets/Images/GalleryAdd.svg';
 import ReqGalleryAddIcon from '../../assets/Images/ReqGallery.svg';
 import AttachContentIcon from '../../assets/Images/AttachContent.svg';
 import CheildIcon from '../../assets/Images/Cheild.svg';
+import YesNoIcon from '../../assets/Images/YesNo.svg';
+import StatusListIcon from '../../assets/Images/StatusList.svg';
+import FormIcon from '../../assets/Images/Form.svg';
+import EquipmentIcon from '../../assets/Images/EqptOutline.svg';
+import MenuIcon from '../../assets/Images/menu.svg';
 
 import {
   FontsFamily,
@@ -114,14 +119,7 @@ import RNFetchBlob from 'rn-fetch-blob';
 import AddEditNoteNewModal from '../notes/AddEditNoteNewModal';
 import {addWorkFlowNotesAsync} from '../../services/NotesService';
 import AttachmentDeleteModal from '../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
-import USER_ICON from '../../assets/Images/image_add_overlay.png';
-import GALLERY from '../../assets/Images/gallery.png';
-import REQ_IMG from '../../assets/Images/Req_Img.png';
-import REQ_IMAGE from '../../assets/Images/gallery.png';
-import PENCIL from '../../assets/Images/pencil_filled_add.png';
-import EDIT_ICON from '../../assets/Images/EditIcon.png';
-import REDADDPENCIL from '../../assets/Images/red-add-pencil.png';
-import REDEDITPENCIL from '../../assets/Images/EditIcon.png';
+
 import {checkWorkOrderAttachmentExists} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import YesOrNoModal from './WorkFlowModals/YesOrNoModal';
@@ -1744,7 +1742,7 @@ const WorkFlowSteps = ({
     if (keywords.includes('numeric')) {
       return 'Enter Numeric';
     } else if (keywords.includes('email')) {
-      return 'Enter Email';
+      return 'Enter E-mail';
     } else if (keywords.includes('phone')) {
       return 'Enter Phone';
     } else if (keywords.includes('text')) {
@@ -3186,9 +3184,10 @@ const WorkFlowSteps = ({
             style={{
               height: 30,
               width: 30,
-              justifyContent: 'center',
-              alignItems: 'center',
+              // justifyContent: 'center',
+              // alignItems: 'center',
               marginTop: 1,
+              marginRight: 2,
             }}>
             <Icon
               style={iconStyle}
@@ -3220,11 +3219,11 @@ const WorkFlowSteps = ({
       ? [
           containerBaseStyle,
           {
-            height: 25,
-            width: 25,
+            // height: 24,
+            // width: 24,
             marginTop: 4,
-            justifyContent: 'center',
-            alignItems: 'center',
+            // justifyContent: 'center',
+            // alignItems: 'center',
           },
         ]
       : containerBaseStyle;
@@ -3244,8 +3243,8 @@ const WorkFlowSteps = ({
             style={{
               height: 30,
               width: 30,
-              justifyContent: 'center',
-              alignItems: 'center',
+              // justifyContent: 'center',
+              // alignItems: 'center',
               marginRight: 3,
             }}>
             <Icon width={iconSizeValue} height={iconSizeValue} />
@@ -3401,15 +3400,13 @@ const WorkFlowSteps = ({
                   <AttachContentIcon
                     width={30}
                     height={30}
-                    style={{marginTop: 10}}
+                    // style={{marginTop: 10}}
                   />
                   <View>{renderStepNameView(item, orientation, fontSize)}</View>
                 </View>
 
                 <View style={WorkFlowStyles.stepsIconsContainer}>
-                  <View style={{marginTop: 3}}>
-                    {renderAttachmentIconButton(item)}
-                  </View>
+                  <View>{renderAttachmentIconButton(item)}</View>
                   <View>{renderNoteIconButton(item)}</View>
 
                   <TouchableOpacity
@@ -3445,7 +3442,7 @@ const WorkFlowSteps = ({
             <View style={WorkFlowStyles.mainItemView}>
               <View style={WorkflowLatestStyles.ImageNameView}>
                 <View style={WorkFlowStyles.titleSubView}>
-                  <CheildIcon width={30} height={30} style={{marginTop: 10}} />
+                  <CheildIcon width={30} height={30} />
 
                   <View>{renderStepNameView(item, orientation, fontSize)}</View>
                 </View>
@@ -4895,7 +4892,7 @@ const WorkFlowSteps = ({
                         }}
                         value={
                           item?.content_note !==
-                          ('Add Input Field' || 'Enter value')
+                          ('Add Input Field' || 'Enter Value')
                             ? item?.content_note
                             : ''
                         }
@@ -4911,9 +4908,9 @@ const WorkFlowSteps = ({
                             ? item?.numeric_unit === 'Email input'
                               ? 'Enter E-mail'
                               : item?.numeric_unit === 'Phone number input'
-                              ? 'Enter phone number'
-                              : 'Enter value'
-                            : 'Enter value'
+                              ? 'Enter Phone Number'
+                              : 'Enter Value'
+                            : 'Enter Value'
                         }
                         placeholderTextColor="#CCCCCC"
                         onBlur={() => {
@@ -5053,10 +5050,7 @@ const WorkFlowSteps = ({
               <View style={WorkflowLatestStyles.ImageNameView}>
                 <View style={WorkFlowStyles.titleSubView}>
                   <TouchableOpacity>
-                    <Image
-                      source={require('../../assets/Images/FormMaster.png')}
-                      style={WorkFlowStyles.titleAttachImgView(iconSize)}
-                    />
+                    <FormIcon width={30} height={30} />
                   </TouchableOpacity>
                   <View>{renderStepNameView(item, orientation, fontSize)}</View>
                 </View>
@@ -5087,7 +5081,7 @@ const WorkFlowSteps = ({
                     flex: 1,
                     justifyContent: 'center',
                     alignItems: 'center',
-                    marginBottom: 6,
+                    // marginBottom: 3,
                   }}>
                   <View
                     style={{
@@ -5119,7 +5113,7 @@ const WorkFlowSteps = ({
                     flex: 1,
                     justifyContent: 'center',
                     alignItems: 'center',
-                    marginBottom: 6,
+                    // marginBottom: 3,
                   }}>
                   <View
                     style={{
@@ -5219,10 +5213,7 @@ const WorkFlowSteps = ({
             <View style={WorkFlowStyles.mainItemView}>
               <View style={WorkflowLatestStyles.ImageNameView}>
                 <View style={WorkFlowStyles.titleSubView}>
-                  <Image
-                    source={require('../../assets/Images/statusimg.png')}
-                    style={WorkFlowStyles.titleAttachImgView(iconSize)}
-                  />
+                  <StatusListIcon width={30} height={30} />
                   <View>{renderStepNameView(item, orientation, fontSize)}</View>
                 </View>
 
@@ -5318,10 +5309,7 @@ const WorkFlowSteps = ({
             <View style={WorkFlowStyles.mainItemView}>
               <View style={WorkflowLatestStyles.ImageNameView}>
                 <View style={WorkFlowStyles.titleSubView}>
-                  <Image
-                    source={require('../../assets/Images/yesnoimg.png')}
-                    style={WorkFlowStyles.titleAttachImgView(iconSize)}
-                  />
+                  <YesNoIcon width={30} height={30} />
                   <View>{renderStepNameView(item, orientation, fontSize)}</View>
                 </View>
 
@@ -5439,10 +5427,13 @@ const WorkFlowSteps = ({
                         },
                       })
                     }>
-                    <Image
-                      source={require('../../assets/Images/Eqptimg.png')}
-                      style={WorkFlowStyles.titleAttachEqptView(iconSize)}
-                    />
+                    <View>
+                      <EquipmentIcon
+                        width={30}
+                        height={30}
+                        style={{marginLeft: 3}}
+                      />
+                    </View>
                   </TouchableOpacity>
                   <View>{renderStepNameView(item, orientation, fontSize)}</View>
                 </View>
@@ -5482,10 +5473,7 @@ const WorkFlowSteps = ({
             </ScrollView>
             <View style={WorkFlowStyles.scanView}>
               <Text
-                style={[
-                  WorkflowLatestStyles.instructionStyle(fontSize),
-                  {marginBottom: 10},
-                ]}>
+                style={[WorkflowLatestStyles.instructionStyle(fontSize), ,]}>
                 Content :
               </Text>
               {it?.Equipments.length > 0 ? (
@@ -5504,7 +5492,7 @@ const WorkFlowSteps = ({
                   ))}
                 </View>
               ) : (
-                <View style={{marginBottom: 10}}>
+                <View>
                   <View style={WorkFlowStyles.reconizeFromCamView}>
                     <TouchableOpacity
                       onPress={() =>
@@ -5525,7 +5513,8 @@ const WorkFlowSteps = ({
                             refreshnewEquipment: refreshnewEquipment,
                           },
                         })
-                      }>
+                      }
+                      style={{marginBottom: 5}}>
                       <View style={WorkFlowStyles.galleryView}>
                         <Icon
                           name={'add'}
@@ -5619,12 +5608,14 @@ const WorkFlowSteps = ({
               <View style={WorkFlowStyles.mainItemView}>
                 <View style={WorkflowLatestStyles.ImageNameView}>
                   <View style={WorkFlowStyles.titleSubView}>
-                    <Icon
-                      name={'menu'}
-                      size={increaseIconSize(IconSizes.SIZE38, iconSize)}
-                      style={WorkFlowStyles.titleAttachImgView(iconSize)}
-                    />
                     <View>
+                      <MenuIcon
+                        width={30}
+                        height={30}
+                        style={{marginLeft: 3}}
+                      />
+                    </View>
+                    <View style={{marginTop: 3}}>
                       {renderStepNameView(item, orientation, fontSize)}
                     </View>
                   </View>

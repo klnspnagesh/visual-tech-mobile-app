@@ -56,8 +56,6 @@ const AllTechnicians = ({route, navigation}) => {
     try {
       const network = await InternetConnectionCheck();
       let res = await getTechnicianAync();
-
-      // Extract the data from the response if needed
       if (res.data) {
         res = res.data;
       }
@@ -276,7 +274,7 @@ const AllTechnicians = ({route, navigation}) => {
 export default AllTechnicians;
 
 const styles = StyleSheet.create({
-  safeView: {flex: 1},
+  safeView: {flex: 1, backgroundColor: 'white'},
   secondView: orientation => ({
     flexDirection: FlexProps.DIRECTIONROW,
     width: '100%',

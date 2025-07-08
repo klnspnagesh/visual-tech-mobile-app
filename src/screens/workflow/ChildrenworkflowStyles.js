@@ -22,8 +22,8 @@ export const ChildrenworkflowStyles = StyleSheet.create({
   },
   stepsIconsContainer: {
     flexDirection: 'row',
-    alignItems: 'center',
-    // backgroundColor: 'red',
+    // alignItems: 'center',
+    // backgroundColor: 'yellow',
     // paddingRight: 5,
     marginRight: 5,
   },
@@ -157,6 +157,7 @@ export const ChildrenworkflowStyles = StyleSheet.create({
   },
   titleSubView: {
     flexDirection: FlexProps.DIRECTIONROW,
+    // alignItems: 'center',
   },
   textInptView: {paddingHorizontal: 15, flexDirection: FlexProps.DIRECTIONROW},
   titleSubView2: {
@@ -373,8 +374,8 @@ export const ChildrenworkflowStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.CONTENTCENTER,
-    height: 22,
-    width: 22,
+    height: 20,
+    width: 20,
     // backgroundColor: 'red',
     borderWidth: 1,
     marginTop: 7,
@@ -421,7 +422,7 @@ export const ChildrenworkflowStyles = StyleSheet.create({
     marginRight: 5,
   }),
   attachmentView: {
-    marginTop: 5,
+    // marginTop: 5,
     flexDirection: FlexProps.DIRECTIONROW,
   },
   iconView: {
@@ -522,8 +523,8 @@ export const ChildrenworkflowStyles = StyleSheet.create({
     flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEEVENLY,
-    marginBottom: 8,
-    marginTop: 8,
+    // marginBottom: 8,
+    // marginTop: 8,
   },
   camMainView: {
     height: 27,
@@ -608,8 +609,9 @@ export const ChildrenworkflowStyles = StyleSheet.create({
   addInpt: {
     borderWidth: 1,
     borderColor: Colors.TXTINPT,
-    marginTop: 5,
-    padding: 5,
+    marginTop: 2,
+    // paddingHorizontal: 5,
+
     borderRadius: 8,
     backgroundColor: Colors.white,
     width: '100%',
@@ -646,9 +648,9 @@ export const ChildrenworkflowStyles = StyleSheet.create({
   btnWrapStyle: {marginLeft: 10},
   topview: {marginTop: 5},
   topradio: {
-    marginTop: 8,
+    // marginTop: 8,
     justifyContent: 'space-evenly',
-    padding: 5,
+    // padding: 5,
   },
   btnstyle2: {
     marginTop: 3,

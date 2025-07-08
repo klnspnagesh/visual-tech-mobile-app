@@ -27,6 +27,13 @@ import Colors from '../utils/Colors';
 import {saveUserInLocalStorageAsync} from '../services/LocalStorage';
 import {useIsFocused} from '@react-navigation/native';
 
+import FileIcon from '../assets/Images/File.svg';
+import FileOutlineIcon from '../assets/Images/FileOutline.svg';
+import WfWrenchIcon from '../assets/Images/WfWrench.svg';
+import WrenchOutLineIcon from '../assets/Images/WrenchOutline.svg';
+import MediaIcon from '../assets/Images/bookOutline.svg';
+import ManualsIcon from '../assets/Images/Manuals.svg';
+
 const FilledDoc = '../assets/Images/docfilled.png';
 const UnFilledDoc = '../assets/Images/docunfilled.png';
 const FilledWrench = '../assets/Images/focusWrench.png';
@@ -55,22 +62,60 @@ function MyTabBar({
     }).start();
   }, [state.index]);
 
+  const iconSizeValue = increaseIconSize(24, iconSize);
+
   const getLabelIcon = (label, focus) => {
     switch (label) {
       case 'Details':
-        return focus ? require(FilledDoc) : require(UnFilledDoc);
-
+        return focus ? (
+          <FileIcon
+            height={iconSizeValue}
+            width={iconSizeValue}
+            style={{marginBottom: 3}}
+          />
+        ) : (
+          <FileOutlineIcon
+            height={iconSizeValue}
+            width={iconSizeValue}
+            style={{marginBottom: 3}}
+          />
+        );
       case 'Workflows':
-        return focus ? require(FilledWrench) : require(UnFilledWrench);
-
+        return focus ? (
+          <WfWrenchIcon
+            height={iconSizeValue}
+            width={iconSizeValue}
+            style={{marginBottom: 3}}
+          />
+        ) : (
+          <WrenchOutLineIcon
+            height={iconSizeValue}
+            width={iconSizeValue}
+            style={{marginBottom: 3}}
+          />
+        );
       case 'Media Center':
-        return focus ? require(FilledLibrary) : require(UnFilledLibrary);
-
+        return focus ? (
+          <ManualsIcon
+            height={iconSizeValue}
+            width={iconSizeValue}
+            style={{marginBottom: 3, marginRight: 3}}
+          />
+        ) : (
+          <MediaIcon
+            height={iconSizeValue}
+            width={iconSizeValue}
+            style={{marginBottom: 3, marginRight: 3}}
+          />
+        );
       default:
-        return focus ? require(FilledDoc) : require(UnFilledDoc);
+        return focus ? (
+          <FileIcon height={30} width={30} />
+        ) : (
+          <FileIcon height={30} width={30} />
+        );
     }
   };
-
   return (
     <View style={{flexDirection: 'row', position: 'relative'}}>
       <Animated.View
@@ -121,11 +166,12 @@ function MyTabBar({
             onPress={onPress}
             onLongPress={onLongPress}
             style={styles.tabContainer(isFocused)}>
-            <Image
+            {getLabelIcon(label, isFocused)}
+            {/* <Image
               source={getLabelIcon(label, isFocused)}
               style={styles.iconTop(iconSize)}
               resizeMode="contain"
-            />
+            /> */}
             <Text style={[styles.detailsText(isFocused, fontSize), {}]}>
               {label}
             </Text>
