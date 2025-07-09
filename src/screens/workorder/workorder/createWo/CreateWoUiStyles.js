@@ -552,7 +552,7 @@ const CreateWoUiStyles = StyleSheet.create({
     display: 'flex',
     justifyContent: 'space-between',
     flexDirection: 'row',
-    marginTop: 10,
+    // marginTop: 10,
     marginHorizontal: FontsValues.SMALLSEMI,
   },
 

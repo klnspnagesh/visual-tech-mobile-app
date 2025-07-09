@@ -50,6 +50,8 @@ import {getDynamicPreferences} from '../../../sqlDatabase/LocalDbComponents/DbDy
 
 import MemoryBoardIcon from '../../../assets/Images/MemoryBoard.svg';
 import BlueMemoryBoardIcon from '../../../assets/Images/BlueMemoryBoard.svg';
+import ListIcon from '../../../assets/Images/list.svg';
+import AddFieldsIcon from '../../../assets/Images/addFields.svg';
 
 const EquipmentInfo = ({route, navigation}) => {
   let orientation = HandleModeChange();
@@ -359,10 +361,7 @@ const EquipmentInfo = ({route, navigation}) => {
                   justifyContent: JustifyContentProps.SPACEBETWEEN,
                 }}>
                 <View style={styles.addViewStyle}>
-                  <Image
-                    source={require('../../../assets/Images/Desk_alt_fill.png')}
-                    style={styles.addImageStyle(iconSize)}
-                  />
+                  <ListIcon width={iconSizeValue} height={iconSizeValue} />
                   <Text style={styles.addTextStyles(fontSize)}>Info</Text>
                 </View>
                 <View
@@ -380,10 +379,6 @@ const EquipmentInfo = ({route, navigation}) => {
                         width={iconSizeValue}
                         height={iconSizeValue}
                       />
-                      {/* <Image
-                        source={require('../../../assets/Images/MBoardBlue.png')}
-                        style={styles.addImageStyle(iconSize)}
-                      /> */}
                     </TouchableOpacity>
                   ) : (
                     <TouchableOpacity
@@ -391,10 +386,6 @@ const EquipmentInfo = ({route, navigation}) => {
                         setAddMemoryBoardModalVisible(true);
                       }}
                       style={{marginRight: 10, marginTop: 10}}>
-                      {/* <Image
-                        source={require('../../../assets/Images/MBoard.png')}
-                        style={styles.addImageStyle(iconSize)}
-                      /> */}
                       <MemoryBoardIcon
                         width={iconSizeValue}
                         height={iconSizeValue}
@@ -597,10 +588,7 @@ const EquipmentInfo = ({route, navigation}) => {
                 seteqptAdditionalFields(!eqptAdditionalFields);
               }}>
               <View style={styles.addViewStyle}>
-                <Image
-                  source={require('../../../assets/Images/Left_Icon.png')}
-                  style={styles.addImageStyle(iconSize)}
-                />
+                <AddFieldsIcon width={iconSizeValue} height={iconSizeValue} />
                 <Text style={styles.addTextStyles(fontSize)}>
                   Additional Fields
                 </Text>

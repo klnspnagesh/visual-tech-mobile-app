@@ -87,6 +87,16 @@ import CustomSearchDropdown from '../../../../components/CustomSearchDropdown';
 import {GoogleGenAI} from '@google/genai';
 import {getDynamicPreferences} from '../../../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 
+import MoleculeIcon from '../../../../assets/Images/Molecule.svg';
+import SaveIcon from '../../../../assets/Images/save.svg';
+import ListIcon from '../../../../assets/Images/list.svg';
+import PersonsIcon from '../../../../assets/Images/Persons.svg';
+import UserIcon from '../../../../assets/Images/UserCircle.svg';
+import AddFieldsIcon from '../../../../assets/Images/addFields.svg';
+import AddIcon from '../../../../assets/Images/plus.svg';
+import ChatIcon from '../../../../assets/Images/chat.svg';
+import PhoneIcon from '../../../../assets/Images/phone.svg';
+
 let previousDate = new Date();
 
 const CreateWorkOrderUi = ({route, navigation}) => {
@@ -1645,12 +1655,10 @@ const CreateWorkOrderUi = ({route, navigation}) => {
           onPress={aiFunction}
           disabled={Boolean(activeDropdownId)}>
           <View style={CreateWoUiStyles.emailIcon}>
-            <Image
-              source={AI_ICON}
-              style={{
-                height: increaseIconSize(IconSizes.LARGE, iconSize),
-                width: increaseIconSize(IconSizes.LARGE, iconSize),
-              }}
+            <MoleculeIcon
+              width={iconSizeValue}
+              height={iconSizeValue}
+              style={{marginTop: 2}}
             />
           </View>
         </TouchableOpacity>
@@ -1660,11 +1668,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
             <TouchableOpacity
               onPress={woValidationFun}
               disabled={Boolean(activeDropdownId)}>
-              <Icon
-                name={'save'}
-                size={increaseIconSize(IconSizes.SMALL, iconSize)}
-                color={'black'}
-              />
+              <SaveIcon width={iconSizeValue} height={iconSizeValue} />
             </TouchableOpacity>
           ) : (
             <WorkflowSaveLoader />
@@ -1691,9 +1695,9 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                       disabled={Boolean(activeDropdownId)}>
                       <View style={CreateWoUiStyles.InfoView}>
                         <View>
-                          <Image
-                            source={INFO_ICON}
-                            style={CreateWoUiStyles.infoImg(iconSize)}
+                          <ListIcon
+                            width={iconSizeValue}
+                            height={iconSizeValue}
                           />
                         </View>
                         <Text style={CreateWoUiStyles.InfoText(fontSize)}>
@@ -2500,23 +2504,13 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                           }
                           disabled={Boolean(activeDropdownId)}>
                           <View style={CreateWoUiStyles.contactSymb}>
-                            <Image
-                              source={CONTACT_ICON}
-                              style={{
-                                height: increaseIconSize(
-                                  IconSizes.LARGE,
-                                  iconSize,
-                                ),
-                                width: increaseIconSize(
-                                  IconSizes.LARGE,
-                                  iconSize,
-                                ),
-                              }}
+                            <PersonsIcon
+                              width={iconSizeValue}
+                              height={iconSizeValue}
                             />
 
-                            <View style={{flexDirection: 'row', marginLeft: 5}}>
-                              <Text
-                                style={CreateWoUiStyles.headingText(fontSize)}>
+                            <View style={{flexDirection: 'row'}}>
+                              <Text style={CreateWoUiStyles.InfoText(fontSize)}>
                                 Contacts:
                               </Text>
                               <View style={CreateWoUiStyles.MarginProp}>
@@ -2534,18 +2528,9 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                 <TouchableOpacity
                                   onPress={handleCustomerContacts}
                                   disabled={Boolean(activeDropdownId)}>
-                                  <Image
-                                    source={ADD_MAIN}
-                                    style={{
-                                      height: increaseIconSize(
-                                        IconSizes.VERYSMALL,
-                                        iconSize,
-                                      ),
-                                      width: increaseIconSize(
-                                        IconSizes.VERYSMALL,
-                                        iconSize,
-                                      ),
-                                    }}
+                                  <AddIcon
+                                    width={iconSizeValue}
+                                    height={iconSizeValue}
                                   />
                                 </TouchableOpacity>
                               </View>
@@ -2612,11 +2597,9 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                               )}
                                             />
                                           ) : (
-                                            <Image
-                                              source={require('../../../../assets/Images/ChatUser.png')}
-                                              style={WoDetailsStyles.contactUserImg(
-                                                iconSize,
-                                              )}
+                                            <UserIcon
+                                              width={iconSizeValue}
+                                              height={iconSizeValue}
                                             />
                                           )}
                                         </View>
@@ -2656,14 +2639,19 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                     <View
                                       style={CreateWoUiStyles.mainContactView}>
                                       {customerContact?.telephone ? (
-                                        <Image
-                                          resizeMode="contain"
-                                          source={require('../../../../assets/Images/Callimg.png')}
-                                          style={CreateWoUiStyles.callImg(
-                                            iconSize,
-                                          )}
+                                        <PhoneIcon
+                                          width={iconSizeValue}
+                                          height={iconSizeValue}
+                                          style={{marginRight: 10}}
                                         />
                                       ) : (
+                                        // <Image
+                                        //   resizeMode="contain"
+                                        //   source={require('../../../../assets/Images/Callimg.png')}
+                                        //   style={CreateWoUiStyles.callImg(
+                                        //     iconSize,
+                                        //   )}
+                                        // />
                                         <View>
                                           <Icon
                                             name={'call'}
@@ -2678,12 +2666,9 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                           />
                                         </View>
                                       )}
-                                      <Image
-                                        resizeMode="contain"
-                                        source={require('../../../../assets/Images/Chatbubbleimg.png')}
-                                        style={CreateWoUiStyles.chatIcon(
-                                          iconSize,
-                                        )}
+                                      <ChatIcon
+                                        width={iconSizeValue}
+                                        height={iconSizeValue}
                                       />
                                     </View>
                                   </View>
@@ -2702,7 +2687,10 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                       disabled={Boolean(activeDropdownId)}>
                       <View style={CreateWoUiStyles.InfoView}>
                         <View>
-                          <Image source={FIELD_ICON} />
+                          <AddFieldsIcon
+                            width={iconSizeValue}
+                            height={iconSizeValue}
+                          />
                         </View>
                         <Text style={CreateWoUiStyles.InfoText(fontSize)}>
                           {createworkorderUI_keys.Additional_Fields}:

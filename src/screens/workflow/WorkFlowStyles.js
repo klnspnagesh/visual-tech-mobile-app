@@ -125,7 +125,7 @@ export const WorkFlowStyles = StyleSheet.create({
     flexDirection: 'row',
     // backgroundColor: 'orange',
     // alignItems: 'center',
-    marginRight: 3,
+    marginRight: 5,
   },
   descView: {paddingHorizontal: 34, flexDirection: FlexProps.DIRECTIONROW},
   descTxt: {
