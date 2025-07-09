@@ -1916,15 +1916,13 @@ const ChildrenSerisSteps = ({
                   fieldName,
                 );
               } else if (fieldType === 'PDFDropdown') {
+                const dropdown = form.getDropdown(actual_name);
                 const matched_choice = choicesRes?.filter(
                   item =>
                     Number(item.workflow_step_choice_id) ===
                     Number(woStep?.choice_result),
                 );
-                await Handledropdown(
-                  form.getDropdown(actual_name),
-                  matched_choice.response,
-                );
+                await Handledropdown(dropdown, matched_choice[0].response);
               }
 
               const acroField = field.getAcroField();

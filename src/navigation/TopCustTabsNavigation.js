@@ -40,6 +40,12 @@ const UnFilledEquipment = '../assets/Images/filledEqpt.png';
 const UnFilledBriefCase = '../assets/Images/unfilledbreifcase.png';
 
 import FileIcon from '../assets/Images/File.svg';
+import FileOutlineIcon from '../assets/Images/FileOutline.svg';
+import BriefCaseOutlineIcon from '../assets/Images/BriefCaseOutline.svg';
+import BriefCaseIcon from '../assets/Images/BriefCase.svg';
+import EqptOutlineIcon from '../assets/Images/EqptOutline.svg';
+import EqptIcon from '../assets/Images/equipment.svg';
+import BookShelfIcon from '../assets/Images/bookshelf.svg';
 
 const Tab = createMaterialTopTabNavigator();
 
@@ -66,36 +72,40 @@ function MyTabBar({
     switch (label) {
       case 'Details':
         return focus ? (
-          <FileIcon height={30} width={30} style={{marginBottom: 3}} />
+          <FileIcon height={24} width={24} style={{marginBottom: 3}} />
         ) : (
-          <FileIcon height={20} width={20} style={{marginBottom: 3}} />
+          <FileOutlineIcon height={24} width={24} style={{marginBottom: 3}} />
         );
 
       case Strings.TITLECUSTSETTINGS:
         return focus ? (
-          <FileIcon height={30} width={30} style={{marginBottom: 3}} />
+          <BriefCaseIcon height={24} width={24} style={{marginBottom: 3}} />
         ) : (
-          <FileIcon height={20} width={20} style={{marginBottom: 3}} />
+          <BriefCaseOutlineIcon
+            height={24}
+            width={24}
+            style={{marginBottom: 3}}
+          />
         );
 
       case Strings.TITLECUSTEQUIPMENTS:
         return focus ? (
-          <FileIcon height={30} width={30} style={{marginBottom: 3}} />
+          <EqptIcon height={24} width={24} style={{marginBottom: 3}} />
         ) : (
-          <FileIcon height={20} width={20} style={{marginBottom: 3}} />
+          <EqptOutlineIcon height={24} width={24} style={{marginBottom: 3}} />
         );
 
       case Strings.TITLELIBRARY:
         return focus ? (
-          <FileIcon height={30} width={30} style={{marginBottom: 3}} />
+          <BookShelfIcon height={24} width={24} style={{marginBottom: 3}} />
         ) : (
-          <FileIcon height={20} width={20} style={{marginBottom: 3}} />
+          <BookShelfIcon height={24} width={24} style={{marginBottom: 3}} />
         );
       default:
         return focus ? (
-          <FileIcon height={30} width={30} style={{marginBottom: 3}} />
+          <FileIcon height={24} width={24} style={{marginBottom: 3}} />
         ) : (
-          <FileIcon height={20} width={20} style={{marginBottom: 3}} />
+          <FileOutlineIcon height={24} width={24} style={{marginBottom: 3}} />
         );
     }
   };
@@ -151,7 +161,7 @@ function MyTabBar({
             style={styles.tabContainer(isFocused)}>
             {getLabelIcon(label, isFocused)}
             <Text style={[styles.detailsText(isFocused, fontSize), {}]}>
-              {label === 'Info' ? 'Detais' : label}
+              {label === 'Info' ? 'Details' : label}
             </Text>
           </TouchableOpacity>
         );
@@ -370,5 +380,6 @@ const styles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: focused ? Colors.black : Colors.grey35,
     marginBottom: 2,
+    marginLeft: 3,
   }),
 });
