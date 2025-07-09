@@ -3224,7 +3224,7 @@ const WorkFlowSteps = ({
       ? ReqGalleryAddIcon
       : GalleryAddIcon;
 
-    const iconSizeValue = increaseIconSize(25, iconSize);
+    const iconSizeValue = increaseIconSize(24, iconSize);
 
     return (
       <TouchableOpacity onPress={onPress}>
@@ -3390,6 +3390,7 @@ const WorkFlowSteps = ({
                   <AttachContentIcon
                     width={30}
                     height={30}
+                    style={{marginTop: 5}}
                     // style={{marginTop: 10}}
                   />
                   <View>{renderStepNameView(item, orientation, fontSize)}</View>
@@ -4857,6 +4858,24 @@ const WorkFlowSteps = ({
                           WorkFlowStyles.txtInptStyle3(
                             item?.numeric_type === 'Text Field',
                           ),
+                          {
+                            fontFamily:
+                              item?.content_note &&
+                              item?.content_note.length > 0
+                                ? FontsFamily.SOFIAPROMEDIUM
+                                : 'normal',
+                            // Optional: bold & red text if you still want
+                            // color: 'red',
+                            // fontWeight: 'bold',
+                          },
+
+                          //                         style={[
+                          //   WorkFlowStyles.txtInptStyle3(item?.numeric_type === 'Text Field'),
+                          //   {
+                          //     color: 'red',       // Make entered text red
+                          //     fontWeight: 'bold', // Make entered text bold
+                          //   }
+                          // ]
                           // {width: '100%', paddingHorizontal: 10},
                           // {color: useColorScheme() === 'dark'? 'white' : Colors.black}
                         ]}
@@ -5449,18 +5468,6 @@ const WorkFlowSteps = ({
             <View>{renderNotesTitle()}</View>
             <View>{renderNotesList(item)}</View>
 
-            <ScrollView>
-              {renderWorkFlowAttachments()}
-              {imageViewExpanded && workOrderAttachments.length > 1 && (
-                <ExpandedAttachments
-                  attachments={workOrderAttachments}
-                  iconSize={iconSize}
-                  NavigateToImage={NavigateToImage}
-                  HandleAttachmentDeleteModal={HandleAttachmentDeleteModal}
-                  setimageViewExpanded={setimageViewExpanded}
-                />
-              )}
-            </ScrollView>
             <View style={WorkFlowStyles.scanView}>
               <Text
                 style={[WorkflowLatestStyles.instructionStyle(fontSize), ,]}>
@@ -5536,6 +5543,18 @@ const WorkFlowSteps = ({
                 </View>
               )}
             </View>
+            <ScrollView>
+              {renderWorkFlowAttachments()}
+              {imageViewExpanded && workOrderAttachments.length > 1 && (
+                <ExpandedAttachments
+                  attachments={workOrderAttachments}
+                  iconSize={iconSize}
+                  NavigateToImage={NavigateToImage}
+                  HandleAttachmentDeleteModal={HandleAttachmentDeleteModal}
+                  setimageViewExpanded={setimageViewExpanded}
+                />
+              )}
+            </ScrollView>
           </View>
         ) : ContentTypes.CHECKBOX === item.type ? (
           <View>

@@ -2474,7 +2474,7 @@ const ChildrenSerisSteps = ({
     return (
       <TouchableOpacity onPress={handleAttachModal}>
         <View style={WorkFlowStyles.userIconView}>
-          <View style={{marginTop: 3}}>
+          <View style={{marginTop: 2, marginRight: 3}}>
             <IconComponent width={iconSizeValue} height={iconSizeValue} />
           </View>
         </View>
@@ -3735,7 +3735,7 @@ const ChildrenSerisSteps = ({
                           </View>
                         </View>
                       ) : (
-                        <View>
+                        <View style={{paddingHorizontal: 5}}>
                           <TextInput
                             style={[
                               ChildrenworkflowStyles.txtInptStyle3(

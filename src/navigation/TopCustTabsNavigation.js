@@ -1,5 +1,5 @@
-import React, { useEffect, useRef } from 'react';
-import { createMaterialTopTabNavigator } from '@react-navigation/material-top-tabs';
+import React, {useEffect, useRef} from 'react';
+import {createMaterialTopTabNavigator} from '@react-navigation/material-top-tabs';
 import CustInfo from '../screens/customer/info/CustInfo';
 import CustLibrary from '../screens/customer/library/CustLibrary';
 import CustSettings from '../screens/customer/settings/CustSettings';
@@ -11,15 +11,24 @@ import {
   increaseFontSize,
   increaseIconSize,
   IconSizes,
-  AttachmentDimensions
+  AttachmentDimensions,
 } from '../utils/Values';
-import { SafeAreaView, StyleSheet, Image, Text, View, TouchableOpacity, Dimensions, Animated } from 'react-native';
+import {
+  SafeAreaView,
+  StyleSheet,
+  Image,
+  Text,
+  View,
+  TouchableOpacity,
+  Dimensions,
+  Animated,
+} from 'react-native';
 import CustDynamicHeader from '../components/molecules/CustDynamicHeader';
 import Colors from '../utils/Colors';
 import CustEquipments from '../screens/customer/equipments/CustEquipments';
-import { Status } from '../utils/constants';
-import { useFontSize } from '../components/FontSizeContext';
-import { useIsFocused } from '@react-navigation/native';
+import {Status} from '../utils/constants';
+import {useFontSize} from '../components/FontSizeContext';
+import {useIsFocused} from '@react-navigation/native';
 
 const FilledDoc = '../assets/Images/docfilled.png';
 const UnFilledDoc = '../assets/Images/docunfilled.png';
@@ -30,11 +39,19 @@ const FilledEquipment = '../assets/Images/Vector.png';
 const UnFilledEquipment = '../assets/Images/filledEqpt.png';
 const UnFilledBriefCase = '../assets/Images/unfilledbreifcase.png';
 
+import FileIcon from '../assets/Images/File.svg';
+
 const Tab = createMaterialTopTabNavigator();
 
-function MyTabBar({ state, descriptors, navigation, position, fontSize, iconSize }) {
-
-const translateX = useRef(new Animated.Value(0)).current;
+function MyTabBar({
+  state,
+  descriptors,
+  navigation,
+  position,
+  fontSize,
+  iconSize,
+}) {
+  const translateX = useRef(new Animated.Value(0)).current;
   const tabWidth = Dimensions.get('window').width / state.routes.length;
   useEffect(() => {
     Animated.spring(translateX, {
@@ -43,46 +60,66 @@ const translateX = useRef(new Animated.Value(0)).current;
     }).start();
   }, [state.index]);
 
-  const getLabelIcon = (label, focus) => {
+  const iconSizeValue = increaseIconSize(24, iconSize);
 
+  const getLabelIcon = (label, focus) => {
     switch (label) {
-      case "Details":
-        return focus ? require(FilledDoc) : require(UnFilledDoc)
+      case 'Details':
+        return focus ? (
+          <FileIcon height={30} width={30} style={{marginBottom: 3}} />
+        ) : (
+          <FileIcon height={20} width={20} style={{marginBottom: 3}} />
+        );
 
       case Strings.TITLECUSTSETTINGS:
-        return focus ? require(Filledbreifcase) : require(UnFilledBriefCase)
+        return focus ? (
+          <FileIcon height={30} width={30} style={{marginBottom: 3}} />
+        ) : (
+          <FileIcon height={20} width={20} style={{marginBottom: 3}} />
+        );
 
       case Strings.TITLECUSTEQUIPMENTS:
-        return focus ? require(UnFilledEquipment) : require(FilledEquipment)
-      
-      case Strings.TITLELIBRARY:
-      return focus ? require(FilledLibrary) : require(UnFilledLibrary)
+        return focus ? (
+          <FileIcon height={30} width={30} style={{marginBottom: 3}} />
+        ) : (
+          <FileIcon height={20} width={20} style={{marginBottom: 3}} />
+        );
 
+      case Strings.TITLELIBRARY:
+        return focus ? (
+          <FileIcon height={30} width={30} style={{marginBottom: 3}} />
+        ) : (
+          <FileIcon height={20} width={20} style={{marginBottom: 3}} />
+        );
       default:
-        return focus ? require(FilledDoc) : require(UnFilledDoc)
+        return focus ? (
+          <FileIcon height={30} width={30} style={{marginBottom: 3}} />
+        ) : (
+          <FileIcon height={20} width={20} style={{marginBottom: 3}} />
+        );
     }
-  }
+  };
 
   return (
-    <View style={{ flexDirection: 'row', position:"relative" }}>
-       <Animated.View
-              style={{
-                position: 'absolute',
-                height: 2,
-                width: tabWidth,
-                bottom: 0,
-                backgroundColor: Colors.LibText,
-                transform: [{ translateX }],
-              }}
-            />
+    <View style={{flexDirection: 'row', position: 'relative'}}>
+      <Animated.View
+        style={{
+          position: 'absolute',
+          height: 2,
+          width: tabWidth,
+          bottom: 0,
+          backgroundColor: Colors.LibText,
+          transform: [{translateX}],
+        }}
+      />
       {state.routes.map((route, index) => {
-        const { options } = descriptors[route.key];
+        const {options} = descriptors[route.key];
         const label =
           options.tabBarLabel !== undefined
             ? options.tabBarLabel
             : options.title !== undefined
-              ? options.title
-              : route.name;
+            ? options.title
+            : route.name;
 
         const isFocused = state.index === index;
 
@@ -103,24 +140,19 @@ const translateX = useRef(new Animated.Value(0)).current;
             target: route.key,
           });
         };
-  
-      return (
-          
+
+        return (
           <TouchableOpacity
             accessibilityRole="button"
-            accessibilityState={isFocused ? { selected: true } : {}}
+            accessibilityState={isFocused ? {selected: true} : {}}
             accessibilityLabel={options.tabBarAccessibilityLabel}
             onPress={onPress}
             onLongPress={onLongPress}
-            style={styles.tabContainer(isFocused)}
-            
-          >
-             <Image
-              source={getLabelIcon(label, isFocused)}
-              style={styles.iconTop(iconSize)}
-              resizeMode='contain'
-              />
-            <Text style={[styles.detailsText(isFocused, fontSize),{   }]}>{label === "Info" ? "Detais" : label}</Text>
+            style={styles.tabContainer(isFocused)}>
+            {getLabelIcon(label, isFocused)}
+            <Text style={[styles.detailsText(isFocused, fontSize), {}]}>
+              {label === 'Info' ? 'Detais' : label}
+            </Text>
           </TouchableOpacity>
         );
       })}
@@ -169,15 +201,15 @@ const CustomWoTabLabel = (label, focused, fontSize) => (
   </Text>
 );
 
-const TopCustTabsNavigation = ({ route, navigation }) => {
-  const { fontSize, iconSize } = useFontSize();
+const TopCustTabsNavigation = ({route, navigation}) => {
+  const {fontSize, iconSize} = useFontSize();
   const [_title, setTitle] = React.useState(
     route?.params?.custItem?.Customer?.name,
   );
 
   const [info, setInfo] = React.useState('');
 
-  const MemoCustInfoComponent = React.memo(({ route, navigation, info }) => {
+  const MemoCustInfoComponent = React.memo(({route, navigation, info}) => {
     const isFocused = useIsFocused();
     const [shouldRender, setShouldRender] = React.useState(false);
 
@@ -188,7 +220,7 @@ const TopCustTabsNavigation = ({ route, navigation }) => {
     return shouldRender ? renderCustInfo(route, navigation, info) : null;
   });
 
-  const MemoCustWorkOrderComponent = React.memo(({ route, navigation, info }) => {
+  const MemoCustWorkOrderComponent = React.memo(({route, navigation, info}) => {
     const isFocused = useIsFocused();
     const [shouldRender, setShouldRender] = React.useState(false);
 
@@ -199,7 +231,7 @@ const TopCustTabsNavigation = ({ route, navigation }) => {
     return shouldRender ? renderSettings(route, navigation, info) : null;
   });
 
-  const MemoCustEquipmentComponent = React.memo(({ route, navigation, info }) => {
+  const MemoCustEquipmentComponent = React.memo(({route, navigation, info}) => {
     const isFocused = useIsFocused();
     const [shouldRender, setShouldRender] = React.useState(false);
 
@@ -210,7 +242,7 @@ const TopCustTabsNavigation = ({ route, navigation }) => {
     return shouldRender ? renderCustEquipments(route, navigation, info) : null;
   });
 
-  const MemoCustLibraryComponent = React.memo(({ route, navigation, info }) => {
+  const MemoCustLibraryComponent = React.memo(({route, navigation, info}) => {
     const isFocused = useIsFocused();
     const [shouldRender, setShouldRender] = React.useState(false);
 
@@ -220,7 +252,6 @@ const TopCustTabsNavigation = ({ route, navigation }) => {
 
     return shouldRender ? renderCustLibrary(route, navigation, info) : null;
   });
-
 
   return (
     <SafeAreaView style={styles.MainView}>
@@ -235,13 +266,17 @@ const TopCustTabsNavigation = ({ route, navigation }) => {
         initialRouteName={
           route.params?.screenName ? Strings.WORKFLOW : Strings.DETAILS
         }
-        tabBar={(props) => <MyTabBar {...props} fontSize={fontSize} iconSize={iconSize} />}
-
-        >
+        tabBar={props => (
+          <MyTabBar {...props} fontSize={fontSize} iconSize={iconSize} />
+        )}>
         <Tab.Screen
           name={Strings.TITLECUSTINFO}
           children={() => (
-            <MemoCustInfoComponent route={route} navigation={navigation} info={info} />
+            <MemoCustInfoComponent
+              route={route}
+              navigation={navigation}
+              info={info}
+            />
           )}
           listeners={() => setTitle(Strings.TITLECUSTINFO)}
         />
@@ -249,7 +284,11 @@ const TopCustTabsNavigation = ({ route, navigation }) => {
         <Tab.Screen
           name={Strings.TITLECUSTSETTINGS}
           children={() => (
-            <MemoCustWorkOrderComponent route={route} navigation={navigation} info={info} />
+            <MemoCustWorkOrderComponent
+              route={route}
+              navigation={navigation}
+              info={info}
+            />
           )}
           listeners={() => setTitle(Strings.TITLECUSTSETTINGS)}
         />
@@ -257,7 +296,11 @@ const TopCustTabsNavigation = ({ route, navigation }) => {
         <Tab.Screen
           name={Strings.TITLECUSTEQUIPMENTS}
           children={() => (
-            <MemoCustEquipmentComponent route={route} navigation={navigation} info={info} />
+            <MemoCustEquipmentComponent
+              route={route}
+              navigation={navigation}
+              info={info}
+            />
           )}
           listeners={() => setTitle(Strings.TITLECUSTEQUIPMENTS)}
         />
@@ -265,7 +308,11 @@ const TopCustTabsNavigation = ({ route, navigation }) => {
         <Tab.Screen
           name={Strings.TITLELIBRARY}
           children={() => (
-            <MemoCustLibraryComponent route={route} navigation={navigation} info={info} />
+            <MemoCustLibraryComponent
+              route={route}
+              navigation={navigation}
+              info={info}
+            />
           )}
           listeners={() => setTitle(Strings.TITLELIBRARY)}
         />
@@ -302,26 +349,26 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.white,
   },
-  tabContainer:(isFocused) =>({ 
-    flexGrow:1,
-    marginTop:8,
-    paddingBottom:2,
-    flexDirection:"row",
-    justifyContent:"center", 
-    alignItems:"center",
-    // borderBottomWidth: isFocused ? 2 : 0, 
+  tabContainer: isFocused => ({
+    flexGrow: 1,
+    marginTop: 8,
+    paddingBottom: 2,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    // borderBottomWidth: isFocused ? 2 : 0,
     // borderBottomColor:Colors.LibText
   }),
-    iconTop: iconSize => ({
-      height: increaseIconSize(IconSizes.SMALL, iconSize),
-      width: increaseIconSize(IconSizes.SMALL, iconSize),
-      marginRight: 5,
-      marginBottom:2,
-    }),
-    detailsText: (focused, fontSize) => ({
-      fontFamily: focused ? FontsFamily.SOFIAPROBOLD : FontsFamily.SOFIAPRO,
-      fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-      color: focused ? Colors.black : Colors.grey35,
-      marginBottom:2,
-    }),
+  iconTop: iconSize => ({
+    height: increaseIconSize(IconSizes.SMALL, iconSize),
+    width: increaseIconSize(IconSizes.SMALL, iconSize),
+    marginRight: 5,
+    marginBottom: 2,
+  }),
+  detailsText: (focused, fontSize) => ({
+    fontFamily: focused ? FontsFamily.SOFIAPROBOLD : FontsFamily.SOFIAPRO,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    color: focused ? Colors.black : Colors.grey35,
+    marginBottom: 2,
+  }),
 });
