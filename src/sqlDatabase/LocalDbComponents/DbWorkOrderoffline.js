@@ -456,7 +456,7 @@ export async function fetchWoListBasedOnTech(techcode, sponsor) {
     const results = await new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          `SELECT DISTINCT wo.* 
+          `SELECT DISTINCT wo.*, assi.status AS assignmentStatus
            FROM work_order wo 
            INNER JOIN assignment assi 
            ON wo.work_order_id = assi.work_order_id 
@@ -552,6 +552,8 @@ export async function fetchWoList(techcode, date, sponsor) {
             techcode,
             wo.work_order_id,
             wo.customer_id,
+            [],
+            wo.assignmentStatus,
           );
 
           return workorder;
@@ -635,6 +637,7 @@ export async function fetchDetails(
   workorder,
   customer,
   additional_fields,
+  assignmentStatus,
 ) {
   try {
     const [
@@ -682,7 +685,7 @@ export async function fetchDetails(
       name: woDetails[0]?.name || '',
       request_date: woDetails[0]?.work_order_date || '',
       problem_code: woDetails[0]?.reason || '',
-      status: woDetails[0]?.status?.replace('Open', 'In Progress') || '',
+      status: assignmentStatus || '',
       branch: woDetails[0]?.customers?.city || '',
       equipment_count: equipments.length,
       library_count: attachmentsResponse.length,

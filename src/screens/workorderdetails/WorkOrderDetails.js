@@ -92,17 +92,12 @@ import AddEditNoteNewModal from '../notes/AddEditNoteNewModal';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
 import {useWebSocket} from '../WebSocket/WebSocketContext';
 
-import CONTACT_USER from '../../assets/Images/ChatUser.png';
-import CALL_USER from '../../assets/Images/Callimg.png';
-import CHAT_DETAILS from '../../assets/Images/Chatbubbleimg.png';
-import CUSTOMER_DETAILS from '../../assets/Images/contactsimg.png';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import {getImageUri} from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import {deleteWorkflowEquipFun} from '../equipment/workflows/workflowEquipUtils';
 import {getDynamicPreferences} from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 import AddEquipmentModal from '../equipment/modals/AddEquipmentModal';
 import {getCustomerEquipmentCount} from '../../services/EquipmentServices';
-import NavButton from '../../assets/Images/Navigation-Button.png';
 
 import MemoryBoardIcon from '../../assets/Images/MemoryBoard.svg';
 import BlueMemoryBoardIcon from '../../assets/Images/BlueMemoryBoard.svg';
@@ -114,7 +109,7 @@ import UserCircleIcon from '../../assets/Images/UserCircle.svg';
 import PersonsIcon from '../../assets/Images/Persons.svg';
 import BlackIcon from '../../assets/Images/EditPencil.svg';
 import EquipIcon from '../../assets/Images/equipment.svg';
-import ClipBoardIcon from '../../assets/Images/clipboard.svg';
+import ClipBoardIcon from '../../assets/Images/list.svg';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 
 const WorkOrderDetails = ({route, navigation}) => {

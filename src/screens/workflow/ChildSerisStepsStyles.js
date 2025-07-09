@@ -102,6 +102,7 @@ export const ChildSerisStepsStyles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPRO,
     color: Colors.details,
+    paddingHorizontal: 5,
   }),
   noNotes: {
     textAlign: 'center',
