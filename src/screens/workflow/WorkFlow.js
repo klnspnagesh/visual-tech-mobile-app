@@ -104,6 +104,10 @@ import {HandleModeChange} from '../../utils/OrientationChange';
 import {processSocketWorkOrderData} from './SocketWorkflows/handleSocketWorkflows';
 import {useWorkflowContext} from './WorkflowContext';
 import {getCustomerEquipmentCount} from '../../services/EquipmentServices';
+import {
+  emailValidation,
+  mobileNumberValidation,
+} from '../../utils/MobileEmailValidations';
 const MBOARD_ICON = require('../../assets/Images/MBoardimg.png');
 
 import MemoryBoardIcon from '../../assets/Images/MemoryBoard.svg';
@@ -674,9 +678,7 @@ const WorkFlow = ({
       item?.numeric_type === 'General Fields' &&
       item?.numeric_unit === 'Phone number input'
     ) {
-      const phoneRegex =
-        /^(?:\+\d{1,2}\s?)?(?:\d{1,3}[-\s]?)?(?:\(\d{3}\)|\d{3})[-\s]?\d{3}[-\s]?\d{4}$/;
-      valid_phoneNumber = content && !phoneRegex.test(content);
+      valid_phoneNumber = (await mobileNumberValidation(content)) || false;
     }
 
     // ✅ Validate emails
@@ -684,8 +686,7 @@ const WorkFlow = ({
       item?.numeric_type === 'General Fields' &&
       item?.numeric_unit === 'Email input'
     ) {
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      valid_email = content && !emailRegex.test(content);
+      valid_email = (content && emailValidation(content)) || false;
     }
     // ✅ Handling series validation
     if (

@@ -69,7 +69,6 @@ const AdditionalFields = ({
                       color: Colors.shadow,
                       paddingLeft: custDetails ? 8 : 0,
                     }}>
-                    {/* <Text style={styles.addFieldsText(fontSize)}></Text> */}
                     Additional Fields
                   </Text>
                 </View>

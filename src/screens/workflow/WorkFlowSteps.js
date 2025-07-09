@@ -24,6 +24,11 @@ import GalleryAddIcon from '../../assets/Images/GalleryAdd.svg';
 import ReqGalleryAddIcon from '../../assets/Images/ReqGallery.svg';
 import AttachContentIcon from '../../assets/Images/AttachContent.svg';
 import CheildIcon from '../../assets/Images/Cheild.svg';
+import YesNoIcon from '../../assets/Images/YesNo.svg';
+import StatusListIcon from '../../assets/Images/StatusList.svg';
+import FormIcon from '../../assets/Images/Form.svg';
+import EquipmentIcon from '../../assets/Images/EqptOutline.svg';
+import MenuIcon from '../../assets/Images/menu.svg';
 
 import {
   FontsFamily,
@@ -51,6 +56,7 @@ import {
   PDFCOMVIEW,
   inputErrors,
   ADDEQUIPMENT,
+  countryNameToCodeMap,
 } from '../../utils/constants';
 import {OriginalandCompressedModal} from '../workorder/modals/wolistimagemodal/OriginalandCompressedModal';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
@@ -114,14 +120,7 @@ import RNFetchBlob from 'rn-fetch-blob';
 import AddEditNoteNewModal from '../notes/AddEditNoteNewModal';
 import {addWorkFlowNotesAsync} from '../../services/NotesService';
 import AttachmentDeleteModal from '../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
-import USER_ICON from '../../assets/Images/image_add_overlay.png';
-import GALLERY from '../../assets/Images/gallery.png';
-import REQ_IMG from '../../assets/Images/Req_Img.png';
-import REQ_IMAGE from '../../assets/Images/gallery.png';
-import PENCIL from '../../assets/Images/pencil_filled_add.png';
-import EDIT_ICON from '../../assets/Images/EditIcon.png';
-import REDADDPENCIL from '../../assets/Images/red-add-pencil.png';
-import REDEDITPENCIL from '../../assets/Images/EditIcon.png';
+
 import {checkWorkOrderAttachmentExists} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import YesOrNoModal from './WorkFlowModals/YesOrNoModal';
@@ -140,6 +139,10 @@ import {
 import {CommunicationStatusModalStyle} from '../communication/modals/CommunicationStatusModal/CommunicationStatusModalStyle';
 import ShowMessageModal from './WorkFlowModals/ShowMessageModal';
 import {getWoCaliculations} from '../../services/WorkOrderService';
+import {
+  emailValidation,
+  mobileNumberValidation,
+} from '../../utils/MobileEmailValidations';
 
 let debounceTimer;
 
@@ -318,27 +321,6 @@ const WorkFlowSteps = ({
     Item.resallowNote = true;
     setlocaldbnotes(Item.notes.workorder_workflow_step_notes);
   };
-  const testMobileNumber = number => {
-    const content = number === null || number === undefined ? '' : number;
-    const phoneRegex =
-      /^(?:\+\d{1,2}\s?)?(?:\d{1,3}[-\s]?)?(?:\(\d{3}\)|\d{3})[-\s]?\d{3}[-\s]?\d{4}$/;
-    if (content?.trim() !== '' && !phoneRegex.test(content)) {
-      return false;
-    } else {
-      return true;
-    }
-  };
-
-  const testEmail = email => {
-    const content = email === null || email === undefined ? '' : email;
-    const emailRegex =
-      /^[^\s@]+@[^\s@]+\.(com|net|org|info|biz|us|uk|ca|de|jp|in|edu|gov)$/i;
-    if (content?.trim() !== '' && !emailRegex.test(content)) {
-      return false;
-    } else {
-      return true;
-    }
-  };
 
   const executeInBackground = async (
     item,
@@ -358,17 +340,21 @@ const WorkFlowSteps = ({
         autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
       });
       if (dataFlag) {
-        const uuidNo = await generateUuidGlobal();
-        await updateStepComplete(item?.workorder_step_id, false, uuidNo);
+        const {numeric_unit, content_note, workorder_step_id} = item;
+        const trimmedNote = content_note?.trim() || '';
+        let isValid = false;
 
-        if (item?.numeric_unit === 'Phone number input') {
-          const res = testMobileNumber(item?.content_note);
-          res === true && (item.step_complete = 1);
-        } else if (item?.numeric_unit === 'Email input') {
-          const res = testEmail(item?.content_note);
-          res === true && (item.step_complete = 1);
+        if (numeric_unit === 'Phone number input') {
+          isValid = await mobileNumberValidation(trimmedNote);
+        } else if (numeric_unit === 'Email input') {
+          isValid = emailValidation(trimmedNote);
         } else {
+          isValid = true; // Default case: assume valid
+        }
+
+        if (isValid) {
           item.step_complete = 1;
+          await updateStepComplete(workorder_step_id, false);
         }
       }
       const result = completeStepLevel(it);
@@ -1139,18 +1125,22 @@ const WorkFlowSteps = ({
     });
 
     if (dataFlag) {
-      const uuidNo = await generateUuidGlobal();
+      const {numeric_unit, content_note, workorder_step_id} = item;
+      const trimmedNote = content_note?.trim() || '';
+      let isValid = false;
 
-      if (item?.numeric_unit === 'Phone number input') {
-        const res = testMobileNumber(item?.content_note);
-        res === true && (item.step_complete = 1);
-      } else if (item?.numeric_unit === 'Email input') {
-        const res = testEmail(item?.content_note);
-        res === true && (item.step_complete = 1);
+      if (numeric_unit === 'Phone number input') {
+        isValid = await mobileNumberValidation(trimmedNote);
+      } else if (numeric_unit === 'Email input') {
+        isValid = emailValidation(trimmedNote);
       } else {
-        item.step_complete = 1;
+        isValid = true; // Default case: assume valid
       }
-      await updateStepComplete(item?.workorder_step_id, false, uuidNo);
+
+      if (isValid) {
+        item.step_complete = 1;
+        await updateStepComplete(workorder_step_id, false);
+      }
     }
     const result = completeStepLevel(it);
     setContentState(true);
@@ -1203,18 +1193,21 @@ const WorkFlowSteps = ({
         isConnected: isConnected,
       })
     ) {
-      try {
-        const uuidNo = await generateUuiduuidv4(); // Generate UUID inside setTimeout
-        await updateStepComplete(item?.workorder_step_id, false, uuidNo);
-      } catch (error) {}
-      if (item?.numeric_unit === 'Phone number input') {
-        const res = testMobileNumber(item?.content_note);
-        res === true && (item.step_complete = 1);
-      } else if (item?.numeric_unit === 'Email input') {
-        const res = testEmail(item?.content_note);
-        res === true && (item.step_complete = 1);
+      const {numeric_unit, content_note, workorder_step_id} = item;
+      const trimmedNote = content_note?.trim() || '';
+      let isValid = false;
+
+      if (numeric_unit === 'Phone number input') {
+        isValid = await mobileNumberValidation(trimmedNote);
+      } else if (numeric_unit === 'Email input') {
+        isValid = emailValidation(trimmedNote);
       } else {
+        isValid = true; // Default case: assume valid
+      }
+
+      if (isValid) {
         item.step_complete = 1;
+        await updateStepComplete(workorder_step_id, false);
       }
     }
     const result = completeStepLevel(it);
@@ -1433,7 +1426,6 @@ const WorkFlowSteps = ({
       }
 
       // ✅ Step validation logic
-      const uuidNo = await generateUuidGlobal();
 
       // const stepComplete = NonRequiredStepRules(item) ? 1 : 0;
 
@@ -1451,26 +1443,19 @@ const WorkFlowSteps = ({
         item?.numeric_unit === 'Phone number input' ||
         item?.numeric_unit === 'Email input'
       ) {
-        let isValid = true;
+        let isValid = false;
+        const contentNote = inputitem?.content_note?.trim() || '';
 
         if (item?.numeric_unit === 'Phone number input') {
-          isValid = testMobileNumber(inputitem?.content_note);
+          isValid = await mobileNumberValidation(inputitem?.content_note);
         } else if (item?.numeric_unit === 'Email input') {
-          isValid = testEmail(inputitem?.content_note);
+          isValid = emailValidation(inputitem?.content_note);
         }
 
+        const isChecked = NonRequiredStepRules(item);
+
         stepComplete =
-          item?.content_note?.trim()?.length > 0
-            ? isValid
-              ? NonRequiredStepRules(item)
-                ? 1
-                : 0
-              : 0
-            : NonRequiredStepRules(item)
-            ? 1
-            : 0;
-      } else {
-        stepComplete = NonRequiredStepRules(item) ? 1 : 0;
+          contentNote.length > 0 && isValid ? (isChecked ? 1 : 0) : 0;
       }
       
 
@@ -1484,7 +1469,7 @@ const WorkFlowSteps = ({
       uuid_id: uuidNO,
       });
 
-      await updateStepComplete(item?.workorder_step_id, !stepComplete, uuidNo);
+      await updateStepComplete(item?.workorder_step_id, !stepComplete);
       item.step_complete = stepComplete;
 
       const trimmedContent = inputitem?.content_note?.trim() ?? '';
@@ -1556,9 +1541,8 @@ const WorkFlowSteps = ({
     item.notes.workorder_workflow_step_notes = updatedNotes;
 
     if (item?.note_required === true) {
-      const uuidNo = await generateUuiduuidv4();
       item.step_complete = 0;
-      await updateStepComplete(item?.workorder_step_id, true, uuidNo);
+      await updateStepComplete(item?.workorder_step_id, true);
     }
     const result = completeStepLevel(it);
     setlocaldbnotes(afterDeleteNote);
@@ -1655,10 +1639,10 @@ const WorkFlowSteps = ({
       })
     ) {
       if (item?.numeric_unit === 'Phone number input') {
-        const res = testMobileNumber(item?.content_note);
+        const res = await mobileNumberValidation(item?.content_note);
         res === true && (item.step_complete = 1);
       } else if (item?.numeric_unit === 'Email input') {
-        const res = testEmail(item?.content_note);
+        const res = emailValidation(item?.content_note);
         res === true && (item.step_complete = 1);
       } else {
         item.step_complete = 1;
@@ -1689,17 +1673,21 @@ const WorkFlowSteps = ({
         isConnected: isConnected,
       })
     ) {
-      const uuidNo = await generateUuiduuidv4();
-      await updateStepComplete(item?.workorder_step_id, false, uuidNo);
+      const {numeric_unit, content_note, workorder_step_id} = item;
+      const trimmedNote = content_note?.trim() || '';
+      let isValid = false;
 
-      if (item?.numeric_unit === 'Phone number input') {
-        const res = testMobileNumber(item?.content_note);
-        res === true && (item.step_complete = 1);
-      } else if (item?.numeric_unit === 'Email input') {
-        const res = testEmail(item?.content_note);
-        res === true && (item.step_complete = 1);
+      if (numeric_unit === 'Phone number input') {
+        isValid = await mobileNumberValidation(trimmedNote);
+      } else if (numeric_unit === 'Email input') {
+        isValid = emailValidation(trimmedNote);
       } else {
+        isValid = true; // Default case: assume valid
+      }
+
+      if (isValid) {
         item.step_complete = 1;
+        await updateStepComplete(workorder_step_id, false);
       }
     }
     const result = completeStepLevel(it);
@@ -1756,7 +1744,7 @@ const WorkFlowSteps = ({
     if (keywords.includes('numeric')) {
       return 'Enter Numeric';
     } else if (keywords.includes('email')) {
-      return 'Enter Email';
+      return 'Enter E-mail';
     } else if (keywords.includes('phone')) {
       return 'Enter Phone';
     } else if (keywords.includes('text')) {
@@ -3198,9 +3186,10 @@ const WorkFlowSteps = ({
             style={{
               height: 30,
               width: 30,
-              justifyContent: 'center',
-              alignItems: 'center',
+              // justifyContent: 'center',
+              // alignItems: 'center',
               marginTop: 1,
+              marginRight: 2,
             }}>
             <Icon
               style={iconStyle}
@@ -3232,11 +3221,11 @@ const WorkFlowSteps = ({
       ? [
           containerBaseStyle,
           {
-            height: 25,
-            width: 25,
-            marginTop: 4,
-            justifyContent: 'center',
-            alignItems: 'center',
+            // height: 24,
+            // width: 24,
+            marginTop: 2,
+            // justifyContent: 'center',
+            // alignItems: 'center',
           },
         ]
       : containerBaseStyle;
@@ -3254,10 +3243,10 @@ const WorkFlowSteps = ({
         <View style={containerStyle}>
           <View
             style={{
-              height: 30,
-              width: 30,
-              justifyContent: 'center',
-              alignItems: 'center',
+              // height: 30,
+              // width: 30,
+              // justifyContent: 'center',
+              // alignItems: 'center',
               marginRight: 3,
             }}>
             <Icon width={iconSizeValue} height={iconSizeValue} />
@@ -3413,15 +3402,13 @@ const WorkFlowSteps = ({
                   <AttachContentIcon
                     width={30}
                     height={30}
-                    style={{marginTop: 10}}
+                    // style={{marginTop: 10}}
                   />
                   <View>{renderStepNameView(item, orientation, fontSize)}</View>
                 </View>
 
                 <View style={WorkFlowStyles.stepsIconsContainer}>
-                  <View style={{marginTop: 3}}>
-                    {renderAttachmentIconButton(item)}
-                  </View>
+                  <View>{renderAttachmentIconButton(item)}</View>
                   <View>{renderNoteIconButton(item)}</View>
 
                   <TouchableOpacity
@@ -3457,7 +3444,7 @@ const WorkFlowSteps = ({
             <View style={WorkFlowStyles.mainItemView}>
               <View style={WorkflowLatestStyles.ImageNameView}>
                 <View style={WorkFlowStyles.titleSubView}>
-                  <CheildIcon width={30} height={30} style={{marginTop: 10}} />
+                  <CheildIcon width={30} height={30} />
 
                   <View>{renderStepNameView(item, orientation, fontSize)}</View>
                 </View>
@@ -4908,7 +4895,7 @@ const WorkFlowSteps = ({
                         }}
                         value={
                           item?.content_note !==
-                          ('Add Input Field' || 'Enter value')
+                          ('Add Input Field' || 'Enter Value')
                             ? item?.content_note
                             : ''
                         }
@@ -4924,9 +4911,9 @@ const WorkFlowSteps = ({
                             ? item?.numeric_unit === 'Email input'
                               ? 'Enter E-mail'
                               : item?.numeric_unit === 'Phone number input'
-                              ? 'Enter phone number'
-                              : 'Enter value'
-                            : 'Enter value'
+                              ? 'Enter Phone Number'
+                              : 'Enter Value'
+                            : 'Enter Value'
                         }
                         placeholderTextColor="#CCCCCC"
                         onBlur={() => {
@@ -5066,10 +5053,7 @@ const WorkFlowSteps = ({
               <View style={WorkflowLatestStyles.ImageNameView}>
                 <View style={WorkFlowStyles.titleSubView}>
                   <TouchableOpacity>
-                    <Image
-                      source={require('../../assets/Images/FormMaster.png')}
-                      style={WorkFlowStyles.titleAttachImgView(iconSize)}
-                    />
+                    <FormIcon width={30} height={30} />
                   </TouchableOpacity>
                   <View>{renderStepNameView(item, orientation, fontSize)}</View>
                 </View>
@@ -5100,7 +5084,7 @@ const WorkFlowSteps = ({
                     flex: 1,
                     justifyContent: 'center',
                     alignItems: 'center',
-                    marginBottom: 6,
+                    // marginBottom: 3,
                   }}>
                   <View
                     style={{
@@ -5132,7 +5116,7 @@ const WorkFlowSteps = ({
                     flex: 1,
                     justifyContent: 'center',
                     alignItems: 'center',
-                    marginBottom: 6,
+                    // marginBottom: 3,
                   }}>
                   <View
                     style={{
@@ -5232,10 +5216,7 @@ const WorkFlowSteps = ({
             <View style={WorkFlowStyles.mainItemView}>
               <View style={WorkflowLatestStyles.ImageNameView}>
                 <View style={WorkFlowStyles.titleSubView}>
-                  <Image
-                    source={require('../../assets/Images/statusimg.png')}
-                    style={WorkFlowStyles.titleAttachImgView(iconSize)}
-                  />
+                  <StatusListIcon width={30} height={30} />
                   <View>{renderStepNameView(item, orientation, fontSize)}</View>
                 </View>
 
@@ -5331,10 +5312,7 @@ const WorkFlowSteps = ({
             <View style={WorkFlowStyles.mainItemView}>
               <View style={WorkflowLatestStyles.ImageNameView}>
                 <View style={WorkFlowStyles.titleSubView}>
-                  <Image
-                    source={require('../../assets/Images/yesnoimg.png')}
-                    style={WorkFlowStyles.titleAttachImgView(iconSize)}
-                  />
+                  <YesNoIcon width={30} height={30} />
                   <View>{renderStepNameView(item, orientation, fontSize)}</View>
                 </View>
 
@@ -5452,10 +5430,13 @@ const WorkFlowSteps = ({
                         },
                       })
                     }>
-                    <Image
-                      source={require('../../assets/Images/Eqptimg.png')}
-                      style={WorkFlowStyles.titleAttachEqptView(iconSize)}
-                    />
+                    <View>
+                      <EquipmentIcon
+                        width={30}
+                        height={30}
+                        style={{marginLeft: 3}}
+                      />
+                    </View>
                   </TouchableOpacity>
                   <View>{renderStepNameView(item, orientation, fontSize)}</View>
                 </View>
@@ -5495,10 +5476,7 @@ const WorkFlowSteps = ({
             </ScrollView>
             <View style={WorkFlowStyles.scanView}>
               <Text
-                style={[
-                  WorkflowLatestStyles.instructionStyle(fontSize),
-                  {marginBottom: 10},
-                ]}>
+                style={[WorkflowLatestStyles.instructionStyle(fontSize), ,]}>
                 Content :
               </Text>
               {it?.Equipments.length > 0 ? (
@@ -5517,7 +5495,7 @@ const WorkFlowSteps = ({
                   ))}
                 </View>
               ) : (
-                <View style={{marginBottom: 10}}>
+                <View>
                   <View style={WorkFlowStyles.reconizeFromCamView}>
                     <TouchableOpacity
                       onPress={() =>
@@ -5538,7 +5516,8 @@ const WorkFlowSteps = ({
                             refreshnewEquipment: refreshnewEquipment,
                           },
                         })
-                      }>
+                      }
+                      style={{marginBottom: 5}}>
                       <View style={WorkFlowStyles.galleryView}>
                         <Icon
                           name={'add'}
@@ -5632,12 +5611,14 @@ const WorkFlowSteps = ({
               <View style={WorkFlowStyles.mainItemView}>
                 <View style={WorkflowLatestStyles.ImageNameView}>
                   <View style={WorkFlowStyles.titleSubView}>
-                    <Icon
-                      name={'menu'}
-                      size={increaseIconSize(IconSizes.SIZE38, iconSize)}
-                      style={WorkFlowStyles.titleAttachImgView(iconSize)}
-                    />
                     <View>
+                      <MenuIcon
+                        width={30}
+                        height={30}
+                        style={{marginLeft: 3}}
+                      />
+                    </View>
+                    <View style={{marginTop: 3}}>
                       {renderStepNameView(item, orientation, fontSize)}
                     </View>
                   </View>

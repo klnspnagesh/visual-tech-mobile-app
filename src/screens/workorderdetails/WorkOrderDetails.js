@@ -48,6 +48,8 @@ import {useFocusEffect, useIsFocused} from '@react-navigation/native';
 import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
 import DeleteTagModal from '../workorder/modals/tagdeletemodal/DeleteTagModal';
 
+import UserAvatar from 'react-native-user-avatar';
+
 import NetInfo from '@react-native-community/netinfo';
 
 import WOCommunicationList from './WOCommunicationList';
@@ -479,7 +481,7 @@ const WorkOrderDetails = ({route, navigation}) => {
         NetInfo.fetch().then(state => state.isConnected),
         getUserFromStorageAsync(Strings.EMPID),
       ]);
-      const avatar = await getUserFromStorageAsync(Strings.TECH_AVATAR);
+      const avatar = await getUserFromStorageAsync(Strings.TECH_NAME);
       setTechAvatar(avatar);
 
       const response = await getDynamicPreferences(PREFERENCES.WorkOrder);
@@ -664,9 +666,13 @@ const WorkOrderDetails = ({route, navigation}) => {
             const newNote = operationData?.objects?.[0];
             const workOrderId = newNote?.work_order_id;
             const newNoteID = newNote?.note_id;
+            const referenceType = newNote?.reference_type;
 
             // Only proceed if the work order ID matches the current service order (sono)
-            if (String(workOrderId) !== String(sono)) {
+            if (
+              String(workOrderId) !== String(sono) ||
+              referenceType !== notesTagsTypes?.work_order
+            ) {
               return prev; // Do nothing if the IDs don't match
             }
 
@@ -1023,7 +1029,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                           <LocationIcon
                             width={iconSizeValue}
                             height={iconSizeValue}
-                            style={{color: 'gray'}}
+                            style={{color: '#f0eeed'}}
                           />
                         </View>
                       )}
@@ -1391,29 +1397,16 @@ const WorkOrderDetails = ({route, navigation}) => {
                           <View style={WoDetailsStyles.techsborderView}>
                             {techAvatar ? (
                               <View>
-                                <Image
-                                  source={{uri: techAvatar}}
-                                  style={{
-                                    height: increaseIconSize(
-                                      IconSizes.LARGE,
-                                      iconSize,
-                                    ),
-                                    width: increaseIconSize(
-                                      IconSizes.LARGE,
-                                      iconSize,
-                                    ),
-                                    // marginRight: 4,
-                                    borderRadius: 20,
-                                  }}
+                                <UserAvatar
+                                  size={iconSizeValue}
+                                  name={techAvatar}
+                                  bgColor="gray"
                                 />
                               </View>
                             ) : (
                               <PersonIcon />
                             )}
-                            {/* <Image
-                              source={require('../../assets/Images/customerImg.png')}
-                              style={WoDetailsStyles.techImageView(iconSize)}
-                            /> */}
+
                             <Text
                               numberOfLines={1}
                               style={WoDetailsStyles.WOtypeTxttech(fontSize)}>

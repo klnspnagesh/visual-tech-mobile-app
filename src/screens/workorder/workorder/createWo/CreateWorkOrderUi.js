@@ -2410,7 +2410,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                   ORIGINALWOMASTERFIELDS.WOTECHNICIAN,
                                   createworkorderUI_keys.Technicians,
                                 )}
-                                : :
+                                :
                               </Text>
 
                               {isFieldRequired(
