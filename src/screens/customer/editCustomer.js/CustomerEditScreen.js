@@ -1104,4 +1104,24 @@ const styles = StyleSheet.create({
     marginTop: 2,
     marginRight: 10,
   }),
+  MarginProp: {
+    marginRight: 5,
+  },
+  StarMandate: {
+    color: 'red',
+    marginTop: 3,
+  },
+  chatbubbleImageStyle: iconSize => ({
+    height: increaseIconSize(IconSizes.SMALL, iconSize),
+    width: increaseIconSize(IconSizes.SMALL, iconSize),
+    tintColor: 'black',
+  }),
+  callimageStyle: iconSize => ({
+    height: increaseIconSize(IconSizes.VERYSMALL, iconSize),
+    width: increaseIconSize(IconSizes.VERYSMALL, iconSize),
+    tintColor: 'black',
+    marginTop: 2,
+    marginRight: 10,
+    // marginBottom: 2,
+  }),
 });

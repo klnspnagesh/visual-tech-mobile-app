@@ -68,6 +68,9 @@ export const CustomerModalStyles = StyleSheet.create({
       orientation === Varaitions.LANDSCAPE
         ? (WINDOWHEIGHT * 60) / 100
         : (WINDOWWIDTH * 95) / 100,
+    alignSelf: 'center',
+    // height: 50,
+    // height: WINDOWHEIGHT,
   }),
   customerviewAlign2: orientation => ({
     paddingHorizontal: 10,

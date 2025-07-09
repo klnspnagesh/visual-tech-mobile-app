@@ -3262,7 +3262,7 @@ const WorkFlowSteps = ({
           {
             // height: 24,
             // width: 24,
-            marginTop: 4,
+            marginTop: 2,
             // justifyContent: 'center',
             // alignItems: 'center',
           },
@@ -3282,8 +3282,8 @@ const WorkFlowSteps = ({
         <View style={containerStyle}>
           <View
             style={{
-              height: 30,
-              width: 30,
+              // height: 30,
+              // width: 30,
               // justifyContent: 'center',
               // alignItems: 'center',
               marginRight: 3,

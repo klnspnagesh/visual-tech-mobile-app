@@ -258,7 +258,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     );
 
     const utcScheduledTime = CombinedScheduledTime;
-    const formattedscheduledTime = utcScheduledTime.format('HH:mm');
+    const formattedscheduledTime = utcScheduledTime.utc().format('HH:mm');
 
     try {
       const additionalFieldsObj = getAddFields?.reduce((acc, field) => {
@@ -532,6 +532,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     [Technicianname],
   );
 
+  
   const customerContactEdit = contactId => {
     return new Promise((resolve, reject) => {
       db.transaction(tx => {

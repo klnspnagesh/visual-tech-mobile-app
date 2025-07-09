@@ -2434,4 +2434,11 @@ const styles = StyleSheet.create({
     color: 'red',
     marginTop: 3,
   },
+  MarginProp: {
+    marginRight: 5,
+  },
+  StarMandate: {
+    color: 'red',
+    marginTop: 3,
+  },
 });

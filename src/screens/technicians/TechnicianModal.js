@@ -241,5 +241,5 @@ const TechnicianModal = ({...props}) => {
     </Modal>
   );
 };
-
+ 
 export default TechnicianModal;

@@ -379,6 +379,7 @@ export const deleteNoteAsync = async (noteId, uuidNo) => {
 };
 
 export const deleteNoteOffline = async noteId => {
+  console.log(noteId,"kkkkk999ttt")
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
@@ -454,6 +455,7 @@ export const UpdateForDeleteNote = async noteId => {
 };
 
 export const DeleteNotesFromDb = noteId => {
+  console.log(noteId,"lllllllkg987654e")
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(

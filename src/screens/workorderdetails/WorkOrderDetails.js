@@ -409,6 +409,9 @@ const WorkOrderDetails = ({route, navigation}) => {
     setServiceId('');
   };
 
+  // const handleDeletedNotePush = deletedNoteId => {
+  //   onDeleteNote(deletedNoteId);
+  // };
   const handleDeletedNotePush = deletedNoteId => {
     setServiceOrderNotes(prevNotes => {
       const updatedNotes = prevNotes.filter(
@@ -432,6 +435,10 @@ const WorkOrderDetails = ({route, navigation}) => {
     setEquipmentId('');
     setWorkflowId('');
   };
+
+  // const tagUpdated = value => {
+  //   updateTagInWorkodrDetailsTags(value);
+  // };
 
   const tagUpdated = value => {
     const tagId = value?.id ? parseInt(value?.id) : parseInt(value?.tag_id);

@@ -61,6 +61,8 @@ const QRGenerateModal = ({isVisible, requestClose, close, url, showToast}) => {
       }
       await RNFS.writeFile(path, base64, 'base64');
 
+      await RNFS.writeFile(path, base64, 'base64');
+
       if (Platform.OS === 'android') {
         await RNFetchBlob.fs.scanFile([{path: path, mime: 'image/png'}]);
       } else if (Platform.OS === 'ios') {
