@@ -38,6 +38,7 @@ export const WorkFlowStyles = StyleSheet.create({
     borderRadius: 8,
     paddingHorizontal: 10,
     paddingVertical: 0,
+    // color: 'red',
   }),
   txtInptStyle4: flag => ({
     marginTop: 1,
@@ -700,6 +701,8 @@ export const WorkFlowStyles = StyleSheet.create({
     borderColor: Colors.gray4,
     backgroundColor: Colors.bgColor,
     borderRadius: 4,
+    // justifyContent: 'center',
+    // alignItems: 'center',
     width:
       orientation === Varaitions.LANDSCAPE ? (WINDOWWIDTH * 50) / 100 : '98%',
   }),

@@ -23,9 +23,9 @@ export const ChildrenworkflowStyles = StyleSheet.create({
   stepsIconsContainer: {
     flexDirection: 'row',
     // alignItems: 'center',
-    // backgroundColor: 'yellow',
+    // backgroundColor: 'orange',
     // paddingRight: 5,
-    marginRight: 5,
+    marginRight: 8,
   },
   txtInptStyle3: flag => ({
     marginTop: 1,

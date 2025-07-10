@@ -59,6 +59,8 @@ import {Uuid} from '../../services/Uuid';
 import useIsConnected from '../atoms/useIsConnected';
 import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 import {getCustomerEquipmentCount} from '../../services/EquipmentServices';
+import ArrowIcon from '../../assets/Images/arrow.svg';
+import AddIcon from '../../assets/Images/plus.svg';
 const BackArrow = '../../assets/Images/backArroweimg.png';
 
 const CustDynamicHeader = ({route, navigation, title}) => {
@@ -110,7 +112,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
       }
     }
   };
-
+  const iconSizeValue = increaseIconSize(24, iconSize);
   const handleMediaCaptured = async (video, type) => {
     if (type === 'video') {
       try {
@@ -379,6 +381,11 @@ const CustDynamicHeader = ({route, navigation, title}) => {
                     params: {},
                     navigation: navigation,
                   });
+                } else if (
+                  route?.from_screen === 'equipment' ||
+                  route?.params?.from_screen === 'equipment'
+                ) {
+                  navigation.goBack();
                 } else {
                   SubNavigation({
                     to: TOP_TABS_NAVIGATION,
@@ -397,10 +404,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
                   saveFlagForTabRender(true);
                 }
               }}>
-              <Image
-                source={require(BackArrow)}
-                style={styles.backbutton(iconSize)}
-              />
+              <ArrowIcon width={iconSizeValue} height={iconSizeValue} />
             </TouchableOpacity>
           </View>
           <View style={styles.titileView}>
@@ -440,9 +444,9 @@ const CustDynamicHeader = ({route, navigation, title}) => {
                         </TouchableOpacity>
                       ) : title === 'Library' ? (
                         <TouchableOpacity onPress={() => getActionOnHeader()}>
-                          <Image
-                            source={require('../../assets/Images/Addimg.png')}
-                            style={styles.customerPlusIcon}
+                          <AddIcon
+                            width={iconSizeValue}
+                            height={iconSizeValue}
                           />
                         </TouchableOpacity>
                       ) : title === Strings.TITLECUSTEQUIPMENTS ? (
@@ -490,9 +494,9 @@ const CustDynamicHeader = ({route, navigation, title}) => {
                               });
                             }
                           }}>
-                          <Image
-                            source={require('../../assets/Images/Addimg.png')}
-                            style={styles.customerPlusIcon}
+                          <AddIcon
+                            width={iconSizeValue}
+                            height={iconSizeValue}
                           />
                         </TouchableOpacity>
                       ) : (

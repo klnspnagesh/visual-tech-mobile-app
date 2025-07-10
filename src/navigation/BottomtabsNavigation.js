@@ -14,6 +14,12 @@ import Communication from '../screens/communication/Communication';
 import Mediacenter from '../screens/mediacenter/Mediacenter';
 import {SafeAreaView} from 'react-native-safe-area-context';
 
+import FileIcon from '../assets/Images/File.svg';
+import FileOutlineIcon from '../assets/Images/FileOutline.svg';
+import ClipBoardIcon from '../assets/Images/clipboard.svg';
+import ClipBoardOutlineIcon from '../assets/Images/ClipBoardOutline.svg';
+import ChatIcon from '../assets/Images/chat.svg';
+
 import {
   BottomTabValues,
   COMMUNICATION,
@@ -45,45 +51,36 @@ import insertOrReplaceBulkObjects from '../sqlDatabase/DownloadWoData';
 
 const Tab = createBottomTabNavigator();
 const handleBIcon = (focused, tabName, iconSize) => {
+  const iconSizeValue = increaseIconSize(25, iconSize);
   const orientation = HandleModeChange();
   if (tabName === WORK_ORDER) {
-    return (
-      <Image
-        source={
-          focused === true
-            ? require('../assets/Images/FilledDocument.png')
-            : require('../assets/Images/UnFilledDoc.png')
-        }
-        style={styles.documentStyle(iconSize)}
-      />
+    return focused ? (
+      <ClipBoardIcon width={iconSizeValue} height={iconSizeValue} />
+    ) : (
+      <ClipBoardOutlineIcon width={iconSizeValue} height={iconSizeValue} />
     );
   }
 
   if (tabName === COMMUNICATION) {
-    return (
-      <Icon
-        name={
-          focused
-            ? BottomTabValues.Chat_Focused
-            : BottomTabValues.CHat_NotFocused
-        }
-        size={increaseIconSize(IconSizes.LARGE, iconSize)}
-        color={focused ? Colors.Icon_black : Colors.Icon_grey}
-        style={styles.iconStyle(orientation)}
-      />
+    return focused ? (
+      <ChatIcon width={iconSizeValue} height={iconSizeValue} />
+    ) : (
+      <ChatIcon width={iconSizeValue} height={iconSizeValue} />
     );
   }
-
   if (tabName === MEDIA_FILE) {
-    return (
-      <View>
-        <Icon
-          name={focused ? BottomTabValues.Document : 'document-outline'}
-          size={increaseIconSize(IconSizes.LARGE, iconSize)}
-          color={focused ? Colors.Icon_black : Colors.Icon_grey}
-          style={styles.iconStyle(orientation)}
-        />
-      </View>
+    return focused ? (
+      <FileIcon
+        width={iconSizeValue}
+        height={iconSizeValue}
+        // style={{marginTop: 8}}
+      />
+    ) : (
+      <FileOutlineIcon
+        width={iconSizeValue}
+        height={iconSizeValue}
+        // style={{marginTop: 8}}
+      />
     );
   }
 };

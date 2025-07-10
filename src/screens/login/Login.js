@@ -169,7 +169,6 @@ const Login = ({navigation, EsLintIssues}) => {
       UserData();
       CustomisedBGActions(onLoginSuccessApiHandlers);
       scheduleLoginSuccess();
-
       if (!hasPin) {
         SubNavigation({to: 'PinLogin', params: username, navigation});
       } else if (usePasswordLogin && hasPin) {

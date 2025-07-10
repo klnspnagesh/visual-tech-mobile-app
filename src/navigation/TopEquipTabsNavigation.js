@@ -16,7 +16,6 @@ import {
   SafeAreaView,
   StyleSheet,
   TouchableOpacity,
-  Image,
   Text,
   View,
   Animated,
@@ -28,18 +27,12 @@ import {Varaitions} from '../utils/constants';
 import {useFontSize} from '../components/FontSizeContext';
 import {useFocusEffect, useIsFocused} from '@react-navigation/native';
 
-const FilledDoc = '../assets/Images/docfilled.png';
-const UnFilledDoc = '../assets/Images/docunfilled.png';
-const FilledWrench = '../assets/Images/FilledDocument.png';
-const UnFilledWrench = '../assets/Images/UnFilledDoc.png';
-const FilledLibrary = '../assets/Images/bookshelf.png';
-const UnFilledLibrary = '../assets/Images/Library.png';
-
 import FileIcon from '../assets/Images/File.svg';
 import FileOutlineIcon from '../assets/Images/FileOutline.svg';
 import ClipboardIcon from '../assets/Images/clipboard.svg';
 import BookShelfIcon from '../assets/Images/bookshelf.svg';
-// import FileOutlineIcon from '../assets/Images/FileOutline.svg';
+import ClipBoardOutlineIcon from '../assets/Images/ClipBoardOutline.svg';
+import BookShelfOutlineIcon from '../assets/Images/BookShelfOutline.svg';
 
 const Tab = createMaterialTopTabNavigator();
 
@@ -87,7 +80,7 @@ function MyTabBar({
             style={{marginBottom: 3}}
           />
         ) : (
-          <FileOutlineIcon
+          <ClipBoardOutlineIcon
             height={iconSizeValue}
             width={iconSizeValue}
             style={{marginBottom: 3}}
@@ -102,7 +95,7 @@ function MyTabBar({
             style={{marginBottom: 3}}
           />
         ) : (
-          <BookShelfIcon
+          <BookShelfOutlineIcon
             height={iconSizeValue}
             width={iconSizeValue}
             style={{marginBottom: 3}}
@@ -110,7 +103,19 @@ function MyTabBar({
         );
 
       default:
-        return focus ? require(FilledDoc) : require(UnFilledDoc);
+        return focus ? (
+          <FileIcon
+            height={iconSizeValue}
+            width={iconSizeValue}
+            style={{marginBottom: 3}}
+          />
+        ) : (
+          <FileOutlineIcon
+            height={iconSizeValue}
+            width={iconSizeValue}
+            style={{marginBottom: 3}}
+          />
+        );
     }
   };
 
@@ -264,9 +269,7 @@ const TopEquipTabsNavigation = ({route, navigation}) => {
       const onOrientationChange = () => {
         getOrientation();
       };
-      // Add event listener
       Dimensions.addEventListener(Varaitions.CHANGE, onOrientationChange);
-      // Initial orientation check
       getOrientation();
     }, [orientation]),
   );
@@ -335,8 +338,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    // borderBottomWidth: isFocused ? 2 : 0,
-    // borderBottomColor:Colors.LibText
   }),
   iconTop: iconSize => ({
     height: increaseIconSize(IconSizes.SMALL, iconSize),

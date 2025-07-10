@@ -30,7 +30,7 @@ import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 import {useWorkflowContext} from '../workflow/WorkflowContext';
 import {useWebSocket} from '../WebSocket/WebSocketContext';
 import {equipmentDataDuplicateDetails} from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
-import { getCustomerEquipmentCount } from '../../services/EquipmentServices';
+import {getCustomerEquipmentCount} from '../../services/EquipmentServices';
 const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
   const {fontSize} = useFontSize();
   const {saveFlagForTabRender} = useTabData();
@@ -134,7 +134,7 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
   const getAllCustEquipCount = async () => {
     const count = await getCustomerEquipmentCount(custId);
     setCustEquipCount(count);
-  }
+  };
   const getWorkOrdersDetails = React.useCallback(async () => {
     setLoading(true);
     const user = await getUserFromStorageAsync(Strings.EMPID);
@@ -282,7 +282,9 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
           route={route.params}
           navigation={navigation}
           reload={''}
-          navigateToDuplicateScreen={(workOrderList?.length > 0 || custEquipCount > 0) ? true : false}
+          navigateToDuplicateScreen={
+            workOrderList?.length > 0 || custEquipCount > 0 ? true : false
+          }
         />
       )}
 
