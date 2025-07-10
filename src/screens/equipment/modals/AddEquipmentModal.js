@@ -26,6 +26,7 @@ const AddEquipmentModal = ({
   route,
   navigation,
   pageName,
+  selectedWfId,
 }) => {
   const {fontSize, iconSize} = useFontSize();
   const orientation = HandleModeChange();
@@ -80,9 +81,9 @@ const AddEquipmentModal = ({
                         customerName: route?.params?.customerName,
                         interfacenumber: route?.params?.interfacenumber,
                         customerDesc: route?.params?.customerDesc,
-                        work_order_workflow_id: 0,
+                        work_order_workflow_id: pageName === 'workorder' ? 0 : selectedWfId,
                         workorder_step_id: 0,
-                        pageName: 'workorder',
+                        pageName: pageName,
                       },
                     })
                   }>
@@ -110,9 +111,9 @@ const AddEquipmentModal = ({
                         customerName: route?.params?.customerName,
                         interfacenumber: route?.params?.interfacenumber,
                         customerDesc: route?.params?.customerDesc,
-                        work_order_workflow_id: 0,
+                        work_order_workflow_id: pageName === 'workorder' ? 0 : selectedWfId,
                         workorder_step_id: 0,
-                        pageName: 'workorder',
+                        pageName: pageName,
                         creation_type: 'Duplicate',
                         // route: route,
                         // from_screen: route?.from_screen,
