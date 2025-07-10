@@ -240,18 +240,46 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
         transactions[0].transaction_type === transactionType?.TYPE_DELETE
           ? transactionType?.TYPE_DELETE_ATTACHMENT
           : transactionType?.TRANSACTION_UNKNOWN;
+    }else if (
+      transactions[0].table_name ===
+      transactionType?.TYPE_UPDATE_WORKORDER_WORKFLOW
+    ) {
+      clientUuid = await transactions[0].client_id;
+      let jsonData = await JSON.parse(transactions[0].transaction_data);
+      bodyData = jsonData;
+      transType =
+        transactions[0].transaction_type === transactionType?.TYPE_PUT
+          ? transactionType?.TYPE_UPDATE_EQUIPMENT_WORKLFLOW
+          : transactionType?.TRANSACTION_UNKNOWN;
     }
      else {
     }
-    const apiMethod =
+    // const apiMethod =
+    //   transType === transactionType?.TYPE_DELETE_NOTES ||
+    //   transType === transactionType?.TYPE_DELETE_TAG ||
+    //   transType === transactionType?.TYPE_DELETE_WORKFLOW ||
+    //   transType === transactionType?.TYPE_DELETE_MEMORY_BOARD_NOTE ||
+    //   transType === transactionType?.TYPE_DELETE_WORKORDER_EQUIPMENT ||
+    //   transType === transactionType?.TYPE_DELETE_ATTACHMENT
+    //   ? APIMETHODS.DELETE
+    //   : APIMETHODS.POST;
+
+    let apiMethod;
+
+    if (
       transType === transactionType?.TYPE_DELETE_NOTES ||
       transType === transactionType?.TYPE_DELETE_TAG ||
       transType === transactionType?.TYPE_DELETE_WORKFLOW ||
       transType === transactionType?.TYPE_DELETE_MEMORY_BOARD_NOTE ||
       transType === transactionType?.TYPE_DELETE_WORKORDER_EQUIPMENT ||
       transType === transactionType?.TYPE_DELETE_ATTACHMENT
-      ? APIMETHODS.DELETE
-      : APIMETHODS.POST;
+    ) {
+      apiMethod = APIMETHODS.DELETE;
+    } else if (transType === transactionType?.TYPE_UPDATE_EQUIPMENT_WORKLFLOW) {
+      apiMethod = APIMETHODS.PUT;
+    } else {
+      apiMethod = APIMETHODS.POST;
+    }
 
     const fetchOptions = {
       method: apiMethod,

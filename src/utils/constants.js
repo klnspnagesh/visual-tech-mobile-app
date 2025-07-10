@@ -774,16 +774,20 @@ export const transactionType = {
   TYPE_ADD_MEMORY_BOARD_NOTE: 'Add Memory Board Note',
   TYPE_EDIT_MEMORY_BOARD_NOTE: 'Edit Memory Board Note',
   TYPE_DELETE_MEMORY_BOARD_NOTE: 'Memory Board Note Delete',
+  TYPE_UPDATE_EQUIPMENT_WORKLFLOW:'Upadte WorkFlow Equipment',
   TRANSACTION_UNKNOWN: 'Unknown Action',
+  TYPE_UPDATE_WORKORDER_WORKFLOW: 'updateWoWfEquipment',
   TYPE_ADD: 'Add',
   TYPE_EDIT: 'Edit',
   TYPE_DELETE: 'Delete',
+  TYPE_PUT: 'Put',
 };
 
 export const transactionTypePriority = {
   Add: 1,
   Edit: 2,
   Delete: 3,
+  Put: 4,
 };
 export const imagequality = {
   CompressQuality: 0.3,

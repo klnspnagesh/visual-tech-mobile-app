@@ -155,6 +155,7 @@ const Workorder = ({navigation, route}) => {
           [],
           (_, {rows}) => {
             const data = rows.raw();
+            // console.log(data,'edevdvjevjvieiv')
             resolve(data);
           },
           (_, error) => {

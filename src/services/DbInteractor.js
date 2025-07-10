@@ -13,6 +13,7 @@ import {
   updateEquipmentAfterSyncEdit,
   updateWorkorderEquipment,
   updateWorkorderEquipmentOffline,
+  updateWorkorderWorkFlowEquipment,
 } from '../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
 import {
   insertOrUpdateNotesToDbTransactionUploader,
@@ -94,6 +95,11 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
         data?.workOrderResponse?.data?.work_order_id,
       );
 
+      await updateDependcyEndPointsUpdateWorkFlowEquipment(
+        clientId,
+        data?.workOrderResponse?.data?.work_order_id,
+      );
+
       break;
 
     case transactionType.TYPE_EDIT_WORK_ORDER:
@@ -117,6 +123,7 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       await UpdateTransactionInUUID(data, transID, clientId);
       await updateEquipmentAfterSync(data?.data?.equipmentResponse, clientId);
       await updateWorkorderEquipment(data?.data?.equipmentResponse, transID);
+      await updateWorkorderWorkFlowEquipment(data?.data?.equipmentResponse?.equipment_id,clientId);
       await EditTransactionFun(
         clientId,
         tableName,
@@ -138,6 +145,11 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       );
 
       await updateDependcyEndPointsWorkOrderEquipmentFromEquipmetAdd(
+        clientId,
+        data?.data?.equipmentResponse?.equipment_id,
+      );
+
+      await updateDependcyEndPointsUpdateWorkFlowEquipment(
         clientId,
         data?.data?.equipmentResponse?.equipment_id,
       );
@@ -265,6 +277,12 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
         clientId,
         data?.workflow?.workflowData[0]?.WoWorkflow?.work_order_workflow_id,
       );
+
+      await updateDependcyEndPointsUpdateWorkFlowEquipment(
+        clientId,
+        data?.workflow?.workflowData[0]?.WoWorkflow?.work_order_workflow_id,
+      );
+
       await UpdateNotesForStepsInOffline();
       await UpdateStepCompleteForStepsInOffline();
       await UpdateStepCompleteForStepsInOfflineForContent();
@@ -314,6 +332,13 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       break;
 
     case transactionType.TYPE_DELETE_ATTACHMENT:
+      await UpdateTransactionFunOfflineDelete(
+        transID, // zero
+        JSON.stringify(data),
+      );
+      break;
+
+    case transactionType.TYPE_UPDATE_EQUIPMENT_WORKLFLOW:
       await UpdateTransactionFunOfflineDelete(
         transID, // zero
         JSON.stringify(data),
@@ -832,6 +857,64 @@ const updateDependcyEndPointsWorkFlowEquipment = async (
                 );
 
                 requestUrl = UpdatedExchangeId;
+              } else {
+                continue;
+              }
+
+              if (requestUrl) {
+                updatePromises.push(
+                  updatedTransactionListForDependentEndPoint(
+                    requestUrl,
+                    clientId,
+                    transaction_data,
+                  ),
+                );
+              }
+            } catch (err) {}
+          }
+
+          try {
+            await Promise.all(updatePromises); // Run all updates in parallel
+            resolve(data);
+          } catch (error) {
+            reject(error);
+          }
+        },
+        (_, error) => reject(error), // Properly handle transaction errors
+      );
+    });
+  });
+};
+
+
+
+const updateDependcyEndPointsUpdateWorkFlowEquipment = async (
+  clientUuid,
+  serverId,
+) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        `SELECT * FROM Transactions WHERE server_sync = 0 AND table_name = 'updateWoWfEquipment'`,
+        [],
+        async (_, {rows}) => {
+          const data = await rows.raw();
+          const updatePromises = []; // Store promises for updates
+
+          for (let transData of data) {
+            let requestUrl = transData?.request_uri;
+            let clientId = transData?.client_id;
+            let transaction_data
+
+            try {
+              if (transData?.table_name === 'updateWoWfEquipment') {
+                let exchangeId = transData?.transaction_data;
+                let UpdatedExchangeId = exchangeId.replace(
+                  new RegExp(clientUuid, 'g'),
+                  serverId,
+                );
+
+                transaction_data = UpdatedExchangeId;
               } else {
                 continue;
               }
@@ -1564,7 +1647,6 @@ const UpdateWorkFlowFunction = data => {
                SET work_order_workflow_id = ?, 
                    created_by = ?, 
                    created_date = ?, 
-                   equipment_id = ?, 
                    exchangeId = ?, 
                    label_workflow = ?, 
                    modified_by = ?, 
@@ -1578,7 +1660,6 @@ const UpdateWorkFlowFunction = data => {
                 workflowData?.work_order_workflow_id || null,
                 workflowData?.created_by || null,
                 workflowData?.created_date || '', // Defaults to empty string if undefined
-                workflowData?.equipment_id || null,
                 true, // If `exchangeId` is meant to be true, keep as is; otherwise, replace with workflowData value
                 workflowData?.label_workflow || null,
                 workflowData?.modified_by || null,
