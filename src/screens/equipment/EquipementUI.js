@@ -1321,9 +1321,11 @@ const EquipementUI = ({
                   )}
                   dropdownIdLabel={'equipment_type_id'}
                   dropdownNameLabel={'equipment_type_name'}
-                  isHighlight={highlightedFields.includes(
-                    equipementUI_keys.Equipment_Type,
-                  )}
+                  isHighlight={
+                    (highlightedFields.includes(equipementUI_keys.Equipment_Type) ||
+                    highlightedFields.includes(equipementUI_keys.EquipType)) &&
+                    !equipType?.['equipment_type_name']
+                  }
                   isRequired={isFieldRequired(
                     ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE,
                   )}

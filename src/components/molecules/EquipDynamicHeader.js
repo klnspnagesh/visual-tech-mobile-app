@@ -64,6 +64,8 @@ import Edit_Icon from '../../assets/Images/EditIcon.png';
 import Add_Icon from '../../assets/Images/Addimg.png';
 import {MathTruncHandler} from '../MathTruncHandler';
 
+import BlackIcon from '../../assets/Images/EditPencil.svg';
+
 const EquipDynamicHeader = ({
   route,
   navigation,
@@ -74,6 +76,7 @@ const EquipDynamicHeader = ({
 }) => {
   const {saveFlagForTabRender} = useTabData();
   const {fontSize, iconSize} = useFontSize();
+  const iconSizeValue = increaseIconSize(20, iconSize);
   const [cameraLoading, setcameraLoading] = React.useState(false);
   const [attachpickerRoute, setattachpickerRoute] = React.useState({
     params: {sono: route?.params?.sono, eqptId: route?.params?.equipmentId},
@@ -590,10 +593,15 @@ const EquipDynamicHeader = ({
                   <TouchableOpacity
                     onPress={handleCreateButton}
                     style={styles.rightIcon}>
-                    <Image
+                    <BlackIcon
+                      width={iconSizeValue}
+                      height={iconSizeValue}
+                      // style={WoDetailsStyles.newPencilIcon(iconSize)}
+                    />
+                    {/* <Image
                       source={require('../../assets/Images/EditIcon.png')}
                       style={styles.editIconStyle(iconSize)}
-                    />
+                    /> */}
                   </TouchableOpacity>
                 )
               )}

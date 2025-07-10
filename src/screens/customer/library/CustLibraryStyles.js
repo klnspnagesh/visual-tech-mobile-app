@@ -28,7 +28,7 @@ const CustLibraryStyles = StyleSheet.create({
     width: increaseIconSize(20, iconSize),
   }),
   iconTxt: {flexDirection: FlexProps.DIRECTIONROW, marginLeft: 3},
-  mainIconTxt: {flexDirection: FlexProps.DIRECTIONROW},
+  mainIconTxt: {flexDirection: FlexProps.DIRECTIONROW, paddingHorizontal: 5},
   bottomLine: {height: 10},
   bottomLineTop: {marginBottom: 80},
   onLine: {

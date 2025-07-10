@@ -22,6 +22,8 @@ import Colors from '../../../utils/Colors';
 import {useFontSize} from '../../../components/FontSizeContext';
 import Strings from '../../../utils/Strings';
 
+import SaveIcon from '../../../assets/Images/save.svg';
+
 const AddEquipHeader = ({
   uiBackHandler,
   route,
@@ -31,7 +33,7 @@ const AddEquipHeader = ({
   creation_type,
 }) => {
   const {fontSize, iconSize} = useFontSize();
-  const SaveIcon = require('../../../assets/Images/saveLarge.png');
+  const iconSizeValue = increaseIconSize(22, iconSize);
   return (
     <View style={styles.container}>
       <View style={styles.threeViews}>
@@ -66,7 +68,8 @@ const AddEquipHeader = ({
                 onPress={() => {
                   handleAddEquipmentSave();
                 }}>
-                <Image source={SaveIcon} />
+                {/* <Image source={SaveIcon} /> */}
+                <SaveIcon width={iconSizeValue} height={iconSizeValue} />
               </TouchableOpacity>
             )}
           </View>

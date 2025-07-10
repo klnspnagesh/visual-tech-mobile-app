@@ -34,8 +34,12 @@ const FilledWrench = '../assets/Images/FilledDocument.png';
 const UnFilledWrench = '../assets/Images/UnFilledDoc.png';
 const FilledLibrary = '../assets/Images/bookshelf.png';
 const UnFilledLibrary = '../assets/Images/Library.png';
-const FilledNotes = '../assets/Images/Notes.png';
-const UnFilledNotes = '../assets/Images/UnFilledNotes.png';
+
+import FileIcon from '../assets/Images/File.svg';
+import FileOutlineIcon from '../assets/Images/FileOutline.svg';
+import ClipboardIcon from '../assets/Images/clipboard.svg';
+import BookShelfIcon from '../assets/Images/bookshelf.svg';
+// import FileOutlineIcon from '../assets/Images/FileOutline.svg';
 
 const Tab = createMaterialTopTabNavigator();
 
@@ -56,16 +60,54 @@ function MyTabBar({
     }).start();
   }, [state.index]);
 
+  const iconSizeValue = increaseIconSize(24, iconSize);
+
   const getLabelIcon = (label, focus) => {
     switch (label) {
       case 'Details':
-        return focus ? require(FilledDoc) : require(UnFilledDoc);
+        return focus ? (
+          <FileIcon
+            height={iconSizeValue}
+            width={iconSizeValue}
+            style={{marginBottom: 3}}
+          />
+        ) : (
+          <FileOutlineIcon
+            height={iconSizeValue}
+            width={iconSizeValue}
+            style={{marginBottom: 3}}
+          />
+        );
 
       case 'Work Orders':
-        return focus ? require(FilledWrench) : require(UnFilledWrench);
+        return focus ? (
+          <ClipboardIcon
+            height={iconSizeValue}
+            width={iconSizeValue}
+            style={{marginBottom: 3}}
+          />
+        ) : (
+          <FileOutlineIcon
+            height={iconSizeValue}
+            width={iconSizeValue}
+            style={{marginBottom: 3}}
+          />
+        );
 
       case 'Library':
-        return focus ? require(FilledLibrary) : require(UnFilledLibrary);
+        return focus ? (
+          <BookShelfIcon
+            height={iconSizeValue}
+            width={iconSizeValue}
+            style={{marginBottom: 3}}
+          />
+        ) : (
+          <BookShelfIcon
+            height={iconSizeValue}
+            width={iconSizeValue}
+            style={{marginBottom: 3}}
+          />
+        );
 
       default:
         return focus ? require(FilledDoc) : require(UnFilledDoc);
@@ -121,11 +163,8 @@ function MyTabBar({
             onPress={onPress}
             onLongPress={onLongPress}
             style={styles.tabContainer(isFocused)}>
-            <Image
-              source={getLabelIcon(label, isFocused)}
-              style={styles.iconTop(iconSize)}
-              resizeMode="contain"
-            />
+            {getLabelIcon(label, isFocused)}
+
             <Text style={[styles.detailsText(isFocused, fontSize), {}]}>
               {label}
             </Text>

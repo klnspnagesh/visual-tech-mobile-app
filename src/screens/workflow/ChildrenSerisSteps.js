@@ -1914,15 +1914,13 @@ const ChildrenSerisSteps = ({
                   fieldName,
                 );
               } else if (fieldType === 'PDFDropdown') {
+                const dropdown = form.getDropdown(actual_name);
                 const matched_choice = choicesRes?.filter(
                   item =>
                     Number(item.workflow_step_choice_id) ===
                     Number(woStep?.choice_result),
                 );
-                await Handledropdown(
-                  form.getDropdown(actual_name),
-                  matched_choice.response,
-                );
+                await Handledropdown(dropdown, matched_choice[0].response);
               }
 
               const acroField = field.getAcroField();
@@ -2466,7 +2464,7 @@ const ChildrenSerisSteps = ({
     return (
       <TouchableOpacity onPress={handleAttachModal}>
         <View style={WorkFlowStyles.userIconView}>
-          <View style={{marginTop: 3}}>
+          <View style={{marginTop: 2, marginRight: 3}}>
             <IconComponent width={iconSizeValue} height={iconSizeValue} />
           </View>
         </View>
@@ -3744,7 +3742,7 @@ const ChildrenSerisSteps = ({
                           </View>
                         </View>
                       ) : (
-                        <View>
+                        <View style={{paddingHorizontal: 5}}>
                           <TextInput
                             style={[
                               ChildrenworkflowStyles.txtInptStyle3(

@@ -15,7 +15,7 @@ import {
 import CustLibraryStyles from './CustLibraryStyles';
 import Strings from '../../../utils/Strings';
 import FileViewer from 'react-native-file-viewer';
-import {LibraryCategories} from '../../../utils/Values';
+import {increaseIconSize, LibraryCategories} from '../../../utils/Values';
 import {WoListImageModal} from '../../workorder/modals/wolistimagemodal/WoListImageModal';
 import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
 import {APPLICATIONSLASH, PDF} from '../../../utils/constants';
@@ -28,9 +28,12 @@ import {useWebSocket} from '../../WebSocket/WebSocketContext';
 import {getAttachmentDetailsByFilenameForCustomer} from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
 import {EventRegister} from 'react-native-event-listeners';
 import Loader from '../../../utils/Loader';
+import GalleryIcon from '../../../assets/Images/Gallery.svg';
+import FileOutlineIcon from '../../../assets/Images/File.svg';
 
 const CustLibrary = ({route, navigation, data}) => {
   const {fontSize, iconSize} = useFontSize();
+  const iconSizeValue = increaseIconSize(22, iconSize);
   const ContextData = WorkOrderUseContext();
   const {getFlagForSocketRender} = useWebSocket();
 
@@ -248,11 +251,8 @@ const CustLibrary = ({route, navigation, data}) => {
                 onPress={() => funExpand(LibraryCategories.GALLERY)}>
                 <View style={CustLibraryStyles.mainIconTxt}>
                   <View style={CustLibraryStyles.iconTxt}>
-                    <Image
-                      resizeMode="contain"
-                      source={require('../../../assets/Images/GalleryLib.png')}
-                      style={CustLibraryStyles.forwardIcon(iconSize)}
-                    />
+                    <GalleryIcon width={iconSizeValue} height={iconSizeValue} />
+
                     <Text style={CustLibraryStyles.typeText(fontSize)}>
                       {Strings.GALLERY} ({galleryCount})
                     </Text>
@@ -352,10 +352,14 @@ const CustLibrary = ({route, navigation, data}) => {
                 onPress={() => funExpand(LibraryCategories.DOCS)}>
                 <View style={CustLibraryStyles.mainIconTxt}>
                   <View style={CustLibraryStyles.iconTxt}>
-                    <Image
+                    <FileOutlineIcon
+                      width={iconSizeValue}
+                      height={iconSizeValue}
+                    />
+                    {/* <Image
                       source={require('../../../assets/Images/DocumentLib.png')}
                       style={CustLibraryStyles.forwardIcon(iconSize)}
-                    />
+                    /> */}
                     <Text style={CustLibraryStyles.typeText(fontSize)}>
                       {Strings.DOCUMENTS} ({documentCount})
                     </Text>

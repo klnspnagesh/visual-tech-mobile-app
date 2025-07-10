@@ -2890,15 +2890,13 @@ const WorkFlowSteps = ({
                   fieldName,
                 );
               } else if (fieldType === 'PDFDropdown') {
+                const dropdown = form.getDropdown(actual_name);
                 const matched_choice = choicesRes?.filter(
                   item =>
                     Number(item.workflow_step_choice_id) ===
                     Number(woStep?.choice_result),
                 );
-                await Handledropdown(
-                  form.getDropdown(actual_name),
-                  matched_choice.response,
-                );
+                await Handledropdown(dropdown, matched_choice[0].response);
               }
 
               const acroField = field.getAcroField();
@@ -3275,7 +3273,7 @@ const WorkFlowSteps = ({
       ? ReqGalleryAddIcon
       : GalleryAddIcon;
 
-    const iconSizeValue = increaseIconSize(25, iconSize);
+    const iconSizeValue = increaseIconSize(24, iconSize);
 
     return (
       <TouchableOpacity onPress={onPress}>
@@ -3441,6 +3439,7 @@ const WorkFlowSteps = ({
                   <AttachContentIcon
                     width={30}
                     height={30}
+                    style={{marginTop: 5}}
                     // style={{marginTop: 10}}
                   />
                   <View>{renderStepNameView(item, orientation, fontSize)}</View>
@@ -4960,7 +4959,6 @@ const WorkFlowSteps = ({
                           WorkFlowStyles.txtInptStyle3(
                             item?.numeric_type === 'Text Field',
                           ),
-                          {paddingHorizontal: 10}, // Ensure width is constrained
                         ]}
                         disableFullscreenUI={true}
                         editable={true}
@@ -5552,18 +5550,6 @@ const WorkFlowSteps = ({
             <View>{renderNotesTitle()}</View>
             <View>{renderNotesList(item)}</View>
 
-            <ScrollView>
-              {renderWorkFlowAttachments()}
-              {imageViewExpanded && workOrderAttachments.length > 1 && (
-                <ExpandedAttachments
-                  attachments={workOrderAttachments}
-                  iconSize={iconSize}
-                  NavigateToImage={NavigateToImage}
-                  HandleAttachmentDeleteModal={HandleAttachmentDeleteModal}
-                  setimageViewExpanded={setimageViewExpanded}
-                />
-              )}
-            </ScrollView>
             <View style={WorkFlowStyles.scanView}>
               <Text
                 style={[WorkflowLatestStyles.instructionStyle(fontSize), ,]}>
@@ -5639,6 +5625,18 @@ const WorkFlowSteps = ({
                 </View>
               )}
             </View>
+            <ScrollView>
+              {renderWorkFlowAttachments()}
+              {imageViewExpanded && workOrderAttachments.length > 1 && (
+                <ExpandedAttachments
+                  attachments={workOrderAttachments}
+                  iconSize={iconSize}
+                  NavigateToImage={NavigateToImage}
+                  HandleAttachmentDeleteModal={HandleAttachmentDeleteModal}
+                  setimageViewExpanded={setimageViewExpanded}
+                />
+              )}
+            </ScrollView>
           </View>
         ) : ContentTypes.CHECKBOX === item.type ? (
           <View>

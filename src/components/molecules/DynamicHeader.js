@@ -73,6 +73,8 @@ import ArrowIcon from '../../assets/Images/arrow.svg';
 import {Uuid} from '../../services/Uuid';
 import useIsConnected from '../atoms/useIsConnected';
 
+import AddIcon from '../../assets/Images/plus.svg';
+
 const DynamicHeader = ({
   route,
   navigation,
@@ -83,6 +85,7 @@ const DynamicHeader = ({
 }) => {
   const {handleAttachmentTable} = WorkOrderUseContext();
   const {fontSize, iconSize} = useFontSize();
+
   const [isInSelection, setIsInSelection] = React.useState(false);
   const [prevStatus, setPrevStatus] = React.useState(route?.jobStatus);
   const [action, setAction] = React.useState(false);
@@ -451,7 +454,7 @@ const DynamicHeader = ({
   //   setattachpickerRoute(routeObj);
   // }, [route]);
 
-  const iconSizeValue = increaseIconSize(25, iconSize);
+  const iconSizeValue = increaseIconSize(22, iconSize);
 
   return (
     <View style={{width: '100%'}}>
@@ -560,14 +563,17 @@ const DynamicHeader = ({
                     });
                   }}
                   style={{paddingRight: 7}}>
-                  <Image
-                    style={styles.filterMain(
-                      iconSize,
-                      route?.jobStatus === Status.COMPLETED ? true : false,
-                    )}
-                    source={filterIconVisable && require(FilterMain)}
-                    color={Colors.shadow}
-                  />
+                  {filterIconVisable && (
+                    <AddIcon
+                      width={iconSizeValue}
+                      height={iconSizeValue}
+                      color={Colors.shadow}
+                      style={styles.filterMain(
+                        iconSize,
+                        route?.jobStatus === Status.COMPLETED ? true : false,
+                      )}
+                    />
+                  )}
                 </TouchableOpacity>
               </View>
             )}
@@ -613,7 +619,7 @@ const DynamicHeader = ({
                 <TouchableOpacity onPress={handleAttachModal}>
                   <Icon
                     name={IconNames.Add}
-                    size={increaseIconSize(IconSizes.SMALL, iconSize)}
+                    size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
                     style={styles.ellipsStyle(iconSize)}
                   />
                 </TouchableOpacity>
@@ -807,7 +813,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   }),
   filterMain: (iconSize, flag) => ({
-    marginTop: 4,
+    // marginTop: 4,
     marginRight: 3,
     resizeMode: AttachmentDimensions.AttachmentDimensions,
     width: increaseIconSize(IconSizes.LITTLESMALL, iconSize),

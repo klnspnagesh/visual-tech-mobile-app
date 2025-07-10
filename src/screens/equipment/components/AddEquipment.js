@@ -390,7 +390,7 @@ const AddEquipment = ({route, navigation}) => {
           </View>
         </TouchableOpacity>
       </View>
-      {route?.params.pageName === 'workflows' && (
+      {route?.params.pageName === 'workflows' && route?.params.creation_type !== 'Duplicate' && (
         <View>
           <Text style={styles.descTextView(fontSize)}>
             Select a piece of equipment from below to use on this Workflow.
