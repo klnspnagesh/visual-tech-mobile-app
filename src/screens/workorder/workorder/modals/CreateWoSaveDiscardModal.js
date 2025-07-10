@@ -17,19 +17,21 @@ import {
   FontsFamily,
   LettersSpacing,
   FlexProps,
+  increaseIconSize,
 } from '../../../../utils/Values';
 import CustomText from '../../../../components/atoms/CustomText';
 import Strings from '../../../../utils/Strings';
 import {CreateWoSaveDiscardStyles} from './CreateWoSaveDiscardStyles';
 import {useFontSize} from '../../../../components/FontSizeContext';
-import CustomIcon from '../../../../components/atoms/CustomIcon';
-import CustomButton from '../../../../components/atoms/CustomButton';
 import Colors from '../../../../utils/Colors';
 
-const CloseImg = require('../../../../assets/Images/CloseOverlay.png');
+import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
+import CloseMainIcon from '../../../../assets/Images/CloseMain.svg';
+import SaveIcon from '../../../../assets/Images/save.svg';
 
 const CreateWoSaveDiscardModal = ({isVisible, onClose, _route, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
+  const iconSizeValue = increaseIconSize(22, iconSize);
   return (
     <View>
       <Modal
@@ -52,12 +54,7 @@ const CreateWoSaveDiscardModal = ({isVisible, onClose, _route, navigation}) => {
                       text={Strings.DISCARDCHANGES}
                     />
                     <TouchableOpacity onPress={onClose}>
-                      <CustomIcon
-                        imageUrl={CloseImg}
-                        imageStyle={CreateWoSaveDiscardStyles.closeImgStyle(
-                          iconSize,
-                        )}
-                      />
+                      <CloseIcon width={iconSizeValue} height={iconSizeValue} />
                     </TouchableOpacity>
                   </View>
                 </View>
@@ -72,36 +69,28 @@ const CreateWoSaveDiscardModal = ({isVisible, onClose, _route, navigation}) => {
                 </View>
                 <View>
                   <View style={styles.buttons}>
-                    <CustomButton
-                      btnStyle={styles.cancelButton}
-                      text={'Cancel'}
-                      textStyle={styles.buttonText2(fontSize)}
-                      onClick={onClose}
-                      imageUrl={require('../../../../assets/Images/AddMain.png')}
-                      imageStyle={{
-                        transform: [{rotate: '45deg'}],
-                        height: 18,
-                        width: 18,
-                        marginTop: 1,
-                        marginLeft: 1,
-                      }}
-                    />
+                    <TouchableOpacity
+                      style={styles.cancelButton}
+                      onPress={onClose}
+                      activeOpacity={0.7}>
+                      <Text style={styles.buttonText2(fontSize)}>Cancel</Text>
+                      <CloseMainIcon
+                        width={iconSizeValue}
+                        height={iconSizeValue}
+                      />
+                    </TouchableOpacity>
 
-                    <CustomButton
-                      btnStyle={styles.saveButton}
-                      text={Strings.DISCARD}
-                      textStyle={styles.buttonText(fontSize)}
-                      onClick={() => {
+                    <TouchableOpacity
+                      style={styles.saveButton}
+                      onPress={() => {
                         navigation.goBack();
                       }}
-                      imageUrl={require('../../../../assets/Images/saveLarge.png')}
-                      imageStyle={{
-                        height: 18,
-                        width: 18,
-                        marginLeft: 1,
-                        marginLeft: 3,
-                      }}
-                    />
+                      activeOpacity={0.7}>
+                      <Text style={styles.buttonText(fontSize)}>
+                        {Strings.DISCARD}
+                      </Text>
+                      <SaveIcon width={iconSizeValue} height={iconSizeValue} />
+                    </TouchableOpacity>
                   </View>
                 </View>
               </View>
@@ -151,12 +140,7 @@ const styles = StyleSheet.create({
     color: Colors.black3,
     letterSpacing: LettersSpacing.EMWIDER,
   }),
-  buttonText3: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-    color: Colors.black3,
-    letterSpacing: LettersSpacing.EMWIDER,
-  }),
+
   buttons: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEAROUND,

@@ -9,27 +9,49 @@ import {
   increaseFontSize,
   increaseIconSize,
   IconSizes,
-  AttachmentDimensions
+  AttachmentDimensions,
 } from '../utils/Values';
-import {Dimensions, SafeAreaView, StyleSheet, TouchableOpacity, Image, Text, View, Animated} from 'react-native';
+import {
+  Dimensions,
+  SafeAreaView,
+  StyleSheet,
+  TouchableOpacity,
+  Image,
+  Text,
+  View,
+  Animated,
+} from 'react-native';
 import EquipDynamicHeader from '../components/molecules/EquipDynamicHeader';
 import Colors from '../utils/Colors';
 import Strings from '../utils/Strings';
 import {Varaitions} from '../utils/constants';
 import {useFontSize} from '../components/FontSizeContext';
 import {useFocusEffect, useIsFocused} from '@react-navigation/native';
- 
+
 const FilledDoc = '../assets/Images/docfilled.png';
 const UnFilledDoc = '../assets/Images/docunfilled.png';
 const FilledWrench = '../assets/Images/FilledDocument.png';
 const UnFilledWrench = '../assets/Images/UnFilledDoc.png';
 const FilledLibrary = '../assets/Images/bookshelf.png';
 const UnFilledLibrary = '../assets/Images/Library.png';
- 
+
+import FileIcon from '../assets/Images/File.svg';
+import FileOutlineIcon from '../assets/Images/FileOutline.svg';
+import ClipboardIcon from '../assets/Images/clipboard.svg';
+import BookShelfIcon from '../assets/Images/bookshelf.svg';
+// import FileOutlineIcon from '../assets/Images/FileOutline.svg';
+
 const Tab = createMaterialTopTabNavigator();
 
-function MyTabBar({ state, descriptors, navigation, position, fontSize, iconSize }) {
-const translateX = useRef(new Animated.Value(0)).current;
+function MyTabBar({
+  state,
+  descriptors,
+  navigation,
+  position,
+  fontSize,
+  iconSize,
+}) {
+  const translateX = useRef(new Animated.Value(0)).current;
   const tabWidth = Dimensions.get('window').width / state.routes.length;
   useEffect(() => {
     Animated.spring(translateX, {
@@ -38,43 +60,80 @@ const translateX = useRef(new Animated.Value(0)).current;
     }).start();
   }, [state.index]);
 
+  const iconSizeValue = increaseIconSize(24, iconSize);
+
   const getLabelIcon = (label, focus) => {
-
     switch (label) {
-      case "Details":
-        return focus ? require(FilledDoc) : require(UnFilledDoc)
+      case 'Details':
+        return focus ? (
+          <FileIcon
+            height={iconSizeValue}
+            width={iconSizeValue}
+            style={{marginBottom: 3}}
+          />
+        ) : (
+          <FileOutlineIcon
+            height={iconSizeValue}
+            width={iconSizeValue}
+            style={{marginBottom: 3}}
+          />
+        );
 
-      case "Work Orders":
-        return focus ?  require(FilledWrench) : require(UnFilledWrench)
+      case 'Work Orders':
+        return focus ? (
+          <ClipboardIcon
+            height={iconSizeValue}
+            width={iconSizeValue}
+            style={{marginBottom: 3}}
+          />
+        ) : (
+          <FileOutlineIcon
+            height={iconSizeValue}
+            width={iconSizeValue}
+            style={{marginBottom: 3}}
+          />
+        );
 
-      case "Library":
-        return focus ?  require(FilledLibrary) : require(UnFilledLibrary)
-      
+      case 'Library':
+        return focus ? (
+          <BookShelfIcon
+            height={iconSizeValue}
+            width={iconSizeValue}
+            style={{marginBottom: 3}}
+          />
+        ) : (
+          <BookShelfIcon
+            height={iconSizeValue}
+            width={iconSizeValue}
+            style={{marginBottom: 3}}
+          />
+        );
+
       default:
-        return focus ? require(FilledDoc) : require(UnFilledDoc)
+        return focus ? require(FilledDoc) : require(UnFilledDoc);
     }
-  }
+  };
 
   return (
-    <View style={{ flexDirection: 'row', position:"relative" }}>
-       <Animated.View
-              style={{
-                position: 'absolute',
-                height: 2,
-                width: tabWidth,
-                bottom: 0,
-                backgroundColor: Colors.LibText,
-                transform: [{ translateX }],
-              }}
-            />
+    <View style={{flexDirection: 'row', position: 'relative'}}>
+      <Animated.View
+        style={{
+          position: 'absolute',
+          height: 2,
+          width: tabWidth,
+          bottom: 0,
+          backgroundColor: Colors.LibText,
+          transform: [{translateX}],
+        }}
+      />
       {state.routes.map((route, index) => {
-        const { options } = descriptors[route.key];
+        const {options} = descriptors[route.key];
         const label =
           options.tabBarLabel !== undefined
             ? options.tabBarLabel
             : options.title !== undefined
-              ? options.title
-              : route.name;
+            ? options.title
+            : route.name;
 
         const isFocused = state.index === index;
 
@@ -95,32 +154,26 @@ const translateX = useRef(new Animated.Value(0)).current;
             target: route.key,
           });
         };
-  
-      return (
-          
+
+        return (
           <TouchableOpacity
             accessibilityRole="button"
-            accessibilityState={isFocused ? { selected: true } : {}}
+            accessibilityState={isFocused ? {selected: true} : {}}
             accessibilityLabel={options.tabBarAccessibilityLabel}
-
             onPress={onPress}
             onLongPress={onLongPress}
-          style={styles.tabContainer(isFocused)}
-          >
+            style={styles.tabContainer(isFocused)}>
+            {getLabelIcon(label, isFocused)}
 
-             <Image
-              source={getLabelIcon(label, isFocused)}
-              style={styles.iconTop(iconSize)}
-              resizeMode='contain'
-              />
-            <Text style={[styles.detailsText(isFocused, fontSize),{   }]}>{label}</Text>
+            <Text style={[styles.detailsText(isFocused, fontSize), {}]}>
+              {label}
+            </Text>
           </TouchableOpacity>
         );
       })}
     </View>
   );
 }
-
 
 const renderEquipmentInfo = (route, navigation) => (
   <EquipmentInfo
@@ -149,54 +202,55 @@ const TopEquipTabsNavigation = ({route, navigation}) => {
   const [scrName, setScrName] = React.useState(false);
   const [orientation, setOrientation] = React.useState(null);
   const [libraryProp, setlibraryProp] = React.useState('');
- 
+
   const EquipmentInfoComponent = () => {
     const isFocused = useIsFocused();
     const [shouldRender, setShouldRender] = React.useState(false);
- useFocusEffect(
-    React.useCallback(() => {
-      if (isFocused) {
-        setShouldRender(true);
-      } else {
-        setShouldRender(false);
-      }
-    }, [isFocused]));
- 
+    useFocusEffect(
+      React.useCallback(() => {
+        if (isFocused) {
+          setShouldRender(true);
+        } else {
+          setShouldRender(false);
+        }
+      }, [isFocused]),
+    );
+
     return shouldRender ? renderEquipmentInfo(route, navigation) : null;
   };
- 
+
   const EquipmentWorkOrdersComponent = () => {
     const isFocused = useIsFocused();
     const [shouldRender, setShouldRender] = React.useState(false);
- useFocusEffect(
-    React.useCallback(() => {
-      if (isFocused) {
-        setShouldRender(true);
-      } else {
-        setShouldRender(false);
-      }
-    }, [isFocused]));
- 
+    useFocusEffect(
+      React.useCallback(() => {
+        if (isFocused) {
+          setShouldRender(true);
+        } else {
+          setShouldRender(false);
+        }
+      }, [isFocused]),
+    );
+
     return shouldRender ? renderEquipmentWorkFlows(route, navigation) : null;
   };
- 
+
   const EquipmentLibraryComponent = () => {
     const isFocused = useIsFocused();
     const [shouldRender, setShouldRender] = React.useState(false);
- useFocusEffect(
-    React.useCallback(() => {
-      if (isFocused) {
-        setShouldRender(true);
-      } else {
-        setShouldRender(false);
-      }
-    }, [isFocused]));
- 
+    useFocusEffect(
+      React.useCallback(() => {
+        if (isFocused) {
+          setShouldRender(true);
+        } else {
+          setShouldRender(false);
+        }
+      }, [isFocused]),
+    );
+
     return shouldRender ? renderEquipmentLibrary(route, navigation) : null;
   };
- 
 
- 
   const getOrientation = () => {
     const {width, height} = Dimensions.get(Varaitions.WINDOW);
     if (width > height) {
@@ -205,17 +259,18 @@ const TopEquipTabsNavigation = ({route, navigation}) => {
       setOrientation(Varaitions.PORTRAIT);
     }
   };
- useFocusEffect(
-  React.useCallback(() => {
-    const onOrientationChange = () => {
+  useFocusEffect(
+    React.useCallback(() => {
+      const onOrientationChange = () => {
+        getOrientation();
+      };
+      // Add event listener
+      Dimensions.addEventListener(Varaitions.CHANGE, onOrientationChange);
+      // Initial orientation check
       getOrientation();
-    };
-    // Add event listener
-    Dimensions.addEventListener(Varaitions.CHANGE, onOrientationChange);
-    // Initial orientation check
-    getOrientation();
-  }, [orientation]));
- 
+    }, [orientation]),
+  );
+
   return (
     <SafeAreaView style={styles.MainView}>
       <EquipDynamicHeader
@@ -227,31 +282,41 @@ const TopEquipTabsNavigation = ({route, navigation}) => {
         scrName={scrName}
         libraryProp={libraryProp}
       />
- 
+
       <Tab.Navigator
-       tabBar={(props) => <MyTabBar {...props} fontSize={fontSize} iconSize={iconSize} />}
+        tabBar={props => (
+          <MyTabBar {...props} fontSize={fontSize} iconSize={iconSize} />
+        )}
         initialRouteName={
           route.params?.screenName
             ? Strings.EQUIPMENT_WORKFLOWS
             : Strings.EQUIPMENT_INFO
-        }
-        >
+        }>
         <Tab.Screen
           name={'Details'}
           component={EquipmentInfoComponent}
-          listeners={() => {setScrName(true); setlibraryProp("")}}
+          listeners={() => {
+            setScrName(true);
+            setlibraryProp('');
+          }}
         />
- 
+
         <Tab.Screen
           name={'Work Orders'}
           component={EquipmentWorkOrdersComponent}
-          listeners={() => {setScrName(false); setlibraryProp("")}}
+          listeners={() => {
+            setScrName(false);
+            setlibraryProp('');
+          }}
         />
- 
+
         <Tab.Screen
           name={'Library'}
           component={EquipmentLibraryComponent}
-          listeners={() => {setScrName(false); setlibraryProp('Library');}}
+          listeners={() => {
+            setScrName(false);
+            setlibraryProp('Library');
+          }}
         />
       </Tab.Navigator>
     </SafeAreaView>
@@ -263,14 +328,14 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.white,
   },
-  tabContainer:(isFocused) =>({ 
-    flex: 1, 
-    marginTop:8,
-    paddingBottom:2,
-    flexDirection:"row", 
-    justifyContent:"center",
-    alignItems:"center",
-    // borderBottomWidth: isFocused ? 2 : 0, 
+  tabContainer: isFocused => ({
+    flex: 1,
+    marginTop: 8,
+    paddingBottom: 2,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    // borderBottomWidth: isFocused ? 2 : 0,
     // borderBottomColor:Colors.LibText
   }),
   iconTop: iconSize => ({
@@ -278,13 +343,12 @@ const styles = StyleSheet.create({
     width: increaseIconSize(IconSizes.SMALL, iconSize),
     resizeMode: AttachmentDimensions.AttachmentDimensions,
     marginRight: 5,
-    marginBottom:2,
+    marginBottom: 2,
   }),
   detailsText: (focused, fontSize) => ({
     fontFamily: focused ? FontsFamily.SOFIAPROBOLD : FontsFamily.SOFIAPRO,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: focused ? Colors.black : Colors.grey35,
-    marginBottom:2,
+    marginBottom: 2,
   }),
 });
- 

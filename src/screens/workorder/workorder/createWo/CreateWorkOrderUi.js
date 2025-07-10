@@ -87,6 +87,16 @@ import CustomSearchDropdown from '../../../../components/CustomSearchDropdown';
 import {GoogleGenAI} from '@google/genai';
 import {getDynamicPreferences} from '../../../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 
+import MoleculeIcon from '../../../../assets/Images/Molecule.svg';
+import SaveIcon from '../../../../assets/Images/save.svg';
+import ListIcon from '../../../../assets/Images/list.svg';
+import PersonsIcon from '../../../../assets/Images/Persons.svg';
+import UserIcon from '../../../../assets/Images/UserCircle.svg';
+import AddFieldsIcon from '../../../../assets/Images/addFields.svg';
+import AddIcon from '../../../../assets/Images/plus.svg';
+import ChatIcon from '../../../../assets/Images/chat.svg';
+import PhoneIcon from '../../../../assets/Images/phone.svg';
+
 let previousDate = new Date();
 
 const CreateWorkOrderUi = ({route, navigation}) => {
@@ -1644,12 +1654,10 @@ const CreateWorkOrderUi = ({route, navigation}) => {
           onPress={aiFunction}
           disabled={Boolean(activeDropdownId)}>
           <View style={CreateWoUiStyles.emailIcon}>
-            <Image
-              source={AI_ICON}
-              style={{
-                height: increaseIconSize(IconSizes.LARGE, iconSize),
-                width: increaseIconSize(IconSizes.LARGE, iconSize),
-              }}
+            <MoleculeIcon
+              width={iconSizeValue}
+              height={iconSizeValue}
+              style={{marginTop: 2}}
             />
           </View>
         </TouchableOpacity>
@@ -1659,11 +1667,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
             <TouchableOpacity
               onPress={woValidationFun}
               disabled={Boolean(activeDropdownId)}>
-              <Icon
-                name={'save'}
-                size={increaseIconSize(IconSizes.SMALL, iconSize)}
-                color={'black'}
-              />
+              <SaveIcon width={iconSizeValue} height={iconSizeValue} />
             </TouchableOpacity>
           ) : (
             <WorkflowSaveLoader />
@@ -1690,9 +1694,9 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                       disabled={Boolean(activeDropdownId)}>
                       <View style={CreateWoUiStyles.InfoView}>
                         <View>
-                          <Image
-                            source={INFO_ICON}
-                            style={CreateWoUiStyles.infoImg(iconSize)}
+                          <ListIcon
+                            width={iconSizeValue}
+                            height={iconSizeValue}
                           />
                         </View>
                         <Text style={CreateWoUiStyles.InfoText(fontSize)}>
@@ -1711,7 +1715,10 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                           <View
                             style={CreateWoUiStyles.custEquipNbrView}
                             onLayout={event => {
-                              fieldRefs.current[workorderErrorModal.CUSTOMER] =
+                              fieldRefs.current[getFieldLabel(
+                                  ORIGINALWOMASTERFIELDS.CUSTOMERNAME,
+                                  createworkorderUI_keys.Customer_Name,
+                                )] =
                                 event.nativeEvent.layout;
                             }}>
                             <View style={{flexDirection: 'row'}}>
@@ -1800,7 +1807,10 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                             style={CreateWoUiStyles.custEquipNbrView}
                             onLayout={event => {
                               fieldRefs.current[
-                                workorderErrorModal.WORKORDERNAME
+                                getFieldLabel(
+                                  ORIGINALWOMASTERFIELDS.WORKORDERNAME,
+                                  createworkorderUI_keys.Name,
+                                )
                               ] = event.nativeEvent.layout;
                             }}>
                             <View style={{flexDirection: 'row'}}>
@@ -1878,7 +1888,10 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                           <View
                             style={CreateWoUiStyles.custEquipNbrView}
                             onLayout={event => {
-                              fieldRefs.current[workorderErrorModal.ADDRESS] =
+                              fieldRefs.current[getFieldLabel(
+                                  ORIGINALWOMASTERFIELDS.ADDRESS,
+                                  createworkorderUI_keys.Address,
+                                )] =
                                 event.nativeEvent.layout;
                             }}>
                             <View style={{flexDirection: 'row'}}>
@@ -1958,7 +1971,10 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                           <View
                             style={CreateWoUiStyles.custEquipNbrView}
                             onLayout={event => {
-                              fieldRefs.current[workorderErrorModal.DATE] =
+                              fieldRefs.current[getFieldLabel(
+                                  ORIGINALWOMASTERFIELDS.WODATE,
+                                  createworkorderUI_keys.Date,
+                                )] =
                                 event.nativeEvent.layout;
                             }}>
                             <View style={{flexDirection: 'row'}}>
@@ -2031,7 +2047,10 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                           <View
                             style={CreateWoUiStyles.custEquipNbrView}
                             onLayout={event => {
-                              fieldRefs.current[workorderErrorModal.TIME] =
+                              fieldRefs.current[getFieldLabel(
+                                  ORIGINALWOMASTERFIELDS.WOTIME,
+                                  createworkorderUI_keys.Time,
+                                )] =
                                 event.nativeEvent.layout;
                             }}>
                             <View style={{flexDirection: 'row'}}>
@@ -2102,6 +2121,15 @@ const CreateWorkOrderUi = ({route, navigation}) => {
 
                         {/* type view */}
                         {isWoTypeFieldVisible && (
+                          <View
+                            onLayout={event => {
+                              fieldRefs.current[getFieldLabel(
+                                ORIGINALWOMASTERFIELDS.WOTYPE,
+                                createworkorderUI_keys.WorkOrder_Type,
+                              )] =
+                                event.nativeEvent.layout;
+                            }}
+                          >
                           <CustomSearchDropdown
                             isLabelRequired={true}
                             ref={dropdownRefs.workOrderType}
@@ -2148,10 +2176,20 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                             pointerEvents={Boolean(activeDropdownId)}
                             dropdownMargin={16}
                           />
+                          </View>
                         )}
 
                         {/* Status view */}
                         {isStatusFieldVisible && (
+                          <View
+                            onLayout={event => {
+                              fieldRefs.current[getFieldLabel(
+                                ORIGINALWOMASTERFIELDS.WOSTATUS,
+                                createworkorderUI_keys.WorkOrder_Status,
+                              )] =
+                                event.nativeEvent.layout;
+                            }}
+                          >
                           <CustomSearchDropdown
                             isLabelRequired={true}
                             ref={dropdownRefs.status}
@@ -2196,10 +2234,20 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                             pointerEvents={Boolean(activeDropdownId)}
                             dropdownMargin={16}
                           />
+                          </View>
                         )}
 
                         {/* calltypestatus */}
                         {isCallTypeFieldVisible && (
+                          <View
+                            onLayout={event => {
+                              fieldRefs.current[getFieldLabel(
+                                ORIGINALWOMASTERFIELDS.CALLTYPECODE,
+                                createworkorderUI_keys.WorkOrder_CallTypes,
+                              )] =
+                                event.nativeEvent.layout;
+                            }}
+                          >
                           <CustomSearchDropdown
                             isLabelRequired={true}
                             ref={dropdownRefs.callType}
@@ -2248,6 +2296,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                             pointerEvents={Boolean(activeDropdownId)}
                             dropdownMargin={16}
                           />
+                          </View>
                         )}
 
                         {/* {reason view} */}
@@ -2255,7 +2304,10 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                           <View
                             style={CreateWoUiStyles.custEquipNbrView}
                             onLayout={event => {
-                              fieldRefs.current[workorderErrorModal.REASON] =
+                              fieldRefs.current[getFieldLabel(
+                                  ORIGINALWOMASTERFIELDS.WOREASON,
+                                  createworkorderUI_keys.Reason,
+                                )] =
                                 event.nativeEvent.layout;
                             }}>
                             <View style={{flexDirection: 'row'}}>
@@ -2322,7 +2374,10 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                             style={CreateWoUiStyles.custEquipNbrView}
                             onLayout={event => {
                               fieldRefs.current[
-                                workorderErrorModal.DESCRIPTION
+                                getFieldLabel(
+                                  ORIGINALWOMASTERFIELDS.WODESCRIPTION,
+                                  createworkorderUI_keys.Description,
+                                )
                               ] = event.nativeEvent.layout;
                             }}>
                             <View style={{flexDirection: 'row'}}>
@@ -2400,7 +2455,10 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                             style={CreateWoUiStyles.custEquipNbrView}
                             onLayout={event => {
                               fieldRefs.current[
-                                workorderErrorModal.TECHNICIAN
+                                getFieldLabel(
+                                  ORIGINALWOMASTERFIELDS.WOTECHNICIAN,
+                                  createworkorderUI_keys.Technicians,
+                                )
                               ] = event.nativeEvent.layout;
                             }}>
                             <View style={{flexDirection: 'row'}}>
@@ -2499,23 +2557,13 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                           }
                           disabled={Boolean(activeDropdownId)}>
                           <View style={CreateWoUiStyles.contactSymb}>
-                            <Image
-                              source={CONTACT_ICON}
-                              style={{
-                                height: increaseIconSize(
-                                  IconSizes.LARGE,
-                                  iconSize,
-                                ),
-                                width: increaseIconSize(
-                                  IconSizes.LARGE,
-                                  iconSize,
-                                ),
-                              }}
+                            <PersonsIcon
+                              width={iconSizeValue}
+                              height={iconSizeValue}
                             />
 
-                            <View style={{flexDirection: 'row', marginLeft: 5}}>
-                              <Text
-                                style={CreateWoUiStyles.headingText(fontSize)}>
+                            <View style={{flexDirection: 'row'}}>
+                              <Text style={CreateWoUiStyles.InfoText(fontSize)}>
                                 Contacts:
                               </Text>
                               <View style={CreateWoUiStyles.MarginProp}>
@@ -2533,18 +2581,9 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                 <TouchableOpacity
                                   onPress={handleCustomerContacts}
                                   disabled={Boolean(activeDropdownId)}>
-                                  <Image
-                                    source={ADD_MAIN}
-                                    style={{
-                                      height: increaseIconSize(
-                                        IconSizes.VERYSMALL,
-                                        iconSize,
-                                      ),
-                                      width: increaseIconSize(
-                                        IconSizes.VERYSMALL,
-                                        iconSize,
-                                      ),
-                                    }}
+                                  <AddIcon
+                                    width={iconSizeValue}
+                                    height={iconSizeValue}
                                   />
                                 </TouchableOpacity>
                               </View>
@@ -2611,11 +2650,9 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                               )}
                                             />
                                           ) : (
-                                            <Image
-                                              source={require('../../../../assets/Images/ChatUser.png')}
-                                              style={WoDetailsStyles.contactUserImg(
-                                                iconSize,
-                                              )}
+                                            <UserIcon
+                                              width={iconSizeValue}
+                                              height={iconSizeValue}
                                             />
                                           )}
                                         </View>
@@ -2655,14 +2692,19 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                     <View
                                       style={CreateWoUiStyles.mainContactView}>
                                       {customerContact?.telephone ? (
-                                        <Image
-                                          resizeMode="contain"
-                                          source={require('../../../../assets/Images/Callimg.png')}
-                                          style={CreateWoUiStyles.callImg(
-                                            iconSize,
-                                          )}
+                                        <PhoneIcon
+                                          width={iconSizeValue}
+                                          height={iconSizeValue}
+                                          style={{marginRight: 10}}
                                         />
                                       ) : (
+                                        // <Image
+                                        //   resizeMode="contain"
+                                        //   source={require('../../../../assets/Images/Callimg.png')}
+                                        //   style={CreateWoUiStyles.callImg(
+                                        //     iconSize,
+                                        //   )}
+                                        // />
                                         <View>
                                           <Icon
                                             name={'call'}
@@ -2677,12 +2719,9 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                           />
                                         </View>
                                       )}
-                                      <Image
-                                        resizeMode="contain"
-                                        source={require('../../../../assets/Images/Chatbubbleimg.png')}
-                                        style={CreateWoUiStyles.chatIcon(
-                                          iconSize,
-                                        )}
+                                      <ChatIcon
+                                        width={iconSizeValue}
+                                        height={iconSizeValue}
                                       />
                                     </View>
                                   </View>
@@ -2701,7 +2740,10 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                       disabled={Boolean(activeDropdownId)}>
                       <View style={CreateWoUiStyles.InfoView}>
                         <View>
-                          <Image source={FIELD_ICON} />
+                          <AddFieldsIcon
+                            width={iconSizeValue}
+                            height={iconSizeValue}
+                          />
                         </View>
                         <Text style={CreateWoUiStyles.InfoText(fontSize)}>
                           {createworkorderUI_keys.Additional_Fields}:

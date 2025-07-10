@@ -317,12 +317,14 @@ const PdfComView = ({route, navigation}) => {
             .join('\n'); // newline between items
 
           setShowMessage(
-            `You should only select one checkbox for the following step(s):\n${stepsList}`
+            `You should only select one checkbox for the following step(s):\n${stepsList}`,
           );
           setMessageModalVisible(true);
           return {
             success: false,
-            reason: `multiple checkbox selections happened at: "${uniqueFields.join(', ')}"`,
+            reason: `multiple checkbox selections happened at: "${uniqueFields.join(
+              ', ',
+            )}"`,
           };
         }
 
@@ -362,6 +364,13 @@ const PdfComView = ({route, navigation}) => {
                   Number(item?.workorder_step_id) ===
                   Number(woStep?.work_order_workflow_step_id),
               );
+              if(!matched_item){
+                matched_item = it?.intial_Workflows_steps?.find(
+                item =>
+                  Number(item?.workorder_step_id) ===
+                  Number(woStep?.work_order_workflow_step_id),
+              );
+              }
 
               if (field_stepType === 'Note') {
                 let note;
@@ -502,6 +511,13 @@ const PdfComView = ({route, navigation}) => {
                   Number(item?.workorder_step_id) ===
                   Number(woStep?.work_order_workflow_step_id),
               );
+              if(!matched_item){
+                matched_item = it?.intial_Workflows_steps?.find(
+                item =>
+                  Number(item?.workorder_step_id) ===
+                  Number(woStep?.work_order_workflow_step_id),
+              );
+              }
 
               fieldValue = field.isChecked() ? 'checked' : 'unchecked';
               const check = checkStepRules({
@@ -629,6 +645,93 @@ const PdfComView = ({route, navigation}) => {
               }
             } else if (fieldType === 'PDFDropdown') {
               fieldValue = field.getSelected() || '';
+              let matched_item = it?.Workflows_steps?.find(
+                item =>
+                  Number(item?.workorder_step_id) ===
+                  Number(woStep?.work_order_workflow_step_id),
+              );
+              if(!matched_item){
+                matched_item = it?.intial_Workflows_steps?.find(
+                item =>
+                  Number(item?.workorder_step_id) ===
+                  Number(woStep?.work_order_workflow_step_id),
+              );
+              }
+
+              let choices;
+              choices = choicesRes?.find(
+                choic =>
+                  choic?.workflow_step_id === stepId &&
+                  choic?.response === fieldValue[0],
+              );
+
+              if (fieldValue?.length > 0) {
+                const updatedObject = {
+                  ...woStep,
+                  workorder_step_id: woStep?.work_order_workflow_step_id,
+                };
+                const uuidNo = await generateUuidGlobal();
+                await addinputFunction(
+                  updatedObject,
+                  choices['workflow_step_choice_id'],
+                  'dropdown',
+                  uuidNo,
+                  {
+                    ...matched_item,
+                    choice_result: String(choices['workflow_step_choice_id']),
+                  },
+                );
+                const check = checkStepRules({
+                  item: {
+                    ...matched_item,
+                    choice_result: String(choices['workflow_step_choice_id']),
+                  },
+                  flag: true,
+                  replaceWorkflowStep: replaceWorkflowStep,
+                  it: it,
+                  autoCheck: true,
+                  isConnected: isConnected,
+                });
+                check === true
+                  ? await updateStepComplete(
+                      matched_item?.workorder_step_id,
+                      false,
+                    )
+                  : await updateStepComplete(
+                      matched_item?.workorder_step_id,
+                      true,
+                    );
+              } else if (fieldValue?.length <= 0 || fieldValue === '') {
+                const check = checkStepRules({
+                  item: {...matched_item, choice_result: null},
+                  flag: true,
+                  replaceWorkflowStep: replaceWorkflowStep,
+                  it: it,
+                  autoCheck: true,
+                  isConnected: isConnected,
+                });
+                const updatedObject = {
+                  ...woStep,
+                  workorder_step_id: woStep?.work_order_workflow_step_id,
+                  choice_result: null,
+                };
+                const uuidNo = await generateUuidGlobal();
+                await addinputFunction(
+                  updatedObject,
+                  null,
+                  'dropdown',
+                  uuidNo,
+                  {...matched_item, choice_result: null},
+                );
+                if (!check) {
+                  try {
+                    await updateStepComplete(
+                      matched_item?.workorder_step_id,
+                      true,
+                    );
+                  } catch (error) {}
+                }
+              }
             } else if (fieldType === 'PDFButton') {
               fieldValue = field.isPressed ? 'pressed' : 'not pressed';
             }
