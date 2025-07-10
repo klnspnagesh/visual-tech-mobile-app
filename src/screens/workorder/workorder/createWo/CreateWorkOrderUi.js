@@ -1715,7 +1715,10 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                           <View
                             style={CreateWoUiStyles.custEquipNbrView}
                             onLayout={event => {
-                              fieldRefs.current[workorderErrorModal.CUSTOMER] =
+                              fieldRefs.current[getFieldLabel(
+                                  ORIGINALWOMASTERFIELDS.CUSTOMERNAME,
+                                  createworkorderUI_keys.Customer_Name,
+                                )] =
                                 event.nativeEvent.layout;
                             }}>
                             <View style={{flexDirection: 'row'}}>
@@ -1804,7 +1807,10 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                             style={CreateWoUiStyles.custEquipNbrView}
                             onLayout={event => {
                               fieldRefs.current[
-                                workorderErrorModal.WORKORDERNAME
+                                getFieldLabel(
+                                  ORIGINALWOMASTERFIELDS.WORKORDERNAME,
+                                  createworkorderUI_keys.Name,
+                                )
                               ] = event.nativeEvent.layout;
                             }}>
                             <View style={{flexDirection: 'row'}}>
@@ -1882,7 +1888,10 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                           <View
                             style={CreateWoUiStyles.custEquipNbrView}
                             onLayout={event => {
-                              fieldRefs.current[workorderErrorModal.ADDRESS] =
+                              fieldRefs.current[getFieldLabel(
+                                  ORIGINALWOMASTERFIELDS.ADDRESS,
+                                  createworkorderUI_keys.Address,
+                                )] =
                                 event.nativeEvent.layout;
                             }}>
                             <View style={{flexDirection: 'row'}}>
@@ -1962,7 +1971,10 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                           <View
                             style={CreateWoUiStyles.custEquipNbrView}
                             onLayout={event => {
-                              fieldRefs.current[workorderErrorModal.DATE] =
+                              fieldRefs.current[getFieldLabel(
+                                  ORIGINALWOMASTERFIELDS.WODATE,
+                                  createworkorderUI_keys.Date,
+                                )] =
                                 event.nativeEvent.layout;
                             }}>
                             <View style={{flexDirection: 'row'}}>
@@ -2035,7 +2047,10 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                           <View
                             style={CreateWoUiStyles.custEquipNbrView}
                             onLayout={event => {
-                              fieldRefs.current[workorderErrorModal.TIME] =
+                              fieldRefs.current[getFieldLabel(
+                                  ORIGINALWOMASTERFIELDS.WOTIME,
+                                  createworkorderUI_keys.Time,
+                                )] =
                                 event.nativeEvent.layout;
                             }}>
                             <View style={{flexDirection: 'row'}}>
@@ -2106,6 +2121,15 @@ const CreateWorkOrderUi = ({route, navigation}) => {
 
                         {/* type view */}
                         {isWoTypeFieldVisible && (
+                          <View
+                            onLayout={event => {
+                              fieldRefs.current[getFieldLabel(
+                                ORIGINALWOMASTERFIELDS.WOTYPE,
+                                createworkorderUI_keys.WorkOrder_Type,
+                              )] =
+                                event.nativeEvent.layout;
+                            }}
+                          >
                           <CustomSearchDropdown
                             isLabelRequired={true}
                             ref={dropdownRefs.workOrderType}
@@ -2152,10 +2176,20 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                             pointerEvents={Boolean(activeDropdownId)}
                             dropdownMargin={16}
                           />
+                          </View>
                         )}
 
                         {/* Status view */}
                         {isStatusFieldVisible && (
+                          <View
+                            onLayout={event => {
+                              fieldRefs.current[getFieldLabel(
+                                ORIGINALWOMASTERFIELDS.WOSTATUS,
+                                createworkorderUI_keys.WorkOrder_Status,
+                              )] =
+                                event.nativeEvent.layout;
+                            }}
+                          >
                           <CustomSearchDropdown
                             isLabelRequired={true}
                             ref={dropdownRefs.status}
@@ -2200,10 +2234,20 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                             pointerEvents={Boolean(activeDropdownId)}
                             dropdownMargin={16}
                           />
+                          </View>
                         )}
 
                         {/* calltypestatus */}
                         {isCallTypeFieldVisible && (
+                          <View
+                            onLayout={event => {
+                              fieldRefs.current[getFieldLabel(
+                                ORIGINALWOMASTERFIELDS.CALLTYPECODE,
+                                createworkorderUI_keys.WorkOrder_CallTypes,
+                              )] =
+                                event.nativeEvent.layout;
+                            }}
+                          >
                           <CustomSearchDropdown
                             isLabelRequired={true}
                             ref={dropdownRefs.callType}
@@ -2252,6 +2296,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                             pointerEvents={Boolean(activeDropdownId)}
                             dropdownMargin={16}
                           />
+                          </View>
                         )}
 
                         {/* {reason view} */}
@@ -2259,7 +2304,10 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                           <View
                             style={CreateWoUiStyles.custEquipNbrView}
                             onLayout={event => {
-                              fieldRefs.current[workorderErrorModal.REASON] =
+                              fieldRefs.current[getFieldLabel(
+                                  ORIGINALWOMASTERFIELDS.WOREASON,
+                                  createworkorderUI_keys.Reason,
+                                )] =
                                 event.nativeEvent.layout;
                             }}>
                             <View style={{flexDirection: 'row'}}>
@@ -2326,7 +2374,10 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                             style={CreateWoUiStyles.custEquipNbrView}
                             onLayout={event => {
                               fieldRefs.current[
-                                workorderErrorModal.DESCRIPTION
+                                getFieldLabel(
+                                  ORIGINALWOMASTERFIELDS.WODESCRIPTION,
+                                  createworkorderUI_keys.Description,
+                                )
                               ] = event.nativeEvent.layout;
                             }}>
                             <View style={{flexDirection: 'row'}}>
@@ -2404,7 +2455,10 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                             style={CreateWoUiStyles.custEquipNbrView}
                             onLayout={event => {
                               fieldRefs.current[
-                                workorderErrorModal.TECHNICIAN
+                                getFieldLabel(
+                                  ORIGINALWOMASTERFIELDS.WOTECHNICIAN,
+                                  createworkorderUI_keys.Technicians,
+                                )
                               ] = event.nativeEvent.layout;
                             }}>
                             <View style={{flexDirection: 'row'}}>

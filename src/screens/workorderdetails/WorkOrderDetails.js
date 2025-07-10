@@ -2086,6 +2086,7 @@ const WorkOrderDetails = ({route, navigation}) => {
             navigation={navigation}
             pageName={'workorder'}
             refreshnewEquipment={refreshnewEquipment}
+            selectedWfId={0}
           />
         </View>
       )}
