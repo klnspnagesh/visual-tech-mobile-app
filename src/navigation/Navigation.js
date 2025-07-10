@@ -82,6 +82,7 @@ import ResetPassword from '../screens/login/ResetPassword';
 import EnterPassCode from '../screens/login/EnterPassCode';
 import PdfComView from '../services/PdfComView';
 import DynamicTableInfo from '../sqlDatabase/LocalDbComponents/DynamicTableInfo';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 const Stack = createNativeStackNavigator();
 
 const AuthStack = ({route}) => {
@@ -461,8 +462,16 @@ const HomepageStack = () => (
     />
   </Stack.Navigator>
 );
+
+const PERSISTENCE_KEY = 'NAVIGATION_STATE';
+
 const Navigation = () => {
   const [user, setUser] = React.useState('');
+  const [initialState, setInitialState] = React.useState();
+  const [isReady, setIsReady] = React.useState(false);
+  const [isPinVerified, setIsPinVerified] = React.useState(false);
+
+  const navigationRef = React.useRef();
 
   const checkUser = async () => {
     let checked = await getUserFromStorageAsync('isChecked');
@@ -470,12 +479,40 @@ const Navigation = () => {
     setUser(checked === true ? id : undefined);
   };
 
+  // Load saved navigation state and check user when app starts
   React.useEffect(() => {
-    checkUser();
+    const prepare = async () => {
+      let checked = await getUserFromStorageAsync('isChecked');
+      let id = await getUserFromStorageAsync('EmpID');
+      setUser(checked === true ? id : undefined);
+
+      try {
+        const savedStateString = await AsyncStorage.getItem(PERSISTENCE_KEY);
+        const state = savedStateString
+          ? JSON.parse(savedStateString)
+          : undefined;
+        if (state) {
+          setInitialState(state);
+        }
+      } catch (e) {
+        console.error('Failed to load nav state', e);
+      }
+
+      setIsReady(true);
+    };
+
+    prepare();
   }, []);
 
+  if (!isReady) return null; // or splash
+
   return (
-    <NavigationContainer>
+    <NavigationContainer
+      ref={navigationRef}
+      initialState={initialState}
+      onStateChange={state =>
+        AsyncStorage.setItem(PERSISTENCE_KEY, JSON.stringify(state))
+      }>
       {user !== '' && (
         <Stack.Navigator
           initialRouteName={user !== undefined ? 'Homepage' : 'Authpage'}>

@@ -40,45 +40,44 @@ import {
   CustomisedBGActions,
   scheduleUploadTransactions,
 } from '../../services/CustomisedBGActions';
-import RNFS from "react-native-fs"
+import RNFS from 'react-native-fs';
 import RNFetchBlob from 'rn-fetch-blob';
 
 const allTables = [
-  "work_order",
-  "MobileTransLog",
-  "wo_details",
-  "note",
-  "tag",
-  "attachment",
-  "work_order_workflow",
-  "work_order_workflow_step",
-  "work_Flows",
-  "workflow_step_choice",
-  "work_order_equipment",
-  "contact",
-  "recent_view",
-  "customer",
-  "user",
-  "technician",
-  "equipment",
-  "sponsor",
-  "sponsor_form",
-  "integration_third_party",
-  "sponsor_maintenance",
-  "Transactions",
-  "equipment_type",
-  "manufacturer",
-  "workflow_step",
-  "uuid",
-  "assignment",
-  "status",
-  "call_type",
-  "work_order_type",
-  "master_form",
-  "browse",
-  "division"
+  'work_order',
+  'MobileTransLog',
+  'wo_details',
+  'note',
+  'tag',
+  'attachment',
+  'work_order_workflow',
+  'work_order_workflow_step',
+  'work_Flows',
+  'workflow_step_choice',
+  'work_order_equipment',
+  'contact',
+  'recent_view',
+  'customer',
+  'user',
+  'technician',
+  'equipment',
+  'sponsor',
+  'sponsor_form',
+  'integration_third_party',
+  'sponsor_maintenance',
+  'Transactions',
+  'equipment_type',
+  'manufacturer',
+  'workflow_step',
+  'uuid',
+  'assignment',
+  'status',
+  'call_type',
+  'work_order_type',
+  'master_form',
+  'browse',
+  'division',
 ];
-
 
 const EnterPassCode = ({navigation, route}) => {
   const {handleUsePasswordLoginHide} = UseAppContext();
@@ -117,10 +116,12 @@ const EnterPassCode = ({navigation, route}) => {
   };
 
   const handleLogout = async () => {
-    await clearAllTableData()
+    await clearAllTableData();
     await AsyncStorage.clear();
-    RNFetchBlob.fs.unlink(RNFS.CachesDirectoryPath).then((data)=>{})
-    RNFetchBlob.fs.unlink(RNFS.ExternalDirectoryPath+"/ninepack").then((data)=>{})
+    RNFetchBlob.fs.unlink(RNFS.CachesDirectoryPath).then(data => {});
+    RNFetchBlob.fs
+      .unlink(RNFS.ExternalDirectoryPath + '/ninepack')
+      .then(data => {});
     handleUsePasswordLoginHide();
     LogoutNavigation({
       to: Strings.AUTHPAGE,
@@ -146,12 +147,18 @@ const EnterPassCode = ({navigation, route}) => {
             if (storedPassCode.length > 0 && value === storedPassCode) {
               try {
                 await saveUserInLocalStorageAsync(0, 'DownloadCount');
+
                 refreshTokenFunction();
-                SubNavigation({
-                  to: 'Homepage',
-                  params: storedUser,
-                  navigation: navigation,
+                // just replace to Homepage
+                navigation.reset({
+                  index: 0,
+                  routes: [{name: 'Homepage'}],
                 });
+                // SubNavigation({
+                //   to: 'Homepage',
+                //   params: storedUser,
+                //   navigation: navigation,
+                // });
                 setValue('');
                 CustomisedBGActions();
                 scheduleUploadTransactions();
