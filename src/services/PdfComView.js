@@ -364,6 +364,13 @@ const PdfComView = ({route, navigation}) => {
                   Number(item?.workorder_step_id) ===
                   Number(woStep?.work_order_workflow_step_id),
               );
+              if(!matched_item){
+                matched_item = it?.intial_Workflows_steps?.find(
+                item =>
+                  Number(item?.workorder_step_id) ===
+                  Number(woStep?.work_order_workflow_step_id),
+              );
+              }
 
               if (field_stepType === 'Note') {
                 let note;
@@ -504,6 +511,13 @@ const PdfComView = ({route, navigation}) => {
                   Number(item?.workorder_step_id) ===
                   Number(woStep?.work_order_workflow_step_id),
               );
+              if(!matched_item){
+                matched_item = it?.intial_Workflows_steps?.find(
+                item =>
+                  Number(item?.workorder_step_id) ===
+                  Number(woStep?.work_order_workflow_step_id),
+              );
+              }
 
               fieldValue = field.isChecked() ? 'checked' : 'unchecked';
               const check = checkStepRules({
@@ -636,6 +650,13 @@ const PdfComView = ({route, navigation}) => {
                   Number(item?.workorder_step_id) ===
                   Number(woStep?.work_order_workflow_step_id),
               );
+              if(!matched_item){
+                matched_item = it?.intial_Workflows_steps?.find(
+                item =>
+                  Number(item?.workorder_step_id) ===
+                  Number(woStep?.work_order_workflow_step_id),
+              );
+              }
 
               let choices;
               choices = choicesRes?.find(
