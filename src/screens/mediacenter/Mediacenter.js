@@ -181,7 +181,9 @@ const Mediacenter = ({route, navigation}) => {
     setmemoryBoardNote(prevNotes => {
       return prevNotes.filter(
         note =>
-          note.recent_view_id !== recentViewId || note.work_order_id !== woId,
+          MathTruncHandler(note.recent_view_id) !==
+            MathTruncHandler(recentViewId) ||
+          MathTruncHandler(note.work_order_id) !== MathTruncHandler(woId),
       );
     });
   };

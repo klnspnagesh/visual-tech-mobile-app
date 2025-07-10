@@ -413,14 +413,31 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
             </View>
           </View>
           <View style={styles.eqinfoDetails}>
-            <Text numberOfLines={1} style={styles.eqinfoDetailsText(fontSize)}>
-              {route?.customerName ||
-                route?.params?.route?.customerName ||
-                route?.custName ||
-                custNameFromdb?.name ||
-                route?.params?.custName ||
-                route?.params?.customerName}
-            </Text>
+            <TouchableOpacity
+              onPress={() => {
+                const params = route?.route?.params || route?.params;
+                console.log(params, 'asfjklsdjfksdljf');
+                navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
+                  screen: 'INFO_CUSTOMER',
+                  custItem: params?.custNo || params?.custId,
+                  wonum: params?.sono,
+                  status: params?.jobStatus,
+                  interfacenumber: params?.interfacenumber,
+                  custName: params?.customerName,
+                  from_screen: 'equipment',
+                });
+              }}>
+              <Text
+                numberOfLines={1}
+                style={styles.eqinfoDetailsText(fontSize)}>
+                {route?.customerName ||
+                  route?.params?.route?.customerName ||
+                  route?.custName ||
+                  custNameFromdb?.name ||
+                  route?.params?.custName ||
+                  route?.params?.customerName}
+              </Text>
+            </TouchableOpacity>
           </View>
           <View style={[styles.bottomLine]} />
         </View>
@@ -636,7 +653,7 @@ const styles = StyleSheet.create({
   eqinfoDetailsText: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    color: Colors.INBLACK,
+    color: Colors.LibText,
     letterSpacing: 0.14,
     paddingHorizontal: 5,
   }),

@@ -458,6 +458,7 @@ const DynamicHeader = ({
       <View style={styles.threeViews(orientation)}>
         <View style={styles.backButtonView}>
           <TouchableOpacity
+            hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}
             onPress={() => {
               if (route.screen === Strings.CUSTOMER) {
                 navigation.navigate(TOP_CUST_TABS_NAVIGATION, {

@@ -63,7 +63,9 @@ const CreateEQHeader = ({
       pointerEvents={isDropodownOpen ? 'none' : 'auto'}>
       <View style={styles.threeViews(orientation)}>
         <View style={styles.leftSideView}>
-          <TouchableOpacity onPress={handleBackFun}>
+          <TouchableOpacity
+            onPress={handleBackFun}
+            hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
             <Icon
               name={Strings.ARROWBACK}
               size={increaseIconSize(IconSizes.MEDIUM, iconSize)}

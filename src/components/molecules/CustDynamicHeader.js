@@ -378,6 +378,11 @@ const CustDynamicHeader = ({route, navigation, title}) => {
                     params: {},
                     navigation: navigation,
                   });
+                } else if (
+                  route?.from_screen === 'equipment' ||
+                  route?.params?.from_screen === 'equipment'
+                ) {
+                  navigation.goBack();
                 } else {
                   SubNavigation({
                     to: TOP_TABS_NAVIGATION,
