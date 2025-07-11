@@ -367,9 +367,6 @@ const CreateEquipment = ({route, navigation}) => {
     setErrorModal(false);
     setModalErrors([]);
   };
-  const handleErrorPress = errorFieldName => {
-    HandleCloseErrorModal();
-  };
   return (
     <View
       style={[
@@ -406,6 +403,9 @@ const CreateEquipment = ({route, navigation}) => {
         createEquipFun={createEquipFun}
         handleBgColorForDropDown={bgColorDropdownHandler}
         setHasEdited={setHasEdited}
+        errorModal={errorModal}
+        HandleCloseErrorModal={HandleCloseErrorModal}
+        modalErrors={modalErrors}
       />
       <EquipmentCannotBeSavedModal
         isVisible={isVisible}
@@ -416,13 +416,6 @@ const CreateEquipment = ({route, navigation}) => {
         createEquipFun={createEquipFun}
         route={route}
         navigation={navigation}
-      />
-      <WorkOrderErrorModal
-        errorModal={errorModal}
-        HandleCloseErrorModal={HandleCloseErrorModal}
-        // dynamicFieldErrors={dynamicFieldErrors}
-        modalErrors={modalErrors}
-        onErrorPress={handleErrorPress}
       />
     </View>
   );
