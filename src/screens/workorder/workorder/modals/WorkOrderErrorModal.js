@@ -47,8 +47,8 @@ const WorkOrderErrorModal = ({
               </TouchableOpacity>
             </View>
             <ScrollView style={styles.errorList}>
-              {modalErrors.length > 0 &&
-                modalErrors.map((error, index) => (
+              {modalErrors?.length > 0 &&
+                modalErrors?.map((error, index) => (
                   <TouchableOpacity onPress={() => onErrorPress(error)}>
                     <View key={index} style={styles.errorItem}>
                       <Text style={styles.bullet}>{'\u2022'}</Text>

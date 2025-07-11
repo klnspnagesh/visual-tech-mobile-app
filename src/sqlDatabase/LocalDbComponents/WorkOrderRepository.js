@@ -1,3 +1,4 @@
+import {MathTruncHandler} from '../../components/MathTruncHandler';
 import db from '../SqliteMainDb';
 
 export const updateOfflineStatus = (workOrderId, newStatus) => {
@@ -5,7 +6,7 @@ export const updateOfflineStatus = (workOrderId, newStatus) => {
   db.transaction(tx => {
     tx.executeSql(
       sql,
-      [newStatus, workOrderId],
+      [newStatus, MathTruncHandler(workOrderId)],
       () => {},
       (tx, error) => {},
     );

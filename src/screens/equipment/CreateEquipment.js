@@ -433,6 +433,9 @@ const CreateEquipment = ({route, navigation}) => {
           createEquipFun={createEquipFun}
           handleBgColorForDropDown={bgColorDropdownHandler}
           setHasEdited={setHasEdited}
+          errorModal={errorModal}
+          HandleCloseErrorModal={HandleCloseErrorModal}
+          modalErrors={modalErrors}
         />
         <EquipmentCannotBeSavedModal
           isVisible={isVisible}

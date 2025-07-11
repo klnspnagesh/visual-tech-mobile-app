@@ -2190,7 +2190,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                         {/* Status view */}
                         {isStatusFieldVisible && (
                           <View
-                            style={Platform.OS === 'ios' && {zIndex: 999}}
+                            style={Platform.OS === 'ios' && {zIndex: 998}}
                             onLayout={event => {
                               fieldRefs.current[
                                 getFieldLabel(
@@ -2253,7 +2253,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                         {/* calltypestatus */}
                         {isCallTypeFieldVisible && (
                           <View
-                            style={Platform.OS === 'ios' && {zIndex: 999}}
+                            style={Platform.OS === 'ios' && {zIndex: 997}}
                             onLayout={event => {
                               fieldRefs.current[
                                 getFieldLabel(
