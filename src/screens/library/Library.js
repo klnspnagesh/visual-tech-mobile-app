@@ -48,6 +48,7 @@ import {useFontSize} from '../../components/FontSizeContext';
 
 import {EventRegister} from 'react-native-event-listeners';
 import {useWebSocket} from '../WebSocket/WebSocketContext';
+import AttachmentDeleteModal from '../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
 
 const Library = ({route, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -182,12 +183,11 @@ const Library = ({route, navigation}) => {
           }
         }
       } else if (typeof workOrderData === 'object' && workOrderData !== null) {
-         const fileName = workOrderData?.objects?.[0]?.file_name.toString(); // ✅ Ensure objects exist safely
-        TotalAttachmentsFilter(fileName)
-      }
-       else if (typeof workOrderData === 'object' && workOrderData !== null) {
-         const fileName = workOrderData?.objects?.[0]?.file_name.toString(); // ✅ Ensure objects exist safely
-        TotalAttachmentsFilter(fileName)
+        const fileName = workOrderData?.objects?.[0]?.file_name.toString(); // ✅ Ensure objects exist safely
+        TotalAttachmentsFilter(fileName);
+      } else if (typeof workOrderData === 'object' && workOrderData !== null) {
+        const fileName = workOrderData?.objects?.[0]?.file_name.toString(); // ✅ Ensure objects exist safely
+        TotalAttachmentsFilter(fileName);
       }
     },
     [],
@@ -255,7 +255,7 @@ const Library = ({route, navigation}) => {
               item?.filename?.toString() === normalizedId
             ),
         );
-        const currentIndex = galleryAttachments.findIndex(
+      const currentIndex = galleryAttachments.findIndex(
         item =>
           item?.attachment_name?.toString() === normalizedId ||
           item?.filename?.toString() === normalizedId,
@@ -272,9 +272,7 @@ const Library = ({route, navigation}) => {
       }
       if (currentIndex !== -1) {
         const nextIndex =
-          currentIndex === galleryAttachments.length - 1
-            ? 0
-            : currentIndex + 1;
+          currentIndex === galleryAttachments.length - 1 ? 0 : currentIndex + 1;
         handleImageIndex(nextIndex);
       }
 
@@ -315,13 +313,20 @@ const Library = ({route, navigation}) => {
                 {GalleryExpanded && (
                   <View style={Workorderstyles.imagesView}>
                     {galleryAttachments?.map((data, index) => (
-                      <View style={Workorderstyles.mediaimageLeft} key={data?.attachment_name || parseInt(data?.attachment_id)}>
+                      <View
+                        style={Workorderstyles.mediaimageLeft}
+                        key={
+                          data?.attachment_name || parseInt(data?.attachment_id)
+                        }>
                         <TouchableOpacity
                           onPress={() => NavigateToImage(data, index)}
                           onLongPress={() => HandleAttachmentDeleteModal(data)}>
                           {data?.file_type?.startsWith('image/') ? (
                             <Image
-                              key={parseInt(data?.attachment_id)|| parseInt(data?.id)}
+                              key={
+                                parseInt(data?.attachment_id) ||
+                                parseInt(data?.id)
+                              }
                               source={
                                 data?.thumbnail.includes(Strings.BASE64)
                                   ? {uri: data?.thumbnail}
@@ -350,7 +355,10 @@ const Library = ({route, navigation}) => {
                             />
                           ) : data?.file_type?.startsWith('audio/') ? (
                             <Image
-                              key={parseInt(data?.attachment_id)|| parseInt(data?.id)}
+                              key={
+                                parseInt(data?.attachment_id) ||
+                                parseInt(data?.id)
+                              }
                               source={require('../../assets/Images/audio.png')}
                               style={[
                                 Workorderstyles.mediaImageStyle(iconSize), // Remove the extra comma here
@@ -422,7 +430,10 @@ const Library = ({route, navigation}) => {
                                   }>
                                   {it.file_type.startsWith('image/') ? ( // Check if the file type starts with 'image/'
                                     <Image
-                                      key={parseInt(it?.attachment_id)|| parseInt(it?.id)}
+                                      key={
+                                        parseInt(it?.attachment_id) ||
+                                        parseInt(it?.id)
+                                      }
                                       source={
                                         it?.thumbnail.includes(Strings.BASE64)
                                           ? {uri: it?.thumbnail}
@@ -579,6 +590,13 @@ const Library = ({route, navigation}) => {
         Index={imageindex}
         handleImageIndex={handleImageIndex}
         HandleAttachmentDeleteModal={HandleAttachmentDeleteModal}
+        AttachmentCloseModal={AttachmentCloseModal}
+        deleteModal={deleteModal}
+        attachmentItem={attachmentItem}
+        TotalAttachmentsFilter={TotalAttachmentsFilter}
+        specificStepItem={attachmentItem?.reference_id}
+      />
+      <AttachmentDeleteModal
         AttachmentCloseModal={AttachmentCloseModal}
         deleteModal={deleteModal}
         attachmentItem={attachmentItem}

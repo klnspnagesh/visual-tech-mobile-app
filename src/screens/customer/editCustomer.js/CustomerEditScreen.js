@@ -949,6 +949,7 @@ const CustomerEditScreen = ({route, navigation}) => {
         onConfirm={handleAddDateConfirm}
         onCancel={() => handleAddFieldDateModal()}
         date={getSelectedFieldDate()}
+        display="inline"
         onReset={() => {
           const formattedDate = '';
           const updatedFields = custAdditionalFields?.map((field, i) => {

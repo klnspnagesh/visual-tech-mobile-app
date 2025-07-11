@@ -14,6 +14,7 @@ import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImage
 import DeviceInfo from 'react-native-device-info';
 import {useFontSize} from '../../components/FontSizeContext';
 import {useWindowDimensions} from 'react-native';
+import AttachmentDeleteModal from '../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
 
 const WorkFlowAttachments = ({
   media,
@@ -307,23 +308,31 @@ const WorkFlowAttachments = ({
           );
         })}
       {/* Modals */}
-      <WoListImageModal
-        ImageModal={closeModal}
-        handleImage={showwoListModal}
-        activeObject={WoImage}
-        customerNum={CustNo}
-        workOrderAttachments={galleryAttachments?.data}
-        SetActiveObject={SetWoImage}
-        Index={imageindex}
-        handleImageIndex={handleImageIndex}
-        HandleAttachmentDeleteModal={HandleAttachmentDeleteModal}
+      {showwoListModal && (
+        <WoListImageModal
+          ImageModal={closeModal}
+          handleImage={showwoListModal}
+          activeObject={WoImage}
+          customerNum={CustNo}
+          workOrderAttachments={galleryAttachments?.data}
+          SetActiveObject={SetWoImage}
+          Index={imageindex}
+          handleImageIndex={handleImageIndex}
+          HandleAttachmentDeleteModal={HandleAttachmentDeleteModal}
+          AttachmentCloseModal={AttachmentCloseModal}
+          deleteModal={deleteModal}
+          attachmentItem={attachmentItem}
+          TotalAttachmentsFilter={TotalAttachmentsFilter}
+          deleteAttachment={deleteAttachment}
+        />
+      )}
+      <AttachmentDeleteModal
         AttachmentCloseModal={AttachmentCloseModal}
         deleteModal={deleteModal}
         attachmentItem={attachmentItem}
         TotalAttachmentsFilter={TotalAttachmentsFilter}
         deleteAttachment={deleteAttachment}
       />
-
       <View style={{marginBottom: 8}} />
     </View>
   );

@@ -313,8 +313,9 @@ const WoList = ({item, params, navigation, isFocused}) => {
         item?.Customer?.longitude &&
         item.Customer.latitude !== '0.0000' &&
         item.Customer.longitude !== '0.0000' &&
-        item.Customer.latitude !== '0' &&
-        item.Customer.longitude !== '0';
+        item.Customer.latitude !== '0.0' &&
+        item.Customer.longitude !== '0.0';
+      console.log(isValid, item.Customer, 'coordinates>>>>>>');
       setHasValidCoordinates(isValid);
     };
 

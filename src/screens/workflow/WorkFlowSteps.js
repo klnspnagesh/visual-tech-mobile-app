@@ -5819,6 +5819,7 @@ const WorkFlowSteps = ({
         // minimumDate={new Date()}
         onConfirm={handleConfirm}
         onCancel={hideDatePicker}
+        display="inline"
       />
 
       <OriginalandCompressedModal

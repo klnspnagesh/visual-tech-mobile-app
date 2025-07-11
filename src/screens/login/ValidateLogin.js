@@ -17,14 +17,6 @@ export const LoginValidation = async (username, password, companyId) => {
       const deviceToken = await DeviceInfo.getUniqueId();
       const location = await LocationService.getCurrentLocation();
       const deviceName = await DeviceInfo.getDeviceName();
-
-      // const inpObj = {
-      //   name: deviceName,
-      //   device_id: deviceToken,
-      //   longitude: location['longitude'],
-      //   latitude: location['latitude'],
-      // };
-
       const formattedName = deviceName.replace(/\s+/g, '-');
       const inpObj = {
         name: Platform.OS === 'ios' ? formattedName : deviceName,
@@ -40,7 +32,6 @@ export const LoginValidation = async (username, password, companyId) => {
       const res = await loginAsync(username, password, companyId, inpObj);
       return res;
     } catch (error) {
-
       return false;
     }
   }

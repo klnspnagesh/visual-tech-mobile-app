@@ -226,6 +226,7 @@ const SelectDateModal = ({...props}) => {
                         mode={Strings.DATEE}
                         onConfirm={handleConfirmEndofWarnty}
                         onCancel={hideDatePickerEW}
+                        display="inline"
                       />
                     </View>
 
@@ -235,6 +236,7 @@ const SelectDateModal = ({...props}) => {
                         mode={Strings.DATEE}
                         onConfirm={handleConfirmLastServd}
                         onCancel={hideDatePickerLS}
+                        display="inline"
                       />
                     </View>
                   </View>

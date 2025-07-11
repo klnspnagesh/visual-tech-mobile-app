@@ -362,9 +362,6 @@ const DuplicateWoCreationModal = ({
                         }
                       />
                     </View>
-                  ) : (
-                    ''
-                  )}
 
                     <Text style={{marginLeft: 8}}>Technicians</Text>
                   </View>

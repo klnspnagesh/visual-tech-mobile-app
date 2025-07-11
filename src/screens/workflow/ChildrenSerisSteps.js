@@ -4688,6 +4688,7 @@ const ChildrenSerisSteps = ({
         mode="date"
         onConfirm={handleConfirm}
         onCancel={hideDatePicker}
+        display="inline"
       />
 
       <RemoveYesNoWorkFlows
@@ -4983,7 +4984,7 @@ const ChildrenSerisSteps = ({
             : selectedSepTime
         }
         onConfirm={selectedSeperateTimeFun}
-        display="clock"
+        display="spinner"
         // themeVariant="light"
         onCancel={() => {
           // removeLocalDateAndTimeKey('selectedEndTime');

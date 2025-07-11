@@ -308,6 +308,13 @@ const WoListAttachments = ({data, attachmentList, HandleAttachCount}) => {
         TotalAttachmentsFilter={TotalAttachmentsFilter}
         specificStepItem={attachmentItem?.reference_id}
       />
+      <AttachmentDeleteModal
+        AttachmentCloseModal={AttachmentCloseModal}
+        deleteModal={deleteModal}
+        attachmentItem={attachmentItem}
+        TotalAttachmentsFilter={TotalAttachmentsFilter}
+        specificStepItem={attachmentItem?.reference_id}
+      />
     </View>
   );
 };

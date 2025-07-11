@@ -24,7 +24,12 @@ import {
   JustifyContentProps,
 } from '../../utils/Values';
 import {UseAppContext} from '../AppContextLogin/LoginAppContext';
-import {TOKEN, Varaitions} from '../../utils/constants';
+import {
+  TOKEN,
+  Varaitions,
+  WINDOWHEIGHT,
+  WINDOWWIDTH,
+} from '../../utils/constants';
 import Strings from '../../utils/Strings';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {loginAsync} from '../../services/AuthService';
