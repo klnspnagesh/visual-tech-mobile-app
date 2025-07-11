@@ -179,6 +179,7 @@ export const WorkFlowStyles = StyleSheet.create({
   },
   titleSubView: {
     flexDirection: FlexProps.DIRECTIONROW,
+    alignItems: 'center',
   },
   textInptView: {paddingHorizontal: 15, flexDirection: FlexProps.DIRECTIONROW},
   titleSubView2: {

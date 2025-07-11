@@ -476,14 +476,14 @@ const EquipmentInfo = ({route, navigation}) => {
                       padding: 8,
                       alignItems: 'flex-end', // Align text to the right
                     }}>
-                    {visibleFields.shouldShowEquipmentType &&
-                      !!equiObject?.name.equipment_type_name && (
+                    {visibleFields?.shouldShowEquipmentType &&
+                      !!equiObject?.name?.equipment_type_name && (
                         <Text style={styles.requiredStyles(fontSize)}>
-                          {equiObject?.name.equipment_type_name}
+                          {equiObject?.name?.equipment_type_name}
                         </Text>
                       )}
 
-                    {visibleFields.shouldShowManufacturerCode &&
+                    {visibleFields?.shouldShowManufacturerCode &&
                       !!equiObject?.manufacturer_code && (
                         <Text style={styles.requiredStyles(fontSize)}>
                           {equiObject?.manufacturer_code}

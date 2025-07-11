@@ -19,6 +19,7 @@ export const ChildSerisStepsStyles = StyleSheet.create({
     // paddingHorizontal: 5,
     // backgroundColor: 'red',
     borderRadius: 8,
+    // paddingBottom: 5,
     // backgroundColor: Colors.white,
     width: 'auto',
     height: 'auto',

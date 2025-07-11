@@ -1382,6 +1382,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                       flexWrap: 'wrap',
                       width: '98%',
                       alignSelf: 'center',
+                      paddingHorizontal: 5,
                     }}>
                     {WoTechinicians.map((item, index) => (
                       <View key={index} style={WoDetailsStyles.techsView}>
