@@ -18,6 +18,7 @@ import ColorModal from '../../workorderdetails/ColorModal';
 import {useNavigation} from '@react-navigation/native';
 import CommonEquipObj from '../CommonEquipObj';
 import AnchorIcon from '../../../assets/Images/Manuals.svg';
+import EditPlusIcon from '../../../assets/Images/EditPlus.svg';
 import {
   APPLICATIONSLASH,
   notesTagsTypes,
@@ -639,9 +640,10 @@ const EquipmentCard = ({
                 }}>
                 <View style={EquipmentStyles.tagImgView}>
                   <Text style={EquipmentStyles.tagImgTxt(fontSize)}>Tag</Text>
-                  <Image
-                    source={require('../../../assets/Images/addround.png')}
-                    style={EquipmentStyles.addImgWhite(iconSize)}
+                  <EditPlusIcon
+                    width={15}
+                    height={15}
+                    style={{color: 'black', marginLeft: 3}}
                   />
                 </View>
               </TouchableOpacity>

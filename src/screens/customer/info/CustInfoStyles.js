@@ -103,7 +103,7 @@ export const WoDetailsStyles = StyleSheet.create({
   DetailsRightTagTxt: fontSize => ({
     color: Colors.white,
     textAlign: alignProps.ITEMSCENTER,
-    fontSize: increaseFontSize(FontsValues.VERYSMALL, fontSize),
+    fontSize: increaseFontSize(FontsValues.FONTSIZE13, fontSize),
   }),
   DetailsAddImage: iconSize => ({
     height: increaseIconSize(IconSizes.ICONSIZE13, iconSize),

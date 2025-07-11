@@ -59,6 +59,7 @@ import MemoryBoardIcon from '../../../assets/Images/MemoryBoard.svg';
 import BlueMemoryBoardIcon from '../../../assets/Images/BlueMemoryBoard.svg';
 import ListIcon from '../../../assets/Images/list.svg';
 import AddFieldsIcon from '../../../assets/Images/addFields.svg';
+import EditPlusIcon from '../../../assets/Images/EditPlus.svg';
 
 const EquipmentInfo = ({route, navigation}) => {
   let orientation = HandleModeChange();
@@ -550,7 +551,7 @@ const EquipmentInfo = ({route, navigation}) => {
                   )}
 
                   <View
-                    style={{alignItems: 'flex-end', paddingRight: 8}}
+                    style={{alignItems: 'flex-end'}}
                     pointerEvents={
                       route?.params?.status === 'Completed' ? 'none' : 'auto'
                     }>
@@ -564,9 +565,10 @@ const EquipmentInfo = ({route, navigation}) => {
                           style={WoDetailsStyles.DetailsRightTagTxt(fontSize)}>
                           Tag
                         </Text>
-                        <Image
-                          source={Addround}
-                          style={WoDetailsStyles.DetailsAddImage(iconSize)}
+                        <EditPlusIcon
+                          width={15}
+                          height={15}
+                          style={{color: 'black', marginLeft: 3}}
                         />
                       </View>
                     </TouchableOpacity>

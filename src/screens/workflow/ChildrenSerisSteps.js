@@ -4293,18 +4293,56 @@ const ChildrenSerisSteps = ({
                           labelWrapStyle={{}}
                           label="testing"
                         />
-                        {orientation === Varaitions.LANDSCAPE ? (
-                          <Text style={WorkFlowStyles.onelineText(fontSize)}>
-                            {obj.response}
+
+                        {/* {obj.response === 'Yes' ? (
+                          orientation === Varaitions.LANDSCAPE ? (
+                            <Text
+                              style={ChildrenworkflowStyles.onelineText(
+                                fontSize,
+                              )}>
+                              {' '}
+                              Yes
+                            </Text>
+                          ) : (
+                            <View style={ChildrenworkflowStyles.selectedView}>
+                              <Text
+                                style={ChildrenworkflowStyles.yesSelected(
+                                  fontSize,
+                                )}>
+                                Yes
+                              </Text>
+                            </View>
+                          )
+                        ) : orientation === Varaitions.LANDSCAPE ? (
+                          <Text
+                            style={ChildrenworkflowStyles.onelineText(
+                              fontSize,
+                            )}>
+                            {' '}
+                            No
                           </Text>
                         ) : (
-                          <View style={WorkFlowStyles.selectedView}>
-                            <Text style={WorkFlowStyles.yesSelected(fontSize)}>
-                              {obj.response}
+                          <View style={ChildrenworkflowStyles.selectedView}>
+                            <Text
+                              style={ChildrenworkflowStyles.yesSelected(
+                                fontSize,
+                              )}>
+                              No
                             </Text>
                           </View>
-                        )}
+                        )} */}
                       </RadioButton>
+                      {orientation === Varaitions.LANDSCAPE ? (
+                        <Text style={WorkFlowStyles.onelineText(fontSize)}>
+                          {obj.response}
+                        </Text>
+                      ) : (
+                        <View style={WorkFlowStyles.selectedView}>
+                          <Text style={WorkFlowStyles.yesSelected(fontSize)}>
+                            {obj.response}
+                          </Text>
+                        </View>
+                      )}
                     </View>
                   </TouchableOpacity>
                 ))}
