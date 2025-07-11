@@ -236,6 +236,8 @@ const styles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: Colors.black,
     backgroundColor: handleDropdown ? '#fff' : undefined,
+    textAlignVertical: 'center', // Important for Android
+    paddingVertical: Platform.OS === 'ios' ? 6 : 0,
   }),
   dropdownContainer: (
     screenHeight,

@@ -115,6 +115,7 @@ const CustInfo = ({route, navigation, data}) => {
   const [editData, setEditData] = useState();
   const [showHideFields, setShowHideFields] = React.useState([]);
   const uuid = useUuid();
+  const [hasValidCoordinates, setHasValidCoordinates] = React.useState(false);
 
   const orientation = HandleModeChange();
 
@@ -479,6 +480,21 @@ const CustInfo = ({route, navigation, data}) => {
     i => i?.master_field === 'contact_id' && i?.view,
   );
 
+  React.useEffect(() => {
+    const checkCoordinates = () => {
+      const isValid =
+        customerData[0]?.latitude &&
+        customerData[0]?.longitude &&
+        customerData[0]?.latitude !== '0.0000' &&
+        customerData[0]?.longitude !== '0.0000' &&
+        customerData[0]?.latitude !== '0' &&
+        customerData[0]?.longitude !== '0';
+      setHasValidCoordinates(isValid);
+    };
+
+    checkCoordinates();
+  }, [customerData[0]]);
+
   return (
     <ScrollView
       style={WoDetailsStyles.mainView}
@@ -521,14 +537,14 @@ const CustInfo = ({route, navigation, data}) => {
                         marginTop: 5,
                       }}>
                       <View style={WoDetailsStyles.servicedateView}>
-                        {customerData[0]?.latitude &&
-                        customerData[0]?.longitude ? (
+                        {hasValidCoordinates ? (
                           <TouchableOpacity
                             onPress={() =>
                               Linking.openURL(
                                 `https://www.google.com/maps?q=${customerData[0]?.latitude},${customerData[0]?.longitude}`,
                               )
-                            }>
+                            }
+                            style={{marginRight: 3}}>
                             <View style={styles.imageicons}>
                               <LocationIcon
                                 width={iconSizeValue}
@@ -541,7 +557,7 @@ const CustInfo = ({route, navigation, data}) => {
                           <LocationIcon
                             width={iconSizeValue}
                             height={iconSizeValue}
-                            style={{color: '#f0eeed', marginRight: 5}}
+                            style={{color: '#f0eeed', marginRight: 8}}
                           />
                         )}
                         {communicationEnable === true && (
@@ -550,7 +566,8 @@ const CustInfo = ({route, navigation, data}) => {
                               Linking.openURL(
                                 `tel:${customerData[0]?.telephone}`,
                               );
-                            }}>
+                            }}
+                            style={{marginRight: 3}}>
                             <View style={styles.imageicons}>
                               <View style={{marginRight: 3}}>
                                 <PhoneIcon
@@ -563,7 +580,7 @@ const CustInfo = ({route, navigation, data}) => {
                           </TouchableOpacity>
                         )}
                         {communicationEnable === true && (
-                          <TouchableOpacity>
+                          <TouchableOpacity style={{marginRight: 3}}>
                             <View style={styles.imageicons}>
                               <ChatIcon
                                 width={iconSizeValue}
@@ -682,42 +699,53 @@ const CustInfo = ({route, navigation, data}) => {
                                 </View>
                               )}
                             </View>
-
+                          </View>
+                          <View
+                            style={{
+                              flex: 1,
+                              flexDirection: 'row',
+                              justifyContent: 'space-between',
+                              width: '99%',
+                            }}>
                             <View>
-                              <TouchableOpacity
-                                onPress={() => {
-                                  setColorModalVisible(true);
-                                  setServiceId(route?.params?.wonum);
-                                }}>
-                                <View
-                                  style={WoDetailsStyles.DetailsRighttagView}>
-                                  <Text
-                                    style={WoDetailsStyles.DetailsRightTagTxt(
-                                      fontSize,
-                                    )}>
-                                    Tag
-                                  </Text>
-                                  <Image
-                                    source={require('../../../assets/Images/addround.png')}
-                                    style={WoDetailsStyles.DetailsAddImage(
-                                      iconSize,
+                              {isPhoneVisible && item?.name && (
+                                <View>
+                                  <Text style={styles.addressView(fontSize)}>
+                                    {item?.telephone.replace(
+                                      /(\d{3})(\d{3})(\d{4})/,
+                                      (_, areaCode, prefix, lineNumber) =>
+                                        `${areaCode}-${prefix}-${lineNumber}`,
                                     )}
-                                  />
+                                  </Text>
                                 </View>
-                              </TouchableOpacity>
+                              )}
+                            </View>
+                            <View>
+                              <View>
+                                <TouchableOpacity
+                                  onPress={() => {
+                                    setColorModalVisible(true);
+                                    setServiceId(route?.params?.wonum);
+                                  }}>
+                                  <View
+                                    style={WoDetailsStyles.DetailsRighttagView}>
+                                    <Text
+                                      style={WoDetailsStyles.DetailsRightTagTxt(
+                                        fontSize,
+                                      )}>
+                                      Tag
+                                    </Text>
+                                    <Image
+                                      source={require('../../../assets/Images/addround.png')}
+                                      style={WoDetailsStyles.DetailsAddImage(
+                                        iconSize,
+                                      )}
+                                    />
+                                  </View>
+                                </TouchableOpacity>
+                              </View>
                             </View>
                           </View>
-                          {isPhoneVisible && item?.name && (
-                            <View>
-                              <Text style={styles.addressView(fontSize)}>
-                                {item?.telephone.replace(
-                                  /(\d{3})(\d{3})(\d{4})/,
-                                  (_, areaCode, prefix, lineNumber) =>
-                                    `${areaCode}-${prefix}-${lineNumber}`,
-                                )}
-                              </Text>
-                            </View>
-                          )}
                         </View>
                       ))}
                     </View>

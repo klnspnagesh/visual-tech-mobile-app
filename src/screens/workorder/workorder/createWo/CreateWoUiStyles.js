@@ -510,6 +510,7 @@ const CreateWoUiStyles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     marginTop: 2,
     marginBottom: 2,
+    // paddingHorizontal: 4,
   }),
   PhoneText: fontSize => ({
     fontFamily: FontsFamily.SOFIAPRO,
@@ -517,6 +518,7 @@ const CreateWoUiStyles = StyleSheet.create({
     color: Colors.details,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     marginTop: 2,
+    paddingHorizontal: 4,
   }),
   extraFields: {
     flexDirection: FlexProps.DIRECTIONROW,

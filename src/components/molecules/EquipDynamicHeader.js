@@ -27,6 +27,7 @@ import {
   EQUIPMENT,
   Status,
   TOP_TABS_NAVIGATION,
+  WINDOWWIDTH,
   WORK_FLOW,
   notesTagsTypes,
 } from '../../utils/constants';
@@ -65,6 +66,8 @@ import Add_Icon from '../../assets/Images/Addimg.png';
 import {MathTruncHandler} from '../MathTruncHandler';
 
 import BlackIcon from '../../assets/Images/EditPencil.svg';
+import ArrowIcon from '../../assets/Images/arrow.svg';
+import AddIcon from '../../assets/Images/plus.svg';
 
 const EquipDynamicHeader = ({
   route,
@@ -76,7 +79,7 @@ const EquipDynamicHeader = ({
 }) => {
   const {saveFlagForTabRender} = useTabData();
   const {fontSize, iconSize} = useFontSize();
-  const iconSizeValue = increaseIconSize(20, iconSize);
+  const iconSizeValue = increaseIconSize(22, iconSize);
   const [cameraLoading, setcameraLoading] = React.useState(false);
   const [attachpickerRoute, setattachpickerRoute] = React.useState({
     params: {sono: route?.params?.sono, eqptId: route?.params?.equipmentId},
@@ -485,10 +488,11 @@ const EquipDynamicHeader = ({
         <View style={styles.threeViews(orientation)}>
           <View style={styles.backButtonView}>
             <TouchableOpacity onPress={handleBackButton}>
-              <Image
-                source={Back_Btn}
+              <ArrowIcon width={iconSizeValue} height={iconSizeValue} />
+              {/* <Image
+                source={require('../../assets/Images/Backimg.png')}
                 style={styles.backButtonIcon(iconSize)}
-              />
+              /> */}
             </TouchableOpacity>
           </View>
           <View style={styles.titleView}>
@@ -593,33 +597,15 @@ const EquipDynamicHeader = ({
                   <TouchableOpacity
                     onPress={handleCreateButton}
                     style={styles.rightIcon}>
-                    <BlackIcon
-                      width={iconSizeValue}
-                      height={iconSizeValue}
-                      // style={WoDetailsStyles.newPencilIcon(iconSize)}
-                    />
-                    {/* <Image
-                      source={require('../../assets/Images/EditIcon.png')}
-                      style={styles.editIconStyle(iconSize)}
-                    /> */}
+                    <BlackIcon width={iconSizeValue} height={iconSizeValue} />
                   </TouchableOpacity>
                 )
               )}
             </View>
-            <View style={{paddingHorizontal: 5}}>
+            <View style={{justifyContent: 'center', alignItems: 'center'}}>
               {libraryProp && (
-                <TouchableOpacity
-                  onPress={handleAttachModal}
-                  // style={{paddingHorizontal: 5}}
-                >
-                  <Image
-                    source={Add_Icon}
-                    style={{
-                      width: 18,
-                      height: 18,
-                      resizeMode: 'contain',
-                    }}
-                  />
+                <TouchableOpacity onPress={handleAttachModal}>
+                  <AddIcon width={iconSizeValue} height={iconSizeValue} />
                 </TouchableOpacity>
               )}
             </View>
@@ -629,7 +615,7 @@ const EquipDynamicHeader = ({
         <View style={styles.eqinfoDetails}>
           <TouchableOpacity
             onPress={() => {
-              const params = route?.route?.params || route?.params;
+              const params = route?.params?.custNo ? route?.params : route;
               navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
                 screen: 'INFO_CUSTOMER',
                 custItem: params?.custNo || params?.custId,
@@ -717,19 +703,20 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   titleView: {
-    width: '85%',
+    width: '80%',
     alignItems: 'center',
+    // backgroundColor: 'red',
   },
   cameraIcon: {
     flexDirection: FlexProps.DIRECTIONROW,
-    width: '5%',
+    width: (WINDOWWIDTH * 10) / 100,
     justifyContent: 'center',
     alignItems: 'center',
   },
   eqinfoDetailsText: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    fontFamily: FontsFamily.SOFIAPRO,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    color: Colors.LibText,
+    color: Colors.blue,
     letterSpacing: 0.14,
     paddingHorizontal: 5,
   }),
@@ -756,8 +743,8 @@ const styles = StyleSheet.create({
     width: '100%',
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
-    paddingHorizontal: 5,
-    marginTop: 5,
+    // paddingHorizontal: 5,
+    marginTop: 1,
   }),
   filterMain: {
     marginTop: 2,
@@ -776,7 +763,7 @@ const styles = StyleSheet.create({
     resizeMode: 'contain',
   }),
   backButtonView: {
-    // width: '8%',
+    width: (WINDOWWIDTH * 10) / 100,
     justifyContent: 'center',
     alignItems: 'center',
     // backgroundColor: 'orange',

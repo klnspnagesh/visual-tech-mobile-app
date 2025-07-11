@@ -449,7 +449,9 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
           route={route.params}
           navigation={navigation}
           reload={''}
-          navigateToDuplicateScreen={(workOrderList?.length > 0 || custEquipCount > 0) ? true : false}
+          navigateToDuplicateScreen={
+            workOrderList?.length > 0 || custEquipCount > 0 ? true : false
+          }
         />
       )} */}
 

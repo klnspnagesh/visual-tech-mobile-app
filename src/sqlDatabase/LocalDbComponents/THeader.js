@@ -33,7 +33,7 @@ const THeader = ({navigation, handleDropdownChange, selectedOption}) => {
   };
 
   return (
-    <SafeAreaView style={{width: '100%'}}>
+    <View style={{width: '100%'}}>
       <View style={{width: '100%'}}>
         <View style={styles.headerContainer}>
           <TouchableOpacity onPress={handleBackPress} style={styles.backButton}>
@@ -72,7 +72,7 @@ const THeader = ({navigation, handleDropdownChange, selectedOption}) => {
           height: 2,
           backgroundColor: Colors.blue7,
         }}></View>
-    </SafeAreaView>
+    </View>
   );
 };
 

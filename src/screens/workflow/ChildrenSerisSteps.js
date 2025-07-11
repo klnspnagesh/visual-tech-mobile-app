@@ -2464,7 +2464,7 @@ const ChildrenSerisSteps = ({
     return (
       <TouchableOpacity onPress={handleAttachModal}>
         <View style={WorkFlowStyles.userIconView}>
-          <View style={{marginTop: 2, marginRight: 3}}>
+          <View style={{marginTop: 2, marginRight: 8}}>
             <IconComponent width={iconSizeValue} height={iconSizeValue} />
           </View>
         </View>
@@ -2496,7 +2496,7 @@ const ChildrenSerisSteps = ({
     return (
       <TouchableOpacity onPress={onPress}>
         <View style={ContainerStyle}>
-          <View style={{marginTop: 3}}>
+          <View style={{marginTop: 2, marginRight: 2}}>
             <Icon
               style={iconStyle}
               width={iconSizeValue}
@@ -4018,11 +4018,11 @@ const ChildrenSerisSteps = ({
                         flex: 1,
                         height: 30,
                         width: 100,
-                        backgroundColor: '#E9EBEC',
+                        backgroundColor: Colors.bgColor,
                         justifyContent: 'center',
                         alignItems: 'center',
                         borderRadius: 6,
-                        borderColor: 'black',
+                        borderColor: Colors.gray4,
                         borderWidth: 1,
                       }}>
                       <Text style={{color: 'black', letterSpacing: 0.5}}>
@@ -4170,7 +4170,7 @@ const ChildrenSerisSteps = ({
                           : Colors.black3
                       }
                       buttonSize={20}
-                      buttonOuterSize={25}
+                      buttonOuterSize={23}
                       buttonStyle={ChildrenworkflowStyles.btnstyle2}
                       buttonWrapStyle={ChildrenworkflowStyles.btnWrap}
                     />
@@ -4281,7 +4281,7 @@ const ChildrenSerisSteps = ({
                               : Colors.black3
                           }
                           buttonSize={20}
-                          buttonOuterSize={25}
+                          buttonOuterSize={23}
                           buttonStyle={ChildrenworkflowStyles.btnstyle}
                           buttonWrapStyle={ChildrenworkflowStyles.btnWrapStyle}
                         />

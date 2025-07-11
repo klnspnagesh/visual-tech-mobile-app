@@ -228,7 +228,7 @@ const EquipmentUiStyles = StyleSheet.create({
     marginTop: 4,
     alignSelf: 'center',
     width:
-      orientation === Varaitions.LANDSCAPE ? '98%' : (WINDOWWIDTH * 96) / 100,
+      orientation === Varaitions.LANDSCAPE ? '98%' : (WINDOWWIDTH * 98) / 100,
   }),
   EquipcustView: orientation => ({
     marginTop: 4,

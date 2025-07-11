@@ -1403,7 +1403,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                     style={{
                       flexDirection: 'row',
                       flexWrap: 'wrap',
-                      width: '95%',
+                      width: '98%',
                       alignSelf: 'center',
                     }}>
                     {WoTechinicians.map((item, index) => (
@@ -1516,11 +1516,6 @@ const WorkOrderDetails = ({route, navigation}) => {
                                   height={iconSizeValue}
                                 />
                               </View>
-
-                              // <Image
-                              //   source={CONTACT_USER}
-                              //   style={WoDetailsStyles.contactUserImg(iconSize)}
-                              // />
                             )}
                           </View>
                           <View style={WoDetailsStyles.custText}>
@@ -1573,7 +1568,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                                 <PhoneIcon
                                   width={iconSizeValue}
                                   height={iconSizeValue}
-                                  style={{color: 'black', marginRight: 5}}
+                                  style={{color: 'black', marginRight: 10}}
                                 />
                               </TouchableOpacity>
                             ) : (
@@ -1672,7 +1667,6 @@ const WorkOrderDetails = ({route, navigation}) => {
                         <EquipIcon
                           width={iconSizeValue}
                           height={iconSizeValue}
-                          // style={WoDetailsStyles.newVectorEqptIcon(iconSize)}
                         />
                       </View>
                     </TouchableOpacity>
