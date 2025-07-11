@@ -179,6 +179,7 @@ export const WorkFlowStyles = StyleSheet.create({
   },
   titleSubView: {
     flexDirection: FlexProps.DIRECTIONROW,
+    alignItems: 'center',
   },
   textInptView: {paddingHorizontal: 15, flexDirection: FlexProps.DIRECTIONROW},
   titleSubView2: {
@@ -642,7 +643,7 @@ export const WorkFlowStyles = StyleSheet.create({
   addInpt: {
     borderWidth: 1,
     borderColor: Colors.TXTINPT,
-    marginTop: 2,
+    // marginTop: 2,
     paddingHorizontal: 5,
     borderRadius: 8,
     backgroundColor: Colors.white,

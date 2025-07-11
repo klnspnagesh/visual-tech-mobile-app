@@ -488,8 +488,8 @@ const CustInfo = ({route, navigation, data}) => {
         customerData[0]?.longitude &&
         customerData[0]?.latitude !== '0.0000' &&
         customerData[0]?.longitude !== '0.0000' &&
-        customerData[0]?.latitude !== '0' &&
-        customerData[0]?.longitude !== '0';
+        customerData[0]?.latitude !== '0.0' &&
+        customerData[0]?.longitude !== '0.0';
       setHasValidCoordinates(isValid);
     };
 

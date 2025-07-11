@@ -73,11 +73,38 @@ const AttachPickerModal = ({
           break;
         case PickerTypes.DOCUMENT:
           res = await DocumentPicker.pick({
-            type: [DocumentPicker.types.allFiles, 'image/*'], // Include image type
-            copyTo: 'cachesDirectory', // Try cachesDirectory instead of documentDirectory
+            type: [
+              'image/*',
+              'audio/*',
+              'video/*',
+              'application/pdf',
+              'text/plain',
+            ],
+            copyTo: 'cachesDirectory',
           });
 
-          PostAttachmentMedia(res[0], companyId);
+          const allowedTypes = [
+            'image/',
+            'audio/',
+            'video/',
+            'application/pdf',
+            'text/plain',
+          ];
+
+          const file = res[0];
+          const isValid = allowedTypes.some(
+            type => file.type.startsWith(type) || file.type === type,
+          );
+
+          if (isValid) {
+            PostAttachmentMedia(file, companyId);
+          } else {
+            Alert.alert(
+              'Unsupported file',
+              'The selected file type is not allowed.',
+            );
+          }
+
           break;
         case PickerTypes.PICKERAUDIO:
           res = await DocumentPicker.pick({
@@ -203,7 +230,10 @@ const AttachPickerModal = ({
         handleAttachPickerModal();
         closeModal();
       }
-    } catch (error) {}
+    } catch (error) {
+      Alert.alert('Error', error?.message);
+      setLoading(false);
+    }
   };
 
   useEffect(() => {

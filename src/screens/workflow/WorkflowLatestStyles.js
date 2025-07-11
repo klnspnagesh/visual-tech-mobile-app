@@ -48,6 +48,7 @@ export const WorkflowLatestStyles = StyleSheet.create({
         ? WINDOWWIDTH
         : (WINDOWWIDTH * 53) / 100,
     paddingHorizontal: 3,
+    // alignItems: 'center',
     // backgroundColor: 'red',
     // marginTop: 2,
   }),

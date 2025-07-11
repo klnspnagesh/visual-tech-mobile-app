@@ -542,7 +542,6 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     [Technicianname],
   );
 
-  
   const customerContactEdit = contactId => {
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
@@ -1713,11 +1712,12 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                           <View
                             style={CreateWoUiStyles.custEquipNbrView}
                             onLayout={event => {
-                              fieldRefs.current[getFieldLabel(
+                              fieldRefs.current[
+                                getFieldLabel(
                                   ORIGINALWOMASTERFIELDS.CUSTOMERNAME,
                                   createworkorderUI_keys.Customer_Name,
-                                )] =
-                                event.nativeEvent.layout;
+                                )
+                              ] = event.nativeEvent.layout;
                             }}>
                             <View style={{flexDirection: 'row'}}>
                               <Text
@@ -1889,11 +1889,12 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                           <View
                             style={CreateWoUiStyles.custEquipNbrView}
                             onLayout={event => {
-                              fieldRefs.current[getFieldLabel(
+                              fieldRefs.current[
+                                getFieldLabel(
                                   ORIGINALWOMASTERFIELDS.ADDRESS,
                                   createworkorderUI_keys.Address,
-                                )] =
-                                event.nativeEvent.layout;
+                                )
+                              ] = event.nativeEvent.layout;
                             }}>
                             <View style={{flexDirection: 'row'}}>
                               <Text
@@ -1975,11 +1976,12 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                           <View
                             style={CreateWoUiStyles.custEquipNbrView}
                             onLayout={event => {
-                              fieldRefs.current[getFieldLabel(
+                              fieldRefs.current[
+                                getFieldLabel(
                                   ORIGINALWOMASTERFIELDS.WODATE,
                                   createworkorderUI_keys.Date,
-                                )] =
-                                event.nativeEvent.layout;
+                                )
+                              ] = event.nativeEvent.layout;
                             }}>
                             <View style={{flexDirection: 'row'}}>
                               <Text
@@ -2051,11 +2053,12 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                           <View
                             style={CreateWoUiStyles.custEquipNbrView}
                             onLayout={event => {
-                              fieldRefs.current[getFieldLabel(
+                              fieldRefs.current[
+                                getFieldLabel(
                                   ORIGINALWOMASTERFIELDS.WOTIME,
                                   createworkorderUI_keys.Time,
-                                )] =
-                                event.nativeEvent.layout;
+                                )
+                              ] = event.nativeEvent.layout;
                             }}>
                             <View style={{flexDirection: 'row'}}>
                               <Text
@@ -2126,180 +2129,192 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                         {/* type view */}
                         {isWoTypeFieldVisible && (
                           <View
+                            style={Platform.OS === 'ios' && {zIndex: 999}}
                             onLayout={event => {
-                              fieldRefs.current[getFieldLabel(
+                              fieldRefs.current[
+                                getFieldLabel(
+                                  ORIGINALWOMASTERFIELDS.WOTYPE,
+                                  createworkorderUI_keys.WorkOrder_Type,
+                                )
+                              ] = event.nativeEvent.layout;
+                            }}>
+                            <CustomSearchDropdown
+                              isLabelRequired={true}
+                              ref={dropdownRefs.workOrderType}
+                              data={getWoType}
+                              dropDownLabel={getFieldLabel(
                                 ORIGINALWOMASTERFIELDS.WOTYPE,
                                 createworkorderUI_keys.WorkOrder_Type,
-                              )] =
-                                event.nativeEvent.layout;
-                            }}
-                          >
-                          <CustomSearchDropdown
-                            isLabelRequired={true}
-                            ref={dropdownRefs.workOrderType}
-                            data={getWoType}
-                            dropDownLabel={getFieldLabel(
-                              ORIGINALWOMASTERFIELDS.WOTYPE,
-                              createworkorderUI_keys.WorkOrder_Type,
-                            )}
-                            dropdownIdLabel={'work_order_type_id'}
-                            dropdownNameLabel={'work_order_type_code'}
-                            isHighlight={validationErrors.workOrder_TypeErr}
-                            isRequired={isFieldRequired(
-                              ORIGINALWOMASTERFIELDS.WOTYPE,
-                            )}
-                            value={WorkOrderTypeObj?.['work_order_type_code']}
-                            placeholder={createworkorderUI_keys.Select_WoType}
-                            activeDropdownId={activeDropdownId}
-                            setActiveDropdownId={setActiveDropdownId}
-                            openAbove={
-                              openAboveMap[
-                                createworkorderUI_keys.WorkOrder_Type
-                              ]
-                            }
-                            onDropDownActive={label => {
-                              handleBgColorForDropDown(label);
-                              handleDropdownOpen(
-                                label,
-                                dropdownRefs.workOrderType,
-                              );
-                            }}
-                            onItemSelect={item => {
-                              setWorkOrderTypeObj(item);
-                              setWorkOrderData(prev => ({
-                                ...prev,
-                                work_order_type:
-                                  item?.work_order_type_code || '',
-                              }));
-                              setvalidationErrors({
-                                ...validationErrors,
-                                workOrder_TypeErr: false,
-                              });
-                              setdataChanged(true);
-                            }}
-                            pointerEvents={Boolean(activeDropdownId)}
-                            dropdownMargin={16}
-                          />
+                              )}
+                              dropdownIdLabel={'work_order_type_id'}
+                              dropdownNameLabel={'work_order_type_code'}
+                              isHighlight={validationErrors.workOrder_TypeErr}
+                              isRequired={isFieldRequired(
+                                ORIGINALWOMASTERFIELDS.WOTYPE,
+                              )}
+                              value={WorkOrderTypeObj?.['work_order_type_code']}
+                              placeholder={createworkorderUI_keys.Select_WoType}
+                              activeDropdownId={activeDropdownId}
+                              setActiveDropdownId={setActiveDropdownId}
+                              openAbove={
+                                openAboveMap[
+                                  createworkorderUI_keys.WorkOrder_Type
+                                ]
+                              }
+                              onDropDownActive={label => {
+                                handleBgColorForDropDown(label);
+                                handleDropdownOpen(
+                                  label,
+                                  dropdownRefs.workOrderType,
+                                );
+                              }}
+                              onItemSelect={item => {
+                                setWorkOrderTypeObj(item);
+                                setWorkOrderData(prev => ({
+                                  ...prev,
+                                  work_order_type:
+                                    item?.work_order_type_code || '',
+                                }));
+                                setvalidationErrors({
+                                  ...validationErrors,
+                                  workOrder_TypeErr: false,
+                                });
+                                setdataChanged(true);
+                              }}
+                              pointerEvents={Boolean(activeDropdownId)}
+                              dropdownMargin={16}
+                            />
                           </View>
                         )}
 
                         {/* Status view */}
                         {isStatusFieldVisible && (
                           <View
+                            style={Platform.OS === 'ios' && {zIndex: 999}}
                             onLayout={event => {
-                              fieldRefs.current[getFieldLabel(
+                              fieldRefs.current[
+                                getFieldLabel(
+                                  ORIGINALWOMASTERFIELDS.WOSTATUS,
+                                  createworkorderUI_keys.WorkOrder_Status,
+                                )
+                              ] = event.nativeEvent.layout;
+                            }}>
+                            <CustomSearchDropdown
+                              isLabelRequired={true}
+                              ref={dropdownRefs.status}
+                              data={statusType}
+                              dropDownLabel={getFieldLabel(
                                 ORIGINALWOMASTERFIELDS.WOSTATUS,
                                 createworkorderUI_keys.WorkOrder_Status,
-                              )] =
-                                event.nativeEvent.layout;
-                            }}
-                          >
-                          <CustomSearchDropdown
-                            isLabelRequired={true}
-                            ref={dropdownRefs.status}
-                            data={statusType}
-                            dropDownLabel={getFieldLabel(
-                              ORIGINALWOMASTERFIELDS.WOSTATUS,
-                              createworkorderUI_keys.WorkOrder_Status,
-                            )}
-                            dropdownIdLabel={'status_id'}
-                            dropdownNameLabel={ORIGINALWOMASTERFIELDS.WOSTATUS}
-                            isHighlight={validationErrors.statusType_Err}
-                            isRequired={isFieldRequired(
-                              ORIGINALWOMASTERFIELDS.WOSTATUS,
-                            )}
-                            value={
-                              StatusTypeObj?.[ORIGINALWOMASTERFIELDS.WOSTATUS]
-                            }
-                            placeholder={createworkorderUI_keys.Select_WoStatus}
-                            activeDropdownId={activeDropdownId}
-                            setActiveDropdownId={setActiveDropdownId}
-                            openAbove={
-                              openAboveMap[
-                                createworkorderUI_keys.WorkOrder_Status
-                              ]
-                            } // Pass it in
-                            onDropDownActive={label => {
-                              handleBgColorForDropDown(label);
-                              handleDropdownOpen(label, dropdownRefs.status);
-                            }}
-                            onItemSelect={item => {
-                              setStatusTypeObj(item);
-                              setWorkOrderData(prev => ({
-                                ...prev,
-                                status: item.status,
-                              }));
-                              setvalidationErrors({
-                                ...validationErrors,
-                                statusType_Err: false,
-                              });
-                              setdataChanged(true);
-                            }}
-                            pointerEvents={Boolean(activeDropdownId)}
-                            dropdownMargin={16}
-                          />
+                              )}
+                              dropdownIdLabel={'status_id'}
+                              dropdownNameLabel={
+                                ORIGINALWOMASTERFIELDS.WOSTATUS
+                              }
+                              isHighlight={validationErrors.statusType_Err}
+                              isRequired={isFieldRequired(
+                                ORIGINALWOMASTERFIELDS.WOSTATUS,
+                              )}
+                              value={
+                                StatusTypeObj?.[ORIGINALWOMASTERFIELDS.WOSTATUS]
+                              }
+                              placeholder={
+                                createworkorderUI_keys.Select_WoStatus
+                              }
+                              activeDropdownId={activeDropdownId}
+                              setActiveDropdownId={setActiveDropdownId}
+                              openAbove={
+                                openAboveMap[
+                                  createworkorderUI_keys.WorkOrder_Status
+                                ]
+                              } // Pass it in
+                              onDropDownActive={label => {
+                                handleBgColorForDropDown(label);
+                                handleDropdownOpen(label, dropdownRefs.status);
+                              }}
+                              onItemSelect={item => {
+                                setStatusTypeObj(item);
+                                setWorkOrderData(prev => ({
+                                  ...prev,
+                                  status: item.status,
+                                }));
+                                setvalidationErrors({
+                                  ...validationErrors,
+                                  statusType_Err: false,
+                                });
+                                setdataChanged(true);
+                              }}
+                              pointerEvents={Boolean(activeDropdownId)}
+                              dropdownMargin={16}
+                            />
                           </View>
                         )}
 
                         {/* calltypestatus */}
                         {isCallTypeFieldVisible && (
                           <View
+                            style={Platform.OS === 'ios' && {zIndex: 999}}
                             onLayout={event => {
-                              fieldRefs.current[getFieldLabel(
+                              fieldRefs.current[
+                                getFieldLabel(
+                                  ORIGINALWOMASTERFIELDS.CALLTYPECODE,
+                                  createworkorderUI_keys.WorkOrder_CallTypes,
+                                )
+                              ] = event.nativeEvent.layout;
+                            }}>
+                            <CustomSearchDropdown
+                              isLabelRequired={true}
+                              ref={dropdownRefs.callType}
+                              data={woCallType}
+                              dropDownLabel={getFieldLabel(
                                 ORIGINALWOMASTERFIELDS.CALLTYPECODE,
                                 createworkorderUI_keys.WorkOrder_CallTypes,
-                              )] =
-                                event.nativeEvent.layout;
-                            }}
-                          >
-                          <CustomSearchDropdown
-                            isLabelRequired={true}
-                            ref={dropdownRefs.callType}
-                            data={woCallType}
-                            dropDownLabel={getFieldLabel(
-                              ORIGINALWOMASTERFIELDS.CALLTYPECODE,
-                              createworkorderUI_keys.WorkOrder_CallTypes,
-                            )}
-                            dropdownIdLabel={'call_type_id'}
-                            dropdownNameLabel={
-                              ORIGINALWOMASTERFIELDS.CALLTYPECODE
-                            }
-                            isHighlight={validationErrors.type_Err}
-                            isRequired={isFieldRequired(
-                              ORIGINALWOMASTERFIELDS.CALLTYPECODE,
-                            )}
-                            value={
-                              CallTypeObj?.[ORIGINALWOMASTERFIELDS.CALLTYPECODE]
-                            }
-                            placeholder={
-                              createworkorderUI_keys.Select_WoCallType
-                            }
-                            activeDropdownId={activeDropdownId}
-                            setActiveDropdownId={setActiveDropdownId}
-                            openAbove={
-                              openAboveMap[
-                                createworkorderUI_keys.WorkOrder_CallTypes
-                              ]
-                            } // Pass it in
-                            onDropDownActive={label => {
-                              handleBgColorForDropDown(label);
-                              handleDropdownOpen(label, dropdownRefs.callType);
-                            }}
-                            onItemSelect={item => {
-                              setCallTypeObj(item);
-                              setWorkOrderData(prev => ({
-                                ...prev,
-                                call_type_code: item.call_type_code,
-                              }));
-                              setvalidationErrors({
-                                ...validationErrors,
-                                type_Err: false,
-                              });
-                              setdataChanged(true);
-                            }}
-                            pointerEvents={Boolean(activeDropdownId)}
-                            dropdownMargin={16}
-                          />
+                              )}
+                              dropdownIdLabel={'call_type_id'}
+                              dropdownNameLabel={
+                                ORIGINALWOMASTERFIELDS.CALLTYPECODE
+                              }
+                              isHighlight={validationErrors.type_Err}
+                              isRequired={isFieldRequired(
+                                ORIGINALWOMASTERFIELDS.CALLTYPECODE,
+                              )}
+                              value={
+                                CallTypeObj?.[
+                                  ORIGINALWOMASTERFIELDS.CALLTYPECODE
+                                ]
+                              }
+                              placeholder={
+                                createworkorderUI_keys.Select_WoCallType
+                              }
+                              activeDropdownId={activeDropdownId}
+                              setActiveDropdownId={setActiveDropdownId}
+                              openAbove={
+                                openAboveMap[
+                                  createworkorderUI_keys.WorkOrder_CallTypes
+                                ]
+                              } // Pass it in
+                              onDropDownActive={label => {
+                                handleBgColorForDropDown(label);
+                                handleDropdownOpen(
+                                  label,
+                                  dropdownRefs.callType,
+                                );
+                              }}
+                              onItemSelect={item => {
+                                setCallTypeObj(item);
+                                setWorkOrderData(prev => ({
+                                  ...prev,
+                                  call_type_code: item.call_type_code,
+                                }));
+                                setvalidationErrors({
+                                  ...validationErrors,
+                                  type_Err: false,
+                                });
+                                setdataChanged(true);
+                              }}
+                              pointerEvents={Boolean(activeDropdownId)}
+                              dropdownMargin={16}
+                            />
                           </View>
                         )}
 
@@ -2308,11 +2323,12 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                           <View
                             style={CreateWoUiStyles.custEquipNbrView}
                             onLayout={event => {
-                              fieldRefs.current[getFieldLabel(
+                              fieldRefs.current[
+                                getFieldLabel(
                                   ORIGINALWOMASTERFIELDS.WOREASON,
                                   createworkorderUI_keys.Reason,
-                                )] =
-                                event.nativeEvent.layout;
+                                )
+                              ] = event.nativeEvent.layout;
                             }}>
                             <View style={{flexDirection: 'row'}}>
                               <Text

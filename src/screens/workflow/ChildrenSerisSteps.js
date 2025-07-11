@@ -4332,17 +4332,19 @@ const ChildrenSerisSteps = ({
                           </View>
                         )} */}
                       </RadioButton>
-                      {orientation === Varaitions.LANDSCAPE ? (
-                        <Text style={WorkFlowStyles.onelineText(fontSize)}>
-                          {obj.response}
-                        </Text>
-                      ) : (
-                        <View style={WorkFlowStyles.selectedView}>
-                          <Text style={WorkFlowStyles.yesSelected(fontSize)}>
+                      <View style={{marginLeft: 5}}>
+                        {orientation === Varaitions.LANDSCAPE ? (
+                          <Text style={WorkFlowStyles.onelineText(fontSize)}>
                             {obj.response}
                           </Text>
-                        </View>
-                      )}
+                        ) : (
+                          <View style={WorkFlowStyles.selectedView}>
+                            <Text style={WorkFlowStyles.yesSelected(fontSize)}>
+                              {obj.response}
+                            </Text>
+                          </View>
+                        )}
+                      </View>
                     </View>
                   </TouchableOpacity>
                 ))}

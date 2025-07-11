@@ -36,8 +36,8 @@ export const DetailModalStyles = StyleSheet.create({
   },
   wfHeadercenteredView: orientation => ({
     flex: 1,
-    marginTop: orientation === Varaitions.LANDSCAPE ? '3%' : 50,
-    marginRight: orientation === Varaitions.LANDSCAPE ? '7%' : 20,
+    marginTop: orientation === Varaitions.LANDSCAPE ? 50 : 50,
+    marginRight: orientation === Varaitions.LANDSCAPE ? 15 : 20,
   }),
   AddworkflowcenteredView: {
     flex: 1,
