@@ -18,6 +18,9 @@ import CustomText from '../../../components/atoms/CustomText';
 import {WorningCancelDeleteModalStyles} from './WorningCancelDeleteModalStyles.js';
 import {useFontSize} from '../../../components/FontSizeContext';
 
+import SaveIcon from '../../../assets/Images/save.svg';
+import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
+
 const WorningCancelDeleteModal = ({
   isVisible,
   onClose,
@@ -25,6 +28,7 @@ const WorningCancelDeleteModal = ({
   takeAction,
 }) => {
   const {fontSize, iconSize} = useFontSize();
+  const iconSizeValue = increaseIconSize(22, iconSize);
   return (
     <View>
       <Modal
@@ -78,13 +82,10 @@ const WorningCancelDeleteModal = ({
                             )}>
                             {'Cancel'}
                           </Text>
-                          <Icon
-                            name={'close'}
-                            size={increaseIconSize(
-                              IconSizes.VERYSMALL,
-                              iconSize,
-                            )}
-                            style={WorningCancelDeleteModalStyles.icon1}
+
+                          <CloseMainIcon
+                            width={iconSizeValue}
+                            height={iconSizeValue}
                           />
                         </View>
                       </TouchableOpacity>
@@ -96,14 +97,10 @@ const WorningCancelDeleteModal = ({
                               fontSize,
                             )}>
                             {'Delete'}
-                          </Text>
-                          <Icon
-                            name={IconNames.TRASH}
-                            size={increaseIconSize(
-                              IconSizes.VERYSMALL,
-                              iconSize,
-                            )}
-                            style={WorningCancelDeleteModalStyles.icon2}
+                          </Text>{' '}
+                          <SaveIcon
+                            width={iconSizeValue}
+                            height={iconSizeValue}
                           />
                         </View>
                       </TouchableOpacity>

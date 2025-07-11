@@ -395,9 +395,6 @@ const CreateEquipment = ({route, navigation}) => {
     setErrorModal(false);
     setModalErrors([]);
   };
-  const handleErrorPress = errorFieldName => {
-    HandleCloseErrorModal();
-  };
   return (
     <SafeAreaView style={{flex: 1}}>
       <View

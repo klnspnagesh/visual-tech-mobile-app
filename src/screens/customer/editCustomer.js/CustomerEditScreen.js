@@ -51,6 +51,13 @@ import {WorkOrderUseContext} from '../../workorder/workorder/createWo/CreateWork
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import {getDynamicPreferences} from '../../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 
+import ArrowIcon from '../../../assets/Images/arrow.svg';
+import SaveIcon from '../../../assets/Images/save.svg';
+import ListIcon from '../../../assets/Images/list.svg';
+import PersonsIcon from '../../../assets/Images/Persons.svg';
+import UserCircleIcon from '../../../assets/Images/UserCircle.svg';
+import AddFieldsIcon from '../../../assets/Images/addFields.svg';
+
 const CustomerEditScreen = ({route, navigation}) => {
   const {custNo} = route?.params;
   const {fontSize, iconSize} = useFontSize();
@@ -539,15 +546,7 @@ const CustomerEditScreen = ({route, navigation}) => {
               justifyContent: 'center',
               width: (WINDOWWIDTH * 8) / 100,
             }}>
-            <Image
-              source={BACK_ICON}
-              style={{
-                justifyContent: 'center',
-                alignItems: 'center',
-                height: 25,
-                width: 25,
-              }}
-            />
+            <ArrowIcon width={25} height={25} style={{color: 'black'}} />
           </View>
         </TouchableOpacity>
 
@@ -567,11 +566,7 @@ const CustomerEditScreen = ({route, navigation}) => {
               onPress={onSaveEditFun}
               hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}
               disabled={Boolean(activeDropdownId)}>
-              <Icon
-                name={'save'}
-                size={increaseIconSize(IconSizes.SEMILARGE, iconSize)}
-                color={'black'}
-              />
+              <SaveIcon width={25} height={25} style={{color: 'black'}} />
             </TouchableOpacity>
           ) : (
             <WorkflowSaveLoader />
@@ -590,10 +585,7 @@ const CustomerEditScreen = ({route, navigation}) => {
             onPress={() => setInfoViewExpanded(!InfoViewExpanded)}
             disabled={Boolean(activeDropdownId)}>
             <View style={styles.addViewStyle}>
-              <Image
-                source={require('../../../assets/Images/Desk_alt_fill.png')}
-                style={styles.addImageStyle(iconSize)}
-              />
+              <ListIcon width={25} height={25} style={{color: 'black'}} />
               <Text style={styles.addTextStyles(fontSize)}>Info</Text>
             </View>
           </TouchableOpacity>
@@ -805,9 +797,10 @@ const CustomerEditScreen = ({route, navigation}) => {
                     setContactsViewExpanded(!ContactsViewExpanded)
                   }>
                   <View style={CreateWoUiStyles.contactSymb}>
-                    <Image
-                      source={CONTACT_ICON}
-                      style={styles.addImageStyle(iconSize)}
+                    <PersonsIcon
+                      width={25}
+                      height={25}
+                      style={{color: 'black'}}
                     />
 
                     <Text style={styles.addTextStyles(fontSize)}>
@@ -825,7 +818,9 @@ const CustomerEditScreen = ({route, navigation}) => {
               {ContactsViewExpanded === true &&
                 customerAllContactsList.slice(0, 1).map((data, index) => {
                   return (
-                    <View key={data?.id || data?.contact_id || index}>
+                    <View
+                      key={data?.id || data?.contact_id || index}
+                      style={{marginTop: 2}}>
                       <View style={styles.contactsView}>
                         <View style={styles.contactsCard}>
                           <View>
@@ -848,9 +843,10 @@ const CustomerEditScreen = ({route, navigation}) => {
                                       )}
                                     />
                                   ) : (
-                                    <Image
-                                      source={require('../../../assets/Images/ChatUser.png')}
-                                      style={WoDetailsStyles.contactImgView}
+                                    <UserCircleIcon
+                                      width={25}
+                                      height={25}
+                                      style={{color: 'black'}}
                                     />
                                   )}
                                 </TouchableOpacity>
@@ -911,10 +907,8 @@ const CustomerEditScreen = ({route, navigation}) => {
             disabled={Boolean(activeDropdownId)}
             onPress={() => setAddFieldsViewExpand(!addfieldsViewExpand)}>
             <View style={styles.addViewStyle}>
-              <Image
-                source={require('../../../assets/Images/Left_Icon.png')}
-                style={styles.addImageStyle(iconSize)}
-              />
+              <AddFieldsIcon width={25} height={25} style={{color: 'black'}} />
+
               <Text style={styles.addTextStyles(fontSize)}>
                 Additional Fields:
               </Text>

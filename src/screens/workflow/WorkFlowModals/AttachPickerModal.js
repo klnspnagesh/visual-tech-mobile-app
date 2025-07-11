@@ -71,6 +71,15 @@ const AttachPickerModal = ({
         case PickerTypes.PICKERIMAGE:
           handleNextPageNavigation();
           break;
+        // case PickerTypes.DOCUMENT:
+        //   res = await DocumentPicker.pick({
+        //     type: [DocumentPicker.types.allFiles],
+        //     copyTo: 'documentDirectory',
+        //   });
+
+        //   PostAttachmentMedia(res[0], companyId);
+        //   break;
+
         case PickerTypes.DOCUMENT:
           res = await DocumentPicker.pick({
             type: [

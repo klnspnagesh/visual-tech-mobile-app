@@ -353,7 +353,7 @@ const EnterPassCode = ({navigation, route}) => {
 
   return (
     <ScrollView
-      contentContainerStyle={{flexGrow: 1, position: 'relative'}}
+      contentContainerStyle={{flexGrow: 1}}
       scrollEnabled={orientation === Varaitions.LANDSCAPE}>
       {/* LoginHeader at the top */}
       <StatusBar
