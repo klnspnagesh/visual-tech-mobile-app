@@ -19,6 +19,7 @@ import FileOutlineIcon from '../assets/Images/FileOutline.svg';
 import ClipBoardIcon from '../assets/Images/clipboard.svg';
 import ClipBoardOutlineIcon from '../assets/Images/ClipBoardOutline.svg';
 import ChatIcon from '../assets/Images/chat.svg';
+import ChatOutlineIcon from '../assets/Images/ChatOutline.svg';
 
 import {
   BottomTabValues,
@@ -65,7 +66,7 @@ const handleBIcon = (focused, tabName, iconSize) => {
     return focused ? (
       <ChatIcon width={iconSizeValue} height={iconSizeValue} />
     ) : (
-      <ChatIcon width={iconSizeValue} height={iconSizeValue} />
+      <ChatOutlineIcon width={iconSizeValue} height={iconSizeValue} />
     );
   }
   if (tabName === MEDIA_FILE) {

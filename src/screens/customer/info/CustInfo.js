@@ -687,42 +687,53 @@ const CustInfo = ({route, navigation, data}) => {
                                 </View>
                               )}
                             </View>
-
+                          </View>
+                          <View
+                            style={{
+                              flex: 1,
+                              flexDirection: 'row',
+                              justifyContent: 'space-between',
+                              width: '99%',
+                            }}>
                             <View>
-                              <TouchableOpacity
-                                onPress={() => {
-                                  setColorModalVisible(true);
-                                  setServiceId(route?.params?.wonum);
-                                }}>
-                                <View
-                                  style={WoDetailsStyles.DetailsRighttagView}>
-                                  <Text
-                                    style={WoDetailsStyles.DetailsRightTagTxt(
-                                      fontSize,
-                                    )}>
-                                    Tag
-                                  </Text>
-                                  <Image
-                                    source={require('../../../assets/Images/addround.png')}
-                                    style={WoDetailsStyles.DetailsAddImage(
-                                      iconSize,
+                              {isPhoneVisible && item?.name && (
+                                <View>
+                                  <Text style={styles.addressView(fontSize)}>
+                                    {item?.telephone.replace(
+                                      /(\d{3})(\d{3})(\d{4})/,
+                                      (_, areaCode, prefix, lineNumber) =>
+                                        `${areaCode}-${prefix}-${lineNumber}`,
                                     )}
-                                  />
+                                  </Text>
                                 </View>
-                              </TouchableOpacity>
+                              )}
+                            </View>
+                            <View>
+                              <View>
+                                <TouchableOpacity
+                                  onPress={() => {
+                                    setColorModalVisible(true);
+                                    setServiceId(route?.params?.wonum);
+                                  }}>
+                                  <View
+                                    style={WoDetailsStyles.DetailsRighttagView}>
+                                    <Text
+                                      style={WoDetailsStyles.DetailsRightTagTxt(
+                                        fontSize,
+                                      )}>
+                                      Tag
+                                    </Text>
+                                    <Image
+                                      source={require('../../../assets/Images/addround.png')}
+                                      style={WoDetailsStyles.DetailsAddImage(
+                                        iconSize,
+                                      )}
+                                    />
+                                  </View>
+                                </TouchableOpacity>
+                              </View>
                             </View>
                           </View>
-                          {isPhoneVisible && item?.name && (
-                            <View>
-                              <Text style={styles.addressView(fontSize)}>
-                                {item?.telephone.replace(
-                                  /(\d{3})(\d{3})(\d{4})/,
-                                  (_, areaCode, prefix, lineNumber) =>
-                                    `${areaCode}-${prefix}-${lineNumber}`,
-                                )}
-                              </Text>
-                            </View>
-                          )}
                         </View>
                       ))}
                     </View>

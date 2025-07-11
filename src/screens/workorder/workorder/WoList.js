@@ -65,7 +65,7 @@ import db from '../../../sqlDatabase/SqliteMainDb';
 import Environment from '../../../config/Environment';
 
 import LocationIcon from '../../../assets/Images/location.svg';
-import WrenchIcon from '../../../assets/Images/Wrench.svg';
+import WrenchIcon from '../../../assets/Images/WrenchOutline.svg';
 import EqptOnlineIcon from '../../../assets/Images/EqptOutline.svg';
 import MediaIcon from '../../../assets/Images/bookOutline.svg';
 import UserIcon from '../../../assets/Images/user.svg';
@@ -635,10 +635,6 @@ const WoList = ({item, params, navigation, isFocused}) => {
                         />
                       </View>
 
-                      {/* <Image
-                        source={Wrench}
-                        style={Workorderstyles.wrenchIconstyle(iconSize)}
-                      /> */}
                       <CustomText
                         txtStyle={Workorderstyles.WoEquipLibText(fontSize)}
                         text={`${Strings.WORKFLOW}${

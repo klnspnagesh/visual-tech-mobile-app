@@ -4862,7 +4862,7 @@ const WorkFlowSteps = ({
                       <View
                         style={{flexDirection: 'row', alignItems: 'center'}}>
                         <Text style={{marginRight: 2}}>Max:</Text>
-                        {console.log(text, 'neadas>>>>>>>')}
+
                         <TextInput
                           ref={maxInputRef}
                           style={[
@@ -5159,11 +5159,11 @@ const WorkFlowSteps = ({
                       flex: 1,
                       height: 30,
                       width: 100,
-                      backgroundColor: '#E9EBEC',
+                      backgroundColor: Colors.bgColor,
                       justifyContent: 'center',
                       alignItems: 'center',
                       borderRadius: 6,
-                      borderColor: 'black',
+                      borderColor: Colors.gray4,
                       borderWidth: 1,
                     }}>
                     <Text
@@ -5400,7 +5400,7 @@ const WorkFlowSteps = ({
                               : Colors.black3
                           }
                           buttonSize={20}
-                          buttonOuterSize={25}
+                          buttonOuterSize={23}
                           buttonStyle={WorkFlowStyles.btnstyle}
                           buttonWrapStyle={WorkFlowStyles.btnWrapStyle}
                         />

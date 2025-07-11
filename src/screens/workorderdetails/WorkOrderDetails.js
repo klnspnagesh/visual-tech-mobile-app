@@ -1378,7 +1378,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                     style={{
                       flexDirection: 'row',
                       flexWrap: 'wrap',
-                      width: '95%',
+                      width: '98%',
                       alignSelf: 'center',
                     }}>
                     {WoTechinicians.map((item, index) => (

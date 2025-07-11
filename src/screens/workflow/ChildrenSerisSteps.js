@@ -4161,7 +4161,7 @@ const ChildrenSerisSteps = ({
                           : Colors.black3
                       }
                       buttonSize={20}
-                      buttonOuterSize={25}
+                      buttonOuterSize={23}
                       buttonStyle={ChildrenworkflowStyles.btnstyle2}
                       buttonWrapStyle={ChildrenworkflowStyles.btnWrap}
                     />
@@ -4272,7 +4272,7 @@ const ChildrenSerisSteps = ({
                               : Colors.black3
                           }
                           buttonSize={20}
-                          buttonOuterSize={25}
+                          buttonOuterSize={23}
                           buttonStyle={ChildrenworkflowStyles.btnstyle}
                           buttonWrapStyle={ChildrenworkflowStyles.btnWrapStyle}
                         />

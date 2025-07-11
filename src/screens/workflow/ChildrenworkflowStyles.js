@@ -644,12 +644,14 @@ export const ChildrenworkflowStyles = StyleSheet.create({
     marginTop: 8,
   }),
   yesnobtn: {fontSize: 20, color: Colors.COLORSTEPS},
-  btnstyle: {marginTop: 8},
+  btnstyle: {marginTop: 5},
   btnWrapStyle: {marginLeft: 10},
   topview: {marginTop: 5},
   topradio: {
     // marginTop: 8,
-    justifyContent: 'space-evenly',
+    // justifyContent: 'space-evenly',
+    alignItems: 'center',
+    justifyContent: 'center',
     // padding: 5,
   },
   btnstyle2: {
@@ -667,7 +669,16 @@ export const ChildrenworkflowStyles = StyleSheet.create({
     borderColor: Colors.gray4,
     backgroundColor: Colors.bgColor,
     borderRadius: 4,
+    marginRight: 5,
+    justifyContent: 'center',
+    alignItems: 'center',
+    height:
+      orientation === Varaitions.LANDSCAPE
+        ? (WINDOWHEIGHT * 3.2) / 100
+        : (WINDOWHEIGHT * 3.2) / 100,
     width:
-      orientation === Varaitions.LANDSCAPE ? (WINDOWWIDTH * 50) / 100 : '98%',
+      orientation === Varaitions.LANDSCAPE
+        ? (WINDOWHEIGHT * 8) / 100
+        : (WINDOWHEIGHT * 8) / 100,
   }),
 });
