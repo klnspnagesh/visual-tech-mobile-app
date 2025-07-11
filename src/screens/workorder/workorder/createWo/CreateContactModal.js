@@ -184,7 +184,7 @@ const CreateContactModal = ({
 
   const handleValidation = () => {
     const phoneRegex = /^(\d{3}-\d{3}-\d{4}|\d{10})$/;
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 
     let isValid = true;
     let phoneError = false;
