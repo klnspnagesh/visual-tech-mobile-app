@@ -4284,17 +4284,7 @@ const ChildrenSerisSteps = ({
                           labelWrapStyle={{}}
                           label="testing"
                         />
-                        {orientation === Varaitions.LANDSCAPE ? (
-                          <Text style={WorkFlowStyles.onelineText(fontSize)}>
-                            {obj.response}
-                          </Text>
-                        ) : (
-                          <View style={WorkFlowStyles.selectedView}>
-                            <Text style={WorkFlowStyles.yesSelected(fontSize)}>
-                              {obj.response}
-                            </Text>
-                          </View>
-                        )}
+
                         {/* {obj.response === 'Yes' ? (
                           orientation === Varaitions.LANDSCAPE ? (
                             <Text
@@ -4333,6 +4323,17 @@ const ChildrenSerisSteps = ({
                           </View>
                         )} */}
                       </RadioButton>
+                      {orientation === Varaitions.LANDSCAPE ? (
+                        <Text style={WorkFlowStyles.onelineText(fontSize)}>
+                          {obj.response}
+                        </Text>
+                      ) : (
+                        <View style={WorkFlowStyles.selectedView}>
+                          <Text style={WorkFlowStyles.yesSelected(fontSize)}>
+                            {obj.response}
+                          </Text>
+                        </View>
+                      )}
                     </View>
                   </TouchableOpacity>
                 ))}

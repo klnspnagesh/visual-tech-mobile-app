@@ -72,6 +72,7 @@ import ChatIcon from '../../../assets/Images/chat.svg';
 import MemoryBoardIcon from '../../../assets/Images/MemoryBoard.svg';
 import BlueMemoryBoardIcon from '../../../assets/Images/BlueMemoryBoard.svg';
 import BlackIcon from '../../../assets/Images/EditPencil.svg';
+import EditPlusIcon from '../../../assets/Images/EditPlus.svg';
 
 const CustInfo = ({route, navigation, data}) => {
   const sono = route?.params?.wonum;
@@ -723,11 +724,10 @@ const CustInfo = ({route, navigation, data}) => {
                                       )}>
                                       Tag
                                     </Text>
-                                    <Image
-                                      source={require('../../../assets/Images/addround.png')}
-                                      style={WoDetailsStyles.DetailsAddImage(
-                                        iconSize,
-                                      )}
+                                    <EditPlusIcon
+                                      width={15}
+                                      height={15}
+                                      style={{color: 'black', marginLeft: 3}}
                                     />
                                   </View>
                                 </TouchableOpacity>

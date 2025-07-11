@@ -110,6 +110,7 @@ import PersonsIcon from '../../assets/Images/Persons.svg';
 import BlackIcon from '../../assets/Images/EditPencil.svg';
 import EquipIcon from '../../assets/Images/equipment.svg';
 import ClipBoardIcon from '../../assets/Images/list.svg';
+import EditPlusIcon from '../../assets/Images/EditPlus.svg';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 
 const WorkOrderDetails = ({route, navigation}) => {
@@ -1358,9 +1359,10 @@ const WorkOrderDetails = ({route, navigation}) => {
                         style={WoDetailsStyles.DetailsRightTagTxt(fontSize)}>
                         Tag
                       </Text>
-                      <Image
-                        source={require('../../assets/Images/addround.png')}
-                        style={WoDetailsStyles.DetailsAddImage(iconSize)}
+                      <EditPlusIcon
+                        width={15}
+                        height={15}
+                        style={{color: 'black', marginLeft: 3}}
                       />
                     </View>
                   </TouchableOpacity>
