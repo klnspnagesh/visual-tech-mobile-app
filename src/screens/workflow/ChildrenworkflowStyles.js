@@ -549,6 +549,7 @@ export const ChildrenworkflowStyles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 5,
+    borderColor: Colors.gray4,
     borderWidth: 1,
   },
   galleryText: fontSize => ({
@@ -669,16 +670,16 @@ export const ChildrenworkflowStyles = StyleSheet.create({
     borderColor: Colors.gray4,
     backgroundColor: Colors.bgColor,
     borderRadius: 4,
-    marginRight: 5,
+    marginRight: 10,
     justifyContent: 'center',
     alignItems: 'center',
     height:
       orientation === Varaitions.LANDSCAPE
-        ? (WINDOWHEIGHT * 3.2) / 100
-        : (WINDOWHEIGHT * 3.2) / 100,
+        ? (WINDOWHEIGHT * 3.5) / 100
+        : (WINDOWHEIGHT * 3.5) / 100,
     width:
       orientation === Varaitions.LANDSCAPE
-        ? (WINDOWHEIGHT * 8) / 100
-        : (WINDOWHEIGHT * 8) / 100,
+        ? (WINDOWHEIGHT * 10) / 100
+        : (WINDOWHEIGHT * 10) / 100,
   }),
 });

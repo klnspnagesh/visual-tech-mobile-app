@@ -617,10 +617,10 @@ export const WorkFlowStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROREGULAR,
   }),
   onelineText: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    textAlign: alignProps.ITEMSCENTER,
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    // textAlign: alignProps.ITEMSCENTER,
     fontFamily: FontsFamily.SOFIAPROREGULAR,
-    // marginTop: 3,
+    marginTop: 3,
     // paddingVertical: 10,
   }),
   selected: fontSize => ({
@@ -705,7 +705,7 @@ export const WorkFlowStyles = StyleSheet.create({
     borderColor: Colors.gray4,
     backgroundColor: Colors.bgColor,
     borderRadius: 4,
-    marginRight: 5,
+    marginRight: 10,
     justifyContent: 'center',
     alignItems: 'center',
     height:

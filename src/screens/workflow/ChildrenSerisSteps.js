@@ -4009,11 +4009,11 @@ const ChildrenSerisSteps = ({
                         flex: 1,
                         height: 30,
                         width: 100,
-                        backgroundColor: '#E9EBEC',
+                        backgroundColor: Colors.bgColor,
                         justifyContent: 'center',
                         alignItems: 'center',
                         borderRadius: 6,
-                        borderColor: 'black',
+                        borderColor: Colors.gray4,
                         borderWidth: 1,
                       }}>
                       <Text style={{color: 'black', letterSpacing: 0.5}}>
