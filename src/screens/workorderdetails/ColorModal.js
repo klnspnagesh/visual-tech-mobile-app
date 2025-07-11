@@ -230,8 +230,6 @@ const ColorModal = ({
                     txtStyle={styles.headerText(fontSize)}
                     text={'Add Tag'}
                   />
-
-                  <View></View>
                 </View>
                 <TouchableOpacity onPress={handleCancelColor}>
                   <View>
@@ -248,7 +246,7 @@ const ColorModal = ({
                   />
                 )}
                 <View style={{marginTop: 10}}>
-                  <CustomTextInput
+                  {/* <CustomTextInput
                     style={styles.textInput(fontSize, orientation)}
                     placeholder={Strings.TAGNAMEPLACEHOLDER}
                     inputStyle={styles.inputStyle(fontSize, orientation)}
@@ -266,6 +264,29 @@ const ColorModal = ({
                         );
                       }
                     }}
+                  /> */}
+                  <TextInput
+                    style={[
+                      styles.textInput(fontSize, orientation),
+                      styles.inputStyle(fontSize, orientation),
+                    ]}
+                    placeholder={Strings.TAGNAMEPLACEHOLDER}
+                    value={title}
+                    multiline={true}
+                    ref={tagNoteRef}
+                    onChangeText={text => {
+                      if (text.length <= 2000) {
+                        setTitle(text);
+                        setIsValid(false);
+                      } else {
+                        Alert.alert(
+                          'Warning',
+                          'Tag length exceeded 2000 characters!',
+                        );
+                      }
+                    }}
+                    placeholderTextColor={Colors.gray_7} // optional, to match style
+                    // keep text at top when multiline
                   />
                 </View>
 
@@ -368,7 +389,7 @@ const styles = StyleSheet.create({
   }),
   inputStyle: (fontSize, orientation) => ({
     paddingVertical: 5,
-    paddingHorizontal: 0,
+    paddingHorizontal: 5,
     color: Colors.gray_7,
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     fontFamily: FontsFamily.SOFIAPROMEDIUM,

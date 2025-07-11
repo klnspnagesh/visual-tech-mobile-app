@@ -185,7 +185,7 @@ const styles = StyleSheet.create({
     letterSpacing: LettersSpacing.EMSMALLWide,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black3,
-    marginTop: 10,
+    // marginTop: 10,
     textAlign: alignProps.ITEMSCENTER,
   }),
 
@@ -205,11 +205,12 @@ const styles = StyleSheet.create({
 
   pswdmodalView: orientation => ({
     backgroundColor: Colors.white,
-    // height: '17%',
-    height:
-      orientation === Varaitions.LANDSCAPE
-        ? (WINDOWHEIGHT * 17) / 100
-        : (WINDOWWIDTH * 35) / 100,
+    height: 'auto',
+    paddingVertical: 20,
+    // height:
+    //   orientation === Varaitions.LANDSCAPE
+    //     ? (WINDOWHEIGHT * 17) / 100
+    //     : (WINDOWWIDTH * 35) / 100,
     width: (WINDOWWIDTH * 82) / 100,
     borderRadius: 15,
   }),

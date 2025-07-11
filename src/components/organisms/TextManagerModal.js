@@ -336,7 +336,7 @@ const styles = StyleSheet.create({
   },
   fontTextView: {
     width: '80%',
-    alignItems: 'flex-end',
+    // alignItems: 'flex-end',
   },
   headerView: {
     flexDirection: FlexProps.DIRECTIONROW,
