@@ -25,6 +25,7 @@ import {
   EQUIPMENT,
   Status,
   TOP_TABS_NAVIGATION,
+  WINDOWWIDTH,
   WORK_FLOW,
   notesTagsTypes,
 } from '../../utils/constants';
@@ -60,6 +61,8 @@ import RNFS from 'react-native-fs';
 import {checkWorkOrderAttachmentExists} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 
 import BlackIcon from '../../assets/Images/EditPencil.svg';
+import ArrowIcon from '../../assets/Images/arrow.svg';
+import AddIcon from '../../assets/Images/plus.svg';
 
 const EquipDynamicHeader = ({
   route,
@@ -71,7 +74,7 @@ const EquipDynamicHeader = ({
 }) => {
   const {saveFlagForTabRender} = useTabData();
   const {fontSize, iconSize} = useFontSize();
-  const iconSizeValue = increaseIconSize(20, iconSize);
+  const iconSizeValue = increaseIconSize(22, iconSize);
   const [cameraLoading, setcameraLoading] = React.useState(false);
   const [attachpickerRoute, setattachpickerRoute] = React.useState({
     params: {sono: route?.params?.sono, eqptId: route?.params?.equipmentId},
@@ -485,10 +488,11 @@ const EquipDynamicHeader = ({
         <View style={styles.threeViews(orientation)}>
           <View style={styles.backButtonView}>
             <TouchableOpacity onPress={handleBackButton}>
-              <Image
+              <ArrowIcon width={iconSizeValue} height={iconSizeValue} />
+              {/* <Image
                 source={require('../../assets/Images/Backimg.png')}
                 style={styles.backButtonIcon(iconSize)}
-              />
+              /> */}
             </TouchableOpacity>
           </View>
           <View style={styles.titleView}>
@@ -598,30 +602,15 @@ const EquipDynamicHeader = ({
                   <TouchableOpacity
                     onPress={handleCreateButton}
                     style={styles.rightIcon}>
-                    <BlackIcon
-                      width={iconSizeValue}
-                      height={iconSizeValue}
-                      // style={WoDetailsStyles.newPencilIcon(iconSize)}
-                    />
-                    {/* <Image
-                      source={require('../../assets/Images/EditIcon.png')}
-                      style={styles.editIconStyle(iconSize)}
-                    /> */}
+                    <BlackIcon width={iconSizeValue} height={iconSizeValue} />
                   </TouchableOpacity>
                 )
               )}
             </View>
-            <View style={{marginBottom: 5}}>
+            <View style={{justifyContent: 'center', alignItems: 'center'}}>
               {libraryProp && (
                 <TouchableOpacity onPress={handleAttachModal}>
-                  <Image
-                    source={require('../../assets/Images/Addimg.png')}
-                    style={{
-                      width: 16,
-                      height: 15,
-                      resizeMode: 'contain',
-                    }}
-                  />
+                  <AddIcon width={iconSizeValue} height={iconSizeValue} />
                 </TouchableOpacity>
               )}
             </View>
@@ -629,13 +618,27 @@ const EquipDynamicHeader = ({
         </View>
 
         <View style={styles.eqinfoDetails}>
-          <Text numberOfLines={1} style={styles.eqinfoDetailsText(fontSize)}>
-            {route?.customerName ||
-              route?.params?.route?.customerName ||
-              route?.custName ||
-              custNameFromdb?.name ||
-              route?.params?.custName}
-          </Text>
+          <TouchableOpacity
+            onPress={() => {
+              const params = route?.params?.custNo ? route?.params : route;
+              navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
+                screen: 'INFO_CUSTOMER',
+                custItem: params?.custNo || params?.custId,
+                wonum: params?.sono,
+                status: params?.jobStatus,
+                interfacenumber: params?.interfacenumber,
+                custName: params?.customerName,
+                from_screen: 'equipment',
+              });
+            }}>
+            <Text numberOfLines={1} style={styles.eqinfoDetailsText(fontSize)}>
+              {route?.customerName ||
+                route?.params?.route?.customerName ||
+                route?.custName ||
+                custNameFromdb?.name ||
+                route?.params?.custName}
+            </Text>
+          </TouchableOpacity>
         </View>
 
         <View style={[styles.bottomLine]} />
@@ -731,12 +734,13 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   titleView: {
-    width: '85%',
+    width: '80%',
     alignItems: 'center',
+    // backgroundColor: 'red',
   },
   cameraIcon: {
     flexDirection: FlexProps.DIRECTIONROW,
-    // width: '8%',
+    width: (WINDOWWIDTH * 10) / 100,
     justifyContent: 'center',
     alignItems: 'center',
     // backgroundColor: 'violet',
@@ -744,9 +748,9 @@ const styles = StyleSheet.create({
     // justifyContent: 'flex-end',
   },
   eqinfoDetailsText: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    fontFamily: FontsFamily.SOFIAPRO,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    color: Colors.INBLACK,
+    color: Colors.blue,
     letterSpacing: 0.14,
     paddingHorizontal: 5,
   }),
@@ -774,7 +778,7 @@ const styles = StyleSheet.create({
 
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
-    paddingHorizontal: 5,
+    // paddingHorizontal: 5,
     marginTop: 1,
   }),
   filterMain: {
@@ -794,7 +798,7 @@ const styles = StyleSheet.create({
     resizeMode: 'contain',
   }),
   backButtonView: {
-    // width: '8%',
+    width: (WINDOWWIDTH * 10) / 100,
     justifyContent: 'center',
     alignItems: 'center',
     // backgroundColor: 'orange',

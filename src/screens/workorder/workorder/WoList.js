@@ -55,14 +55,17 @@ import {
 } from '../../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
 import MemoryBoardModalPreview from '../../memoryBoard/MemoryBoardModalPreview';
 import SharingOptionsModal from './modals/SharingOptionsModal';
-import {getUserFromStorageAsync} from '../../../services/LocalStorage';
+import {
+  getUserFromStorageAsync,
+  saveUserInLocalStorageAsync,
+} from '../../../services/LocalStorage';
 import 'react-native-get-random-values';
 import CryptoJS from 'crypto-js';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import Environment from '../../../config/Environment';
 
 import LocationIcon from '../../../assets/Images/location.svg';
-import WrenchIcon from '../../../assets/Images/Wrench.svg';
+import WrenchIcon from '../../../assets/Images/WrenchOutline.svg';
 import EqptOnlineIcon from '../../../assets/Images/EqptOutline.svg';
 import MediaIcon from '../../../assets/Images/bookOutline.svg';
 import UserIcon from '../../../assets/Images/user.svg';
@@ -529,7 +532,7 @@ const WoList = ({item, params, navigation, isFocused}) => {
                   <TouchableOpacity
                     onPress={() =>
                       Linking.openURL(
-                        `https://www.google.com/maps?q=${item.Customer.latitude},${item.Customer.longitude}`,
+                        `https://www.google.com/maps?q=${item?.Customer.latitude},${item?.Customer.longitude}`,
                       )
                     }>
                     <View style={Workorderstyles.locationIconFigma(iconSize)}>
@@ -601,6 +604,28 @@ const WoList = ({item, params, navigation, isFocused}) => {
                         },
                         navigation: navigation,
                       });
+                      let navigationObject = JSON.stringify({
+                        to: TOP_TABS_NAVIGATION,
+                        params: {
+                          sono: item?.id,
+                          interfacenumber: item?.interfacenumber,
+                          custNo: item?.Customer?.id,
+                          customerName: item?.Customer?.name,
+                          customerDesc: item?.Customer?.description
+                            ? item?.Customer?.description
+                            : '',
+                          jobStatus: item?.status,
+                          cookies: params?.cookies,
+                          attachment: item?.attachments,
+                          woObject: item,
+                          screen: WORK_FLOW,
+                        },
+                        navigation: navigation,
+                      });
+                      await saveUserInLocalStorageAsync(
+                        navigationObject,
+                        'dynamicNavigation',
+                      );
                     }}>
                     <View style={Workorderstyles.woEqipLibInsideView}>
                       <View style={Workorderstyles.wrenchIconstyle(iconSize)}>
@@ -610,10 +635,6 @@ const WoList = ({item, params, navigation, isFocused}) => {
                         />
                       </View>
 
-                      {/* <Image
-                        source={Wrench}
-                        style={Workorderstyles.wrenchIconstyle(iconSize)}
-                      /> */}
                       <CustomText
                         txtStyle={Workorderstyles.WoEquipLibText(fontSize)}
                         text={`${Strings.WORKFLOW}${

@@ -110,6 +110,7 @@ const styles = StyleSheet.create({
   errorList: {
     maxHeight: 310,
     padding: 5,
+    paddingVertical: 2,
   },
   bullet: {
     height: 20,

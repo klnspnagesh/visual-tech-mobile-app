@@ -30,6 +30,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 import {createWorkflowEquipFun} from './workflows/workflowEquipUtils';
 import {getDynamicPreferences} from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
+import WorkOrderErrorModal from '../workorder/workorder/modals/WorkOrderErrorModal';
 
 const CreateEquipment = ({route, navigation}) => {
   const [equipObj, setEquipObj] = React.useState({});
@@ -43,6 +44,8 @@ const CreateEquipment = ({route, navigation}) => {
   const [cameraVisible, setCameraVisible] = React.useState(false);
   const [internetConnection, setinternetConnection] = React.useState(true);
   const [bgColorHandle, setBgColorHandle] = useState(null);
+  const [modalErrors, setModalErrors] = useState([]);
+  const [errorModal, setErrorModal] = useState(false);
   const uuid = Uuid();
   const isConnected = useIsConnected();
   const {setworkflows, setWorkOrderList} = useTabData();
@@ -72,9 +75,10 @@ const CreateEquipment = ({route, navigation}) => {
     return () => backHandler.remove();
   }, [hardwareBackPressHandler]);
 
-  const validateNotNull = React.useCallback((obj, requiredFields) => {
-    const missingFields = requiredFields.filter(field => {
-      const value = obj[field];
+  const validateNotNull = React.useCallback((obj, requiredItems) => {
+    const missingFieldsRaw = requiredItems.filter(field => {
+      const key = field?.master_field === 'status' ? 'active' : field?.master_field;
+      const value = obj[key];
       if (value === undefined || value === null) {
         return true;
       }
@@ -84,6 +88,8 @@ const CreateEquipment = ({route, navigation}) => {
         return value === '';
       }
     });
+   const missingFields = missingFieldsRaw?.map(item => item?.master_field);
+   const originalFieldNames = missingFieldsRaw?.map(item => item?.name);
 
     const emptyFields = obj?.equipmentAdditionalField?.filter(
       field =>
@@ -97,7 +103,12 @@ const CreateEquipment = ({route, navigation}) => {
       const missingFieldNames = missingFields.map(
         field => fieldDisplayNames[field] || field,
       );
+      const AdditionalFieldNames = emptyFields?.length > 0
+        ? emptyFields.map(item => item?.name)
+        : [];
 
+      setModalErrors([...originalFieldNames, ...AdditionalFieldNames]);
+      setErrorModal(true); 
       setHighlightedFields(missingFieldNames);
       setEmptyRequiredFields(emptyFields.map(field => field.field_id));
       return false;
@@ -181,7 +192,7 @@ const CreateEquipment = ({route, navigation}) => {
       const parsed = JSON.parse(raw);
       const originalFields = parsed.filter(item => !item?.additional);
 
-      const equipRequiredFields = originalFields
+      const equipRequiredItems = originalFields
         ?.filter(item =>
           route?.params?.type === 'Add'
             ? item?.create && item?.required
@@ -189,11 +200,11 @@ const CreateEquipment = ({route, navigation}) => {
             ? item?.edit && item?.required
             : false,
         )
-        ?.map(item =>
-          item?.master_field === 'status' ? 'active' : item?.master_field,
-        );
+        // ?.map(item =>
+        //   item?.master_field === 'status' ? 'active' : item?.master_field,
+        // );
 
-      const isValidationPassed = validateNotNull(inpObj, equipRequiredFields);
+      const isValidationPassed = validateNotNull(inpObj, equipRequiredItems);
       if (!isValidationPassed) {
         setSpinnerSave(false);
         return;
@@ -351,6 +362,10 @@ const CreateEquipment = ({route, navigation}) => {
   const bgColorDropdownHandler = isTrue => {
     setBgColorHandle(isTrue);
   };
+  const HandleCloseErrorModal = () => {
+    setErrorModal(false);
+    setModalErrors([]);
+  };
   return (
     <View
       style={[
@@ -387,6 +402,9 @@ const CreateEquipment = ({route, navigation}) => {
         createEquipFun={createEquipFun}
         handleBgColorForDropDown={bgColorDropdownHandler}
         setHasEdited={setHasEdited}
+        errorModal={errorModal}
+        HandleCloseErrorModal={HandleCloseErrorModal}
+        modalErrors={modalErrors}
       />
       <EquipmentCannotBeSavedModal
         isVisible={isVisible}

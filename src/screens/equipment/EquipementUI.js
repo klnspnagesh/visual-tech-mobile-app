@@ -79,6 +79,7 @@ import {getDynamicPreferences} from '../../sqlDatabase/LocalDbComponents/DbDynam
 
 import ListIcon from '../../assets/Images/list.svg';
 import AddFieldsIcon from '../../assets/Images/addFields.svg';
+import WorkOrderErrorModal from '../workorder/workorder/modals/WorkOrderErrorModal';
 
 const EquipementUI = ({
   data,
@@ -94,6 +95,9 @@ const EquipementUI = ({
   handleBgColorForDropDown,
   sono,
   setHasEdited,
+  errorModal,
+  HandleCloseErrorModal,
+  modalErrors,
 }) => {
   const ContextData = WorkOrderUseContext();
   const {handleAddFieldDateModal, addfieldsDatePickerStatus} = ContextData;
@@ -101,6 +105,7 @@ const EquipementUI = ({
   const [getData, setGetData] = React.useState({});
   const equipObject = data?.equipObj && CommonEquipObj(data?.equipObj);
   const scrollRef = useRef(null);
+  const fieldRefs = useRef({});
   const dropdownRefs = {
     equipmentType: useRef(null),
     manufacturer: useRef(null),
@@ -715,7 +720,12 @@ const EquipementUI = ({
         {item?.additional &&
           ((params?.type === 'Add' && item?.create) ||
             (params?.type === 'Edit' && item?.edit)) && (
-            <View style={styles.addItemViewStyle}>
+            <View 
+            ref={ref => {
+              fieldRefs.current[item?.name] = ref;
+            }}
+            style={styles.addItemViewStyle}
+            >
               <View
                 style={{
                   flexDirection: 'row',
@@ -1283,6 +1293,23 @@ const EquipementUI = ({
     );
   };
 
+  const handleErrorPress = errorFieldName => {
+    HandleCloseErrorModal();
+    setTimeout(() => {
+      const fieldRef = fieldRefs.current[errorFieldName];
+      console.log(errorFieldName, fieldRef, 'fieldRef')
+      if (fieldRef && scrollRef.current) {
+        if (typeof fieldRef.measure === 'function') {
+          fieldRef.measure((fx, fy, width, height, px, py) => {
+            scrollRef.current.scrollTo({ y: py, animated: true });
+          });
+        } else if (fieldRef.y !== undefined) {
+          scrollRef.current.scrollTo({ y: fieldRef.y, animated: true });
+        }
+      }
+    }, 300);
+  };
+
   return (
     <View style={EquipmentInfoStyles.container}>
       {Loading && (
@@ -1311,6 +1338,15 @@ const EquipementUI = ({
               ]}>
               {/* EQUIPMENT TYPE DROPDOWN */}
               {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE) && (
+                <View
+                  onLayout={event => {
+                    fieldRefs.current[getFieldName(
+                      ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE,
+                      equipementUI_keys.Equipment_Type,
+                    )] =
+                      event.nativeEvent.layout;
+                  }}
+                >
                 <CustomSearchDropdown
                   isLabelRequired={true}
                   ref={dropdownRefs.equipmentType}
@@ -1321,9 +1357,11 @@ const EquipementUI = ({
                   )}
                   dropdownIdLabel={'equipment_type_id'}
                   dropdownNameLabel={'equipment_type_name'}
-                  isHighlight={highlightedFields.includes(
-                    equipementUI_keys.Equipment_Type,
-                  )}
+                  isHighlight={
+                    (highlightedFields.includes(equipementUI_keys.Equipment_Type) ||
+                    highlightedFields.includes(equipementUI_keys.EquipType)) &&
+                    !equipType?.['equipment_type_name']
+                  }
                   isRequired={isFieldRequired(
                     ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE,
                   )}
@@ -1346,11 +1384,20 @@ const EquipementUI = ({
                   }}
                   pointerEvents={Boolean(activeDropdownId)}
                 />
+                </View>
               )}
 
               {/* .............Location............ */}
               {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTLOCATION) && (
-                <View>
+                <View
+                  onLayout={event => {
+                    fieldRefs.current[getFieldName(
+                          ORIGINALEQPTMASTERFIELDS.EQPTLOCATION,
+                          equipementUI_keys.Equipment_Loacation,
+                        )] =
+                      event.nativeEvent.layout;
+                  }}
+                >
                   <View style={EquipmentUiStyles.EquipView(orientation)}>
                     <View>
                       <Text style={EquipmentUiStyles.headingText(fontSize)}>
@@ -1426,6 +1473,15 @@ const EquipementUI = ({
 
               {/*............. MANUFACTURER.......... */}
               {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER) && (
+                <View
+                  onLayout={event => {
+                    fieldRefs.current[getFieldName(
+                      ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER,
+                      equipementUI_keys.Equipment_Manufacturer,
+                    )] =
+                      event.nativeEvent.layout;
+                  }}
+                >
                 <CustomSearchDropdown
                   isLabelRequired={true}
                   ref={dropdownRefs.manufacturer}
@@ -1466,11 +1522,20 @@ const EquipementUI = ({
                     setManfactureID(item);
                   }}
                 />
+                </View>
               )}
 
               {/* ...............modal................... */}
               {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTMODAL) && (
-                <View>
+                <View
+                  onLayout={event => {
+                    fieldRefs.current[getFieldName(
+                          ORIGINALEQPTMASTERFIELDS.EQPTMODAL,
+                          equipementUI_keys.Model_Number,
+                        )] =
+                      event.nativeEvent.layout;
+                  }}
+                >
                   <View style={EquipmentUiStyles.EquipView(orientation)}>
                     <View>
                       <Text style={EquipmentUiStyles.headingText(fontSize)}>
@@ -1536,7 +1601,15 @@ const EquipementUI = ({
 
               {/* ....................serial.................. */}
               {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTSERIAL) && (
-                <View>
+                <View
+                  onLayout={event => {
+                    fieldRefs.current[getFieldName(
+                      ORIGINALEQPTMASTERFIELDS.EQPTSERIAL,
+                      equipementUI_keys.Serial_Number,
+                    )] =
+                      event.nativeEvent.layout;
+                  }}
+                >
                   <View style={EquipmentUiStyles.EquipView(orientation)}>
                     <View>
                       <Text style={EquipmentUiStyles.headingText(fontSize)}>
@@ -1602,7 +1675,15 @@ const EquipementUI = ({
 
               {/* ....................note................... */}
               {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTNOTE) && (
-                <View>
+                <View
+                  onLayout={event => {
+                    fieldRefs.current[getFieldName(
+                      ORIGINALEQPTMASTERFIELDS.EQPTNOTE,
+                      equipementUI_keys.Note,
+                    )] =
+                      event.nativeEvent.layout;
+                  }}
+                >
                   <View style={EquipmentUiStyles.EquipView(orientation)}>
                     <View>
                       <Text style={EquipmentUiStyles.headingText(fontSize)}>
@@ -1680,7 +1761,15 @@ const EquipementUI = ({
 
               {/* ......................installdate............. */}
               {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTINSTALLDATE) && (
-                <View>
+                <View
+                  onLayout={event => {
+                    fieldRefs.current[getFieldName(
+                      ORIGINALEQPTMASTERFIELDS.EQPTINSTALLDATE,
+                      equipementUI_keys.Install_Date,
+                    )] =
+                      event.nativeEvent.layout;
+                  }}
+                >
                   <View style={EquipmentUiStyles.EquipView(orientation)}>
                     <View>
                       <Text style={EquipmentUiStyles.headingText(fontSize)}>
@@ -1749,7 +1838,15 @@ const EquipementUI = ({
 
               {/* ........................warrentydate........... */}
               {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTWARRENTYDATE) && (
-                <View>
+                <View
+                  onLayout={event => {
+                    fieldRefs.current[getFieldName(
+                      ORIGINALEQPTMASTERFIELDS.EQPTWARRENTYDATE,
+                      equipementUI_keys.Warranty_Date,
+                    )] =
+                      event.nativeEvent.layout;
+                  }}
+                >
                   <View style={EquipmentUiStyles.EquipView(orientation)}>
                     <View>
                       <Text style={EquipmentUiStyles.headingText(fontSize)}>
@@ -1818,6 +1915,15 @@ const EquipementUI = ({
 
               {/* STATUS */}
               {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTSTATUS) && (
+                <View
+                  onLayout={event => {
+                    fieldRefs.current[getFieldName(
+                      ORIGINALEQPTMASTERFIELDS.EQPTSTATUS,
+                      equipementUI_keys.Equipment_Status,
+                    )] =
+                      event.nativeEvent.layout;
+                  }}
+                >
                 <CustomSearchDropdown
                   isLabelRequired={true}
                   ref={dropdownRefs.status}
@@ -1863,6 +1969,7 @@ const EquipementUI = ({
                     setselectedStatus(item);
                   }}
                 />
+                </View>
               )}
             </View>
           )}
@@ -2140,6 +2247,13 @@ const EquipementUI = ({
           attachmentItem={attachmentItem}
           TotalAttachmentsFilter={TotalAttachmentsFilter}
           specificStepItem={attachmentItem?.reference_id}
+        />
+        <WorkOrderErrorModal
+          errorModal={errorModal}
+          HandleCloseErrorModal={HandleCloseErrorModal}
+          // dynamicFieldErrors={dynamicFieldErrors}
+          modalErrors={modalErrors}
+          onErrorPress={handleErrorPress}
         />
       </ScrollView>
     </View>
