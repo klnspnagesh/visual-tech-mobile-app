@@ -6,6 +6,7 @@ import {
 } from '../../services/WorkFlowService';
 import {notesTagsTypes} from '../../utils/constants';
 import {deleteWorkflowEquipFun} from '../../screens/equipment/workflows/workflowEquipUtils';
+import {MathTruncHandler} from '../../components/MathTruncHandler';
 
 export const insertWorkFlowlistFn = async workflows => {
   let workflowres = {};
@@ -319,7 +320,7 @@ export const deleteEquipmentById = (tx, equipId, sono) => {
   return new Promise((resolve, reject) => {
     tx.executeSql(
       'DELETE FROM work_order_equipment WHERE equipment_id = ? AND work_order_id = ?',
-      [Math.trunc(equipId), Math.trunc(sono)],
+      [MathTruncHandler(equipId), MathTruncHandler(sono)],
       (_tx, result) => {
         if (result.rowsAffected > 0) {
           resolve(true);
@@ -364,3 +365,28 @@ export const deleteWorkorderWorkflowBasedOnIdTag =
       throw err;
     }
   };
+
+export const getAllMasterfields = async () => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT * FROM master_field',
+        [],
+        (_, results) => {
+          if (results.rows.length > 0) {
+            const masterFieldData = [];
+            for (let i = 0; i < results.rows.length; i++) {
+              masterFieldData.push(results.rows.item(i));
+            }
+            resolve(masterFieldData);
+          } else {
+            resolve([]); // return empty array if no data
+          }
+        },
+        (_, error) => {
+          reject(error); // reject the promise on error
+        }
+      );
+    });
+  });
+};

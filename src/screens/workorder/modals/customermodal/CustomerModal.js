@@ -27,12 +27,16 @@ import {HandleModeChange} from '../../../../utils/OrientationChange';
 import {getUserFromStorageAsync} from '../../../../services/LocalStorage';
 import DeviceInfo from 'react-native-device-info';
 import Colors from '../../../../utils/Colors';
-import {convertToBase64, getImageUri} from '../../workorder/workOrderUtils/WorkOrderUtils';
+import {
+  convertToBase64,
+  getImageUri,
+} from '../../workorder/workOrderUtils/WorkOrderUtils';
 const CustomerImg = '../../../../assets/Images/customerImg.png';
-const Close = '../../../../assets/Images/CloseOverlay.png';
-const CallImg = '../../../../assets/Images/Callimg.png';
-const ChatImg = '../../../../assets/Images/Chatbubbleimg.png';
-const logout = '../../../../assets/Images/logout.png';
+
+import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
+import ChatIcon from '../../../../assets/Images/chat.svg';
+import PhoneIcon from '../../../../assets/Images/phone.svg';
+import LogOutIcon from '../../../../assets/Images/logout.svg';
 
 const CustomerModal = ({
   closeCustomerModal,
@@ -83,8 +87,8 @@ const CustomerModal = ({
         !customerItem?.contact?.name?.includes('null')
       ? customerItem?.contact
       : {};
-  const telephone = 
-   Array.isArray(customerItem?.primaryContact) &&
+  const telephone =
+    Array.isArray(customerItem?.primaryContact) &&
     customerItem.primaryContact[0]?.telephone !== null &&
     !customerItem.primaryContact[0]?.telephone?.includes('null')
       ? customerItem.primaryContact[0]
@@ -94,6 +98,7 @@ const CustomerModal = ({
       ? customerItem?.contact
       : {};
 
+  const iconSizeValue = increaseIconSize(20, iconSize);
   return (
     <Modal
       animationType={ModalPositions.FADE}
@@ -106,10 +111,11 @@ const CustomerModal = ({
         style={CustomerModalStyles.mainView}
         onPress={closeCustomerModal}>
         <View style={{width: '100%'}}>
-          <TouchableWithoutFeedback style={{width: '100%'}}>
+          <TouchableWithoutFeedback
+            style={{width: '100%', backgroundColor: 'yellow'}}>
             <View style={CustomerModalStyles.customerviewAlign1(orientation)}>
               <View style={CustomerModalStyles.customerviewAlign2(orientation)}>
-                <View style={CustomerModalStyles.viewAlign3(orientation)}>
+                <View style={CustomerModalStyles.viewAlignNOte3(orientation)}>
                   <View style={[CustomerModalStyles.fisrtView(orientation)]}>
                     <View>
                       {customerItem?.contact?.picture ? (
@@ -139,14 +145,10 @@ const CustomerModal = ({
                       }
                     />
                   </View>
-                  <View style={{}}>
+                  <View style={{marginTop: 3}}>
                     <TouchableOpacity
                       onPress={() => handleCustomerCloseModal()}>
-                      <Image
-                        source={require(Close)}
-                        resizeMode={AttachmentDimensions.RESIZEMODE}
-                        style={CustomerModalStyles.closeIcon(iconSize)}
-                      />
+                      <CloseIcon width={iconSizeValue} height={iconSizeValue} />
                     </TouchableOpacity>
                   </View>
                 </View>
@@ -193,27 +195,18 @@ const CustomerModal = ({
                             style={{
                               textAlign: 'center',
                               fontSize: increaseFontSize(
-                                FontsValues.SEMIMEDIUM,
+                                FontsValues.SMALL,
                                 fontSize,
                               ),
+                              // marginLeft: 7,
                               fontFamily: FontsFamily.SOFIAPROMEDIUM,
                             }}>
                             Call
                           </Text>
-                          <Image
-                            source={require(CallImg)}
-                            style={{
-                              marginLeft: 7,
-                              height: increaseIconSize(
-                                IconSizes.ICONSIZE13,
-                                iconSize,
-                              ),
-                              width: increaseIconSize(
-                                IconSizes.ICONSIZE13,
-                                iconSize,
-                              ),
-                              marginTop: 3,
-                            }}
+                          <PhoneIcon
+                            width={iconSizeValue}
+                            height={iconSizeValue}
+                            style={{marginLeft: 4}}
                           />
                         </View>
                       </TouchableOpacity>
@@ -251,20 +244,10 @@ const CustomerModal = ({
                             }}>
                             Message
                           </Text>
-                          <Image
-                            source={require(ChatImg)}
-                            style={{
-                              marginLeft: 7,
-                              height: increaseIconSize(
-                                IconSizes.ICONSIZE13,
-                                iconSize,
-                              ),
-                              width: increaseIconSize(
-                                IconSizes.ICONSIZE13,
-                                iconSize,
-                              ),
-                              marginTop: 2,
-                            }}
+                          <ChatIcon
+                            width={iconSizeValue}
+                            height={iconSizeValue}
+                            style={{marginLeft: 4}}
                           />
                         </View>
                       </TouchableOpacity>
@@ -308,10 +291,15 @@ const CustomerModal = ({
                           }}>
                           See customer
                         </Text>
-                        <Image
-                          source={require(logout)}
+                        <LogOutIcon
+                          width={iconSizeValue}
+                          height={iconSizeValue}
                           style={{marginLeft: 8}}
                         />
+                        {/* <Image
+                          source={require(logout)}
+                          style={{marginLeft: 8}}
+                        /> */}
                       </View>
                     </TouchableOpacity>
                   </View>

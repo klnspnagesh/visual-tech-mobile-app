@@ -20,6 +20,13 @@ export const ChildrenworkflowStyles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.white,
   },
+  stepsIconsContainer: {
+    flexDirection: 'row',
+    // alignItems: 'center',
+    // backgroundColor: 'orange',
+    // paddingRight: 5,
+    marginRight: 8,
+  },
   txtInptStyle3: flag => ({
     marginTop: 1,
     height: 28,
@@ -150,6 +157,7 @@ export const ChildrenworkflowStyles = StyleSheet.create({
   },
   titleSubView: {
     flexDirection: FlexProps.DIRECTIONROW,
+    alignItems: 'center',
   },
   textInptView: {paddingHorizontal: 15, flexDirection: FlexProps.DIRECTIONROW},
   titleSubView2: {
@@ -366,11 +374,11 @@ export const ChildrenworkflowStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.CONTENTCENTER,
-    height: 22,
-    width: 22,
+    height: 20,
+    width: 20,
     // backgroundColor: 'red',
     borderWidth: 1,
-    marginTop: 8,
+    marginTop: 7,
   },
   stepcheckmarkView: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -414,7 +422,7 @@ export const ChildrenworkflowStyles = StyleSheet.create({
     marginRight: 5,
   }),
   attachmentView: {
-    marginTop: 5,
+    // marginTop: 5,
     flexDirection: FlexProps.DIRECTIONROW,
   },
   iconView: {
@@ -515,8 +523,8 @@ export const ChildrenworkflowStyles = StyleSheet.create({
     flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEEVENLY,
-    marginBottom: 8,
-    marginTop: 8,
+    // marginBottom: 8,
+    // marginTop: 8,
   },
   camMainView: {
     height: 27,
@@ -541,6 +549,7 @@ export const ChildrenworkflowStyles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 5,
+    borderColor: Colors.gray4,
     borderWidth: 1,
   },
   galleryText: fontSize => ({
@@ -601,8 +610,9 @@ export const ChildrenworkflowStyles = StyleSheet.create({
   addInpt: {
     borderWidth: 1,
     borderColor: Colors.TXTINPT,
-    marginTop: 5,
-    padding: 5,
+    marginTop: 2,
+    // paddingHorizontal: 5,
+
     borderRadius: 8,
     backgroundColor: Colors.white,
     width: '100%',
@@ -635,13 +645,15 @@ export const ChildrenworkflowStyles = StyleSheet.create({
     marginTop: 8,
   }),
   yesnobtn: {fontSize: 20, color: Colors.COLORSTEPS},
-  btnstyle: {marginTop: 8},
+  btnstyle: {marginTop: 5},
   btnWrapStyle: {marginLeft: 10},
   topview: {marginTop: 5},
   topradio: {
-    marginTop: 8,
-    justifyContent: 'space-evenly',
-    padding: 5,
+    // marginTop: 8,
+    // justifyContent: 'space-evenly',
+    alignItems: 'center',
+    justifyContent: 'center',
+    // padding: 5,
   },
   btnstyle2: {
     marginTop: 3,
@@ -658,7 +670,16 @@ export const ChildrenworkflowStyles = StyleSheet.create({
     borderColor: Colors.gray4,
     backgroundColor: Colors.bgColor,
     borderRadius: 4,
+    marginRight: 10,
+    justifyContent: 'center',
+    alignItems: 'center',
+    height:
+      orientation === Varaitions.LANDSCAPE
+        ? (WINDOWHEIGHT * 3.5) / 100
+        : (WINDOWHEIGHT * 3.5) / 100,
     width:
-      orientation === Varaitions.LANDSCAPE ? (WINDOWWIDTH * 50) / 100 : '98%',
+      orientation === Varaitions.LANDSCAPE
+        ? (WINDOWHEIGHT * 10) / 100
+        : (WINDOWHEIGHT * 10) / 100,
   }),
 });

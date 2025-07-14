@@ -7,6 +7,7 @@ import {
   ScrollView,
   ActivityIndicator,
   Alert,
+  LayoutAnimation,
 } from 'react-native';
 import LoginStyles from './LoginStyles';
 import CustomTextInput from '../../components/molecules/CustomTextInput';
@@ -22,6 +23,7 @@ import {UseAppContext} from '../AppContextLogin/LoginAppContext';
 import {LOGIN, Varaitions} from '../../utils/constants';
 import CustomButton from '../../components/atoms/CustomButton';
 import PasswordResetModal from './PasswordResetModal';
+import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 
 const ForgetPassword = ({navigation}) => {
   const state = UseAppContext();
@@ -35,7 +37,7 @@ const ForgetPassword = ({navigation}) => {
   const [isValid, setisValid] = React.useState(false);
   const orientation = HandleModeChange();
   const [emailError, setEmailError] = React.useState('');
-  const [isModalVisible, setIsModalVisible] = React.useState(false); 
+  const [isModalVisible, setIsModalVisible] = React.useState(false);
 
   const [loading, setLoading] = React.useState(false);
 
@@ -75,7 +77,7 @@ const ForgetPassword = ({navigation}) => {
   };
 
   const handleCloseModal = () => {
-    setIsModalVisible(false); 
+    setIsModalVisible(false);
   };
 
   const handleSendPress = async () => {
@@ -107,7 +109,7 @@ const ForgetPassword = ({navigation}) => {
       //   navigation: navigation,
       // });
       handleHideResetPin();
-      handleOpenModal()
+      handleOpenModal();
 
       // Alert.alert(response.reason);
     } catch (error) {
@@ -118,15 +120,16 @@ const ForgetPassword = ({navigation}) => {
   };
 
   return (
-    <ScrollView scrollEnabled={orientation === Varaitions.LANDSCAPE} keyboardShouldPersistTaps="always">
-      <KeyboardAvoidingView
-        style={LoginStyles.mainView}
-        behavior={Strings.PADDINGS}>
-        <StatusBar
-          translucent={true}
-          backgroundColor={Colors.blue7}
-          barStyle={Strings.DARKCONTENT}
-        />
+    <View style={LoginStyles.mainView(orientation)}>
+      <StatusBar
+        translucent={true}
+        backgroundColor={Colors.blue7}
+        barStyle={Strings.DARKCONTENT}
+      />
+      <KeyboardAwareScrollView
+        contentContainerStyle={{flexGrow: 1}}
+        scrollEnabled={orientation === Varaitions.LANDSCAPE}
+        keyboardShouldPersistTaps="always">
         <LoginHeader />
         <View style={LoginStyles.container}>
           <View style={LoginStyles.bodyfogetContainer}>
@@ -208,14 +211,15 @@ const ForgetPassword = ({navigation}) => {
             </View>
           </View>
         </View>
-      </KeyboardAvoidingView>
+      </KeyboardAwareScrollView>
+
       <PasswordResetModal
         visible={isModalVisible}
         closeModal={handleCloseModal}
         navigation={navigation}
         TechEmail={resetEmail || userEmail}
       />
-    </ScrollView>
+    </View>
   );
 };
 

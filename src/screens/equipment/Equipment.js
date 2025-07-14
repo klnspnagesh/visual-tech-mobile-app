@@ -50,10 +50,10 @@ import {useWorkflowContext} from '../workflow/WorkflowContext';
 import {useWebSocket} from '../WebSocket/WebSocketContext';
 import {equipmentDataDuplicateDetails} from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import {SubNavigation} from '../../navigation/SubNavigation';
-import {CREATEEQUIPMENT} from '../../utils/constants';
+import {ADDEQUIPMENT, CREATEEQUIPMENT} from '../../utils/constants';
+import {getCustomerEquipmentCount} from '../../services/EquipmentServices';
 
 const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
-  console.log(route, 'cousteake');
   const {fontSize, iconSize} = useFontSize();
   const {saveFlagForTabRender} = useTabData();
   const {getFlagForSocketRender, resetFlagForSocketRender} = useWebSocket();
@@ -86,6 +86,7 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
   const [tagsArr, setTagsArr] = React.useState([]);
   const [settagViewExpanded] = React.useState(false);
   const [DeleteTag, SetDeleteTag] = React.useState({});
+  const [custEquipCount, setCustEquipCount] = React.useState(0);
   const [uId, setUId] = React.useState(null);
   const scrollRef = useRef(null);
   const {cusEquipmentPosition, setCustomerEquipmentPosition} =
@@ -153,7 +154,10 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
     },
     [eqptData],
   );
-
+  const getAllCustEquipCount = async () => {
+    const count = await getCustomerEquipmentCount(custId);
+    setCustEquipCount(count);
+  };
   const getWorkOrdersDetails = React.useCallback(async () => {
     setLoading(true);
     const user = await getUserFromStorageAsync(Strings.EMPID);
@@ -186,6 +190,7 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
       setWorkflowId('');
       setSearch('');
       getWorkOrdersDetails();
+      getAllCustEquipCount();
       return () => {};
     }, [getWorkOrdersDetails]),
   );
@@ -343,31 +348,56 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
                       opacity: pressed ? 0.4 : 1,
                     })}
                     onPress={() => {
-                      console.log(route, 'akd543554');
                       route = route?.params;
-                      SubNavigation({
-                        to: CREATEEQUIPMENT,
-                        navigation: navigation,
-                        params: {
-                          equipment_id: 0,
-                          sono: route?.sono,
-                          jobStatus: route?.jobStatus,
-                          custNo: route?.custNo,
-                          customerName: route?.customerName,
-                          interfacenumber:
-                            route?.route?.params?.interfacenumber ||
-                            route?.interfacenumber,
-                          customerDesc:
-                            route?.route?.params?.customerDesc ||
-                            route?.customerDesc,
-                          work_order_workflow_id:
-                            route?.route?.params?.work_order_workflow_id || 0,
-                          workorder_step_id: 0,
-                          type: 'Add',
-                          // refreshnewEquipment: refreshnewEquipment,
-                          pageName: route?.pageName,
-                        },
-                      });
+                      if (custEquipCount > 0 || workOrderList?.length > 0) {
+                        SubNavigation({
+                          to: ADDEQUIPMENT,
+                          navigation: navigation,
+                          params: {
+                            sono: route?.sono,
+                            jobStatus: route?.jobStatus,
+                            custNo: route?.custNo,
+                            customerName: route?.customerName,
+                            interfacenumber:
+                              route?.route?.params?.interfacenumber ||
+                              route?.interfacenumber,
+                            customerDesc:
+                              route?.route?.params?.customerDesc ||
+                              route?.customerDesc,
+                            work_order_workflow_id:
+                              route?.route?.params?.work_order_workflow_id || 0,
+                            workorder_step_id: 0,
+                            pageName: route?.pageName,
+                            creation_type: 'Duplicate',
+                            // route: route,
+                            // from_screen: route?.from_screen,
+                          },
+                        });
+                      } else {
+                        SubNavigation({
+                          to: CREATEEQUIPMENT,
+                          navigation: navigation,
+                          params: {
+                            equipment_id: 0,
+                            sono: route?.sono,
+                            jobStatus: route?.jobStatus,
+                            custNo: route?.custNo,
+                            customerName: route?.customerName,
+                            interfacenumber:
+                              route?.route?.params?.interfacenumber ||
+                              route?.interfacenumber,
+                            customerDesc:
+                              route?.route?.params?.customerDesc ||
+                              route?.customerDesc,
+                            work_order_workflow_id:
+                              route?.route?.params?.work_order_workflow_id || 0,
+                            workorder_step_id: 0,
+                            type: 'Add',
+                            // refreshnewEquipment: refreshnewEquipment,
+                            pageName: route?.pageName,
+                          },
+                        });
+                      }
                     }}>
                     <Image
                       source={require('../../assets/Images/Addimg.png')}
@@ -383,14 +413,31 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
             </View>
           </View>
           <View style={styles.eqinfoDetails}>
-            <Text numberOfLines={1} style={styles.eqinfoDetailsText(fontSize)}>
-              {route?.customerName ||
-                route?.params?.route?.customerName ||
-                route?.custName ||
-                custNameFromdb?.name ||
-                route?.params?.custName ||
-                route?.params?.customerName}
-            </Text>
+            <TouchableOpacity
+              onPress={() => {
+                const params = route?.route?.params || route?.params;
+                console.log(params, 'asfjklsdjfksdljf');
+                navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
+                  screen: 'INFO_CUSTOMER',
+                  custItem: params?.custNo || params?.custId,
+                  wonum: params?.sono,
+                  status: params?.jobStatus,
+                  interfacenumber: params?.interfacenumber,
+                  custName: params?.customerName,
+                  from_screen: 'equipment',
+                });
+              }}>
+              <Text
+                numberOfLines={1}
+                style={styles.eqinfoDetailsText(fontSize)}>
+                {route?.customerName ||
+                  route?.params?.route?.customerName ||
+                  route?.custName ||
+                  custNameFromdb?.name ||
+                  route?.params?.custName ||
+                  route?.params?.customerName}
+              </Text>
+            </TouchableOpacity>
           </View>
           <View style={[styles.bottomLine]} />
         </View>
@@ -402,6 +449,9 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
           route={route.params}
           navigation={navigation}
           reload={''}
+          navigateToDuplicateScreen={
+            workOrderList?.length > 0 || custEquipCount > 0 ? true : false
+          }
         />
       )} */}
 
@@ -417,7 +467,12 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
             borderColor={Colors.gray4}
             elevation={5}
             backgroundColor={Colors.white}
-            inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
+            inputStyle={{
+              fontFamily: FontsFamily.SOFIAPROMEDIUM,
+              fontSize: 15,
+              height: 42,
+              marginTop: 2,
+            }}
             borderBottomWidth={4}
             borderBottomColor={Colors.shadowColor}
             isIconVisible={true}
@@ -600,7 +655,7 @@ const styles = StyleSheet.create({
   eqinfoDetailsText: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    color: Colors.INBLACK,
+    color: Colors.LibText,
     letterSpacing: 0.14,
     paddingHorizontal: 5,
   }),

@@ -25,6 +25,8 @@ import Strings from '../../utils/Strings';
 import {getCustomerDataFromDb} from '../../utils/CustomerNameById';
 import useIsConnected from '../../components/atoms/useIsConnected';
 
+import SaveIcon from '../../assets/Images/save.svg';
+
 const CreateEQHeader = ({
   route,
   title,
@@ -39,6 +41,7 @@ const CreateEQHeader = ({
   let orientation = HandleModeChange();
 
   const isConnected = useIsConnected();
+  const iconSizeValue = increaseIconSize(22, iconSize);
 
   const getcustName = async () => {
     try {
@@ -60,7 +63,9 @@ const CreateEQHeader = ({
       pointerEvents={isDropodownOpen ? 'none' : 'auto'}>
       <View style={styles.threeViews(orientation)}>
         <View style={styles.leftSideView}>
-          <TouchableOpacity onPress={handleBackFun}>
+          <TouchableOpacity
+            onPress={handleBackFun}
+            hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
             <Icon
               name={Strings.ARROWBACK}
               size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
@@ -108,10 +113,15 @@ const CreateEQHeader = ({
           <View style={styles.rightSideButton}>
             {!spinnerSave ? (
               <TouchableOpacity onPress={handleSaveFun}>
-                <Image
-                  source={require('../../assets/Images/saveLarge.png')}
+                <SaveIcon
+                  width={iconSizeValue}
+                  height={iconSizeValue}
                   style={styles.backbuttonsave(iconSize)}
                 />
+                {/* <Image
+                    source={require('../../assets/Images/saveLarge.png')}
+                    style={styles.backbuttonsave(iconSize)}
+                  /> */}
               </TouchableOpacity>
             ) : (
               <View style={styles.saveLoader}>

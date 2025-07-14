@@ -20,7 +20,6 @@ const BrowseDropdown = forwardRef(
     const [selectedValue, setSelectedValue] = useState({});
 
     const fetchData = async browseId => {
-      console.log(browseId, 'AAAAAAAAAAAAA');
       try {
         const sql = `SELECT * FROM browse WHERE browse_id = ?`;
         const params = [browseId];
@@ -32,7 +31,6 @@ const BrowseDropdown = forwardRef(
               if (result.rows.length > 0) {
                 const data = result.rows.item(0);
                 const parsedData = JSON.parse(data.browse_details);
-                console.log(parsedData, 'AAAAAAAAAAAAA');
                 setDropdownData(parsedData);
               }
             },

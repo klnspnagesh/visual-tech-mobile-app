@@ -377,20 +377,20 @@ const Workorderstyles = StyleSheet.create({
     marginTop: 6,
   }),
   personIconFigma: iconSize => ({
-    width: increaseIconSize(IconSizes.MEDIUM, iconSize),
-    height: increaseIconSize(IconSizes.MEDIUM, iconSize),
+    // width: increaseIconSize(IconSizes.MEDIUM, iconSize),
+    // height: increaseIconSize(IconSizes.MEDIUM, iconSize),
     marginRight: 12,
   }),
   personIconFigmablur: iconSize => ({
-    width: increaseIconSize(IconSizes.MEDIUM, iconSize),
-    height: increaseIconSize(IconSizes.MEDIUM, iconSize),
+    // width: increaseIconSize(IconSizes.MEDIUM, iconSize),
+    // height: increaseIconSize(IconSizes.MEDIUM, iconSize),
     marginRight: 12,
     tintColor: Colors.gray7,
   }),
   locationIconFigma: iconSize => ({
     width: increaseIconSize(IconSizes.MEDIUM, iconSize),
     height: increaseIconSize(IconSizes.MEDIUM, iconSize),
-    marginRight: 12,
+    marginRight: 8,
   }),
   shareIconFigma: iconSize => ({
     width: increaseIconSize(IconSizes.MEDIUM, iconSize),
@@ -484,7 +484,7 @@ const Workorderstyles = StyleSheet.create({
   libraryIcon: iconSize => ({
     height: increaseIconSize(IconSizes.SMALL, iconSize),
     width: increaseIconSize(IconSizes.SMALL, iconSize),
-    marginRight: 3,
+    marginRight: 5,
     marginTop: 4,
   }),
   imageLeft: {padding: 2},

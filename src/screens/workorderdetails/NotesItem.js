@@ -30,6 +30,11 @@ import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import {useFontSize} from '../../components/FontSizeContext';
 import AddEditNoteNewModal from '../notes/AddEditNoteNewModal';
 import {HandleModeChange} from '../../utils/OrientationChange';
+import {MathTruncHandler} from '../../components/MathTruncHandler';
+
+import UserCircleIcon from '../../assets/Images/UserCircle.svg';
+import Strings from '../../utils/Strings';
+import UserAvatar from 'react-native-user-avatar';
 
 const NotesItem = ({
   item,
@@ -62,6 +67,7 @@ const NotesItem = ({
     useState(false);
   const [selectedItemId, setSelectedItemId] = useState('');
   const [name, setname] = useState('');
+  const [techAvatar, setTechAvatar] = useState('');
   const [iconPosition, setIconPosition] = useState(0);
   const [isNoteModalVisible, setNoteModalVisible] = React.useState(false);
   const [selectedNoteItem, setselectedNoteItem] = useState('');
@@ -100,7 +106,9 @@ const NotesItem = ({
 
   const getUserFromStorage = React.useCallback(async () => {
     const name = await getUserFromStorageAsync(EMP_NAME);
+    const avatar = await getUserFromStorageAsync(Strings.TECH_NAME);
     setname(name);
+    setTechAvatar(avatar);
   }, []);
 
   React.useEffect(() => {
@@ -113,14 +121,16 @@ const NotesItem = ({
     setSelectedItemId('');
     setNotesHistoryModalVisible(false);
   };
+
+  const iconSizeValue = increaseIconSize(22, iconSize);
   return (
     <View>
       <View
         key={index}
         style={[
           WoDetailsStyles.NotesDisplayMainView,
-          Math.trunc(selectedNoteId) === Math.trunc(item?.note_id) &&
-            styles.SelectedNote,
+          MathTruncHandler(selectedNoteId) ===
+            MathTruncHandler(item?.note_id) && styles.SelectedNote,
         ]}>
         <TouchableOpacity
           style={{
@@ -140,15 +150,18 @@ const NotesItem = ({
           <View style={WoDetailsStyles.IconNoteView}>
             <View style={WoDetailsStyles.threeiconsView}>
               <View style={WoDetailsStyles.oneView}>
-                <Image
-                  source={
-                    notesViewExpanded
-                      ? require('../../assets/Images/ChatUser.png')
-                      : require('../../assets/Images/ChatUser.png')
-                  }
-                  style={styles.chatUserImage(iconSize)}
-                  color={Colors.shadow}
-                />
+                {techAvatar ? (
+                  <UserAvatar
+                    size={iconSizeValue}
+                    name={techAvatar}
+                    bgColor="gray"
+                  />
+                ) : (
+                  <UserCircleIcon
+                    width={iconSizeValue}
+                    height={iconSizeValue}
+                  />
+                )}
 
                 <View style={styles.itemTitle}>
                   <Text

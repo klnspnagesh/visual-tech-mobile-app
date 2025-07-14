@@ -1,3 +1,5 @@
+import {useTabData} from '../../../navigation/CreateTopTabContext/TabDataContext';
+import {saveUserInLocalStorageAsync} from '../../../services/LocalStorage';
 import {getAttachmentDetailsByFilename} from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
 import {woFlowResponse} from '../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
 
@@ -9,6 +11,8 @@ export async function processSocketWorkOrderData({
   setworkflows,
   notesTagsTypes,
   resetFlagForSocketRender,
+  expandedSteps,
+  setExpandedSteps,
 }) {
   if (
     fetchFlag &&
@@ -51,6 +55,8 @@ export async function processSocketWorkOrderData({
             sono,
             workflows,
             setworkflows,
+            expandedSteps,
+            setExpandedSteps,
           );
         }
       } else if (workOrderData[0]?.work_order_id !== '') {
@@ -80,6 +86,8 @@ const handleWorkflowSocket = async (
   sono,
   workflows,
   setworkflows,
+  expandedSteps,
+  setExpandedSteps,
 ) => {
   try {
     let updatedWorkflows = [...workflows]; // Preserve existing workflows
@@ -116,27 +124,48 @@ const handleWorkflowSocket = async (
       ...fetchedWorkflows.filter(Boolean),
     ];
     // ✅ Now merge line number updates from `workflowOnlyRecords`
-    updatedWorkflows = updatedWorkflows.map(workflow => {
-      const matchingRecord = workflowOnlyRecords.find(
-        record =>
-          record.tableName === 'work_order_workflow' &&
-          record.objects.some(
-            obj =>
-              parseInt(obj.work_order_workflow_id) ===
-              parseInt(workflow.work_order_workflow_id),
-          ),
-      );
+    // Step 1: Flatten the nested array
+    const flattenedRecords = workflowOnlyRecords.flat();
 
-      if (matchingRecord) {
+    // Step 2: Create a map of the latest record per workflow ID
+    const latestWorkflowMap = new Map();
+
+    flattenedRecords.forEach(record => {
+      if (record.tableName !== 'work_order_workflow') return;
+
+      record.objects.forEach(obj => {
+        const id = parseInt(obj.work_order_workflow_id);
+        // Always overwrite to keep the latest one (or add logic to compare timestamps if needed)
+        latestWorkflowMap.set(id, obj);
+      });
+    });
+
+    // Step 3: Update workflows using the latest record
+    updatedWorkflows = updatedWorkflows.map(workflow => {
+      const id = parseInt(workflow.work_order_workflow_id);
+      const matchingObj = latestWorkflowMap.get(id);
+
+      if (matchingObj) {
         return {
           ...workflow,
-          line_number:
-            matchingRecord.objects[0]?.line_number ?? workflow.line_number, // ✅ Ensures update only if available
-          workflow_note: matchingRecord.objects[0]?.note || '',
+          line_number: matchingObj.line_number ?? workflow.line_number,
+          workflow_note: matchingObj.note || '',
+          workflow_complete: Number(matchingObj.workflow_complete ?? 0) || 0,
         };
       }
+
       return workflow;
     });
+    let initialExpandedSteps = {...expandedSteps};
+    updatedWorkflows?.forEach(workflow => {
+      workflow?.Workflows_steps?.forEach(step => {
+        if (step?.children?.length > 0) {
+          initialExpandedSteps[step.workorder_step_id] = true;
+        }
+      });
+    });
+    await saveUserInLocalStorageAsync(initialExpandedSteps, 'expandedSteps');
+    setExpandedSteps(initialExpandedSteps);
     // ✅ Final single state update
     setworkflows(await sortWorkflowsAsync(updatedWorkflows));
   } catch (error) {
@@ -228,25 +257,42 @@ async function handleWorkOrderOperation(
     record1?.operation === 'UPDATE' &&
     record1?.tableName === 'work_order_workflow'
   ) {
-    const workflowId = record1?.objects[0]?.work_order_workflow_id;
+    const workflowId = record1?.objects?.[0]?.work_order_workflow_id;
     const woequip = [{...record2?.objects?.[0], ...record3?.objects?.[0]}];
     setworkflows(prev =>
       prev.map(workflow => {
-        if (parseInt(workflow.work_order_workflow_id) !== parseInt(workflowId))
+        if (
+          parseInt(workflow.work_order_workflow_id) !== parseInt(workflowId)
+        ) {
           return workflow;
+        }
+
+        // 🧹 Sanitize Equipments: remove null/undefined/empty objects
+        const validEquipments = Array.isArray(workflow.Equipments)
+          ? workflow.Equipments.filter(
+              e => e && typeof e === 'object' && e.equipment_id != null,
+            )
+          : [];
 
         const existingIds = new Set(
-          (workflow.Equipments || []).map(e => parseInt(e.equipment_id)),
+          validEquipments.map(e => parseInt(e.equipment_id)),
         );
+
         const newEquipments = woequip.filter(
-          e => !existingIds.has(parseInt(e.equipment_id)),
+          e =>
+            e &&
+            e.equipment_id != null &&
+            !existingIds.has(parseInt(e.equipment_id)),
         );
 
         return {
           ...workflow,
-          Equipments: [...workflow.Equipments, ...newEquipments],
-          workflow_note: record1?.objects[0]?.note || '', // ✅ Handles empty string case
-          line_number: record1?.objects[0]?.line_number ?? workflow.line_number, // ✅ Ensures update only if available
+          Equipments: [...validEquipments, ...newEquipments],
+          workflow_note: record1?.objects?.[0]?.note || '',
+          line_number:
+            record1?.objects?.[0]?.line_number ?? workflow.line_number,
+          workflow_complete:
+            Number(record1?.objects?.[0]?.workflow_complete) || 0,
         };
       }),
     );

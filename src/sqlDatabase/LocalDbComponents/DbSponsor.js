@@ -1,5 +1,9 @@
 import db from '../SqliteMainDb';
 import {getSponsorAync} from '../../services/SponsorService';
+import {countryNameToCodeMap} from '../../utils/constants';
+import {getCountryCallingCode} from 'libphonenumber-js';
+import {getUserFromStorageAsync} from '../../services/LocalStorage';
+import Strings from '../../utils/Strings';
 
 export const localdbSponsor = async () => {
   const allSponsors = await getSponsorAync();
@@ -121,4 +125,46 @@ export const localdbSponsor = async () => {
       );
     });
   } catch (error) {}
+};
+
+export const fetchSponsorCountryDetails = async (onSuccess, onError) => {
+  try {
+    const sponsorId = await getUserFromStorageAsync(Strings.SPONSOR);
+
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT * FROM sponsor WHERE sponsor_id = ?',
+        [Number(sponsorId)],
+        (_, results) => {
+          if (results.rows.length > 0) {
+            const techDetails = [];
+            for (let i = 0; i < results.rows.length; i++) {
+              techDetails.push(results.rows.item(i));
+            }
+
+            let userCountry = techDetails[0].country;
+
+            // Normalize: if it's a full name, map to code; if it's already a code, use it
+            let countryCode = countryNameToCodeMap[userCountry] || userCountry;
+
+            // Optional: validate that it's a proper ISO country code (2-letter)
+            if (countryCode.length !== 2) {
+              onError?.('Invalid country code format');
+              return;
+            }
+
+            const callingCode = getCountryCallingCode(countryCode);
+            onSuccess({country: userCountry, callingCode});
+          } else {
+            onError?.('No user found');
+          }
+        },
+        (_, error) => {
+          onError?.(error);
+        },
+      );
+    });
+  } catch (err) {
+    onError?.(err);
+  }
 };

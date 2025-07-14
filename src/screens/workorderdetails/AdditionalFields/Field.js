@@ -22,6 +22,18 @@ const Field = ({field}) => {
     return null;
   }
 
+  const formatViewDate = dateStr => {
+    if (!dateStr) return 'Select Date';
+    const parts = dateStr.split('-');
+    if (parts.length === 3) {
+      const year = parts[0];
+      const month = parts[1].padStart(2, '0');
+      const day = parts[2].padStart(2, '0');
+      return `${month}/${day}/${year}`;
+    }
+    return dateStr;
+  };
+
   return (
     <View style={styles.autoLayout(orientation)}>
       {field?.additional === true && field?.view === true && (
@@ -45,9 +57,15 @@ const Field = ({field}) => {
               <Text style={{color: 'red', marginLeft: 3}}>* </Text>
             )}
             <View style={styles.selfTextField(orientation)}>
-              <Text style={styles.keyFieldInput(orientation, fontSize)}>
-                {field?.value}
-              </Text>
+              {field?.control_type === 'Date' ? (
+                <Text style={styles.keyFieldInput(orientation, fontSize)}>
+                  {formatViewDate(field?.value)}
+                </Text>
+              ) : (
+                <Text style={styles.keyFieldInput(orientation, fontSize)}>
+                  {field?.value}
+                </Text>
+              )}
             </View>
           </View>
         </View>

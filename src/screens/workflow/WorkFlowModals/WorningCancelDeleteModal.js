@@ -18,6 +18,9 @@ import CustomText from '../../../components/atoms/CustomText';
 import {WorningCancelDeleteModalStyles} from './WorningCancelDeleteModalStyles.js';
 import {useFontSize} from '../../../components/FontSizeContext';
 
+import SaveIcon from '../../../assets/Images/save.svg';
+import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
+
 const WorningCancelDeleteModal = ({
   isVisible,
   onClose,
@@ -25,6 +28,7 @@ const WorningCancelDeleteModal = ({
   takeAction,
 }) => {
   const {fontSize, iconSize} = useFontSize();
+  const iconSizeValue = increaseIconSize(22, iconSize);
   return (
     <View>
       <Modal
@@ -63,7 +67,7 @@ const WorningCancelDeleteModal = ({
                     style={WorningCancelDeleteModalStyles.custdescTxtStyle2(
                       fontSize,
                     )}>
-                    {'Would You still like to delete the workflow?'}
+                    {'Are you sure you would like to proceed?'}
                   </Text>
                 </View>
                 <View>
@@ -78,13 +82,10 @@ const WorningCancelDeleteModal = ({
                             )}>
                             {'Cancel'}
                           </Text>
-                          <Icon
-                            name={'close'}
-                            size={increaseIconSize(
-                              IconSizes.VERYSMALL,
-                              iconSize,
-                            )}
-                            style={WorningCancelDeleteModalStyles.icon1}
+
+                          <CloseMainIcon
+                            width={iconSizeValue}
+                            height={iconSizeValue}
                           />
                         </View>
                       </TouchableOpacity>
@@ -97,13 +98,9 @@ const WorningCancelDeleteModal = ({
                             )}>
                             {'Delete'}
                           </Text>
-                          <Icon
-                            name={IconNames.TRASH}
-                            size={increaseIconSize(
-                              IconSizes.VERYSMALL,
-                              iconSize,
-                            )}
-                            style={WorningCancelDeleteModalStyles.icon2}
+                          <SaveIcon
+                            width={iconSizeValue}
+                            height={iconSizeValue}
                           />
                         </View>
                       </TouchableOpacity>

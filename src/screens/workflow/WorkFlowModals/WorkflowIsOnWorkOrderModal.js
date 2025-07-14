@@ -16,6 +16,8 @@ import {
 import CustomText from '../../../components/atoms/CustomText';
 import {WorkflowIsOnWorkOrderModalStyles} from './WorkflowIsOnWorkOrderModalStyles';
 import {useFontSize} from '../../../components/FontSizeContext';
+import SaveIcon from '../../../assets/Images/save.svg';
+import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
 
 const WorkflowIsOnWorkOrderModal = ({
   isVisible,
@@ -25,6 +27,7 @@ const WorkflowIsOnWorkOrderModal = ({
   handleOptionSelect,
 }) => {
   const {fontSize, iconSize} = useFontSize();
+  const iconSizeValue = increaseIconSize(20, iconSize);
   return (
     <View>
       <Modal
@@ -88,13 +91,10 @@ const WorkflowIsOnWorkOrderModal = ({
                             )}>
                             {'Cancel'}
                           </Text>
-                          <Icon
-                            name={'close'}
-                            size={increaseIconSize(
-                              IconSizes.VERYSMALL,
-                              iconSize,
-                            )}
-                            style={WorkflowIsOnWorkOrderModalStyles.icon1}
+
+                          <CloseMainIcon
+                            height={iconSizeValue}
+                            width={iconSizeValue}
                           />
                         </View>
                       </TouchableOpacity>
@@ -110,13 +110,9 @@ const WorkflowIsOnWorkOrderModal = ({
                             )}>
                             {'Confirm'}
                           </Text>
-                          <Icon
-                            name={'save'}
-                            size={increaseIconSize(
-                              IconSizes.VERYSMALL,
-                              iconSize,
-                            )}
-                            style={WorkflowIsOnWorkOrderModalStyles.icon2}
+                          <SaveIcon
+                            height={iconSizeValue}
+                            width={iconSizeValue}
                           />
                         </View>
                       </TouchableOpacity>

@@ -1,4 +1,5 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
+import {SafeAreaView, View, Platform} from 'react-native';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import Header from '../../components/molecules/Header';
 import WorkorderList from '../workorder/workorder/WorkorderList';
@@ -46,10 +47,8 @@ import BackgroundFetch from 'react-native-background-fetch';
 import {configureBackgroundFetch} from '../../services/BackGroundService.ios';
 import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 import {EventRegister} from 'react-native-event-listeners';
-import {SafeAreaView} from 'react-native-safe-area-context';
 import {useWebSocket} from '../WebSocket/WebSocketContext';
 import DeviceInfo from 'react-native-device-info';
-import {Platform} from 'react-native';
 
 const Workorder = ({navigation, route}) => {
   const {resetState} = useTabData();
@@ -137,14 +136,14 @@ const Workorder = ({navigation, route}) => {
           // 'SELECT * FROM Transactions',
           // 'SELECT * FROM work_order',
           // 'SELECT * FROM uuid',
-          // 'SELECT * FROM work_order_workflow',
+          'SELECT * FROM work_order_workflow',
           // 'SELECT * FROM work_order_workflow_step WHERE work_order_workflow_id = ?',
           // 'SELECT * FROM work_order_workflow_step WHERE work_order_workflow_step_id = ?',
           // 'SELECT * FROM work_order_workflow_step',
           // 'SELECT * FROM workflow_step',
           // 'SELECT * FROM note',
           // 'SELECT * FROM tag',
-          'SELECT * FROM equipment',
+          // 'SELECT * FROM equipment',
           // 'SELECT * FROM recent_view',
           // 'SELECT * FROM attachment',
           // 'SELECT * FROM assignment',
@@ -410,7 +409,6 @@ const Workorder = ({navigation, route}) => {
             //   workOrderData[0]?.work_order_id,
             //   newNotes?.customer_id,
             // );
-            // console.log(Woresponce, 'Woresponce>>>>');
             // setWorkOrderList(previous => [...previous, newNotes]);
           } catch (error) {
           } finally {
@@ -456,21 +454,28 @@ const Workorder = ({navigation, route}) => {
         woListLenth={workOrderList?.length}
       />
       {woListforFilter?.length > 0 && (
-        <Search
-          onChangeText={text => searchFilterFunction(text)}
-          placeholder={Strings.SEARCH}
-          value={search}
-          borderWidth={1}
-          borderColor={Colors.gray4}
-          elevation={5}
-          width={SearchDimensions.WIDTH98}
-          height={SearchDimensions.HEIGHT}
-          backgroundColor={Colors.white}
-          inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
-          borderBottomWidth={4}
-          borderBottomColor={Colors.shadowColor}
-          isIconVisible={true}
-        />
+        <View>
+          <Search
+            onChangeText={text => searchFilterFunction(text)}
+            placeholder={Strings.SEARCH}
+            value={search}
+            borderWidth={1}
+            borderColor={Colors.gray4}
+            elevation={5}
+            width={SearchDimensions.WIDTH98}
+            height={SearchDimensions.HEIGHT}
+            backgroundColor={Colors.white}
+            inputStyle={{
+              fontFamily: FontsFamily.SOFIAPROMEDIUM,
+              fontSize: 15,
+              height: 42,
+              marginTop: 2,
+            }}
+            borderBottomWidth={4}
+            borderBottomColor={Colors.shadowColor}
+            isIconVisible={true}
+          />
+        </View>
       )}
       {!loading || !isFirstLoad.current ? (
         <WorkorderList

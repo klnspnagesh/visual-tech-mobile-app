@@ -34,7 +34,8 @@ import CustomText from '../../../components/atoms/CustomText';
 import {SubNavigation} from '../../../navigation/SubNavigation';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 import {useWebSocket} from '../../WebSocket/WebSocketContext';
-import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
+import {useTabData} from '../../../navigation/CreateTopTabContext/TabDataContext';
+import {MathTruncHandler} from '../../../components/MathTruncHandler';
 
 const CustSettings = ({route, navigation, data}) => {
   const {fontSize} = useFontSize();
@@ -90,7 +91,7 @@ const CustSettings = ({route, navigation, data}) => {
           setcustomerWorkOrders(previous =>
             previous.map(
               workOrder =>
-                Math.trunc(workOrder?.work_order_id)?.toString() ===
+                MathTruncHandler(workOrder?.work_order_id)?.toString() ===
                 firstEntry?.work_order_id?.toString()
                   ? {...workOrder, ...firstEntry?.objects[0]} // Update the matching object
                   : workOrder, // Keep other objects unchanged
@@ -146,7 +147,12 @@ const CustSettings = ({route, navigation, data}) => {
           elevation={5}
           borderColor={Colors.gray4}
           backgroundColor={Colors.white}
-          inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
+          inputStyle={{
+            fontFamily: FontsFamily.SOFIAPROMEDIUM,
+            fontSize: 15,
+            height: 42,
+            marginTop: 2,
+          }}
           borderBottomWidth={4}
           borderBottomColor={Colors.shadowColor}
           isIconVisible={true}

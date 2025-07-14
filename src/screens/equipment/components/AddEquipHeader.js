@@ -22,20 +22,26 @@ import Colors from '../../../utils/Colors';
 import {useFontSize} from '../../../components/FontSizeContext';
 import Strings from '../../../utils/Strings';
 
+import SaveIcon from '../../../assets/Images/save.svg';
+
 const AddEquipHeader = ({
   uiBackHandler,
   route,
   handleAddEquipmentSave,
   bulkSave,
   pageName,
+  creation_type,
 }) => {
   const {fontSize, iconSize} = useFontSize();
-  const SaveIcon = require('../../../assets/Images/saveLarge.png');
+  const iconSizeValue = increaseIconSize(22, iconSize);
   return (
     <View style={styles.container}>
       <View style={styles.threeViews}>
         <View style={styles.leftView(pageName)}>
-          <TouchableOpacity onPress={uiBackHandler}>
+          <TouchableOpacity
+            onPress={!bulkSave ? uiBackHandler : undefined} // disable touch
+            activeOpacity={bulkSave ? 1 : 0.7} // don't show press effect
+            style={bulkSave ? {opacity: 0.5} : null}>
             <Icon
               name={Strings.ARROWBACK}
               size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
@@ -45,9 +51,13 @@ const AddEquipHeader = ({
           </TouchableOpacity>
         </View>
         <View style={styles.titleView(pageName)}>
-          <Text style={styles.titleColor(fontSize)}>{'Add Equipment'}</Text>
+          <Text style={styles.titleColor(fontSize)}>
+            {creation_type === 'Duplicate'
+              ? 'Create Equipment'
+              : 'Add Equipment'}
+          </Text>
         </View>
-        {pageName === 'workorder' && (
+        {pageName === 'workorder' && creation_type !== 'Duplicate' ? (
           <View style={styles.saveView}>
             {bulkSave === true ? (
               <View style={styles.preogressINdicator}>
@@ -58,10 +68,13 @@ const AddEquipHeader = ({
                 onPress={() => {
                   handleAddEquipmentSave();
                 }}>
-                <Image source={SaveIcon} />
+                {/* <Image source={SaveIcon} /> */}
+                <SaveIcon width={iconSizeValue} height={iconSizeValue} />
               </TouchableOpacity>
             )}
           </View>
+        ) : (
+          <View style={styles.saveView} />
         )}
       </View>
       <View style={styles.subTitleView}>

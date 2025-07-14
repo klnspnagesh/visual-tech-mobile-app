@@ -53,6 +53,7 @@ export const loginAsync = async (username, password, companyId, inpObj) => {
         )
         .then(resp => resp.json())
         .then(async resJson => {
+          console.log(resJson, 'skdfjpieujggb');
           if (resJson.success) {
             await saveUserInLocalStorageAsync(
               resJson.data.technician_name,
@@ -73,6 +74,7 @@ export const loginAsync = async (username, password, companyId, inpObj) => {
           return resJson;
         })
         .catch(err => {
+          console.log(err, 'skdfjpieujggb');
           return err;
         });
 
@@ -437,7 +439,6 @@ export const initialworkorderListAsync = async workOrderNum => {
     TechDate: getFormattedDate(),
     WoNo: workOrderNum ? workOrderNum : 0,
   };
-
   try {
     const token = await getUserFromStorageAsync(TOKEN);
 
@@ -460,7 +461,6 @@ export const initialworkorderListAsync = async workOrderNum => {
     }
 
     const responseData = await response.json();
-
     return responseData;
   } catch (error) {
     throw error;
@@ -674,9 +674,8 @@ export const changePasswordApi = async (email, newName) => {
 
     if (!response.ok) {
       const errorDetails = await response.json();
-      throw new Error(
-        errorDetails.authResponse.reason || 'Something went wrong!',
-      );
+
+      throw new Error(errorDetails.reason || 'Something went wrong!');
     }
     return await response.json();
   } catch (error) {

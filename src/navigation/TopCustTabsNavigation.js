@@ -30,14 +30,14 @@ import {Status} from '../utils/constants';
 import {useFontSize} from '../components/FontSizeContext';
 import {useIsFocused} from '@react-navigation/native';
 
-const FilledDoc = '../assets/Images/docfilled.png';
-const UnFilledDoc = '../assets/Images/docunfilled.png';
-const Filledbreifcase = '../assets/Images/breifcase.png';
-const FilledLibrary = '../assets/Images/bookshelf.png';
-const UnFilledLibrary = '../assets/Images/Library.png';
-const FilledEquipment = '../assets/Images/Vector.png';
-const UnFilledEquipment = '../assets/Images/filledEqpt.png';
-const UnFilledBriefCase = '../assets/Images/unfilledbreifcase.png';
+import FileIcon from '../assets/Images/File.svg';
+import FileOutlineIcon from '../assets/Images/FileOutline.svg';
+import BriefCaseOutlineIcon from '../assets/Images/BriefCaseOutline.svg';
+import BriefCaseIcon from '../assets/Images/BriefCase.svg';
+import EqptOutlineIcon from '../assets/Images/EqptOutline.svg';
+import EqptIcon from '../assets/Images/equipment.svg';
+import BookShelfIcon from '../assets/Images/bookshelf.svg';
+import BookShelfOutlineIcon from '../assets/Images/BookShelfOutline.svg';
 
 const Tab = createMaterialTopTabNavigator();
 
@@ -58,22 +58,51 @@ function MyTabBar({
     }).start();
   }, [state.index]);
 
+  const iconSizeValue = increaseIconSize(24, iconSize);
+
   const getLabelIcon = (label, focus) => {
     switch (label) {
       case 'Details':
-        return focus ? require(FilledDoc) : require(UnFilledDoc);
+        return focus ? (
+          <FileIcon height={24} width={24} style={{marginBottom: 3}} />
+        ) : (
+          <FileOutlineIcon height={24} width={24} style={{marginBottom: 3}} />
+        );
 
       case Strings.TITLECUSTSETTINGS:
-        return focus ? require(Filledbreifcase) : require(UnFilledBriefCase);
+        return focus ? (
+          <BriefCaseIcon height={24} width={24} style={{marginBottom: 3}} />
+        ) : (
+          <BriefCaseOutlineIcon
+            height={24}
+            width={24}
+            style={{marginBottom: 3}}
+          />
+        );
 
       case Strings.TITLECUSTEQUIPMENTS:
-        return focus ? require(UnFilledEquipment) : require(FilledEquipment);
+        return focus ? (
+          <EqptIcon height={24} width={24} style={{marginBottom: 3}} />
+        ) : (
+          <EqptOutlineIcon height={24} width={24} style={{marginBottom: 3}} />
+        );
 
       case Strings.TITLELIBRARY:
-        return focus ? require(FilledLibrary) : require(UnFilledLibrary);
-
+        return focus ? (
+          <BookShelfIcon height={24} width={24} style={{marginBottom: 3}} />
+        ) : (
+          <BookShelfOutlineIcon
+            height={24}
+            width={24}
+            style={{marginBottom: 3}}
+          />
+        );
       default:
-        return focus ? require(FilledDoc) : require(UnFilledDoc);
+        return focus ? (
+          <FileIcon height={24} width={24} style={{marginBottom: 3}} />
+        ) : (
+          <FileOutlineIcon height={24} width={24} style={{marginBottom: 3}} />
+        );
     }
   };
 
@@ -126,13 +155,9 @@ function MyTabBar({
             onPress={onPress}
             onLongPress={onLongPress}
             style={styles.tabContainer(isFocused)}>
-            <Image
-              source={getLabelIcon(label, isFocused)}
-              style={styles.iconTop(iconSize)}
-              resizeMode="contain"
-            />
+            {getLabelIcon(label, isFocused)}
             <Text style={[styles.detailsText(isFocused, fontSize), {}]}>
-              {label === 'Info' ? 'Detais' : label}
+              {label === 'Info' ? 'Details' : label}
             </Text>
           </TouchableOpacity>
         );
@@ -351,5 +376,6 @@ const styles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: focused ? Colors.black : Colors.grey35,
     marginBottom: 2,
+    marginLeft: 3,
   }),
 });

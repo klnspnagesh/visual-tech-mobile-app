@@ -37,8 +37,8 @@ export const ToggleSwitchStyles = StyleSheet.create({
   },
   wfHeadercenteredView: orientation => ({
     flex: 1,
-    marginTop: orientation === Varaitions.LANDSCAPE ? '3%' : '19%',
-    marginRight: orientation === Varaitions.LANDSCAPE ? '7%' : '4%',
+    marginTop: orientation === Varaitions.LANDSCAPE ? 50 : 50,
+    marginRight: orientation === Varaitions.LANDSCAPE ? 10 : 20,
   }),
   AddworkflowcenteredView: {
     flex: 1,
@@ -47,7 +47,7 @@ export const ToggleSwitchStyles = StyleSheet.create({
   },
   wfHeadermodalView: {
     backgroundColor: Colors.white,
-    paddingVertical: '2%',
+    paddingVertical: '1%',
     paddingHorizontal: '2%',
     borderRadius: 10,
     justifyContent: 'center',
@@ -409,8 +409,8 @@ export const ToggleSwitchStyles = StyleSheet.create({
   sharetxtNext: fontSize => ({
     color: '#ebe9e6',
     marginBottom: 1,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    marginLeft: 6,
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+    marginLeft: 10,
     fontFamily: FontsFamily.SOFIAPRO,
     fontWeight: FontWeight.BOLD,
     letterSpacing: 0.5,

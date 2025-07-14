@@ -7,6 +7,7 @@ import {
   Dimensions,
   Pressable,
   Image,
+  Alert,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {getStatusColor} from '../../utils/StatusColors';
@@ -25,6 +26,8 @@ import {
   increaseIconSize,
 } from '../../utils/Values';
 
+import RNFS from 'react-native-fs';
+
 import {
   ADD_WORKFLOW_PAGE,
   DYNAMICHEADER,
@@ -33,6 +36,7 @@ import {
   Varaitions,
   notesTagsTypes,
   TOP_CUST_TABS_NAVIGATION,
+  DocumentPickerTabs,
 } from '../../utils/constants';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import Colors from '../../utils/Colors';
@@ -47,8 +51,29 @@ import {HandleModeChange} from '../../utils/OrientationChange';
 import CustomerModal from '../../screens/workorder/modals/customermodal/CustomerModal';
 import {EventRegister} from 'react-native-event-listeners';
 import {useFontSize} from '../FontSizeContext';
-import {saveUserInLocalStorageAsync} from '../../services/LocalStorage';
+import {
+  getUserFromStorageAsync,
+  saveUserInLocalStorageAsync,
+} from '../../services/LocalStorage';
 import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
+import db from '../../sqlDatabase/SqliteMainDb';
+import AttachPickerModal from '../../screens/workflow/WorkFlowModals/AttachPickerModal';
+import CameraModal from '../../screens/workflow/CameraModal';
+import {
+  compressImagefun,
+  originalImageCompressFun,
+} from '../organisms/CompressFunction';
+import VideoModal from '../../screens/workflow/VideoModal';
+import {Video} from 'react-native-compressor';
+import {PostAttachMediaAsync} from '../../services/WorkFlowService';
+import {checkWorkOrderAttachmentExists} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
+import {storeLocalDeviceAttachments} from '../../services/LocalDeviceStorage';
+import {WorkOrderUseContext} from '../../screens/workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
+import ArrowIcon from '../../assets/Images/arrow.svg';
+import {Uuid} from '../../services/Uuid';
+import useIsConnected from '../atoms/useIsConnected';
+
+import AddIcon from '../../assets/Images/plus.svg';
 
 const DynamicHeader = ({
   route,
@@ -56,8 +81,11 @@ const DynamicHeader = ({
   title,
   handleWoStatusFun,
   EsLintIssue,
+  attachmentPicker,
 }) => {
+  const {handleAttachmentTable} = WorkOrderUseContext();
   const {fontSize, iconSize} = useFontSize();
+
   const [isInSelection, setIsInSelection] = React.useState(false);
   const [prevStatus, setPrevStatus] = React.useState(route?.jobStatus);
   const [action, setAction] = React.useState(false);
@@ -65,9 +93,15 @@ const DynamicHeader = ({
     React.useState(false);
   const [workFlowsHeaderModalVisable, setWorkFlowsHeaderModalVisable] =
     React.useState(false);
+  const [custAttachmentsModal, setCustAttachmentsModal] = React.useState('');
 
   const [filterIconVisable, setFilterIconVisable] = React.useState(false);
   const [CustomerModalVisible, setCustomerModalVisible] = React.useState(false);
+
+  const [cameraModalVisible, setcameraModalVisible] = React.useState(false);
+
+  const [selectedDocPickerModalVisible, setSelectedDocPickerModalVisible] =
+    React.useState(false);
   const [CustName, setCustName] = React.useState('');
   const [CustDesc, setCustDesc] = React.useState('');
   const [custPhone, setcustPhone] = React.useState('');
@@ -77,6 +111,14 @@ const DynamicHeader = ({
   const [isWorkflowTitleOpacity, setIsWorkflowTitleOpacity] =
     React.useState(false);
   const [nam, setNam] = useState('');
+  const [statusData, setStatusData] = React.useState('');
+
+  const [cameraLoading, setcameraLoading] = React.useState(false);
+  const [cameraSwitch, setcameraSwitch] = React.useState(false);
+
+  const [RecVideo, setRecVideo] = React.useState(false);
+  const [videoModalVisible, setvideoModalVisible] = React.useState(false);
+  const [videoSwitch, setVideoSwitch] = React.useState(false);
 
   const {resetState} = useTabData();
   let orientation;
@@ -90,6 +132,34 @@ const DynamicHeader = ({
     setPrevStatus(newStatus.data.status);
     handleWoStatusFun(newStatus);
   };
+
+  const getStatusData = newStatus => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT * FROM status where status = ?',
+        [newStatus],
+        async (_, results) => {
+          if (results.rows.length > 0) {
+            const statusData = [];
+            for (let i = 0; i < results.rows.length; i++) {
+              statusData.push(results.rows.item(i));
+            }
+            setStatusData(statusData[0]?.color);
+          } else {
+            setStatusData('');
+          }
+        },
+        (_, error) => {
+          console.error('Error fetching status:', error);
+          return true;
+        },
+      );
+    });
+  };
+
+  React.useEffect(() => {
+    getStatusData(route?.jobStatus);
+  }, [route?.jobStatus]);
 
   const getActionOnHeader = () => {
     if (title === Strings.WODETAIL) {
@@ -141,11 +211,257 @@ const DynamicHeader = ({
     EventRegister.emit('EXPANDED_ALL_WORKORDER_DETAILS', true);
   };
 
+  React.useEffect(() => {
+    setCustAttachmentsModal(attachmentPicker);
+  }, [attachmentPicker]);
+
+  const handleAttachModal = () => {
+    setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
+    setCustAttachmentsModal(!custAttachmentsModal);
+  };
+
+  const handleTakeaPhoto = () => {
+    setcameraModalVisible(!cameraModalVisible);
+    setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
+    setCustAttachmentsModal(!custAttachmentsModal);
+  };
+
+  const handleTakeaVideo = () => {
+    setvideoModalVisible(!videoModalVisible);
+    setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
+    setCustAttachmentsModal(!custAttachmentsModal);
+  };
+
+  const takePicture = async photo => {
+    if (photo) {
+      try {
+        const uri = photo.path;
+        const base64Compressed = await compressImagefun(uri);
+        const base64Original = await originalImageCompressFun(uri);
+        const reqBody = {
+          ...photo,
+          base64: base64Original?.base64_original,
+          base64Compressed: base64Compressed?.base64,
+          uri: photo.path,
+        };
+        const res = await PostAttachmentMedia(
+          reqBody,
+          DocumentPickerTabs.IMAGE,
+        );
+        setcameraModalVisible(false);
+      } catch (error) {}
+    }
+  };
+
+  const uuid_id = Uuid();
+  const isConnected = useIsConnected();
+  const switchCameraFun = () => {
+    setcameraSwitch(!cameraSwitch);
+  };
+  const switchVideoFun = () => {
+    setVideoSwitch(!videoSwitch);
+  };
+
+  const handleStartRecording = async cameraRef => {
+    if (cameraRef.current) {
+      try {
+        setRecVideo(true);
+        await cameraRef.current.startRecording({
+          flash: 'off',
+          onRecordingError: error => {
+            setRecVideo(false);
+          },
+          onRecordingFinished: video => {
+            handleMediaCaptured(video, 'video');
+            setRecVideo(false);
+          },
+        });
+      } catch (error) {
+        setRecVideo(false);
+      }
+    }
+  };
+
+  const handleMediaCaptured = async (video, type) => {
+    if (type === 'video') {
+      try {
+        const uri = video.path;
+        const fileInfo = await RNFS.stat(uri);
+        const fileSizeInBytes = fileInfo.size;
+        const maxFileSize = 20 * 1024 * 1024;
+        if (fileSizeInBytes > maxFileSize) {
+          Alert.alert(
+            'File Size Exceeded',
+            'Video file size exceeds the limit. Please record a shorter video.',
+            [{text: 'OK', onPress: () => setRecVideo(false)}],
+          );
+          return;
+        }
+
+        const base64Original = await RNFS.readFile(uri, 'base64');
+        const compressedUri = await Video.compress(uri, {
+          compressionMethod: 'manual',
+        });
+        const base64Compressed = await RNFS.readFile(compressedUri, 'base64');
+
+        const data = {
+          base64Original: base64Original,
+          base64Compressed: base64Compressed,
+          base64: base64Original,
+          uri: uri,
+        };
+
+        await PostAttachmentMedia(data, DocumentPickerTabs.VIDEO);
+      } catch (error) {}
+    }
+  };
+
+  const stopRecording = async cameraRef => {
+    if (cameraRef.current) {
+      try {
+        await cameraRef.current.stopRecording();
+        setRecVideo(false);
+      } catch (error) {}
+    }
+  };
+
+  const handlenoteImageFun = async (
+    img,
+    localfileattachmentscompressed,
+    localfileattachmentsoriginal,
+    conpanyId,
+  ) => {
+    executeInBackground(
+      {},
+      img,
+      localfileattachmentscompressed,
+      localfileattachmentsoriginal,
+      conpanyId,
+    );
+  };
+
+  const executeInBackground = async (
+    {},
+    inpObj,
+    localfileattachmentscompressed,
+    localfileattachmentsoriginal,
+    conpanyId,
+  ) => {
+    try {
+      const res = await PostAttachMediaAsync(inpObj, handleAttachmentTable);
+      let tempInpObj = {
+        ...inpObj,
+        id: res?.data?.attachment?.attachResponses?.attachment_id,
+      };
+      EventRegister.emit('EventListener for Library add', tempInpObj);
+      setcameraModalVisible(false);
+      setvideoModalVisible(false);
+      setcameraLoading(false);
+      // handleWorkFlowHeaderModal();
+      if (res.success) {
+        return true;
+      } else {
+        return false;
+      }
+    } catch (error) {
+      return false;
+    }
+  };
+  const PostAttachmentMedia = async (data, type) => {
+    if (!data?.uri) {
+      return;
+    }
+    const conpanyId = await getUserFromStorageAsync('companyId');
+    const fileName = data?.uri ? data?.uri.split('/').pop() : '';
+    const mimeType = data.uri.startsWith('/9j/') ? 'image/jpeg' : 'image/png';
+
+    const imageObj = {
+      base64: data.base64,
+      fileType: type === DocumentPickerTabs.IMAGE ? mimeType : 'video/mp4',
+      fileName: fileName,
+    };
+
+    const inpObj = {
+      file_type: imageObj.fileType,
+      filename:
+        (route.sono ? route.sono : route?.custItem) + '_' + imageObj.fileName,
+      content: imageObj.base64,
+      work_order_id: route.sono ? route.sono : route?.wonum,
+      reference_id: route.sono ? route.sono : route?.custItem,
+      reference_type: route?.custItem ? 10 : 100,
+      uuid_uuid: uuid_id,
+      isConnected: isConnected,
+      id: uuid_id,
+    };
+    const ifFileExists = await checkWorkOrderAttachmentExists(
+      inpObj.reference_id,
+      inpObj.filename,
+    );
+    if (ifFileExists) {
+      Alert.alert('File Already Exsits!');
+      return;
+    } else {
+      const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
+        'original_' + inpObj.filename,
+        inpObj.content,
+      );
+      const localfileattachmentscompressed = await storeLocalDeviceAttachments(
+        inpObj.filename,
+        data.base64Compressed,
+      );
+      let attachmentData = {
+        ...inpObj,
+        thumbnail: `data:${inpObj.file_type};base64,${data.base64Compressed}`,
+        'thumbnail-name': inpObj.filename,
+        // thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content}`,
+        attachment_name: inpObj.filename,
+        file_path: localfileattachmentscompressed,
+        original_file_path: localfileattachmentsoriginal,
+      };
+
+      handlenoteImageFun(
+        attachmentData,
+        localfileattachmentscompressed,
+        localfileattachmentsoriginal,
+        conpanyId,
+      );
+    }
+    // Execute in background
+  };
+
+  const handleimgChange = async (
+    img,
+    inpObj,
+    selectedStep,
+    localinpObj,
+    companyId,
+  ) => {
+    const newObj = {
+      ...inpObj,
+      created_by: localinpObj?.technician,
+      modified_by: localinpObj?.technician,
+      created_date: '',
+      modified_date: '',
+    };
+    PostAttachMediaAsync(inpObj, handleAttachmentTable);
+    EventRegister.emit('EventListener for Library add', inpObj);
+    setSelectedDocPickerModalVisible(false);
+    setCustAttachmentsModal(false);
+    // handleWorkFlowHeaderModal();
+  };
+  // React.useEffect(() => {
+  //   let routeObj = {params: {sono: route.sono, custNo: route.custNo}};
+  //   setattachpickerRoute(routeObj);
+  // }, [route]);
+
+  const iconSizeValue = increaseIconSize(22, iconSize);
+
   return (
     <View style={{width: '100%'}}>
       <View style={styles.threeViews(orientation)}>
         <View style={styles.backButtonView}>
           <TouchableOpacity
+            hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}
             onPress={() => {
               if (route.screen === Strings.CUSTOMER) {
                 navigation.navigate(TOP_CUST_TABS_NAVIGATION, {
@@ -170,24 +486,6 @@ const DynamicHeader = ({
                   },
                   navigation: navigation,
                 });
-                // navigation.navigate(TOP_CUST_TABS_NAVIGATION, {
-                //   screen: 'Work Orders',
-                //   custItem: route?.custNo,
-                //   wonum: route.sono,
-                //   status: route.jobStatus,
-                //   interfacenumber: route.interfacenumber,
-                //   custName: route.customerName,
-                //   params: {
-                //     screen: 'Work Orders',
-                //     custItem: route?.custNo,
-                //     wonum: route.sono,
-                //     status: route.jobStatus,
-                //     interfacenumber: route.interfacenumber,
-                //     custName: route.customerName,
-                //     from_screen: route?.from_screen,
-                //   },
-                //   navigation: navigation,
-                // });
               } else if (route.screen === Strings.EQUIPMENT_WORKORDERS) {
                 SubNavigation({
                   to: Strings.TOP_EQUIP_TABS_NAVIGATION,
@@ -218,7 +516,7 @@ const DynamicHeader = ({
                 });
               }
             }}>
-            <Image source={BACK_ICON} style={styles.backbutton(iconSize)} />
+            <ArrowIcon width={iconSizeValue} height={iconSizeValue} />
           </TouchableOpacity>
         </View>
         <View style={styles.titileView}>
@@ -265,14 +563,17 @@ const DynamicHeader = ({
                     });
                   }}
                   style={{paddingRight: 7}}>
-                  <Image
-                    style={styles.filterMain(
-                      iconSize,
-                      route?.jobStatus === Status.COMPLETED ? true : false,
-                    )}
-                    source={filterIconVisable && require(FilterMain)}
-                    color={Colors.shadow}
-                  />
+                  {filterIconVisable && (
+                    <AddIcon
+                      width={iconSizeValue}
+                      height={iconSizeValue}
+                      color={Colors.shadow}
+                      style={styles.filterMain(
+                        iconSize,
+                        route?.jobStatus === Status.COMPLETED ? true : false,
+                      )}
+                    />
+                  )}
                 </TouchableOpacity>
               </View>
             )}
@@ -306,19 +607,33 @@ const DynamicHeader = ({
             )}
           </View>
 
-          <Pressable onPress={() => getActionOnHeader()}>
+          {title === Strings.MEDIACENTER2 ? (
             <View
               style={{
-                height: 30,
-                width: 30,
-                alignItems: 'center',
-                justifyContent: 'center',
+                flexDirection: 'row',
+                marginRight: 10,
               }}>
-              <Image
-                source={require('../../assets/Images/Ellipse.png')}
-                style={{height: 20, width: 20, resizeMode: 'contain'}}
-              />
+              {route?.jobStatus === Status.COMPLETED ? (
+                ''
+              ) : (
+                <TouchableOpacity onPress={handleAttachModal}>
+                  <Icon
+                    name={IconNames.Add}
+                    size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
+                    style={styles.ellipsStyle(iconSize)}
+                  />
+                </TouchableOpacity>
+              )}
             </View>
+          ) : (
+            <View />
+          )}
+          <Pressable onPress={() => getActionOnHeader()}>
+            <Icon
+              name={IconNames.ELLIPSISVERTICAL}
+              size={increaseIconSize(IconSizes.SMALL, iconSize)}
+              style={{color: Colors.black}}
+            />
           </Pressable>
         </View>
       </View>
@@ -351,7 +666,7 @@ const DynamicHeader = ({
               marginRight: 1,
               marginTop: 3,
               fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-              color: Colors.blue7,
+              color: !statusData ? Colors.blue7 : statusData,
             }}>
             {route?.jobStatus}
           </Text>
@@ -400,6 +715,46 @@ const DynamicHeader = ({
         reference_type={notesTagsTypes.work_order}
         reference_id={route?.sono}
       />
+
+      <AttachPickerModal
+        handleAttachPickerModal={() => {
+          setSelectedDocPickerModalVisible(false),
+            setCustAttachmentsModal(false);
+        }}
+        handleAttachPickerCloseModal={selectedDocPickerModalVisible}
+        navigation={navigation}
+        route={route}
+        selectedStep={''}
+        handleimg={handleimgChange}
+        handleNextPageNavigation={handleTakeaPhoto}
+        handleVideoPageNavigation={handleTakeaVideo}
+        reference_id={route?.sono}
+        reference_type={notesTagsTypes?.work_order}
+        wonum={route?.sono}
+        attachmentPicker={custAttachmentsModal}
+      />
+
+      <CameraModal
+        handleCameraModal={() => setcameraModalVisible(false)}
+        handleCameraCloseModal={cameraModalVisible}
+        navigation={navigation}
+        route={route}
+        takePicture={takePicture}
+        switchCameraFun={switchCameraFun}
+        cameraFlip={cameraSwitch}
+        setcameraSwitch={setcameraSwitch}
+        loading={cameraLoading}
+        setloading={setcameraLoading}
+      />
+      <VideoModal
+        handleVideoModal={() => setvideoModalVisible(false)}
+        handleVideoCloseModal={videoModalVisible}
+        switchCameraFun={switchVideoFun}
+        takeVideo={handleStartRecording}
+        stopRecording={stopRecording}
+        RecVideo={RecVideo}
+        cameraFlip={videoSwitch}
+      />
     </View>
   );
 };
@@ -445,8 +800,8 @@ const styles = StyleSheet.create({
   direction: {flexDirection: FlexProps.DIRECTIONROW},
   backbutton: iconSize => ({
     marginTop: 3,
-    width: increaseIconSize(IconSizes.MEDIUM, iconSize),
-    height: increaseIconSize(IconSizes.MEDIUM, iconSize),
+    width: increaseIconSize(IconSizes.LARGE, iconSize),
+    height: increaseIconSize(IconSizes.LARGE, iconSize),
   }),
   headerDetails: {marginTop: 45},
 
@@ -458,7 +813,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   }),
   filterMain: (iconSize, flag) => ({
-    marginTop: 4,
+    // marginTop: 4,
     marginRight: 3,
     resizeMode: AttachmentDimensions.AttachmentDimensions,
     width: increaseIconSize(IconSizes.LITTLESMALL, iconSize),

@@ -1,3 +1,4 @@
+import {MathTruncHandler} from '../../components/MathTruncHandler';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
@@ -96,10 +97,9 @@ export const getEquipmentById = async (equipment_id, isConnected) => {
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM equipment WHERE equipment_id = ?',
-        [isConnected ? Math.trunc(equipment_id) : equipment_id],
+        [isConnected ? MathTruncHandler(equipment_id) : equipment_id],
         (_, results) => {
           if (results.rows.length > 0) {
-            console.log(results.rows.item(0), 'results.rows.item(0)???');
             resolve(results.rows.item(0)); // equipment exists
           } else {
             resolve(null); // not found
@@ -231,6 +231,7 @@ export const insertEquipment = async (
             item.uuid_id || '',
           ],
           async (txx, results) => {
+            console.log(results, 'resultsresults');
             if (results && results.insertId) {
               txx.executeSql(
                 'select * from equipment',
@@ -575,7 +576,6 @@ export const updateWorkorderEquipmentOffline = async (
             ],
             (_tx, results) => {
               if (results.rowsAffected > 0) {
-                // console.log(` Updated equipment_id: ${dataObj?.equipment_id}`);
               } else {
               }
               resolve();

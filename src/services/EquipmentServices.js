@@ -39,6 +39,7 @@ import InternetConnectionCheck from '../components/molecules/InternetConnectionC
 import DeviceInfo from 'react-native-device-info';
 import {generateUuidV32} from './Uuid';
 import {Alert} from 'react-native';
+import {MathTruncHandler} from '../components/MathTruncHandler';
 
 export const addEquipmentFun = async (
   technician,
@@ -46,10 +47,8 @@ export const addEquipmentFun = async (
   workOrderWorkflowid,
   inpObj,
 ) => {
-  console.log('addEquipmentFun???');
   try {
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
-    console.log(isConnected, 'addEquipmentFun???');
     await addTransactionInUUID(
       inpObj,
       isConnected ? inpObj?.uuid_id : inpObj?.equipment_id,
@@ -80,7 +79,7 @@ export const addEquipmentFun = async (
 
     const requestUrl = `${
       Environment.ninePackUrl
-    }/equipment/trans/add/${technician}/${Math.trunc(
+    }/equipment/trans/add/${technician}/${MathTruncHandler(
       workorder,
     )}/${workOrderWorkflowid}`;
 
@@ -100,7 +99,6 @@ export const addEquipmentFun = async (
 
     obj.device_local_db_id = transId[0].transaction_id;
     if (isConnected) {
-      console.log(isConnected, 'isConnected???');
       res = await RNFetchBlob.config({
         trusty: true,
       })
@@ -155,7 +153,6 @@ export const addEquipmentFun = async (
         })
         .catch(_err => {});
     } else {
-      console.log(isConnected, 'isConnectedoffline???');
       // Update Client TransactionId based on Client UUID
       await UpdateTransactionIdInUUID(
         transId[0].transaction_id, // Client-TransactionId
@@ -174,9 +171,7 @@ export const addEquipmentFun = async (
         reason: res?.data?.reason,
       };
     }
-    console.log(res, 'ajskdfjsdkjf???');
     const {equipmentResponse} = res?.data?.data || {};
-    console.log(equipmentResponse, 'equipmentResponse???');
     const {
       uuid_id,
       customer_id,
@@ -219,12 +214,10 @@ export const addEquipmentFun = async (
       additionalFieldsObj,
       uuid_id: isConnected ? uuid_id : equipment_id,
     };
-    console.log(offlineinpObj, 'offlineinpObj???');
     const existing = await getEquipmentById(
       offlineinpObj.equipment_id,
       isConnected,
     );
-    console.log(existing, 'existing???');
     if (!existing) {
       // Safe to insert
       const resp = await insertEquipment(
@@ -234,7 +227,6 @@ export const addEquipmentFun = async (
         workorder,
         workOrderWorkflowid,
       );
-      console.log(resp, 'insertEquipment???');
       return resp;
     } else {
       // Already exists, update instead
@@ -244,7 +236,6 @@ export const addEquipmentFun = async (
         workorder,
         workOrderWorkflowid,
       );
-      console.log(resp, 'updateEquipment???');
       return resp;
     }
     // Resolve with the result
@@ -311,7 +302,6 @@ export const equipmentDelete = async (eqid, woid) => {
       Accept: ACCEPT,
       Authorization: `Bearer ${token}`,
     };
-    console.log(requestUrl, 'ninePackUrl>>>>>>');
     await RNFetchBlob.config({
       trusty: true,
     })
@@ -368,7 +358,7 @@ export const handleBulkEquipmentSaveDelete = async (
       action: action === 'Add' ? 'post' : 'delete',
       uuid: uuidNo,
       reference_type: notesTagsTypes.equipment,
-      work_order_id: Math.trunc(woId),
+      work_order_id: MathTruncHandler(woId),
       equipments: eqipIds,
     };
 
@@ -599,4 +589,26 @@ export const getManualCountAsync = async (manufacturecode, modalnumber) => {
   } catch (error) {
     throw error;
   }
+};
+
+export const getCustomerEquipmentCount = custId => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT COUNT(*) as count FROM equipment WHERE customer_id = ?',
+        [custId],
+        (_, results) => {
+          if (results.rows.length > 0) {
+            const equipmentCount = results.rows.item(0).count;
+            resolve(equipmentCount);
+          } else {
+            resolve(0);
+          }
+        },
+        (_, error) => {
+          console.error('Error executing query:', error);
+        },
+      );
+    });
+  });
 };

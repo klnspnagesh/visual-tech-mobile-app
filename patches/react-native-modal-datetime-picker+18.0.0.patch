@@ -1,7 +1,6 @@
 diff --git a/node_modules/react-native-modal-datetime-picker/src/.DateTimePickerModal.ios.js.swp b/node_modules/react-native-modal-datetime-picker/src/.DateTimePickerModal.ios.js.swp
 new file mode 100644
-index 0000000..37d9714
-Binary files /dev/null and b/node_modules/react-native-modal-datetime-picker/src/.DateTimePickerModal.ios.js.swp differ
+index 0000000..e69de29
 diff --git a/node_modules/react-native-modal-datetime-picker/src/DateTimePickerModal.ios.js b/node_modules/react-native-modal-datetime-picker/src/DateTimePickerModal.ios.js
 index 6ef0b0a..7c333a1 100644
 --- a/node_modules/react-native-modal-datetime-picker/src/DateTimePickerModal.ios.js

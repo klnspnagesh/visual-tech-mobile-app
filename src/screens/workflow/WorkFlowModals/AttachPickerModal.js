@@ -38,6 +38,7 @@ import {generateUuidGlobal, Uuid} from '../../../services/Uuid';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import CheckPermissions from '../../../components/organisms/CheckPermissions';
 import {checkWorkOrderAttachmentExists} from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
+import {MathTruncHandler} from '../../../components/MathTruncHandler';
 
 const AttachPickerModal = ({
   handleAttachPickerModal,
@@ -70,13 +71,49 @@ const AttachPickerModal = ({
         case PickerTypes.PICKERIMAGE:
           handleNextPageNavigation();
           break;
+        // case PickerTypes.DOCUMENT:
+        //   res = await DocumentPicker.pick({
+        //     type: [DocumentPicker.types.allFiles],
+        //     copyTo: 'documentDirectory',
+        //   });
+
+        //   PostAttachmentMedia(res[0], companyId);
+        //   break;
+
         case PickerTypes.DOCUMENT:
           res = await DocumentPicker.pick({
-            type: [DocumentPicker.types.allFiles, 'image/*'], // Include image type
-            copyTo: 'cachesDirectory', // Try cachesDirectory instead of documentDirectory
+            type: [
+              'image/*',
+              'audio/*',
+              'video/*',
+              'application/pdf',
+              'text/plain',
+            ],
+            copyTo: 'cachesDirectory',
           });
 
-          PostAttachmentMedia(res[0], companyId);
+          const allowedTypes = [
+            'image/',
+            'audio/',
+            'video/',
+            'application/pdf',
+            'text/plain',
+          ];
+
+          const file = res[0];
+          const isValid = allowedTypes.some(
+            type => file.type.startsWith(type) || file.type === type,
+          );
+
+          if (isValid) {
+            PostAttachmentMedia(file, companyId);
+          } else {
+            Alert.alert(
+              'Unsupported file',
+              'The selected file type is not allowed.',
+            );
+          }
+
           break;
         case PickerTypes.PICKERAUDIO:
           res = await DocumentPicker.pick({
@@ -128,20 +165,20 @@ const AttachPickerModal = ({
 
       const localinpObj = {
         file_type: item.type,
-        filename: Math.trunc(selectedStep?.workorder_step_id) + '_' + item.name,
+        filename:
+          MathTruncHandler(selectedStep?.workorder_step_id) + '_' + item.name,
         content:
           item.fileCopyUri.includes('.doc') ||
           item.fileCopyUri.includes('.xls') ||
           item.fileCopyUri.includes('.txt')
             ? item.fileCopyUri
             : item.uri,
-
         technician: typeof user === 'string' ? user : JSON.parse(user),
         customer: custNo,
         workorder: sono,
         equipment: 0,
         workorder_workflow: selectedStep?.work_order_workflow_id,
-        workorder_step: Math.trunc(selectedStep?.workorder_step_id),
+        workorder_step: MathTruncHandler(selectedStep?.workorder_step_id),
         file_path: item.fileCopyUri,
         compressed_uri:
           !item.type.includes('application/') && base64Content?.compressedUri,
@@ -202,7 +239,10 @@ const AttachPickerModal = ({
         handleAttachPickerModal();
         closeModal();
       }
-    } catch (error) {}
+    } catch (error) {
+      Alert.alert('Error', error?.message);
+      setLoading(false);
+    }
   };
 
   useEffect(() => {

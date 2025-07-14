@@ -10,6 +10,7 @@ import {
   Animated,
   SectionList,
   Platform,
+  KeyboardAvoidingView,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {WorkFlowStyles} from './WorkFlowStyles';
@@ -102,7 +103,20 @@ import {deleteWorkflowEquipFun} from '../equipment/workflows/workflowEquipUtils'
 import {HandleModeChange} from '../../utils/OrientationChange';
 import {processSocketWorkOrderData} from './SocketWorkflows/handleSocketWorkflows';
 import {useWorkflowContext} from './WorkflowContext';
+import {MathTruncHandler} from '../../components/MathTruncHandler';
+import {getCustomerEquipmentCount} from '../../services/EquipmentServices';
+import {
+  emailValidation,
+  mobileNumberValidation,
+} from '../../utils/MobileEmailValidations';
 const MBOARD_ICON = require('../../assets/Images/MBoardimg.png');
+
+import MemoryBoardIcon from '../../assets/Images/MemoryBoard.svg';
+import BlueMemoryBoardIcon from '../../assets/Images/BlueMemoryBoard.svg';
+import EditPlusIcon from '../../assets/Images/EditPlus.svg';
+import EquipmentAddIcon from '../../assets/Images/EquipAdd.svg';
+import AddEquipmentModal from '../equipment/modals/AddEquipmentModal';
+
 const FADE_DURATION = 100; // in ms
 const FADE_OUT_DELAY = 1000; // in ms
 const ITEM_HEIGHT = 50;
@@ -214,7 +228,10 @@ const WorkFlow = ({
   const [refreshing, setRefreshing] = useState(false);
   const [createEqpenable, setCreateEqpenable] = useState(false);
   const [isLayoutReady, setIsLayoutReady] = useState(scrollVertical > 0);
-  const [test, setTest] = useState(0);
+  const [initialScroll, setInitialScroll] = useState(true);
+  const [lockAutoScroll, setLockAutoScroll] = useState(true);
+  const [addEquipmentModal, setAddEquipmentModal] = React.useState(false);
+  const [selectedWfId, setSelectedWfId] = React.useState(0);
   const isConnected = useIsConnected();
 
   const scrollY = useRef(new Animated.Value(0)).current;
@@ -225,6 +242,7 @@ const WorkFlow = ({
   const [contentHeight, setContentHeight] = useState(0);
   const [containerHeight, setContainerHeight] = useState(0);
   const [expandedSections, setExpandedSections] = useState({});
+  const [custEquipCount, setCustEquipCount] = React.useState(0);
   const {
     collapsedSections,
     setCollapsedSections,
@@ -258,6 +276,8 @@ const WorkFlow = ({
       setContentHeight(height);
     }
   };
+
+  const iconSizeValue = increaseIconSize(22, iconSize);
 
   const fadeIn = () => {
     Animated.timing(fadeAnim, {
@@ -347,9 +367,15 @@ const WorkFlow = ({
           ?.getScrollResponder()
           ?.scrollTo({x: 0, y: scrollVertical, animated: true});
         setIsLayoutReady(false);
+        setInitialScroll(false);
       }, 1);
     }
-  }, [isLayoutReady && scrollViewRef?.current && scrollVertical > 0]);
+  }, [
+    isLayoutReady &&
+      scrollViewRef?.current &&
+      scrollVertical > 0 &&
+      initialScroll,
+  ]);
 
   const uuid = useUuid();
 
@@ -657,9 +683,7 @@ const WorkFlow = ({
       item?.numeric_type === 'General Fields' &&
       item?.numeric_unit === 'Phone number input'
     ) {
-      const phoneRegex =
-        /^(?:\+\d{1,2}\s?)?(?:\d{1,3}[-\s]?)?(?:\(\d{3}\)|\d{3})[-\s]?\d{3}[-\s]?\d{4}$/;
-      valid_phoneNumber = content && !phoneRegex.test(content);
+      valid_phoneNumber = (await mobileNumberValidation(content)) || false;
     }
 
     // ✅ Validate emails
@@ -667,8 +691,7 @@ const WorkFlow = ({
       item?.numeric_type === 'General Fields' &&
       item?.numeric_unit === 'Email input'
     ) {
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      valid_email = content && !emailRegex.test(content);
+      valid_email = (content && emailValidation(content)) || false;
     }
     // ✅ Handling series validation
     if (
@@ -1011,6 +1034,8 @@ const WorkFlow = ({
       setworkflows,
       notesTagsTypes,
       resetFlagForSocketRender,
+      expandedSteps,
+      setExpandedSteps,
     });
 
     if (workflows?.length === 0 || parsedTabFlag) {
@@ -1080,7 +1105,12 @@ const WorkFlow = ({
         });
       });
     };
+    const getAllCustEquipCount = async () => {
+      const count = await getCustomerEquipmentCount(route?.params?.custNo);
+      setCustEquipCount(count);
+    };
     getMemoryBoardworkflowInfo();
+    getAllCustEquipCount();
   }, [workflows]);
 
   const handlerLongClick = tag => {
@@ -1378,7 +1408,10 @@ const WorkFlow = ({
     try {
       setworkflows(prevWorkflows =>
         prevWorkflows.map(item => {
-          if (Math.trunc(item.work_order_workflow_id) === Math.trunc(WoWfId)) {
+          if (
+            MathTruncHandler(item.work_order_workflow_id) ===
+            MathTruncHandler(WoWfId)
+          ) {
             return {...item, workflow_complete: type};
           }
           return item;
@@ -1442,12 +1475,14 @@ const WorkFlow = ({
     const updatedWorkflows = await Promise.all(
       workflows.map(async workflow => {
         if (
-          Math.trunc(workflow.work_order_workflow_id) === Math.trunc(WoWfId)
+          MathTruncHandler(workflow.work_order_workflow_id) ===
+          MathTruncHandler(WoWfId)
         ) {
           const updatedSteps = workflow.Workflows_steps.map(step => {
             const originalStep = step.step_complete;
-            const isTargetStep = Math.trunc(WoWfSpId)
-              ? Math.trunc(step.workorder_step_id) === Math.trunc(WoWfSpId)
+            const isTargetStep = MathTruncHandler(WoWfSpId)
+              ? MathTruncHandler(step.workorder_step_id) ===
+                MathTruncHandler(WoWfSpId)
               : true;
 
             if (isTargetStep) {
@@ -1636,8 +1671,8 @@ const WorkFlow = ({
   const savePushInMemoryBoard = workflowIdToUpdate => {
     const updatedWorkflows = workflows.map(workflow => {
       if (
-        Math.trunc(workflow.work_order_workflow_id) ===
-        Math.trunc(workflowIdToUpdate)
+        MathTruncHandler(workflow.work_order_workflow_id) ===
+        MathTruncHandler(workflowIdToUpdate)
       ) {
         SetmemoryBoardObject({
           ...workflow,
@@ -1703,14 +1738,14 @@ const WorkFlow = ({
       to: CREATEEQUIPMENT,
       navigation: navigation,
       params: {
-        sono: Math.trunc(route?.params?.sono),
+        sono: MathTruncHandler(route?.params?.sono),
         jobStatus: route?.params?.jobStatus,
         custNo: route?.params?.custNo,
         customerName: route?.params?.customerName,
         pageName: 'workflows',
         interfacenumber: route.params.interfacenumber,
         customerDesc: route.params.customerDesc,
-        work_order_workflow_id: Math.trunc(work_order_workflow_id) || 0,
+        work_order_workflow_id: MathTruncHandler(work_order_workflow_id) || 0,
         workorder_step_id: 0,
         equipObj: item[0],
         type: 'Edit',
@@ -1758,7 +1793,6 @@ const WorkFlow = ({
   };
 
   const sectionsData = () => {
-    // console.log(JSON.stringify(workflows), "YYYYYYY")
     return [...workflows]
       .sort((a, b) => {
         if (isConnected) {
@@ -1827,6 +1861,7 @@ const WorkFlow = ({
   };
 
   const handleScrollStorage = async position => {
+    setLockAutoScroll(false);
     const savedState = await getUserFromStorageAsync(
       'WORKFLOW_SCROLL_POSITIONS',
     );
@@ -1955,26 +1990,54 @@ const WorkFlow = ({
                     </TouchableOpacity>
                   ) : (
                     <TouchableOpacity
-                      onPress={() =>
-                        SubNavigation({
-                          to: ADDEQUIPMENT,
-                          navigation: navigation,
-                          params: {
-                            sono: route.params.sono,
-                            jobStatus: route.params.jobStatus,
-                            custNo: route.params.custNo,
-                            customerName: route.params.customerName,
-                            work_order_workflow_id: it?.work_order_workflow_id,
-                            workorder_step_id: 0,
-                            pageName: 'workflows',
-                            interfacenumber: route.params.interfacenumber,
-                            customerDesc: route.params.customerDesc,
-                            type: 'Add',
-                          },
-                        })
-                      }>
-                      <Image
-                        source={require('../../assets/Images/AddEqptimg.png')}
+                      onPress={() => {
+                        if (custEquipCount <= 0) {
+                          SubNavigation({
+                            to: CREATEEQUIPMENT,
+                            navigation: navigation,
+                            params: {
+                              equipment_id: 0,
+                              sono: route?.params?.sono,
+                              jobStatus: route?.params?.jobStatus,
+                              custNo: route?.params?.custNo,
+                              customerName: route?.params?.customerName,
+                              interfacenumber: route?.params?.interfacenumber,
+                              customerDesc: route?.params?.customerDesc,
+                              work_order_workflow_id:
+                                it?.work_order_workflow_id,
+                              workorder_step_id: 0,
+                              type: 'Add',
+                              refreshnewEquipment: refreshnewEquipment,
+                              pageName: 'workflows',
+                              // route: route?.params?.route,
+                              // from_screen: route?.params?.from_screen ? route?.params?.from_screen : '',
+                            },
+                          });
+                        } else {
+                          setAddEquipmentModal(true);
+                          setSelectedWfId(it?.work_order_workflow_id);
+                          // SubNavigation({
+                          //   to: ADDEQUIPMENT,
+                          //   navigation: navigation,
+                          //   params: {
+                          //     sono: route?.params?.sono,
+                          //     jobStatus: route?.params?.jobStatus,
+                          //     custNo: route?.params?.custNo,
+                          //     customerName: route?.params?.customerName,
+                          //     work_order_workflow_id:
+                          //       it?.work_order_workflow_id,
+                          //     workorder_step_id: 0,
+                          //     pageName: 'workflows',
+                          //     interfacenumber: route?.params?.interfacenumber,
+                          //     customerDesc: route?.params?.customerDesc,
+                          //     type: 'Add',
+                          //   },
+                          // });
+                        }
+                      }}>
+                      <EquipmentAddIcon
+                        width={iconSizeValue}
+                        height={iconSizeValue}
                         style={WorkFlowStyles.usericon(iconSize)}
                       />
                     </TouchableOpacity>
@@ -1987,8 +2050,9 @@ const WorkFlow = ({
                     setMemoryBoardPreview(!MemoryBoardPreview);
                     setSelectedItem({...it, type: 'WORKFLOW'});
                   }}>
-                  <Image
-                    source={require('../../assets/Images/MBoardBlue.png')}
+                  <BlueMemoryBoardIcon
+                    width={iconSizeValue}
+                    height={iconSizeValue}
                     style={WorkFlowStyles.usericon(iconSize)}
                   />
                 </TouchableOpacity>
@@ -1998,8 +2062,9 @@ const WorkFlow = ({
                     setAddMemoryBoardModalVisible(true);
                     setWfId(it.work_order_workflow_id);
                   }}>
-                  <Image
-                    source={MBOARD_ICON}
+                  <MemoryBoardIcon
+                    width={iconSizeValue}
+                    height={iconSizeValue}
                     style={WorkFlowStyles.usericon(iconSize)}
                   />
                 </TouchableOpacity>
@@ -2025,12 +2090,15 @@ const WorkFlow = ({
                   setWorkflowId(it?.workflow_id);
                   setServiceId(sono);
                   setWorkorderworkflowId(it?.work_order_workflow_id);
-                }}>
+                }}
+                style={{}}>
                 <View style={WorkFlowStyles.descTag}>
                   <Text style={WorkFlowStyles.descTagTxt(fontSize)}>Tag</Text>
-                  <Image
-                    source={require('../../assets/Images/addround.png')}
-                    style={WorkFlowStyles.tagImg(iconSize)}
+
+                  <EditPlusIcon
+                    width={15}
+                    height={15}
+                    style={{color: 'black', marginLeft: 3}}
                   />
                 </View>
               </TouchableOpacity>
@@ -2090,7 +2158,7 @@ const WorkFlow = ({
             alignItems: 'center',
             width: '100%',
 
-            paddingHorizontal: 5,
+            paddingHorizontal: 4,
           }}>
           {it?.Workflows_steps?.sort(
             (a, b) => a.line_number - b.line_number,
@@ -2101,13 +2169,14 @@ const WorkFlow = ({
               <View
                 key={i}
                 style={{
-                  paddingHorizontal: 3,
+                  paddingHorizontal: Platform.OS === 'ios' ? 3 : 2,
                   width: '100%',
                   borderWidth: item.type === ContentTypes.CREATESERIES ? 3 : 0,
                   borderColor:
                     item.type === ContentTypes.CREATESERIES ? '#d9d9d9' : '',
                   borderRadius: 10,
-                  marginTop: 5,
+                  marginTop: 1,
+                  // paddingHorizontal: 4,
                 }}>
                 {/* Parent Workflow Step */}
                 <TouchableOpacity
@@ -2137,6 +2206,7 @@ const WorkFlow = ({
                     }
                     itemEquipmets={it?.Equipments}
                     sono={sono}
+                    interfacenumber={route?.params?.interfacenumber}
                     jobStatus={jobStatus}
                     it={it}
                     replaceWorkflowStep={replaceWorkflowStep}
@@ -2179,6 +2249,7 @@ const WorkFlow = ({
                             }
                             itemEquipmets={it?.Equipments}
                             sono={sono}
+                            interfacenumber={route?.params?.interfacenumber}
                             jobStatus={jobStatus}
                             it={it}
                             replaceWorkflowStep={replaceWorkflowStep}
@@ -2250,65 +2321,76 @@ const WorkFlow = ({
 
   const SectionsListComponent = () => {
     return (
-      <SectionList
-        getItemLayout={getItemLayout}
-        stickySectionHeadersEnabled={true}
-        // sections={sectionsData() ?? []}
-        sections={[...workflows]
-          .sort((a, b) => {
-            if (isConnected) {
-              return a.line_number - b.line_number;
-            } else {
-              const aValue = String(a.work_order_workflow_id);
-              const bValue = String(b.work_order_workflow_id);
-              return aValue.localeCompare(bValue);
+      <KeyboardAvoidingView
+        style={{flex: 1}}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 133 : 0}
+        enabled={Platform.OS === 'ios'}>
+        <View style={{flex: 1}}>
+          <SectionList
+            getItemLayout={getItemLayout}
+            stickySectionHeadersEnabled={true}
+            // sections={sectionsData() ?? []}
+            sections={[...workflows]
+              .sort((a, b) => {
+                if (isConnected) {
+                  return a.line_number - b.line_number;
+                } else {
+                  const aValue = String(a.work_order_workflow_id);
+                  const bValue = String(b.work_order_workflow_id);
+                  return aValue.localeCompare(bValue);
+                }
+              })
+              .map((workflow, index) => ({
+                title: workflow?.workflow_name,
+                id: workflow?.work_order_workflow_id,
+                data: [workflow],
+                index,
+              }))}
+            keyExtractor={({work_order_workflow_id}) => work_order_workflow_id}
+            renderSectionHeader={SectionHeaderItems}
+            SectionSeparatorComponent={SectionItemSeparator}
+            renderItem={SectionRenderItems}
+            showsVerticalScrollIndicator={false}
+            ListEmptyComponent={SectionEmptyItems}
+            ListFooterComponent={SectionFooterItems}
+            style={WorkFlowStyles.mainView}
+            contentContainerStyle={{flexGrow: 1, paddingTop: 4}}
+            onScrollToIndexFailed={({}) => {}} // don't remove this it's a fallback
+            refreshControl={
+              <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
             }
-          })
-          .map((workflow, index) => ({
-            title: workflow?.workflow_name,
-            id: workflow?.work_order_workflow_id,
-            data: [workflow],
-            index,
-          }))}
-        keyExtractor={({work_order_workflow_id}) => work_order_workflow_id}
-        renderSectionHeader={SectionHeaderItems}
-        SectionSeparatorComponent={SectionItemSeparator}
-        renderItem={SectionRenderItems}
-        showsVerticalScrollIndicator={false}
-        ListEmptyComponent={SectionEmptyItems}
-        ListFooterComponent={SectionFooterItems}
-        style={WorkFlowStyles.mainView}
-        contentContainerStyle={{flexGrow: 1, paddingTop: 4}}
-        onScrollToIndexFailed={({}) => {}} // don't remove this it's a fallback
-        refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-        }
-        ref={scrollViewRef}
-        {...Platform.select({
-          ios: {
-            onScrollBeginDrag: () => handleScrollStorage(0),
-            onScrollEndDrag: event =>
-              handleScrollStorage(event.nativeEvent.contentOffset.y),
-          },
-          android: {
-            onMomentumScrollBegin: () => handleScrollStorage(0),
-            onMomentumScrollEnd: event =>
-              handleScrollStorage(event.nativeEvent.contentOffset.y),
-          },
-        })}
-        // onViewableItemsChanged={onViewableItemsChanged}
-        // viewabilityConfig={{
-        //   // itemVisiblePercentThreshold: 1,
-        //    viewAreaCoveragePercentThreshold:100 }}
-        onLayout={() => setIsLayoutReady(true)}
-        // onContentSizeChange={handleContentSizeChange}
-        onContentSizeChange={(w, h) => {
-          handleContentSizeChange(w, h);
-          setIsLayoutReady(true);
-        }}
-        scrollEventThrottle={16}
-        keyboardShouldPersistTaps={'always'}
-      />
+            ref={scrollViewRef}
+            {...Platform.select({
+              ios: {
+                onScrollBeginDrag: () => handleScrollStorage(0),
+                onScrollEndDrag: event =>
+                  handleScrollStorage(event.nativeEvent.contentOffset.y),
+              },
+              android: {
+                onMomentumScrollBegin: () => handleScrollStorage(0),
+                onMomentumScrollEnd: event =>
+                  handleScrollStorage(event.nativeEvent.contentOffset.y),
+              },
+            })}
+            // onViewableItemsChanged={onViewableItemsChanged}
+            // viewabilityConfig={{
+            //   // itemVisiblePercentThreshold: 1,
+            //    viewAreaCoveragePercentThreshold:100 }}
+            onLayout={() => setIsLayoutReady(true)}
+            // onContentSizeChange={handleContentSizeChange}
+            onContentSizeChange={(w, h) => {
+              handleContentSizeChange(w, h);
+              if (lockAutoScroll) {
+                setInitialScroll(true);
+                setIsLayoutReady(true);
+              }
+            }}
+            scrollEventThrottle={16}
+            keyboardShouldPersistTaps={'always'}
+          />
+        </View>
+      </KeyboardAvoidingView>
     );
   };
 
@@ -2445,6 +2527,17 @@ const WorkFlow = ({
           status={Status.COMPLETED}
         />
       )}
+      <AddEquipmentModal
+        addEquipmentModal={addEquipmentModal}
+        HandleModalClose={() => {
+          setAddEquipmentModal(false);
+        }}
+        route={route}
+        navigation={navigation}
+        pageName={'workflows'}
+        refreshnewEquipment={refreshnewEquipment}
+        selectedWfId={selectedWfId}
+      />
       {/* {0 && isScrollable && (
         <View style={styles.scrollBar}>
           <Animated.View
@@ -2494,7 +2587,7 @@ const styles = StyleSheet.create({
     borderColor: '#c9c9c9',
     borderWidth: 1,
     borderRadius: 8,
-    padding: 0,
+    padding: 2,
     borderTopWidth: 0,
     borderTopStartRadius: 0,
     borderTopEndRadius: 0,
@@ -2505,15 +2598,20 @@ const styles = StyleSheet.create({
     margin: 4,
     marginTop: 0,
     marginBottom: flag ? 0 : 8,
-    padding: 4,
+    padding: Platform.OS === 'ios' ? 0 : 4,
     borderRadius: 8,
     borderColor: '#c9c9c9',
     borderWidth: flag ? 1 : 0,
     borderBottomWidth: flag ? 0 : 1,
     borderBottomLeftRadius: flag ? 0 : 8,
     borderBottomRightRadius: flag ? 0 : 8,
-    shadowOffset: {width: 0, height: 2},
-    shadowOpacity: 0.25,
-    shadowRadius: 3.84,
+    ...Platform.select({
+      ios: {
+        shadowColor: '#000',
+        shadowOffset: {width: 0, height: 2},
+        shadowOpacity: 0.25,
+        shadowRadius: 3.84,
+      },
+    }),
   }),
 });

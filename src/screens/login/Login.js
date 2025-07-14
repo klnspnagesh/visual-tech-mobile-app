@@ -27,7 +27,6 @@ import {
   equipmentAssignArr,
   FORGET_PASSWORD,
   manufactureAssignArr,
-  Varaitions,
 } from '../../utils/constants';
 import db from '../../sqlDatabase/SqliteMainDb';
 import NetInfo from '@react-native-community/netinfo';
@@ -42,7 +41,6 @@ import {HandleModeChange} from '../../utils/OrientationChange';
 import {UseAppContext} from '../AppContextLogin/LoginAppContext';
 import insertUser from '../../sqlDatabase/LocalDbComponents/DbLoginUser';
 import {LoginValidation} from './ValidateLogin';
-// import {localdbAllCustomers} from '../../sqlDatabase/LocalDbComponents/DbAllCustomers';
 import {localdbAllTechnicians} from '../../sqlDatabase/LocalDbComponents/DbAllTechnicians';
 import {localdbSponsor} from '../../sqlDatabase/LocalDbComponents/DbSponsor';
 import {localdbSponsorMaintanance} from '../../sqlDatabase/LocalDbComponents/DbSponsorMaintenance';
@@ -51,6 +49,7 @@ import {useFontSize} from '../../components/FontSizeContext';
 
 import {localdbMultiplePdfs} from '../../sqlDatabase/LocalDbComponents/DbMultiplePdfs';
 import {
+  downloadMasterFields,
   downloadPreferences,
   initialBrowseData,
 } from '../../services/WorkOrderService';
@@ -59,6 +58,7 @@ import {
   scheduleLoginSuccess,
   stopBackgroundTasks,
 } from '../../services/CustomisedBGActions.android';
+import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 
 const Login = ({navigation, EsLintIssues}) => {
   const {fontSize} = useFontSize();
@@ -85,7 +85,6 @@ const Login = ({navigation, EsLintIssues}) => {
     storedCompanyId;
 
   useEffect(() => {
-    // Need to Clarify on this method calling in both offline and online
     stopBackgroundTasks();
     fetchNetInfo();
     UserData();
@@ -155,6 +154,7 @@ const Login = ({navigation, EsLintIssues}) => {
       // downloadPreferences(),
       // localdbAllCustomers(),
       downloadPreferences(),
+      downloadMasterFields(),
       localdbSponsor(),
       localdbSponsorMaintanance(),
 
@@ -167,26 +167,6 @@ const Login = ({navigation, EsLintIssues}) => {
 
   const createTable = async () => {
     try {
-      // await new Promise((resolve, reject) => {
-      //   db.transaction(tx => {
-      //     const executeQuery = query =>
-      //       new Promise((resolveQuery, rejectQuery) => {
-      //         tx.executeSql(
-      //           query,
-      //           [],
-      //           (_, resultSet) => resolveQuery(resultSet),
-      //           (_, error) => rejectQuery(error),
-      //         );
-      //       });
-
-      //     const queryPromises = [
-      //       ...maintenancequeries.map(executeQuery),
-      //       ...transactionqueries.map(executeQuery),
-      //     ];
-
-      //     Promise.all(queryPromises).then(resolve).catch(reject);
-      //   });
-      // });
       UserData();
       if (Platform.OS === 'android') {
         CustomisedBGActions(onLoginSuccessApiHandlers);
@@ -195,11 +175,6 @@ const Login = ({navigation, EsLintIssues}) => {
         await onLoginSuccessApiHandlers();
       }
 
-      // const val = await getUserFromStorageAsync('pin_login');
-      // await saveUserInLocalStorageAsync(String(val), Strings.PASSCODE);
-      // if (String(val).length > 0 && val !== null) {
-      //   SubNavigation({to: Strings.HOMEPAGE, params: username, navigation});
-      // } else {
       if (!hasPin) {
         SubNavigation({to: 'PinLogin', params: username, navigation});
       } else if (usePasswordLogin && hasPin) {
@@ -224,6 +199,7 @@ const Login = ({navigation, EsLintIssues}) => {
           internetConnection ? password : storedPswd,
           0,
         );
+
         if (internetConnection) {
           await onlineLoginHandler(res);
         } else {
@@ -250,9 +226,11 @@ const Login = ({navigation, EsLintIssues}) => {
         [Strings.TECH_ID]: responseData?.techid,
         [Strings.PSWD]: password,
         [Strings.COMPANYID2]: companyId,
-        [Strings.ISCHECKED]: isChecked, // Need to Cross check once, it is not using properly inside the navigation.js
+        [Strings.ISCHECKED]: isChecked,
         [Strings.EMPID]: responseData?.techcode,
         [Strings.DIVISION_ID]: responseData?.company_id,
+        [Strings.TECH_AVATAR]: responseData?.technician_avatar,
+        [Strings.TECH_NAME]: responseData?.technician_name,
       };
 
       for (const [key, value] of Object.entries(storageData)) {
@@ -298,16 +276,14 @@ const Login = ({navigation, EsLintIssues}) => {
   };
 
   return (
-    <KeyboardAvoidingView
-      style={{flexGrow: 1}}
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+    <View style={{flexGrow: 1}}>
       <StatusBar
         translucent={true}
         backgroundColor={Colors.blue7}
         barStyle={Strings.DARKCONTENT}
       />
-      <ScrollView
-        scrollEnabled={orientation === Varaitions.LANDSCAPE}
+      <KeyboardAwareScrollView
+        // scrollEnabled={orientation === Varaitions.LANDSCAPE}
         contentContainerStyle={{flexGrow: 1}}
         keyboardShouldPersistTaps="always">
         <LoginHeader />
@@ -436,8 +412,8 @@ const Login = ({navigation, EsLintIssues}) => {
             />
           </View>
         </View>
-      </ScrollView>
-    </KeyboardAvoidingView>
+      </KeyboardAwareScrollView>
+    </View>
   );
 };
 

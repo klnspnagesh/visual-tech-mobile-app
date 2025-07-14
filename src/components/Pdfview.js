@@ -14,12 +14,8 @@ const MyPDFViewer = ({navigation, route}) => {
       <Pdf
         source={source}
         trustAllCerts={false}
-        onLoadComplete={(numberOfPages, filePath) => {
-          console.log(`Number of pages: ${numberOfPages}`);
-        }}
-        onPageChanged={(page, numberOfPages) => {
-          console.log(`Current page: ${page}`);
-        }}
+        onLoadComplete={(numberOfPages, filePath) => {}}
+        onPageChanged={(page, numberOfPages) => {}}
         onError={error => {
           console.error(error);
         }}

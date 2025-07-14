@@ -3,6 +3,7 @@ import LocationService from '../../services/LocationService';
 import DeviceInfo from 'react-native-device-info';
 import {saveUserInLocalStorageAsync} from '../../services/LocalStorage';
 import {BottomTabValues} from '../../utils/constants';
+import {Platform} from 'react-native';
 
 export const LoginValidation = async (username, password, companyId) => {
   if (
@@ -16,9 +17,9 @@ export const LoginValidation = async (username, password, companyId) => {
       const deviceToken = await DeviceInfo.getUniqueId();
       const location = await LocationService.getCurrentLocation();
       const deviceName = await DeviceInfo.getDeviceName();
-
+      const formattedName = deviceName.replace(/\s+/g, '-');
       const inpObj = {
-        name: deviceName,
+        name: Platform.OS === 'ios' ? formattedName : deviceName,
         device_id: deviceToken,
         longitude: location['longitude'],
         latitude: location['latitude'],
@@ -31,7 +32,6 @@ export const LoginValidation = async (username, password, companyId) => {
       const res = await loginAsync(username, password, companyId, inpObj);
       return res;
     } catch (error) {
-
       return false;
     }
   }

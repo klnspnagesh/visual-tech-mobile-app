@@ -53,9 +53,15 @@ import LeftIcon from '../../../assets/Images/Left_Icon.png';
 import DeskAlt from '../../../assets/Images/Desk_alt_fill.png';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import {getDynamicPreferences} from '../../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
+import {MathTruncHandler} from '../../../components/MathTruncHandler';
+
+import MemoryBoardIcon from '../../../assets/Images/MemoryBoard.svg';
+import BlueMemoryBoardIcon from '../../../assets/Images/BlueMemoryBoard.svg';
+import ListIcon from '../../../assets/Images/list.svg';
+import AddFieldsIcon from '../../../assets/Images/addFields.svg';
+import EditPlusIcon from '../../../assets/Images/EditPlus.svg';
 
 const EquipmentInfo = ({route, navigation}) => {
-  console.log(route, 'EquipmentInfo???');
   let orientation = HandleModeChange();
   const isConnected = useIsConnected();
   const [ColorModalVisible, setColorModalVisible] = React.useState(false);
@@ -87,14 +93,18 @@ const EquipmentInfo = ({route, navigation}) => {
       : route?.params?.equipObj,
   );
   const equiObject = CommonEquipObj(data);
-
+  const iconSizeValue = increaseIconSize(22, iconSize);
   useEffect(() => {
     const gettagDetails = async () => {
       return new Promise((resolve, reject) => {
         db.transaction(tx => {
           tx.executeSql(
             'SELECT * FROM tag WHERE reference_id = ?  AND reference_type=11',
-            [isConnected ? Math.trunc(data?.equipment_id) : data?.equipment_id],
+            [
+              isConnected
+                ? MathTruncHandler(data?.equipment_id)
+                : data?.equipment_id,
+            ],
             (_, results) => {
               let tagsArray = [];
               for (let i = 0; i < results.rows.length; i++) {
@@ -120,9 +130,9 @@ const EquipmentInfo = ({route, navigation}) => {
     const additional_fields = parsed?.filter(item => item?.additional);
     const filteredAndUpdatedFields = additional_fields
       ?.filter(
-        item =>
-          Object.keys(data).includes(item.master_field) &&
-          data[item.master_field]?.toString().trim() !== '',
+        item => Object.keys(data).includes(item.master_field),
+        // &&
+        //   data[item.master_field]?.toString().trim() !== '',
       )
       .map(item => ({
         ...item,
@@ -181,9 +191,9 @@ const EquipmentInfo = ({route, navigation}) => {
         'SELECT * FROM recent_view WHERE reference_id = ? AND work_order_id = ?',
         [
           isConnected
-            ? Math.trunc(route.params.equipmentId)
+            ? MathTruncHandler(route.params.equipmentId)
             : route.params.equipmentId,
-          isConnected ? Math.trunc(route.params.sono) : route.params.sono,
+          isConnected ? MathTruncHandler(route.params.sono) : route.params.sono,
         ],
         async (_, results) => {
           if (results.rows.length > 0) {
@@ -207,6 +217,18 @@ const EquipmentInfo = ({route, navigation}) => {
   React.useEffect(() => {
     getEquipmentMemoryBoard();
   }, []);
+
+  const formatViewDate = dateStr => {
+    if (!dateStr) return 'Select Date';
+    const parts = dateStr.split('-');
+    if (parts.length === 3) {
+      const year = parts[0];
+      const month = parts[1].padStart(2, '0');
+      const day = parts[2].padStart(2, '0');
+      return `${month}/${day}/${year}`;
+    }
+    return dateStr;
+  };
 
   const renderItemFun = ({item, index}) => {
     return (
@@ -241,10 +263,13 @@ const EquipmentInfo = ({route, navigation}) => {
                   <Text
                     style={{
                       width: '75%',
+                      marginTop: 4,
                       fontFamily: FontsFamily.SOFIAPRO,
                       fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
                     }}>
-                    {item?.value}
+                    {item?.control_type === 'Date'
+                      ? formatViewDate(item?.value)
+                      : item?.value}
                   </Text>
                 </View>
               </View>
@@ -353,10 +378,7 @@ const EquipmentInfo = ({route, navigation}) => {
                   justifyContent: JustifyContentProps.SPACEBETWEEN,
                 }}>
                 <View style={styles.addViewStyle}>
-                  <Image
-                    source={DeskAlt}
-                    style={styles.addImageStyle(iconSize)}
-                  />
+                  <ListIcon width={iconSizeValue} height={iconSizeValue} />
                   <Text style={styles.addTextStyles(fontSize)}>Info</Text>
                 </View>
                 <View
@@ -370,9 +392,9 @@ const EquipmentInfo = ({route, navigation}) => {
                         setSelectedItem({...equiObject, type: 'EQUIPMENT'});
                       }}
                       style={{marginRight: 10, marginTop: 10}}>
-                      <Image
-                        source={MemoryBrdBlue}
-                        style={styles.addImageStyle(iconSize)}
+                      <BlueMemoryBoardIcon
+                        width={iconSizeValue}
+                        height={iconSizeValue}
                       />
                     </TouchableOpacity>
                   ) : (
@@ -381,9 +403,9 @@ const EquipmentInfo = ({route, navigation}) => {
                         setAddMemoryBoardModalVisible(true);
                       }}
                       style={{marginRight: 10, marginTop: 10}}>
-                      <Image
-                        source={MemoryBrd}
-                        style={styles.addImageStyle(iconSize)}
+                      <MemoryBoardIcon
+                        width={iconSizeValue}
+                        height={iconSizeValue}
                       />
                     </TouchableOpacity>
                   )}
@@ -470,14 +492,14 @@ const EquipmentInfo = ({route, navigation}) => {
                       padding: 8,
                       alignItems: 'flex-end', // Align text to the right
                     }}>
-                    {visibleFields.shouldShowEquipmentType &&
-                      !!equiObject?.name.equipment_type_name && (
+                    {visibleFields?.shouldShowEquipmentType &&
+                      !!equiObject?.name?.equipment_type_name && (
                         <Text style={styles.requiredStyles(fontSize)}>
-                          {equiObject?.name.equipment_type_name}
+                          {equiObject?.name?.equipment_type_name}
                         </Text>
                       )}
 
-                    {visibleFields.shouldShowManufacturerCode &&
+                    {visibleFields?.shouldShowManufacturerCode &&
                       !!equiObject?.manufacturer_code && (
                         <Text style={styles.requiredStyles(fontSize)}>
                           {equiObject?.manufacturer_code}
@@ -529,7 +551,7 @@ const EquipmentInfo = ({route, navigation}) => {
                   )}
 
                   <View
-                    style={{alignItems: 'flex-end', paddingRight: 8}}
+                    style={{alignItems: 'flex-end'}}
                     pointerEvents={
                       route?.params?.status === 'Completed' ? 'none' : 'auto'
                     }>
@@ -543,9 +565,10 @@ const EquipmentInfo = ({route, navigation}) => {
                           style={WoDetailsStyles.DetailsRightTagTxt(fontSize)}>
                           Tag
                         </Text>
-                        <Image
-                          source={Addround}
-                          style={WoDetailsStyles.DetailsAddImage(iconSize)}
+                        <EditPlusIcon
+                          width={15}
+                          height={15}
+                          style={{color: 'black', marginLeft: 3}}
                         />
                       </View>
                     </TouchableOpacity>
@@ -583,10 +606,7 @@ const EquipmentInfo = ({route, navigation}) => {
                 seteqptAdditionalFields(!eqptAdditionalFields);
               }}>
               <View style={styles.addViewStyle}>
-                <Image
-                  source={LeftIcon}
-                  style={styles.addImageStyle(iconSize)}
-                />
+                <AddFieldsIcon width={iconSizeValue} height={iconSizeValue} />
                 <Text style={styles.addTextStyles(fontSize)}>
                   Additional Fields
                 </Text>

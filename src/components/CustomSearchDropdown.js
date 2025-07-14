@@ -223,7 +223,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginTop: 2,
+    // marginTop: 2,
     borderWidth: 1,
     borderColor: isHighlight ? Colors.requiredRed : Colors.TXTINPT,
     borderRadius: 8,
@@ -233,9 +233,11 @@ const styles = StyleSheet.create({
   inputSearchStyle: (fontSize, handleDropdown, isLabelRequired) => ({
     height: 36,
     // width: isLabelRequired ? '95%' : '92%',
-    fontSize: increaseFontSize(FontsValues.FONTSIZE13, fontSize),
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: Colors.black,
     backgroundColor: handleDropdown ? '#fff' : undefined,
+    textAlignVertical: 'center', // Important for Android
+    paddingVertical: Platform.OS === 'ios' ? 6 : 0,
   }),
   dropdownContainer: (
     screenHeight,

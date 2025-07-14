@@ -29,7 +29,7 @@ export const WorkflowIsOnWorkOrderModalStyles = StyleSheet.create({
     backgroundColor: Colors.white,
     marginTop: 10,
     shadowColor: Colors.shadow,
-    height: (WINDOWHEIGHT * 19) / 100,
+    height: (WINDOWHEIGHT * 18) / 100,
     width: (WINDOWWIDTH * 95) / 100,
     shadowOffset: {
       width: 0,
@@ -49,7 +49,7 @@ export const WorkflowIsOnWorkOrderModalStyles = StyleSheet.create({
     letterSpacing: LettersSpacing.NORMAL,
     paddingHorizontal: 10,
     color: Colors.black3,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
     fontFamily: FontsFamily.SOFIAPRO,
     textAlign: alignProps.ITEMSCENTER,
   }),

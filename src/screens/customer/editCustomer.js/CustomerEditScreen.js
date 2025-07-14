@@ -51,6 +51,13 @@ import {WorkOrderUseContext} from '../../workorder/workorder/createWo/CreateWork
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import {getDynamicPreferences} from '../../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 
+import ArrowIcon from '../../../assets/Images/arrow.svg';
+import SaveIcon from '../../../assets/Images/save.svg';
+import ListIcon from '../../../assets/Images/list.svg';
+import PersonsIcon from '../../../assets/Images/Persons.svg';
+import UserCircleIcon from '../../../assets/Images/UserCircle.svg';
+import AddFieldsIcon from '../../../assets/Images/addFields.svg';
+
 const CustomerEditScreen = ({route, navigation}) => {
   const {custNo} = route?.params;
   const {fontSize, iconSize} = useFontSize();
@@ -138,6 +145,18 @@ const CustomerEditScreen = ({route, navigation}) => {
     handleAddFieldDateModal();
   };
 
+  const formatViewDate = dateStr => {
+    if (!dateStr) return 'Select Date';
+    const parts = dateStr.split('-');
+    if (parts.length === 3) {
+      const year = parts[0];
+      const month = parts[1].padStart(2, '0');
+      const day = parts[2].padStart(2, '0');
+      return `${month}/${day}/${year}`;
+    }
+    return dateStr;
+  };
+
   const renderItemFun = ({item, index}) => {
     return (
       <View
@@ -159,7 +178,7 @@ const CustomerEditScreen = ({route, navigation}) => {
 
         {item?.additional === true &&
         item?.edit === true &&
-        item?.control_type === 'date' ? (
+        item?.control_type === 'Date' ? (
           <TouchableOpacity
             onPress={() => showDatePicker(index, item.field_id, item)}>
             <View
@@ -183,7 +202,7 @@ const CustomerEditScreen = ({route, navigation}) => {
                   color: Colors.black,
                 }}>
                 {' '}
-                {item?.value ? item.value : 'Select Date'}
+                {item?.value ? formatViewDate(item?.value) : 'Select Date'}
               </Text>
             </View>
           </TouchableOpacity>
@@ -223,14 +242,17 @@ const CustomerEditScreen = ({route, navigation}) => {
           <>
             {item?.additional &&
               item?.edit === true &&
-              item?.control_type !== 'date' &&
+              item?.control_type !== 'Date' &&
               Number(item?.browse) <= 0 && (
                 <TextInput
-                  style={styles.custAddInputStyle(
-                    validationErrors[item.name],
-                    item,
-                    fontSize,
-                  )}
+                  style={[
+                    styles.custAddInputStyle(
+                      validationErrors[item.name],
+                      item,
+                      fontSize,
+                    ),
+                    {paddingTop: 8},
+                  ]}
                   multiline={true}
                   placeholder={
                     item?.control_type === 'Character'
@@ -511,26 +533,20 @@ const CustomerEditScreen = ({route, navigation}) => {
       }}>
       <View style={CreateWoUiStyles.custEditmainView}>
         <TouchableOpacity
-          disabled={Boolean(activeDropdownId)}
+          disabled={Boolean(activeDropdownId) || spinnerSave}
           onPress={() => {
-            navigation.goBack();
-          }}>
+            if (!spinnerSave) {
+              navigation.goBack();
+            }
+          }}
+          style={{opacity: spinnerSave ? 0.3 : 1}}>
           <View
             style={{
               alignItems: 'center',
               justifyContent: 'center',
               width: (WINDOWWIDTH * 8) / 100,
             }}>
-            <Image
-              source={BACK_ICON}
-              size={10}
-              style={{
-                justifyContent: 'center',
-                alignItems: 'center',
-                height: 25,
-                width: 25,
-              }}
-            />
+            <ArrowIcon width={25} height={25} style={{color: 'black'}} />
           </View>
         </TouchableOpacity>
 
@@ -550,11 +566,7 @@ const CustomerEditScreen = ({route, navigation}) => {
               onPress={onSaveEditFun}
               hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}
               disabled={Boolean(activeDropdownId)}>
-              <Icon
-                name={'save'}
-                size={increaseIconSize(IconSizes.SEMILARGE, iconSize)}
-                color={'black'}
-              />
+              <SaveIcon width={25} height={25} style={{color: 'black'}} />
             </TouchableOpacity>
           ) : (
             <WorkflowSaveLoader />
@@ -573,10 +585,7 @@ const CustomerEditScreen = ({route, navigation}) => {
             onPress={() => setInfoViewExpanded(!InfoViewExpanded)}
             disabled={Boolean(activeDropdownId)}>
             <View style={styles.addViewStyle}>
-              <Image
-                source={require('../../../assets/Images/Desk_alt_fill.png')}
-                style={styles.addImageStyle(iconSize)}
-              />
+              <ListIcon width={25} height={25} style={{color: 'black'}} />
               <Text style={styles.addTextStyles(fontSize)}>Info</Text>
             </View>
           </TouchableOpacity>
@@ -788,9 +797,10 @@ const CustomerEditScreen = ({route, navigation}) => {
                     setContactsViewExpanded(!ContactsViewExpanded)
                   }>
                   <View style={CreateWoUiStyles.contactSymb}>
-                    <Image
-                      source={CONTACT_ICON}
-                      style={styles.addImageStyle(iconSize)}
+                    <PersonsIcon
+                      width={25}
+                      height={25}
+                      style={{color: 'black'}}
                     />
 
                     <Text style={styles.addTextStyles(fontSize)}>
@@ -808,7 +818,9 @@ const CustomerEditScreen = ({route, navigation}) => {
               {ContactsViewExpanded === true &&
                 customerAllContactsList.slice(0, 1).map((data, index) => {
                   return (
-                    <View key={data?.id || data?.contact_id || index}>
+                    <View
+                      key={data?.id || data?.contact_id || index}
+                      style={{marginTop: 2}}>
                       <View style={styles.contactsView}>
                         <View style={styles.contactsCard}>
                           <View>
@@ -831,9 +843,10 @@ const CustomerEditScreen = ({route, navigation}) => {
                                       )}
                                     />
                                   ) : (
-                                    <Image
-                                      source={require('../../../assets/Images/ChatUser.png')}
-                                      style={WoDetailsStyles.contactImgView}
+                                    <UserCircleIcon
+                                      width={25}
+                                      height={25}
+                                      style={{color: 'black'}}
                                     />
                                   )}
                                 </TouchableOpacity>
@@ -894,10 +907,8 @@ const CustomerEditScreen = ({route, navigation}) => {
             disabled={Boolean(activeDropdownId)}
             onPress={() => setAddFieldsViewExpand(!addfieldsViewExpand)}>
             <View style={styles.addViewStyle}>
-              <Image
-                source={require('../../../assets/Images/Left_Icon.png')}
-                style={styles.addImageStyle(iconSize)}
-              />
+              <AddFieldsIcon width={25} height={25} style={{color: 'black'}} />
+
               <Text style={styles.addTextStyles(fontSize)}>
                 Additional Fields:
               </Text>
@@ -932,6 +943,7 @@ const CustomerEditScreen = ({route, navigation}) => {
         onConfirm={handleAddDateConfirm}
         onCancel={() => handleAddFieldDateModal()}
         date={getSelectedFieldDate()}
+        display="inline"
         onReset={() => {
           const formattedDate = '';
           const updatedFields = custAdditionalFields?.map((field, i) => {
@@ -1086,5 +1098,25 @@ const styles = StyleSheet.create({
     tintColor: 'black',
     marginTop: 2,
     marginRight: 10,
+  }),
+  MarginProp: {
+    marginRight: 5,
+  },
+  StarMandate: {
+    color: 'red',
+    marginTop: 3,
+  },
+  chatbubbleImageStyle: iconSize => ({
+    height: increaseIconSize(IconSizes.SMALL, iconSize),
+    width: increaseIconSize(IconSizes.SMALL, iconSize),
+    tintColor: 'black',
+  }),
+  callimageStyle: iconSize => ({
+    height: increaseIconSize(IconSizes.VERYSMALL, iconSize),
+    width: increaseIconSize(IconSizes.VERYSMALL, iconSize),
+    tintColor: 'black',
+    marginTop: 2,
+    marginRight: 10,
+    // marginBottom: 2,
   }),
 });

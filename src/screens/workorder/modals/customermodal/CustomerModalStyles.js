@@ -68,6 +68,9 @@ export const CustomerModalStyles = StyleSheet.create({
       orientation === Varaitions.LANDSCAPE
         ? (WINDOWHEIGHT * 60) / 100
         : (WINDOWWIDTH * 95) / 100,
+    alignSelf: 'center',
+    // height: 50,
+    // height: WINDOWHEIGHT,
   }),
   customerviewAlign2: orientation => ({
     paddingHorizontal: 10,
@@ -84,7 +87,27 @@ export const CustomerModalStyles = StyleSheet.create({
     // display: 'flex',
     justifyContent: 'space-between',
     flexDirection: 'row',
-    width: orientation === Varaitions.LANDSCAPE ? '94%' : '100%',
+    width: orientation === Varaitions.LANDSCAPE ? '90%' : '100%',
+  }),
+
+  viewAlignNOte3: orientation => ({
+    // display: 'flex',
+    justifyContent: 'space-between',
+    flexDirection: 'row',
+    width: '95%',
+  }),
+  viewAlign3: orientation => ({
+    // display: 'flex',
+    justifyContent: 'space-between',
+    flexDirection: 'row',
+    width: '97%',
+  }),
+
+  viewAligncustomer3: orientation => ({
+    // display: 'flex',
+    justifyContent: 'space-between',
+    flexDirection: 'row',
+    // width: orientation === Varaitions.LANDSCAPE ? '90%' : '100%',
   }),
 
   viewAlign33: orientation => ({
@@ -95,6 +118,7 @@ export const CustomerModalStyles = StyleSheet.create({
 
   fisrtView: orientation => ({
     flexDirection: 'row',
+    width: '100%',
   }),
   modalView: {
     margin: 20,

@@ -1,6 +1,12 @@
 import React from 'react';
-import {View, Text, Modal, ScrollView, StyleSheet} from 'react-native';
-import CustomButton from '../../../../components/atoms/CustomButton';
+import {
+  View,
+  Text,
+  Modal,
+  ScrollView,
+  StyleSheet,
+  TouchableOpacity,
+} from 'react-native';
 import Strings from '../../../../utils/Strings';
 import {WorkFlowModalStyles} from '../../../workflow/WorkFlowModals/WorkFlowModalStyles';
 import {
@@ -13,6 +19,7 @@ import {
   FontsFamily,
   FontsValues,
   increaseFontSize,
+  increaseIconSize,
   JustifyContentProps,
   LettersSpacing,
   ModalPositions,
@@ -24,6 +31,9 @@ import {generateUuidGlobal} from '../../../../services/Uuid';
 import {HandleModeChange} from '../../../../utils/OrientationChange';
 import {Varaitions} from '../../../../utils/constants';
 
+import CloseMainIcon from '../../../../assets/Images/CloseMain.svg';
+import DeleteIcon from '../../../../assets/Images/Delete.svg';
+
 const DeleteTagModal = ({
   handleDeleteTagModal,
   handleDeleteTagCloseModal,
@@ -32,8 +42,9 @@ const DeleteTagModal = ({
   onHandleTagDeletePush,
   action,
 }) => {
-  const {fontSize} = useFontSize();
+  const {fontSize, iconSize} = useFontSize();
   const isConnected = useIsConnected();
+  const iconSizeValue = increaseIconSize(22, iconSize);
 
   const orientation = HandleModeChange();
   const DeleteTag = async () => {
@@ -105,35 +116,43 @@ const DeleteTagModal = ({
                     </ScrollView>
 
                     <View style={WorkFlowModalStyles.buttons}>
-                      <CustomButton
-                        btnStyle={styles.cancelButton}
-                        text={Strings.CANCEL}
-                        onClick={handleDeleteTagModal}
-                        textStyle={styles.buttonText2(fontSize)}
-                        imageUrl={require('../../../../assets/Images/AddMain.png')}
-                        imageStyle={{
-                          transform: [{rotate: '45deg'}],
-                          height: 18,
-                          width: 18,
-                          marginTop: 1,
-                          marginLeft: 1,
-                        }}
-                      />
+                      <TouchableOpacity
+                        style={styles.cancelButton}
+                        onPress={handleDeleteTagModal}
+                        activeOpacity={0.7}>
+                        <View
+                          style={{
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                          }}>
+                          <Text style={styles.buttonText2(fontSize)}>
+                            {Strings.CANCEL}
+                          </Text>
+                          <CloseMainIcon
+                            width={iconSizeValue}
+                            height={iconSizeValue}
+                          />
+                        </View>
+                      </TouchableOpacity>
 
-                      <CustomButton
-                        btnStyle={styles.saveButton}
-                        text={Strings.DELETE}
-                        onClick={DeleteTag}
-                        textStyle={styles.buttonText(fontSize)}
-                        imageUrl={require('../../../../assets/Images/trash.png')}
-                        imageStyle={{
-                          height: 18,
-                          width: 18,
-                          marginLeft: 1,
-                          marginLeft: 3,
-                        }}
-                      />
-                      {/* )} */}
+                      <TouchableOpacity
+                        style={styles.saveButton}
+                        onPress={DeleteTag}
+                        activeOpacity={0.7}>
+                        <View
+                          style={{
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                          }}>
+                          <Text style={styles.buttonText(fontSize)}>
+                            {Strings.DELETE}
+                          </Text>
+                          <DeleteIcon
+                            width={iconSizeValue}
+                            height={iconSizeValue}
+                          />
+                        </View>
+                      </TouchableOpacity>
                     </View>
                   </View>
                 </View>

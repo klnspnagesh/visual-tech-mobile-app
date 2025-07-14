@@ -124,6 +124,19 @@ export const WorkFlowModalStyles = StyleSheet.create({
 
     // paddingVertical: 10,
   }),
+  AddEqptmodalView: orientation => ({
+    backgroundColor: Colors.white,
+    width:
+      orientation === Varaitions.LANDSCAPE
+        ? (WINDOWWIDTH * 95) / 100
+        : (WINDOWWIDTH * 95) / 100,
+    borderRadius: 10,
+    height: 'auto',
+    // height: '80%',
+    justifyContent: JustifyContentProps.SPACEEVENLY,
+    overflow: 'hidden',
+    // paddingVertical: 10,
+  }),
   centeredView: {
     flex: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
@@ -192,11 +205,30 @@ export const WorkFlowModalStyles = StyleSheet.create({
     color: Colors.black3,
     letterSpacing: LettersSpacing.EMWIDER,
   }),
+  addEqipmentbuttontext: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    color: Colors.black3,
+    letterSpacing: LettersSpacing.EMWIDER,
+  }),
+  modalHeaderText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    color: Colors.black3,
+    letterSpacing: LettersSpacing.EMWIDER,
+  }),
   buttonText2: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black3,
     letterSpacing: LettersSpacing.EMWIDER,
+  }),
+
+  buttonText3: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    color: Colors.black3,
+    letterSpacing: LettersSpacing.EMSMALLWide,
   }),
   buttons: {
     flexDirection: FlexProps.DIRECTIONROW,

@@ -1,3 +1,4 @@
+import {MathTruncHandler} from '../components/MathTruncHandler';
 import {GconsoleError, GconsoleLog, GconsoleWarning} from '../Helpers/Helpers';
 import {updateAssignments} from '../sqlDatabase/LocalDbComponents/DbAssignmentTable';
 import {updateAttachment} from '../sqlDatabase/LocalDbComponents/DbAttachments';
@@ -754,8 +755,6 @@ const updateDependcyEndPointsWorkOrderEquipmentFromEquipmetAdd = async (
                 new RegExp(clientUuid, 'g'),
                 serverId,
               );
-
-              // console.log(transaction_data,"data9999ttt")
 
               await updateWorkorderEquipmentOfflineDbInteractorFromAddEquipment(
                 serverId,
@@ -1691,7 +1690,9 @@ const getUnsyncAttachmentData = async (clientUuid, serverId) => {
                     if (typeof TransacData[key] === 'string') {
                       acc[key] = TransacData[key].replace(
                         new RegExp(TransacData?.reference_id, 'g'),
-                        Attachment_id[0]?.work_order_workflow_step_id,
+                        MathTruncHandler(
+                          Attachment_id[0]?.work_order_workflow_step_id,
+                        ),
                       );
                     } else {
                       acc[key] = TransacData[key];
@@ -1982,13 +1983,89 @@ const SelectServerIdfromRefIdEqp = async ref_id => {
   });
 };
 
+// const UpdateNotesForStepsInOffline = async () => {
+//   return new Promise((resolve, reject) => {
+//     db.transaction(tx => {
+//       tx.executeSql(
+//         `SELECT * FROM Transactions WHERE server_sync = 0 AND table_name = 'Notes'`,
+//         [],
+//         async (_, {rows}) => {
+//           try {
+//             const data = rows.raw();
+
+//             // Process each record individually
+//             for (const transData of data) {
+//               const {request_uri, client_id, transaction_data} = transData;
+
+//               if (!request_uri) {
+//                 console.warn(
+//                   `Skipping record with missing request_uri for client_id: ${client_id}`,
+//                 );
+//                 continue;
+//               }
+
+//               // Extract referenceId from request_uri
+//               const regex = /referenceId=([a-zA-Z0-9]+)/;
+//               const match = request_uri.match(regex);
+
+//               if (!match) {
+//                 console.warn(
+//                   `No referenceId found in request_uri for client_id: ${client_id}`,
+//                 );
+//                 continue;
+//               }
+
+//               const referenceId = match[1];
+
+//               // Fetch stepId based on referenceId
+//               const setpId = await getStepIdBasedOnReferenceId(referenceId);
+
+//               if (!setpId?.[0]?.work_order_workflow_step_id) {
+//                 console.warn(
+//                   `No stepId found for referenceId: ${referenceId}, client_id: ${client_id}`,
+//                 );
+//                 continue;
+//               }
+
+//               // Update requestUrl with the new stepId
+//               const updatedRequestUrl = await request_uri.replace(
+//                 /(referenceId=)[^&]*/,
+//                 `$1${setpId[0].work_order_workflow_step_id}`,
+//               );
+
+//               // Update the transaction list for the dependent endpoint
+//               // await updatedTransactionListForDependentEndPoint(
+//               //   updatedRequestUrl,
+//               //   client_id,
+//               //   transaction_data,
+//               // );
+
+//               await UpdateNotesForStepsInOfflineTransaction(
+//                 updatedRequestUrl,
+//                 client_id,
+//               );
+//             }
+
+//             resolve(data); // Resolve with the processed data
+//           } catch (error) {
+//             reject(error); // Reject the Promise if any error occurs
+//           }
+//         },
+//         (_, error) => {
+//           reject(error); // Reject the Promise if the SQL query fails
+//         },
+//       );
+//     });
+//   });
+// };
+
 const UpdateNotesForStepsInOffline = async () => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
         `SELECT * FROM Transactions WHERE server_sync = 0 AND table_name = 'Notes'`,
         [],
-        async (_, {rows}) => {
+        async (_, { rows }) => {
           try {
             const data = rows.raw();
 
@@ -2045,6 +2122,7 @@ const UpdateNotesForStepsInOffline = async () => {
     });
   });
 };
+
 
 const UpdateNotesForStepsInOfflineTransaction = async (
   updatedRequestUrl,
@@ -2305,6 +2383,7 @@ export const DeleteTransactionClientIdNotPresentTagTable = clientId => {
 };
 
 export const checkAttachmentInLocalDb = clientId => {
+  console.log(clientId, 'checkAttachmentInLocalDb');
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
@@ -2314,7 +2393,7 @@ export const checkAttachmentInLocalDb = clientId => {
           const data = rows.raw();
           if (data.length === 0) {
             resolve(false);
-            await DeleteTransactionTransactionUploader(clientId);
+            await UpdateTransactionTransactionUploader(clientId);
             await uploadTransactions();
           } else {
             resolve(true);
@@ -2333,12 +2412,13 @@ export const checkWorkFlowDb = (clientId, indexID) => {
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM work_order_workflow WHERE work_order_workflow_id = ?',
-        [indexID],
+        [MathTruncHandler(indexID)],
         async (_, {rows}) => {
           const data = rows.raw();
           if (data.length === 0) {
             resolve(false);
-            await DeleteTransactionTransactionUploader(clientId);
+            await UpdateTransactionTransactionUploader(clientId);
+            // await DeleteTransactionTransactionUploader(clientId);
           } else {
             resolve(true);
           }
@@ -2356,12 +2436,13 @@ export const checkTagDb = (clientId, indexID) => {
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM tag WHERE tag_id = ?',
-        [indexID],
+        [MathTruncHandler(indexID)],
         async (_, {rows}) => {
           const data = rows.raw();
           if (data.length === 0) {
             resolve(false);
-            await DeleteTransactionTransactionUploader(clientId);
+            await UpdateTransactionTransactionUploader(clientId);
+            // await DeleteTransactionTransactionUploader(clientId);
             await uploadTransactions();
           } else {
             resolve(true);
@@ -2380,7 +2461,7 @@ export const checkNotesDb = (clientId, indexID) => {
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM note WHERE note_id = ?',
-        [indexID],
+        [MathTruncHandler(indexID)],
         async (_, {rows}) => {
           const data = rows.raw();
           if (data.length === 0) {
@@ -2404,7 +2485,7 @@ export const checkRecentViewDb = (clientId, indexID) => {
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM recent_view WHERE recent_view_id = ?',
-        [indexID],
+        [MathTruncHandler(indexID)],
         async (_, {rows}) => {
           const data = rows.raw();
           if (data.length === 0) {
@@ -2428,7 +2509,7 @@ export const checkWorkOrderEquipment = (clientId, indexID, eqpId) => {
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM work_order_equipment WHERE equipment_id = ?',
-        [eqpId],
+        [MathTruncHandler(eqpId)],
         async (_, {rows}) => {
           const data = rows.raw();
           if (data.length === 0) {
@@ -2461,7 +2542,6 @@ export const updateWorkorderEquipmentOfflineDbInteractor = async (
           [server_woId, client_woId],
           (_tx, results) => {
             if (results.rowsAffected > 0) {
-              // console.log(`Updated ${results.rowsAffected} rows with new work_order_id: ${server_woId}`);
             } else {
             }
             resolve();
@@ -2489,7 +2569,6 @@ export const updateWorkorderEquipmentOfflineDbInteractorFromAddEquipment =
             [server_EQPId, client_EQPId],
             (_tx, results) => {
               if (results.rowsAffected > 0) {
-                // console.log(`updateWorkorderEquipmentOfflineDbInteractorFromAddEquipment Updated ${results.rowsAffected} rows with new work_order_id: ${server_EQPId}`);
               } else {
               }
               resolve();

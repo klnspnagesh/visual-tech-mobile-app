@@ -22,6 +22,7 @@ import {addTransactionInUUID} from './uuidOperations';
 import db from '../sqlDatabase/SqliteMainDb';
 import Environment from '../config/Environment';
 import insertOrReplaceBulkObjects from '../sqlDatabase/DownloadWoData';
+import {MathTruncHandler} from '../components/MathTruncHandler';
 
 export const getWorkorderDetailsasync = async (
   sono,
@@ -134,7 +135,7 @@ export const wostatusasync = async (sono, status) => {
       .fetch(
         'PUT',
         Environment.ninePackUrl +
-          `/workorder/update/${Math.trunc(sono)}/${status}`,
+          `/workorder/update/${MathTruncHandler(sono)}/${status}`,
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
@@ -154,7 +155,8 @@ export const wostatusasync = async (sono, status) => {
 
 export const deleteTagAsync = async (tagId, isConnected, tagData, uuidNo) => {
   try {
-    const requestUrl = Environment.ninePackUrl + `/tag/${Math.trunc(tagId)}`;
+    const requestUrl =
+      Environment.ninePackUrl + `/tag/${MathTruncHandler(tagId)}`;
     await addTransactionInUUID('', uuidNo);
     await insertTransactionFun(
       'Tag Delete',
@@ -286,7 +288,7 @@ export const getCustomerInfoAsync = async (
       };
       const url =
         Environment.ninePackUrl +
-        `/customer/${Math.trunc(
+        `/customer/${MathTruncHandler(
           custId,
         )}/${userId}/${startIndex}/${endIndex}/info`;
 
@@ -343,7 +345,7 @@ export const getDownloadData = async (user, sono) => {
     };
     const url =
       Environment.ninePackUrl +
-      `/workorder/downLoadData/${user}/${Math.trunc(sono)}`;
+      `/workorder/downLoadData/${user}/${MathTruncHandler(sono)}`;
     const res = await RNFetchBlob.config({
       trusty: true,
     })
@@ -373,9 +375,9 @@ export const getWorkorderPDF = async (
     };
     const url =
       Environment.ninePackUrl +
-      `/pdf/pdfmapping_fields/${Math.trunc(woId)}/${stepId}/${Math.trunc(
-        woWorkflowId,
-      )}/${workFlowId}`;
+      `/pdf/pdfmapping_fields/${MathTruncHandler(
+        woId,
+      )}/${stepId}/${MathTruncHandler(woWorkflowId)}/${workFlowId}`;
 
     const res = await RNFetchBlob.config({
       trusty: true,
@@ -496,4 +498,70 @@ const getPreferenceAync = async () => {
   } catch (error) {
     throw error;
   }
+};
+
+export const downloadMasterFields = async () => {
+  try {
+    const response = await getMasterFields();
+    const insert_body = {
+      objects: response?.objects,
+      tableName: response?.tableName,
+    };
+
+    await insertOrReplaceBulkObjects(insert_body);
+  } catch (error) {
+    console.error('Error in localdbAllTechnicians:', error.message);
+  }
+};
+
+export const getMasterFields = async () => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const response = await fetch(
+      Environment.middleWareUrl + `/Maintenance/Download/Master_fields`,
+      {
+        method: APIMETHODS.GET,
+        headers: {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `${BEARER_VALUE} ${token}`,
+        },
+      },
+    );
+    if (!response.ok) {
+      throw new Error('Failed to fetch contacts');
+    }
+
+    const resJson = await response.json();
+
+    return resJson;
+  } catch (error) {
+    throw error;
+  }
+};
+
+export const getWoCaliculations = async (interfacenumber,column_values) => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const headers = {
+      'Content-Type': CONTENT_TYPE,
+      Accept: ACCEPT,
+      Authorization: `Bearer ${token}`,
+    };
+
+    const url =
+      Environment.middleWareUrl + `/CommonData/GetCalculation?interface_number=${interfacenumber}&columns=${column_values}`;
+
+    const res = await RNFetchBlob.config({
+      trusty: true,
+    })
+      .fetch(APIMETHODS.GET, url, headers)
+      .then(resp => resp.json())
+      .then(resJson => {
+        return resJson;
+      })
+      .catch(_err => {});
+
+    return res;
+  } catch (error) {}
 };

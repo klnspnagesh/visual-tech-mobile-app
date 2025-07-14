@@ -41,6 +41,44 @@ import {
   CustomisedBGActions,
   scheduleUploadTransactions,
 } from '../../services/CustomisedBGActions.android';
+import RNFS from 'react-native-fs';
+import RNFetchBlob from 'rn-fetch-blob';
+
+const allTables = [
+  'work_order',
+  'MobileTransLog',
+  'wo_details',
+  'note',
+  'tag',
+  'attachment',
+  'work_order_workflow',
+  'work_order_workflow_step',
+  'work_Flows',
+  'workflow_step_choice',
+  'work_order_equipment',
+  'contact',
+  'recent_view',
+  'customer',
+  'user',
+  'technician',
+  'equipment',
+  'sponsor',
+  'sponsor_form',
+  'integration_third_party',
+  'sponsor_maintenance',
+  'Transactions',
+  'equipment_type',
+  'manufacturer',
+  'workflow_step',
+  'uuid',
+  'assignment',
+  'status',
+  'call_type',
+  'work_order_type',
+  'master_form',
+  'browse',
+  'division',
+];
 
 const EnterPassCode = ({navigation, route}) => {
   const {handleUsePasswordLoginHide} = UseAppContext();
@@ -67,8 +105,28 @@ const EnterPassCode = ({navigation, route}) => {
     return () => backHandler.remove();
   }, []);
 
+  const clearAllTableData = async () => {
+    try {
+      await db.transaction(async tx => {
+        const deletes = allTables.map(table =>
+          tx.executeSql(`DELETE FROM ${table}`),
+        );
+        await Promise.all(deletes);
+      });
+    } catch (err) {}
+  };
+
   const handleLogout = async () => {
+    await clearAllTableData();
     await AsyncStorage.clear();
+    RNFetchBlob.fs.unlink(RNFS.CachesDirectoryPath).then(data => {});
+    Platform.OS === 'ios'
+      ? RNFetchBlob.fs
+          .unlink(RNFS.DocumentDirectoryPath + '/ninepack')
+          .then(data => {})
+      : RNFetchBlob.fs
+          .unlink(RNFS.ExternalDirectoryPath + '/ninepack')
+          .then(data => {});
     handleUsePasswordLoginHide();
     LogoutNavigation({
       to: Strings.AUTHPAGE,
@@ -295,7 +353,7 @@ const EnterPassCode = ({navigation, route}) => {
 
   return (
     <ScrollView
-      style={{flex: 1}}
+      contentContainerStyle={{flexGrow: 1}}
       scrollEnabled={orientation === Varaitions.LANDSCAPE}>
       {/* LoginHeader at the top */}
       <StatusBar
@@ -305,93 +363,96 @@ const EnterPassCode = ({navigation, route}) => {
       />
       <View
         style={{
-          height: 600,
+          flex: 1,
         }}>
         <LoginHeader />
-      </View>
-      {/* Pin-related UI below */}
-      {verifyFailed ? (
-        <View style={{marginTop: -350}}>
-          <Text style={styles.PinCodeTextTitle(fontSize)}>{errText}</Text>
-          <Text style={styles.PinCodeTextSubTitle(fontSize)}>{suberrText}</Text>
-          <TouchableOpacity
-            onPress={() =>
-              LogoutNavigation({
-                to: Strings.AUTHPAGE,
-                params: '',
-                navigation: navigation,
-              })
-            }>
-            <Text style={styles.PinCodeTextLogoutTitle(fontSize)}>
-              Login via password
-            </Text>
-          </TouchableOpacity>
-        </View>
-      ) : (
-        <View>
-          <View style={{marginTop: -350}}>
+
+        {/* Pin-related UI below */}
+        {verifyFailed ? (
+          <View style={{flex: 1, marginTop: 10}}>
             <Text style={styles.PinCodeTextTitle(fontSize)}>{errText}</Text>
             <Text style={styles.PinCodeTextSubTitle(fontSize)}>
               {suberrText}
             </Text>
-            <CodeField
-              value={value}
-              onChangeText={setValue}
-              cellCount={codeLength}
-              rootStyle={{
+            <TouchableOpacity
+              onPress={() =>
+                LogoutNavigation({
+                  to: Strings.AUTHPAGE,
+                  params: '',
+                  navigation: navigation,
+                })
+              }>
+              <Text style={styles.PinCodeTextLogoutTitle(fontSize)}>
+                Login via password
+              </Text>
+            </TouchableOpacity>
+          </View>
+        ) : (
+          <View>
+            <View style={{flex: 1, marginTop: 10}}>
+              <Text style={styles.PinCodeTextTitle(fontSize)}>{errText}</Text>
+              <Text style={styles.PinCodeTextSubTitle(fontSize)}>
+                {suberrText}
+              </Text>
+              <CodeField
+                value={value}
+                onChangeText={setValue}
+                cellCount={codeLength}
+                rootStyle={{
+                  flexDirection: 'row',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                }}
+                editable={false}
+                keyboardType="number-pad"
+                renderCell={({index, symbol, isFocused}) => (
+                  <Text
+                    key={index}
+                    style={{
+                      fontSize: 35,
+                      textAlign: 'center',
+                      color: symbol ? '#000' : 'gray', // Black for entered Pin, gray for placeholder
+                      marginHorizontal: 10,
+                      paddingVertical: 5,
+                    }}>
+                    {symbol ? '●' : '●'}
+                    {/* Always show a dot; black if entered, gray if not */}
+                  </Text>
+                )}
+              />
+
+              {renderCustomNumberPad()}
+
+              {/* Delete button at the bottom right */}
+            </View>
+
+            <View
+              style={{
+                paddingHorizontal: 30,
                 flexDirection: 'row',
-                justifyContent: 'center',
-                alignItems: 'center',
-              }}
-              editable={false}
-              keyboardType="number-pad"
-              renderCell={({index, symbol, isFocused}) => (
-                <Text
-                  key={index}
-                  style={{
-                    fontSize: 35,
-                    textAlign: 'center',
-                    color: symbol ? '#000' : 'gray', // Black for entered Pin, gray for placeholder
-                    marginHorizontal: 10,
-                    paddingVertical: 5,
-                  }}>
-                  {symbol ? '●' : '●'}
-                  {/* Always show a dot; black if entered, gray if not */}
-                </Text>
-              )}
-            />
-
-            {renderCustomNumberPad()}
-
-            {/* Delete button at the bottom right */}
-          </View>
-
-          <View
-            style={{
-              paddingHorizontal: 30,
-              flexDirection: 'row',
-              justifyContent: JustifyContentProps.SPACEBETWEEN,
-              marginBottom: orientation === Varaitions.LANDSCAPE ? 40 : 0,
-            }}>
-            <View>
-              {!route?.params?.route?.length > 0 ? (
-                <TouchableOpacity onPress={handleLogout} zIndex={1}>
-                  <Text>Use Password Login</Text>
+                justifyContent: JustifyContentProps.SPACEBETWEEN,
+                marginBottom: orientation === Varaitions.LANDSCAPE ? 200 : 0,
+              }}>
+              <View>
+                {!route?.params?.route?.length > 0 ? (
+                  <TouchableOpacity onPress={handleLogout} zIndex={1}>
+                    <Text>Use Password Login</Text>
+                  </TouchableOpacity>
+                ) : (
+                  <TouchableOpacity onPress={handleCancelButton} zIndex={1}>
+                    <Text>Cancel</Text>
+                  </TouchableOpacity>
+                )}
+              </View>
+              <View>
+                <TouchableOpacity onPress={handleDelete}>
+                  <Text>Delete</Text>
                 </TouchableOpacity>
-              ) : (
-                <TouchableOpacity onPress={handleCancelButton} zIndex={1}>
-                  <Text>Cancel</Text>
-                </TouchableOpacity>
-              )}
-            </View>
-            <View>
-              <TouchableOpacity onPress={handleDelete}>
-                <Text>Delete</Text>
-              </TouchableOpacity>
+              </View>
             </View>
           </View>
-        </View>
-      )}
+        )}
+      </View>
     </ScrollView>
   );
 };

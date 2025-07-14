@@ -9,6 +9,7 @@ import Strings from '../../utils/Strings';
 import {getDateRelativeToToday} from '../../services/AuthService';
 import {notesTagsTypes} from '../../utils/constants';
 import {generateUuiduuidv4} from '../../services/Uuid';
+import {MathTruncHandler} from '../../components/MathTruncHandler';
 
 async function fetchWorkOrders(workorder) {
   try {
@@ -86,7 +87,7 @@ function fetchDetailsPageNotes(workorder) {
       tx => {
         tx.executeSql(
           'SELECT * FROM note WHERE  reference_id=?',
-          [workorder],
+          [Number(workorder)],
           (_, res) => {
             const detailsPageNotes = [];
             for (let i = 0; i < res.rows.length; i++) {
@@ -116,7 +117,7 @@ async function fetchTagDetails(workorderId) {
         tx => {
           tx.executeSql(
             'SELECT * FROM tag WHERE work_order_id=? AND sponsor_id=?',
-            [workorderId, loggedInSponsor],
+            [Number(workorderId), loggedInSponsor],
             async (_, res) => {
               const tags = [];
               for (let i = 0; i < res.rows.length; i++) {
@@ -216,7 +217,7 @@ export async function fetchEquipmentDetails(workorderId) {
             `SELECT * FROM work_order_equipment woEquip
             INNER JOIN equipment equip ON woEquip.equipment_id = equip.equipment_id
             WHERE woEquip.work_order_id=? AND woEquip.sponsor_id=? `,
-            [workorderId, loggedInSponsor],
+            [Number(workorderId), Number(loggedInSponsor)],
             async (_, res) => {
               const equipments = [];
               for (let i = 0; i < res.rows.length; i++) {
@@ -288,7 +289,7 @@ async function fetchWorkOrderWorkflowDetails(workorderId) {
              FROM work_order_workflow wo_wf
              INNER JOIN work_Flows wf ON wo_wf.workflow_id = wf.workflow_id
              WHERE wo_wf.work_order_id = ? AND wo_wf.sponsor_id = ?`,
-            [workorderId, loggedInSponsor],
+            [Number(workorderId), loggedInSponsor],
             async (_, res) => {
               const woWorkflowResponse = [];
               for (let i = 0; i < res.rows.length; i++) {
@@ -397,7 +398,7 @@ export const getwoAttachmentDetails = async work_order_id => {
         let attachmentArray = [];
         tx.executeSql(
           `SELECT * FROM attachment WHERE work_order_id = ? AND reference_type != ${notesTagsTypes.customer}`,
-          [work_order_id],
+          [Number(work_order_id)],
           async (innertx, results) => {
             if (results.rows.length > 0) {
               for (let i = 0; i < results.rows.length; i++) {
@@ -456,7 +457,7 @@ export async function fetchWoListBasedOnTech(techcode, sponsor) {
     const results = await new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          `SELECT DISTINCT wo.* 
+          `SELECT DISTINCT wo.*, assi.status AS assignmentStatus
            FROM work_order wo 
            INNER JOIN assignment assi 
            ON wo.work_order_id = assi.work_order_id 
@@ -550,8 +551,10 @@ export async function fetchWoList(techcode, date, sponsor) {
         try {
           const workorder = await fetchDetails(
             techcode,
-            Math.trunc(wo.work_order_id),
+            MathTruncHandler(wo.work_order_id),
             wo.customer_id,
+            [],
+            wo.assignmentStatus,
           );
 
           return workorder;
@@ -578,11 +581,10 @@ export const getadditionalFields = (wono, additionalFields) => {
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM work_order WHERE work_order_id = ?',
-        [wono],
+        [Number(wono)],
         (_tx, results) => {
           if (results.rows.length > 0) {
             const workOrderDetails = results.rows.item(0);
-
             const updatedFields = additionalFields?.map((field, i) => {
               const fieldName = field?.master_field;
               const updatedValue = workOrderDetails[fieldName] ?? '';
@@ -635,6 +637,7 @@ export async function fetchDetails(
   workorder,
   customer,
   additional_fields,
+  assignmentStatus,
 ) {
   try {
     const [
@@ -673,7 +676,7 @@ export async function fetchDetails(
       additional_fields,
     );
     const serviceOrder = {
-      id: Math.trunc(woDetails[0]?.work_order_id) || '',
+      id: MathTruncHandler(woDetails[0]?.work_order_id) || '',
       interfacenumber: woDetails[0]?.interface_number || '',
       contact_id: woDetails[0]?.contact_id || '',
       description: woDetails[0]?.description || '',
@@ -681,7 +684,7 @@ export async function fetchDetails(
       name: woDetails[0]?.name || '',
       request_date: woDetails[0]?.work_order_date || '',
       problem_code: woDetails[0]?.reason || '',
-      status: woDetails[0]?.status?.replace('Open', 'In Progress') || '',
+      status: assignmentStatus || '',
       branch: woDetails[0]?.customers?.city || '',
       equipment_count: equipments.length,
       library_count: attachmentsResponse.length,

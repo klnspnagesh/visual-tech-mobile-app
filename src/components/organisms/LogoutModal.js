@@ -17,6 +17,7 @@ import {
   LettersSpacing,
   alignProps,
   increaseFontSize,
+  increaseIconSize,
   paddingValues,
 } from '../../utils/Values';
 import CustomText from '../atoms/CustomText';
@@ -41,6 +42,9 @@ import {HandleModeChange} from '../../utils/OrientationChange';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {WoDetailsStyles} from '../../screens/workorderdetails/WoDetailsStyles';
 
+import CloseMainIcon from '../../assets/Images/CloseMain.svg';
+import CheckRingIcon from '../../assets/Images/CheckRing.svg';
+
 const LogoutModal = ({
   handlePswdModal,
   handleModal,
@@ -49,7 +53,7 @@ const LogoutModal = ({
   visible,
   ModalVisible,
 }) => {
-  const {fontSize, IconSize} = useFontSize();
+  const {fontSize, iconSize} = useFontSize();
   const state = UseAppContext();
   const {
     handleCloseLogoutModal,
@@ -60,6 +64,7 @@ const LogoutModal = ({
     handleClearPassword,
   } = state;
   const orientation = HandleModeChange();
+  const iconSizeValue = increaseIconSize(20, iconSize);
   const logoutFun = async () => {
     try {
       await removeUserFromStorageAsync(Strings.EWWWDATE);
@@ -151,11 +156,10 @@ const LogoutModal = ({
                       }}>
                       <View style={styles.rowStyle}>
                         <Text style={styles.cancelTxt}>Cancel</Text>
-                        <Icon
-                          name={'close'}
-                          size={16}
-                          color={Colors.shadow}
-                          // style={{marginTop: 3}}
+
+                        <CloseMainIcon
+                          width={iconSizeValue}
+                          height={iconSizeValue}
                         />
                       </View>
                     </TouchableOpacity>
@@ -173,11 +177,9 @@ const LogoutModal = ({
                       }}>
                       <View style={styles.rowStyle}>
                         <Text style={styles.cancelTxt}>Confirm</Text>
-                        <Icon
-                          name={'checkmark-circle'}
-                          size={16}
-                          color={Colors.black}
-                          // style={{marginTop: 3}}
+                        <CheckRingIcon
+                          width={iconSizeValue}
+                          height={iconSizeValue}
                         />
                       </View>
                     </TouchableOpacity>
@@ -208,7 +210,7 @@ const styles = StyleSheet.create({
     letterSpacing: LettersSpacing.EMSMALLWide,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black3,
-    marginTop: 10,
+    // marginTop: 10,
     textAlign: alignProps.ITEMSCENTER,
   }),
 
@@ -228,11 +230,12 @@ const styles = StyleSheet.create({
 
   pswdmodalView: orientation => ({
     backgroundColor: Colors.white,
-    // height: '17%',
-    height:
-      orientation === Varaitions.LANDSCAPE
-        ? (WINDOWHEIGHT * 17) / 100
-        : (WINDOWWIDTH * 35) / 100,
+    height: 'auto',
+    paddingVertical: 20,
+    // height:
+    //   orientation === Varaitions.LANDSCAPE
+    //     ? (WINDOWHEIGHT * 17) / 100
+    //     : (WINDOWWIDTH * 35) / 100,
     width: (WINDOWWIDTH * 82) / 100,
     borderRadius: 15,
   }),

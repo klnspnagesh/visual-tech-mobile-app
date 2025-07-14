@@ -7,6 +7,8 @@ import {
   StyleSheet,
   Alert,
   ScrollView,
+  Image,
+  ActivityIndicator,
 } from 'react-native';
 import {CustomerModalStyles} from '../../modals/customermodal/CustomerModalStyles';
 import {
@@ -18,6 +20,7 @@ import {
   ModalPositions,
   alignProps,
   increaseFontSize,
+  increaseIconSize,
 } from '../../../../utils/Values';
 import CustomText from '../../../../components/atoms/CustomText';
 import Strings from '../../../../utils/Strings';
@@ -51,9 +54,12 @@ import {getCustomerDataFromDb} from '../../../../utils/CustomerNameById';
 import {fetchDetails} from '../../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import CustomCheckbox from '../../../../utils/CustomCheckbox';
 import {generateUuidGlobal} from '../../../../services/Uuid';
+import {MathTruncHandler} from '../../../../components/MathTruncHandler';
 
-const CancelIcon = require('../../../../assets/Images/AddMain.png');
-const SaveIcon = require('../../../../assets/Images/saveLarge.png');
+// import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
+import SaveIcon from '../../../../assets/Images/save.svg';
+import CloseMainIcon from '../../../../assets/Images/CloseMain.svg';
+// const CancelIcon = require('../../../../assets/Images/AddMain.png');
 
 const DuplicateWoCreationModal = ({
   handleDuplicateModal,
@@ -63,7 +69,8 @@ const DuplicateWoCreationModal = ({
   navigation,
   customerId,
 }) => {
-  const {fontSize} = useFontSize();
+  const {fontSize, iconSize} = useFontSize();
+  const iconSizeValue = increaseIconSize(20, iconSize);
   const [work, setWork] = useState([]);
   const [customerDetails, setCustomerDetails] = React.useState(null);
   const [selectedWork, setSelectedWork] = useState([]);
@@ -88,7 +95,9 @@ const DuplicateWoCreationModal = ({
 
   useEffect(() => {
     const workflowIDs = selectedWork.map(item => item.work_order_workflow_id);
-    const stringArray = workflowIDs.map(number => String(Math.trunc(number)));
+    const stringArray = workflowIDs.map(number =>
+      String(MathTruncHandler(number)),
+    );
     setWoWf(stringArray);
     const techIDs = selectedTech.map(item => item?.id);
     const tech = techIDs.map(number => String(number));
@@ -96,7 +105,7 @@ const DuplicateWoCreationModal = ({
     setTectUserId(tech);
 
     const updatedEqId = selectedEquip.map(selected =>
-      Math.trunc(selected.equipment_id),
+      MathTruncHandler(selected.equipment_id),
     );
     setEqId(updatedEqId);
   }, [eqData, selectedEquip, selectedTech, selectedWork]);
@@ -141,16 +150,14 @@ const DuplicateWoCreationModal = ({
     setLoading(true);
     try {
       const user = await getUserFromStorageAsync(Strings.EMPID);
-
       const uuidNo = await generateUuidGlobal();
       const data = {
-        workorder_id: Math.trunc(`${cID}`),
+        workorder_id: MathTruncHandler(`${cID}`),
         workorders_workflow: woWf,
         technician_code: techUserId.map(String),
         equipments: eqId,
         uuid: uuidNo,
       };
-
       const network = await InternetConnectionCheck();
       if (network) {
         const responseData = await CreateDuplicateAsyn(data);
@@ -159,6 +166,7 @@ const DuplicateWoCreationModal = ({
             responseData?.data?.WorkOrderData?.data?.work_order_id;
           const newInterfaceNo =
             responseData?.data?.WorkOrderData?.data?.interface_number;
+          const newStatus = responseData?.data?.WorkOrderData?.data?.status;
           const duplicateRes = await workorderListAsync(newWoId);
 
           const parsedRes = duplicateRes;
@@ -175,7 +183,7 @@ const DuplicateWoCreationModal = ({
             custNo: customerId,
             customerName: '',
             customerDesc: '',
-            jobStatus: 'To Do',
+            jobStatus: newStatus,
             attachment: [],
             woObject: res.WorkOrderDetails,
           };
@@ -271,24 +279,26 @@ const DuplicateWoCreationModal = ({
                   />
                 </View>
 
-                <View style={{}}>
+                {/* <View style={{}}>
                   <TouchableOpacity
                     onPress={() => {
                       handleDuplicateModal();
                     }}
-                    style={{
-                      height: 40,
-                      width: 40,
-                      justifyContent: 'center',
-                      alignItems: 'center',
-                    }}>
+                    style={
+                      {
+                        // height: 40,
+                        // width: 40,
+                        // justifyContent: 'center',
+                        // alignItems: 'center',
+                      }
+                    }>
                     <Icon
                       name={'close'}
                       size={20}
-                      style={{height: 20, width: 20, marginBottom: 10}}
+                      style={{height: 20, width: 20}}
                     />
                   </TouchableOpacity>
-                </View>
+                </View> */}
               </View>
 
               <View style={styles.copyNote}>
@@ -432,16 +442,18 @@ const DuplicateWoCreationModal = ({
                 </ScrollView>
                 <View style={styles.footerViewMedia}>
                   <View style={{width: '50%'}}>
-                    <CustomButton
-                      btnStyle={styles.customBtn}
-                      IconUrl={CancelIcon}
-                      text={Strings.CANCEL}
-                      iconStyle={styles.iconStyle}
-                      textStyle={styles.buttonText(fontSize)}
-                      onClick={() => {
-                        handleDuplicateModal();
-                      }}
-                    />
+                    <TouchableOpacity
+                      style={[styles.customBtn, loading && {opacity: 0.6}]}
+                      onPress={handleDuplicateModal}
+                      disabled={loading}>
+                      <Text style={styles.buttonText(fontSize)}>
+                        {Strings.CANCEL}
+                      </Text>
+                      <CloseMainIcon
+                        width={iconSizeValue}
+                        height={iconSizeValue}
+                      />
+                    </TouchableOpacity>
                   </View>
                   <View
                     style={{
@@ -450,22 +462,29 @@ const DuplicateWoCreationModal = ({
                       alignItems: 'center',
                       width: '50%',
                     }}>
-                    {loading ? (
-                      <View>
-                        <Text>Loading.....</Text>
-                      </View>
-                    ) : (
-                      <CustomButton
-                        btnStyle={styles.customBtn}
-                        IconUrl={SaveIcon}
-                        text={Strings.CONFIRM}
-                        iconStyle={styles.iconSaveStyle}
-                        textStyle={styles.buttonText(fontSize)}
-                        onClick={() => {
-                          handleConform();
-                        }}
-                      />
-                    )}
+                    <TouchableOpacity
+                      style={styles.customBtn}
+                      onPress={handleConform}
+                      disabled={loading} // optional: disable while loading
+                    >
+                      {loading ? (
+                        <ActivityIndicator
+                          size="small"
+                          color={Colors.blue7} // change color as needed
+                          style={{marginLeft: 8}} // optional spacing
+                        />
+                      ) : (
+                        <View style={{flexDirection: 'row'}}>
+                          <Text style={styles.buttonText(fontSize)}>
+                            {Strings.CONFIRM}
+                          </Text>
+                          <SaveIcon
+                            width={iconSizeValue}
+                            height={iconSizeValue}
+                          />
+                        </View>
+                      )}
+                    </TouchableOpacity>
                   </View>
                 </View>
               </View>

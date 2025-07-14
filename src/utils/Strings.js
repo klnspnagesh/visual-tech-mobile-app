@@ -2,6 +2,8 @@ export default {
   //............Local Strage Keys.............//
   EMPID: 'EmpID',
   DIVISION_ID: 'Division_Id',
+  TECH_AVATAR: 'technician_avatar',
+  TECH_NAME: 'technician_name',
   MSG_TEXT: 'text',
   MSG_MEDIA: 'media',
   OFFLINEDATA: 'offlinedata',
@@ -283,6 +285,9 @@ export default {
   WORKORDERFILTER: 'Work Flow Step Filter',
   WORKORDERSTATUS: 'Work Order Status',
   MEDIAUPLOAD: 'Media Upload',
+  CURRENT_EQUIPMENT: 'Current Equipment',
+  CREATE_NEW: 'Create New',
+  ADD_EQUIPMENT_TITLE: 'Add Equipment',
 
   ADDWORKFLOWMODALDESC: 'Please select which workflow you would like to use.',
   ATOZ: 'Sort A to Z',

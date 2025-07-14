@@ -18,7 +18,7 @@
     "release-live": "cross-env MY_ENV=production ./android/gradlew.bat -p android assembleRelease"
   },
   "dependencies": {
-    "@compdfkit_pdf_sdk/react_native": "^2.4.1",
+    "@compdfkit_pdf_sdk/react_native": "^2.4.3",
     "@google/genai": "^1.0.1",
     "@google/generative-ai": "^0.22.0",
     "@kesha-antonov/react-native-background-downloader": "^3.2.6",
@@ -63,6 +63,9 @@
     "react-native-exif": "^0.5.0",
     "react-native-file-viewer": "^2.1.5",
     "react-native-fs": "^2.20.0",
+    "react-native-gesture-handler": "^2.21.2",
+    "react-native-get-random-values": "^1.11.0",
+    "react-native-image-crop-picker": "^0.41.6",
     "react-native-geolocation-service": "^5.3.1",
     "react-native-gesture-handler": "^2.21.2",
     "react-native-get-random-values": "^1.11.0",
@@ -87,6 +90,7 @@
     "react-native-sqlite-storage": "^6.0.1",
     "react-native-svg": "^15.12.0",
     "react-native-tab-view": "^3.5.2",
+    "react-native-user-avatar": "^1.0.8",
     "react-native-vector-icons": "^10.2.0",
     "react-native-video": "^6.8.2",
     "react-native-vision-camera": "^4.6.4",

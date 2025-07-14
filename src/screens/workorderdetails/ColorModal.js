@@ -11,6 +11,7 @@ import {
   KeyboardAvoidingView,
   Alert,
   TextInput,
+  Text,
 } from 'react-native';
 import Colors from '../../utils/Colors';
 import {
@@ -22,6 +23,7 @@ import {
   FlexProps,
   ModalPositions,
   increaseFontSize,
+  increaseIconSize,
 } from '../../utils/Values';
 import Strings from '../../utils/Strings';
 import CustomText from '../../components/atoms/CustomText';
@@ -40,6 +42,10 @@ import {postTagsAsync} from '../../services/TagService';
 import DeviceInfo from 'react-native-device-info';
 import {HandleModeChange} from '../../utils/OrientationChange';
 
+import CloseIcon from '../../assets/Images/CloseOverlay.svg';
+import SaveIcon from '../../assets/Images/save.svg';
+import CloseMainIcon from '../../assets/Images/CloseMain.svg';
+
 const ColorModal = ({
   handlecolorModal,
   handleCloseModal,
@@ -54,7 +60,7 @@ const ColorModal = ({
   referenceType,
   pageName,
 }) => {
-  const {fontSize} = useFontSize();
+  const {fontSize, iconSize} = useFontSize();
   const [oldColor, setOldColor] = React.useState(Colors.TXTINPT);
   const [title, setTitle] = React.useState('');
   const [isValid, setIsValid] = React.useState(false);
@@ -80,32 +86,6 @@ const ColorModal = ({
     }
     return `${res}${day}${month}${year}${hours}${minutes}${seconds}`;
   };
-
-  //   const isEquipmTiedToWo = async(eqpId) => {
-  //     console.log(eqpId,'eqpId')
-  //   return new Promise((resolve, reject) => {
-  //     db.transaction(tx => {
-  //       tx.executeSql(
-  //         'SELECT * FROM work_order_equipment WHERE equipment_id = ?',
-  //         [eqpId],
-  //         (_, results) => {
-  //           if (results.rows.length > 0) {
-  //             for(let i=0; i<results.rows.length; i++){
-  // console.log(results.rows.item(i),'consolehghgh')
-  //             }
-  //             resolve(true);
-  //           }else{
-  //             resolve(false);
-  //           }
-
-  //         },
-  //         (_, error) => {
-  //           reject(error);
-  //         },
-  //       );
-  //     });
-  //   });
-  //   }
 
   const handleSaveColor = async () => {
     if (title && title.trim() === '') {
@@ -225,6 +205,7 @@ const ColorModal = ({
     }
   }, [handleCloseModal]);
 
+  const iconSizeValue = increaseIconSize(20, iconSize);
   return (
     <Modal
       useNativeDriver={true}
@@ -251,19 +232,10 @@ const ColorModal = ({
                     txtStyle={styles.headerText(fontSize)}
                     text={'Add Tag'}
                   />
-
-                  <View></View>
                 </View>
                 <TouchableOpacity onPress={handleCancelColor}>
                   <View>
-                    <Image
-                      source={require('../../assets/Images/Overlay_Close.png')}
-                      style={{
-                        height: 18,
-                        width: 18,
-                        resizeMode: 'contain',
-                      }}
-                    />
+                    <CloseIcon width={iconSizeValue} height={iconSizeValue} />
                   </View>
                 </TouchableOpacity>
               </View>
@@ -276,7 +248,7 @@ const ColorModal = ({
                   />
                 )}
                 <View style={{marginTop: 10}}>
-                  <CustomTextInput
+                  {/* <CustomTextInput
                     style={styles.textInput(fontSize, orientation)}
                     placeholder={Strings.TAGNAMEPLACEHOLDER}
                     inputStyle={styles.inputStyle(fontSize, orientation)}
@@ -294,42 +266,62 @@ const ColorModal = ({
                         );
                       }
                     }}
+                  /> */}
+                  <TextInput
+                    style={[
+                      styles.textInput(fontSize, orientation),
+                      styles.inputStyle(fontSize, orientation),
+                    ]}
+                    placeholder={Strings.TAGNAMEPLACEHOLDER}
+                    value={title}
+                    multiline={true}
+                    ref={tagNoteRef}
+                    onChangeText={text => {
+                      if (text.length <= 2000) {
+                        setTitle(text);
+                        setIsValid(false);
+                      } else {
+                        Alert.alert(
+                          'Warning',
+                          'Tag length exceeded 2000 characters!',
+                        );
+                      }
+                    }}
+                    placeholderTextColor={Colors.gray_7} // optional, to match style
+                    // keep text at top when multiline
                   />
                 </View>
 
                 <View style={styles.buttons}>
-                  <CustomButton
-                    btnStyle={styles.cancelButton}
-                    text={Strings.CANCEL}
-                    textStyle={styles.buttonText2(fontSize)}
-                    onClick={handleCancelColor}
-                    imageUrl={require('../../assets/Images/AddMain.png')}
-                    imageStyle={{
-                      transform: [{rotate: '45deg'}],
-                      height: 18,
-                      width: 18,
-                      marginTop: 1,
-                      marginLeft: 1,
-                    }}
-                  />
+                  <TouchableOpacity
+                    style={[styles.cancelButton, isTagSaving && {opacity: 0.5}]}
+                    onPress={!isTagSaving ? handleCancelColor : undefined}
+                    activeOpacity={0.7}>
+                    <View style={{flexDirection: 'row', alignItems: 'center'}}>
+                      <Text style={styles.buttonText2(fontSize)}>
+                        {Strings.CANCEL}
+                      </Text>
+                      <CloseMainIcon
+                        width={iconSizeValue}
+                        height={iconSizeValue}
+                      />
+                    </View>
+                  </TouchableOpacity>
 
                   {isTagSaving ? (
                     <View style={styles.saveButton}>
                       <ActivityIndicator size={'small'} color={Colors.blue7} />
                     </View>
                   ) : (
-                    <CustomButton
-                      btnStyle={styles.saveButton}
-                      text={Strings.SAVE}
-                      textStyle={styles.buttonText(fontSize)}
-                      onClick={handleSaveColor}
-                      imageUrl={require('../../assets/Images/saveLarge.png')}
-                      imageStyle={{
-                        height: 18,
-                        width: 18,
-                        marginLeft: 3,
-                      }}
-                    />
+                    <TouchableOpacity
+                      style={styles.saveButton}
+                      onPress={handleSaveColor}>
+                      <Text style={styles.buttonText(fontSize)}>
+                        {Strings.SAVE}
+                      </Text>
+
+                      <SaveIcon width={iconSizeValue} height={iconSizeValue} />
+                    </TouchableOpacity>
                   )}
                 </View>
               </View>
@@ -399,10 +391,11 @@ const styles = StyleSheet.create({
   }),
   inputStyle: (fontSize, orientation) => ({
     paddingVertical: 5,
-    paddingHorizontal: 0,
+    paddingHorizontal: 5,
     color: Colors.gray_7,
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    maxHeight: (WINDOWHEIGHT * 60) / 100,
 
     maxHeight:
       orientation === Varaitions.LANDSCAPE

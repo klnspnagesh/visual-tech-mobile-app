@@ -41,7 +41,6 @@ const CameraModal = ({
   const cameraRef = useRef(null);
 
   const devices = useCameraDevices();
-  console.log(devices, 'devices???');
   const {hasPermission} = useCameraPermission();
   const allDevices = Object.values(devices);
 

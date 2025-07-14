@@ -230,6 +230,7 @@ const WoListAttachments = ({data, attachmentList, HandleAttachCount}) => {
         key={it?.id || index}
         onPress={() => showPdfFun(it, globalIndex + index)}
         onLongPress={() => HandleAttachmentDeleteModal(it)}
+        delayLongPress={300}
         style={{marginHorizontal: 2, marginVertical: 1}}>
         <Image
           source={
@@ -301,6 +302,13 @@ const WoListAttachments = ({data, attachmentList, HandleAttachCount}) => {
         Index={imageindex}
         handleImageIndex={handleImageIndex}
         HandleAttachmentDeleteModal={HandleAttachmentDeleteModal}
+        AttachmentCloseModal={AttachmentCloseModal}
+        deleteModal={deleteModal}
+        attachmentItem={attachmentItem}
+        TotalAttachmentsFilter={TotalAttachmentsFilter}
+        specificStepItem={attachmentItem?.reference_id}
+      />
+      <AttachmentDeleteModal
         AttachmentCloseModal={AttachmentCloseModal}
         deleteModal={deleteModal}
         attachmentItem={attachmentItem}

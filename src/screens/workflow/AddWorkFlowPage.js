@@ -1,4 +1,4 @@
-import React, {useEffect, useRef} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {
   View,
   Text,
@@ -12,6 +12,7 @@ import {
   Platform,
   Dimensions,
   KeyboardAvoidingView,
+  Keyboard,
 } from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -22,6 +23,7 @@ import {
   IconSizes,
   increaseFontSize,
   increaseIconSize,
+  SearchDimensions,
 } from '../../utils/Values';
 const EMAIL_ICON = require('../../assets/Images/Backimg.png');
 import NetInfo from '@react-native-community/netinfo';
@@ -73,6 +75,7 @@ import {
   getNoteCountBasedOnWorkOrderWorkflowId,
   updateWorkflowNote,
   getWorkflowEquipmentsOnWorkorderWorkflowId,
+  getStepCompleteBasedOnWOrderWorkflowId,
 } from '../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import WorningCancelDeleteModal from './WorkFlowModals/WorningCancelDeleteModal';
 import WorningNotSelectedModal from './WorkFlowModals/WorningNotSelectedModal';
@@ -94,6 +97,8 @@ import {addWorkflowSummaryFromUuid} from '../../services/WorkFlowServicesDemo';
 import {GestureHandlerRootView} from 'react-native-gesture-handler';
 import Environment from '../../config/Environment';
 import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
+import {MathTruncHandler} from '../../components/MathTruncHandler';
+import Search from '../workorder/search/Search';
 
 const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   const {
@@ -261,18 +266,21 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
           contentNoteValue,
           choiceResultValue,
           equipmentResultValue,
+          stepCompleteValue,
         ] = await Promise.all([
           getNoteCountBasedOnWorkOrderWorkflowId(work_order_workflow_id),
           getAttachmentsCountBasedOnWorkOrderWorkflowId(work_order_workflow_id),
           getContentNoteBasedOnWOrderWorkflowId(work_order_workflow_id),
           getChoiceResultBasedOnWOrderWorkflowId(work_order_workflow_id),
           getWorkflowEquipmentsOnWorkorderWorkflowId(work_order_workflow_id),
+          getStepCompleteBasedOnWOrderWorkflowId(work_order_workflow_id),
         ]);
         const isAttachContent =
           notesCount > 0 ||
           attachmentsCount > 0 ||
           contentNoteValue ||
           choiceResultValue ||
+          stepCompleteValue ||
           (equipmentResultValue && equipmentResultValue !== '0');
 
         return {
@@ -388,7 +396,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   }, [getSpecificWorkFlows]);
 
   // const updateLineNumbers = async (combined, updated) => {
-
   //   combined.forEach(combinedItem => {
   //     const matchingItem = updated.find(
   //       updatedItem =>
@@ -396,7 +403,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   //         combinedItem.work_order_workflow_id ||
   //         updatedItem.work_order_workflow_id === combinedItem.uuid_id,
   //     );
-
   //     if (matchingItem) {
   //       matchingItem.line_number = combinedItem.line_number;
   //     }
@@ -822,8 +828,8 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
           return;
         }
 
-        const workflow_id = Math.trunc(rawWorkflowId);
-        const work_order_workflow_id = Math.trunc(rawWorkOrderWorkflowId);
+        const workflow_id = MathTruncHandler(rawWorkflowId);
+        const work_order_workflow_id = MathTruncHandler(rawWorkOrderWorkflowId);
 
         deleteWorkFlowAsync(
           workflow_id,
@@ -1035,8 +1041,8 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     const deletedWFArr = combined
       .filter(
         item =>
-          Math.trunc(item?.work_order_workflow_id) !==
-          Math.trunc(rec?.work_order_workflow_id),
+          MathTruncHandler(item?.work_order_workflow_id) !==
+          MathTruncHandler(rec?.work_order_workflow_id),
       )
       .map((item, index) => ({
         ...item,
@@ -1045,8 +1051,8 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     // Find the removed workflows
     const removedWorkflowsArr = combined.filter(
       item =>
-        Math.trunc(item?.work_order_workflow_id) ===
-        Math.trunc(rec?.work_order_workflow_id),
+        MathTruncHandler(item?.work_order_workflow_id) ===
+        MathTruncHandler(rec?.work_order_workflow_id),
     );
 
     // Update the combinedWorkflowsRef
@@ -1101,8 +1107,8 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
       (workflow, index) => ({
         ...workflow,
         line_number: index + 1,
-        ...(Math.trunc(workflow.work_order_workflow_id) ===
-          Math.trunc(workOrderWorkflowId) && {
+        ...(MathTruncHandler(workflow.work_order_workflow_id) ===
+          MathTruncHandler(workOrderWorkflowId) && {
           note: newNotes,
         }),
       }),
@@ -1110,8 +1116,8 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
 
     setPreviousSelecetedWorkflows(prevWorkflows =>
       prevWorkflows.map(workflow =>
-        Math.trunc(workflow.work_order_workflow_id) ===
-        Math.trunc(workOrderWorkflowId)
+        MathTruncHandler(workflow.work_order_workflow_id) ===
+        MathTruncHandler(workOrderWorkflowId)
           ? {...workflow, note: newNotes}
           : workflow,
       ),
@@ -1331,10 +1337,13 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
         <View style={{flex: 1}}>
           <View style={styles.subView}>
             <TouchableOpacity
+              disabled={spinnerSave}
               onPress={() => {
-                navigation.goBack();
+                if (!spinnerSave) {
+                  navigation.goBack();
+                }
               }}>
-              <View style={{width: 30}}>
+              <View style={{width: 30, opacity: spinnerSave ? 0.2 : 1}}>
                 <Image
                   source={EMAIL_ICON}
                   style={{
@@ -1376,9 +1385,28 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                   will display below.
                 </Text>
               </View>
-
-              <View style={styles.searchView}>
-                <View style={styles.workflowsearch}>
+              <View>
+                <Search
+                  onChangeText={handleSearchQueryChange}
+                  placeholder={Strings.SEARCH}
+                  value={searchQuery}
+                  borderWidth={1}
+                  borderColor={Colors.gray4}
+                  elevation={5}
+                  width={SearchDimensions.WIDTH98}
+                  height={SearchDimensions.HEIGHT}
+                  backgroundColor={Colors.white}
+                  inputStyle={{
+                    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                    fontSize: 15,
+                    height: 42,
+                    marginTop: 2,
+                  }}
+                  borderBottomWidth={4}
+                  borderBottomColor={Colors.shadowColor}
+                  isIconVisible={true}
+                />
+                {/* <View style={styles.workflowsearch}>
                   <Icon
                     name={'search'}
                     size={increaseIconSize(IconSizes.SMALL, iconSize)}
@@ -1389,13 +1417,16 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                     value={searchQuery}
                     onChangeText={handleSearchQueryChange}
                     placeholder={Strings.ENTERSEARCH}
-                    placeholderTextColor={Colors.black3}
+                    // placeholderTextColor={Colors.black3}
+                    textAlignVertical="center"
                   />
-                </View>
+                </View> */}
               </View>
             </View>
           )}
-          <View pointerEvents={spinnerSave ? 'none' : 'auto'} style={{flex: 1}}>
+          <View
+            pointerEvents={spinnerSave ? 'none' : 'auto'}
+            style={{flex: 1, marginTop: 8}}>
             <KeyboardAwareScrollView
               extraScrollHeight={100} // Adjust scroll height
               enableOnAndroid={true}
@@ -1711,6 +1742,7 @@ const styles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     letterSpacing: 0.2,
+    paddingHorizontal: 2,
   }),
   contentView: {padding: 5},
   contentTopSelf: {height: 1, borderWidth: 1, borderColor: 'black'},

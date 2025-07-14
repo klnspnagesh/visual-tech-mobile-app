@@ -9,6 +9,7 @@ import {ReadFilesFromLocalStorage} from '../../services/LocalDeviceStorage';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
+import {SafeAreaView} from 'react-native-safe-area-context';
 
 const DbTransaction = ({navigation}) => {
   const [transactionData, setTransactionData] = useState([]);
@@ -57,6 +58,7 @@ const DbTransaction = ({navigation}) => {
       ['SELECT_MANUFACTURER', 'manufacturer'],
       ['SELECT_EQUIPMENT_TYPE', 'equipment_type'],
       ['SELECT_DIVISION', 'division'],
+      ['SELECT_MASTERFORM', 'master_form'],
     ];
 
     await Promise.all(
@@ -102,7 +104,7 @@ const DbTransaction = ({navigation}) => {
   }, [getOfflineData]);
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
       <THeader
         navigation={navigation}
         handleDropdownChange={setSelectedOption}
@@ -128,7 +130,7 @@ const DbTransaction = ({navigation}) => {
           navigation={navigation}
         />
       )}
-    </View>
+    </SafeAreaView>
   );
 };
 

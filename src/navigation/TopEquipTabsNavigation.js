@@ -16,7 +16,6 @@ import {
   SafeAreaView,
   StyleSheet,
   TouchableOpacity,
-  Image,
   Text,
   View,
   Animated,
@@ -28,14 +27,12 @@ import {Varaitions} from '../utils/constants';
 import {useFontSize} from '../components/FontSizeContext';
 import {useFocusEffect, useIsFocused} from '@react-navigation/native';
 
-const FilledDoc = '../assets/Images/docfilled.png';
-const UnFilledDoc = '../assets/Images/docunfilled.png';
-const FilledWrench = '../assets/Images/FilledDocument.png';
-const UnFilledWrench = '../assets/Images/UnFilledDoc.png';
-const FilledLibrary = '../assets/Images/bookshelf.png';
-const UnFilledLibrary = '../assets/Images/Library.png';
-const FilledNotes = '../assets/Images/Notes.png';
-const UnFilledNotes = '../assets/Images/UnFilledNotes.png';
+import FileIcon from '../assets/Images/File.svg';
+import FileOutlineIcon from '../assets/Images/FileOutline.svg';
+import ClipboardIcon from '../assets/Images/clipboard.svg';
+import BookShelfIcon from '../assets/Images/bookshelf.svg';
+import ClipBoardOutlineIcon from '../assets/Images/ClipBoardOutline.svg';
+import BookShelfOutlineIcon from '../assets/Images/BookShelfOutline.svg';
 
 const Tab = createMaterialTopTabNavigator();
 
@@ -56,19 +53,69 @@ function MyTabBar({
     }).start();
   }, [state.index]);
 
+  const iconSizeValue = increaseIconSize(24, iconSize);
+
   const getLabelIcon = (label, focus) => {
     switch (label) {
       case 'Details':
-        return focus ? require(FilledDoc) : require(UnFilledDoc);
+        return focus ? (
+          <FileIcon
+            height={iconSizeValue}
+            width={iconSizeValue}
+            style={{marginBottom: 3}}
+          />
+        ) : (
+          <FileOutlineIcon
+            height={iconSizeValue}
+            width={iconSizeValue}
+            style={{marginBottom: 3}}
+          />
+        );
 
       case 'Work Orders':
-        return focus ? require(FilledWrench) : require(UnFilledWrench);
+        return focus ? (
+          <ClipboardIcon
+            height={iconSizeValue}
+            width={iconSizeValue}
+            style={{marginBottom: 3}}
+          />
+        ) : (
+          <ClipBoardOutlineIcon
+            height={iconSizeValue}
+            width={iconSizeValue}
+            style={{marginBottom: 3}}
+          />
+        );
 
       case 'Library':
-        return focus ? require(FilledLibrary) : require(UnFilledLibrary);
+        return focus ? (
+          <BookShelfIcon
+            height={iconSizeValue}
+            width={iconSizeValue}
+            style={{marginBottom: 3}}
+          />
+        ) : (
+          <BookShelfOutlineIcon
+            height={iconSizeValue}
+            width={iconSizeValue}
+            style={{marginBottom: 3}}
+          />
+        );
 
       default:
-        return focus ? require(FilledDoc) : require(UnFilledDoc);
+        return focus ? (
+          <FileIcon
+            height={iconSizeValue}
+            width={iconSizeValue}
+            style={{marginBottom: 3}}
+          />
+        ) : (
+          <FileOutlineIcon
+            height={iconSizeValue}
+            width={iconSizeValue}
+            style={{marginBottom: 3}}
+          />
+        );
     }
   };
 
@@ -121,11 +168,8 @@ function MyTabBar({
             onPress={onPress}
             onLongPress={onLongPress}
             style={styles.tabContainer(isFocused)}>
-            <Image
-              source={getLabelIcon(label, isFocused)}
-              style={styles.iconTop(iconSize)}
-              resizeMode="contain"
-            />
+            {getLabelIcon(label, isFocused)}
+
             <Text style={[styles.detailsText(isFocused, fontSize), {}]}>
               {label}
             </Text>
@@ -225,9 +269,7 @@ const TopEquipTabsNavigation = ({route, navigation}) => {
       const onOrientationChange = () => {
         getOrientation();
       };
-      // Add event listener
       Dimensions.addEventListener(Varaitions.CHANGE, onOrientationChange);
-      // Initial orientation check
       getOrientation();
     }, [orientation]),
   );
@@ -296,8 +338,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    // borderBottomWidth: isFocused ? 2 : 0,
-    // borderBottomColor:Colors.LibText
   }),
   iconTop: iconSize => ({
     height: increaseIconSize(IconSizes.SMALL, iconSize),

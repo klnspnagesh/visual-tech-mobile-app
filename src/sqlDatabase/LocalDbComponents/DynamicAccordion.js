@@ -41,13 +41,15 @@ import UuidTable from './TansactionLogTables/UuidTable';
 import AssignmentTable from './TansactionLogTables/AssignmentTable';
 import {Image} from 'react-native';
 import {SubNavigation} from '../../navigation/SubNavigation';
-import {DYNAMICTABLEINFO} from '../../utils/constants';
+import {DYNAMICTABLEINFO, WINDOWWIDTH} from '../../utils/constants';
 import ManufacturerTables from './TansactionLogTables/ManufacturerTables';
 import EquipmentTypeTables from './TansactionLogTables/EquipmentTypeTables';
 import DivisionTypeTable from './TansactionLogTables/DivisionTypeTable';
+import MasterFormTable from './TansactionLogTables/MasterFormTable';
 
 const DynamicAccordion = ({allTablesData, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
+
   const accordionData = [
     {
       id: 1,
@@ -164,6 +166,12 @@ const DynamicAccordion = ({allTablesData, navigation}) => {
       component: DivisionTypeTable,
       content: allTablesData.division,
     },
+    {
+      id: 21,
+      title: 'master_form',
+      component: MasterFormTable,
+      content: allTablesData?.master_form,
+    },
   ];
 
   const titleImageMap = {
@@ -187,6 +195,7 @@ const DynamicAccordion = ({allTablesData, navigation}) => {
     manufacturer: require('../../assets/Images/WoEqptTables.png'),
     'Equipment type': require('../../assets/Images/WoEqptTables.png'),
     Division: require('../../assets/Images/woflowTable.png'),
+    master_form: require('../../assets/Images/NotesTable.png'),
   };
 
   const tableNavigate = item => () =>
@@ -202,7 +211,14 @@ const DynamicAccordion = ({allTablesData, navigation}) => {
     setExpandedId(prevId => (prevId === id ? null : id));
 
   return (
-    <View style={{flex: 1, paddingHorizontal: 10}}>
+    <View
+      style={{
+        flex: 1,
+        paddingHorizontal: 10,
+        // justifyContent: 'center',
+        // alignItems: 'center',
+        // width: '100%',
+      }}>
       <FlatList
         data={accordionData}
         keyExtractor={item => item.id.toString()}
@@ -218,6 +234,7 @@ const DynamicAccordion = ({allTablesData, navigation}) => {
                   backgroundColor: '#fff',
                   elevation: 2,
                   overflow: 'hidden',
+                  // backgroundColor: 'red',
                 },
               ]}>
               <TouchableOpacity onPress={tableNavigate(item)}>
@@ -245,7 +262,7 @@ const DynamicAccordion = ({allTablesData, navigation}) => {
                       }}
                     />
                     <Text style={styles.headerTextStyle(fontSize)}>
-                      {item?.title}
+                      {item?.title?.toLowerCase().replace(/\s+/g, '_')}
                     </Text>
                   </View>
                   <Icon
@@ -269,24 +286,12 @@ const DynamicAccordion = ({allTablesData, navigation}) => {
 };
 
 const styles = StyleSheet.create({
-  collpaseHedView: {
-    flexDirection: FlexProps.DIRECTIONROW,
-    alignItems: alignProps.ITEMSCENTER,
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    borderWidth: 1.5,
-    marginTop: 5,
-    borderColor: Colors.gray4,
-    borderRadius: 5,
-    borderColor: '#CCCCCC',
-    width: '100%',
-    height: 40,
-  },
-  container: {flex: 1, padding: 5},
   collapseHeaderView: {
     marginTop: 5,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     borderWidth: 1,
     borderColor: '#CCCCCC',
+    // width: (WINDOWWIDTH * 95) / 100,
   },
   headerTextStyle: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROBOLD,

@@ -53,6 +53,16 @@ import {generateUuidGlobal} from '../../services/Uuid';
 import useIsConnected from '../../components/atoms/useIsConnected';
 const CloseImg = require('../../assets/Images/CloseOverlay.png');
 import {useRef} from 'react';
+import {MathTruncHandler} from '../../components/MathTruncHandler';
+
+import CloseIcon from '../../assets/Images/CloseOverlay.svg';
+import BlueMemoryBoardIcon from '../../assets/Images/BlueMemoryBoard.svg';
+import SaveIcon from '../../assets/Images/save.svg';
+import CloseRoundIcon from '../../assets/Images/CloseRound.svg';
+import UserIcon from '../../assets/Images/user.svg';
+import EquipmentIcon from '../../assets/Images/equipment.svg';
+import WrenchIcon from '../../assets/Images/Wrench.svg';
+import ClipboardIcon from '../../assets/Images/clipboard.svg';
 
 const MemoryBoardModalPreview = ({
   ModalVisible,
@@ -130,7 +140,7 @@ const MemoryBoardModalPreview = ({
       db.transaction(tx => {
         tx.executeSql(
           'SELECT * FROM recent_view WHERE reference_id=? AND reference_type=?',
-          [referenceId, referenceType],
+          [MathTruncHandler(referenceId), referenceType],
           (_, results) => {
             if (results.rows.length > 0) {
               let memoryNoteDataPreview = [];
@@ -183,7 +193,7 @@ const MemoryBoardModalPreview = ({
   let orientation = HandleModeChange();
 
   const handlePress = React.useCallback(async (woId, recentViewId, uuidNo) => {
-    recentViewId = Math.trunc(recentViewId);
+    recentViewId = MathTruncHandler(recentViewId);
     try {
       setisRemoveProgress(true);
       let res = await findAndRemoveIfExists(woId, recentViewId);
@@ -220,11 +230,11 @@ const MemoryBoardModalPreview = ({
       const EditInpObj = {
         view_type: memoryBoardNote?.view_type,
         reference_type: memoryBoardNote?.reference_type,
-        reference_id: Math.trunc(memoryBoardNote?.reference_id),
+        reference_id: MathTruncHandler(memoryBoardNote?.reference_id),
         resolve: memoryBoardNote?.resolve,
         note: description,
-        work_order_id: Math.trunc(memoryBoardNote?.work_order_id),
-        recent_view_id: Math.trunc(memoryBoardNote?.recent_view_id),
+        work_order_id: MathTruncHandler(memoryBoardNote?.work_order_id),
+        recent_view_id: MathTruncHandler(memoryBoardNote?.recent_view_id),
       };
 
       const result = await addMemoryBoardNoteAsync(EditInpObj, uuidNo);
@@ -261,6 +271,59 @@ const MemoryBoardModalPreview = ({
       return () => clearTimeout(timeout);
     }
   }, [handleModal]);
+
+  const iconSizeValue = increaseIconSize(20, iconSize);
+
+  const RemoveFromMemoryBoardContent = ({fontSize}) => (
+    <View style={styles.mboardView}>
+      <Text
+        style={{
+          fontSize: increaseFontSize(FontsValues.SEMISMALL13, fontSize),
+          fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+          color: Colors.black,
+        }}>
+        {'Remove from Memory Board'}
+      </Text>
+      <BlueMemoryBoardIcon style={{marginLeft: 4}} />
+    </View>
+  );
+
+  const SaveButtonContent = ({fontSize, iconSizeValue}) => (
+    <View style={styles.mboardView}>
+      <Text
+        style={{
+          fontSize: increaseFontSize(FontsValues.SEMISMALL13, fontSize),
+          fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+          color: Colors.black,
+        }}>
+        {'Save'}
+      </Text>
+      <SaveIcon
+        width={iconSizeValue}
+        height={iconSizeValue}
+        style={{marginLeft: 4}}
+      />
+    </View>
+  );
+
+  const CancelButtonContent = ({fontSize, iconSizeValue}) => (
+    <View style={styles.mboardView}>
+      <Text
+        style={{
+          fontSize: increaseFontSize(FontsValues.SEMISMALL13, fontSize),
+          fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+          color: Colors.black,
+        }}>
+        {'Cancel'}
+      </Text>
+      <CloseRoundIcon
+        width={iconSizeValue}
+        height={iconSizeValue}
+        style={{marginLeft: 4}} // optional spacing between text & icon
+      />
+    </View>
+  );
+
   return (
     <Modal
       animationType={Strings.FADE}
@@ -320,10 +383,7 @@ const MemoryBoardModalPreview = ({
                     <TouchableOpacity
                       onPress={handleCancelButton}
                       disabled={isRemoveProgress}>
-                      <CustomIcon
-                        imageUrl={CloseImg}
-                        imageStyle={styles.closeImg(iconSize)}
-                      />
+                      <CloseIcon width={iconSizeValue} height={iconSizeValue} />
                     </TouchableOpacity>
                   </View>
 
@@ -391,31 +451,7 @@ const MemoryBoardModalPreview = ({
                             color={Colors.blue7}
                           />
                         ) : (
-                          <View
-                            style={{
-                              flexDirection: 'row',
-                            }}>
-                            <Image
-                              style={{
-                                height: increaseIconSize(16, iconSize),
-                                width: increaseIconSize(16, iconSize),
-                                marginTop: 1,
-                                marginRight: 3,
-                              }}
-                              source={require('../../assets/Images/MBoardimg.png')}
-                            />
-                            <Text
-                              style={{
-                                fontSize: increaseFontSize(
-                                  FontsValues.SEMISMALL13,
-                                  fontSize,
-                                ),
-                                fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-                                color: Colors.black,
-                              }}>
-                              {'Remove from Memory Board'}
-                            </Text>
-                          </View>
+                          <RemoveFromMemoryBoardContent fontSize={fontSize} />
                         )}
                       </TouchableOpacity>
                     </View>
@@ -426,29 +462,10 @@ const MemoryBoardModalPreview = ({
                           <TouchableOpacity
                             style={styles.newsecondbtn3}
                             onPress={handleCancelButton}>
-                            <View style={{flexDirection: 'row'}}>
-                              <Image
-                                style={{
-                                  height: increaseIconSize(16, iconSize),
-                                  width: increaseIconSize(16, iconSize),
-                                  marginTop: 1,
-                                  marginRight: 3,
-                                  transform: [{rotate: '45deg'}],
-                                }}
-                                source={require('../../assets/Images/AddMain.png')}
-                              />
-                              <Text
-                                style={{
-                                  fontSize: increaseFontSize(
-                                    FontsValues.SEMISMALL13,
-                                    fontSize,
-                                  ),
-                                  fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-                                  color: Colors.black,
-                                }}>
-                                {'Cancel'}
-                              </Text>
-                            </View>
+                            <CancelButtonContent
+                              fontSize={fontSize}
+                              iconSizeValue={iconSizeValue}
+                            />
                           </TouchableOpacity>
                         ) : (
                           <TouchableOpacity
@@ -480,31 +497,14 @@ const MemoryBoardModalPreview = ({
                             }}
                             disabled={isRemoveProgress}
                             style={styles.secondbtn}>
-                            <View
-                              style={{
-                                flexDirection: 'row',
-                                alignItems: 'center',
-                              }}>
-                              <Image
-                                style={{
-                                  height: increaseIconSize(16, iconSize),
-                                  width: increaseIconSize(16, iconSize),
-
-                                  marginRight: 3,
-                                }}
-                                source={require('../../assets/Images/filerromdoc.png')}
-                              />
-                              <Text
-                                style={{
-                                  fontSize: increaseFontSize(
-                                    FontsValues.SEMISMALL13,
-                                    fontSize,
-                                  ),
-                                  fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-                                  color: Colors.black,
-                                }}>
+                            <View style={{flexDirection: 'row'}}>
+                              <Text style={styles.nameView(fontSize)}>
                                 {'Open Work Order'}
                               </Text>
+                              <ClipboardIcon
+                                width={iconSizeValue}
+                                height={iconSizeValue}
+                              />
                             </View>
                           </TouchableOpacity>
                         )}
@@ -522,32 +522,10 @@ const MemoryBoardModalPreview = ({
                               color={Colors.blue7}
                             />
                           ) : (
-                            <View
-                              style={{
-                                flexDirection: 'row',
-                                alignItems: 'center',
-                              }}>
-                              <Icon
-                                name={'save'}
-                                color={Colors.INBLACK}
-                                size={increaseIconSize(
-                                  IconSizes.VERYSMALL,
-                                  iconSize,
-                                )}
-                                style={styles.IconStyle}
-                              />
-                              <Text
-                                style={{
-                                  fontSize: increaseFontSize(
-                                    FontsValues.SEMISMALL13,
-                                    fontSize,
-                                  ),
-                                  fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-                                  color: Colors.black,
-                                }}>
-                                {'Save'}
-                              </Text>
-                            </View>
+                            <SaveButtonContent
+                              fontSize={fontSize}
+                              iconSizeValue={iconSizeValue}
+                            />
                           )}
                         </TouchableOpacity>
                       </View>
@@ -589,10 +567,7 @@ const MemoryBoardModalPreview = ({
                     </View>
 
                     <TouchableOpacity onPress={handleCancelButton}>
-                      <CustomIcon
-                        imageUrl={CloseImg}
-                        imageStyle={styles.closeImg(iconSize)}
-                      />
+                      <CloseIcon width={iconSizeValue} height={iconSizeValue} />
                     </TouchableOpacity>
                   </View>
 
@@ -661,31 +636,7 @@ const MemoryBoardModalPreview = ({
                             color={Colors.blue7}
                           />
                         ) : (
-                          <View
-                            style={{
-                              flexDirection: 'row',
-                            }}>
-                            <Image
-                              style={{
-                                height: increaseIconSize(16, iconSize),
-                                width: increaseIconSize(16, iconSize),
-                                marginTop: 1,
-                                marginRight: 3,
-                              }}
-                              source={require('../../assets/Images/MBoardimg.png')}
-                            />
-                            <Text
-                              style={{
-                                fontSize: increaseFontSize(
-                                  FontsValues.SEMISMALL13,
-                                  fontSize,
-                                ),
-                                fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-                                color: Colors.black,
-                              }}>
-                              {'Remove from Memory Board'}
-                            </Text>
-                          </View>
+                          <RemoveFromMemoryBoardContent fontSize={fontSize} />
                         )}
                       </TouchableOpacity>
                     </View>
@@ -696,29 +647,10 @@ const MemoryBoardModalPreview = ({
                           <TouchableOpacity
                             style={styles.newsecondbtn3}
                             onPress={handleCancelButton}>
-                            <View style={{flexDirection: 'row'}}>
-                              <Image
-                                style={{
-                                  height: increaseIconSize(16, iconSize),
-                                  width: increaseIconSize(16, iconSize),
-                                  marginTop: 1,
-                                  marginRight: 3,
-                                  transform: [{rotate: '45deg'}],
-                                }}
-                                source={require('../../assets/Images/AddMain.png')}
-                              />
-                              <Text
-                                style={{
-                                  fontSize: increaseFontSize(
-                                    FontsValues.SEMISMALL13,
-                                    fontSize,
-                                  ),
-                                  fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-                                  color: Colors.black,
-                                }}>
-                                {'Cancel'}
-                              </Text>
-                            </View>
+                            <CancelButtonContent
+                              fontSize={fontSize}
+                              iconSizeValue={iconSizeValue}
+                            />
                           </TouchableOpacity>
                         ) : (
                           <TouchableOpacity
@@ -744,26 +676,14 @@ const MemoryBoardModalPreview = ({
                               });
                             }}>
                             <View style={{flexDirection: 'row'}}>
-                              <Image
-                                style={{
-                                  height: increaseIconSize(20, iconSize),
-                                  width: increaseIconSize(20, iconSize),
-
-                                  marginRight: 3,
-                                }}
-                                source={require('../../assets/Images/filledEqpt.png')}
-                              />
-                              <Text
-                                style={{
-                                  fontSize: increaseFontSize(
-                                    FontsValues.SEMISMALL13,
-                                    fontSize,
-                                  ),
-                                  fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-                                  color: Colors.black,
-                                }}>
+                              <Text style={styles.nameView(fontSize)}>
                                 {'Open WorkFlow'}
                               </Text>
+                              <WrenchIcon
+                                width={iconSizeValue}
+                                height={iconSizeValue}
+                                style={{marginLeft: 4}}
+                              />
                             </View>
                           </TouchableOpacity>
                         )}
@@ -780,28 +700,10 @@ const MemoryBoardModalPreview = ({
                               color={Colors.blue7}
                             />
                           ) : (
-                            <View style={{flexDirection: 'row'}}>
-                              <Icon
-                                name={'save'}
-                                color={Colors.INBLACK}
-                                size={increaseIconSize(
-                                  IconSizes.VERYSMALL,
-                                  iconSize,
-                                )}
-                                style={styles.IconStyle}
-                              />
-                              <Text
-                                style={{
-                                  fontSize: increaseFontSize(
-                                    FontsValues.SEMISMALL13,
-                                    fontSize,
-                                  ),
-                                  fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-                                  color: Colors.black,
-                                }}>
-                                {'Save'}
-                              </Text>
-                            </View>
+                            <SaveButtonContent
+                              fontSize={fontSize}
+                              iconSizeValue={iconSizeValue}
+                            />
                           )}
                         </TouchableOpacity>
                       </View>
@@ -844,10 +746,7 @@ const MemoryBoardModalPreview = ({
                     </View>
 
                     <TouchableOpacity onPress={handleCancelButton}>
-                      <CustomIcon
-                        imageUrl={CloseImg}
-                        imageStyle={styles.closeImg(iconSize)}
-                      />
+                      <CloseIcon width={iconSizeValue} height={iconSizeValue} />
                     </TouchableOpacity>
                   </View>
                   <View style={{paddingHorizontal: 3}}>
@@ -917,28 +816,7 @@ const MemoryBoardModalPreview = ({
                             color={Colors.blue7}
                           />
                         ) : (
-                          <View style={{flexDirection: 'row'}}>
-                            <Image
-                              style={{
-                                height: increaseIconSize(16, iconSize),
-                                width: increaseIconSize(16, iconSize),
-                                marginTop: 1,
-                                marginRight: 3,
-                              }}
-                              source={require('../../assets/Images/MBoardimg.png')}
-                            />
-                            <Text
-                              style={{
-                                fontSize: increaseFontSize(
-                                  FontsValues.SEMISMALL13,
-                                  fontSize,
-                                ),
-                                fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-                                color: Colors.black,
-                              }}>
-                              {'Remove from Memory Board'}
-                            </Text>
-                          </View>
+                          <RemoveFromMemoryBoardContent fontSize={fontSize} />
                         )}
                       </TouchableOpacity>
                     </View>
@@ -948,29 +826,10 @@ const MemoryBoardModalPreview = ({
                         <TouchableOpacity
                           style={styles.newsecondbtn3}
                           onPress={handleCancelButton}>
-                          <View style={{flexDirection: 'row'}}>
-                            <Image
-                              style={{
-                                height: increaseIconSize(16, iconSize),
-                                width: increaseIconSize(16, iconSize),
-                                marginTop: 1,
-                                marginRight: 3,
-                                transform: [{rotate: '45deg'}],
-                              }}
-                              source={require('../../assets/Images/AddMain.png')}
-                            />
-                            <Text
-                              style={{
-                                fontSize: increaseFontSize(
-                                  FontsValues.SEMISMALL13,
-                                  fontSize,
-                                ),
-                                fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-                                color: Colors.black,
-                              }}>
-                              {'Cancel'}
-                            </Text>
-                          </View>
+                          <CancelButtonContent
+                            fontSize={fontSize}
+                            iconSizeValue={iconSizeValue}
+                          />
                         </TouchableOpacity>
                       ) : (
                         <TouchableOpacity
@@ -999,31 +858,18 @@ const MemoryBoardModalPreview = ({
                                 },
                               },
                             );
-
                             handleCancelButton();
                           }}
                           style={styles.secondbtn}>
                           <View style={{flexDirection: 'row'}}>
-                            <Image
-                              style={{
-                                height: increaseIconSize(16, iconSize),
-                                width: increaseIconSize(16, iconSize),
-                                marginTop: 1,
-                                marginRight: 3,
-                              }}
-                              source={require('../../assets/Images/inkedEqpt.png')}
-                            />
-                            <Text
-                              style={{
-                                fontSize: increaseFontSize(
-                                  FontsValues.SEMISMALL13,
-                                  fontSize,
-                                ),
-                                fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-                                color: Colors.black,
-                              }}>
+                            <Text style={styles.nameView(fontSize)}>
                               {'Open Equipment'}
                             </Text>
+                            <EquipmentIcon
+                              width={iconSizeValue}
+                              height={iconSizeValue}
+                              style={{marginLeft: 4}}
+                            />
                           </View>
                         </TouchableOpacity>
                       )}
@@ -1040,28 +886,10 @@ const MemoryBoardModalPreview = ({
                             color={Colors.blue7}
                           />
                         ) : (
-                          <View style={{flexDirection: 'row'}}>
-                            <Icon
-                              name={'save'}
-                              color={Colors.INBLACK}
-                              size={increaseIconSize(
-                                IconSizes.VERYSMALL,
-                                iconSize,
-                              )}
-                              style={styles.IconStyle}
-                            />
-                            <Text
-                              style={{
-                                fontSize: increaseFontSize(
-                                  FontsValues.SEMISMALL13,
-                                  fontSize,
-                                ),
-                                fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-                                color: Colors.black,
-                              }}>
-                              {'Save'}
-                            </Text>
-                          </View>
+                          <SaveButtonContent
+                            fontSize={fontSize}
+                            iconSizeValue={iconSizeValue}
+                          />
                         )}
                       </TouchableOpacity>
                     </View>
@@ -1102,10 +930,7 @@ const MemoryBoardModalPreview = ({
                     </View>
 
                     <TouchableOpacity onPress={handleCancelButton}>
-                      <CustomIcon
-                        imageUrl={CloseImg}
-                        imageStyle={styles.closeImg(iconSize)}
-                      />
+                      <CloseIcon width={iconSizeValue} height={iconSizeValue} />
                     </TouchableOpacity>
                   </View>
                   <View>
@@ -1178,28 +1003,7 @@ const MemoryBoardModalPreview = ({
                             color={Colors.blue7}
                           />
                         ) : (
-                          <View style={{flexDirection: 'row'}}>
-                            <Image
-                              style={{
-                                height: increaseIconSize(16, iconSize),
-                                width: increaseIconSize(16, iconSize),
-                                marginTop: 1,
-                                marginRight: 3,
-                              }}
-                              source={require('../../assets/Images/MBoardimg.png')}
-                            />
-                            <Text
-                              style={{
-                                fontSize: increaseFontSize(
-                                  FontsValues.SEMISMALL13,
-                                  fontSize,
-                                ),
-                                fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-                                color: Colors.black,
-                              }}>
-                              {'Remove from Memory Board'}
-                            </Text>
-                          </View>
+                          <RemoveFromMemoryBoardContent fontSize={fontSize} />
                         )}
                       </TouchableOpacity>
                     </View>
@@ -1209,29 +1013,10 @@ const MemoryBoardModalPreview = ({
                         <TouchableOpacity
                           style={styles.newsecondbtn3}
                           onPress={handleCancelButton}>
-                          <View style={{flexDirection: 'row'}}>
-                            <Image
-                              style={{
-                                height: increaseIconSize(16, iconSize),
-                                width: increaseIconSize(16, iconSize),
-                                marginTop: 1,
-                                marginRight: 3,
-                                transform: [{rotate: '45deg'}],
-                              }}
-                              source={require('../../assets/Images/AddMain.png')}
-                            />
-                            <Text
-                              style={{
-                                fontSize: increaseFontSize(
-                                  FontsValues.SEMISMALL13,
-                                  fontSize,
-                                ),
-                                fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-                                color: Colors.black,
-                              }}>
-                              {'Cancel'}
-                            </Text>
-                          </View>
+                          <CancelButtonContent
+                            fontSize={fontSize}
+                            iconSizeValue={iconSizeValue}
+                          />
                         </TouchableOpacity>
                       ) : (
                         <TouchableOpacity
@@ -1249,26 +1034,14 @@ const MemoryBoardModalPreview = ({
                           }}
                           style={styles.secondbtn}>
                           <View style={{flexDirection: 'row'}}>
-                            <Image
-                              style={{
-                                height: increaseIconSize(16, iconSize),
-                                width: increaseIconSize(16, iconSize),
-                                marginTop: 1,
-                                marginRight: 3,
-                              }}
-                              source={require('../../assets/Images/Userimg.png')}
-                            />
-                            <Text
-                              style={{
-                                fontSize: increaseFontSize(
-                                  FontsValues.SEMISMALL13,
-                                  fontSize,
-                                ),
-                                fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-                                color: Colors.black3,
-                              }}>
+                            <Text style={styles.nameView(fontSize)}>
                               {'Open Customer'}
                             </Text>
+                            <UserIcon
+                              width={iconSizeValue}
+                              height={iconSizeValue}
+                              style={{marginLeft: 4}}
+                            />
                           </View>
                         </TouchableOpacity>
                       )}
@@ -1285,28 +1058,10 @@ const MemoryBoardModalPreview = ({
                             color={Colors.blue7}
                           />
                         ) : (
-                          <View style={{flexDirection: 'row'}}>
-                            <Icon
-                              name={'save'}
-                              color={Colors.INBLACK}
-                              size={increaseIconSize(
-                                IconSizes.VERYSMALL,
-                                iconSize,
-                              )}
-                              style={styles.IconStyle}
-                            />
-                            <Text
-                              style={{
-                                fontSize: increaseFontSize(
-                                  FontsValues.SEMISMALL13,
-                                  fontSize,
-                                ),
-                                fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-                                color: Colors.black,
-                              }}>
-                              {'Save'}
-                            </Text>
-                          </View>
+                          <SaveButtonContent
+                            fontSize={fontSize}
+                            iconSizeValue={iconSizeValue}
+                          />
                         )}
                       </TouchableOpacity>
                     </View>
@@ -1332,9 +1087,16 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.searchbgColor,
   }),
-  errorBorder: {
-    borderColor: 'red',
+  mboardView: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
+  nameView: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SEMISMALL13, fontSize),
+    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    color: Colors.black3,
+  }),
   headertext: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
     letterSpacing: LettersSpacing.EMSMALLWide,
@@ -1381,30 +1143,6 @@ const styles = StyleSheet.create({
     minWidth: '96%',
   },
 
-  memorywocontainer: {
-    flex: 1,
-    borderWidth: 1,
-    borderColor: 'gray',
-    borderRadius: 8,
-    marginTop: 5,
-    backgroundColor: Colors.searchbgColor,
-    height: 'auto',
-  },
-
-  memorycontainereqpttt: {
-    borderWidth: 1,
-    borderColor: 'gray',
-    borderRadius: 8,
-    marginTop: 5,
-    backgroundColor: Colors.searchbgColor,
-    height: '50%',
-  },
-
-  closeImg: iconSize => ({
-    height: increaseIconSize(20, iconSize),
-    width: increaseIconSize(20, iconSize),
-    marginLeft: 5,
-  }),
   btnsView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEAROUND,
@@ -1427,7 +1165,6 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 8,
-    // backgroundColor: Colors.searchbgColor,
   },
   secondbtn: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -1439,7 +1176,6 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 8,
-    // backgroundColor: Colors.searchbgColor,
   },
   secondbtn3: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -1463,9 +1199,8 @@ const styles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 8,
     borderBottomWidth: 3,
-    // backgroundColor: Colors.searchbgColor,
   },
-  IconStyle: {marginRight: 3, marginTop: 1},
+
   textInput: {
     margin: 8,
     paddingLeft: 10,

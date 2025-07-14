@@ -47,7 +47,12 @@ import {ProgressBar} from '@react-native-community/progress-bar-android';
 import {EquipmentCannotBeSavedModalStyles} from '../../../equipment/modals/EquipmentCannotBeSavedModalStyles';
 import Toast from '../../../../utils/Toast';
 import AttachmentDeleteModal from './AttachmentDeleteModal';
+import {MathTruncHandler} from '../../../../components/MathTruncHandler';
 const closeImg = '../../../../assets/Images/CloseOverlay.png';
+
+import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
+import CloseMainIcon from '../../../../assets/Images/CloseMain.svg';
+import DownloadIcon from '../../../../assets/Images/download.svg';
 
 const bookImg = '../../../../assets/Images/bookmark.png';
 
@@ -337,6 +342,8 @@ export const WoListImageModal = ({
       );
     }
   };
+
+  const iconSizeValue = increaseIconSize(22, iconSize);
   return (
     <Modal
       animationType={ModalPositions.FADE}
@@ -383,11 +390,7 @@ export const WoListImageModal = ({
                 <TouchableOpacity
                   style={WoListImgModalStyles.padding}
                   onPress={ImageModal}>
-                  <Image
-                    source={require(closeImg)}
-                    resizeMode={AttachmentDimensions.RESIZEMODE}
-                    style={WoListImgModalStyles.closeIcon(iconSize)}
-                  />
+                  <CloseIcon width={iconSizeValue} height={iconSizeValue} />
                 </TouchableOpacity>
               </View>
             </View>
@@ -538,8 +541,10 @@ export const WoListImageModal = ({
                             }}>
                             <ReactNativeZoomableView
                               key={
-                                Math.trunc(activeObject?.attachment_name) ||
-                                Math.trunc(activeObject?.attachment_id)
+                                MathTruncHandler(
+                                  activeObject?.attachment_name,
+                                ) ||
+                                MathTruncHandler(activeObject?.attachment_id)
                               }
                               maxZoom={3 * zoomFactor} // Adjust based on device width
                               contentWidth={contentWidth}
@@ -643,16 +648,16 @@ export const WoListImageModal = ({
                     <Text
                       style={{
                         textAlign: 'center',
-                        fontSize: 15,
+                        fontSize: 16,
                         fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
                         letterSpacing: 0.5,
                       }}>
                       Close
                     </Text>
                     <View style={{marginLeft: 5}}>
-                      <Image
-                        source={require(closeImg)}
-                        resizeMode={AttachmentDimensions.RESIZEMODE}
+                      <CloseMainIcon
+                        width={iconSizeValue}
+                        height={iconSizeValue}
                         style={WoListImgModalStyles.closeIconbtn(iconSize)}
                       />
                     </View>
@@ -665,10 +670,10 @@ export const WoListImageModal = ({
                 <View>
                   <View style={styles.downloadAttachmentContent}>
                     <Text style={styles.downloadAttachmentText}>Download</Text>
-                    <Icon
-                      name={IconNames.DOWNLOAD}
-                      size={IconSizes.VERYSMALL}
-                      // color={Colors.shadow}
+
+                    <DownloadIcon
+                      width={iconSizeValue}
+                      height={iconSizeValue}
                       style={EquipmentCannotBeSavedModalStyles.icon2}
                     />
                   </View>

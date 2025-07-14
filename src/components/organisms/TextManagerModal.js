@@ -10,7 +10,6 @@ import {
 } from 'react-native';
 import DeviceInfo from 'react-native-device-info';
 import CustomText from '../atoms/CustomText';
-import CustomButton from '../atoms/CustomButton';
 import Colors from '../../utils/Colors';
 import {
   ChangePswdModal,
@@ -24,7 +23,6 @@ import {
   alignProps,
   JustifyContentProps,
 } from '../../utils/Values';
-import Icon from 'react-native-vector-icons/Ionicons';
 import {useFontSize} from '../FontSizeContext';
 import {
   FONTDECREASERANGE,
@@ -36,13 +34,16 @@ import {
   textManagerModalValues,
 } from '../../utils/constants';
 import Strings from '../../utils/Strings';
- 
-const SaveIcon = require('../../assets/Images/saveLarge.png');
-const CancelIcon = require('../../assets/Images/AddMain.png');
-const DecreaseIcon = require('../../assets/Images/Arrow_drop_down.png');
-const LogoIcon = require('../../assets/Images/SpacingFrame.png');
-const IncreaseIcon = require('../../assets/Images/Arrow_drop_up.png');
- 
+
+// const LogoIcon = require('../../assets/Images/SpacingFrame.png');
+
+import CloseIcon from '../../assets/Images/CloseOverlay.svg';
+import CloseMainIcon from '../../assets/Images/CloseMain.svg';
+import SaveIcon from '../../assets/Images/save.svg';
+import ArrowUpIcon from '../../assets/Images/ArrowUp.svg';
+import ArrowDownIcon from '../../assets/Images/ArrowDown.svg';
+import LogoIcon from '../../assets/Images/9PackLogo.svg';
+
 const TextManagerModal = ({handlePswdModal, handleModal}) => {
   const {
     fontSize,
@@ -51,21 +52,21 @@ const TextManagerModal = ({handlePswdModal, handleModal}) => {
     updateIconSize,
     fontChnageSaveFun,
   } = useFontSize();
- 
+
   const [fontSizeChange, setFontSizeChange] = useState(0);
   const [iconSizeChange, setIconSizeChange] = useState(0);
- 
+
   const [deviceName, setDeviceName] = useState('');
- 
+
   React.useEffect(() => {
     const getDeviceName = async () => {
       const name = await DeviceInfo.getDeviceName();
       setDeviceName(name);
     };
- 
+
     getDeviceName();
   }, []);
- 
+
   const handleCancel = () => {
     updateFontSize(fontSize - fontSizeChange);
     updateIconSize(iconSize - iconSizeChange);
@@ -73,7 +74,7 @@ const TextManagerModal = ({handlePswdModal, handleModal}) => {
     setIconSizeChange(0); // Reset tracking state
     handlePswdModal(); // Close the modal
   };
- 
+
   const handleSaveButton = () => {
     fontChnageSaveFun();
     setFontSizeChange(0); // Reset tracking state
@@ -87,7 +88,7 @@ const TextManagerModal = ({handlePswdModal, handleModal}) => {
     const maxFontSize = isPixelDevice
       ? FONTINCREASERANGEPIXEL
       : FONTINCREASERANGE;
- 
+
     if (fontSize < maxFontSize) {
       updateFontSize(fontSize + increment);
       setFontSizeChange(fontSizeChange + increment);
@@ -100,7 +101,7 @@ const TextManagerModal = ({handlePswdModal, handleModal}) => {
     const maxIconSize = isPixelDevice
       ? FONTINCREASERANGEPIXEL
       : FONTINCREASERANGE;
- 
+
     if (iconSize < maxIconSize) {
       updateIconSize(iconSize + increment);
       setIconSizeChange(iconSizeChange + increment);
@@ -113,7 +114,7 @@ const TextManagerModal = ({handlePswdModal, handleModal}) => {
     const minFontSize = isPixelDevice
       ? FONTDECREASERANGEPIXEL
       : FONTDECREASERANGE;
- 
+
     if (fontSize > minFontSize) {
       updateFontSize(fontSize - decrement);
       setFontSizeChange(fontSizeChange - decrement);
@@ -126,7 +127,7 @@ const TextManagerModal = ({handlePswdModal, handleModal}) => {
     const minIconSize = isPixelDevice
       ? FONTDECREASERANGEPIXEL
       : FONTDECREASERANGE;
- 
+
     if (iconSize > minIconSize) {
       updateIconSize(iconSize - decrement);
       setIconSizeChange(iconSizeChange - decrement);
@@ -137,6 +138,8 @@ const TextManagerModal = ({handlePswdModal, handleModal}) => {
     updateFontSize(0);
     updateIconSize(0);
   };
+
+  const iconSizeValue = increaseIconSize(20, iconSize);
 
   return (
     <View>
@@ -155,15 +158,9 @@ const TextManagerModal = ({handlePswdModal, handleModal}) => {
                     txtStyle={styles.headertext}
                     text={textManagerModalValues.HeaderText}
                   />
-                  <View style={styles.iconViewupdate}>
-                    <Icon
-                      name={textManagerModalValues.Close}
-                      size={14}
-                      color={Colors.black}
-                      onPress={handleCancel}
-                      style={styles.iconNewView}
-                    />
-                  </View>
+                  <TouchableOpacity onPress={handleCancel}>
+                    <CloseIcon width={iconSizeValue} height={iconSizeValue} />
+                  </TouchableOpacity>
                 </View>
                 <View style={styles.middleView}>
                   <View style={styles.viewTxt}>
@@ -179,25 +176,33 @@ const TextManagerModal = ({handlePswdModal, handleModal}) => {
                   </View>
                   <View style={styles.fontChangeView}>
                     <View>
-                      <CustomButton
-                        btnStyle={styles.customButton}
-                        IconUrl={IncreaseIcon}
-                        text={textManagerModalValues.Increase}
-                        textStyle={styles.buttonText}
-                        onClick={handleIncreaseFont}
-                      />
+                      <TouchableOpacity
+                        style={styles.customButton}
+                        onPress={handleIncreaseFont}>
+                        <Text style={styles.buttonText}>
+                          {textManagerModalValues.Increase}
+                        </Text>
+                        <ArrowUpIcon
+                          width={iconSizeValue}
+                          height={iconSizeValue}
+                        />
+                      </TouchableOpacity>
                     </View>
                     <View>
                       <Text style={styles.letterView(fontSize)}>A</Text>
                     </View>
                     <View>
-                      <CustomButton
-                        btnStyle={styles.customButton}
-                        IconUrl={DecreaseIcon}
-                        text={textManagerModalValues.Decrease}
-                        textStyle={styles.buttonText}
-                        onClick={handleDecreaseFont}
-                      />
+                      <TouchableOpacity
+                        style={styles.customButton}
+                        onPress={handleDecreaseFont}>
+                        <Text style={styles.buttonText}>
+                          {textManagerModalValues.Decrease}
+                        </Text>
+                        <ArrowDownIcon
+                          width={iconSizeValue}
+                          height={iconSizeValue}
+                        />
+                      </TouchableOpacity>
                     </View>
                   </View>
                   <View style={styles.viewTxt}>
@@ -213,28 +218,33 @@ const TextManagerModal = ({handlePswdModal, handleModal}) => {
                   </View>
                   <View style={styles.iconChangeView}>
                     <View>
-                      <CustomButton
-                        btnStyle={styles.customButton}
-                        IconUrl={IncreaseIcon}
-                        text={textManagerModalValues.Increase}
-                        textStyle={styles.buttonText}
-                        onClick={handleIncreaseIcon}
-                      />
+                      <TouchableOpacity
+                        style={styles.customButton}
+                        onPress={handleIncreaseIcon}>
+                        <Text style={styles.buttonText}>
+                          {textManagerModalValues.Increase}
+                        </Text>
+                        <ArrowUpIcon
+                          width={iconSizeValue}
+                          height={iconSizeValue}
+                        />
+                      </TouchableOpacity>
                     </View>
                     <View>
-                      <Image
-                        source={LogoIcon}
-                        style={styles.iconSizeStyle(iconSize)}
-                      />
+                      <LogoIcon width={iconSizeValue} height={iconSizeValue} />
                     </View>
                     <View>
-                      <CustomButton
-                        btnStyle={styles.customButton}
-                        IconUrl={DecreaseIcon}
-                        text={textManagerModalValues.Decrease}
-                        textStyle={styles.buttonText}
-                        onClick={handleDecreaseIcon}
-                      />
+                      <TouchableOpacity
+                        style={styles.customButton}
+                        onPress={handleDecreaseIcon}>
+                        <Text style={styles.buttonText}>
+                          {textManagerModalValues.Decrease}
+                        </Text>
+                        <ArrowDownIcon
+                          width={iconSizeValue}
+                          height={iconSizeValue}
+                        />
+                      </TouchableOpacity>
                     </View>
                   </View>
                 </View>
@@ -245,24 +255,23 @@ const TextManagerModal = ({handlePswdModal, handleModal}) => {
                 </TouchableOpacity>
                 <View style={styles.footerView}>
                   <View>
-                    <CustomButton
-                      btnStyle={styles.customBtn}
-                      IconUrl={CancelIcon}
-                      text={Strings.CANCEL}
-                      iconStyle={styles.iconStyle}
-                      textStyle={styles.buttonText}
-                      onClick={handleCancel}
-                    />
+                    <TouchableOpacity
+                      style={styles.customBtn}
+                      onPress={handleCancel}>
+                      <Text style={styles.buttonText}>{Strings.CANCEL}</Text>
+                      <CloseMainIcon
+                        width={iconSizeValue}
+                        height={iconSizeValue}
+                      />
+                    </TouchableOpacity>
                   </View>
                   <View>
-                    <CustomButton
-                      btnStyle={styles.customBtn}
-                      IconUrl={SaveIcon}
-                      text={Strings.SAVE}
-                      iconStyle={styles.iconSaveStyle}
-                      textStyle={styles.buttonText}
-                      onClick={handleSaveButton}
-                    />
+                    <TouchableOpacity
+                      style={styles.customBtn}
+                      onPress={handleSaveButton}>
+                      <Text style={styles.buttonText}>{Strings.SAVE}</Text>
+                      <SaveIcon width={iconSizeValue} height={iconSizeValue} />
+                    </TouchableOpacity>
                   </View>
                 </View>
               </View>
@@ -327,7 +336,7 @@ const styles = StyleSheet.create({
   },
   fontTextView: {
     width: '80%',
-    alignItems: 'flex-end',
+    // alignItems: 'flex-end',
   },
   headerView: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -383,14 +392,7 @@ const styles = StyleSheet.create({
     fontSize: FontsValues.SMALL,
     paddingLeft: 10,
   },
-  iconViewupdate: {
-    backgroundColor: '#d2d6d3',
-    height: 20,
-    width: 20,
-    borderRadius: 10,
-    alignItems: alignProps.ITEMSCENTER,
-    justifyContent: alignProps.ITEMSCENTER,
-  },
+
   letterView: fontSize => ({
     color: Colors.black,
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
@@ -405,21 +407,7 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.SPACEAROUND,
     alignItems: alignProps.ITEMSCENTER,
   },
-  iconStyle: {
-    tintColor: Colors.black,
-    transform: [{rotate: '45deg'}],
-    width: 18,
-    height: 18,
-    marginLeft: 3,
-    marginTop: 1,
-  },
-  iconSaveStyle: {
-    tintColor: Colors.black,
-    width: 18,
-    height: 18,
-    marginLeft: 3,
-    marginTop: 1,
-  },
+
   resetView: {
     alignItems: 'center',
     alignSelf: 'flex-end',

@@ -44,6 +44,7 @@ const AddEquipmentCard = ({
   type,
   addToCurrentEquipments,
   removeFromCurrentEquipments,
+  creation_type,
 }) => {
   const eqItem = CommonEquipObj(item);
   const {fontSize} = useFontSize();
@@ -150,17 +151,16 @@ const AddEquipmentCard = ({
         style={styles.equipCard(orientation)}
         disabled={globalProcessing}
         onPress={async () => {
-          if (pageName === 'workorder') {
-            if (type === 'custEpmnt') {
-              addToCurrentEquipments(item);
+          if (creation_type !== 'Duplicate') {
+            if (pageName === 'workorder') {
+              if (type === 'custEpmnt') {
+                addToCurrentEquipments(item);
+              }
+            } else if (pageName === Strings.WOWORKFLOWS) {
+              await handlewfEqpt(item);
             }
           } else {
-        
-            if (pageName === Strings.WOWORKFLOWS) {
-              await handlewfEqpt(item);
-            } else {
-              await handleEqipCard(item);
-            }
+            await handleEqipCard(item);
           }
         }}>
         <View

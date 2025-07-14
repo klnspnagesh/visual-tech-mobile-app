@@ -8,6 +8,8 @@ import {
   StyleSheet,
 } from 'react-native';
 import EquipmentStyles from '../EquipmentStyles';
+import NetInfo from '@react-native-community/netinfo';
+
 import Strings from '../../../utils/Strings';
 import TagItems from '../../workorder/workorder/tags/TagItems';
 import DeleteTagModal from '../../workorder/modals/tagdeletemodal/DeleteTagModal';
@@ -16,6 +18,7 @@ import ColorModal from '../../workorderdetails/ColorModal';
 import {useNavigation} from '@react-navigation/native';
 import CommonEquipObj from '../CommonEquipObj';
 import AnchorIcon from '../../../assets/Images/Manuals.svg';
+import EditPlusIcon from '../../../assets/Images/EditPlus.svg';
 import {
   APPLICATIONSLASH,
   notesTagsTypes,
@@ -46,8 +49,12 @@ import {ReadFilesFromLocalStorage} from '../../../services/LocalDeviceStorage';
 import {useTabData} from '../../../navigation/CreateTopTabContext/TabDataContext';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import {DeleteAttachmnetById} from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
-import {FontsFamily} from '../../../utils/Values';
+import {FontsFamily, increaseIconSize} from '../../../utils/Values';
 import {SubNavigation} from '../../../navigation/SubNavigation';
+import {MathTruncHandler} from '../../../components/MathTruncHandler';
+
+import MemoryBoardIcon from '../../../assets/Images/MemoryBoard.svg';
+import BlueMemoryBoardIcon from '../../../assets/Images/BlueMemoryBoard.svg';
 
 const EquipmentCard = ({
   item,
@@ -70,7 +77,7 @@ const EquipmentCard = ({
   const eqItem = CommonEquipObj(item);
 
   const orientation = HandleModeChange();
-
+  const iconSizeValue = increaseIconSize(23, iconSize);
   const navigation = useNavigation();
   const [tagsArr, setTagsArr] = React.useState([]);
   const [DeleteTagModalVisible, setDeleteTagModalVisible] =
@@ -182,7 +189,8 @@ const EquipmentCard = ({
   }, []);
 
   const manualsCount = async () => {
-    if (isConnected) {
+    const netState = await NetInfo.fetch();
+    if (netState.isConnected) {
       const EqptManualCount = await getManualCountAsync(
         item?.manufacturer_code,
         item?.model_number,
@@ -192,7 +200,6 @@ const EquipmentCard = ({
       seteqptmanualCount(0);
     }
   };
-
   React.useEffect(() => {
     getMemoryInfo();
   }, [getMemoryInfo]);
@@ -226,7 +233,7 @@ const EquipmentCard = ({
       db.transaction(tx => {
         tx.executeSql(
           'SELECT * FROM attachment WHERE reference_id=? AND reference_type=?',
-          [Math.trunc(item?.equipment_id), notesTagsTypes.equipment],
+          [MathTruncHandler(item?.equipment_id), notesTagsTypes.equipment],
           async (_, results) => {
             try {
               if (results.rows.length > 0) {
@@ -268,31 +275,62 @@ const EquipmentCard = ({
     getWoEquipmentAttachments();
   }, [getWoEquipmentAttachments]);
 
-  const deleteEquipmentByIdLocal = (EquipmentId, workOrderWorkflowId) => {
+  const deleteEquipmentByIdLocal = (equipmentId, workOrderWorkflowId) => {
     return new Promise((resolve, reject) => {
+      const workOrderId = woId || route?.params?.sono;
+
+      if (!equipmentId || !workOrderId) {
+        return reject({
+          success: false,
+          message: 'Missing equipmentId or workOrderId',
+        });
+      }
+
       db.transaction(tx => {
         tx.executeSql(
-          'DELETE FROM work_order_equipment WHERE equipment_id = ?',
-          [EquipmentId],
+          'DELETE FROM work_order_equipment WHERE equipment_id = ? AND work_order_id = ?',
+          [equipmentId, workOrderId],
           (tx, deleteResults) => {
             const equipmentDeleted = deleteResults.rowsAffected > 0;
-            tx.executeSql(
-              `UPDATE work_order_workflow 
-             SET equipment_id = ? 
-             WHERE work_order_workflow_id = ?`,
-              ['', workOrderWorkflowId],
-              (tx, updateResults) => {
-                resolve({
-                  success: true,
-                  message: `Equipment ${
-                    equipmentDeleted ? 'deleted and' : 'not found but'
-                  } workflow updated`,
-                });
-              },
-              (tx, error) => ({}),
-            );
+
+            if (equipmentDeleted && workOrderWorkflowId !== 0) {
+              tx.executeSql(
+                `UPDATE work_order_workflow
+               SET equipment_id = ?
+               WHERE work_order_workflow_id = ?`,
+                ['', workOrderWorkflowId],
+                () => {
+                  resolve({
+                    success: true,
+                    message: 'Equipment deleted and workflow updated',
+                  });
+                },
+                (tx, error) => {
+                  console.error('Update failed:', error);
+                  reject({
+                    success: false,
+                    message: 'Equipment deleted but workflow update failed',
+                    error,
+                  });
+                },
+              );
+            } else {
+              resolve({
+                success: equipmentDeleted,
+                message: equipmentDeleted
+                  ? 'Equipment deleted'
+                  : 'No equipment found to delete',
+              });
+            }
           },
-          (tx, error) => ({}),
+          (tx, error) => {
+            console.error('Delete failed:', error);
+            reject({
+              success: false,
+              message: 'Failed to delete equipment',
+              error,
+            });
+          },
         );
       });
     });
@@ -349,21 +387,23 @@ const EquipmentCard = ({
       setEquipDeleteProgress(true);
       const uuidNo = await generateUuidGlobal();
       const ids = await getAttachmentsEquipment(
-        Math.trunc(eqpDeleteItem?.equipment_id),
+        MathTruncHandler(eqpDeleteItem?.equipment_id),
       );
       if (ids?.length > 0) {
         for (let i = 0; i < ids?.length; i++) {
           await DeleteAttachmnetById(isConnected, uuidNo, ids[i]);
         }
       }
-      await deleteAttachmentsEquipment(Math.trunc(eqpDeleteItem?.equipment_id));
+      await deleteAttachmentsEquipment(
+        MathTruncHandler(eqpDeleteItem?.equipment_id),
+      );
       await equipmentDelete(
         eqpDeleteItem?.equipment_id,
         eqpDeleteItem?.work_order_id || route?.params?.sono,
       );
       await deleteEquipmentByIdLocal(
-        Math.trunc(eqpDeleteItem?.equipment_id),
-        Math.trunc(workorderworkflowid),
+        MathTruncHandler(eqpDeleteItem?.equipment_id),
+        MathTruncHandler(workorderworkflowid),
       );
       equipmentUpdate(
         parseInt(eqpDeleteItem?.equipment_id),
@@ -563,9 +603,13 @@ const EquipmentCard = ({
                       setMemoryBoardPreview(!MemoryBoardPreview);
                       setSelectedItem({...item, type: 'EQUIPMENT'});
                     }}>
-                    <Image
+                    {/* <Image
                       source={require('../../../assets/Images/MBoardBlue.png')}
                       style={EquipmentStyles.memoImg(iconSize)}
+                    /> */}
+                    <BlueMemoryBoardIcon
+                      width={iconSizeValue}
+                      height={iconSizeValue}
                     />
                   </TouchableOpacity>
                 </View>
@@ -576,9 +620,13 @@ const EquipmentCard = ({
                     setEqID(item?.equipment_id);
                   }}>
                   <View style={EquipmentStyles.memoView}>
-                    <Image
+                    {/* <Image
                       source={require('../../../assets/Images/MBoardimg.png')}
                       style={EquipmentStyles.memoImg(iconSize)}
+                    /> */}
+                    <MemoryBoardIcon
+                      width={iconSizeValue}
+                      height={iconSizeValue}
                     />
                   </View>
                 </TouchableOpacity>
@@ -592,9 +640,10 @@ const EquipmentCard = ({
                 }}>
                 <View style={EquipmentStyles.tagImgView}>
                   <Text style={EquipmentStyles.tagImgTxt(fontSize)}>Tag</Text>
-                  <Image
-                    source={require('../../../assets/Images/addround.png')}
-                    style={EquipmentStyles.addImgWhite(iconSize)}
+                  <EditPlusIcon
+                    width={15}
+                    height={15}
+                    style={{color: 'black', marginLeft: 3}}
                   />
                 </View>
               </TouchableOpacity>

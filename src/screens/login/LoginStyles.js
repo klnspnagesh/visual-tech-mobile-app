@@ -14,21 +14,21 @@ import {
   FontStyle,
   increaseFontSize,
 } from '../../utils/Values';
-import {Varaitions, WINDOWHEIGHT} from '../../utils/constants';
+import {Varaitions, WINDOWHEIGHT, WINDOWWIDTH} from '../../utils/constants';
 
 const Loginstyles = StyleSheet.create({
-  mainView: {
+  mainView: orientation => ({
     flex: 1,
     backgroundColor: Colors.white,
-    height: WINDOWHEIGHT,
-  },
+    height: orientation === Varaitions.LANDSCAPE ? WINDOWWIDTH : WINDOWHEIGHT,
+  }),
   checkboxStyle: {
     height: 100,
     width: 100,
   },
   indicator: {marginTop: 10},
   container: {
-    flex:1,
+    flex: 1,
     backgroundColor: Colors.white,
   },
   inputContainer: {
@@ -56,10 +56,12 @@ const Loginstyles = StyleSheet.create({
     backgroundColor: Colors.customTxInpt,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEEVENLY,
+
     fontSize: increaseFontSize(FontsValues.SEMILARGE, fontSize),
     paddingHorizontal: 5,
     marginTop: 5,
     borderBottomColor: Colors.shadowColor,
+    width: SearchDimensions.WIDTH100,
   }),
 
   customTInputstyle: fontSize => ({
@@ -114,6 +116,7 @@ const Loginstyles = StyleSheet.create({
     borderBottomLeftRadius: 8,
     width: orientation === Varaitions.LANDSCAPE ? '90%' : '90%',
   }),
+
   errorText: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     color: Colors.red2,
@@ -130,7 +133,7 @@ const Loginstyles = StyleSheet.create({
     fontWeight: '400',
   }),
 
-  inputStyle: (fontSize, flag)=> ({
+  inputStyle: (fontSize, flag) => ({
     paddingVertical: 0,
     paddingHorizontal: flag ? 5 : 0,
     color: Colors.gray_7,
@@ -222,7 +225,7 @@ const Loginstyles = StyleSheet.create({
     letterSpacing: LettersSpacing.EMWIDER,
   },
   bodyContainer: {
-    flex:1,
+    flex: 1,
     width: SearchDimensions.WIDTH2,
     alignSelf: alignProps.ITEMSCENTER,
     marginTop: 20,

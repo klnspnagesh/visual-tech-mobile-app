@@ -20,12 +20,14 @@ import {
   increaseIconSize,
 } from '../../utils/Values';
 import {
+  ADDEQUIPMENT,
   CREATEEQUIPMENT,
   ENTERPIN,
   DocumentPickerTabs,
   EQUIPMENT,
   Status,
   TOP_TABS_NAVIGATION,
+  WINDOWWIDTH,
   WORK_FLOW,
   notesTagsTypes,
 } from '../../utils/constants';
@@ -61,6 +63,11 @@ import {checkWorkOrderAttachmentExists} from '../../sqlDatabase/LocalDbComponent
 import Back_Btn from '../../assets/Images/Backimg.png';
 import Edit_Icon from '../../assets/Images/EditIcon.png';
 import Add_Icon from '../../assets/Images/Addimg.png';
+import {MathTruncHandler} from '../MathTruncHandler';
+
+import BlackIcon from '../../assets/Images/EditPencil.svg';
+import ArrowIcon from '../../assets/Images/arrow.svg';
+import AddIcon from '../../assets/Images/plus.svg';
 
 const EquipDynamicHeader = ({
   route,
@@ -68,9 +75,11 @@ const EquipDynamicHeader = ({
   title,
   scrName,
   libraryProp,
+  navigateToDuplicateScreen,
 }) => {
   const {saveFlagForTabRender} = useTabData();
   const {fontSize, iconSize} = useFontSize();
+  const iconSizeValue = increaseIconSize(22, iconSize);
   const [cameraLoading, setcameraLoading] = React.useState(false);
   const [attachpickerRoute, setattachpickerRoute] = React.useState({
     params: {sono: route?.params?.sono, eqptId: route?.params?.equipmentId},
@@ -256,7 +265,10 @@ const EquipDynamicHeader = ({
             params: {
               ...nestedParams,
               woObject: custItem,
-              custNo: route?.params?.custItem || route?.params?.custNo,
+              custNo:
+                route?.params?.custItem ||
+                route?.params?.custNo ||
+                route?.custNo,
             },
             navigation,
           });
@@ -476,10 +488,11 @@ const EquipDynamicHeader = ({
         <View style={styles.threeViews(orientation)}>
           <View style={styles.backButtonView}>
             <TouchableOpacity onPress={handleBackButton}>
-              <Image
-                source={Back_Btn}
+              <ArrowIcon width={iconSizeValue} height={iconSizeValue} />
+              {/* <Image
+                source={require('../../assets/Images/Backimg.png')}
                 style={styles.backButtonIcon(iconSize)}
-              />
+              /> */}
             </TouchableOpacity>
           </View>
           <View style={styles.titleView}>
@@ -511,31 +524,88 @@ const EquipDynamicHeader = ({
           </View>
           <View style={styles.cameraIcon}>
             <View>
-              {route?.params?.status !== 'Completed' && scrName && (
-                <TouchableOpacity
-                  onPress={handleCreateButton}
-                  style={styles.rightIcon}>
-                  <Image
-                    source={Edit_Icon}
-                    style={styles.editIconStyle(iconSize)}
-                  />
-                </TouchableOpacity>
+              {route?.pageName === 'equipmentList' ||
+              route?.pageName === 'equipment' ? (
+                <View style={styles.Addbutton}>
+                  <TouchableOpacity
+                    onPress={() => {
+                      if (navigateToDuplicateScreen === true) {
+                        SubNavigation({
+                          to: ADDEQUIPMENT,
+                          navigation: navigation,
+                          params: {
+                            sono: route?.sono,
+                            jobStatus: route?.jobStatus,
+                            custNo: route?.custNo,
+                            customerName: route?.customerName,
+                            interfacenumber:
+                              route?.route?.params?.interfacenumber ||
+                              route?.interfacenumber,
+                            customerDesc:
+                              route?.route?.params?.customerDesc ||
+                              route?.customerDesc,
+                            work_order_workflow_id:
+                              route?.route?.params?.work_order_workflow_id || 0,
+                            workorder_step_id: 0,
+                            pageName: route?.pageName,
+                            creation_type: 'Duplicate',
+                            // route: route,
+                            // from_screen: route?.from_screen,
+                          },
+                        });
+                      } else {
+                        SubNavigation({
+                          to: CREATEEQUIPMENT,
+                          navigation: navigation,
+                          params: {
+                            equipment_id: 0,
+                            sono: route?.sono,
+                            jobStatus: route?.jobStatus,
+                            custNo: route?.custNo,
+                            customerName: route?.customerName,
+                            interfacenumber:
+                              route?.route?.params?.interfacenumber ||
+                              route?.interfacenumber,
+                            customerDesc:
+                              route?.route?.params?.customerDesc ||
+                              route?.customerDesc,
+                            work_order_workflow_id:
+                              route?.route?.params?.work_order_workflow_id || 0,
+                            workorder_step_id: 0,
+                            type: 'Add',
+                            refreshnewEquipment: refreshnewEquipment,
+                            pageName: route?.pageName,
+                          },
+                        });
+                      }
+                    }}>
+                    <Image
+                      source={require('../../assets/Images/Addimg.png')}
+                      style={{
+                        width: 15,
+                        height: 17,
+                        padding: 8,
+                        marginRight: 7,
+                        resizeMode: 'contain',
+                      }}
+                    />
+                  </TouchableOpacity>
+                </View>
+              ) : (
+                route?.params?.status !== 'Completed' &&
+                scrName && (
+                  <TouchableOpacity
+                    onPress={handleCreateButton}
+                    style={styles.rightIcon}>
+                    <BlackIcon width={iconSizeValue} height={iconSizeValue} />
+                  </TouchableOpacity>
+                )
               )}
             </View>
-            <View style={{paddingHorizontal: 5}}>
+            <View style={{justifyContent: 'center', alignItems: 'center'}}>
               {libraryProp && (
-                <TouchableOpacity
-                  onPress={handleAttachModal}
-                  // style={{paddingHorizontal: 5}}
-                >
-                  <Image
-                    source={Add_Icon}
-                    style={{
-                      width: 18,
-                      height: 18,
-                      resizeMode: 'contain',
-                    }}
-                  />
+                <TouchableOpacity onPress={handleAttachModal}>
+                  <AddIcon width={iconSizeValue} height={iconSizeValue} />
                 </TouchableOpacity>
               )}
             </View>
@@ -543,13 +613,27 @@ const EquipDynamicHeader = ({
         </View>
 
         <View style={styles.eqinfoDetails}>
-          <Text numberOfLines={1} style={styles.eqinfoDetailsText(fontSize)}>
-            {route?.customerName ||
-              route?.params?.route?.customerName ||
-              route?.custName ||
-              custNameFromdb?.name ||
-              route?.params?.custName}
-          </Text>
+          <TouchableOpacity
+            onPress={() => {
+              const params = route?.params?.custNo ? route?.params : route;
+              navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
+                screen: 'INFO_CUSTOMER',
+                custItem: params?.custNo || params?.custId,
+                wonum: params?.sono,
+                status: params?.jobStatus,
+                interfacenumber: params?.interfacenumber,
+                custName: params?.customerName,
+                from_screen: 'equipment',
+              });
+            }}>
+            <Text numberOfLines={1} style={styles.eqinfoDetailsText(fontSize)}>
+              {route?.customerName ||
+                route?.params?.route?.customerName ||
+                route?.custName ||
+                custNameFromdb?.name ||
+                route?.params?.custName}
+            </Text>
+          </TouchableOpacity>
         </View>
 
         <View style={[styles.bottomLine]} />
@@ -575,7 +659,7 @@ const EquipDynamicHeader = ({
         route={attachpickerRoute}
         selectedStep={route?.params}
         handleimg={handleimgChange}
-        reference_id={Math.trunc(route?.params?.equipmentId)}
+        reference_id={MathTruncHandler(route?.params?.equipmentId)}
         handleNextPageNavigation={handleTakeaPhoto}
         handleVideoPageNavigation={handleTakeaVideo}
         reference_type={notesTagsTypes.equipment}
@@ -619,19 +703,20 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   titleView: {
-    width: '85%',
+    width: '80%',
     alignItems: 'center',
+    // backgroundColor: 'red',
   },
   cameraIcon: {
     flexDirection: FlexProps.DIRECTIONROW,
-    width: '5%',
+    width: (WINDOWWIDTH * 10) / 100,
     justifyContent: 'center',
     alignItems: 'center',
   },
   eqinfoDetailsText: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    fontFamily: FontsFamily.SOFIAPRO,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    color: Colors.INBLACK,
+    color: Colors.blue,
     letterSpacing: 0.14,
     paddingHorizontal: 5,
   }),
@@ -658,8 +743,8 @@ const styles = StyleSheet.create({
     width: '100%',
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
-    paddingHorizontal: 5,
-    marginTop: 5,
+    // paddingHorizontal: 5,
+    marginTop: 1,
   }),
   filterMain: {
     marginTop: 2,
@@ -678,7 +763,7 @@ const styles = StyleSheet.create({
     resizeMode: 'contain',
   }),
   backButtonView: {
-    // width: '8%',
+    width: (WINDOWWIDTH * 10) / 100,
     justifyContent: 'center',
     alignItems: 'center',
     // backgroundColor: 'orange',

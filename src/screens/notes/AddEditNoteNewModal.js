@@ -10,6 +10,9 @@ import {
   KeyboardAvoidingView,
   Platform,
   ActivityIndicator,
+  Dimensions,
+  Keyboard,
+  Text,
 } from 'react-native';
 import {
   EMP_NAME,
@@ -47,7 +50,13 @@ import {SubNavigation} from '../../navigation/SubNavigation';
 import {getWorkorderDetailsasync} from '../../services/WorkOrderService';
 import CustomButton from '../../components/atoms/CustomButton';
 
-const CloseImg = require('../../assets/Images/CloseOverlay.png');
+// const CloseImg = require('../../assets/Images/CloseOverlay.png');
+
+import CloseIcon from '../../assets/Images/CloseOverlay.svg';
+import SaveIcon from '../../assets/Images/save.svg';
+import CloseMainIcon from '../../assets/Images/CloseMain.svg';
+
+import {Image} from 'react-native';
 
 const AddEditNoteNewModal = ({
   NoteModalVisible,
@@ -92,6 +101,24 @@ const AddEditNoteNewModal = ({
     const user = await getUserFromStorageAsync(Strings.EMPID);
     await getWorkorderDetailsasync(sono, user, custNo);
   }, [sono, custNo]);
+  const [keyboardVisible, setKeyboardVisible] = React.useState(false);
+  const [inputHeight, setInputHeight] = React.useState(100); // initial height
+
+  useEffect(() => {
+    const keyboardDidShowListener = Keyboard.addListener(
+      'keyboardDidShow',
+      () => setKeyboardVisible(true),
+    );
+    const keyboardDidHideListener = Keyboard.addListener(
+      'keyboardDidHide',
+      () => setKeyboardVisible(false),
+    );
+
+    return () => {
+      keyboardDidShowListener.remove();
+      keyboardDidHideListener.remove();
+    };
+  }, [keyboardVisible]);
 
   React.useEffect(() => {
     getWorkOrdersDetails();
@@ -113,7 +140,6 @@ const AddEditNoteNewModal = ({
   }, [isConnected, item, route]);
 
   const addEditNoteFun = async () => {
-    console.log('addEditNoteFun');
     try {
       setNoteLoading(true);
       const user = await getUserFromStorageAsync(Strings.EMPID);
@@ -136,28 +162,6 @@ const AddEditNoteNewModal = ({
               content: discription,
               title: '',
             };
-            console.log(
-              requestBody,
-              noteId,
-              isCustomerNotes === true ? custNo : sono,
-              sono || 0,
-              isCustomerNotes === true
-                ? notesTagsTypes.customer
-                : notesTagsTypes.work_order,
-
-              requestBody,
-              isCustomerNotes === true
-                ? notesTagsTypes.customer
-                : notesTagsTypes.work_order,
-              custNo,
-              identifier,
-              uuid,
-              isConnected,
-              noteId,
-              item,
-              noteIdForUrl || item?.reference_id,
-              'yfxvxubufbuufuufv',
-            );
             const response = await addWorkFlowNotesAsync(
               noteId,
               isCustomerNotes === true ? custNo : sono,
@@ -178,7 +182,6 @@ const AddEditNoteNewModal = ({
               item,
               noteIdForUrl || item?.reference_id,
             );
-            console.log(response, 'response457457');
             const {data} = response;
 
             res = {
@@ -297,7 +300,6 @@ const AddEditNoteNewModal = ({
               handleNoteModal();
             }
           } else if (isCustomerNotes) {
-            console.log(res, 'yfxvxubufbuufuufv');
             if (res?.success) {
               handleCustomerSelectedNoteId(res?.data?.note, isEdited);
 
@@ -542,6 +544,8 @@ const AddEditNoteNewModal = ({
   }
 
   const handleCancelButton = () => {
+    console.log('called999ttt')
+    console.log(isEdited,'called999ttt')
     if (isEdited) {
       setDiscription(item?.note ? item?.note : item?.content);
     } else {
@@ -558,6 +562,7 @@ const AddEditNoteNewModal = ({
     }
   }, [NoteModalVisible]);
 
+  const iconSizeValue = increaseIconSize(20, iconSize);
   return (
     <Modal
       animationType={Strings.FADE}
@@ -575,7 +580,11 @@ const AddEditNoteNewModal = ({
           <TouchableWithoutFeedback
             style={styles.settingsmodalView(orientation)}>
             <View
-              style={styles.settingsmodalView(orientation)}
+              style={styles.settingsmodalView(
+                orientation,
+                inputHeight,
+                keyboardVisible,
+              )}
               pointerEvents={noteLoading ? 'none' : 'auto'}>
               <View style={styles.settingstxtView}>
                 <CustomText
@@ -584,10 +593,7 @@ const AddEditNoteNewModal = ({
                 />
 
                 <TouchableOpacity onPress={handleCancelButton}>
-                  <CustomIcon
-                    imageUrl={CloseImg}
-                    imageStyle={styles.closeImg(iconSize)}
-                  />
+                  <CloseIcon width={iconSizeValue} height={iconSizeValue} />
                 </TouchableOpacity>
               </View>
               <View
@@ -605,6 +611,10 @@ const AddEditNoteNewModal = ({
                     }}
                     onChangeText={text => setDiscription(text)}
                     editable={!noteLoading}
+                    onContentSizeChange={event => {
+                      const newHeight = event.nativeEvent.contentSize.height;
+                      setInputHeight(newHeight);
+                    }}
                     // autoFocus={true}
                     ref={noteRef}
                   />
@@ -612,45 +622,44 @@ const AddEditNoteNewModal = ({
               </View>
 
               <View style={styles.buttons}>
-                <CustomButton
-                  btnStyle={styles.cancelButton}
-                  text={Strings.CANCEL}
-                  textStyle={styles.buttonText2(fontSize)}
-                  onClick={handleCancelButton}
-                  imageUrl={require('../../assets/Images/AddMain.png')}
-                  imageStyle={{
-                    transform: [{rotate: '45deg'}],
-                    height: 18,
-                    width: 18,
-                    marginTop: 1,
-                    marginLeft: 1,
-                  }}
-                />
+                <TouchableOpacity
+                  onPress={handleCancelButton}
+                  style={styles.cancelButton}>
+                  <View
+                    style={{
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}>
+                    <Text style={styles.buttonText2(fontSize)}>
+                      {Strings.CANCEL}
+                    </Text>
+                    <CloseMainIcon
+                      width={iconSizeValue}
+                      height={iconSizeValue}
+                    />
+                  </View>
+                </TouchableOpacity>
 
                 {noteLoading ? (
                   <View style={styles.saveButton}>
                     <ActivityIndicator size={'small'} color={Colors.blue7} />
                   </View>
                 ) : (
-                  <CustomButton
-                    btnStyle={styles.saveButton}
-                    text={Strings.SAVE}
-                    textStyle={styles.buttonText(fontSize)}
-                    onClick={
+                  <TouchableOpacity
+                    style={styles.saveButton}
+                    onPress={
                       isWorkflowsAdd && isWorkflows
                         ? forWorkflowAddNote
                         : isWorkflows
                         ? forWorkflowEditNote
                         : addEditNoteFun
-                    }
-                    imageUrl={require('../../assets/Images/saveLarge.png')}
-                    imageStyle={{
-                      height: 18,
-                      width: 18,
-                      // marginLeft: 1,
-                      marginLeft: 3,
-                    }}
-                  />
+                    }>
+                    <Text style={styles.buttonText(fontSize)}>
+                      {Strings.SAVE}
+                    </Text>
+                    <SaveIcon width={iconSizeValue} height={iconSizeValue} />
+                  </TouchableOpacity>
                 )}
               </View>
             </View>
@@ -734,16 +743,40 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
-  settingsmodalView: orientation => ({
-    backgroundColor: Colors.white,
-    shadowColor: Colors.shadow,
-    height: orientation === Varaitions.LANDSCAPE ? '80%' : '60%',
-    width: orientation === Varaitions.LANDSCAPE ? '60%' : '95%',
-    paddingHorizontal: 10,
-    paddingVertical: 10,
-    borderRadius: 14,
-    overflow: 'hidden',
-  }),
+  settingsmodalView: (orientation, inputHeight, keyboardVisible) => {
+    const {width: screenWidth, height: screenHeight} = Dimensions.get('window');
+    const MAX_MODAL_HEIGHT = screenHeight * 0.8;
+    const BASE_MODAL_PADDING = 150;
+    const modalWidth =
+      orientation === Varaitions.LANDSCAPE
+        ? screenWidth * 0.6
+        : screenWidth * 0.95;
+
+    const dynamicHeight = keyboardVisible
+      ? screenHeight * 0.5 // Fixed height when keyboard is open
+      : Math.min(inputHeight + BASE_MODAL_PADDING, MAX_MODAL_HEIGHT);
+
+    return {
+      backgroundColor: Colors.white,
+      shadowColor: Colors.shadow,
+      height: dynamicHeight,
+      width: modalWidth,
+      paddingHorizontal: 10,
+      paddingVertical: 10,
+      borderRadius: 14,
+      overflow: 'hidden',
+    };
+  },
+  // settingsmodalView: orientation => ({
+  //   backgroundColor: Colors.white,
+  //   shadowColor: Colors.shadow,
+  //   height: orientation === Varaitions.LANDSCAPE ? '50%' : '40%',
+  //   width: orientation === Varaitions.LANDSCAPE ? '60%' : '95%',
+  //   paddingHorizontal: 10,
+  //   paddingVertical: 10,
+  //   borderRadius: 14,
+  //   overflow: 'hidden',
+  // }),
   centeredView: {
     height: '100%',
     width: '100%',

@@ -49,6 +49,23 @@ export const WoDetailsStyles = StyleSheet.create({
     marginTop: 4,
     marginLeft: 4,
   }),
+
+  headerInfoCustomerTextStyle: fontSize => ({
+    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    color: Colors.shadow,
+    paddingLeft: paddingValues.PADDING_5,
+    // marginTop: 4,
+    marginLeft: 4,
+  }),
+  headerInfoCustomerStyle: fontSize => ({
+    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    color: Colors.shadow,
+    paddingLeft: paddingValues.PADDING_5,
+    // marginTop: 4,
+    // marginLeft: 4,
+  }),
   headerNotesTextStyle: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
@@ -86,7 +103,7 @@ export const WoDetailsStyles = StyleSheet.create({
   DetailsRightTagTxt: fontSize => ({
     color: Colors.white,
     textAlign: alignProps.ITEMSCENTER,
-    fontSize: increaseFontSize(FontsValues.VERYSMALL, fontSize),
+    fontSize: increaseFontSize(FontsValues.FONTSIZE13, fontSize),
   }),
   DetailsAddImage: iconSize => ({
     height: increaseIconSize(IconSizes.ICONSIZE13, iconSize),
@@ -431,6 +448,7 @@ export const WoDetailsStyles = StyleSheet.create({
   pencilIconView: {marginTop: 7},
   callIconView: {marginLeft: 8},
   contactView: {
+    paddingHorizontal: 5,
     flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,

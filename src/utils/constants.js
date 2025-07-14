@@ -204,6 +204,7 @@ export const DBTRANSACTION = 'DbTransaction';
 export const DYNAMICTABLEINFO = 'DynamicTableInfo';
 export const CREATE_EQUIPMENT = 'Equipment ID';
 export const ADD_EQUIPMENT = 'Add Equipment';
+export const CREATE_EQUIPMENT_HEADER = 'Create Equipment';
 export const EDIT_EQUIPMENT = 'Edit Equipment';
 export const FilterDate = 'YYYY-MM-DD';
 export const FilterDate2 = 'YYYY MM DD';
@@ -368,6 +369,7 @@ export const equipementUI_keys = {
   EquipID_Placeholder: 'Please enter ID.',
   EquipName_Placeholder: 'Input Equipment Name',
   Equipment_Type: 'Equipment Type',
+  EquipType: 'Type',
   EquipType_Placeholder: 'Please select type.',
   EquipDropdownlabel: 'equipment_type_name',
   EquipDropdownvalue: 'equipment_code',
@@ -575,6 +577,7 @@ export const TransactionTable_Values = {
   SELECT_MANUFACTURER: 'SELECT * from manufacturer',
   SELECT_EQUIPMENT_TYPE: 'SELECT * from equipment_type',
   SELECT_DIVISION: 'SELECT * from division',
+  SELECT_MASTERFORM: 'SELECT * from master_form',
 };
 
 export const dropdownOptions = [
@@ -916,6 +919,7 @@ export const ORIGINALCONTACTMASTERFIELDS = {
   CONTACTPHONE: 'telephone',
   CONTACTEMAIL: 'email',
   CONTACTNOTE: 'note',
+  REQUIRED: 'required',
 };
 
 export const ORIGINALCUSTOMERMASTERFIELDS = {
@@ -924,4 +928,23 @@ export const ORIGINALCUSTOMERMASTERFIELDS = {
   CUSTOMEREMAIL: 'email',
   CUSTOMERADDRESS: 'address',
   CUSTOMERCONTACT: 'contact_id',
+};
+
+export const countryNameToCodeMap = {
+  Canada: 'CA',
+  India: 'IN',
+  USA: 'US',
+  UK: 'GB',
+  Australia: 'AU',
+  Brazil: 'BR',
+  China: 'CN',
+  France: 'FR',
+  Germany: 'DE',
+  Italy: 'IT',
+  Japan: 'JP',
+  Mexico: 'MX',
+  Russia: 'RU',
+  'South Africa': 'ZA',
+  Spain: 'ES',
+  'United Arab Emirates': 'AE',
 };

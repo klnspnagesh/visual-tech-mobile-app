@@ -27,30 +27,6 @@ import {uuidv4} from 'react-native-compressor';
 //   return uuid;
 // };
 
-// export const Uuid = () => {
-//   const [uuid, setUUid] = useState('');
-//   useEffect(() => {
-//     fetchData();
-//   }, []);
-
-//   const fetchData = async () => {
-//     const now = new Date();
-//     const year = now.getFullYear();
-//     const month = now.getMonth() + 1;
-//     const day = now.getDate();
-//     const hours = now.getHours();
-//     const minutes = now.getMinutes();
-//     const seconds = now.getSeconds();
-//     let res = await DeviceInfo.getUniqueId();
-//     if (Platform.OS === 'ios') {
-//       res = res.replace(/-/g, '');
-//     }
-
-//     setUUid(`${res}${day}${month}${year}${hours}${minutes}${seconds}`);
-//   };
-//   return uuid;
-// };
-
 export const Uuid = () => {
   const [uuid, setUuid] = useState('');
 
@@ -74,7 +50,7 @@ export const Uuid = () => {
       ];
 
       const timestamp = parts.join('');
-      let combined = (id + timestamp).replace(/-/g, '');
+      let combined = (timestamp + id).replace(/-/g, '');
 
       // Ensure exactly 32 characters
       if (combined.length > 32) {
@@ -91,35 +67,6 @@ export const Uuid = () => {
 
   return uuid;
 };
-
-// export const useUuid = () => {
-//   const uuidRef = useRef(null);
-
-//   useEffect(() => {
-//     const fetchUuid = async () => {
-//       if (uuidRef.current === null) {
-//         const now = new Date();
-//         const year = now.getFullYear();
-//         const month = now.getMonth() + 1;
-//         const day = now.getDate();
-//         const hours = now.getHours();
-//         const minutes = now.getMinutes();
-//         const seconds = now.getSeconds();
-
-//         let res = await DeviceInfo.getUniqueId();
-//         if (Platform.OS === 'ios') {
-//           res = res.replace(/-/g, '');
-//         }
-
-//         uuidRef.current = `${res}${day}${month}${year}${hours}${minutes}${seconds}`;
-//       }
-//     };
-
-//     fetchUuid();
-//   }, []); // Empty dependency array ensures this effect runs only once
-
-//   return uuidRef.current;
-// };
 
 // export const useUuid = () => {
 //   const uuidRef = useRef(null);
@@ -174,7 +121,7 @@ export const useUuid = () => {
         ];
 
         const timestamp = parts.join('');
-        let combined = (id + timestamp).replace(/-/g, '');
+        let combined = (timestamp + id).replace(/-/g, '');
 
         // Ensure exactly 32 characters
         if (combined.length > 32) {
@@ -225,7 +172,7 @@ export const generateUuidGlobal = async () => {
   ];
 
   const timestamp = parts.join('');
-  let combined = (id + timestamp).replace(/-/g, '');
+  let combined = (timestamp + id).replace(/-/g, '');
 
   // Ensure exactly 32 characters
   if (combined.length > 32) {
@@ -281,7 +228,7 @@ export const generateUuiduuidv4 = async () => {
   ];
 
   const timestamp = parts.join('');
-  let combined = (id + timestamp).replace(/-/g, '');
+  let combined = (timestamp + id).replace(/-/g, '');
 
   // Ensure exactly 32 characters
   if (combined.length > 32) {
@@ -311,7 +258,7 @@ export const generateUuidV32 = async () => {
   ];
 
   const timestamp = parts.join('');
-  let combined = (id + timestamp).replace(/-/g, '');
+  let combined = (timestamp + id).replace(/-/g, '');
 
   // Ensure exactly 32 characters
   if (combined.length > 32) {

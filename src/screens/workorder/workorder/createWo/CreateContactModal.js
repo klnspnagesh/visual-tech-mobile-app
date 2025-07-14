@@ -55,6 +55,7 @@ import {
   originalImageCompressFun,
 } from '../../../../components/organisms/CompressFunction';
 import {
+  countryNameToCodeMap,
   DocumentPickerTabs,
   ORIGINALCONTACTMASTERFIELDS,
   PREFERENCES,
@@ -66,6 +67,9 @@ import {HandleModeChange} from '../../../../utils/OrientationChange';
 import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 import {getImageUri} from '../workOrderUtils/WorkOrderUtils';
 import {getDynamicPreferences} from '../../../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
+import {fetchSponsorCountryDetails} from '../../../../sqlDatabase/LocalDbComponents/DbSponsor';
+
+import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
 
 const CancelIcon = require('../../../../assets/Images/AddMain.png');
 const SaveIcon = require('../../../../assets/Images/saveLarge.png');
@@ -101,7 +105,6 @@ const CreateContactModal = ({
   });
   const [countryCode, setCountryCode] = useState(1);
   const [country, setCountry] = useState('US');
-  const [formattedNumber, setFormattedNumber] = useState('');
   const [selectedDocPickerModalVisible, setSelectedDocPickerModalVisible] =
     React.useState(false);
   const [cameraModalVisible, setcameraModalVisible] = React.useState(false);
@@ -144,54 +147,26 @@ const CreateContactModal = ({
     }
   };
 
-  const countryNameToCodeMap = {
-    Canada: 'CA',
-    India: 'IN',
-    USA: 'US',
-    UK: 'GB',
-    Australia: 'AU',
-    Brazil: 'BR',
-    China: 'CN',
-    France: 'FR',
-    Germany: 'DE',
-    Italy: 'IT',
-    Japan: 'JP',
-    Mexico: 'MX',
-    Russia: 'RU',
-    'South Africa': 'ZA',
-    Spain: 'ES',
-    'United Arab Emirates': 'AE',
-  };
-
-  const handlePhNum = text => {
+  const handlePhoneFormatting = text => {
     const rawNumber = text.replace(/[^\d+]/g, '');
-
     try {
       const parsedNumber = parsePhoneNumberFromString(
         rawNumber,
-        countryNameToCodeMap[country],
+        countryNameToCodeMap[country] || country,
       );
 
-      const isValid = isValidPhoneNumber(parsedNumber.number);
-      if (parsedNumber && isValid) {
+      if (parsedNumber && isValidPhoneNumber(parsedNumber.number)) {
         let formatted = parsedNumber.formatInternational();
-
-        const [countryCode, ...localNumberParts] = formatted.split(' ');
-
-        let localNumber = localNumberParts.join(' ');
-
-        localNumber = localNumber.replace(/\s+/g, '-');
-
-        setFormattedNumber(localNumber);
+        const [, ...localParts] = formatted.split(' ');
+        let localNumber = localParts.join('-');
+        setPhNum(localNumber); // Update the input with formatted number
       } else {
-        setFormattedNumber(rawNumber);
+        setPhNum(rawNumber); // Fallback to raw if invalid
       }
-    } catch (e) {
-      setFormattedNumber(rawNumber);
+    } catch {
+      setPhNum(rawNumber);
     }
-
-    setPhNum(text);
-    if (text) {
+    if (rawNumber) {
       setvalidationErrors(prev => ({
         ...prev,
         PhoneErr: false,
@@ -211,7 +186,7 @@ const CreateContactModal = ({
 
   const handleValidation = () => {
     const phoneRegex = /^(\d{3}-\d{3}-\d{4}|\d{10})$/;
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 
     let isValid = true;
     let phoneError = false;
@@ -234,9 +209,10 @@ const CreateContactModal = ({
     if (descriptionErr) isValid = false;
 
     // Phone & Email Validation
-    const isPhoneFilled = !!phNum.trim();
+    const rawPhNumber = phNum.replace(/[^\d+]/g, '');
+    const isPhoneFilled = !!rawPhNumber.trim();
     const isEmailFilled = !!email.trim();
-    const isPhoneValid = phoneRegex.test(phNum.trim());
+    const isPhoneValid = phoneRegex.test(rawPhNumber.trim());
     const isEmailValid = emailRegex.test(email.trim());
 
     if (!isPhoneFilled) {
@@ -275,7 +251,6 @@ const CreateContactModal = ({
       setPhNum(editData.telephone ?? '');
       setEmail(editData.email ?? '');
       setdescription(editData.note ?? '');
-      setFormattedNumber(editData.telephone ?? '');
       setThumbnail(editData?.picture ?? '');
     } else {
       setFirstName('');
@@ -283,7 +258,6 @@ const CreateContactModal = ({
       setPhNum('');
       setEmail('');
       setdescription('');
-      setFormattedNumber('');
       setThumbnail('');
     }
   }, [editData]);
@@ -302,7 +276,7 @@ const CreateContactModal = ({
       city: '',
       state: '',
       zip_code: '',
-      telephone: `${formattedNumber}`,
+      telephone: `${phNum}`,
       email: `${email}`,
       note: `${description}`,
       telephone_2: '',
@@ -381,7 +355,6 @@ const CreateContactModal = ({
       setPhNum(editData?.telephone);
       setEmail(editData?.email);
       setdescription(editData?.note);
-      setFormattedNumber(editData?.telephone);
       setThumbnail(editData?.picture);
     }
   }, [
@@ -397,32 +370,18 @@ const CreateContactModal = ({
     getSpecificUserDetails();
   }, []);
 
-  const getSpecificUserDetails = async () => {
-    const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
-    db.transaction(tx => {
-      tx.executeSql(
-        'SELECT * FROM sponsor where sponsor_id =?',
-        [Number(sponsor_id)],
-        (_, results) => {
-          if (results.rows.length > 0) {
-            let techDetails = [];
-            for (let i = 0; i < results.rows.length; i++) {
-              techDetails.push(results.rows.item(i));
-            }
-            const userCountry = techDetails[0].country;
-            setCountry(userCountry);
-
-            const countryCode = countryNameToCodeMap[userCountry];
-            if (countryCode) {
-              const callingCode = getCountryCallingCode(countryCode);
-              setCountryCode(callingCode);
-            } else {
-            }
-          }
-        },
-        (_, error) => {},
-      );
-    });
+  const getSpecificUserDetails = () => {
+    fetchSponsorCountryDetails(
+      ({country, callingCode}) => {
+        setCountry(country);
+        if (callingCode) {
+          setCountryCode(callingCode);
+        }
+      },
+      error => {
+        console.error('Error fetching user details:', error);
+      },
+    );
   };
 
   const resetFields = () => {
@@ -438,7 +397,6 @@ const CreateContactModal = ({
       EmailErr: false,
       descriptionErr: false,
     });
-    setFormattedNumber('');
     setThumbnail('');
   };
 
@@ -530,6 +488,7 @@ const CreateContactModal = ({
   const fetchAndSetPreferences = async type => {
     try {
       const response = await getDynamicPreferences(PREFERENCES.Contact);
+
       const raw = response?.[0]?.contact_preferences;
       if (!raw) {
         console.warn('No preferences found for equipment.');
@@ -556,11 +515,6 @@ const CreateContactModal = ({
           originalFields?.find(
             it =>
               it?.master_field === ORIGINALCONTACTMASTERFIELDS.CONTACTLASTNAME,
-          ).default_value,
-        );
-        setFormattedNumber(
-          originalFields?.find(
-            it => it?.master_field === ORIGINALCONTACTMASTERFIELDS.CONTACTPHONE,
           ).default_value,
         );
         setPhNum(
@@ -594,6 +548,11 @@ const CreateContactModal = ({
     return showHideFields?.find(item => item?.master_field === fieldName);
   };
 
+  const handlerequiredField = (fieldName, required) => {
+    return showHideFields?.find(
+      item => item?.master_field === fieldName && item?.required === required,
+    );
+  };
   const handleMatchedMasterFieldValidation = fieldName => {
     const item = showHideFields?.find(item => item?.master_field === fieldName);
     return (
@@ -630,10 +589,22 @@ const CreateContactModal = ({
   const getFieldLabel = (fieldName, defaultLabel) => {
     return handleMatchedMasterField(fieldName)?.name || defaultLabel;
   };
+  const getFieldReq = (fieldName, defaultLabel) => {
+    return handlerequiredField(fieldName, true)?.required || defaultLabel;
+  };
+  const firstInputRef = React.useRef(null);
+  React.useEffect(() => {
+    if (handleModal) {
+      setTimeout(() => {
+        firstInputRef.current?.focus();
+      }, 300);
+    }
+  }, [handleModal]);
+
+  const iconSizeValue = increaseIconSize(22, iconSize);
 
   return (
     <View>
-      {console.log(cameraModalVisible, 'akdsjflksdjflksjdfkl')}
       <Modal
         animationType="fade"
         transparent
@@ -666,10 +637,7 @@ const CreateContactModal = ({
                       closeModalAndNavigateBack();
                       resetFields();
                     }}>
-                    <Image
-                      source={require('../../../../assets/Images/Overlay_Close.png')}
-                      style={styles.imageline(iconSize)}
-                    />
+                    <CloseIcon width={iconSizeValue} height={iconSizeValue} />
                   </TouchableOpacity>
                 </View>
 
@@ -719,9 +687,10 @@ const CreateContactModal = ({
                 {/* Inputs */}
                 <ScrollView
                   onLayout={e => setContentHeight(e.nativeEvent.layout.height)}
-                  contentContainerStyle={{paddingBottom: 20}}
+                  // contentContainerStyle={{paddingBottom: 20}}
                   showsVerticalScrollIndicator={false}>
                   {/* First Name */}
+
                   {isFirstNameFieldVisible && (
                     <View style={{marginTop: 5}}>
                       <Text
@@ -736,6 +705,16 @@ const CreateContactModal = ({
                               ORIGINALCONTACTMASTERFIELDS.CONTACTFIRSTNAME,
                               'First Name',
                             )}
+                        {getFieldReq(
+                          ORIGINALCONTACTMASTERFIELDS.CONTACTFIRSTNAME,
+                          false,
+                        ) ? (
+                          <View style={{flexDirection: 'row'}}>
+                            <Text style={{color: 'red'}}> *</Text>
+                          </View>
+                        ) : (
+                          ''
+                        )}
                       </Text>
                       <View
                         style={CreateWoUiStyles.CcnameInputView(
@@ -750,6 +729,7 @@ const CreateContactModal = ({
                           placeholder={Strings.MEDIA_FIRST_NAME}
                           onChangeText={handleFirstName}
                           value={firstName}
+                          ref={firstInputRef}
                         />
                       </View>
                     </View>
@@ -770,7 +750,19 @@ const CreateContactModal = ({
                               ORIGINALCONTACTMASTERFIELDS.CONTACTLASTNAME,
                               'Last Name',
                             )}
+
+                        {getFieldReq(
+                          ORIGINALCONTACTMASTERFIELDS.CONTACTLASTNAME,
+                          false,
+                        ) ? (
+                          <View style={{flexDirection: 'row'}}>
+                            <Text style={{color: 'red'}}> *</Text>
+                          </View>
+                        ) : (
+                          ''
+                        )}
                       </Text>
+
                       <View
                         style={CreateWoUiStyles.CcnameInputView(
                           validationErrors.LastNamErr,
@@ -804,6 +796,17 @@ const CreateContactModal = ({
                             'Phone Number',
                           )
                         )}
+
+                        {getFieldReq(
+                          ORIGINALCONTACTMASTERFIELDS.CONTACTPHONE,
+                          false,
+                        ) ? (
+                          <View style={{flexDirection: 'row'}}>
+                            <Text style={{color: 'red'}}> *</Text>
+                          </View>
+                        ) : (
+                          ''
+                        )}
                       </Text>
                       <View
                         style={CreateWoUiStyles.CcnameInputView(
@@ -814,11 +817,17 @@ const CreateContactModal = ({
                             {`+${countryCode}`} -{' '}
                           </Text>
                           <TextInput
-                            style={CreateWoUiStyles.custEquipNbrInput(fontSize)}
+                            style={[
+                              CreateWoUiStyles.custEquipNbrInput(fontSize),
+                              {paddingTop: 8},
+                            ]}
                             multiline
                             placeholder={Strings.MEDIA_PHONE_NUMBER}
-                            onChangeText={handlePhNum}
-                            value={formattedNumber}
+                            onChangeText={text => {
+                              setPhNum(text);
+                            }}
+                            onBlur={() => handlePhoneFormatting(phNum)}
+                            value={phNum}
                             keyboardType="numeric"
                           />
                         </View>
@@ -840,6 +849,17 @@ const CreateContactModal = ({
                             ORIGINALCONTACTMASTERFIELDS.CONTACTEMAIL,
                             'Email Address',
                           )
+                        )}
+
+                        {getFieldReq(
+                          ORIGINALCONTACTMASTERFIELDS.CONTACTEMAIL,
+                          false,
+                        ) ? (
+                          <View style={{flexDirection: 'row'}}>
+                            <Text style={{color: 'red'}}> *</Text>
+                          </View>
+                        ) : (
+                          ''
                         )}
                       </Text>
                       <View
@@ -874,6 +894,17 @@ const CreateContactModal = ({
                             ORIGINALCONTACTMASTERFIELDS.CONTACTNOTE,
                             'Description',
                           )
+                        )}
+
+                        {getFieldReq(
+                          ORIGINALCONTACTMASTERFIELDS.CONTACTNOTE,
+                          false,
+                        ) ? (
+                          <View style={{flexDirection: 'row'}}>
+                            <Text style={{color: 'red'}}> *</Text>
+                          </View>
+                        ) : (
+                          ''
                         )}
                       </Text>
                       <View
@@ -1116,7 +1147,7 @@ const styles = StyleSheet.create({
 
   customBtn: {
     flexDirection: FlexProps.DIRECTIONROW,
-    width: 158,
+    width: '49%',
     alignSelf: alignProps.ITEMSCENTER,
     height: 30,
     justifyContent: alignProps.ITEMSCENTER,

@@ -14,6 +14,7 @@ import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImage
 import DeviceInfo from 'react-native-device-info';
 import {useFontSize} from '../../components/FontSizeContext';
 import {useWindowDimensions} from 'react-native';
+import AttachmentDeleteModal from '../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
 
 const WorkFlowAttachments = ({
   media,
@@ -130,6 +131,16 @@ const WorkFlowAttachments = ({
     }
   };
 
+  // const handleImageIndex = activeIndex => {
+  //   if (media[activeIndex]?.file_type?.includes('application')) {
+  //     setImageModalVisible(false);
+  //     showPdfFun(media[activeIndex]);
+  //   } else {
+  //     setImageindex(activeIndex);
+  //     SetWoImage(media[activeIndex]);
+  //   }
+  // };
+
   const handleImageIndex = activeIndex => {
     // Ensure media and media[activeIndex] exist before accessing properties
     if (galleryAttachments?.data && galleryAttachments?.data[activeIndex]) {
@@ -139,7 +150,7 @@ const WorkFlowAttachments = ({
         )
       ) {
         setShowWoListModal(false); // This closes the parent modal if the current item is a PDF
-        showPdfFun(galleryAttachments?.data[activeIndex]);
+        // showPdfFun(galleryAttachments?.data[activeIndex]);
       } else {
         setImageindex(activeIndex);
         SetWoImage(galleryAttachments?.data[activeIndex]);
@@ -297,23 +308,31 @@ const WorkFlowAttachments = ({
           );
         })}
       {/* Modals */}
-      <WoListImageModal
-        ImageModal={closeModal}
-        handleImage={showwoListModal}
-        activeObject={WoImage}
-        customerNum={CustNo}
-        workOrderAttachments={galleryAttachments?.data}
-        SetActiveObject={SetWoImage}
-        Index={imageindex}
-        handleImageIndex={handleImageIndex}
-        HandleAttachmentDeleteModal={HandleAttachmentDeleteModal}
+      {showwoListModal && (
+        <WoListImageModal
+          ImageModal={closeModal}
+          handleImage={showwoListModal}
+          activeObject={WoImage}
+          customerNum={CustNo}
+          workOrderAttachments={galleryAttachments?.data}
+          SetActiveObject={SetWoImage}
+          Index={imageindex}
+          handleImageIndex={handleImageIndex}
+          HandleAttachmentDeleteModal={HandleAttachmentDeleteModal}
+          AttachmentCloseModal={AttachmentCloseModal}
+          deleteModal={deleteModal}
+          attachmentItem={attachmentItem}
+          TotalAttachmentsFilter={TotalAttachmentsFilter}
+          deleteAttachment={deleteAttachment}
+        />
+      )}
+      <AttachmentDeleteModal
         AttachmentCloseModal={AttachmentCloseModal}
         deleteModal={deleteModal}
         attachmentItem={attachmentItem}
         TotalAttachmentsFilter={TotalAttachmentsFilter}
         deleteAttachment={deleteAttachment}
       />
-
       <View style={{marginBottom: 8}} />
     </View>
   );
