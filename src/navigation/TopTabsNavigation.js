@@ -181,16 +181,18 @@ function MyTabBar({
     </View>
   );
 }
-const renderWoDetails = (route, navigation, _title) =>
-  _title === WORK_ORDER_DETAILS && (
+const renderWoDetails = (route, navigation, _title) => {
+
+  return (
     <WorkOrderDetails
-      route={route?.params?.params !== undefined ? route?.params : route}
-      navigation={navigation}
+    route={route?.params?.params !== undefined ? route?.params : route}
+    navigation={navigation}
     />
   );
+}
 
-const renderWorkFlows = (route, navigation, _title, jobStatus, WoStatusFun) =>
-  _title === WORKFLOWS && (
+const renderWorkFlows = (route, navigation, _title, jobStatus, WoStatusFun) => {
+  return (
     <WorkFlow
       route={route.params.params !== undefined ? route.params : route}
       navigation={navigation}
@@ -198,14 +200,16 @@ const renderWorkFlows = (route, navigation, _title, jobStatus, WoStatusFun) =>
       jobStatus={jobStatus}
     />
   );
+}
 
-const renderLibrary = (route, navigation, _title) =>
-  _title === MEDIA_CENTER && (
+const renderLibrary = (route, navigation, _title) => {
+   return (
     <Library
       route={route.params.params !== undefined ? route.params : route}
       navigation={navigation}
     />
   );
+}
 
 const TopTabsNavigation = ({route, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -216,50 +220,15 @@ const TopTabsNavigation = ({route, navigation}) => {
   const isFocused = useIsFocused();
 
   const LibraryComponent = () => {
-    const isFocused = useIsFocused();
-    const [shouldRender, setShouldRender] = React.useState(false);
-
-    useEffect(() => {
-      if (isFocused) {
-        setShouldRender(true);
-      } else {
-        setShouldRender(false);
-      }
-    }, [isFocused]);
-
-    return shouldRender ? renderLibrary(route, navigation, _title) : null;
+    return renderLibrary(route, navigation, _title);
   };
 
   const WorkdetailsComponent = () => {
-    const isFocused = useIsFocused();
-    const [shouldRender, setShouldRender] = React.useState(false);
-
-    useEffect(() => {
-      if (isFocused) {
-        setShouldRender(true);
-      } else {
-        setShouldRender(false);
-      }
-    }, [isFocused]);
-
-    return shouldRender ? renderWoDetails(route, navigation, _title) : null;
+    return renderWoDetails(route, navigation, _title);
   };
 
   const WorkFlowCompoenent = () => {
-    const isFocused = useIsFocused();
-    const [shouldRender, setShouldRender] = React.useState(false);
-
-    useEffect(() => {
-      if (isFocused) {
-        setShouldRender(true);
-      } else {
-        setShouldRender(false);
-      }
-    }, [isFocused]);
-
-    return shouldRender
-      ? renderWorkFlows(route, navigation, _title, jobStatus, WoStatusFun)
-      : null;
+      return renderWorkFlows(route, navigation, _title, jobStatus, WoStatusFun)
   };
 
   React.useEffect(() => {

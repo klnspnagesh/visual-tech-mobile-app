@@ -209,51 +209,15 @@ const TopEquipTabsNavigation = ({route, navigation}) => {
   const [libraryProp, setlibraryProp] = React.useState('');
 
   const EquipmentInfoComponent = () => {
-    const isFocused = useIsFocused();
-    const [shouldRender, setShouldRender] = React.useState(false);
-    useFocusEffect(
-      React.useCallback(() => {
-        if (isFocused) {
-          setShouldRender(true);
-        } else {
-          setShouldRender(false);
-        }
-      }, [isFocused]),
-    );
-
-    return shouldRender ? renderEquipmentInfo(route, navigation) : null;
+    return renderEquipmentInfo(route, navigation);
   };
 
   const EquipmentWorkOrdersComponent = () => {
-    const isFocused = useIsFocused();
-    const [shouldRender, setShouldRender] = React.useState(false);
-    useFocusEffect(
-      React.useCallback(() => {
-        if (isFocused) {
-          setShouldRender(true);
-        } else {
-          setShouldRender(false);
-        }
-      }, [isFocused]),
-    );
-
-    return shouldRender ? renderEquipmentWorkFlows(route, navigation) : null;
+    return renderEquipmentWorkFlows(route, navigation);
   };
 
   const EquipmentLibraryComponent = () => {
-    const isFocused = useIsFocused();
-    const [shouldRender, setShouldRender] = React.useState(false);
-    useFocusEffect(
-      React.useCallback(() => {
-        if (isFocused) {
-          setShouldRender(true);
-        } else {
-          setShouldRender(false);
-        }
-      }, [isFocused]),
-    );
-
-    return shouldRender ? renderEquipmentLibrary(route, navigation) : null;
+    return renderEquipmentLibrary(route, navigation);
   };
 
   const getOrientation = () => {
