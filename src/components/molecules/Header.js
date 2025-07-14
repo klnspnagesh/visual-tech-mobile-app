@@ -247,7 +247,7 @@ const Header = ({
         {createWOEnable === true && (
           <TouchableOpacity onPress={handlePress}>
             <View style={styles.addWoImg}>
-              <AddIcon width={iconSizeValue} height={iconSizeValue} />
+              <AddIcon width={26} height={26} />
             </View>
           </TouchableOpacity>
         )}
@@ -297,13 +297,9 @@ const Header = ({
             <View style={styles.mainView}>
               <TouchableOpacity onPress={() => setSettingsModalVisible(true)}>
                 {techAvatar ? (
-                  <UserAvatar
-                    size={iconSizeValue}
-                    name={techAvatar}
-                    bgColor="gray"
-                  />
+                  <UserAvatar size={26} name={techAvatar} bgColor="gray" />
                 ) : (
-                  <PersonIcon width={iconSizeValue} height={iconSizeValue} />
+                  <PersonIcon width={26} height={26} />
                 )}
               </TouchableOpacity>
               {isConnected ? (
@@ -369,11 +365,11 @@ const styles = StyleSheet.create({
     height: 40,
   },
   container: orientation => ({
-    width:
-      orientation === Varaitions.PORTRAIT
-        ? HeaderValues.WIDTH
-        : Dimensions.get(Varaitions.WINDOW).width,
-    height: HeaderValues.HEIGHT,
+    // width:
+    //   orientation === Varaitions.PORTRAIT
+    //     ? HeaderValues.WIDTH
+    //     : Dimensions.get(Varaitions.WINDOW).width,
+    // height: HeaderValues.HEIGHT,
   }),
   borderLine: orientation => ({
     width:

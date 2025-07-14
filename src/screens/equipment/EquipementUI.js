@@ -80,6 +80,7 @@ import {getDynamicPreferences} from '../../sqlDatabase/LocalDbComponents/DbDynam
 import ListIcon from '../../assets/Images/list.svg';
 import AddFieldsIcon from '../../assets/Images/addFields.svg';
 import WorkOrderErrorModal from '../workorder/workorder/modals/WorkOrderErrorModal';
+import {SafeAreaView} from 'react-native-safe-area-context';
 
 const EquipementUI = ({
   data,
@@ -720,12 +721,11 @@ const EquipementUI = ({
         {item?.additional &&
           ((params?.type === 'Add' && item?.create) ||
             (params?.type === 'Edit' && item?.edit)) && (
-            <View 
-            ref={ref => {
-              fieldRefs.current[item?.name] = ref;
-            }}
-            style={styles.addItemViewStyle}
-            >
+            <View
+              ref={ref => {
+                fieldRefs.current[item?.name] = ref;
+              }}
+              style={styles.addItemViewStyle}>
               <View
                 style={{
                   flexDirection: 'row',
@@ -1297,14 +1297,14 @@ const EquipementUI = ({
     HandleCloseErrorModal();
     setTimeout(() => {
       const fieldRef = fieldRefs.current[errorFieldName];
-      console.log(errorFieldName, fieldRef, 'fieldRef')
+
       if (fieldRef && scrollRef.current) {
         if (typeof fieldRef.measure === 'function') {
           fieldRef.measure((fx, fy, width, height, px, py) => {
-            scrollRef.current.scrollTo({ y: py, animated: true });
+            scrollRef.current.scrollTo({y: py, animated: true});
           });
         } else if (fieldRef.y !== undefined) {
-          scrollRef.current.scrollTo({ y: fieldRef.y, animated: true });
+          scrollRef.current.scrollTo({y: fieldRef.y, animated: true});
         }
       }
     }, 300);
@@ -1340,50 +1340,54 @@ const EquipementUI = ({
               {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE) && (
                 <View
                   onLayout={event => {
-                    fieldRefs.current[getFieldName(
+                    fieldRefs.current[
+                      getFieldName(
+                        ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE,
+                        equipementUI_keys.Equipment_Type,
+                      )
+                    ] = event.nativeEvent.layout;
+                  }}>
+                  <CustomSearchDropdown
+                    isLabelRequired={true}
+                    ref={dropdownRefs.equipmentType}
+                    data={equipTypeArr}
+                    dropDownLabel={getFieldName(
                       ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE,
                       equipementUI_keys.Equipment_Type,
-                    )] =
-                      event.nativeEvent.layout;
-                  }}
-                >
-                <CustomSearchDropdown
-                  isLabelRequired={true}
-                  ref={dropdownRefs.equipmentType}
-                  data={equipTypeArr}
-                  dropDownLabel={getFieldName(
-                    ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE,
-                    equipementUI_keys.Equipment_Type,
-                  )}
-                  dropdownIdLabel={'equipment_type_id'}
-                  dropdownNameLabel={'equipment_type_name'}
-                  isHighlight={
-                    (highlightedFields.includes(equipementUI_keys.Equipment_Type) ||
-                    highlightedFields.includes(equipementUI_keys.EquipType)) &&
-                    !equipType?.['equipment_type_name']
-                  }
-                  isRequired={isFieldRequired(
-                    ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE,
-                  )}
-                  value={equipType?.['equipment_type_name']}
-                  placeholder={equipementUI_keys.EquipType_Placeholder}
-                  openAbove={openAboveMap[equipementUI_keys.Equipment_Type]} // Pass it in
-                  onDropDownActive={label => {
-                    handleBgColorForDropDown(label);
-                    handleDropdownOpen(label, dropdownRefs.equipmentType);
-                  }}
-                  activeDropdownId={activeDropdownId}
-                  setActiveDropdownId={setActiveDropdownId}
-                  onItemSelect={item => {
-                    setHasEdited(true);
-                    const higlitField = highlightedFields.filter(
-                      value => value !== equipementUI_keys.Equipment_Type,
-                    );
-                    setHighlightedFields(higlitField);
-                    setEquipType(item);
-                  }}
-                  pointerEvents={Boolean(activeDropdownId)}
-                />
+                    )}
+                    dropdownIdLabel={'equipment_type_id'}
+                    dropdownNameLabel={'equipment_type_name'}
+                    isHighlight={
+                      (highlightedFields.includes(
+                        equipementUI_keys.Equipment_Type,
+                      ) ||
+                        highlightedFields.includes(
+                          equipementUI_keys.EquipType,
+                        )) &&
+                      !equipType?.['equipment_type_name']
+                    }
+                    isRequired={isFieldRequired(
+                      ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE,
+                    )}
+                    value={equipType?.['equipment_type_name']}
+                    placeholder={equipementUI_keys.EquipType_Placeholder}
+                    openAbove={openAboveMap[equipementUI_keys.Equipment_Type]} // Pass it in
+                    onDropDownActive={label => {
+                      handleBgColorForDropDown(label);
+                      handleDropdownOpen(label, dropdownRefs.equipmentType);
+                    }}
+                    activeDropdownId={activeDropdownId}
+                    setActiveDropdownId={setActiveDropdownId}
+                    onItemSelect={item => {
+                      setHasEdited(true);
+                      const higlitField = highlightedFields.filter(
+                        value => value !== equipementUI_keys.Equipment_Type,
+                      );
+                      setHighlightedFields(higlitField);
+                      setEquipType(item);
+                    }}
+                    pointerEvents={Boolean(activeDropdownId)}
+                  />
                 </View>
               )}
 
@@ -1391,13 +1395,13 @@ const EquipementUI = ({
               {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTLOCATION) && (
                 <View
                   onLayout={event => {
-                    fieldRefs.current[getFieldName(
-                          ORIGINALEQPTMASTERFIELDS.EQPTLOCATION,
-                          equipementUI_keys.Equipment_Loacation,
-                        )] =
-                      event.nativeEvent.layout;
-                  }}
-                >
+                    fieldRefs.current[
+                      getFieldName(
+                        ORIGINALEQPTMASTERFIELDS.EQPTLOCATION,
+                        equipementUI_keys.Equipment_Loacation,
+                      )
+                    ] = event.nativeEvent.layout;
+                  }}>
                   <View style={EquipmentUiStyles.EquipView(orientation)}>
                     <View>
                       <Text style={EquipmentUiStyles.headingText(fontSize)}>
@@ -1475,53 +1479,55 @@ const EquipementUI = ({
               {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER) && (
                 <View
                   onLayout={event => {
-                    fieldRefs.current[getFieldName(
+                    fieldRefs.current[
+                      getFieldName(
+                        ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER,
+                        equipementUI_keys.Equipment_Manufacturer,
+                      )
+                    ] = event.nativeEvent.layout;
+                  }}>
+                  <CustomSearchDropdown
+                    isLabelRequired={true}
+                    ref={dropdownRefs.manufacturer}
+                    data={manfArr}
+                    dropDownLabel={getFieldName(
                       ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER,
                       equipementUI_keys.Equipment_Manufacturer,
-                    )] =
-                      event.nativeEvent.layout;
-                  }}
-                >
-                <CustomSearchDropdown
-                  isLabelRequired={true}
-                  ref={dropdownRefs.manufacturer}
-                  data={manfArr}
-                  dropDownLabel={getFieldName(
-                    ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER,
-                    equipementUI_keys.Equipment_Manufacturer,
-                  )}
-                  dropdownIdLabel={'manufacturer_id'}
-                  dropdownNameLabel={ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER}
-                  isHighlight={highlightedFields.includes(
-                    equipementUI_keys.Equipment_Manufacturer,
-                  )}
-                  isRequired={isFieldRequired(
-                    ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER,
-                  )}
-                  value={
-                    manufactureID?.[ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER]
-                  }
-                  placeholder={equipementUI_keys.Manufacturer_Placeholder}
-                  activeDropdownId={activeDropdownId}
-                  setActiveDropdownId={setActiveDropdownId}
-                  pointerEvents={Boolean(activeDropdownId)}
-                  openAbove={
-                    openAboveMap[equipementUI_keys.Equipment_Manufacturer]
-                  } // Pass it in
-                  onDropDownActive={label => {
-                    handleBgColorForDropDown(label);
-                    handleDropdownOpen(label, dropdownRefs.manufacturer);
-                  }}
-                  onItemSelect={item => {
-                    setHasEdited(true);
-                    const higlitField = highlightedFields.filter(
-                      value =>
-                        value !== equipementUI_keys.Equipment_Manufacturer,
-                    );
-                    setHighlightedFields(higlitField);
-                    setManfactureID(item);
-                  }}
-                />
+                    )}
+                    dropdownIdLabel={'manufacturer_id'}
+                    dropdownNameLabel={
+                      ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER
+                    }
+                    isHighlight={highlightedFields.includes(
+                      equipementUI_keys.Equipment_Manufacturer,
+                    )}
+                    isRequired={isFieldRequired(
+                      ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER,
+                    )}
+                    value={
+                      manufactureID?.[ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER]
+                    }
+                    placeholder={equipementUI_keys.Manufacturer_Placeholder}
+                    activeDropdownId={activeDropdownId}
+                    setActiveDropdownId={setActiveDropdownId}
+                    pointerEvents={Boolean(activeDropdownId)}
+                    openAbove={
+                      openAboveMap[equipementUI_keys.Equipment_Manufacturer]
+                    } // Pass it in
+                    onDropDownActive={label => {
+                      handleBgColorForDropDown(label);
+                      handleDropdownOpen(label, dropdownRefs.manufacturer);
+                    }}
+                    onItemSelect={item => {
+                      setHasEdited(true);
+                      const higlitField = highlightedFields.filter(
+                        value =>
+                          value !== equipementUI_keys.Equipment_Manufacturer,
+                      );
+                      setHighlightedFields(higlitField);
+                      setManfactureID(item);
+                    }}
+                  />
                 </View>
               )}
 
@@ -1529,13 +1535,13 @@ const EquipementUI = ({
               {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTMODAL) && (
                 <View
                   onLayout={event => {
-                    fieldRefs.current[getFieldName(
-                          ORIGINALEQPTMASTERFIELDS.EQPTMODAL,
-                          equipementUI_keys.Model_Number,
-                        )] =
-                      event.nativeEvent.layout;
-                  }}
-                >
+                    fieldRefs.current[
+                      getFieldName(
+                        ORIGINALEQPTMASTERFIELDS.EQPTMODAL,
+                        equipementUI_keys.Model_Number,
+                      )
+                    ] = event.nativeEvent.layout;
+                  }}>
                   <View style={EquipmentUiStyles.EquipView(orientation)}>
                     <View>
                       <Text style={EquipmentUiStyles.headingText(fontSize)}>
@@ -1603,13 +1609,13 @@ const EquipementUI = ({
               {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTSERIAL) && (
                 <View
                   onLayout={event => {
-                    fieldRefs.current[getFieldName(
-                      ORIGINALEQPTMASTERFIELDS.EQPTSERIAL,
-                      equipementUI_keys.Serial_Number,
-                    )] =
-                      event.nativeEvent.layout;
-                  }}
-                >
+                    fieldRefs.current[
+                      getFieldName(
+                        ORIGINALEQPTMASTERFIELDS.EQPTSERIAL,
+                        equipementUI_keys.Serial_Number,
+                      )
+                    ] = event.nativeEvent.layout;
+                  }}>
                   <View style={EquipmentUiStyles.EquipView(orientation)}>
                     <View>
                       <Text style={EquipmentUiStyles.headingText(fontSize)}>
@@ -1677,13 +1683,13 @@ const EquipementUI = ({
               {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTNOTE) && (
                 <View
                   onLayout={event => {
-                    fieldRefs.current[getFieldName(
-                      ORIGINALEQPTMASTERFIELDS.EQPTNOTE,
-                      equipementUI_keys.Note,
-                    )] =
-                      event.nativeEvent.layout;
-                  }}
-                >
+                    fieldRefs.current[
+                      getFieldName(
+                        ORIGINALEQPTMASTERFIELDS.EQPTNOTE,
+                        equipementUI_keys.Note,
+                      )
+                    ] = event.nativeEvent.layout;
+                  }}>
                   <View style={EquipmentUiStyles.EquipView(orientation)}>
                     <View>
                       <Text style={EquipmentUiStyles.headingText(fontSize)}>
@@ -1763,13 +1769,13 @@ const EquipementUI = ({
               {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTINSTALLDATE) && (
                 <View
                   onLayout={event => {
-                    fieldRefs.current[getFieldName(
-                      ORIGINALEQPTMASTERFIELDS.EQPTINSTALLDATE,
-                      equipementUI_keys.Install_Date,
-                    )] =
-                      event.nativeEvent.layout;
-                  }}
-                >
+                    fieldRefs.current[
+                      getFieldName(
+                        ORIGINALEQPTMASTERFIELDS.EQPTINSTALLDATE,
+                        equipementUI_keys.Install_Date,
+                      )
+                    ] = event.nativeEvent.layout;
+                  }}>
                   <View style={EquipmentUiStyles.EquipView(orientation)}>
                     <View>
                       <Text style={EquipmentUiStyles.headingText(fontSize)}>
@@ -1840,13 +1846,13 @@ const EquipementUI = ({
               {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTWARRENTYDATE) && (
                 <View
                   onLayout={event => {
-                    fieldRefs.current[getFieldName(
-                      ORIGINALEQPTMASTERFIELDS.EQPTWARRENTYDATE,
-                      equipementUI_keys.Warranty_Date,
-                    )] =
-                      event.nativeEvent.layout;
-                  }}
-                >
+                    fieldRefs.current[
+                      getFieldName(
+                        ORIGINALEQPTMASTERFIELDS.EQPTWARRENTYDATE,
+                        equipementUI_keys.Warranty_Date,
+                      )
+                    ] = event.nativeEvent.layout;
+                  }}>
                   <View style={EquipmentUiStyles.EquipView(orientation)}>
                     <View>
                       <Text style={EquipmentUiStyles.headingText(fontSize)}>
@@ -1917,58 +1923,58 @@ const EquipementUI = ({
               {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTSTATUS) && (
                 <View
                   onLayout={event => {
-                    fieldRefs.current[getFieldName(
+                    fieldRefs.current[
+                      getFieldName(
+                        ORIGINALEQPTMASTERFIELDS.EQPTSTATUS,
+                        equipementUI_keys.Equipment_Status,
+                      )
+                    ] = event.nativeEvent.layout;
+                  }}>
+                  <CustomSearchDropdown
+                    isLabelRequired={true}
+                    ref={dropdownRefs.status}
+                    data={statusArray}
+                    dropDownLabel={getFieldName(
                       ORIGINALEQPTMASTERFIELDS.EQPTSTATUS,
                       equipementUI_keys.Equipment_Status,
-                    )] =
-                      event.nativeEvent.layout;
-                  }}
-                >
-                <CustomSearchDropdown
-                  isLabelRequired={true}
-                  ref={dropdownRefs.status}
-                  data={statusArray}
-                  dropDownLabel={getFieldName(
-                    ORIGINALEQPTMASTERFIELDS.EQPTSTATUS,
-                    equipementUI_keys.Equipment_Status,
-                  )}
-                  dropdownIdLabel={'statusId'}
-                  dropdownNameLabel={ORIGINALEQPTMASTERFIELDS.EQPTSTATUS}
-                  isHighlight={highlightedFields.includes(
-                    equipementUI_keys.Equipment_Status,
-                  )}
-                  isRequired={isFieldRequired(
-                    ORIGINALEQPTMASTERFIELDS.EQPTSTATUS,
-                  )}
-                  value={
-                    params?.type === 'Add'
-                      ? selectedStatus?.['status']
+                    )}
+                    dropdownIdLabel={'statusId'}
+                    dropdownNameLabel={ORIGINALEQPTMASTERFIELDS.EQPTSTATUS}
+                    isHighlight={highlightedFields.includes(
+                      equipementUI_keys.Equipment_Status,
+                    )}
+                    isRequired={isFieldRequired(
+                      ORIGINALEQPTMASTERFIELDS.EQPTSTATUS,
+                    )}
+                    value={
+                      params?.type === 'Add'
                         ? selectedStatus?.['status']
-                        : showHideFields?.find(
-                            i =>
-                              i?.master_field ===
-                              ORIGINALEQPTMASTERFIELDS.EQPTSTATUS,
-                          )?.default_value
-                      : selectedStatus?.['status']
-                  }
-                  placeholder={'status'}
-                  activeDropdownId={activeDropdownId}
-                  setActiveDropdownId={setActiveDropdownId}
-                  pointerEvents={Boolean(activeDropdownId)}
-                  openAbove={openAboveMap[equipementUI_keys.Equipment_Status]}
-                  onDropDownActive={label => {
-                    handleBgColorForDropDown(label);
-                    handleDropdownOpen(label, dropdownRefs.status);
-                  }}
-                  onItemSelect={item => {
-                    const higlitField = highlightedFields.filter(
-                      value => value !== equipementUI_keys.Equipment_Status,
-                    );
-                    setHasEdited(true);
-                    setHighlightedFields(higlitField);
-                    setselectedStatus(item);
-                  }}
-                />
+                          ? selectedStatus?.['status']
+                          : showHideFields?.find(
+                              i =>
+                                i?.master_field ===
+                                ORIGINALEQPTMASTERFIELDS.EQPTSTATUS,
+                            )?.default_value
+                        : selectedStatus?.['status']
+                    }
+                    placeholder={'status'}
+                    activeDropdownId={activeDropdownId}
+                    setActiveDropdownId={setActiveDropdownId}
+                    pointerEvents={Boolean(activeDropdownId)}
+                    openAbove={openAboveMap[equipementUI_keys.Equipment_Status]}
+                    onDropDownActive={label => {
+                      handleBgColorForDropDown(label);
+                      handleDropdownOpen(label, dropdownRefs.status);
+                    }}
+                    onItemSelect={item => {
+                      const higlitField = highlightedFields.filter(
+                        value => value !== equipementUI_keys.Equipment_Status,
+                      );
+                      setHasEdited(true);
+                      setHighlightedFields(higlitField);
+                      setselectedStatus(item);
+                    }}
+                  />
                 </View>
               )}
             </View>
@@ -2290,6 +2296,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
     // width: '45%',
     alignItems: 'center',
+    // backgroundColor: 'red',
     justifyContent: JustifyContentProps.FLEXSTART,
     paddingHorizontal: 5,
   },

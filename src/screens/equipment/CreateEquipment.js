@@ -31,6 +31,7 @@ import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 import {createWorkflowEquipFun} from './workflows/workflowEquipUtils';
 import {getDynamicPreferences} from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 import WorkOrderErrorModal from '../workorder/workorder/modals/WorkOrderErrorModal';
+import {SafeAreaView} from 'react-native-safe-area-context';
 
 const CreateEquipment = ({route, navigation}) => {
   const [equipObj, setEquipObj] = React.useState({});
@@ -77,7 +78,8 @@ const CreateEquipment = ({route, navigation}) => {
 
   const validateNotNull = React.useCallback((obj, requiredItems) => {
     const missingFieldsRaw = requiredItems.filter(field => {
-      const key = field?.master_field === 'status' ? 'active' : field?.master_field;
+      const key =
+        field?.master_field === 'status' ? 'active' : field?.master_field;
       const value = obj[key];
       if (value === undefined || value === null) {
         return true;
@@ -88,8 +90,8 @@ const CreateEquipment = ({route, navigation}) => {
         return value === '';
       }
     });
-   const missingFields = missingFieldsRaw?.map(item => item?.master_field);
-   const originalFieldNames = missingFieldsRaw?.map(item => item?.name);
+    const missingFields = missingFieldsRaw?.map(item => item?.master_field);
+    const originalFieldNames = missingFieldsRaw?.map(item => item?.name);
 
     const emptyFields = obj?.equipmentAdditionalField?.filter(
       field =>
@@ -103,12 +105,11 @@ const CreateEquipment = ({route, navigation}) => {
       const missingFieldNames = missingFields.map(
         field => fieldDisplayNames[field] || field,
       );
-      const AdditionalFieldNames = emptyFields?.length > 0
-        ? emptyFields.map(item => item?.name)
-        : [];
+      const AdditionalFieldNames =
+        emptyFields?.length > 0 ? emptyFields.map(item => item?.name) : [];
 
       setModalErrors([...originalFieldNames, ...AdditionalFieldNames]);
-      setErrorModal(true); 
+      setErrorModal(true);
       setHighlightedFields(missingFieldNames);
       setEmptyRequiredFields(emptyFields.map(field => field.field_id));
       return false;
@@ -192,17 +193,16 @@ const CreateEquipment = ({route, navigation}) => {
       const parsed = JSON.parse(raw);
       const originalFields = parsed.filter(item => !item?.additional);
 
-      const equipRequiredItems = originalFields
-        ?.filter(item =>
-          route?.params?.type === 'Add'
-            ? item?.create && item?.required
-            : route?.params?.type === 'Edit'
-            ? item?.edit && item?.required
-            : false,
-        )
-        // ?.map(item =>
-        //   item?.master_field === 'status' ? 'active' : item?.master_field,
-        // );
+      const equipRequiredItems = originalFields?.filter(item =>
+        route?.params?.type === 'Add'
+          ? item?.create && item?.required
+          : route?.params?.type === 'Edit'
+          ? item?.edit && item?.required
+          : false,
+      );
+      // ?.map(item =>
+      //   item?.master_field === 'status' ? 'active' : item?.master_field,
+      // );
 
       const isValidationPassed = validateNotNull(inpObj, equipRequiredItems);
       if (!isValidationPassed) {
@@ -368,7 +368,7 @@ const CreateEquipment = ({route, navigation}) => {
     setModalErrors([]);
   };
   return (
-    <View
+    <SafeAreaView
       style={[
         EquipmentInfoStyles.topMainView,
         {backgroundColor: bgColorHandle ? 'rgba(0,0,0,.2)' : '#fff'},
@@ -417,7 +417,7 @@ const CreateEquipment = ({route, navigation}) => {
         route={route}
         navigation={navigation}
       />
-    </View>
+    </SafeAreaView>
   );
 };
 

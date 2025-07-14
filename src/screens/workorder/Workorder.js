@@ -1,5 +1,5 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
-import {SafeAreaView, View} from 'react-native';
+// import {SafeAreaView, View} from 'react-native';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import Header from '../../components/molecules/Header';
 import WorkorderList from '../workorder/workorder/WorkorderList';
@@ -48,7 +48,8 @@ import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 import {EventRegister} from 'react-native-event-listeners';
 import {useWebSocket} from '../WebSocket/WebSocketContext';
 import DeviceInfo from 'react-native-device-info';
-import {Platform} from 'react-native';
+import {Platform, View} from 'react-native';
+import {SafeAreaView} from 'react-native-safe-area-context';
 
 const Workorder = ({navigation, route}) => {
   const {resetState} = useTabData();

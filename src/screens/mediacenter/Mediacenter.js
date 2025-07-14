@@ -51,6 +51,7 @@ import {getUserFromStorageAsync} from '../../services/LocalStorage';
 
 import MboardIcon from '../../assets/Images/BlueMemoryBoard.svg';
 import ClipboardIcon from '../../assets/Images/clipboard.svg';
+import {SafeAreaView} from 'react-native-safe-area-context';
 
 const Mediacenter = ({route, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -204,7 +205,7 @@ const Mediacenter = ({route, navigation}) => {
 
   const iconSizeValue = increaseIconSize(24, iconSize);
   return (
-    <View style={MediacenterStyles.mainView}>
+    <SafeAreaView style={MediacenterStyles.mainView}>
       <Header
         IconWidth={increaseIconSize(IconSizes.SEMILARGE, iconSize)}
         IconHeight={increaseIconSize(IconSizes.SEMILARGE, iconSize)}
@@ -278,7 +279,7 @@ const Mediacenter = ({route, navigation}) => {
         handleImageIndex={handleImageIndex}
       />
       <View style={MediacenterStyles.bottomLine} />
-    </View>
+    </SafeAreaView>
   );
 };
 

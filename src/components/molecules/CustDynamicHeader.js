@@ -350,6 +350,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
   const switchCameraFun = () => {
     setcameraSwitch(!cameraSwitch);
   };
+
   const switchVideoFun = () => {
     setVideoSwitch(!videoSwitch);
   };
@@ -357,7 +358,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
   const handleNewStatusPush = _newStatus => {};
 
   return (
-    <SafeAreaView>
+    <>
       <View>
         <View style={styles.subView}>
           <View style={styles.backButtonView}>
@@ -404,7 +405,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
                   saveFlagForTabRender(true);
                 }
               }}>
-              <ArrowIcon width={iconSizeValue} height={iconSizeValue} />
+              <ArrowIcon width={26} height={26} />
             </TouchableOpacity>
           </View>
           <View style={styles.titileView}>
@@ -461,10 +462,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
                         </TouchableOpacity>
                       ) : title === 'Library' ? (
                         <TouchableOpacity onPress={() => getActionOnHeader()}>
-                          <AddIcon
-                            width={iconSizeValue}
-                            height={iconSizeValue}
-                          />
+                          <AddIcon width={26} height={26} />
                         </TouchableOpacity>
                       ) : title === Strings.TITLECUSTEQUIPMENTS ? (
                         <TouchableOpacity
@@ -511,10 +509,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
                               });
                             }
                           }}>
-                          <AddIcon
-                            width={iconSizeValue}
-                            height={iconSizeValue}
-                          />
+                          <AddIcon width={26} height={26} />
                         </TouchableOpacity>
                       ) : (
                         ''
@@ -567,7 +562,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
           cameraFlip={videoSwitch}
         />
       </View>
-    </SafeAreaView>
+    </>
   );
 };
 export default CustDynamicHeader;
