@@ -39,28 +39,32 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
-	<key>NSAppleMusicUsageDescription</key>
-	<string>This app requires access to the music.</string>
-	<key>NSBluetoothAlwaysUsageDescription</key>
-	<string>We use Bluetooth to connect to nearby devices.</string>
-	<key>NSBluetoothPeripheralUsageDescription</key>
-	<string>We require Bluetooth access to communicate with peripherals.</string>
-	<key>NSCameraUsageDescription</key>
-	<string>This app requires access to the camera.</string>
-	<key>NSDocumentsDirectoryUsageDescription</key>
-	<string>We need access to save your files.</string>
-	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>$(PRODUCT_NAME) needs Location access for "some reason"!</string>
-	<key>NSLocationAlwaysUsageDescription</key>
-	<string>$(PRODUCT_NAME) needs Location access for "some reason"!</string>
-	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>$(PRODUCT_NAME) needs Location access for "some reason"!</string>
-	<key>NSMicrophoneUsageDescription</key>
-	<string>6.0</string>
-	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>This app requires read and write access to the photo library.</string>
-	<key>NSPhotoLibraryUsageDescription</key>
-	<string>This app requires access to the photo library.</string>
+    <key>NSAppleMusicUsageDescription</key>
+    <string>Visual Tech may integrate with music access to allow technicians to control background music while working (optional feature).</string>
+    <key>NSBluetoothAlwaysUsageDescription</key>
+    <string>Visual Tech uses Bluetooth to communicate with nearby smart tools or connected equipment required for completing jobs.</string>
+ 
+    <key>NSBluetoothPeripheralUsageDescription</key>
+    <string>Visual Tech uses Bluetooth to interact with external peripherals such as meters or diagnostic tools during field service workflows.</string>
+    <key>NSCameraUsageDescription</key>
+    <string>Visual Tech uses the camera to capture images for visual proof of task completion or site condition documentation.</string>
+    <key>NSDocumentsDirectoryUsageDescription</key>
+    <string>Visual Tech saves documents related to job orders or reports for offline access and upload to centralized systems.</string>
+    <key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+    <string>Visual Tech uses your location in the background to support location-based automation or job site tracking when workflows require it.</string>
+    <key>NSLocationAlwaysUsageDescription</key>
+    <string>Visual Tech uses your location continuously to log technician movements between job sites when required by workflow automation.</string>
+    <key>NSLocationWhenInUseUsageDescription</key>
+    <string>Visual Tech uses your location to tag work orders and ensure technicians are on-site during task execution.</string>
+    <key>NSUserTrackingUsageDescription</key>
+    <string>Visual Tech uses this identifier to understand user behavior and optimize task workflows.</string>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>6.0</string>
+ 
+    <key>NSPhotoLibraryAddUsageDescription</key>
+    <string>Visual Tech saves images to your photo library when you capture photos during workflow steps for documentation.</string>
+    <key>NSPhotoLibraryUsageDescription</key>
+    <string>Visual Tech uses your photo library to allow technicians to select images that support job documentation.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>This app uses speech recognition to convert your spoken words into text.</string>
 	<key>UIAppFonts</key>
@@ -101,16 +105,16 @@
 	<array>
 		<string>arm64</string>
 	</array>
+	<key>UIRequiresFullScreen</key>
+	<true/>
 	<key>UIStatusBarStyle</key>
 	<string></string>
 	<key>UISupportedInterfaceOrientations</key>
-<array>
-    <string>UIInterfaceOrientationPortrait</string>
-    <string>UIInterfaceOrientationLandscapeLeft</string>
-    <string>UIInterfaceOrientationLandscapeRight</string>
-</array>
-<key>UIRequiresFullScreen</key>
-<true/>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
 	<key>UIUserInterfaceStyle</key>
 	<string>Light</string>
 	<key>UIViewControllerBasedStatusBarAppearance</key>

@@ -2,14 +2,14 @@
  * @format
  */
 
-import {AppRegistry, PermissionsAndroid} from 'react-native';
+import {AppRegistry, PermissionsAndroid, Platform} from 'react-native';
 import App from './App';
 import {AppProvider} from './src/screens/AppContextLogin/LoginAppContext';
 import {name as appName} from './app.json';
 import 'react-native-reanimated';
 import {GestureHandlerRootView} from 'react-native-gesture-handler';
 import {check, request, PERMISSIONS, RESULTS} from 'react-native-permissions';
-
+import {requestTrackingPermission} from 'react-native-tracking-transparency';
 // Function to request permissions
 const requestPermissions = async () => {
   if (Platform.OS === 'android') {
@@ -17,9 +17,20 @@ const requestPermissions = async () => {
       PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS,
     );
   } else if (Platform.OS === 'ios') {
-    const result = await request(PERMISSIONS.IOS.PHOTO_LIBRARY);
+    // Request App Tracking Transparency
+    try {
+      const trackingStatus = await requestTrackingPermission();
+      if (trackingStatus === 'authorized') {
+        // Proceed with tracking logic (e.g., initialize ad SDKs)
+      }
+    } catch (error) {
+      console.warn('Tracking permission error:', error);
+    }
 
+    // Request another iOS permission example (Photos)
+    const result = await request(PERMISSIONS.IOS.PHOTO_LIBRARY);
     if (result !== RESULTS.GRANTED) {
+      console.warn('Photo Library permission denied');
     }
   }
 };

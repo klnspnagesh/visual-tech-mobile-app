@@ -15,14 +15,14 @@ export const LoginValidation = async (username, password, companyId) => {
   } else {
     try {
       const deviceToken = await DeviceInfo.getUniqueId();
-      const location = await LocationService.getCurrentLocation();
+      // const location = await LocationService.getCurrentLocation();
       const deviceName = await DeviceInfo.getDeviceName();
       const formattedName = deviceName.replace(/\s+/g, '-');
       const inpObj = {
         name: Platform.OS === 'ios' ? formattedName : deviceName,
         device_id: deviceToken,
-        longitude: location['longitude'],
-        latitude: location['latitude'],
+        longitude: 0,
+        latitude: 0,
       };
       await saveUserInLocalStorageAsync(
         inpObj.device_id,
