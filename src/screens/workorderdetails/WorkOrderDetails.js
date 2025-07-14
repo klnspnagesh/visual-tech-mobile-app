@@ -421,9 +421,9 @@ const WorkOrderDetails = ({route, navigation}) => {
   };
 
   const tagUpdated = value => {
-    const tagId = value?.id ? parseInt(value?.id) : parseInt(value?.tag_id);
+    const tagId = value?.id ? String(value?.id) : String(value?.tag_id);
     const updateTagArr = workodrDetailsTags?.filter(
-      it => parseInt(it.id) !== tagId,
+      it => String(it.id) !== tagId,
     );
     setworkodrDetailsTags(updateTagArr);
   };
