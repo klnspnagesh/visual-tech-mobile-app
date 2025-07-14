@@ -110,6 +110,7 @@ import PersonsIcon from '../../assets/Images/Persons.svg';
 import BlackIcon from '../../assets/Images/EditPencil.svg';
 import EquipIcon from '../../assets/Images/equipment.svg';
 import ClipBoardIcon from '../../assets/Images/list.svg';
+import EditPlusIcon from '../../assets/Images/EditPlus.svg';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 
 const WorkOrderDetails = ({route, navigation}) => {
@@ -1358,9 +1359,10 @@ const WorkOrderDetails = ({route, navigation}) => {
                         style={WoDetailsStyles.DetailsRightTagTxt(fontSize)}>
                         Tag
                       </Text>
-                      <Image
-                        source={require('../../assets/Images/addround.png')}
-                        style={WoDetailsStyles.DetailsAddImage(iconSize)}
+                      <EditPlusIcon
+                        width={15}
+                        height={15}
+                        style={{color: 'black', marginLeft: 3}}
                       />
                     </View>
                   </TouchableOpacity>
@@ -1378,8 +1380,9 @@ const WorkOrderDetails = ({route, navigation}) => {
                     style={{
                       flexDirection: 'row',
                       flexWrap: 'wrap',
-                      width: '95%',
+                      width: '98%',
                       alignSelf: 'center',
+                      paddingHorizontal: 5,
                     }}>
                     {WoTechinicians.map((item, index) => (
                       <View key={index} style={WoDetailsStyles.techsView}>
@@ -1491,11 +1494,6 @@ const WorkOrderDetails = ({route, navigation}) => {
                                   height={iconSizeValue}
                                 />
                               </View>
-
-                              // <Image
-                              //   source={CONTACT_USER}
-                              //   style={WoDetailsStyles.contactUserImg(iconSize)}
-                              // />
                             )}
                           </View>
                           <View style={WoDetailsStyles.custText}>
@@ -1548,7 +1546,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                                 <PhoneIcon
                                   width={iconSizeValue}
                                   height={iconSizeValue}
-                                  style={{color: 'black', marginRight: 5}}
+                                  style={{color: 'black', marginRight: 10}}
                                 />
                               </TouchableOpacity>
                             ) : (
@@ -1647,7 +1645,6 @@ const WorkOrderDetails = ({route, navigation}) => {
                         <EquipIcon
                           width={iconSizeValue}
                           height={iconSizeValue}
-                          // style={WoDetailsStyles.newVectorEqptIcon(iconSize)}
                         />
                       </View>
                     </TouchableOpacity>

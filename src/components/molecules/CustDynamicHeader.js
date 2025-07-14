@@ -59,6 +59,8 @@ import {Uuid} from '../../services/Uuid';
 import useIsConnected from '../atoms/useIsConnected';
 import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 import {getCustomerEquipmentCount} from '../../services/EquipmentServices';
+import ArrowIcon from '../../assets/Images/arrow.svg';
+import AddIcon from '../../assets/Images/plus.svg';
 const BackArrow = '../../assets/Images/backArroweimg.png';
 
 const CustDynamicHeader = ({route, navigation, title}) => {
@@ -110,7 +112,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
       }
     }
   };
-
+  const iconSizeValue = increaseIconSize(24, iconSize);
   const handleMediaCaptured = async (video, type) => {
     if (type === 'video') {
       try {
@@ -379,6 +381,11 @@ const CustDynamicHeader = ({route, navigation, title}) => {
                     params: {},
                     navigation: navigation,
                   });
+                } else if (
+                  route?.from_screen === 'equipment' ||
+                  route?.params?.from_screen === 'equipment'
+                ) {
+                  navigation.goBack();
                 } else {
                   SubNavigation({
                     to: TOP_TABS_NAVIGATION,
@@ -397,38 +404,52 @@ const CustDynamicHeader = ({route, navigation, title}) => {
                   saveFlagForTabRender(true);
                 }
               }}>
-              <Image
-                source={require(BackArrow)}
-                style={styles.backbutton(iconSize)}
-              />
+              <ArrowIcon width={iconSizeValue} height={iconSizeValue} />
             </TouchableOpacity>
           </View>
           <View style={styles.titileView}>
             {customerTotalData?.map(item => (
               <View
                 style={{
+                  // backgroundColor: 'red',
                   flex: 1,
                   flexDirection: FlexProps.DIRECTIONROW,
                   justifyContent: 'space-between',
                 }}>
-                <View style={styles.custTitleView(orientation)}>
-                  <TouchableOpacity onPress={() => expandAllCustomersHandle()}>
-                    <View style={styles.nameView(orientation)}>
-                      <Text numberOfLines={1} style={styles.title1(fontSize)}>
-                        {item.name}
-                      </Text>
-                      <Text numberOfLines={1} style={styles.title2(fontSize)}>
-                        {' '}
-                        ({item?.interface_number})
-                      </Text>
-                    </View>
-                  </TouchableOpacity>
+                <View
+                  style={{
+                    // flex: 1,
+                    // flexDirection: FlexProps.DIRECTIONROW,
+                    // justifyContent: 'space-between',
+                    // backgroundColor: 'red',
+                    width: '70%',
+                  }}>
+                  <View style={styles.custTitleView(orientation)}>
+                    <TouchableOpacity
+                      onPress={() => expandAllCustomersHandle()}>
+                      <View style={styles.nameView(orientation)}>
+                        <Text numberOfLines={1} style={styles.title1(fontSize)}>
+                          {item.name}
+                        </Text>
+                        <Text numberOfLines={1} style={styles.title2(fontSize)}>
+                          {' '}
+                          ({item?.interface_number})
+                        </Text>
+                      </View>
+                    </TouchableOpacity>
+                  </View>
                 </View>
                 <View style={styles.rightSideView(orientation)}>
                   {route?.status === 'COMPL' ? (
                     ''
                   ) : (
-                    <View>
+                    <View
+                      style={
+                        {
+                          // backgroundColor: 'blue',
+                          // justifyContent: 'flex-end',
+                        }
+                      }>
                       {title === Strings.TITLECUSTINFO ? (
                         <TouchableOpacity onPress={handleIconPress}>
                           <Icon
@@ -440,9 +461,9 @@ const CustDynamicHeader = ({route, navigation, title}) => {
                         </TouchableOpacity>
                       ) : title === 'Library' ? (
                         <TouchableOpacity onPress={() => getActionOnHeader()}>
-                          <Image
-                            source={require('../../assets/Images/Addimg.png')}
-                            style={styles.customerPlusIcon}
+                          <AddIcon
+                            width={iconSizeValue}
+                            height={iconSizeValue}
                           />
                         </TouchableOpacity>
                       ) : title === Strings.TITLECUSTEQUIPMENTS ? (
@@ -490,9 +511,9 @@ const CustDynamicHeader = ({route, navigation, title}) => {
                               });
                             }
                           }}>
-                          <Image
-                            source={require('../../assets/Images/Addimg.png')}
-                            style={styles.customerPlusIcon}
+                          <AddIcon
+                            width={iconSizeValue}
+                            height={iconSizeValue}
                           />
                         </TouchableOpacity>
                       ) : (
@@ -506,20 +527,6 @@ const CustDynamicHeader = ({route, navigation, title}) => {
           </View>
         </View>
         <View style={styles.borderLine(orientation)} />
-        {/* <DetailHeaderModal
-          handleWorkFlowHeaderModal={() => setDetailsHeaderModalVisable(false)}
-          handleWorkflowHeaderCloseModal={detailsHeaderModalVisable}
-          navigation={navigation}
-          route={route}
-          isFocused={isFocused}
-          isSearch={Strings.GLOBALSEARCH}
-          handleNewStatusPush={handleNewStatusPush}
-          title={title}
-          reference_id={route?.custItem}
-          reference_type={notesTagsTypes.customer}
-          wonum={route?.wonum}
-          attachmentPicker={attachmentPicker}
-        /> */}
 
         <AttachPickerModal
           handleAttachPickerModal={() => setDetailsHeaderModalVisable(false)}
@@ -567,9 +574,10 @@ export default CustDynamicHeader;
 
 const styles = StyleSheet.create({
   custTitleView: orientation => ({
-    width: orientation === Varaitions.LANDSCAPE ? '90%' : '77.5%',
+    width: orientation === Varaitions.LANDSCAPE ? '90%' : '70.5%',
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
+    // backgroundColor: 'red,',
   }),
   line: {
     borderBottomWidth: 2,
@@ -613,6 +621,7 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     width: '100%',
     height: 30,
+    // backgroundColor: 'orange',
     alignItems: alignProps.ITEMSCENTER,
   },
   borderLine: orientation => ({
@@ -635,6 +644,8 @@ const styles = StyleSheet.create({
   }),
   titileView: {
     justifyContent: JustifyContentProps.SPACEBETWEEN,
+    // backgroundColor: 'pink',
+    // width: '40%',
   },
   backButtonView: {
     height: 30,
@@ -642,12 +653,15 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     paddingHorizontal: 7,
+    // backgroundColor: 'red',
   },
   rightSideView: orientation => ({
     height: 30,
-    width: orientation === Varaitions.LANDSCAPE ? '12%' : '10%',
+    // width: orientation === Varaitions.LANDSCAPE ? '12%' : '8%',
     alignSelf: alignProps.SELFCENTER,
     justifyContent: JustifyContentProps.CONTENTCENTER,
+    // backgroundColor: 'orange',
+    width: 30,
   }),
   pencilIcon: _orientation => ({
     height: 40,

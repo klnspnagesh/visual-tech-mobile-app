@@ -52,6 +52,7 @@ import MemoryBoardIcon from '../../../assets/Images/MemoryBoard.svg';
 import BlueMemoryBoardIcon from '../../../assets/Images/BlueMemoryBoard.svg';
 import ListIcon from '../../../assets/Images/list.svg';
 import AddFieldsIcon from '../../../assets/Images/addFields.svg';
+import EditPlusIcon from '../../../assets/Images/EditPlus.svg';
 
 const EquipmentInfo = ({route, navigation}) => {
   let orientation = HandleModeChange();
@@ -475,14 +476,14 @@ const EquipmentInfo = ({route, navigation}) => {
                       padding: 8,
                       alignItems: 'flex-end', // Align text to the right
                     }}>
-                    {visibleFields.shouldShowEquipmentType &&
-                      !!equiObject?.name.equipment_type_name && (
+                    {visibleFields?.shouldShowEquipmentType &&
+                      !!equiObject?.name?.equipment_type_name && (
                         <Text style={styles.requiredStyles(fontSize)}>
-                          {equiObject?.name.equipment_type_name}
+                          {equiObject?.name?.equipment_type_name}
                         </Text>
                       )}
 
-                    {visibleFields.shouldShowManufacturerCode &&
+                    {visibleFields?.shouldShowManufacturerCode &&
                       !!equiObject?.manufacturer_code && (
                         <Text style={styles.requiredStyles(fontSize)}>
                           {equiObject?.manufacturer_code}
@@ -534,7 +535,7 @@ const EquipmentInfo = ({route, navigation}) => {
                   )}
 
                   <View
-                    style={{alignItems: 'flex-end', paddingRight: 8}}
+                    style={{alignItems: 'flex-end'}}
                     pointerEvents={
                       route?.params?.status === 'Completed' ? 'none' : 'auto'
                     }>
@@ -548,9 +549,10 @@ const EquipmentInfo = ({route, navigation}) => {
                           style={WoDetailsStyles.DetailsRightTagTxt(fontSize)}>
                           Tag
                         </Text>
-                        <Image
-                          source={require('../../../assets/Images/addround.png')}
-                          style={WoDetailsStyles.DetailsAddImage(iconSize)}
+                        <EditPlusIcon
+                          width={15}
+                          height={15}
+                          style={{color: 'black', marginLeft: 3}}
                         />
                       </View>
                     </TouchableOpacity>

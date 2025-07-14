@@ -1456,6 +1456,8 @@ const WorkFlowSteps = ({
 
         stepComplete =
           contentNote.length > 0 && isValid ? (isChecked ? 1 : 0) : 0;
+      } else {
+        stepComplete = NonRequiredStepRules(item) ? 1 : 0;
       }
       
 
@@ -2241,7 +2243,7 @@ const WorkFlowSteps = ({
       }
     }
 
-    textObj.enableEditing();
+    // textObj.enableEditing();
   };
 
   const HandleUpdateCheckBox = useCallback((checkBoxObj, value, fieldName) => {
@@ -2260,7 +2262,7 @@ const WorkFlowSteps = ({
     }
 
     // Ensure the checkbox remains editable
-    checkBoxObj.enableEditing();
+    // checkBoxObj.enableEditing();
   }, []);
 
   const Handledropdown = useCallback((dropdown, value) => {
@@ -2812,24 +2814,42 @@ const WorkFlowSteps = ({
                 fieldName?.trim().toLowerCase(),
             );
 
+            if (!matchedStep) {
+              console.warn(
+                `Skipping field "${actual_name}" because matchedStep not found`,
+              );
+              return; // skip to next field
+            }
+
             const stepId = matchedStep ? matchedStep?.workflow_step_id : null;
 
             const woStep = workOrderWorkflowStep.find(
               step => step?.workflow_step_id === stepId,
             );
 
+            if (!woStep) {
+              console.warn(
+                `Skipping field "${actual_name}" because woStep not found`,
+              );
+              return;
+            }
+
             const fieldType = field.constructor.name;
 
             try {
               if (fieldType === 'PDFTextField') {
                 const textField = form.getTextField(actual_name);
-                await HandleUpdateFields(
-                  textField,
-                  woStep,
-                  field_stepType,
-                  noteSummary,
-                  woStep?.work_order_workflow_step_id,
-                );
+                if (textField) {
+                  await HandleUpdateFields(
+                    textField,
+                    woStep,
+                    field_stepType,
+                    noteSummary,
+                    woStep?.work_order_workflow_step_id,
+                  );
+                } else {
+                  console.warn(`Missing text field for ${actual_name}`);
+                }
               } else if (fieldType === 'PDFCheckBox') {
                 const checkBoxObj = form.getCheckBox(actual_name);
                 let stepCompl;
@@ -2845,11 +2865,15 @@ const WorkFlowSteps = ({
                         field_stepType?.toLowerCase(),
                   );
                 }
-                await HandleUpdateCheckBox(
-                  checkBoxObj,
-                  matched_choice.length > 0 || stepCompl,
-                  fieldName,
-                );
+                if (checkBoxObj) {
+                  await HandleUpdateCheckBox(
+                    checkBoxObj,
+                    matched_choice.length > 0 || stepCompl,
+                    fieldName,
+                  );
+                } else {
+                  console.warn(`Missing checkbox for ${actual_name}`);
+                }
               } else if (fieldType === 'PDFDropdown') {
                 const dropdown = form.getDropdown(actual_name);
                 const matched_choice = choicesRes?.filter(
@@ -2857,11 +2881,31 @@ const WorkFlowSteps = ({
                     Number(item.workflow_step_choice_id) ===
                     Number(woStep?.choice_result),
                 );
-                await Handledropdown(dropdown, matched_choice[0].response);
+                if (
+                  dropdown &&
+                  matched_choice?.length > 0 &&
+                  matched_choice[0].response
+                ) {
+                  await Handledropdown(dropdown, matched_choice[0].response);
+                } else {
+                  console.warn(`Missing dropdown for ${actual_name}`);
+                }
               }
 
-              const acroField = field.getAcroField();
-              acroField.setFlag('ReadOnly', false);
+              if (typeof field.getAcroField === 'function') {
+                const acroField = field.getAcroField();
+                if (acroField && typeof acroField.setFlag === 'function') {
+                  acroField.setFlag('ReadOnly', false);
+                } else {
+                  console.warn(
+                    `AcroField missing or invalid for field ${field.getName()}`,
+                  );
+                }
+              } else {
+                console.warn(
+                  `field.getAcroField() is not a function for field ${field.getName()}`,
+                );
+              }
             } catch (error) {
               // Handle field errors if needed
             }
@@ -3182,11 +3226,11 @@ const WorkFlowSteps = ({
         <View style={ContainerStyle}>
           <View
             style={{
-              height: 30,
-              width: 30,
+              // height: 30,
+              // width: 30,
               // justifyContent: 'center',
               // alignItems: 'center',
-              marginTop: 1,
+              // marginTop: 1,
               marginRight: 2,
             }}>
             <Icon
@@ -3247,7 +3291,11 @@ const WorkFlowSteps = ({
               // alignItems: 'center',
               marginRight: 3,
             }}>
-            <Icon width={iconSizeValue} height={iconSizeValue} />
+            <Icon
+              width={iconSizeValue}
+              height={iconSizeValue}
+              // style={{backgroundColor: 'red'}}
+            />
           </View>
         </View>
       </TouchableOpacity>
@@ -3510,8 +3558,9 @@ const WorkFlowSteps = ({
                                 style={{
                                   marginHorizontal: 10,
                                   fontSize: 15,
-                                  letterSpacing: 0.5,
-                                  fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                                  // letterSpacing: 0.5,
+                                  fontFamily: FontsFamily.SOFIAPRO,
+                                  color: '#CCCCCC',
                                 }}>
                                 Input Date ({item?.numeric_unit})
                               </Text>
@@ -3549,15 +3598,18 @@ const WorkFlowSteps = ({
                             borderWidth: 1,
                             backgroundColor: 'white',
                             justifyContent: 'center',
-                            borderColor: '#ccc',
+                            borderColor: Colors.bgColor,
                             borderRadius: 8,
                           }}>
                           <Text
                             style={{
                               marginHorizontal: 10,
-                              fontSize: 15,
+                              fontSize: 14,
+                              color: item?.content_note ? 'black' : '#CCCCCC',
                               letterSpacing: 0.5,
-                              fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                              fontFamily: item?.content_note
+                                ? FontsFamily.SOFIAPROMEDIUM
+                                : FontsFamily.SOFIAPRO,
                             }}>
                             {item?.content_note
                               ? item?.content_note
@@ -3590,15 +3642,16 @@ const WorkFlowSteps = ({
                             borderWidth: 1,
                             backgroundColor: 'white',
                             justifyContent: 'center',
-                            borderColor: '#ccc',
+                            borderColor: Colors.bgColor,
                             borderRadius: 8,
                           }}>
                           <Text
                             style={{
                               marginHorizontal: 10,
-                              fontSize: 15,
-                              letterSpacing: 0.5,
-                              fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                              fontSize: 14,
+                              // letterSpacing: 0.5,
+                              fontFamily: FontsFamily.SOFIAPRO,
+                              color: item?.content_note ? 'black' : '#CCCCCC',
                             }}>
                             {item?.content_note
                               ? item?.content_note
@@ -3629,15 +3682,18 @@ const WorkFlowSteps = ({
                             borderWidth: 1,
                             backgroundColor: 'white',
                             justifyContent: 'center',
-                            borderColor: '#ccc',
+                            borderColor: Colors.bgColor,
                             borderRadius: 8,
                           }}>
                           <Text
                             style={{
                               marginHorizontal: 10,
-                              fontSize: 15,
+                              fontSize: 14,
                               letterSpacing: 0.5,
-                              fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                              fontFamily: item?.content_note
+                                ? FontsFamily.SOFIAPROMEDIUM
+                                : FontsFamily.SOFIAPRO,
+                              color: item?.content_note ? 'black' : '#CCCCCC',
                             }}>
                             {item?.content_note
                               ? item?.content_note
@@ -3669,15 +3725,18 @@ const WorkFlowSteps = ({
                             borderWidth: 1,
                             backgroundColor: 'white',
                             justifyContent: 'center',
-                            borderColor: '#ccc',
+                            borderColor: Colors.bgColor,
                             borderRadius: 8,
                           }}>
                           <Text
                             style={{
                               marginHorizontal: 10,
-                              fontSize: 15,
+                              fontSize: 14,
                               letterSpacing: 0.5,
-                              fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                              fontFamily: item?.content_note
+                                ? FontsFamily.SOFIAPROMEDIUM
+                                : FontsFamily.SOFIAPRO,
+                              color: item?.content_note ? 'black' : '#CCCCCC',
                             }}>
                             {item?.content_note
                               ? item?.content_note
@@ -3716,15 +3775,18 @@ const WorkFlowSteps = ({
                             borderWidth: 1,
                             backgroundColor: 'white',
                             justifyContent: 'center',
-                            borderColor: '#ccc',
+                            borderColor: Colors.bgColor,
                             borderRadius: 8,
                           }}>
                           <Text
                             style={{
                               marginHorizontal: 10,
-                              fontSize: 15,
-                              letterSpacing: 0.5,
-                              fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                              fontSize: 14,
+                              // letterSpacing: 0.5,
+                              fontFamily: item?.content_note
+                                ? FontsFamily.SOFIAPROMEDIUM
+                                : FontsFamily.SOFIAPRO,
+                              color: item?.content_note ? 'black' : '#CCCCCC',
                             }}>
                             {item?.content_note
                               ? item?.content_note
@@ -4107,7 +4169,8 @@ const WorkFlowSteps = ({
                               style={{
                                 fontSize: 15,
                                 letterSpacing: 0.5,
-                                fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                                fontFamily: FontsFamily.SOFIAPRO,
+                                color: '#CCCCCC',
                               }}>
                               Input Time
                             </Text>
@@ -4141,7 +4204,8 @@ const WorkFlowSteps = ({
                             style={{
                               fontSize: 15,
                               letterSpacing: 0.5,
-                              fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                              fontFamily: FontsFamily.SOFIAPRO,
+                              color: '#CCCCCC',
                             }}>
                             AM/PM
                           </Text>
@@ -4192,7 +4256,8 @@ const WorkFlowSteps = ({
                               style={{
                                 fontSize: 15,
                                 letterSpacing: 0.5,
-                                fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                                fontFamily: FontsFamily.SOFIAPRO,
+                                color: '#CCCCCC',
                               }}>
                               Input Time
                             </Text>
@@ -4235,7 +4300,8 @@ const WorkFlowSteps = ({
                             style={{
                               fontSize: 15,
                               letterSpacing: 0.5,
-                              fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                              fontFamily: FontsFamily.SOFIAPRO,
+                              color: '#CCCCCC',
                             }}>
                             AM/PM
                           </Text>
@@ -4286,7 +4352,8 @@ const WorkFlowSteps = ({
                               style={{
                                 fontSize: 15,
                                 letterSpacing: 0.5,
-                                fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                                fontFamily: FontsFamily.SOFIAPRO,
+                                color: '#CCCCCC',
                               }}>
                               Input Date (M/D/Y)
                             </Text>
@@ -4346,7 +4413,8 @@ const WorkFlowSteps = ({
                               style={{
                                 fontSize: 15,
                                 letterSpacing: 0.5,
-                                fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                                fontFamily: FontsFamily.SOFIAPRO,
+                                color: '#CCCCCC',
                               }}>
                               Input Date (M/D/Y)
                             </Text>
@@ -4393,7 +4461,8 @@ const WorkFlowSteps = ({
                             style={{
                               fontSize: 15,
                               letterSpacing: 0.5,
-                              fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                              fontFamily: FontsFamily.SOFIAPRO,
+                              color: '#CCCCCC',
                             }}>
                             Input Date (M/D/Y)
                           </Text>
@@ -4450,7 +4519,8 @@ const WorkFlowSteps = ({
                               style={{
                                 fontSize: 15,
                                 letterSpacing: 0.5,
-                                fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                                fontFamily: FontsFamily.SOFIAPRO,
+                                color: '#CCCCCC',
                               }}>
                               Input Date (M/D/Y)
                             </Text>
@@ -4499,7 +4569,8 @@ const WorkFlowSteps = ({
                               style={{
                                 fontSize: 15,
                                 letterSpacing: 0.5,
-                                fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                                fontFamily: FontsFamily.SOFIAPRO,
+                                color: '#CCCCCC',
                               }}>
                               Input Time
                             </Text>
@@ -4533,7 +4604,8 @@ const WorkFlowSteps = ({
                             style={{
                               fontSize: 15,
                               letterSpacing: 0.5,
-                              fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                              fontFamily: FontsFamily.SOFIAPRO,
+                              color: '#CCCCCC',
                             }}>
                             AM/PM
                           </Text>
@@ -4585,7 +4657,8 @@ const WorkFlowSteps = ({
                               style={{
                                 fontSize: 15,
                                 letterSpacing: 0.5,
-                                fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                                fontFamily: FontsFamily.SOFIAPRO,
+                                color: '#CCCCCC',
                               }}>
                               Input Time
                             </Text>
@@ -4628,7 +4701,8 @@ const WorkFlowSteps = ({
                             style={{
                               fontSize: 15,
                               letterSpacing: 0.5,
-                              fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                              fontFamily: FontsFamily.SOFIAPRO,
+                              color: '#CCCCCC',
                             }}>
                             AM/PM
                           </Text>
@@ -4679,7 +4753,8 @@ const WorkFlowSteps = ({
                               style={{
                                 fontSize: 15,
                                 letterSpacing: 0.5,
-                                fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                                fontFamily: FontsFamily.SOFIAPRO,
+                                color: '#CCCCCC',
                               }}>
                               Input Date (M/D/Y)
                             </Text>
@@ -4739,7 +4814,8 @@ const WorkFlowSteps = ({
                               style={{
                                 fontSize: 15,
                                 letterSpacing: 0.5,
-                                fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                                fontFamily: FontsFamily.SOFIAPRO,
+                                color: '#CCCCCC',
                               }}>
                               Input Date (M/D/Y)
                             </Text>
@@ -4805,7 +4881,16 @@ const WorkFlowSteps = ({
                         <Text style={{marginRight: 2}}>Min:</Text>
                         <TextInput
                           ref={minInputRef}
-                          style={WorkFlowStyles.maxtxtInptStyle(true)}
+                          style={[
+                            WorkFlowStyles.maxtxtInptStyle(true),
+                            // {
+                            //   fontFamily:
+                            //     ((item?.content_note || '').split('-')[1] || '')
+                            //       .length === 0
+                            //       ? FontsFamily.SOFIAPRO
+                            //       : FontsFamily.SOFIAPROMEDIUM,
+                            // },
+                          ]}
                           placeholder="Enter Min Value"
                           placeholderTextColor="#CCCCCC"
                           keyboardType="number-pad"
@@ -4833,9 +4918,19 @@ const WorkFlowSteps = ({
                       <View
                         style={{flexDirection: 'row', alignItems: 'center'}}>
                         <Text style={{marginRight: 2}}>Max:</Text>
+
                         <TextInput
                           ref={maxInputRef}
-                          style={[WorkFlowStyles.maxtxtInptStyle(true)]}
+                          style={[
+                            WorkFlowStyles.maxtxtInptStyle(true),
+                            // {
+                            //   fontFamily:
+                            //     ((item?.content_note || '').split('-')[1] || '')
+                            //       .length === 0
+                            //       ? FontsFamily.SOFIAPRO
+                            //       : FontsFamily.SOFIAPROMEDIUM,
+                            // },
+                          ]}
                           placeholder="Enter Max Value"
                           placeholderTextColor="#CCCCCC"
                           keyboardType="number-pad"
@@ -4868,26 +4963,7 @@ const WorkFlowSteps = ({
                           WorkFlowStyles.txtInptStyle3(
                             item?.numeric_type === 'Text Field',
                           ),
-                          // {
-                          //   fontFamily:
-                          //     item?.content_note &&
-                          //     item?.content_note.length > 0
-                          //       ? FontsFamily.SOFIAPROMEDIUM
-                          //       : 'normal',
-                          //   // Optional: bold & red text if you still want
-                          //   // color: 'red',
-                          //   // fontWeight: 'bold',
-                          // },
-
-                          //                         style={[
-                          //   WorkFlowStyles.txtInptStyle3(item?.numeric_type === 'Text Field'),
-                          //   {
-                          //     color: 'red',       // Make entered text red
-                          //     fontWeight: 'bold', // Make entered text bold
-                          //   }
-                          // ]
-                          // {width: '100%', paddingHorizontal: 10},
-                          // {color: useColorScheme() === 'dark'? 'white' : Colors.black}
+                          ,
                         ]}
                         disableFullscreenUI={true}
                         editable={true}
@@ -5140,11 +5216,11 @@ const WorkFlowSteps = ({
                       flex: 1,
                       height: 30,
                       width: 100,
-                      backgroundColor: '#E9EBEC',
+                      backgroundColor: Colors.bgColor,
                       justifyContent: 'center',
                       alignItems: 'center',
                       borderRadius: 6,
-                      borderColor: 'black',
+                      borderColor: Colors.gray4,
                       borderWidth: 1,
                     }}>
                     <Text
@@ -5381,7 +5457,7 @@ const WorkFlowSteps = ({
                               : Colors.black3
                           }
                           buttonSize={20}
-                          buttonOuterSize={25}
+                          buttonOuterSize={23}
                           buttonStyle={WorkFlowStyles.btnstyle}
                           buttonWrapStyle={WorkFlowStyles.btnWrapStyle}
                         />
@@ -5393,6 +5469,8 @@ const WorkFlowSteps = ({
                           labelWrapStyle={{}}
                           label="testing"
                         />
+                      </RadioButton>
+                      <View style={{marginLeft: 5}}>
                         {orientation === Varaitions.LANDSCAPE ? (
                           <Text style={WorkFlowStyles.onelineText(fontSize)}>
                             {obj.response}
@@ -5404,7 +5482,7 @@ const WorkFlowSteps = ({
                             </Text>
                           </View>
                         )}
-                      </RadioButton>
+                      </View>
                     </View>
                   </TouchableOpacity>
                 ))}
@@ -5522,7 +5600,7 @@ const WorkFlowSteps = ({
                           },
                         })
                       }
-                      style={{marginBottom: 5}}>
+                      style={{marginBottom: 1}}>
                       <View style={WorkFlowStyles.galleryView}>
                         <Icon
                           name={'add'}
