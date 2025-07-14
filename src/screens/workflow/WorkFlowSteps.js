@@ -146,6 +146,7 @@ import {
 
 let debounceTimer;
 
+
 const WorkFlowSteps = ({
   item,
   checked: defaultChecked,
@@ -312,6 +313,7 @@ const WorkFlowSteps = ({
 
   const isFocused = useIsFocused();
   const uuid_id = Uuid();
+ 
 
   const iconSizeValue = increaseIconSize(22, iconSize);
 
@@ -1378,10 +1380,17 @@ const WorkFlowSteps = ({
     }
 
     if (errors === false) {
+      // const uuidNo = await generateUuidGlobal();
+      // addinputFunction(item, input, extra, uuidNo);
+      if (debounceTimer) clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(async () => {
       const uuidNo = await generateUuidGlobal();
-      addinputFunction(item, input, extra, uuidNo);
+      addinputFunction(item, text, extra, uuidNo);
+    }, 3000);
     }
   };
+
+
 
   const refreshnewEquipment = equipment => {
     setaddedEquipment(equipment?.data);
@@ -1403,11 +1412,14 @@ const WorkFlowSteps = ({
     });
   }, []);
 
+  
+
   const addinputFunction = async (inputitem, addInput, inputFrom, uuidNO) => {
     try {
       const isDropdown = inputFrom === 'dropdown';
       const contentNote = isDropdown ? '' : addInput;
       const choiceResult = isDropdown ? addInput : '';
+
 
       if (isDropdown) {
         inputitem.choice_result = addInput;
@@ -1426,7 +1438,6 @@ const WorkFlowSteps = ({
         const parts = (item?.content_note || '').split('-');
         const hasBothParts =
           parts[0]?.trim()?.length > 0 && parts[1]?.trim()?.length > 0;
-
         stepComplete = hasBothParts ? (NonRequiredStepRules(item) ? 1 : 0) : 0;
       } else if (
         item?.numeric_unit === 'Phone number input' ||
@@ -1448,6 +1459,17 @@ const WorkFlowSteps = ({
       } else {
         stepComplete = NonRequiredStepRules(item) ? 1 : 0;
       }
+      
+
+        // 🔄 Run database update in the background
+      await UpdateWorkorderstep({
+      workorder_step_id: inputitem.workorder_step_id,
+      workorder_id: sono,
+      workorder_workflow_id: inputitem.work_order_workflow_id,
+      content_note: contentNote,
+      choice_result: choiceResult,
+      uuid_id: uuidNO,
+      });
 
       await updateStepComplete(item?.workorder_step_id, !stepComplete);
       item.step_complete = stepComplete;
@@ -1455,23 +1477,13 @@ const WorkFlowSteps = ({
       const trimmedContent = inputitem?.content_note?.trim() ?? '';
       const result = completeStepLevel(it); // Optionally throttle this call
 
-      // 🔄 Run database update in the background
-      UpdateWorkorderstep({
-        workorder_step_id: inputitem.workorder_step_id,
-        workorder_id: sono,
-        workorder_workflow_id: inputitem.work_order_workflow_id,
-        content_note: contentNote,
-        choice_result: choiceResult,
-        uuid_id: uuidNO,
-      });
-
-      await updateLocalDbWorkOrderStep(
-        inputitem?.workorder_step_id,
-        contentNote,
-        choiceResult,
-      );
+    
+      
+      await updateLocalDbWorkOrderStep(inputitem?.workorder_step_id, contentNote, choiceResult);
     } catch (error) {}
   };
+
+
 
   const handleRadioButtonPress = async (choiceId, uuidNo) => {
     const isAlreadySelected = selectedYesNoChoiceId === choiceId;
@@ -4972,6 +4984,7 @@ const WorkFlowSteps = ({
                               item?.numeric_unit,
                             ),
                           );
+                           debouncedAddInputFunction(item, sanitizedText, '');
                         }}
                         value={
                           item?.content_note !==
