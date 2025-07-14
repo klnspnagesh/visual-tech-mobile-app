@@ -557,3 +557,9 @@ export const getWoCaliculations = async (interfacenumber,column_values) => {
     return res;
   } catch (error) {}
 };
+
+export const checkNumberOrString = (value) => {
+  const isPureNumeric = typeof value === 'number' || (typeof value === 'string' && /^\d+$/.test(value));
+  const parsedValue = isPureNumeric ? Number(value) : String(value);
+  return parsedValue;
+}

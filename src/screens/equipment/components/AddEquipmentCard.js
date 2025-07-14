@@ -29,6 +29,7 @@ import {generateUuiduuidv4} from '../../../services/Uuid';
 import {getTransactionIdFun} from '../../../sqlDatabase/LocalDbComponents/CommonTransaction';
 import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import {HandleModeChange} from '../../../utils/OrientationChange';
+import { checkNumberOrString } from '../../../services/WorkOrderService';
 
 const AddEquipmentCard = ({
   item,
@@ -59,20 +60,20 @@ const AddEquipmentCard = ({
     const userId = await getUserFromStorageAsync(Strings.TECH_ID);
     const isConnected = await InternetConnectionCheck();
 
-    if (isConnected) {
+    // if (isConnected) {
       const request_body = {
         device_local_db_id: 0,
         device_id: '',
         action: APIMETHODS.PUT,
         uuid: uuidNo,
-        work_order_id: Number(sono),
-        work_order_woworkflowid: Number(woWfId),
-        equipmentid: Number(item?.equipment_id),
+        work_order_id: checkNumberOrString(sono),
+        work_order_woworkflowid: checkNumberOrString(woWfId),
+        equipmentid: checkNumberOrString(item?.equipment_id),
         reference_type: notesTagsTypes.work_order_work_flow,
       };
 
       const resOfUpdateWoWfEquip = await updateWoWfEquipment(request_body);
-    }
+    // }
     if (backWardItem && 'step_complete' in backWardItem) {
       const updatedBackWardItem = {...backWardItem, step_complete: 1};
       await backwardworkflowfun(updatedBackWardItem, true);

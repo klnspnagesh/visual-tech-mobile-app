@@ -38,6 +38,8 @@ export const insertTransactionFun = async (
         return transactionTypePriority.Edit;
       case 'Delete':
         return transactionTypePriority.Delete;
+      case 'Put':
+        return transactionTypePriority.Put;
       default:
         return null;
     }

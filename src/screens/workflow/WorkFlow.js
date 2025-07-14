@@ -948,6 +948,8 @@ const WorkFlow = ({
     }
   }, [delworkflowId, delworkordWrkflowId, sono, workflows]);
 
+
+
   const getWoResponse = React.useCallback(async () => {
     try {
       const ifExist = await countByServiceOrderId(sono);
@@ -1767,6 +1769,8 @@ const WorkFlow = ({
     );
   };
 
+
+
   const getSortedWorkflows = (workflows, isConnected) => {
     return [...workflows].sort((a, b) => {
       if (isConnected) {
@@ -1780,6 +1784,9 @@ const WorkFlow = ({
       }
     });
   };
+
+
+
 
   const sectionsData = () => {
     return [...workflows]

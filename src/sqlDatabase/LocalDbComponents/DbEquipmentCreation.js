@@ -63,6 +63,27 @@ export const updateWorkorderEquipment = async (item, transID) => {
   }
 };
 
+export const updateWorkorderWorkFlowEquipment = async (equipId, clientId) => {
+  try {
+    db.transaction(tx => {
+      tx.executeSql(
+        'UPDATE work_order_workflow SET equipment_id = ? WHERE equipment_id = ?',
+        [equipId, clientId],
+        async (_tx, results) => {
+          if (results.rowsAffected > 0) {
+          } else {
+            console.log('No rows affected');
+          }
+        },
+        (tx, error) => {
+        }
+      );
+    });
+  } catch (error) {
+    throw error; // optional: propagate the error
+  }
+};
+
 export const updateWorkFlowEquipment = async (
   equipmentId,
   woWorkflowId,
@@ -225,13 +246,13 @@ export const insertEquipment = async (
                       transID[0].transaction_id,
                     );
                   }
-                  if (workOrderWorkflowid > 0) {
+                  if(workOrderWorkflowid){
                     await updateWorkFlowEquipment(
                       item.equipment_id,
                       workOrderWorkflowid,
                       workorder,
                     );
-                  }
+                  } 
 
                   resolve(dataObj);
                 },
