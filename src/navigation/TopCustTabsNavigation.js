@@ -216,19 +216,47 @@ const TopCustTabsNavigation = ({route, navigation}) => {
   const [info, setInfo] = React.useState('');
 
   const MemoCustInfoComponent = React.memo(({route, navigation, info}) => {
-    return renderCustInfo(route, navigation, info);
+    const isFocused = useIsFocused();
+    const [shouldRender, setShouldRender] = React.useState(false);
+
+    useEffect(() => {
+      setShouldRender(isFocused);
+    }, [isFocused]);
+
+    return shouldRender ? renderCustInfo(route, navigation, info) : null;
   });
 
   const MemoCustWorkOrderComponent = React.memo(({route, navigation, info}) => {
-    return renderSettings(route, navigation, info);
+    const isFocused = useIsFocused();
+    const [shouldRender, setShouldRender] = React.useState(false);
+
+    useEffect(() => {
+      setShouldRender(isFocused);
+    }, [isFocused]);
+
+    return shouldRender ? renderSettings(route, navigation, info) : null;
   });
 
   const MemoCustEquipmentComponent = React.memo(({route, navigation, info}) => {
-    return renderCustEquipments(route, navigation, info);
+    const isFocused = useIsFocused();
+    const [shouldRender, setShouldRender] = React.useState(false);
+
+    useEffect(() => {
+      setShouldRender(isFocused);
+    }, [isFocused]);
+
+    return shouldRender ? renderCustEquipments(route, navigation, info) : null;
   });
 
   const MemoCustLibraryComponent = React.memo(({route, navigation, info}) => {
-    return renderCustLibrary(route, navigation, info);
+    const isFocused = useIsFocused();
+    const [shouldRender, setShouldRender] = React.useState(false);
+
+    useEffect(() => {
+      setShouldRender(isFocused);
+    }, [isFocused]);
+
+    return shouldRender ? renderCustLibrary(route, navigation, info) : null;
   });
 
   return (

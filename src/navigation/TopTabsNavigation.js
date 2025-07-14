@@ -220,15 +220,50 @@ const TopTabsNavigation = ({route, navigation}) => {
   const isFocused = useIsFocused();
 
   const LibraryComponent = () => {
-    return renderLibrary(route, navigation, _title);
+    const isFocused = useIsFocused();
+    const [shouldRender, setShouldRender] = React.useState(false);
+
+    useEffect(() => {
+      if (isFocused) {
+        setShouldRender(true);
+      } else {
+        setShouldRender(false);
+      }
+    }, [isFocused]);
+
+    return shouldRender ? renderLibrary(route, navigation, _title) : null;
   };
 
   const WorkdetailsComponent = () => {
-    return renderWoDetails(route, navigation, _title);
+    const isFocused = useIsFocused();
+    const [shouldRender, setShouldRender] = React.useState(false);
+
+    useEffect(() => {
+      if (isFocused) {
+        setShouldRender(true);
+      } else {
+        setShouldRender(false);
+      }
+    }, [isFocused]);
+
+    return shouldRender ? renderWoDetails(route, navigation, _title) : null;
   };
 
   const WorkFlowCompoenent = () => {
-      return renderWorkFlows(route, navigation, _title, jobStatus, WoStatusFun)
+    const isFocused = useIsFocused();
+    const [shouldRender, setShouldRender] = React.useState(false);
+
+    useEffect(() => {
+      if (isFocused) {
+        setShouldRender(true);
+      } else {
+        setShouldRender(false);
+      }
+    }, [isFocused]);
+
+    return shouldRender
+      ? renderWorkFlows(route, navigation, _title, jobStatus, WoStatusFun)
+      : null;
   };
 
   React.useEffect(() => {
