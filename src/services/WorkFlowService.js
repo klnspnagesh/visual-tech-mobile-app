@@ -106,6 +106,7 @@ export const getSpecificWorkFlowsAsync = async () => {
 };
 
 export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
+  const netState = await NetInfo.fetch();
   try {
     let UpdatedDBStatus;
     const token = await getUserFromStorageAsync(TOKEN);
@@ -156,32 +157,33 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
     // 🔒 Separated try-catch for the fetch block
 
     let res = null;
-    try {
-      const response = await RNFetchBlob.config({
-        trusty: true,
-      }).fetch(
-        APIMETHODS.POST,
-        requestUrl,
-        {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `Bearer ${token}`,
-        },
-        JSON.stringify(newObj),
-      );
-      const resJson = await response.json();
-      // if (inpObj.reference_type === notesTagsTypes.work_order) {
-      //   EventRegister.emit('EventListener for Library add', inpObj);
-      //   return;
-      // }
-      console.log(resJson,"rdtyughftyuhgdytgh9897654345678")
-      res = resJson;
-    } catch (fetchError) {
-      console.error(
-        'Error during RNFetchBlob fetch:',
-        fetchError.message || fetchError,
-      );
-      return false;
+    if (netState.isConnected) {
+      try {
+        const response = await RNFetchBlob.config({
+          trusty: true,
+        }).fetch(
+          APIMETHODS.POST,
+          requestUrl,
+          {
+            'Content-Type': CONTENT_TYPE,
+            Accept: ACCEPT,
+            Authorization: `Bearer ${token}`,
+          },
+          JSON.stringify(newObj),
+        );
+        const resJson = await response.json();
+        // if (inpObj.reference_type === notesTagsTypes.work_order) {
+        //   EventRegister.emit('EventListener for Library add', inpObj);
+        //   return;
+        // }
+        res = resJson;
+      } catch (fetchError) {
+        console.error(
+          'Error during RNFetchBlob fetch:',
+          fetchError.message || fetchError,
+        );
+        return false;
+      }
     }
 
     if (res?.success) {
@@ -246,7 +248,6 @@ const selectUUID = async () => {
 };
 
 export const UpdateWorkorderstep = async inpObj => {
-  console.log('UpdateWorkorderstepinpObj999t ', inpObj);
   try {
     await addTransactionInUUID('', inpObj?.uuid_id);
     const token = await getUserFromStorageAsync(TOKEN);
