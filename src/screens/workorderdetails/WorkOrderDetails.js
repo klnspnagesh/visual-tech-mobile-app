@@ -978,8 +978,8 @@ const WorkOrderDetails = ({route, navigation}) => {
         woDetails?.Customer?.longitude &&
         woDetails?.Customer.latitude !== '0.0000' &&
         woDetails?.Customer.longitude !== '0.0000' &&
-        woDetails?.Customer.latitude !== '0' &&
-        woDetails?.Customer.longitude !== '0';
+        woDetails?.Customer.latitude !== '0.0' &&
+        woDetails?.Customer.longitude !== '0.0';
       setHasValidCoordinates(isValid);
     };
 

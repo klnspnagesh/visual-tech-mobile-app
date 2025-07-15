@@ -647,7 +647,7 @@ export const WorkFlowStyles = StyleSheet.create({
     paddingHorizontal: 5,
     borderRadius: 8,
     backgroundColor: Colors.white,
-    paddingBottom: Platform.OS === 'ios' ? 10 : 0,
+    paddingBottom: Platform.OS === 'ios' ? 7 : 0,
   },
   editIconView2: {marginRight: 8},
   editimgstyle: iconSize => ({
