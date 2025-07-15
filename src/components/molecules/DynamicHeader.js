@@ -195,7 +195,7 @@ const DynamicHeader = ({
   }, [prevStatus, isFocused, title, route?.jobStatus]);
 
   const expandAllWorkflowsHandle = async () => {
-    Alert.alert('clicked');
+
     EventRegister.emit('EXPANDED_ALL_WORKFLOWS', true);
   };
 

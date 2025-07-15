@@ -48,7 +48,7 @@ import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 import {EventRegister} from 'react-native-event-listeners';
 import {useWebSocket} from '../WebSocket/WebSocketContext';
 import DeviceInfo from 'react-native-device-info';
-import {Platform, View} from 'react-native';
+import {Platform, StatusBar, View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 
 const Workorder = ({navigation, route}) => {
@@ -453,7 +453,13 @@ const Workorder = ({navigation, route}) => {
   };
 
   return (
-    <SafeAreaView style={Workorderstyles.mainView}>
+    <SafeAreaView style={{flex:1}}>
+   <StatusBar
+   barStyle="dark-content"
+  translucent={true}
+  backgroundColor={Colors.blue7}
+/>
+    <View style={Workorderstyles.mainView}>
       <Header
         IconWidth={increaseIconSize(IconSizes.SEMILARGE, iconSize)}
         IconHeight={increaseIconSize(IconSizes.SEMILARGE, iconSize)}
@@ -503,6 +509,7 @@ const Workorder = ({navigation, route}) => {
       ) : (
         <WorkOrderSkeleton />
       )}
+    </View>
     </SafeAreaView>
   );
 };
