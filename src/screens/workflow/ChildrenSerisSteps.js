@@ -353,7 +353,7 @@ const ChildrenSerisSteps = ({
   const [messageModalVisible, setMessageModalVisible] = React.useState(false);
 
   const maxInputRef = React.useRef(null);
-
+  const minInputRef = React.useRef(null);
   NetInfo.fetch().then(state => {
     if (state.isConnected === false) {
       setinternetConnection(state.isConnected);
@@ -776,7 +776,7 @@ const ChildrenSerisSteps = ({
       }
       const phoneRegex =
         /^(?:\+\d{1,2}\s?)?(?:\d{1,3}[-\s]?)?(?:\(\d{3}\)|\d{3})[-\s]?\d{3}[-\s]?\d{4}$/;
-  const isValid = await mobileNumberValidation(input);
+      const isValid = await mobileNumberValidation(input);
       if (input.trim() !== '' && !isValid) {
         setGenericFieldError(prev => ({
           ...prev,

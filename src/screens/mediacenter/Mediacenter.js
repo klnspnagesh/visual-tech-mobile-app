@@ -13,10 +13,8 @@ import {
   CollapseHeader,
   CollapseBody,
 } from 'accordion-collapse-react-native';
-
 import MediacenterStyles from './MediacenterStyles';
 import {useFocusEffect, useIsFocused} from '@react-navigation/native';
-
 import Strings from '../../utils/Strings';
 import FileViewer from 'react-native-file-viewer';
 import {
@@ -27,11 +25,8 @@ import {
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import {getWorkorderAttachments} from '../../services/WorkOrderService';
-
 import {LibraryCategories} from '../../utils/Values';
-
 import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
-
 import {
   DocumentPickerTabs,
   Mediacenter_values,
@@ -42,15 +37,12 @@ import {
 import {SubNavigation} from '../../navigation/SubNavigation';
 import Header from '../../components/molecules/Header';
 import {CommunicationsStyles} from '../communication/CommunicationStyles';
-
 import db from '../../sqlDatabase/SqliteMainDb';
 import MemoryBoardNoteItem from '../memoryBoard/MemoryBoardNoteItem';
 import {fetchSingeResultSet} from '../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
 import {useFontSize} from '../../components/FontSizeContext';
-import {SafeAreaView} from 'react-native-safe-area-context';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import {MathTruncHandler} from '../../components/MathTruncHandler';
-
 import MboardIcon from '../../assets/Images/BlueMemoryBoard.svg';
 import ClipboardIcon from '../../assets/Images/clipboard.svg';
 import {SafeAreaView} from 'react-native-safe-area-context';
