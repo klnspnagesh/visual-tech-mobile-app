@@ -179,7 +179,7 @@ const WoStatusUpdateModal2 = ({
           };
         } else {
           res = await wostatusasync(params?.sono, newstatus);
-          updateOfflineStatus(params?.sono, newstatus);
+          await updateOfflineStatus(params?.sono, newstatus);
         }
 
         if (res?.success) {
