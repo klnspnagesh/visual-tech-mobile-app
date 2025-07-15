@@ -672,6 +672,8 @@ const EquipDynamicHeader = ({
             setSelectedDocPickerModalVisible(false);
           }} // Handle camera modal close
           handleCameraCloseModal={cameraModalVisible} // Directly passing visibility state here
+          navigation={navigation}
+          route={route}
           takePicture={takePicture}
           switchCameraFun={switchCameraFun}
           cameraFlip={cameraSwitch}

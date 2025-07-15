@@ -9,7 +9,6 @@ import {
   View,
   Text,
   ScrollView,
-  SafeAreaView,
   Image,
   Pressable,
   StyleSheet,
@@ -52,7 +51,7 @@ import {equipmentDataDuplicateDetails} from '../../sqlDatabase/LocalDbComponents
 import {SubNavigation} from '../../navigation/SubNavigation';
 import {ADDEQUIPMENT, CREATEEQUIPMENT} from '../../utils/constants';
 import {getCustomerEquipmentCount} from '../../services/EquipmentServices';
-
+import {SafeAreaView} from 'react-native-safe-area-context';
 const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
   const {fontSize, iconSize} = useFontSize();
   const {saveFlagForTabRender} = useTabData();

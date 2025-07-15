@@ -13,7 +13,6 @@ import {
 } from '../utils/Values';
 import {
   Dimensions,
-  SafeAreaView,
   StyleSheet,
   TouchableOpacity,
   Text,
@@ -33,6 +32,7 @@ import ClipboardIcon from '../assets/Images/clipboard.svg';
 import BookShelfIcon from '../assets/Images/bookshelf.svg';
 import ClipBoardOutlineIcon from '../assets/Images/ClipBoardOutline.svg';
 import BookShelfOutlineIcon from '../assets/Images/BookShelfOutline.svg';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 const Tab = createMaterialTopTabNavigator();
 
