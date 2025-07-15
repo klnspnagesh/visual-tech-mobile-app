@@ -12,6 +12,7 @@ import {
   Keyboard,
   useWindowDimensions,
   Platform,
+  KeyboardAvoidingView,
 } from 'react-native';
 import React, {useEffect, useRef, useState} from 'react';
 import EquipmentInfoStyles from './info/EquipmentInfoStyles';
@@ -1310,6 +1311,7 @@ const EquipementUI = ({
   };
 
   return (
+     <KeyboardAvoidingView style={{flex:1}}>
     <View style={EquipmentInfoStyles.container}>
       {Loading && (
         <View style={{justifyContent: 'center', alignItems: 'center'}}>
@@ -2323,6 +2325,7 @@ const EquipementUI = ({
         />
       </ScrollView>
     </View>
+    </KeyboardAvoidingView>
   );
 };
 

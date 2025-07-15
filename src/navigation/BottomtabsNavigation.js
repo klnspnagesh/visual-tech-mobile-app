@@ -139,11 +139,7 @@ const BottomtabsNavigation = ({navigation, _route}) => {
 
   return (
     // <SafeAreaView style={styles.bottomTabContainer}>
-    //   <StatusBar
-    //     translucent={true}
-    //     backgroundColor={Colors.transparent}
-    //     barStyle="default"
-    //   />
+
     <Tab.Navigator
       sceneContainerStyle={{marginBottom: -32}}
       screenOptions={{
@@ -230,7 +226,7 @@ const BottomtabsNavigation = ({navigation, _route}) => {
         }}
       />
     </Tab.Navigator>
-    // </SafeAreaView>
+    //  </SafeAreaView>
   );
 };
 

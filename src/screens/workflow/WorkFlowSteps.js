@@ -13,6 +13,7 @@ import {
   Platform,
   Button,
   Keyboard,
+  KeyboardAvoidingView,
 } from 'react-native';
 import {useIsFocused} from '@react-navigation/native';
 import {WorkFlowStyles} from './WorkFlowStyles';
@@ -3487,6 +3488,7 @@ const WorkFlowSteps = ({
   };
 
   return (
+    <KeyboardAvoidingView style={{flex:1}}>
     <View
       key={parseInt(item.workorder_step_id)}
       pointerEvents={jobStatus === 'Completed' ? 'none' : 'auto'}>
@@ -6211,6 +6213,7 @@ const WorkFlowSteps = ({
         showMessage={showMessage}
       />
     </View>
+    </KeyboardAvoidingView>
   );
 };
 

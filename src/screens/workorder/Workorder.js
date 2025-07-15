@@ -1,5 +1,4 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
-import {View, Platform} from 'react-native';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import Header from '../../components/molecules/Header';
 import WorkorderList from '../workorder/workorder/WorkorderList';
@@ -49,6 +48,7 @@ import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 import {EventRegister} from 'react-native-event-listeners';
 import {useWebSocket} from '../WebSocket/WebSocketContext';
 import DeviceInfo from 'react-native-device-info';
+import {Platform, StatusBar, View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 
 const Workorder = ({navigation, route}) => {
@@ -446,56 +446,63 @@ const Workorder = ({navigation, route}) => {
   };
 
   return (
-    <SafeAreaView style={Workorderstyles.mainView}>
-      <Header
-        IconWidth={increaseIconSize(IconSizes.SEMILARGE, iconSize)}
-        IconHeight={increaseIconSize(IconSizes.SEMILARGE, iconSize)}
-        headerText={Strings.WORKORDERS}
-        headerStyle={Workorderstyles.headerStyle}
-        textColor={Colors.shadow}
-        textSize={increaseFontSize(FontsValues.SEMILARGE, fontSize)}
-        navigation={navigation}
-        loading={loading}
-        workOder={true}
-        isFocused={isFocused}
-        woListLenth={workOrderList?.length}
+    <SafeAreaView style={{flex: 1}}>
+      <StatusBar
+        barStyle="dark-content"
+        translucent={true}
+        backgroundColor={Colors.blue7}
       />
-      {woListforFilter?.length > 0 && (
-        <View>
-          <Search
-            onChangeText={text => searchFilterFunction(text)}
-            placeholder={Strings.SEARCH}
-            value={search}
-            borderWidth={1}
-            borderColor={Colors.gray4}
-            elevation={5}
-            width={SearchDimensions.WIDTH98}
-            height={SearchDimensions.HEIGHT}
-            backgroundColor={Colors.white}
-            inputStyle={{
-              fontFamily: FontsFamily.SOFIAPROMEDIUM,
-              fontSize: 15,
-              height: 42,
-              marginTop: 2,
-            }}
-            borderBottomWidth={4}
-            borderBottomColor={Colors.shadowColor}
-            isIconVisible={true}
-          />
-        </View>
-      )}
-      {!loading || !isFirstLoad.current ? (
-        <WorkorderList
-          workorderList={workOrderList}
-          params={route.params}
+      <View style={Workorderstyles.mainView}>
+        <Header
+          IconWidth={increaseIconSize(IconSizes.SEMILARGE, iconSize)}
+          IconHeight={increaseIconSize(IconSizes.SEMILARGE, iconSize)}
+          headerText={Strings.WORKORDERS}
+          headerStyle={Workorderstyles.headerStyle}
+          textColor={Colors.shadow}
+          textSize={increaseFontSize(FontsValues.SEMILARGE, fontSize)}
           navigation={navigation}
-          selectedStatus={selectedStatus}
-          isRefreshing={isRefreshing}
-          onRefresh={onRefresh}
+          loading={loading}
+          workOder={true}
+          isFocused={isFocused}
+          woListLenth={workOrderList?.length}
         />
-      ) : (
-        <WorkOrderSkeleton />
-      )}
+        {woListforFilter?.length > 0 && (
+          <View>
+            <Search
+              onChangeText={text => searchFilterFunction(text)}
+              placeholder={Strings.SEARCH}
+              value={search}
+              borderWidth={1}
+              borderColor={Colors.gray4}
+              elevation={5}
+              width={SearchDimensions.WIDTH98}
+              height={SearchDimensions.HEIGHT}
+              backgroundColor={Colors.white}
+              inputStyle={{
+                fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                fontSize: 15,
+                height: 42,
+                marginTop: 2,
+              }}
+              borderBottomWidth={4}
+              borderBottomColor={Colors.shadowColor}
+              isIconVisible={true}
+            />
+          </View>
+        )}
+        {!loading || !isFirstLoad.current ? (
+          <WorkorderList
+            workorderList={workOrderList}
+            params={route.params}
+            navigation={navigation}
+            selectedStatus={selectedStatus}
+            isRefreshing={isRefreshing}
+            onRefresh={onRefresh}
+          />
+        ) : (
+          <WorkOrderSkeleton />
+        )}
+      </View>
     </SafeAreaView>
   );
 };

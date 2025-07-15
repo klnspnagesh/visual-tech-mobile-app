@@ -11,6 +11,7 @@ import {
   InteractionManager,
   useWindowDimensions,
   Platform,
+  KeyboardAvoidingView,
 } from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -1623,6 +1624,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   const iconSizeValue = increaseIconSize(22, iconSize);
 
   return (
+    <KeyboardAvoidingView style={{flex:1}}>
     <SafeAreaView
       style={{
         flex: 1,
@@ -3101,6 +3103,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
         editData={contactObj}
       />
     </SafeAreaView>
+    </KeyboardAvoidingView>
   );
 };
 

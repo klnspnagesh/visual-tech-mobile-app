@@ -204,7 +204,7 @@ const DynamicHeader = ({
   };
 
   const expandAllWorkflowsHandle = async () => {
-    Alert.alert('clicked');
+
     EventRegister.emit('EXPANDED_ALL_WORKFLOWS', true);
   };
 
