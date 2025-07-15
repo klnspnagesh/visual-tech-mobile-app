@@ -10,6 +10,8 @@ import Strings from '../../utils/Strings';
 export const getWoWorkFlow = async sono => {
   try {
     const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+    console.log(loggedInSponsor, 'loggedInSponsoringetWoWorkFlow999t');
+    console.log(sono, 'loggedInSponsoringetWoWorkFlow999t');
     return new Promise((resolve, reject) => {
       const workordworkflowarray = [];
 
@@ -22,6 +24,7 @@ export const getWoWorkFlow = async sono => {
               for (let i = 0; i < res.rows.length; i++) {
                 workordworkflowarray.push(res.rows.item(i));
               }
+              console.log(workordworkflowarray," workordworkflowarray999t");
               resolve(workordworkflowarray);
             } catch (error) {
               reject(`Error processing results: ${error.message}`);
@@ -84,7 +87,7 @@ export const getwoworkflowstep = async (sono, work_order_workflow_id) => {
             for (let i = 0; i < RES.rows.length; i++) {
               workordersteparray.push(RES.rows.item(i));
             }
-
+       console.log(workordersteparray, 'workordersteparray9999999999ttttttttt');
             resolve(workordersteparray);
           },
           (_tx, error) => {
@@ -777,7 +780,10 @@ const woresponse = async sono => {
   }
 };
 
+
 export default woresponse;
+
+
 
 export const woFlowResponse = async (sono, workflowId) => {
   try {
@@ -831,7 +837,7 @@ export const woFlowResponse = async (sono, workflowId) => {
 
           // Map choices if available
           const step_choice = choiceRes.map(choice => ({
-            choice_id: choice.workflow_step_choice_id,
+            choice_id: choice?.workflow_step_choice_id,
             step_id: choice.workflow_step_id,
             response_workflow_id: choice.response_workflow_id,
             response: choice.response,

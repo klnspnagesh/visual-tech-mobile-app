@@ -620,7 +620,6 @@ const EquipDynamicHeader = ({
         <View style={styles.eqinfoDetails}>
           <TouchableOpacity
             onPress={() => {
-              console.log(route, 'routeroute1234');
               const params = route?.params?.custNo ? route?.params : route;
               navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
                 screen: 'INFO_CUSTOMER',

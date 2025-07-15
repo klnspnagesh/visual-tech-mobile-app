@@ -174,6 +174,7 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
       //   EventRegister.emit('EventListener for Library add', inpObj);
       //   return;
       // }
+      console.log(resJson,"rdtyughftyuhgdytgh9897654345678")
       res = resJson;
     } catch (fetchError) {
       console.error(
@@ -245,6 +246,7 @@ const selectUUID = async () => {
 };
 
 export const UpdateWorkorderstep = async inpObj => {
+  console.log('UpdateWorkorderstepinpObj999t ', inpObj);
   try {
     await addTransactionInUUID('', inpObj?.uuid_id);
     const token = await getUserFromStorageAsync(TOKEN);

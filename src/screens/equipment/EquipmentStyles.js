@@ -247,7 +247,7 @@ export const EquipmentStyles = StyleSheet.create({
   tagImgTxt: fontSize => ({
     color: Colors.white,
     textAlign: alignProps.ITEMSCENTER,
-    fontSize: increaseFontSize(FontsValues.VERYSMALL, fontSize),
+    fontSize: increaseFontSize(FontsValues.FONTSIZE13, fontSize),
   }),
   addImgWhite: iconSize => ({
     height: increaseIconSize(13, iconSize),

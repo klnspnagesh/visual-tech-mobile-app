@@ -1877,24 +1877,42 @@ const ChildrenSerisSteps = ({
                 fieldName?.trim().toLowerCase(),
             );
 
+            if (!matchedStep) {
+              console.warn(
+                `Skipping field "${actual_name}" because matchedStep not found`,
+              );
+              return; // skip to next field
+            }
+
             const stepId = matchedStep ? matchedStep?.workflow_step_id : null;
 
             const woStep = workOrderWorkflowStep.find(
               step => step?.workflow_step_id === stepId,
             );
 
+            if (!woStep) {
+              console.warn(
+                `Skipping field "${actual_name}" because woStep not found`,
+              );
+              return;
+            }
+
             const fieldType = field.constructor.name;
 
             try {
               if (fieldType === 'PDFTextField') {
                 const textField = form.getTextField(actual_name);
-                await HandleUpdateFields(
-                  textField,
-                  woStep,
-                  field_stepType,
-                  noteSummary,
-                  woStep?.work_order_workflow_step_id,
-                );
+                if (textField) {
+                  await HandleUpdateFields(
+                    textField,
+                    woStep,
+                    field_stepType,
+                    noteSummary,
+                    woStep?.work_order_workflow_step_id,
+                  );
+                } else {
+                  console.warn(`Missing textField for ${actual_name}`);
+                }
               } else if (fieldType === 'PDFCheckBox') {
                 const checkBoxObj = form.getCheckBox(actual_name);
                 let stepCompl;
@@ -1910,11 +1928,15 @@ const ChildrenSerisSteps = ({
                         field_stepType?.toLowerCase(),
                   );
                 }
-                await HandleUpdateCheckBox(
-                  checkBoxObj,
-                  matched_choice.length > 0 || stepCompl,
-                  fieldName,
-                );
+                if (checkBoxObj) {
+                  await HandleUpdateCheckBox(
+                    checkBoxObj,
+                    matched_choice.length > 0 || stepCompl,
+                    fieldName,
+                  );
+                } else {
+                  console.warn(`Missing checkBoxObj for ${actual_name}`);
+                }
               } else if (fieldType === 'PDFDropdown') {
                 const dropdown = form.getDropdown(actual_name);
                 const matched_choice = choicesRes?.filter(
@@ -1922,11 +1944,31 @@ const ChildrenSerisSteps = ({
                     Number(item.workflow_step_choice_id) ===
                     Number(woStep?.choice_result),
                 );
-                await Handledropdown(dropdown, matched_choice[0].response);
+                if (
+                  dropdown &&
+                  matched_choice?.length > 0 &&
+                  matched_choice[0].response
+                ) {
+                  await Handledropdown(dropdown, matched_choice[0].response);
+                } else {
+                  console.warn(`Missing dropdown for ${actual_name}`);
+                }
               }
 
-              const acroField = field.getAcroField();
-              acroField.setFlag('ReadOnly', false);
+              if (typeof field.getAcroField === 'function') {
+                const acroField = field.getAcroField();
+                if (acroField && typeof acroField.setFlag === 'function') {
+                  acroField.setFlag('ReadOnly', false);
+                } else {
+                  console.warn(
+                    `AcroField missing or invalid for field ${field.getName()}`,
+                  );
+                }
+              } else {
+                console.warn(
+                  `field.getAcroField() is not a function for field ${field.getName()}`,
+                );
+              }
             } catch (error) {
               // Handle field errors if needed
             }
@@ -4009,11 +4051,11 @@ const ChildrenSerisSteps = ({
                         flex: 1,
                         height: 30,
                         width: 100,
-                        backgroundColor: '#E9EBEC',
+                        backgroundColor: Colors.bgColor,
                         justifyContent: 'center',
                         alignItems: 'center',
                         borderRadius: 6,
-                        borderColor: 'black',
+                        borderColor: Colors.gray4,
                         borderWidth: 1,
                       }}>
                       <Text style={{color: 'black', letterSpacing: 0.5}}>
@@ -4161,7 +4203,7 @@ const ChildrenSerisSteps = ({
                           : Colors.black3
                       }
                       buttonSize={20}
-                      buttonOuterSize={25}
+                      buttonOuterSize={23}
                       buttonStyle={ChildrenworkflowStyles.btnstyle2}
                       buttonWrapStyle={ChildrenworkflowStyles.btnWrap}
                     />
@@ -4272,7 +4314,7 @@ const ChildrenSerisSteps = ({
                               : Colors.black3
                           }
                           buttonSize={20}
-                          buttonOuterSize={25}
+                          buttonOuterSize={23}
                           buttonStyle={ChildrenworkflowStyles.btnstyle}
                           buttonWrapStyle={ChildrenworkflowStyles.btnWrapStyle}
                         />
@@ -4284,17 +4326,7 @@ const ChildrenSerisSteps = ({
                           labelWrapStyle={{}}
                           label="testing"
                         />
-                        {orientation === Varaitions.LANDSCAPE ? (
-                          <Text style={WorkFlowStyles.onelineText(fontSize)}>
-                            {obj.response}
-                          </Text>
-                        ) : (
-                          <View style={WorkFlowStyles.selectedView}>
-                            <Text style={WorkFlowStyles.yesSelected(fontSize)}>
-                              {obj.response}
-                            </Text>
-                          </View>
-                        )}
+
                         {/* {obj.response === 'Yes' ? (
                           orientation === Varaitions.LANDSCAPE ? (
                             <Text
@@ -4333,6 +4365,19 @@ const ChildrenSerisSteps = ({
                           </View>
                         )} */}
                       </RadioButton>
+                      <View style={{marginLeft: 5}}>
+                        {orientation === Varaitions.LANDSCAPE ? (
+                          <Text style={WorkFlowStyles.onelineText(fontSize)}>
+                            {obj.response}
+                          </Text>
+                        ) : (
+                          <View style={WorkFlowStyles.selectedView}>
+                            <Text style={WorkFlowStyles.yesSelected(fontSize)}>
+                              {obj.response}
+                            </Text>
+                          </View>
+                        )}
+                      </View>
                     </View>
                   </TouchableOpacity>
                 ))}

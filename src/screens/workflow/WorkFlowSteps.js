@@ -146,6 +146,7 @@ import {
 
 let debounceTimer;
 
+
 const WorkFlowSteps = ({
   item,
   checked: defaultChecked,
@@ -312,6 +313,7 @@ const WorkFlowSteps = ({
 
   const isFocused = useIsFocused();
   const uuid_id = Uuid();
+ 
 
   const iconSizeValue = increaseIconSize(22, iconSize);
 
@@ -1378,10 +1380,17 @@ const WorkFlowSteps = ({
     }
 
     if (errors === false) {
+      // const uuidNo = await generateUuidGlobal();
+      // addinputFunction(item, input, extra, uuidNo);
+      if (debounceTimer) clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(async () => {
       const uuidNo = await generateUuidGlobal();
-      addinputFunction(item, input, extra, uuidNo);
+      addinputFunction(item, text, extra, uuidNo);
+    }, 3000);
     }
   };
+
+
 
   const refreshnewEquipment = equipment => {
     setaddedEquipment(equipment?.data);
@@ -1403,11 +1412,14 @@ const WorkFlowSteps = ({
     });
   }, []);
 
+  
+
   const addinputFunction = async (inputitem, addInput, inputFrom, uuidNO) => {
     try {
       const isDropdown = inputFrom === 'dropdown';
       const contentNote = isDropdown ? '' : addInput;
       const choiceResult = isDropdown ? addInput : '';
+
 
       if (isDropdown) {
         inputitem.choice_result = addInput;
@@ -1426,7 +1438,6 @@ const WorkFlowSteps = ({
         const parts = (item?.content_note || '').split('-');
         const hasBothParts =
           parts[0]?.trim()?.length > 0 && parts[1]?.trim()?.length > 0;
-
         stepComplete = hasBothParts ? (NonRequiredStepRules(item) ? 1 : 0) : 0;
       } else if (
         item?.numeric_unit === 'Phone number input' ||
@@ -1445,7 +1456,20 @@ const WorkFlowSteps = ({
 
         stepComplete =
           contentNote.length > 0 && isValid ? (isChecked ? 1 : 0) : 0;
+      } else {
+        stepComplete = NonRequiredStepRules(item) ? 1 : 0;
       }
+      
+
+        // 🔄 Run database update in the background
+      await UpdateWorkorderstep({
+      workorder_step_id: inputitem.workorder_step_id,
+      workorder_id: sono,
+      workorder_workflow_id: inputitem.work_order_workflow_id,
+      content_note: contentNote,
+      choice_result: choiceResult,
+      uuid_id: uuidNO,
+      });
 
       await updateStepComplete(item?.workorder_step_id, !stepComplete);
       item.step_complete = stepComplete;
@@ -1453,23 +1477,13 @@ const WorkFlowSteps = ({
       const trimmedContent = inputitem?.content_note?.trim() ?? '';
       const result = completeStepLevel(it); // Optionally throttle this call
 
-      // 🔄 Run database update in the background
-      UpdateWorkorderstep({
-        workorder_step_id: inputitem.workorder_step_id,
-        workorder_id: sono,
-        workorder_workflow_id: inputitem.work_order_workflow_id,
-        content_note: contentNote,
-        choice_result: choiceResult,
-        uuid_id: uuidNO,
-      });
-
-      await updateLocalDbWorkOrderStep(
-        inputitem?.workorder_step_id,
-        contentNote,
-        choiceResult,
-      );
+    
+      
+      await updateLocalDbWorkOrderStep(inputitem?.workorder_step_id, contentNote, choiceResult);
     } catch (error) {}
   };
+
+
 
   const handleRadioButtonPress = async (choiceId, uuidNo) => {
     const isAlreadySelected = selectedYesNoChoiceId === choiceId;
@@ -2229,7 +2243,7 @@ const WorkFlowSteps = ({
       }
     }
 
-    textObj.enableEditing();
+    // textObj.enableEditing();
   };
 
   const HandleUpdateCheckBox = useCallback((checkBoxObj, value, fieldName) => {
@@ -2248,7 +2262,7 @@ const WorkFlowSteps = ({
     }
 
     // Ensure the checkbox remains editable
-    checkBoxObj.enableEditing();
+    // checkBoxObj.enableEditing();
   }, []);
 
   const Handledropdown = useCallback((dropdown, value) => {
@@ -2800,24 +2814,42 @@ const WorkFlowSteps = ({
                 fieldName?.trim().toLowerCase(),
             );
 
+            if (!matchedStep) {
+              console.warn(
+                `Skipping field "${actual_name}" because matchedStep not found`,
+              );
+              return; // skip to next field
+            }
+
             const stepId = matchedStep ? matchedStep?.workflow_step_id : null;
 
             const woStep = workOrderWorkflowStep.find(
               step => step?.workflow_step_id === stepId,
             );
 
+            if (!woStep) {
+              console.warn(
+                `Skipping field "${actual_name}" because woStep not found`,
+              );
+              return;
+            }
+
             const fieldType = field.constructor.name;
 
             try {
               if (fieldType === 'PDFTextField') {
                 const textField = form.getTextField(actual_name);
-                await HandleUpdateFields(
-                  textField,
-                  woStep,
-                  field_stepType,
-                  noteSummary,
-                  woStep?.work_order_workflow_step_id,
-                );
+                if (textField) {
+                  await HandleUpdateFields(
+                    textField,
+                    woStep,
+                    field_stepType,
+                    noteSummary,
+                    woStep?.work_order_workflow_step_id,
+                  );
+                } else {
+                  console.warn(`Missing text field for ${actual_name}`);
+                }
               } else if (fieldType === 'PDFCheckBox') {
                 const checkBoxObj = form.getCheckBox(actual_name);
                 let stepCompl;
@@ -2833,11 +2865,15 @@ const WorkFlowSteps = ({
                         field_stepType?.toLowerCase(),
                   );
                 }
-                await HandleUpdateCheckBox(
-                  checkBoxObj,
-                  matched_choice.length > 0 || stepCompl,
-                  fieldName,
-                );
+                if (checkBoxObj) {
+                  await HandleUpdateCheckBox(
+                    checkBoxObj,
+                    matched_choice.length > 0 || stepCompl,
+                    fieldName,
+                  );
+                } else {
+                  console.warn(`Missing checkbox for ${actual_name}`);
+                }
               } else if (fieldType === 'PDFDropdown') {
                 const dropdown = form.getDropdown(actual_name);
                 const matched_choice = choicesRes?.filter(
@@ -2845,11 +2881,31 @@ const WorkFlowSteps = ({
                     Number(item.workflow_step_choice_id) ===
                     Number(woStep?.choice_result),
                 );
-                await Handledropdown(dropdown, matched_choice[0].response);
+                if (
+                  dropdown &&
+                  matched_choice?.length > 0 &&
+                  matched_choice[0].response
+                ) {
+                  await Handledropdown(dropdown, matched_choice[0].response);
+                } else {
+                  console.warn(`Missing dropdown for ${actual_name}`);
+                }
               }
 
-              const acroField = field.getAcroField();
-              acroField.setFlag('ReadOnly', false);
+              if (typeof field.getAcroField === 'function') {
+                const acroField = field.getAcroField();
+                if (acroField && typeof acroField.setFlag === 'function') {
+                  acroField.setFlag('ReadOnly', false);
+                } else {
+                  console.warn(
+                    `AcroField missing or invalid for field ${field.getName()}`,
+                  );
+                }
+              } else {
+                console.warn(
+                  `field.getAcroField() is not a function for field ${field.getName()}`,
+                );
+              }
             } catch (error) {
               // Handle field errors if needed
             }
@@ -4862,7 +4918,7 @@ const WorkFlowSteps = ({
                       <View
                         style={{flexDirection: 'row', alignItems: 'center'}}>
                         <Text style={{marginRight: 2}}>Max:</Text>
-                        {console.log(text, 'neadas>>>>>>>')}
+
                         <TextInput
                           ref={maxInputRef}
                           style={[
@@ -4928,6 +4984,7 @@ const WorkFlowSteps = ({
                               item?.numeric_unit,
                             ),
                           );
+                           debouncedAddInputFunction(item, sanitizedText, '');
                         }}
                         value={
                           item?.content_note !==
@@ -5159,11 +5216,11 @@ const WorkFlowSteps = ({
                       flex: 1,
                       height: 30,
                       width: 100,
-                      backgroundColor: '#E9EBEC',
+                      backgroundColor: Colors.bgColor,
                       justifyContent: 'center',
                       alignItems: 'center',
                       borderRadius: 6,
-                      borderColor: 'black',
+                      borderColor: Colors.gray4,
                       borderWidth: 1,
                     }}>
                     <Text
@@ -5400,7 +5457,7 @@ const WorkFlowSteps = ({
                               : Colors.black3
                           }
                           buttonSize={20}
-                          buttonOuterSize={25}
+                          buttonOuterSize={23}
                           buttonStyle={WorkFlowStyles.btnstyle}
                           buttonWrapStyle={WorkFlowStyles.btnWrapStyle}
                         />
@@ -5412,6 +5469,8 @@ const WorkFlowSteps = ({
                           labelWrapStyle={{}}
                           label="testing"
                         />
+                      </RadioButton>
+                      <View style={{marginLeft: 5}}>
                         {orientation === Varaitions.LANDSCAPE ? (
                           <Text style={WorkFlowStyles.onelineText(fontSize)}>
                             {obj.response}
@@ -5423,7 +5482,7 @@ const WorkFlowSteps = ({
                             </Text>
                           </View>
                         )}
-                      </RadioButton>
+                      </View>
                     </View>
                   </TouchableOpacity>
                 ))}
@@ -5541,7 +5600,7 @@ const WorkFlowSteps = ({
                           },
                         })
                       }
-                      style={{marginBottom: 5}}>
+                      style={{marginBottom: 1}}>
                       <View style={WorkFlowStyles.galleryView}>
                         <Icon
                           name={'add'}

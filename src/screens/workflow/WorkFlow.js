@@ -112,6 +112,7 @@ const MBOARD_ICON = require('../../assets/Images/MBoardimg.png');
 
 import MemoryBoardIcon from '../../assets/Images/MemoryBoard.svg';
 import BlueMemoryBoardIcon from '../../assets/Images/BlueMemoryBoard.svg';
+import EditPlusIcon from '../../assets/Images/EditPlus.svg';
 import EquipmentAddIcon from '../../assets/Images/EquipAdd.svg';
 import AddEquipmentModal from '../equipment/modals/AddEquipmentModal';
 
@@ -947,6 +948,8 @@ const WorkFlow = ({
     }
   }, [delworkflowId, delworkordWrkflowId, sono, workflows]);
 
+
+
   const getWoResponse = React.useCallback(async () => {
     try {
       const ifExist = await countByServiceOrderId(sono);
@@ -1766,6 +1769,8 @@ const WorkFlow = ({
     );
   };
 
+
+
   const getSortedWorkflows = (workflows, isConnected) => {
     return [...workflows].sort((a, b) => {
       if (isConnected) {
@@ -1779,6 +1784,9 @@ const WorkFlow = ({
       }
     });
   };
+
+
+
 
   const sectionsData = () => {
     return [...workflows]
@@ -2079,12 +2087,14 @@ const WorkFlow = ({
                   setServiceId(sono);
                   setWorkorderworkflowId(it?.work_order_workflow_id);
                 }}
-                style={{marginLeft: 20}}>
+                style={{}}>
                 <View style={WorkFlowStyles.descTag}>
                   <Text style={WorkFlowStyles.descTagTxt(fontSize)}>Tag</Text>
-                  <Image
-                    source={require('../../assets/Images/addround.png')}
-                    style={WorkFlowStyles.tagImg(iconSize)}
+
+                  <EditPlusIcon
+                    width={15}
+                    height={15}
+                    style={{color: 'black', marginLeft: 3}}
                   />
                 </View>
               </TouchableOpacity>

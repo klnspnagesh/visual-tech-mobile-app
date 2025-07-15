@@ -51,6 +51,8 @@ import {PixelRatio} from 'react-native';
 const closeImg = '../../../../assets/Images/CloseOverlay.png';
 
 import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
+import CloseMainIcon from '../../../../assets/Images/CloseMain.svg';
+import DownloadIcon from '../../../../assets/Images/download.svg';
 
 const bookImg = '../../../../assets/Images/bookmark.png';
 
@@ -695,12 +697,11 @@ export const WoListImageModal = ({
                       Close
                     </Text>
                     <View style={{marginLeft: 5}}>
-                      <CloseIcon width={iconSizeValue} height={iconSizeValue} />
-                      {/* <Image
-                        source={require(closeImg)}
-                        resizeMode={AttachmentDimensions.RESIZEMODE}
+                      <CloseMainIcon
+                        width={iconSizeValue}
+                        height={iconSizeValue}
                         style={WoListImgModalStyles.closeIconbtn(iconSize)}
-                      /> */}
+                      />
                     </View>
                   </View>
                 </View>
@@ -711,10 +712,10 @@ export const WoListImageModal = ({
                 <View>
                   <View style={styles.downloadAttachmentContent}>
                     <Text style={styles.downloadAttachmentText}>Download</Text>
-                    <Icon
-                      name={IconNames.DOWNLOAD}
-                      size={IconSizes.VERYSMALL}
-                      // color={Colors.shadow}
+
+                    <DownloadIcon
+                      width={iconSizeValue}
+                      height={iconSizeValue}
                       style={EquipmentCannotBeSavedModalStyles.icon2}
                     />
                   </View>
