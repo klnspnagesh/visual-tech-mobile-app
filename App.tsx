@@ -8,6 +8,7 @@ import {WorkflowProvider} from './src/screens/workflow/WorkflowContext';
 import {WebSocketProvider} from './src/screens/WebSocket/WebSocketContext';
 import {GestureHandlerRootView} from 'react-native-gesture-handler';
 import {SafeAreaProvider} from 'react-native-safe-area-context';
+import Colors from './src/utils/Colors';
 
 export default function App() {
   LogBox.ignoreAllLogs();
@@ -19,7 +20,6 @@ export default function App() {
         backgroundColor={'transparent'}
         barStyle="default"
       />
-
       <FontSizeProvider>
         <WorkOrderProvider>
           <WorkflowProvider>

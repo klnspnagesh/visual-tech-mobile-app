@@ -465,7 +465,6 @@ export const getWorkOrderStepsBasedOnWorkflowId2 =
   };
 
 export const updateStepComplete = async (work_order_step_id, flag, uuid_id) => {
-  console.log('updateStepCompletecalledwith:', work_order_step_id, flag, uuid_id);
   const uuidNo = await generateUuiduuidv4();
   const isConnected = await InternetConnectionCheck();
   if (isConnected) {

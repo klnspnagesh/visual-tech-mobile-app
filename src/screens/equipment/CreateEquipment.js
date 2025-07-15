@@ -396,58 +396,55 @@ const CreateEquipment = ({route, navigation}) => {
     setModalErrors([]);
   };
   return (
-    <SafeAreaView style={{flex: 1}}>
-      <View
-        style={[
-          EquipmentInfoStyles.topMainView,
-          {backgroundColor: bgColorHandle ? 'rgba(0,0,0,.2)' : '#fff'},
-        ]}>
-        <CreateEQHeader
-          title={equipmentTypeName}
-          route={route?.params}
-          reload={''}
-          handleBackFun={hardwareBackPressHandler}
-          handleSaveFun={handleSaveFun}
-          type={route?.params?.type}
-          handleScanDataFun={handleScanDataFun}
-          spinnerSave={spinnerSave}
-          isDropodownOpen={bgColorHandle}
-        />
-        <EquipementUI
-          data={
-            route?.params?.equipObj ? {equipObj: route?.params?.equipObj} : {}
-          }
-          params={route?.params}
-          parametersFun={parametersFun}
-          highlightedFields={highlightedFields}
-          setHighlightedFields={setHighlightedFields}
-          emptyRequiredFields={emptyRequiredFields}
-          setEmptyRequiredFields={setEmptyRequiredFields}
-          clientID={clientID}
-          navigation={navigation}
-          handleScanDataFun={handleScanDataFun}
-          openCamera={cameraVisible}
-          handleclose={handleclose}
-          sono={route?.params?.sono}
-          // closeCamera={setCameraVisible(!cameraVisible)}
-          createEquipFun={createEquipFun}
-          handleBgColorForDropDown={bgColorDropdownHandler}
-          setHasEdited={setHasEdited}
-          errorModal={errorModal}
-          HandleCloseErrorModal={HandleCloseErrorModal}
-          modalErrors={modalErrors}
-        />
-        <EquipmentCannotBeSavedModal
-          isVisible={isVisible}
-          backButtonFun={backBtnFun}
-          onClose={() => setVisible(false)}
-          equipObj={equipObj}
-          setEquipObj={setEquipObj}
-          createEquipFun={createEquipFun}
-          route={route}
-          navigation={navigation}
-        />
-      </View>
+    <SafeAreaView
+      style={[
+        EquipmentInfoStyles.topMainView,
+        {backgroundColor: bgColorHandle ? 'rgba(0,0,0,.2)' : '#fff'},
+      ]}>
+      <CreateEQHeader
+        title={equipmentTypeName}
+        route={route?.params}
+        reload={''}
+        handleBackFun={hardwareBackPressHandler}
+        handleSaveFun={handleSaveFun}
+        type={route?.params?.type}
+        handleScanDataFun={handleScanDataFun}
+        spinnerSave={spinnerSave}
+        isDropodownOpen={bgColorHandle}
+      />
+      <EquipementUI
+        data={
+          route?.params?.equipObj ? {equipObj: route?.params?.equipObj} : {}
+        }
+        params={route?.params}
+        parametersFun={parametersFun}
+        highlightedFields={highlightedFields}
+        setHighlightedFields={setHighlightedFields}
+        emptyRequiredFields={emptyRequiredFields}
+        setEmptyRequiredFields={setEmptyRequiredFields}
+        clientID={clientID}
+        navigation={navigation}
+        handleScanDataFun={handleScanDataFun}
+        openCamera={cameraVisible}
+        handleclose={handleclose}
+        sono={route?.params?.sono}
+        createEquipFun={createEquipFun}
+        handleBgColorForDropDown={bgColorDropdownHandler}
+        setHasEdited={setHasEdited}
+        errorModal={errorModal}
+        HandleCloseErrorModal={HandleCloseErrorModal}
+        modalErrors={modalErrors}
+      />
+      <EquipmentCannotBeSavedModal
+        isVisible={isVisible}
+        backButtonFun={backBtnFun}
+        onClose={() => setVisible(false)}
+        equipObj={equipObj}
+        setEquipObj={setEquipObj}
+        createEquipFun={createEquipFun}
+        route={route}
+        navigation={navigation}
+      />
     </SafeAreaView>
   );
 };

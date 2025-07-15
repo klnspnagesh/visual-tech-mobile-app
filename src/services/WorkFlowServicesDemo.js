@@ -262,7 +262,6 @@ function insertWorkflow(
 }
 
 function getWorkflowSteps(workflow_id) {
-  console.log(workflow_id, "workflow_idingetWorkflowSteps999t");
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
@@ -441,7 +440,6 @@ const getAttributeWorkFlowStepWithWfId = (workflow_id, workflow_step_id) => {
               image_required: item.image_required === 1,
             });
           }
-          console.log(attributes, "attributesWorkFlowStepWithWfId");
           resolve(attributes);
         },
         (_, error) => reject(error),

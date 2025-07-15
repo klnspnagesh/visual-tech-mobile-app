@@ -34,6 +34,8 @@ import {HandleModeChange} from '../../utils/OrientationChange';
 import TechsUi from './TechsUi';
 import {deleteWoAssignment} from '../../sqlDatabase/LocalDbComponents/DbAssignmentTable';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
+import ArrowIcon from '../../assets/Images/arrow.svg';
+import SaveIcon from '../../assets/Images/save.svg';
 
 const EMAIL_ICON = require('../../assets/Images/Backimg.png');
 
@@ -103,7 +105,6 @@ const AllTechnicians = ({route, navigation}) => {
   //   }
   // }, [setLoading, setTechnicianList]);
 
-
   const getTechniciansList = React.useCallback(async () => {
     setLoading(true);
     const techCode = await getUserFromStorageAsync(Strings.TECH_ID);
@@ -118,14 +119,14 @@ const AllTechnicians = ({route, navigation}) => {
         const sortedTechnicians = res.sort((a, b) =>
           a.name.toLowerCase().localeCompare(b.name.toLowerCase()),
         );
- 
+
         // Set the technician list based on network status
         network ? setTechnicianList(sortedTechnicians) : setTechnicianList(res);
       } else {
         let filteredTechnicians1 = res.filter(item =>
           route?.params?.workOrderData?.technician_code?.includes(item?.id),
         );
- 
+
         // Add `checked: true` to matched items
         filteredTechnicians1 = filteredTechnicians1.map(item => ({
           ...item,
@@ -140,9 +141,9 @@ const AllTechnicians = ({route, navigation}) => {
           ...item,
           checked: false,
         }));
- 
+
         let totalTechs = [...filteredTechnicians1, ...filteredTechnicians2];
- 
+
         const sortedTechnicians = totalTechs.sort((a, b) =>
           a.name.toLowerCase().localeCompare(b.name.toLowerCase()),
         );
@@ -228,14 +229,7 @@ const AllTechnicians = ({route, navigation}) => {
               onPress={() => {
                 navigation.goBack();
               }}>
-              <Image
-                source={EMAIL_ICON}
-                style={{
-                  height: increaseIconSize(IconSizes.LARGE, iconSize),
-                  width: increaseIconSize(IconSizes.LARGE, iconSize),
-                  marginTop: 3,
-                }}
-              />
+              <ArrowIcon width={28} height={28} />
             </TouchableOpacity>
           </View>
           <View style={styles.addcust(orientation)}>
@@ -248,16 +242,7 @@ const AllTechnicians = ({route, navigation}) => {
               alignItems: 'flex-end',
             }}>
             <TouchableOpacity onPress={handleTechSave}>
-              <Icon
-                name={'save'}
-                size={increaseIconSize(IconSizes.SMALL, iconSize)}
-                color={'black'}
-                style={{
-                  height: increaseIconSize(IconSizes.LARGE, iconSize),
-                  width: increaseIconSize(IconSizes.LARGE, iconSize),
-                  marginTop: 3,
-                }}
-              />
+              <SaveIcon width={26} height={26} />
             </TouchableOpacity>
           </View>
         </View>

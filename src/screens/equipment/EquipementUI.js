@@ -81,6 +81,7 @@ import {MathTruncHandler} from '../../components/MathTruncHandler';
 import ListIcon from '../../assets/Images/list.svg';
 import AddFieldsIcon from '../../assets/Images/addFields.svg';
 import WorkOrderErrorModal from '../workorder/workorder/modals/WorkOrderErrorModal';
+import {SafeAreaView} from 'react-native-safe-area-context';
 
 const EquipementUI = ({
   data,
@@ -2366,6 +2367,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
     // width: '45%',
     alignItems: 'center',
+    // backgroundColor: 'red',
     justifyContent: JustifyContentProps.FLEXSTART,
     paddingHorizontal: 5,
   },

@@ -26,6 +26,8 @@ import {getCustomerDataFromDb} from '../../utils/CustomerNameById';
 import useIsConnected from '../../components/atoms/useIsConnected';
 
 import SaveIcon from '../../assets/Images/save.svg';
+import ArrowIcon from '../../assets/Images/arrow.svg';
+import CameraIcon from '../../assets/Images/Camera.svg';
 
 const CreateEQHeader = ({
   route,
@@ -58,85 +60,111 @@ const CreateEQHeader = ({
   }, []);
 
   return (
-    <View
-      style={styles.headerDetails(orientation)}
-      pointerEvents={isDropodownOpen ? 'none' : 'auto'}>
-      <View style={styles.threeViews(orientation)}>
-        <View style={styles.leftSideView}>
-          <TouchableOpacity
-            onPress={handleBackFun}
-            hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
-            <Icon
-              name={Strings.ARROWBACK}
-              size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
-              color={Colors.shadow}
-              style={styles.backbutton(iconSize)}
-            />
-          </TouchableOpacity>
-        </View>
-
-        <View style={styles.titleView}>
-          <Text style={styles.titleColor(fontSize)}>
-            <Text style={styles.titleColor(fontSize)}>
-              {title ? (
-                title
-              ) : route?.equipObj?.equipment_type ? (
-                <>
-                  {route.equipObj.equipment_type}
-                  {route?.equipObj?.unit_reference?.trim() ? (
-                    <Text style={{fontSize: 15, marginBottom: 2}}>
-                      {''} ({route.equipObj.unit_reference})
-                    </Text>
-                  ) : null}
-                </>
-              ) : null}
-            </Text>
-          </Text>
-        </View>
-        <View style={styles.rightSideView(orientation)}>
-          <View style={styles.rightSideIconButton}>
-            <TouchableOpacity
-              onPress={() => {
-                if (!isConnected) {
-                  Alert.alert('Network unavailable');
-                } else {
-                  handleScanDataFun();
-                }
-              }}
-              style={styles.rightSideViewStyle}>
-              <Image
-                source={require('../../assets/Images/Cameraimg.png')}
-                style={styles.backbutton(iconSize)}
-              />
+    <View style={{width: '100%'}}>
+      <View
+        style={styles.headerDetails(orientation)}
+        pointerEvents={isDropodownOpen ? 'none' : 'auto'}>
+        <View style={styles.threeViews(orientation)}>
+          <View style={styles.leftSideView}>
+            <TouchableOpacity onPress={handleBackFun}>
+              <ArrowIcon width={28} height={28} />
             </TouchableOpacity>
           </View>
-          <View style={styles.rightSideButton}>
-            {!spinnerSave ? (
-              <TouchableOpacity onPress={handleSaveFun}>
-                <SaveIcon
-                  width={iconSizeValue}
-                  height={iconSizeValue}
-                  style={styles.backbuttonsave(iconSize)}
-                />
+
+          <View style={styles.titleView}>
+            <Text style={styles.titleColor(fontSize)}>
+              <Text style={styles.titleColor(fontSize)}>
+                {title ? (
+                  title
+                ) : route?.equipObj?.equipment_type ? (
+                  <>
+                    {route.equipObj.equipment_type}
+                    {route?.equipObj?.unit_reference ? (
+                      <Text style={{fontSize: 15, marginBottom: 2}}>
+                        {''} ({route?.equipObj?.unit_reference})
+                      </Text>
+                    ) : null}
+                  </>
+                ) : null}
+              </Text>
+            </Text>
+
+            {/* <View style={{marginTop: 3}}>
+              {isConnected ? (
+                <Text
+                  numberOfLines={1}
+                  style={{
+                    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+                    fontWeight: 'bold',
+                  }}>
+                  {' '}
+                  (
+                  {route?.equipObj?.unit_reference
+                    ? route?.equipObj?.unit_reference
+                    : route?.equipObj?.interfacenumber}
+                  )
+                </Text>
+              ) : (
+                <View>
+                  {route?.params?.interfacenumber && (
+                    <Text
+                      style={{
+                        fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+                        fontWeight: 'bold',
+                      }}>
+                      ({route?.params?.interfacenumber})
+                    </Text>
+                  )}
+                </View>
+              )}
+            </View> */}
+          </View>
+          <View style={styles.rightSideView(orientation)}>
+            <View style={styles.rightSideIconButton}>
+              <TouchableOpacity
+                onPress={() => {
+                  if (!isConnected) {
+                    Alert.alert('Network unavailable');
+                  } else {
+                    handleScanDataFun();
+                  }
+                }}
+                style={styles.rightSideViewStyle}>
+                <CameraIcon width={28} height={28} />
                 {/* <Image
+                  source={require('../../assets/Images/Cameraimg.png')}
+                  style={styles.backbutton(iconSize)}
+                /> */}
+              </TouchableOpacity>
+            </View>
+            <View style={styles.rightSideButton}>
+              {!spinnerSave ? (
+                <TouchableOpacity onPress={handleSaveFun}>
+                  <SaveIcon
+                    width={26}
+                    height={26}
+                    style={styles.backbuttonsave(iconSize)}
+                  />
+                  {/* <Image
                     source={require('../../assets/Images/saveLarge.png')}
                     style={styles.backbuttonsave(iconSize)}
                   /> */}
-              </TouchableOpacity>
-            ) : (
-              <View style={styles.saveLoader}>
-                <WorkflowSaveLoader />
-              </View>
-            )}
+                </TouchableOpacity>
+              ) : (
+                <View style={styles.saveLoader}>
+                  <WorkflowSaveLoader />
+                </View>
+              )}
+            </View>
           </View>
         </View>
+        <View style={styles.eqinfoDetails}>
+          <Text style={styles.eqinfoDetailsText(fontSize)}>
+            {route?.customerName ? route?.customerName : custNameFromdb}
+          </Text>
+        </View>
+        <View style={styles.bottomLine(orientation)} />
       </View>
-      <View style={styles.eqinfoDetails}>
-        <Text style={styles.eqinfoDetailsText(fontSize)}>
-          {route?.customerName ? route?.customerName : custNameFromdb}
-        </Text>
-      </View>
-      <View style={styles.bottomLine(orientation)} />
     </View>
   );
 };
@@ -165,8 +193,8 @@ const styles = StyleSheet.create({
   rightSideViewStyle: {marginRight: 0},
   bottomLine: orientation => ({
     borderBottomWidth: 2,
-    width: orientation === Varaitions.LANDSCAPE ? '100%' : '100%',
-    marginTop: 2,
+    // width: orientation === Varaitions.LANDSCAPE ? WINDOWHEIGHT : WINDOWWIDTH,
+    // marginTop: 2,
     borderBottomColor: Colors.blue7,
   }),
   jobStatusStyle: {

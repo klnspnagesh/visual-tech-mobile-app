@@ -145,7 +145,7 @@ const BottomtabsNavigation = ({navigation, _route}) => {
     //     barStyle="default"
     //   />
     <Tab.Navigator
-      // sceneContainerStyle={{marginBottom: -32}}
+      sceneContainerStyle={{marginBottom: -32}}
       screenOptions={{
         tabBarLabel: '',
         tabBarItemStyle: {

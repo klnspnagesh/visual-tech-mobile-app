@@ -98,6 +98,7 @@ import AddFieldsIcon from '../../../../assets/Images/addFields.svg';
 import AddIcon from '../../../../assets/Images/plus.svg';
 import ChatIcon from '../../../../assets/Images/chat.svg';
 import PhoneIcon from '../../../../assets/Images/phone.svg';
+import ArrowIcon from '../../../../assets/Images/arrow.svg';
 
 let previousDate = new Date();
 
@@ -1632,13 +1633,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
           onPress={handleBackButtonModal}
           disabled={Boolean(activeDropdownId)}>
           <View style={CreateWoUiStyles.emailIcon}>
-            <Image
-              source={EMAIL_ICON}
-              style={{
-                height: increaseIconSize(IconSizes.LARGE, iconSize),
-                width: increaseIconSize(IconSizes.LARGE, iconSize),
-              }}
-            />
+            <ArrowIcon width={28} height={28} />
           </View>
         </TouchableOpacity>
 
@@ -1654,11 +1649,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
           onPress={aiFunction}
           disabled={Boolean(activeDropdownId)}>
           <View style={CreateWoUiStyles.emailIcon}>
-            <MoleculeIcon
-              width={iconSizeValue}
-              height={iconSizeValue}
-              style={{marginTop: 2}}
-            />
+            <MoleculeIcon width={26} height={26} style={{marginTop: 2}} />
           </View>
         </TouchableOpacity>
 
@@ -1667,7 +1658,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
             <TouchableOpacity
               onPress={woValidationFun}
               disabled={Boolean(activeDropdownId)}>
-              <SaveIcon width={iconSizeValue} height={iconSizeValue} />
+              <SaveIcon width={26} height={26} />
             </TouchableOpacity>
           ) : (
             <WorkflowSaveLoader />

@@ -5,8 +5,6 @@ import {
   View,
   Dimensions,
   ActivityIndicator,
-  Image,
-  Alert,
   Keyboard,
 } from 'react-native';
 import CustomText from '../atoms/CustomText';
@@ -48,6 +46,7 @@ const GlobalSearchIcon = require('../../assets/Images/Gsearchimg.png');
 const BackArrowIcon = require('../../assets/Images/BackArrow.png');
 
 import AddIcon from '../../assets/Images/plus.svg';
+import EditPlusIcon from '../../assets/Images/EditPlus.svg';
 import GlobalSearchIcons from '../../assets/Images/global_search.svg';
 import PersonIcon from '../../assets/Images/PersonButton.svg';
 import {SafeAreaView} from 'react-native-safe-area-context';
@@ -248,10 +247,22 @@ const Header = ({
             <ActivityIndicator size="small" />
           </View>
         )}
+        {/* {createWOEnable === true && (
+          <TouchableOpacity onPress={handlePress} disabled={getIsWriting}>
+            <View style={styles.addWoImg}>
+              {getIsWriting ? (
+                <EditPlusIcon width={26} height={26} />
+              ) : (
+                <AddIcon width={26} height={26} />
+              )}
+            </View>
+          </TouchableOpacity>
+        )} */}
+
         {createWOEnable === true && (
           <TouchableOpacity onPress={handlePress}>
             <View style={styles.addWoImg}>
-              <AddIcon width={iconSizeValue} height={iconSizeValue} />
+              <AddIcon width={26} height={26} />
             </View>
           </TouchableOpacity>
         )}
@@ -302,13 +313,9 @@ const Header = ({
             <View style={styles.mainView}>
               <TouchableOpacity onPress={() => setSettingsModalVisible(true)}>
                 {techAvatar ? (
-                  <UserAvatar
-                    size={iconSizeValue}
-                    name={techAvatar}
-                    bgColor="gray"
-                  />
+                  <UserAvatar size={26} name={techAvatar} bgColor="gray" />
                 ) : (
-                  <PersonIcon width={iconSizeValue} height={iconSizeValue} />
+                  <PersonIcon width={26} height={26} />
                 )}
               </TouchableOpacity>
               {isConnected ? (
@@ -374,8 +381,11 @@ const styles = StyleSheet.create({
     height: 40,
   },
   container: orientation => ({
-    width: orientation === Varaitions.PORTRAIT ? HeaderValues.WIDTH : '100%',
-    height: 45,
+    // width:
+    //   orientation === Varaitions.PORTRAIT
+    //     ? HeaderValues.WIDTH
+    //     : Dimensions.get(Varaitions.WINDOW).width,
+    // height: HeaderValues.HEIGHT,
   }),
   borderLine: orientation => ({
     width: orientation === Varaitions.LANDSCAPE ? '100%' : WINDOWWIDTH,

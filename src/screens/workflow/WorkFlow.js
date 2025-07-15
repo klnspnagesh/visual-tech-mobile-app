@@ -230,8 +230,8 @@ const WorkFlow = ({
   const [isLayoutReady, setIsLayoutReady] = useState(scrollVertical > 0);
   const [initialScroll, setInitialScroll] = useState(true);
   const [lockAutoScroll, setLockAutoScroll] = useState(true);
-  const [addEquipmentModal, setAddEquipmentModal] = React.useState(false);
-  const [selectedWfId, setSelectedWfId] = React.useState(0);
+  // const [addEquipmentModal, setAddEquipmentModal] = React.useState(false);
+  // const [selectedWfId, setSelectedWfId] = React.useState(0);
   const isConnected = useIsConnected();
 
   const scrollY = useRef(new Animated.Value(0)).current;
@@ -2021,25 +2021,25 @@ const WorkFlow = ({
                             },
                           });
                         } else {
-                          setAddEquipmentModal(true);
-                          setSelectedWfId(it?.work_order_workflow_id);
-                          // SubNavigation({
-                          //   to: ADDEQUIPMENT,
-                          //   navigation: navigation,
-                          //   params: {
-                          //     sono: route?.params?.sono,
-                          //     jobStatus: route?.params?.jobStatus,
-                          //     custNo: route?.params?.custNo,
-                          //     customerName: route?.params?.customerName,
-                          //     work_order_workflow_id:
-                          //       it?.work_order_workflow_id,
-                          //     workorder_step_id: 0,
-                          //     pageName: 'workflows',
-                          //     interfacenumber: route?.params?.interfacenumber,
-                          //     customerDesc: route?.params?.customerDesc,
-                          //     type: 'Add',
-                          //   },
-                          // });
+                          // setAddEquipmentModal(true);
+                          // setSelectedWfId(it?.work_order_workflow_id);
+                          SubNavigation({
+                            to: ADDEQUIPMENT,
+                            navigation: navigation,
+                            params: {
+                              sono: route?.params?.sono,
+                              jobStatus: route?.params?.jobStatus,
+                              custNo: route?.params?.custNo,
+                              customerName: route?.params?.customerName,
+                              work_order_workflow_id:
+                                it?.work_order_workflow_id,
+                              workorder_step_id: 0,
+                              pageName: 'workflows',
+                              interfacenumber: route?.params?.interfacenumber,
+                              customerDesc: route?.params?.customerDesc,
+                              type: 'Add',
+                            },
+                          });
                         }
                       }}>
                       <EquipmentAddIcon
@@ -2534,7 +2534,7 @@ const WorkFlow = ({
           status={Status.COMPLETED}
         />
       )}
-      <AddEquipmentModal
+      {/* <AddEquipmentModal
         addEquipmentModal={addEquipmentModal}
         HandleModalClose={() => {
           setAddEquipmentModal(false);
@@ -2544,7 +2544,7 @@ const WorkFlow = ({
         pageName={'workflows'}
         refreshnewEquipment={refreshnewEquipment}
         selectedWfId={selectedWfId}
-      />
+      /> */}
       {/* {0 && isScrollable && (
         <View style={styles.scrollBar}>
           <Animated.View

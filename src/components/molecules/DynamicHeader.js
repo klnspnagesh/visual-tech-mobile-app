@@ -204,6 +204,7 @@ const DynamicHeader = ({
   };
 
   const expandAllWorkflowsHandle = async () => {
+    Alert.alert('clicked');
     EventRegister.emit('EXPANDED_ALL_WORKFLOWS', true);
   };
 
@@ -516,7 +517,7 @@ const DynamicHeader = ({
                 });
               }
             }}>
-            <ArrowIcon width={iconSizeValue} height={iconSizeValue} />
+            <ArrowIcon width={28} height={28} />
           </TouchableOpacity>
         </View>
         <View style={styles.titileView}>
@@ -563,10 +564,19 @@ const DynamicHeader = ({
                     });
                   }}
                   style={{paddingRight: 7}}>
+                  {/* <Image
+                  style={styles.filterMain(
+                    iconSize,
+                    route?.jobStatus === Status.COMPLETED ? true : false,
+                  )}
+                  source={filterIconVisable && require(FilterMain)}
+                  color={Colors.shadow}
+                /> */}
+
                   {filterIconVisable && (
                     <AddIcon
-                      width={iconSizeValue}
-                      height={iconSizeValue}
+                      width={25}
+                      height={25}
                       color={Colors.shadow}
                       style={styles.filterMain(
                         iconSize,
@@ -617,11 +627,7 @@ const DynamicHeader = ({
                 ''
               ) : (
                 <TouchableOpacity onPress={handleAttachModal}>
-                  <Icon
-                    name={IconNames.Add}
-                    size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
-                    style={styles.ellipsStyle(iconSize)}
-                  />
+                  <AddIcon width={25} height={25} />
                 </TouchableOpacity>
               )}
             </View>
@@ -631,7 +637,7 @@ const DynamicHeader = ({
           <Pressable onPress={() => getActionOnHeader()}>
             <Icon
               name={IconNames.ELLIPSISVERTICAL}
-              size={increaseIconSize(IconSizes.SMALL, iconSize)}
+              size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
               style={{color: Colors.black}}
             />
           </Pressable>

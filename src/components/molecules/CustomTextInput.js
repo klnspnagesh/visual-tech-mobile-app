@@ -37,34 +37,36 @@ const CustomTextInput = ({
   const {iconSize} = useFontSize();
   return (
     <View style={style}>
-      {imageurl && (
-        <Image
-          source={imageurl}
-          style={
-            isUserIcon
-              ? styles.imagestyleUserIcon(iconSize)
-              : isCompanyIcon
-              ? styles.imagestyleCompanyIcon(iconSize)
-              : styles.imagestyle(iconSize)
-          }
-          resizeMode={AttachmentDimensions.RESIZEMODE}
-        />
-      )}
-      <View style={styles.inputanderror(pwdIcon)}>
-        {isError === true && <Text style={errorStyle}>{errorText}</Text>}
-        <TextInput
-          ref={inputRef} // Passing the ref to TextInput
-          placeholder={placeholder}
-          placeholderTextColor={
-            placeholderTextColor ? placeholderTextColor : Colors.black2
-          }
-          style={inputStyle}
-          onChangeText={onChangeText}
-          value={value}
-          secureTextEntry={secureText}
-          editable={editable}
-          multiline={multiline}
-        />
+      <View style={styles.iconandTextView}>
+        {imageurl && (
+          <Image
+            source={imageurl}
+            style={
+              isUserIcon
+                ? styles.imagestyleUserIcon(iconSize)
+                : isCompanyIcon
+                ? styles.imagestyleCompanyIcon(iconSize)
+                : styles.imagestyle(iconSize)
+            }
+            resizeMode={AttachmentDimensions.RESIZEMODE}
+          />
+        )}
+        <View style={styles.inputanderror(pwdIcon)}>
+          {isError === true && <Text style={errorStyle}>{errorText}</Text>}
+          <TextInput
+            ref={inputRef} // Passing the ref to TextInput
+            placeholder={placeholder}
+            placeholderTextColor={
+              placeholderTextColor ? placeholderTextColor : Colors.black2
+            }
+            style={inputStyle}
+            onChangeText={onChangeText}
+            value={value}
+            secureTextEntry={secureText}
+            editable={editable}
+            multiline={multiline}
+          />
+        </View>
       </View>
       {pwdIcon && (
         <Icon
@@ -87,6 +89,7 @@ const styles = StyleSheet.create({
       ? CustomTextInput_Values.width80
       : CustomTextInput_Values.width90,
     justifyContent: JustifyContentProps.SPACEAROUND,
+    marginLeft: 10,
   }),
   imagestyle: iconSize => ({
     height: increaseIconSize(IconSizes.SMALL, iconSize),
@@ -99,10 +102,9 @@ const styles = StyleSheet.create({
     color: Colors.black2,
   }),
   imagestyleUserIcon: iconSize => ({
-    height: increaseIconSize(IconSizes.LARGE, iconSize),
+    height: increaseIconSize(IconSizes.SMALL, iconSize),
     width: increaseIconSize(IconSizes.SMALL, iconSize),
     marginTop: 7,
-    marginRight: 4,
   }),
   imagestyleCompanyIcon: iconSize => ({
     height: increaseIconSize(IconSizes.LARGE, iconSize),
@@ -110,4 +112,7 @@ const styles = StyleSheet.create({
     marginTop: 5,
     marginRight: 4,
   }),
+  iconandTextView: {
+    flexDirection: 'row',
+  },
 });
