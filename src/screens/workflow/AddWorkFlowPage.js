@@ -99,6 +99,7 @@ import Environment from '../../config/Environment';
 import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 import {MathTruncHandler} from '../../components/MathTruncHandler';
 import Search from '../workorder/search/Search';
+import {useWorkflowContext} from './WorkflowContext';
 
 const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   const {
@@ -159,7 +160,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
       [key]: contentHeight,
     }));
   };
-
+  const {handleScrollVerticalPostion} = useWorkflowContext();
   const combinedWorkflowsRef = useRef([]);
   const dragOccurredRef = useRef(false);
 
@@ -451,7 +452,44 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     }
   };
 
+  const handleScrollStorage = async position => {
+    const savedState = await getUserFromStorageAsync(
+      'WORKFLOW_SCROLL_POSITIONS',
+    );
+
+    let handleHeaderData;
+    console.log(savedState, sono, 'savedStatesavedStatesavedState');
+    if (savedState) {
+      if (Object.hasOwn(savedState, sono)) {
+        handleHeaderData = {
+          ...savedState,
+          [sono]: {
+            ...savedState?.[sono],
+            scrollPostion: position,
+          },
+        };
+      } else {
+        handleHeaderData = {
+          ...savedState,
+          [sono]: {
+            scrollPostion: position,
+          },
+        };
+      }
+    } else {
+      handleHeaderData = {[sono]: {scrollPostion: position}};
+    }
+
+    await saveUserInLocalStorageAsync(
+      handleHeaderData,
+      'WORKFLOW_SCROLL_POSITIONS',
+    );
+
+    handleScrollVerticalPostion(position);
+  };
+
   const PostWorkFlows = async () => {
+    await handleScrollStorage(0);
     let updatedWorkflows = [...workflows];
     const user = await getUserFromStorageAsync(Strings.EMPID);
     let workFlowArr = [];
@@ -630,6 +668,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               isConnected,
               transId,
             );
+
             if (response?.success === true) {
               try {
                 const result = await insertWorkflowData(

@@ -97,11 +97,11 @@ export const getStepCompleteBasedOnWOrderWorkflowId = async id => {
       db.transaction(tx => {
         tx.executeSql(
           'SELECT * FROM work_order_workflow_step WHERE step_complete = ? AND work_order_workflow_id = ?',
-          [step_complete_value,id],
+          [step_complete_value, id],
           (tx2, results) => {
             let stepCompleteResult = false;
-            if(results.rows.length > 0) {
-                stepCompleteResult = true;
+            if (results.rows.length > 0) {
+              stepCompleteResult = true;
             }
             resolve(stepCompleteResult);
           },
@@ -111,7 +111,7 @@ export const getStepCompleteBasedOnWOrderWorkflowId = async id => {
         );
       });
     });
-  } catch (error) { }
+  } catch (error) {}
 };
 
 export const getWorkflowEquipmentsOnWorkorderWorkflowId =
@@ -465,6 +465,7 @@ export const getWorkOrderStepsBasedOnWorkflowId2 =
   };
 
 export const updateStepComplete = async (work_order_step_id, flag, uuid_id) => {
+  console.log('updateStepCompletecalledwith:', work_order_step_id, flag, uuid_id);
   const uuidNo = await generateUuiduuidv4();
   const isConnected = await InternetConnectionCheck();
   if (isConnected) {
@@ -682,7 +683,7 @@ export const getRequiredCompletedWorkflowStepsCount = (
         WHERE work_order_id = ?
       `;
 
-      const params = [sono];
+      const params = [MathTruncHandler(sono)];
 
       tx.executeSql(
         baseQuery,

@@ -1,8 +1,8 @@
 import React, {createContext, useContext, useEffect, useReducer} from 'react';
 import reducer from './Reducer';
 import {getUserFromStorageAsync} from '../../../../../services/LocalStorage';
-import useIsConnected from '../../../../../components/atoms/useIsConnected';
 import {uploadTransactions} from '../../../../../services/TransactionUploader';
+import useIsConnected from '../../../../../components/atoms/useIsConnected';
 
 const WorkOrderContext = createContext();
 
@@ -25,6 +25,11 @@ const initialState = {
 const WorkOrderProvider = ({children}) => {
   const [state, dispatch] = useReducer(reducer, initialState);
   const isConnected = useIsConnected();
+
+  useEffect(() => {
+    uploadTransactions();
+    console.log('uploadTransactionscalled');
+  }, [isConnected]);
 
   useEffect(() => {
     uploadTransactions();

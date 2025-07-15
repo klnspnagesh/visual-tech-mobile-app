@@ -764,6 +764,7 @@ export const transactionType = {
   TYPE_EDIT_WORK_FLOW_STEPS: 'Edit work_order_workflow_steps',
   TYPE_ADD_ATTACHMENT: 'Add attachment',
   TYPE_EDIT_ATTACHMENT: 'Edit attachment',
+  TYPE_DELETE_ATTACHMENT:'Attachment Delete',
   TYPE_ADD_STEP_COMPLETE: 'Add step complete',
   TYPE_Edit_STEP_COMPLETE: 'Edit step complete',
   TYPE_DELETE_NOTES: 'Notes Delete',
@@ -772,16 +773,20 @@ export const transactionType = {
   TYPE_ADD_MEMORY_BOARD_NOTE: 'Add Memory Board Note',
   TYPE_EDIT_MEMORY_BOARD_NOTE: 'Edit Memory Board Note',
   TYPE_DELETE_MEMORY_BOARD_NOTE: 'Memory Board Note Delete',
+  TYPE_UPDATE_EQUIPMENT_WORKLFLOW:'Upadte WorkFlow Equipment',
   TRANSACTION_UNKNOWN: 'Unknown Action',
+  TYPE_UPDATE_WORKORDER_WORKFLOW: 'updateWoWfEquipment',
   TYPE_ADD: 'Add',
   TYPE_EDIT: 'Edit',
   TYPE_DELETE: 'Delete',
+  TYPE_PUT: 'Put',
 };
 
 export const transactionTypePriority = {
   Add: 1,
   Edit: 2,
   Delete: 3,
+  Put: 4,
 };
 export const imagequality = {
   CompressQuality: 0.3,
@@ -815,6 +820,7 @@ export const tableName = {
   memory_board_note: 'Memory Board Note',
   note_delete: 'Notes Delete',
   workorder_workflow_Delete: 'workorder_workflow Delete',
+  TYPE_DELETE_ATTACHMENT:'Attachment Delete',
   work_order_equipment: 'work_order_equipment',
 };
 
