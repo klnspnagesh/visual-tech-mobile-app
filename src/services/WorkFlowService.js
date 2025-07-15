@@ -31,6 +31,7 @@ import {
 } from './DbInteractor';
 import Environment from '../config/Environment';
 import {workflowCmpltStatus} from '../sqlDatabase/LocalDbComponents/WorkflowsRepository';
+import NetInfo from '@react-native-community/netinfo';
 
 export const getWorkFlowsAsync = async sono => {
   try {
