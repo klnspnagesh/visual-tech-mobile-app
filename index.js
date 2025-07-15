@@ -10,6 +10,7 @@ import 'react-native-reanimated';
 import {GestureHandlerRootView} from 'react-native-gesture-handler';
 import {check, request, PERMISSIONS, RESULTS} from 'react-native-permissions';
 import {requestTrackingPermission} from 'react-native-tracking-transparency';
+import {enableScreens} from 'react-native-screens';
 // Function to request permissions
 const requestPermissions = async () => {
   if (Platform.OS === 'android') {
@@ -26,6 +27,8 @@ const requestPermissions = async () => {
     } catch (error) {
       console.warn('Tracking permission error:', error);
     }
+
+    enableScreens(true);
 
     // Request another iOS permission example (Photos)
     const result = await request(PERMISSIONS.IOS.PHOTO_LIBRARY);

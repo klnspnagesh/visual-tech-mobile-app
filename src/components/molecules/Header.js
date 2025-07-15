@@ -7,6 +7,7 @@ import {
   ActivityIndicator,
   Image,
   Alert,
+  Keyboard,
 } from 'react-native';
 import CustomText from '../atoms/CustomText';
 import CustomIcon from '../atoms/CustomIcon';
@@ -50,6 +51,7 @@ import AddIcon from '../../assets/Images/plus.svg';
 import GlobalSearchIcons from '../../assets/Images/global_search.svg';
 import PersonIcon from '../../assets/Images/PersonButton.svg';
 import {SafeAreaView} from 'react-native-safe-area-context';
+import useSyncLoader from '../../Hooks/useSyncLoader';
 
 const Header = ({
   IconWidth,
@@ -82,6 +84,7 @@ const Header = ({
   const [isLoader, setIsLoader] = useState(false);
   const [syncData, setSyncData] = useState(false);
   const [techAvatar, setTechAvatar] = useState('');
+  const getIsWriting = useSyncLoader();
 
   useEffect(() => {
     setDetails(data);
@@ -274,6 +277,7 @@ const Header = ({
           {hideSettings || tracker || iconStatus ? (
             <TouchableOpacity
               onPress={() => {
+                Keyboard.dismiss();
                 SubNavigation({
                   to: TOP_TABS_NAVIGATION,
                   screen: Strings.DETAILS,
@@ -321,7 +325,7 @@ const Header = ({
                   />
                 </TouchableOpacity>
               )}
-              {!bgDownloadLoader ? (
+              {!getIsWriting ? (
                 <View></View>
               ) : (
                 <View>

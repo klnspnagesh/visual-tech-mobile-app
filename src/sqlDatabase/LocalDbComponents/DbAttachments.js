@@ -598,6 +598,26 @@ export const DeleteAttachmentFromDb = (
   });
 };
 
+export const DeleteAttachmentsRecordInTransactionList = clientId => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'UPDATE Transactions SET server_sync = 1 WHERE client_id = ?',
+        [clientId], // Pass clientId as a parameter
+        async (tx, result) => {
+          if (result.rowsAffected > 0) {
+            console.log('Transaction updated successfully');
+          }
+          resolve(result.rowsAffected); // Resolve with the number of rows updated
+        },
+        (tx, error) => {
+          reject(error); // Reject with the error
+        },
+      );
+    });
+  });
+};
+
 export const checkWorkOrderAttachmentExists = async (
   reference_id,
   filename,

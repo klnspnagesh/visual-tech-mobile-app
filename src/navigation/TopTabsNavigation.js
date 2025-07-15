@@ -181,16 +181,18 @@ function MyTabBar({
     </View>
   );
 }
-const renderWoDetails = (route, navigation, _title) =>
-  _title === WORK_ORDER_DETAILS && (
+const renderWoDetails = (route, navigation, _title) => {
+
+  return (
     <WorkOrderDetails
-      route={route?.params?.params !== undefined ? route?.params : route}
-      navigation={navigation}
+    route={route?.params?.params !== undefined ? route?.params : route}
+    navigation={navigation}
     />
   );
+}
 
-const renderWorkFlows = (route, navigation, _title, jobStatus, WoStatusFun) =>
-  _title === WORKFLOWS && (
+const renderWorkFlows = (route, navigation, _title, jobStatus, WoStatusFun) => {
+  return (
     <WorkFlow
       route={route.params.params !== undefined ? route.params : route}
       navigation={navigation}
@@ -198,14 +200,16 @@ const renderWorkFlows = (route, navigation, _title, jobStatus, WoStatusFun) =>
       jobStatus={jobStatus}
     />
   );
+}
 
-const renderLibrary = (route, navigation, _title) =>
-  _title === MEDIA_CENTER && (
+const renderLibrary = (route, navigation, _title) => {
+   return (
     <Library
       route={route.params.params !== undefined ? route.params : route}
       navigation={navigation}
     />
   );
+}
 
 const TopTabsNavigation = ({route, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
