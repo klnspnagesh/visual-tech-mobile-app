@@ -2361,7 +2361,6 @@ export const DeleteTransactionTransactionUploader = clientId => {
 };
 
 export const UpdateTransactionTransactionUploader = clientId => {
-  console.log('UpdateTransactionTransactionUploadercalledwithclientId:', clientId);
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(

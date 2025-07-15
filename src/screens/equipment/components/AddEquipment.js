@@ -14,7 +14,7 @@ import {
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 import {SubNavigation} from '../../../navigation/SubNavigation';
-import {CREATEEQUIPMENT, Varaitions} from '../../../utils/constants';
+import {ADDEQUIPMENT, CREATEEQUIPMENT, Varaitions} from '../../../utils/constants';
 import {useFontSize} from '../../../components/FontSizeContext';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {fetchEquipmentDetails} from '../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
@@ -49,7 +49,18 @@ const AddEquipment = ({route, navigation}) => {
   const {setWorkOrderList} = useTabData();
 
   const uiBackHandler = () => {
-    navigation.goBack();
+    if(route?.params?.creation_type === 'Duplicate' &&
+       route?.params?.onPressing !== Strings.CREATE_NEW &&
+       route?.params?.pageName !== 'Customer'
+      ){
+      SubNavigation({
+        to: ADDEQUIPMENT,
+        navigation: navigation,
+        params: {...route?.params, creation_type : ''},
+      });
+    }else{
+      navigation.goBack();
+    }
   };
 
   const refreshnewEquipment = equipement => {
@@ -61,7 +72,7 @@ const AddEquipment = ({route, navigation}) => {
   //   setEquipList(equipmentList);
   // }, [sono]);
 
-  const getCustomerEquipmentList = React.useCallback(async () => {
+  const getCustomerEquipmentList = React.useCallback(async (route) => {
     const isWorkOrder = route?.params?.pageName !== 'workorder';
 
     const query =
@@ -105,12 +116,12 @@ const AddEquipment = ({route, navigation}) => {
   const getWoEquipmentList = React.useCallback(async () => {
     const res = await fetchEquipmentDetails(route?.params?.sono);
     setWoEquipList(res);
-  }, [route?.params?.sono]);
+  }, [route]);
 
   React.useEffect(() => {
-    getCustomerEquipmentList();
+    getCustomerEquipmentList(route);
     getWoEquipmentList();
-  }, [getCustomerEquipmentList]);
+  }, [route]);
 
   const updateWorkorderEquipment = async (woId, eqipIds) => {
     if (!eqipIds?.length) return;
@@ -253,28 +264,49 @@ const AddEquipment = ({route, navigation}) => {
   };
 
   const handleCreateButton = () => {
-    SubNavigation({
-      to: CREATEEQUIPMENT,
-      navigation: navigation,
-      params: {
-        equipment_id: 0,
-        sono: route?.params?.sono,
-        jobStatus: route?.params?.jobStatus,
-        custNo: route?.params?.custNo,
-        customerName: route?.params?.customerName,
-        interfacenumber: route?.params?.interfacenumber,
-        customerDesc: route?.params?.customerDesc,
-        work_order_workflow_id: route?.params?.work_order_workflow_id || 0,
-        workorder_step_id: 0,
-        type: 'Add',
-        refreshnewEquipment: refreshnewEquipment,
-        pageName: route?.params?.pageName,
-        route: route?.params?.route,
-        from_screen: route?.params?.from_screen
+    if(route?.params?.creation_type !== 'Duplicate'){
+      SubNavigation({
+        to: ADDEQUIPMENT,
+        navigation: navigation,
+        params: {
+          sono: route?.params?.sono,
+          jobStatus: route?.params?.jobStatus,
+          custNo: route?.params?.custNo,
+          customerName: route?.params?.customerName,
+          interfacenumber: route?.params?.interfacenumber,
+          customerDesc: route?.params?.customerDesc,
+          work_order_workflow_id: route?.params?.work_order_workflow_id || 0,
+          workorder_step_id: 0,
+          pageName: route?.params?.pageName,
+          creation_type: 'Duplicate',
+          // route: route,
+          // from_screen: route?.from_screen,
+        },
+      })
+    }else{
+      SubNavigation({
+        to: CREATEEQUIPMENT,
+        navigation: navigation,
+        params: {
+          equipment_id: 0,
+          sono: route?.params?.sono,
+          jobStatus: route?.params?.jobStatus,
+          custNo: route?.params?.custNo,
+          customerName: route?.params?.customerName,
+          interfacenumber: route?.params?.interfacenumber,
+          customerDesc: route?.params?.customerDesc,
+          work_order_workflow_id: route?.params?.work_order_workflow_id || 0,
+          workorder_step_id: 0,
+          type: 'Add',
+          refreshnewEquipment: refreshnewEquipment,
+          pageName: route?.params?.pageName,
+          route: route?.params?.route,
+          from_screen: route?.params?.from_screen
           ? route?.params?.from_screen
           : '',
-      },
-    });
+        },
+      });
+    }
   };
 
   const handleEqipCard = item => {

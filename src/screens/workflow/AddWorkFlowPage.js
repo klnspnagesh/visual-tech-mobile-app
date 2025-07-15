@@ -455,7 +455,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
       );
       
       let handleHeaderData;
-      console.log(savedState, sono, "savedStatesavedStatesavedState")
+
       if (savedState) {
         if (Object.hasOwn(savedState, sono)) {
           handleHeaderData = {

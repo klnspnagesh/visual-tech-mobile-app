@@ -36,7 +36,7 @@ export const mobileNumberValidation = async number => {
 export const emailValidation = email => {
   const content = email === null || email === undefined ? '' : email;
   const emailRegex =
-    /^[^\s@]+@[^\s@]+\.(com|net|org|info|biz|us|uk|ca|de|jp|in|edu|gov)$/i;
+    /^[a-zA-Z0-9]+([._+-]?[a-zA-Z0-9]+)*@[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)*\.(com|net|org|info|biz|us|uk|ca|de|jp|in|edu|gov|co|io|fr|cn|ru|ae)$/i;
   if (content?.trim() !== '' && !emailRegex.test(content)) {
     return false;
   } else {

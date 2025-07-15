@@ -1297,7 +1297,6 @@ const EquipementUI = ({
     HandleCloseErrorModal();
     setTimeout(() => {
       const fieldRef = fieldRefs.current[errorFieldName];
-      console.log(errorFieldName, fieldRef, 'fieldRef')
       if (fieldRef && scrollRef.current) {
         if (typeof fieldRef.measure === 'function') {
           fieldRef.measure((fx, fy, width, height, px, py) => {
