@@ -418,7 +418,7 @@ const CustInfo = ({route, navigation, data}) => {
       const updatedNotes = prevNotes.filter(
         note =>
           MathTruncHandler(note.note_id).toString() !==
-          deletedNoteId.toString(),
+          MathTruncHandler(deletedNoteId).toString(),
       );
 
       return updatedNotes;

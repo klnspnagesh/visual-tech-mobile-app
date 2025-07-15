@@ -817,12 +817,11 @@ const WorkOrderDetails = ({route, navigation}) => {
   }, [getWorkOrdersDetails]);
 
   const checkMemoryBoard = async () => {
-    let sonoUpdated = isConnected ? MathTruncHandler(sono) : sono;
     const flag = await findByRecordeRcentViewExists(
       10,
-      sonoUpdated,
+      MathTruncHandler(sono),
       notesTagsTypes?.work_order,
-      sonoUpdated,
+      MathTruncHandler(sono),
     );
     flag && setIsInMemoryBoard(flag);
   };
