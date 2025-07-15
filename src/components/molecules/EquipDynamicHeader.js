@@ -483,7 +483,7 @@ const EquipDynamicHeader = ({
   };
 
   return (
-    <SafeAreaView style={{width: '100%'}}>
+    <View style={{width: '100%'}}>
       <View style={{width: '100%'}}>
         <View style={styles.threeViews(orientation)}>
           <View style={styles.backButtonView}>
@@ -712,7 +712,7 @@ const EquipDynamicHeader = ({
         RecVideo={RecVideo}
         cameraFlip={videoSwitch}
       />
-    </SafeAreaView>
+    </View>
   );
 };
 export default EquipDynamicHeader;
