@@ -51,7 +51,8 @@ const AddEquipment = ({route, navigation}) => {
   const uiBackHandler = () => {
     if(route?.params?.creation_type === 'Duplicate' &&
        route?.params?.onPressing !== Strings.CREATE_NEW &&
-       route?.params?.pageName !== 'Customer'
+       route?.params?.pageName !== 'Customer' &&
+       route?.params?.pageName !== 'equipment'
       ){
       SubNavigation({
         to: ADDEQUIPMENT,
@@ -388,7 +389,7 @@ const AddEquipment = ({route, navigation}) => {
     setSearchText(text);
   };
 
-  return (
+  return (console.log(route,'gydfyvefvevyfvueuvf'),
     <SafeAreaView style={styles.container}>
       <AddEquipHeader
         uiBackHandler={uiBackHandler}
