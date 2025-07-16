@@ -59,6 +59,7 @@ import UserIcon from '../../assets/Images/user.svg';
 import EquipmentIcon from '../../assets/Images/equipment.svg';
 import WrenchIcon from '../../assets/Images/Wrench.svg';
 import ClipboardIcon from '../../assets/Images/clipboard.svg';
+import { MathTruncHandler } from '../../components/MathTruncHandler';
 
 const MemoryBoardModalPreview = ({
   ModalVisible,
@@ -136,7 +137,7 @@ const MemoryBoardModalPreview = ({
       db.transaction(tx => {
         tx.executeSql(
           'SELECT * FROM recent_view WHERE reference_id=? AND reference_type=?',
-          [referenceId, referenceType],
+          [MathTruncHandler(referenceId), referenceType],
           async (_, results) => {
             if (results.rows.length > 0) {
               let memoryNoteDataPreview = [];
@@ -227,11 +228,11 @@ const MemoryBoardModalPreview = ({
       const EditInpObj = {
         view_type: memoryBoardNote?.view_type,
         reference_type: memoryBoardNote?.reference_type,
-        reference_id: memoryBoardNote?.reference_id,
+        reference_id: MathTruncHandler(memoryBoardNote?.reference_id),
         resolve: memoryBoardNote?.resolve,
         note: description,
-        work_order_id: memoryBoardNote?.work_order_id,
-        recent_view_id: memoryBoardNote?.recent_view_id,
+        work_order_id: MathTruncHandler(memoryBoardNote?.work_order_id),
+        recent_view_id: MathTruncHandler(memoryBoardNote?.recent_view_id),
       };
 
       const result = await addMemoryBoardNoteAsync(EditInpObj, uuidNo);

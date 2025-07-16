@@ -125,7 +125,6 @@ const WorkFlow = ({
     expandedSteps,
     setExpandedSteps,
   } = useTabData();
-  console.log(route,"nane999t")
 
   const {
     getFlagForSocketRender,
@@ -654,7 +653,6 @@ const WorkFlow = ({
     setExpandedLabel(LocalExpandedLabel || data);
   };
 
-  console.log('expandedLabel999t', expandedLabel);
 
   const handleDeleteWorkflow = async it => {
     setdeleteobj(it);
@@ -1738,7 +1736,6 @@ const toggleSection = (id) => {
   }));
 };
 
-console.log(workflows,"testContext999t")
 
 const sections =  workflows.map((workflow) => ({
   title: workflow?.workflow_name,
@@ -1763,7 +1760,6 @@ const sections =  workflows.map((workflow) => ({
 
         
         renderItem={({ item: it, index }) => {
-          console.log(it, "mainData999999");
 
           const steps = it?.Workflows_steps || [];
         
@@ -1780,9 +1776,6 @@ const sections =  workflows.map((workflow) => ({
               {(steps.length > 0 ? steps.sort((a, b) => a.line_number - b.line_number) : [{}])
                 .map((item, idx) => {
                   const hasChildren = item?.children?.length > 0;
-                  console.log(hasChildren,"ftghbyguhbghb9999ttttt")
-                  console.log(item,"ftghbyguhbghb9999ttttt")
-                  console.log(idx,"ftghbyguhbghb9999ttttt")
         
                   return (
                     <View
@@ -1864,7 +1857,6 @@ const sections =  workflows.map((workflow) => ({
         }}
         
         renderSectionHeader={({ section:it ,index}) =>{
-          console.log(it,"checkdata999t")
           return initialLoading ?
           (
             <View style={WorkFlowStyles.loaderStyle}>

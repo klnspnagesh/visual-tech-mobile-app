@@ -80,6 +80,7 @@ import {getDynamicPreferences} from '../../sqlDatabase/LocalDbComponents/DbDynam
 import ListIcon from '../../assets/Images/list.svg';
 import AddFieldsIcon from '../../assets/Images/addFields.svg';
 import WorkOrderErrorModal from '../workorder/workorder/modals/WorkOrderErrorModal';
+import { MathTruncHandler } from '../../components/MathTruncHandler';
 
 const EquipementUI = ({
   data,
@@ -181,7 +182,7 @@ const EquipementUI = ({
             tx.executeSql(
               'SELECT * FROM attachment WHERE reference_id=? AND reference_type=?',
               [
-                Math.trunc(data?.equipObj?.equipment_id),
+                MathTruncHandler(data?.equipObj?.equipment_id),
                 notesTagsTypes.equipment,
               ],
               async (_, results) => {
@@ -426,7 +427,7 @@ const EquipementUI = ({
       if (params?.type === 'Add' || params?.screen === 'Duplicate_Equipment') {
         equipment_id = IsConnected ? 0 : equipID;
       } else if (!isNaN(equipID)) {
-        equipment_id = Math.trunc(equipID);
+        equipment_id = MathTruncHandler(equipID);
       } else {
         equipment_id = equipID;
       }
@@ -1297,7 +1298,6 @@ const EquipementUI = ({
     HandleCloseErrorModal();
     setTimeout(() => {
       const fieldRef = fieldRefs.current[errorFieldName];
-      console.log(errorFieldName, fieldRef, 'fieldRef')
       if (fieldRef && scrollRef.current) {
         if (typeof fieldRef.measure === 'function') {
           fieldRef.measure((fx, fy, width, height, px, py) => {

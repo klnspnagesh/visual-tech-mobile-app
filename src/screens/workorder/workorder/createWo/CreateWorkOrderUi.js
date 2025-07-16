@@ -96,6 +96,7 @@ import AddFieldsIcon from '../../../../assets/Images/addFields.svg';
 import AddIcon from '../../../../assets/Images/plus.svg';
 import ChatIcon from '../../../../assets/Images/chat.svg';
 import PhoneIcon from '../../../../assets/Images/phone.svg';
+import { MathTruncHandler } from '../../../../components/MathTruncHandler';
 
 let previousDate = new Date();
 
@@ -280,7 +281,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
         customer_id: CustomerId ? CustomerId : 0,
         technician_code: workOrderData?.technician_code,
         work_order_id: route?.params?.sono
-          ? route?.params?.sono
+          ? MathTruncHandler(route?.params?.sono)
           : IsConnected === false
           ? uuid
           : 0,
@@ -612,7 +613,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   INNER JOIN assignment a
     ON wo.work_order_id = a.work_order_id
   WHERE wo.work_order_id = ?`,
-          [route?.params?.sono],
+          [MathTruncHandler(route?.params?.sono)],
           async (_txn, results) => {
             const technicianIds = [];
             try {

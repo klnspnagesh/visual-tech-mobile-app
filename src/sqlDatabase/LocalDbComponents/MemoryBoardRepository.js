@@ -1,3 +1,4 @@
+import { MathTruncHandler } from '../../components/MathTruncHandler';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import {equipement_type} from '../../utils/constants';
 import Strings from '../../utils/Strings';
@@ -55,7 +56,7 @@ const fetchSingeResultSet = request => {
               innerReject(new Error('Invalid reference type'));
             }
 
-            parameters.push(requestBody?.reference_id);
+            parameters.push(MathTruncHandler(requestBody?.reference_id));
 
             tx.executeSql(
               query,
@@ -134,7 +135,7 @@ export const findByRecordeRcentViewExists = async (
       db.transaction(tx => {
         tx.executeSql(
           'SELECT COUNT(*) AS count FROM recent_view WHERE view_type = ? AND reference_id = ? AND reference_type = ? AND work_order_id = ? AND sponsor_id = ?',
-          [viewType, referenceId, referenceType, workorderId, loggedInSponsor],
+          [viewType, MathTruncHandler(referenceId), referenceType, MathTruncHandler(workorderId), loggedInSponsor],
           (tx2, results) => {
             const count = results.rows.item(0).count;
 

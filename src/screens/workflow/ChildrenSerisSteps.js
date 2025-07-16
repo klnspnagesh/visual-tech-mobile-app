@@ -156,6 +156,7 @@ import {
   emailValidation,
   mobileNumberValidation,
 } from '../../utils/MobileEmailValidations';
+import { MathTruncHandler } from '../../components/MathTruncHandler';
 
 let debounceTimer;
 
@@ -392,7 +393,7 @@ const ChildrenSerisSteps = ({
     };
     const inpObj = {
       file_type: imageObj.fileType,
-      filename: item.workorder_step_id + '_' + imageObj.fileName,
+      filename: MathTruncHandler(item.workorder_step_id) + '_' + imageObj.fileName,
       content: imageObj.base64,
       work_order_id: sono,
       reference_id: item?.workorder_step_id,
@@ -741,8 +742,8 @@ const ChildrenSerisSteps = ({
       }
       const phoneRegex =
         /^(?:\+\d{1,2}\s?)?(?:\d{1,3}[-\s]?)?(?:\(\d{3}\)|\d{3})[-\s]?\d{3}[-\s]?\d{4}$/;
-
-      if (input.trim() !== '' && !phoneRegex.test(input)) {
+  const isValid = await mobileNumberValidation(input);
+      if (input.trim() !== '' && !isValid) {
         setGenericFieldError(prev => ({
           ...prev,
           phoneNumber: inputErrors?.phoneNumberInput,
@@ -763,7 +764,7 @@ const ChildrenSerisSteps = ({
       item?.numeric_unit === 'Email input'
     ) {
       const emailRegex =
-        /^[^\s@]+@[^\s@]+\.(com|net|org|info|biz|us|uk|ca|de|jp|in|edu|gov)$/i;
+        /^[a-zA-Z0-9]+([._+-]?[a-zA-Z0-9]+)*@[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)*\.(com|net|org|info|biz|us|uk|ca|de|jp|in|edu|gov|co|io|fr|cn|ru|ae)$/i;
 
       if (input.trim() !== '' && !emailRegex.test(input)) {
         setGenericFieldError(prev => ({
