@@ -32,6 +32,7 @@ import {
   UpdateTransactionInUUID,
   UpdateTransactionInUUIDForWOEquipment,
 } from './uuidOperations';
+import { MathTruncHandler } from '../components/MathTruncHandler';
 
 export const updateMobileClientOnSuccessfulServerRequest = async (
   transID,
@@ -1789,7 +1790,7 @@ const getUnsyncAttachmentData = async (clientUuid, serverId) => {
                     if (typeof TransacData[key] === 'string') {
                       acc[key] = TransacData[key].replace(
                         new RegExp(TransacData?.reference_id, 'g'),
-                        Attachment_id[0]?.work_order_workflow_step_id,
+                        MathTruncHandler(Attachment_id[0]?.work_order_workflow_step_id),
                       );
                     } else {
                       acc[key] = TransacData[key];
@@ -2431,7 +2432,7 @@ export const checkAttachmentInLocalDb = (clientId,indexId) => {
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM attachment WHERE id = ?',
-        [indexId],
+        [MathTruncHandler(indexId)],
         async (_, {rows}) => {
           const data = rows.raw();
           if (data.length === 0) {
@@ -2456,7 +2457,7 @@ export const checkWorkFlowDb = (clientId, indexID) => {
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM work_order_workflow WHERE work_order_workflow_id = ?',
-        [indexID],
+        [MathTruncHandler(indexID)],
         async (_, {rows}) => {
           const data = rows.raw();
           if (data.length === 0) {
@@ -2480,7 +2481,7 @@ export const checkTagDb = (clientId, indexID) => {
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM tag WHERE tag_id = ?',
-        [indexID],
+        [MathTruncHandler(indexID)],
         async (_, {rows}) => {
           const data = rows.raw();
           if (data.length === 0) {
@@ -2505,7 +2506,7 @@ export const checkNotesDb = (clientId, indexID) => {
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM note WHERE note_id = ?',
-        [indexID],
+        [MathTruncHandler(indexID)],
         async (_, {rows}) => {
           const data = rows.raw();
           if (data.length === 0) {
@@ -2529,7 +2530,7 @@ export const checkRecentViewDb = (clientId, indexID) => {
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM recent_view WHERE recent_view_id = ?',
-        [indexID],
+        [MathTruncHandler(indexID)],
         async (_, {rows}) => {
           const data = rows.raw();
           if (data.length === 0) {
@@ -2553,7 +2554,7 @@ export const checkWorkOrderEquipment = (clientId, indexID, eqpId) => {
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM work_order_equipment WHERE equipment_id = ?',
-        [eqpId],
+        [MathTruncHandler(eqpId)],
         async (_, {rows}) => {
           const data = rows.raw();
           if (data.length === 0) {

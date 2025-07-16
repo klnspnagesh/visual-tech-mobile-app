@@ -1,3 +1,4 @@
+import { MathTruncHandler } from '../../components/MathTruncHandler';
 import Environment from '../../config/Environment';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import {
@@ -92,7 +93,7 @@ export const editWorkflowStepNoteByIdsInLocal = async (
       db.transaction(async tx => {
         tx.executeSql(
           'UPDATE note SET notes = ? WHERE note_id = ? AND reference_id = ? AND reference_type = ?',
-          [content, id, reference_id, reference_type],
+          [content, MathTruncHandler(id), MathTruncHandler(reference_id), reference_type],
           async (_tx, results) => {
             if (results.rowsAffected > 0) {
               resolve(true);

@@ -25,6 +25,7 @@ import {
 import {UpdateTransactionTransactionUploader} from './DbInteractor';
 import {generateUuidGlobal} from './Uuid';
 import Environment from '../config/Environment';
+import { MathTruncHandler } from '../components/MathTruncHandler';
 
 export const addWONotesAsync = async (user, sono, inpObj) => {
   try {
@@ -75,7 +76,7 @@ export const addWorkFlowNotesAsync = async (
     const referenceId = refId ? refId : wo;
     const requestUrl =
       Environment.ninePackUrl +
-      `/notes/addNoteswithuuid?woId=${sono}&id=${noteID_exit}&referenceId=${referenceId}&referenceType=${ReferenceType}&Uuid=${uuidNo1}`;
+      `/notes/addNoteswithuuid?woId=${MathTruncHandler(sono)}&id=${MathTruncHandler(noteID_exit)}&referenceId=${MathTruncHandler(referenceId)}&referenceType=${ReferenceType}&Uuid=${uuidNo1}`;
 
 
     await insertTransactionFun(
@@ -166,15 +167,15 @@ export const addWorkFlowNotesAsync = async (
       // Offline mode
 
       const res = await offlinenote(
-        sono,
+        MathTruncHandler(sono),
         inpObj,
-        transId[0].transaction_id,
+        MathTruncHandler(transId[0].transaction_id),
         identifier,
         customerId,
         uuidNo1,
-        id,
+        MathTruncHandler(id),
         ReferenceType,
-        referenceId,
+        MathTruncHandler(referenceId),
       );
 
       return res;
@@ -308,7 +309,7 @@ export const editWONotesAsync = async (noteId, sono, wo, type, inpObj) => {
 export const deleteNoteAsync = async (noteId, uuidNo) => {
   try {
     // Check for internet connection
-    const requestUrl = Environment.ninePackUrl + `/technician/notes/${noteId}`;
+    const requestUrl = Environment.ninePackUrl + `/technician/notes/${MathTruncHandler(noteId)}`;
     const isConnected = await InternetConnectionCheck(); // Replace checkInternetConnection with the approprisate function from your library
 
     await addTransactionInUUID('', uuidNo);

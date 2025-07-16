@@ -143,6 +143,7 @@ import {
   emailValidation,
   mobileNumberValidation,
 } from '../../utils/MobileEmailValidations';
+import { MathTruncHandler } from '../../components/MathTruncHandler';
 
 let debounceTimer;
 
@@ -398,10 +399,10 @@ const WorkFlowSteps = ({
 
       const inpObj = {
         file_type: imageObj.fileType,
-        filename: item.workorder_step_id + '_' + imageObj.fileName,
+        filename: MathTruncHandler(item.workorder_step_id) + '_' + imageObj.fileName,
         content: imageObj.base64,
         work_order_id: sono,
-        reference_id: item?.workorder_step_id,
+        reference_id: MathTruncHandler(item?.workorder_step_id),
         reference_type: notesTagsTypes.work_order_step,
         uuid_uuid: uuidNo,
         id: uuidNo,
@@ -5766,7 +5767,7 @@ const WorkFlowSteps = ({
         handleimg={handleimgChange}
         handleNextPageNavigation={handleTakeaPhoto}
         handleVideoPageNavigation={handleTakeaVideo}
-        reference_id={item?.workorder_step_id}
+        reference_id={MathTruncHandler(item?.workorder_step_id)}
         reference_type={notesTagsTypes.work_order_step}
       />
       <DateTimePickerModal

@@ -1,3 +1,4 @@
+import { MathTruncHandler } from '../../components/MathTruncHandler';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import {notesTagsTypes} from '../../utils/constants';
 import Strings from '../../utils/Strings';
@@ -59,10 +60,10 @@ export const gettagDetails = async (work_order_id, WoWfId) => {
         tx.executeSql(
           'SELECT * FROM tag WHERE work_order_id = ? AND reference_id = ? AND reference_type = ? AND sponsor_id = ?',
           [
-            work_order_id,
-            WoWfId,
+            MathTruncHandler(work_order_id),
+            MathTruncHandler(WoWfId),
             notesTagsTypes.work_order_work_flow,
-            loggedInSponsor,
+            MathTruncHandler(loggedInSponsor),
           ],
           (_, results) => {
             let tagsArray = [];

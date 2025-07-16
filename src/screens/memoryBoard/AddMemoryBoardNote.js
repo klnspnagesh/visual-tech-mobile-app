@@ -39,6 +39,7 @@ import {useRef} from 'react';
 import CloseIcon from '../../assets/Images/CloseOverlay.svg';
 import SaveIcon from '../../assets/Images/save.svg';
 import CloseMainIcon from '../../assets/Images/CloseMain.svg';
+import { MathTruncHandler } from '../../components/MathTruncHandler';
 
 const AddMemoryBoardNote = ({
   ModalVisible,
@@ -91,27 +92,27 @@ const AddMemoryBoardNote = ({
           InpObj = {
             view_type: ViewType.MEMORY_BOARD,
             reference_type: notesTagsTypes.equipment,
-            reference_id: EQUIPMENTID,
+            reference_id: MathTruncHandler(EQUIPMENTID),
             resolve: 1,
             note: description,
-            work_order_id: mBoardProps.sono,
+            work_order_id: MathTruncHandler(mBoardProps.sono),
             recent_view_id: 0,
           };
         } else if (workflow) {
           InpObj = {
             view_type: ViewType?.MEMORY_BOARD,
             reference_type: notesTagsTypes?.work_order_work_flow,
-            reference_id: mBoardProps.workflowId,
+            reference_id: MathTruncHandler(mBoardProps.workflowId),
             resolve: 1,
             note: description,
-            work_order_id: mBoardProps.sono,
+            work_order_id: MathTruncHandler(mBoardProps.sono),
             recent_view_id: 0,
           };
         } else if (customer) {
           InpObj = {
             view_type: ViewType?.MEMORY_BOARD,
             reference_type: notesTagsTypes?.customer,
-            reference_id: mBoardProps.sono,
+            reference_id: MathTruncHandler(mBoardProps.sono),
             resolve: 1,
             note: description,
             work_order_id: 0,
@@ -121,10 +122,10 @@ const AddMemoryBoardNote = ({
           InpObj = {
             view_type: ViewType?.MEMORY_BOARD,
             reference_type: notesTagsTypes.work_order,
-            reference_id: mBoardProps.sono,
+            reference_id: MathTruncHandler(mBoardProps.sono),
             resolve: 1,
             note: description,
-            work_order_id: mBoardProps.sono,
+            work_order_id: MathTruncHandler(mBoardProps.sono),
             recent_view_id: 0,
           };
         }

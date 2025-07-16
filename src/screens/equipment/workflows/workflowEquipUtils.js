@@ -1,3 +1,4 @@
+import { MathTruncHandler } from '../../../components/MathTruncHandler';
 import {UpdateWorkorderstep} from '../../../services/WorkFlowService';
 import {
   updateStepComplete,
@@ -26,8 +27,8 @@ export const createWorkflowEquipFun = async (
     setworkflows(prevWorkflows =>
       prevWorkflows.map(workflow => {
         if (
-          workflow.work_order_workflow_id.toString() ===
-          work_order_workflow_id.toString()
+          MathTruncHandler(workflow.work_order_workflow_id).toString() ===
+          MathTruncHandler(work_order_workflow_id).toString()
         ) {
           const updatedEquipments = [item];
 

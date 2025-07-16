@@ -21,6 +21,7 @@ import {
 } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 import {createandUpdateTagFn} from '../sqlDatabase/LocalDbComponents/DbTags';
 import Environment from '../config/Environment';
+import { MathTruncHandler } from '../components/MathTruncHandler';
 
 export const getTagsAsync = async inputObj => {
   try {
@@ -80,9 +81,9 @@ export const postTagsAsync = async (inputObj, uuid) => {
       uuid: uuid,
       reference_type: inputObj?.referenceType,
       data: {
-        work_order_id: inputObj?.work_order_id,
+        work_order_id: MathTruncHandler(inputObj?.work_order_id),
         referenceType: inputObj?.referenceType,
-        referenceId: inputObj?.referenceId,
+        referenceId: MathTruncHandler(inputObj?.referenceId),
         name: inputObj?.name,
         color: inputObj?.color,
       },

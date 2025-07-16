@@ -38,6 +38,7 @@ import {generateUuidGlobal, Uuid} from '../../../services/Uuid';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import CheckPermissions from '../../../components/organisms/CheckPermissions';
 import {checkWorkOrderAttachmentExists} from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
+import { MathTruncHandler } from '../../../components/MathTruncHandler';
 
 const AttachPickerModal = ({
   handleAttachPickerModal,
@@ -164,7 +165,7 @@ const AttachPickerModal = ({
 
       const localinpObj = {
         file_type: item.type,
-        filename: selectedStep?.workorder_step_id + '_' + item.name,
+        filename: MathTruncHandler(selectedStep?.workorder_step_id) + '_' + item.name,
         content:
           item.fileCopyUri.includes('.doc') ||
           item.fileCopyUri.includes('.xls') ||
@@ -177,7 +178,7 @@ const AttachPickerModal = ({
         workorder: sono,
         equipment: 0,
         workorder_workflow: selectedStep?.work_order_workflow_id,
-        workorder_step: selectedStep?.workorder_step_id,
+        workorder_step: MathTruncHandler(selectedStep?.workorder_step_id),
         file_path: item.fileCopyUri,
         compressed_uri:
           !item.type.includes('application/') && base64Content?.compressedUri,

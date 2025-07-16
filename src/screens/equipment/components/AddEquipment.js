@@ -32,6 +32,7 @@ import {
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import Search from '../../workorder/search/Search';
 import Strings from '../../../utils/Strings';
+import { MathTruncHandler } from '../../../components/MathTruncHandler';
 
 const AddEquipment = ({route, navigation}) => {
   const {sono} = route?.params;
@@ -179,10 +180,10 @@ const AddEquipment = ({route, navigation}) => {
     try {
       const updated_removedEquip = removedEquip?.filter(
         item =>
-          !woEquipList?.some(it => it?.equipment_id === item?.equipment_id),
+          !woEquipList?.some(it => MathTruncHandler(it?.equipment_id) === MathTruncHandler(item?.equipment_id)),
       );
       if (updated_removedEquip?.length > 0) {
-        const eqipIds = updated_removedEquip?.map(it => it?.equipment_id);
+        const eqipIds = updated_removedEquip?.map(it => MathTruncHandler(it?.equipment_id));
         const uuidNo = await generateUuiduuidv4();
 
         if (!isConnected) {
@@ -208,7 +209,7 @@ const AddEquipment = ({route, navigation}) => {
       const filtered_list = woEquipList?.filter(item => !item?.work_order_id);
 
       if (filtered_list?.length > 0) {
-        const eqipIds = filtered_list?.map(it => it?.equipment_id);
+        const eqipIds = filtered_list?.map(it => MathTruncHandler(it?.equipment_id));
         const uuidNo = await generateUuiduuidv4();
         const transId = await getTransactionIdFun(uuidNo);
         if (!isConnected) {

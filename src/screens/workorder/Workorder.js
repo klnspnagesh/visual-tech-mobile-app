@@ -49,6 +49,8 @@ import {EventRegister} from 'react-native-event-listeners';
 import {useWebSocket} from '../WebSocket/WebSocketContext';
 import DeviceInfo from 'react-native-device-info';
 import {Platform} from 'react-native';
+import { getTagsNotesRecentViewsByReferenceId } from '../../services/CustomerService';
+import { MathTruncHandler } from '../../components/MathTruncHandler';
 
 const Workorder = ({navigation, route}) => {
   const {resetState} = useTabData();
@@ -272,6 +274,22 @@ const Workorder = ({navigation, route}) => {
           try {
             const custData = await getCustOriginalEquip([customer]);
             await insertOrReplaceBulkObjects(custData);
+            const tagNoteMemoryData = await getTagsNotesRecentViewsByReferenceId(MathTruncHandler(customer?.Customer?.id));
+            const tagData = {
+              objects: tagNoteMemoryData?.tags,
+              tableName: 'tag',
+            }
+            const notesData = {
+              objects: tagNoteMemoryData?.notes,
+              tableName: 'note',
+            }
+            const memoryBoardData = {
+              objects: tagNoteMemoryData?.recent_views,
+              tableName: 'recent_view',
+            }
+            tagNoteMemoryData?.tags?.length > 0 && await insertOrReplaceBulkObjects(tagData);
+            tagNoteMemoryData?.notes?.length > 0 && await insertOrReplaceBulkObjects(notesData);
+            tagNoteMemoryData?.recent_views?.length > 0 && await insertOrReplaceBulkObjects(memoryBoardData);
             await fetchMediaapi([customer]);
           } catch (e) {
             console.warn(

@@ -9,6 +9,7 @@ import Strings from '../../utils/Strings';
 import {getDateRelativeToToday} from '../../services/AuthService';
 import {notesTagsTypes} from '../../utils/constants';
 import {generateUuiduuidv4} from '../../services/Uuid';
+import { MathTruncHandler } from '../../components/MathTruncHandler';
 
 async function fetchWorkOrders(workorder) {
   try {
@@ -550,7 +551,7 @@ export async function fetchWoList(techcode, date, sponsor) {
         try {
           const workorder = await fetchDetails(
             techcode,
-            wo.work_order_id,
+            MathTruncHandler(wo.work_order_id),
             wo.customer_id,
             [],
             wo.assignmentStatus,
@@ -677,7 +678,7 @@ export async function fetchDetails(
       additional_fields,
     );
     const serviceOrder = {
-      id: woDetails[0]?.work_order_id || '',
+      id: MathTruncHandler(woDetails[0]?.work_order_id) || '',
       interfacenumber: woDetails[0]?.interface_number || '',
       contact_id: woDetails[0]?.contact_id || '',
       description: woDetails[0]?.description || '',
