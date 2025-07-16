@@ -14,7 +14,6 @@ export const updateOfflineStatus = (workOrderId, newStatus) => {
         updateWorkOrderSql,
         [newStatus, MathTruncHandler(workOrderId)],
         () => {
-          console.log('work_order status updated successfully');
         },
         (tx, error) => {
           console.error('Failed to update work_order status:', error);
@@ -26,7 +25,6 @@ export const updateOfflineStatus = (workOrderId, newStatus) => {
         updateAssignmentSql,
         [newStatus, MathTruncHandler(workOrderId)],
         () => {
-          console.log('assignment status updated successfully');
         },
         (tx, error) => {
           console.error('Failed to update assignment status:', error);
@@ -37,7 +35,6 @@ export const updateOfflineStatus = (workOrderId, newStatus) => {
       console.error('Transaction error:', error);
     },
     () => {
-      console.log('Transaction completed successfully');
     },
   );
 };

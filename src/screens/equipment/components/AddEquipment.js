@@ -390,7 +390,7 @@ const AddEquipment = ({route, navigation}) => {
     setSearchText(text);
   };
 
-  return (console.log(route,'gydfyvefvevyfvueuvf'),
+  return (
     <SafeAreaView style={styles.container}>
       <AddEquipHeader
         uiBackHandler={uiBackHandler}

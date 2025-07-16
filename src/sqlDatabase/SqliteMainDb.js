@@ -32,7 +32,6 @@ const emitWriteState = (value) => {
   if (isWriting !== value) {
     isWriting = value;
     EventRegister.emit('write-status-change', isWriting);
-    console.log(`[DB] isWriting = ${isWriting}`);
   }
 };
 
@@ -42,7 +41,6 @@ const updateIsWriting = () => {
     if (writeEndTimeout) {
       clearTimeout(writeEndTimeout);
       writeEndTimeout = null;
-      console.log('[DB] New write came in before hiding loader — keeping isWriting=true');
     }
 
     if (!isWriting) {
@@ -64,9 +62,7 @@ const updateIsWriting = () => {
         emitWriteState(false);
         writeStartTime = null;
         writeEndTimeout = null;
-        console.log('[DB] No more writes, hiding loader');
       } else {
-        console.log('[DB] New write came during wait — not hiding loader');
       }
     }, remaining);
   }
@@ -84,7 +80,6 @@ db.transaction = (userCallback, errorCallback, successCallback) => {
       if (!thisTxHasWrite && isWriteStatement(sql)) {
         thisTxHasWrite = true;
         writeTransactionCount++;
-        console.log('[DB] Write started. Count:', writeTransactionCount);
         updateIsWriting();
       }
 
@@ -104,7 +99,6 @@ db.transaction = (userCallback, errorCallback, successCallback) => {
     (err) => {
       if (thisTxHasWrite) {
         writeTransactionCount = Math.max(0, writeTransactionCount - 1);
-        console.log('[DB] Write failed. Count:', writeTransactionCount);
         updateIsWriting();
       }
       errorCallback?.(err);
@@ -112,7 +106,6 @@ db.transaction = (userCallback, errorCallback, successCallback) => {
     () => {
       if (thisTxHasWrite) {
         writeTransactionCount = Math.max(0, writeTransactionCount - 1);
-        console.log('[DB] Write completed. Count:', writeTransactionCount);
         updateIsWriting();
       }
       successCallback?.();

@@ -120,8 +120,16 @@ const CreateWoUiStyles = StyleSheet.create({
     color: Colors.black,
   },
   lineView: {borderWidth: 1, borderColor: Colors.blue7},
-  savebtn: {alignItems: 'center', justifyContent: 'center'},
-  emailIcon: {padding: 3, marginRight: 10},
+  savebtn: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    height: 29,
+    width: 29,
+    // backgroundColor: 'green',
+    marginTop: 3,
+  },
+  emailIcon: {padding: 3},
+  moleculeIcon: {padding: 3, marginRight: 4},
   savebtncust: {
     alignItems: 'center',
     justifyContent: 'center',

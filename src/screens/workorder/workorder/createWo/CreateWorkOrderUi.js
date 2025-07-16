@@ -1625,7 +1625,8 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   const iconSizeValue = increaseIconSize(22, iconSize);
 
   return (
-    <KeyboardAvoidingView style={{flex: 1}}>
+    <KeyboardAvoidingView style={{flex:1,}} behavior={Platform.OS ==='ios' ? "padding" :'height'}
+        keyboardVerticalOffset={Platform.OS === "ios" ? 0:-65}>
       <SafeAreaView
         style={{
           flex: 1,
@@ -1651,7 +1652,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
           <TouchableOpacity
             onPress={aiFunction}
             disabled={Boolean(activeDropdownId)}>
-            <View style={CreateWoUiStyles.emailIcon}>
+            <View style={CreateWoUiStyles.moleculeIcon}>
               <MoleculeIcon width={26} height={26} style={{marginTop: 2}} />
             </View>
           </TouchableOpacity>
@@ -1673,6 +1674,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
 
         <ScrollView
           ref={scrollRef}
+          contentContainerStyle={{flexGrow: 1}}
           keyboardShouldPersistTaps={'handled'}
           automaticallyAdjustKeyboardInsets={TransactionTable_Values}>
           <TouchableWithoutFeedback>

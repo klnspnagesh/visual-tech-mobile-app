@@ -10,6 +10,7 @@ import {
   ActivityIndicator,
   ScrollView,
   Animated,
+  Alert,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {
@@ -43,8 +44,12 @@ import {HandleModeChange} from '../../../utils/OrientationChange';
 import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import StatusIcon from '../../../assets/Images/Status.svg';
 import CloseRoundIcon from '../../../assets/Images/CloseRound.svg';
+import db from '../../../sqlDatabase/SqliteMainDb';
 
 import {MathTruncHandler} from '../../../components/MathTruncHandler';
+import StatusChangeAlert from './StatusChangeAlert';
+import {useTabData} from '../../../navigation/CreateTopTabContext/TabDataContext';
+import {workFlowCount} from '../../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 const FADE_DURATION = 100; // in ms
 const FADE_OUT_DELAY = 1000; // in ms
 const WoStatusUpdateModal = ({
@@ -58,6 +63,7 @@ const WoStatusUpdateModal = ({
   route,
 }) => {
   const {fontSize, iconSize} = useFontSize();
+  const {workflows} = useTabData();
 
   const [allStatus, setallStatus] = useState([]);
   const [statusUpdagte, setStatusUpdagte] = useState('');
@@ -161,32 +167,69 @@ const WoStatusUpdateModal = ({
     }
   };
 
+  const getWorkflowComplete = workflows => {
+    return workflows.every(wkflw => wkflw.workflow_complete === 1);
+  };
+
   const handleChangeStatusFun = async (newstatus, action) => {
     let res;
 
     if (action) {
       setLoading(true);
-      if (newstatus === 'COMPL' || newstatus === 'Completed') {
-        handleCloseModal();
-        handleWorkFlowHeaderModal();
-        handleModal(!modalVisible);
-        EventRegister.emit(
-          'EventListener for work order status change',
-          newstatus,
-        );
 
-        if (
-          newstatus === 'COMPL' ||
-          (newstatus === 'Completed' && WFStatus?.workFlowStatus === false)
-        ) {
-          SubNavigation({
-            to: Strings.WORKFLOW,
-            navigation: navigation,
-          });
-          handleWorkFlowModalOpen();
+      if (newstatus === 'COMPL' || newstatus === 'Completed') {
+        const count = await workFlowCount(sono);
+        if (count === 0) {
+          let res = null;
+          if (internetConnection) {
+            await updateOfflineStatus(sono, newstatus);
+            res = {
+              success: true,
+              data: {wrk_ord_nbr: sono, status: newstatus},
+              reason: '',
+            };
+          } else {
+            res = await wostatusasync(sono, newstatus);
+            await updateOfflineStatus(sono, newstatus);
+          }
+
+          if (res?.success) {
+            handleNewStatusPush(res);
+            handleModal(!modalVisible);
+            handleWorkFlowHeaderModal();
+          }
+          setLoading(false);
+          // Alert.alert('enteread');
+        } else {
+          // Alert.alert('eakdsa');
+          handleCloseModal();
+          handleWorkFlowHeaderModal();
+          handleModal(!modalVisible);
+          EventRegister.emit(
+            'EventListener for work order status change',
+            newstatus,
+          );
+
+          if (
+            newstatus === 'COMPL' ||
+            (newstatus === 'Completed' && WFStatus?.workFlowStatus === false)
+            //  &&
+            // !getWorkflowComplete(workflows)
+          ) {
+            
+            SubNavigation({
+              to: Strings.WORKFLOW,
+              navigation: navigation,
+            });
+            // Alert.alert('akjsdhasj');
+            handleWorkFlowModalOpen();
+          }
+
+          setLoading(false);
         }
-        setLoading(false);
-      } else if (newstatus !== 'COMPL' || newstatus !== 'Completed') {
+      } else {
+        // ✅ For other statuses
+        let res = null;
         if (internetConnection) {
           await updateOfflineStatus(sono, newstatus);
           res = {
@@ -203,8 +246,8 @@ const WoStatusUpdateModal = ({
           handleNewStatusPush(res);
           handleModal(!modalVisible);
           handleWorkFlowHeaderModal();
-          setLoading(false);
         }
+        setLoading(false);
       }
     }
   };
