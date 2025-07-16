@@ -166,6 +166,9 @@ const Library = ({route, navigation}) => {
         Array.isArray(workOrderData) &&
         workOrderData.length > 0
       ) {
+        const workOrderId = workOrderData?.[0]?.work_order_id;
+        if (String(workOrderId) !== String(route?.params?.sono)) return;
+
         const [firstEntry] = workOrderData;
 
         if (
@@ -180,10 +183,11 @@ const Library = ({route, navigation}) => {
           );
           setGalleryAttachments(attachSocket);
         }
-      }
-       else if (typeof workOrderData === 'object' && workOrderData !== null) {
-         const fileName = workOrderData?.objects?.[0]?.file_name.toString(); // ✅ Ensure objects exist safely
-        TotalAttachmentsFilter(fileName)
+      } else if (typeof workOrderData === 'object' && workOrderData !== null) {
+        const workOrderId = workOrderData?.objects?.[0]?.work_order_id;
+        if (String(workOrderId) !== String(route?.params?.sono)) return;
+        const fileName = workOrderData?.objects?.[0]?.file_name.toString(); // ✅ Ensure objects exist safely
+        deleteGalleryImg(fileName);
       }
     },
     [galleryAttachments],
@@ -236,6 +240,26 @@ const Library = ({route, navigation}) => {
   };
   const AttachmentCloseModal = () => {
     setDeleteModal(false);
+  };
+
+  const deleteGalleryImg = attachName => {
+    if (!attachName) return;
+
+    const normalizedId = attachName?.toString();
+    const filterAttachments = attachments =>
+      (attachments || []).filter(
+        item =>
+          !(
+            item?.attachment_name?.toString() === normalizedId ||
+            item?.filename?.toString() === normalizedId
+          ),
+      );
+
+    const updatedGalleryAttachments = filterAttachments(galleryAttachments);
+
+    if (updatedGalleryAttachments.length !== galleryAttachments?.length) {
+      setGalleryAttachments(updatedGalleryAttachments);
+    }
   };
 
   const TotalAttachmentsFilter = attachId => {

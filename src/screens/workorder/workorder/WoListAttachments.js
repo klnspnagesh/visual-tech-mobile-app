@@ -15,6 +15,7 @@ import FileViewer from 'react-native-file-viewer';
 import {useFontSize} from '../../../components/FontSizeContext';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {
+  getMediaOriginalImg,
   getWoOriginalImages,
   getWoThumbnails,
   originalWoDownLoadAttachments,
@@ -36,6 +37,7 @@ const WoListAttachments = ({data, attachmentList, HandleAttachCount}) => {
   const [ImageModalVisible, setImageModalVisible] = React.useState(false);
   const [showAll, setShowAll] = React.useState(false);
   const [WoImage, SetWoImage] = React.useState('');
+  const [attachApi, setAttachApi] = React.useState([]);
   const [imageindex, setImageindex] = React.useState(0);
   const [woAttachments, setWOAttachments] = React.useState([]);
   const [deleteModal, setDeleteModal] = React.useState(false);
@@ -118,7 +120,7 @@ const WoListAttachments = ({data, attachmentList, HandleAttachCount}) => {
               });
             }
             setWOAttachments(attachments);
-            resolve(attachments);
+            resolve(attachments || []);
           },
           error => reject(error),
         );
@@ -126,16 +128,60 @@ const WoListAttachments = ({data, attachmentList, HandleAttachCount}) => {
     });
   };
 
-  const showPdfFun = async (AttachObj, index) => {
-    const attacahList = await getAttachementsFromLocalDB(
-      AttachObj?.work_order_id || AttachObj?.workorder_id,
-    );
-    if (AttachObj?.file_type.includes(PICK_MEDIA.IMAGE)) {
+  const getAttachmentsWithTimeout = async (workOrderId, timeout = 300) => {
+  return new Promise(resolve => {
+    const timer = setTimeout(() => {
+      console.warn('⏱️ DB fetch took too long — falling back');
+      resolve([]);
+    }, timeout);
+
+    getAttachementsFromLocalDB(workOrderId)
+      .then(attachments => {
+        clearTimeout(timer);
+        resolve(attachments || []);
+      })
+      .catch(() => {
+        clearTimeout(timer);
+        resolve([]);
+      });
+  });
+};
+
+
+const showPdfFun = async (AttachObj, index) => {
+
+  const workOrderId = AttachObj?.work_order_id || AttachObj?.workorder_id || '';
+const attachmentsFromDB = await getAttachmentsWithTimeout(workOrderId);
+
+  if (attachmentsFromDB.length === 0) {
+    try {
+      const originalResponse = await getMediaOriginalImg(
+        AttachObj?.attachment_id || AttachObj?.id
+      );
+      const { content, ...rest } = originalResponse?.data || {};
+
+      const transformedObject = {
+        ...rest,
+        thumbnail: content,
+      };
+
+
+      setAttachApi(transformedObject); // ensure array if needed
+      setImageindex(0);
+      setImageModalVisible(true);
+    } catch (error) {
+      console.error('⚠️ Error fetching or transforming image:', error);
+    }
+  } else {
+    if ((AttachObj?.file_type || '').includes(PICK_MEDIA.IMAGE)) {
       setImageModalVisible(true);
       setImageindex(index);
-      SetWoImage(attacahList[index]);
+      SetWoImage(attachmentsFromDB[index]);
     } else {
-      FileViewer.open(AttachObj.original_file_path).catch(error => {});
+      FileViewer.open(AttachObj.original_file_path).catch(error =>
+        console.error('⚠️ Error opening file:', error)
+      );
+    }
     }
   };
 
@@ -290,9 +336,9 @@ const WoListAttachments = ({data, attachmentList, HandleAttachCount}) => {
         })}
 
       <WoListImageModal
-        ImageModal={() => setImageModalVisible(false)}
+        ImageModal={() => {setImageModalVisible(false), setAttachApi([])}}
         handleImage={ImageModalVisible}
-        activeObject={WoImage}
+        activeObject={WoImage || attachApi}
         workOrderAttachments={woAttachments}
         SetActiveObject={SetWoImage}
         Index={imageindex}
