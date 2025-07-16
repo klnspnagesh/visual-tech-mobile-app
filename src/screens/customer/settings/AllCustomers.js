@@ -25,6 +25,7 @@ import {
   getCustomerPrimaryContactbyId,
   getCustomersAsync,
   getCustomersOnlineAsync,
+  getTagsNotesRecentViewsByReferenceId,
 } from '../../../services/CustomerService';
 import Strings from '../../../utils/Strings';
 import Search from '../../workorder/search/Search';
@@ -42,6 +43,7 @@ import {
 import insertOrReplaceBulkObjects from '../../../sqlDatabase/DownloadWoData';
 import {getCustOriginalEquip} from '../../../services/AuthService';
 import db from '../../../sqlDatabase/SqliteMainDb';
+import { MathTruncHandler } from '../../../components/MathTruncHandler';
 
 import ArrowIcon from '../../../assets/Images/arrow.svg';
 
@@ -139,6 +141,7 @@ const AllCustomers = ({route, navigation}) => {
             tableName: 'contact',
           };
           await insertOrReplaceBulkObjects(insert_body);
+
           const customerData = [
             {
               Customer: {
@@ -148,8 +151,25 @@ const AllCustomers = ({route, navigation}) => {
           ];
           const custData = await getCustOriginalEquip(customerData);
           await insertOrReplaceBulkObjects(custData);
+          
+          const tagNoteMemoryData = await getTagsNotesRecentViewsByReferenceId(MathTruncHandler(item.customer_id));
+          const tagData = {
+            objects: tagNoteMemoryData?.tags,
+            tableName: 'tag',
+          }
+          const notesData = {
+            objects: tagNoteMemoryData?.notes,
+            tableName: 'note',
+          }
+          const memoryBoardData = {
+            objects: tagNoteMemoryData?.recent_views,
+            tableName: 'recent_view',
+          }
+          tagNoteMemoryData?.tags?.length > 0 && await insertOrReplaceBulkObjects(tagData);
+          tagNoteMemoryData?.notes?.length > 0 && await insertOrReplaceBulkObjects(notesData);
+          tagNoteMemoryData?.recent_views?.length > 0 && await insertOrReplaceBulkObjects(memoryBoardData);
         } catch (err) {
-          console.warn('Background contact sync failed:', err);
+          console.warn('Background Data sync failed:', err);
         }
       }
 

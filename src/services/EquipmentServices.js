@@ -38,6 +38,7 @@ import InternetConnectionCheck from '../components/molecules/InternetConnectionC
 import DeviceInfo from 'react-native-device-info';
 import {generateUuiduuidv4, generateUuidV32} from './Uuid';
 import {Alert} from 'react-native';
+import { MathTruncHandler } from '../components/MathTruncHandler';
 
 export const addEquipmentFun = async (
   technician,
@@ -77,7 +78,7 @@ export const addEquipmentFun = async (
       data: updatedRest,
     };
 
-    const requestUrl = `${Environment.ninePackUrl}/equipment/trans/add/${technician}/${workorder}/${workOrderWorkflowid}`;
+    const requestUrl = `${Environment.ninePackUrl}/equipment/trans/add/${technician}/${MathTruncHandler(workorder)}/${workOrderWorkflowid}`;
 
     await insertTransactionFun(
       'equipment',
@@ -408,7 +409,7 @@ export const handleBulkEquipmentSaveDelete = async (
       action: action === 'Add' ? 'post' : 'delete',
       uuid: uuidNo,
       reference_type: notesTagsTypes.equipment,
-      work_order_id: woId,
+      work_order_id: MathTruncHandler(woId),
       equipments: eqipIds,
     };
 

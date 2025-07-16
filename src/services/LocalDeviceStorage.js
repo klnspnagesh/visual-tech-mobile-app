@@ -37,8 +37,15 @@ export const storeLocalDeviceAttachments = async (
 
 export const ReadFilesFromLocalStorage = async filepath => {
   try {
-    const filePathh = filepath;
-    const fileContents = await RNFetchBlob.fs.readFile(filePathh, 'base64');
+    // Remove file:// prefix if present
+    // let localPath = filepath.startsWith('file://') ? filepath.replace('file://', '') : filepath;
+    // Decode any %20 etc.
+    let localPath = decodeURIComponent(filepath);
+
+    const fileContents = await RNFetchBlob.fs.readFile(localPath, 'base64');
     return fileContents;
-  } catch (error) {}
+  } catch (error) {
+    console.error('Failed to read file:', error);
+    return null;
+  }
 };

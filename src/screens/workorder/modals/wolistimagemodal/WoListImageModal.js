@@ -53,6 +53,7 @@ const closeImg = '../../../../assets/Images/CloseOverlay.png';
 import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
 import CloseMainIcon from '../../../../assets/Images/CloseMain.svg';
 import DownloadIcon from '../../../../assets/Images/download.svg';
+import { MathTruncHandler } from '../../../../components/MathTruncHandler';
 
 const bookImg = '../../../../assets/Images/bookmark.png';
 
@@ -586,7 +587,7 @@ export const WoListImageModal = ({
 
                             <ReactNativeZoomableView
                               key={
-                                activeObject?.id || activeObject?.attachment_id
+                                MathTruncHandler(activeObject?.id) || MathTruncHandler(activeObject?.attachment_id)
                               }
                               maxZoom={3 * zoomFactor} // Adjust based on device width
                               contentWidth={contentWidth}

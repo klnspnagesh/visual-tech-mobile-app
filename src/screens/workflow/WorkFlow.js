@@ -115,6 +115,7 @@ import BlueMemoryBoardIcon from '../../assets/Images/BlueMemoryBoard.svg';
 import EditPlusIcon from '../../assets/Images/EditPlus.svg';
 import EquipmentAddIcon from '../../assets/Images/EquipAdd.svg';
 import AddEquipmentModal from '../equipment/modals/AddEquipmentModal';
+import { MathTruncHandler } from '../../components/MathTruncHandler';
 
 const FADE_DURATION = 100; // in ms
 const FADE_OUT_DELAY = 1000; // in ms
@@ -1407,7 +1408,7 @@ const WorkFlow = ({
     try {
       setworkflows(prevWorkflows =>
         prevWorkflows.map(item => {
-          if (item.work_order_workflow_id === WoWfId) {
+          if (MathTruncHandler(item.work_order_workflow_id) === MathTruncHandler(WoWfId)) {
             return {...item, workflow_complete: type};
           }
           return item;
@@ -1470,11 +1471,11 @@ const WorkFlow = ({
 
     const updatedWorkflows = await Promise.all(
       workflows.map(async workflow => {
-        if (workflow.work_order_workflow_id === WoWfId) {
+        if (MathTruncHandler(workflow.work_order_workflow_id) === MathTruncHandler(WoWfId)) {
           const updatedSteps = workflow.Workflows_steps.map(step => {
             const originalStep = step.step_complete;
-            const isTargetStep = WoWfSpId
-              ? step.workorder_step_id === WoWfSpId
+            const isTargetStep = MathTruncHandler(WoWfSpId)
+              ? MathTruncHandler(step.workorder_step_id) === MathTruncHandler(WoWfSpId)
               : true;
 
             if (isTargetStep) {

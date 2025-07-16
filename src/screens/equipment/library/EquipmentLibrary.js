@@ -34,6 +34,7 @@ import {
 } from '../../../services/EquipmentServices';
 import AnchorIcon from '../../../assets/Images/Manuals.svg';
 import GalleryIcon from '../../../assets/Images/Gallery.svg';
+import { MathTruncHandler } from '../../../components/MathTruncHandler';
 
 const EquipmentLibrary = ({route, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -143,7 +144,7 @@ const EquipmentLibrary = ({route, navigation}) => {
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM attachment WHERE reference_id=? AND reference_type=?',
-        [route.params.equipmentId, notesTagsTypes.equipment],
+        [MathTruncHandler(route.params.equipmentId), notesTagsTypes.equipment],
         async (_, results) => {
           if (results.rows.length > 0) {
             let woEqptAttachments = [];

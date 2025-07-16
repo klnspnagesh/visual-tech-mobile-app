@@ -73,6 +73,7 @@ import MemoryBoardIcon from '../../../assets/Images/MemoryBoard.svg';
 import BlueMemoryBoardIcon from '../../../assets/Images/BlueMemoryBoard.svg';
 import BlackIcon from '../../../assets/Images/EditPencil.svg';
 import EditPlusIcon from '../../../assets/Images/EditPlus.svg';
+import { MathTruncHandler } from '../../../components/MathTruncHandler';
 
 const CustInfo = ({route, navigation, data}) => {
   const sono = route?.params?.wonum;
@@ -139,7 +140,7 @@ const CustInfo = ({route, navigation, data}) => {
     setSelectedNoteId2(noteID);
     if (isEdited) {
       const updatedNoteList = customerNotesData.map(note => {
-        if (note.note_id.toString() === noteID.toString()) {
+        if (MathTruncHandler(note.note_id).toString() === MathTruncHandler(noteID).toString()) {
           return {...note, note: noteObj?.note};
         } else {
           return note;
@@ -406,7 +407,7 @@ const CustInfo = ({route, navigation, data}) => {
   const handleDeletedCustomerNotePush = deletedNoteId => {
     setCustomerNotesData(prevNotes => {
       const updatedNotes = prevNotes.filter(
-        note => note.note_id.toString() !== deletedNoteId.toString(),
+        note => MathTruncHandler(note.note_id).toString() !== MathTruncHandler(deletedNoteId).toString(),
       );
 
       return updatedNotes;
@@ -1066,10 +1067,10 @@ const CustInfo = ({route, navigation, data}) => {
                 <View>
                   <FlatList
                     data={customerNotesData
-                      ?.sort((a, b) => b.note_id - a.note_id)
+                      ?.sort((a, b) => MathTruncHandler(b.note_id) - MathTruncHandler(a.note_id))
                       .slice(0, 3)}
                     extraData={customerNotesData}
-                    keyExtractor={item => item.note_id}
+                    keyExtractor={item => MathTruncHandler(item.note_id)}
                     initialNumToRender={customerNotesData?.length}
                     renderItem={({item}) => (
                       <NotesItem

@@ -157,6 +157,7 @@ import {
   mobileNumberValidation,
 } from '../../utils/MobileEmailValidations';
 import {cp} from 'fs';
+import {MathTruncHandler} from '../../components/MathTruncHandler';
 
 let debounceTimer;
 
@@ -393,7 +394,8 @@ const ChildrenSerisSteps = ({
     };
     const inpObj = {
       file_type: imageObj.fileType,
-      filename: item.workorder_step_id + '_' + imageObj.fileName,
+      filename:
+        MathTruncHandler(item.workorder_step_id) + '_' + imageObj.fileName,
       content: imageObj.base64,
       work_order_id: sono,
       reference_id: item?.workorder_step_id,
@@ -742,7 +744,7 @@ const ChildrenSerisSteps = ({
       }
       const phoneRegex =
         /^(?:\+\d{1,2}\s?)?(?:\d{1,3}[-\s]?)?(?:\(\d{3}\)|\d{3})[-\s]?\d{3}[-\s]?\d{4}$/;
-  const isValid = await mobileNumberValidation(input);
+      const isValid = await mobileNumberValidation(input);
       if (input.trim() !== '' && !isValid) {
         setGenericFieldError(prev => ({
           ...prev,

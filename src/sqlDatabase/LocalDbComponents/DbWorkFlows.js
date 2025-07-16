@@ -6,6 +6,7 @@ import {
 } from '../../services/WorkFlowService';
 import {notesTagsTypes} from '../../utils/constants';
 import {deleteWorkflowEquipFun} from '../../screens/equipment/workflows/workflowEquipUtils';
+import { MathTruncHandler } from '../../components/MathTruncHandler';
 
 export const insertWorkFlowlistFn = async workflows => {
   let workflowres = {};
@@ -319,7 +320,7 @@ export const deleteEquipmentById = (tx, equipId, sono) => {
   return new Promise((resolve, reject) => {
     tx.executeSql(
       'DELETE FROM work_order_equipment WHERE equipment_id = ? AND work_order_id = ?',
-      [equipId, sono],
+      [MathTruncHandler(equipId), MathTruncHandler(sono)],
       (_tx, result) => {
         if (result.rowsAffected > 0) {
           resolve(true);

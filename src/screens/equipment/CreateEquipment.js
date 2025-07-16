@@ -32,6 +32,7 @@ import {createWorkflowEquipFun} from './workflows/workflowEquipUtils';
 import {getDynamicPreferences} from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 import WorkOrderErrorModal from '../workorder/workorder/modals/WorkOrderErrorModal';
 import {SafeAreaView} from 'react-native-safe-area-context';
+import {MathTruncHandler} from '../../components/MathTruncHandler';
 
 const CreateEquipment = ({route, navigation}) => {
   const [equipObj, setEquipObj] = React.useState({});
@@ -183,7 +184,12 @@ const CreateEquipment = ({route, navigation}) => {
     ) {
       return;
     }
-    await createEquipFun(inpObj, user, sono, work_order_workflow_id);
+    await createEquipFun(
+      inpObj,
+      user,
+      sono,
+      MathTruncHandler(work_order_workflow_id),
+    );
   };
 
   const createEquipFun = React.useCallback(
@@ -246,7 +252,7 @@ const CreateEquipment = ({route, navigation}) => {
           const localfileattachmentsoriginal =
             await storeLocalDeviceAttachments(
               'original_' +
-                item.equipment_id +
+                MathTruncHandler(item.equipment_id) +
                 item.equipment_type +
                 new Date() +
                 '.jpg',
@@ -255,26 +261,38 @@ const CreateEquipment = ({route, navigation}) => {
 
           const localfileattachmentscompressed =
             await storeLocalDeviceAttachments(
-              item.equipment_id + item.equipment_type + new Date() + '.jpg',
+              MathTruncHandler(item.equipment_id) +
+                item.equipment_type +
+                new Date() +
+                '.jpg',
               EquipmentImage,
             );
 
           const EqImageInpObj = {
             file_type: 'image/jpg',
             filename:
-              item.equipment_id + item.equipment_type + new Date() + '.jpg',
+              MathTruncHandler(item.equipment_id) +
+              item.equipment_type +
+              new Date() +
+              '.jpg',
             content: EquipmentImage,
             work_order_id: sono,
-            reference_id: item?.equipment_id,
+            reference_id: MathTruncHandler(item.equipment_id),
             reference_type: notesTagsTypes.equipment,
             uuid_uuid: uuidNo,
             id: uuidNo,
             thumbnail: `data:'image/jpg';base64,${EquipmentImage}`,
             'thumbnail-name':
-              item.equipment_id + item.equipment_type + new Date() + '.jpg',
+              MathTruncHandler(item.equipment_id) +
+              item.equipment_type +
+              new Date() +
+              '.jpg',
             // thumbnail_original: `data:'image/jpg';base64,${EquipmentImage}`,
             attachment_name:
-              item.equipment_id + item.equipment_type + new Date() + '.jpg',
+              MathTruncHandler(item.equipment_id) +
+              item.equipment_type +
+              new Date() +
+              '.jpg',
             file_path: localfileattachmentscompressed,
             original_file_path: localfileattachmentsoriginal,
             isConnected: internetConnection,

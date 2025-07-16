@@ -96,6 +96,7 @@ import {GestureHandlerRootView} from 'react-native-gesture-handler';
 import Environment from '../../config/Environment';
 import Search from '../workorder/search/Search';
 import { useWorkflowContext } from './WorkflowContext';
+import { MathTruncHandler } from '../../components/MathTruncHandler';
 
 import ArrowIcon from '../../assets/Images/arrow.svg';
 import SaveIcon from '../../assets/Images/save.svg';
@@ -1095,7 +1096,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     // Filter out the workflow to be removed
     const deletedWFArr = combined
       .filter(
-        item => item?.work_order_workflow_id !== rec?.work_order_workflow_id,
+        item => MathTruncHandler(item?.work_order_workflow_id) !== MathTruncHandler(rec?.work_order_workflow_id),
       )
       .map((item, index) => ({
         ...item,
@@ -1104,7 +1105,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
 
     // Find the removed workflows
     const removedWorkflowsArr = combinedWorkflowsRef.current.filter(
-      item => item?.work_order_workflow_id === rec?.work_order_workflow_id,
+      item => MathTruncHandler(item?.work_order_workflow_id) === MathTruncHandler(rec?.work_order_workflow_id),
     );
 
     // Update the combinedWorkflowsRef
@@ -1157,7 +1158,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
       (workflow, index) => ({
         ...workflow,
         line_number: index + 1,
-        ...(workflow.work_order_workflow_id === workOrderWorkflowId && {
+        ...(MathTruncHandler(workflow.work_order_workflow_id) === MathTruncHandler(workOrderWorkflowId) && {
           note: newNotes,
         }),
       }),
@@ -1165,7 +1166,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
 
     setPreviousSelecetedWorkflows(prevWorkflows =>
       prevWorkflows.map(workflow =>
-        workflow.work_order_workflow_id === workOrderWorkflowId
+        MathTruncHandler(workflow.work_order_workflow_id) === MathTruncHandler(workOrderWorkflowId)
           ? {...workflow, note: newNotes}
           : workflow,
       ),

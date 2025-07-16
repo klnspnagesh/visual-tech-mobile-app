@@ -63,6 +63,7 @@ import {checkWorkOrderAttachmentExists} from '../../sqlDatabase/LocalDbComponent
 import BlackIcon from '../../assets/Images/EditPencil.svg';
 import ArrowIcon from '../../assets/Images/arrow.svg';
 import AddIcon from '../../assets/Images/plus.svg';
+import { MathTruncHandler } from '../MathTruncHandler';
 
 const EquipDynamicHeader = ({
   route,
@@ -678,7 +679,7 @@ const EquipDynamicHeader = ({
         handleimg={handleimgChange}
         handleNextPageNavigation={handleTakeaPhoto}
         handleVideoPageNavigation={handleTakeaVideo}
-        reference_id={route?.params?.equipmentId}
+        reference_id={MathTruncHandler(route?.params?.equipmentId)}
         reference_type={notesTagsTypes.equipment}
       />
 
