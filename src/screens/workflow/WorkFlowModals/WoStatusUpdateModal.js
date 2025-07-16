@@ -41,6 +41,7 @@ import {selectAllStatus} from '../../equipment/components/EquipDropDownAPI';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 
 import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
+import { MathTruncHandler } from '../../../components/MathTruncHandler';
 const FADE_DURATION = 100; // in ms
 const FADE_OUT_DELAY = 1000; // in ms
 const WoStatusUpdateModal = ({
@@ -192,7 +193,7 @@ const WoStatusUpdateModal = ({
           await updateOfflineStatus(sono, newstatus);
           res = {
             success: true,
-            data: {wrk_ord_nbr: sono, status: newstatus},
+            data: {wrk_ord_nbr: MathTruncHandler(sono), status: newstatus},
             reason: '',
           };
         } else {

@@ -1,3 +1,4 @@
+import { MathTruncHandler } from '../components/MathTruncHandler';
 import {GconsoleLog} from '../Helpers/Helpers';
 import {
   ACCEPT,
@@ -342,7 +343,7 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
       // Check if the attachment ID exists in the local DB
       const isWorkFlowPresent = await checkTagDb(
         transactions[0].client_id,
-        transactions[0].index_id,
+        MathTruncHandler(transactions[0].index_id),
       );
 
       if (!isWorkFlowPresent) {
@@ -356,7 +357,7 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
     if (transactions[0].transType === transactionType?.TYPE_DELETE_NOTES) {
       const isWorkFlowPresent = await checkNotesDb(
         transactions[0].client_id,
-        transactions[0].index_id,
+        MathTruncHandler(transactions[0].index_id),
       );
 
       if (!isWorkFlowPresent) {
@@ -370,7 +371,7 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
     if (transType === transactionType?.TYPE_DELETE_MEMORY_BOARD_NOTE) {
       const isWorkFlowPresent = await checkRecentViewDb(
         transactions[0].client_id,
-        transactions[0].index_id,
+        MathTruncHandler(transactions[0].index_id),
       );
 
       if (!isWorkFlowPresent) {

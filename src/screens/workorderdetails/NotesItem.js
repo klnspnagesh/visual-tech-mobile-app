@@ -34,6 +34,7 @@ import {HandleModeChange} from '../../utils/OrientationChange';
 import UserCircleIcon from '../../assets/Images/UserCircle.svg';
 import Strings from '../../utils/Strings';
 import UserAvatar from 'react-native-user-avatar';
+import { MathTruncHandler } from '../../components/MathTruncHandler';
 
 const NotesItem = ({
   item,
@@ -128,7 +129,7 @@ const NotesItem = ({
         key={index}
         style={[
           WoDetailsStyles.NotesDisplayMainView,
-          selectedNoteId === item?.note_id && styles.SelectedNote,
+          MathTruncHandler(selectedNoteId) === MathTruncHandler(item?.note_id) && styles.SelectedNote,
         ]}>
         <TouchableOpacity
           style={{

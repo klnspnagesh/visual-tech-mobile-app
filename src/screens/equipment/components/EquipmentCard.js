@@ -54,6 +54,7 @@ import {SubNavigation} from '../../../navigation/SubNavigation';
 
 import MemoryBoardIcon from '../../../assets/Images/MemoryBoard.svg';
 import BlueMemoryBoardIcon from '../../../assets/Images/BlueMemoryBoard.svg';
+import { MathTruncHandler } from '../../../components/MathTruncHandler';
 
 const EquipmentCard = ({
   item,
@@ -232,7 +233,7 @@ const EquipmentCard = ({
       db.transaction(tx => {
         tx.executeSql(
           'SELECT * FROM attachment WHERE reference_id=? AND reference_type=?',
-          [item?.equipment_id, notesTagsTypes.equipment],
+          [MathTruncHandler(item?.equipment_id), notesTagsTypes.equipment],
           async (_, results) => {
             try {
               if (results.rows.length > 0) {
@@ -386,21 +387,21 @@ const EquipmentCard = ({
       setEquipDeleteProgress(true);
       const uuidNo = await generateUuidGlobal();
       const ids = await getAttachmentsEquipment(
-        Math.trunc(eqpDeleteItem?.equipment_id),
+        MathTruncHandler(eqpDeleteItem?.equipment_id),
       );
       if (ids?.length > 0) {
         for (let i = 0; i < ids?.length; i++) {
           await DeleteAttachmnetById(isConnected, uuidNo, ids[i]);
         }
       }
-      await deleteAttachmentsEquipment(Math.trunc(eqpDeleteItem?.equipment_id));
+      await deleteAttachmentsEquipment(MathTruncHandler(eqpDeleteItem?.equipment_id));
       await equipmentDelete(
         eqpDeleteItem?.equipment_id,
         eqpDeleteItem?.work_order_id || route?.params?.sono,
       );
       await deleteEquipmentByIdLocal(
-        Math.trunc(eqpDeleteItem?.equipment_id),
-        Math.trunc(workorderworkflowid),
+        MathTruncHandler(eqpDeleteItem?.equipment_id),
+        MathTruncHandler(workorderworkflowid),
       );
       equipmentUpdate(
         parseInt(eqpDeleteItem?.equipment_id),

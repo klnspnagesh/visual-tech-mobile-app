@@ -1,3 +1,4 @@
+import { MathTruncHandler } from '../../components/MathTruncHandler';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 
 import db from '../SqliteMainDb';
@@ -314,7 +315,7 @@ export const getnotesDetails = async (
       db.transaction(tx => {
         tx.executeSql(
           'SELECT * FROM note WHERE reference_id = ?',
-          [work_order_step_id],
+          [MathTruncHandler(work_order_step_id)],
           (tx, results) => {
             let NotesArray = [];
             for (let i = 0; i < results.rows.length; i++) {

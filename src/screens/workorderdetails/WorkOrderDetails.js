@@ -112,6 +112,7 @@ import EquipIcon from '../../assets/Images/equipment.svg';
 import ClipBoardIcon from '../../assets/Images/list.svg';
 import EditPlusIcon from '../../assets/Images/EditPlus.svg';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
+import { MathTruncHandler } from '../../components/MathTruncHandler';
 
 const WorkOrderDetails = ({route, navigation}) => {
   const {
@@ -377,7 +378,7 @@ const WorkOrderDetails = ({route, navigation}) => {
       db.transaction(tx => {
         tx.executeSql(
           'SELECT * FROM assignment where work_order_id=?',
-          [sono],
+          [MathTruncHandler(sono)],
           (_, {rows}) => {
             const data = rows.raw();
 
@@ -798,9 +799,9 @@ const WorkOrderDetails = ({route, navigation}) => {
   const checkMemoryBoard = async () => {
     const flag = await findByRecordeRcentViewExists(
       10,
-      sono,
+      MathTruncHandler(sono),
       notesTagsTypes?.work_order,
-      sono,
+      MathTruncHandler(sono),
     );
     flag && setIsInMemoryBoard(flag);
   };
@@ -826,9 +827,9 @@ const WorkOrderDetails = ({route, navigation}) => {
     const noteData = instantnote?.data?.note;
 
     if (isEdited) {
-      setSelectedNoteId2(noteData?.id);
+      setSelectedNoteId2(MathTruncHandler(noteData?.id));
       const updatedNoteList = serviceOrderNotes.map(note => {
-        if (note.note_id.toString() === noteData?.id.toString()) {
+        if (MathTruncHandler(note.note_id).toString() === MathTruncHandler(noteData?.id).toString()) {
           return {...note, note: noteData?.note};
         } else {
           return note;
