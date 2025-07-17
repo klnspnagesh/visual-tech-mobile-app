@@ -52,7 +52,8 @@ const AddEquipment = ({route, navigation}) => {
   const uiBackHandler = () => {
     if(route?.params?.creation_type === 'Duplicate' &&
        route?.params?.onPressing !== Strings.CREATE_NEW &&
-       route?.params?.pageName !== 'Customer'
+       route?.params?.pageName !== 'Customer' &&
+       route?.params?.pageName !== 'equipment'
       ){
       SubNavigation({
         to: ADDEQUIPMENT,

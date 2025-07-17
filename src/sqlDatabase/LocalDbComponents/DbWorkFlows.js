@@ -6,7 +6,7 @@ import {
 } from '../../services/WorkFlowService';
 import {notesTagsTypes} from '../../utils/constants';
 import {deleteWorkflowEquipFun} from '../../screens/equipment/workflows/workflowEquipUtils';
-import { MathTruncHandler } from '../../components/MathTruncHandler';
+import {MathTruncHandler} from '../../components/MathTruncHandler';
 
 export const insertWorkFlowlistFn = async workflows => {
   let workflowres = {};
@@ -385,7 +385,33 @@ export const getAllMasterfields = async () => {
         },
         (_, error) => {
           reject(error); // reject the promise on error
-        }
+        },
+      );
+    });
+  });
+};
+
+export const workFlowCount = sono => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT COUNT(*) AS count FROM work_order_workflow WHERE work_order_id = ?',
+        [sono],
+        (_, results) => {
+          if (results.rows.length > 0) {
+            const count = results.rows.item(0).count;
+           
+            resolve(count);
+          } else {
+           
+            resolve(0);
+          }
+        },
+        (_, error) => {
+          console.error('Error fetching workFlow count:', error);
+          reject(error);
+          return false;
+        },
       );
     });
   });

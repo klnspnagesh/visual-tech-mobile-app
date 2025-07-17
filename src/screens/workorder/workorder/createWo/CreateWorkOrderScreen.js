@@ -117,7 +117,7 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
             onPress={() => {
               navigation.goBack();
             }}>
-            <ArrowIcon width={iconSizeValue} height={iconSizeValue} />
+            <ArrowIcon width={28} height={28} />
           </TouchableOpacity>
         </View>
 
@@ -258,21 +258,24 @@ export default CreateWorkOrderScreen;
 
 const styles = StyleSheet.create({
   backButtonView: {
-    width: (WINDOWWIDTH * 5) / 100,
+    flex: 0.05,
+    // width: (WINDOWWIDTH * 5) / 100,
     alignItems: 'center',
     justifyContent: 'center',
   },
   mainView: {
-    width: WINDOWWIDTH,
+    // width: WINDOWWIDTH,
     height: 30,
     flexDirection: FlexProps.DIRECTIONROW,
-    paddingHorizontal: 10,
+    paddingHorizontal: 5,
+    // backgroundColor: 'red',
   },
   headerView: orientation => ({
-    width:
-      orientation === Varaitions.LANDSCAPE
-        ? (WINDOWHEIGHT * 90) / 100
-        : (WINDOWWIDTH * 90) / 100,
+    flex: 0.95,
+    // width:
+    //   orientation === Varaitions.LANDSCAPE
+    //     ? (WINDOWHEIGHT * 90) / 100
+    //     : (WINDOWWIDTH * 90) / 100,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
   }),

@@ -5,7 +5,7 @@ import {
   View,
   Dimensions,
   ActivityIndicator,
-  Keyboard
+  Keyboard,
 } from 'react-native';
 import CustomText from '../atoms/CustomText';
 import CustomIcon from '../atoms/CustomIcon';
@@ -46,6 +46,7 @@ const GlobalSearchIcon = require('../../assets/Images/Gsearchimg.png');
 const BackArrowIcon = require('../../assets/Images/BackArrow.png');
 
 import AddIcon from '../../assets/Images/plus.svg';
+import EditPlusIcon from '../../assets/Images/EditPlus.svg';
 import GlobalSearchIcons from '../../assets/Images/global_search.svg';
 import PersonIcon from '../../assets/Images/PersonButton.svg';
 import {Image} from 'react-native';
@@ -83,7 +84,7 @@ const Header = ({
   const [isLoader, setIsLoader] = useState(false);
   const [syncData, setSyncData] = useState(false);
   const [techAvatar, setTechAvatar] = useState('');
-  const getIsWriting = useSyncLoader()
+  const getIsWriting = useSyncLoader();
 
   useEffect(() => {
     setDetails(data);
@@ -247,10 +248,22 @@ const Header = ({
             <ActivityIndicator size="small" />
           </View>
         )}
+        {/* {createWOEnable === true && (
+          <TouchableOpacity onPress={handlePress} disabled={getIsWriting}>
+            <View style={styles.addWoImg}>
+              {getIsWriting ? (
+                <EditPlusIcon width={26} height={26} />
+              ) : (
+                <AddIcon width={26} height={26} />
+              )}
+            </View>
+          </TouchableOpacity>
+        )} */}
+
         {createWOEnable === true && (
           <TouchableOpacity onPress={handlePress}>
             <View style={styles.addWoImg}>
-              <AddIcon width={iconSizeValue} height={iconSizeValue} />
+              <AddIcon width={26} height={26} />
             </View>
           </TouchableOpacity>
         )}
@@ -276,7 +289,7 @@ const Header = ({
           {hideSettings || tracker || iconStatus ? (
             <TouchableOpacity
               onPress={() => {
-                Keyboard.dismiss()
+                Keyboard.dismiss();
                 SubNavigation({
                   to: TOP_TABS_NAVIGATION,
                   screen: Strings.DETAILS,
@@ -301,13 +314,9 @@ const Header = ({
             <View style={styles.mainView}>
               <TouchableOpacity onPress={() => setSettingsModalVisible(true)}>
                 {techAvatar ? (
-                  <UserAvatar
-                    size={iconSizeValue}
-                    name={techAvatar}
-                    bgColor="gray"
-                  />
+                  <UserAvatar size={26} name={techAvatar} bgColor="gray" />
                 ) : (
-                  <PersonIcon width={iconSizeValue} height={iconSizeValue} />
+                  <PersonIcon width={26} height={26} />
                 )}
               </TouchableOpacity>
               {isConnected ? (
@@ -373,11 +382,11 @@ const styles = StyleSheet.create({
     height: 40,
   },
   container: orientation => ({
-    width:
-      orientation === Varaitions.PORTRAIT
-        ? HeaderValues.WIDTH
-        : Dimensions.get(Varaitions.WINDOW).width,
-    height: HeaderValues.HEIGHT,
+    // width:
+    //   orientation === Varaitions.PORTRAIT
+    //     ? HeaderValues.WIDTH
+    //     : Dimensions.get(Varaitions.WINDOW).width,
+    // height: HeaderValues.HEIGHT,
   }),
   borderLine: orientation => ({
     width:
