@@ -385,7 +385,7 @@ export const getAllMasterfields = async () => {
         },
         (_, error) => {
           reject(error); // reject the promise on error
-        }
+        },
       );
     });
   });

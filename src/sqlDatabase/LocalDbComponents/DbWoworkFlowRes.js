@@ -14,7 +14,7 @@ export const getWoWorkFlow = async sono => {
     return new Promise((resolve, reject) => {
       db.transaction(function (tx) {
         tx.executeSql(
-          'SELECT * FROM work_order_workflow WHERE work_order_id = ? AND sponsor_id =?',
+          'SELECT * FROM work_order_workflow WHERE work_order_id = ? AND sponsor_id =? ORDER BY line_number ASC',
           [MathTruncHandler(sono), MathTruncHandler(loggedInSponsor)],
           (_tx, res) => {
             try {
@@ -799,10 +799,7 @@ const woresponse = async sono => {
   }
 };
 
-
 export default woresponse;
-
-
 
 export const woFlowResponse = async (sono, workflowId) => {
   try {

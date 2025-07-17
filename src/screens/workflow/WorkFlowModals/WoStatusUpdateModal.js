@@ -41,6 +41,9 @@ import {selectAllStatus} from '../../equipment/components/EquipDropDownAPI';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 
 import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
+import StatusIcon from '../../../assets/Images/Status.svg';
+import CloseRoundIcon from '../../../assets/Images/CloseRound.svg';
+
 import {MathTruncHandler} from '../../../components/MathTruncHandler';
 const FADE_DURATION = 100; // in ms
 const FADE_OUT_DELAY = 1000; // in ms
@@ -160,11 +163,6 @@ const WoStatusUpdateModal = ({
 
   const handleChangeStatusFun = async (newstatus, action) => {
     let res;
-
-    // const statusEventPayload = {
-    //   status: newstatus,
-    //   color: selectedStatusColor,
-    // };
 
     if (action) {
       setLoading(true);
@@ -296,6 +294,8 @@ const WoStatusUpdateModal = ({
                       style={{
                         flexDirection: 'row', // Align items horizontally
                         flexWrap: 'wrap',
+                        justifyContent: 'center',
+                        alignItems: 'center',
                       }}>
                       {allStatus?.map((item, index) => (
                         <View
@@ -355,21 +355,17 @@ const WoStatusUpdateModal = ({
                 </View>
                 <View style={styles.changeStautsTopView}>
                   <View style={styles.changeStatusmidView}>
-                    <TouchableOpacity onPress={handleCloseModal}>
+                    <TouchableOpacity
+                      onPress={handleCloseModal}
+                      disabled={loading}
+                      style={[styles.cancelView, loading && {opacity: 0.5}]}>
                       <View>
-                        <View style={styles.cancelView}>
+                        <View>
                           <View style={styles.rowStyle}>
                             <Text style={styles.cancelTxt(fontSize)}>
                               Cancel
                             </Text>
-                            <Icon
-                              name={IconNames.CLOSE}
-                              size={increaseIconSize(
-                                IconSizes.LITTLESMALL,
-                                iconSize,
-                              )}
-                              style={styles.closebtn}
-                            />
+                            <CloseRoundIcon width={20} height={20} />
                           </View>
                         </View>
                       </View>
@@ -390,15 +386,8 @@ const WoStatusUpdateModal = ({
                               <Text style={styles.changeStatusText(fontSize)}>
                                 Change Status
                               </Text>
-                              <Image
-                                source={require('../../../assets/Images/newStatus.png')}
-                                style={{
-                                  height: 15,
-                                  width: 15,
-                                  marginTop: 3,
-                                  marginLeft: 4,
-                                }}
-                              />
+
+                              <StatusIcon width={22} height={22} />
                             </View>
                           )}
                         </View>
@@ -454,10 +443,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 5,
   }),
   cancelView: {
-    // backgroundColor: Colors.bgColor,
-    height: 38,
-    width: 80,
-    borderRadius: 5,
+    height: 40,
+    width: 'auto',
+    padding: 10,
+    borderRadius: 8,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderWidth: 1,
@@ -558,7 +547,8 @@ const styles = StyleSheet.create({
   },
   changestatussubview: {
     height: 40,
-    width: 145,
+    width: 138,
+    padding: 10,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 8,

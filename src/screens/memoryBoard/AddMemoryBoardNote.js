@@ -37,12 +37,12 @@ import {findByRecordeRcentViewExists} from '../../sqlDatabase/LocalDbComponents/
 import {useFontSize} from '../../components/FontSizeContext';
 import {generateUuidGlobal} from '../../services/Uuid';
 import {useRef} from 'react';
-import {MathTruncHandler} from '../../components/MathTruncHandler';
 const CloseImg = require('../../assets/Images/CloseOverlay.png');
 
 import CloseIcon from '../../assets/Images/CloseOverlay.svg';
 import SaveIcon from '../../assets/Images/save.svg';
 import CloseMainIcon from '../../assets/Images/CloseMain.svg';
+import {MathTruncHandler} from '../../components/MathTruncHandler';
 
 const AddMemoryBoardNote = ({
   ModalVisible,
@@ -115,7 +115,7 @@ const AddMemoryBoardNote = ({
           InpObj = {
             view_type: ViewType?.MEMORY_BOARD,
             reference_type: notesTagsTypes?.customer,
-            reference_id: MathTruncHandler(mBoardProps.sono), //sono here is customernum
+            reference_id: MathTruncHandler(mBoardProps.sono),
             resolve: 1,
             note: description,
             work_order_id: 0,

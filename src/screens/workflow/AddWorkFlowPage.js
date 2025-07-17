@@ -97,9 +97,9 @@ import {addWorkflowSummaryFromUuid} from '../../services/WorkFlowServicesDemo';
 import {GestureHandlerRootView} from 'react-native-gesture-handler';
 import Environment from '../../config/Environment';
 import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
-import {MathTruncHandler} from '../../components/MathTruncHandler';
 import Search from '../workorder/search/Search';
 import {useWorkflowContext} from './WorkflowContext';
+import {MathTruncHandler} from '../../components/MathTruncHandler';
 
 import ArrowIcon from '../../assets/Images/arrow.svg';
 import SaveIcon from '../../assets/Images/save.svg';
@@ -1091,7 +1091,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
         line_number: index + 1,
       }));
     // Find the removed workflows
-    const removedWorkflowsArr = combined.filter(
+    const removedWorkflowsArr = combinedWorkflowsRef.current.filter(
       item =>
         MathTruncHandler(item?.work_order_workflow_id) ===
         MathTruncHandler(rec?.work_order_workflow_id),

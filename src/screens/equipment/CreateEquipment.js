@@ -21,7 +21,6 @@ import Strings from '../../utils/Strings';
 import {generateUuidGlobal, Uuid} from '../../services/Uuid';
 import db from '../../sqlDatabase/SqliteMainDb';
 import useIsConnected from '../../components/atoms/useIsConnected';
-import {SafeAreaView} from 'react-native-safe-area-context';
 import {storeLocalDeviceAttachments} from '../../services/LocalDeviceStorage';
 import {
   PostAttachMediaAsync,
@@ -32,8 +31,9 @@ import {SubNavigation} from '../../navigation/SubNavigation';
 import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 import {createWorkflowEquipFun} from './workflows/workflowEquipUtils';
 import {getDynamicPreferences} from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
-import {MathTruncHandler} from '../../components/MathTruncHandler';
 import WorkOrderErrorModal from '../workorder/workorder/modals/WorkOrderErrorModal';
+import {SafeAreaView} from 'react-native-safe-area-context';
+import {MathTruncHandler} from '../../components/MathTruncHandler';
 
 const CreateEquipment = ({route, navigation}) => {
   const [equipObj, setEquipObj] = React.useState({});

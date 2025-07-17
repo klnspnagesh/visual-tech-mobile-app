@@ -540,7 +540,7 @@ export const getMasterFields = async () => {
   }
 };
 
-export const getWoCaliculations = async (interfacenumber,column_values) => {
+export const getWoCaliculations = async (interfacenumber, column_values) => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const headers = {
@@ -550,7 +550,8 @@ export const getWoCaliculations = async (interfacenumber,column_values) => {
     };
 
     const url =
-      Environment.middleWareUrl + `/CommonData/GetCalculation?interface_number=${interfacenumber}&columns=${column_values}`;
+      Environment.middleWareUrl +
+      `/CommonData/GetCalculation?interface_number=${interfacenumber}&columns=${column_values}`;
 
     const res = await RNFetchBlob.config({
       trusty: true,
@@ -566,8 +567,10 @@ export const getWoCaliculations = async (interfacenumber,column_values) => {
   } catch (error) {}
 };
 
-export const checkNumberOrString = (value) => {
-  const isPureNumeric = typeof value === 'number' || (typeof value === 'string' && /^\d+$/.test(value));
+export const checkNumberOrString = value => {
+  const isPureNumeric =
+    typeof value === 'number' ||
+    (typeof value === 'string' && /^\d+$/.test(value));
   const parsedValue = isPureNumeric ? Number(value) : String(value);
   return parsedValue;
-}
+};

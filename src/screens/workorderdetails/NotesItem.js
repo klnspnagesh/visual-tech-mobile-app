@@ -30,11 +30,11 @@ import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import {useFontSize} from '../../components/FontSizeContext';
 import AddEditNoteNewModal from '../notes/AddEditNoteNewModal';
 import {HandleModeChange} from '../../utils/OrientationChange';
-import {MathTruncHandler} from '../../components/MathTruncHandler';
 
 import UserCircleIcon from '../../assets/Images/UserCircle.svg';
 import Strings from '../../utils/Strings';
 import UserAvatar from 'react-native-user-avatar';
+import {MathTruncHandler} from '../../components/MathTruncHandler';
 
 const NotesItem = ({
   item,

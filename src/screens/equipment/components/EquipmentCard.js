@@ -51,10 +51,10 @@ import useIsConnected from '../../../components/atoms/useIsConnected';
 import {DeleteAttachmnetById} from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
 import {FontsFamily, increaseIconSize} from '../../../utils/Values';
 import {SubNavigation} from '../../../navigation/SubNavigation';
-import {MathTruncHandler} from '../../../components/MathTruncHandler';
 
 import MemoryBoardIcon from '../../../assets/Images/MemoryBoard.svg';
 import BlueMemoryBoardIcon from '../../../assets/Images/BlueMemoryBoard.svg';
+import {MathTruncHandler} from '../../../components/MathTruncHandler';
 
 const EquipmentCard = ({
   item,

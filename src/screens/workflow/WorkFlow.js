@@ -103,7 +103,6 @@ import {deleteWorkflowEquipFun} from '../equipment/workflows/workflowEquipUtils'
 import {HandleModeChange} from '../../utils/OrientationChange';
 import {processSocketWorkOrderData} from './SocketWorkflows/handleSocketWorkflows';
 import {useWorkflowContext} from './WorkflowContext';
-import {MathTruncHandler} from '../../components/MathTruncHandler';
 import {getCustomerEquipmentCount} from '../../services/EquipmentServices';
 import {
   emailValidation,
@@ -116,6 +115,7 @@ import BlueMemoryBoardIcon from '../../assets/Images/BlueMemoryBoard.svg';
 import EditPlusIcon from '../../assets/Images/EditPlus.svg';
 import EquipmentAddIcon from '../../assets/Images/EquipAdd.svg';
 import AddEquipmentModal from '../equipment/modals/AddEquipmentModal';
+import {MathTruncHandler} from '../../components/MathTruncHandler';
 
 const FADE_DURATION = 100; // in ms
 const FADE_OUT_DELAY = 1000; // in ms
@@ -949,8 +949,6 @@ const WorkFlow = ({
     }
   }, [delworkflowId, delworkordWrkflowId, sono, workflows]);
 
-
-
   const getWoResponse = React.useCallback(async () => {
     try {
       const ifExist = await countByServiceOrderId(sono);
@@ -1780,8 +1778,6 @@ const WorkFlow = ({
     );
   };
 
-
-
   const getSortedWorkflows = (workflows, isConnected) => {
     return [...workflows].sort((a, b) => {
       if (isConnected) {
@@ -1795,9 +1791,6 @@ const WorkFlow = ({
       }
     });
   };
-
-
-
 
   const sectionsData = () => {
     return [...workflows]
@@ -2318,10 +2311,8 @@ const WorkFlow = ({
 
   const SectionEmptyItems = () => {
     return (
-      <View style={WorkFlowStyles.noWorkFlowsView}>
-        <View style={{marginTop: (WINDOWHEIGHT * 40) / 100}}>
-          <Text>{Strings.NOWORKFLOWS}</Text>
-        </View>
+      <View style={{flex: 1, justifyContent: 'center', alignItems: 'center'}}>
+        <Text>{Strings.NOWORKFLOWS}</Text>
       </View>
     );
   };

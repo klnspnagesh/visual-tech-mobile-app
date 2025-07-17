@@ -61,7 +61,6 @@ import {
   getImageUri,
 } from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import {getDynamicPreferences} from '../../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
-import {MathTruncHandler} from '../../../components/MathTruncHandler';
 
 import PersonsIcon from '../../../assets/Images/Persons.svg';
 import UserIcon from '../../../assets/Images/UserCircle.svg';
@@ -74,6 +73,7 @@ import MemoryBoardIcon from '../../../assets/Images/MemoryBoard.svg';
 import BlueMemoryBoardIcon from '../../../assets/Images/BlueMemoryBoard.svg';
 import BlackIcon from '../../../assets/Images/EditPencil.svg';
 import EditPlusIcon from '../../../assets/Images/EditPlus.svg';
+import {MathTruncHandler} from '../../../components/MathTruncHandler';
 
 const CustInfo = ({route, navigation, data}) => {
   const sono = route?.params?.wonum;
@@ -139,7 +139,7 @@ const CustInfo = ({route, navigation, data}) => {
     };
     setSelectedNoteId2(noteID);
     if (isEdited) {
-      const updatedNoteList = customerNotesData?.map(note => {
+      const updatedNoteList = customerNotesData.map(note => {
         if (
           MathTruncHandler(note.note_id).toString() ===
           MathTruncHandler(noteID).toString()
@@ -1086,7 +1086,7 @@ const CustInfo = ({route, navigation, data}) => {
                       .slice(0, 3)}
                     extraData={customerNotesData}
                     keyExtractor={item => MathTruncHandler(item.note_id)}
-                    // initialNumToRender={customerNotesData?.length}
+                    initialNumToRender={customerNotesData?.length}
                     renderItem={({item}) => (
                       <NotesItem
                         item={item}

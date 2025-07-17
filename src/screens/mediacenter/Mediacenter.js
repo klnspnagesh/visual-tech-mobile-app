@@ -46,6 +46,7 @@ import {MathTruncHandler} from '../../components/MathTruncHandler';
 import MboardIcon from '../../assets/Images/BlueMemoryBoard.svg';
 import ClipboardIcon from '../../assets/Images/clipboard.svg';
 import {SafeAreaView} from 'react-native-safe-area-context';
+import {MathTruncHandler} from '../../components/MathTruncHandler';
 
 const Mediacenter = ({route, navigation}) => {
   const {fontSize, iconSize} = useFontSize();

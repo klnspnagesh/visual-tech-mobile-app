@@ -54,11 +54,11 @@ import {getCustomerDataFromDb} from '../../../../utils/CustomerNameById';
 import {fetchDetails} from '../../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import CustomCheckbox from '../../../../utils/CustomCheckbox';
 import {generateUuidGlobal} from '../../../../services/Uuid';
-import {MathTruncHandler} from '../../../../components/MathTruncHandler';
 
 // import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
 import SaveIcon from '../../../../assets/Images/save.svg';
 import CloseMainIcon from '../../../../assets/Images/CloseMain.svg';
+import {MathTruncHandler} from '../../../../components/MathTruncHandler';
 // const CancelIcon = require('../../../../assets/Images/AddMain.png');
 
 const DuplicateWoCreationModal = ({

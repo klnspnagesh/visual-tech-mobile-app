@@ -53,7 +53,6 @@ import {generateUuidGlobal} from '../../services/Uuid';
 import useIsConnected from '../../components/atoms/useIsConnected';
 const CloseImg = require('../../assets/Images/CloseOverlay.png');
 import {useRef} from 'react';
-import {MathTruncHandler} from '../../components/MathTruncHandler';
 
 import CloseIcon from '../../assets/Images/CloseOverlay.svg';
 import BlueMemoryBoardIcon from '../../assets/Images/BlueMemoryBoard.svg';
@@ -63,6 +62,7 @@ import UserIcon from '../../assets/Images/user.svg';
 import EquipmentIcon from '../../assets/Images/equipment.svg';
 import WrenchIcon from '../../assets/Images/Wrench.svg';
 import ClipboardIcon from '../../assets/Images/clipboard.svg';
+import {MathTruncHandler} from '../../components/MathTruncHandler';
 
 const MemoryBoardModalPreview = ({
   ModalVisible,
@@ -141,7 +141,7 @@ const MemoryBoardModalPreview = ({
         tx.executeSql(
           'SELECT * FROM recent_view WHERE reference_id=? AND reference_type=?',
           [MathTruncHandler(referenceId), referenceType],
-          (_, results) => {
+          async (_, results) => {
             if (results.rows.length > 0) {
               let memoryNoteDataPreview = [];
               for (let i = 0; i < results.rows.length; i++) {

@@ -40,6 +40,8 @@ import {SafeAreaView} from 'react-native-safe-area-context';
 import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 import AddEditNoteNewModal from './AddEditNoteNewModal';
 import {useWebSocket} from '../WebSocket/WebSocketContext';
+import ArrowIcon from '../../assets/Images/arrow.svg';
+import AddIcon from '../../assets/Images/plus.svg';
 
 const Notes = ({route, navigation}) => {
   const {
@@ -367,26 +369,12 @@ const Notes = ({route, navigation}) => {
       <View>
         <View style={NotesStyles.iconMainView}>
           {navigateTwoStop ? (
-            <TouchableWithoutFeedback
-              onPress={() => navigation.goBack()}
-              hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
-              <Icon
-                name={Strings.ARROWBACK}
-                size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
-                color={Colors.shadow}
-                style={NotesStyles.IconLeftMarginnotes}
-              />
-            </TouchableWithoutFeedback>
+            <TouchableOpacity onPress={() => navigation.goBack()}>
+              <ArrowIcon width={28} height={28} />
+            </TouchableOpacity>
           ) : (
-            <TouchableOpacity
-              onPress={() => navigation.pop(1)}
-              hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
-              <Icon
-                name={Strings.ARROWBACK}
-                size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
-                color={Colors.shadow}
-                style={NotesStyles.IconLeftMarginnotes}
-              />
+            <TouchableOpacity onPress={() => navigation.pop(1)}>
+              <ArrowIcon width={28} height={28} />
             </TouchableOpacity>
           )}
           <View style={NotesStyles.headerMainView}>
@@ -401,11 +389,7 @@ const Notes = ({route, navigation}) => {
               setNoteModalVisible(!isNoteModalVisible); // Open modal
             }}>
             <View style={NotesStyles.iconViewTopMargin}>
-              <Icon
-                name={Strings.ADDPLUS}
-                size={increaseIconSize(IconSizes.LARGE, iconSize)}
-                color={Colors.shadow}
-              />
+              <AddIcon width={28} height={28} />
             </View>
           </TouchableOpacity>
         </View>

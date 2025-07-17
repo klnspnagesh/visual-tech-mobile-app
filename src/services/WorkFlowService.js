@@ -32,8 +32,6 @@ import {
 import Environment from '../config/Environment';
 import {workflowCmpltStatus} from '../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import {MathTruncHandler} from '../components/MathTruncHandler';
-import {Alert} from 'react-native';
-import useIsConnected from '../components/atoms/useIsConnected';
 import NetInfo from '@react-native-community/netinfo';
 
 export const getWorkFlowsAsync = async sono => {

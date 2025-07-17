@@ -1,4 +1,3 @@
-import {MathTruncHandler} from '../components/MathTruncHandler';
 import {GconsoleError, GconsoleLog, GconsoleWarning} from '../Helpers/Helpers';
 import {EventRegister} from 'react-native-event-listeners';
 import {updateAssignments} from '../sqlDatabase/LocalDbComponents/DbAssignmentTable';
@@ -31,6 +30,7 @@ import {
   UpdateTransactionInUUID,
   UpdateTransactionInUUIDForWOEquipment,
 } from './uuidOperations';
+import {MathTruncHandler} from '../components/MathTruncHandler';
 
 export const updateMobileClientOnSuccessfulServerRequest = async (
   transID,
@@ -2500,7 +2500,7 @@ export const checkAttachmentInLocalDb = (clientId, indexId) => {
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM attachment WHERE id = ?',
-        [indexId],
+        [MathTruncHandler(indexId)],
         async (_, {rows}) => {
           const data = rows.raw();
           if (data.length === 0) {

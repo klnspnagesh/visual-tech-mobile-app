@@ -106,7 +106,6 @@ import inkedEqpt from '../../assets/Images/inkedEqpt.png';
 import EditIcon from '../../assets/Images/EditIcon.png';
 import useIsConnected from '../../components/atoms/useIsConnected';
 import {getDynamicPreferences} from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
-import {MathTruncHandler} from '../../components/MathTruncHandler';
 import AddEquipmentModal from '../equipment/modals/AddEquipmentModal';
 import {getCustomerEquipmentCount} from '../../services/EquipmentServices';
 
@@ -123,6 +122,7 @@ import EquipIcon from '../../assets/Images/equipment.svg';
 import ClipBoardIcon from '../../assets/Images/list.svg';
 import EditPlusIcon from '../../assets/Images/EditPlus.svg';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
+import {MathTruncHandler} from '../../components/MathTruncHandler';
 
 const WorkOrderDetails = ({route, navigation}) => {
   const {
@@ -850,8 +850,8 @@ const WorkOrderDetails = ({route, navigation}) => {
       setSelectedNoteId2(MathTruncHandler(noteData?.id));
       const updatedNoteList = serviceOrderNotes.map(note => {
         if (
-          MathTruncHandler(note?.note_id)?.toString() ===
-          MathTruncHandler(noteData?.id)?.toString()
+          MathTruncHandler(note.note_id).toString() ===
+          MathTruncHandler(noteData?.id).toString()
         ) {
           return {...note, note: noteData?.note};
         } else {

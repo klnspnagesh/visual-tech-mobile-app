@@ -14,7 +14,6 @@ import Strings from '../../utils/Strings';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import Environment from '../../config/Environment';
 import {MathTruncHandler} from '../../components/MathTruncHandler';
-import {Alert} from 'react-native';
 
 export const countByServiceOrderId = async id => {
   try {

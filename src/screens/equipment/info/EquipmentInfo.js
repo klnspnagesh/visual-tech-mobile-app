@@ -53,13 +53,13 @@ import LeftIcon from '../../../assets/Images/Left_Icon.png';
 import DeskAlt from '../../../assets/Images/Desk_alt_fill.png';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import {getDynamicPreferences} from '../../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
-import {MathTruncHandler} from '../../../components/MathTruncHandler';
 
 import MemoryBoardIcon from '../../../assets/Images/MemoryBoard.svg';
 import BlueMemoryBoardIcon from '../../../assets/Images/BlueMemoryBoard.svg';
 import ListIcon from '../../../assets/Images/list.svg';
 import AddFieldsIcon from '../../../assets/Images/addFields.svg';
 import EditPlusIcon from '../../../assets/Images/EditPlus.svg';
+import {MathTruncHandler} from '../../../components/MathTruncHandler';
 
 const EquipmentInfo = ({route, navigation}) => {
   let orientation = HandleModeChange();
@@ -100,11 +100,7 @@ const EquipmentInfo = ({route, navigation}) => {
         db.transaction(tx => {
           tx.executeSql(
             'SELECT * FROM tag WHERE reference_id = ?  AND reference_type=11',
-            [
-              isConnected
-                ? MathTruncHandler(data?.equipment_id)
-                : data?.equipment_id,
-            ],
+            [MathTruncHandler(data?.equipment_id)],
             (_, results) => {
               let tagsArray = [];
               for (let i = 0; i < results.rows.length; i++) {
@@ -190,10 +186,8 @@ const EquipmentInfo = ({route, navigation}) => {
       tx.executeSql(
         'SELECT * FROM recent_view WHERE reference_id = ? AND work_order_id = ?',
         [
-          isConnected
-            ? MathTruncHandler(route.params.equipmentId)
-            : route.params.equipmentId,
-          isConnected ? MathTruncHandler(route.params.sono) : route.params.sono,
+          MathTruncHandler(route?.params?.equipmentId),
+          MathTruncHandler(route?.params?.sono),
         ],
         async (_, results) => {
           if (results.rows.length > 0) {
