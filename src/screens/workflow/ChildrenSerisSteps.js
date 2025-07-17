@@ -156,7 +156,8 @@ import {
   emailValidation,
   mobileNumberValidation,
 } from '../../utils/MobileEmailValidations';
-import { MathTruncHandler } from '../../components/MathTruncHandler';
+import {cp} from 'fs';
+import {MathTruncHandler} from '../../components/MathTruncHandler';
 
 let debounceTimer;
 
@@ -393,7 +394,8 @@ const ChildrenSerisSteps = ({
     };
     const inpObj = {
       file_type: imageObj.fileType,
-      filename: MathTruncHandler(item.workorder_step_id) + '_' + imageObj.fileName,
+      filename:
+        MathTruncHandler(item.workorder_step_id) + '_' + imageObj.fileName,
       content: imageObj.base64,
       work_order_id: sono,
       reference_id: item?.workorder_step_id,
@@ -742,7 +744,7 @@ const ChildrenSerisSteps = ({
       }
       const phoneRegex =
         /^(?:\+\d{1,2}\s?)?(?:\d{1,3}[-\s]?)?(?:\(\d{3}\)|\d{3})[-\s]?\d{3}[-\s]?\d{4}$/;
-  const isValid = await mobileNumberValidation(input);
+      const isValid = await mobileNumberValidation(input);
       if (input.trim() !== '' && !isValid) {
         setGenericFieldError(prev => ({
           ...prev,
@@ -2788,6 +2790,7 @@ const ChildrenSerisSteps = ({
                           style={{
                             flexDirection: 'row',
                             alignItems: 'center',
+                            justifyContent: 'center',
                             marginTop: 3,
                           }}>
                           <TouchableOpacity
@@ -2808,7 +2811,7 @@ const ChildrenSerisSteps = ({
                                     marginHorizontal: 10,
                                     fontSize: 15,
                                     letterSpacing: 0.5,
-                                    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                                    fontFamily: FontsFamily.SOFIAPRO,
                                   }}>
                                   {moment(
                                     localDateAndTime?.selectedStartDate,
@@ -2821,7 +2824,10 @@ const ChildrenSerisSteps = ({
                                     marginHorizontal: 10,
                                     fontSize: 15,
                                     letterSpacing: 0.5,
-                                    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                                    fontFamily: FontsFamily.SOFIAPRO,
+                                    color: item?.content_note
+                                      ? 'black'
+                                      : '#CCCCCC',
                                   }}>
                                   Input Date ({item?.numeric_unit})
                                 </Text>
@@ -2841,13 +2847,11 @@ const ChildrenSerisSteps = ({
                   (item?.numeric_unit === 'Day of the week selection' ||
                     item?.numeric_unit === 'Day of the week') && (
                     <View>
-                      <View>
-                        <View
-                          style={{
-                            flexDirection: 'row',
-                            alignItems: 'center',
-                          }}></View>
-
+                      <View
+                        style={{
+                          justifyContent: 'center',
+                          alignItems: 'center',
+                        }}>
                         <TouchableOpacity
                           onPress={() => setCalendarModalVisible(true)}>
                           <View
@@ -2855,9 +2859,9 @@ const ChildrenSerisSteps = ({
                               height: 37,
                               width: (WINDOWWIDTH * 90) / 100,
                               borderWidth: 1,
-                              backgroundColor: 'white',
+
                               justifyContent: 'center',
-                              borderColor: '#ccc',
+                              borderColor: Colors.bgColor,
                               borderRadius: 8,
                             }}>
                             <Text
@@ -2865,7 +2869,11 @@ const ChildrenSerisSteps = ({
                                 marginHorizontal: 10,
                                 fontSize: 15,
                                 letterSpacing: 0.5,
-                                fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                                color: item?.content_note ? 'black' : '#CCCCCC',
+
+                                fontFamily: item?.content_note
+                                  ? FontsFamily.SOFIAPRO
+                                  : FontsFamily.SOFIAPRO,
                               }}>
                               {item?.content_note
                                 ? item?.content_note
@@ -2881,13 +2889,11 @@ const ChildrenSerisSteps = ({
                   item?.numeric_type === 'Date') &&
                   item?.numeric_unit === 'Month' && (
                     <View>
-                      <View>
-                        <View
-                          style={{
-                            flexDirection: 'row',
-                            alignItems: 'center',
-                          }}></View>
-
+                      <View
+                        style={{
+                          justifyContent: 'center',
+                          alignItems: 'center',
+                        }}>
                         <TouchableOpacity
                           onPress={() => setCalendarModalVisible(true)}>
                           <View
@@ -2897,7 +2903,7 @@ const ChildrenSerisSteps = ({
                               borderWidth: 1,
                               backgroundColor: 'white',
                               justifyContent: 'center',
-                              borderColor: '#ccc',
+                              borderColor: Colors.bgColor,
                               borderRadius: 8,
                             }}>
                             <Text
@@ -2905,7 +2911,8 @@ const ChildrenSerisSteps = ({
                                 marginHorizontal: 10,
                                 fontSize: 15,
                                 letterSpacing: 0.5,
-                                fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                                fontFamily: FontsFamily.SOFIAPRO,
+                                color: item?.content_note ? 'black' : '#CCCCCC',
                               }}>
                               {item?.content_note
                                 ? item?.content_note
@@ -2926,6 +2933,7 @@ const ChildrenSerisSteps = ({
                         style={{
                           flexDirection: 'row',
                           alignItems: 'center',
+                          justifyContent: 'center',
                           marginTop: 3,
                         }}>
                         <TouchableOpacity
@@ -2937,7 +2945,7 @@ const ChildrenSerisSteps = ({
                               borderWidth: 1,
                               backgroundColor: 'white',
                               justifyContent: 'center',
-                              borderColor: '#ccc',
+                              borderColor: Colors.bgColor,
                               borderRadius: 8,
                             }}>
                             <Text
@@ -2945,7 +2953,8 @@ const ChildrenSerisSteps = ({
                                 marginHorizontal: 10,
                                 fontSize: 15,
                                 letterSpacing: 0.5,
-                                fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                                fontFamily: FontsFamily.SOFIAPRO,
+                                color: item?.content_note ? 'black' : '#CCCCCC',
                               }}>
                               {item?.content_note
                                 ? item?.content_note
@@ -2966,6 +2975,7 @@ const ChildrenSerisSteps = ({
                         style={{
                           flexDirection: 'row',
                           alignItems: 'center',
+                          justifyContent: 'center',
                           marginTop: 3,
                         }}>
                         <TouchableOpacity
@@ -2975,9 +2985,8 @@ const ChildrenSerisSteps = ({
                               height: 37,
                               width: (WINDOWWIDTH * 90) / 100,
                               borderWidth: 1,
-                              backgroundColor: 'white',
                               justifyContent: 'center',
-                              borderColor: '#ccc',
+                              borderColor: Colors.bgColor,
                               borderRadius: 8,
                             }}>
                             <Text
@@ -2985,7 +2994,8 @@ const ChildrenSerisSteps = ({
                                 marginHorizontal: 10,
                                 fontSize: 15,
                                 letterSpacing: 0.5,
-                                fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                                fontFamily: FontsFamily.SOFIAPRO,
+                                color: item?.content_note ? 'black' : '#CCCCCC',
                               }}>
                               {item?.content_note
                                 ? item?.content_note
@@ -3007,13 +3017,11 @@ const ChildrenSerisSteps = ({
                   item?.numeric_type === 'Date') &&
                   item?.numeric_unit === 'Day' && (
                     <View>
-                      <View>
-                        <View
-                          style={{
-                            flexDirection: 'row',
-                            alignItems: 'center',
-                          }}></View>
-
+                      <View
+                        style={{
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                        }}>
                         <TouchableOpacity
                           onPress={() => setCalendarModalVisible(true)}>
                           <View
@@ -3023,7 +3031,7 @@ const ChildrenSerisSteps = ({
                               borderWidth: 1,
                               backgroundColor: 'white',
                               justifyContent: 'center',
-                              borderColor: '#ccc',
+                              borderColor: Colors.bgColor,
                               borderRadius: 8,
                             }}>
                             <Text
@@ -3031,7 +3039,8 @@ const ChildrenSerisSteps = ({
                                 marginHorizontal: 10,
                                 fontSize: 15,
                                 letterSpacing: 0.5,
-                                fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                                fontFamily: FontsFamily.SOFIAPRO,
+                                color: item?.content_note ? 'black' : '#CCCCCC',
                               }}>
                               {item?.content_note
                                 ? item?.content_note
@@ -3072,7 +3081,7 @@ const ChildrenSerisSteps = ({
                                   style={{
                                     fontSize: 15,
                                     letterSpacing: 0.5,
-                                    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                                    fontFamily: FontsFamily.SOFIAPRO,
                                   }}>
                                   {localDateAndTime?.selectedStartTime[0]}
                                 </Text>
@@ -3105,7 +3114,7 @@ const ChildrenSerisSteps = ({
                                 style={{
                                   fontSize: 15,
                                   letterSpacing: 0.5,
-                                  fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                                  fontFamily: FontsFamily.SOFIAPRO,
                                 }}>
                                 {localDateAndTime?.selectedStartTime[1]}
                               </Text>
@@ -3161,7 +3170,7 @@ const ChildrenSerisSteps = ({
                                     style={{
                                       fontSize: 15,
                                       letterSpacing: 0.5,
-                                      fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                                      fontFamily: FontsFamily.SOFIAPRO,
                                     }}>
                                     {localDateAndTime?.selectedStartDate}
                                   </Text>
@@ -3203,7 +3212,6 @@ const ChildrenSerisSteps = ({
                                 height: 45,
                                 width: 90,
                                 borderWidth: 1,
-                                backgroundColor: 'white',
                                 justifyContent: 'center',
                                 alignItems: 'center',
                                 borderRadius: 8,
@@ -3215,7 +3223,7 @@ const ChildrenSerisSteps = ({
                                   style={{
                                     fontSize: 15,
                                     letterSpacing: 0.5,
-                                    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                                    fontFamily: FontsFamily.SOFIAPRO,
                                   }}>
                                   {localDateAndTime?.selectedStartTime[0]}
                                 </Text>
@@ -3237,7 +3245,7 @@ const ChildrenSerisSteps = ({
                               height: 45,
                               width: 90,
                               borderWidth: 1,
-                              backgroundColor: 'white',
+
                               justifyContent: 'center',
                               alignItems: 'center',
                               borderRadius: 10,
@@ -3393,7 +3401,8 @@ const ChildrenSerisSteps = ({
                               height: 45,
                               width: 90,
                               borderWidth: 1,
-                              backgroundColor: 'white',
+                              borderColor: Colors.bgColor,
+                              // backgroundColor: 'white',
                               justifyContent: 'center',
                               alignItems: 'center',
                               borderRadius: 8,
@@ -3404,7 +3413,7 @@ const ChildrenSerisSteps = ({
                                 style={{
                                   fontSize: 15,
                                   letterSpacing: 0.5,
-                                  fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                                  fontFamily: FontsFamily.SOFIAPRO,
                                 }}>
                                 {localDateAndTime?.selectedStartTime[0]}
                               </Text>
@@ -3413,7 +3422,8 @@ const ChildrenSerisSteps = ({
                                 style={{
                                   fontSize: 15,
                                   letterSpacing: 0.5,
-                                  fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                                  fontFamily: FontsFamily.SOFIAPRO,
+                                  color: '#CCCCCC',
                                 }}>
                                 Input Time
                               </Text>
@@ -3426,10 +3436,11 @@ const ChildrenSerisSteps = ({
                             height: 45,
                             width: 90,
                             borderWidth: 1,
-                            backgroundColor: 'white',
+                            // backgroundColor: 'white',
                             justifyContent: 'center',
                             alignItems: 'center',
                             borderRadius: 10,
+                            borderColor: Colors.bgColor,
                           }}>
                           {localDateAndTime?.selectedStartTime &&
                           localDateAndTime?.selectedStartTime.length === 2 ? (
@@ -3437,7 +3448,7 @@ const ChildrenSerisSteps = ({
                               style={{
                                 fontSize: 15,
                                 letterSpacing: 0.5,
-                                fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                                fontFamily: FontsFamily.SOFIAPRO,
                               }}>
                               {localDateAndTime?.selectedStartTime[1]}
                             </Text>
@@ -3446,7 +3457,8 @@ const ChildrenSerisSteps = ({
                               style={{
                                 fontSize: 15,
                                 letterSpacing: 0.5,
-                                fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                                fontFamily: FontsFamily.SOFIAPRO,
+                                color: '#CCCCCC',
                               }}>
                               AM/PM
                             </Text>
@@ -3475,10 +3487,11 @@ const ChildrenSerisSteps = ({
                               height: 45,
                               width: 90,
                               borderWidth: 1,
-                              backgroundColor: 'white',
+                              // backgroundColor: 'white',
                               justifyContent: 'center',
                               alignItems: 'center',
                               borderRadius: 10,
+                              borderColor: Colors.bgColor,
                             }}>
                             {localDateAndTime?.selectedEndTime &&
                             localDateAndTime?.selectedEndTime.length === 2 ? (
@@ -3486,7 +3499,7 @@ const ChildrenSerisSteps = ({
                                 style={{
                                   fontSize: 15,
                                   letterSpacing: 0.5,
-                                  fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                                  fontFamily: FontsFamily.SOFIAPRO,
                                 }}>
                                 {localDateAndTime?.selectedEndTime[0]}
                               </Text>
@@ -3495,7 +3508,8 @@ const ChildrenSerisSteps = ({
                                 style={{
                                   fontSize: 15,
                                   letterSpacing: 0.5,
-                                  fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                                  color: '#CCCCCC',
+                                  fontFamily: FontsFamily.SOFIAPRO,
                                 }}>
                                 Input Time
                               </Text>
@@ -3517,7 +3531,7 @@ const ChildrenSerisSteps = ({
                             height: 45,
                             width: 90,
                             borderWidth: 1,
-                            backgroundColor: 'white',
+                            borderColor: Colors.bgColor,
                             justifyContent: 'center',
                             alignItems: 'center',
                             borderRadius: 10,
@@ -3528,7 +3542,7 @@ const ChildrenSerisSteps = ({
                               style={{
                                 fontSize: 15,
                                 letterSpacing: 0.5,
-                                fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                                fontFamily: FontsFamily.SOFIAPRO,
                               }}>
                               {localDateAndTime?.selectedEndTime[1]}
                             </Text>
@@ -3537,7 +3551,8 @@ const ChildrenSerisSteps = ({
                               style={{
                                 fontSize: 15,
                                 letterSpacing: 0.5,
-                                fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                                fontFamily: FontsFamily.SOFIAPRO,
+                                color: '#CCCCCC',
                               }}>
                               AM/PM
                             </Text>
@@ -3568,7 +3583,8 @@ const ChildrenSerisSteps = ({
                               height: 45,
                               width: 155,
                               borderWidth: 1,
-                              backgroundColor: 'white',
+                              borderColor: Colors.bgColor,
+                              // backgroundColor: 'white',
                               justifyContent: 'center',
                               alignItems: 'center',
                               borderRadius: 10,
@@ -3578,7 +3594,11 @@ const ChildrenSerisSteps = ({
                                 style={{
                                   fontSize: 15,
                                   letterSpacing: 0.5,
-                                  fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                                  color: item?.content_note
+                                    ? 'black'
+                                    : '#CCCCCC',
+
+                                  fontFamily: FontsFamily.SOFIAPRO,
                                 }}>
                                 {localDateAndTime?.selectedStartDate}
                               </Text>
@@ -3587,7 +3607,8 @@ const ChildrenSerisSteps = ({
                                 style={{
                                   fontSize: 15,
                                   letterSpacing: 0.5,
-                                  fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                                  fontFamily: FontsFamily.SOFIAPRO,
+                                  color: '#CCCCCC',
                                 }}>
                                 Input Date (M/D/Y)
                               </Text>
@@ -3627,7 +3648,7 @@ const ChildrenSerisSteps = ({
                               height: 45,
                               width: 155,
                               borderWidth: 1,
-                              backgroundColor: 'white',
+                              borderColor: Colors.bgColor,
                               justifyContent: 'center',
                               alignItems: 'center',
                               borderRadius: 10,
@@ -3637,7 +3658,7 @@ const ChildrenSerisSteps = ({
                                 style={{
                                   fontSize: 15,
                                   letterSpacing: 0.5,
-                                  fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                                  fontFamily: FontsFamily.SOFIAPRO,
                                 }}>
                                 {localDateAndTime?.selectedEndDate}
                               </Text>
@@ -3646,7 +3667,8 @@ const ChildrenSerisSteps = ({
                                 style={{
                                   fontSize: 15,
                                   letterSpacing: 0.5,
-                                  fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                                  fontFamily: FontsFamily.SOFIAPRO,
+                                  color: '#CCCCCC',
                                 }}>
                                 Input Date (M/D/Y)
                               </Text>
@@ -3676,7 +3698,11 @@ const ChildrenSerisSteps = ({
                   <View style={ChildrenworkflowStyles.searchandtextView}>
                     <View>
                       {item?.numeric_type === 'Time' ? (
-                        <View>
+                        <View
+                          style={{
+                            paddingHorizontal: 5,
+                            // backgroundColor: 'red',
+                          }}>
                           <TouchableOpacity
                             activeOpacity={0.8}
                             onPress={() => {
@@ -3713,6 +3739,7 @@ const ChildrenSerisSteps = ({
                             style={{
                               flexDirection: 'row',
                               alignItems: 'center',
+                              paddingHorizontal: 5,
                             }}>
                             <Text style={{marginRight: 2}}>Min:</Text>
                             <TextInput

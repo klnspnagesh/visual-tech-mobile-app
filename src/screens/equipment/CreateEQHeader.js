@@ -1,6 +1,6 @@
 import React from 'react';
 
-import {View, Text, TouchableOpacity, StyleSheet} from 'react-native';
+import {View, Text, TouchableOpacity, StyleSheet, Alert} from 'react-native';
 import {
   FontsValues,
   FontsFamily,
@@ -26,6 +26,8 @@ import {getCustomerDataFromDb} from '../../utils/CustomerNameById';
 import useIsConnected from '../../components/atoms/useIsConnected';
 
 import SaveIcon from '../../assets/Images/save.svg';
+import ArrowIcon from '../../assets/Images/arrow.svg';
+import CameraIcon from '../../assets/Images/Camera.svg';
 
 const CreateEQHeader = ({
   route,
@@ -58,19 +60,14 @@ const CreateEQHeader = ({
   }, []);
 
   return (
-    <SafeAreaView style={{width: '100%'}}>
+    <View style={{width: '100%'}}>
       <View
         style={styles.headerDetails(orientation)}
         pointerEvents={isDropodownOpen ? 'none' : 'auto'}>
         <View style={styles.threeViews(orientation)}>
           <View style={styles.leftSideView}>
             <TouchableOpacity onPress={handleBackFun}>
-              <Icon
-                name={Strings.ARROWBACK}
-                size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
-                color={Colors.shadow}
-                style={styles.backbutton(iconSize)}
-              />
+              <ArrowIcon width={28} height={28} />
             </TouchableOpacity>
           </View>
 
@@ -125,20 +122,28 @@ const CreateEQHeader = ({
           <View style={styles.rightSideView(orientation)}>
             <View style={styles.rightSideIconButton}>
               <TouchableOpacity
-                onPress={handleScanDataFun}
+                // onPress={handleScanDataFun}
+                onPress={() => {
+                  if (!isConnected) {
+                    Alert.alert('Network unavailable');
+                  } else {
+                    handleScanDataFun();
+                  }
+                }}
                 style={styles.rightSideViewStyle}>
-                <Image
+                <CameraIcon width={28} height={28} />
+                {/* <Image
                   source={require('../../assets/Images/Cameraimg.png')}
                   style={styles.backbutton(iconSize)}
-                />
+                /> */}
               </TouchableOpacity>
             </View>
             <View style={styles.rightSideButton}>
               {!spinnerSave ? (
                 <TouchableOpacity onPress={handleSaveFun}>
                   <SaveIcon
-                    width={iconSizeValue}
-                    height={iconSizeValue}
+                    width={26}
+                    height={26}
                     style={styles.backbuttonsave(iconSize)}
                   />
                   {/* <Image
@@ -161,7 +166,7 @@ const CreateEQHeader = ({
         </View>
         <View style={styles.bottomLine(orientation)} />
       </View>
-    </SafeAreaView>
+    </View>
   );
 };
 export default CreateEQHeader;
@@ -189,8 +194,8 @@ const styles = StyleSheet.create({
   rightSideViewStyle: {marginRight: 0},
   bottomLine: orientation => ({
     borderBottomWidth: 2,
-    width: orientation === Varaitions.LANDSCAPE ? WINDOWHEIGHT : WINDOWWIDTH,
-    marginTop: 2,
+    // width: orientation === Varaitions.LANDSCAPE ? WINDOWHEIGHT : WINDOWWIDTH,
+    // marginTop: 2,
     borderBottomColor: Colors.blue7,
   }),
   jobStatusStyle: {

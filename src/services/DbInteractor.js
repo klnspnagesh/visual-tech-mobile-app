@@ -1,8 +1,6 @@
 import {GconsoleError, GconsoleLog, GconsoleWarning} from '../Helpers/Helpers';
-import { EventRegister } from 'react-native-event-listeners';
-import {
-  updateAssignments,
-} from '../sqlDatabase/LocalDbComponents/DbAssignmentTable';
+import {EventRegister} from 'react-native-event-listeners';
+import {updateAssignments} from '../sqlDatabase/LocalDbComponents/DbAssignmentTable';
 import {updateAttachment} from '../sqlDatabase/LocalDbComponents/DbAttachments';
 import {
   createandUpdateWoFn,
@@ -32,7 +30,7 @@ import {
   UpdateTransactionInUUID,
   UpdateTransactionInUUIDForWOEquipment,
 } from './uuidOperations';
-import { MathTruncHandler } from '../components/MathTruncHandler';
+import {MathTruncHandler} from '../components/MathTruncHandler';
 
 export const updateMobileClientOnSuccessfulServerRequest = async (
   transID,
@@ -42,7 +40,6 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
   type,
   tableName,
 ) => {
-  // console.log('updateMobileClientOnSuccessfulServerRequest',transID)
   // console.log('updateMobileClientOnSuccessfulServerRequest',clientId)
   // console.log('updateMobileClientOnSuccessfulServerRequest',data)
   // console.log('updateMobileClientOnSuccessfulServerRequest',serverID)
@@ -124,7 +121,10 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       await UpdateTransactionInUUID(data, transID, clientId);
       await updateEquipmentAfterSync(data?.data?.equipmentResponse, clientId);
       await updateWorkorderEquipment(data?.data?.equipmentResponse, transID);
-      await updateWorkorderWorkFlowEquipment(data?.data?.equipmentResponse?.equipment_id,clientId);
+      await updateWorkorderWorkFlowEquipment(
+        data?.data?.equipmentResponse?.equipment_id,
+        clientId,
+      );
       await EditTransactionFun(
         clientId,
         tableName,
@@ -345,8 +345,6 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
         JSON.stringify(data),
       );
       break;
-    
-
 
     default:
       GconsoleWarning('No Switch Type Matched:', type);
@@ -887,8 +885,6 @@ const updateDependcyEndPointsWorkFlowEquipment = async (
   });
 };
 
-
-
 const updateDependcyEndPointsUpdateWorkFlowEquipment = async (
   clientUuid,
   serverId,
@@ -905,7 +901,7 @@ const updateDependcyEndPointsUpdateWorkFlowEquipment = async (
           for (let transData of data) {
             let requestUrl = transData?.request_uri;
             let clientId = transData?.client_id;
-            let transaction_data
+            let transaction_data;
 
             try {
               if (transData?.table_name === 'updateWoWfEquipment') {
@@ -1790,7 +1786,9 @@ const getUnsyncAttachmentData = async (clientUuid, serverId) => {
                     if (typeof TransacData[key] === 'string') {
                       acc[key] = TransacData[key].replace(
                         new RegExp(TransacData?.reference_id, 'g'),
-                        MathTruncHandler(Attachment_id[0]?.work_order_workflow_step_id),
+                        MathTruncHandler(
+                          Attachment_id[0]?.work_order_workflow_step_id,
+                        ),
                       );
                     } else {
                       acc[key] = TransacData[key];
@@ -2318,7 +2316,7 @@ const getStepIdBasedOnReferenceIdWorkflow = refId => {
 //     db.transaction(tx => {
 //       tx.executeSql(
 //         `DELETE FROM Transactions
-//          WHERE server_sync = 0 
+//          WHERE server_sync = 0
 //            AND client_id = ?`,
 //         [clientId], // Pass the clientId as a parameter
 //         async (tx, result) => {
@@ -2337,9 +2335,8 @@ const getStepIdBasedOnReferenceIdWorkflow = refId => {
 //   });
 // };
 
-
 export const DeleteTransactionTransactionUploader = clientId => {
- return new Promise((resolve, reject) => {
+  return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
         `UPDATE Transactions
@@ -2427,7 +2424,7 @@ export const DeleteTransactionClientIdNotPresentTagTable = clientId => {
   });
 };
 
-export const checkAttachmentInLocalDb = (clientId,indexId) => {
+export const checkAttachmentInLocalDb = (clientId, indexId) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(

@@ -225,17 +225,31 @@ const DetailHeaderModal = ({
     conpanyId,
   ) => {
     try {
-      const res = await PostAttachMediaAsync(inpObj, handleAttachmentTable);
-
-      let tempInpObj = {
-        ...inpObj,
-        id: res?.data?.attachment?.attachResponses?.attachment_id,
-      };
-      EventRegister.emit('EventListener for Library add', tempInpObj);
       setcameraModalVisible(false);
       setvideoModalVisible(false);
+      setcameraSwitch(false);
       setcameraLoading(false);
       handleWorkFlowHeaderModal();
+      // Emit early, before upload
+      const tempInpObj = {...inpObj, local_id: Date.now().toString()};
+
+      // Emit immediately so UI updates fast
+      setTimeout(() => {
+        EventRegister.emit('EventListener for Library add', tempInpObj);
+      }, 0);
+
+      const res = await PostAttachMediaAsync(inpObj, handleAttachmentTable);
+
+      // Build final object with real attachment_id
+      const finalInpObj = {
+        ...inpObj,
+        id: res?.data?.attachment?.attachResponses?.attachment_id,
+        local_id: tempInpObj.local_id,
+      };
+
+      // Emit again so UI can update that item
+      EventRegister.emit('EventListener for Library add', finalInpObj);
+
       if (res.success) {
         return true;
       } else {
@@ -429,7 +443,7 @@ const DetailHeaderModal = ({
                     </Text>
                   </TouchableOpacity>
                 </View>
-                {title === 'Media Center' ? (
+                {/* {title === 'Media Center' ? (
                   <View style={DetailModalStyles.headerModal}>
                     {route?.jobStatus === Status.COMPLETED ? (
                       <View>
@@ -473,7 +487,7 @@ const DetailHeaderModal = ({
                   </TouchableOpacity>
                 ) : (
                   ''
-                )}
+                )} */}
                 <TouchableOpacity
                   onPress={() => {
                     SubNavigation({
