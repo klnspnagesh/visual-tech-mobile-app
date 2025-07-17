@@ -67,6 +67,6 @@
 
     "CREATE TABLE IF NOT EXISTS division(division_id INTEGER PRIMARY KEY,sponsor_id INTEGER,division_name text,work_order_preferences text,equipment_preferences text,customer_preferences text,contact_preferences text)",
 
-    "CREATE TABLE IF NOT EXISTS master_field(master_field_id INTEGER PRIMARY KEY,sponsor_id INTEGER,table_name text,field_connection text,field_name text,pdf_field text)"
+    "CREATE TABLE IF NOT EXISTS master_field(master_field_id INTEGER PRIMARY KEY,table_name text,field_name text,pdf_field text,field_type INTEGER)"
   ]
 }
