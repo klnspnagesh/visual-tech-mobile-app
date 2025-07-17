@@ -1188,12 +1188,14 @@ const EquipementUI = ({
     setDeleteModal(false);
   };
 
-  const TotalAttachmentsFilter = attachId => {
+  const TotalAttachmentsFilter = attachName => {
+    if (!attachName) return;
+    const normalizedId = attachName?.toString();
     try {
       const currentIndex = galleryAttachments.findIndex(
         item =>
-          item?.attachment_id?.toString() === attachId.toString() ||
-          item?.id?.toString() === attachId.toString(),
+          item?.attachment_name?.toString() === normalizedId ||
+          item?.filename?.toString() === normalizedId,
       );
       const isLastAttachment = currentIndex === galleryAttachments.length - 1;
       const nextIndex = isLastAttachment ? 0 : currentIndex;
@@ -1201,8 +1203,12 @@ const EquipementUI = ({
       if (isLastAttachment) {
         handleImageIndex(nextIndex);
       }
-      let attachments = galleryAttachments.filter(
-        item => item?.id !== attachId,
+      const attachments = galleryAttachments.filter(
+        item =>
+          !(
+            item?.attachment_name?.toString() === normalizedId ||
+            item?.filename?.toString() === normalizedId
+          ),
       );
       if (!attachments.length) {
         setImageModalVisible(false);

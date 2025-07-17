@@ -1555,24 +1555,31 @@ const WorkFlowSteps = ({
   };
 
   const deleteAttachment = useCallback(
-    async attachId => {
+    async attachName => {
+      if (!attachName) return;
+
+      const normalizedId = attachName?.toString();
       const currentIndex = workOrderAttachments.findIndex(
         item =>
-          item?.attachment_id?.toString() === attachId.toString() ||
-          item?.id?.toString() === attachId.toString(),
+          item?.attachment_name?.toString() === normalizedId ||
+          item?.filename?.toString() === normalizedId,
       );
 
-      const afterDeleteNote = workOrderAttachments.filter(item =>
-        item?.attachment_id
-          ? item.attachment_id.toString() !== attachId.toString()
-          : item?.id?.toString() !== attachId.toString(),
+      const afterDeleteNote = workOrderAttachments.filter(
+        item =>
+          !(
+            item?.attachment_name?.toString() === normalizedId ||
+            item?.filename?.toString() === normalizedId
+          ),
       );
 
       const updatedNotes =
-        item?.attachment_list.filter(item =>
-          item?.attachment_id
-            ? item.attachment_id.toString() !== attachId.toString()
-            : item?.id?.toString() !== attachId.toString(),
+        item?.attachment_list.filter(
+          item =>
+            !(
+              item?.attachment_name?.toString() === normalizedId ||
+              item?.filename?.toString() === normalizedId
+            ),
         ) || [];
 
       item.attachment_list = [...updatedNotes];
@@ -2285,7 +2292,7 @@ const WorkFlowSteps = ({
 
   const [pdfPath, setPdfPath] = useState(null);
 
-  const onFormSubmit = async (
+const onFormSubmit = async (
     stepId,
     woworkflowId,
     workFlowId,
@@ -2308,16 +2315,19 @@ const WorkFlowSteps = ({
     const result = completeStepLevel(it);
     const masterFieldData = await getAllMasterfields();
     const localFields = masterFieldData?.filter(
-      item => item?.field_connection === 'local',
+      item => String(item?.field_type) === '1',
     );
     const calculationFields = masterFieldData?.filter(
-      item => item?.field_connection === 'calculation',
+      item => String(item?.field_type) === '2' || String(item?.field_type) === '3',
     );
+    const formattedCalculationFields = calculationFields
+      .map(item => `[${item?.field_name}]`)
+      .join(', ');
     setTimeout(async () => {
       try {
         const caliculation_data = await getWoCaliculations(
           Number(interfacenumber),
-          '[Gross-amt], [Add-charges], [Pay-amt]',
+          formattedCalculationFields,
         );
         const response = await getPdfmapping_fields(
           sono,
