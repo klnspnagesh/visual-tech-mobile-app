@@ -207,14 +207,14 @@ const CustLibrary = ({route, navigation, data}) => {
   const AttachmentCloseModal = () => {
     setDeleteModal(false);
   };
-  const TotalAttachmentsFilter = attachId => {
-    if (!attachId) return;
-    const normalizedId = attachId?.toString();
+  const TotalAttachmentsFilter = attachName => {
+    if (!attachName) return;
+    const normalizedId = attachName?.toString();
     try {
       const currentIndex = customerAttachments.findIndex(
         item =>
-          item?.attachment_id?.toString() === normalizedId ||
-          item?.id?.toString() === normalizedId,
+          item?.attachment_name?.toString() === normalizedId ||
+          item?.filename?.toString() === normalizedId,
       );
       const isLastAttachment = currentIndex === customerAttachments.length - 1;
       const nextIndex = isLastAttachment ? 0 : currentIndex;
@@ -225,8 +225,10 @@ const CustLibrary = ({route, navigation, data}) => {
 
       let attachments = customerAttachments?.filter(
         item =>
-          item?.attachment_id?.toString() !== normalizedId &&
-          item?.id?.toString() !== normalizedId,
+          !(
+            item?.attachment_name?.toString() === normalizedId ||
+            item?.filename?.toString() === normalizedId
+          ),
       );
       if (!attachments.length) {
         setImageModalVisible(false);
@@ -418,6 +420,7 @@ const CustLibrary = ({route, navigation, data}) => {
         deleteModal={deleteModal}
         attachmentItem={attachmentItem}
         TotalAttachmentsFilter={TotalAttachmentsFilter}
+        specificStepItem={attachmentItem?.reference_id}
       />
     </View>
   );

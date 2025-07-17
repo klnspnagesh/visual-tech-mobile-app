@@ -203,12 +203,16 @@ const attachmentsFromDB = await getAttachmentsWithTimeout(workOrderId);
     setDeleteModal(false);
   };
 
-  const TotalAttachmentsFilter = attachId => {
+  const TotalAttachmentsFilter = attachName => {
+    if (!attachName) return;
+    const normalizedId = attachName?.toString();
     try {
       const filteredAttachments = wolistImages.data.filter(
         item =>
-          item?.attachment_id?.toString() !== attachId?.toString() &&
-          item?.id?.toString() !== attachId?.toString(),
+          !(
+            item?.attachment_name?.toString() === normalizedId ||
+            item?.filename?.toString() === normalizedId
+          ),
       );
       setWOAttachments(filteredAttachments);
       HandleAttachCount(filteredAttachments?.length);
