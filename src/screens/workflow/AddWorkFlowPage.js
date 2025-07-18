@@ -1440,7 +1440,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                     fontFamily: FontsFamily.SOFIAPROMEDIUM,
                     fontSize: 15,
                     height: 42,
-                    marginTop: 2,
+                    marginLeft: 5,
                   }}
                   borderBottomWidth={4}
                   borderBottomColor={Colors.shadowColor}

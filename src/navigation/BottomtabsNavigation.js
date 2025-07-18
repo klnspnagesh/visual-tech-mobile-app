@@ -141,7 +141,7 @@ const BottomtabsNavigation = ({navigation, _route}) => {
     // <SafeAreaView style={styles.bottomTabContainer}>
 
     <Tab.Navigator
-      sceneContainerStyle={{marginBottom: -25}}
+      sceneContainerStyle={{marginBottom: '-8.5%'}}
       screenOptions={{
         tabBarLabel: '',
         tabBarItemStyle: {
