@@ -36,8 +36,9 @@ import Strings from '../utils/Strings';
 import Environment from '../config/Environment';
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
 import DeviceInfo from 'react-native-device-info';
-import {generateUuidV32} from './Uuid';
+import {generateUuiduuidv4, generateUuidV32} from './Uuid';
 import {Alert} from 'react-native';
+import { MathTruncHandler } from '../components/MathTruncHandler';
 
 export const addEquipmentFun = async (
   technician,
@@ -46,12 +47,14 @@ export const addEquipmentFun = async (
   inpObj,
 ) => {
   try {
-    await addTransactionInUUID(
+  
+    const isConnected = await NetInfo.fetch().then(state => state.isConnected);
+    let res = {};
+
+      await addTransactionInUUID(
       inpObj,
       isConnected ? inpObj?.uuid_id : inpObj?.equipment_id,
     );
-    const isConnected = await NetInfo.fetch().then(state => state.isConnected);
-    let res = {};
 
     const token = await getUserFromStorageAsync(TOKEN);
     let onlineInpObj = {...inpObj};
@@ -75,7 +78,7 @@ export const addEquipmentFun = async (
       data: updatedRest,
     };
 
-    const requestUrl = `${Environment.ninePackUrl}/equipment/trans/add/${technician}/${workorder}/${workOrderWorkflowid}`;
+    const requestUrl = `${Environment.ninePackUrl}/equipment/trans/add/${technician}/${MathTruncHandler(workorder)}/${workOrderWorkflowid}`;
 
     await insertTransactionFun(
       'equipment',
@@ -306,25 +309,79 @@ export const equipmentDelete = async (eqid, woid) => {
   }
 };
 
-export const updateWoWfEquipment = async request_body => {
+// export const updateWoWfEquipment = async request_body => {
+//   try {
+//     const token = await getUserFromStorageAsync(TOKEN);
+//     const res = await RNFetchBlob.config({
+//       trusty: true,
+//     })
+//       .fetch(
+//         APIMETHODS.PUT,
+//         Environment.ninePackUrl +
+//           `/equipment/equipments/upDateworkflowEquipment`,
+//         {
+//           'Content-Type': CONTENT_TYPE,
+//           Accept: ACCEPT,
+//           Authorization: `Bearer ${token}`,
+//         },
+//         JSON.stringify(request_body),
+//       )
+//       .then(resp => resp.json())
+//       .then(resJson => {
+//         return resJson;
+//       })
+//       .catch(_err => {});
+//     return res;
+//   } catch (error) {}
+// };
+
+export const updateWoWfEquipment = async (inputObj) => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
+    const uuidNo = await generateUuiduuidv4();
+    const isConnected = await NetInfo.fetch().then(state => state.isConnected);
+    await addTransactionInUUID(inputObj, uuidNo);
+    const requestUrl =  Environment.ninePackUrl +`/equipment/equipments/upDateworkflowEquipment`;
+      await insertTransactionFun(
+      'updateWoWfEquipment',
+      'Put',
+      0, // Zero
+      isConnected,
+      uuidNo, // Client-UUID
+      requestUrl,
+      inputObj,
+      isConnected,
+    );
+ 
+    const transId = await getTransactionIdFun(uuidNo);
+ 
+    await UpdateTransactionIdInUUID(
+      transId[0].transaction_id, // Client-TransactionId
+      uuidNo,
+    );
     const res = await RNFetchBlob.config({
       trusty: true,
     })
       .fetch(
         APIMETHODS.PUT,
-        Environment.ninePackUrl +
-          `/equipment/equipments/upDateworkflowEquipment`,
+        requestUrl,
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
           Authorization: `Bearer ${token}`,
         },
-        JSON.stringify(request_body),
+        JSON.stringify(inputObj),
       )
       .then(resp => resp.json())
-      .then(resJson => {
+      .then(async resJson => {
+        if(resJson?.success === true){
+            await UpdateTransactionFun(
+          isConnected ? true : false,
+          0, // zero
+          uuidNo, // Client-TransactionId
+          resJson ? JSON.stringify(resJson) : null,
+        );
+        }
         return resJson;
       })
       .catch(_err => {});
@@ -352,7 +409,7 @@ export const handleBulkEquipmentSaveDelete = async (
       action: action === 'Add' ? 'post' : 'delete',
       uuid: uuidNo,
       reference_type: notesTagsTypes.equipment,
-      work_order_id: woId,
+      work_order_id: MathTruncHandler(woId),
       equipments: eqipIds,
     };
 

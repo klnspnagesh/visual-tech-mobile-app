@@ -63,6 +63,7 @@ import {checkWorkOrderAttachmentExists} from '../../sqlDatabase/LocalDbComponent
 import BlackIcon from '../../assets/Images/EditPencil.svg';
 import ArrowIcon from '../../assets/Images/arrow.svg';
 import AddIcon from '../../assets/Images/plus.svg';
+import { MathTruncHandler } from '../MathTruncHandler';
 
 const EquipDynamicHeader = ({
   route,
@@ -483,12 +484,12 @@ const EquipDynamicHeader = ({
   };
 
   return (
-    <SafeAreaView style={{width: '100%'}}>
+    <View style={{width: '100%'}}>
       <View style={{width: '100%'}}>
         <View style={styles.threeViews(orientation)}>
           <View style={styles.backButtonView}>
             <TouchableOpacity onPress={handleBackButton}>
-              <ArrowIcon width={iconSizeValue} height={iconSizeValue} />
+              <ArrowIcon width={28} height={28} />
               {/* <Image
                 source={require('../../assets/Images/Backimg.png')}
                 style={styles.backButtonIcon(iconSize)}
@@ -584,16 +585,7 @@ const EquipDynamicHeader = ({
                         });
                       }
                     }}>
-                    <Image
-                      source={require('../../assets/Images/Addimg.png')}
-                      style={{
-                        width: 15,
-                        height: 17,
-                        padding: 8,
-                        marginRight: 7,
-                        resizeMode: 'contain',
-                      }}
-                    />
+                    <AddIcon height={28} width={28} />
                   </TouchableOpacity>
                 </View>
               ) : (
@@ -687,7 +679,7 @@ const EquipDynamicHeader = ({
         handleimg={handleimgChange}
         handleNextPageNavigation={handleTakeaPhoto}
         handleVideoPageNavigation={handleTakeaVideo}
-        reference_id={route?.params?.equipmentId}
+        reference_id={MathTruncHandler(route?.params?.equipmentId)}
         reference_type={notesTagsTypes.equipment}
       />
 
@@ -712,7 +704,7 @@ const EquipDynamicHeader = ({
         RecVideo={RecVideo}
         cameraFlip={videoSwitch}
       />
-    </SafeAreaView>
+    </View>
   );
 };
 export default EquipDynamicHeader;

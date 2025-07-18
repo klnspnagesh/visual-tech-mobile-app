@@ -11,6 +11,7 @@ import {
   StyleSheet,
   ActivityIndicator,
   Keyboard,
+  KeyboardAvoidingView,
 } from 'react-native';
 import {useIsFocused} from '@react-navigation/native';
 import {WorkFlowStyles} from './WorkFlowStyles';
@@ -143,8 +144,10 @@ import {
   emailValidation,
   mobileNumberValidation,
 } from '../../utils/MobileEmailValidations';
+import { MathTruncHandler } from '../../components/MathTruncHandler';
 
 let debounceTimer;
+
 
 const WorkFlowSteps = ({
   item,
@@ -312,6 +315,7 @@ const WorkFlowSteps = ({
 
   const isFocused = useIsFocused();
   const uuid_id = Uuid();
+ 
 
   const iconSizeValue = increaseIconSize(22, iconSize);
 
@@ -396,10 +400,10 @@ const WorkFlowSteps = ({
 
       const inpObj = {
         file_type: imageObj.fileType,
-        filename: item.workorder_step_id + '_' + imageObj.fileName,
+        filename: MathTruncHandler(item.workorder_step_id) + '_' + imageObj.fileName,
         content: imageObj.base64,
         work_order_id: sono,
-        reference_id: item?.workorder_step_id,
+        reference_id: MathTruncHandler(item?.workorder_step_id),
         reference_type: notesTagsTypes.work_order_step,
         uuid_uuid: uuidNo,
         id: uuidNo,
@@ -1315,8 +1319,8 @@ const WorkFlowSteps = ({
       }
       const phoneRegex =
         /^(?:\+\d{1,2}\s?)?(?:\d{1,3}[-\s]?)?(?:\(\d{3}\)|\d{3})[-\s]?\d{3}[-\s]?\d{4}$/;
-
-      if (input.trim() !== '' && !phoneRegex.test(input)) {
+  const isValid = await mobileNumberValidation(input);
+      if (input.trim() !== '' && !isValid) {
         setGenericFieldError(prev => ({
           ...prev,
           phoneNumber: inputErrors?.phoneNumberInput,
@@ -1336,7 +1340,7 @@ const WorkFlowSteps = ({
       item?.numeric_unit === 'Email input'
     ) {
       const emailRegex =
-        /^[^\s@]+@[^\s@]+\.(com|net|org|info|biz|us|uk|ca|de|jp|in|edu|gov)$/i;
+        /^[a-zA-Z0-9]+([._+-]?[a-zA-Z0-9]+)*@[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)*\.(com|net|org|info|biz|us|uk|ca|de|jp|in|edu|gov|co|io|fr|cn|ru|ae)$/i;
 
       if (input.trim() !== '' && !emailRegex.test(input)) {
         setGenericFieldError(prev => ({
@@ -1378,10 +1382,17 @@ const WorkFlowSteps = ({
     }
 
     if (errors === false) {
+      // const uuidNo = await generateUuidGlobal();
+      // addinputFunction(item, input, extra, uuidNo);
+      if (debounceTimer) clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(async () => {
       const uuidNo = await generateUuidGlobal();
-      addinputFunction(item, input, extra, uuidNo);
+      addinputFunction(item, text, extra, uuidNo);
+    }, 3000);
     }
   };
+
+
 
   const refreshnewEquipment = equipment => {
     setaddedEquipment(equipment?.data);
@@ -1403,11 +1414,14 @@ const WorkFlowSteps = ({
     });
   }, []);
 
+  
+
   const addinputFunction = async (inputitem, addInput, inputFrom, uuidNO) => {
     try {
       const isDropdown = inputFrom === 'dropdown';
       const contentNote = isDropdown ? '' : addInput;
       const choiceResult = isDropdown ? addInput : '';
+
 
       if (isDropdown) {
         inputitem.choice_result = addInput;
@@ -1426,7 +1440,6 @@ const WorkFlowSteps = ({
         const parts = (item?.content_note || '').split('-');
         const hasBothParts =
           parts[0]?.trim()?.length > 0 && parts[1]?.trim()?.length > 0;
-
         stepComplete = hasBothParts ? (NonRequiredStepRules(item) ? 1 : 0) : 0;
       } else if (
         item?.numeric_unit === 'Phone number input' ||
@@ -1448,6 +1461,17 @@ const WorkFlowSteps = ({
       } else {
         stepComplete = NonRequiredStepRules(item) ? 1 : 0;
       }
+      
+
+        // 🔄 Run database update in the background
+      await UpdateWorkorderstep({
+      workorder_step_id: inputitem.workorder_step_id,
+      workorder_id: sono,
+      workorder_workflow_id: inputitem.work_order_workflow_id,
+      content_note: contentNote,
+      choice_result: choiceResult,
+      uuid_id: uuidNO,
+      });
 
       await updateStepComplete(item?.workorder_step_id, !stepComplete);
       item.step_complete = stepComplete;
@@ -1455,23 +1479,13 @@ const WorkFlowSteps = ({
       const trimmedContent = inputitem?.content_note?.trim() ?? '';
       const result = completeStepLevel(it); // Optionally throttle this call
 
-      // 🔄 Run database update in the background
-      UpdateWorkorderstep({
-        workorder_step_id: inputitem.workorder_step_id,
-        workorder_id: sono,
-        workorder_workflow_id: inputitem.work_order_workflow_id,
-        content_note: contentNote,
-        choice_result: choiceResult,
-        uuid_id: uuidNO,
-      });
-
-      await updateLocalDbWorkOrderStep(
-        inputitem?.workorder_step_id,
-        contentNote,
-        choiceResult,
-      );
+    
+      
+      await updateLocalDbWorkOrderStep(inputitem?.workorder_step_id, contentNote, choiceResult);
     } catch (error) {}
   };
+
+
 
   const handleRadioButtonPress = async (choiceId, uuidNo) => {
     const isAlreadySelected = selectedYesNoChoiceId === choiceId;
@@ -1541,24 +1555,31 @@ const WorkFlowSteps = ({
   };
 
   const deleteAttachment = useCallback(
-    async attachId => {
+    async attachName => {
+      if (!attachName) return;
+
+      const normalizedId = attachName?.toString();
       const currentIndex = workOrderAttachments.findIndex(
         item =>
-          item?.attachment_id?.toString() === attachId.toString() ||
-          item?.id?.toString() === attachId.toString(),
+          item?.attachment_name?.toString() === normalizedId ||
+          item?.filename?.toString() === normalizedId,
       );
 
-      const afterDeleteNote = workOrderAttachments.filter(item =>
-        item?.attachment_id
-          ? item.attachment_id.toString() !== attachId.toString()
-          : item?.id?.toString() !== attachId.toString(),
+      const afterDeleteNote = workOrderAttachments.filter(
+        item =>
+          !(
+            item?.attachment_name?.toString() === normalizedId ||
+            item?.filename?.toString() === normalizedId
+          ),
       );
 
       const updatedNotes =
-        item?.attachment_list.filter(item =>
-          item?.attachment_id
-            ? item.attachment_id.toString() !== attachId.toString()
-            : item?.id?.toString() !== attachId.toString(),
+        item?.attachment_list.filter(
+          item =>
+            !(
+              item?.attachment_name?.toString() === normalizedId ||
+              item?.filename?.toString() === normalizedId
+            ),
         ) || [];
 
       item.attachment_list = [...updatedNotes];
@@ -2271,7 +2292,7 @@ const WorkFlowSteps = ({
 
   const [pdfPath, setPdfPath] = useState(null);
 
-  const onFormSubmit = async (
+const onFormSubmit = async (
     stepId,
     woworkflowId,
     workFlowId,
@@ -2294,16 +2315,19 @@ const WorkFlowSteps = ({
     const result = completeStepLevel(it);
     const masterFieldData = await getAllMasterfields();
     const localFields = masterFieldData?.filter(
-      item => item?.field_connection === 'local',
+      item => String(item?.field_type) === '1',
     );
     const calculationFields = masterFieldData?.filter(
-      item => item?.field_connection === 'calculation',
+      item => String(item?.field_type) === '2' || String(item?.field_type) === '3',
     );
+    const formattedCalculationFields = calculationFields
+      .map(item => `[${item?.field_name}]`)
+      .join(', ');
     setTimeout(async () => {
       try {
         const caliculation_data = await getWoCaliculations(
           Number(interfacenumber),
-          '[Gross-amt], [Add-charges], [Pay-amt]',
+          formattedCalculationFields,
         );
         const response = await getPdfmapping_fields(
           sono,
@@ -3424,6 +3448,7 @@ const WorkFlowSteps = ({
   };
 
   return (
+    <KeyboardAvoidingView style={{flex:1}}>
     <View
       key={item.workorder_step_id}
       pointerEvents={jobStatus === 'Completed' ? 'none' : 'auto'}>
@@ -3534,7 +3559,7 @@ const WorkFlowSteps = ({
                                   marginHorizontal: 10,
                                   fontSize: 15,
                                   letterSpacing: 0.5,
-                                  fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                                  fontFamily: FontsFamily.SOFIAPRO,
                                 }}>
                                 {moment(
                                   localDateAndTime?.selectedStartDate,
@@ -3595,9 +3620,10 @@ const WorkFlowSteps = ({
                               fontSize: 14,
                               color: item?.content_note ? 'black' : '#CCCCCC',
                               letterSpacing: 0.5,
-                              fontFamily: item?.content_note
-                                ? FontsFamily.SOFIAPROMEDIUM
-                                : FontsFamily.SOFIAPRO,
+                              fontFamily: FontsFamily.SOFIAPRO,
+                              // fontFamily: item?.content_note
+                              //   ? FontsFamily.SOFIAPROMEDIUM
+                              //   : FontsFamily.SOFIAPRO,
                             }}>
                             {item?.content_note
                               ? item?.content_note
@@ -3678,9 +3704,10 @@ const WorkFlowSteps = ({
                               marginHorizontal: 10,
                               fontSize: 14,
                               letterSpacing: 0.5,
-                              fontFamily: item?.content_note
-                                ? FontsFamily.SOFIAPROMEDIUM
-                                : FontsFamily.SOFIAPRO,
+                              fontFamily: FontsFamily.SOFIAPRO,
+                              // fontFamily: item?.content_note
+                              //   ? FontsFamily.SOFIAPROMEDIUM
+                              //   : FontsFamily.SOFIAPRO,
                               color: item?.content_note ? 'black' : '#CCCCCC',
                             }}>
                             {item?.content_note
@@ -3721,9 +3748,10 @@ const WorkFlowSteps = ({
                               marginHorizontal: 10,
                               fontSize: 14,
                               letterSpacing: 0.5,
-                              fontFamily: item?.content_note
-                                ? FontsFamily.SOFIAPROMEDIUM
-                                : FontsFamily.SOFIAPRO,
+                              fontFamily: FontsFamily.SOFIAPRO,
+                              // fontFamily: item?.content_note
+                              //   ? FontsFamily.SOFIAPROMEDIUM
+                              //   : FontsFamily.SOFIAPRO,
                               color: item?.content_note ? 'black' : '#CCCCCC',
                             }}>
                             {item?.content_note
@@ -3771,9 +3799,10 @@ const WorkFlowSteps = ({
                               marginHorizontal: 10,
                               fontSize: 14,
                               // letterSpacing: 0.5,
-                              fontFamily: item?.content_note
-                                ? FontsFamily.SOFIAPROMEDIUM
-                                : FontsFamily.SOFIAPRO,
+                              fontFamily: FontsFamily.SOFIAPRO,
+                              // fontFamily: item?.content_note
+                              //   ? FontsFamily.SOFIAPROMEDIUM
+                              //   : FontsFamily.SOFIAPRO,
                               color: item?.content_note ? 'black' : '#CCCCCC',
                             }}>
                             {item?.content_note
@@ -3814,7 +3843,7 @@ const WorkFlowSteps = ({
                                 style={{
                                   fontSize: 15,
                                   letterSpacing: 0.5,
-                                  fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                                  fontFamily: FontsFamily.SOFIAPRO,
                                 }}>
                                 {localDateAndTime?.selectedStartTime[0]}
                               </Text>
@@ -3847,7 +3876,7 @@ const WorkFlowSteps = ({
                               style={{
                                 fontSize: 15,
                                 letterSpacing: 0.5,
-                                fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                                fontFamily: FontsFamily.SOFIAPRO,
                               }}>
                               {localDateAndTime?.selectedStartTime[1]}
                             </Text>
@@ -3856,7 +3885,7 @@ const WorkFlowSteps = ({
                               style={{
                                 fontSize: 15,
                                 letterSpacing: 0.5,
-                                fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                                fontFamily: FontsFamily.SOFIAPRO,
                               }}>
                               AM/PM
                             </Text>
@@ -3872,7 +3901,7 @@ const WorkFlowSteps = ({
                             style={{
                               fontSize: 15,
                               letterSpacing: 0.5,
-                              fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                              fontFamily: FontsFamily.SOFIAPRO,
                             }}>
                             On
                           </Text>
@@ -3903,7 +3932,7 @@ const WorkFlowSteps = ({
                                   style={{
                                     fontSize: 15,
                                     letterSpacing: 0.5,
-                                    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                                    fontFamily: FontsFamily.SOFIAPRO,
                                   }}>
                                   {localDateAndTime?.selectedStartDate}
                                 </Text>
@@ -3956,7 +3985,7 @@ const WorkFlowSteps = ({
                                 style={{
                                   fontSize: 15,
                                   letterSpacing: 0.5,
-                                  fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                                  fontFamily: FontsFamily.SOFIAPRO,
                                 }}>
                                 {localDateAndTime?.selectedStartTime[0]}
                               </Text>
@@ -3989,7 +4018,7 @@ const WorkFlowSteps = ({
                               style={{
                                 fontSize: 15,
                                 letterSpacing: 0.5,
-                                fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                                fontFamily: FontsFamily.SOFIAPRO,
                               }}>
                               {localDateAndTime?.selectedStartTime[1]}
                             </Text>
@@ -4047,7 +4076,7 @@ const WorkFlowSteps = ({
                                 style={{
                                   fontSize: 15,
                                   letterSpacing: 0.5,
-                                  fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                                  fontFamily: FontsFamily.SOFIAPRO,
                                 }}>
                                 {localDateAndTime?.selectedStartDate}
                               </Text>
@@ -4098,7 +4127,7 @@ const WorkFlowSteps = ({
                                 style={{
                                   fontSize: 15,
                                   letterSpacing: 0.5,
-                                  fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                                  fontFamily: FontsFamily.SOFIAPRO,
                                 }}>
                                 {localDateAndTime?.selectedEndDate}
                               </Text>
@@ -4107,7 +4136,7 @@ const WorkFlowSteps = ({
                                 style={{
                                   fontSize: 15,
                                   letterSpacing: 0.5,
-                                  fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                                  fontFamily: FontsFamily.SOFIAPRO,
                                 }}>
                                 Input Date (M/D/Y)
                               </Text>
@@ -4148,7 +4177,7 @@ const WorkFlowSteps = ({
                               style={{
                                 fontSize: 15,
                                 letterSpacing: 0.5,
-                                fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                                fontFamily: FontsFamily.SOFIAPRO,
                               }}>
                               {localDateAndTime?.selectedStartTime[0]}
                             </Text>
@@ -4183,7 +4212,7 @@ const WorkFlowSteps = ({
                             style={{
                               fontSize: 15,
                               letterSpacing: 0.5,
-                              fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                              fontFamily: FontsFamily.SOFIAPRO,
                             }}>
                             {localDateAndTime?.selectedStartTime[1]}
                           </Text>
@@ -4235,7 +4264,7 @@ const WorkFlowSteps = ({
                               style={{
                                 fontSize: 15,
                                 letterSpacing: 0.5,
-                                fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                                fontFamily: FontsFamily.SOFIAPRO,
                               }}>
                               {localDateAndTime?.selectedEndTime[0]}
                             </Text>
@@ -4279,7 +4308,7 @@ const WorkFlowSteps = ({
                             style={{
                               fontSize: 15,
                               letterSpacing: 0.5,
-                              fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                              fontFamily: FontsFamily.SOFIAPRO,
                             }}>
                             {localDateAndTime?.selectedEndTime[1]}
                           </Text>
@@ -4331,7 +4360,7 @@ const WorkFlowSteps = ({
                               style={{
                                 fontSize: 15,
                                 letterSpacing: 0.5,
-                                fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                                fontFamily: FontsFamily.SOFIAPRO,
                               }}>
                               {localDateAndTime?.selectedStartDate}
                             </Text>
@@ -4358,7 +4387,7 @@ const WorkFlowSteps = ({
                           style={{
                             fontSize: 15,
                             letterSpacing: 0.5,
-                            fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                            fontFamily: FontsFamily.SOFIAPRO,
                           }}>
                           And
                         </Text>
@@ -4392,7 +4421,7 @@ const WorkFlowSteps = ({
                               style={{
                                 fontSize: 15,
                                 letterSpacing: 0.5,
-                                fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                                fontFamily: FontsFamily.SOFIAPRO,
                               }}>
                               {localDateAndTime?.selectedEndDate}
                             </Text>
@@ -4440,7 +4469,7 @@ const WorkFlowSteps = ({
                             style={{
                               fontSize: 15,
                               letterSpacing: 0.5,
-                              fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                              fontFamily: FontsFamily.SOFIAPRO,
                             }}>
                             {localDateAndTime?.selectedStartDate}
                           </Text>
@@ -4498,7 +4527,7 @@ const WorkFlowSteps = ({
                               style={{
                                 fontSize: 15,
                                 letterSpacing: 0.5,
-                                fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                                fontFamily: FontsFamily.SOFIAPRO,
                               }}>
                               {localDateAndTime?.selectedEndDate}
                             </Text>
@@ -4548,7 +4577,7 @@ const WorkFlowSteps = ({
                               style={{
                                 fontSize: 15,
                                 letterSpacing: 0.5,
-                                fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                                fontFamily: FontsFamily.SOFIAPRO,
                               }}>
                               {localDateAndTime?.selectedStartTime[0]}
                             </Text>
@@ -4583,7 +4612,7 @@ const WorkFlowSteps = ({
                             style={{
                               fontSize: 15,
                               letterSpacing: 0.5,
-                              fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                              fontFamily: FontsFamily.SOFIAPRO,
                             }}>
                             {localDateAndTime?.selectedStartTime[1]}
                           </Text>
@@ -4636,7 +4665,7 @@ const WorkFlowSteps = ({
                               style={{
                                 fontSize: 15,
                                 letterSpacing: 0.5,
-                                fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                                fontFamily: FontsFamily.SOFIAPRO,
                               }}>
                               {localDateAndTime?.selectedEndTime[0]}
                             </Text>
@@ -4680,7 +4709,7 @@ const WorkFlowSteps = ({
                             style={{
                               fontSize: 15,
                               letterSpacing: 0.5,
-                              fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                              fontFamily: FontsFamily.SOFIAPRO,
                             }}>
                             {localDateAndTime?.selectedEndTime[1]}
                           </Text>
@@ -4732,7 +4761,7 @@ const WorkFlowSteps = ({
                               style={{
                                 fontSize: 15,
                                 letterSpacing: 0.5,
-                                fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                                fontFamily: FontsFamily.SOFIAPRO,
                               }}>
                               {localDateAndTime?.selectedStartDate}
                             </Text>
@@ -4793,7 +4822,7 @@ const WorkFlowSteps = ({
                               style={{
                                 fontSize: 15,
                                 letterSpacing: 0.5,
-                                fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                                fontFamily: FontsFamily.SOFIAPRO,
                               }}>
                               {localDateAndTime?.selectedEndDate}
                             </Text>
@@ -4952,6 +4981,13 @@ const WorkFlowSteps = ({
                             item?.numeric_type === 'Text Field',
                           ),
                           ,
+                          {
+                            // backgroundColor: 'red',
+                            // fontFamily:
+                            //   item?.content_note === ''
+                            //     ? FontsFamily.SOFIAPRO
+                            //     : FontsFamily.SOFIAPROMEDIUM,
+                          },
                         ]}
                         disableFullscreenUI={true}
                         editable={true}
@@ -4972,6 +5008,7 @@ const WorkFlowSteps = ({
                               item?.numeric_unit,
                             ),
                           );
+                           debouncedAddInputFunction(item, sanitizedText, '');
                         }}
                         value={
                           item?.content_note !==
@@ -5753,7 +5790,7 @@ const WorkFlowSteps = ({
         handleimg={handleimgChange}
         handleNextPageNavigation={handleTakeaPhoto}
         handleVideoPageNavigation={handleTakeaVideo}
-        reference_id={item?.workorder_step_id}
+        reference_id={MathTruncHandler(item?.workorder_step_id)}
         reference_type={notesTagsTypes.work_order_step}
       />
       <DateTimePickerModal
@@ -6003,6 +6040,7 @@ const WorkFlowSteps = ({
         showMessage={showMessage}
       />
     </View>
+    </KeyboardAvoidingView>
   );
 };
 

@@ -142,13 +142,31 @@ const WorkFlowAttachments = ({
     setDeleteModal(false);
   };
 
-  const TotalAttachmentsFilter = attachId => {
+  const TotalAttachmentsFilter = attachName => {
+    if (!attachName) return;
+
+    const normalizedId = attachName?.toString();
     try {
-      let attachments = media?.filter(item =>
-        item?.attachment_id
-          ? item?.attachment_id.toString() !== attachId.toString()
-          : item?.id?.toString() !== attachId.toString(),
+      const attachments = galleryAttachments?.data?.filter(
+        item =>
+          !(
+            item?.attachment_name?.toString() === normalizedId ||
+            item?.filename?.toString() === normalizedId
+          ),
       );
+      const currentIndex = attachments.findIndex(
+        item =>
+          item?.attachment_name?.toString() === normalizedId ||
+          item?.filename?.toString() === normalizedId,
+      );
+
+      if (currentIndex !== -1) {
+        const nextIndex =
+          currentIndex === attachments.length - 1 ? 0 : currentIndex + 1;
+        handleImageIndex(nextIndex);
+      }
+
+      setGalleryAttachments({...galleryAttachments, data: attachments});
       // Update your media here if needed
     } catch (error) {}
   };

@@ -1,3 +1,4 @@
+import { MathTruncHandler } from '../components/MathTruncHandler';
 import {GconsoleLog} from '../Helpers/Helpers';
 import {
   ACCEPT,
@@ -23,6 +24,7 @@ import {
 } from './DbInteractor';
 import {getUserFromStorageAsync} from './LocalStorage';
 import NetInfo from '@react-native-community/netinfo';
+import { EventRegister } from 'react-native-event-listeners';
 
 // Set to keep track of processed transaction IDs
 const processedTransactionIds = new Set();
@@ -230,16 +232,55 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
         transactions[0].transaction_type === transactionType?.TYPE_DELETE
           ? transactionType?.TYPE_DELETE_MEMORY_BOARD_NOTE
           : transactionType?.TRANSACTION_UNKNOWN;
-    } else {
+    }else if (
+      transactions[0].table_name ===
+      transactionType?.TYPE_DELETE_ATTACHMENT
+    ) {
+      clientUuid = await transactions[0].client_id;
+      transType =
+        transactions[0].transaction_type === transactionType?.TYPE_DELETE
+          ? transactionType?.TYPE_DELETE_ATTACHMENT
+          : transactionType?.TRANSACTION_UNKNOWN;
+    }else if (
+      transactions[0].table_name ===
+      transactionType?.TYPE_UPDATE_WORKORDER_WORKFLOW
+    ) {
+      clientUuid = await transactions[0].client_id;
+      let jsonData = await JSON.parse(transactions[0].transaction_data);
+      bodyData = jsonData;
+      transType =
+        transactions[0].transaction_type === transactionType?.TYPE_PUT
+          ? transactionType?.TYPE_UPDATE_EQUIPMENT_WORKLFLOW
+          : transactionType?.TRANSACTION_UNKNOWN;
     }
-    const apiMethod =
+     else {
+    }
+    // const apiMethod =
+    //   transType === transactionType?.TYPE_DELETE_NOTES ||
+    //   transType === transactionType?.TYPE_DELETE_TAG ||
+    //   transType === transactionType?.TYPE_DELETE_WORKFLOW ||
+    //   transType === transactionType?.TYPE_DELETE_MEMORY_BOARD_NOTE ||
+    //   transType === transactionType?.TYPE_DELETE_WORKORDER_EQUIPMENT ||
+    //   transType === transactionType?.TYPE_DELETE_ATTACHMENT
+    //   ? APIMETHODS.DELETE
+    //   : APIMETHODS.POST;
+
+    let apiMethod;
+
+    if (
       transType === transactionType?.TYPE_DELETE_NOTES ||
       transType === transactionType?.TYPE_DELETE_TAG ||
       transType === transactionType?.TYPE_DELETE_WORKFLOW ||
       transType === transactionType?.TYPE_DELETE_MEMORY_BOARD_NOTE ||
-      transType === transactionType?.TYPE_DELETE_WORKORDER_EQUIPMENT
-      ? APIMETHODS.DELETE
-      : APIMETHODS.POST;
+      transType === transactionType?.TYPE_DELETE_WORKORDER_EQUIPMENT ||
+      transType === transactionType?.TYPE_DELETE_ATTACHMENT
+    ) {
+      apiMethod = APIMETHODS.DELETE;
+    } else if (transType === transactionType?.TYPE_UPDATE_EQUIPMENT_WORKLFLOW) {
+      apiMethod = APIMETHODS.PUT;
+    } else {
+      apiMethod = APIMETHODS.POST;
+    }
 
     const fetchOptions = {
       method: apiMethod,
@@ -250,6 +291,8 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
       },
     };
 
+
+
     if(apiMethod === APIMETHODS.DELETE && transactions[0].table_name === tableName?.work_order_equipment) {
      fetchOptions.body = JSON.stringify(bodyData);
      fetchOptions.method = APIMETHODS.POST;
@@ -258,7 +301,6 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
       fetchOptions.body = JSON.stringify(bodyData);
     }else{ /* empty */ }
 
-
     let response;
     try {
       response = await fetch(transactions[0].request_uri, fetchOptions);
@@ -266,10 +308,12 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
       GconsoleLog('Fetch request failed:', error);
     }
 
-    if (transactions[0].table_name === tableName?.attachment) {
+
+       if (transactions[0].table_name === tableName?.TYPE_DELETE_ATTACHMENT) {
       // Check if the attachment ID exists in the local DB
       const isAttachmentPresent = await checkAttachmentInLocalDb(
         transactions[0].client_id,
+         transactions[0].index_id,
       );
 
       if (!isAttachmentPresent) {
@@ -299,7 +343,7 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
       // Check if the attachment ID exists in the local DB
       const isWorkFlowPresent = await checkTagDb(
         transactions[0].client_id,
-        transactions[0].index_id,
+        MathTruncHandler(transactions[0].index_id),
       );
 
       if (!isWorkFlowPresent) {
@@ -313,7 +357,7 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
     if (transactions[0].transType === transactionType?.TYPE_DELETE_NOTES) {
       const isWorkFlowPresent = await checkNotesDb(
         transactions[0].client_id,
-        transactions[0].index_id,
+        MathTruncHandler(transactions[0].index_id),
       );
 
       if (!isWorkFlowPresent) {
@@ -327,7 +371,7 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
     if (transType === transactionType?.TYPE_DELETE_MEMORY_BOARD_NOTE) {
       const isWorkFlowPresent = await checkRecentViewDb(
         transactions[0].client_id,
-        transactions[0].index_id,
+        MathTruncHandler(transactions[0].index_id),
       );
 
       if (!isWorkFlowPresent) {
@@ -391,6 +435,7 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
   } finally {
     if (transactionProcessFunctionComplete !== undefined) {
       transactionProcessFunctionComplete();
+      EventRegister.emit('check-sync-status');
     } else {
       GconsoleLog('finished transaction upload');
     }

@@ -1,4 +1,5 @@
 import {GconsoleError, GconsoleLog, GconsoleWarning} from '../Helpers/Helpers';
+import {EventRegister} from 'react-native-event-listeners';
 import {updateAssignments} from '../sqlDatabase/LocalDbComponents/DbAssignmentTable';
 import {updateAttachment} from '../sqlDatabase/LocalDbComponents/DbAttachments';
 import {
@@ -10,6 +11,7 @@ import {
   updateEquipmentAfterSyncEdit,
   updateWorkorderEquipment,
   updateWorkorderEquipmentOffline,
+  updateWorkorderWorkFlowEquipment,
 } from '../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
 import {
   insertOrUpdateNotesToDbTransactionUploader,
@@ -28,6 +30,7 @@ import {
   UpdateTransactionInUUID,
   UpdateTransactionInUUIDForWOEquipment,
 } from './uuidOperations';
+import {MathTruncHandler} from '../components/MathTruncHandler';
 
 export const updateMobileClientOnSuccessfulServerRequest = async (
   transID,
@@ -37,7 +40,6 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
   type,
   tableName,
 ) => {
-  // console.log('updateMobileClientOnSuccessfulServerRequest',transID)
   // console.log('updateMobileClientOnSuccessfulServerRequest',clientId)
   // console.log('updateMobileClientOnSuccessfulServerRequest',data)
   // console.log('updateMobileClientOnSuccessfulServerRequest',serverID)
@@ -91,6 +93,11 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
         data?.workOrderResponse?.data?.work_order_id,
       );
 
+      await updateDependcyEndPointsUpdateWorkFlowEquipment(
+        clientId,
+        data?.workOrderResponse?.data?.work_order_id,
+      );
+
       break;
 
     case transactionType.TYPE_EDIT_WORK_ORDER:
@@ -114,6 +121,10 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       await UpdateTransactionInUUID(data, transID, clientId);
       await updateEquipmentAfterSync(data?.data?.equipmentResponse, clientId);
       await updateWorkorderEquipment(data?.data?.equipmentResponse, transID);
+      await updateWorkorderWorkFlowEquipment(
+        data?.data?.equipmentResponse?.equipment_id,
+        clientId,
+      );
       await EditTransactionFun(
         clientId,
         tableName,
@@ -135,6 +146,11 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       );
 
       await updateDependcyEndPointsWorkOrderEquipmentFromEquipmetAdd(
+        clientId,
+        data?.data?.equipmentResponse?.equipment_id,
+      );
+
+      await updateDependcyEndPointsUpdateWorkFlowEquipment(
         clientId,
         data?.data?.equipmentResponse?.equipment_id,
       );
@@ -262,6 +278,12 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
         clientId,
         data?.workflow?.workflowData[0]?.WoWorkflow?.work_order_workflow_id,
       );
+
+      await updateDependcyEndPointsUpdateWorkFlowEquipment(
+        clientId,
+        data?.workflow?.workflowData[0]?.WoWorkflow?.work_order_workflow_id,
+      );
+
       await UpdateNotesForStepsInOffline();
       await UpdateStepCompleteForStepsInOffline();
       await UpdateStepCompleteForStepsInOfflineForContent();
@@ -310,12 +332,26 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       );
       break;
 
+    case transactionType.TYPE_DELETE_ATTACHMENT:
+      await UpdateTransactionFunOfflineDelete(
+        transID, // zero
+        JSON.stringify(data),
+      );
+      break;
+
+    case transactionType.TYPE_UPDATE_EQUIPMENT_WORKLFLOW:
+      await UpdateTransactionFunOfflineDelete(
+        transID, // zero
+        JSON.stringify(data),
+      );
+      break;
+
     default:
       GconsoleWarning('No Switch Type Matched:', type);
-
       break;
   }
   await uploadTransactions();
+  EventRegister.emit('check-sync-status');
 };
 
 export const getTransactions = () => {
@@ -820,6 +856,62 @@ const updateDependcyEndPointsWorkFlowEquipment = async (
                 );
 
                 requestUrl = UpdatedExchangeId;
+              } else {
+                continue;
+              }
+
+              if (requestUrl) {
+                updatePromises.push(
+                  updatedTransactionListForDependentEndPoint(
+                    requestUrl,
+                    clientId,
+                    transaction_data,
+                  ),
+                );
+              }
+            } catch (err) {}
+          }
+
+          try {
+            await Promise.all(updatePromises); // Run all updates in parallel
+            resolve(data);
+          } catch (error) {
+            reject(error);
+          }
+        },
+        (_, error) => reject(error), // Properly handle transaction errors
+      );
+    });
+  });
+};
+
+const updateDependcyEndPointsUpdateWorkFlowEquipment = async (
+  clientUuid,
+  serverId,
+) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        `SELECT * FROM Transactions WHERE server_sync = 0 AND table_name = 'updateWoWfEquipment'`,
+        [],
+        async (_, {rows}) => {
+          const data = await rows.raw();
+          const updatePromises = []; // Store promises for updates
+
+          for (let transData of data) {
+            let requestUrl = transData?.request_uri;
+            let clientId = transData?.client_id;
+            let transaction_data;
+
+            try {
+              if (transData?.table_name === 'updateWoWfEquipment') {
+                let exchangeId = transData?.transaction_data;
+                let UpdatedExchangeId = exchangeId.replace(
+                  new RegExp(clientUuid, 'g'),
+                  serverId,
+                );
+
+                transaction_data = UpdatedExchangeId;
               } else {
                 continue;
               }
@@ -1484,6 +1576,7 @@ const UpdateWorkFlowStepsAfterServerDataSync = async workflowData => {
       item.modified_by = workflow?.modified_by;
       item.modified_date = workflow?.modified_date;
       // item.step_complete = workflow?.step_complete;
+      // item.step_complete = workflow?.step_complete;
       item.step_icon_id = workflow?.step_icon_id;
       item.choice_result = workflow?.choice_result;
       item.attachment_id_list = workflow?.attachment_id_list;
@@ -1551,7 +1644,6 @@ const UpdateWorkFlowFunction = data => {
                SET work_order_workflow_id = ?, 
                    created_by = ?, 
                    created_date = ?, 
-                   equipment_id = ?, 
                    exchangeId = ?, 
                    label_workflow = ?, 
                    modified_by = ?, 
@@ -1565,7 +1657,6 @@ const UpdateWorkFlowFunction = data => {
                 workflowData?.work_order_workflow_id || null,
                 workflowData?.created_by || null,
                 workflowData?.created_date || '', // Defaults to empty string if undefined
-                workflowData?.equipment_id || null,
                 true, // If `exchangeId` is meant to be true, keep as is; otherwise, replace with workflowData value
                 workflowData?.label_workflow || null,
                 workflowData?.modified_by || null,
@@ -1619,7 +1710,7 @@ const UpdateWorkFlowStepsFunction = data => {
                    created_by = ?, 
                    created_date = ?, 
                    modified_by = ?, 
-                   modified_date = ?, 
+                   modified_date = ?,   
                    choice_result = ?, 
                    attachment_id_list = ?, 
                    exchangeId = ?
@@ -1695,7 +1786,9 @@ const getUnsyncAttachmentData = async (clientUuid, serverId) => {
                     if (typeof TransacData[key] === 'string') {
                       acc[key] = TransacData[key].replace(
                         new RegExp(TransacData?.reference_id, 'g'),
-                        Attachment_id[0]?.work_order_workflow_step_id,
+                        MathTruncHandler(
+                          Attachment_id[0]?.work_order_workflow_step_id,
+                        ),
                       );
                     } else {
                       acc[key] = TransacData[key];
@@ -2295,24 +2388,47 @@ const getStepIdBasedOnReferenceIdWorkflow = refId => {
   });
 };
 
+// export const DeleteTransactionTransactionUploader = clientId => {
+//   return new Promise((resolve, reject) => {
+//     db.transaction(tx => {
+//       tx.executeSql(
+//         `DELETE FROM Transactions
+//          WHERE server_sync = 0
+//            AND client_id = ?`,
+//         [clientId], // Pass the clientId as a parameter
+//         async (tx, result) => {
+//           if (result.rowsAffected > 0) {
+//             await uploadTransactions();
+//           } else {
+//           }
+
+//           resolve(result.rowsAffected); // Resolve the promise with the number of rows affected
+//         },
+//         (tx, error) => {
+//           reject(error); // Reject the promise with the error
+//         },
+//       );
+//     });
+//   });
+// };
+
 export const DeleteTransactionTransactionUploader = clientId => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        `DELETE FROM Transactions
+        `UPDATE Transactions
+         SET server_sync = 1
          WHERE server_sync = 0 
            AND client_id = ?`,
-        [clientId], // Pass the clientId as a parameter
+        [clientId],
         async (tx, result) => {
           if (result.rowsAffected > 0) {
             await uploadTransactions();
-          } else {
           }
-
-          resolve(result.rowsAffected); // Resolve the promise with the number of rows affected
+          resolve(result.rowsAffected);
         },
         (tx, error) => {
-          reject(error); // Reject the promise with the error
+          reject(error);
         },
       );
     });
@@ -2385,18 +2501,19 @@ export const DeleteTransactionClientIdNotPresentTagTable = clientId => {
   });
 };
 
-export const checkAttachmentInLocalDb = clientId => {
+export const checkAttachmentInLocalDb = (clientId, indexId) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM attachment WHERE id = ?',
-        [clientId],
+        [MathTruncHandler(indexId)],
         async (_, {rows}) => {
           const data = rows.raw();
           if (data.length === 0) {
             resolve(false);
-            await DeleteTransactionTransactionUploader(clientId);
-            await uploadTransactions();
+            await UpdateTransactionTransactionUploader(clientId);
+            // await DeleteTransactionTransactionUploader(clientId);
+            // await uploadTransactions();
           } else {
             resolve(true);
           }
@@ -2414,12 +2531,13 @@ export const checkWorkFlowDb = (clientId, indexID) => {
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM work_order_workflow WHERE work_order_workflow_id = ?',
-        [indexID],
+        [MathTruncHandler(indexID)],
         async (_, {rows}) => {
           const data = rows.raw();
           if (data.length === 0) {
             resolve(false);
-            await DeleteTransactionTransactionUploader(clientId);
+            await UpdateTransactionTransactionUploader(clientId);
+            // await DeleteTransactionTransactionUploader(clientId);
           } else {
             resolve(true);
           }
@@ -2437,13 +2555,14 @@ export const checkTagDb = (clientId, indexID) => {
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM tag WHERE tag_id = ?',
-        [indexID],
+        [MathTruncHandler(indexID)],
         async (_, {rows}) => {
           const data = rows.raw();
           if (data.length === 0) {
             resolve(false);
-            await DeleteTransactionTransactionUploader(clientId);
-            await uploadTransactions();
+            await UpdateTransactionTransactionUploader(clientId);
+            // await DeleteTransactionTransactionUploader(clientId);
+            // await uploadTransactions();
           } else {
             resolve(true);
           }
@@ -2461,7 +2580,7 @@ export const checkNotesDb = (clientId, indexID) => {
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM note WHERE note_id = ?',
-        [indexID],
+        [MathTruncHandler(indexID)],
         async (_, {rows}) => {
           const data = rows.raw();
           if (data.length === 0) {
@@ -2485,7 +2604,7 @@ export const checkRecentViewDb = (clientId, indexID) => {
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM recent_view WHERE recent_view_id = ?',
-        [indexID],
+        [MathTruncHandler(indexID)],
         async (_, {rows}) => {
           const data = rows.raw();
           if (data.length === 0) {
@@ -2509,7 +2628,7 @@ export const checkWorkOrderEquipment = (clientId, indexID, eqpId) => {
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM work_order_equipment WHERE equipment_id = ?',
-        [eqpId],
+        [MathTruncHandler(eqpId)],
         async (_, {rows}) => {
           const data = rows.raw();
           if (data.length === 0) {

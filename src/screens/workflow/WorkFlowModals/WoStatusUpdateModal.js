@@ -10,6 +10,7 @@ import {
   ActivityIndicator,
   ScrollView,
   Animated,
+  Alert,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {
@@ -41,6 +42,14 @@ import {selectAllStatus} from '../../equipment/components/EquipDropDownAPI';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 
 import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
+import StatusIcon from '../../../assets/Images/Status.svg';
+import CloseRoundIcon from '../../../assets/Images/CloseRound.svg';
+import db from '../../../sqlDatabase/SqliteMainDb';
+
+import {MathTruncHandler} from '../../../components/MathTruncHandler';
+import StatusChangeAlert from './StatusChangeAlert';
+import {useTabData} from '../../../navigation/CreateTopTabContext/TabDataContext';
+import {workFlowCount} from '../../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 const FADE_DURATION = 100; // in ms
 const FADE_OUT_DELAY = 1000; // in ms
 const WoStatusUpdateModal = ({
@@ -54,6 +63,7 @@ const WoStatusUpdateModal = ({
   route,
 }) => {
   const {fontSize, iconSize} = useFontSize();
+  const {workflows} = useTabData();
 
   const [allStatus, setallStatus] = useState([]);
   const [statusUpdagte, setStatusUpdagte] = useState('');
@@ -157,55 +167,87 @@ const WoStatusUpdateModal = ({
     }
   };
 
+  const getWorkflowComplete = workflows => {
+    return workflows.every(wkflw => wkflw.workflow_complete === 1);
+  };
+
   const handleChangeStatusFun = async (newstatus, action) => {
     let res;
 
-    // const statusEventPayload = {
-    //   status: newstatus,
-    //   color: selectedStatusColor,
-    // };
-
     if (action) {
       setLoading(true);
-      if (newstatus === 'COMPL' || newstatus === 'Completed') {
-        handleCloseModal();
-        handleWorkFlowHeaderModal();
-        handleModal(!modalVisible);
-        EventRegister.emit(
-          'EventListener for work order status change',
-          newstatus,
-        );
 
-        if (
-          newstatus === 'COMPL' ||
-          (newstatus === 'Completed' && WFStatus?.workFlowStatus === false)
-        ) {
-          SubNavigation({
-            to: Strings.WORKFLOW,
-            navigation: navigation,
-          });
-          handleWorkFlowModalOpen();
+      if (newstatus === 'COMPL' || newstatus === 'Completed') {
+        const count = await workFlowCount(sono);
+        if (count === 0) {
+          let res = null;
+          if (internetConnection) {
+            await updateOfflineStatus(sono, newstatus);
+            res = {
+              success: true,
+              data: {wrk_ord_nbr: sono, status: newstatus},
+              reason: '',
+            };
+          } else {
+            res = await wostatusasync(sono, newstatus);
+            await updateOfflineStatus(sono, newstatus);
+          }
+
+          if (res?.success) {
+            handleNewStatusPush(res);
+            handleModal(!modalVisible);
+            handleWorkFlowHeaderModal();
+          }
+          setLoading(false);
+          // Alert.alert('enteread');
+        } else {
+          // Alert.alert('eakdsa');
+          handleCloseModal();
+          handleWorkFlowHeaderModal();
+          handleModal(!modalVisible);
+          EventRegister.emit(
+            'EventListener for work order status change',
+            newstatus,
+          );
+
+          if (
+            newstatus === 'COMPL' ||
+            (newstatus === 'Completed' && WFStatus?.workFlowStatus === false)
+            //  &&
+            // !getWorkflowComplete(workflows)
+          ) {
+            
+            SubNavigation({
+              to: Strings.WORKFLOW,
+              navigation: navigation,
+            });
+            // Alert.alert('akjsdhasj');
+            handleWorkFlowModalOpen();
+          }
+
+          setLoading(false);
         }
-        setLoading(false);
-      } else if (newstatus !== 'COMPL' || newstatus !== 'Completed') {
+      } else {
+        // ✅ For other statuses
+        let res = null;
         if (internetConnection) {
           await updateOfflineStatus(sono, newstatus);
           res = {
             success: true,
-            data: {wrk_ord_nbr: sono, status: newstatus},
+            data: {wrk_ord_nbr: MathTruncHandler(sono), status: newstatus},
             reason: '',
           };
         } else {
           res = await wostatusasync(sono, newstatus);
-          updateOfflineStatus(sono, newstatus);
+          await updateOfflineStatus(sono, newstatus);
         }
 
         if (res?.success) {
           handleNewStatusPush(res);
           handleModal(!modalVisible);
           handleWorkFlowHeaderModal();
-          setLoading(false);
         }
+        setLoading(false);
       }
     }
   };
@@ -294,6 +336,8 @@ const WoStatusUpdateModal = ({
                       style={{
                         flexDirection: 'row', // Align items horizontally
                         flexWrap: 'wrap',
+                        justifyContent: 'center',
+                        alignItems: 'center',
                       }}>
                       {allStatus?.map((item, index) => (
                         <View
@@ -354,21 +398,17 @@ const WoStatusUpdateModal = ({
 
                 <View style={styles.changeStautsTopView}>
                   <View style={styles.changeStatusmidView}>
-                    <TouchableOpacity onPress={handleCloseModal}>
+                    <TouchableOpacity
+                      onPress={handleCloseModal}
+                      disabled={loading}
+                      style={[styles.cancelView, loading && {opacity: 0.5}]}>
                       <View>
-                        <View style={styles.cancelView}>
+                        <View>
                           <View style={styles.rowStyle}>
                             <Text style={styles.cancelTxt(fontSize)}>
                               Cancel
                             </Text>
-                            <Icon
-                              name={IconNames.CLOSE}
-                              size={increaseIconSize(
-                                IconSizes.LITTLESMALL,
-                                iconSize,
-                              )}
-                              style={styles.closebtn}
-                            />
+                            <CloseRoundIcon width={20} height={20} />
                           </View>
                         </View>
                       </View>
@@ -389,15 +429,8 @@ const WoStatusUpdateModal = ({
                               <Text style={styles.changeStatusText(fontSize)}>
                                 Change Status
                               </Text>
-                              <Image
-                                source={require('../../../assets/Images/newStatus.png')}
-                                style={{
-                                  height: 17,
-                                  width: 17,
-                                  marginTop: 3,
-                                  marginLeft: 4,
-                                }}
-                              />
+
+                              <StatusIcon width={22} height={22} />
                             </View>
                           )}
                         </View>
@@ -447,7 +480,8 @@ const styles = StyleSheet.create({
   }),
   cancelView: {
     height: 40,
-    width: 90,
+    width: 'auto',
+    padding: 10,
     borderRadius: 8,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
@@ -538,6 +572,7 @@ const styles = StyleSheet.create({
     // backgroundColor: Colors.bgColor,
     height: 40,
     width: 138,
+    padding: 10,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 8,

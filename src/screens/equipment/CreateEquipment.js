@@ -1,5 +1,5 @@
 import React, {useEffect, useRef, useState} from 'react';
-import {Alert, BackHandler, View} from 'react-native';
+import {Alert, BackHandler, KeyboardAvoidingView, Platform, View} from 'react-native';
 import EquipmentInfoStyles from './info/EquipmentInfoStyles';
 import CreateEQHeader from './CreateEQHeader';
 import EquipementUI from './EquipementUI';
@@ -31,6 +31,8 @@ import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 import {createWorkflowEquipFun} from './workflows/workflowEquipUtils';
 import {getDynamicPreferences} from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 import WorkOrderErrorModal from '../workorder/workorder/modals/WorkOrderErrorModal';
+import {SafeAreaView} from 'react-native-safe-area-context';
+import {MathTruncHandler} from '../../components/MathTruncHandler';
 
 const CreateEquipment = ({route, navigation}) => {
   const [equipObj, setEquipObj] = React.useState({});
@@ -77,7 +79,8 @@ const CreateEquipment = ({route, navigation}) => {
 
   const validateNotNull = React.useCallback((obj, requiredItems) => {
     const missingFieldsRaw = requiredItems.filter(field => {
-      const key = field?.master_field === 'status' ? 'active' : field?.master_field;
+      const key =
+        field?.master_field === 'status' ? 'active' : field?.master_field;
       const value = obj[key];
       if (value === undefined || value === null) {
         return true;
@@ -88,8 +91,8 @@ const CreateEquipment = ({route, navigation}) => {
         return value === '';
       }
     });
-   const missingFields = missingFieldsRaw?.map(item => item?.master_field);
-   const originalFieldNames = missingFieldsRaw?.map(item => item?.name);
+    const missingFields = missingFieldsRaw?.map(item => item?.master_field);
+    const originalFieldNames = missingFieldsRaw?.map(item => item?.name);
 
     const emptyFields = obj?.equipmentAdditionalField?.filter(
       field =>
@@ -103,12 +106,11 @@ const CreateEquipment = ({route, navigation}) => {
       const missingFieldNames = missingFields.map(
         field => fieldDisplayNames[field] || field,
       );
-      const AdditionalFieldNames = emptyFields?.length > 0
-        ? emptyFields.map(item => item?.name)
-        : [];
+      const AdditionalFieldNames =
+        emptyFields?.length > 0 ? emptyFields.map(item => item?.name) : [];
 
       setModalErrors([...originalFieldNames, ...AdditionalFieldNames]);
-      setErrorModal(true); 
+      setErrorModal(true);
       setHighlightedFields(missingFieldNames);
       setEmptyRequiredFields(emptyFields.map(field => field.field_id));
       return false;
@@ -182,7 +184,12 @@ const CreateEquipment = ({route, navigation}) => {
     ) {
       return;
     }
-    await createEquipFun(inpObj, user, sono, work_order_workflow_id);
+    await createEquipFun(
+      inpObj,
+      user,
+      sono,
+      MathTruncHandler(work_order_workflow_id),
+    );
   };
 
   const createEquipFun = React.useCallback(
@@ -192,17 +199,16 @@ const CreateEquipment = ({route, navigation}) => {
       const parsed = JSON.parse(raw);
       const originalFields = parsed.filter(item => !item?.additional);
 
-      const equipRequiredItems = originalFields
-        ?.filter(item =>
-          route?.params?.type === 'Add'
-            ? item?.create && item?.required
-            : route?.params?.type === 'Edit'
-            ? item?.edit && item?.required
-            : false,
-        )
-        // ?.map(item =>
-        //   item?.master_field === 'status' ? 'active' : item?.master_field,
-        // );
+      const equipRequiredItems = originalFields?.filter(item =>
+        route?.params?.type === 'Add'
+          ? item?.create && item?.required
+          : route?.params?.type === 'Edit'
+          ? item?.edit && item?.required
+          : false,
+      );
+      // ?.map(item =>
+      //   item?.master_field === 'status' ? 'active' : item?.master_field,
+      // );
 
       const isValidationPassed = validateNotNull(inpObj, equipRequiredItems);
       if (!isValidationPassed) {
@@ -245,7 +251,7 @@ const CreateEquipment = ({route, navigation}) => {
           const localfileattachmentsoriginal =
             await storeLocalDeviceAttachments(
               'original_' +
-                item.equipment_id +
+                MathTruncHandler(item.equipment_id) +
                 item.equipment_type +
                 new Date() +
                 '.jpg',
@@ -254,26 +260,38 @@ const CreateEquipment = ({route, navigation}) => {
 
           const localfileattachmentscompressed =
             await storeLocalDeviceAttachments(
-              item.equipment_id + item.equipment_type + new Date() + '.jpg',
+              MathTruncHandler(item.equipment_id) +
+                item.equipment_type +
+                new Date() +
+                '.jpg',
               EquipmentImage,
             );
 
           const EqImageInpObj = {
             file_type: 'image/jpg',
             filename:
-              item.equipment_id + item.equipment_type + new Date() + '.jpg',
+              MathTruncHandler(item.equipment_id) +
+              item.equipment_type +
+              new Date() +
+              '.jpg',
             content: EquipmentImage,
             work_order_id: sono,
-            reference_id: item?.equipment_id,
+            reference_id: MathTruncHandler(item.equipment_id),
             reference_type: notesTagsTypes.equipment,
             uuid_uuid: uuidNo,
             id: uuidNo,
             thumbnail: `data:'image/jpg';base64,${EquipmentImage}`,
             'thumbnail-name':
-              item.equipment_id + item.equipment_type + new Date() + '.jpg',
+              MathTruncHandler(item.equipment_id) +
+              item.equipment_type +
+              new Date() +
+              '.jpg',
             // thumbnail_original: `data:'image/jpg';base64,${EquipmentImage}`,
             attachment_name:
-              item.equipment_id + item.equipment_type + new Date() + '.jpg',
+              MathTruncHandler(item.equipment_id) +
+              item.equipment_type +
+              new Date() +
+              '.jpg',
             file_path: localfileattachmentscompressed,
             original_file_path: localfileattachmentsoriginal,
             isConnected: internetConnection,
@@ -367,7 +385,10 @@ const CreateEquipment = ({route, navigation}) => {
     setModalErrors([]);
   };
   return (
-    <View
+    <KeyboardAvoidingView style={{flex:1,}} behavior={Platform.OS ==='ios' ? "padding" :'height'}
+    keyboardVerticalOffset={Platform.OS === "ios" ? 0:-65}
+    >
+    <SafeAreaView
       style={[
         EquipmentInfoStyles.topMainView,
         {backgroundColor: bgColorHandle ? 'rgba(0,0,0,.2)' : '#fff'},
@@ -416,7 +437,8 @@ const CreateEquipment = ({route, navigation}) => {
         route={route}
         navigation={navigation}
       />
-    </View>
+    </SafeAreaView>
+    </KeyboardAvoidingView>
   );
 };
 

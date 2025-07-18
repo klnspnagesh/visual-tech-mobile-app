@@ -10,6 +10,7 @@ import {
   InteractionManager,
   Platform,
   useWindowDimensions,
+  KeyboardAvoidingView,
 } from 'react-native';
 import {
   FlexProps,
@@ -523,6 +524,7 @@ const CustomerEditScreen = ({route, navigation}) => {
   };
 
   return (
+    <KeyboardAvoidingView style={{flex:1,}} behavior={Platform.OS ==='ios' ? "padding" :'height'} >
     <SafeAreaView
       style={{
         flex: 1,
@@ -951,6 +953,7 @@ const CustomerEditScreen = ({route, navigation}) => {
         }} // Your reset function
       />
     </SafeAreaView>
+    </KeyboardAvoidingView>
   );
 };
 

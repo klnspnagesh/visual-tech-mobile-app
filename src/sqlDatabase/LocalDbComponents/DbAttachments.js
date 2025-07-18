@@ -14,6 +14,7 @@ import {addTransactionInUUID} from '../../services/uuidOperations';
 import {insertTransactionFun, UpdateTransactionFun} from './CommonTransaction';
 import Environment from '../../config/Environment';
 import {Alert} from 'react-native';
+import { MathTruncHandler } from '../../components/MathTruncHandler';
 
 const selectAttachmentByWoWfId =
   'SELECT count(*) FROM attachment WHERE reference_type = ? AND reference_id = ? AND filename = ?';
@@ -62,7 +63,7 @@ export const insertOrUpdateAttachment = async (
       tx => {
         tx.executeSql(
           `SELECT * FROM attachment WHERE reference_id = ? AND file_name = ?`,
-          [Number(attachment?.reference_id), attachment?.filename],
+          [MathTruncHandler(attachment?.reference_id), attachment?.filename],
           (_, resultSet) => {
             if (resultSet.rows.length > 0) {
               resolve(false);
@@ -221,7 +222,7 @@ export const getAttachmentDetails = async (
 
         tx.executeSql(
           selectAttachmentByWoId,
-          [work_order_id, notesTagsTypes.work_order_step, work_order_step_id],
+          [MathTruncHandler(work_order_id), notesTagsTypes.work_order_step, MathTruncHandler(work_order_step_id)],
           async (txsel, results) => {
             if (results.rows.length > 0) {
               for (let i = 0; i < results.rows.length; i++) {
@@ -397,9 +398,11 @@ export const getWorkOrderAttachments = async work_order_id => {
                 const content_type_compressed = await ReadFilesFromLocalStorage(
                   results.rows.item(i).path_url,
                 );
-                const content_type_original = await ReadFilesFromLocalStorage(
-                  results.rows.item(i).original_path_url,
-                );
+                
+                // const content_type_original = await ReadFilesFromLocalStorage(
+                //   results.rows.item(i).original_path_url,
+                // );
+                
                 if (results.rows.item(i).path_url !== null) {
                   attachmentArray.push({
                     file_path: results.rows.item(i).path_url,
@@ -595,6 +598,25 @@ export const DeleteAttachmentFromDb = (
           }
         },
         error => ({}),
+      );
+    });
+  });
+};
+
+export const DeleteAttachmentsRecordInTransactionList = clientId => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'UPDATE Transactions SET server_sync = 1 WHERE client_id = ?',
+        [clientId], // Pass clientId as a parameter
+        async (tx, result) => {
+          if (result.rowsAffected > 0) {
+          }
+          resolve(result.rowsAffected); // Resolve with the number of rows updated
+        },
+        (tx, error) => {
+          reject(error); // Reject with the error
+        },
       );
     });
   });

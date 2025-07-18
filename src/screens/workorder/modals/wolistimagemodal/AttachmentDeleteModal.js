@@ -15,6 +15,7 @@ import {useFontSize} from '../../../../components/FontSizeContext';
 import {generateUuidGlobal} from '../../../../services/Uuid';
 import {
   DeleteAttachmentFromDb,
+  DeleteAttachmentsRecordInTransactionList,
   DeleteAttachmnetById,
   getAttachmentId,
 } from '../../../../sqlDatabase/LocalDbComponents/DbAttachments';
@@ -41,7 +42,7 @@ const AttachmentDeleteModal = ({
       let attachId = attachmentItem?.id
         ? attachmentItem?.id
         : attachmentItem?.attachment_id;
-      let attachName = attachmentItem?.attachment_name
+      const attachName = attachmentItem?.attachment_name
         ? attachmentItem?.attachment_name
         : attachmentItem?.filename;
       const response = await getAttachmentId(
@@ -50,13 +51,14 @@ const AttachmentDeleteModal = ({
         attachName,
       );
       const uuidNo = await generateUuidGlobal();
-      await DeleteAttachmnetById(isConnected, uuidNo, response?.id);
+      await DeleteAttachmnetById(isConnected, uuidNo, parseInt(response?.id));
       await DeleteAttachmentFromDb(
         response?.id,
         attachmentItem?.reference_type,
         attachmentItem?.reference_id,
         attachName,
       );
+      await DeleteAttachmentsRecordInTransactionList(response?.id);
 
       specificStepItem &&
         setworkflows(prevWorkflows =>
@@ -72,16 +74,19 @@ const AttachmentDeleteModal = ({
               const updatedAttachmentList =
                 step.attachment_list?.filter(
                   item =>
-                    item?.attachment_name?.toString() !==
-                      specificName?.toString() &&
-                    item?.filename?.toString() !== specificName?.toString(),
+                    !(
+                      item?.attachment_name?.toString() === specificName ||
+                      item?.filename?.toString() === specificName
+                    ),
                 ) || [];
 
               return {
                 ...step,
                 attachment_list: updatedAttachmentList,
                 step_complete:
-                  updatedAttachmentList.length === 0 ? 0 : step.step_complete,
+                  step?.image_required && updatedAttachmentList.length === 0
+                    ? 0
+                    : step.step_complete,
               };
             };
 
@@ -98,9 +103,11 @@ const AttachmentDeleteModal = ({
             };
           }),
         );
+      if (specificStepItem === null || specificStepItem === undefined) {
+        await deleteAttachment(attachName);
+      }
 
-      !specificStepItem && (await deleteAttachment(attachId));
-      TotalAttachmentsFilter(attachId);
+      TotalAttachmentsFilter(attachName);
       setAttachDeleteProgress(false);
     } catch (error) {
     } finally {

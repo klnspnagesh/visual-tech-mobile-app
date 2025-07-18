@@ -58,6 +58,7 @@ import {generateUuidGlobal} from '../../../../services/Uuid';
 // import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
 import SaveIcon from '../../../../assets/Images/save.svg';
 import CloseMainIcon from '../../../../assets/Images/CloseMain.svg';
+import { MathTruncHandler } from '../../../../components/MathTruncHandler';
 // const CancelIcon = require('../../../../assets/Images/AddMain.png');
 
 const DuplicateWoCreationModal = ({
@@ -94,14 +95,14 @@ const DuplicateWoCreationModal = ({
 
   useEffect(() => {
     const workflowIDs = selectedWork.map(item => item.work_order_workflow_id);
-    const stringArray = workflowIDs.map(number => String(number));
+    const stringArray = workflowIDs.map(number => String(MathTruncHandler(number)));
     setWoWf(stringArray);
     const techIDs = selectedTech.map(item => item?.id);
     const tech = techIDs.map(number => String(number));
 
     setTectUserId(tech);
 
-    const updatedEqId = selectedEquip.map(selected => selected.equipment_id);
+    const updatedEqId = selectedEquip.map(selected => MathTruncHandler(selected.equipment_id));
     setEqId(updatedEqId);
   }, [eqData, selectedEquip, selectedTech, selectedWork]);
 
@@ -147,7 +148,7 @@ const DuplicateWoCreationModal = ({
       const user = await getUserFromStorageAsync(Strings.EMPID);
       const uuidNo = await generateUuidGlobal();
       const data = {
-        workorder_id: `${cID}`,
+        workorder_id: MathTruncHandler(`${cID}`),
         workorders_workflow: woWf,
         technician_code: techUserId.map(String),
         equipments: eqId,

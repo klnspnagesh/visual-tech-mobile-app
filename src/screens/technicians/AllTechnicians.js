@@ -34,6 +34,8 @@ import {HandleModeChange} from '../../utils/OrientationChange';
 import TechsUi from './TechsUi';
 import {deleteWoAssignment} from '../../sqlDatabase/LocalDbComponents/DbAssignmentTable';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
+import ArrowIcon from '../../assets/Images/arrow.svg';
+import SaveIcon from '../../assets/Images/save.svg';
 
 const EMAIL_ICON = require('../../assets/Images/Backimg.png');
 
@@ -228,14 +230,7 @@ const AllTechnicians = ({route, navigation}) => {
               onPress={() => {
                 navigation.goBack();
               }}>
-              <Image
-                source={EMAIL_ICON}
-                style={{
-                  height: increaseIconSize(IconSizes.LARGE, iconSize),
-                  width: increaseIconSize(IconSizes.LARGE, iconSize),
-                  marginTop: 3,
-                }}
-              />
+              <ArrowIcon width={28} height={28} />
             </TouchableOpacity>
           </View>
           <View style={styles.addcust(orientation)}>
@@ -248,16 +243,7 @@ const AllTechnicians = ({route, navigation}) => {
               alignItems: 'flex-end',
             }}>
             <TouchableOpacity onPress={handleTechSave}>
-              <Icon
-                name={'save'}
-                size={increaseIconSize(IconSizes.SMALL, iconSize)}
-                color={'black'}
-                style={{
-                  height: increaseIconSize(IconSizes.LARGE, iconSize),
-                  width: increaseIconSize(IconSizes.LARGE, iconSize),
-                  marginTop: 3,
-                }}
-              />
+              <SaveIcon width={26} height={26} />
             </TouchableOpacity>
           </View>
         </View>

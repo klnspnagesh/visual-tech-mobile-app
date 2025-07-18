@@ -34,6 +34,7 @@ import {
 } from '../../../services/EquipmentServices';
 import AnchorIcon from '../../../assets/Images/Manuals.svg';
 import GalleryIcon from '../../../assets/Images/Gallery.svg';
+import { MathTruncHandler } from '../../../components/MathTruncHandler';
 
 const EquipmentLibrary = ({route, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -143,7 +144,7 @@ const EquipmentLibrary = ({route, navigation}) => {
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM attachment WHERE reference_id=? AND reference_type=?',
-        [route.params.equipmentId, notesTagsTypes.equipment],
+        [MathTruncHandler(route.params.equipmentId), notesTagsTypes.equipment],
         async (_, results) => {
           if (results.rows.length > 0) {
             let woEqptAttachments = [];
@@ -221,12 +222,14 @@ const EquipmentLibrary = ({route, navigation}) => {
   const AttachmentCloseModal = () => {
     setDeleteModal(false);
   };
-  const TotalAttachmentsFilter = attachId => {
+  const TotalAttachmentsFilter = attachName => {
+    if (!attachName) return;
+    const normalizedId = attachName?.toString();
     try {
       const currentIndex = eqptWoAttachments.findIndex(
         item =>
-          item?.attachment_id?.toString() === attachId.toString() ||
-          item?.id?.toString() === attachId.toString(),
+          item?.attachment_name?.toString() === normalizedId ||
+          item?.filename?.toString() === normalizedId,
       );
       const isLastAttachment = currentIndex === eqptWoAttachments.length - 1;
       const nextIndex = isLastAttachment ? 0 : currentIndex;
@@ -234,7 +237,13 @@ const EquipmentLibrary = ({route, navigation}) => {
       if (isLastAttachment) {
         handleImageIndex(nextIndex);
       }
-      let attachments = eqptWoAttachments.filter(item => item?.id !== attachId);
+      const attachments = eqptWoAttachments.filter(
+        item =>
+          !(
+            item?.attachment_name?.toString() === normalizedId ||
+            item?.filename?.toString() === normalizedId
+          ),
+      );
       if (!attachments.length) {
         setImageModalVisible(false);
       }
