@@ -166,6 +166,9 @@ const Library = ({route, navigation}) => {
         Array.isArray(workOrderData) &&
         workOrderData.length > 0
       ) {
+        const workOrderId = workOrderData?.[0]?.work_order_id;
+        if (String(workOrderId) !== String(route?.params?.sono)) return;
+
         const [firstEntry] = workOrderData;
 
         if (
@@ -183,6 +186,8 @@ const Library = ({route, navigation}) => {
           }
         }
       } else if (typeof workOrderData === 'object' && workOrderData !== null) {
+        const workOrderId = workOrderData?.objects?.[0]?.work_order_id;
+        if (String(workOrderId) !== String(route?.params?.sono)) return;
         const fileName = workOrderData?.objects?.[0]?.file_name.toString(); // ✅ Ensure objects exist safely
         TotalAttachmentsFilter(fileName);
       }
@@ -274,7 +279,6 @@ const Library = ({route, navigation}) => {
     if (!attachName) return;
 
     const normalizedId = attachName?.toString();
-
     try {
       const filterAttachments = attachments =>
         (attachments || []).filter(
