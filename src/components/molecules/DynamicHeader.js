@@ -204,7 +204,6 @@ const DynamicHeader = ({
   };
 
   const expandAllWorkflowsHandle = async () => {
-
     EventRegister.emit('EXPANDED_ALL_WORKFLOWS', true);
   };
 
@@ -349,15 +348,28 @@ const DynamicHeader = ({
     conpanyId,
   ) => {
     try {
-      const res = await PostAttachMediaAsync(inpObj, handleAttachmentTable);
-      let tempInpObj = {
-        ...inpObj,
-        id: res?.data?.attachment?.attachResponses?.attachment_id,
-      };
-      EventRegister.emit('EventListener for Library add', tempInpObj);
       setcameraModalVisible(false);
       setvideoModalVisible(false);
       setcameraLoading(false);
+      const tempInpObj = {...inpObj, local_id: Date.now().toString()};
+
+      // Emit immediately so UI updates fast
+      setTimeout(() => {
+        EventRegister.emit('EventListener for Library add', tempInpObj);
+      }, 0);
+
+      const res = await PostAttachMediaAsync(inpObj, handleAttachmentTable);
+
+      // Build final object with real attachment_id
+      const finalInpObj = {
+        ...inpObj,
+        id: res?.data?.attachment?.attachResponses?.attachment_id,
+        local_id: tempInpObj.local_id,
+      };
+
+      // Emit again so UI can update that item
+      EventRegister.emit('EventListener for Library add', finalInpObj);
+
       // handleWorkFlowHeaderModal();
       if (res.success) {
         return true;
@@ -368,6 +380,7 @@ const DynamicHeader = ({
       return false;
     }
   };
+
   const PostAttachmentMedia = async (data, type) => {
     if (!data?.uri) {
       return;

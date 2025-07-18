@@ -113,6 +113,50 @@ export const getStepCompleteBasedOnWOrderWorkflowId = async id => {
   } catch (error) {}
 };
 
+export const getMemoryBoardBasedOnWorkOrderWorkflowId =
+  async work_order_workflow_id => {
+    try {
+      const count = await new Promise((resolve, reject) => {
+        db.transaction(tx => {
+          tx.executeSql(
+            'SELECT * FROM recent_view WHERE reference_id = ?',
+            [work_order_workflow_id],
+            (_, resultSet) => {
+              resolve(resultSet.rows.length)
+            },
+            (_, error) => reject(error),
+          );
+        });
+      });
+ 
+      return count;
+    } catch (error) {
+      throw error;
+    }
+  };
+ 
+export const getTagBasedOnWorkOrderWorkflowId =
+  async work_order_workflow_id => {
+    try {
+      const count = await new Promise((resolve, reject) => {
+        db.transaction(tx => {
+          tx.executeSql(
+            'SELECT * FROM tag WHERE reference_id = ?',
+            [work_order_workflow_id],
+            (_, resultSet) => {
+              resolve(resultSet.rows.length)
+            },
+            (_, error) => reject(error),
+          );
+        });
+      });
+ 
+      return count;
+    } catch (error) {
+      throw error;
+    }
+  };
+
 export const getWorkflowEquipmentsOnWorkorderWorkflowId =
   async workOrderWorkflowId => {
     try {

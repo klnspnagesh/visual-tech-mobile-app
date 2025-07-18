@@ -73,7 +73,6 @@ export const updateWorkorderWorkFlowEquipment = async (equipId, clientId) => {
         async (_tx, results) => {
           if (results.rowsAffected > 0) {
           } else {
-            console.log('No rows affected');
           }
         },
         (tx, error) => {

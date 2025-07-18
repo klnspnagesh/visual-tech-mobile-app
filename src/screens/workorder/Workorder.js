@@ -160,7 +160,7 @@ const Workorder = ({navigation, route}) => {
           [],
           (_, {rows}) => {
             const data = rows.raw();
-            // console.log(data,'edevdvjevjvieiv')
+            
             resolve(data);
           },
           (_, error) => {
@@ -491,7 +491,7 @@ const Workorder = ({navigation, route}) => {
           woListLenth={workOrderList?.length}
         />
         {woListforFilter?.length > 0 && (
-          <View>
+          <View style={{marginTop: 6}}>
             <Search
               onChangeText={text => searchFilterFunction(text)}
               placeholder={Strings.SEARCH}

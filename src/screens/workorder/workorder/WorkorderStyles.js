@@ -120,7 +120,7 @@ const Workorderstyles = StyleSheet.create({
     backgroundColor: Colors.white,
     borderWidth: 1.5,
     borderColor: '#CCCCCC',
-    marginTop: 5,
+    marginTop: 6,
     borderRadius: 5,
     overflow: 'hidden',
   },

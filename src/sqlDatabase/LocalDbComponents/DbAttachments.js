@@ -608,7 +608,6 @@ export const DeleteAttachmentsRecordInTransactionList = clientId => {
         [clientId], // Pass clientId as a parameter
         async (tx, result) => {
           if (result.rowsAffected > 0) {
-            console.log('Transaction updated successfully');
           }
           resolve(result.rowsAffected); // Resolve with the number of rows updated
         },

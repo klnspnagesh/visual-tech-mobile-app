@@ -1,5 +1,5 @@
 import React, {useEffect, useRef, useState} from 'react';
-import {Alert, BackHandler, View} from 'react-native';
+import {Alert, BackHandler, KeyboardAvoidingView, Platform, View} from 'react-native';
 import EquipmentInfoStyles from './info/EquipmentInfoStyles';
 import CreateEQHeader from './CreateEQHeader';
 import EquipementUI from './EquipementUI';
@@ -396,6 +396,9 @@ const CreateEquipment = ({route, navigation}) => {
     setModalErrors([]);
   };
   return (
+    <KeyboardAvoidingView style={{flex:1,}} behavior={Platform.OS ==='ios' ? "padding" :'height'}
+    keyboardVerticalOffset={Platform.OS === "ios" ? 0:-65}
+    >
     <SafeAreaView
       style={[
         EquipmentInfoStyles.topMainView,
@@ -446,6 +449,7 @@ const CreateEquipment = ({route, navigation}) => {
         navigation={navigation}
       />
     </SafeAreaView>
+    </KeyboardAvoidingView>
   );
 };
 

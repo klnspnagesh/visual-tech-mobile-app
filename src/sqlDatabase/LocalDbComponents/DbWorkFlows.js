@@ -390,3 +390,28 @@ export const getAllMasterfields = async () => {
     });
   });
 };
+
+export const workFlowCount = sono => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT COUNT(*) AS count FROM work_order_workflow WHERE work_order_id = ?',
+        [sono],
+        (_, results) => {
+          if (results.rows.length > 0) {
+            const count = results.rows.item(0).count;
+
+            resolve(count);
+          } else {
+            resolve(0);
+          }
+        },
+        (_, error) => {
+          console.error('Error fetching workFlow count:', error);
+          reject(error);
+          return false;
+        },
+      );
+    });
+  });
+};

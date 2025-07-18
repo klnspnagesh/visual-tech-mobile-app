@@ -705,7 +705,7 @@ const EquipementUI = ({
   const renderItemFun = (item, index) => {
     return (
       <View
-        key={index}
+        key={index + "aa"}
         style={[
           Platform.OS === 'ios' && {
             zIndex: item?.name === activeDropdownId ? 999 : 0,

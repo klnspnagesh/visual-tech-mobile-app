@@ -28,7 +28,6 @@ const WorkOrderProvider = ({children}) => {
 
   useEffect(() => {
     uploadTransactions();
-    console.log('uploadTransactionscalled');
   }, [isConnected]);
 
   useEffect(() => {
