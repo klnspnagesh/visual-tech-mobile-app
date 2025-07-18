@@ -109,7 +109,7 @@ const handleWorkflowSocket = async (
       });
     });
 
-    // ✅ Fetch workflows asynchronously **before updating state**
+    // ✅ Fetch workflows asynchronously
     const fetchedWorkflows = await Promise.all(
       Array.from(uniqueWorkflowIds).map(async workflowId => {
         const addedWorkflow = await woFlowResponse(sono, workflowId);
@@ -117,17 +117,18 @@ const handleWorkflowSocket = async (
       }),
     );
 
-    // ✅ Ensure fetched workflows are correctly merged before applying updates
-    updatedWorkflows = [
-      ...updatedWorkflows,
-      ...fetchedWorkflows.filter(Boolean),
-    ];
+    // ✅ Push only unique fetched workflows
+    const workflowIdSet = new Set(updatedWorkflows.map(wf => wf.work_order_workflow_id));
 
-    // ✅ Now merge line number updates from `workflowOnlyRecords`
-    // Step 1: Flatten the nested array
+    fetchedWorkflows.forEach(wf => {
+      if (wf && !workflowIdSet.has(wf.work_order_workflow_id)) {
+        updatedWorkflows.push(wf);
+        workflowIdSet.add(wf.work_order_workflow_id);
+      }
+    });
+
+    // ✅ Merge line number updates from `workflowOnlyRecords`
     const flattenedRecords = workflowOnlyRecords.flat();
-
-    // Step 2: Create a map of the latest record per workflow ID
     const latestWorkflowMap = new Map();
 
     flattenedRecords.forEach(record => {
@@ -135,12 +136,10 @@ const handleWorkflowSocket = async (
 
       record.objects.forEach(obj => {
         const id = parseInt(obj.work_order_workflow_id);
-        // Always overwrite to keep the latest one (or add logic to compare timestamps if needed)
-        latestWorkflowMap.set(id, obj);
+        latestWorkflowMap.set(id, obj); // Overwrites with latest
       });
     });
 
-    // Step 3: Update workflows using the latest record
     updatedWorkflows = updatedWorkflows.map(workflow => {
       const id = parseInt(workflow.work_order_workflow_id);
       const matchingObj = latestWorkflowMap.get(id);
@@ -156,7 +155,6 @@ const handleWorkflowSocket = async (
 
       return workflow;
     });
-
     let initialExpandedSteps = {...expandedSteps};
     updatedWorkflows?.forEach(workflow => {
       workflow?.Workflows_steps?.forEach(step => {
@@ -167,7 +165,6 @@ const handleWorkflowSocket = async (
     });
     await saveUserInLocalStorageAsync(initialExpandedSteps, 'expandedSteps');
     setExpandedSteps(initialExpandedSteps);
-
     // ✅ Final single state update
     setworkflows(await sortWorkflowsAsync(updatedWorkflows));
   } catch (error) {

@@ -34,6 +34,8 @@ import {SafeAreaView} from 'react-native-safe-area-context';
 import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 import AddEditNoteNewModal from './AddEditNoteNewModal';
 import {useWebSocket} from '../WebSocket/WebSocketContext';
+import ArrowIcon from '../../assets/Images/arrow.svg';
+import AddIcon from '../../assets/Images/plus.svg';
 
 const Notes = ({route, navigation}) => {
   const {
@@ -64,7 +66,9 @@ const Notes = ({route, navigation}) => {
   const [prevStatus, setPrevStatus] = React.useState(jobStatus);
   const [search, setSearch] = React.useState('');
   const [noteList, setNoteList] = React.useState(serviceOrderNotes || []);
-  const [noteListforFilter, setNoteListforFilter] = React.useState(serviceOrderNotes || []);
+  const [noteListforFilter, setNoteListforFilter] = React.useState(
+    serviceOrderNotes || [],
+  );
   const [id, setId] = React.useState(null);
   const [work_order_workflow_id, setWorkOrderWorkFlowId] = React.useState(0);
   const [workorder_step_id, setWorkOrderStepId] = React.useState(0);
@@ -89,11 +93,11 @@ const Notes = ({route, navigation}) => {
       prevNotes.filter(note => note.note_id !== deletedNoteId),
     );
     setNoteList(prevNotes =>
-        prevNotes.filter(note => note.note_id !== deletedNoteId),
+      prevNotes.filter(note => note.note_id !== deletedNoteId),
     );
     setNoteListforFilter(prevNotes =>
       prevNotes.filter(note => note.note_id !== deletedNoteId),
-    )
+    );
   };
 
   const handleinstantNotePush = (instantnote, isEdited) => {
@@ -113,10 +117,7 @@ const Notes = ({route, navigation}) => {
       setNoteListforFilter(updatedNoteList);
     } else {
       setSelectedNoteId2(noteData?.id);
-      setNoteList(prevNotes => [
-        ...prevNotes,
-        mapSourceToTarget(instantnote),
-      ])
+      setNoteList(prevNotes => [...prevNotes, mapSourceToTarget(instantnote)]);
       setServiceOrderNotes(prevNotes => [
         ...prevNotes,
         mapSourceToTarget(instantnote),
@@ -233,18 +234,18 @@ const Notes = ({route, navigation}) => {
   };
 
   const searchFilterFunction = text => {
-     const searchResults = text
-        ? [...noteList].filter(item => {
-            const searchKeys = [Strings.NOTE, Strings.TITLE];
-            return searchKeys.some(key => {
-              const itemValue =
-                item[key] != null ? item[key].toString().toLowerCase() : '';
-              return itemValue.includes(text.toLowerCase());
-            });
-          })
-        : noteListforFilter;
+    const searchResults = text
+      ? [...noteList].filter(item => {
+          const searchKeys = [Strings.NOTE, Strings.TITLE];
+          return searchKeys.some(key => {
+            const itemValue =
+              item[key] != null ? item[key].toString().toLowerCase() : '';
+            return itemValue.includes(text.toLowerCase());
+          });
+        })
+      : noteListforFilter;
     setNoteList(searchResults);
-      setSearch(text);
+    setSearch(text);
   };
 
   const getdetailspageNotes = React.useCallback(() => {
@@ -297,11 +298,11 @@ const Notes = ({route, navigation}) => {
       });
       setNoteList(updatedNoteList);
       setServiceOrderNotes(updatedNoteList);
-      setNoteListforFilter(updatedNoteList)
+      setNoteListforFilter(updatedNoteList);
     } else {
-      setNoteList(prevNotes => [targetObj, ...prevNotes])
+      setNoteList(prevNotes => [targetObj, ...prevNotes]);
       setServiceOrderNotes(prevNotes => [targetObj, ...prevNotes]);
-      setNoteListforFilter(prevNotes => [targetObj, ...prevNotes])
+      setNoteListforFilter(prevNotes => [targetObj, ...prevNotes]);
     }
   };
 
@@ -318,7 +319,7 @@ const Notes = ({route, navigation}) => {
             }
             setNoteList(detailnotes);
             setServiceOrderNotes(detailnotes);
-            setNoteListforFilter(detailnotes)
+            setNoteListforFilter(detailnotes);
           } else {
           }
         },
@@ -350,7 +351,7 @@ const Notes = ({route, navigation}) => {
       getFlagForSocketRender,
     ]),
   );
-  useEffect(()=>{
+  useEffect(() => {
     setNoteList(serviceOrderNotes);
   }, [serviceOrderNotes]);
 
@@ -360,21 +361,11 @@ const Notes = ({route, navigation}) => {
         <View style={NotesStyles.iconMainView}>
           {navigateTwoStop ? (
             <TouchableOpacity onPress={() => navigation.goBack()}>
-              <Icon
-                name={Strings.ARROWBACK}
-                size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
-                color={Colors.shadow}
-                style={NotesStyles.IconLeftMarginnotes}
-              />
+              <ArrowIcon width={28} height={28} />
             </TouchableOpacity>
           ) : (
             <TouchableOpacity onPress={() => navigation.pop(1)}>
-              <Icon
-                name={Strings.ARROWBACK}
-                size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
-                color={Colors.shadow}
-                style={NotesStyles.IconLeftMarginnotes}
-              />
+              <ArrowIcon width={28} height={28} />
             </TouchableOpacity>
           )}
           <View style={NotesStyles.headerMainView}>
@@ -388,11 +379,7 @@ const Notes = ({route, navigation}) => {
               setNoteModalVisible(!isNoteModalVisible); // Open modal
             }}>
             <View style={NotesStyles.iconViewTopMargin}>
-              <Icon
-                name={Strings.ADDPLUS}
-                size={increaseIconSize(IconSizes.LARGE, iconSize)}
-                color={Colors.shadow}
-              />
+              <AddIcon width={28} height={28} />
             </View>
           </TouchableOpacity>
         </View>

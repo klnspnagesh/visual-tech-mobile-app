@@ -51,7 +51,8 @@ import {getUserFromStorageAsync} from '../../services/LocalStorage';
 
 import MboardIcon from '../../assets/Images/BlueMemoryBoard.svg';
 import ClipboardIcon from '../../assets/Images/clipboard.svg';
-import { MathTruncHandler } from '../../components/MathTruncHandler';
+import {SafeAreaView} from 'react-native-safe-area-context';
+import {MathTruncHandler} from '../../components/MathTruncHandler';
 
 const Mediacenter = ({route, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -182,7 +183,9 @@ const Mediacenter = ({route, navigation}) => {
     setmemoryBoardNote(prevNotes => {
       return prevNotes.filter(
         note =>
-          MathTruncHandler(note.recent_view_id) !== MathTruncHandler(recentViewId) || MathTruncHandler(note.work_order_id) !== MathTruncHandler(woId),
+          MathTruncHandler(note.recent_view_id) !==
+            MathTruncHandler(recentViewId) ||
+          MathTruncHandler(note.work_order_id) !== MathTruncHandler(woId),
       );
     });
   };
@@ -196,7 +199,8 @@ const Mediacenter = ({route, navigation}) => {
   const onRefresh = async editedNote => {
     setmemoryBoardNote(prevNotes =>
       prevNotes.map(note =>
-        MathTruncHandler(note.recent_view_id) === MathTruncHandler(editedNote.recent_view_id)
+        MathTruncHandler(note.recent_view_id) ===
+        MathTruncHandler(editedNote.recent_view_id)
           ? {...note, ...editedNote}
           : note,
       ),
@@ -205,7 +209,7 @@ const Mediacenter = ({route, navigation}) => {
 
   const iconSizeValue = increaseIconSize(24, iconSize);
   return (
-    <View style={MediacenterStyles.mainView}>
+    <SafeAreaView style={MediacenterStyles.mainView}>
       <Header
         IconWidth={increaseIconSize(IconSizes.SEMILARGE, iconSize)}
         IconHeight={increaseIconSize(IconSizes.SEMILARGE, iconSize)}
@@ -279,7 +283,7 @@ const Mediacenter = ({route, navigation}) => {
         handleImageIndex={handleImageIndex}
       />
       <View style={MediacenterStyles.bottomLine} />
-    </View>
+    </SafeAreaView>
   );
 };
 

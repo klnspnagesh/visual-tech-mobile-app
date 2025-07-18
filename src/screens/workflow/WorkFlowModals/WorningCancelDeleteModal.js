@@ -96,7 +96,7 @@ const WorningCancelDeleteModal = ({
                               fontSize,
                             )}>
                             {'Delete'}
-                          </Text>{' '}
+                          </Text>
                           <SaveIcon
                             width={iconSizeValue}
                             height={iconSizeValue}

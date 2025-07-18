@@ -74,6 +74,8 @@ import {
   updateWorkflowNote,
   getWorkflowEquipmentsOnWorkorderWorkflowId,
   getStepCompleteBasedOnWOrderWorkflowId,
+  getMemoryBoardBasedOnWorkOrderWorkflowId,
+  getTagBasedOnWorkOrderWorkflowId,
 } from '../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import WorningCancelDeleteModal from './WorkFlowModals/WorningCancelDeleteModal';
 import WorningNotSelectedModal from './WorkFlowModals/WorningNotSelectedModal';
@@ -97,6 +99,9 @@ import Environment from '../../config/Environment';
 import Search from '../workorder/search/Search';
 import { useWorkflowContext } from './WorkflowContext';
 import { MathTruncHandler } from '../../components/MathTruncHandler';
+
+import ArrowIcon from '../../assets/Images/arrow.svg';
+import SaveIcon from '../../assets/Images/save.svg';
 
 const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   const {
@@ -264,6 +269,8 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
           choiceResultValue,
           equipmentResultValue,
           stepCompleteValue,
+          memoryBoardValue,
+          tagValue,
         ] = await Promise.all([
           getNoteCountBasedOnWorkOrderWorkflowId(work_order_workflow_id),
           getAttachmentsCountBasedOnWorkOrderWorkflowId(work_order_workflow_id),
@@ -271,6 +278,8 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
           getChoiceResultBasedOnWOrderWorkflowId(work_order_workflow_id),
           getWorkflowEquipmentsOnWorkorderWorkflowId(work_order_workflow_id),
           getStepCompleteBasedOnWOrderWorkflowId(work_order_workflow_id),
+          getMemoryBoardBasedOnWorkOrderWorkflowId(work_order_workflow_id),
+          getTagBasedOnWorkOrderWorkflowId(work_order_workflow_id),
         ]);
         const isAttachContent =
           notesCount > 0 ||
@@ -278,6 +287,8 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
           contentNoteValue ||
           choiceResultValue ||
           stepCompleteValue ||
+          memoryBoardValue > 0 ||
+          tagValue > 0 ||
           (equipmentResultValue && equipmentResultValue !== '0');
 
         return {
@@ -1389,13 +1400,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                 }
               }}>
               <View style={{width: 30, opacity: spinnerSave ? 0.2 : 1}}>
-                <Image
-                  source={EMAIL_ICON}
-                  style={{
-                    height: increaseIconSize(25, iconSize),
-                    width: increaseIconSize(25, iconSize),
-                  }}
-                />
+                <ArrowIcon width={26} height={26} />
               </View>
             </TouchableOpacity>
             <View style={styles.addworkflowView}>
@@ -1405,11 +1410,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               <View style={{width: 25, marginRight: 3}}>
                 {specificWorkFlow?.length > 0 && (
                   <TouchableOpacity onPress={handleButtonClick}>
-                    <Icon
-                      name={'save'}
-                      size={increaseIconSize(IconSizes.ICONFIGMA, iconSize)}
-                      color={'black'}
-                    />
+                    <SaveIcon width={26} height={26} />
                   </TouchableOpacity>
                 )}
               </View>

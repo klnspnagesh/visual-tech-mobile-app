@@ -45,6 +45,8 @@ import {getCustOriginalEquip} from '../../../services/AuthService';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import { MathTruncHandler } from '../../../components/MathTruncHandler';
 
+import ArrowIcon from '../../../assets/Images/arrow.svg';
+
 const EMAIL_ICON = require('../../../assets/Images/Backimg.png');
 const CHAT_USER = require('../../../assets/Images/UserCircle.png');
 
@@ -202,7 +204,7 @@ const AllCustomers = ({route, navigation}) => {
         <View style={styles.secondView}>
           <TouchableOpacity onPress={goBackFun}>
             <View style={styles.iconView}>
-              <Image source={EMAIL_ICON} style={styles.emailsIcon(iconSize)} />
+              <ArrowIcon width={28} height={28} />
             </View>
           </TouchableOpacity>
           <View style={styles.addcust}>
