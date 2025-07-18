@@ -42,6 +42,7 @@ import {
 } from '../../services/CustomisedBGActions';
 import RNFS from 'react-native-fs';
 import RNFetchBlob from 'rn-fetch-blob';
+import { CommonActions } from '@react-navigation/native';
 
 const allTables = [
   'work_order',
@@ -79,8 +80,10 @@ const allTables = [
   'division',
 ];
 
-const EnterPassCode = ({navigation, route}) => {
-  const {handleUsePasswordLoginHide} = UseAppContext();
+const EnterPassCode = ({navigation, route, routeCallBack},x) => {
+  console.log(x,"sdsfdsgdsgfsgsdfsafrwkgrwfdwkmfdfwfkg", "dfhj")
+  const {handleUsePasswordLoginHide, isFromPinManager, handleIsFromPinManager} = UseAppContext();
+  console.log("isFromPinManager", JSON.stringify(isFromPinManager))
   const orientation = HandleModeChange();
   const {fontSize} = useFontSize();
   const [value, setValue] = useState('');
@@ -123,6 +126,8 @@ const EnterPassCode = ({navigation, route}) => {
       .unlink(RNFS.ExternalDirectoryPath + '/ninepack')
       .then(data => {});
     handleUsePasswordLoginHide();
+    handleIsFromPinManager(false);
+    handlePinVerification(false)
     LogoutNavigation({
       to: Strings.AUTHPAGE,
       params: '',
@@ -142,18 +147,20 @@ const EnterPassCode = ({navigation, route}) => {
       try {
         const storedPassCode = await getUserFromStorageAsync(Strings.PASSCODE);
 
-        if (!route?.params?.route?.length > 0) {
+        if (!isFromPinManager) {
           if (value.length === codeLength) {
             if (storedPassCode.length > 0 && value === storedPassCode) {
               try {
                 await saveUserInLocalStorageAsync(0, 'DownloadCount');
-
+                const state = await getUserFromStorageAsync(Strings.PERSISTENCE_KEY);
                 refreshTokenFunction();
                 // just replace to Homepage
-                navigation.reset({
-                  index: 0,
-                  routes: [{name: 'Homepage'}],
-                });
+                routeCallBack(true, true,state)
+                handleIsFromPinManager(false)
+                //  navigation.reset({
+                //   index: 0,
+                //   routes: [{name: 'Homepage'}],
+                // });
                 // SubNavigation({
                 //   to: 'Homepage',
                 //   params: storedUser,
@@ -242,12 +249,17 @@ const EnterPassCode = ({navigation, route}) => {
     setValue(prev => prev.slice(0, -1)); // Remove the last character
   };
 
-  const handleCancelButton = () => {
-    SubNavigation({
-      to: 'Homepage',
-      params: storedUser,
-      navigation: navigation,
-    });
+  const handleCancelButton = async () => {
+     const state = await getUserFromStorageAsync(Strings.PERSISTENCE_KEY);
+                // refreshTokenFunction();
+                // just replace to Homepage
+                routeCallBack(true, true,state)
+                handleIsFromPinManager(false)
+    // SubNavigation({
+    //   to: 'Homepage',
+    //   params: storedUser,
+    //   navigation: navigation,
+    // });
   };
   // Reset Pin to allow the user to set a new Pin
 
@@ -433,7 +445,7 @@ const EnterPassCode = ({navigation, route}) => {
                 marginBottom: orientation === Varaitions.LANDSCAPE ? 200 : 0,
               }}>
               <View>
-                {!route?.params?.route?.length > 0 ? (
+                {!isFromPinManager ? (
                   <TouchableOpacity onPress={handleLogout} zIndex={1}>
                     <Text>Use Password Login</Text>
                   </TouchableOpacity>

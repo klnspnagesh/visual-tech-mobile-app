@@ -69,6 +69,18 @@ const Reducer = (state,action) =>{
          iconStatus:false,
         };
 
+    case 'HANDLE_NAVIGATION_CONTAINER':
+      return {
+        ...state,
+        isPinVerified: action.payload
+      }
+
+      case 'IS_FROM_PIN_MANAGER':
+        return {
+          ...state,
+          isFromPinManager:action.payload
+        }
+
         default:
             return state;
     }

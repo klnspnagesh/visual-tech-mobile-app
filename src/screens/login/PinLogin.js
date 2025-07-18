@@ -19,9 +19,11 @@ import {useFontSize} from '../../components/FontSizeContext';
 import {FontsValues, increaseFontSize} from '../../utils/Values';
 import Strings from '../../utils/Strings';
 import {scheduleUploadTransactions} from '../../services/CustomisedBGActions';
+import { UseAppContext } from '../AppContextLogin/LoginAppContext';
 
-const PinLogin = ({navigation}) => {
+const PinLogin = ({navigation, routeCallBack}) => {
   const {fontSize} = useFontSize();
+  const {handleIsFromPinManager} = UseAppContext()
   const [value, setValue] = useState('');
   const [isPinSet, setIsPinSet] = useState(false); // To check if PIN is already set
   const [storedPin, setStoredPin] = useState(''); // Store the previously entered PIN
@@ -96,10 +98,12 @@ const PinLogin = ({navigation}) => {
             await saveUserInLocalStorageAsync(value, Strings.PASSCODE);
             // } catch (error) {
             // }
-            navigation.reset({
-              index: 0,
-              routes: [{name: 'Homepage'}],
-            });
+            routeCallBack(true, false)
+            handleIsFromPinManager(fals)
+            // navigation.reset({
+            //   index: 0,
+            //   routes: [{name: 'Homepage'}],
+            // });
             // SubNavigation({
             //   to: 'Homepage',
             //   params: storedUser,
