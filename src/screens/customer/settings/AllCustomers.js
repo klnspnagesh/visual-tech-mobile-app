@@ -8,7 +8,7 @@ import {
   StyleSheet,
   Alert,
 } from 'react-native';
-import {SafeAreaView} from 'react-native-safe-area-context';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   increaseFontSize,
   FontsFamily,
@@ -29,11 +29,11 @@ import {
 } from '../../../services/CustomerService';
 import Strings from '../../../utils/Strings';
 import Search from '../../workorder/search/Search';
-import {WoDetailsStyles} from '../../workorderdetails/WoDetailsStyles';
+import { WoDetailsStyles } from '../../workorderdetails/WoDetailsStyles';
 import Colors from '../../../utils/Colors';
-import {useFontSize} from '../../../components/FontSizeContext';
-import {saveUserInLocalStorageAsync} from '../../../services/LocalStorage';
-import {tableName, WINDOWHEIGHT, WINDOWWIDTH} from '../../../utils/constants';
+import { useFontSize } from '../../../components/FontSizeContext';
+import { saveUserInLocalStorageAsync } from '../../../services/LocalStorage';
+import { tableName, WINDOWHEIGHT, WINDOWWIDTH } from '../../../utils/constants';
 import OverlayLoader from '../../../utils/OverlayLoader';
 import WorkOrderSkeleton from '../../../components/organisms/WorkOrderSkeleton';
 import {
@@ -41,17 +41,18 @@ import {
   insertOneCustomerOnSelect,
 } from '../../../sqlDatabase/LocalDbComponents/DbAllCustomers';
 import insertOrReplaceBulkObjects from '../../../sqlDatabase/DownloadWoData';
-import {getCustOriginalEquip} from '../../../services/AuthService';
+import { getCustOriginalEquip } from '../../../services/AuthService';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import { MathTruncHandler } from '../../../components/MathTruncHandler';
 
 import ArrowIcon from '../../../assets/Images/arrow.svg';
+import UserAvatar from 'react-native-user-avatar';
 
 const EMAIL_ICON = require('../../../assets/Images/Backimg.png');
 const CHAT_USER = require('../../../assets/Images/UserCircle.png');
 
-const AllCustomers = ({route, navigation}) => {
-  const {fontSize, iconSize} = useFontSize();
+const AllCustomers = ({ route, navigation }) => {
+  const { fontSize, iconSize } = useFontSize();
   const [loading, setLoading] = React.useState(false);
   const [customerList, setCustomerList] = React.useState([]);
   const [searchTerm, setSearchTerm] = React.useState('');
@@ -69,7 +70,7 @@ const AllCustomers = ({route, navigation}) => {
         setCustomerList(response);
         setFilteredCustomerList(response);
       }
-    } catch (error) {}
+    } catch (error) { }
     setLoading(false);
   }, []);
 
@@ -151,7 +152,7 @@ const AllCustomers = ({route, navigation}) => {
           ];
           const custData = await getCustOriginalEquip(customerData);
           await insertOrReplaceBulkObjects(custData);
-          
+
           const tagNoteMemoryData = await getTagsNotesRecentViewsByReferenceId(MathTruncHandler(item.customer_id));
           const tagData = {
             objects: tagNoteMemoryData?.tags,
@@ -221,7 +222,6 @@ const AllCustomers = ({route, navigation}) => {
             placeholderTextColor={Colors.detailsSearch}
             width={'98%'}
             height={SearchDimensions.HEIGHT}
-            // backgroundColor={Colors.searchbgColor}
             inputStyle={{
               fontFamily: FontsFamily.SOFIAPROMEDIUM,
               fontSize: 15,
@@ -263,10 +263,22 @@ const AllCustomers = ({route, navigation}) => {
                     <View style={styles.second}>
                       <View style={styles.imageText}>
                         <View>
-                          <Image
+                          {/* <Image
                             source={CHAT_USER}
                             style={styles.imageline(iconSize)}
-                          />
+                          /> */}
+                          <View style={{ height: 40, width: 40, justifyContent: 'center', alignItems: 'center' }}>
+                            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                              <UserAvatar
+                                size={30}
+                                name={item?.name}
+                                bgColor="#dddddd"
+                                textColor="black"
+
+                              />
+
+                            </View>
+                          </View>
                         </View>
                         <Text style={styles.nameText(fontSize)}>
                           {item?.name}
@@ -286,7 +298,7 @@ const AllCustomers = ({route, navigation}) => {
 export default AllCustomers;
 
 const styles = StyleSheet.create({
-  safeView: {flex: 1, backgroundColor: 'white'},
+  safeView: { flex: 1, backgroundColor: 'white' },
   secondView: {
     flexDirection: FlexProps.DIRECTIONROW,
     paddingVertical: 4,
@@ -313,14 +325,13 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black,
   }),
-  bottomSpace: {marginBottom: 100},
+  bottomSpace: { marginBottom: 100 },
   main: {
     flex: 1,
-
     paddingHorizontal: 10,
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
-    marginTop: 10,
+    // marginTop: 10,
   },
   second: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -354,7 +365,7 @@ const styles = StyleSheet.create({
     height: 2,
     backgroundColor: Colors.blue7,
   },
-  mTop: {marginTop: 10},
+  mTop: { marginTop: 10 },
   noResultsText: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
     color: Colors.black,

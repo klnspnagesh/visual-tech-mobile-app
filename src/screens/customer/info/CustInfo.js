@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -11,9 +11,10 @@ import {
 } from 'react-native';
 
 import Icon from 'react-native-vector-icons/Ionicons';
-import {WoDetailsStyles} from './CustInfoStyles';
+import { WoDetailsStyles } from './CustInfoStyles';
 import Strings from '../../../utils/Strings';
 import Colors from '../../../utils/Colors';
+import UserAvatar from 'react-native-user-avatar';
 import {
   NOTES,
   Varaitions,
@@ -34,33 +35,33 @@ import {
 import AdditionalFields from '../../workorderdetails/AdditionalFields/AdditionalFields';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import CreateWoUiStyles from '../../workorder/workorder/createWo/CreateWoUiStyles';
-import {useFontSize} from '../../../components/FontSizeContext';
+import { useFontSize } from '../../../components/FontSizeContext';
 import CreateContactModal from '../../workorder/workorder/createWo/CreateContactModal';
-import {getContactList} from '../../../services/CreateWoService';
+import { getContactList } from '../../../services/CreateWoService';
 import WorkOrderSkeleton from '../../../components/organisms/WorkOrderSkeleton';
-import {SubNavigation} from '../../../navigation/SubNavigation';
+import { SubNavigation } from '../../../navigation/SubNavigation';
 import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
 import TagItems from '../../workorder/workorder/tags/TagItems';
-import {getCusttagDetails} from '../../../sqlDatabase/LocalDbComponents/DbTags';
+import { getCusttagDetails } from '../../../sqlDatabase/LocalDbComponents/DbTags';
 import DeleteTagModal from '../../workorder/modals/tagdeletemodal/DeleteTagModal';
 import AddMemoryBoardNote from '../../memoryBoard/AddMemoryBoardNote';
-import {findByCustomerRcentViewExists} from '../../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
-import {useFocusEffect} from '@react-navigation/native';
-import {findByCustomerId} from '../../../sqlDatabase/LocalDbComponents/NotesRepository';
+import { findByCustomerRcentViewExists } from '../../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
+import { useFocusEffect } from '@react-navigation/native';
+import { findByCustomerId } from '../../../sqlDatabase/LocalDbComponents/NotesRepository';
 import NotesItem from '../../workorderdetails/NotesItem';
 import ColorModal from '../../workorderdetails/ColorModal';
 import MemoryBoardModalPreview from '../../memoryBoard/MemoryBoardModalPreview';
-import {HandleModeChange} from '../../../utils/OrientationChange';
-import {useUuid} from '../../../services/Uuid';
-import {EventRegister} from 'react-native-event-listeners';
+import { HandleModeChange } from '../../../utils/OrientationChange';
+import { useUuid } from '../../../services/Uuid';
+import { EventRegister } from 'react-native-event-listeners';
 import AddEditNoteNewModal from '../../notes/AddEditNoteNewModal';
-import {getUserFromStorageAsync} from '../../../services/LocalStorage';
-import {useWebSocket} from '../../WebSocket/WebSocketContext';
+import { getUserFromStorageAsync } from '../../../services/LocalStorage';
+import { useWebSocket } from '../../WebSocket/WebSocketContext';
 import {
   convertToBase64,
   getImageUri,
 } from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
-import {getDynamicPreferences} from '../../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
+import { getDynamicPreferences } from '../../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 
 import PersonsIcon from '../../../assets/Images/Persons.svg';
 import UserIcon from '../../../assets/Images/UserCircle.svg';
@@ -73,12 +74,13 @@ import MemoryBoardIcon from '../../../assets/Images/MemoryBoard.svg';
 import BlueMemoryBoardIcon from '../../../assets/Images/BlueMemoryBoard.svg';
 import BlackIcon from '../../../assets/Images/EditPencil.svg';
 import EditPlusIcon from '../../../assets/Images/EditPlus.svg';
+import AddIcon from '../../../assets/Images/plus.svg';
 import { MathTruncHandler } from '../../../components/MathTruncHandler';
 
-const CustInfo = ({route, navigation, data}) => {
+const CustInfo = ({ route, navigation, data }) => {
   const sono = route?.params?.wonum;
-  const {getFlagForSocketRender, resetFlagForSocketRender} = useWebSocket();
-  const {fontSize, iconSize} = useFontSize();
+  const { getFlagForSocketRender, resetFlagForSocketRender } = useWebSocket();
+  const { fontSize, iconSize } = useFontSize();
   const [DetailsExpanded, setDetailsExpanded] = React.useState(true);
   const [DeleteTag, SetDeleteTag] = React.useState({});
   const [ContactExpanded, setContactExpanded] = React.useState(true);
@@ -141,7 +143,7 @@ const CustInfo = ({route, navigation, data}) => {
     if (isEdited) {
       const updatedNoteList = customerNotesData.map(note => {
         if (MathTruncHandler(note.note_id).toString() === MathTruncHandler(noteID).toString()) {
-          return {...note, note: noteObj?.note};
+          return { ...note, note: noteObj?.note };
         } else {
           return note;
         }
@@ -231,7 +233,7 @@ const CustInfo = ({route, navigation, data}) => {
             /* empty */
           }
         },
-        (_, _error) => {},
+        (_, _error) => { },
       );
     });
 
@@ -239,7 +241,7 @@ const CustInfo = ({route, navigation, data}) => {
       const res = await getContactList(route?.params?.custItem);
 
       setcustomerAllContactsList(res);
-    } catch (error) {}
+    } catch (error) { }
 
     const TagsList = await getCusttagDetails(route?.params?.custItem);
     const renameTagArr = TagsList?.map(item => ({
@@ -267,17 +269,17 @@ const CustInfo = ({route, navigation, data}) => {
             }
 
             const combinedData = memoryNoteData.map(item => {
-              return {...item, ...customerData[0]};
+              return { ...item, ...customerData[0] };
             });
 
-            const addedData = {...combinedData[0], type: 'CUSTOMER'};
+            const addedData = { ...combinedData[0], type: 'CUSTOMER' };
 
             setmemoryBoardNote(addedData);
           } else {
             /* empty */
           }
         },
-        (_, _error) => {},
+        (_, _error) => { },
       );
     });
   };
@@ -317,14 +319,14 @@ const CustInfo = ({route, navigation, data}) => {
       const loadData = () => {
         try {
           Promise.all([getCustomerInfo()]);
-        } catch (error) {}
+        } catch (error) { }
       };
       loadData();
     }, [getCustomerInfo]),
   );
 
   React.useEffect(() => {
-    const {fetchFlag, workOrderData} = getFlagForSocketRender();
+    const { fetchFlag, workOrderData } = getFlagForSocketRender();
 
     setSocketNote(fetchFlag, workOrderData);
   }, [getFlagForSocketRender, setSocketNote]);
@@ -377,7 +379,7 @@ const CustInfo = ({route, navigation, data}) => {
     getCustomerInfo();
   };
 
-  const getContactFromStorage = React.useCallback(_item => {}, []);
+  const getContactFromStorage = React.useCallback(_item => { }, []);
 
   const handleNewTagPush = tag => {
     setEquipTags(prevTags => [...prevTags, tag]);
@@ -485,6 +487,14 @@ const CustInfo = ({route, navigation, data}) => {
     checkCoordinates();
   }, [customerData[0]]);
 
+
+
+  const getAvatarInitials = (item) => {
+    return item?.name?.trim()
+      ? item.name
+      : `${item?.first_name ?? ''} ${item?.last_name ?? ''}`.trim();
+  };
+
   return (
     <ScrollView
       style={WoDetailsStyles.mainView}
@@ -503,15 +513,15 @@ const CustInfo = ({route, navigation, data}) => {
                 }}>
                 <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
                   <View style={WoDetailsStyles.contactView}>
-                    <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
-                      <View style={{left: 0}}>
+                    <View style={{ flexDirection: FlexProps.DIRECTIONROW }}>
+                      <View style={{ left: 0 }}>
                         <ListIcon
                           width={iconSizeValue}
                           height={iconSizeValue}
-                          style={{marginTop: 6}}
+                          style={{ marginTop: 6 }}
                         />
                       </View>
-                      <View style={{marginTop: 5}}>
+                      <View style={{ marginTop: 5 }}>
                         <Text
                           style={WoDetailsStyles.headerInfoCustomerStyle(
                             fontSize,
@@ -534,12 +544,12 @@ const CustInfo = ({route, navigation, data}) => {
                                 `https://www.google.com/maps?q=${customerData[0]?.latitude},${customerData[0]?.longitude}`,
                               )
                             }
-                            style={{marginRight: 3}}>
+                            style={{ marginRight: 3 }}>
                             <View style={styles.imageicons}>
                               <LocationIcon
                                 width={iconSizeValue}
                                 height={iconSizeValue}
-                                style={{marginRight: 5}}
+                                style={{ marginRight: 5 }}
                               />
                             </View>
                           </TouchableOpacity>
@@ -547,7 +557,7 @@ const CustInfo = ({route, navigation, data}) => {
                           <LocationIcon
                             width={iconSizeValue}
                             height={iconSizeValue}
-                            style={{color: '#f0eeed', marginRight: 8}}
+                            style={{ color: '#f0eeed', marginRight: 8 }}
                           />
                         )}
                         {communicationEnable === true && (
@@ -557,25 +567,25 @@ const CustInfo = ({route, navigation, data}) => {
                                 `tel:${customerData[0]?.telephone}`,
                               );
                             }}
-                            style={{marginRight: 3}}>
+                            style={{ marginRight: 3 }}>
                             <View style={styles.imageicons}>
-                              <View style={{marginRight: 3}}>
+                              <View style={{ marginRight: 3 }}>
                                 <PhoneIcon
                                   width={iconSizeValue}
                                   height={iconSizeValue}
-                                  style={{color: 'black', marginRight: 2}}
+                                  style={{ color: 'black', marginRight: 2 }}
                                 />
                               </View>
                             </View>
                           </TouchableOpacity>
                         )}
                         {communicationEnable === true && (
-                          <TouchableOpacity style={{marginRight: 3}}>
+                          <TouchableOpacity style={{ marginRight: 3 }}>
                             <View style={styles.imageicons}>
                               <ChatIcon
                                 width={iconSizeValue}
                                 height={iconSizeValue}
-                                style={{color: 'black', marginRight: 2}}
+                                style={{ color: 'black', marginRight: 2 }}
                               />
                             </View>
                           </TouchableOpacity>
@@ -589,7 +599,7 @@ const CustInfo = ({route, navigation, data}) => {
                               <BlueMemoryBoardIcon
                                 width={iconSizeValue}
                                 height={iconSizeValue}
-                                style={{color: 'black'}}
+                                style={{ color: 'black' }}
                               />
                             </TouchableOpacity>
                           </View>
@@ -603,7 +613,7 @@ const CustInfo = ({route, navigation, data}) => {
                               <MemoryBoardIcon
                                 width={iconSizeValue}
                                 height={iconSizeValue}
-                                style={{color: 'black'}}
+                                style={{ color: 'black' }}
                               />
                             </View>
                           </TouchableOpacity>
@@ -624,79 +634,20 @@ const CustInfo = ({route, navigation, data}) => {
                       }}>
                       {customerData?.map((item, _index) => (
                         <View>
-                          {isNameVisible && item?.name && (
-                            <View>
-                              <Text style={styles.addressView(fontSize)}>
-                                {item?.name}
-                              </Text>
-                            </View>
-                          )}
                           <View>
-                            {/* {isAddressVisible && item?.name && (
+                            {isNameVisible && item?.name?.trim() ? (
                               <View>
-                                <Text style={styles.addressView(fontSize)}>
-                                  {item?.address}, {item?.city}, {item?.state}
-                                </Text>
+                                <Text style={styles.addressView(fontSize)}>{item.name}</Text>
                               </View>
-                            )} */}
+                            ) : null}
 
-                            {isAddressVisible && item?.name && (
-                              <View>
-                                <Text style={styles.addressView(fontSize)}>
-                                  {[item?.address, item?.city, item?.state]
-                                    .filter(Boolean) // remove any undefined/null/empty parts
-                                    .join(', ')}
-                                </Text>
+                            {isEmailVisible && item?.name?.trim() && item?.email ? (
+                              <View style={{ width: '90%' }}>
+                                <Text style={styles.addressView(fontSize)}>{item?.email}</Text>
                               </View>
-                            )}
-                          </View>
+                            ) : null}
 
-                          <View>
-                            {isCountryVisible &&
-                              item?.name &&
-                              item?.country && (
-                                <View>
-                                  <Text style={styles.addressView(fontSize)}>
-                                    {item?.country}
-                                  </Text>
-                                </View>
-                              )}
-                          </View>
 
-                          <View>
-                            {isZipCodeVisible &&
-                              item?.name &&
-                              item?.zip_code && (
-                                <Text style={styles.addressView(fontSize)}>
-                                  {item?.zip_code}
-                                </Text>
-                              )}
-                          </View>
-
-                          <View
-                            style={{
-                              flex: 1,
-                              flexDirection: 'row',
-                              width: '96%',
-                              justifyContent: 'space-between',
-                            }}>
-                            <View>
-                              {isEmailVisible && item?.name && (
-                                <View style={{width: '90%'}}>
-                                  <Text style={styles.addressView(fontSize)}>
-                                    {item?.email}
-                                  </Text>
-                                </View>
-                              )}
-                            </View>
-                          </View>
-                          <View
-                            style={{
-                              flex: 1,
-                              flexDirection: 'row',
-                              justifyContent: 'space-between',
-                              width: '99%',
-                            }}>
                             <View>
                               {isPhoneVisible && item?.name && (
                                 <View>
@@ -710,7 +661,33 @@ const CustInfo = ({route, navigation, data}) => {
                                 </View>
                               )}
                             </View>
-                            <View>
+
+                            {isAddressVisible &&
+                              item?.name?.trim() &&
+                              (item?.address || item?.city || item?.state) ? (
+                              <View>
+                                <Text style={styles.addressView(fontSize)}>{item?.address}</Text>
+                                <Text style={styles.addressView(fontSize)}>{item?.city}</Text>
+                                <Text style={styles.addressView(fontSize)}>{item?.state}</Text>
+                              </View>
+
+                            ) : null}
+
+                            {isCountryVisible && item?.name?.trim() && item?.country ? (
+                              <View>
+                                <Text style={styles.addressView(fontSize)}>{item.country}</Text>
+                              </View>
+                            ) : null}
+
+                            <View style={{ flex: 1, flexDirection: 'row', justifyContent: 'space-between' }}>
+                              <View>
+                                {isZipCodeVisible && item?.name?.trim() && item?.zip_code ? (
+                                  <View>
+                                    <Text style={styles.addressView(fontSize)}>{item.zip_code}</Text>
+                                  </View>
+                                ) : null}
+
+                              </View>
                               <View>
                                 <TouchableOpacity
                                   onPress={() => {
@@ -728,22 +705,37 @@ const CustInfo = ({route, navigation, data}) => {
                                     <EditPlusIcon
                                       width={15}
                                       height={15}
-                                      style={{color: 'black', marginLeft: 3}}
+                                      style={{ color: 'black', marginLeft: 3 }}
                                     />
                                   </View>
                                 </TouchableOpacity>
                               </View>
+
+
+
+
                             </View>
                           </View>
+
+                          {/* <View
+                            style={{
+                              flex: 1,
+                              flexDirection: 'row',
+                              justifyContent: 'flex-end',
+                              width: '99%',
+                            }}>
+
+
+                          </View> */}
                         </View>
                       ))}
                     </View>
                   </View>
                   <View
-                    style={{alignItems: 'flex-end', paddingRight: 8}}></View>
+                    style={{ alignItems: 'flex-end', paddingRight: 8 }}></View>
                   <View style={Workorderstyles.tagView}>
                     <ScrollView
-                      contentContainerStyle={{flexGrow: 1}}
+                      contentContainerStyle={{ flexGrow: 1 }}
                       horizontal={false}
                       showsVerticalScrollIndicator={false}>
                       <View
@@ -776,7 +768,7 @@ const CustInfo = ({route, navigation, data}) => {
                   }}>
                   <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
                     <View style={WoDetailsStyles.contactView}>
-                      <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
+                      <View style={{ flexDirection: FlexProps.DIRECTIONROW }}>
                         <TouchableOpacity
                           onPress={() => {
                             SubNavigation({
@@ -790,7 +782,7 @@ const CustInfo = ({route, navigation, data}) => {
                               },
                             });
                           }}>
-                          <View style={{marginTop: 2}}>
+                          <View style={{ marginTop: 2 }}>
                             <PersonsIcon
                               width={iconSizeValue}
                               height={iconSizeValue}
@@ -806,18 +798,10 @@ const CustInfo = ({route, navigation, data}) => {
                           onPress={() => {
                             setCreateContactModal(!createContactModal);
                           }}>
-                          <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
+                          <View style={{ flexDirection: FlexProps.DIRECTIONROW }}>
                             <View style={WoDetailsStyles.servicedateView}>
                               <View style={styles.singleIcon}>
-                                <Icon
-                                  name={'add'}
-                                  size={increaseIconSize(
-                                    IconSizes.MEDIUM,
-                                    iconSize,
-                                  )}
-                                  color={Colors.shadow}
-                                  style={WoDetailsStyles.iconsView}
-                                />
+                                <AddIcon width={iconSizeValue} height={iconSizeValue} />
                               </View>
                             </View>
                           </View>
@@ -838,7 +822,7 @@ const CustInfo = ({route, navigation, data}) => {
                               style={WoDetailsStyles.flexAdddetails}
                               key={index}>
                               <View
-                                style={{width: '100%', alignSelf: 'center'}}>
+                                style={{ width: '100%', alignSelf: 'center' }}>
                                 <View
                                   style={{
                                     marginTop: 4,
@@ -870,7 +854,7 @@ const CustInfo = ({route, navigation, data}) => {
                                           flexDirection: 'row',
                                           justifyContent: 'space-between',
                                         }}>
-                                        <View style={{flexDirection: 'row'}}>
+                                        <View style={{ flexDirection: 'row' }}>
                                           <TouchableOpacity
                                             onPress={() => {
                                               setEditContactModal(
@@ -888,15 +872,22 @@ const CustInfo = ({route, navigation, data}) => {
                                                 )}
                                               />
                                             ) : (
-                                              <UserIcon
-                                                width={iconSizeValue}
-                                                height={iconSizeValue}
-                                                style={{marginTop: 5}}
-                                              />
+                                              <View style={{ height: 40, width: 40, justifyContent: 'center', alignItems: 'center' }}>
+                                                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                                                  <UserAvatar
+                                                    size={30}
+                                                    name={getAvatarInitials(it)}
+                                                    bgColor="#dddddd"
+                                                    textColor="black"
+
+                                                  />
+
+                                                </View>
+                                              </View>
                                             )}
                                           </TouchableOpacity>
 
-                                          <View style={{padding: 5}}>
+                                          <View style={{ padding: 5 }}>
                                             <View>
                                               <View>
                                                 <Text
@@ -948,20 +939,12 @@ const CustInfo = ({route, navigation, data}) => {
                                           }}>
                                           {communicationEnable === true && (
                                             <>
-                                              <Image
-                                                resizeMode="contain"
-                                                source={require('../../../assets/Images/Callimg.png')}
-                                                style={styles.callimageStyle(
-                                                  iconSize,
-                                                )}
-                                              />
-                                              <Image
-                                                resizeMode="contain"
-                                                source={require('../../../assets/Images/Chatbubbleimg.png')}
-                                                style={styles.chatbubbleImageStyle(
-                                                  iconSize,
-                                                )}
-                                              />
+                                              <TouchableOpacity onPress={() => Linking.openURL(`tel:${it?.telephone}`)}>
+                                                <PhoneIcon width={iconSizeValue} height={iconSizeValue} style={{ marginRight: 12 }} />
+                                              </TouchableOpacity>
+
+                                              <ChatIcon width={iconSizeValue} height={iconSizeValue} />
+
                                             </>
                                           )}
                                         </View>
@@ -993,7 +976,7 @@ const CustInfo = ({route, navigation, data}) => {
                 }}>
                 <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
                   <View style={WoDetailsStyles.contactView}>
-                    <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
+                    <View style={{ flexDirection: FlexProps.DIRECTIONROW }}>
                       <TouchableOpacity
                         onPress={() => {
                           SubNavigation({
@@ -1017,7 +1000,7 @@ const CustInfo = ({route, navigation, data}) => {
                             navigation: navigation,
                           });
                         }}>
-                        <View style={{marginTop: 4}}>
+                        <View style={{ marginTop: 4 }}>
                           <BlackIcon
                             width={iconSizeValue}
                             height={iconSizeValue}
@@ -1043,18 +1026,11 @@ const CustInfo = ({route, navigation, data}) => {
                       onPress={() => {
                         setNoteModalVisible(!isNoteModalVisible);
                       }}>
-                      <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
+                      <View style={{ flexDirection: FlexProps.DIRECTIONROW }}>
                         <View style={WoDetailsStyles.servicedateView}>
-                          <View style={{marginRight: 5, marginTop: 2}}>
-                            <Icon
-                              name={'add'}
-                              size={increaseIconSize(
-                                IconSizes.MEDIUM,
-                                iconSize,
-                              )}
-                              color={Colors.shadow}
-                              style={WoDetailsStyles.iconsView}
-                            />
+                          <View style={{ marginRight: 5, marginTop: 2 }}>
+                            <AddIcon width={iconSizeValue} height={iconSizeValue} />
+
                           </View>
                         </View>
                       </View>
@@ -1072,7 +1048,7 @@ const CustInfo = ({route, navigation, data}) => {
                     extraData={customerNotesData}
                     keyExtractor={item => MathTruncHandler(item.note_id)}
                     initialNumToRender={customerNotesData?.length}
-                    renderItem={({item}) => (
+                    renderItem={({ item }) => (
                       <NotesItem
                         item={item}
                         params={route.params}
@@ -1184,7 +1160,7 @@ const CustInfo = ({route, navigation, data}) => {
             )}
           </View>
         )}
-        <View style={{marginBottom: 50}}></View>
+        <View style={{ marginBottom: 50 }}></View>
       </View>
     </ScrollView>
   );
@@ -1266,6 +1242,6 @@ const styles = StyleSheet.create({
     tintColor: 'gray',
     marginRight: 10,
   }),
-  imageicons: {marginRight: 3},
-  singleIcon: {marginRight: 5, marginTop: 2},
+  imageicons: { marginRight: 3 },
+  singleIcon: { marginRight: 5, marginTop: 2 },
 });

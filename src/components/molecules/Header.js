@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   StyleSheet,
   TouchableOpacity,
@@ -28,16 +28,16 @@ import {
   TOP_TABS_NAVIGATION,
   Varaitions,
 } from '../../utils/constants';
-import {SubNavigation} from '../../navigation/SubNavigation';
+import { SubNavigation } from '../../navigation/SubNavigation';
 import Strings from '../../utils/Strings';
-import {HandleModeChange} from '../../utils/OrientationChange';
+import { HandleModeChange } from '../../utils/OrientationChange';
 import DataSyncModal from '../organisms/DataSyncModal';
-import {EventRegister} from 'react-native-event-listeners';
+import { EventRegister } from 'react-native-event-listeners';
 import InternetConnectionCheck from './InternetConnectionCheck';
-import {UseAppContext} from '../../screens/AppContextLogin/LoginAppContext';
-import {useFontSize} from '../FontSizeContext';
+import { UseAppContext } from '../../screens/AppContextLogin/LoginAppContext';
+import { useFontSize } from '../FontSizeContext';
 import useIsConnected from '../atoms/useIsConnected';
-import {getUserFromStorageAsync} from '../../services/LocalStorage';
+import { getUserFromStorageAsync } from '../../services/LocalStorage';
 import db from '../../sqlDatabase/SqliteMainDb';
 import UserAvatar from 'react-native-user-avatar';
 
@@ -49,8 +49,8 @@ import AddIcon from '../../assets/Images/plus.svg';
 import EditPlusIcon from '../../assets/Images/EditPlus.svg';
 import GlobalSearchIcons from '../../assets/Images/global_search.svg';
 import PersonIcon from '../../assets/Images/PersonButton.svg';
-import {Image} from 'react-native';
-import {SafeAreaView} from 'react-native-safe-area-context';
+import { Image } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import useSyncLoader from '../../Hooks/useSyncLoader';
 
 const Header = ({
@@ -70,12 +70,12 @@ const Header = ({
   isFocused,
   woListLenth,
 }) => {
-  const {fontSize, iconSize} = useFontSize();
+  const { fontSize, iconSize } = useFontSize();
   const [SettingsModalVisible, setSettingsModalVisible] = useState(false);
   const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
   const [collapsableValue, setcollapsableValue] = useState(false);
   const [isConnected, setIsConnected] = useState(true);
-  const {iconStatus, handleIconStatusHide} = UseAppContext();
+  const { iconStatus, handleIconStatusHide } = UseAppContext();
   const [details, setDetails] = useState(null);
   const [transData, setTransData] = useState([]);
   const IsConnected = useIsConnected();
@@ -201,7 +201,7 @@ const Header = ({
           onPress={() => {
             SubNavigation({
               to: TAGSEARCH,
-              params: {action: true, isSearch: isSearch},
+              params: { action: true, isSearch: isSearch },
               navigation: navigation,
             });
           }}>
@@ -235,7 +235,7 @@ const Header = ({
       } else {
         SubNavigation({
           to: 'CreateWorkOrderUi',
-          params: {type: 'Add'},
+          params: { type: 'Add' },
           navigation: navigation,
         });
       }
@@ -244,7 +244,7 @@ const Header = ({
     return (
       <View style={styles.mainView}>
         {transData.length > 0 && (
-          <View style={{marginTop: 1, marginRight: 2}}>
+          <View style={{ marginTop: 1, marginRight: 2 }}>
             <ActivityIndicator size="small" />
           </View>
         )}
@@ -272,7 +272,7 @@ const Header = ({
           onPress={() => {
             SubNavigation({
               to: TAGSEARCH,
-              params: {action: true, isSearch: isSearch},
+              params: { action: true, isSearch: isSearch },
               navigation: navigation,
             });
           }}>
@@ -314,7 +314,11 @@ const Header = ({
             <View style={styles.mainView}>
               <TouchableOpacity onPress={() => setSettingsModalVisible(true)}>
                 {techAvatar ? (
-                  <UserAvatar size={26} name={techAvatar} bgColor="gray" />
+                  <UserAvatar size={26}
+                    name={techAvatar}
+                    bgColor="#dddddd"
+                    textColor="black"
+                  />
                 ) : (
                   <PersonIcon width={26} height={26} />
                 )}
@@ -346,7 +350,7 @@ const Header = ({
         <View
           style={[
             styles.headerVTStyle,
-            workOder ? {marginLeft: '0%'} : {marginLeft: 0},
+            workOder ? { marginLeft: '0%' } : { marginLeft: 0 },
           ]}>
           <TouchableOpacity onPress={() => expandAllWorkOrdersHandle()}>
             <CustomText
@@ -432,11 +436,11 @@ const styles = StyleSheet.create({
     resizeMode: AttachmentDimensions.RESIZEMODE,
     marginLeft: 4,
   }),
-  imageReSize: {height: 20, width: 20},
-  addWoImg: {marginRight: 10},
-  imgStyle: {height: 23, width: 23},
-  settingsImg: {height: 26, width: 26},
-  syncImg: {height: 28, width: 28, marginLeft: 5},
+  imageReSize: { height: 20, width: 20 },
+  addWoImg: { marginRight: 10 },
+  imgStyle: { height: 23, width: 23 },
+  settingsImg: { height: 26, width: 26 },
+  syncImg: { height: 28, width: 28, marginLeft: 5 },
 });
 
 export default Header;

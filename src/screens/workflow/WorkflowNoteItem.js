@@ -1,4 +1,4 @@
-import React, {useState, useEffect} from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -11,7 +11,7 @@ import {
 import Icon from 'react-native-vector-icons/Ionicons';
 import moment from 'moment';
 import NoteEditDeleteModal from '../notes/modals/NoteEditDeleteModal';
-import {WoDetailsStyles} from '../workorderdetails/WoDetailsStyles';
+import { WoDetailsStyles } from '../workorderdetails/WoDetailsStyles';
 import {
   newFigmaScreens,
   IconSizes,
@@ -24,11 +24,11 @@ import {
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 
-import {EMP_NAME} from '../../utils/constants';
-import {useNavigation} from '@react-navigation/native';
+import { EMP_NAME } from '../../utils/constants';
+import { useNavigation } from '@react-navigation/native';
 import WorkflowNoteDeleteModal from '../notes/modals/WorkflowNoteDeteleModal';
-import {useFontSize} from '../../components/FontSizeContext';
-import {getUserFromStorageAsync} from '../../services/LocalStorage';
+import { useFontSize } from '../../components/FontSizeContext';
+import { getUserFromStorageAsync } from '../../services/LocalStorage';
 import AddEditNoteNewModal from '../notes/AddEditNoteNewModal';
 import UserAvatar from 'react-native-user-avatar';
 
@@ -53,7 +53,7 @@ const WorkflowNoteItem = ({
   sono,
   isEdited,
 }) => {
-  const {fontSize, iconSize} = useFontSize();
+  const { fontSize, iconSize } = useFontSize();
   const [notesViewExpanded] = useState(true);
   const [showDeleteIcon, setShowDeleteIcon] = useState(false);
   const [noteDeleteModal, setNoteDeleteModal] = React.useState(false);
@@ -130,7 +130,7 @@ const WorkflowNoteItem = ({
           onLongPress={() => handleLongPress(item)}
           onPressOut={handlePressOut}
           onPress={() => {
-            const {date_created, ...newItem} = item;
+            const { date_created, ...newItem } = item;
             setNoteModalVisible(!isNoteModalVisible);
             setselectedNoteItem(item);
           }}>
@@ -139,9 +139,11 @@ const WorkflowNoteItem = ({
               <View style={WoDetailsStyles.oneView}>
                 {techAvatar ? (
                   <UserAvatar
-                    size={iconSizeValue}
+                    size={30}
                     name={techAvatar}
-                    bgColor="gray"
+                    bgColor="#dddddd"
+                    textColor="black"
+
                   />
                 ) : (
                   <UserCircleIcon
@@ -189,7 +191,7 @@ const WorkflowNoteItem = ({
                       name={IconNames.TRASH}
                       size={increaseIconSize(IconSizes.VERYSMALL, iconSize)}
                       color={Colors.shadow}
-                      style={{marginTop: 5}}
+                      style={{ marginTop: 5 }}
                     />
                   </TouchableOpacity>
                 )}
@@ -276,9 +278,9 @@ const WorkflowNoteItem = ({
   );
 };
 const styles = StyleSheet.create({
-  custContentView: {marginTop: 3},
-  itemYou: fontSize => ({marginLeft: 7}),
-  itemTitle: {flexDirection: FlexProps.DIRECTIONROW},
+  custContentView: { marginTop: 3 },
+  itemYou: fontSize => ({ marginLeft: 7 }),
+  itemTitle: { flexDirection: FlexProps.DIRECTIONROW },
   SelectedNote: {
     flex: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,

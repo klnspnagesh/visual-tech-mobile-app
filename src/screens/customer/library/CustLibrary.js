@@ -15,27 +15,27 @@ import {
 import CustLibraryStyles from './CustLibraryStyles';
 import Strings from '../../../utils/Strings';
 import FileViewer from 'react-native-file-viewer';
-import {increaseIconSize, LibraryCategories} from '../../../utils/Values';
-import {WoListImageModal} from '../../workorder/modals/wolistimagemodal/WoListImageModal';
+import { increaseIconSize, LibraryCategories } from '../../../utils/Values';
+import { WoListImageModal } from '../../workorder/modals/wolistimagemodal/WoListImageModal';
 import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
-import {APPLICATIONSLASH, PDF} from '../../../utils/constants';
+import { APPLICATIONSLASH, PDF } from '../../../utils/constants';
 import db from '../../../sqlDatabase/SqliteMainDb';
-import {useFontSize} from '../../../components/FontSizeContext';
+import { useFontSize } from '../../../components/FontSizeContext';
 import PdfIcon from '../../../assets/Images/pdfimg.jpg';
-import {WorkOrderUseContext} from '../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
+import { WorkOrderUseContext } from '../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import AttachmentDeleteModal from '../../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
-import {useWebSocket} from '../../WebSocket/WebSocketContext';
-import {getAttachmentDetailsByFilenameForCustomer} from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
-import {EventRegister} from 'react-native-event-listeners';
+import { useWebSocket } from '../../WebSocket/WebSocketContext';
+import { getAttachmentDetailsByFilenameForCustomer } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
+import { EventRegister } from 'react-native-event-listeners';
 import Loader from '../../../utils/Loader';
 import GalleryIcon from '../../../assets/Images/Gallery.svg';
 import FileOutlineIcon from '../../../assets/Images/File.svg';
 
-const CustLibrary = ({route, navigation, data}) => {
-  const {fontSize, iconSize} = useFontSize();
+const CustLibrary = ({ route, navigation, data }) => {
+  const { fontSize, iconSize } = useFontSize();
   const iconSizeValue = increaseIconSize(22, iconSize);
   const ContextData = WorkOrderUseContext();
-  const {getFlagForSocketRender} = useWebSocket();
+  const { getFlagForSocketRender } = useWebSocket();
 
   const [GalleryExpanded, setGalleryExpanded] = React.useState(true);
   const [dExpanded, setdExpanded] = React.useState(true);
@@ -70,49 +70,80 @@ const CustLibrary = ({route, navigation, data}) => {
 
   const showPdfFun = async dataObj => {
     if (dataObj?.file_type.includes(PDF)) {
-      FileViewer.open(dataObj?.original_file_path).catch(() => {});
+      FileViewer.open(dataObj?.original_file_path).catch(() => { });
     }
   };
 
   const getCustomerAttachments = React.useCallback(() => {
     setLoading(true);
     db.transaction(tx => {
+      const refIds = [];
+      // Step 1: Get work_order_ids for the customer
       tx.executeSql(
-        `SELECT *
-         FROM attachment
-         WHERE reference_id = ? OR work_order_id = ?
-         GROUP BY reference_id, file_name`,
-        [route?.params?.custItem, route?.params?.wonum],
+        `SELECT work_order_id FROM work_order WHERE customer_id = ?`,
+        [route?.params?.custItem],
         (_, results) => {
-          if (results.rows.length > 0) {
-            let custAttachments = [];
-            for (let i = 0; i < results.rows.length; i++) {
-              let rowItem = results.rows.item(i);
-              custAttachments.push({
-                attachment_name: rowItem.file_name,
-                attachment_type: rowItem.file_type,
-                company_id: rowItem.sponsor_id,
-                customer_id: rowItem.reference_id,
-                equipment_id: rowItem.equipment_id,
-                file_type: rowItem.file_type,
-                id: rowItem.id,
-                reference_type: rowItem.reference_type,
-                reference_id: rowItem.reference_id,
-                technician_id: rowItem.technician_id,
-                file_path: rowItem.path_url,
-                original_file_path: rowItem.original_path_url,
-                workorder_id: rowItem.work_order_id,
-                workorder_step_id: rowItem.workorder_step_id,
-                workorder_workflow_id: rowItem.workorder_workflow_id,
-              });
-            }
-            setcustomerAttachments(custAttachments);
+          for (let i = 0; i < results.rows.length; i++) {
+            const rowItem = results.rows.item(i);
+            refIds.push(String(rowItem.work_order_id));
           }
-          setLoading(false);
+
+          // Build placeholders and parameter list
+          let placeholders = '';
+          let params = [String(route?.params?.custItem)];
+
+          if (refIds.length > 0) {
+            placeholders = `(${refIds.map(() => '?').join(',')})`;
+            params = [String(route?.params?.custItem), ...refIds];
+          } else {
+            // Avoid SQL syntax error when IN () is empty
+            placeholders = `(NULL)`; // will return nothing from IN clause
+          }
+
+          // Step 2: Get attachments
+          const sql = `
+          SELECT * FROM attachment
+          WHERE reference_id = ?
+          OR work_order_id IN ${placeholders}
+        `;
+
+          tx.executeSql(
+            sql,
+            params,
+            (_, resultSet) => {
+              const custAttachments = [];
+
+              for (let i = 0; i < resultSet.rows.length; i++) {
+                const rowItem = resultSet.rows.item(i);
+                custAttachments.push({
+                  attachment_name: rowItem?.file_name,
+                  attachment_type: rowItem?.file_type,
+                  company_id: rowItem?.sponsor_id,
+                  customer_id: rowItem?.reference_id,
+                  equipment_id: rowItem?.equipment_id,
+                  file_type: rowItem?.file_type,
+                  id: rowItem?.id,
+                  reference_type: rowItem?.reference_type,
+                  reference_id: rowItem?.reference_id,
+                  technician_id: rowItem?.technician_id,
+                  file_path: rowItem?.path_url,
+                  original_file_path: rowItem?.original_path_url,
+                  workorder_id: rowItem?.work_order_id,
+                  workorder_step_id: rowItem?.workorder_step_id,
+                  workorder_workflow_id: rowItem?.workorder_workflow_id,
+                });
+              }
+              setcustomerAttachments(custAttachments);
+              setLoading(false);
+            },
+            (tx, error) => {
+              setLoading(false);
+            }
+          );
         },
-        () => {
+        (tx, error) => {
           setLoading(false);
-        },
+        }
       );
     });
   }, [
@@ -134,7 +165,7 @@ const CustLibrary = ({route, navigation, data}) => {
   }, []);
 
   React.useEffect(() => {
-    const {fetchFlag, workOrderData} = getFlagForSocketRender();
+    const { fetchFlag, workOrderData } = getFlagForSocketRender();
     setSocketUpdate(fetchFlag, workOrderData);
   }, [getFlagForSocketRender]);
 
@@ -235,7 +266,7 @@ const CustLibrary = ({route, navigation, data}) => {
       }
       setGalleryAttachments(attachments);
       setcustomerAttachments(attachments);
-    } catch (error) {}
+    } catch (error) { }
   };
 
   return (
@@ -288,51 +319,51 @@ const CustLibrary = ({route, navigation, data}) => {
                               {!attachment?.file_type.startsWith(
                                 APPLICATIONSLASH,
                               ) && (
-                                <View style={{flex: 1, paddingHorizontal: 3}}>
-                                  {attachment?.attachment_type?.includes(
-                                    'image',
-                                  ) ? (
-                                    <Image
-                                      source={{
-                                        uri: attachment?.file_path?.includes(
-                                          'storage',
-                                        )
-                                          ? `file://${attachment?.file_path}`
-                                          : attachment?.file_path,
-                                      }}
-                                      style={Workorderstyles.mediaImageStyle(
-                                        iconSize,
-                                      )}
-                                    />
-                                  ) : attachment?.attachment_type?.includes(
+                                  <View style={{ flex: 1, paddingHorizontal: 3 }}>
+                                    {attachment?.attachment_type?.includes(
+                                      'image',
+                                    ) ? (
+                                      <Image
+                                        source={{
+                                          uri: attachment?.file_path?.includes(
+                                            'storage',
+                                          )
+                                            ? `file://${attachment?.file_path}`
+                                            : attachment?.file_path,
+                                        }}
+                                        style={Workorderstyles.mediaImageStyle(
+                                          iconSize,
+                                        )}
+                                      />
+                                    ) : attachment?.attachment_type?.includes(
                                       'video',
                                     ) ? (
-                                    <Image
-                                      source={require('../../../assets/Images/videoimage.png')}
-                                      style={[
-                                        Workorderstyles.mediaImageStyle(
-                                          iconSize,
-                                        ),
-                                        {transform: [{rotate: '0deg'}]},
-                                      ]}
-                                    />
-                                  ) : attachment?.attachment_type?.includes(
+                                      <Image
+                                        source={require('../../../assets/Images/videoimage.png')}
+                                        style={[
+                                          Workorderstyles.mediaImageStyle(
+                                            iconSize,
+                                          ),
+                                          { transform: [{ rotate: '0deg' }] },
+                                        ]}
+                                      />
+                                    ) : attachment?.attachment_type?.includes(
                                       'audio',
                                     ) ? (
-                                    <Image
-                                      source={require('../../../assets/Images/audio.png')}
-                                      style={[
-                                        Workorderstyles.mediaImageStyle(
-                                          iconSize,
-                                        ),
-                                        {transform: [{rotate: '0deg'}]},
-                                      ]}
-                                    />
-                                  ) : (
-                                    ''
-                                  )}
-                                </View>
-                              )}
+                                      <Image
+                                        source={require('../../../assets/Images/audio.png')}
+                                        style={[
+                                          Workorderstyles.mediaImageStyle(
+                                            iconSize,
+                                          ),
+                                          { transform: [{ rotate: '0deg' }] },
+                                        ]}
+                                      />
+                                    ) : (
+                                      ''
+                                    )}
+                                  </View>
+                                )}
                             </TouchableOpacity>
                           ))}
                         </View>
@@ -372,24 +403,24 @@ const CustLibrary = ({route, navigation, data}) => {
                 {customerAttachments?.length > 0 && (
                   <View style={Workorderstyles.apiImage}>
                     {customerAttachments?.map((docAttachItem, index) => (
-                      <View style={{paddingHorizontal: 0.3}} key={index}>
+                      <View style={{ paddingHorizontal: 0.3 }} key={index}>
                         {docAttachItem?.attachment_type?.startsWith(
                           'application/pdf',
                         ) && (
-                          <TouchableOpacity
-                            onPress={() =>
-                              NavigateToImage(docAttachItem, index)
-                            }
-                            onLongPress={() =>
-                              HandleAttachmentDeleteModal(docAttachItem)
-                            }>
-                            <Image
-                              key={docAttachItem?.id}
-                              source={PdfIcon}
-                              style={Workorderstyles.mediaImageStyle(iconSize)}
-                            />
-                          </TouchableOpacity>
-                        )}
+                            <TouchableOpacity
+                              onPress={() =>
+                                NavigateToImage(docAttachItem, index)
+                              }
+                              onLongPress={() =>
+                                HandleAttachmentDeleteModal(docAttachItem)
+                              }>
+                              <Image
+                                key={docAttachItem?.id}
+                                source={PdfIcon}
+                                style={Workorderstyles.mediaImageStyle(iconSize)}
+                              />
+                            </TouchableOpacity>
+                          )}
                       </View>
                     ))}
                   </View>

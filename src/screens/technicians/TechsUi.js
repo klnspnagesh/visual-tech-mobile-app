@@ -1,5 +1,5 @@
 import React from 'react';
-import {StyleSheet, Text, View, Image, TouchableOpacity} from 'react-native';
+import { StyleSheet, Text, View, Image, TouchableOpacity } from 'react-native';
 import {
   FontsFamily,
   FontsValues,
@@ -7,15 +7,15 @@ import {
   increaseFontSize,
   increaseIconSize,
 } from '../../utils/Values';
-import {Varaitions, WINDOWHEIGHT, WINDOWWIDTH} from '../../utils/constants';
+import { Varaitions, WINDOWHEIGHT, WINDOWWIDTH } from '../../utils/constants';
 import Colors from '../../utils/Colors';
-import {useFontSize} from '../../components/FontSizeContext';
+import { useFontSize } from '../../components/FontSizeContext';
 import Icon from 'react-native-vector-icons/Ionicons';
 import UserAvatar from 'react-native-user-avatar';
 
 const CHAT_USER = require('../../assets/Images/UserCircle.png');
-const TechsUi = ({it, handlerClick}) => {
-  const {fontSize, iconSize} = useFontSize();
+const TechsUi = ({ it, handlerClick }) => {
+  const { fontSize, iconSize } = useFontSize();
   const [checked, setChecked] = React.useState(it.checked);
   const handleCheckboxPress = () => {
     handlerClick(it, !checked);
@@ -32,7 +32,19 @@ const TechsUi = ({it, handlerClick}) => {
     <TouchableOpacity onPress={handleCheckboxPress} style={styles.main}>
       <View style={styles.second}>
         <View style={styles.imageText}>
-          <UserAvatar size={30} name={it?.name} bgColor="gray" />
+          {/* <UserAvatar size={30} name={it?.name} bgColor="gray" /> */}
+          <View style={{ height: 40, width: 40, justifyContent: 'center', alignItems: 'center' }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <UserAvatar
+                size={30}
+                name={it?.name}
+                bgColor="#dddddd"
+                textColor="black"
+                style={{ marginRight: 3 }}
+              />
+
+            </View>
+          </View>
           <Text style={styles.nameText(fontSize)}>{it?.name}</Text>
         </View>
         <View>
