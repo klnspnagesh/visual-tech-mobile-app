@@ -5,37 +5,37 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import {View, Text, ScrollView} from 'react-native';
+import { View, Text, ScrollView } from 'react-native';
 import EquipmentStyles from './EquipmentStyles';
-import {getUserFromStorageAsync} from '../../services/LocalStorage';
-import {getWorkorderDetailsasync} from '../../services/WorkOrderService';
+import { getUserFromStorageAsync } from '../../services/LocalStorage';
+import { getWorkorderDetailsasync } from '../../services/WorkOrderService';
 
 import Strings from '../../utils/Strings';
-import {SearchDimensions, FontsFamily} from '../../utils/Values';
+import { SearchDimensions, FontsFamily } from '../../utils/Values';
 import Search from '../workorder/search/Search';
 
 import Colors from '../../utils/Colors';
-import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
+import { WoListImageModal } from '../workorder/modals/wolistimagemodal/WoListImageModal';
 import EquipDynamicHeader from '../../components/molecules/EquipDynamicHeader';
 import DeleteTagModal from '../workorder/modals/tagdeletemodal/DeleteTagModal';
 import TagNameModal from '../workorder/modals/tagdeletemodal/TagNameModal';
 import EquipmentCard from './components/EquipmentCard';
 
 import EquipmentFilters from './components/filters/EquipmentFilters';
-import {useFocusEffect} from '@react-navigation/native';
+import { useFocusEffect } from '@react-navigation/native';
 import TagModal from '../workorderdetails/TagModal';
 import WorkOrderSkeleton from '../../components/organisms/WorkOrderSkeleton';
-import {useFontSize} from '../../components/FontSizeContext';
-import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
-import {useWorkflowContext} from '../workflow/WorkflowContext';
-import {useWebSocket} from '../WebSocket/WebSocketContext';
-import {equipmentDataDuplicateDetails} from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
-import {getCustomerEquipmentCount} from '../../services/EquipmentServices';
-import {SafeAreaView} from 'react-native-safe-area-context';
-const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
-  const {fontSize} = useFontSize();
-  const {saveFlagForTabRender} = useTabData();
-  const {getFlagForSocketRender, resetFlagForSocketRender} = useWebSocket();
+import { useFontSize } from '../../components/FontSizeContext';
+import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
+import { useWorkflowContext } from '../workflow/WorkflowContext';
+import { useWebSocket } from '../WebSocket/WebSocketContext';
+import { equipmentDataDuplicateDetails } from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import { getCustomerEquipmentCount } from '../../services/EquipmentServices';
+import { SafeAreaView } from 'react-native-safe-area-context';
+const Equipment = ({ route, navigation, dynamicHeader, eqptData, pageName }) => {
+  const { fontSize } = useFontSize();
+  const { saveFlagForTabRender } = useTabData();
+  const { getFlagForSocketRender, resetFlagForSocketRender } = useWebSocket();
   const woId = route?.params?.custId
     ? route?.params.woId
     : route?.params?.wonum;
@@ -68,22 +68,22 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
   const [custEquipCount, setCustEquipCount] = React.useState(0);
   const [uId, setUId] = React.useState(null);
   const scrollRef = useRef(null);
-  const {cusEquipmentPosition, setCustomerEquipmentPosition} =
+  const { cusEquipmentPosition, setCustomerEquipmentPosition } =
     useWorkflowContext();
 
   const searchFilterFunction = text => {
     const lowercaseText = text.toLowerCase();
     const searchResults = text
       ? [...woListforFilter].filter(
-          item =>
-            item?.equipment_type
-              ?.toString()
-              .toLowerCase()
-              .includes(lowercaseText) ||
-            item?.manufacturer_code?.toLowerCase().includes(lowercaseText) ||
-            item?.serial_number?.toLowerCase().includes(lowercaseText) ||
-            item?.model_number?.toLowerCase().includes(lowercaseText),
-        )
+        item =>
+          item?.equipment_type
+            ?.toString()
+            .toLowerCase()
+            .includes(lowercaseText) ||
+          item?.manufacturer_code?.toLowerCase().includes(lowercaseText) ||
+          item?.serial_number?.toLowerCase().includes(lowercaseText) ||
+          item?.model_number?.toLowerCase().includes(lowercaseText),
+      )
       : woListforFilter;
     setWorkOrderList(searchResults);
     setSearch(text);
@@ -95,7 +95,7 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
   };
 
   React.useEffect(() => {
-    const {fetchFlag, workOrderData} = getFlagForSocketRender();
+    const { fetchFlag, workOrderData } = getFlagForSocketRender();
     if (fetchFlag && workOrderData.length > 0) {
       setSocketUpdate(fetchFlag, workOrderData);
     }
@@ -169,7 +169,7 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
       setSearch('');
       getWorkOrdersDetails();
       getAllCustEquipCount();
-      return () => {};
+      return () => { };
     }, [getWorkOrdersDetails]),
   );
 
@@ -270,7 +270,7 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
       // Add the new entry with the updated step_id
       return [
         ...filteredList,
-        {cust_id: custId, EquipmentlastScrollPosition: position},
+        { cust_id: custId, EquipmentlastScrollPosition: position },
       ];
     });
   }, []);
@@ -290,7 +290,7 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
       )}
 
       {woListforFilter?.length > 0 && (
-        <View style={{width: '100%'}}>
+        <View style={{ width: '100%', marginTop: 5 }}>
           <Search
             onChangeText={text => searchFilterFunction(text)}
             placeholder={Strings.SEARCH}
@@ -378,10 +378,10 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
             ) : (
               <View>
                 {WoData &&
-                WoData.WorkOrderDetails &&
-                workOrderList?.length > 0 ? (
+                  WoData.WorkOrderDetails &&
+                  workOrderList?.length > 0 ? (
                   <ScrollView
-                    style={{marginTop: 5}}
+                    style={{ marginTop: 5 }}
                     keyboardShouldPersistTaps="always">
                     {workOrderList.map((item, index) => (
                       <EquipmentCard

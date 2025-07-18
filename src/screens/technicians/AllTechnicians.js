@@ -8,7 +8,7 @@ import {
   StyleSheet,
   FlatList,
 } from 'react-native';
-import {SafeAreaView} from 'react-native-safe-area-context';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   FlexProps,
   FontsFamily,
@@ -25,21 +25,21 @@ import Strings from '../../utils/Strings';
 
 import Colors from '../../utils/Colors';
 import Search from '../workorder/search/Search';
-import {getTechnicianAync} from '../../services/TechnicianService';
+import { getTechnicianAync } from '../../services/TechnicianService';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
-import {Varaitions} from '../../utils/constants';
+import { Varaitions } from '../../utils/constants';
 import WorkOrderSkeleton from '../../components/organisms/WorkOrderSkeleton';
-import {useFontSize} from '../../components/FontSizeContext';
-import {HandleModeChange} from '../../utils/OrientationChange';
+import { useFontSize } from '../../components/FontSizeContext';
+import { HandleModeChange } from '../../utils/OrientationChange';
 import TechsUi from './TechsUi';
-import {deleteWoAssignment} from '../../sqlDatabase/LocalDbComponents/DbAssignmentTable';
+import { deleteWoAssignment } from '../../sqlDatabase/LocalDbComponents/DbAssignmentTable';
 import ArrowIcon from '../../assets/Images/arrow.svg';
 import SaveIcon from '../../assets/Images/save.svg';
 
 const EMAIL_ICON = require('../../assets/Images/Backimg.png');
 
-const AllTechnicians = ({route, navigation}) => {
-  const {fontSize, iconSize} = useFontSize();
+const AllTechnicians = ({ route, navigation }) => {
+  const { fontSize, iconSize } = useFontSize();
   const [loading, setLoading] = React.useState(false);
   const [technicianList, setTechnicianList] = React.useState([]);
   const [searchText, setSearchText] = React.useState('');
@@ -114,7 +114,7 @@ const AllTechnicians = ({route, navigation}) => {
   const handleCustomerPress = async (item, checked) => {
     setTechnicianList(prevList =>
       prevList.map(tech =>
-        tech.id === item.id ? {...tech, checked: checked} : tech,
+        tech.id === item.id ? { ...tech, checked: checked } : tech,
       ),
     );
     if (checked) {
@@ -202,7 +202,7 @@ const AllTechnicians = ({route, navigation}) => {
           }}
         />
         {technicianList?.length > 0 && (
-          <View>
+          <View style={{ marginTop: 6 }}>
             <Search
               onChangeText={filterTechnicians}
               placeholder={Strings.SEARCHCUSTOMER}
@@ -226,7 +226,7 @@ const AllTechnicians = ({route, navigation}) => {
             />
           </View>
         )}
-        <ScrollView style={{marginTop: 10}}>
+        <ScrollView>
           {loading ? (
             <View>
               <WorkOrderSkeleton />
@@ -243,14 +243,14 @@ const AllTechnicians = ({route, navigation}) => {
                 searchText.length > 0 ? filteredTechnicianList : technicianList
               }
               keyExtractor={item => item.id}
-              renderItem={({item}) => (
+              renderItem={({ item }) => (
                 <View key={item.id} style={styles.main}>
                   <TechsUi it={item} handlerClick={handleCustomerPress} />
                 </View>
               )}
             />
           )}
-          <View style={{marginBottom: 100}}></View>
+          <View style={{ marginBottom: 100 }}></View>
         </ScrollView>
       </View>
     </SafeAreaView>
@@ -260,14 +260,14 @@ const AllTechnicians = ({route, navigation}) => {
 export default AllTechnicians;
 
 const styles = StyleSheet.create({
-  safeView: {flex: 1, backgroundColor: 'white'},
+  safeView: { flex: 1, backgroundColor: 'white' },
   secondView: orientation => ({
     flexDirection: FlexProps.DIRECTIONROW,
     width: '100%',
     paddingHorizontal: 5,
     paddingVertical: 4,
   }),
-  iconView: {width: '5%'},
+  iconView: { width: '5%' },
   addcust: orientation => ({
     width: '90%',
     marginTop: 1,
@@ -280,7 +280,7 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black,
   }),
-  borderLine: {borderWidth: 0.7, borderColor: Colors.black},
+  borderLine: { borderWidth: 0.7, borderColor: Colors.black },
   main: {
     paddingHorizontal: 13,
     flexDirection: FlexProps.DIRECTIONROW,
