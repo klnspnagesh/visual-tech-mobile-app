@@ -85,7 +85,7 @@ import DynamicTableInfo from '../sqlDatabase/LocalDbComponents/DynamicTableInfo'
 import AsyncStorage from '@react-native-async-storage/async-storage';
 const Stack = createNativeStackNavigator();
 
-const AuthStack = ({route, routeCallBack}, x) => {
+const AuthStack = ({route, routeCallBack}) => {
   const state = UseAppContext();
   const {hasPin, usePasswordLogin} = state;
 
@@ -460,7 +460,7 @@ const Navigation = () => {
   const [user, setUser] = React.useState('');
   const [initialState, setInitialState] = React.useState(undefined);
   const [isReady, setIsReady] = React.useState(false);
-  const [states, setState] = React.useState(false);
+  
 
   const {isPinVerified, handlePinVerification} = UseAppContext()
 
@@ -505,8 +505,7 @@ deleteNavigationDataHandler()
 
   if (!isReady) return null; // or splash
 
-  const routeCallBack = async (isVerified,x, state) => {
-    setState(x)
+  const routeCallBack = async (isVerified, state) => {
     handlePinVerification(isVerified);  
            try {
         // const state = await getUserFromStorageAsync(Strings.PERSISTENCE_KEY);

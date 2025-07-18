@@ -42,7 +42,6 @@ import {
 } from '../../services/CustomisedBGActions';
 import RNFS from 'react-native-fs';
 import RNFetchBlob from 'rn-fetch-blob';
-import { CommonActions } from '@react-navigation/native';
 
 const allTables = [
   'work_order',
@@ -80,10 +79,9 @@ const allTables = [
   'division',
 ];
 
-const EnterPassCode = ({navigation, route, routeCallBack},x) => {
-  console.log(x,"sdsfdsgdsgfsgsdfsafrwkgrwfdwkmfdfwfkg", "dfhj")
-  const {handleUsePasswordLoginHide, isFromPinManager, handleIsFromPinManager} = UseAppContext();
-  console.log("isFromPinManager", JSON.stringify(isFromPinManager))
+const EnterPassCode = ({navigation, route, routeCallBack}) => {
+  
+  const {handleUsePasswordLoginHide, isFromPinManager, handleIsFromPinManager,isPinVerified} = UseAppContext();
   const orientation = HandleModeChange();
   const {fontSize} = useFontSize();
   const [value, setValue] = useState('');
@@ -121,18 +119,18 @@ const EnterPassCode = ({navigation, route, routeCallBack},x) => {
   const handleLogout = async () => {
     await clearAllTableData();
     await AsyncStorage.clear();
+    await LogoutNavigation({
+      to: Strings.AUTHPAGE,
+      params: '',
+      navigation: navigation,
+    });
     await RNFetchBlob.fs.unlink(RNFS.CachesDirectoryPath).then(data => {});
     await RNFetchBlob.fs
       .unlink(RNFS.ExternalDirectoryPath + '/ninepack')
       .then(data => {});
     handleUsePasswordLoginHide();
-    handleIsFromPinManager(false);
-    handlePinVerification(false)
-    LogoutNavigation({
-      to: Strings.AUTHPAGE,
-      params: '',
-      navigation: navigation,
-    });
+    await routeCallBack(false, undefined)
+    await handleIsFromPinManager(false);
   };
   useEffect(() => {
     const getUserId = async () => {
@@ -155,7 +153,7 @@ const EnterPassCode = ({navigation, route, routeCallBack},x) => {
                 const state = await getUserFromStorageAsync(Strings.PERSISTENCE_KEY);
                 refreshTokenFunction();
                 // just replace to Homepage
-                routeCallBack(true, true,state)
+                routeCallBack(true,state)
                 handleIsFromPinManager(false)
                 //  navigation.reset({
                 //   index: 0,
@@ -253,7 +251,7 @@ const EnterPassCode = ({navigation, route, routeCallBack},x) => {
      const state = await getUserFromStorageAsync(Strings.PERSISTENCE_KEY);
                 // refreshTokenFunction();
                 // just replace to Homepage
-                routeCallBack(true, true,state)
+                routeCallBack(true,state)
                 handleIsFromPinManager(false)
     // SubNavigation({
     //   to: 'Homepage',

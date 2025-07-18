@@ -98,8 +98,8 @@ const PinLogin = ({navigation, routeCallBack}) => {
             await saveUserInLocalStorageAsync(value, Strings.PASSCODE);
             // } catch (error) {
             // }
-            routeCallBack(true, false)
-            handleIsFromPinManager(fals)
+            routeCallBack(true, undefined)
+            handleIsFromPinManager(false)
             // navigation.reset({
             //   index: 0,
             //   routes: [{name: 'Homepage'}],
