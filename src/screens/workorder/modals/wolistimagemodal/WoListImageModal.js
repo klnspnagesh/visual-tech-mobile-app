@@ -470,6 +470,7 @@ export const WoListImageModal = ({
                           flex: 1,
                           marginBottom: (WINDOWHEIGHT * 30) / 100,
                           justifyContent: 'center',
+                          alignSelf: 'center',
                         }}>
                         <View style={styles.webViewStyle(orientation)}>
                           <Video
@@ -478,7 +479,7 @@ export const WoListImageModal = ({
                                 ? activeObject?.original_file_path
                                 : activeObject?.original_path_url,
                             }}
-                            style={styles.video}
+                            style={styles.video(orientation)}
                             resizeMode={'contain'}
                             controls={false}
                             paused={isVideoPlay}
@@ -844,12 +845,15 @@ const styles = StyleSheet.create({
   },
   webview: {flex: 1},
   next: {flex: 1, alignItems: alignProps.FLEXEND},
-  video: {
-    flex: 1,
+  video: orientation => ({
+    // flex: 1,
     width: '100%',
-    aspectRatio: 16 / 9,
-    height: '100%',
-  },
+    // aspectRatio: 16 / 9,
+    height:
+      orientation === Varaitions.LANDSCAPE
+        ? (WINDOWHEIGHT * 90) / 100
+        : (WINDOWHEIGHT * 60) / 100,
+  }),
   controlsContainer: {
     position: 'absolute',
     top: 0,

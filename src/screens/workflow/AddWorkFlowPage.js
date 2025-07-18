@@ -881,7 +881,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
         const workflow_id = MathTruncHandler(rawWorkflowId);
         const work_order_workflow_id = MathTruncHandler(rawWorkOrderWorkflowId);
 
-        deleteWorkFlowAsync(
+        await deleteWorkFlowAsync(
           workflow_id,
           work_order_workflow_id,
           sono,

@@ -739,9 +739,9 @@ const CreateWoUiStyles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPRO,
     letterSpacing: 0.5,
-    height: 36,
+    // height: 36,
     color: Colors.black,
-    paddingVertical: 0,
+    paddingVertical: 9,
     width: '98%',
   }),
   custEquipAddressNbrInput: (fontSize, _orientation) => ({

@@ -705,7 +705,7 @@ const EquipementUI = ({
   const renderItemFun = (item, index) => {
     return (
       <View
-        key={index + "aa"}
+        key={index + 'aa'}
         style={[
           Platform.OS === 'ios' && {
             zIndex: item?.name === activeDropdownId ? 999 : 0,
@@ -1340,6 +1340,7 @@ const EquipementUI = ({
                 {/* EQUIPMENT TYPE DROPDOWN */}
                 {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE) && (
                   <View
+                    style={Platform.OS === 'ios' && {zIndex: 999}}
                     onLayout={event => {
                       fieldRefs.current[
                         getFieldName(
@@ -1439,7 +1440,7 @@ const EquipementUI = ({
                                     fontSize,
                                   ),
                                   color: Colors.black,
-                                  paddingVertical: 0,
+                                  // paddingVertical: 0,
                                 },
                               ]}
                               multiline={true}
@@ -1479,6 +1480,7 @@ const EquipementUI = ({
                 {/*............. MANUFACTURER.......... */}
                 {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER) && (
                   <View
+                    style={Platform.OS === 'ios' && {zIndex: 998}}
                     onLayout={event => {
                       fieldRefs.current[
                         getFieldName(
@@ -1656,7 +1658,7 @@ const EquipementUI = ({
                                   fontSize,
                                 ),
                                 color: Colors.black,
-                                paddingVertical: 0,
+                                // paddingVertical: 0,
                               },
                             ]}
                             multiline={true}
@@ -1731,7 +1733,7 @@ const EquipementUI = ({
                                     fontSize,
                                   ),
                                   color: Colors.black,
-                                  paddingVertical: 0,
+                                  // paddingVertical: 0,
                                 },
                               ]}
                               placeholder={equipementUI_keys.Note_Placeholder}
@@ -1928,6 +1930,7 @@ const EquipementUI = ({
                 {/* STATUS */}
                 {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTSTATUS) && (
                   <View
+                    style={Platform.OS === 'ios' && {zIndex: 997}}
                     onLayout={event => {
                       fieldRefs.current[
                         getFieldName(

@@ -12,6 +12,7 @@ import {
   useWindowDimensions,
   Platform,
   KeyboardAvoidingView,
+  Keyboard,
 } from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -244,6 +245,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   }, [AddFieldsExpanded, ContactsViewExpanded, InfoViewExpanded]);
 
   React.useEffect(() => {
+    console.log('titletitle');
     const showInst = EventRegister.addEventListener(
       'SHOW_OPEN_WORKORDER_SECTIONS',
       _newStatus => {
@@ -1624,8 +1626,10 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   const iconSizeValue = increaseIconSize(22, iconSize);
 
   return (
-    <KeyboardAvoidingView style={{flex:1,}} behavior={Platform.OS ==='ios' ? "padding" :'height'}
-        keyboardVerticalOffset={Platform.OS === "ios" ? 0:-65}>
+    <KeyboardAvoidingView
+      style={{flex: 1}}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? -65 : -65}>
       <SafeAreaView
         style={{
           flex: 1,
@@ -1675,7 +1679,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
           ref={scrollRef}
           contentContainerStyle={{flexGrow: 1}}
           keyboardShouldPersistTaps={'handled'}
-          automaticallyAdjustKeyboardInsets={TransactionTable_Values}>
+          automaticallyAdjustKeyboardInsets={true}>
           <TouchableWithoutFeedback>
             <View>
               <View style={CreateWoUiStyles.scrollTopView}>
@@ -2136,6 +2140,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                           {/* type view */}
                           {isWoTypeFieldVisible && (
                             <View
+                              style={Platform.OS === 'ios' && {zIndex: 999}}
                               onLayout={event => {
                                 fieldRefs.current[
                                   getFieldLabel(
@@ -2200,6 +2205,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                           {/* Status view */}
                           {isStatusFieldVisible && (
                             <View
+                              style={Platform.OS === 'ios' && {zIndex: 998}}
                               onLayout={event => {
                                 fieldRefs.current[
                                   getFieldLabel(
@@ -2267,6 +2273,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                           {/* calltypestatus */}
                           {isCallTypeFieldVisible && (
                             <View
+                              style={Platform.OS === 'ios' && {zIndex: 997}}
                               onLayout={event => {
                                 fieldRefs.current[
                                   getFieldLabel(
@@ -2450,7 +2457,10 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                       CreateWoUiStyles.custEquipNbrInput(
                                         fontSize,
                                       ),
-                                      {height: inputHeights},
+                                      {
+                                        // height: inputHeights,
+                                        // backgroundColor: '#f00',
+                                      },
                                     ]}
                                     maxLength={2000}
                                     editable={!Boolean(activeDropdownId)}
@@ -2942,6 +2952,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                                 'Date' ? (
                                                   <TextInput
                                                     multiline={true}
+                                                    returnKeyType="done"
                                                     maxLength={50}
                                                     style={[
                                                       CreateWoUiStyles.custEquipNbrInput(

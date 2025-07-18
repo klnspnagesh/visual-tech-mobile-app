@@ -1467,16 +1467,20 @@ const ChildrenSerisSteps = ({
     }
     const masterFieldData = await getAllMasterfields();
     const localFields = masterFieldData?.filter(
-      item => item?.field_connection === 'local',
+      item => String(item?.field_type) === '1',
     );
     const calculationFields = masterFieldData?.filter(
-      item => item?.field_connection === 'calculation',
+      item =>
+        String(item?.field_type) === '2' || String(item?.field_type) === '3',
     );
+    const formattedCalculationFields = calculationFields
+      .map(item => `[${item?.field_name}]`)
+      .join(', ');
     setTimeout(async () => {
       try {
         const caliculation_data = await getWoCaliculations(
           Number(interfacenumber),
-          '[Gross-amt], [Add-charges], [Pay-amt]',
+          formattedCalculationFields,
         );
         const response = await getPdfmapping_fields(
           sono,
