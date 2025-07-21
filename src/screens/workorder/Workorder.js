@@ -1,4 +1,4 @@
-import React, {useCallback, useEffect, useRef, useState} from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 // import {SafeAreaView, View} from 'react-native';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import Header from '../../components/molecules/Header';
@@ -15,7 +15,7 @@ import {
   addDeviceDetailsfun,
 } from '../../services/AuthService';
 
-import {useFocusEffect, useIsFocused} from '@react-navigation/native';
+import { useFocusEffect, useIsFocused } from '@react-navigation/native';
 import {
   getUserFromStorageAsync,
   saveLoginTimeStampAsync,
@@ -34,29 +34,29 @@ import {
 } from '../../utils/Values';
 
 import WorkOrderSkeleton from '../../components/organisms/WorkOrderSkeleton';
-import {useFontSize} from '../../components/FontSizeContext';
+import { useFontSize } from '../../components/FontSizeContext';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
-import {fetchWoList} from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import { fetchWoList } from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 
 import db from '../../sqlDatabase/SqliteMainDb';
-import {uploadTransactions} from '../../services/TransactionUploader';
+import { uploadTransactions } from '../../services/TransactionUploader';
 
 import BackgroundFetch from 'react-native-background-fetch';
-import {configureBackgroundFetch} from '../../services/BackGroundService';
-import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
-import {EventRegister} from 'react-native-event-listeners';
-import {useWebSocket} from '../WebSocket/WebSocketContext';
+import { configureBackgroundFetch } from '../../services/BackGroundService';
+import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
+import { EventRegister } from 'react-native-event-listeners';
+import { useWebSocket } from '../WebSocket/WebSocketContext';
 import DeviceInfo from 'react-native-device-info';
-import {Platform, StatusBar, View} from 'react-native';
-import {SafeAreaView} from 'react-native-safe-area-context';
-import {getTagsNotesRecentViewsByReferenceId} from '../../services/CustomerService';
-import {MathTruncHandler} from '../../components/MathTruncHandler';
+import { Platform, StatusBar, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { getTagsNotesRecentViewsByReferenceId } from '../../services/CustomerService';
+import { MathTruncHandler } from '../../components/MathTruncHandler';
 
-const Workorder = ({navigation, route}) => {
-  const {resetState} = useTabData();
-  const {fontSize, iconSize} = useFontSize();
-  const {getFlagForSocketRender, resetFlagForSocketRender} = useWebSocket();
+const Workorder = ({ navigation, route }) => {
+  const { resetState } = useTabData();
+  const { fontSize, iconSize } = useFontSize();
+  const { getFlagForSocketRender, resetFlagForSocketRender } = useWebSocket();
 
   const [selectedStatus, setSelectedStatus] = useState([]);
 
@@ -128,7 +128,7 @@ const Workorder = ({navigation, route}) => {
 
   const selectUUID = async () => {
     return new Promise((resolve, reject) => {
-      const handleSuccess = (_, {rows}) => resolve(rows.raw());
+      const handleSuccess = (_, { rows }) => resolve(rows.raw());
       const handleError = (_, error) =>
         reject(new Error(error.message || 'Database query failed'));
 
@@ -156,9 +156,9 @@ const Workorder = ({navigation, route}) => {
           // 'SELECT * FROM work_order_equipment',
           // 'SELECT * FROM equipment_type',
           [],
-          (_, {rows}) => {
+          (_, { rows }) => {
             const data = rows.raw();
-            
+
             resolve(data);
           },
           (_, error) => {
@@ -173,24 +173,24 @@ const Workorder = ({navigation, route}) => {
     const lowercaseText = text.toLowerCase();
     const searchResults = text
       ? [
-          ...(workOrderList?.WorkOrderList
-            ? workOrderList?.WorkOrderList
-            : workOrderList),
-        ].filter(
-          item =>
-            item?.interfacenumber
-              ?.toString()
-              .toLowerCase()
-              .includes(lowercaseText) ||
-            item?.description?.toLowerCase().includes(lowercaseText) ||
-            item?.name?.toString().toLowerCase().includes(lowercaseText) ||
-            item?.tags?.some(tag =>
-              tag.name?.toLowerCase().includes(lowercaseText),
-            ),
-        )
+        ...(workOrderList?.WorkOrderList
+          ? workOrderList?.WorkOrderList
+          : workOrderList),
+      ].filter(
+        item =>
+          item?.interfacenumber
+            ?.toString()
+            .toLowerCase()
+            .includes(lowercaseText) ||
+          item?.description?.toLowerCase().includes(lowercaseText) ||
+          item?.name?.toString().toLowerCase().includes(lowercaseText) ||
+          item?.tags?.some(tag =>
+            tag.name?.toLowerCase().includes(lowercaseText),
+          ),
+      )
       : woListforFilter?.WorkOrderList
-      ? woListforFilter.WorkOrderList
-      : woListforFilter;
+        ? woListforFilter.WorkOrderList
+        : woListforFilter;
     setWorkOrderList(searchResults);
     setSearch(text);
   };
@@ -206,7 +206,7 @@ const Workorder = ({navigation, route}) => {
       setSearch('');
       getWorkOrdersList();
       resetState();
-      const {fetchFlag, workOrderData} = getFlagForSocketRender();
+      const { fetchFlag, workOrderData } = getFlagForSocketRender();
       setSocketUpdate(fetchFlag, workOrderData);
     }, [getWorkOrdersList, getFlagForSocketRender]),
   );
@@ -477,7 +477,7 @@ const Workorder = ({navigation, route}) => {
   };
 
   return (
-    <SafeAreaView style={{flex: 1}} edges={['top', 'left', 'right']}>
+    <SafeAreaView style={{ flex: 1 }} edges={['top', 'left', 'right']}>
       <StatusBar
         barStyle="dark-content"
         translucent={true}
@@ -498,7 +498,7 @@ const Workorder = ({navigation, route}) => {
           woListLenth={workOrderList?.length}
         />
         {woListforFilter?.length > 0 && (
-          <View style={{marginTop: 6}}>
+          <View style={{ marginTop: 6 }}>
             <Search
               onChangeText={text => searchFilterFunction(text)}
               placeholder={Strings.SEARCH}

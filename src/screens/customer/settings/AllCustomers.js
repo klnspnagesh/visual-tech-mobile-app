@@ -3,12 +3,11 @@ import {
   View,
   Text,
   TouchableOpacity,
-  Image,
   ScrollView,
   StyleSheet,
   Alert,
 } from 'react-native';
-import {SafeAreaView} from 'react-native-safe-area-context';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   increaseFontSize,
   FontsFamily,
@@ -18,40 +17,37 @@ import {
   JustifyContentProps,
   SearchDimensions,
   increaseIconSize,
-  IconSizes,
 } from '../../../utils/Values';
 import {
   getCustomerContactsOnlineAsync,
   getCustomerPrimaryContactbyId,
-  getCustomersAsync,
   getCustomersOnlineAsync,
   getTagsNotesRecentViewsByReferenceId,
 } from '../../../services/CustomerService';
 import Strings from '../../../utils/Strings';
 import Search from '../../workorder/search/Search';
-import {WoDetailsStyles} from '../../workorderdetails/WoDetailsStyles';
+import { WoDetailsStyles } from '../../workorderdetails/WoDetailsStyles';
 import Colors from '../../../utils/Colors';
-import {useFontSize} from '../../../components/FontSizeContext';
-import {saveUserInLocalStorageAsync} from '../../../services/LocalStorage';
-import {tableName, WINDOWHEIGHT, WINDOWWIDTH} from '../../../utils/constants';
-import OverlayLoader from '../../../utils/OverlayLoader';
+import { useFontSize } from '../../../components/FontSizeContext';
+import { saveUserInLocalStorageAsync } from '../../../services/LocalStorage';
+import { WINDOWHEIGHT, WINDOWWIDTH } from '../../../utils/constants';
 import WorkOrderSkeleton from '../../../components/organisms/WorkOrderSkeleton';
 import {
   getAllExistedCustomers,
   insertOneCustomerOnSelect,
 } from '../../../sqlDatabase/LocalDbComponents/DbAllCustomers';
 import insertOrReplaceBulkObjects from '../../../sqlDatabase/DownloadWoData';
-import {getCustOriginalEquip} from '../../../services/AuthService';
+import { getCustOriginalEquip } from '../../../services/AuthService';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import { MathTruncHandler } from '../../../components/MathTruncHandler';
 
 import ArrowIcon from '../../../assets/Images/arrow.svg';
+import UserAvatar from 'react-native-user-avatar';
 
-const EMAIL_ICON = require('../../../assets/Images/Backimg.png');
-const CHAT_USER = require('../../../assets/Images/UserCircle.png');
 
-const AllCustomers = ({route, navigation}) => {
-  const {fontSize, iconSize} = useFontSize();
+
+const AllCustomers = ({ route, navigation }) => {
+  const { fontSize, iconSize } = useFontSize();
   const [loading, setLoading] = React.useState(false);
   const [customerList, setCustomerList] = React.useState([]);
   const [searchTerm, setSearchTerm] = React.useState('');
@@ -69,7 +65,7 @@ const AllCustomers = ({route, navigation}) => {
         setCustomerList(response);
         setFilteredCustomerList(response);
       }
-    } catch (error) {}
+    } catch (error) { }
     setLoading(false);
   }, []);
 
@@ -99,9 +95,9 @@ const AllCustomers = ({route, navigation}) => {
             );
 
             if (exists) {
-              resolve(false); // already present
+              resolve(false);
             } else {
-              resolve(true); // new
+              resolve(true);
             }
           },
           (_tx, error) => {
@@ -151,15 +147,15 @@ const AllCustomers = ({route, navigation}) => {
           ];
           const custData = await getCustOriginalEquip(customerData);
           await insertOrReplaceBulkObjects(custData);
-          
+
           const tagNoteMemoryData = await getTagsNotesRecentViewsByReferenceId(MathTruncHandler(item.customer_id));
           const tagData = {
             objects: tagNoteMemoryData?.tags,
-            tableName: 'tag',
+            tableName: Strings.TAG,
           }
           const notesData = {
             objects: tagNoteMemoryData?.notes,
-            tableName: 'note',
+            tableName: Strings.NOTE,
           }
           const memoryBoardData = {
             objects: tagNoteMemoryData?.recent_views,
@@ -169,7 +165,6 @@ const AllCustomers = ({route, navigation}) => {
           tagNoteMemoryData?.notes?.length > 0 && await insertOrReplaceBulkObjects(notesData);
           tagNoteMemoryData?.recent_views?.length > 0 && await insertOrReplaceBulkObjects(memoryBoardData);
         } catch (err) {
-          console.warn('Background Data sync failed:', err);
         }
       }
 
@@ -198,13 +193,15 @@ const AllCustomers = ({route, navigation}) => {
     [route.params, navigation],
   );
 
+    const avatariconSizeValue = increaseIconSize(28, iconSize);
+
   return (
     <SafeAreaView style={styles.safeView}>
       <View>
         <View style={styles.secondView}>
           <TouchableOpacity onPress={goBackFun}>
             <View style={styles.iconView}>
-              <ArrowIcon width={28} height={28} />
+              <ArrowIcon width={avatariconSizeValue} height={avatariconSizeValue} />
             </View>
           </TouchableOpacity>
           <View style={styles.addcust}>
@@ -221,7 +218,6 @@ const AllCustomers = ({route, navigation}) => {
             placeholderTextColor={Colors.detailsSearch}
             width={'98%'}
             height={SearchDimensions.HEIGHT}
-            // backgroundColor={Colors.searchbgColor}
             inputStyle={{
               fontFamily: FontsFamily.SOFIAPROMEDIUM,
               fontSize: 15,
@@ -263,10 +259,17 @@ const AllCustomers = ({route, navigation}) => {
                     <View style={styles.second}>
                       <View style={styles.imageText}>
                         <View>
-                          <Image
-                            source={CHAT_USER}
-                            style={styles.imageline(iconSize)}
-                          />
+                          <View style={styles.avatarMainView}>
+                            <View style={styles.avatarView}>
+                              <UserAvatar
+                                size={avatariconSizeValue}
+                                name={item?.name}
+                                bgColor={Colors.tochableColor}
+                                textColor={Colors.black}
+                              />
+
+                            </View>
+                          </View>
                         </View>
                         <Text style={styles.nameText(fontSize)}>
                           {item?.name}
@@ -286,21 +289,19 @@ const AllCustomers = ({route, navigation}) => {
 export default AllCustomers;
 
 const styles = StyleSheet.create({
-  safeView: {flex: 1, backgroundColor: 'white'},
+  safeView: { flex: 1, backgroundColor: Colors.white },
   secondView: {
     flexDirection: FlexProps.DIRECTIONROW,
     paddingVertical: 4,
     paddingHorizontal: 5,
   },
   iconView: {
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
   },
-  emailsIcon: iconSize => ({
-    height: increaseIconSize(IconSizes.LARGE, iconSize),
-    width: increaseIconSize(IconSizes.LARGE, iconSize),
-    marginTop: 4,
-  }),
+  avatarMainView:{ height: 40, width: 40, justifyContent:JustifyContentProps.CONTENTCENTER, alignItems: alignProps.ITEMSCENTER },
+  avatarView:{ flexDirection: FlexProps.DIRECTIONROW, alignItems: alignProps.ITEMSCENTER },
+
   addcust: {
     flex: 1,
     marginTop: 1,
@@ -313,14 +314,12 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black,
   }),
-  bottomSpace: {marginBottom: 100},
+  bottomSpace: { marginBottom: 100 },
   main: {
     flex: 1,
-
     paddingHorizontal: 10,
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
-    marginTop: 10,
   },
   second: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -336,15 +335,7 @@ const styles = StyleSheet.create({
     color: Colors.black,
     width: (WINDOWWIDTH * 80) / 100,
   }),
-  imageline: iconSize => ({
-    width: increaseIconSize(40, iconSize),
-    height: increaseIconSize(40, iconSize),
-  }),
-  loaderView: {
-    flex: 1,
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
-  },
+
   noResultsContainer: {
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
@@ -354,7 +345,7 @@ const styles = StyleSheet.create({
     height: 2,
     backgroundColor: Colors.blue7,
   },
-  mTop: {marginTop: 10},
+  mTop: { marginTop: 10 },
   noResultsText: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
     color: Colors.black,

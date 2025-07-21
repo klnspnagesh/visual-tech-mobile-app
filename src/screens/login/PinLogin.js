@@ -18,11 +18,12 @@ import {
 import {useFontSize} from '../../components/FontSizeContext';
 import {FontsValues, increaseFontSize} from '../../utils/Values';
 import Strings from '../../utils/Strings';
-import {scheduleUploadTransactions } from '../../services/CustomisedBGActions';
+import {scheduleUploadTransactions} from '../../services/CustomisedBGActions';
+import { UseAppContext } from '../AppContextLogin/LoginAppContext';
 
-
-const PinLogin = ({navigation}) => {
+const PinLogin = ({navigation, routeCallBack}) => {
   const {fontSize} = useFontSize();
+  const {handleIsFromPinManager} = UseAppContext()
   const [value, setValue] = useState('');
   const [isPinSet, setIsPinSet] = useState(false); // To check if PIN is already set
   const [storedPin, setStoredPin] = useState(''); // Store the previously entered PIN
@@ -45,7 +46,6 @@ const PinLogin = ({navigation}) => {
     };
     getUserId();
   }, []);
-
 
   useEffect(() => {
     const handleOrientationChange = () => {
@@ -78,7 +78,6 @@ const PinLogin = ({navigation}) => {
     return () => backHandler.remove();
   }, []);
 
-
   // Handle PIN entry and verification
   useEffect(() => {
     const handlePinVerification = async () => {
@@ -95,18 +94,23 @@ const PinLogin = ({navigation}) => {
           // Check if the entered PIN matches the stored PIN
           if (value === storedPin) {
             // try {
-              // await postPasscode(value);
-              await saveUserInLocalStorageAsync(value, Strings.PASSCODE);
-              // } catch (error) {
-                // }
-                SubNavigation({
-                  to: 'Homepage',
-                  params: storedUser,
-                  navigation: navigation,
-            });
+            // await postPasscode(value);
+            await saveUserInLocalStorageAsync(value, Strings.PASSCODE);
+            // } catch (error) {
+            // }
+            routeCallBack(true, undefined)
+            handleIsFromPinManager(false)
+            // navigation.reset({
+            //   index: 0,
+            //   routes: [{name: 'Homepage'}],
+            // });
+            // SubNavigation({
+            //   to: 'Homepage',
+            //   params: storedUser,
+            //   navigation: navigation,
+            // });
             scheduleUploadTransactions();
           } else {
-
             seterrTxt('Passcode did not match');
             setSubterrTxt('Please try again.');
             // Set timeout for 2 seconds (2000ms)
@@ -185,12 +189,8 @@ const PinLogin = ({navigation}) => {
 
         {/* Pin-related UI below */}
         <View style={{marginTop: 5}}>
-          <Text style={styles.PinCodeTextTitle(fontSize)}>
-            {errText}
-          </Text>
-          <Text style={styles.PinCodeTextSubTitle(fontSize)}>
-            {suberrText}
-          </Text>
+          <Text style={styles.PinCodeTextTitle(fontSize)}>{errText}</Text>
+          <Text style={styles.PinCodeTextSubTitle(fontSize)}>{suberrText}</Text>
           <CodeField
             value={value}
             onChangeText={setValue}
@@ -201,8 +201,8 @@ const PinLogin = ({navigation}) => {
             renderCell={({index, symbol, isFocused}) => (
               <Text
                 key={index}
-                style={[styles.renderCell, {color: symbol ? '#000' : 'gray',}]}>
-                {"●"}
+                style={[styles.renderCell, {color: symbol ? '#000' : 'gray'}]}>
+                {'●'}
               </Text>
             )}
           />
@@ -212,8 +212,7 @@ const PinLogin = ({navigation}) => {
           {/* Delete button at the bottom right */}
         </View>
 
-        <View
-          style={styles.footerContainer}>
+        <View style={styles.footerContainer}>
           <View>
             {showNewPinMessage && (
               <TouchableOpacity onPress={handleSetNewPin}>
@@ -233,7 +232,6 @@ const PinLogin = ({navigation}) => {
 };
 
 const styles = StyleSheet.create({
-  
   scrollViewContainer: {
     flexGrow: 1,
     position: 'relative',
@@ -275,7 +273,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.2,
     shadowRadius: 5,
   },
-  codeFieldRootStyle:{
+  codeFieldRootStyle: {
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
@@ -290,7 +288,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 15,
     flexDirection: 'row',
     justifyContent: 'space-between',
-  }
+  },
 });
 
 export default PinLogin;
