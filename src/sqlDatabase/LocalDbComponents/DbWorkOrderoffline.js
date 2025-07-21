@@ -677,7 +677,7 @@ export async function fetchDetails(
     );
     const serviceOrder = {
       id: MathTruncHandler(woDetails[0]?.work_order_id) || '',
-      interfacenumber: woDetails[0]?.interface_number || '',
+      interfacenumber: MathTruncHandler(woDetails[0]?.interface_number) || '',
       contact_id: woDetails[0]?.contact_id || '',
       description: woDetails[0]?.description || '',
       reason: woDetails[0]?.reason || '',
