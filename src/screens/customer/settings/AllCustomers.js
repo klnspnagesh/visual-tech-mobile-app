@@ -3,7 +3,6 @@ import {
   View,
   Text,
   TouchableOpacity,
-  Image,
   ScrollView,
   StyleSheet,
   Alert,
@@ -18,12 +17,10 @@ import {
   JustifyContentProps,
   SearchDimensions,
   increaseIconSize,
-  IconSizes,
 } from '../../../utils/Values';
 import {
   getCustomerContactsOnlineAsync,
   getCustomerPrimaryContactbyId,
-  getCustomersAsync,
   getCustomersOnlineAsync,
   getTagsNotesRecentViewsByReferenceId,
 } from '../../../services/CustomerService';
@@ -33,8 +30,7 @@ import { WoDetailsStyles } from '../../workorderdetails/WoDetailsStyles';
 import Colors from '../../../utils/Colors';
 import { useFontSize } from '../../../components/FontSizeContext';
 import { saveUserInLocalStorageAsync } from '../../../services/LocalStorage';
-import { tableName, WINDOWHEIGHT, WINDOWWIDTH } from '../../../utils/constants';
-import OverlayLoader from '../../../utils/OverlayLoader';
+import { WINDOWHEIGHT, WINDOWWIDTH } from '../../../utils/constants';
 import WorkOrderSkeleton from '../../../components/organisms/WorkOrderSkeleton';
 import {
   getAllExistedCustomers,
@@ -48,8 +44,7 @@ import { MathTruncHandler } from '../../../components/MathTruncHandler';
 import ArrowIcon from '../../../assets/Images/arrow.svg';
 import UserAvatar from 'react-native-user-avatar';
 
-const EMAIL_ICON = require('../../../assets/Images/Backimg.png');
-const CHAT_USER = require('../../../assets/Images/UserCircle.png');
+
 
 const AllCustomers = ({ route, navigation }) => {
   const { fontSize, iconSize } = useFontSize();
@@ -100,9 +95,9 @@ const AllCustomers = ({ route, navigation }) => {
             );
 
             if (exists) {
-              resolve(false); // already present
+              resolve(false);
             } else {
-              resolve(true); // new
+              resolve(true);
             }
           },
           (_tx, error) => {
@@ -156,11 +151,11 @@ const AllCustomers = ({ route, navigation }) => {
           const tagNoteMemoryData = await getTagsNotesRecentViewsByReferenceId(MathTruncHandler(item.customer_id));
           const tagData = {
             objects: tagNoteMemoryData?.tags,
-            tableName: 'tag',
+            tableName: Strings.TAG,
           }
           const notesData = {
             objects: tagNoteMemoryData?.notes,
-            tableName: 'note',
+            tableName: Strings.NOTE,
           }
           const memoryBoardData = {
             objects: tagNoteMemoryData?.recent_views,
@@ -170,7 +165,6 @@ const AllCustomers = ({ route, navigation }) => {
           tagNoteMemoryData?.notes?.length > 0 && await insertOrReplaceBulkObjects(notesData);
           tagNoteMemoryData?.recent_views?.length > 0 && await insertOrReplaceBulkObjects(memoryBoardData);
         } catch (err) {
-          console.warn('Background Data sync failed:', err);
         }
       }
 
@@ -199,13 +193,15 @@ const AllCustomers = ({ route, navigation }) => {
     [route.params, navigation],
   );
 
+    const avatariconSizeValue = increaseIconSize(28, iconSize);
+
   return (
     <SafeAreaView style={styles.safeView}>
       <View>
         <View style={styles.secondView}>
           <TouchableOpacity onPress={goBackFun}>
             <View style={styles.iconView}>
-              <ArrowIcon width={28} height={28} />
+              <ArrowIcon width={avatariconSizeValue} height={avatariconSizeValue} />
             </View>
           </TouchableOpacity>
           <View style={styles.addcust}>
@@ -263,18 +259,13 @@ const AllCustomers = ({ route, navigation }) => {
                     <View style={styles.second}>
                       <View style={styles.imageText}>
                         <View>
-                          {/* <Image
-                            source={CHAT_USER}
-                            style={styles.imageline(iconSize)}
-                          /> */}
-                          <View style={{ height: 40, width: 40, justifyContent: 'center', alignItems: 'center' }}>
-                            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                          <View style={styles.avatarMainView}>
+                            <View style={styles.avatarView}>
                               <UserAvatar
-                                size={30}
+                                size={avatariconSizeValue}
                                 name={item?.name}
-                                bgColor="#dddddd"
-                                textColor="black"
-
+                                bgColor={Colors.tochableColor}
+                                textColor={Colors.black}
                               />
 
                             </View>
@@ -298,21 +289,19 @@ const AllCustomers = ({ route, navigation }) => {
 export default AllCustomers;
 
 const styles = StyleSheet.create({
-  safeView: { flex: 1, backgroundColor: 'white' },
+  safeView: { flex: 1, backgroundColor: Colors.white },
   secondView: {
     flexDirection: FlexProps.DIRECTIONROW,
     paddingVertical: 4,
     paddingHorizontal: 5,
   },
   iconView: {
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
   },
-  emailsIcon: iconSize => ({
-    height: increaseIconSize(IconSizes.LARGE, iconSize),
-    width: increaseIconSize(IconSizes.LARGE, iconSize),
-    marginTop: 4,
-  }),
+  avatarMainView:{ height: 40, width: 40, justifyContent:JustifyContentProps.CONTENTCENTER, alignItems: alignProps.ITEMSCENTER },
+  avatarView:{ flexDirection: FlexProps.DIRECTIONROW, alignItems: alignProps.ITEMSCENTER },
+
   addcust: {
     flex: 1,
     marginTop: 1,
@@ -331,7 +320,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
-    // marginTop: 10,
   },
   second: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -347,15 +335,7 @@ const styles = StyleSheet.create({
     color: Colors.black,
     width: (WINDOWWIDTH * 80) / 100,
   }),
-  imageline: iconSize => ({
-    width: increaseIconSize(40, iconSize),
-    height: increaseIconSize(40, iconSize),
-  }),
-  loaderView: {
-    flex: 1,
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
-  },
+
   noResultsContainer: {
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,

@@ -5219,14 +5219,16 @@ const onFormSubmit = async (
               </TouchableOpacity>
             ) : (
               <TouchableOpacity
-                onPress={() =>
+                onPress={() =>{
                   onFormSubmit(
                     item?.workflow_step_id,
                     item?.work_order_workflow_id,
                     item?.workflow_id,
                     item?.workorder_step_id,
                     item,
-                  )
+                  );
+                  Keyboard.dismiss();
+                }
                 }>
                 <View
                   style={{
@@ -5369,6 +5371,7 @@ const onFormSubmit = async (
                   onPress={async () => {
                     const uuidNo = await generateUuidGlobal();
                     handleRadioButtonPress(obj?.choice_id, uuidNo);
+                    Keyboard.dismiss();
                   }}>
                   <RadioButton labelVertical={true} key={i}>
                     <RadioButtonInput
@@ -5380,6 +5383,7 @@ const onFormSubmit = async (
 
                         handleRadioButtonPress(obj?.choice_id, uuidNo);
                         insertWorkFlowForYes(obj.choice_id);
+                        Keyboard.dismiss();
                       }}
                       borderWidth={1}
                       buttonInnerColor={Colors.black3}
@@ -5463,7 +5467,10 @@ const onFormSubmit = async (
                 .map((obj, i) => (
                   <TouchableOpacity
                     key={i}
-                    onPress={() => handleYesNoPress(obj, item)}>
+                    onPress={() =>{ 
+                      handleYesNoPress(obj, item);
+                      Keyboard.dismiss();
+                    }}>
                     <View style={WorkFlowStyles.yesRadiobtn(orientation)}>
                       <RadioButton labelVertical={true} key={i}>
                         <RadioButtonInput
@@ -5472,7 +5479,10 @@ const onFormSubmit = async (
                           isSelected={
                             obj.choice_id === Number(item.choice_result)
                           }
-                          onPress={() => handleYesNoPress(obj, item)}
+                          onPress={() =>{
+                             handleYesNoPress(obj, item);
+                             Keyboard.dismiss();
+                            }}
                           borderWidth={1}
                           buttonInnerColor={Colors.black3}
                           buttonOuterColor={

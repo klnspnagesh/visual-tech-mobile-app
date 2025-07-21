@@ -4068,14 +4068,16 @@ const ChildrenSerisSteps = ({
                 </TouchableOpacity>
               ) : (
                 <TouchableOpacity
-                  onPress={() =>
+                  onPress={() =>{
                     onFormSubmit(
                       item?.workflow_step_id,
                       item?.work_order_workflow_id,
                       item?.workflow_id,
                       item?.workorder_step_id,
                       item,
-                    )
+                    );
+                    Keyboard.dismiss();
+                  }
                   }>
                   <View
                     style={{
@@ -4223,6 +4225,7 @@ const ChildrenSerisSteps = ({
                   onPress={async () => {
                     handleRadioButtonPress(obj?.choice_id);
                     insertWorkFlowForYes(obj.choice_id);
+                    Keyboard.dismiss();
                   }}>
                   <RadioButton labelVertical={true} key={i}>
                     <RadioButtonInput
@@ -4232,6 +4235,7 @@ const ChildrenSerisSteps = ({
                       onPress={async () => {
                         handleRadioButtonPress(obj?.choice_id);
                         insertWorkFlowForYes(obj.choice_id);
+                        Keyboard.dismiss();
                       }}
                       borderWidth={1}
                       buttonInnerColor={Colors.black3}
@@ -4328,7 +4332,10 @@ const ChildrenSerisSteps = ({
                     //   setSelectedYesNoResponse(obj.response);
                     //   insertWorkFlowForYes(obj.choice_id);
                     // }}
-                    onPress={() => handleYesNoPress(obj, item)}>
+                    onPress={() =>{ 
+                      handleYesNoPress(obj, item);
+                      Keyboard.dismiss();
+                      }}>
                     <View
                       style={ChildrenworkflowStyles.yesRadiobtn(orientation)}>
                       <RadioButton labelVertical={true} key={i}>
@@ -4338,7 +4345,10 @@ const ChildrenSerisSteps = ({
                           isSelected={
                             obj.choice_id === Number(item.choice_result)
                           }
-                          onPress={() => handleYesNoPress(obj, item)}
+                          onPress={() =>{
+                             handleYesNoPress(obj, item);
+                             Keyboard.dismiss();
+                            }}
                           // onPress={async () => {
                           //   handleRadioYesNoButtonPress(obj.choice_id);
                           //   setSelectedYesNoResponse(obj.response);
