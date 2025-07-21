@@ -160,7 +160,7 @@ const Workorder = ({navigation, route}) => {
           [],
           (_, {rows}) => {
             const data = rows.raw();
-            
+
             resolve(data);
           },
           (_, error) => {

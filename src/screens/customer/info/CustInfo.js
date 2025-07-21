@@ -14,6 +14,7 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import {WoDetailsStyles} from './CustInfoStyles';
 import Strings from '../../../utils/Strings';
 import Colors from '../../../utils/Colors';
+import UserAvatar from 'react-native-user-avatar';
 import {
   NOTES,
   Varaitions,
@@ -73,6 +74,7 @@ import MemoryBoardIcon from '../../../assets/Images/MemoryBoard.svg';
 import BlueMemoryBoardIcon from '../../../assets/Images/BlueMemoryBoard.svg';
 import BlackIcon from '../../../assets/Images/EditPencil.svg';
 import EditPlusIcon from '../../../assets/Images/EditPlus.svg';
+import AddIcon from '../../../assets/Images/plus.svg';
 import {MathTruncHandler} from '../../../components/MathTruncHandler';
 
 const CustInfo = ({route, navigation, data}) => {
@@ -496,6 +498,12 @@ const CustInfo = ({route, navigation, data}) => {
     checkCoordinates();
   }, [customerData[0]]);
 
+  const getAvatarInitials = item => {
+    return item?.name?.trim()
+      ? item.name
+      : `${item?.first_name ?? ''} ${item?.last_name ?? ''}`.trim();
+  };
+
   return (
     <ScrollView
       style={WoDetailsStyles.mainView}
@@ -635,79 +643,25 @@ const CustInfo = ({route, navigation, data}) => {
                       }}>
                       {customerData?.map((item, _index) => (
                         <View>
-                          {isNameVisible && item?.name && (
-                            <View>
-                              <Text style={styles.addressView(fontSize)}>
-                                {item?.name}
-                              </Text>
-                            </View>
-                          )}
                           <View>
-                            {/* {isAddressVisible && item?.name && (
+                            {isNameVisible && item?.name?.trim() ? (
                               <View>
                                 <Text style={styles.addressView(fontSize)}>
-                                  {item?.address}, {item?.city}, {item?.state}
+                                  {item.name}
                                 </Text>
                               </View>
-                            )} */}
+                            ) : null}
 
-                            {isAddressVisible && item?.name && (
-                              <View>
+                            {isEmailVisible &&
+                            item?.name?.trim() &&
+                            item?.email ? (
+                              <View style={{width: '90%'}}>
                                 <Text style={styles.addressView(fontSize)}>
-                                  {[item?.address, item?.city, item?.state]
-                                    .filter(Boolean) // remove any undefined/null/empty parts
-                                    .join(', ')}
+                                  {item?.email}
                                 </Text>
                               </View>
-                            )}
-                          </View>
+                            ) : null}
 
-                          <View>
-                            {isCountryVisible &&
-                              item?.name &&
-                              item?.country && (
-                                <View>
-                                  <Text style={styles.addressView(fontSize)}>
-                                    {item?.country}
-                                  </Text>
-                                </View>
-                              )}
-                          </View>
-
-                          <View>
-                            {isZipCodeVisible &&
-                              item?.name &&
-                              item?.zip_code && (
-                                <Text style={styles.addressView(fontSize)}>
-                                  {item?.zip_code}
-                                </Text>
-                              )}
-                          </View>
-
-                          <View
-                            style={{
-                              flex: 1,
-                              flexDirection: 'row',
-                              width: '96%',
-                              justifyContent: 'space-between',
-                            }}>
-                            <View>
-                              {isEmailVisible && item?.name && (
-                                <View style={{width: '90%'}}>
-                                  <Text style={styles.addressView(fontSize)}>
-                                    {item?.email}
-                                  </Text>
-                                </View>
-                              )}
-                            </View>
-                          </View>
-                          <View
-                            style={{
-                              flex: 1,
-                              flexDirection: 'row',
-                              justifyContent: 'space-between',
-                              width: '99%',
-                            }}>
                             <View>
                               {isPhoneVisible && item?.name && (
                                 <View>
@@ -721,7 +675,50 @@ const CustInfo = ({route, navigation, data}) => {
                                 </View>
                               )}
                             </View>
-                            <View>
+
+                            {isAddressVisible &&
+                            item?.name?.trim() &&
+                            (item?.address || item?.city || item?.state) ? (
+                              <View>
+                                <Text style={styles.addressView(fontSize)}>
+                                  {item?.address}
+                                </Text>
+                                <Text style={styles.addressView(fontSize)}>
+                                  {item?.city}
+                                </Text>
+                                <Text style={styles.addressView(fontSize)}>
+                                  {item?.state}
+                                </Text>
+                              </View>
+                            ) : null}
+
+                            {isCountryVisible &&
+                            item?.name?.trim() &&
+                            item?.country ? (
+                              <View>
+                                <Text style={styles.addressView(fontSize)}>
+                                  {item.country}
+                                </Text>
+                              </View>
+                            ) : null}
+
+                            <View
+                              style={{
+                                flex: 1,
+                                flexDirection: 'row',
+                                justifyContent: 'space-between',
+                              }}>
+                              <View>
+                                {isZipCodeVisible &&
+                                item?.name?.trim() &&
+                                item?.zip_code ? (
+                                  <View>
+                                    <Text style={styles.addressView(fontSize)}>
+                                      {item.zip_code}
+                                    </Text>
+                                  </View>
+                                ) : null}
+                              </View>
                               <View>
                                 <TouchableOpacity
                                   onPress={() => {
@@ -746,6 +743,17 @@ const CustInfo = ({route, navigation, data}) => {
                               </View>
                             </View>
                           </View>
+
+                          {/* <View
+                            style={{
+                              flex: 1,
+                              flexDirection: 'row',
+                              justifyContent: 'flex-end',
+                              width: '99%',
+                            }}>
+
+
+                          </View> */}
                         </View>
                       ))}
                     </View>
@@ -820,14 +828,9 @@ const CustInfo = ({route, navigation, data}) => {
                           <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
                             <View style={WoDetailsStyles.servicedateView}>
                               <View style={styles.singleIcon}>
-                                <Icon
-                                  name={'add'}
-                                  size={increaseIconSize(
-                                    IconSizes.MEDIUM,
-                                    iconSize,
-                                  )}
-                                  color={Colors.shadow}
-                                  style={WoDetailsStyles.iconsView}
+                                <AddIcon
+                                  width={iconSizeValue}
+                                  height={iconSizeValue}
                                 />
                               </View>
                             </View>
@@ -899,11 +902,26 @@ const CustInfo = ({route, navigation, data}) => {
                                                 )}
                                               />
                                             ) : (
-                                              <UserIcon
-                                                width={iconSizeValue}
-                                                height={iconSizeValue}
-                                                style={{marginTop: 5}}
-                                              />
+                                              <View
+                                                style={{
+                                                  height: 40,
+                                                  width: 40,
+                                                  justifyContent: 'center',
+                                                  alignItems: 'center',
+                                                }}>
+                                                <View
+                                                  style={{
+                                                    flexDirection: 'row',
+                                                    alignItems: 'center',
+                                                  }}>
+                                                  <UserAvatar
+                                                    size={30}
+                                                    name={getAvatarInitials(it)}
+                                                    bgColor="#dddddd"
+                                                    textColor="black"
+                                                  />
+                                                </View>
+                                              </View>
                                             )}
                                           </TouchableOpacity>
 
@@ -959,19 +977,22 @@ const CustInfo = ({route, navigation, data}) => {
                                           }}>
                                           {communicationEnable === true && (
                                             <>
-                                              <Image
-                                                resizeMode="contain"
-                                                source={require('../../../assets/Images/Callimg.png')}
-                                                style={styles.callimageStyle(
-                                                  iconSize,
-                                                )}
-                                              />
-                                              <Image
-                                                resizeMode="contain"
-                                                source={require('../../../assets/Images/Chatbubbleimg.png')}
-                                                style={styles.chatbubbleImageStyle(
-                                                  iconSize,
-                                                )}
+                                              <TouchableOpacity
+                                                onPress={() =>
+                                                  Linking.openURL(
+                                                    `tel:${it?.telephone}`,
+                                                  )
+                                                }>
+                                                <PhoneIcon
+                                                  width={iconSizeValue}
+                                                  height={iconSizeValue}
+                                                  style={{marginRight: 12}}
+                                                />
+                                              </TouchableOpacity>
+
+                                              <ChatIcon
+                                                width={iconSizeValue}
+                                                height={iconSizeValue}
                                               />
                                             </>
                                           )}
@@ -1057,14 +1078,9 @@ const CustInfo = ({route, navigation, data}) => {
                       <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
                         <View style={WoDetailsStyles.servicedateView}>
                           <View style={{marginRight: 5, marginTop: 2}}>
-                            <Icon
-                              name={'add'}
-                              size={increaseIconSize(
-                                IconSizes.MEDIUM,
-                                iconSize,
-                              )}
-                              color={Colors.shadow}
-                              style={WoDetailsStyles.iconsView}
+                            <AddIcon
+                              width={iconSizeValue}
+                              height={iconSizeValue}
                             />
                           </View>
                         </View>

@@ -18,6 +18,7 @@ import {SafeAreaView} from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/Ionicons';
 import CreateWoUiStyles from '../createWo/CreateWoUiStyles';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
+import UserAvatar from 'react-native-user-avatar';
 import {
   ORIGINALWOMASTERFIELDS,
   PREFERENCES,
@@ -87,7 +88,6 @@ import {convertToBase64, getImageUri} from '../workOrderUtils/WorkOrderUtils';
 import {insertWorkflowData} from '../../../../services/WorkFlowService';
 import CustomSearchDropdown from '../../../../components/CustomSearchDropdown';
 import {GoogleGenAI} from '@google/genai';
-import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 import {getDynamicPreferences} from '../../../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 
 import MoleculeIcon from '../../../../assets/Images/Molecule.svg';
@@ -288,7 +288,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
           ? MathTruncHandler(route?.params?.sono)
           : IsConnected === false
           ? uuid
-          : MathTruncHandler(0),
+          : 0,
         status: workOrderData?.status || defaultDropDownValues.default_status,
         name: workOrderData.name,
         note: '',
@@ -1221,6 +1221,12 @@ const CreateWorkOrderUi = ({route, navigation}) => {
         scheduled: formattedDate,
       }));
     }
+  };
+
+  const getAvatarInitials = item => {
+    return item?.name?.trim()
+      ? item.name
+      : `${item?.first_name ?? ''} ${item?.last_name ?? ''}`.trim();
   };
 
   // const scheduledDateFun = () => {
@@ -2457,10 +2463,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                       CreateWoUiStyles.custEquipNbrInput(
                                         fontSize,
                                       ),
-                                      {
-                                        // height: inputHeights,
-                                        // backgroundColor: '#f00',
-                                      },
+                                      {height: inputHeights},
                                     ]}
                                     maxLength={2000}
                                     editable={!Boolean(activeDropdownId)}
@@ -2707,10 +2710,29 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                                 )}
                                               />
                                             ) : (
-                                              <UserIcon
-                                                width={iconSizeValue}
-                                                height={iconSizeValue}
-                                              />
+                                              <View
+                                                style={{
+                                                  height: 40,
+                                                  width: 40,
+                                                  justifyContent: 'center',
+                                                  alignItems: 'center',
+                                                }}>
+                                                <View
+                                                  style={{
+                                                    flexDirection: 'row',
+                                                    alignItems: 'center',
+                                                  }}>
+                                                  <UserAvatar
+                                                    size={30}
+                                                    name={getAvatarInitials(
+                                                      customerContact,
+                                                    )}
+                                                    bgColor="#dddddd"
+                                                    textColor="black"
+                                                    style={{marginRight: 8}}
+                                                  />
+                                                </View>
+                                              </View>
                                             )}
                                           </View>
                                         </TouchableOpacity>

@@ -96,14 +96,6 @@ import {useWebSocket} from '../WebSocket/WebSocketContext';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import {getImageUri} from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import {deleteWorkflowEquipFun} from '../equipment/workflows/workflowEquipUtils';
-import detailsImg from '../../assets/Images/detailsImg.png';
-import LocImag from '../../assets/Images/Locimg.png';
-import MBoardBlue from '../../assets/Images/MBoardBlue.png';
-import MBoardNotBlue from '../../assets/Images/MBoard.png';
-import addround from '../../assets/Images/addround.png';
-import customerImg from '../../assets/Images/customerImg.png';
-import inkedEqpt from '../../assets/Images/inkedEqpt.png';
-import EditIcon from '../../assets/Images/EditIcon.png';
 import useIsConnected from '../../components/atoms/useIsConnected';
 import {getDynamicPreferences} from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 import AddEquipmentModal from '../equipment/modals/AddEquipmentModal';
@@ -380,6 +372,12 @@ const WorkOrderDetails = ({route, navigation}) => {
         );
       });
     });
+  };
+
+  const getAvatarInitials = item => {
+    return item?.name?.trim()
+      ? item.name
+      : `${item?.first_name ?? ''} ${item?.last_name ?? ''}`.trim();
   };
 
   const selectassignment = () => {
@@ -1418,12 +1416,25 @@ const WorkOrderDetails = ({route, navigation}) => {
                           }}>
                           <View style={WoDetailsStyles.techsborderView}>
                             {techAvatar ? (
-                              <View>
-                                <UserAvatar
-                                  size={iconSizeValue}
-                                  name={techAvatar}
-                                  bgColor="gray"
-                                />
+                              <View
+                                style={{
+                                  height: 40,
+                                  width: 40,
+                                  justifyContent: 'center',
+                                  alignItems: 'center',
+                                }}>
+                                <View
+                                  style={{
+                                    flexDirection: 'row',
+                                    alignItems: 'center',
+                                  }}>
+                                  <UserAvatar
+                                    size={30}
+                                    name={techAvatar}
+                                    bgColor="#dddddd"
+                                    textColor="black"
+                                  />
+                                </View>
                               </View>
                             ) : (
                               <PersonIcon />
@@ -1510,13 +1521,24 @@ const WorkOrderDetails = ({route, navigation}) => {
                               />
                             ) : (
                               <View
-                                style={WoDetailsStyles.contactUserImg(
-                                  iconSize,
-                                )}>
-                                <UserCircleIcon
-                                  width={iconSizeValue}
-                                  height={iconSizeValue}
-                                />
+                                style={{
+                                  height: 40,
+                                  width: 40,
+                                  justifyContent: 'center',
+                                  alignItems: 'center',
+                                }}>
+                                <View
+                                  style={{
+                                    flexDirection: 'row',
+                                    alignItems: 'center',
+                                  }}>
+                                  <UserAvatar
+                                    size={30}
+                                    name={getAvatarInitials(contactDisplayObj)}
+                                    bgColor="#dddddd"
+                                    textColor="black"
+                                  />
+                                </View>
                               </View>
                             )}
                           </View>

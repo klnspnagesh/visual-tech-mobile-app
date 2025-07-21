@@ -6,6 +6,7 @@ import {
   Dimensions,
   ActivityIndicator,
   Keyboard,
+  Image,
 } from 'react-native';
 import CustomText from '../atoms/CustomText';
 import CustomIcon from '../atoms/CustomIcon';
@@ -313,7 +314,12 @@ const Header = ({
             <View style={styles.mainView}>
               <TouchableOpacity onPress={() => setSettingsModalVisible(true)}>
                 {techAvatar ? (
-                  <UserAvatar size={26} name={techAvatar} bgColor="gray" />
+                  <UserAvatar
+                    size={26}
+                    name={techAvatar}
+                    bgColor="#dddddd"
+                    textColor="black"
+                  />
                 ) : (
                   <PersonIcon width={26} height={26} />
                 )}
