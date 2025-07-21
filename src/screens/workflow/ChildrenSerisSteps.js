@@ -664,6 +664,7 @@ const ChildrenSerisSteps = ({
     setcameraModalVisible(false);
     setvideoModalVisible(false);
     setcameraLoading(false);
+    setVideoSwitch(false);
     executeInBackground(
       item,
       img,
@@ -4870,7 +4871,10 @@ const ChildrenSerisSteps = ({
         setloading={setcameraLoading}
       />
       <VideoModal
-        handleVideoModal={() => setvideoModalVisible(false)}
+        handleVideoModal={() =>{
+          setvideoModalVisible(false);
+          setVideoSwitch(false);
+        }}
         handleVideoCloseModal={videoModalVisible}
         switchCameraFun={switchVideoFun}
         takeVideo={handleStartRecording}

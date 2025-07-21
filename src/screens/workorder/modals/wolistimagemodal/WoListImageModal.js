@@ -85,6 +85,8 @@ export const WoListImageModal = ({
   const [duration, setDuration] = React.useState(0);
   const [toastMessage, setToastMessage] = React.useState('');
   const [toastVisible, setToastVisible] = React.useState(false);
+  const [videoEnded, setVideoEnded] = React.useState(false);
+  const videoRef = React.useRef(null);
 
   const {width: deviceWidth, height: deviceHeight} = useWindowDimensions();
 
@@ -474,6 +476,7 @@ export const WoListImageModal = ({
                         }}>
                         <View style={styles.webViewStyle(orientation)}>
                           <Video
+                            ref={videoRef}
                             source={{
                               uri: activeObject?.original_file_path
                                 ? activeObject?.original_file_path
@@ -484,27 +487,43 @@ export const WoListImageModal = ({
                             controls={false}
                             paused={isVideoPlay}
                             onTouchStart={onVideoTouch}
+                            onEnd={() => {
+                              setIsVideoPlay(true);
+                              setVideoEnded(true);
+                              setShowControls(true);
+                            }}
                           />
-
-                          {showControls && (
-                            <View style={styles.controlsContainer}>
-                              {/* Your custom video controls */}
-                              <TouchableOpacity onPress={videoPlayFun}>
-                                {!isVideoPlay ? (
-                                  <Image
-                                    source={require('../../../../assets/Images/Pause.png')}
-                                    style={styles.videoPlay(iconSize)}
-                                  />
-                                ) : (
-                                  <Image
-                                    source={require('../../../../assets/Images/Play.png')}
-                                    style={styles.videoPlay(iconSize)}
-                                  />
-                                )}
-                              </TouchableOpacity>
-                              {/* Add other controls as needed */}
-                            </View>
-                          )}
+                              {showControls && (
+                                <View style={styles.controlsContainer}>
+                                  {videoEnded ? (
+                                    <TouchableOpacity
+                                      onPress={() => {
+                                        videoRef.current?.seek(0);
+                                        setIsVideoPlay(false); // restart
+                                        setVideoEnded(false);
+                                      }}>
+                                      <Image
+                                        source={require('../../../../assets/Images/Play.png')}
+                                        style={styles.videoPlay(iconSize)}
+                                      />
+                                    </TouchableOpacity>
+                                  ) : (
+                                    <TouchableOpacity onPress={videoPlayFun}>
+                                      {!isVideoPlay ? (
+                                        <Image
+                                          source={require('../../../../assets/Images/Pause.png')}
+                                          style={styles.videoPlay(iconSize)}
+                                        />
+                                      ) : (
+                                        <Image
+                                          source={require('../../../../assets/Images/Play.png')}
+                                          style={styles.videoPlay(iconSize)}
+                                        />
+                                      )}
+                                    </TouchableOpacity>
+                                  )}
+                                </View>
+                              )}
                         </View>
                       </View>
                     ) : workOrderAttachImage?.file_type?.startsWith(
