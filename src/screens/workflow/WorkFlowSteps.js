@@ -71,6 +71,7 @@ import {WorkflowLatestStyles} from './WorkflowLatestStyles';
 import RNFS from 'react-native-fs';
 import db from '../../sqlDatabase/SqliteMainDb';
 import {
+  automationWorkflowsApiCall,
   deleteWorkFlowAsync,
   insertWorkflowData,
   updateLocalDbWorkOrderStep,
@@ -1829,82 +1830,93 @@ const WorkFlowSteps = ({
     return uniqueRecords;
   };
 
-  const insertWorkFlowForYes = async choiceId => {
-    setwfAddYesNoLoading(true);
+  const insertWorkFlowForYes = async (choiceId, item) => {
+    // setwfAddYesNoLoading(true);
     try {
-      let workFlowsString = await getResponseWorkflow(choiceId);
+      // let workFlowsString = await getResponseWorkflow(choiceId);
 
-      const workflowIds = workFlowsString
-        ? workFlowsString[0].response_workflow_id
-            .split(',')
-            .map(id => id.trim())
-            .filter(id => id)
-        : '';
+      // const workflowIds = workFlowsString
+      //   ? workFlowsString[0].response_workflow_id
+      //       .split(',')
+      //       .map(id => id.trim())
+      //       .filter(id => id)
+      //   : '';
 
-      const workflowRecords = await Promise.all(
-        workflowIds.map(id => getWorkflowById(id)),
-      );
+      // const workflowRecords = await Promise.all(
+      //   workflowIds.map(id => getWorkflowById(id)),
+      // );
 
-      const wfFilterRecords = processWorkflowRecords(
-        workflowRecords,
-        workflows,
-      );
+      // const wfFilterRecords = processWorkflowRecords(
+      //   workflowRecords,
+      //   workflows,
+      // );
 
-      wfFilterRecords && setShowYesModal(true);
+      // wfFilterRecords && setShowYesModal(true);
 
-      let request_body = {
-        device_local_db_id: 2,
-        device_id: 12,
-        action: 'post',
-        uuid: await generateUuid(),
-        reference_type: notesTagsTypes.work_order_work_flow,
-        data: {
-          workorder_id: sono,
-          workflows: [],
-          line_numbers: [],
-        },
-      };
+      // let request_body = {
+      //   device_local_db_id: 2,
+      //   device_id: 12,
+      //   action: 'post',
+      //   uuid: await generateUuid(),
+      //   reference_type: notesTagsTypes.work_order_work_flow,
+      //   data: {
+      //     workorder_id: sono,
+      //     workflows: [],
+      //     line_numbers: [],
+      //   },
+      // };
 
-      wfFilterRecords.forEach(workflow => {
-        request_body.data.workflows.push({
-          workflow: workflow.workflow_id,
-          label: workflow.workflow_name || '',
-          note: workflow.note,
-          line_number: workflow.line_number,
-        });
-      });
+      // wfFilterRecords.forEach(workflow => {
+      //   request_body.data.workflows.push({
+      //     workflow: workflow.workflow_id,
+      //     label: workflow.workflow_name || '',
+      //     note: workflow.note,
+      //     line_number: workflow.line_number,
+      //   });
+      // });
 
-      const transId = await getTransactionIdFun(request_body?.uuid);
+      // const transId = await getTransactionIdFun(request_body?.uuid);
+       let request_body = {
+        workorder_step_id: item?.workorder_step_id,
+        workorder_id: sono,
+        workorder_workflow_id: item?.work_order_workflow_id,
+        content_note: item?.content_note || '',
+        choice_result: item?.choice_result || '',
+      }
+      
 
       if (isConnected) {
-        const response = await workflowApiCall(
+        const response = await automationWorkflowsApiCall(
           request_body,
-          request_body?.uuid,
-          isConnected,
-          transId,
+          // request_body?.uuid,
+          // isConnected,
+          // transId,
         );
-
+console.log('request_body:>>>>>????', response, item);
         if (response?.success === true) {
+          item.automation_work_flow_ids = response?.data?.choice_result?.work_order_workflow_ids
           const result = await insertWorkflowData(
-            response?.workflow?.workflowData,
-            response?.workflow?.workflowData,
+            response?.workflow_response,
+            response?.workflow_response[0]?.Steps,
           );
+          // console.log(item, "asdfjkjhgfdsa")
 
-          setworkflows(prev => {
-            const lastLineNumber =
-              prev.length > 0
-                ? Math.max(...prev.map(wf => wf?.line_number || 0))
-                : 0;
+//           setworkflows(prev => {
+//             const lastLineNumber =
+//               prev.length > 0
+//                 ? Math.max(...prev.map(wf => wf?.line_number || 0))
+//                 : 0;
 
-            const updatedNewWorkflows = result?.updatedWorkflows?.map(
-              (wf, index) => ({
-                ...wf,
-                line_number: lastLineNumber + index + 1,
-              }),
-            );
-
-            return [...prev, ...updatedNewWorkflows];
-          });
+//             const updatedNewWorkflows = result?.updatedWorkflows?.map(
+//               (wf, index) => ({
+//                 ...wf,
+//                 line_number: lastLineNumber + index + 1,
+//               }),
+//             );
+// const red = [...prev, ...updatedNewWorkflows];
+// console.log(red, 'sefeg?????')
+//             return red
+//           });
 
           setwfAddYesNoLoading(false);
           return result;
@@ -3149,18 +3161,60 @@ const onFormSubmit = async (
 
   const handleYesNoPress = async (obj, item) => {
     const uuidNo = await generateUuiduuidv4();
-    handleRadioYesNoButtonPress(obj.choice_id, uuidNo);
-    if (obj.response === 'Yes') {
-      setSelectedYesNoResponse('Yes');
-      insertWorkFlowForYes(obj.choice_id);
-    } else if (obj.response === 'No') {
-      setSelectedYesNoResponse('No');
-      insertWorkFlowForYes(obj.choice_id);
-    } else {
-      setremoveUuid(uuidNo);
-      setremoveStepChoice(item.step_choice);
-      setremoveautomationWfModal(true);
+
+        let updatedWorkflows = [...workflows];
+    // item.automation_work_flow_ids.forEach(async(id)=>{
+    // const x = workflows.filter((workflowItem)=> workflowItem.work_order_workflow_id !== id)
+    // setworkflows(x)
+    // })
+    Alert.alert("ff", JSON.stringify(item.automation_work_flow_ids))
+    if(item.automation_work_flow_ids && item.automation_work_flow_ids.length > 0) {
+// Assuming setworkflows is from useState and workflows is your state variable
+
+for (const id of item.automation_work_flow_ids) {
+  await deleteWorkorderWorkflowBasedOnId(id, 0, false);
+  updatedWorkflows = updatedWorkflows.filter(
+    wf => wf.work_order_workflow_id.toString() !== id.toString()
+  );
+}
+
     }
+let res;
+handleRadioYesNoButtonPress(obj.choice_id, uuidNo);
+
+if (obj.response === 'Yes') {
+  setSelectedYesNoResponse('Yes');
+  res = await insertWorkFlowForYes(obj.choice_id, item);
+} else if (obj.response === 'No') {
+  setSelectedYesNoResponse('No');
+  res = await insertWorkFlowForYes(obj.choice_id, item);
+} else {
+  setremoveUuid(uuidNo);
+  setremoveStepChoice(item.step_choice);
+  setremoveautomationWfModal(true);
+}
+console.log(res, 'dvknsdfnk???')
+// Step 3: Merge updated workflows and new workflows, assign line numbers
+setworkflows(() => {
+  const lastLineNumber =
+    updatedWorkflows.length > 0
+      ? Math.max(...updatedWorkflows.map(wf => wf?.line_number || 0))
+      : 0;
+
+  const newWfls = res?.updatedWorkflows?.map((wf, index) => ({
+    ...wf,
+    line_number: lastLineNumber + index + 1,
+  })) || [];
+
+  const finalWorkflows = [...updatedWorkflows, ...newWfls];
+
+  console.log(finalWorkflows, 'Final workflows after deletion and insertion>>>>>?????');
+  return finalWorkflows;
+});
+    
+
+
+
   };
 
   const removeAutomationWorkFlows = async (removeItem, uuidNo) => {
@@ -3209,6 +3263,7 @@ const onFormSubmit = async (
     }
     setremoveautomationWfModal(false);
     setIsRemoving(false);
+          console.log(updatedWorkflows, 'updatedWorkflowsupdatedWorkflows?????1111')
     setworkflows(updatedWorkflows);
   };
 
@@ -5360,7 +5415,7 @@ const onFormSubmit = async (
                 Content :
               </Text>
             </View>
-
+{console.log(item.step_choice, 'step_choice>>?>?>?>?')}
             <RadioForm
               formHorizontal={false}
               animation={true}
@@ -5457,7 +5512,7 @@ const onFormSubmit = async (
                 Content :
               </Text>
             </View>
-
+{console.log(item, 'step_choice>>?>?>?>?')}
             <RadioForm
               formHorizontal={true}
               animation={true}
@@ -5472,12 +5527,13 @@ const onFormSubmit = async (
                       Keyboard.dismiss();
                     }}>
                     <View style={WorkFlowStyles.yesRadiobtn(orientation)}>
+                      {console.log(obj.choice_id, item, "asdfghjkfdsadfghjg")}
                       <RadioButton labelVertical={true} key={i}>
                         <RadioButtonInput
                           obj={obj}
                           index={i}
                           isSelected={
-                            obj.choice_id === Number(item.choice_result)
+                            obj.choice_id == Number(item.choice_result)
                           }
                           onPress={() =>{
                              handleYesNoPress(obj, item);
@@ -5486,7 +5542,7 @@ const onFormSubmit = async (
                           borderWidth={1}
                           buttonInnerColor={Colors.black3}
                           buttonOuterColor={
-                            obj.choice_id === Number(item.choice_id)
+                            obj.choice_id == Number(item.choice_result)
                               ? Colors.black3
                               : Colors.black3
                           }

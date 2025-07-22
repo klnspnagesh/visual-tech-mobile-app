@@ -85,6 +85,7 @@ export const getwoworkflowstep = async (sono, work_order_workflow_id) => {
             for (let i = 0; i < RES.rows.length; i++) {
               workordersteparray.push(RES.rows.item(i));
             }
+            console.log(workordersteparray,"workordersteparrayworkordersteparrayworkordersteparray" )
             resolve(workordersteparray);
           },
           (_tx, error) => {
@@ -634,6 +635,7 @@ const woresponse = async sono => {
         // let workflowstepsres = [];
 
         const setPromises = workorderstep.map(async wostepitem => {
+          console.log("zzzzzzzzzzzzzzzz", wostepitem)
           let attributeParse = JSON.parse(wostepitem?.attribute);
           let workflowstepsres = attributeParse ? attributeParse : [];
           // workflowstepsres?.push(workflows_steps);
@@ -676,7 +678,7 @@ const woresponse = async sono => {
             content_note: wostepitem.content_note || '',
             attachment_list: '',
           });
-
+console.log(wostepitem,'wostepitem');
           workflow_steps.push({
             workflow_step_id: workflowstepsres[0].workflow_step_id,
             workflow_id: workflowstepsres[0].workflow_id,
@@ -709,7 +711,8 @@ const woresponse = async sono => {
             attachment_list: attachmentDetails,
             notes: notesDetails,
             content_note: wostepitem.content_note,
-            choice_result: wostepitem.choice_result,
+            choice_result: wostepitem?.choice_result?.choice_result,
+            automation_work_flow_ids: wostepitem?.choice_result?.work_order_workflow_ids,
             step_required: workflowstepsres[0].step_required,
             resallowNote: notesDetails.workorder_workflow_step_notes.length > 0,
             resallowAttachment: attachmentDetails.length > 0,

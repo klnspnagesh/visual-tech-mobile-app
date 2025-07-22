@@ -953,7 +953,7 @@ const WorkFlow = ({
     try {
       const ifExist = await countByServiceOrderId(sono);
       const response = await woresponse(sono);
-
+console.log(response, '12132343?????')
       if (ifExist > 0) {
         setworkflows(response[0]);
         setWWflowsMain(response[0]);
@@ -2308,6 +2308,7 @@ const WorkFlow = ({
   };
 
   const SectionsListComponent = () => {
+    console.log("qqqqqqqqqqqqqqqqqqqq", workflows)
     return (
       <KeyboardAvoidingView
         style={{flex: 1}}
