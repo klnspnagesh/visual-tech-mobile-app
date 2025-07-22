@@ -766,6 +766,7 @@ export const transactionType = {
   TYPE_ADD_ATTACHMENT: 'Add attachment',
   TYPE_EDIT_ATTACHMENT: 'Edit attachment',
   TYPE_DELETE_ATTACHMENT:'Attachment Delete',
+  TYPE_DELETE_EQUIPMENT:'Equipment Delete',
   TYPE_ADD_STEP_COMPLETE: 'Add step complete',
   TYPE_Edit_STEP_COMPLETE: 'Edit step complete',
   TYPE_DELETE_NOTES: 'Notes Delete',
@@ -822,6 +823,7 @@ export const tableName = {
   note_delete: 'Notes Delete',
   workorder_workflow_Delete: 'workorder_workflow Delete',
   TYPE_DELETE_ATTACHMENT:'Attachment Delete',
+  TYPE_DELETE_EQUIPMENT:'Equipment Delete',
   work_order_equipment: 'work_order_equipment',
 };
 
