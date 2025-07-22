@@ -649,7 +649,7 @@ const WorkFlow = ({
   };
 
   const backwardworkflowfun = async (workflow, deleteFlag) => {
-    await updateWorkflowSteps(workflow, false, false);
+    await updateWorkflowSteps(workflow, false, deleteFlag);
   };
 
   const checkForRemainingSteps = async item => {

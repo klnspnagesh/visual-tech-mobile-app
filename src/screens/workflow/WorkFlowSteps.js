@@ -1185,16 +1185,16 @@ const WorkFlowSteps = ({
     item?.attachment_list?.push(img);
     setWorkOrderAttachments(item?.attachment_list);
 
-    if (
-      checkStepRules({
-        item: item,
-        flag: true,
-        replaceWorkflowStep: replaceWorkflowStep,
-        it: it,
-        autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
-        isConnected: isConnected,
-      })
-    ) {
+   
+    const checkFlag = checkStepRules({
+      item: item,
+      flag: true,
+      replaceWorkflowStep: replaceWorkflowStep,
+      it: it,
+      autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
+      isConnected: isConnected,
+    });
+    if (checkFlag) {
       const {numeric_unit, content_note, workorder_step_id} = item;
       const trimmedNote = content_note?.trim() || '';
       let isValid = false;
@@ -1462,7 +1462,6 @@ const WorkFlowSteps = ({
         stepComplete = NonRequiredStepRules(item) ? 1 : 0;
       }
       
-
         // 🔄 Run database update in the background
       await UpdateWorkorderstep({
       workorder_step_id: inputitem.workorder_step_id,
@@ -1584,9 +1583,9 @@ const WorkFlowSteps = ({
 
       item.attachment_list = [...updatedNotes];
 
-      if (item?.image_required === true && item.attachment_list?.length === 0) {
-        await updateStepComplete(item?.workorder_step_id, true);
+      if ((item?.image_required === true && item.attachment_list?.length === 0) || (!item?.step_required && item.type === ContentTypes.CONTENT_TYPE && item?.image_required === false)) {
         item.step_complete = 0;
+        await updateStepComplete(item?.workorder_step_id, true);
       }
       if (item?.attachment_list?.length === 0) {
         setShowWoListModal(false);
@@ -1639,16 +1638,15 @@ const WorkFlowSteps = ({
       ? newContent
       : target;
     setSelectedNoteId2(target?.note_id ? target?.note_id : target);
-    if (
-      checkStepRules({
-        item: item,
-        flag: true,
-        replaceWorkflowStep: replaceWorkflowStep,
-        it: it,
-        autoCheck: true,
-        isConnected: isConnected,
-      })
-    ) {
+    const checkFlag = checkStepRules({
+      item: item,
+      flag: true,
+      replaceWorkflowStep: replaceWorkflowStep,
+      it: it,
+      autoCheck: true,
+      isConnected: isConnected,
+    });
+    if (checkFlag) {
       if (item?.numeric_unit === 'Phone number input') {
         const res = await mobileNumberValidation(item?.content_note);
         res === true && (item.step_complete = 1);
@@ -1673,17 +1671,15 @@ const WorkFlowSteps = ({
     // Set localdbnotes to the updated value
 
     setlocaldbnotes(item.notes.workorder_workflow_step_notes);
-
-    if (
-      checkStepRules({
-        item: item,
-        flag: true,
-        replaceWorkflowStep: replaceWorkflowStep,
-        it: it,
-        autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
-        isConnected: isConnected,
-      })
-    ) {
+    const checkFlag = checkStepRules({
+      item: item,
+      flag: true,
+      replaceWorkflowStep: replaceWorkflowStep,
+      it: it,
+      autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
+      isConnected: isConnected,
+    });
+    if (checkFlag) {
       const {numeric_unit, content_note, workorder_step_id} = item;
       const trimmedNote = content_note?.trim() || '';
       let isValid = false;

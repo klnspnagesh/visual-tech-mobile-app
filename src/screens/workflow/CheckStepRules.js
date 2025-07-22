@@ -158,7 +158,7 @@ export const checkStepRules = ({
   }
 
   // Step not required, but notes or images are required and valid
-  if (!stepRequired && isNoteValid && isImageValid) {
+  if (!stepRequired && isNoteValid && isImageValid  && isContentValid) {
     if (item.type === ContentTypes.CREATESERIES && item.children?.length > 0) {
       return areChildrenValid(item.children);
     }

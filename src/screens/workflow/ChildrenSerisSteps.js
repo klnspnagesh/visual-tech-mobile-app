@@ -336,9 +336,7 @@ const ChildrenSerisSteps = ({
   const executeInBackground = async (item, inpObj) => {
     try {
       const res = await PostAttachMediaAsync(inpObj);
-
-      if (
-        checkStepRules({
+const checkFlag = checkStepRules({
           item: item,
           flag: true,
           replaceWorkflowStep: replaceWorkflowStep,
@@ -346,6 +344,8 @@ const ChildrenSerisSteps = ({
           autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
           isConnected: isConnected,
         })
+      if (
+checkFlag
       ) {
         const {numeric_unit, content_note, workorder_step_id} = item;
         const trimmedNote = content_note?.trim() || '';
@@ -589,10 +589,12 @@ const ChildrenSerisSteps = ({
 
       if (isValid) {
         item.step_complete = 1;
+        await backwardworkflowfun(item, false);
         await updateStepComplete(workorder_step_id, false);
+      } else {
+        await backwardworkflowfun(item, false);
       }
     }
-    await backwardworkflowfun(item, true);
     setContentState(true);
     setWorkOrderAttachments(item?.attachment_list);
     setSelectedDocPickerModalVisible(false);
@@ -656,7 +658,10 @@ const ChildrenSerisSteps = ({
 
       if (isValid) {
         item.step_complete = 1;
+        await backwardworkflowfun(item, false);
         await updateStepComplete(workorder_step_id, false);
+      } else {
+        await backwardworkflowfun(item, false);
       }
     }
     item.resallowAttachment = true;
@@ -671,7 +676,6 @@ const ChildrenSerisSteps = ({
       localfileattachmentsoriginal,
       conpanyId,
     );
-    await backwardworkflowfun(item, true);
     setcameraModalVisible(false);
   };
 
@@ -895,12 +899,12 @@ const ChildrenSerisSteps = ({
         } else {
           shouldMarkComplete = NonRequiredStepRules(item);
         }
-        await updateStepComplete(item?.workorder_step_id, !shouldMarkComplete);
-        // ✅ Pass the updated object directly
         await backwardworkflowfun(
           {...item, step_complete: shouldMarkComplete ? 1 : 0},
-          shouldMarkComplete,
+          !shouldMarkComplete,
         );
+        await updateStepComplete(item?.workorder_step_id, !shouldMarkComplete);
+        // ✅ Pass the updated object directly
 
         // ✅ Update Workorder Step
         UpdateWorkorderstep({
@@ -1025,9 +1029,9 @@ const ChildrenSerisSteps = ({
 
       item.attachment_list = [...updatedNotes];
 
-      if (item?.image_required === true && item.attachment_list?.length === 0) {
+      if ((item?.image_required === true && item.attachment_list?.length === 0) || (!item?.step_required && item.type === ContentTypes.CONTENT_TYPE && item?.image_required === false)) {
+        await backwardworkflowfun({...item, step_complete: 0}, true);
         await updateStepComplete(item?.workorder_step_id, true);
-        await backwardworkflowfun({...item, step_complete: 0}, false);
       } else {
         await backwardworkflowfun(item, false);
       }
@@ -1119,10 +1123,12 @@ const ChildrenSerisSteps = ({
 
       if (isValid) {
         item.step_complete = 1;
+        await backwardworkflowfun(item, false);
         await updateStepComplete(workorder_step_id, false);
+      } else {
+        await backwardworkflowfun(item, false);
       }
     }
-    await backwardworkflowfun(item, true);
   };
 
   function getShorterForm(inputField, unit) {
@@ -1475,8 +1481,8 @@ const ChildrenSerisSteps = ({
       autoCheck: woItem?.type === ContentTypes.CHECKBOX ? false : true,
     });
     if (dataFlag && woItem.step_complete === 0) {
+      await backwardworkflowfun({...woItem, step_complete: 1}, false);
       await updateStepComplete(woItem?.workorder_step_id, false);
-      await backwardworkflowfun({...woItem, step_complete: 1}, true);
     }
     const masterFieldData = await getAllMasterfields();
     const localFields = masterFieldData?.filter(
