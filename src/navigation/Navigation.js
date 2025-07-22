@@ -474,7 +474,7 @@ const HomepageStack = () => (
   </Stack.Navigator>
 );
 
-const Navigation = () => {
+const Navigation = ({navData}) => {
   const [user, setUser] = React.useState('');
   const [initialState, setInitialState] = React.useState(undefined);
   const [isReady, setIsReady] = React.useState(false);
@@ -524,17 +524,17 @@ const Navigation = () => {
 
   const routeCallBack = async (isVerified, state) => {
     handlePinVerification(isVerified);
-    try {
-      // const state = await getUserFromStorageAsync(Strings.PERSISTENCE_KEY);
+    // try {
+    //   const state = await getUserFromStorageAsync(Strings.PERSISTENCE_KEY);
 
-      if (state) {
-        setInitialState(state);
-      } else {
-        setInitialState(undefined);
-      }
-    } catch (e) {
-      setInitialState(undefined);
-    }
+    //   if (state) {
+    //     setInitialState(state);
+    //   } else {
+    //     setInitialState(undefined);
+    //   }
+    // } catch (e) {
+    //   setInitialState(undefined);
+    // }
   };
 
   return (
@@ -542,7 +542,7 @@ const Navigation = () => {
       {isPinVerified ? (
         <NavigationContainer
           key={'app'}
-          initialState={initialState}
+          initialState={navData ?? undefined}
           onStateChange={async state => {
             await saveUserInLocalStorageAsync(state, Strings.PERSISTENCE_KEY);
           }}>
