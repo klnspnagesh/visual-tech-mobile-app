@@ -78,7 +78,6 @@ const CustLibrary = ({route, navigation, data}) => {
     setLoading(true);
     db.transaction(tx => {
       const refIds = [];
-      // Step 1: Get work_order_ids for the customer
       tx.executeSql(
         `SELECT work_order_id FROM work_order WHERE customer_id = ?`,
         [route?.params?.custItem],
@@ -87,8 +86,6 @@ const CustLibrary = ({route, navigation, data}) => {
             const rowItem = results.rows.item(i);
             refIds.push(String(rowItem.work_order_id));
           }
-
-          // Build placeholders and parameter list
           let placeholders = '';
           let params = [String(route?.params?.custItem)];
 
@@ -96,11 +93,10 @@ const CustLibrary = ({route, navigation, data}) => {
             placeholders = `(${refIds.map(() => '?').join(',')})`;
             params = [String(route?.params?.custItem), ...refIds];
           } else {
-            // Avoid SQL syntax error when IN () is empty
-            placeholders = `(NULL)`; // will return nothing from IN clause
+            placeholders = `(NULL)`;
           }
 
-          // Step 2: Get attachments
+
           const sql = `
           SELECT * FROM attachment
           WHERE reference_id = ?
@@ -224,11 +220,11 @@ const CustLibrary = ({route, navigation, data}) => {
   };
 
   const galleryCount = customerAttachments.filter(
-    attachment => !attachment?.file_type?.startsWith('application/'),
+    attachment => !attachment?.file_type?.startsWith(APPLICATIONSLASH),
   ).length;
 
   const documentCount = customerAttachments.filter(attachment =>
-    attachment?.file_type?.startsWith('application/'),
+    attachment?.file_type?.startsWith(APPLICATIONSLASH),
   ).length;
 
   const HandleAttachmentDeleteModal = item => {
@@ -387,10 +383,6 @@ const CustLibrary = ({route, navigation, data}) => {
                       width={iconSizeValue}
                       height={iconSizeValue}
                     />
-                    {/* <Image
-                      source={require('../../../assets/Images/DocumentLib.png')}
-                      style={CustLibraryStyles.forwardIcon(iconSize)}
-                    /> */}
                     <Text style={CustLibraryStyles.typeText(fontSize)}>
                       {Strings.DOCUMENTS} ({documentCount})
                     </Text>

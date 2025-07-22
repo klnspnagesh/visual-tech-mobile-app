@@ -17,6 +17,7 @@ import {loginUserDataAsync} from '../../services/AuthService';
 
 import {
   getUserFromStorageAsync,
+  removeUserFromStorageAsync,
   saveUserInLocalStorageAsync,
 } from '../../services/LocalStorage';
 import CustomText from '../../components/atoms/CustomText';
@@ -193,13 +194,13 @@ const Login = ({navigation, EsLintIssues}) => {
     } else {
       try {
         setIsLoading(true);
+        await removeUserFromStorageAsync(Strings.PERSISTENCE_KEY);
 
         const res = await LoginValidation(
           internetConnection ? username : storedUser,
           internetConnection ? password : storedPswd,
           0,
         );
-
         if (internetConnection) {
           await onlineLoginHandler(res);
         } else {
