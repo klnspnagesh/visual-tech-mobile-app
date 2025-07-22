@@ -678,6 +678,8 @@ const woresponse = async sono => {
             content_note: wostepitem.content_note || '',
             attachment_list: '',
           });
+
+           const choiceResdata = JSON.parse(wostepitem?.choice_result) || {};
 console.log(wostepitem,'wostepitem');
           workflow_steps.push({
             workflow_step_id: workflowstepsres[0].workflow_step_id,
@@ -711,8 +713,8 @@ console.log(wostepitem,'wostepitem');
             attachment_list: attachmentDetails,
             notes: notesDetails,
             content_note: wostepitem.content_note,
-            choice_result: wostepitem?.choice_result?.choice_result,
-            automation_work_flow_ids: wostepitem?.choice_result?.work_order_workflow_ids,
+            choice_result: choiceResdata.choice_result,
+            automation_work_flow_ids:choiceResdata.work_order_workflow_ids,
             step_required: workflowstepsres[0].step_required,
             resallowNote: notesDetails.workorder_workflow_step_notes.length > 0,
             resallowAttachment: attachmentDetails.length > 0,
