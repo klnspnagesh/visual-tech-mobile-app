@@ -2325,13 +2325,13 @@ const WorkFlow = ({
             // sections={sectionsData() ?? []}
             sections={[...workflows]
               .sort((a, b) => {
-                if (isConnected) {
+                // if (isConnected) {
                   return a.line_number - b.line_number;
-                } else {
-                  const aValue = String(a.work_order_workflow_id);
-                  const bValue = String(b.work_order_workflow_id);
-                  return aValue.localeCompare(bValue);
-                }
+                // } else {
+                //   const aValue = String(a.work_order_workflow_id);
+                //   const bValue = String(b.work_order_workflow_id);
+                //   return aValue.localeCompare(bValue);
+                // }
               })
               .map((workflow, index) => ({
                 title: workflow?.workflow_name,

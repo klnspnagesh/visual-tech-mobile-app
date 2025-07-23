@@ -29,7 +29,7 @@ const VideoModal = ({
 
   const devices = useCameraDevices();
   const {hasPermission} = useCameraPermission();
-  const device = cameraFlip ? devices[0] : devices[1];
+  const device = cameraFlip ? devices[1] : devices[0];
 
   if (device == null && !hasPermission) return <View />; // Return empty view if device is not yet loaded
 
@@ -48,6 +48,7 @@ const VideoModal = ({
               device={device}
               isActive={true}
               video={true}
+              audio={true}
               videoStabilizationMode="standard"
               enableZoomGesture
               onRecordingFinished={video => stopRecording(cameraRef, video)}
@@ -82,7 +83,7 @@ const VideoModal = ({
                 marginBottom: 30,
                 borderRadius: 4,
               }}>
-              <Text style={styles.RecTxtView(fontSize)}>Record</Text>
+              <Text style={styles.RecTxtView(fontSize)}>{RecVideo ? 'Recording' : 'Record'}</Text>
             </Pressable>
 
             <Pressable

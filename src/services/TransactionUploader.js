@@ -68,7 +68,7 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
     let bodyData;
     let transType;
     let clientUuid;
-// console.log(transactions,'transactions')
+// console.log(transactions,'yefdyfwdhgvwjdbvdw');
     if (transactions[0].table_name === tableName?.Notes) {
       let jsonData = await JSON.parse(transactions[0].transaction_data);
       bodyData = {

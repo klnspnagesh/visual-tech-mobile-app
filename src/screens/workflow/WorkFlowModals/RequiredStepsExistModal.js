@@ -134,7 +134,7 @@ const RequiredStepsExistModal = ({...props}) => {
                     </View>
                   </View>
 
-                  <View>
+                  <View style={{alignSelf:'center'}}>
                     <View style={styles.concelModal}>
                       <TouchableOpacity onPress={props.props}>
                         <View style={styles.cancelModalSub}>
@@ -228,7 +228,7 @@ const styles = StyleSheet.create({
   }),
   confirmNoBlur: {
     height: 30,
-    width: (WINDOWWIDTH * 44) / 100,
+    width: '90%',
     borderWidth: 1,
     borderRadius: 6,
     borderColor: Colors.gray4,
@@ -237,6 +237,7 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
+    alignSelf:'center',
     // backgroundColor: Colors.E9EBEC,
   },
   confirmIconStyles: {left: 5, marginTop: 2},
@@ -249,7 +250,7 @@ const styles = StyleSheet.create({
   }),
   confirmSub: {
     height: 30,
-    width: (WINDOWWIDTH * 44) / 100,
+    width: '50%',
     borderWidth: 1,
     borderRadius: 6,
     borderColor: Colors.gray4,
@@ -258,6 +259,7 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
+    alignSelf:'center',
     // backgroundColor: Colors.E9EBEC,
   },
   closeIcon: {marginTop: 2, marginLeft: 4},
@@ -270,21 +272,23 @@ const styles = StyleSheet.create({
   }),
   cancelModalSub: {
     height: 30,
-    width: (WINDOWWIDTH * 44) / 100,
+    width: '90%',
     borderWidth: 1,
     borderColor: Colors.gray4,
-    borderWidth: 1,
+    // borderWidth: 1,
     borderBottomWidth: 3,
     marginBottom: 8,
     borderRadius: 6,
     flexDirection: FlexProps.DIRECTIONROW,
-    marginRight: 10,
+    // marginRight: 10,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
+    alignSelf:'center',
   },
   concelModal: {
     flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: JustifyContentProps.CONTENTCENTER,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
+    width: '90%',
   },
   remainStepsTxt: fontSize => ({
     textAlign: alignProps.ITEMSCENTER,
