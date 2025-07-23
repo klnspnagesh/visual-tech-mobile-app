@@ -12,6 +12,8 @@ import {
   ActivityIndicator,
   Keyboard,
   KeyboardAvoidingView,
+  Modal,
+  Pressable,
 } from 'react-native';
 import { useIsFocused } from '@react-navigation/native';
 import { WorkFlowStyles } from './WorkFlowStyles';
@@ -135,6 +137,7 @@ import EquipmentCard from '../equipment/components/EquipmentCard';
 import CustomCalendarModal from './WorkFlowModals/CustomCalendarModal';
 import RemoveYesNoWorkFlows from './WorkFlowModals/RemoveYesNoWorkFlows';
 import {
+  bulkUpdateUsers,
   deleteWorkorderWorkflowBasedOnId,
   getAllMasterfields,
 } from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
@@ -184,10 +187,12 @@ const WorkFlowSteps = ({
   const [removeautomationWfModal, setremoveautomationWfModal] = useState(false);
   const [wfAddYesNoLoading, setwfAddYesNoLoading] = useState(false);
   const [cameraLoading, setcameraLoading] = React.useState(false);
-  const { setworkflows, workflows } = useTabData();
+  const { setworkflows, workflows, handleOverlayLoader, isLoading, handleRemovedWorkflowData, removeWorkflowModalData } = useTabData();
   const [selectedSepTime, setSelectedSepTime] = React.useState(new Date());
   const [selectedStartTime, setSelectedStartTime] = React.useState(new Date());
   const [selectedEndTime, setSelectedEndTime] = React.useState(new Date());
+  const [radioEventsDataForModal,setRadioEventsDataForModal] = useState({})
+  const [isAddOrRemoveText, setIsAddOrRemoveText] = useState(false)
 
   // const [localDateAndTime, setLocalDateAndTime] = React.useState(
   //   (item?.numeric_type === 'Date/Time' || item?.numeric_type === 'Date') &&
@@ -1831,51 +1836,7 @@ const WorkFlowSteps = ({
   };
 
   const insertWorkFlowForYes = async (choiceId, item) => {
-    // setwfAddYesNoLoading(true);
     try {
-      // let workFlowsString = await getResponseWorkflow(choiceId);
-
-      // const workflowIds = workFlowsString
-      //   ? workFlowsString[0].response_workflow_id
-      //       .split(',')
-      //       .map(id => id.trim())
-      //       .filter(id => id)
-      //   : '';
-
-      // const workflowRecords = await Promise.all(
-      //   workflowIds.map(id => getWorkflowById(id)),
-      // );
-
-      // const wfFilterRecords = processWorkflowRecords(
-      //   workflowRecords,
-      //   workflows,
-      // );
-
-      // wfFilterRecords && setShowYesModal(true);
-
-      // let request_body = {
-      //   device_local_db_id: 2,
-      //   device_id: 12,
-      //   action: 'post',
-      //   uuid: await generateUuid(),
-      //   reference_type: notesTagsTypes.work_order_work_flow,
-      //   data: {
-      //     workorder_id: sono,
-      //     workflows: [],
-      //     line_numbers: [],
-      //   },
-      // };
-
-      // wfFilterRecords.forEach(workflow => {
-      //   request_body.data.workflows.push({
-      //     workflow: workflow.workflow_id,
-      //     label: workflow.workflow_name || '',
-      //     note: workflow.note,
-      //     line_number: workflow.line_number,
-      //   });
-      // });
-
-      // const transId = await getTransactionIdFun(request_body?.uuid);
       let request_body = {
         workorder_step_id: item?.workorder_step_id,
         workorder_id: sono,
@@ -1883,46 +1844,24 @@ const WorkFlowSteps = ({
         content_note: item?.content_note || '',
         choice_result: item?.choice_result || '',
       }
-
+console.log(request_body, "rewtyuytrtyutr")
 
       if (isConnected) {
-        const response = await automationWorkflowsApiCall(
-          request_body,
-          // request_body?.uuid,
-          // isConnected,
-          // transId,
-        );
+        const response = await automationWorkflowsApiCall(request_body);
 
         
         if (response?.success === true) {
-          console.log(response,'responsedata');
+          setwfAddYesNoLoading(false);
           await updateLocalDbWorkOrderStep(item?.workorder_step_id, '', response?.data?.choice_result);
+          console.log(response, "asfdghfdsdfgh")
+          await bulkUpdateUsers(response?.updated_workflows)
           item.automation_work_flow_ids = response?.data?.choice_result?.work_order_workflow_ids
+          item.automation_workflows_name = response?.data?.choice_result?.workflows_name
           const result = await insertWorkflowData(
             response?.workflow_response,
             response?.workflow_response[0]?.Steps,
           );
-          // console.log(item, "asdfjkjhgfdsa")
-
-          //           setworkflows(prev => {
-          //             const lastLineNumber =
-          //               prev.length > 0
-          //                 ? Math.max(...prev.map(wf => wf?.line_number || 0))
-          //                 : 0;
-
-          //             const updatedNewWorkflows = result?.updatedWorkflows?.map(
-          //               (wf, index) => ({
-          //                 ...wf,
-          //                 line_number: lastLineNumber + index + 1,
-          //               }),
-          //             );
-          // const red = [...prev, ...updatedNewWorkflows];
-          // console.log(red, 'sefeg?????')
-          //             return red
-          //           });
-
-          setwfAddYesNoLoading(false);
-          return result;
+          return {result, updatedWorkflows: response?.updated_workflows};
         }
       } else {
         const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
@@ -1947,13 +1886,10 @@ const WorkFlowSteps = ({
               console.error('Offline workflow error:', err);
             }
           }),
-        );
-
-        setwfAddYesNoLoading(false);
+        );        
         return result;
       }
     } catch (err) {
-      setwfAddYesNoLoading(false);
       throw err;
     }
   };
@@ -1963,7 +1899,7 @@ const WorkFlowSteps = ({
       try {
         db.transaction(tx => {
           tx.executeSql(
-            'SELECT response_workflow_id FROM workflow_step_choice WHERE workflow_step_choice_id = ?',
+            'SELECT * FROM workflow_step_choice WHERE workflow_step_choice_id = ?',
             [workflow_step_choice_id],
             (txSelect, results) => {
               const data = [];
@@ -3148,77 +3084,56 @@ const WorkFlowSteps = ({
     setDeleteModal(false);
   };
 
-  // const handleYesNoPress = async (obj, item) => {
-  //   const uuidNo = await generateUuiduuidv4();
-  //   handleRadioYesNoButtonPress(obj.choice_id, uuidNo);
-  //   if (obj.response === 'Yes' || obj.response === 'No') {
-  //     setSelectedYesNoResponse(obj.response);
-  //     insertWorkFlowForYes(obj.choice_id);
-  //     // Disable the radio button after selection
-  //   } else {
-  //     setremoveUuid(uuidNo);
-  //     setremoveStepChoice(item.step_choice);
-  //     setremoveautomationWfModal(true);
-  //   }
-  // };
 
-  const handleYesNoPress = async (obj, item) => {
+  const handleChangeRadioEventsInAutomation = async (obj, item) => {
+    setIsAddOrRemoveText(obj.choice_id === item.choice_result)
+    if(item.automation_work_flow_ids) {
+      await handleRemovedWorkflowData({isOpen:true, selectedResponse:obj.response, removedWorkflows: item.automation_workflows_name.join(",")})
+      setRadioEventsDataForModal({obj, item})
+    } else {
+        await handleRadioEventsOnModalConfirmation(obj, item);
+    }
+
+  };
+
+  const handleRadioEventsOnModalConfirmation = async (obj, item) => {
+    console.log(obj, item, "asdfghjkl")
+    
+    handleOverlayLoader(true)
+    setwfAddYesNoLoading(true)
+
     const uuidNo = await generateUuiduuidv4();
-
     let updatedWorkflows = [...workflows];
-    // item.automation_work_flow_ids.forEach(async(id)=>{
-    // const x = workflows.filter((workflowItem)=> workflowItem.work_order_workflow_id !== id)
-    // setworkflows(x)
-    // })
-    Alert.alert("ff", JSON.stringify(item.automation_work_flow_ids))
-    if (item.automation_work_flow_ids && item.automation_work_flow_ids.length > 0) {
-      // Assuming setworkflows is from useState and workflows is your state variable
 
+    if (item.automation_work_flow_ids && item.automation_work_flow_ids.length > 0) {
       for (const id of item.automation_work_flow_ids) {
-        await deleteWorkorderWorkflowBasedOnId(id, 0, false);
-        updatedWorkflows = updatedWorkflows.filter(
-          wf => wf.work_order_workflow_id.toString() !== id.toString()
-        );
+        updatedWorkflows = updatedWorkflows.filter(wf => wf.work_order_workflow_id.toString() !== id.toString());
+         deleteWorkorderWorkflowBasedOnId(id, 0, false);
       }
 
     }
-    let res;
-    handleRadioYesNoButtonPress(obj.choice_id, uuidNo);
 
-    if (obj.response === 'Yes') {
-      setSelectedYesNoResponse('Yes');
-      res = await insertWorkFlowForYes(obj.choice_id, item);
-    } else if (obj.response === 'No') {
-      setSelectedYesNoResponse('No');
-      res = await insertWorkFlowForYes(obj.choice_id, item);
-    } else {
-      setremoveUuid(uuidNo);
-      setremoveStepChoice(item.step_choice);
-      setremoveautomationWfModal(true);
-    }
-    console.log(res, 'dvknsdfnk???')
-    // Step 3: Merge updated workflows and new workflows, assign line numbers
+    await handleRadioYesNoButtonPress(obj.choice_id, uuidNo);
+    const insertWorkFlowForYesData = await insertWorkFlowForYes(obj.choice_id, item);
+    const mergedWorkflows = [...updatedWorkflows, ...insertWorkFlowForYesData?.result?.updatedWorkflows];
+    
     setworkflows(() => {
-      const lastLineNumber =
-        updatedWorkflows.length > 0
-          ? Math.max(...updatedWorkflows.map(wf => wf?.line_number || 0))
-          : 0;
+      const finalWorkflows = mergedWorkflows.map(workflowItem => {
+        const match = insertWorkFlowForYesData.updatedWorkflows.find(
+          updatedItem =>
+            updatedItem.work_order_workflow_id ===
+            workflowItem.work_order_workflow_id,
+        );
 
-      const newWfls = res?.updatedWorkflows?.map((wf, index) => ({
-        ...wf,
-        line_number: lastLineNumber + index + 1,
-      })) || [];
-
-      const finalWorkflows = [...updatedWorkflows, ...newWfls];
-
-      console.log(finalWorkflows, 'Final workflows after deletion and insertion>>>>>?????');
+        return {
+          ...workflowItem,
+          line_number: match ? match.line_number : workflowItem.line_number,
+        };
+      });
+      handleOverlayLoader(false);
       return finalWorkflows;
     });
-
-
-
-
-  };
+  }
 
   const removeAutomationWorkFlows = async (removeItem, uuidNo) => {
     setIsRemoving(true);
@@ -5427,8 +5342,9 @@ const WorkFlowSteps = ({
                   <TouchableOpacity
                     key={i}
                     onPress={async () => {
-                      const uuidNo = await generateUuidGlobal();
-                      handleRadioButtonPress(obj?.choice_id, uuidNo);
+                      // const uuidNo = await generateUuidGlobal();
+                      // handleRadioButtonPress(obj?.choice_id, uuidNo);
+                      await handleChangeRadioEventsInAutomation(obj, item);
                       Keyboard.dismiss();
                     }}>
                     <RadioButton labelVertical={true} key={i}>
@@ -5437,10 +5353,10 @@ const WorkFlowSteps = ({
                         index={i}
                         isSelected={obj.choice_id === Number(item.choice_result)}
                         onPress={async () => {
-                          const uuidNo = await generateUuidGlobal();
-
-                          handleRadioButtonPress(obj?.choice_id, uuidNo);
-                          insertWorkFlowForYes(obj.choice_id);
+                          // const uuidNo = await generateUuidGlobal();
+                        await handleChangeRadioEventsInAutomation(obj, item);
+                          // handleRadioButtonPress(obj?.choice_id, uuidNo);
+                          // insertWorkFlowForYes(obj.choice_id);
                           Keyboard.dismiss();
                         }}
                         borderWidth={1}
@@ -5526,7 +5442,7 @@ const WorkFlowSteps = ({
                     <TouchableOpacity
                       key={i}
                       onPress={() => {
-                        handleYesNoPress(obj, item);
+                        handleChangeRadioEventsInAutomation(obj, item);
                         Keyboard.dismiss();
                       }}>
                       <View style={WorkFlowStyles.yesRadiobtn(orientation)}>
@@ -5539,7 +5455,7 @@ const WorkFlowSteps = ({
                               obj.choice_id == Number(item.choice_result)
                             }
                             onPress={() => {
-                              handleYesNoPress(obj, item);
+                              handleChangeRadioEventsInAutomation(obj, item);
                               Keyboard.dismiss();
                             }}
                             borderWidth={1}
@@ -5892,19 +5808,31 @@ const WorkFlowSteps = ({
         />
 
         <YesOrNoModal
-          visible={showYesModal}
-          onClose={() => setShowYesModal(false)}
+          visible={isLoading}
+          onClose={() => handleOverlayLoader(false)}
           selectedResponse={selectedYesNoResponse}
           yesNoLoader={wfAddYesNoLoading}
+          isAddOrRemoveText={isAddOrRemoveText}
         />
 
-        <RemoveYesNoWorkFlows
+        {/* <RemoveYesNoWorkFlows
           uuidNO={removeUuid}
           removeItem={removeStepChoice}
           RemoveWfModal={removeautomationWfModal}
           onModalClose={() => setremoveautomationWfModal(false)}
           removeAutomationWorkFlows={removeAutomationWorkFlows}
           loading={isRemoving}
+        /> */}
+
+        <RemoveYesNoWorkFlows
+          // uuidNO={removeUuid}
+          // removeItem={removeStepChoice}
+          // RemoveWfModal={removeWorkflowModalData.isOpen}
+          onModalClose={() =>  handleRemovedWorkflowData({isOpen:false, selectedResponse:"", removedWorkflows: ""})}
+          removeAutomationWorkFlows={()=>{
+            handleRadioEventsOnModalConfirmation(radioEventsDataForModal.obj, radioEventsDataForModal.item)
+          }}
+          loading={false}
         />
 
         <CameraModal

@@ -715,6 +715,7 @@ console.log(wostepitem,'wostepitem');
             content_note: wostepitem.content_note,
             choice_result: choiceResdata.choice_result,
             automation_work_flow_ids:choiceResdata.work_order_workflow_ids,
+            automation_workflows_name:choiceResdata.workflows_name,
             step_required: workflowstepsres[0].step_required,
             resallowNote: notesDetails.workorder_workflow_step_notes.length > 0,
             resallowAttachment: attachmentDetails.length > 0,

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
   Modal,
   View,
@@ -12,14 +12,14 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import Colors from '../../../utils/Colors';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 
-const YesOrNoModal = ({visible, onClose, yesNoLoader}) => {
+const YesOrNoModal = ({visible, onClose, yesNoLoader,isAddOrRemoveText}) => {
   const orientation = HandleModeChange();
   return (
     <Modal visible={visible} transparent={true} onRequestClose={onClose}>
       <View style={styles.modalOverlay}>
         <View style={styles.modalContent(orientation)}>
           <Text style={styles.modalText}>
-            {yesNoLoader === true ? 'Adding Workflow...' : 'Workflow Added'}
+            {yesNoLoader === true ? isAddOrRemoveText ? 'Removing Workflow...' : 'Adding Workflow...' : isAddOrRemoveText ? 'Workflow Removed' : 'Workflow Added'}
           </Text>
           {yesNoLoader === true ? (
             <ActivityIndicator size={50} color={Colors.blue7} />

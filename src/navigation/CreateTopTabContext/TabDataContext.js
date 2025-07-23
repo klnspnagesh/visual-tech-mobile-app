@@ -1,5 +1,6 @@
 import React, {createContext, useContext, useReducer, useMemo} from 'react';
 import {tabDataReducer, initialState} from './TabDataReducer';
+import { type } from 'os';
 
 const TabDataContext = createContext();
 
@@ -114,6 +115,14 @@ export const TabDataProvider = ({children}) => {
     dispatch({type: 'RESET_STATE'});
   };
 
+  const handleOverlayLoader = (value) => {
+    dispatch({type:"SET_LOADING_OVERLAY", payload: value})
+  }
+
+  const handleRemovedWorkflowData = (data) => {
+    dispatch({type:"SET_REMOVED_MODAL_DATA", payload: data})
+  }
+
   
 
   const contextValue = useMemo(
@@ -139,6 +148,8 @@ export const TabDataProvider = ({children}) => {
       getFlagForTabRender,
       resetFlagForTabRender,
       resetState, // Include the resetState function
+      handleOverlayLoader,
+      handleRemovedWorkflowData
     }),
     [state],
   );

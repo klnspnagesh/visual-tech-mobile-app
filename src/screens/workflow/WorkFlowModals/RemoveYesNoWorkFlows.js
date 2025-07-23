@@ -16,86 +16,41 @@ import {
 } from '../../../utils/Values';
 import {useFontSize} from '../../../components/FontSizeContext';
 import Colors from '../../../utils/Colors';
-
+import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
 const RemoveYesNoWorkFlows = ({
   RemoveWfModal,
   onModalClose,
   removeAutomationWorkFlows,
-  uuidNO,
-  removeItem,
+  // uuidNO,
+  // removeItem,
   loading,
 }) => {
+  const {removeWorkflowModalData} = useTabData();
   const {fontSize} = useFontSize();
   const orientation = HandleModeChange();
   return (
     <Modal
-      visible={RemoveWfModal}
+      visible={removeWorkflowModalData.isOpen}
       transparent={true}
       onRequestClose={onModalClose}>
       <View style={styles.modalOverlay}>
         <View style={styles.modalContent(orientation)}>
           <Text style={styles.modalText}>Remove Workflow?</Text>
-          <View>
-            <Text
-              style={{
-                textAlign: 'center',
-                fontSize: increaseFontSize(FontsValues.FONTSIZE13, fontSize),
-              }}>
-              A Workflow has been added since Yes was selected.
-            </Text>
-            <Text
-              style={{
-                textAlign: 'center',
-                fontSize: increaseFontSize(FontsValues.FONTSIZE13, fontSize),
-              }}>
-              Are you sure you would like to change your choice?
-            </Text>
-            <Text
-              style={{
-                textAlign: 'center',
-                fontSize: increaseFontSize(FontsValues.FONTSIZE13, fontSize),
-              }}>
-              This will remove the create checklist workflow.
-            </Text>
-          </View>
+         <Text style={{textAlign:'justify',paddingHorizontal: 10,}}>A workflow has been added since <Text style={{fontWeight:"bold"}}>{removeWorkflowModalData.selectedResponse}</Text> was selected. Are you sure you would like to change your choice? This will remove the <Text style={{fontWeight:"bold"}}>{removeWorkflowModalData.removedWorkflows}</Text> workflow.</Text>
           <View
             style={{
               flexDirection: 'row',
-              justifyContent: 'center',
+              justifyContent: 'flex-end',
               marginTop: 10,
             }}>
-            <TouchableOpacity onPress={onModalClose}>
-              <View
-                style={{
-                  height: 30,
-                  paddingHorizontal: 10,
-                  width: (WINDOWWIDTH * 35) / 100,
-                  borderWidth: 1,
-                  borderRadius: 6,
-                  borderColor: Colors.gray4,
-                  marginBottom: 8,
-                  flexDirection: 'row',
-                  marginRight: 10,
-                  borderBottomWidth: 3,
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                }}>
-                <Text
-                  style={{
-                    textAlign: 'center',
-                    // fontSize: increaseFontSize(
-                    //   FontsValues.SMALL,
-                    //   fontSize,
-                    // ),
-                    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                  }}>
-                  Cancel
-                </Text>
-              </View>
-            </TouchableOpacity>
 
             <TouchableOpacity
-              onPress={() => removeAutomationWorkFlows(removeItem, uuidNO)}>
+            // onPress={()=>onModalClose()}
+              onPress={() => {
+                removeAutomationWorkFlows()
+                onModalClose()
+              }}
+              >
               <View
                 style={{
                   height: 30,
@@ -103,7 +58,7 @@ const RemoveYesNoWorkFlows = ({
                   borderWidth: 1,
                   borderRadius: 6,
                   borderColor: Colors.gray4,
-                  width: (WINDOWWIDTH * 35) / 100,
+                  // width: (WINDOWWIDTH * 35) / 100,
                   flexDirection: 'row',
                   marginRight: 10,
                   borderBottomWidth: 3,
@@ -159,6 +114,7 @@ const styles = StyleSheet.create({
   }),
   modalText: {
     padding: 10,
+    paddingBottom:4,
     fontSize: 18,
     fontWeight: '600',
   },
