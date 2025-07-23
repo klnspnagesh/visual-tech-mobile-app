@@ -310,19 +310,29 @@ export const updateLocalDbWorkOrderStep = async (
   contentNote,
   choiceResult,
 ) => {
-  return new Promise((resolve, reject) => {
-    db.transaction(tx => {
-      tx.executeSql(
-        'UPDATE work_order_workflow_step SET content_note = ?, choice_result = ? WHERE work_order_workflow_step_id = ?',
-        [contentNote, choiceResult, wostepId],
-        (_, result) => resolve(result.rowsAffected > 0),
-        (_, error) => {
-          console.error('DB update error:', error);
-          reject(error);
-        },
-      );
+  try {
+    return await new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          `UPDATE work_order_workflow_step 
+           SET content_note = ?, choice_result = ? 
+           WHERE work_order_workflow_step_id = ?`,
+          [contentNote, choiceResult, Number(wostepId)],
+          (_, result) => {
+            const success = result.rowsAffected > 0;
+            resolve(success);
+          },
+          (_, error) => {
+            reject(error);
+            return false; // Required to stop propagation
+          }
+        );
+      });
     });
-  });
+  } catch (err) {
+    console.error('🔥 Unexpected error in updateLocalDbWorkOrderStep::::::::', err);
+    return false;
+  }
 };
 
 export const deleteTagAsync = async (tagId, isConnected, tagData, uuidNo) => {

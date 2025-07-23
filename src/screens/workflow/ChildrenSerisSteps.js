@@ -901,7 +901,7 @@ checkFlag
         }
         await backwardworkflowfun(
           {...item, step_complete: shouldMarkComplete ? 1 : 0},
-          !shouldMarkComplete,
+          false,
         );
         await updateStepComplete(item?.workorder_step_id, !shouldMarkComplete);
         // ✅ Pass the updated object directly
@@ -1029,11 +1029,17 @@ checkFlag
 
       item.attachment_list = [...updatedNotes];
 
-      if ((item?.image_required === true && item.attachment_list?.length === 0) || (!item?.step_required && item.type === ContentTypes.CONTENT_TYPE && item?.image_required === false)) {
-        await backwardworkflowfun({...item, step_complete: 0}, true);
+      const needsImageButMissing =
+        item?.image_required && item.attachment_list?.length === 0;
+      const isOptionalContentTypeWithoutImage =
+        !item?.step_required &&
+        item.type === ContentTypes.CONTENT_TYPE &&
+        !item?.image_required;
+
+      if (needsImageButMissing || isOptionalContentTypeWithoutImage) {
+        const shouldBackward = isOptionalContentTypeWithoutImage;
+        await backwardworkflowfun({...item, step_complete: 0}, shouldBackward);
         await updateStepComplete(item?.workorder_step_id, true);
-      } else {
-        await backwardworkflowfun(item, false);
       }
       if (item?.attachment_list?.length === 0) {
         setShowWoListModal(false);
@@ -1046,7 +1052,6 @@ checkFlag
         setActiveAttachment(nextIndex);
       }
       setWorkOrderAttachments([...afterDeleteNote]);
-      // await forwardworkflowfun(it);
     },
     [workOrderAttachments],
   );
@@ -5044,13 +5049,6 @@ checkFlag
           setSeperateTimeModalIsVisible(false);
         }}
       />
-
-      <AttachmentDeleteModal
-        AttachmentCloseModal={AttachmentCloseModal}
-        deleteModal={deleteModal}
-        attachmentItem={attachmentItem}
-      />
-
       <CustomCalendarModal
         visible={calendarModalVisible}
         onClose={() => setCalendarModalVisible(false)}

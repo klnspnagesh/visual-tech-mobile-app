@@ -116,6 +116,7 @@ import EditPlusIcon from '../../assets/Images/EditPlus.svg';
 import EquipmentAddIcon from '../../assets/Images/EquipAdd.svg';
 import AddEquipmentModal from '../equipment/modals/AddEquipmentModal';
 import { MathTruncHandler } from '../../components/MathTruncHandler';
+import { checkContentValidity } from './NonRequiredStepRules';
 
 const FADE_DURATION = 100; // in ms
 const FADE_OUT_DELAY = 1000; // in ms
@@ -456,16 +457,19 @@ const WorkFlow = ({
               : true;
           const isStepValid =
             step?.step_required === true ? workflow.step_complete === 1 : true;
-
-          stepComplete = isForward
-            ? isNoteValid && isImageValid
-              ? stepComplete === 1
-                ? 0
-                : 1
-              : stepComplete
-            : isStepValid && isNoteValid && isImageValid
-            ? 1
-            : 0;
+          const nonReq_step = step?.step_required
+            ? true
+            : checkContentValidity(step);
+            stepComplete = isForward
+              ? isNoteValid && isImageValid
+                ? stepComplete === 1
+                  ? 0
+                  : 1
+                : stepComplete
+              : isStepValid && isNoteValid && isImageValid && nonReq_step
+              ? 1
+              : 0;
+          // }
         }
 
         if (updatedChildren.length > 0 && isSameSeries && !isChildExist) {
