@@ -183,7 +183,7 @@ const PinLogin = ({navigation, routeCallBack}) => {
         isLandscape && styles.scrollViewContainerLandscape,
       ]}
       bounces={false}>
-      <View style={{flex: 1}}>
+      <View style={{flex: 1,backgroundColor:'white'}}>
         {/* LoginHeader at the top */}
         <LoginHeader />
 
@@ -288,6 +288,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 15,
     flexDirection: 'row',
     justifyContent: 'space-between',
+    marginBottom: 100,
   },
 });
 

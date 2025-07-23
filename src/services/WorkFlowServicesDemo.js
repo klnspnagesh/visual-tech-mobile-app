@@ -89,6 +89,7 @@ async function addWorkflow(data, token, uuid, sono) {
         today,
         workflow?.uuid_id,
         attributesWorkFlow,
+        workflow?.line_number
       );
 
       const workflowId = workflowEntry.insertId;
@@ -234,12 +235,13 @@ function insertWorkflow(
   modified_date,
   uuid,
   attributes,
+  line_number,
 ) {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        `INSERT INTO work_order_workflow (workflow_id, work_order_id, sponsor_id, label_workflow, note, created_by, modified_by, created_date, modified_date, work_order_workflow_id, exchangeId , uuid_id ,attribute)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? , ? , ?)`,
+        `INSERT INTO work_order_workflow (workflow_id, work_order_id, sponsor_id, label_workflow, note, created_by, modified_by, created_date, modified_date, work_order_workflow_id, exchangeId , uuid_id , attribute, line_number)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? , ? , ? , ?)`,
         [
           workflow_id,
           workorder_id,
@@ -254,6 +256,7 @@ function insertWorkflow(
           false,
           uuid,
           JSON.stringify(attributes), // Store attributes as JSON string
+          line_number,
         ],
         (_, result) => resolve(result),
         (_, error) => reject(error),

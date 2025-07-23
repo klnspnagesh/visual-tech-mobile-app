@@ -1,10 +1,11 @@
-import {View} from 'react-native';
+import {Text, TouchableOpacity, View} from 'react-native';
 import React from 'react';
 import CustomButton from '../../../../components/atoms/CustomButton';
 import {EquipmentFilterStyles} from './EquipmentFilterStyles';
 import {EquipmentFilters_values} from '../../../../utils/constants';
 import {useFontSize} from '../../../../components/FontSizeContext';
 import {HandleModeChange} from '../../../../utils/OrientationChange';
+import SortIcon from '../../../../assets/Images/SortList.svg';
 
 const FilterImg = '../../../../assets/Images/FilterStatus.jpg';
 
@@ -32,30 +33,41 @@ const EquipmentFilters = ({
   };
   return (
     <View style={EquipmentFilterStyles.container(orientation)}>
-      <CustomButton
-        btnStyle={EquipmentFilterStyles.filterViewWono}
-        text={EquipmentFilters_values.Equipment_Id}
-        textStyle={EquipmentFilterStyles.txtStyle(fontSize)}
-        onClick={() => handleWONfilter(serNobool)}
-        imageUrl={require(FilterImg)}
-        imageStyle={EquipmentFilterStyles.IconStyle(iconSize)}
-      />
-      <CustomButton
-        btnStyle={EquipmentFilterStyles.filterViewWono}
-        text={EquipmentFilters_values.Equipment_Type}
-        textStyle={EquipmentFilterStyles.txtStyle(fontSize)}
-        onClick={() => handleModelfilter(eqtypebool)}
-        imageUrl={require(FilterImg)}
-        imageStyle={EquipmentFilterStyles.IconStyle(iconSize)}
-      />
-      <CustomButton
-        btnStyle={EquipmentFilterStyles.filterViewWono}
-        text={EquipmentFilters_values.Modal}
-        textStyle={EquipmentFilterStyles.txtStyle(fontSize)}
-        onClick={() => handleEqTypeFilter(eqmodalbool)}
-        imageUrl={require(FilterImg)}
-        imageStyle={EquipmentFilterStyles.IconStyle(iconSize)}
-      />
+       <TouchableOpacity
+        style={EquipmentFilterStyles.filterViewWono}
+        onPress={() => handleWONfilter(serNobool)}
+      >
+        <View style={EquipmentFilterStyles.ViewStyle}>
+          <Text style={EquipmentFilterStyles.txtStyle(fontSize)}>
+            {EquipmentFilters_values.Equipment_Id}
+          </Text>
+          <SortIcon width={24} height={24} />
+        </View>
+      </TouchableOpacity>
+ 
+      <TouchableOpacity
+        style={EquipmentFilterStyles.filterViewWono}
+        onPress={() => handleModelfilter(eqtypebool)}
+      >
+        <View style={EquipmentFilterStyles.ViewStyle}>
+          <Text style={EquipmentFilterStyles.txtStyle(fontSize)}>
+            {EquipmentFilters_values.Equipment_Type}
+          </Text>
+           <SortIcon width={24} height={24} />
+        </View>
+      </TouchableOpacity>
+ 
+      <TouchableOpacity
+        style={EquipmentFilterStyles.filterViewWono}
+        onPress={() => handleEqTypeFilter(eqmodalbool)}
+      >
+        <View style={EquipmentFilterStyles.ViewStyle}>
+          <Text style={EquipmentFilterStyles.txtStyle(fontSize)}>
+            {EquipmentFilters_values.Modal}
+          </Text>
+           <SortIcon width={24} height={24} />
+        </View>
+      </TouchableOpacity>
     </View>
   );
 };

@@ -217,6 +217,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
       setcameraModalVisible(false);
       setvideoModalVisible(false);
       setcameraLoading(false);
+      setVideoSwitch(false);
       EventRegister.emit('EventListener for Customer Library add', inpObj);
 
       const res = await PostAttachMediaAsync(inpObj);
@@ -553,7 +554,10 @@ const CustDynamicHeader = ({route, navigation, title}) => {
           setloading={setcameraLoading}
         />
         <VideoModal
-          handleVideoModal={() => setvideoModalVisible(false)}
+          handleVideoModal={() =>{
+            setvideoModalVisible(false);
+            setVideoSwitch(false);
+          }}
           handleVideoCloseModal={videoModalVisible}
           switchCameraFun={switchVideoFun}
           takeVideo={handleStartRecording}
