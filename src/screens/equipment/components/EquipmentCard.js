@@ -278,7 +278,7 @@ const EquipmentCard = ({
   const deleteEquipmentByIdLocal = (equipmentId, workOrderWorkflowId) => {
     return new Promise((resolve, reject) => {
       const workOrderId = woId || route?.params?.sono;
-
+      const custId = route?.params?.custNo || route?.params?.custItem;
       if (!equipmentId || !workOrderId) {
         return reject({
           success: false,
@@ -287,6 +287,16 @@ const EquipmentCard = ({
       }
 
       db.transaction(tx => {
+        const isNumeric = /^\d+$/.test(equipmentId);
+        if (!isNumeric) {
+          tx.executeSql(
+          'DELETE FROM equipment WHERE equipment_id = ? AND customer_id = ?',
+          [equipmentId, custId],
+          (tx, deleteResults) => {
+            const equipmentDeleted = deleteResults.rowsAffected > 0;
+          }
+        )
+        }
         tx.executeSql(
           'DELETE FROM work_order_equipment WHERE equipment_id = ? AND work_order_id = ?',
           [equipmentId, workOrderId],
@@ -377,6 +387,24 @@ const EquipmentCard = ({
       });
     });
   };
+ const updateEquipmentRecordInTransactionList = clientId => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'UPDATE Transactions SET server_sync = 1 WHERE client_id = ?',
+        [clientId], // Pass clientId as a parameter
+        async (tx, result) => {
+          if (result.rowsAffected > 0) {
+          }
+          resolve(result.rowsAffected); // Resolve with the number of rows updated
+        },
+        (tx, error) => {
+          reject(error); // Reject with the error
+        },
+      );
+    });
+  });
+};
   const {saveFlagForTabRender} = useTabData();
   const HandleEqpDelModal = delitem => {
     setEqpDeleteModalVisible(true);
@@ -402,13 +430,14 @@ const EquipmentCard = ({
         eqpDeleteItem?.work_order_id || route?.params?.sono,
       );
       await deleteEquipmentByIdLocal(
-        MathTruncHandler(eqpDeleteItem?.equipment_id),
+        String(eqpDeleteItem?.equipment_id),
         MathTruncHandler(workorderworkflowid),
       );
       equipmentUpdate(
-        parseInt(eqpDeleteItem?.equipment_id),
-        parseInt(workorderworkflowid),
+        String(eqpDeleteItem?.equipment_id),
+        MathTruncHandler(workorderworkflowid),
       );
+      await updateEquipmentRecordInTransactionList(String(eqpDeleteItem?.equipment_id));
       // saveFlagForTabRender(true);
       setEquipDeleteProgress(false);
       setEqpDeleteModalVisible(false);

@@ -380,14 +380,14 @@ const EquipementUI = ({
     ) {
       setEquipID(data?.equipObj?.equipment_id);
     } else if (
-      params?.screen === 'Duplicate_Equipment' &&
-      params?.type === 'Add' &&
+     (params?.screen === 'Duplicate_Equipment' ||
+      params?.type === 'Add') &&
       IsConnected === false
     ) {
       setEquipID(uuid);
     } else if (
-      params?.screen === 'Duplicate_Equipment' &&
-      params?.type === 'Add' &&
+      (params?.screen === 'Duplicate_Equipment' ||
+      params?.type === 'Add') &&
       IsConnected === true
     ) {
       setEquipID(0);
