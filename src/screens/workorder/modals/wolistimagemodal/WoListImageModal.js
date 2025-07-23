@@ -920,6 +920,7 @@ const styles = StyleSheet.create({
     resizeMode: 'contain',
     width: increaseIconSize(IconSizes.LARGE, iconSize),
     height: increaseIconSize(IconSizes.LARGE, iconSize),
+    backgroundColor: Colors.white,
   }),
   downloadAttachmentView: {
     height: 30,

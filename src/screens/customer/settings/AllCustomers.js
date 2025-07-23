@@ -6,6 +6,7 @@ import {
   ScrollView,
   StyleSheet,
   Alert,
+  FlatList,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
@@ -247,7 +248,7 @@ const AllCustomers = ({ route, navigation }) => {
               </Text>
             </View>
           )}
-          {!loading &&
+          {/* {!loading &&
             filteredCustomerList
               ?.sort((a, b) => a?.name?.localeCompare(b?.name))
               ?.map(item => (
@@ -278,7 +279,39 @@ const AllCustomers = ({ route, navigation }) => {
                     </View>
                   </TouchableOpacity>
                 </View>
-              ))}
+              ))} */}
+          {!loading && (
+            <FlatList
+              data={filteredCustomerList?.sort((a, b) => a?.name?.localeCompare(b?.name))}
+              keyExtractor={item => item?.field_id?.toString()}
+              renderItem={({ item }) => (
+                <View style={styles.main}>
+                  <TouchableOpacity
+                    onPress={() => handleCustomerPress(item)}
+                    delayPressIn={0}
+                    delayPressOut={0}>
+                    <View style={styles.second}>
+                      <View style={styles.imageText}>
+                        <View>
+                          <View style={styles.avatarMainView}>
+                            <View style={styles.avatarView}>
+                              <UserAvatar
+                                size={avatariconSizeValue}
+                                name={item?.name}
+                                bgColor={Colors.tochableColor}
+                                textColor={Colors.black}
+                              />
+                            </View>
+                          </View>
+                        </View>
+                        <Text style={styles.nameText(fontSize)}>{item?.name}</Text>
+                      </View>
+                    </View>
+                  </TouchableOpacity>
+                </View>
+              )}
+            />
+          )}
           <View style={styles.bottomSpace}></View>
         </ScrollView>
       </View>
