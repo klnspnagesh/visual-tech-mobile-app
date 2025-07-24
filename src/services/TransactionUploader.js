@@ -29,8 +29,10 @@ import {EventRegister} from 'react-native-event-listeners';
 
 // Set to keep track of processed transaction IDs
 const processedTransactionIds = new Set();
+const inProgressTransactionIds = new Set();
 
 export const uploadTransactions = async transactionProcessFunctionComplete => {
+  console.log('uploadTransactionscalled');
   const token = await getUserFromStorageAsync(TOKEN);
   try {
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
@@ -42,8 +44,14 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
     // Fetch transactions to be uploaded from your local storage or state
     const transactions = await getTransactions();
     // Filter out transactions that have already been processed
+    console.log(
+      processedTransactionIds,
+      transactions,
+      'processedTransactionIds',
+    );
     const newTransactions = transactions?.filter(
-      data => !processedTransactionIds.has(data?.transaction_id),
+      data =>
+        !processedTransactionIds.has(MathTruncHandler(data?.transaction_id)),
     );
 
     if (newTransactions === null) {
@@ -67,7 +75,7 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
     let bodyData;
     let transType;
     let clientUuid;
-// console.log(transactions,'transactions')
+    console.log(transactions, 'yefdyfwdhgvwjdbvdw');
     if (transactions[0].table_name === tableName?.Notes) {
       let jsonData = await JSON.parse(transactions[0].transaction_data);
       bodyData = {
@@ -239,15 +247,14 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
           ? transactionType?.TYPE_DELETE_ATTACHMENT
           : transactionType?.TRANSACTION_UNKNOWN;
     } else if (
-      transactions[0].table_name ===
-      transactionType?.TYPE_DELETE_EQUIPMENT
+      transactions[0].table_name === transactionType?.TYPE_DELETE_EQUIPMENT
     ) {
       clientUuid = await transactions[0].client_id;
       transType =
         transactions[0].transaction_type === transactionType?.TYPE_DELETE
           ? transactionType?.TYPE_DELETE_EQUIPMENT
           : transactionType?.TRANSACTION_UNKNOWN;
-    }else if (
+    } else if (
       transactions[0].table_name ===
       transactionType?.TYPE_UPDATE_WORKORDER_WORKFLOW
     ) {
@@ -308,7 +315,7 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
     } else {
       /* empty */
     }
-
+    console.log(transactions[0], fetchOptions, 'fetchOptions');
     let response;
     try {
       response = await fetch(transactions[0].request_uri, fetchOptions);
@@ -445,6 +452,7 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
     const result = await response.json();
 
     // Mark transaction as processed
+    console.log('yefdyfwdhgvwjdbvdw');
     processedTransactionIds.add(transactions[0].transaction_id);
     updateMobileClientOnSuccessfulServerRequest(
       transactions[0].transaction_id,

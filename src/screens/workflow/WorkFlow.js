@@ -2316,7 +2316,7 @@ const WorkFlow = ({
       </View>
     );
   };
-
+  console.log(workflows, 'workflows');
   const SectionsListComponent = () => {
     return (
       <KeyboardAvoidingView
@@ -2332,7 +2332,7 @@ const WorkFlow = ({
             sections={[...workflows]
               .sort((a, b) => {
                 // if (isConnected) {
-                  return a.line_number - b.line_number;
+                return a.line_number - b.line_number;
                 // } else {
                 //   const aValue = String(a.work_order_workflow_id);
                 //   const bValue = String(b.work_order_workflow_id);

@@ -31,9 +31,6 @@ const WorkOrderProvider = ({children}) => {
   }, [isConnected]);
 
   useEffect(() => {
-    uploadTransactions();
-  }, [isConnected]);
-  useEffect(() => {
     const getContactList = async () => {
       try {
         const token = await getUserFromStorageAsync('Token');

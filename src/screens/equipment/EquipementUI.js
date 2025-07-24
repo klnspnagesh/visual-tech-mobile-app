@@ -380,14 +380,12 @@ const EquipementUI = ({
     ) {
       setEquipID(data?.equipObj?.equipment_id);
     } else if (
-     (params?.screen === 'Duplicate_Equipment' ||
-      params?.type === 'Add') &&
+      (params?.screen === 'Duplicate_Equipment' || params?.type === 'Add') &&
       IsConnected === false
     ) {
       setEquipID(uuid);
     } else if (
-      (params?.screen === 'Duplicate_Equipment' ||
-      params?.type === 'Add') &&
+      (params?.screen === 'Duplicate_Equipment' || params?.type === 'Add') &&
       IsConnected === true
     ) {
       setEquipID(0);
@@ -1340,7 +1338,13 @@ const EquipementUI = ({
                 {/* EQUIPMENT TYPE DROPDOWN */}
                 {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE) && (
                   <View
-                    style={Platform.OS === 'ios' && {zIndex: 999}}
+                    style={
+                      Platform.OS === 'ios' && {
+                        zIndex: 999,
+                        width: '98%',
+                        alignSelf: 'center',
+                      }
+                    }
                     onLayout={event => {
                       fieldRefs.current[
                         getFieldName(
@@ -1480,7 +1484,13 @@ const EquipementUI = ({
                 {/*............. MANUFACTURER.......... */}
                 {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER) && (
                   <View
-                    style={Platform.OS === 'ios' && {zIndex: 998}}
+                    style={
+                      Platform.OS === 'ios' && {
+                        zIndex: 998,
+                        width: '98%',
+                        alignSelf: 'center',
+                      }
+                    }
                     onLayout={event => {
                       fieldRefs.current[
                         getFieldName(
@@ -1930,7 +1940,13 @@ const EquipementUI = ({
                 {/* STATUS */}
                 {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTSTATUS) && (
                   <View
-                    style={Platform.OS === 'ios' && {zIndex: 997}}
+                    style={
+                      Platform.OS === 'ios' && {
+                        zIndex: 997,
+                        width: '98%',
+                        alignSelf: 'center',
+                      }
+                    }
                     onLayout={event => {
                       fieldRefs.current[
                         getFieldName(

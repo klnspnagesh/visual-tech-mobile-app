@@ -96,7 +96,6 @@ const CustLibrary = ({route, navigation, data}) => {
             placeholders = `(NULL)`;
           }
 
-
           const sql = `
           SELECT * FROM attachment
           WHERE reference_id = ?
@@ -444,6 +443,13 @@ const CustLibrary = ({route, navigation, data}) => {
         Index={imageindex}
         handleImageIndex={handleImageIndex}
         HandleAttachmentDeleteModal={HandleAttachmentDeleteModal}
+        AttachmentCloseModal={AttachmentCloseModal}
+        deleteModal={deleteModal}
+        attachmentItem={attachmentItem}
+        TotalAttachmentsFilter={TotalAttachmentsFilter}
+        specificStepItem={attachmentItem?.reference_id}
+      />
+      <AttachmentDeleteModal
         AttachmentCloseModal={AttachmentCloseModal}
         deleteModal={deleteModal}
         attachmentItem={attachmentItem}
