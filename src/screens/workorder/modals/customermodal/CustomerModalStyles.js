@@ -243,4 +243,22 @@ export const CustomerModalStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     letterSpacing: LettersSpacing.NORMAL,
   },
+   fisrttechnicianView: orientation => ({
+    flexDirection: 'row',
+    width: '100%',
+    alignItems: 'center',
+  }),
+   techWidth: (orientation) => ({
+    width:
+      orientation === Varaitions.LANDSCAPE
+        ? '90%'
+        : '88%',
+  }),
+  ImageTechGallerytxt: (fontSize, orientation) => ({
+    color: Colors.black3,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+    paddingLeft: 5,
+  }),
+ 
 });

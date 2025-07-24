@@ -342,6 +342,7 @@ const DynamicHeader = ({
       setcameraModalVisible(false);
       setvideoModalVisible(false);
       setcameraLoading(false);
+      setVideoSwitch(false);
       const tempInpObj = {...inpObj, local_id: Date.now().toString()};
 
       // Emit immediately so UI updates fast
@@ -754,7 +755,10 @@ const DynamicHeader = ({
         setloading={setcameraLoading}
       />
       <VideoModal
-        handleVideoModal={() => setvideoModalVisible(false)}
+        handleVideoModal={() =>{
+          setvideoModalVisible(false);
+          setVideoSwitch(false);
+        }}
         handleVideoCloseModal={videoModalVisible}
         switchCameraFun={switchVideoFun}
         takeVideo={handleStartRecording}

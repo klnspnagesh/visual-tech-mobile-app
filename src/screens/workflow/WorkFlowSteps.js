@@ -1224,6 +1224,7 @@ const WorkFlowSteps = ({
     setcameraModalVisible(false);
     setvideoModalVisible(false);
     setcameraLoading(false);
+    setVideoSwitch(false);
     executeInBackground(
       item,
       img,
@@ -5835,46 +5836,49 @@ console.log(request_body, "rewtyuytrtyutr")
           loading={false}
         />
 
-        <CameraModal
-          handleCameraModal={() => setcameraModalVisible(false)}
-          handleCameraCloseModal={cameraModalVisible}
-          navigation={navigation}
-          route={route}
-          takePicture={takePicture}
-          switchCameraFun={switchCameraFun}
-          cameraFlip={cameraSwitch}
-          setcameraSwitch={setcameraSwitch}
-          loading={cameraLoading}
-          setloading={setcameraLoading}
-        />
-        <VideoModal
-          handleVideoModal={() => setvideoModalVisible(false)}
-          handleVideoCloseModal={videoModalVisible}
-          switchCameraFun={switchVideoFun}
-          takeVideo={handleStartRecording}
-          stopRecording={stopRecording}
-          RecVideo={RecVideo}
-          cameraFlip={videoSwitch}
-        />
-        <DateTimePickerModal
-          isVisible={startTimeModalIsVisible}
-          mode={'time'}
-          date={(() => {
-            const timeStr = localDateAndTime?.selectedStartTime?.[0];
-            if (timeStr) {
-              const parsedTime = moment(timeStr, 'hh:mm');
-              return parsedTime.isValid() ? parsedTime.toDate() : new Date();
-            }
-            return new Date();
-          })()}
-          onConfirm={selectedStartTimeFun}
-          display="clock"
-          // themeVariant="light"
-          onCancel={() => {
-            // setSelectedStartTime(new Date());
-            // removeLocalDateAndTimeKey('selectedStartTime');
-            setStartTimeModalIsVisible(false);
-          }}
+      <CameraModal
+        handleCameraModal={() => setcameraModalVisible(false)}
+        handleCameraCloseModal={cameraModalVisible}
+        navigation={navigation}
+        route={route}
+        takePicture={takePicture}
+        switchCameraFun={switchCameraFun}
+        cameraFlip={cameraSwitch}
+        setcameraSwitch={setcameraSwitch}
+        loading={cameraLoading}
+        setloading={setcameraLoading}
+      />
+      <VideoModal
+        handleVideoModal={() =>{
+          setvideoModalVisible(false);
+          setVideoSwitch(false);
+        }}
+        handleVideoCloseModal={videoModalVisible}
+        switchCameraFun={switchVideoFun}
+        takeVideo={handleStartRecording}
+        stopRecording={stopRecording}
+        RecVideo={RecVideo}
+        cameraFlip={videoSwitch}
+      />
+      <DateTimePickerModal
+        isVisible={startTimeModalIsVisible}
+        mode={'time'}
+        date={(() => {
+          const timeStr = localDateAndTime?.selectedStartTime?.[0];
+          if (timeStr) {
+            const parsedTime = moment(timeStr, 'hh:mm');
+            return parsedTime.isValid() ? parsedTime.toDate() : new Date();
+          }
+          return new Date();
+        })()}
+        onConfirm={selectedStartTimeFun}
+        display="clock"
+        // themeVariant="light"
+        onCancel={() => {
+          // setSelectedStartTime(new Date());
+          // removeLocalDateAndTimeKey('selectedStartTime');
+          setStartTimeModalIsVisible(false);
+        }}
         // onReset={() => selectedStartTimeFun(new Date())}
         />
         <DateTimePickerModal

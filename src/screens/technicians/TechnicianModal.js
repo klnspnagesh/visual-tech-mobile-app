@@ -63,26 +63,27 @@ const TechnicianModal = ({...props}) => {
               <View style={CustomerModalStyles.customerviewAlign2(orientation)}>
                 <View
                   style={CustomerModalStyles.viewAligncustomer3(orientation)}>
-                  <View style={[CustomerModalStyles.fisrtView(orientation)]}>
+                  <View style={[CustomerModalStyles.fisrttechnicianView(orientation)]}>
                     <Image
                       source={CustomerImg}
                       resizeMode={AttachmentDimensions.AttachmentDimensions}
                       style={CustomerModalStyles.custImage(iconSize)}
                     />
-                    <CustomText
-                      txtStyle={CustomerModalStyles.ImageGallerytxt(fontSize)}
-                      text={props.technicianName}
-                    />
-                    <View style={{marginLeft: (WINDOWWIDTH * 8) / 100}}>
+                    <View style={CustomerModalStyles.techWidth(orientation)}>
+                      <CustomText
+                        txtStyle={CustomerModalStyles.ImageTechGallerytxt(fontSize)}
+                        text={props.technicianName}
+                      />
+                    </View>
+                    {/* <View style={{marginLeft: (WINDOWWIDTH * 8) / 100}}> */}
                       <TouchableOpacity
-                        onPress={props.props}
-                        style={{marginBottom: 4}}>
+                        onPress={props.props}>
                         <CloseIcon
                           width={iconSizeValue}
                           height={iconSizeValue}
                         />
                       </TouchableOpacity>
-                    </View>
+                    {/* </View> */}
                   </View>
 
                   {/* <View style={{justifyContent: 'flex-end'}}>

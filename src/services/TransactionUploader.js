@@ -13,6 +13,7 @@ import {
 } from '../utils/constants';
 import {
   checkAttachmentInLocalDb,
+  checkEquipmentInLocalDb,
   checkNotesDb,
   checkRecentViewDb,
   checkTagDb,
@@ -67,7 +68,7 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
     let bodyData;
     let transType;
     let clientUuid;
-
+// console.log(transactions,'yefdyfwdhgvwjdbvdw');
     if (transactions[0].table_name === tableName?.Notes) {
       let jsonData = await JSON.parse(transactions[0].transaction_data);
       bodyData = {
@@ -243,6 +244,15 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
           : transactionType?.TRANSACTION_UNKNOWN;
     }else if (
       transactions[0].table_name ===
+      transactionType?.TYPE_DELETE_EQUIPMENT
+    ) {
+      clientUuid = await transactions[0].client_id;
+      transType =
+        transactions[0].transaction_type === transactionType?.TYPE_DELETE
+          ? transactionType?.TYPE_DELETE_EQUIPMENT
+          : transactionType?.TRANSACTION_UNKNOWN;
+    }else if (
+      transactions[0].table_name ===
       transactionType?.TYPE_UPDATE_WORKORDER_WORKFLOW
     ) {
       clientUuid = await transactions[0].client_id;
@@ -273,7 +283,8 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
       transType === transactionType?.TYPE_DELETE_WORKFLOW ||
       transType === transactionType?.TYPE_DELETE_MEMORY_BOARD_NOTE ||
       transType === transactionType?.TYPE_DELETE_WORKORDER_EQUIPMENT ||
-      transType === transactionType?.TYPE_DELETE_ATTACHMENT
+      transType === transactionType?.TYPE_DELETE_ATTACHMENT ||
+      transType === transactionType?.TYPE_DELETE_EQUIPMENT
     ) {
       apiMethod = APIMETHODS.DELETE;
     } else if (transType === transactionType?.TYPE_UPDATE_EQUIPMENT_WORKLFLOW) {
@@ -304,6 +315,7 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
     let response;
     try {
       response = await fetch(transactions[0].request_uri, fetchOptions);
+      // console.log(response,'giuefguuvfvudvuvud');
     } catch (error) {
       GconsoleLog('Fetch request failed:', error);
     }
@@ -319,6 +331,20 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
       if (!isAttachmentPresent) {
         GconsoleLog(
           `Attachment with ID ${transactions[0].client_id} is not present in the local database.`,
+        );
+        return;
+      }
+    }
+
+    if (transactions[0].table_name === tableName?.TYPE_DELETE_EQUIPMENT) {
+      // Check if the attachment ID exists in the local DB
+      const isEquipmentPresent = await checkEquipmentInLocalDb(
+        transactions[0].client_id,
+        transactions[0].index_id,
+      );
+      if (!isEquipmentPresent) {
+        GconsoleLog(
+          `Equipment with ID ${transactions[0].client_id} is not present in the local database.`,
         );
         return;
       }

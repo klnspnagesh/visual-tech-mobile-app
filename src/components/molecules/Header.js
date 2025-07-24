@@ -26,6 +26,7 @@ import {
   TOP_TABS_NAVIGATION,
   Varaitions,
   SMALL,
+  transactionType,
 } from '../../utils/constants';
 import { SubNavigation } from '../../navigation/SubNavigation';
 import Strings from '../../utils/Strings';
