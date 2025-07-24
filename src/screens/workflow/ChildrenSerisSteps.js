@@ -1879,15 +1879,18 @@ const ChildrenSerisSteps = ({
             let field_stepType;
 
             if (fieldName?.includes('.')) {
-              const parts = fieldName.split('.');
-              fieldName = parts[0];
-              field_stepType = parts[1];
+              const lastDotIndex = fieldName.lastIndexOf('.');
+              const fieldBase = fieldName.substring(0, lastDotIndex);
+              const fieldStepType = fieldName.substring(lastDotIndex + 1);
+
+              fieldName = fieldBase;
+              field_stepType = fieldStepType;
             } else {
               fieldName = fieldName;
             }
             const matchedStep = workflowSteps?.find(
               step =>
-                step?.step_name?.trim().toLowerCase() ===
+                step?.master_form_field?.trim().toLowerCase() ===
                 fieldName?.trim().toLowerCase(),
             );
 
