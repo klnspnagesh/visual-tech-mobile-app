@@ -242,7 +242,7 @@ const AllTechnicians = ({route, navigation}) => {
             <Search
               onChangeText={filterTechnicians}
               placeholder={Strings.SEARCHCUSTOMER}
-              placeholderTextColor={Colors.black3}
+              placeholderTextColor={Colors.detailsSearch}
               width={'98%'}
               height={SearchDimensions.HEIGHT}
               borderWidth={1}

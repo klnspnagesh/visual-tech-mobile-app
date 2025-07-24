@@ -232,6 +232,7 @@ const DetailHeaderModal = ({
       setcameraModalVisible(false);
       setvideoModalVisible(false);
       setcameraSwitch(false);
+      setVideoSwitch(false);
       setcameraLoading(false);
       handleWorkFlowHeaderModal();
       // Emit early, before upload
@@ -534,6 +535,7 @@ const DetailHeaderModal = ({
         <VideoModal
           handleVideoModal={() => {
             setvideoModalVisible(false);
+            setVideoSwitch(false);
             setSelectedDocPickerModalVisible(false);
           }}
           handleVideoCloseModal={videoModalVisible}

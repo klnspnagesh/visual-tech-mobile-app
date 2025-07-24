@@ -1258,7 +1258,7 @@ const WorkFlowSteps = ({
     setvideoModalVisible(false);
     setcameraSwitch(false);
     setcameraLoading(false);
-
+    setVideoSwitch(false);
     executeInBackground(
       item,
       img,
@@ -8235,6 +8235,7 @@ const WorkFlowSteps = ({
           <VideoModal
             handleVideoModal={() => {
               setvideoModalVisible(false);
+              setVideoSwitch(false);
               setSelectedDocPickerModalVisible(false);
             }}
             handleVideoCloseModal={videoModalVisible}

@@ -33,6 +33,9 @@ export const EquipmentFilterStyles = StyleSheet.create({
 
     fontFamily: FontsFamily.SOFIAPROBOLD,
   }),
+  ViewStyle:{
+ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between'
+  },
   IconStyle: iconSize => ({
     width: increaseIconSize(IconSizes.MEDIUM, iconSize),
     height: increaseIconSize(IconSizes.SMALL, iconSize),

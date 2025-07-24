@@ -696,6 +696,7 @@ const ChildrenSerisSteps = ({
     setvideoModalVisible(false);
     setcameraSwitch(false);
     setcameraLoading(false);
+    setVideoSwitch(false);
     executeInBackground(
       item,
       img,
@@ -4069,7 +4070,7 @@ const ChildrenSerisSteps = ({
                 </TouchableOpacity>
               ) : (
                 <TouchableOpacity
-                  onPress={() =>{
+                  onPress={() => {
                     onFormSubmit(
                       item?.workflow_step_id,
                       item?.work_order_workflow_id,
@@ -4078,8 +4079,7 @@ const ChildrenSerisSteps = ({
                       item,
                     );
                     Keyboard.dismiss();
-                  }
-                  }>
+                  }}>
                   <View
                     style={{
                       flex: 1,
@@ -4333,10 +4333,10 @@ const ChildrenSerisSteps = ({
                     //   setSelectedYesNoResponse(obj.response);
                     //   insertWorkFlowForYes(obj.choice_id);
                     // }}
-                    onPress={() =>{ 
+                    onPress={() => {
                       handleYesNoPress(obj, item);
                       Keyboard.dismiss();
-                      }}>
+                    }}>
                     <View
                       style={ChildrenworkflowStyles.yesRadiobtn(orientation)}>
                       <RadioButton labelVertical={true} key={i}>
@@ -4346,10 +4346,10 @@ const ChildrenSerisSteps = ({
                           isSelected={
                             obj.choice_id === Number(item.choice_result)
                           }
-                          onPress={() =>{
-                             handleYesNoPress(obj, item);
-                             Keyboard.dismiss();
-                            }}
+                          onPress={() => {
+                            handleYesNoPress(obj, item);
+                            Keyboard.dismiss();
+                          }}
                           // onPress={async () => {
                           //   handleRadioYesNoButtonPress(obj.choice_id);
                           //   setSelectedYesNoResponse(obj.response);
