@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {memo} from 'react';
 import {
   Modal,
   View,
@@ -17,17 +17,14 @@ import {
 import {useFontSize} from '../../../components/FontSizeContext';
 import Colors from '../../../utils/Colors';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
-const RemoveYesNoWorkFlows = ({
-  RemoveWfModal,
-  onModalClose,
-  removeAutomationWorkFlows,
-  // uuidNO,
-  // removeItem,
-  loading,
-}) => {
-  const {removeWorkflowModalData} = useTabData();
+const RemoveYesNoWorkFlows = memo(() => {
+  const {removeWorkflowModalData, handleRemovedWorkflowData} = useTabData();
   const {fontSize} = useFontSize();
   const orientation = HandleModeChange();
+  const onModalClose = () => {
+    handleRemovedWorkflowData({isOpen:false, selectedResponse:"", removedWorkflows: "", })
+  }
+  
   return (
     <Modal
       visible={removeWorkflowModalData.isOpen}
@@ -45,9 +42,8 @@ const RemoveYesNoWorkFlows = ({
             }}>
 
             <TouchableOpacity
-            // onPress={()=>onModalClose()}
               onPress={() => {
-                removeAutomationWorkFlows()
+                removeWorkflowModalData.proceedButtonCallbackHandler();
                 onModalClose()
               }}
               >
@@ -74,7 +70,7 @@ const RemoveYesNoWorkFlows = ({
                     // ),
                     fontFamily: FontsFamily.SOFIAPROMEDIUM,
                   }}>
-                  {loading ? <ActivityIndicator /> : <Text>Proceed</Text>}
+                  <Text>Proceed</Text>
                 </Text>
               </View>
             </TouchableOpacity>
@@ -83,7 +79,7 @@ const RemoveYesNoWorkFlows = ({
       </View>
     </Modal>
   );
-};
+});
 
 export default RemoveYesNoWorkFlows;
 
@@ -108,8 +104,9 @@ const styles = StyleSheet.create({
   },
   modalContent: orientation => ({
     backgroundColor: '#fff',
-    height: (WINDOWHEIGHT * 17) / 100,
+    // height: (WINDOWHEIGHT * 17) / 100,
     borderRadius: 10,
+    paddingBottom:8,
     width: orientation === Varaitions.LANDSCAPE ? '50%' : '95%',
   }),
   modalText: {

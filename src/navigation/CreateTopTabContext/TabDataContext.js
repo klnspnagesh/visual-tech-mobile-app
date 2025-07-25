@@ -115,12 +115,13 @@ export const TabDataProvider = ({children}) => {
     dispatch({type: 'RESET_STATE'});
   };
 
-  const handleOverlayLoader = (value) => {
-    dispatch({type:"SET_LOADING_OVERLAY", payload: value})
-  }
 
   const handleRemovedWorkflowData = (data) => {
     dispatch({type:"SET_REMOVED_MODAL_DATA", payload: data})
+  }
+
+  const handleYesOrNoModalData = (data) => {
+    dispatch({type:"YES_OR_NO_MODAL_DATA", payload: data})
   }
 
   
@@ -148,8 +149,8 @@ export const TabDataProvider = ({children}) => {
       getFlagForTabRender,
       resetFlagForTabRender,
       resetState, // Include the resetState function
-      handleOverlayLoader,
-      handleRemovedWorkflowData
+      handleRemovedWorkflowData,
+      handleYesOrNoModalData
     }),
     [state],
   );

@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { memo, useEffect } from 'react';
 import {
   Modal,
   View,
@@ -11,17 +11,24 @@ import {Varaitions, WINDOWHEIGHT} from '../../../utils/constants';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Colors from '../../../utils/Colors';
 import {HandleModeChange} from '../../../utils/OrientationChange';
+import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
 
-const YesOrNoModal = ({visible, onClose, yesNoLoader,isAddOrRemoveText}) => {
+const YesOrNoModal = memo(() => {
   const orientation = HandleModeChange();
+  const {yesOrNoModalData, handleYesOrNoModalData} = useTabData();
+
+  const modalCloseHandler = () => {
+    handleYesOrNoModalData({isOpen:false, isLoadingOrCheck:false, isAddOrRemoveText:false})
+  }
+
   return (
-    <Modal visible={visible} transparent={true} onRequestClose={onClose}>
+    <Modal visible={yesOrNoModalData.isOpen} transparent={true} onRequestClose={modalCloseHandler}>
       <View style={styles.modalOverlay}>
         <View style={styles.modalContent(orientation)}>
           <Text style={styles.modalText}>
-            {yesNoLoader === true ? isAddOrRemoveText ? 'Removing Workflow...' : 'Adding Workflow...' : isAddOrRemoveText ? 'Workflow Removed' : 'Workflow Added'}
+            {yesOrNoModalData.isLoadingOrCheck ? yesOrNoModalData.isAddOrRemoveText ? 'Removing Workflow...' : 'Adding Workflow...' : yesOrNoModalData.isAddOrRemoveText ? 'Workflow Removed' : 'Workflow Added'}
           </Text>
-          {yesNoLoader === true ? (
+          {yesOrNoModalData.isLoadingOrCheck ? (
             <ActivityIndicator size={50} color={Colors.blue7} />
           ) : (
             <View>
@@ -38,7 +45,7 @@ const YesOrNoModal = ({visible, onClose, yesNoLoader,isAddOrRemoveText}) => {
                 />
               </View>
 
-              <TouchableOpacity onPress={onClose} style={styles.closeButton}>
+              <TouchableOpacity onPress={modalCloseHandler} style={styles.closeButton}>
                 <Text style={styles.closeText}>Close</Text>
               </TouchableOpacity>
             </View>
@@ -47,7 +54,7 @@ const YesOrNoModal = ({visible, onClose, yesNoLoader,isAddOrRemoveText}) => {
       </View>
     </Modal>
   );
-};
+});
 
 export default YesOrNoModal;
 

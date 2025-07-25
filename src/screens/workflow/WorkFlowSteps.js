@@ -187,12 +187,13 @@ const WorkFlowSteps = ({
   const [removeautomationWfModal, setremoveautomationWfModal] = useState(false);
   const [wfAddYesNoLoading, setwfAddYesNoLoading] = useState(false);
   const [cameraLoading, setcameraLoading] = React.useState(false);
-  const { setworkflows, workflows, handleOverlayLoader, isLoading, handleRemovedWorkflowData, removeWorkflowModalData } = useTabData();
+  const { setworkflows, workflows, handleRemovedWorkflowData,
+    handleYesOrNoModalData,yesOrNoModalData
+   } = useTabData();
   const [selectedSepTime, setSelectedSepTime] = React.useState(new Date());
   const [selectedStartTime, setSelectedStartTime] = React.useState(new Date());
   const [selectedEndTime, setSelectedEndTime] = React.useState(new Date());
-  const [radioEventsDataForModal,setRadioEventsDataForModal] = useState({})
-  const [isAddOrRemoveText, setIsAddOrRemoveText] = useState(false)
+  
 
   // const [localDateAndTime, setLocalDateAndTime] = React.useState(
   //   (item?.numeric_type === 'Date/Time' || item?.numeric_type === 'Date') &&
@@ -1224,7 +1225,6 @@ const WorkFlowSteps = ({
     setcameraModalVisible(false);
     setvideoModalVisible(false);
     setcameraLoading(false);
-    setVideoSwitch(false);
     executeInBackground(
       item,
       img,
@@ -1850,9 +1850,10 @@ console.log(request_body, "rewtyuytrtyutr")
       if (isConnected) {
         const response = await automationWorkflowsApiCall(request_body);
 
-        
+        console.log(response, "dfgdsfdf", "asdfghjkl", 11111123)
         if (response?.success === true) {
-          setwfAddYesNoLoading(false);
+          handleYesOrNoModalData({isLoadingOrCheck:false })
+    
           await updateLocalDbWorkOrderStep(item?.workorder_step_id, '', response?.data?.choice_result);
           console.log(response, "asfdghfdsdfgh")
           await bulkUpdateUsers(response?.updated_workflows)
@@ -3087,10 +3088,22 @@ console.log(request_body, "rewtyuytrtyutr")
 
 
   const handleChangeRadioEventsInAutomation = async (obj, item) => {
-    setIsAddOrRemoveText(obj.choice_id === item.choice_result)
-    if(item.automation_work_flow_ids) {
-      await handleRemovedWorkflowData({isOpen:true, selectedResponse:obj.response, removedWorkflows: item.automation_workflows_name.join(",")})
-      setRadioEventsDataForModal({obj, item})
+    
+    const getResponseWorkflowData = await getResponseWorkflow(obj.choice_id);
+    console.log( obj, '\n', item, '\n', getResponseWorkflowData, '\n', selectedYesNoChoiceId, '\n', "asdfghjkl")
+    
+    
+    if(getResponseWorkflowData[0]["response_workflow_id"].length > 0 ) {
+      await handleYesOrNoModalData({isAddOrRemoveText:obj.choice_id === item.choice_result})
+    }
+    if(getResponseWorkflowData[0]["response_workflow_id"].length === 0 && (item.automation_work_flow_ids && item.automation_work_flow_ids.length > 0)) {
+      await handleYesOrNoModalData({isAddOrRemoveText:true})
+    }
+    
+    if(item.automation_work_flow_ids?.length > 0) {
+      
+      await handleRemovedWorkflowData({isOpen:true, selectedResponse:item.step_choice.find((step)=>step.choice_id === selectedYesNoChoiceId)["response"], removedWorkflows: item.automation_workflows_name.join(","),
+        proceedButtonCallbackHandler:()=>handleRadioEventsOnModalConfirmation(obj, item)})
     } else {
         await handleRadioEventsOnModalConfirmation(obj, item);
     }
@@ -3098,12 +3111,15 @@ console.log(request_body, "rewtyuytrtyutr")
   };
 
   const handleRadioEventsOnModalConfirmation = async (obj, item) => {
-    console.log(obj, item, "asdfghjkl")
-    
-    handleOverlayLoader(true)
-    setwfAddYesNoLoading(true)
-
+    // console.log(obj, item, "asdfghjkl", "abcdef")
     const uuidNo = await generateUuiduuidv4();
+    const getResponseWorkflowData = await getResponseWorkflow(obj.choice_id);
+    
+    if(item.automation_work_flow_ids && item.automation_work_flow_ids.length > 0 ||getResponseWorkflowData[0]["response_workflow_id"].length > 0 ) {
+      
+
+    await handleYesOrNoModalData({ isOpen:true,isLoadingOrCheck:true })
+
     let updatedWorkflows = [...workflows];
 
     if (item.automation_work_flow_ids && item.automation_work_flow_ids.length > 0) {
@@ -3131,9 +3147,14 @@ console.log(request_body, "rewtyuytrtyutr")
           line_number: match ? match.line_number : workflowItem.line_number,
         };
       });
-      handleOverlayLoader(false);
+         handleYesOrNoModalData({ isOpen:false})
       return finalWorkflows;
     });
+    
+    } else {
+      // Alert.alert('fff', JSON.stringify(getResponseWorkflowData))
+      await handleRadioYesNoButtonPress(obj.choice_id, uuidNo);
+    }
   }
 
   const removeAutomationWorkFlows = async (removeItem, uuidNo) => {
@@ -5343,6 +5364,7 @@ console.log(request_body, "rewtyuytrtyutr")
                   <TouchableOpacity
                     key={i}
                     onPress={async () => {
+                      console.log(item, obj, )
                       // const uuidNo = await generateUuidGlobal();
                       // handleRadioButtonPress(obj?.choice_id, uuidNo);
                       await handleChangeRadioEventsInAutomation(obj, item);
@@ -5808,77 +5830,47 @@ console.log(request_body, "rewtyuytrtyutr")
           noteStateTriggerEditPush={noteStateTriggerEditPush}
         />
 
-        <YesOrNoModal
-          visible={isLoading}
-          onClose={() => handleOverlayLoader(false)}
-          selectedResponse={selectedYesNoResponse}
-          yesNoLoader={wfAddYesNoLoading}
-          isAddOrRemoveText={isAddOrRemoveText}
+
+        <CameraModal
+          handleCameraModal={() => setcameraModalVisible(false)}
+          handleCameraCloseModal={cameraModalVisible}
+          navigation={navigation}
+          route={route}
+          takePicture={takePicture}
+          switchCameraFun={switchCameraFun}
+          cameraFlip={cameraSwitch}
+          setcameraSwitch={setcameraSwitch}
+          loading={cameraLoading}
+          setloading={setcameraLoading}
         />
-
-        {/* <RemoveYesNoWorkFlows
-          uuidNO={removeUuid}
-          removeItem={removeStepChoice}
-          RemoveWfModal={removeautomationWfModal}
-          onModalClose={() => setremoveautomationWfModal(false)}
-          removeAutomationWorkFlows={removeAutomationWorkFlows}
-          loading={isRemoving}
-        /> */}
-
-        <RemoveYesNoWorkFlows
-          // uuidNO={removeUuid}
-          // removeItem={removeStepChoice}
-          // RemoveWfModal={removeWorkflowModalData.isOpen}
-          onModalClose={() =>  handleRemovedWorkflowData({isOpen:false, selectedResponse:"", removedWorkflows: ""})}
-          removeAutomationWorkFlows={()=>{
-            handleRadioEventsOnModalConfirmation(radioEventsDataForModal.obj, radioEventsDataForModal.item)
+        <VideoModal
+          handleVideoModal={() => setvideoModalVisible(false)}
+          handleVideoCloseModal={videoModalVisible}
+          switchCameraFun={switchVideoFun}
+          takeVideo={handleStartRecording}
+          stopRecording={stopRecording}
+          RecVideo={RecVideo}
+          cameraFlip={videoSwitch}
+        />
+        <DateTimePickerModal
+          isVisible={startTimeModalIsVisible}
+          mode={'time'}
+          date={(() => {
+            const timeStr = localDateAndTime?.selectedStartTime?.[0];
+            if (timeStr) {
+              const parsedTime = moment(timeStr, 'hh:mm');
+              return parsedTime.isValid() ? parsedTime.toDate() : new Date();
+            }
+            return new Date();
+          })()}
+          onConfirm={selectedStartTimeFun}
+          display="clock"
+          // themeVariant="light"
+          onCancel={() => {
+            // setSelectedStartTime(new Date());
+            // removeLocalDateAndTimeKey('selectedStartTime');
+            setStartTimeModalIsVisible(false);
           }}
-          loading={false}
-        />
-
-      <CameraModal
-        handleCameraModal={() => setcameraModalVisible(false)}
-        handleCameraCloseModal={cameraModalVisible}
-        navigation={navigation}
-        route={route}
-        takePicture={takePicture}
-        switchCameraFun={switchCameraFun}
-        cameraFlip={cameraSwitch}
-        setcameraSwitch={setcameraSwitch}
-        loading={cameraLoading}
-        setloading={setcameraLoading}
-      />
-      <VideoModal
-        handleVideoModal={() =>{
-          setvideoModalVisible(false);
-          setVideoSwitch(false);
-        }}
-        handleVideoCloseModal={videoModalVisible}
-        switchCameraFun={switchVideoFun}
-        takeVideo={handleStartRecording}
-        stopRecording={stopRecording}
-        RecVideo={RecVideo}
-        cameraFlip={videoSwitch}
-      />
-      <DateTimePickerModal
-        isVisible={startTimeModalIsVisible}
-        mode={'time'}
-        date={(() => {
-          const timeStr = localDateAndTime?.selectedStartTime?.[0];
-          if (timeStr) {
-            const parsedTime = moment(timeStr, 'hh:mm');
-            return parsedTime.isValid() ? parsedTime.toDate() : new Date();
-          }
-          return new Date();
-        })()}
-        onConfirm={selectedStartTimeFun}
-        display="clock"
-        // themeVariant="light"
-        onCancel={() => {
-          // setSelectedStartTime(new Date());
-          // removeLocalDateAndTimeKey('selectedStartTime');
-          setStartTimeModalIsVisible(false);
-        }}
         // onReset={() => selectedStartTimeFun(new Date())}
         />
         <DateTimePickerModal

@@ -117,6 +117,8 @@ import EditPlusIcon from '../../assets/Images/EditPlus.svg';
 import EquipmentAddIcon from '../../assets/Images/EquipAdd.svg';
 import AddEquipmentModal from '../equipment/modals/AddEquipmentModal';
 import { MathTruncHandler } from '../../components/MathTruncHandler';
+import RemoveYesNoWorkFlows from './WorkFlowModals/RemoveYesNoWorkFlows';
+import YesOrNoModal from './WorkFlowModals/YesOrNoModal';
 
 const FADE_DURATION = 100; // in ms
 const FADE_OUT_DELAY = 1000; // in ms
@@ -150,8 +152,6 @@ const WorkFlow = ({
     expandedSteps,
     setExpandedSteps,
     setWorkOrderList,
-    isLoading
-
   } = useTabData();
 
   const {
@@ -2395,6 +2395,9 @@ console.log(response, '12132343?????')
       ) : (
         SectionsListComponent()
       )}
+
+      <RemoveYesNoWorkFlows/>
+      <YesOrNoModal />
 
       <ColorModal
         handlecolorModal={() => setColorModalVisible(false)}
