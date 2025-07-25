@@ -710,9 +710,9 @@ const woresponse = async sono => {
             attachment_list: attachmentDetails,
             notes: notesDetails,
             content_note: wostepitem.content_note,
-            choice_result: choiceResdata.choice_result,
-            automation_work_flow_ids:choiceResdata.work_order_workflow_ids,
-            automation_workflows_name:choiceResdata.workflows_name,
+            choice_result: choiceResdata?.choice_result,
+            automation_work_flow_ids:choiceResdata?.work_order_workflow_ids,
+            automation_workflows_name:choiceResdata?.workflows_name,
             step_required: workflowstepsres[0].step_required,
             resallowNote: notesDetails.workorder_workflow_step_notes.length > 0,
             resallowAttachment: attachmentDetails.length > 0,
@@ -855,6 +855,8 @@ export const woFlowResponse = async (sono, workflowId) => {
             attachment_list: '',
           });
 
+          const choiceResdata = JSON.parse(wostepitem?.choice_result) || {};
+
           workflow_steps.push({
             workflow_step_id: workflowstepsres[0].workflow_step_id,
             workflow_id: workflowstepsres[0].workflow_id,
@@ -887,7 +889,10 @@ export const woFlowResponse = async (sono, workflowId) => {
             attachment_list: attachmentDetails,
             notes: notesDetails,
             content_note: wostepitem.content_note,
-            choice_result: wostepitem.choice_result,
+            // choice_result: wostepitem.choice_result,
+            choice_result: choiceResdata?.choice_result,
+            automation_work_flow_ids:choiceResdata?.work_order_workflow_ids,
+            automation_workflows_name:choiceResdata?.workflows_name,
             step_required: workflowstepsres[0].step_required,
             resallowNote: notesDetails.workorder_workflow_step_notes.length > 0,
             resallowAttachment: attachmentDetails.length > 0,
@@ -1054,6 +1059,7 @@ export const woresponseNonComplited = async (sono, stepCompleted) => {
               content_note: wostepitem.content_note || '',
               attachment_list: '',
             });
+            const choiceResdata = JSON.parse(wostepitem?.choice_result) || {};
             workflow_steps.push({
               workflow_step_id: workflowsteps.workflow_step_id,
               workflow_id: workflowsteps.workflow_id,
@@ -1086,7 +1092,10 @@ export const woresponseNonComplited = async (sono, stepCompleted) => {
               attachment_list: attachmentDetails,
               notes: notesDetails,
               content_note: wostepitem.content_note,
-              choice_result: wostepitem.choice_result,
+              // choice_result: wostepitem.choice_result,
+              choice_result: choiceResdata?.choice_result,
+              automation_work_flow_ids: choiceResdata?.work_order_workflow_ids,
+              automation_workflows_name: choiceResdata?.workflows_name,
               step_required: workflowsteps.step_required,
               resallowNote:
                 notesDetails.workorder_workflow_step_notes.length > 0
@@ -1257,7 +1266,7 @@ export const getIncompleteStepsByWorkOrderAndWorkflow = async (
               content_note: wostepitem.content_note || '',
               attachment_list: '',
             });
-
+         const choiceResdata = JSON.parse(wostepitem?.choice_result) || {};
             workflow_steps.push({
               workflow_step_id: workflowsteps.workflow_step_id,
               workflow_id: workflowsteps.workflow_id,
@@ -1290,7 +1299,10 @@ export const getIncompleteStepsByWorkOrderAndWorkflow = async (
               attachment_list: attachmentDetails,
               notes: notesDetails,
               content_note: wostepitem.content_note,
-              choice_result: wostepitem.choice_result,
+              // choice_result: wostepitem.choice_result,
+              choice_result: choiceResdata?.choice_result,
+              automation_work_flow_ids: choiceResdata?.work_order_workflow_ids,
+              automation_workflows_name: choiceResdata?.workflows_name,
               step_required: workflowsteps.step_required,
               resallowNote:
                 notesDetails.workorder_workflow_step_notes.length > 0
@@ -1434,6 +1446,8 @@ export const getIncompleteStepsBySeriesNumber = async (
           modified_date: choice.modified_date,
         }));
 
+        const choiceResdata = JSON.parse(step?.choice_result) || {};
+
         return {
           workflow_step_id: workflowStepDetails?.workflow_step_id,
           workflow_id: workflowStepDetails?.workflow_id,
@@ -1466,7 +1480,10 @@ export const getIncompleteStepsBySeriesNumber = async (
           attachment_list: attachmentDetails,
           notes: notesDetails,
           content_note: step.content_note,
-          choice_result: step.choice_result,
+          // choice_result: step.choice_result,
+          choice_result: choiceResdata?.choice_result,
+          automation_work_flow_ids:choiceResdata?.work_order_workflow_ids,
+          automation_workflows_name:choiceResdata?.workflows_name,
           step_required: workflowStepDetails?.step_required,
           resallowNote: notesDetails.workorder_workflow_step_notes.length > 0,
           resallowAttachment: attachmentDetails.length > 0,

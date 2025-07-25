@@ -184,8 +184,8 @@ const ChildrenSerisSteps = ({
   const [startTimeModalIsVisible, setStartTimeModalIsVisible] =
     React.useState(false);
   const { setworkflows, workflows, handleRemovedWorkflowData,
-    handleYesOrNoModalData,yesOrNoModalData
-   } = useTabData();
+    handleYesOrNoModalData, yesOrNoModalData
+  } = useTabData();
   const [endTimeModalIsVisible, setEndTimeModalIsVisible] =
     React.useState(false);
   const [startDateModalIsVisible, setStartDateModalIsVisible] =
@@ -2476,6 +2476,29 @@ const ChildrenSerisSteps = ({
 
   };
 
+
+
+  const getWorkflowIdByWorkOrderWorkFlowId = work_order_workflow_id => {
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          'SELECT * FROM work_order_workflow WHERE work_order_workflow_id = ?',
+          [work_order_workflow_id],
+          (txSelect, results) => {
+            if (results.rows.length > 0) {
+              resolve(results.rows.item(0));
+            } else {
+              resolve(null);
+            }
+          },
+          (txError, error) => {
+            reject(error);
+          },
+        );
+      });
+    });
+  };
+
   const handleRadioEventsOnModalConfirmation = async (obj, item) => {
     const uuidNo = await generateUuiduuidv4();
     const getResponseWorkflowData = await getResponseWorkflow(obj.choice_id);
@@ -2489,7 +2512,15 @@ const ChildrenSerisSteps = ({
 
       if (item.automation_work_flow_ids && item.automation_work_flow_ids.length > 0) {
         for (const id of item.automation_work_flow_ids) {
+          const { workflow_id } = await getWorkflowIdByWorkOrderWorkFlowId(id)
           updatedWorkflows = updatedWorkflows.filter(wf => wf.work_order_workflow_id.toString() !== id.toString());
+          const resdel = await deleteWorkFlowAsync(
+            workflow_id,
+            id,
+            sono,
+            uuidNo,
+            isConnected,
+          );
           deleteWorkorderWorkflowBasedOnId(id, 0, false);
         }
 

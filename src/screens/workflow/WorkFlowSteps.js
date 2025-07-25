@@ -188,12 +188,12 @@ const WorkFlowSteps = ({
   const [wfAddYesNoLoading, setwfAddYesNoLoading] = useState(false);
   const [cameraLoading, setcameraLoading] = React.useState(false);
   const { setworkflows, workflows, handleRemovedWorkflowData,
-    handleYesOrNoModalData,yesOrNoModalData
-   } = useTabData();
+    handleYesOrNoModalData, yesOrNoModalData
+  } = useTabData();
   const [selectedSepTime, setSelectedSepTime] = React.useState(new Date());
   const [selectedStartTime, setSelectedStartTime] = React.useState(new Date());
   const [selectedEndTime, setSelectedEndTime] = React.useState(new Date());
-  
+
 
   // const [localDateAndTime, setLocalDateAndTime] = React.useState(
   //   (item?.numeric_type === 'Date/Time' || item?.numeric_type === 'Date') &&
@@ -1850,8 +1850,8 @@ const WorkFlowSteps = ({
         const response = await automationWorkflowsApiCall(request_body);
 
         if (response?.success === true) {
-          handleYesOrNoModalData({isLoadingOrCheck:false })
-    
+          handleYesOrNoModalData({ isLoadingOrCheck: false })
+
           await updateLocalDbWorkOrderStep(item?.workorder_step_id, '', response?.data?.choice_result);
           await bulkUpdateUsers(response?.updated_workflows)
           item.automation_work_flow_ids = response?.data?.choice_result?.work_order_workflow_ids
@@ -1860,7 +1860,7 @@ const WorkFlowSteps = ({
             response?.workflow_response,
             response?.workflow_response[0]?.Steps,
           );
-          return {result, updatedWorkflows: response?.updated_workflows};
+          return { result, updatedWorkflows: response?.updated_workflows };
         }
       } else {
         const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
@@ -1885,7 +1885,7 @@ const WorkFlowSteps = ({
               console.error('Offline workflow error:', err);
             }
           }),
-        );        
+        );
         return result;
       }
     } catch (err) {
@@ -3088,67 +3088,101 @@ const WorkFlowSteps = ({
 
 
   const handleChangeRadioEventsInAutomation = async (obj, item) => {
-    
+
     const getResponseWorkflowData = await getResponseWorkflow(obj.choice_id);
-    
-    
-    if(getResponseWorkflowData[0]["response_workflow_id"].length > 0 ) {
-      await handleYesOrNoModalData({isAddOrRemoveText:obj.choice_id === item.choice_result})
+
+
+    if (getResponseWorkflowData[0]["response_workflow_id"].length > 0) {
+      await handleYesOrNoModalData({ isAddOrRemoveText: obj.choice_id === item.choice_result })
     }
-    if(getResponseWorkflowData[0]["response_workflow_id"].length === 0 && (item.automation_work_flow_ids && item.automation_work_flow_ids.length > 0)) {
-      await handleYesOrNoModalData({isAddOrRemoveText:true})
-    }
-    
-    if(item.automation_work_flow_ids?.length > 0) {
-      
-      await handleRemovedWorkflowData({isOpen:true, selectedResponse:item.step_choice.find((step)=>step.choice_id === selectedYesNoChoiceId)["response"], removedWorkflows: item.automation_workflows_name.join(","),
-        proceedButtonCallbackHandler:()=>handleRadioEventsOnModalConfirmation(obj, item)})
-    } else {
-        await handleRadioEventsOnModalConfirmation(obj, item);
+    if (getResponseWorkflowData[0]["response_workflow_id"].length === 0 && (item.automation_work_flow_ids && item.automation_work_flow_ids.length > 0)) {
+      await handleYesOrNoModalData({ isAddOrRemoveText: true })
     }
 
+    if (item.automation_work_flow_ids?.length > 0) {
+
+      await handleRemovedWorkflowData({
+        isOpen: true, selectedResponse: item.step_choice.find((step) => step.choice_id === selectedYesNoChoiceId)["response"], removedWorkflows: item.automation_workflows_name.join(","),
+        proceedButtonCallbackHandler: () => handleRadioEventsOnModalConfirmation(obj, item)
+      })
+    } else {
+      await handleRadioEventsOnModalConfirmation(obj, item);
+    }
+
+  };
+
+
+
+  const getWorkflowIdByWorkOrderWorkFlowId = work_order_workflow_id => {
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          'SELECT * FROM work_order_workflow WHERE work_order_workflow_id = ?',
+          [work_order_workflow_id],
+          (txSelect, results) => {
+            if (results.rows.length > 0) {
+              resolve(results.rows.item(0));
+            } else {
+              resolve(null);
+            }
+          },
+          (txError, error) => {
+            reject(error);
+          },
+        );
+      });
+    });
   };
 
   const handleRadioEventsOnModalConfirmation = async (obj, item) => {
     const uuidNo = await generateUuiduuidv4();
     const getResponseWorkflowData = await getResponseWorkflow(obj.choice_id);
-    
-    if(item.automation_work_flow_ids && item.automation_work_flow_ids.length > 0 ||getResponseWorkflowData[0]["response_workflow_id"].length > 0 ) {
-      
 
-    await handleYesOrNoModalData({ isOpen:true,isLoadingOrCheck:true })
+    if (item.automation_work_flow_ids && item.automation_work_flow_ids.length > 0 || getResponseWorkflowData[0]["response_workflow_id"].length > 0) {
 
-    let updatedWorkflows = [...workflows];
 
-    if (item.automation_work_flow_ids && item.automation_work_flow_ids.length > 0) {
-      for (const id of item.automation_work_flow_ids) {
-        updatedWorkflows = updatedWorkflows.filter(wf => wf.work_order_workflow_id.toString() !== id.toString());
-         deleteWorkorderWorkflowBasedOnId(id, 0, false);
+      await handleYesOrNoModalData({ isOpen: true, isLoadingOrCheck: true })
+
+      let updatedWorkflows = [...workflows];
+
+      if (item.automation_work_flow_ids && item.automation_work_flow_ids.length > 0) {
+        for (const id of item.automation_work_flow_ids) {
+          const { workflow_id } = await getWorkflowIdByWorkOrderWorkFlowId(id)
+          updatedWorkflows = updatedWorkflows.filter(wf => wf.work_order_workflow_id.toString() !== id.toString());
+          const resdel = await deleteWorkFlowAsync(
+            workflow_id,
+            id,
+            sono,
+            uuidNo,
+            isConnected,
+          );
+
+          deleteWorkorderWorkflowBasedOnId(id, 0, false);
+        }
+
       }
 
-    }
+      await handleRadioYesNoButtonPress(obj.choice_id, uuidNo);
+      const insertWorkFlowForYesData = await insertWorkFlowForYes(obj.choice_id, item);
+      const mergedWorkflows = [...updatedWorkflows, ...insertWorkFlowForYesData?.result?.updatedWorkflows];
 
-    await handleRadioYesNoButtonPress(obj.choice_id, uuidNo);
-    const insertWorkFlowForYesData = await insertWorkFlowForYes(obj.choice_id, item);
-    const mergedWorkflows = [...updatedWorkflows, ...insertWorkFlowForYesData?.result?.updatedWorkflows];
-    
-    setworkflows(() => {
-      const finalWorkflows = mergedWorkflows.map(workflowItem => {
-        const match = insertWorkFlowForYesData.updatedWorkflows.find(
-          updatedItem =>
-            updatedItem.work_order_workflow_id ===
-            workflowItem.work_order_workflow_id,
-        );
+      setworkflows(() => {
+        const finalWorkflows = mergedWorkflows.map(workflowItem => {
+          const match = insertWorkFlowForYesData.updatedWorkflows.find(
+            updatedItem =>
+              updatedItem.work_order_workflow_id ===
+              workflowItem.work_order_workflow_id,
+          );
 
-        return {
-          ...workflowItem,
-          line_number: match ? match.line_number : workflowItem.line_number,
-        };
+          return {
+            ...workflowItem,
+            line_number: match ? match.line_number : workflowItem.line_number,
+          };
+        });
+        handleYesOrNoModalData({ isOpen: false })
+        return finalWorkflows;
       });
-         handleYesOrNoModalData({ isOpen:false})
-      return finalWorkflows;
-    });
-    
+
     } else {
       // Alert.alert('fff', JSON.stringify(getResponseWorkflowData))
       await handleRadioYesNoButtonPress(obj.choice_id, uuidNo);
@@ -5372,7 +5406,7 @@ const WorkFlowSteps = ({
                         isSelected={obj.choice_id === Number(item.choice_result)}
                         onPress={async () => {
                           // const uuidNo = await generateUuidGlobal();
-                        await handleChangeRadioEventsInAutomation(obj, item);
+                          await handleChangeRadioEventsInAutomation(obj, item);
                           // handleRadioButtonPress(obj?.choice_id, uuidNo);
                           // insertWorkFlowForYes(obj.choice_id);
                           Keyboard.dismiss();
