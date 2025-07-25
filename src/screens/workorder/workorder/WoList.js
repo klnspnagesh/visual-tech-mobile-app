@@ -18,6 +18,8 @@ import {
   LIBRARY,
   MEDIA,
   WORK_FLOW,
+  notesTagsTypes,
+  ViewType,
 } from '../../../utils/constants';
 import CustomText from '../../../components/atoms/CustomText';
 import Colors, { getContrastTextColor } from '../../../utils/Colors';

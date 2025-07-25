@@ -93,7 +93,7 @@ const defaultPickerOptions = {
   width: DEFAULT_WITH,
 };
 import { PostAttachMediaAsync } from '../../services/WorkFlowService';
-import { getUserFromStorageAsync } from '../../services/LocalStorage';
+import { getUserFromStorageAsync, saveUserInLocalStorageAsync } from '../../services/LocalStorage';
 import RadioForm, {
   RadioButton,
   RadioButtonInput,
@@ -188,7 +188,8 @@ const WorkFlowSteps = ({
   const [wfAddYesNoLoading, setwfAddYesNoLoading] = useState(false);
   const [cameraLoading, setcameraLoading] = React.useState(false);
   const { setworkflows, workflows, handleRemovedWorkflowData,
-    handleYesOrNoModalData, yesOrNoModalData
+    handleYesOrNoModalData, yesOrNoModalData,setExpandedSteps,
+    expandedSteps,
   } = useTabData();
   const [selectedSepTime, setSelectedSepTime] = React.useState(new Date());
   const [selectedStartTime, setSelectedStartTime] = React.useState(new Date());
@@ -1839,9 +1840,9 @@ const WorkFlowSteps = ({
   const insertWorkFlowForYes = async (choiceId, item) => {
     try {
       let request_body = {
-        workorder_step_id: item?.workorder_step_id,
-        workorder_id: sono,
-        workorder_workflow_id: item?.work_order_workflow_id,
+        workorder_step_id: MathTruncHandler(item?.workorder_step_id),
+        workorder_id: MathTruncHandler(sono),
+        workorder_workflow_id: MathTruncHandler(item?.work_order_workflow_id),
         content_note: item?.content_note || '',
         choice_result: item?.choice_result || '',
       }
@@ -3151,7 +3152,7 @@ const WorkFlowSteps = ({
       if (item.automation_work_flow_ids && item.automation_work_flow_ids.length > 0) {
         for (const id of item.automation_work_flow_ids) {
           const { workflow_id } = await getWorkflowIdByWorkOrderWorkFlowId(id)
-          updatedWorkflows = updatedWorkflows.filter(wf => wf.work_order_workflow_id.toString() !== id.toString());
+          updatedWorkflows = updatedWorkflows.filter(wf => MathTruncHandler(wf.work_order_workflow_id).toString() !== MathTruncHandler(id).toString());
           const resdel = await deleteWorkFlowAsync(
             workflow_id,
             id,
@@ -3170,18 +3171,32 @@ const WorkFlowSteps = ({
       
       const mergedWorkflows = [...updatedWorkflows, ...(insertWorkFlowForYesData?.result?.updatedWorkflows || [])];
 
-      const updated = insertWorkFlowForYesData?.result?.updatedWorkflows || [];
+      const updated = insertWorkFlowForYesData?.updatedWorkflows || [];
     
       // Build a lookup map for faster access (O(1))
       const updatedMap = new Map(
-        updated.map(item => [item.work_order_workflow_id, item.line_number])
+        updated.map(item => [Number(item.work_order_workflow_id), item.line_number])
       );
     
       const finalWorkflows = mergedWorkflows.map(workflowItem => ({
         ...workflowItem,
-        line_number: updatedMap.get(workflowItem.work_order_workflow_id) ?? workflowItem.line_number,
+        line_number: updatedMap.get(Number(workflowItem.work_order_workflow_id)) ?? workflowItem.line_number,
       }));
     
+
+      let initialExpandedSteps = {...expandedSteps};
+        finalWorkflows?.forEach(workflow => {
+          workflow?.Workflows_steps?.forEach(step => {
+            if (step?.children?.length > 0) {
+              initialExpandedSteps[step.workorder_step_id] = true;
+            }
+          });
+        });
+        await saveUserInLocalStorageAsync(
+          initialExpandedSteps,
+          'expandedSteps',
+        );
+        setExpandedSteps(initialExpandedSteps);
       setworkflows(finalWorkflows);
       handleYesOrNoModalData({ isOpen: false });
       // return finalWorkflows;
@@ -3217,24 +3232,24 @@ const WorkFlowSteps = ({
     let updatedWorkflows = [...workflows];
     for (const workflowId of removingWorkflowIds) {
       const matchingRecord = woWfRecords.find(
-        record => String(record.workflow_id) === String(workflowId),
+        record => String(MathTruncHandler(record.workflow_id)) === String(MathTruncHandler(workflowId)),
       );
 
       if (matchingRecord) {
         const workOrderWorkflowId = matchingRecord.work_order_workflow_id;
 
         const resdel = await deleteWorkFlowAsync(
-          workflowId,
-          workOrderWorkflowId,
-          sono,
+          MathTruncHandler(workflowId),
+          MathTruncHandler(workOrderWorkflowId),
+          MathTruncHandler(sono),
           uuidNo,
           isConnected,
         );
 
         updatedWorkflows = updatedWorkflows.filter(
           item =>
-            item.work_order_workflow_id.toString() !==
-            workOrderWorkflowId.toString(),
+            MathTruncHandler(item.work_order_workflow_id).toString() !==
+            MathTruncHandler(workOrderWorkflowId).toString(),
         );
 
         await deleteWorkorderWorkflowBasedOnId(workOrderWorkflowId, 0, false);
@@ -3484,9 +3499,9 @@ const WorkFlowSteps = ({
   return (
     <KeyboardAvoidingView style={{ flex: 1 }}>
       <View
-        key={item.workorder_step_id}
+        key={MathTruncHandler(item.workorder_step_id)}
         pointerEvents={jobStatus === 'Completed' ? 'none' : 'auto'}>
-        <View key={item.workorder_step_id}>
+        <View key={MathTruncHandler(item.workorder_step_id)}>
           {ContentTypes.CONTENT_TYPE === item.type ? (
             <View style={getBorderViewStyle(item)}>
               <View style={WorkFlowStyles.mainItemView}>
