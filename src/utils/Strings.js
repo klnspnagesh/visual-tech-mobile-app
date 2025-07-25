@@ -244,6 +244,7 @@ export default {
   NEWNOTE: 'New Note',
   EDITNOTE: 'Edit Note',
   IMAGEGALLERY: 'Image Gallery',
+    IMAGEVIEWER: 'Image Viewer',
   IMAGE: 'Image',
   CAMERA: 'Camera',
   LOCATION: 'Location',

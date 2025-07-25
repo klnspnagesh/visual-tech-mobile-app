@@ -40,11 +40,11 @@ import {useFontSize} from '../../components/FontSizeContext';
 import {postTagsAsync} from '../../services/TagService';
 import DeviceInfo from 'react-native-device-info';
 import {HandleModeChange} from '../../utils/OrientationChange';
-
+ 
 import CloseIcon from '../../assets/Images/CloseOverlay.svg';
 import SaveIcon from '../../assets/Images/save.svg';
 import CloseMainIcon from '../../assets/Images/CloseMain.svg';
-
+ 
 const ColorModal = ({
   handlecolorModal,
   handleCloseModal,
@@ -66,11 +66,11 @@ const ColorModal = ({
   const [isTagSaving, setIsTagSaving] = React.useState(false);
   const [isvalid, setisvalid] = React.useState(false);
   const [errTxt, seterrTxt] = React.useState('');
-
+ 
   const orientation = HandleModeChange();
-
+ 
   const tagNoteRef = useRef(null);
-
+ 
   const generateUuid = async () => {
     const now = new Date();
     const year = now.getFullYear();
@@ -85,25 +85,25 @@ const ColorModal = ({
     }
     return `${res}${day}${month}${year}${hours}${minutes}${seconds}`;
   };
-
+ 
   const handleSaveColor = async () => {
     if (title && title.trim() === '') {
       return;
     }
-
+ 
     setIsTagSaving(true);
-
+ 
     const uuid = await generateUuid();
     let res;
     const error = !title ? Strings.TAGERROR : '';
-
+ 
     if (!error) {
       const handleSuccessCase = async resp => {
         handlecolorModal();
-
+ 
         setTitle('');
         seterrTxt('');
-
+ 
         const fakeRes = {
           referenceType: referenceType,
           referenceId: equipmentId || serviceId,
@@ -113,17 +113,17 @@ const ColorModal = ({
           work_order_id: serviceId,
           id: resp?.tag_id,
         };
-
+ 
         if (serviceId) {
           onNewTagPush(fakeRes);
         }
-
+ 
         if (workorderworkflowId) {
           onNewTagPushWorkFlow(fakeRes);
         }
         handleClearAction();
       };
-
+ 
       const getReferenceId = (
         equipmentId,
         workorderworkflowId,
@@ -140,7 +140,7 @@ const ColorModal = ({
           return serviceId;
         }
       };
-
+ 
       try {
         const inpObj = {
           work_order_id:
@@ -159,7 +159,7 @@ const ColorModal = ({
           name: title,
           color: oldColor,
         };
-
+ 
         res = await postTagsAsync(inpObj, uuid);
         if (
           res?.tag_data !== '' &&
@@ -185,7 +185,7 @@ const ColorModal = ({
     }
     title && setOldColor(Colors.TXTINPT);
   };
-
+ 
   const handleCancelColor = () => {
     setTitle('');
     setIsValid(false);
@@ -194,7 +194,7 @@ const ColorModal = ({
     setIsTagSaving(false);
     handlecolorModal();
   };
-
+ 
   React.useEffect(() => {
     if (handleCloseModal) {
       const timeout = setTimeout(() => {
@@ -203,7 +203,7 @@ const ColorModal = ({
       return () => clearTimeout(timeout);
     }
   }, [handleCloseModal]);
-
+ 
   const iconSizeValue = increaseIconSize(20, iconSize);
   return (
     <Modal
@@ -237,7 +237,7 @@ const ColorModal = ({
                   </View>
                 </TouchableOpacity>
               </View>
-
+ 
               <View>
                 {isValid && !title && (
                   <CustomText
@@ -289,7 +289,7 @@ const ColorModal = ({
                     // keep text at top when multiline
                   />
                 </View>
-
+ 
                 <View style={styles.buttons}>
                   <TouchableOpacity
                     style={[styles.cancelButton, isTagSaving && {opacity: 0.5}]}
@@ -305,7 +305,7 @@ const ColorModal = ({
                       />
                     </View>
                   </TouchableOpacity>
-
+ 
                   {isTagSaving ? (
                     <View style={styles.saveButton}>
                       <ActivityIndicator size={'small'} color={Colors.blue7} />
@@ -317,7 +317,7 @@ const ColorModal = ({
                       <Text style={styles.buttonText(fontSize)}>
                         {Strings.SAVE}
                       </Text>
-
+ 
                       <SaveIcon width={iconSizeValue} height={iconSizeValue} />
                     </TouchableOpacity>
                   )}
@@ -336,9 +336,9 @@ const ColorModal = ({
     </Modal>
   );
 };
-
+ 
 export default ColorModal;
-
+ 
 const styles = StyleSheet.create({
   modalBackground: {
     flex: 1,
@@ -351,7 +351,7 @@ const styles = StyleSheet.create({
   }),
   modalContent: orientation => ({
     backgroundColor: Colors.white,
-
+ 
     width: orientation === Varaitions.LANDSCAPE ? '70%' : '90%',
     borderRadius: 10,
     padding: 10,
@@ -393,7 +393,7 @@ const styles = StyleSheet.create({
     color: Colors.gray_7,
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
-
+ 
     maxHeight:
       orientation === Varaitions.LANDSCAPE
         ? (WINDOWWIDTH * 15) / 100

@@ -310,29 +310,19 @@ export const updateLocalDbWorkOrderStep = async (
   contentNote,
   choiceResult,
 ) => {
-  try {
-    return await new Promise((resolve, reject) => {
-      db.transaction(tx => {
-        tx.executeSql(
-          `UPDATE work_order_workflow_step 
-           SET content_note = ?, choice_result = ? 
-           WHERE work_order_workflow_step_id = ?`,
-          [contentNote, choiceResult, Number(wostepId)],
-          (_, result) => {
-            const success = result.rowsAffected > 0;
-            resolve(success);
-          },
-          (_, error) => {
-            reject(error);
-            return false; // Required to stop propagation
-          }
-        );
-      });
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'UPDATE work_order_workflow_step SET content_note = ?, choice_result = ? WHERE work_order_workflow_step_id = ?',
+        [contentNote,JSON.stringify(choiceResult), Number(wostepId)],
+        (_, result) => resolve(result.rowsAffected > 0),
+        (_, error) => {
+          console.error('DB update error:', error);
+          reject(error);
+        },
+      );
     });
-  } catch (err) {
-    console.error('🔥 Unexpected error in updateLocalDbWorkOrderStep::::::::', err);
-    return false;
-  }
+  });
 };
 
 export const deleteTagAsync = async (tagId, isConnected, tagData, uuidNo) => {
@@ -800,6 +790,61 @@ export const workflowApiCall = async (
         return resJson;
       });
 
+    return res;
+  } catch (error) {
+    // Log the error and return or rethrow it as needed
+    throw error; // Re-throw if you want the caller function to handle it
+  }
+};
+
+export const automationWorkflowsApiCall = async (
+  request_body,
+  // uuid_id,
+  // isConnected,
+  // transId,
+) => {
+  try {
+    const requestUrl =
+      Environment.ninePackUrl + '/workorder_workflow/workorder_steps/update';
+    const token = await getUserFromStorageAsync(TOKEN);
+ 
+    const res = await RNFetchBlob.config({trusty: true})
+      .fetch(
+        APIMETHODS.POST,
+        requestUrl,
+        {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `Bearer ${token}`,
+        },
+        JSON.stringify(request_body),
+      )
+      .then(resp => resp.json())
+      .then(async resJson => {
+        // if (resJson.success) {
+        //   const res = resJson?.workflow?.workflowData?.map(
+        //     async (data, index) => {
+        //       await UpdateTransactionFun(
+        //         isConnected,
+        //         data?.WoWorkflow != null &&
+        //           data?.WoWorkflow?.work_order_workflow_id != null
+        //           ? Number(data?.WoWorkflow?.work_order_workflow_id)
+        //           : 0, // zero
+        //         request_body?.uuid, // Client-TransactionId
+        //         data ? JSON.stringify(data) : null,
+        //       );
+ 
+        //       await UpdateTransactionInUUID(
+        //         data,
+        //         transId[0].transaction_id, // Client-TransactionId
+        //         request_body?.uuid,
+        //       );
+        //     },
+        //   );
+        // }
+        return resJson;
+      });
+ 
     return res;
   } catch (error) {
     // Log the error and return or rethrow it as needed

@@ -11,6 +11,7 @@ import {
   SectionList,
   Platform,
   KeyboardAvoidingView,
+  Modal,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {WorkFlowStyles} from './WorkFlowStyles';
@@ -117,6 +118,8 @@ import EquipmentAddIcon from '../../assets/Images/EquipAdd.svg';
 import AddEquipmentModal from '../equipment/modals/AddEquipmentModal';
 import { MathTruncHandler } from '../../components/MathTruncHandler';
 import { checkNonReqStepValidity } from './NonRequiredStepRules';
+import RemoveYesNoWorkFlows from './WorkFlowModals/RemoveYesNoWorkFlows';
+import YesOrNoModal from './WorkFlowModals/YesOrNoModal';
 
 const FADE_DURATION = 100; // in ms
 const FADE_OUT_DELAY = 1000; // in ms
@@ -969,7 +972,6 @@ const WorkFlow = ({
     try {
       const ifExist = await countByServiceOrderId(sono);
       const response = await woresponse(sono);
-
       if (ifExist > 0) {
         setworkflows(response[0]);
         setWWflowsMain(response[0]);
@@ -2430,6 +2432,9 @@ const completeStepLevel = async (specificWKflow, specificStep) => {
       ) : (
         SectionsListComponent()
       )}
+
+      <RemoveYesNoWorkFlows/>
+      <YesOrNoModal />
 
       <ColorModal
         handlecolorModal={() => setColorModalVisible(false)}
