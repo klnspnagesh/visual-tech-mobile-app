@@ -25,7 +25,13 @@ import {getWorkorderDetailsasync} from '../../services/WorkOrderService';
 import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
 import TagNameModal from '../workorder/modals/tagdeletemodal/TagNameModal';
-import {IconSizes, increaseIconSize} from '../../utils/Values';
+import {
+  alignProps,
+  FlexProps,
+  IconSizes,
+  increaseIconSize,
+  JustifyContentProps,
+} from '../../utils/Values';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import {
   EQUIPMENT,
@@ -107,7 +113,6 @@ import ChatIcon from '../../assets/Images/chat.svg';
 import LocationIcon from '../../assets/Images/location.svg';
 import PhoneIcon from '../../assets/Images/phone.svg';
 import PersonIcon from '../../assets/Images/PersonButton.svg';
-import UserCircleIcon from '../../assets/Images/UserCircle.svg';
 import PersonsIcon from '../../assets/Images/Persons.svg';
 import BlackIcon from '../../assets/Images/EditPencil.svg';
 import EquipIcon from '../../assets/Images/equipment.svg';
@@ -594,9 +599,7 @@ const WorkOrderDetails = ({route, navigation}) => {
             for (let i = 0; i < results.rows.length; i++) {
               memoryNoteData.push(results.rows.item(i));
             }
-
             const filteredData = memoryNoteData;
-
             const res = await fetchSingeResultSet(filteredData);
             setmemoryBoardNote(res);
           } else {
@@ -1062,7 +1065,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                             <PhoneIcon
                               width={iconSizeValue}
                               height={iconSizeValue}
-                              style={{color: 'black'}}
+                              style={{color: Colors.black}}
                             />
                           </View>
                         </TouchableOpacity>
@@ -1121,7 +1124,6 @@ const WorkOrderDetails = ({route, navigation}) => {
               </TouchableOpacity>
             </CollapseHeader>
             <CollapseBody>
-              <View style={WoDetailsStyles.detailsMainView}></View>
               <View style={WoDetailsStyles.detailsMainView}>
                 <View
                   style={{
@@ -1384,7 +1386,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                       <EditPlusIcon
                         width={15}
                         height={15}
-                        style={{color: 'black', marginLeft: 3}}
+                        style={{color: Colors.black, marginLeft: 3}}
                       />
                     </View>
                   </TouchableOpacity>
@@ -1416,23 +1418,13 @@ const WorkOrderDetails = ({route, navigation}) => {
                           }}>
                           <View style={WoDetailsStyles.techsborderView}>
                             {techAvatar ? (
-                              <View
-                                style={{
-                                  height: 40,
-                                  width: 40,
-                                  justifyContent: 'center',
-                                  alignItems: 'center',
-                                }}>
-                                <View
-                                  style={{
-                                    flexDirection: 'row',
-                                    alignItems: 'center',
-                                  }}>
+                              <View style={styles.avatarMainView}>
+                                <View style={styles.avatarSubView}>
                                   <UserAvatar
                                     size={30}
                                     name={techAvatar}
-                                    bgColor="#dddddd"
-                                    textColor="black"
+                                    bgColor={Colors.tochableColor}
+                                    textColor={Colors.black}
                                   />
                                 </View>
                               </View>
@@ -1520,23 +1512,13 @@ const WorkOrderDetails = ({route, navigation}) => {
                                 style={WoDetailsStyles.contactUserPic(iconSize)}
                               />
                             ) : (
-                              <View
-                                style={{
-                                  height: 40,
-                                  width: 40,
-                                  justifyContent: 'center',
-                                  alignItems: 'center',
-                                }}>
-                                <View
-                                  style={{
-                                    flexDirection: 'row',
-                                    alignItems: 'center',
-                                  }}>
+                              <View style={styles.avatarMainView}>
+                                <View style={styles.avatarSubView}>
                                   <UserAvatar
                                     size={30}
                                     name={getAvatarInitials(contactDisplayObj)}
-                                    bgColor="#dddddd"
-                                    textColor="black"
+                                    bgColor={Colors.tochableColor}
+                                    textColor={Colors.black}
                                   />
                                 </View>
                               </View>
@@ -1592,7 +1574,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                                 <PhoneIcon
                                   width={iconSizeValue}
                                   height={iconSizeValue}
-                                  style={{color: 'black', marginRight: 10}}
+                                  style={{color: Colors.black, marginRight: 10}}
                                 />
                               </TouchableOpacity>
                             ) : (
@@ -1767,9 +1749,6 @@ const WorkOrderDetails = ({route, navigation}) => {
             </CollapseHeader>
             <CollapseBody>
               <View style={WoDetailsStyles.searchTop}></View>
-              {/* {WoData &&
-              WoData?.WorkOrderDetails &&
-              workOrderList?.length > 0 ? ( */}
 
               {WoData?.WorkOrderDetails && workOrderList?.length > 0 ? (
                 <View>
@@ -2137,33 +2116,20 @@ const WorkOrderDetails = ({route, navigation}) => {
 export default WorkOrderDetails;
 
 const styles = StyleSheet.create({
-  chatDetails: iconSize => ({
-    marginTop: 1,
-    height: increaseIconSize(IconSizes.SMALL, iconSize),
-    width: increaseIconSize(IconSizes.SMALL, iconSize),
-  }),
+  avatarMainView: {
+    height: 40,
+    width: 40,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+  },
+  avatarSubView: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    alignItems: alignProps.ITEMSCENTER,
+  },
   customerDetails: iconSize => ({
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
     marginLeft: 8,
     resizeMode: 'contain',
-  }),
-  mboardImg: iconSize => ({
-    height: increaseIconSize(IconSizes.SMALL, iconSize),
-    width: increaseIconSize(IconSizes.SMALL, iconSize),
-    marginRight: 10,
-  }),
-  chatBubble: iconSize => ({
-    height: increaseIconSize(IconSizes.SEMISMALL, iconSize),
-    width: increaseIconSize(IconSizes.SEMISMALL, iconSize),
-    tintColor: 'black',
-    marginRight: 10,
-  }),
-  callImage: iconSize => ({
-    height: increaseIconSize(IconSizes.VERYSMALL, iconSize),
-    width: increaseIconSize(IconSizes.VERYSMALL, iconSize),
-    tintColor: 'black',
-    marginRight: 10,
-    marginTop: 1,
   }),
 });

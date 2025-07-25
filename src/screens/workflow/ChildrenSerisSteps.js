@@ -65,6 +65,7 @@ import {ChildSerisStepsStyles} from './ChildSerisStepsStyles';
 import RNFS from 'react-native-fs';
 import db from '../../sqlDatabase/SqliteMainDb';
 import {
+  automationWorkflowsApiCall,
   deleteWorkFlowAsync,
   insertWorkflowData,
   updateLocalDbWorkOrderStep,
@@ -97,7 +98,7 @@ const defaultPickerOptions = {
   width: DEFAULT_WITH,
 };
 import {PostAttachMediaAsync} from '../../services/WorkFlowService';
-import {getUserFromStorageAsync} from '../../services/LocalStorage';
+import {getUserFromStorageAsync, saveUserInLocalStorageAsync} from '../../services/LocalStorage';
 import RadioForm, {
   RadioButton,
   RadioButtonInput,
@@ -146,6 +147,7 @@ import EquipmentCard from '../equipment/components/EquipmentCard';
 import CustomCalendarModal from './WorkFlowModals/CustomCalendarModal';
 import RemoveYesNoWorkFlows from './WorkFlowModals/RemoveYesNoWorkFlows';
 import {
+  bulkUpdateUsers,
   deleteWorkorderWorkflowBasedOnId,
   getAllMasterfields,
 } from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
@@ -180,7 +182,15 @@ const ChildrenSerisSteps = ({
 }) => {
   const [startTimeModalIsVisible, setStartTimeModalIsVisible] =
     React.useState(false);
-  const {setworkflows, workflows} = useTabData();
+  const {
+    setworkflows,
+    workflows,
+    handleRemovedWorkflowData,
+    handleYesOrNoModalData,
+    yesOrNoModalData,
+    setExpandedSteps,
+    expandedSteps,
+  } = useTabData();
   const [endTimeModalIsVisible, setEndTimeModalIsVisible] =
     React.useState(false);
   const [startDateModalIsVisible, setStartDateModalIsVisible] =
@@ -847,6 +857,52 @@ const ChildrenSerisSteps = ({
   const refreshnewEquipment = equipment => {
     setaddedEquipment(equipment?.data);
   };
+  // const startListening = async () => {
+  //   try {
+  //     await Voice.start('en-US');
+  //   } catch (e) {}
+  // };
+
+  // const recognizeTextFromImage = async (path, item2) => {
+  //   try {
+  //     const recognizedText2 = await TextRecognition.recognize(path);
+  //     setText(recognizedText2.text);
+  //     item2.content_note = recognizedText2.text;
+  //     addinputFunction(item2, item2.content_note, '');
+  //   } catch (err) {
+  //     setText('');
+  //   }
+  //   setProgress(0);
+  //   progress;
+  // };
+
+  // const recognizeFromCamera = async (item3, options = defaultPickerOptions) => {
+  //   try {
+  //     const image = await ImagePicker.openCamera(options);
+  //     await recognizeTextFromImage(image.path, item3);
+  //     setImgSrc({uri: image.path});
+  //     imgSrc;
+  //   } catch (err) {
+  //     if (err.message !== Strings.USERCALLEDIMGSECTION) {
+  //     }
+  //   }
+  // };
+
+  const handleGetData = useCallback(() => {
+    const DataArray = [];
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT * from work_order_workflow_step',
+        [], // Replace with the correct value
+        (_tx, res) => {
+          for (let i = 0; i < res.rows.length; i++) {
+            DataArray.push(res.rows.item(i));
+          }
+        },
+        error => {},
+      );
+    });
+  }, []);
 
   const addinputFunction = async (inputitem, addInput, inputFrom, uuidNO) => {
     if (inputFrom === 'dropdown') {
@@ -1869,15 +1925,18 @@ const ChildrenSerisSteps = ({
             let field_stepType;
 
             if (fieldName?.includes('.')) {
-              const parts = fieldName.split('.');
-              fieldName = parts[0];
-              field_stepType = parts[1];
+              const lastDotIndex = fieldName.lastIndexOf('.');
+              const fieldBase = fieldName.substring(0, lastDotIndex);
+              const fieldStepType = fieldName.substring(lastDotIndex + 1);
+
+              fieldName = fieldBase;
+              field_stepType = fieldStepType;
             } else {
               fieldName = fieldName;
             }
             const matchedStep = workflowSteps?.find(
               step =>
-                step?.step_name?.trim().toLowerCase() ===
+                step?.master_form_field?.trim().toLowerCase() ===
                 fieldName?.trim().toLowerCase(),
             );
 
@@ -2345,82 +2404,37 @@ const ChildrenSerisSteps = ({
 
     return uniqueRecords;
   };
-  const insertWorkFlowForYes = async choiceId => {
-    setwfAddYesNoLoading(true);
+  const insertWorkFlowForYes = async (choiceId, item) => {
     try {
-      let workFlowsString = await getResponseWorkflow(choiceId);
-      const workflowIds = workFlowsString
-        ? workFlowsString[0].response_workflow_id
-            .split(',')
-            .map(id => id.trim())
-            .filter(id => id)
-        : '';
-      const workflowRecords = await Promise.all(
-        workflowIds.map(id => getWorkflowById(id)),
-      );
-
-      const wfFilterRecords = processWorkflowRecords(
-        workflowRecords,
-        workflows,
-      );
-      wfFilterRecords && setShowYesModal(true);
-
       let request_body = {
-        device_local_db_id: 2,
-        device_id: 12,
-        action: 'post',
-        uuid: await generateUuid(),
-        reference_type: notesTagsTypes.work_order_work_flow,
-        data: {
-          workorder_id: sono,
-          workflows: [],
-          line_numbers: [],
-        },
+        workorder_step_id: MathTruncHandler(item?.workorder_step_id),
+        workorder_id: MathTruncHandler(sono),
+        workorder_workflow_id: MathTruncHandler(item?.work_order_workflow_id),
+        content_note: item?.content_note || '',
+        choice_result: item?.choice_result || '',
       };
 
-      wfFilterRecords.forEach(workflow => {
-        request_body.data.workflows.push({
-          workflow_id: workflow.workflow_id,
-          label: workflow.workflow_name || '',
-          note: workflow.note,
-          line_number: workflow.line_number,
-        });
-      });
-
-      const transId = await getTransactionIdFun(request_body?.uuid);
-
       if (isConnected) {
-        const response = await workflowApiCall(
-          request_body,
-          request_body?.uuid,
-          isConnected,
-          transId,
-        );
+        const response = await automationWorkflowsApiCall(request_body);
 
         if (response?.success === true) {
-          const result = await insertWorkflowData(
-            response?.workflow?.workflowData,
-            response?.workflow?.workflowData,
+          handleYesOrNoModalData({isLoadingOrCheck: false});
+
+          await updateLocalDbWorkOrderStep(
+            item?.workorder_step_id,
+            '',
+            response?.data?.choice_result,
           );
-
-          setworkflows(prev => {
-            const lastLineNumber =
-              prev.length > 0
-                ? Math.max(...prev.map(wf => wf?.line_number || 0))
-                : 0;
-
-            const updatedNewWorkflows = result?.updatedWorkflows?.map(
-              (wf, index) => ({
-                ...wf,
-                line_number: lastLineNumber + index + 1,
-              }),
-            );
-
-            return [...prev, ...updatedNewWorkflows];
-          });
-
-          setwfAddYesNoLoading(false);
-          return result;
+          await bulkUpdateUsers(response?.updated_workflows);
+          item.automation_work_flow_ids =
+            response?.data?.choice_result?.work_order_workflow_ids;
+          item.automation_workflows_name =
+            response?.data?.choice_result?.workflows_name;
+          const result = await insertWorkflowData(
+            response?.workflow_response,
+            response?.workflow_response[0]?.Steps,
+          );
+          return {result, updatedWorkflows: response?.updated_workflows};
         }
       } else {
         const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
@@ -2444,12 +2458,9 @@ const ChildrenSerisSteps = ({
             } catch (err) {}
           }),
         );
-
-        setwfAddYesNoLoading(false);
         return result;
       }
     } catch (err) {
-      setwfAddYesNoLoading(false);
       throw err;
     }
   };
@@ -2478,6 +2489,142 @@ const ChildrenSerisSteps = ({
         reject(err);
       }
     });
+  };
+
+  const handleChangeRadioEventsInAutomation = async (obj, item) => {
+    const getResponseWorkflowData = await getResponseWorkflow(obj.choice_id);
+
+    if (getResponseWorkflowData[0]['response_workflow_id'].length > 0) {
+      await handleYesOrNoModalData({
+        isAddOrRemoveText: obj.choice_id === item.choice_result,
+      });
+    }
+    if (
+      getResponseWorkflowData[0]['response_workflow_id'].length === 0 &&
+      item.automation_work_flow_ids &&
+      item.automation_work_flow_ids.length > 0
+    ) {
+      await handleYesOrNoModalData({isAddOrRemoveText: true});
+    }
+
+    if (item.automation_work_flow_ids?.length > 0) {
+      await handleRemovedWorkflowData({
+        isOpen: true,
+        selectedResponse: item.step_choice.find(
+          step => step.choice_id === selectedYesNoChoiceId,
+        )['response'],
+        removedWorkflows: item.automation_workflows_name.join(','),
+        proceedButtonCallbackHandler: () =>
+          handleRadioEventsOnModalConfirmation(obj, item),
+      });
+    } else {
+      await handleRadioEventsOnModalConfirmation(obj, item);
+    }
+  };
+
+  const getWorkflowIdByWorkOrderWorkFlowId = work_order_workflow_id => {
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          'SELECT * FROM work_order_workflow WHERE work_order_workflow_id = ?',
+          [work_order_workflow_id],
+          (txSelect, results) => {
+            if (results.rows.length > 0) {
+              resolve(results.rows.item(0));
+            } else {
+              resolve(null);
+            }
+          },
+          (txError, error) => {
+            reject(error);
+          },
+        );
+      });
+    });
+  };
+
+  const handleRadioEventsOnModalConfirmation = async (obj, item) => {
+    try {
+      const uuidNo = await generateUuiduuidv4();
+      const getResponseWorkflowData = await getResponseWorkflow(obj.choice_id);
+
+      if (
+        (item.automation_work_flow_ids &&
+          item.automation_work_flow_ids.length > 0) ||
+        getResponseWorkflowData?.[0]?.response_workflow_id?.length > 0
+      ) {
+        await handleYesOrNoModalData({isOpen: true, isLoadingOrCheck: true});
+
+        let updatedWorkflows = [...workflows];
+
+        if (
+          item.automation_work_flow_ids &&
+          item.automation_work_flow_ids.length > 0
+        ) {
+          for (const id of item.automation_work_flow_ids) {
+            const {workflow_id} = await getWorkflowIdByWorkOrderWorkFlowId(id);
+            updatedWorkflows = updatedWorkflows.filter(
+              wf => MathTruncHandler(wf.work_order_workflow_id).toString() !== MathTruncHandler(id).toString(),
+            );
+            const resdel = await deleteWorkFlowAsync(
+              MathTruncHandler(workflow_id),
+              MathTruncHandler(id),
+              MathTruncHandler(sono),
+              uuidNo,
+              isConnected,
+            );
+
+            deleteWorkorderWorkflowBasedOnId(id, 0, false);
+          }
+        }
+
+        await handleRadioYesNoButtonPress(obj.choice_id, uuidNo);
+        const insertWorkFlowForYesData = await insertWorkFlowForYes(
+          obj.choice_id,
+          item,
+        );
+
+        const mergedWorkflows = [
+          ...updatedWorkflows,
+          ...(insertWorkFlowForYesData?.result?.updatedWorkflows || []),
+        ];
+
+        const updated =
+          insertWorkFlowForYesData?.result?.updatedWorkflows || [];
+
+        const updatedMap = new Map(
+          updated.map(item => [item.work_order_workflow_id, item.line_number]),
+        );
+
+        const finalWorkflows = mergedWorkflows.map(workflowItem => ({
+          ...workflowItem,
+          line_number:
+            updatedMap.get(workflowItem.work_order_workflow_id) ??
+            workflowItem.line_number,
+        }));
+        let initialExpandedSteps = {...expandedSteps};
+        finalWorkflows?.forEach(workflow => {
+          workflow?.Workflows_steps?.forEach(step => {
+            if (step?.children?.length > 0) {
+              initialExpandedSteps[step.workorder_step_id] = true;
+            }
+          });
+        });
+        await saveUserInLocalStorageAsync(
+          initialExpandedSteps,
+          'expandedSteps',
+        );
+        setExpandedSteps(initialExpandedSteps);
+        setworkflows(finalWorkflows);
+        handleYesOrNoModalData({isOpen: false});
+      } else {
+        // Alert.alert('fff', JSON.stringify(getResponseWorkflowData))
+        await handleRadioYesNoButtonPress(obj.choice_id, uuidNo);
+      }
+    } catch (error) {
+      handleYesOrNoModalData({isOpen: false});
+      // Optionally notify user here
+    }
   };
 
   const renderStepNameView = (item, orientation, fontSize) => (
@@ -4224,8 +4371,7 @@ const ChildrenSerisSteps = ({
                 <TouchableOpacity
                   key={i}
                   onPress={async () => {
-                    handleRadioButtonPress(obj?.choice_id);
-                    insertWorkFlowForYes(obj.choice_id);
+                    await handleChangeRadioEventsInAutomation(obj, item);
                     Keyboard.dismiss();
                   }}>
                   <RadioButton labelVertical={true} key={i}>
@@ -4234,8 +4380,7 @@ const ChildrenSerisSteps = ({
                       index={i}
                       isSelected={obj.choice_id === Number(item.choice_result)}
                       onPress={async () => {
-                        handleRadioButtonPress(obj?.choice_id);
-                        insertWorkFlowForYes(obj.choice_id);
+                        await handleChangeRadioEventsInAutomation(obj, item);
                         Keyboard.dismiss();
                       }}
                       borderWidth={1}
@@ -4328,13 +4473,8 @@ const ChildrenSerisSteps = ({
                 .map((obj, i) => (
                   <TouchableOpacity
                     key={i}
-                    // onPress={async () => {
-                    //   handleRadioYesNoButtonPress(obj.choice_id);
-                    //   setSelectedYesNoResponse(obj.response);
-                    //   insertWorkFlowForYes(obj.choice_id);
-                    // }}
-                    onPress={() => {
-                      handleYesNoPress(obj, item);
+                    onPress={async () => {
+                      await handleChangeRadioEventsInAutomation(obj, item);
                       Keyboard.dismiss();
                     }}>
                     <View
@@ -4346,15 +4486,13 @@ const ChildrenSerisSteps = ({
                           isSelected={
                             obj.choice_id === Number(item.choice_result)
                           }
-                          onPress={() => {
-                            handleYesNoPress(obj, item);
+                          onPress={async () => {
+                            await handleChangeRadioEventsInAutomation(
+                              obj,
+                              item,
+                            );
                             Keyboard.dismiss();
                           }}
-                          // onPress={async () => {
-                          //   handleRadioYesNoButtonPress(obj.choice_id);
-                          //   setSelectedYesNoResponse(obj.response);
-                          //   insertWorkFlowForYes(obj.choice_id);
-                          // }}
                           borderWidth={1}
                           buttonInnerColor={Colors.black3}
                           buttonOuterColor={
@@ -4813,14 +4951,14 @@ const ChildrenSerisSteps = ({
         display="inline"
       />
 
-      <RemoveYesNoWorkFlows
+      {/* <RemoveYesNoWorkFlows
         uuidNO={removeUuid}
         removeItem={removeStepChoice}
         RemoveWfModal={removeautomationWfModal}
         onModalClose={() => setremoveautomationWfModal(false)}
         removeAutomationWorkFlows={removeAutomationWorkFlows}
         loading={isRemoving}
-      />
+      /> */}
 
       <OriginalandCompressedModal
         ImageModal={() => setOriginalAndCompressedModalVisible(false)}
@@ -4850,6 +4988,8 @@ const ChildrenSerisSteps = ({
             setSelectedDocPickerModalVisible(false);
           }} // Handle camera modal close
           handleCameraCloseModal={cameraModalVisible} // Directly passing visibility state here
+          navigation={navigation}
+          route={route}
           takePicture={takePicture}
           switchCameraFun={switchCameraFun}
           cameraFlip={cameraSwitch}
@@ -4863,6 +5003,7 @@ const ChildrenSerisSteps = ({
           handleVideoModal={() => {
             setvideoModalVisible(false);
             setSelectedDocPickerModalVisible(false);
+            setVideoSwitch(false);
           }}
           handleVideoCloseModal={videoModalVisible}
           switchCameraFun={switchVideoFun}
@@ -5077,12 +5218,12 @@ const ChildrenSerisSteps = ({
         editNoteForStepSoftReload={editNoteForStepSoftReload}
       />
 
-      <YesOrNoModal
+      {/* <YesOrNoModal
         visible={showYesModal}
         onClose={() => setShowYesModal(false)}
         selectedResponse={selectedYesNoResponse}
         yesNoLoader={wfAddYesNoLoading}
-      />
+      /> */}
       <DateTimePickerModal
         isVisible={seperateTimeModalIsVisible}
         modalPropsIOS={{supportedOrientations: ['portrait', 'landscape']}}

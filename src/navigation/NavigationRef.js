@@ -5,7 +5,6 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 const NAV_HISTORY_KEY = 'NAVIGATION_HISTORY';
 
 export const addToHistory = async (screenName, params = {}) => {
-  console.log(screenName, params, 'screenName>>>>>>>>>screenName');
   try {
     const history = await getHistory();
     history.push({screenName, params});

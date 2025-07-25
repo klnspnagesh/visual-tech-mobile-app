@@ -1,5 +1,6 @@
 import React, {createContext, useContext, useReducer, useMemo} from 'react';
 import {tabDataReducer, initialState} from './TabDataReducer';
+import { type } from 'os';
 
 const TabDataContext = createContext();
 
@@ -113,6 +114,15 @@ export const TabDataProvider = ({children}) => {
     dispatch({type: 'RESET_STATE'});
   };
 
+
+  const handleRemovedWorkflowData = (data) => {
+    dispatch({type:"SET_REMOVED_MODAL_DATA", payload: data})
+  }
+
+  const handleYesOrNoModalData = (data) => {
+    dispatch({type:"YES_OR_NO_MODAL_DATA", payload: data})
+  }
+
   
 
   const contextValue = useMemo(
@@ -138,6 +148,8 @@ export const TabDataProvider = ({children}) => {
       getFlagForTabRender,
       resetFlagForTabRender,
       resetState, // Include the resetState function
+      handleRemovedWorkflowData,
+      handleYesOrNoModalData
     }),
     [state],
   );
