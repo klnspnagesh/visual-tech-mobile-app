@@ -2698,10 +2698,10 @@ const WorkFlowSteps = ({
             }
 
             const matchedLocalField = localFields?.find(
-              item => item?.pdf_field === fieldName,
+              item => item?.pdf_field.toLowerCase() === fieldName.toLowerCase(),
             );
             const matchedCalculationField = calculationFields?.find(
-              item => item?.pdf_field === fieldName,
+              item => item?.pdf_field.toLowerCase() === fieldName.toLowerCase(),
             );
 
             // If calculation field matched, use its value
@@ -2712,7 +2712,8 @@ const WorkFlowSteps = ({
                 textObj.setText(String(calcValue));
               }
             }
-
+//             console.log(localFields,calculationFields,fieldName,matchedLocalField,matchedCalculationField,'calculationFields')
+// console.log(equipmentData,customerData,workOrder,contactData,assignmentData,sponsorData,technicianData,divisionData,fieldName,'equipmentData');
             // If local field matched, get data based on table
             if (matchedLocalField) {
               let fieldValue;

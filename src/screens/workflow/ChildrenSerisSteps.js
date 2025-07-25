@@ -1817,10 +1817,10 @@ const ChildrenSerisSteps = ({
             }
 
             const matchedLocalField = localFields?.find(
-              item => item?.pdf_field === fieldName,
+              item => item?.pdf_field.toLowerCase() === fieldName.toLowerCase(),
             );
             const matchedCalculationField = calculationFields?.find(
-              item => item?.pdf_field === fieldName,
+              item => item?.pdf_field.toLowerCase() === fieldName.toLowerCase(),
             );
 
             // If calculation field matched, use its value
