@@ -842,7 +842,6 @@ export const automationWorkflowsApiCall = async (
         //     },
         //   );
         // }
-console.log('automationWorkflowsApiCall resJson:>>>>>>>>>> ', resJson);
         return resJson;
       });
  
@@ -1264,7 +1263,6 @@ export const insertWorkflowDataDuplicate = (dataArray, steps) => {
 };
 
 export const insertWorkOrderStepData = async dataArray => {
-  console.log(dataArray,'dataArray');
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       // Construct the bulk insert query

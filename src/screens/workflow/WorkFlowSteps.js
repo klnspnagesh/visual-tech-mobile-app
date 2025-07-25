@@ -1845,17 +1845,14 @@ const WorkFlowSteps = ({
         content_note: item?.content_note || '',
         choice_result: item?.choice_result || '',
       }
-console.log(request_body, "rewtyuytrtyutr")
 
       if (isConnected) {
         const response = await automationWorkflowsApiCall(request_body);
 
-        console.log(response, "dfgdsfdf", "asdfghjkl", 11111123)
         if (response?.success === true) {
           handleYesOrNoModalData({isLoadingOrCheck:false })
     
           await updateLocalDbWorkOrderStep(item?.workorder_step_id, '', response?.data?.choice_result);
-          console.log(response, "asfdghfdsdfgh")
           await bulkUpdateUsers(response?.updated_workflows)
           item.automation_work_flow_ids = response?.data?.choice_result?.work_order_workflow_ids
           item.automation_workflows_name = response?.data?.choice_result?.workflows_name
@@ -3093,7 +3090,6 @@ console.log(request_body, "rewtyuytrtyutr")
   const handleChangeRadioEventsInAutomation = async (obj, item) => {
     
     const getResponseWorkflowData = await getResponseWorkflow(obj.choice_id);
-    console.log( obj, '\n', item, '\n', getResponseWorkflowData, '\n', selectedYesNoChoiceId, '\n', "asdfghjkl")
     
     
     if(getResponseWorkflowData[0]["response_workflow_id"].length > 0 ) {
@@ -3114,7 +3110,6 @@ console.log(request_body, "rewtyuytrtyutr")
   };
 
   const handleRadioEventsOnModalConfirmation = async (obj, item) => {
-    // console.log(obj, item, "asdfghjkl", "abcdef")
     const uuidNo = await generateUuiduuidv4();
     const getResponseWorkflowData = await getResponseWorkflow(obj.choice_id);
     
@@ -3206,7 +3201,6 @@ console.log(request_body, "rewtyuytrtyutr")
     }
     setremoveautomationWfModal(false);
     setIsRemoving(false);
-    console.log(updatedWorkflows, 'updatedWorkflowsupdatedWorkflows?????1111')
     setworkflows(updatedWorkflows);
   };
 
@@ -5358,7 +5352,6 @@ console.log(request_body, "rewtyuytrtyutr")
                   Content :
                 </Text>
               </View>
-              {console.log(item.step_choice, 'step_choice>>?>?>?>?')}
               <RadioForm
                 formHorizontal={false}
                 animation={true}
@@ -5367,7 +5360,6 @@ console.log(request_body, "rewtyuytrtyutr")
                   <TouchableOpacity
                     key={i}
                     onPress={async () => {
-                      console.log(item, obj, )
                       // const uuidNo = await generateUuidGlobal();
                       // handleRadioButtonPress(obj?.choice_id, uuidNo);
                       await handleChangeRadioEventsInAutomation(obj, item);
@@ -5457,7 +5449,6 @@ console.log(request_body, "rewtyuytrtyutr")
                   Content :
                 </Text>
               </View>
-              {console.log(item, 'step_choice>>?>?>?>?')}
               <RadioForm
                 formHorizontal={true}
                 animation={true}
@@ -5472,7 +5463,6 @@ console.log(request_body, "rewtyuytrtyutr")
                         Keyboard.dismiss();
                       }}>
                       <View style={WorkFlowStyles.yesRadiobtn(orientation)}>
-                        {console.log(obj.choice_id, item, "asdfghjkfdsadfghjg")}
                         <RadioButton labelVertical={true} key={i}>
                           <RadioButtonInput
                             obj={obj}

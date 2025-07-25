@@ -2375,17 +2375,14 @@ const ChildrenSerisSteps = ({
         content_note: item?.content_note || '',
         choice_result: item?.choice_result || '',
       }
-      console.log(request_body, "rewtyuytrtyutr")
 
       if (isConnected) {
         const response = await automationWorkflowsApiCall(request_body);
 
-        console.log(response, "dfgdsfdf", "asdfghjkl", 11111123)
         if (response?.success === true) {
           handleYesOrNoModalData({ isLoadingOrCheck: false })
 
           await updateLocalDbWorkOrderStep(item?.workorder_step_id, '', response?.data?.choice_result);
-          console.log(response, "asfdghfdsdfgh")
           await bulkUpdateUsers(response?.updated_workflows)
           item.automation_work_flow_ids = response?.data?.choice_result?.work_order_workflow_ids
           item.automation_workflows_name = response?.data?.choice_result?.workflows_name
@@ -2458,7 +2455,6 @@ const ChildrenSerisSteps = ({
   const handleChangeRadioEventsInAutomation = async (obj, item) => {
 
     const getResponseWorkflowData = await getResponseWorkflow(obj.choice_id);
-    console.log(obj, '\n', item, '\n', getResponseWorkflowData, '\n', selectedYesNoChoiceId, '\n', "asdfghjkl")
 
 
     if (getResponseWorkflowData[0]["response_workflow_id"].length > 0) {
@@ -2481,7 +2477,6 @@ const ChildrenSerisSteps = ({
   };
 
   const handleRadioEventsOnModalConfirmation = async (obj, item) => {
-    // console.log(obj, item, "asdfghjkl", "abcdef")
     const uuidNo = await generateUuiduuidv4();
     const getResponseWorkflowData = await getResponseWorkflow(obj.choice_id);
 
@@ -4255,7 +4250,6 @@ const ChildrenSerisSteps = ({
                 <TouchableOpacity
                   key={i}
                   onPress={async () => {
-                    console.log(item, obj,)
 
                     await handleChangeRadioEventsInAutomation(obj, item);
                     Keyboard.dismiss();
@@ -4266,7 +4260,6 @@ const ChildrenSerisSteps = ({
                       index={i}
                       isSelected={obj.choice_id === Number(item.choice_result)}
                       onPress={async () => {
-                        console.log(item, obj,)
 
                         await handleChangeRadioEventsInAutomation(obj, item);
                         Keyboard.dismiss();
@@ -4362,7 +4355,6 @@ const ChildrenSerisSteps = ({
                   <TouchableOpacity
                     key={i}
                     onPress={async () => {
-                      console.log(item, obj,)
 
                       await handleChangeRadioEventsInAutomation(obj, item);
                       Keyboard.dismiss();
@@ -4377,7 +4369,6 @@ const ChildrenSerisSteps = ({
                             obj.choice_id === Number(item.choice_result)
                           }
                           onPress={async () => {
-                            console.log(item, obj,)
                             await handleChangeRadioEventsInAutomation(obj, item);
                             Keyboard.dismiss();
                           }}

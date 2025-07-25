@@ -85,7 +85,6 @@ export const getwoworkflowstep = async (sono, work_order_workflow_id) => {
             for (let i = 0; i < RES.rows.length; i++) {
               workordersteparray.push(RES.rows.item(i));
             }
-            console.log(workordersteparray,"workordersteparrayworkordersteparrayworkordersteparray" )
             resolve(workordersteparray);
           },
           (_tx, error) => {
@@ -635,7 +634,6 @@ const woresponse = async sono => {
         // let workflowstepsres = [];
 
         const setPromises = workorderstep.map(async wostepitem => {
-          console.log("zzzzzzzzzzzzzzzz", wostepitem)
           let attributeParse = JSON.parse(wostepitem?.attribute);
           let workflowstepsres = attributeParse ? attributeParse : [];
           // workflowstepsres?.push(workflows_steps);
@@ -680,7 +678,6 @@ const woresponse = async sono => {
           });
 
            const choiceResdata = JSON.parse(wostepitem?.choice_result) || {};
-console.log(wostepitem,'wostepitem');
           workflow_steps.push({
             workflow_step_id: workflowstepsres[0].workflow_step_id,
             workflow_id: workflowstepsres[0].workflow_id,
