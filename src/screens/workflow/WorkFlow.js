@@ -116,7 +116,7 @@ import EditPlusIcon from '../../assets/Images/EditPlus.svg';
 import EquipmentAddIcon from '../../assets/Images/EquipAdd.svg';
 import AddEquipmentModal from '../equipment/modals/AddEquipmentModal';
 import { MathTruncHandler } from '../../components/MathTruncHandler';
-import { checkContentValidity } from './NonRequiredStepRules';
+import { checkNonReqStepValidity } from './NonRequiredStepRules';
 
 const FADE_DURATION = 100; // in ms
 const FADE_OUT_DELAY = 1000; // in ms
@@ -239,6 +239,8 @@ const WorkFlow = ({
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const scrollViewRef = useRef(null);
   const timeoutRef = useRef(null);
+  const workflowsRef = useRef(workflows);
+
 
   const [contentHeight, setContentHeight] = useState(0);
   const [containerHeight, setContainerHeight] = useState(0);
@@ -402,6 +404,12 @@ const WorkFlow = ({
     }
   }, [workFlowModal, handleWorkFlowModalClose, setCompleteWoFun]);
 
+ 
+  // Keep the ref always synced with the latest state
+  useEffect(() => {
+    workflowsRef.current = workflows;
+  }, [workflows]);
+
   const tagUpdated = value => {
     const tagId = value?.id ? value?.id : value?.tag_id;
     const updatedWorkflows = workflows.map(workflow => {
@@ -445,7 +453,8 @@ const WorkFlow = ({
           step.workorder_step_id.toString() ===
           workflow.workorder_step_id.toString();
         const isSameSeries = step.series_number === workflow.series_number;
-
+        const isCreateSeries = step.type === ContentTypes.CREATESERIES;
+       
         if (isTargetStep) {
           const isNoteValid =
             step.note_required === true
@@ -459,7 +468,7 @@ const WorkFlow = ({
             step?.step_required === true ? workflow.step_complete === 1 : true;
           const nonReq_step = step?.step_required
             ? true
-            : checkContentValidity(step);
+            : checkNonReqStepValidity(step);
             stepComplete = isForward
               ? isNoteValid && isImageValid
                 ? stepComplete === 1
@@ -472,7 +481,7 @@ const WorkFlow = ({
           // }
         }
 
-        if (updatedChildren.length > 0 && isSameSeries && !isChildExist) {
+        if ( isSameSeries && isCreateSeries && !isChildExist) {
           const allChildrenComplete = updatedChildren.every(
             child => child.step_complete === 1,
           );
@@ -523,12 +532,13 @@ const WorkFlow = ({
   };
 
   const updateWorkflowSteps = async (workflow, isChildExist, isForward) => {
+    const currentWorkflows = workflowsRef.current;
     let forwardStatus = false;
     let rqrdIncmpUpdt = false;
 
     // Process workflows asynchronously
     const updatedWorkflows = await Promise.all(
-      workflows.map(async workflowObject => {
+      currentWorkflows.map(async workflowObject => {
         if (
           workflowObject.work_order_workflow_id.toString() ===
           workflow.work_order_workflow_id.toString()
@@ -570,6 +580,8 @@ const WorkFlow = ({
 
     // Set state only after processing all updates
     setworkflows(updatedWorkflows);
+    workflowsRef.current = updatedWorkflows; // ✅ Sync ref immediately
+ 
 
     await workflowCmpltStatus(
       workflow?.work_order_workflow_id,
@@ -1374,39 +1386,62 @@ const WorkFlow = ({
     }
   };
 
-  const completeStepLevel = async workflow => {
-    try {
-      const forwardStatus = areAllCompeted(workflow);
-      const rqrdIncmpUpdt =
-        forwardStatus &&
-        (await getWoFlowResponseFlag(workflow?.work_order_workflow_id));
-      setworkflows(prevWorkflows =>
-        prevWorkflows.map(item => {
-          if (item.work_order_workflow_id === workflow.work_order_workflow_id) {
-            const updatedSteps = item.Workflows_steps.map(step =>
-              step.workorder_step_id === workflow.workorder_step_id
-                ? {...step, ...workflow}
-                : step,
-            );
+const completeStepLevel = async (specificWKflow, specificStep) => {
+  try {
+    const currentWorkflows = workflowsRef.current;
 
-            return {
-              ...item,
-              Workflows_steps: updatedSteps,
-              workflow_complete: rqrdIncmpUpdt ? 1 : 0,
-            };
-          }
-          return item;
-        }),
-      );
+    // Evaluate if all steps are completed
+    const forwardStatus = areAllCompeted(specificWKflow);
 
-      await workflowCmpltStatus(
-        workflow.work_order_workflow_id,
-        rqrdIncmpUpdt ? 1 : 0,
-      );
-    } catch (error) {
-      console.error('Error in completeStepLevel:', error);
-    }
-  };
+    // Check if workflow should be marked complete based on response flag
+    const rqrdIncmpUpdt =
+      forwardStatus &&
+      (await getWoFlowResponseFlag(specificStep?.work_order_workflow_id));
+
+    const updatedWorkflows = currentWorkflows.map(item => {
+      if (
+        item.work_order_workflow_id.toString() ===
+        specificStep.work_order_workflow_id.toString()
+      ) {
+
+        const updatedSteps = item.Workflows_steps.map(step =>
+          step.workorder_step_id.toString() ===
+          specificStep.workorder_step_id.toString()
+            ? {
+                ...step,
+                ...specificStep
+                // step_complete: specificStep.step_complete ?? step.step_complete,
+                // attachment_list: specificStep.choice_result ?? [],
+                // notes: specificStep.notes?.workorder_workflow_step_notes ?? [],
+                // choice_result: specificStep.choice_result ?? ''              
+              }
+            : step
+        );
+
+        return {
+          ...item,
+          Workflows_steps: updatedSteps,
+          workflow_complete: rqrdIncmpUpdt ? 1 : 0,
+        };
+      }
+      return item;
+    });
+
+
+    // Commit state updates
+    setworkflows(updatedWorkflows);
+    workflowsRef.current = updatedWorkflows;
+
+    // Update server workflow completion status
+    await workflowCmpltStatus(
+      specificWKflow.work_order_workflow_id,
+      rqrdIncmpUpdt ? 1 : 0
+    );
+  } catch (error) {
+    console.error('❌ Error in completeStepLevel:', error);
+  }
+};
+
 
   const completeworkflowLevel = async (WoWfId, type) => {
     try {

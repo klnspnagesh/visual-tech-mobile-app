@@ -900,8 +900,9 @@ checkFlag
         } else {
           shouldMarkComplete = NonRequiredStepRules(item);
         }
+        item.step_complete = shouldMarkComplete ? 1 : 0
         await backwardworkflowfun(
-          {...item, step_complete: shouldMarkComplete ? 1 : 0},
+          item,
           false,
         );
         await updateStepComplete(item?.workorder_step_id, !shouldMarkComplete);
@@ -990,10 +991,9 @@ checkFlag
     item.notes.workorder_workflow_step_notes = updatedNotes;
 
     if (item?.note_required === true) {
+      item.step_complete = 0
       await updateStepComplete(item?.workorder_step_id, true);
-      await backwardworkflowfun({...item, step_complete: 0}, false);
-    } else {
-      await backwardworkflowfun({...item, step_complete: 0}, false);
+      await backwardworkflowfun(item, false);
     }
     setlocaldbnotes(afterDeleteNote);
     setIsNoteDeleteState(true);
@@ -1039,7 +1039,8 @@ checkFlag
 
       if (needsImageButMissing || isOptionalContentTypeWithoutImage) {
         const shouldBackward = isOptionalContentTypeWithoutImage;
-        await backwardworkflowfun({...item, step_complete: 0}, shouldBackward);
+        item.step_complete = 0;
+        await backwardworkflowfun(item, shouldBackward);
         await updateStepComplete(item?.workorder_step_id, true);
       }
       if (item?.attachment_list?.length === 0) {

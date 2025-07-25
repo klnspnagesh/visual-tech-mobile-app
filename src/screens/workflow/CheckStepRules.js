@@ -128,7 +128,7 @@ export const checkStepRules = ({
 
   // Step not required, no note/image required, not completed, but content is valid
   if (
-    !stepRequired &&
+    (!stepRequired && isContentValid) &&
     !noteRequired &&
     !imageRequired &&
     item?.step_complete === 1
@@ -153,7 +153,7 @@ export const checkStepRules = ({
   }
 
   // Step not required but already marked as complete
-  if (!stepRequired && item.step_complete === 1) {
+  if ((!stepRequired && isContentValid) && item.step_complete === 1) {
     return true;
   }
 

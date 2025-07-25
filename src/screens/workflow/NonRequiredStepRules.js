@@ -173,11 +173,11 @@ export const NonRequiredStepRules = (
 
 
 
-export function checkContentValidity(item) {
+export function checkNonReqStepValidity(item) {
   return (
     (item.type === ContentTypes.NUMERIC && item.content_note !== "") ||
-    // (item.type === ContentTypes.CREATEEQUIPMENT &&
-    //   Equipments?.length > 0) ||
+    (item.type === ContentTypes.CREATEEQUIPMENT &&
+      item?.step_complete === 1) ||
     (item.type === ContentTypes.CONTENT_TYPE &&
       item.attachment_list?.length > 0) ||
     // (item.type === ContentTypes.COMPLETEFORM && isImageValid && isNoteValid) ||
