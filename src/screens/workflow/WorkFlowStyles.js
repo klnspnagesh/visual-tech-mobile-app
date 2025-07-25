@@ -698,7 +698,7 @@ export const WorkFlowStyles = StyleSheet.create({
     width: 100,
     height: 100,
   },
-  res: fontSize => ({paddingHorizontal: 8, marginTop: 5}),
+  res: fontSize => ({paddingHorizontal: 8, marginTop: 5,width:'80%'}),
   labelview: {fontSize: 20, color: Colors.COLORSTEPS},
   btnWrap: {marginLeft: 10},
   yesRadiobtn: orientation => ({

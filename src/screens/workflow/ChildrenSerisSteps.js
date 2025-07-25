@@ -97,8 +97,8 @@ const defaultPickerOptions = {
   height: DEFAULT_HEIGHT,
   width: DEFAULT_WITH,
 };
-import {PostAttachMediaAsync} from '../../services/WorkFlowService';
-import {getUserFromStorageAsync, saveUserInLocalStorageAsync} from '../../services/LocalStorage';
+import { PostAttachMediaAsync } from '../../services/WorkFlowService';
+import { getUserFromStorageAsync, saveUserInLocalStorageAsync } from '../../services/LocalStorage';
 import RadioForm, {
   RadioButton,
   RadioButtonInput,
@@ -182,13 +182,8 @@ const ChildrenSerisSteps = ({
 }) => {
   const [startTimeModalIsVisible, setStartTimeModalIsVisible] =
     React.useState(false);
-  const {
-    setworkflows,
-    workflows,
-    handleRemovedWorkflowData,
-    handleYesOrNoModalData,
-    yesOrNoModalData,
-    setExpandedSteps,
+  const { setworkflows, workflows, handleRemovedWorkflowData,
+    handleYesOrNoModalData, yesOrNoModalData,setExpandedSteps,
     expandedSteps,
   } = useTabData();
   const [endTimeModalIsVisible, setEndTimeModalIsVisible] =
@@ -443,7 +438,7 @@ const ChildrenSerisSteps = ({
         MathTruncHandler(item.workorder_step_id) + '_' + imageObj.fileName,
       content: imageObj.base64,
       work_order_id: sono,
-      reference_id: item?.workorder_step_id,
+      reference_id: MathTruncHandler(item?.workorder_step_id),
       reference_type: notesTagsTypes.work_order_step,
       uuid_uuid: uuid_id,
       id: uuid_id,
@@ -1859,10 +1854,10 @@ const ChildrenSerisSteps = ({
             }
 
             const matchedLocalField = localFields?.find(
-              item => item?.pdf_field === fieldName,
+              item => item?.pdf_field.toLowerCase() === fieldName.toLowerCase(),
             );
             const matchedCalculationField = calculationFields?.find(
-              item => item?.pdf_field === fieldName,
+              item => item?.pdf_field.toLowerCase() === fieldName.toLowerCase(),
             );
 
             // If calculation field matched, use its value
@@ -2375,8 +2370,8 @@ const ChildrenSerisSteps = ({
 
         updatedWorkflows = updatedWorkflows.filter(
           item =>
-            item.work_order_workflow_id.toString() !==
-            workOrderWorkflowId.toString(),
+           MathTruncHandler( item.work_order_workflow_id).toString() !==
+            MathTruncHandler(workOrderWorkflowId).toString(),
         );
 
         await deleteWorkorderWorkflowBasedOnId(workOrderWorkflowId, 0, false);
@@ -2562,10 +2557,8 @@ const ChildrenSerisSteps = ({
           item.automation_work_flow_ids.length > 0
         ) {
           for (const id of item.automation_work_flow_ids) {
-            const {workflow_id} = await getWorkflowIdByWorkOrderWorkFlowId(id);
-            updatedWorkflows = updatedWorkflows.filter(
-              wf => MathTruncHandler(wf.work_order_workflow_id).toString() !== MathTruncHandler(id).toString(),
-            );
+            const { workflow_id } = await getWorkflowIdByWorkOrderWorkFlowId(id)
+            updatedWorkflows = updatedWorkflows.filter(wf => MathTruncHandler(wf.work_order_workflow_id).toString() !== MathTruncHandler(id).toString());
             const resdel = await deleteWorkFlowAsync(
               MathTruncHandler(workflow_id),
               MathTruncHandler(id),
@@ -2579,10 +2572,15 @@ const ChildrenSerisSteps = ({
         }
 
         await handleRadioYesNoButtonPress(obj.choice_id, uuidNo);
-        const insertWorkFlowForYesData = await insertWorkFlowForYes(
-          obj.choice_id,
-          item,
-        );
+        const insertWorkFlowForYesData = await insertWorkFlowForYes(obj.choice_id, item);
+        
+        // const mergedWorkflows = [...updatedWorkflows, ...(insertWorkFlowForYesData?.result?.updatedWorkflows || [])];
+  
+        // const updated = insertWorkFlowForYesData?.updatedWorkflows || [];
+      
+        // const updatedMap = new Map(
+        //   updated.map(item => [Number(item.work_order_workflow_id), item.line_number])
+        // );
 
         const mergedWorkflows = [
           ...updatedWorkflows,
@@ -2590,19 +2588,17 @@ const ChildrenSerisSteps = ({
         ];
 
         const updated =
-          insertWorkFlowForYesData?.result?.updatedWorkflows || [];
+          insertWorkFlowForYesData?.updatedWorkflows || [];
 
         const updatedMap = new Map(
-          updated.map(item => [item.work_order_workflow_id, item.line_number]),
+          updated.map(item => [Number(item.work_order_workflow_id), item.line_number]),
         );
 
         const finalWorkflows = mergedWorkflows.map(workflowItem => ({
           ...workflowItem,
-          line_number:
-            updatedMap.get(workflowItem.work_order_workflow_id) ??
-            workflowItem.line_number,
+          line_number: updatedMap.get(Number(workflowItem.work_order_workflow_id)) ?? workflowItem.line_number,
         }));
-        let initialExpandedSteps = {...expandedSteps};
+      let initialExpandedSteps = {...expandedSteps};
         finalWorkflows?.forEach(workflow => {
           workflow?.Workflows_steps?.forEach(step => {
             if (step?.children?.length > 0) {
@@ -2815,7 +2811,7 @@ const ChildrenSerisSteps = ({
 
   return (
     <View
-      key={item?.workorder_step_id}
+      key={MathTruncHandler(item?.workorder_step_id)}
       pointerEvents={jobStatus === 'Completed' ? 'none' : 'auto'}
       style={{
         width: '100%',
@@ -2823,7 +2819,7 @@ const ChildrenSerisSteps = ({
         justifyContent: 'flex-end',
       }}>
       <View
-        key={item?.workorder_step_id}
+        key={MathTruncHandler(item?.workorder_step_id)}
         style={{
           width: '100%',
         }}>

@@ -95,8 +95,8 @@ const defaultPickerOptions = {
   height: DEFAULT_HEIGHT,
   width: DEFAULT_WITH,
 };
-import {PostAttachMediaAsync} from '../../services/WorkFlowService';
-import {getUserFromStorageAsync, saveUserInLocalStorageAsync} from '../../services/LocalStorage';
+import { PostAttachMediaAsync } from '../../services/WorkFlowService';
+import { getUserFromStorageAsync, saveUserInLocalStorageAsync } from '../../services/LocalStorage';
 import RadioForm, {
   RadioButton,
   RadioButtonInput,
@@ -189,13 +189,8 @@ const WorkFlowSteps = ({
   const [removeautomationWfModal, setremoveautomationWfModal] = useState(false);
   const [wfAddYesNoLoading, setwfAddYesNoLoading] = useState(false);
   const [cameraLoading, setcameraLoading] = React.useState(false);
-  const {
-    setworkflows,
-    workflows,
-    handleRemovedWorkflowData,
-    handleYesOrNoModalData,
-    yesOrNoModalData,
-    setExpandedSteps,
+  const { setworkflows, workflows, handleRemovedWorkflowData,
+    handleYesOrNoModalData, yesOrNoModalData,setExpandedSteps,
     expandedSteps,
   } = useTabData();
   const [selectedSepTime, setSelectedSepTime] = React.useState(new Date());
@@ -2714,7 +2709,7 @@ const WorkFlowSteps = ({
 
         const originalExists = await RNFS.exists(originalFilePath);
         if (!originalExists) {
-          console.warn(`Original file does not exist: ${originalFilePath}`);
+          
           return;
         }
         const newFileExists = await RNFS.exists(newFilePath);
@@ -2744,10 +2739,10 @@ const WorkFlowSteps = ({
             }
 
             const matchedLocalField = localFields?.find(
-              item => item?.pdf_field === fieldName,
+              item => item?.pdf_field.toLowerCase() === fieldName.toLowerCase(),
             );
             const matchedCalculationField = calculationFields?.find(
-              item => item?.pdf_field === fieldName,
+              item => item?.pdf_field.toLowerCase() === fieldName.toLowerCase(),
             );
 
             // If calculation field matched, use its value
@@ -2758,7 +2753,8 @@ const WorkFlowSteps = ({
                 textObj.setText(String(calcValue));
               }
             }
-
+//             console.log(localFields,calculationFields,fieldName,matchedLocalField,matchedCalculationField,'calculationFields')
+// console.log(equipmentData,customerData,workOrder,contactData,assignmentData,sponsorData,technicianData,divisionData,fieldName,'equipmentData');
             // If local field matched, get data based on table
             if (matchedLocalField) {
               let fieldValue;
@@ -3232,17 +3228,17 @@ const WorkFlowSteps = ({
         ];
 
         const updated =
-          insertWorkFlowForYesData?.result?.updatedWorkflows || [];
+          insertWorkFlowForYesData?.updatedWorkflows || [];
 
         // Build a lookup map for faster access (O(1))
         const updatedMap = new Map(
-          updated.map(item => [item.work_order_workflow_id, item.line_number]),
+          updated.map(item => [Number(item.work_order_workflow_id), item.line_number]),
         );
 
         const finalWorkflows = mergedWorkflows.map(workflowItem => ({
           ...workflowItem,
           line_number:
-            updatedMap.get(workflowItem.work_order_workflow_id) ??
+            updatedMap.get(Number(workflowItem.work_order_workflow_id)) ??
             workflowItem.line_number,
         }));
         let initialExpandedSteps = {...expandedSteps};

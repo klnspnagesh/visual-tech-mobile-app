@@ -231,23 +231,27 @@ async function handleWorkOrderOperation(
   ) {
     const stepId = record1?.objects[0]?.work_order_workflow_step_id;
     const obj = record1?.objects[0];
-
-    setworkflows(prev =>
+    
+setworkflows(prev =>
       prev.map(workflow => ({
         ...workflow,
         Workflows_steps: workflow.Workflows_steps.map(step => {
           const updateStep = s => {
-            if (parseInt(s.workorder_step_id) === parseInt(stepId)) {
+            if (String(s.workorder_step_id) === String(stepId)) {
+              const choiceResdata = JSON.parse(obj?.choice_result) || {};
               return {
                 ...s,
                 content_note: obj.content_note,
-                choice_result: obj.choice_result,
+                choice_result: choiceResdata?.choice_result,
+                automation_work_flow_ids:
+                  choiceResdata?.work_order_workflow_ids,
+                automation_workflows_name: choiceResdata?.workflows_name,
                 step_complete: Number(obj.step_complete),
               };
             }
             return s;
           };
-
+ 
           return {
             ...updateStep(step),
             children: step.children?.map(updateStep) || step.children,
