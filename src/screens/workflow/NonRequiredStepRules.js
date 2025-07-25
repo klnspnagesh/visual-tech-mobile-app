@@ -180,7 +180,7 @@ export function checkNonReqStepValidity(item) {
       item?.step_complete === 1) ||
     (item.type === ContentTypes.CONTENT_TYPE &&
       item.attachment_list?.length > 0) ||
-    // (item.type === ContentTypes.COMPLETEFORM && isImageValid && isNoteValid) ||
+    (item.type === ContentTypes.COMPLETEFORM && isImageValid && isNoteValid) ||
     // (item.type === ContentTypes.CREATESERIES && isImageValid && isNoteValid) ||
     (item.type === ContentTypes.TABLE &&
       item.attachment_list?.length > 0 &&
