@@ -1690,7 +1690,7 @@ export const getNonCompletedWorkflowStepLevelForCheck = async (
             AND sponsor_id = ?
         `;
 
-        const params = [sono, work_order_workflow_id, loggedInSponsor];
+        const params = [MathTruncHandler(sono), MathTruncHandler(work_order_workflow_id), loggedInSponsor];
 
         tx.executeSql(
           baseQuery,
