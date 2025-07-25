@@ -47,14 +47,19 @@ const RemoveYesNoWorkFlows = memo(() => {
               </TouchableOpacity>
             </View>
 
-            <Text style={{ textAlign: 'justify', paddingHorizontal: 10, }}>
-              A workflow has been added since
-              <Text style={{ fontWeight: "bold" }}>
-                {removeWorkflowModalData.selectedResponse}</Text>
-              was selected. Are you sure you would like to change your choice? This will remove the
-              <Text style={{ fontWeight: "bold" }}>
-                {removeWorkflowModalData.removedWorkflows}
-              </Text> workflow.</Text>
+             <View style={{ paddingHorizontal:8 }}>
+              <Text style={{ textAlign: 'justify',fontSize:15,letterSpacing:0.5 }}>
+                A workflow has been added since{' '}
+                <Text style={{ fontWeight: 'bold' }}>
+                  {removeWorkflowModalData.selectedResponse}
+                </Text>{' '}
+                was selected. Are you sure you would like to change your choice? This will remove the
+                <Text style={{ fontWeight: 'bold',  paddingHorizontal: 6 }}>
+                  {' '}{removeWorkflowModalData.removedWorkflows}{' '}
+                </Text>
+                workflow.
+              </Text>
+            </View>
           </View>
 
           <View

@@ -3092,10 +3092,11 @@ const WorkFlowSteps = ({
     const getResponseWorkflowData = await getResponseWorkflow(obj.choice_id);
 
 
-    if (getResponseWorkflowData[0]["response_workflow_id"].length > 0) {
+    if (getResponseWorkflowData?.[0]?.response_workflow_id?.length > 0) {
       await handleYesOrNoModalData({ isAddOrRemoveText: obj.choice_id === item.choice_result })
     }
-    if (getResponseWorkflowData[0]["response_workflow_id"].length === 0 && (item.automation_work_flow_ids && item.automation_work_flow_ids.length > 0)) {
+
+    if (getResponseWorkflowData?.[0]?.response_workflow_id?.length === 0 && (item.automation_work_flow_ids && item.automation_work_flow_ids.length > 0)) {
       await handleYesOrNoModalData({ isAddOrRemoveText: true })
     }
 
@@ -3135,10 +3136,11 @@ const WorkFlowSteps = ({
   };
 
   const handleRadioEventsOnModalConfirmation = async (obj, item) => {
+    try{
     const uuidNo = await generateUuiduuidv4();
     const getResponseWorkflowData = await getResponseWorkflow(obj.choice_id);
 
-    if (item.automation_work_flow_ids && item.automation_work_flow_ids.length > 0 || getResponseWorkflowData[0]["response_workflow_id"].length > 0) {
+    if ((item.automation_work_flow_ids && item.automation_work_flow_ids.length > 0) || (getResponseWorkflowData?.[0]?.response_workflow_id?.length > 0)) {
 
 
       await handleYesOrNoModalData({ isOpen: true, isLoadingOrCheck: true })
@@ -3164,29 +3166,34 @@ const WorkFlowSteps = ({
 
       await handleRadioYesNoButtonPress(obj.choice_id, uuidNo);
       const insertWorkFlowForYesData = await insertWorkFlowForYes(obj.choice_id, item);
-      const mergedWorkflows = [...updatedWorkflows, ...insertWorkFlowForYesData?.result?.updatedWorkflows];
+      
+      const mergedWorkflows = [...updatedWorkflows, ...(insertWorkFlowForYesData?.result?.updatedWorkflows || [])];
 
-      setworkflows(() => {
-        const finalWorkflows = mergedWorkflows.map(workflowItem => {
-          const match = insertWorkFlowForYesData.updatedWorkflows.find(
-            updatedItem =>
-              updatedItem.work_order_workflow_id ===
-              workflowItem.work_order_workflow_id,
-          );
+      const updated = insertWorkFlowForYesData?.result?.updatedWorkflows || [];
+    
+      // Build a lookup map for faster access (O(1))
+      const updatedMap = new Map(
+        updated.map(item => [item.work_order_workflow_id, item.line_number])
+      );
+    
+      const finalWorkflows = mergedWorkflows.map(workflowItem => ({
+        ...workflowItem,
+        line_number: updatedMap.get(workflowItem.work_order_workflow_id) ?? workflowItem.line_number,
+      }));
+    
+      setworkflows(finalWorkflows);
+      handleYesOrNoModalData({ isOpen: false });
+      // return finalWorkflows;
 
-          return {
-            ...workflowItem,
-            line_number: match ? match.line_number : workflowItem.line_number,
-          };
-        });
-        handleYesOrNoModalData({ isOpen: false })
-        return finalWorkflows;
-      });
 
     } else {
       // Alert.alert('fff', JSON.stringify(getResponseWorkflowData))
       await handleRadioYesNoButtonPress(obj.choice_id, uuidNo);
     }
+     } catch (error) {
+    handleYesOrNoModalData({ isOpen: false });
+    // Optionally notify user here
+  }
   }
 
   const removeAutomationWorkFlows = async (removeItem, uuidNo) => {
