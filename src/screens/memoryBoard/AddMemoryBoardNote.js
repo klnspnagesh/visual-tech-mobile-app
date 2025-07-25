@@ -11,7 +11,7 @@ import {
   ActivityIndicator,
   Image,
 } from 'react-native';
-import {notesTagsTypes, Varaitions, ViewType} from '../../utils/constants';
+import { notesTagsTypes, Varaitions, ViewType } from '../../utils/constants';
 
 import {
   FontsFamily,
@@ -26,15 +26,15 @@ import {
 import Colors from '../../utils/Colors';
 import CustomText from '../../components/atoms/CustomText';
 import Strings from '../../utils/Strings';
-import {HandleModeChange} from '../../utils/OrientationChange';
+import { HandleModeChange } from '../../utils/OrientationChange';
 import CustomIcon from '../../components/atoms/CustomIcon';
-import {addMemoryBoardNoteAsync} from '../../services/MemoryBoardNoteService';
+import { addMemoryBoardNoteAsync } from '../../services/MemoryBoardNoteService';
 
-import {findByRecordeRcentViewExists} from '../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
-import {useFontSize} from '../../components/FontSizeContext';
+import { findByRecordeRcentViewExists } from '../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
+import { useFontSize } from '../../components/FontSizeContext';
 
-import {generateUuidGlobal} from '../../services/Uuid';
-import {useRef} from 'react';
+import { generateUuidGlobal } from '../../services/Uuid';
+import { useRef } from 'react';
 
 import CloseIcon from '../../assets/Images/CloseOverlay.svg';
 import SaveIcon from '../../assets/Images/save.svg';
@@ -52,7 +52,7 @@ const AddMemoryBoardNote = ({
   setIsInMemoryBoardState,
   savePushInMemoryBoard,
 }) => {
-  const {fontSize, iconSize} = useFontSize();
+  const { fontSize, iconSize } = useFontSize();
   const [description, setDescription] = React.useState('');
   const [descriptionError, setDescriptionError] = React.useState(false);
   const [loading, setLoading] = React.useState(false);
@@ -224,7 +224,7 @@ const AddMemoryBoardNote = ({
                     value={description}
                     onChangeText={handleChange}
                     ref={memoryNoteRef}
-                    // style={styles.textInput}
+                  // style={styles.textInput}
                   />
                   <Text style={styles.remainingCount}>
                     {remainingChars}/{maxChars}
@@ -269,7 +269,7 @@ const AddMemoryBoardNote = ({
                           <ActivityIndicator
                             size="small"
                             color={Colors.blue7}
-                            style={{marginRight: 5}}
+                            style={{ marginRight: 5 }}
                           />
                         ) : (
                           <>
@@ -302,9 +302,7 @@ const styles = StyleSheet.create({
     width: '100%',
     backgroundColor: Colors.modalbgColor,
   },
-  errorBorder: {
-    borderColor: 'red',
-  },
+
   headertext: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
     letterSpacing: LettersSpacing.EMSMALLWide,
@@ -345,40 +343,6 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.searchbgColor,
     height: '70%',
   },
-
-  closeImg: iconSize => ({
-    height: increaseIconSize(20, iconSize),
-    width: increaseIconSize(20, iconSize),
-    marginLeft: 5,
-  }),
-  btnsView: {
-    flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: JustifyContentProps.SPACEAROUND,
-    marginTop: 6,
-  },
-  firstBtn: {
-    flexDirection: FlexProps.DIRECTIONROW,
-    height: 30,
-    width: '48%',
-    borderColor: Colors.black,
-    borderWidth: 1,
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
-    borderRadius: 8,
-    backgroundColor: Colors.searchbgColor,
-  },
-  secondbtn: {
-    flexDirection: FlexProps.DIRECTIONROW,
-    height: 30,
-    width: '48%',
-    borderColor: Colors.black,
-    borderWidth: 1,
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
-    borderRadius: 8,
-    backgroundColor: Colors.searchbgColor,
-  },
-  IconStyle: {marginRight: 3, marginTop: 1},
   saveButton: {
     width: '48%',
     backgroundColor: Colors.white,
@@ -390,7 +354,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     flexDirection: 'row',
     borderBottomWidth: 3,
-    // elevation: 5,
   },
   cancelButton: {
     width: '48%',
@@ -403,35 +366,25 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     flexDirection: 'row',
     borderBottomWidth: 3,
-    // elevation: 5,
   },
   buttonText: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
     color: Colors.black,
     letterSpacing: LettersSpacing.EMWIDER,
-    // textTransform: alignProps.UPPERCASE,
   }),
   buttonText2: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
     color: Colors.black3,
     letterSpacing: LettersSpacing.EMWIDER,
-    // textTransform: alignProps.UPPERCASE,
   }),
-  buttonText3: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-    color: Colors.black3,
-    letterSpacing: LettersSpacing.EMWIDER,
-    // textTransform: alignProps.UPPERCASE,
-  }),
+
   textInput: {
     margin: 8,
     paddingLeft: 10,
     paddingRight: 10,
-    paddingBottom: 14, // give bottom space for the character counter
-
+    paddingBottom: 14,
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     fontSize: 14,
     textAlignVertical: 'top',
