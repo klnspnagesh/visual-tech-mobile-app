@@ -83,11 +83,11 @@ const AttachPickerModal = ({
         case PickerTypes.DOCUMENT:
           res = await DocumentPicker.pick({
             type: [
-              'image/*',
-              'audio/*',
-              'video/*',
-              'application/pdf',
-              'text/plain',
+              DocumentPicker.types.images, // public.image
+              DocumentPicker.types.audio, // public.audio
+              DocumentPicker.types.video, // public.movie
+              DocumentPicker.types.pdf, // com.adobe.pdf
+              DocumentPicker.types.plainText, // public.plain-text
             ],
             copyTo: 'cachesDirectory',
           });
@@ -165,8 +165,9 @@ const AttachPickerModal = ({
 
       const localinpObj = {
         file_type: item.type,
-        filename:
-          MathTruncHandler(selectedStep?.workorder_step_id) + '_' + item.name,
+        filename: `${MathTruncHandler(
+          selectedStep?.workorder_step_id,
+        )}_${item.name.replace(/\s+/g, '_')}`,
         content:
           item.fileCopyUri.includes('.doc') ||
           item.fileCopyUri.includes('.xls') ||
@@ -194,7 +195,10 @@ const AttachPickerModal = ({
 
       const inpObj = {
         file_type: item?.type,
-        filename: (reference_id ? reference_id : uuid_id) + '_' + item.name,
+        filename: `${reference_id ?? uuid_id}_${item.name.replace(
+          /[^\w.-]/g,
+          '_',
+        )}`,
         content: base64Content?.base64 ? base64Content?.base64 : base64Content,
         work_order_id: sono ? sono : wonum,
         reference_id: reference_id,
