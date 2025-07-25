@@ -270,7 +270,7 @@ export const deleteWorkorderWorkflowBasedOnId = async (
         tx => {
           tx.executeSql(
             'DELETE FROM work_order_workflow WHERE work_order_workflow_id = ?',
-            [work_order_workflow_id],
+            [MathTruncHandler(work_order_workflow_id)],
             async (_tx, result) => {
               if (result.rowsAffected > 0) {
                 if (equipId > 0) {

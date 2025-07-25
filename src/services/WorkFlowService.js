@@ -384,8 +384,8 @@ export const deleteWorkFlowAsync = async (
     const token = await getUserFromStorageAsync(TOKEN);
     const requestUrl =
       Environment.ninePackUrl +
-      `/workorder_workflow/workflow/${workflow_id}/workorder_workflow/${MathTruncHandler(
-        work_order_workflow_id,
+      `/workorder_workflow/workflow/${MathTruncHandler(workflow_id)}/workorder_workflow/${MathTruncHandler(
+        MathTruncHandler(work_order_workflow_id),
       )}/workorder_id/${MathTruncHandler(sono)}`;
     await addTransactionInUUID('', uuidNo);
     await insertTransactionFun(
@@ -839,6 +839,7 @@ export const automationWorkflowsApiCall = async (
         //     },
         //   );
         // }
+        console.log(resJson,'resJsonresJson')
         return resJson;
       });
  
