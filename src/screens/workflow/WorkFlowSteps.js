@@ -378,32 +378,33 @@ const WorkFlowSteps = ({
   ) => {
     try {
       const res = await PostAttachMediaAsync(inpObj);
-      const dataFlag = checkStepRules({
-        item: item,
-        flag: true,
-        replaceWorkflowStep: replaceWorkflowStep,
-        it: it,
-        autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
-      });
-      if (dataFlag) {
-        const {numeric_unit, content_note, workorder_step_id} = item;
-        const trimmedNote = content_note?.trim() || '';
-        let isValid = false;
 
-        if (numeric_unit === 'Phone number input') {
-          isValid = await mobileNumberValidation(trimmedNote);
-        } else if (numeric_unit === 'Email input') {
-          isValid = emailValidation(trimmedNote);
-        } else {
-          isValid = true; // Default case: assume valid
-        }
+      // const dataFlag = checkStepRules({
+      //   item: item,
+      //   flag: true,
+      //   replaceWorkflowStep: replaceWorkflowStep,
+      //   it: it,
+      //   autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
+      // });
+      // if (dataFlag) {
+      //   const {numeric_unit, content_note, workorder_step_id} = item;
+      //   const trimmedNote = content_note?.trim() || '';
+      //   let isValid = false;
 
-        if (isValid) {
-          item.step_complete = 1;
-          await updateStepComplete(workorder_step_id, false);
-        }
-      }
-      const result = completeStepLevel(it);
+      //   if (numeric_unit === 'Phone number input') {
+      //     isValid = await mobileNumberValidation(trimmedNote);
+      //   } else if (numeric_unit === 'Email input') {
+      //     isValid = emailValidation(trimmedNote);
+      //   } else {
+      //     isValid = true; // Default case: assume valid
+      //   }
+
+      //   if (isValid) {
+      //     item.step_complete = 1;
+      //     await updateStepComplete(workorder_step_id, false);
+      //     const result = completeStepLevel(it, item);
+      //   }
+      // }
 
       if (res.success) {
         return true;
@@ -1188,9 +1189,9 @@ const WorkFlowSteps = ({
       if (isValid) {
         item.step_complete = 1;
         await updateStepComplete(workorder_step_id, false);
+    const result = completeStepLevel(it, item);
       }
     }
-    const result = completeStepLevel(it);
     setContentState(true);
     setWorkOrderAttachments(item?.attachment_list);
     setSelectedDocPickerModalVisible(false);
@@ -1231,16 +1232,16 @@ const WorkFlowSteps = ({
     item?.attachment_list?.push(img);
     setWorkOrderAttachments(item?.attachment_list);
 
-    if (
-      checkStepRules({
-        item: item,
-        flag: true,
-        replaceWorkflowStep: replaceWorkflowStep,
-        it: it,
-        autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
-        isConnected: isConnected,
-      })
-    ) {
+   
+    const checkFlag = checkStepRules({
+      item: item,
+      flag: true,
+      replaceWorkflowStep: replaceWorkflowStep,
+      it: it,
+      autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
+      isConnected: isConnected,
+    });
+    if (checkFlag) {
       const {numeric_unit, content_note, workorder_step_id} = item;
       const trimmedNote = content_note?.trim() || '';
       let isValid = false;
@@ -1256,9 +1257,9 @@ const WorkFlowSteps = ({
       if (isValid) {
         item.step_complete = 1;
         await updateStepComplete(workorder_step_id, false);
+    const result = completeStepLevel(it, item);
       }
     }
-    const result = completeStepLevel(it);
     item.resallowAttachment = true;
     setContentState(true);
     setcameraModalVisible(false);
@@ -1501,6 +1502,9 @@ const WorkFlowSteps = ({
       } else {
         stepComplete = NonRequiredStepRules(item) ? 1 : 0;
       }
+      item.step_complete = stepComplete;
+      const result = completeStepLevel(it, item);// Optionally throttle this call
+      await updateStepComplete(item?.workorder_step_id, !stepComplete);
 
       // 🔄 Run database update in the background
       await UpdateWorkorderstep({
@@ -1512,18 +1516,9 @@ const WorkFlowSteps = ({
         uuid_id: uuidNO,
       });
 
-      await updateStepComplete(item?.workorder_step_id, !stepComplete);
-      item.step_complete = stepComplete;
-
-      const trimmedContent = inputitem?.content_note?.trim() ?? '';
-      const result = completeStepLevel(it); // Optionally throttle this call
-
-      await updateLocalDbWorkOrderStep(
-        inputitem?.workorder_step_id,
-        contentNote,
-        choiceResult,
-      );
-    } catch (error) {}
+      const trimmedContent = inputitem?.content_note?.trim() ?? '';      
+      await updateLocalDbWorkOrderStep(inputitem?.workorder_step_id, contentNote, choiceResult);
+    } catch (error) { }
   };
 
   const handleRadioButtonPress = async (choiceId, uuidNo) => {
@@ -1585,9 +1580,9 @@ const WorkFlowSteps = ({
 
     if (item?.note_required === true) {
       item.step_complete = 0;
+      const result = completeStepLevel(it, item);
       await updateStepComplete(item?.workorder_step_id, true);
     }
-    const result = completeStepLevel(it);
     setlocaldbnotes(afterDeleteNote);
     setIsNoteDeleteState(true);
     // forwardworkflowfun(it);
@@ -1623,9 +1618,15 @@ const WorkFlowSteps = ({
 
       item.attachment_list = [...updatedNotes];
 
-      if (item?.image_required === true && item.attachment_list?.length === 0) {
-        await updateStepComplete(item?.workorder_step_id, true);
+      const needsImageButMissing =
+        item?.image_required && item.attachment_list?.length === 0;
+      const isOptionalContentTypeWithoutImage =
+        !item?.step_required &&
+        item.type === ContentTypes.CONTENT_TYPE &&
+        !item?.image_required;
+      if (needsImageButMissing || isOptionalContentTypeWithoutImage) {   
         item.step_complete = 0;
+        await updateStepComplete(item?.workorder_step_id, true);
       }
 
       if (item?.attachment_list?.length === 0) {
@@ -1639,7 +1640,7 @@ const WorkFlowSteps = ({
         // setShowWoListModal(true);
         setActiveAttachment(nextIndex);
       }
-      const result = completeStepLevel(it);
+        await completeStepLevel(it, item);
       setWorkOrderAttachments([...afterDeleteNote]);
       // forwardworkflowfun(it);
     },
@@ -1683,16 +1684,15 @@ const WorkFlowSteps = ({
       ? newContent
       : target;
     setSelectedNoteId2(target?.note_id ? target?.note_id : target);
-    if (
-      checkStepRules({
-        item: item,
-        flag: true,
-        replaceWorkflowStep: replaceWorkflowStep,
-        it: it,
-        autoCheck: true,
-        isConnected: isConnected,
-      })
-    ) {
+    const checkFlag = checkStepRules({
+      item: item,
+      flag: true,
+      replaceWorkflowStep: replaceWorkflowStep,
+      it: it,
+      autoCheck: true,
+      isConnected: isConnected,
+    });
+    if (checkFlag) {
       if (item?.numeric_unit === 'Phone number input') {
         const res = await mobileNumberValidation(item?.content_note);
         res === true && (item.step_complete = 1);
@@ -1703,7 +1703,7 @@ const WorkFlowSteps = ({
         item.step_complete = 1;
       }
     }
-    const result = completeStepLevel(it);
+    const result = completeStepLevel(it, item);
   };
 
   const addNoteForStepSoftReload = async res => {
@@ -1717,17 +1717,15 @@ const WorkFlowSteps = ({
     // Set localdbnotes to the updated value
 
     setlocaldbnotes(item.notes.workorder_workflow_step_notes);
-
-    if (
-      checkStepRules({
-        item: item,
-        flag: true,
-        replaceWorkflowStep: replaceWorkflowStep,
-        it: it,
-        autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
-        isConnected: isConnected,
-      })
-    ) {
+    const checkFlag = checkStepRules({
+      item: item,
+      flag: true,
+      replaceWorkflowStep: replaceWorkflowStep,
+      it: it,
+      autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
+      isConnected: isConnected,
+    });
+    if (checkFlag) {
       const {numeric_unit, content_note, workorder_step_id} = item;
       const trimmedNote = content_note?.trim() || '';
       let isValid = false;
@@ -1743,9 +1741,9 @@ const WorkFlowSteps = ({
       if (isValid) {
         item.step_complete = 1;
         await updateStepComplete(workorder_step_id, false);
+        const result = completeStepLevel(it, item);
       }
     }
-    const result = completeStepLevel(it);
   };
 
   React.useEffect(() => {
@@ -2295,10 +2293,10 @@ const WorkFlowSteps = ({
       autoCheck: woItem?.type === ContentTypes.CHECKBOX ? false : true,
     });
     if (dataFlag && woItem.step_complete === 0) {
-      await updateStepComplete(woItem?.workorder_step_id, false);
       woItem.step_complete = 1;
+      await updateStepComplete(woItem?.workorder_step_id, false);
+    const result = completeStepLevel(it, woItem);
     }
-    const result = completeStepLevel(it);
     const masterFieldData = await getAllMasterfields();
     const localFields = masterFieldData?.filter(
       item => String(item?.field_type) === '1',
