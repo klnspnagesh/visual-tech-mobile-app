@@ -803,7 +803,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
       ]
         .filter(Boolean)
         .join(', '),
-      contact_id: res[0]?.contact_id ? res[0].contact_id : item?.contact_id,
+      contact_id: res[0]?.contact_id ? res[0].contact_id : 0,
     }));
     setCustomerId(item.customer_id);
     setcustomerContact(res[0]);
