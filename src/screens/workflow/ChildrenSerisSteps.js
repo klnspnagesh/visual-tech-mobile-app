@@ -907,7 +907,7 @@ checkFlag
     if (inputFrom === 'dropdown') {
       inputitem.choice_result = addInput;
     }
-    await new Promise(async (resolve, reject) => {
+    return await new Promise(async (resolve, reject) => {
       try {
         const uuidNo = await generateUuidGlobal();
         let shouldMarkComplete;
@@ -937,7 +937,7 @@ checkFlag
           shouldMarkComplete = NonRequiredStepRules(item);
         }
         item.step_complete = shouldMarkComplete ? 1 : 0
-        await backwardworkflowfun(
+        const resultWfs = await backwardworkflowfun(
           item,
           false,
         );
@@ -958,7 +958,7 @@ checkFlag
           addInput,
           addInput,
         );
-        resolve();
+        resolve(resultWfs);
       } catch (error) {
         console.error('Error in workflow processing:', error);
         reject(error);
@@ -991,7 +991,7 @@ checkFlag
     const uuidNo = await generateUuidGlobal();
     const isAlreadySelected = selectedYesNoChoiceId === choiceId;
     setSelectedYesNoChoiceId(isAlreadySelected ? '' : choiceId);
-    await addinputFunction(
+    return await addinputFunction(
       item,
       isAlreadySelected ? '' : choiceId,
       'dropdown',
@@ -2561,16 +2561,27 @@ checkFlag
         getResponseWorkflowData?.[0]?.response_workflow_id?.length > 0
       ) {
         await handleYesOrNoModalData({isOpen: true, isLoadingOrCheck: true});
-
-        let updatedWorkflows = [...workflows];
+        const allWfls = await handleRadioYesNoButtonPress(
+          obj.choice_id,
+          uuidNo,
+        );
+        console.log(allWfls, 'allWfls>>>>>')
+        let updatedWorkflows =
+          Array.isArray(allWfls) && allWfls.length > 0
+            ? allWfls
+            : [...workflows];
 
         if (
           item.automation_work_flow_ids &&
           item.automation_work_flow_ids.length > 0
         ) {
           for (const id of item.automation_work_flow_ids) {
-            const { workflow_id } = await getWorkflowIdByWorkOrderWorkFlowId(id)
-            updatedWorkflows = updatedWorkflows.filter(wf => MathTruncHandler(wf.work_order_workflow_id).toString() !== MathTruncHandler(id).toString());
+            const {workflow_id} = await getWorkflowIdByWorkOrderWorkFlowId(id);
+            updatedWorkflows = updatedWorkflows.filter(
+              wf =>
+                MathTruncHandler(wf.work_order_workflow_id).toString() !==
+                MathTruncHandler(id).toString(),
+            );
             const resdel = await deleteWorkFlowAsync(
               MathTruncHandler(workflow_id),
               MathTruncHandler(id),
@@ -2583,34 +2594,32 @@ checkFlag
           }
         }
 
-        await handleRadioYesNoButtonPress(obj.choice_id, uuidNo);
-        const insertWorkFlowForYesData = await insertWorkFlowForYes(obj.choice_id, item);
-        
-        // const mergedWorkflows = [...updatedWorkflows, ...(insertWorkFlowForYesData?.result?.updatedWorkflows || [])];
-  
-        // const updated = insertWorkFlowForYesData?.updatedWorkflows || [];
-      
-        // const updatedMap = new Map(
-        //   updated.map(item => [Number(item.work_order_workflow_id), item.line_number])
-        // );
+        const insertWorkFlowForYesData = await insertWorkFlowForYes(
+          obj.choice_id,
+          item,
+        );
 
         const mergedWorkflows = [
           ...updatedWorkflows,
           ...(insertWorkFlowForYesData?.result?.updatedWorkflows || []),
         ];
 
-        const updated =
-          insertWorkFlowForYesData?.updatedWorkflows || [];
+        const updated = insertWorkFlowForYesData?.updatedWorkflows || [];
 
         const updatedMap = new Map(
-          updated.map(item => [Number(item.work_order_workflow_id), item.line_number]),
+          updated.map(item => [
+            Number(item.work_order_workflow_id),
+            item.line_number,
+          ]),
         );
 
         const finalWorkflows = mergedWorkflows.map(workflowItem => ({
           ...workflowItem,
-          line_number: updatedMap.get(Number(workflowItem.work_order_workflow_id)) ?? workflowItem.line_number,
+          line_number:
+            updatedMap.get(Number(workflowItem.work_order_workflow_id)) ??
+            workflowItem.line_number,
         }));
-      let initialExpandedSteps = {...expandedSteps};
+        let initialExpandedSteps = {...expandedSteps};
         finalWorkflows?.forEach(workflow => {
           workflow?.Workflows_steps?.forEach(step => {
             if (step?.children?.length > 0) {

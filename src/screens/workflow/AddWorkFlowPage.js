@@ -1654,13 +1654,13 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               )}
             </KeyboardAwareScrollView>
           </View>
-        </View>
+          </View>
+
       ) : (
         <View style={styles.displayMoreWf}>
           <AddWorkFlowPageSkeleton />
         </View>
       )}
-
       <DeleteWorkFlowModal
         handleDeleteWorkFlowModal={() => SetDeleteWorkFlowModalVisible(false)}
         handleDeleteWorkflowCloseModal={DeleteWorkFlowModalVisible}
