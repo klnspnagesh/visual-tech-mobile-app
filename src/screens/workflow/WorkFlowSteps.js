@@ -1470,9 +1470,8 @@ const WorkFlowSteps = ({
         stepComplete = NonRequiredStepRules(item) ? 1 : 0;
       }
       item.step_complete = stepComplete;
-      const result = completeStepLevel(it, item);// Optionally throttle this call
       await updateStepComplete(item?.workorder_step_id, !stepComplete);
-
+      const resultWfs = await completeStepLevel(it, item);// Optionally throttle this call
       // 🔄 Run database update in the background
       await UpdateWorkorderstep({
         workorder_step_id: inputitem.workorder_step_id,
@@ -1485,6 +1484,7 @@ const WorkFlowSteps = ({
 
       const trimmedContent = inputitem?.content_note?.trim() ?? '';      
       await updateLocalDbWorkOrderStep(inputitem?.workorder_step_id, contentNote, choiceResult);
+      return resultWfs
     } catch (error) { }
   };
 
@@ -1505,7 +1505,7 @@ const WorkFlowSteps = ({
   const handleRadioYesNoButtonPress = async (choiceId, uuidNo) => {
     const isAlreadySelected = selectedYesNoChoiceId === choiceId;
     setSelectedYesNoChoiceId(isAlreadySelected ? '' : choiceId);
-    await addinputFunction(
+   return await addinputFunction(
       item,
       isAlreadySelected ? '' : choiceId,
       'dropdown',
@@ -3140,17 +3140,27 @@ const WorkFlowSteps = ({
     const uuidNo = await generateUuiduuidv4();
     const getResponseWorkflowData = await getResponseWorkflow(obj.choice_id);
 
-    if ((item.automation_work_flow_ids && item.automation_work_flow_ids.length > 0) || (getResponseWorkflowData?.[0]?.response_workflow_id?.length > 0)) {
 
-
-      await handleYesOrNoModalData({ isOpen: true, isLoadingOrCheck: true })
-
-      let updatedWorkflows = [...workflows];
-
-      if (item.automation_work_flow_ids && item.automation_work_flow_ids.length > 0) {
+    if (
+      (item.automation_work_flow_ids &&
+        item.automation_work_flow_ids.length > 0) ||
+      getResponseWorkflowData?.[0]?.response_workflow_id?.length > 0
+    ) {
+      await handleYesOrNoModalData({isOpen: true, isLoadingOrCheck: true});
+      const allWfls = await handleRadioYesNoButtonPress(obj.choice_id, uuidNo);
+      let updatedWorkflows =
+        Array.isArray(allWfls) && allWfls.length > 0 ? allWfls : [...workflows];
+      if (
+        item.automation_work_flow_ids &&
+        item.automation_work_flow_ids.length > 0
+      ) {
         for (const id of item.automation_work_flow_ids) {
-          const { workflow_id } = await getWorkflowIdByWorkOrderWorkFlowId(id)
-          updatedWorkflows = updatedWorkflows.filter(wf => MathTruncHandler(wf.work_order_workflow_id).toString() !== MathTruncHandler(id).toString());
+          const {workflow_id} = await getWorkflowIdByWorkOrderWorkFlowId(id);
+          updatedWorkflows = updatedWorkflows.filter(
+            wf =>
+              MathTruncHandler(wf.work_order_workflow_id).toString() !==
+              MathTruncHandler(id).toString(),
+          );
           const resdel = await deleteWorkFlowAsync(
             workflow_id,
             id,
@@ -3161,45 +3171,46 @@ const WorkFlowSteps = ({
 
           deleteWorkorderWorkflowBasedOnId(id, 0, false);
         }
-
       }
 
-      await handleRadioYesNoButtonPress(obj.choice_id, uuidNo);
-      const insertWorkFlowForYesData = await insertWorkFlowForYes(obj.choice_id, item);
-      
-      const mergedWorkflows = [...updatedWorkflows, ...(insertWorkFlowForYesData?.result?.updatedWorkflows || [])];
-
+      const insertWorkFlowForYesData = await insertWorkFlowForYes(
+        obj.choice_id,
+        item,
+      );
+      const mergedWorkflows = [
+        ...updatedWorkflows,
+        ...(insertWorkFlowForYesData?.result?.updatedWorkflows || []),
+      ];
       const updated = insertWorkFlowForYesData?.updatedWorkflows || [];
-    
+
       // Build a lookup map for faster access (O(1))
       const updatedMap = new Map(
-        updated.map(item => [Number(item.work_order_workflow_id), item.line_number])
+        updated.map(item => [
+          Number(item.work_order_workflow_id),
+          item.line_number,
+        ]),
       );
-    
+
       const finalWorkflows = mergedWorkflows.map(workflowItem => ({
         ...workflowItem,
-        line_number: updatedMap.get(Number(workflowItem.work_order_workflow_id)) ?? workflowItem.line_number,
+        line_number:
+          updatedMap.get(Number(workflowItem.work_order_workflow_id)) ??
+          workflowItem.line_number,
       }));
-    
 
       let initialExpandedSteps = {...expandedSteps};
-        finalWorkflows?.forEach(workflow => {
-          workflow?.Workflows_steps?.forEach(step => {
-            if (step?.children?.length > 0) {
-              initialExpandedSteps[step.workorder_step_id] = true;
-            }
-          });
+      finalWorkflows?.forEach(workflow => {
+        workflow?.Workflows_steps?.forEach(step => {
+          if (step?.children?.length > 0) {
+            initialExpandedSteps[step.workorder_step_id] = true;
+          }
         });
-        await saveUserInLocalStorageAsync(
-          initialExpandedSteps,
-          'expandedSteps',
-        );
-        setExpandedSteps(initialExpandedSteps);
+      });
+      await saveUserInLocalStorageAsync(initialExpandedSteps, 'expandedSteps');
+      setExpandedSteps(initialExpandedSteps);
       setworkflows(finalWorkflows);
-      handleYesOrNoModalData({ isOpen: false });
+      handleYesOrNoModalData({isOpen: false});
       // return finalWorkflows;
-
-
     } else {
       // Alert.alert('fff', JSON.stringify(getResponseWorkflowData))
       await handleRadioYesNoButtonPress(obj.choice_id, uuidNo);

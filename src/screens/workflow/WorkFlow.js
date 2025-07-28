@@ -584,8 +584,6 @@ const WorkFlow = ({
     // Set state only after processing all updates
     setworkflows(updatedWorkflows);
     workflowsRef.current = updatedWorkflows; // ✅ Sync ref immediately
- 
-
     await workflowCmpltStatus(
       workflow?.work_order_workflow_id,
       workflow?.isWfStepsRemaining
@@ -596,12 +594,13 @@ const WorkFlow = ({
         ? 1
         : 0,
     );
+    return updatedWorkflows
   };
 
   const getWoFlowResponseFlag = async workflowId => {
     try {
       const workflowData = await checkWorkflowCompletion(sono, workflowId);
-
+console.log(workflowData, 'workflowData????>>>>><<')
       // ✅ Check if all steps are complete
       const isWkflComplete = workflowData?.Workflows_steps?.every(
         step => step.step_complete === 1,
@@ -668,7 +667,7 @@ const WorkFlow = ({
   };
 
   const backwardworkflowfun = async (workflow, deleteFlag) => {
-    await updateWorkflowSteps(workflow, false, deleteFlag);
+    return await updateWorkflowSteps(workflow, false, deleteFlag);
   };
 
   const checkForRemainingSteps = async item => {
@@ -1439,6 +1438,7 @@ const completeStepLevel = async (specificWKflow, specificStep) => {
       specificWKflow.work_order_workflow_id,
       rqrdIncmpUpdt ? 1 : 0
     );
+    return updatedWorkflows
   } catch (error) {
     console.error('❌ Error in completeStepLevel:', error);
   }
