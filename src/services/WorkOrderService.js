@@ -540,7 +540,46 @@ export const getMasterFields = async () => {
   }
 };
 
-export const getWoCaliculations = async (interfacenumber, column_values) => {
+export const downloadTagsBasedOnSponsor = async () => {
+  try {
+    const response = await getTagsBasedOnSponsorId();
+    const insert_body = {
+      objects: response?.data,
+      tableName: 'tag',
+    };
+    await insertOrReplaceBulkObjects(insert_body);
+  } catch (error) {
+    console.error('Error in localdbAllTechnicians:', error.message);
+  }
+};
+
+export const getTagsBasedOnSponsorId = async () => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const headers = {
+      'Content-Type': CONTENT_TYPE,
+      Accept: ACCEPT,
+      Authorization: `Bearer ${token}`,
+    };
+
+    let url =
+      Environment.ninePackUrl + `/maintenance/getTagsbasedonSponsor`;
+    const response = await fetch(url, {
+      method: APIMETHODS.GET,
+      headers: headers,
+    });
+
+    if (!response.ok) {
+      throw new Error(Req_Failed_Status + response.status);
+    }
+    const responseJson = await response.json();
+    return responseJson;
+  } catch (error) {
+    throw error;
+  }
+};
+
+export const getWoCaliculations = async (interfacenumber,column_values) => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const headers = {

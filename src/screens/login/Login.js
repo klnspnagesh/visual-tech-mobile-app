@@ -52,6 +52,7 @@ import {localdbMultiplePdfs} from '../../sqlDatabase/LocalDbComponents/DbMultipl
 import {
   downloadMasterFields,
   downloadPreferences,
+  downloadTagsBasedOnSponsor,
   initialBrowseData,
 } from '../../services/WorkOrderService';
 import {
@@ -158,7 +159,7 @@ const Login = ({navigation, EsLintIssues}) => {
       downloadMasterFields(),
       localdbSponsor(),
       localdbSponsorMaintanance(),
-
+      downloadTagsBasedOnSponsor(),
       localdbMultiplePdfs(),
       initialBrowseData(),
     ])
