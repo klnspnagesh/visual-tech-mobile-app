@@ -152,6 +152,7 @@ import {
   mobileNumberValidation,
 } from '../../utils/MobileEmailValidations';
 import {MathTruncHandler} from '../../components/MathTruncHandler';
+import { addWorkflowSummaryFromUuid } from '../../services/WorkFlowServicesDemo';
 
 let debounceTimer;
 
@@ -1934,7 +1935,7 @@ const WorkFlowSteps = ({
         db.transaction(tx => {
           tx.executeSql(
             'SELECT * FROM workflow_step_choice WHERE workflow_step_choice_id = ?',
-            [workflow_step_choice_id],
+            [MathTruncHandler(workflow_step_choice_id)],
             (txSelect, results) => {
               const data = [];
               for (let i = 0; i < results.rows.length; i++) {
@@ -3126,36 +3127,40 @@ const WorkFlowSteps = ({
     setDeleteModal(false);
   };
 
-  const handleChangeRadioEventsInAutomation = async (obj, item) => {
-    const getResponseWorkflowData = await getResponseWorkflow(obj.choice_id);
 
-    if (getResponseWorkflowData?.[0]?.response_workflow_id?.length > 0) {
-      await handleYesOrNoModalData({
-        isAddOrRemoveText: obj.choice_id === item.choice_result,
-      });
-    }
+const handleChangeRadioEventsInAutomation = async (obj, item) => {
+  const getResponseWorkflowData = await getResponseWorkflow(obj.choice_id);
 
-    if (
-      getResponseWorkflowData?.[0]?.response_workflow_id?.length === 0 &&
-      item.automation_work_flow_ids &&
-      item.automation_work_flow_ids.length > 0
-    ) {
-      await handleYesOrNoModalData({isAddOrRemoveText: true});
-    }
+  // Set modal text style depending on conditions
+  if (getResponseWorkflowData?.[0]?.response_workflow_id?.length > 0) {
+    handleYesOrNoModalData({
+      isAddOrRemoveText: obj.choice_id === item.choice_result,
+    });
+  }
 
-    if (item.automation_work_flow_ids?.length > 0) {
-      await handleRemovedWorkflowData({
-        isOpen: true,
-        selectedResponse: item.step_choice.find(
-          step => step.choice_id === selectedYesNoChoiceId,
-        )['response'],
-        removedWorkflows: item.automation_workflows_name.join(','),
-        proceedButtonCallbackHandler: () =>
-          handleRadioEventsOnModalConfirmation(obj, item),
-      });
-    } else {
-      await handleRadioEventsOnModalConfirmation(obj, item);
-    }
+  if (
+    getResponseWorkflowData?.[0]?.response_workflow_id?.length === 0 &&
+    item.automation_work_flow_ids?.length > 0
+  ) {
+    handleYesOrNoModalData({ isAddOrRemoveText: true });
+  }
+
+  // If automation workflows exist, open modal with callback stored in ref
+  if (item.automation_work_flow_ids?.length > 0) {
+    handleRemovedWorkflowData({
+      isOpen: true,
+      selectedResponse: item.step_choice.find(
+        step => step.choice_id === selectedYesNoChoiceId
+      )?.response,
+      removedWorkflows: item.automation_workflows_name.join(','),
+      proceedButtonCallbackHandler: () =>
+        handleRadioEventsOnModalConfirmation(obj, item),
+    });
+  } else {
+    // If no automation workflows, trigger action directly
+    await handleRadioEventsOnModalConfirmation(obj, item);
+  }
+
   };
 
   const getWorkflowIdByWorkOrderWorkFlowId = work_order_workflow_id => {
@@ -3163,7 +3168,7 @@ const WorkFlowSteps = ({
       db.transaction(tx => {
         tx.executeSql(
           'SELECT * FROM work_order_workflow WHERE work_order_workflow_id = ?',
-          [work_order_workflow_id],
+          [MathTruncHandler(work_order_workflow_id)],
           (txSelect, results) => {
             if (results.rows.length > 0) {
               resolve(results.rows.item(0));
@@ -3202,8 +3207,8 @@ const WorkFlowSteps = ({
           const {workflow_id} = await getWorkflowIdByWorkOrderWorkFlowId(id);
           updatedWorkflows = updatedWorkflows.filter(
             wf =>
-              MathTruncHandler(wf.work_order_workflow_id).toString() !==
-              MathTruncHandler(id).toString(),
+              MathTruncHandler(wf.work_order_workflow_id) !==
+              MathTruncHandler(id),
           );
           const resdel = await deleteWorkFlowAsync(
             workflow_id,

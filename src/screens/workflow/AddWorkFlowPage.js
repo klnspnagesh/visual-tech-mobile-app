@@ -1562,7 +1562,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                   </View>
                 </ScrollView>
               ) : (
-                <ScrollView scrollEnabled={false} nestedScrollEnabled={true}>
+                <ScrollView nestedScrollEnabled={true}>
                   <View
                     style={{
                       height:
