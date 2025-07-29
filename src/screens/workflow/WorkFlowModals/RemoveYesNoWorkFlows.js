@@ -20,7 +20,7 @@ import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataConte
 
 import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 const RemoveYesNoWorkFlows = memo(() => {
-  const { removeWorkflowModalData, handleRemovedWorkflowData } = useTabData();
+  const { removeWorkflowModalData, handleRemovedWorkflowData, runModalProceedCallback } = useTabData();
   const { fontSize } = useFontSize();
   const orientation = HandleModeChange();
   const onModalClose = () => {
@@ -66,7 +66,7 @@ const RemoveYesNoWorkFlows = memo(() => {
             style={styles.buttonView}>
             <TouchableOpacity
               onPress={() => {
-                removeWorkflowModalData.proceedButtonCallbackHandler();
+                runModalProceedCallback()
                 onModalClose()
               }}
             >

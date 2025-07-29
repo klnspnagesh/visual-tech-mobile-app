@@ -1,4 +1,4 @@
-import React, {createContext, useContext, useReducer, useMemo} from 'react';
+import React, {createContext, useContext, useReducer, useMemo, useRef} from 'react';
 import {tabDataReducer, initialState} from './TabDataReducer';
 import { type } from 'os';
 
@@ -114,14 +114,35 @@ export const TabDataProvider = ({children}) => {
     dispatch({type: 'RESET_STATE'});
   };
 
+  const modalCallbackRef = useRef(() => {});
 
   const handleRemovedWorkflowData = (data) => {
-    dispatch({type:"SET_REMOVED_MODAL_DATA", payload: data})
-  }
+    const { proceedButtonCallbackHandler, ...rest } = data;
+
+    if (typeof proceedButtonCallbackHandler === 'function') {
+      modalCallbackRef.current = proceedButtonCallbackHandler;
+    }
+
+    dispatch({
+      type: 'SET_REMOVED_MODAL_DATA',
+      payload: rest,
+    });
+  };
+
+  // 🔓 Expose a way to trigger the callback
+  const runModalProceedCallback = () => {
+    if (typeof modalCallbackRef.current === 'function') {
+      modalCallbackRef.current();
+    }
+  };
 
   const handleYesOrNoModalData = (data) => {
-    dispatch({type:"YES_OR_NO_MODAL_DATA", payload: data})
-  }
+    dispatch({
+      type: 'YES_OR_NO_MODAL_DATA',
+      payload: data,
+    });
+  };
+
 
   
 
@@ -149,7 +170,8 @@ export const TabDataProvider = ({children}) => {
       resetFlagForTabRender,
       resetState, // Include the resetState function
       handleRemovedWorkflowData,
-      handleYesOrNoModalData
+      handleYesOrNoModalData,
+      runModalProceedCallback
     }),
     [state],
   );
