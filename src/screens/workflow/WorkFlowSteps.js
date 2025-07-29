@@ -1512,6 +1512,7 @@ const WorkFlowSteps = ({
         workorder_id: sono,
         workorder_workflow_id: inputitem.work_order_workflow_id,
         content_note: contentNote,
+
         choice_result: choiceResult,
         uuid_id: uuidNO,
       });
