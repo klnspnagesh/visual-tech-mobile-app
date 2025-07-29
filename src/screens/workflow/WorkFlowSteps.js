@@ -152,6 +152,7 @@ import {
   mobileNumberValidation,
 } from '../../utils/MobileEmailValidations';
 import {MathTruncHandler} from '../../components/MathTruncHandler';
+import { addWorkflowSummaryFromUuid } from '../../services/WorkFlowServicesDemo';
 
 let debounceTimer;
 
@@ -1934,7 +1935,7 @@ const WorkFlowSteps = ({
         db.transaction(tx => {
           tx.executeSql(
             'SELECT * FROM workflow_step_choice WHERE workflow_step_choice_id = ?',
-            [workflow_step_choice_id],
+            [MathTruncHandler(workflow_step_choice_id)],
             (txSelect, results) => {
               const data = [];
               for (let i = 0; i < results.rows.length; i++) {
@@ -3127,7 +3128,6 @@ const WorkFlowSteps = ({
   };
 
 
-
 const handleChangeRadioEventsInAutomation = async (obj, item) => {
   const getResponseWorkflowData = await getResponseWorkflow(obj.choice_id);
 
@@ -3168,7 +3168,7 @@ const handleChangeRadioEventsInAutomation = async (obj, item) => {
       db.transaction(tx => {
         tx.executeSql(
           'SELECT * FROM work_order_workflow WHERE work_order_workflow_id = ?',
-          [work_order_workflow_id],
+          [MathTruncHandler(work_order_workflow_id)],
           (txSelect, results) => {
             if (results.rows.length > 0) {
               resolve(results.rows.item(0));
@@ -3207,8 +3207,8 @@ const handleChangeRadioEventsInAutomation = async (obj, item) => {
           const {workflow_id} = await getWorkflowIdByWorkOrderWorkFlowId(id);
           updatedWorkflows = updatedWorkflows.filter(
             wf =>
-              MathTruncHandler(wf.work_order_workflow_id).toString() !==
-              MathTruncHandler(id).toString(),
+              MathTruncHandler(wf.work_order_workflow_id) !==
+              MathTruncHandler(id),
           );
           const resdel = await deleteWorkFlowAsync(
             workflow_id,
