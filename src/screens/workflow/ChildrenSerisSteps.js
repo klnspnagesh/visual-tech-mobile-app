@@ -2465,29 +2465,39 @@ checkFlag
 
 
 
-  const handleChangeRadioEventsInAutomation = async (obj, item) => {
+const handleChangeRadioEventsInAutomation = async (obj, item) => {
+  const getResponseWorkflowData = await getResponseWorkflow(obj.choice_id);
 
-    const getResponseWorkflowData = await getResponseWorkflow(obj.choice_id);
+  // Set modal text style depending on conditions
+  if (getResponseWorkflowData?.[0]?.response_workflow_id?.length > 0) {
+    handleYesOrNoModalData({
+      isAddOrRemoveText: obj.choice_id === item.choice_result,
+    });
+  }
 
+  if (
+    getResponseWorkflowData?.[0]?.response_workflow_id?.length === 0 &&
+    item.automation_work_flow_ids?.length > 0
+  ) {
+    handleYesOrNoModalData({ isAddOrRemoveText: true });
+  }
 
-    if (getResponseWorkflowData[0]["response_workflow_id"].length > 0) {
-      await handleYesOrNoModalData({ isAddOrRemoveText: obj.choice_id === item.choice_result })
-    }
-    if (getResponseWorkflowData[0]["response_workflow_id"].length === 0 && (item.automation_work_flow_ids && item.automation_work_flow_ids.length > 0)) {
-      await handleYesOrNoModalData({ isAddOrRemoveText: true })
-    }
-
-    if (item.automation_work_flow_ids?.length > 0) {
-
-      await handleRemovedWorkflowData({
-        isOpen: true, selectedResponse: item.step_choice.find((step) => step.choice_id === selectedYesNoChoiceId)["response"], removedWorkflows: item.automation_workflows_name.join(","),
-        proceedButtonCallbackHandler: () => handleRadioEventsOnModalConfirmation(obj, item)
-      })
-    } else {
-      await handleRadioEventsOnModalConfirmation(obj, item);
-    }
-
-  };
+  // If automation workflows exist, open modal with callback stored in ref
+  if (item.automation_work_flow_ids?.length > 0) {
+    handleRemovedWorkflowData({
+      isOpen: true,
+      selectedResponse: item.step_choice.find(
+        step => step.choice_id === selectedYesNoChoiceId
+      )?.response,
+      removedWorkflows: item.automation_workflows_name.join(','),
+      proceedButtonCallbackHandler: () =>
+        handleRadioEventsOnModalConfirmation(obj, item),
+    });
+  } else {
+    // If no automation workflows, trigger action directly
+    await handleRadioEventsOnModalConfirmation(obj, item);
+  }
+};
 
 
 

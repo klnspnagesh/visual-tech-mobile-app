@@ -1408,14 +1408,11 @@ const completeStepLevel = async (specificWKflow, specificStep) => {
         const updatedSteps = item.Workflows_steps.map(step =>
           step.workorder_step_id.toString() ===
           specificStep.workorder_step_id.toString()
-            ? {
-                ...step,
-                ...specificStep
+            ? specificStep
                 // step_complete: specificStep.step_complete ?? step.step_complete,
                 // attachment_list: specificStep.choice_result ?? [],
                 // notes: specificStep.notes?.workorder_workflow_step_notes ?? [],
                 // choice_result: specificStep.choice_result ?? ''              
-              }
             : step
         );
 
@@ -1438,7 +1435,7 @@ const completeStepLevel = async (specificWKflow, specificStep) => {
       specificWKflow.work_order_workflow_id,
       rqrdIncmpUpdt ? 1 : 0
     );
-    return updatedWorkflows
+     return  workflowsRef.current
   } catch (error) {
     console.error('❌ Error in completeStepLevel:', error);
   }
