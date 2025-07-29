@@ -14,7 +14,6 @@ import Strings from '../../utils/Strings';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import Environment from '../../config/Environment';
 import {MathTruncHandler} from '../../components/MathTruncHandler';
-import {Alert} from 'react-native';
 
 export const countByServiceOrderId = async id => {
   try {
@@ -113,6 +112,50 @@ export const getStepCompleteBasedOnWOrderWorkflowId = async id => {
     });
   } catch (error) {}
 };
+
+export const getMemoryBoardBasedOnWorkOrderWorkflowId =
+  async work_order_workflow_id => {
+    try {
+      const count = await new Promise((resolve, reject) => {
+        db.transaction(tx => {
+          tx.executeSql(
+            'SELECT * FROM recent_view WHERE reference_id = ?',
+            [work_order_workflow_id],
+            (_, resultSet) => {
+              resolve(resultSet.rows.length)
+            },
+            (_, error) => reject(error),
+          );
+        });
+      });
+ 
+      return count;
+    } catch (error) {
+      throw error;
+    }
+  };
+ 
+export const getTagBasedOnWorkOrderWorkflowId =
+  async work_order_workflow_id => {
+    try {
+      const count = await new Promise((resolve, reject) => {
+        db.transaction(tx => {
+          tx.executeSql(
+            'SELECT * FROM tag WHERE reference_id = ?',
+            [work_order_workflow_id],
+            (_, resultSet) => {
+              resolve(resultSet.rows.length)
+            },
+            (_, error) => reject(error),
+          );
+        });
+      });
+ 
+      return count;
+    } catch (error) {
+      throw error;
+    }
+  };
 
 export const getWorkflowEquipmentsOnWorkorderWorkflowId =
   async workOrderWorkflowId => {
@@ -465,7 +508,6 @@ export const getWorkOrderStepsBasedOnWorkflowId2 =
   };
 
 export const updateStepComplete = async (work_order_step_id, flag, uuid_id) => {
-  console.log('updateStepCompletecalledwith:', work_order_step_id, flag, uuid_id);
   const uuidNo = await generateUuiduuidv4();
   const isConnected = await InternetConnectionCheck();
   if (isConnected) {

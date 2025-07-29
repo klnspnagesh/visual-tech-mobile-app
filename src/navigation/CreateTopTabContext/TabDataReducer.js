@@ -15,7 +15,17 @@ export const initialState = {
   memoryBoardNote: [],
   fetchFlag: false,
   fetchOdrFlag: false,
-
+  removeWorkflowModalData: {
+    isOpen: false,
+    selectedResponse: '',
+    removedWorkflows: '',
+    proceedButtonCallbackHandler: () => {},
+  },
+  yesOrNoModalData: {
+    isOpen: false,
+    isLoadingOrCheck: false,
+    isAddOrRemoveText: false,
+  },
 };
 
 export const tabDataReducer = (state, action) => {
@@ -55,9 +65,22 @@ export const tabDataReducer = (state, action) => {
         ...state,
         expandedSteps: action.payload,
       };
+    case 'SET_REMOVED_MODAL_DATA':
+      return {
+        ...state,
+        removeWorkflowModalData: {
+          ...state.removeWorkflowModalData,
+          ...action.payload,
+        },
+      };
+    case 'YES_OR_NO_MODAL_DATA':
+      return {
+        ...state,
+        yesOrNoModalData: {...state.yesOrNoModalData, ...action.payload},
+      };
     case 'RESET_STATE':
       return initialState; // Reset state to initial state
-    
+
     default:
       return state;
   }

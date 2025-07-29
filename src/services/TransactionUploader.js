@@ -13,6 +13,7 @@ import {
 } from '../utils/constants';
 import {
   checkAttachmentInLocalDb,
+  checkEquipmentInLocalDb,
   checkNotesDb,
   checkRecentViewDb,
   checkTagDb,
@@ -28,8 +29,10 @@ import {EventRegister} from 'react-native-event-listeners';
 
 // Set to keep track of processed transaction IDs
 const processedTransactionIds = new Set();
+const inProgressTransactionIds = new Set();
 
 export const uploadTransactions = async transactionProcessFunctionComplete => {
+  console.log('uploadTransactionscalled');
   const token = await getUserFromStorageAsync(TOKEN);
   try {
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
@@ -41,8 +44,14 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
     // Fetch transactions to be uploaded from your local storage or state
     const transactions = await getTransactions();
     // Filter out transactions that have already been processed
+    console.log(
+      processedTransactionIds,
+      transactions,
+      'processedTransactionIds',
+    );
     const newTransactions = transactions?.filter(
-      data => !processedTransactionIds.has(data?.transaction_id),
+      data =>
+        !processedTransactionIds.has(MathTruncHandler(data?.transaction_id)),
     );
 
     if (newTransactions === null) {
@@ -66,7 +75,7 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
     let bodyData;
     let transType;
     let clientUuid;
-
+    console.log(transactions, 'yefdyfwdhgvwjdbvdw');
     if (transactions[0].table_name === tableName?.Notes) {
       let jsonData = await JSON.parse(transactions[0].transaction_data);
       bodyData = {
@@ -238,6 +247,14 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
           ? transactionType?.TYPE_DELETE_ATTACHMENT
           : transactionType?.TRANSACTION_UNKNOWN;
     } else if (
+      transactions[0].table_name === transactionType?.TYPE_DELETE_EQUIPMENT
+    ) {
+      clientUuid = await transactions[0].client_id;
+      transType =
+        transactions[0].transaction_type === transactionType?.TYPE_DELETE
+          ? transactionType?.TYPE_DELETE_EQUIPMENT
+          : transactionType?.TRANSACTION_UNKNOWN;
+    } else if (
       transactions[0].table_name ===
       transactionType?.TYPE_UPDATE_WORKORDER_WORKFLOW
     ) {
@@ -268,7 +285,8 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
       transType === transactionType?.TYPE_DELETE_WORKFLOW ||
       transType === transactionType?.TYPE_DELETE_MEMORY_BOARD_NOTE ||
       transType === transactionType?.TYPE_DELETE_WORKORDER_EQUIPMENT ||
-      transType === transactionType?.TYPE_DELETE_ATTACHMENT
+      transType === transactionType?.TYPE_DELETE_ATTACHMENT ||
+      transType === transactionType?.TYPE_DELETE_EQUIPMENT
     ) {
       apiMethod = APIMETHODS.DELETE;
     } else if (transType === transactionType?.TYPE_UPDATE_EQUIPMENT_WORKLFLOW) {
@@ -297,10 +315,11 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
     } else {
       /* empty */
     }
-
+    console.log(transactions[0], fetchOptions, 'fetchOptions');
     let response;
     try {
       response = await fetch(transactions[0].request_uri, fetchOptions);
+      // console.log(response,'giuefguuvfvudvuvud');
     } catch (error) {
       GconsoleLog('Fetch request failed:', error);
     }
@@ -315,6 +334,20 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
       if (!isAttachmentPresent) {
         GconsoleLog(
           `Attachment with ID ${transactions[0].client_id} is not present in the local database.`,
+        );
+        return;
+      }
+    }
+
+    if (transactions[0].table_name === tableName?.TYPE_DELETE_EQUIPMENT) {
+      // Check if the attachment ID exists in the local DB
+      const isEquipmentPresent = await checkEquipmentInLocalDb(
+        transactions[0].client_id,
+        transactions[0].index_id,
+      );
+      if (!isEquipmentPresent) {
+        GconsoleLog(
+          `Equipment with ID ${transactions[0].client_id} is not present in the local database.`,
         );
         return;
       }
@@ -419,6 +452,7 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
     const result = await response.json();
 
     // Mark transaction as processed
+    console.log('yefdyfwdhgvwjdbvdw');
     processedTransactionIds.add(transactions[0].transaction_id);
     updateMobileClientOnSuccessfulServerRequest(
       transactions[0].transaction_id,

@@ -348,15 +348,29 @@ const DynamicHeader = ({
     conpanyId,
   ) => {
     try {
-      const res = await PostAttachMediaAsync(inpObj, handleAttachmentTable);
-      let tempInpObj = {
-        ...inpObj,
-        id: res?.data?.attachment?.attachResponses?.attachment_id,
-      };
-      EventRegister.emit('EventListener for Library add', tempInpObj);
       setcameraModalVisible(false);
       setvideoModalVisible(false);
       setcameraLoading(false);
+      setVideoSwitch(false);
+      const tempInpObj = {...inpObj, local_id: Date.now().toString()};
+
+      // Emit immediately so UI updates fast
+      setTimeout(() => {
+        EventRegister.emit('EventListener for Library add', tempInpObj);
+      }, 0);
+
+      const res = await PostAttachMediaAsync(inpObj, handleAttachmentTable);
+
+      // Build final object with real attachment_id
+      const finalInpObj = {
+        ...inpObj,
+        id: res?.data?.attachment?.attachResponses?.attachment_id,
+        local_id: tempInpObj.local_id,
+      };
+
+      // Emit again so UI can update that item
+      EventRegister.emit('EventListener for Library add', finalInpObj);
+
       // handleWorkFlowHeaderModal();
       if (res.success) {
         return true;
@@ -367,6 +381,7 @@ const DynamicHeader = ({
       return false;
     }
   };
+
   const PostAttachmentMedia = async (data, type) => {
     if (!data?.uri) {
       return;
@@ -516,7 +531,7 @@ const DynamicHeader = ({
                 });
               }
             }}>
-            <ArrowIcon width={iconSizeValue} height={iconSizeValue} />
+            <ArrowIcon width={28} height={28} />
           </TouchableOpacity>
         </View>
         <View style={styles.titileView}>
@@ -563,10 +578,19 @@ const DynamicHeader = ({
                     });
                   }}
                   style={{paddingRight: 7}}>
+                  {/* <Image
+                  style={styles.filterMain(
+                    iconSize,
+                    route?.jobStatus === Status.COMPLETED ? true : false,
+                  )}
+                  source={filterIconVisable && require(FilterMain)}
+                  color={Colors.shadow}
+                /> */}
+
                   {filterIconVisable && (
                     <AddIcon
-                      width={iconSizeValue}
-                      height={iconSizeValue}
+                      width={25}
+                      height={25}
                       color={Colors.shadow}
                       style={styles.filterMain(
                         iconSize,
@@ -617,11 +641,7 @@ const DynamicHeader = ({
                 ''
               ) : (
                 <TouchableOpacity onPress={handleAttachModal}>
-                  <Icon
-                    name={IconNames.Add}
-                    size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
-                    style={styles.ellipsStyle(iconSize)}
-                  />
+                  <AddIcon width={25} height={25} />
                 </TouchableOpacity>
               )}
             </View>
@@ -631,7 +651,7 @@ const DynamicHeader = ({
           <Pressable onPress={() => getActionOnHeader()}>
             <Icon
               name={IconNames.ELLIPSISVERTICAL}
-              size={increaseIconSize(IconSizes.SMALL, iconSize)}
+              size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
               style={{color: Colors.black}}
             />
           </Pressable>
@@ -747,7 +767,10 @@ const DynamicHeader = ({
         setloading={setcameraLoading}
       />
       <VideoModal
-        handleVideoModal={() => setvideoModalVisible(false)}
+        handleVideoModal={() =>{
+          setvideoModalVisible(false);
+          setVideoSwitch(false);
+        }}
         handleVideoCloseModal={videoModalVisible}
         switchCameraFun={switchVideoFun}
         takeVideo={handleStartRecording}

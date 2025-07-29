@@ -216,6 +216,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
       setvideoModalVisible(false);
       setcameraSwitch(false);
       setcameraLoading(false);
+      setVideoSwitch(false);
       EventRegister.emit('EventListener for Customer Library add', inpObj);
 
       const res = await PostAttachMediaAsync(inpObj);
@@ -349,6 +350,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
   const switchCameraFun = () => {
     setcameraSwitch(!cameraSwitch);
   };
+
   const switchVideoFun = () => {
     setVideoSwitch(!videoSwitch);
   };
@@ -356,7 +358,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
   const handleNewStatusPush = _newStatus => {};
 
   return (
-    <View>
+    <>
       <View>
         <View style={styles.subView}>
           <View style={styles.backButtonView}>
@@ -403,7 +405,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
                   saveFlagForTabRender(true);
                 }
               }}>
-              <ArrowIcon width={iconSizeValue} height={iconSizeValue} />
+              <ArrowIcon width={26} height={26} />
             </TouchableOpacity>
           </View>
           <View style={styles.titileView}>
@@ -460,10 +462,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
                         </TouchableOpacity>
                       ) : title === 'Library' ? (
                         <TouchableOpacity onPress={() => getActionOnHeader()}>
-                          <AddIcon
-                            width={iconSizeValue}
-                            height={iconSizeValue}
-                          />
+                          <AddIcon width={26} height={26} />
                         </TouchableOpacity>
                       ) : title === Strings.TITLECUSTEQUIPMENTS ? (
                         <TouchableOpacity
@@ -510,10 +509,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
                               });
                             }
                           }}>
-                          <AddIcon
-                            width={iconSizeValue}
-                            height={iconSizeValue}
-                          />
+                          <AddIcon width={26} height={26} />
                         </TouchableOpacity>
                       ) : (
                         ''
@@ -556,7 +552,10 @@ const CustDynamicHeader = ({route, navigation, title}) => {
           setloading={setcameraLoading}
         />
         <VideoModal
-          handleVideoModal={() => setvideoModalVisible(false)}
+          handleVideoModal={() =>{
+            setvideoModalVisible(false);
+            setVideoSwitch(false);
+          }}
           handleVideoCloseModal={videoModalVisible}
           switchCameraFun={switchVideoFun}
           takeVideo={handleStartRecording}
@@ -565,15 +564,14 @@ const CustDynamicHeader = ({route, navigation, title}) => {
           cameraFlip={videoSwitch}
         />
       </View>
-      {/* <View style={styles.borderLine(orientation)} /> */}
-    </View>
+    </>
   );
 };
 export default CustDynamicHeader;
 
 const styles = StyleSheet.create({
   custTitleView: orientation => ({
-    width: orientation === Varaitions.LANDSCAPE ? '90%' : '70.5%',
+    // width: orientation === Varaitions.LANDSCAPE ? '90%' : '70.5%',
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     // backgroundColor: 'red,',
@@ -584,7 +582,7 @@ const styles = StyleSheet.create({
   },
   nameView: orientation => ({
     flexDirection: 'row',
-    marginLeft: orientation === Varaitions.LANDSCAPE ? '0%' : '10%',
+     marginLeft: orientation === Varaitions.LANDSCAPE ? '0%' : '10%',
     justifyContent: 'center',
     alignItems: 'center',
   }),

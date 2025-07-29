@@ -110,7 +110,7 @@ const handleWorkflowSocket = async (
       });
     });
 
-    // ✅ Fetch workflows asynchronously **before updating state**
+    // ✅ Fetch workflows asynchronously
     const fetchedWorkflows = await Promise.all(
       Array.from(uniqueWorkflowIds).map(async workflowId => {
         const addedWorkflow = await woFlowResponse(sono, workflowId);
@@ -118,16 +118,20 @@ const handleWorkflowSocket = async (
       }),
     );
 
-    // ✅ Ensure fetched workflows are correctly merged before applying updates
-    updatedWorkflows = [
-      ...updatedWorkflows,
-      ...fetchedWorkflows.filter(Boolean),
-    ];
-    // ✅ Now merge line number updates from `workflowOnlyRecords`
-    // Step 1: Flatten the nested array
-    const flattenedRecords = workflowOnlyRecords.flat();
+    // ✅ Push only unique fetched workflows
+    const workflowIdSet = new Set(
+      updatedWorkflows.map(wf => wf.work_order_workflow_id),
+    );
 
-    // Step 2: Create a map of the latest record per workflow ID
+    fetchedWorkflows.forEach(wf => {
+      if (wf && !workflowIdSet.has(wf.work_order_workflow_id)) {
+        updatedWorkflows.push(wf);
+        workflowIdSet.add(wf.work_order_workflow_id);
+      }
+    });
+
+    // ✅ Merge line number updates from `workflowOnlyRecords`
+    const flattenedRecords = workflowOnlyRecords.flat();
     const latestWorkflowMap = new Map();
 
     flattenedRecords.forEach(record => {
@@ -135,12 +139,10 @@ const handleWorkflowSocket = async (
 
       record.objects.forEach(obj => {
         const id = parseInt(obj.work_order_workflow_id);
-        // Always overwrite to keep the latest one (or add logic to compare timestamps if needed)
-        latestWorkflowMap.set(id, obj);
+        latestWorkflowMap.set(id, obj); // Overwrites with latest
       });
     });
 
-    // Step 3: Update workflows using the latest record
     updatedWorkflows = updatedWorkflows.map(workflow => {
       const id = parseInt(workflow.work_order_workflow_id);
       const matchingObj = latestWorkflowMap.get(id);
@@ -229,30 +231,43 @@ async function handleWorkOrderOperation(
   ) {
     const stepId = record1?.objects[0]?.work_order_workflow_step_id;
     const obj = record1?.objects[0];
-
-    setworkflows(prev =>
+    
+setworkflows(prev =>
       prev.map(workflow => ({
         ...workflow,
-        Workflows_steps: workflow.Workflows_steps.map(step => {
-          const updateStep = s => {
-            if (parseInt(s.workorder_step_id) === parseInt(stepId)) {
-              return {
-                ...s,
-                content_note: obj.content_note,
-                choice_result: obj.choice_result,
-                step_complete: Number(obj.step_complete),
-              };
-            }
-            return s;
-          };
-
-          return {
-            ...updateStep(step),
-            children: step.children?.map(updateStep) || step.children,
-          };
-        }),
+        Workflows_steps: workflow.Workflows_steps.map(updateStep),
       })),
     );
+ 
+    function updateStep(step) {
+      const updatedStep = {...step};
+ 
+      if (String(step.workorder_step_id) === String(stepId)) {
+        let choiceResdata = {};
+        try {
+          choiceResdata =
+            typeof obj?.choice_result === 'string'
+              ? JSON.parse(obj.choice_result)
+              : obj?.choice_result || {};
+        } catch (e) {
+          console.error('Failed to parse choice_result:', e);
+        }
+ 
+        Object.assign(updatedStep, {
+          content_note: obj.content_note,
+          choice_result: choiceResdata?.choice_result,
+          automation_work_flow_ids: choiceResdata?.work_order_workflow_ids,
+          automation_workflows_name: choiceResdata?.workflows_name,
+          step_complete: Number(obj.step_complete),
+        });
+      }
+ 
+      if (step.children?.length) {
+        updatedStep.children = step.children.map(updateStep);
+      }
+ 
+      return updatedStep;
+    }
   } else if (
     record1?.operation === 'UPDATE' &&
     record1?.tableName === 'work_order_workflow'

@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 
 import {
+  ENTERPASSCODE,
   RESET_PASSWORD,
   settingsTechName,
   Varaitions,
@@ -47,9 +48,11 @@ import {getTransactions} from '../../services/DbInteractor';
 import {getSpecificUserDetails} from '../../services/AuthService';
 import {localdbAllCustomers} from '../../sqlDatabase/LocalDbComponents/DbAllCustomers';
 import CloseIcon from '../../assets/Images/CloseOverlay.svg';
+import { CommonActions, useNavigation } from '@react-navigation/native';
 
 const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
+  const naviga = useNavigation()
   const [changePswdModalVisible, setchangePswdModalVisible] =
     React.useState(false);
   const [textManagerModal, setTextManagerModal] = React.useState(false);
@@ -62,7 +65,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   const state = UseAppContext();
   const workOrderState = WorkOrderUseContext();
   const {handleSyncInProgress, handleSyncComplete} = workOrderState;
-  const {logoutModalStatus, handleOpenLogoutModal, handleUsePasswordLogin} =
+  const {logoutModalStatus, handleOpenLogoutModal, handleUsePasswordLogin, handlePinVerification,handleIsFromPinManager} =
     state;
 
   const orientation = HandleModeChange();
@@ -106,12 +109,23 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
 
     if (storedPassCode?.length > 0) {
       ModalVisible();
-
-      LogoutNavigation({
-        to: Strings.AUTHPAGE,
-        params: storedPassCode,
-        navigation: navigation,
-      });
+handlePinVerification(false)  
+handleIsFromPinManager(true)
+      naviga.dispatch(
+        CommonActions.reset({
+          index: 0,
+          routes: [{ name: ENTERPASSCODE, params: storedPassCode }],
+        })
+      );
+  //      props.navigation.reset({
+  //   index: 0,
+  //   routes: [{name: `${props.to}`, params: props.params}],
+  // });
+      // LogoutNavigation({
+      //   to: Strings.AUTHPAGE,
+      //   params: storedPassCode,
+      //   navigation: navigation,
+      // });
     }
   };
 
@@ -302,7 +316,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
 
                 <View style={styles.versionView}>
                   <Text style={styles.profileInfo(fontSize)}>
-                    App Version : Dev-14-07-2025
+                    App Version : Dev-28-07-2025
                   </Text>
                 </View>
               </View>

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useCallback} from 'react';
 import {
   View,
   Modal,
@@ -12,6 +12,7 @@ import {
   Alert,
   TextInput,
   Text,
+  ScrollView,
 } from 'react-native';
 import Colors from '../../utils/Colors';
 import {
@@ -45,6 +46,9 @@ import {HandleModeChange} from '../../utils/OrientationChange';
 import CloseIcon from '../../assets/Images/CloseOverlay.svg';
 import SaveIcon from '../../assets/Images/save.svg';
 import CloseMainIcon from '../../assets/Images/CloseMain.svg';
+import db from '../../sqlDatabase/SqliteMainDb';
+import { getUserFromStorageAsync } from '../../services/LocalStorage';
+import { MathTruncHandler } from '../../components/MathTruncHandler';
 
 const ColorModal = ({
   handlecolorModal,
@@ -67,6 +71,9 @@ const ColorModal = ({
   const [isTagSaving, setIsTagSaving] = React.useState(false);
   const [isvalid, setisvalid] = React.useState(false);
   const [errTxt, seterrTxt] = React.useState('');
+  const [allTags, setAllTags] = React.useState([]);
+  const [filteredTags, setFilteredTags] = React.useState([]);
+  const [showDropdown, setShowDropdown] = React.useState(false);
 
   const orientation = HandleModeChange();
 
@@ -93,7 +100,7 @@ const ColorModal = ({
     }
 
     setIsTagSaving(true);
-
+    setShowDropdown(false);
     const uuid = await generateUuid();
     let res;
     const error = !title ? Strings.TAGERROR : '';
@@ -193,6 +200,7 @@ const ColorModal = ({
     setOldColor(Colors.TXTINPT);
     handleClearAction();
     setIsTagSaving(false);
+    setShowDropdown(false);
     handlecolorModal();
   };
 
@@ -203,6 +211,39 @@ const ColorModal = ({
       }, 100); // slight delay to ensure modal is mounted
       return () => clearTimeout(timeout);
     }
+    getAllTagsBasedOnSponsorId();
+  }, [handleCloseModal]);
+
+  const getAllTagsBasedOnSponsorId = useCallback(async () => {
+    const sponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          'SELECT * FROM tag WHERE sponsor_id = ?',
+          [sponsor],
+          (_, results) => {
+            let tagsArray = [];
+            for (let i = 0; i < results.rows.length; i++) {
+              tagsArray.push(results.rows.item(i));
+            }
+
+            tagsArray = Array.from(
+              new Map(
+                tagsArray?.map(tag => [tag?.tag_data, tag])
+              ).values()
+            )?.sort((a,b)=>
+              a?.tag_data?.toLowerCase().localeCompare(b?.tag_data?.toLowerCase())
+            );
+
+            setAllTags(tagsArray);
+            resolve(tagsArray);
+          },
+          (_, error) => {
+            reject(error);
+          },
+        );
+      });
+    });
   }, [handleCloseModal]);
 
   const iconSizeValue = increaseIconSize(20, iconSize);
@@ -276,10 +317,20 @@ const ColorModal = ({
                     value={title}
                     multiline={true}
                     ref={tagNoteRef}
+                    onFocus={() => {
+                      setFilteredTags(allTags);
+                      setShowDropdown(true);
+                    }}
                     onChangeText={text => {
                       if (text.length <= 2000) {
                         setTitle(text);
                         setIsValid(false);
+
+                        const filtered = allTags.filter(tag =>
+                          tag?.tag_data?.toLowerCase().includes(text?.toLowerCase()),
+                        );
+                        setFilteredTags(filtered);
+                        setShowDropdown(true);
                       } else {
                         Alert.alert(
                           'Warning',
@@ -290,6 +341,41 @@ const ColorModal = ({
                     placeholderTextColor={Colors.gray_7} // optional, to match style
                     // keep text at top when multiline
                   />
+                  {showDropdown &&
+                   (filteredTags?.length > 0 ? (
+                    <View style={styles.dropdownContainer}>
+                      <ScrollView
+                        nestedScrollEnabled
+                        keyboardShouldPersistTaps="handled"
+                        contentContainerStyle={styles.dropdownScroll}>
+                        {filteredTags.map(tag => (
+                          <TouchableOpacity
+                            key={MathTruncHandler(tag?.tag_id)}
+                            style={styles.dropdownItem}
+                            onPress={() => {
+                              setTitle(tag?.tag_data);
+                              setShowDropdown(false);
+                              setIsValid(false);
+                            }}>
+                            <View style={{flexDirection:'row',justifyContent:'space-between',width:'98%'}}>
+                              <View>
+                              <Text style={styles.dropdownText(fontSize)}>
+                                {tag?.tag_data}
+                              </Text>
+                              </View>
+                              <View>
+                              {/* <View style={{height:20,width:20,backgroundColor:tag?.color}}/> */}
+                              </View>
+                            </View>
+                          </TouchableOpacity>
+                        ))}
+                      </ScrollView>
+                    </View>
+                  ) : (
+                      <View>
+                        <Text style={styles.noTagText}>{'No options'}</Text>
+                      </View>
+                  ))}
                 </View>
 
                 <View style={styles.buttons}>
@@ -395,8 +481,6 @@ const styles = StyleSheet.create({
     color: Colors.gray_7,
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    maxHeight: (WINDOWHEIGHT * 60) / 100,
-
     maxHeight:
       orientation === Varaitions.LANDSCAPE
         ? (WINDOWWIDTH * 15) / 100
@@ -449,4 +533,33 @@ const styles = StyleSheet.create({
     color: Colors.black3,
     letterSpacing: LettersSpacing.EMWIDER,
   }),
+  dropdownContainer: {
+    backgroundColor: Colors.white,
+    borderColor: Colors.gray4,
+    borderWidth: 1,
+    borderRadius: 5,
+    marginTop: 5,
+    maxHeight: (WINDOWHEIGHT * 25) / 100,
+  },
+  dropdownScroll: {
+    // paddingVertical: 5,
+  },
+  dropdownItem: {
+    paddingVertical: 8,
+    paddingHorizontal: 10,
+    borderBottomColor: Colors.gray2,
+    borderBottomWidth: 0.5,
+  },
+  dropdownText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    color: Colors.black3,
+  }),
+  noTagText: {
+  paddingVertical: 6,
+  textAlign: 'center',
+  color: '#999',
+  fontSize: 14,
+  fontFamily: FontsFamily.SOFIAPROREGULAR,
+},
 });

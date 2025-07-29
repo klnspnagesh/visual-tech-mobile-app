@@ -1,4 +1,4 @@
-import {StyleSheet} from 'react-native';
+import {Platform, StyleSheet} from 'react-native';
 import Colors from '../../utils/Colors';
 import {
   FontsFamily,
@@ -611,6 +611,7 @@ export const ChildrenworkflowStyles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.TXTINPT,
     marginTop: 2,
+    paddingBottom: Platform.OS === 'ios' ? 7 : 0,
     // paddingHorizontal: 5,
 
     borderRadius: 8,

@@ -53,7 +53,7 @@ const DynamicAccordion = ({allTablesData, navigation}) => {
   const accordionData = [
     {
       id: 1,
-      title: 'Work Orders',
+      title: 'Work Order',
       component: WorkOrderTables,
       content: allTablesData.Work_orders,
     },

@@ -166,6 +166,9 @@ const Library = ({route, navigation}) => {
         Array.isArray(workOrderData) &&
         workOrderData.length > 0
       ) {
+        const workOrderId = workOrderData?.[0]?.work_order_id;
+        if (String(workOrderId) !== String(route?.params?.sono)) return;
+
         const [firstEntry] = workOrderData;
 
         if (
@@ -183,9 +186,8 @@ const Library = ({route, navigation}) => {
           }
         }
       } else if (typeof workOrderData === 'object' && workOrderData !== null) {
-        const fileName = workOrderData?.objects?.[0]?.file_name.toString(); // ✅ Ensure objects exist safely
-        TotalAttachmentsFilter(fileName);
-      } else if (typeof workOrderData === 'object' && workOrderData !== null) {
+        const workOrderId = workOrderData?.objects?.[0]?.work_order_id;
+        if (String(workOrderId) !== String(route?.params?.sono)) return;
         const fileName = workOrderData?.objects?.[0]?.file_name.toString(); // ✅ Ensure objects exist safely
         TotalAttachmentsFilter(fileName);
       }
@@ -223,15 +225,47 @@ const Library = ({route, navigation}) => {
     const zoneWoStatusListener = EventRegister.addEventListener(
       'EventListener for Library add',
       inpObj => {
-        !inpObj?.file_type?.includes('application')
-          ? setGalleryAttachments(prevState => [...prevState, inpObj])
-          : setDocAttachments(prevState => [...prevState, inpObj]);
+        if (!inpObj?.file_type?.includes('application')) {
+          // For gallery attachments
+          setGalleryAttachments(prevState => {
+            const existsIndex = prevState.findIndex(
+              item =>
+                (item?.id && item.id === inpObj.id) ||
+                (item?.local_id && item.local_id === inpObj.local_id),
+            );
+            if (existsIndex !== -1) {
+              // Replace existing item
+              const newState = [...prevState];
+              newState[existsIndex] = inpObj;
+              return newState;
+            } else {
+              return [...prevState, inpObj];
+            }
+          });
+        } else {
+          // For document attachments
+          setDocAttachments(prevState => {
+            const existsIndex = prevState.findIndex(
+              item =>
+                (item?.id && item.id === inpObj.id) ||
+                (item?.local_id && item.local_id === inpObj.local_id),
+            );
+            if (existsIndex !== -1) {
+              // Replace existing item
+              const newState = [...prevState];
+              newState[existsIndex] = inpObj;
+              return newState;
+            } else {
+              return [...prevState, inpObj];
+            }
+          });
+        }
       },
     );
     return () => {
       EventRegister.removeEventListener(zoneWoStatusListener);
     };
-  }, [galleryAttachments]);
+  }, []); // ✅ Empty deps to subscribe only once
 
   const HandleAttachmentDeleteModal = item => {
     setDeleteModal(true);
@@ -245,7 +279,6 @@ const Library = ({route, navigation}) => {
     if (!attachName) return;
 
     const normalizedId = attachName?.toString();
-
     try {
       const filterAttachments = attachments =>
         (attachments || []).filter(

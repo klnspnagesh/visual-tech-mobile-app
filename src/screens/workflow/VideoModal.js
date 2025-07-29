@@ -56,6 +56,7 @@ const VideoModal = ({
               device={device}
               isActive={true}
               video={true}
+              audio={true}
               videoStabilizationMode="standard"
               enableZoomGesture
               onRecordingFinished={video => stopRecording(cameraRef, video)}
@@ -90,7 +91,9 @@ const VideoModal = ({
                 marginBottom: 30,
                 borderRadius: 4,
               }}>
-              <Text style={styles.RecTxtView(fontSize)}>Record</Text>
+              <Text style={styles.RecTxtView(fontSize)}>
+                {RecVideo ? 'Recording' : 'Record'}
+              </Text>
             </Pressable>
 
             <Pressable

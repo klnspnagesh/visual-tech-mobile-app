@@ -14,7 +14,11 @@ import {
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 import {SubNavigation} from '../../../navigation/SubNavigation';
-import {CREATEEQUIPMENT, Varaitions} from '../../../utils/constants';
+import {
+  ADDEQUIPMENT,
+  CREATEEQUIPMENT,
+  Varaitions,
+} from '../../../utils/constants';
 import {useFontSize} from '../../../components/FontSizeContext';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {fetchEquipmentDetails} from '../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
@@ -30,9 +34,9 @@ import {
   handleBulkEquipmentSaveDeleteOfline,
 } from '../../../services/EquipmentServices';
 import useIsConnected from '../../../components/atoms/useIsConnected';
-import {MathTruncHandler} from '../../../components/MathTruncHandler';
 import Search from '../../workorder/search/Search';
 import Strings from '../../../utils/Strings';
+import {MathTruncHandler} from '../../../components/MathTruncHandler';
 
 const AddEquipment = ({route, navigation}) => {
   const {sono} = route?.params;
@@ -50,7 +54,20 @@ const AddEquipment = ({route, navigation}) => {
   const {setWorkOrderList} = useTabData();
 
   const uiBackHandler = () => {
-    navigation.goBack();
+    if (
+      route?.params?.creation_type === 'Duplicate' &&
+      route?.params?.onPressing !== Strings.CREATE_NEW &&
+      route?.params?.pageName !== 'Customer' &&
+      route?.params?.pageName !== 'equipment'
+    ) {
+      SubNavigation({
+        to: ADDEQUIPMENT,
+        navigation: navigation,
+        params: {...route?.params, creation_type: ''},
+      });
+    } else {
+      navigation.goBack();
+    }
   };
 
   const refreshnewEquipment = equipement => {
@@ -62,56 +79,59 @@ const AddEquipment = ({route, navigation}) => {
   //   setEquipList(equipmentList);
   // }, [sono]);
 
-  const getCustomerEquipmentList = React.useCallback(async () => {
-    const isWorkOrder = route?.params?.pageName !== 'workorder';
+  const getCustomerEquipmentList = React.useCallback(
+    async route => {
+      const isWorkOrder = route?.params?.pageName !== 'workorder';
 
-    const query =
-      route?.params.creation_type === 'Duplicate' ||
-      route?.params.pageName === 'workflows'
-        ? `SELECT * FROM equipment WHERE customer_id = ?`
-        : `SELECT * FROM equipment 
+      const query =
+        route?.params.creation_type === 'Duplicate' ||
+        route?.params.pageName === 'workflows'
+          ? `SELECT * FROM equipment WHERE customer_id = ?`
+          : `SELECT * FROM equipment 
           WHERE customer_id = ? 
           AND equipment_id NOT IN (
             SELECT equipment_id FROM work_order_equipment WHERE work_order_id = ?
           )`;
 
-    const params =
-      route?.params.creation_type === 'Duplicate' ||
-      route?.params.pageName === 'workflows'
-        ? [route?.params?.custNo]
-        : [route?.params?.custNo, route?.params?.sono];
+      const params =
+        route?.params.creation_type === 'Duplicate' ||
+        route?.params.pageName === 'workflows'
+          ? [route?.params?.custNo]
+          : [route?.params?.custNo, route?.params?.sono];
 
-    db.transaction(tx => {
-      tx.executeSql(
-        query,
-        params,
-        (_, results) => {
-          if (results.rows.length > 0) {
-            const eqptAllData = [];
-            for (let i = 0; i < results.rows.length; i++) {
-              eqptAllData.push(results.rows.item(i));
+      db.transaction(tx => {
+        tx.executeSql(
+          query,
+          params,
+          (_, results) => {
+            if (results.rows.length > 0) {
+              const eqptAllData = [];
+              for (let i = 0; i < results.rows.length; i++) {
+                eqptAllData.push(results.rows.item(i));
+              }
+              setEquipList(eqptAllData);
+              setFilteredEquipments(eqptAllData);
+            } else {
+              setEquipList([]);
+              setFilteredEquipments([]);
             }
-            setEquipList(eqptAllData);
-            setFilteredEquipments(eqptAllData);
-          } else {
-            setEquipList([]);
-            setFilteredEquipments([]);
-          }
-        },
-        (_, error) => {},
-      );
-    });
-  }, [route?.params?.pageName, route?.params?.custNo, route?.params?.sono]);
+          },
+          (_, error) => {},
+        );
+      });
+    },
+    [route?.params?.pageName, route?.params?.custNo, route?.params?.sono],
+  );
 
   const getWoEquipmentList = React.useCallback(async () => {
     const res = await fetchEquipmentDetails(route?.params?.sono);
     setWoEquipList(res);
-  }, [route?.params?.sono]);
+  }, [route]);
 
   React.useEffect(() => {
-    getCustomerEquipmentList();
+    getCustomerEquipmentList(route);
     getWoEquipmentList();
-  }, [getCustomerEquipmentList]);
+  }, [route]);
 
   const updateWorkorderEquipment = async (woId, eqipIds) => {
     if (!eqipIds?.length) return;
@@ -262,28 +282,49 @@ const AddEquipment = ({route, navigation}) => {
   };
 
   const handleCreateButton = () => {
-    SubNavigation({
-      to: CREATEEQUIPMENT,
-      navigation: navigation,
-      params: {
-        equipment_id: 0,
-        sono: route?.params?.sono,
-        jobStatus: route?.params?.jobStatus,
-        custNo: route?.params?.custNo,
-        customerName: route?.params?.customerName,
-        interfacenumber: route?.params?.interfacenumber,
-        customerDesc: route?.params?.customerDesc,
-        work_order_workflow_id: route?.params?.work_order_workflow_id || 0,
-        workorder_step_id: 0,
-        type: 'Add',
-        refreshnewEquipment: refreshnewEquipment,
-        pageName: route?.params?.pageName,
-        route: route?.params?.route,
-        from_screen: route?.params?.from_screen
-          ? route?.params?.from_screen
-          : '',
-      },
-    });
+    if (route?.params?.creation_type !== 'Duplicate') {
+      SubNavigation({
+        to: ADDEQUIPMENT,
+        navigation: navigation,
+        params: {
+          sono: route?.params?.sono,
+          jobStatus: route?.params?.jobStatus,
+          custNo: route?.params?.custNo,
+          customerName: route?.params?.customerName,
+          interfacenumber: route?.params?.interfacenumber,
+          customerDesc: route?.params?.customerDesc,
+          work_order_workflow_id: route?.params?.work_order_workflow_id || 0,
+          workorder_step_id: 0,
+          pageName: route?.params?.pageName,
+          creation_type: 'Duplicate',
+          // route: route,
+          // from_screen: route?.from_screen,
+        },
+      });
+    } else {
+      SubNavigation({
+        to: CREATEEQUIPMENT,
+        navigation: navigation,
+        params: {
+          equipment_id: 0,
+          sono: route?.params?.sono,
+          jobStatus: route?.params?.jobStatus,
+          custNo: route?.params?.custNo,
+          customerName: route?.params?.customerName,
+          interfacenumber: route?.params?.interfacenumber,
+          customerDesc: route?.params?.customerDesc,
+          work_order_workflow_id: route?.params?.work_order_workflow_id || 0,
+          workorder_step_id: 0,
+          type: 'Add',
+          refreshnewEquipment: refreshnewEquipment,
+          pageName: route?.params?.pageName,
+          route: route?.params?.route,
+          from_screen: route?.params?.from_screen
+            ? route?.params?.from_screen
+            : '',
+        },
+      });
+    }
   };
 
   const handleEqipCard = item => {
@@ -380,7 +421,7 @@ const AddEquipment = ({route, navigation}) => {
           onPress={handleCreateButton}
           style={{flexDirection: 'row'}}>
           <View style={styles.createView(orientation)}>
-            <View style={{flexDirection: 'row', alignItems: 'center'}}>
+            <View style={{flexDirection: 'row'}}>
               <Icon
                 name={'add'}
                 size={increaseIconSize(IconSizes.SMALL, iconSize)}
@@ -390,13 +431,14 @@ const AddEquipment = ({route, navigation}) => {
           </View>
         </TouchableOpacity>
       </View>
-      {route?.params.pageName === 'workflows' && route?.params.creation_type !== 'Duplicate' && (
-        <View>
-          <Text style={styles.descTextView(fontSize)}>
-            Select a piece of equipment from below to use on this Workflow.
-          </Text>
-        </View>
-      )}
+      {route?.params.pageName === 'workflows' &&
+        route?.params.creation_type !== 'Duplicate' && (
+          <View>
+            <Text style={styles.descTextView(fontSize)}>
+              Select a piece of equipment from below to use on this Workflow.
+            </Text>
+          </View>
+        )}
 
       {route?.params.creation_type === 'Duplicate' && (
         <View>

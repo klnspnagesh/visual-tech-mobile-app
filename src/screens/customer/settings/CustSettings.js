@@ -92,7 +92,7 @@ const CustSettings = ({route, navigation, data}) => {
             previous.map(
               workOrder =>
                 MathTruncHandler(workOrder?.work_order_id)?.toString() ===
-                firstEntry?.work_order_id?.toString()
+                MathTruncHandler(firstEntry?.work_order_id)?.toString()
                   ? {...workOrder, ...firstEntry?.objects[0]} // Update the matching object
                   : workOrder, // Keep other objects unchanged
             ),

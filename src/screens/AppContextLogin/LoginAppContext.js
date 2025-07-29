@@ -9,6 +9,8 @@ const initialState = {
   resetPin: false,
   usePasswordLogin: false,
   iconStatus: false,
+  isPinVerified:false,
+  isFromPinManager:false,
 };
 
 const AppProvider = ({children}) => {
@@ -55,6 +57,20 @@ const AppProvider = ({children}) => {
     dispatch({type: 'HIDE_ICON'});
   };
 
+  const handlePinVerification = (value) => {
+    dispatch({
+      type: "HANDLE_NAVIGATION_CONTAINER",
+      payload:value
+    })
+  }
+
+  const handleIsFromPinManager = (value) => {
+    dispatch({
+      type: "IS_FROM_PIN_MANAGER",
+      payload:value
+    })
+  }
+
   return (
     <AppContext.Provider
       value={{
@@ -69,6 +85,8 @@ const AppProvider = ({children}) => {
         handleUsePasswordLoginHide,
         handleIconStatusShow,
         handleIconStatusHide,
+        handlePinVerification,
+        handleIsFromPinManager
       }}>
       {children}
     </AppContext.Provider>

@@ -140,13 +140,13 @@ export const NonRequiredStepRules = (
   // Content validity check based on item type
   const isContentValid =
     (item.type === ContentTypes.NUMERIC && item.content_note !== "") ||
-    (item.type === ContentTypes.CREATEEQUIPMENT && item.content_note !== "") ||
-    (item.type === ContentTypes.CONTENT_TYPE && item.content_note === "") ||
+    (item.type === ContentTypes.CREATEEQUIPMENT &&
+      it?.Equipments?.length > 0) ||
+    (item.type === ContentTypes.CONTENT_TYPE &&  item.attachment_list?.length > 0) ||
     (item.type === ContentTypes.COMPLETEFORM && isImageValid && isNoteValid) ||
     (item.type === ContentTypes.TABLE && isImageValid && isNoteValid) ||
     (item.type === ContentTypes.MULTIPLECHOICE && item.choice_result) ||
     (item.type === ContentTypes.YESNO && item.choice_result);
- 
   // Case 1: Step not required, no note/image required, not complete, but content is valid
   if (!stepRequired && !noteRequired && !imageRequired && item.step_complete !== 1 && isContentValid) {
     return true;
@@ -163,7 +163,7 @@ export const NonRequiredStepRules = (
   }
  
   // Case 3: Step not required but already marked as complete
-  if (!stepRequired && item.step_complete === 1) {
+  if (!stepRequired && item.step_complete === 1 && isContentValid) {
     return true;
   }
  
@@ -171,3 +171,21 @@ export const NonRequiredStepRules = (
   return false;
 };
 
+
+
+export function checkNonReqStepValidity(item) {
+  return (
+    (item.type === ContentTypes.NUMERIC && item.content_note !== "") ||
+    (item.type === ContentTypes.CREATEEQUIPMENT &&
+      item?.step_complete === 1) ||
+    (item.type === ContentTypes.CONTENT_TYPE &&
+      item.attachment_list?.length > 0) ||
+    (item.type === ContentTypes.COMPLETEFORM && isImageValid && isNoteValid) ||
+    // (item.type === ContentTypes.CREATESERIES && isImageValid && isNoteValid) ||
+    (item.type === ContentTypes.TABLE &&
+      item.attachment_list?.length > 0 &&
+      item.notes?.workorder_workflow_step_notes?.length > 0) ||
+   (item.type === ContentTypes.MULTIPLECHOICE && item.choice_result != null && item.choice_result !== "") ||
+(item.type === ContentTypes.YESNO && item.choice_result != null && item.choice_result !== "")
+  );
+}

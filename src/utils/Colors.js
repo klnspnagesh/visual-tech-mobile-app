@@ -51,6 +51,7 @@ export default {
   thickwhite: '#c9cccf',
   grey12: '#404040',
   customBtnColor: '#1a60a3',
+  green: '#26A688',
   customTxInpt: '#fff ',
   customTxInpts: '#fff',
   tochableColor: '#DDDDDD',

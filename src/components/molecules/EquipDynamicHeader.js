@@ -63,11 +63,11 @@ import {checkWorkOrderAttachmentExists} from '../../sqlDatabase/LocalDbComponent
 import Back_Btn from '../../assets/Images/Backimg.png';
 import Edit_Icon from '../../assets/Images/EditIcon.png';
 import Add_Icon from '../../assets/Images/Addimg.png';
-import {MathTruncHandler} from '../MathTruncHandler';
 
 import BlackIcon from '../../assets/Images/EditPencil.svg';
 import ArrowIcon from '../../assets/Images/arrow.svg';
 import AddIcon from '../../assets/Images/plus.svg';
+import {MathTruncHandler} from '../MathTruncHandler';
 
 const EquipDynamicHeader = ({
   route,
@@ -488,7 +488,7 @@ const EquipDynamicHeader = ({
         <View style={styles.threeViews(orientation)}>
           <View style={styles.backButtonView}>
             <TouchableOpacity onPress={handleBackButton}>
-              <ArrowIcon width={iconSizeValue} height={iconSizeValue} />
+              <ArrowIcon width={28} height={28} />
               {/* <Image
                 source={require('../../assets/Images/Backimg.png')}
                 style={styles.backButtonIcon(iconSize)}
@@ -579,16 +579,7 @@ const EquipDynamicHeader = ({
                         });
                       }
                     }}>
-                    <Image
-                      source={require('../../assets/Images/Addimg.png')}
-                      style={{
-                        width: 15,
-                        height: 17,
-                        padding: 8,
-                        marginRight: 7,
-                        resizeMode: 'contain',
-                      }}
-                    />
+                    <AddIcon height={28} width={28} />
                   </TouchableOpacity>
                 </View>
               ) : (
@@ -659,9 +650,9 @@ const EquipDynamicHeader = ({
         route={attachpickerRoute}
         selectedStep={route?.params}
         handleimg={handleimgChange}
-        reference_id={MathTruncHandler(route?.params?.equipmentId)}
         handleNextPageNavigation={handleTakeaPhoto}
         handleVideoPageNavigation={handleTakeaVideo}
+        reference_id={MathTruncHandler(route?.params?.equipmentId)}
         reference_type={notesTagsTypes.equipment}
       />
 
@@ -672,6 +663,8 @@ const EquipDynamicHeader = ({
             setSelectedDocPickerModalVisible(false);
           }} // Handle camera modal close
           handleCameraCloseModal={cameraModalVisible} // Directly passing visibility state here
+          navigation={navigation}
+          route={route}
           takePicture={takePicture}
           switchCameraFun={switchCameraFun}
           cameraFlip={cameraSwitch}

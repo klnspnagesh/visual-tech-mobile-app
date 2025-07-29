@@ -28,12 +28,8 @@ const WorkOrderProvider = ({children}) => {
 
   useEffect(() => {
     uploadTransactions();
-    console.log('uploadTransactionscalled');
   }, [isConnected]);
 
-  useEffect(() => {
-    uploadTransactions();
-  }, [isConnected]);
   useEffect(() => {
     const getContactList = async () => {
       try {

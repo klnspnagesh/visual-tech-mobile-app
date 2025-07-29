@@ -23,6 +23,7 @@ import {useFontSize} from '../../../components/FontSizeContext';
 import Strings from '../../../utils/Strings';
 
 import SaveIcon from '../../../assets/Images/save.svg';
+import ArrowIcon from '../../../assets/Images/arrow.svg';
 
 const AddEquipHeader = ({
   uiBackHandler,
@@ -42,12 +43,13 @@ const AddEquipHeader = ({
             onPress={!bulkSave ? uiBackHandler : undefined} // disable touch
             activeOpacity={bulkSave ? 1 : 0.7} // don't show press effect
             style={bulkSave ? {opacity: 0.5} : null}>
-            <Icon
+            <ArrowIcon width={28} height={28} />
+            {/* <Icon
               name={Strings.ARROWBACK}
               size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
               color={Colors.shadow}
               style={styles.backbutton(iconSize)}
-            />
+            /> */}
           </TouchableOpacity>
         </View>
         <View style={styles.titleView(pageName)}>
@@ -93,7 +95,7 @@ const styles = StyleSheet.create({
   bottomLine: {
     marginTop: 1,
     height: 2,
-    width: '100%',
+    // width: '100%',
     backgroundColor: Colors.blue7,
   },
   container: {},

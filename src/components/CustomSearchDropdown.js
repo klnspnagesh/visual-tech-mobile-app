@@ -237,7 +237,7 @@ const styles = StyleSheet.create({
     color: Colors.black,
     backgroundColor: handleDropdown ? '#fff' : undefined,
     textAlignVertical: 'center', // Important for Android
-    paddingVertical: Platform.OS === 'ios' ? 6 : 0,
+    paddingVertical: Platform.OS === 'ios' ? 6 : 2,
   }),
   dropdownContainer: (
     screenHeight,

@@ -395,9 +395,11 @@ export const getWorkOrderAttachments = async work_order_id => {
                 const content_type_compressed = await ReadFilesFromLocalStorage(
                   results.rows.item(i).path_url,
                 );
-                const content_type_original = await ReadFilesFromLocalStorage(
-                  results.rows.item(i).original_path_url,
-                );
+
+                // const content_type_original = await ReadFilesFromLocalStorage(
+                //   results.rows.item(i).original_path_url,
+                // );
+
                 if (results.rows.item(i).path_url !== null) {
                   attachmentArray.push({
                     file_path: results.rows.item(i).path_url,
@@ -576,27 +578,31 @@ export const DeleteAttachmentFromDb = (
   reference_id,
   attachment_name,
 ) => {
-  return new Promise((resolve, reject) => {
-    db.transaction(tx => {
-      tx.executeSql(
-        `DELETE FROM attachment
-          WHERE id = ? 
-          AND reference_type = ? 
-          AND reference_id = ?
-          AND file_name = ?`,
-        [attachId, reference_type, reference_id, attachment_name],
-        async (innertx, results) => {
-          if (results && results.rowsAffected > 0) {
-            resolve(true);
-          } else {
-            resolve(false);
+  try {
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          `DELETE FROM attachment 
+           WHERE reference_type = ? 
+             AND reference_id = ? 
+             AND file_name = ?`,
+          [reference_type, reference_id, attachment_name],
+          (_, results) => {
+            const success = results?.rowsAffected > 0;
+            resolve(success);
+          },
+          (_, error) => {
+            reject(error);
+            return false;
           }
-        },
-        error => ({}),
-      );
+        );
+      });
     });
-  });
+  } catch (err) {
+    return false;
+  }
 };
+
 
 export const DeleteAttachmentsRecordInTransactionList = clientId => {
   return new Promise((resolve, reject) => {
@@ -606,7 +612,6 @@ export const DeleteAttachmentsRecordInTransactionList = clientId => {
         [clientId], // Pass clientId as a parameter
         async (tx, result) => {
           if (result.rowsAffected > 0) {
-            console.log('Transaction updated successfully');
           }
           resolve(result.rowsAffected); // Resolve with the number of rows updated
         },

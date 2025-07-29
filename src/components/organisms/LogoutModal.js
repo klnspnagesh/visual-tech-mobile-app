@@ -44,6 +44,8 @@ import {WoDetailsStyles} from '../../screens/workorderdetails/WoDetailsStyles';
 
 import CloseMainIcon from '../../assets/Images/CloseMain.svg';
 import CheckRingIcon from '../../assets/Images/CheckRing.svg';
+import {CommonActions, useNavigation} from '@react-navigation/native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const LogoutModal = ({
   handlePswdModal,
@@ -53,6 +55,7 @@ const LogoutModal = ({
   visible,
   ModalVisible,
 }) => {
+  const naviga = useNavigation();
   const {fontSize, iconSize} = useFontSize();
   const state = UseAppContext();
   const {
@@ -62,6 +65,7 @@ const LogoutModal = ({
     usePasswordLogin,
     handleShowResetPin,
     handleClearPassword,
+    handlePinVerification,
   } = state;
   const orientation = HandleModeChange();
   const iconSizeValue = increaseIconSize(20, iconSize);
@@ -70,32 +74,42 @@ const LogoutModal = ({
       await removeUserFromStorageAsync(Strings.EWWWDATE);
       await removeUserFromStorageAsync(Strings.LASTDATE);
       await removeUserFromStorageAsync(Strings.SET_SELECTED_STATUS);
-      if (hasPin && usePasswordLogin) {
-        SubNavigation({
-          to: ENTERPASSCODE,
-          params: '',
-          navigation: navigation,
-        });
-        handlePswdModal();
-        ModalVisible();
-        handleHideResetPin();
-      } else {
-        // db.transaction(tx => {
-        //   dropqueries.forEach(query => {
-        //     tx.executeSql(query, [], (_, _resultSet) => {});
-        //   });
-        // });
+      await removeUserFromStorageAsync(Strings.PERSISTENCE_KEY);
 
-        setTimeout(() => {
-          handlePswdModal();
-          ModalVisible();
-          LogoutNavigation({
-            to: Strings.AUTHPAGE,
-            params: '',
-            navigation: navigation,
-          });
-        }, 500);
-      }
+      handlePinVerification(false);
+      naviga.dispatch(
+        CommonActions.reset({
+          index: 0,
+          routes: [{name: ENTERPASSCODE}],
+        }),
+      );
+
+      handleCloseLogoutModal();
+      handleHideResetPin();
+      // if (hasPin && usePasswordLogin) {
+
+      //   // SubNavigation({
+      //   //   to: ENTERPASSCODE,
+      //   //   params: '',
+      //   //   navigation: navigation,
+      //   // });
+
+      // } else {
+      //   // db.transaction(tx => {
+      //   //   dropqueries.forEach(query => {
+      //   //     tx.executeSql(query, [], (_, _resultSet) => {});
+      //   //   });
+      //   // });
+
+      //   setTimeout(() => {
+      //     LogoutNavigation({
+      //       to: Strings.AUTHPAGE,
+      //       params: '',
+      //       navigation: navigation,
+      //     });
+      //     handleCloseLogoutModal();
+      //   }, 500);
+      // }
     } catch (error) {}
   };
   const deleteSocketConnection = async () => {
@@ -170,10 +184,6 @@ const LogoutModal = ({
                       onPress={() => {
                         logoutFun();
                         handleShowResetPin();
-                        saveUserInLocalStorageAsync(
-                          true,
-                          Strings.USE_PASSCODE_LOGIN,
-                        );
                       }}>
                       <View style={styles.rowStyle}>
                         <Text style={styles.cancelTxt}>Confirm</Text>

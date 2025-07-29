@@ -37,7 +37,7 @@ import Strings from '../utils/Strings';
 import Environment from '../config/Environment';
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
 import DeviceInfo from 'react-native-device-info';
-import {generateUuiduuidv4, generateUuidV32} from './Uuid';
+import {generateUuidGlobal, generateUuiduuidv4, generateUuidV32} from './Uuid';
 import {Alert} from 'react-native';
 import {MathTruncHandler} from '../components/MathTruncHandler';
 
@@ -295,7 +295,18 @@ export const equipmentDelete = async (eqid, woid) => {
     Environment.ninePackUrl +
     `/equipment/delete/${Math.trunc(eqid)}?workorder_id=${Math.trunc(woid)}`;
   const isConnected = await InternetConnectionCheck();
-
+  const uuidNo = await generateUuidGlobal();
+  await addTransactionInUUID('', uuidNo);
+  await insertTransactionFun(
+    'Equipment Delete',
+    'Delete',
+    eqid,
+    false,
+    uuidNo,
+    requestUrl,
+    { Equipment: `Delete${eqid}` },
+    isConnected,
+  );
   if (isConnected) {
     const token = await getUserFromStorageAsync(TOKEN);
     const headers = {
@@ -308,7 +319,17 @@ export const equipmentDelete = async (eqid, woid) => {
     })
       .fetch(APIMETHODS.DELETE, requestUrl, headers)
       .then(resp => resp.json())
-      .then({})
+      .then(async resJson => {
+          if (resJson?.success) {
+            await UpdateTransactionFun(
+              isConnected,
+              eqid,
+              uuidNo,
+              JSON.stringify(resJson),
+            );
+          }
+          return resJson;
+        })
       .catch(_err => {});
   }
 };
@@ -352,7 +373,7 @@ export const updateWoWfEquipment = async inputObj => {
       'Put',
       0, // Zero
       isConnected,
-      uuidNo, // Client-UUID
+      isConnected ? uuidNo : inputObj?.equipmentid, // Client-UUID
       requestUrl,
       inputObj,
       isConnected,

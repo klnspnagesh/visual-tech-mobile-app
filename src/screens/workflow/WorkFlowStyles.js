@@ -647,7 +647,7 @@ export const WorkFlowStyles = StyleSheet.create({
     paddingHorizontal: 5,
     borderRadius: 8,
     backgroundColor: Colors.white,
-    paddingBottom: Platform.OS === 'ios' ? 10 : 0,
+    paddingBottom: Platform.OS === 'ios' ? 7 : 0,
   },
   editIconView2: {marginRight: 8},
   editimgstyle: iconSize => ({
@@ -698,7 +698,7 @@ export const WorkFlowStyles = StyleSheet.create({
     width: 100,
     height: 100,
   },
-  res: fontSize => ({paddingHorizontal: 8, marginTop: 5}),
+  res: fontSize => ({paddingHorizontal: 8, marginTop: 5,width:'80%'}),
   labelview: {fontSize: 20, color: Colors.COLORSTEPS},
   btnWrap: {marginLeft: 10},
   yesRadiobtn: orientation => ({

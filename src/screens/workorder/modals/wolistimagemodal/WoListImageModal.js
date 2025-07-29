@@ -47,12 +47,12 @@ import {ProgressBar} from '@react-native-community/progress-bar-android';
 import {EquipmentCannotBeSavedModalStyles} from '../../../equipment/modals/EquipmentCannotBeSavedModalStyles';
 import Toast from '../../../../utils/Toast';
 import AttachmentDeleteModal from './AttachmentDeleteModal';
-import {MathTruncHandler} from '../../../../components/MathTruncHandler';
 const closeImg = '../../../../assets/Images/CloseOverlay.png';
 
 import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
 import CloseMainIcon from '../../../../assets/Images/CloseMain.svg';
 import DownloadIcon from '../../../../assets/Images/download.svg';
+import {MathTruncHandler} from '../../../../components/MathTruncHandler';
 
 const bookImg = '../../../../assets/Images/bookmark.png';
 
@@ -90,6 +90,8 @@ export const WoListImageModal = ({
   const [duration, setDuration] = React.useState(0);
   const [toastMessage, setToastMessage] = React.useState('');
   const [toastVisible, setToastVisible] = React.useState(false);
+  const [videoEnded, setVideoEnded] = React.useState(false);
+  const videoRef = React.useRef(null);
 
   const {width: deviceWidth, height: deviceHeight} = useWindowDimensions();
   const orientation = HandleModeChange();
@@ -470,40 +472,58 @@ export const WoListImageModal = ({
                           flex: 1,
                           marginBottom: (WINDOWHEIGHT * 30) / 100,
                           justifyContent: 'center',
+                          alignSelf: 'center',
                         }}>
                         <View style={styles.webViewStyle(orientation)}>
                           <Video
+                            ref={videoRef}
                             source={{
                               uri: activeObject?.original_file_path
                                 ? activeObject?.original_file_path
                                 : activeObject?.original_path_url,
                             }}
-                            style={styles.video}
+                            style={styles.video(orientation)}
                             resizeMode={'contain'}
                             controls={false}
                             paused={isVideoPlay}
                             onTouchStart={onVideoTouch}
+                            onEnd={() => {
+                              setIsVideoPlay(true);
+                              setVideoEnded(true);
+                              setShowControls(true);
+                            }}
                           />
-
-                          {showControls && (
-                            <View style={styles.controlsContainer}>
-                              {/* Your custom video controls */}
-                              <TouchableOpacity onPress={videoPlayFun}>
-                                {!isVideoPlay ? (
-                                  <Image
-                                    source={require('../../../../assets/Images/Pause.png')}
-                                    style={styles.videoPlay(iconSize)}
-                                  />
-                                ) : (
-                                  <Image
-                                    source={require('../../../../assets/Images/Play.png')}
-                                    style={styles.videoPlay(iconSize)}
-                                  />
-                                )}
-                              </TouchableOpacity>
-                              {/* Add other controls as needed */}
-                            </View>
-                          )}
+                              {showControls && (
+                                <View style={styles.controlsContainer}>
+                                  {videoEnded ? (
+                                    <TouchableOpacity
+                                      onPress={() => {
+                                        videoRef.current?.seek(0);
+                                        setIsVideoPlay(false); // restart
+                                        setVideoEnded(false);
+                                      }}>
+                                      <Image
+                                        source={require('../../../../assets/Images/Play.png')}
+                                        style={styles.videoPlay(iconSize)}
+                                      />
+                                    </TouchableOpacity>
+                                  ) : (
+                                    <TouchableOpacity onPress={videoPlayFun}>
+                                      {!isVideoPlay ? (
+                                        <Image
+                                          source={require('../../../../assets/Images/Pause.png')}
+                                          style={styles.videoPlay(iconSize)}
+                                        />
+                                      ) : (
+                                        <Image
+                                          source={require('../../../../assets/Images/Play.png')}
+                                          style={styles.videoPlay(iconSize)}
+                                        />
+                                      )}
+                                    </TouchableOpacity>
+                                  )}
+                                </View>
+                              )}
                         </View>
                       </View>
                     ) : workOrderAttachImage?.file_type?.startsWith(
@@ -541,9 +561,7 @@ export const WoListImageModal = ({
                             }}>
                             <ReactNativeZoomableView
                               key={
-                                MathTruncHandler(
-                                  activeObject?.attachment_name,
-                                ) ||
+                                MathTruncHandler(activeObject?.id) ||
                                 MathTruncHandler(activeObject?.attachment_id)
                               }
                               maxZoom={3 * zoomFactor} // Adjust based on device width
@@ -846,12 +864,15 @@ const styles = StyleSheet.create({
   },
   webview: {flex: 1},
   next: {flex: 1, alignItems: alignProps.FLEXEND},
-  video: {
-    flex: 1,
+  video: orientation => ({
+    // flex: 1,
     width: '100%',
-    aspectRatio: 16 / 9,
-    height: '100%',
-  },
+    // aspectRatio: 16 / 9,
+    height:
+      orientation === Varaitions.LANDSCAPE
+        ? (WINDOWHEIGHT * 90) / 100
+        : (WINDOWHEIGHT * 60) / 100,
+  }),
   controlsContainer: {
     position: 'absolute',
     top: 0,
@@ -866,6 +887,7 @@ const styles = StyleSheet.create({
     resizeMode: 'contain',
     width: increaseIconSize(IconSizes.LARGE, iconSize),
     height: increaseIconSize(IconSizes.LARGE, iconSize),
+    backgroundColor: Colors.white,
   }),
   downloadAttachmentView: {
     height: 30,

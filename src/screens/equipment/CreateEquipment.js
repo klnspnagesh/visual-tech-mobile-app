@@ -1,5 +1,5 @@
 import React, {useEffect, useRef, useState} from 'react';
-import {Alert, BackHandler, View} from 'react-native';
+import {Alert, BackHandler, KeyboardAvoidingView, Platform, View} from 'react-native';
 import EquipmentInfoStyles from './info/EquipmentInfoStyles';
 import CreateEQHeader from './CreateEQHeader';
 import EquipementUI from './EquipementUI';
@@ -21,7 +21,6 @@ import Strings from '../../utils/Strings';
 import {generateUuidGlobal, Uuid} from '../../services/Uuid';
 import db from '../../sqlDatabase/SqliteMainDb';
 import useIsConnected from '../../components/atoms/useIsConnected';
-import {SafeAreaView} from 'react-native-safe-area-context';
 import {storeLocalDeviceAttachments} from '../../services/LocalDeviceStorage';
 import {
   PostAttachMediaAsync,
@@ -32,8 +31,9 @@ import {SubNavigation} from '../../navigation/SubNavigation';
 import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 import {createWorkflowEquipFun} from './workflows/workflowEquipUtils';
 import {getDynamicPreferences} from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
-import {MathTruncHandler} from '../../components/MathTruncHandler';
 import WorkOrderErrorModal from '../workorder/workorder/modals/WorkOrderErrorModal';
+import {SafeAreaView} from 'react-native-safe-area-context';
+import {MathTruncHandler} from '../../components/MathTruncHandler';
 
 const CreateEquipment = ({route, navigation}) => {
   const [equipObj, setEquipObj] = React.useState({});
@@ -396,59 +396,60 @@ const CreateEquipment = ({route, navigation}) => {
     setModalErrors([]);
   };
   return (
-    <SafeAreaView style={{flex: 1}}>
-      <View
-        style={[
-          EquipmentInfoStyles.topMainView,
-          {backgroundColor: bgColorHandle ? 'rgba(0,0,0,.2)' : '#fff'},
-        ]}>
-        <CreateEQHeader
-          title={equipmentTypeName}
-          route={route?.params}
-          reload={''}
-          handleBackFun={hardwareBackPressHandler}
-          handleSaveFun={handleSaveFun}
-          type={route?.params?.type}
-          handleScanDataFun={handleScanDataFun}
-          spinnerSave={spinnerSave}
-          isDropodownOpen={bgColorHandle}
-        />
-        <EquipementUI
-          data={
-            route?.params?.equipObj ? {equipObj: route?.params?.equipObj} : {}
-          }
-          params={route?.params}
-          parametersFun={parametersFun}
-          highlightedFields={highlightedFields}
-          setHighlightedFields={setHighlightedFields}
-          emptyRequiredFields={emptyRequiredFields}
-          setEmptyRequiredFields={setEmptyRequiredFields}
-          clientID={clientID}
-          navigation={navigation}
-          handleScanDataFun={handleScanDataFun}
-          openCamera={cameraVisible}
-          handleclose={handleclose}
-          sono={route?.params?.sono}
-          // closeCamera={setCameraVisible(!cameraVisible)}
-          createEquipFun={createEquipFun}
-          handleBgColorForDropDown={bgColorDropdownHandler}
-          setHasEdited={setHasEdited}
-          errorModal={errorModal}
-          HandleCloseErrorModal={HandleCloseErrorModal}
-          modalErrors={modalErrors}
-        />
-        <EquipmentCannotBeSavedModal
-          isVisible={isVisible}
-          backButtonFun={backBtnFun}
-          onClose={() => setVisible(false)}
-          equipObj={equipObj}
-          setEquipObj={setEquipObj}
-          createEquipFun={createEquipFun}
-          route={route}
-          navigation={navigation}
-        />
-      </View>
+    <KeyboardAvoidingView style={{flex:1,}} behavior={Platform.OS ==='ios' ? "padding" :'height'}
+    keyboardVerticalOffset={Platform.OS === "ios" ? 0:-65}
+    >
+    <SafeAreaView
+      style={[
+        EquipmentInfoStyles.topMainView,
+        {backgroundColor: bgColorHandle ? 'rgba(0,0,0,.2)' : '#fff'},
+      ]}>
+      <CreateEQHeader
+        title={equipmentTypeName}
+        route={route?.params}
+        reload={''}
+        handleBackFun={hardwareBackPressHandler}
+        handleSaveFun={handleSaveFun}
+        type={route?.params?.type}
+        handleScanDataFun={handleScanDataFun}
+        spinnerSave={spinnerSave}
+        isDropodownOpen={bgColorHandle}
+      />
+      <EquipementUI
+        data={
+          route?.params?.equipObj ? {equipObj: route?.params?.equipObj} : {}
+        }
+        params={route?.params}
+        parametersFun={parametersFun}
+        highlightedFields={highlightedFields}
+        setHighlightedFields={setHighlightedFields}
+        emptyRequiredFields={emptyRequiredFields}
+        setEmptyRequiredFields={setEmptyRequiredFields}
+        clientID={clientID}
+        navigation={navigation}
+        handleScanDataFun={handleScanDataFun}
+        openCamera={cameraVisible}
+        handleclose={handleclose}
+        sono={route?.params?.sono}
+        createEquipFun={createEquipFun}
+        handleBgColorForDropDown={bgColorDropdownHandler}
+        setHasEdited={setHasEdited}
+        errorModal={errorModal}
+        HandleCloseErrorModal={HandleCloseErrorModal}
+        modalErrors={modalErrors}
+      />
+      <EquipmentCannotBeSavedModal
+        isVisible={isVisible}
+        backButtonFun={backBtnFun}
+        onClose={() => setVisible(false)}
+        equipObj={equipObj}
+        setEquipObj={setEquipObj}
+        createEquipFun={createEquipFun}
+        route={route}
+        navigation={navigation}
+      />
     </SafeAreaView>
+    </KeyboardAvoidingView>
   );
 };
 

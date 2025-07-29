@@ -5,9 +5,8 @@ import {
   View,
   Dimensions,
   ActivityIndicator,
-  Image,
-  Alert,
   Keyboard,
+  Image,
 } from 'react-native';
 import CustomText from '../atoms/CustomText';
 import CustomIcon from '../atoms/CustomIcon';
@@ -15,12 +14,10 @@ import {
   AttachmentDimensions,
   FontsFamily,
   LettersSpacing,
-  HeaderValues,
   alignProps,
   JustifyContentProps,
   FlexProps,
   increaseIconSize,
-  IconSizes,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import SettingsModal from '../organisms/SettingsModal';
@@ -29,6 +26,8 @@ import {
   TAGSEARCH,
   TOP_TABS_NAVIGATION,
   Varaitions,
+  SMALL,
+  transactionType,
 } from '../../utils/constants';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import Strings from '../../utils/Strings';
@@ -50,7 +49,6 @@ const BackArrowIcon = require('../../assets/Images/BackArrow.png');
 import AddIcon from '../../assets/Images/plus.svg';
 import GlobalSearchIcons from '../../assets/Images/global_search.svg';
 import PersonIcon from '../../assets/Images/PersonButton.svg';
-import {SafeAreaView} from 'react-native-safe-area-context';
 import useSyncLoader from '../../Hooks/useSyncLoader';
 
 const Header = ({
@@ -107,13 +105,6 @@ const Header = ({
     setTransData(data);
     return data;
   };
-
-  // useEffect(()=>{
-  //    if(syncData){
-  //     getTransData();
-  //     setSyncData(false);
-  //    }
-  // },[syncData])
 
   const getTransactions = setIsLoader => {
     return new Promise((resolve, reject) => {
@@ -189,6 +180,7 @@ const Header = ({
   };
 
   const iconSizeValue = increaseIconSize(24, iconSize);
+  const avatariconSizeValue = increaseIconSize(26, iconSize);
 
   const renderSearchIcon = () => {
     if (headerText === Strings.COMMUNICATION) {
@@ -205,13 +197,7 @@ const Header = ({
               navigation: navigation,
             });
           }}>
-          <View
-            style={{
-              justifyContent: 'center',
-              alignItems: 'center',
-              // marginTop: 4,
-              height: 50,
-            }}>
+          <View style={styles.globalSearch}>
             <CustomIcon
               imageUrl={GlobalSearchIcon}
               imageStyle={{
@@ -224,18 +210,16 @@ const Header = ({
       );
     }
 
-    // eslint-disable-next-line react-hooks/rules-of-hooks
-
     const handlePress = () => {
       if (woListLenth > 0) {
         SubNavigation({
-          to: 'CreateWorkOrderScreen',
+          to: Strings.CREATE_WORKORDER,
           navigation: navigation,
         });
       } else {
         SubNavigation({
-          to: 'CreateWorkOrderUi',
-          params: {type: 'Add'},
+          to: Strings.CREATE_WORKORDER_UI,
+          params: {type: transactionType.TYPE_ADD},
           navigation: navigation,
         });
       }
@@ -244,14 +228,18 @@ const Header = ({
     return (
       <View style={styles.mainView}>
         {transData.length > 0 && (
-          <View style={{marginTop: 1, marginRight: 2}}>
-            <ActivityIndicator size="small" />
+          <View style={styles.indicatorStyle}>
+            <ActivityIndicator size={SMALL} />
           </View>
         )}
+
         {createWOEnable === true && (
           <TouchableOpacity onPress={handlePress}>
             <View style={styles.addWoImg}>
-              <AddIcon width={iconSizeValue} height={iconSizeValue} />
+              <AddIcon
+                width={avatariconSizeValue}
+                height={avatariconSizeValue}
+              />
             </View>
           </TouchableOpacity>
         )}
@@ -271,7 +259,7 @@ const Header = ({
   };
 
   return (
-    <View style={styles.container(orientation)}>
+    <View>
       <View style={headerStyle}>
         <View style={styles.backbtnIconStyle}>
           {hideSettings || tracker || iconStatus ? (
@@ -303,12 +291,16 @@ const Header = ({
               <TouchableOpacity onPress={() => setSettingsModalVisible(true)}>
                 {techAvatar ? (
                   <UserAvatar
-                    size={iconSizeValue}
+                    size={avatariconSizeValue}
                     name={techAvatar}
-                    bgColor="gray"
+                    bgColor={Colors.tochableColor}
+                    textColor={Colors.black}
                   />
                 ) : (
-                  <PersonIcon width={iconSizeValue} height={iconSizeValue} />
+                  <PersonIcon
+                    width={avatariconSizeValue}
+                    height={avatariconSizeValue}
+                  />
                 )}
               </TouchableOpacity>
               {isConnected ? (
@@ -329,7 +321,7 @@ const Header = ({
                 <View></View>
               ) : (
                 <View>
-                  <ActivityIndicator size="small" />
+                  <ActivityIndicator size={SMALL} />
                 </View>
               )}
             </View>
@@ -373,10 +365,13 @@ const styles = StyleSheet.create({
     marginTop: 2,
     height: 40,
   },
-  container: orientation => ({
-    width: orientation === Varaitions.PORTRAIT ? HeaderValues.WIDTH : '100%',
-    height: 45,
-  }),
+  indicatorStyle: {marginTop: 1, marginRight: 2},
+  globalSearch: {
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    height: 50,
+  },
+
   borderLine: orientation => ({
     width: orientation === Varaitions.LANDSCAPE ? '100%' : WINDOWWIDTH,
     height: 2,
@@ -411,16 +406,7 @@ const styles = StyleSheet.create({
     resizeMode: AttachmentDimensions.RESIZEMODE,
     marginTop: 15,
   }),
-  syncIcon: (IconWidth, IconHeight) => ({
-    width: IconWidth,
-    height: IconHeight,
-    resizeMode: AttachmentDimensions.RESIZEMODE,
-    marginLeft: 4,
-  }),
-  imageReSize: {height: 20, width: 20},
   addWoImg: {marginRight: 10},
-  imgStyle: {height: 23, width: 23},
-  settingsImg: {height: 26, width: 26},
   syncImg: {height: 28, width: 28, marginLeft: 5},
 });
 

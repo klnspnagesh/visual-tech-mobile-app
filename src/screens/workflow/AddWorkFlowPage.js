@@ -76,6 +76,8 @@ import {
   updateWorkflowNote,
   getWorkflowEquipmentsOnWorkorderWorkflowId,
   getStepCompleteBasedOnWOrderWorkflowId,
+  getMemoryBoardBasedOnWorkOrderWorkflowId,
+  getTagBasedOnWorkOrderWorkflowId,
 } from '../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import WorningCancelDeleteModal from './WorkFlowModals/WorningCancelDeleteModal';
 import WorningNotSelectedModal from './WorkFlowModals/WorningNotSelectedModal';
@@ -97,9 +99,12 @@ import {addWorkflowSummaryFromUuid} from '../../services/WorkFlowServicesDemo';
 import {GestureHandlerRootView} from 'react-native-gesture-handler';
 import Environment from '../../config/Environment';
 import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
-import {MathTruncHandler} from '../../components/MathTruncHandler';
 import Search from '../workorder/search/Search';
 import {useWorkflowContext} from './WorkflowContext';
+import {MathTruncHandler} from '../../components/MathTruncHandler';
+
+import ArrowIcon from '../../assets/Images/arrow.svg';
+import SaveIcon from '../../assets/Images/save.svg';
 
 const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   const {
@@ -268,6 +273,8 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
           choiceResultValue,
           equipmentResultValue,
           stepCompleteValue,
+          memoryBoardValue,
+          tagValue,
         ] = await Promise.all([
           getNoteCountBasedOnWorkOrderWorkflowId(work_order_workflow_id),
           getAttachmentsCountBasedOnWorkOrderWorkflowId(work_order_workflow_id),
@@ -275,6 +282,8 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
           getChoiceResultBasedOnWOrderWorkflowId(work_order_workflow_id),
           getWorkflowEquipmentsOnWorkorderWorkflowId(work_order_workflow_id),
           getStepCompleteBasedOnWOrderWorkflowId(work_order_workflow_id),
+          getMemoryBoardBasedOnWorkOrderWorkflowId(work_order_workflow_id),
+          getTagBasedOnWorkOrderWorkflowId(work_order_workflow_id),
         ]);
         const isAttachContent =
           notesCount > 0 ||
@@ -282,6 +291,8 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
           contentNoteValue ||
           choiceResultValue ||
           stepCompleteValue ||
+          memoryBoardValue > 0 ||
+          tagValue > 0 ||
           (equipmentResultValue && equipmentResultValue !== '0');
 
         return {
@@ -458,7 +469,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     );
 
     let handleHeaderData;
-    console.log(savedState, sono, 'savedStatesavedStatesavedState');
+
     if (savedState) {
       if (Object.hasOwn(savedState, sono)) {
         handleHeaderData = {
@@ -870,7 +881,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
         const workflow_id = MathTruncHandler(rawWorkflowId);
         const work_order_workflow_id = MathTruncHandler(rawWorkOrderWorkflowId);
 
-        deleteWorkFlowAsync(
+        await deleteWorkFlowAsync(
           workflow_id,
           work_order_workflow_id,
           sono,
@@ -1088,7 +1099,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
         line_number: index + 1,
       }));
     // Find the removed workflows
-    const removedWorkflowsArr = combined.filter(
+    const removedWorkflowsArr = combinedWorkflowsRef.current.filter(
       item =>
         MathTruncHandler(item?.work_order_workflow_id) ===
         MathTruncHandler(rec?.work_order_workflow_id),
@@ -1383,13 +1394,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                 }
               }}>
               <View style={{width: 30, opacity: spinnerSave ? 0.2 : 1}}>
-                <Image
-                  source={EMAIL_ICON}
-                  style={{
-                    height: increaseIconSize(25, iconSize),
-                    width: increaseIconSize(25, iconSize),
-                  }}
-                />
+                <ArrowIcon width={26} height={26} />
               </View>
             </TouchableOpacity>
             <View style={styles.addworkflowView}>
@@ -1399,11 +1404,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               <View style={{width: 25, marginRight: 3}}>
                 {specificWorkFlow?.length > 0 && (
                   <TouchableOpacity onPress={handleButtonClick}>
-                    <Icon
-                      name={'save'}
-                      size={increaseIconSize(IconSizes.ICONFIGMA, iconSize)}
-                      color={'black'}
-                    />
+                    <SaveIcon width={26} height={26} />
                   </TouchableOpacity>
                 )}
               </View>
@@ -1439,7 +1440,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                     fontFamily: FontsFamily.SOFIAPROMEDIUM,
                     fontSize: 15,
                     height: 42,
-                    marginTop: 2,
+                    marginLeft: 5,
                   }}
                   borderBottomWidth={4}
                   borderBottomColor={Colors.shadowColor}
@@ -1653,13 +1654,13 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               )}
             </KeyboardAwareScrollView>
           </View>
-        </View>
+          </View>
+
       ) : (
         <View style={styles.displayMoreWf}>
           <AddWorkFlowPageSkeleton />
         </View>
       )}
-
       <DeleteWorkFlowModal
         handleDeleteWorkFlowModal={() => SetDeleteWorkFlowModalVisible(false)}
         handleDeleteWorkflowCloseModal={DeleteWorkFlowModalVisible}

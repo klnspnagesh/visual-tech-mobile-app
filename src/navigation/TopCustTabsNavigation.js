@@ -14,7 +14,7 @@ import {
   AttachmentDimensions,
 } from '../utils/Values';
 import {
-  SafeAreaView,
+  // SafeAreaView,
   StyleSheet,
   Image,
   Text,
@@ -38,6 +38,7 @@ import EqptOutlineIcon from '../assets/Images/EqptOutline.svg';
 import EqptIcon from '../assets/Images/equipment.svg';
 import BookShelfIcon from '../assets/Images/bookshelf.svg';
 import BookShelfOutlineIcon from '../assets/Images/BookShelfOutline.svg';
+import {SafeAreaView} from 'react-native-safe-area-context';
 
 const Tab = createMaterialTopTabNavigator();
 

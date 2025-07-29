@@ -18,6 +18,8 @@ import {
   LIBRARY,
   MEDIA,
   WORK_FLOW,
+  notesTagsTypes,
+  ViewType,
 } from '../../../utils/constants';
 import CustomText from '../../../components/atoms/CustomText';
 import Colors, {getContrastTextColor} from '../../../utils/Colors';
@@ -42,12 +44,7 @@ import WoListAttachments from './WoListAttachments';
 import {useFontSize} from '../../../components/FontSizeContext';
 import InternetConnectionCheck from '../../../components/molecules/InternetConnectionCheck';
 import AddMemoryBoardNote from '../../memoryBoard/AddMemoryBoardNote';
-import Librry from '../../../assets/Images/filledbook.png';
 import Vektor from '../../../assets/Images/Eqptimg.png';
-import Wrench from '../../../assets/Images/Wrench2img.png';
-import ShareImage from '../../../assets/Images/Shareimg.png';
-import NavButton from '../../../assets/Images/Navigation-Button.png';
-import UserMainFill from '../../../assets/Images/Userimg.png';
 import {EventRegister} from 'react-native-event-listeners';
 import {
   fetchSingeResultSet,
@@ -66,7 +63,6 @@ import Environment from '../../../config/Environment';
 
 import LocationIcon from '../../../assets/Images/location.svg';
 import WrenchIcon from '../../../assets/Images/WrenchOutline.svg';
-import EqptOnlineIcon from '../../../assets/Images/EqptOutline.svg';
 import MediaIcon from '../../../assets/Images/bookOutline.svg';
 import UserIcon from '../../../assets/Images/user.svg';
 import ShareIcon from '../../../assets/Images/share.svg';
@@ -165,7 +161,6 @@ const WoList = ({item, params, navigation, isFocused}) => {
           }
         },
         (_, error) => {
-          console.error('Error fetching status:', error);
           return true;
         },
       );
@@ -229,24 +224,18 @@ const WoList = ({item, params, navigation, isFocused}) => {
   React.useEffect(() => {
     const checkMemoryBoard = async () => {
       const flag = await findByRecordeRcentViewExists(
-        10, //viewType
+        ViewType.MEMORY_BOARD, //viewType
         item?.id,
-        100,
+        notesTagsTypes.work_order,
         item.id,
       );
-
+console.log(flag,'flagflag')
       setIsInMemoryBoard(flag);
     };
     checkMemoryBoard();
 
     setTagsArr(item?.tags);
   }, [item?.id, item?.tags]);
-
-  const convertUtcToLocalDate = utcDate => {
-    const utcMoment = moment.utc(utcDate);
-    const localMoment = utcMoment.local();
-    return localMoment.format('MM/DD/YYYY');
-  };
 
   const shareOptionModalFun = async item => {
     try {
@@ -321,14 +310,6 @@ const WoList = ({item, params, navigation, isFocused}) => {
 
     checkCoordinates();
   }, [item]);
-
-  // const hasValidCoordinates =
-  //   item?.Customer?.latitude &&
-  //   item?.Customer?.longitude &&
-  //   item.Customer.latitude !== '0.0000' &&
-  //   item.Customer.longitude !== '0.0000' &&
-  //   item.Customer.latitude !== 0 &&
-  //   item.Customer.longitude !== 0;
 
   const iconSizeValue = increaseIconSize(22, iconSize);
   return (
@@ -425,8 +406,6 @@ const WoList = ({item, params, navigation, isFocused}) => {
                     justifyContent: JustifyContentProps.CONTENTCENTER,
                     alignItems: alignProps.ITEMSCENTER,
                     borderRadius: 5,
-                    // width: '40%',
-                    // height: 50,
                     flexWrap: 'wrap',
                   }}>
                   <CustomText
@@ -524,7 +503,7 @@ const WoList = ({item, params, navigation, isFocused}) => {
                       <UserIcon
                         width={iconSizeValue}
                         height={iconSizeValue}
-                        style={{color: 'black'}}
+                        style={{color: Colors.black}}
                       />
                     </View>
                   </TouchableOpacity>
@@ -541,7 +520,7 @@ const WoList = ({item, params, navigation, isFocused}) => {
                       <LocationIcon
                         width={iconSizeValue}
                         height={iconSizeValue}
-                        style={{color: 'black'}}
+                        style={{color: Colors.black}}
                       />
                     </View>
                   </TouchableOpacity>
@@ -679,10 +658,6 @@ const WoList = ({item, params, navigation, isFocused}) => {
                         style={Workorderstyles.eqptIconStyle(iconSize)}
                       />
 
-                      {/* <EqptOnlineIcon
-                      // width={iconSizeValue}
-                      // height={iconSizeValue}
-                      /> */}
                       <View>
                         <CustomText
                           txtStyle={Workorderstyles.WoEquipLibText(fontSize)}
@@ -716,10 +691,6 @@ const WoList = ({item, params, navigation, isFocused}) => {
                       });
                     }}>
                     <View style={Workorderstyles.woEqipLibInsideView}>
-                      {/* <Image
-                        source={Librry}
-                        style={Workorderstyles.libraryIcon(iconSize)}
-                      /> */}
                       <View style={Workorderstyles.libraryIcon(iconSize)}>
                         <MediaIcon
                           width={iconSizeValue}

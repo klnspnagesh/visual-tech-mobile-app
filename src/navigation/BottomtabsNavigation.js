@@ -138,42 +138,61 @@ const BottomtabsNavigation = ({navigation, _route}) => {
   }, []);
 
   return (
-    <SafeAreaView style={styles.bottomTabContainer}>
-      <StatusBar
-        translucent={true}
-        backgroundColor={Colors.transparent}
-        barStyle="default"
+    // <SafeAreaView style={styles.bottomTabContainer}>
+
+    <Tab.Navigator
+      sceneContainerStyle={{marginBottom: '-8.5%'}}
+      screenOptions={{
+        tabBarLabel: '',
+        tabBarItemStyle: {
+          flexDirection: FlexProps.DIRECTIONROW,
+        },
+        tabBarStyle: {
+          elevation: 1,
+          shadowOpacity: 0,
+          borderTopWidth: 1.2,
+        },
+        tabBarIconStyle: {
+          height: 40,
+        },
+      }}>
+      <Tab.Screen
+        name={Strings.WORKORDERS}
+        component={Workorder}
+        options={{
+          unmountOnBlur: true,
+          headerShown: false,
+          tabBarIcon: ({focused}) => handleBIcon(focused, WORK_ORDER, iconSize),
+          tabBarButton: props => (
+            <TouchableOpacity
+              {...props}
+              onPress={() => {
+                SubNavigation({
+                  to: Strings.WORKORDERS,
+                  params: {},
+                  navigation: navigation,
+                });
+                handleIconStatusHide();
+              }}
+            />
+          ),
+        }}
       />
-      <Tab.Navigator
-        sceneContainerStyle={{marginBottom: -32}}
-        screenOptions={{
-          tabBarLabel: '',
-          tabBarItemStyle: {
-            flexDirection: FlexProps.DIRECTIONROW,
-          },
-          tabBarStyle: {
-            elevation: 1,
-            shadowOpacity: 0,
-            borderTopWidth: 1.2,
-          },
-          tabBarIconStyle: {
-            height: 40,
-          },
-        }}>
+      {communicationEnable === true && (
         <Tab.Screen
-          name={Strings.WORKORDERS}
-          component={Workorder}
+          name={Strings.COMMUNICATION}
+          component={Communication}
           options={{
             unmountOnBlur: true,
             headerShown: false,
             tabBarIcon: ({focused}) =>
-              handleBIcon(focused, WORK_ORDER, iconSize),
+              handleBIcon(focused, COMMUNICATION, iconSize),
             tabBarButton: props => (
               <TouchableOpacity
                 {...props}
                 onPress={() => {
                   SubNavigation({
-                    to: Strings.WORKORDERS,
+                    to: COMMUNICATION,
                     params: {},
                     navigation: navigation,
                   });
@@ -183,56 +202,31 @@ const BottomtabsNavigation = ({navigation, _route}) => {
             ),
           }}
         />
-        {communicationEnable === true && (
-          <Tab.Screen
-            name={Strings.COMMUNICATION}
-            component={Communication}
-            options={{
-              unmountOnBlur: true,
-              headerShown: false,
-              tabBarIcon: ({focused}) =>
-                handleBIcon(focused, COMMUNICATION, iconSize),
-              tabBarButton: props => (
-                <TouchableOpacity
-                  {...props}
-                  onPress={() => {
-                    SubNavigation({
-                      to: COMMUNICATION,
-                      params: {},
-                      navigation: navigation,
-                    });
-                    handleIconStatusHide();
-                  }}
-                />
-              ),
-            }}
-          />
-        )}
-        <Tab.Screen
-          name={Strings.MEDIACENTER}
-          component={Mediacenter}
-          options={{
-            unmountOnBlur: true,
-            headerShown: false,
-            tabBarIcon: ({focused}) =>
-              handleBIcon(focused, MEDIA_FILE, iconSize),
-            tabBarButton: props => (
-              <TouchableOpacity
-                {...props}
-                onPress={() => {
-                  SubNavigation({
-                    to: Strings.MEDIACENTER,
-                    params: {},
-                    navigation: navigation,
-                  });
-                  handleIconStatusHide();
-                }}
-              />
-            ),
-          }}
-        />
-      </Tab.Navigator>
-    </SafeAreaView>
+      )}
+      <Tab.Screen
+        name={Strings.MEDIACENTER}
+        component={Mediacenter}
+        options={{
+          unmountOnBlur: true,
+          headerShown: false,
+          tabBarIcon: ({focused}) => handleBIcon(focused, MEDIA_FILE, iconSize),
+          tabBarButton: props => (
+            <TouchableOpacity
+              {...props}
+              onPress={() => {
+                SubNavigation({
+                  to: Strings.MEDIACENTER,
+                  params: {},
+                  navigation: navigation,
+                });
+                handleIconStatusHide();
+              }}
+            />
+          ),
+        }}
+      />
+    </Tab.Navigator>
+    //  </SafeAreaView>
   );
 };
 
