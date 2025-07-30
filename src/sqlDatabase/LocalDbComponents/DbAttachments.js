@@ -413,6 +413,7 @@ export const getWorkOrderAttachments = async work_order_id => {
                     attachment_id: results.rows.item(i).id,
                     reference_type: results.rows.item(i).reference_type,
                     reference_id: results.rows.item(i).reference_id,
+                    created_date:results.rows.item(i).created_date,
                     thumbnail: `data:${
                       results.rows.item(i).file_type
                     };base64,${content_type_compressed}`,
