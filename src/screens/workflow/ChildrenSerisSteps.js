@@ -408,6 +408,7 @@ const ChildrenSerisSteps = ({
       uuid_uuid: uuid_id,
       id: uuid_id,
       isConnected: internetConnection,
+            created_date:`${new Date()}`
     };
     const ifFileExists = await checkWorkOrderAttachmentExists(
       inpObj.reference_id,

@@ -416,6 +416,7 @@ const WorkFlowSteps = ({
         uuid_uuid: uuidNo,
         id: uuidNo,
         isConnected: internetConnection,
+              created_date:`${new Date()}`
       };
       const ifFileExists = await checkWorkOrderAttachmentExists(
         inpObj.reference_id,
@@ -3092,8 +3093,6 @@ const WorkFlowSteps = ({
   const handleChangeRadioEventsInAutomation = async (obj, item) => {
 
     const getResponseWorkflowData = await getResponseWorkflow(obj.choice_id);
-
-
     if (getResponseWorkflowData?.[0]?.response_workflow_id?.length > 0) {
       await handleYesOrNoModalData({ isAddOrRemoveText: obj.choice_id === item.choice_result })
     }

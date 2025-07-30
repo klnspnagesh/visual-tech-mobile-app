@@ -106,8 +106,8 @@ export const insertOrUpdateAttachment = async (
                 } else {
                   const insertQuery = `
                   INSERT INTO attachment 
-                  (id, work_order_id, path_url, original_path_url, type, file_name, file_type, reference_type, reference_id, uuid_id)
-                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                  (id, work_order_id, path_url, original_path_url, type, file_name, file_type, reference_type, reference_id, uuid_id,created_date)
+                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?)
                 `;
 
                   const insertParams = [
@@ -121,6 +121,7 @@ export const insertOrUpdateAttachment = async (
                     attachment?.reference_type,
                     attachment?.reference_id,
                     attachment?.uuid_uuid,
+                    attachment?.created_date
                   ];
 
                   tx.executeSql(
@@ -474,8 +475,9 @@ export const insertAttachment = async (
                 file_type,
                 work_order_id,
                 reference_id,
-                reference_type
-              ) VALUES (?, ?, ?, ?, ?, ?, ?, ?,?);
+                reference_type,
+                created_date
+              ) VALUES (?, ?, ?, ?, ?, ?, ?, ?,?,?);
             `;
 
             const values = [
@@ -488,6 +490,7 @@ export const insertAttachment = async (
               attachmentData?.work_order_id,
               attachmentData?.reference_id,
               attachmentData?.reference_type,
+              attachmentData?.created_date
             ];
 
             tx.executeSql(

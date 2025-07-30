@@ -285,6 +285,7 @@ const DetailHeaderModal = ({
       uuid_uuid: uuid_id,
       isConnected: isConnected,
       id: uuid_id,
+        created_date:`${new Date()}`
     };
     const ifFileExists = await checkWorkOrderAttachmentExists(
       inpObj.reference_id,
