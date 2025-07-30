@@ -1431,7 +1431,6 @@ const WorkFlowSteps = ({
       const contentNote = isDropdown ? '' : addInput;
       const choiceResult = isDropdown ? addInput : '';
 
-
       if (isDropdown) {
         inputitem.choice_result = addInput;
       }
@@ -1474,23 +1473,28 @@ const WorkFlowSteps = ({
       await updateStepComplete(item?.workorder_step_id, !stepComplete);
       const resultWfs = await completeStepLevel(it, item);// Optionally throttle this call
       // 🔄 Run database update in the background
-            const allowStepContent = item?.type === ContentTypes.YESNO || ContentTypes.MULTIPLECHOICE;
-if(!allowStepContent){ await UpdateWorkorderstep({
-        workorder_step_id: inputitem.workorder_step_id,
-        workorder_id: sono,
-        workorder_workflow_id: inputitem.work_order_workflow_id,
-        content_note: contentNote,
-        choice_result: choiceResult,
-        uuid_id: uuidNO,
-      })}
+      const allowStepContent =
+        item?.type === ContentTypes.YESNO || ContentTypes.MULTIPLECHOICE;
+      if (!allowStepContent) {
+         UpdateWorkorderstep({
+          workorder_step_id: inputitem.workorder_step_id,
+          workorder_id: sono,
+          workorder_workflow_id: inputitem.work_order_workflow_id,
+          content_note: contentNote,
+          choice_result: choiceResult,
+          uuid_id: uuidNO,
+        });
+      }
 
-      const trimmedContent = inputitem?.content_note?.trim() ?? '';      
-      await updateLocalDbWorkOrderStep(inputitem?.workorder_step_id, contentNote, choiceResult);
-      return resultWfs
-    } catch (error) { }
+      const trimmedContent = inputitem?.content_note?.trim() ?? '';
+      await updateLocalDbWorkOrderStep(
+        inputitem?.workorder_step_id,
+        contentNote,
+        choiceResult,
+      );
+      return resultWfs;
+    } catch (error) {}
   };
-
-
 
   const handleRadioButtonPress = async (choiceId, uuidNo) => {
     const isAlreadySelected = selectedYesNoChoiceId === choiceId;
