@@ -16,6 +16,7 @@ import {
 } from 'react-native';
 import React, {useEffect, useRef, useState} from 'react';
 import EquipmentInfoStyles from './info/EquipmentInfoStyles';
+import FileViewer from 'react-native-file-viewer';
 import moment from 'moment';
 import {
   GEMINI_VERSION,
@@ -384,14 +385,12 @@ const EquipementUI = ({
     ) {
       setEquipID(data?.equipObj?.equipment_id);
     } else if (
-     (params?.screen === 'Duplicate_Equipment' ||
-      params?.type === 'Add') &&
+      (params?.screen === 'Duplicate_Equipment' || params?.type === 'Add') &&
       IsConnected === false
     ) {
       setEquipID(uuid);
     } else if (
-      (params?.screen === 'Duplicate_Equipment' ||
-      params?.type === 'Add') &&
+      (params?.screen === 'Duplicate_Equipment' || params?.type === 'Add') &&
       IsConnected === true
     ) {
       setEquipID(0);
@@ -714,7 +713,7 @@ const EquipementUI = ({
   const renderItemFun = (item, index) => {
     return (
       <View
-        key={index + "aa"}
+        key={index + 'aa'}
         style={[
           Platform.OS === 'ios' && {
             zIndex: item?.name === activeDropdownId ? 999 : 0,
@@ -1169,15 +1168,41 @@ const EquipementUI = ({
   //   getWoEquipmentAttachments();
   // }, [getWoEquipmentAttachments]);
 
-  const NavigateToImage = (it, index) => {
-    setImageModalVisible(true);
-    setImageindex(index);
-    SetWoImage(it);
+  // const NavigateToImage = (it, index) => {
+  //   setImageModalVisible(true);
+  //   setImageindex(index);
+  //   SetWoImage(it);
+  // };
+
+
+
+    const showPdfFun = async dataObj => {
+      if (dataObj?.file_type.includes('application/pdf')) {
+        FileViewer.open(dataObj?.original_file_path).catch(() => {});
+      }
+    };
+    const NavigateToImage = (attachment, fullIndex) => {
+    if (attachment?.file_type?.startsWith('application/')) {
+      showPdfFun(attachment);
+    } else {
+      setImageModalVisible(true);
+      setImageindex(fullIndex);
+      SetWoImage(attachment);
+      
+    }
   };
+
+
 
   const handleImageIndex = activeIndex => {
     setImageindex(activeIndex);
-    SetWoImage(galleryAttachments[activeIndex]);
+    const currentAttachment = galleryAttachments[activeIndex];
+    const isImageOrVideo =
+      currentAttachment?.file_type?.startsWith('image/') ||
+      currentAttachment?.file_type?.startsWith('video/');
+      
+    const indexToUse = isImageOrVideo ? activeIndex : activeIndex + 1;
+    SetWoImage(galleryAttachments[indexToUse]);
   };
 
   const HandleAttachmentDeleteModal = item => {
@@ -2052,7 +2077,7 @@ const EquipementUI = ({
                         onPress={() => NavigateToImage(data, index)}
                         // onLongPress={() => HandleAttachmentDeleteModal(data)}
                       >
-                        {data?.file_type?.startsWith('image/') ? (
+                        {data?.file_type?.includes('image/') ? (
                           <Image
                             key={data.id}
                             source={
@@ -2081,6 +2106,15 @@ const EquipementUI = ({
                               },
                             ]}
                           />
+                        ) : data?.file_type?.includes('application/pdf') ? (
+                          <Image
+                            source={require('../../assets/Images/pdfimg.jpg')}
+                            style={{
+                              width: 48,
+                              height: 48,
+                              resizeMode: 'cover',
+                            }}
+                          />
                         ) : data?.file_type?.startsWith('audio/') ? (
                           <Image
                             key={data.id}
@@ -2105,6 +2139,7 @@ const EquipementUI = ({
                             ]}
                           />
                         ) : (
+                          // Default: Assume video or other
                           <Image
                             source={require('../../assets/Images/videoimage.png')}
                             style={[

@@ -385,7 +385,6 @@ const EquipDynamicHeader = ({
       EventRegister.emit('EventListener for Equipment Library add', inpObj);
       setcameraLoading(false);
       const res = await PostAttachMediaAsync(inpObj);
-
       if (res.success) {
         return true;
       } else {

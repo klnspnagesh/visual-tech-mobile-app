@@ -72,7 +72,6 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
   const fetchImagesapi = async woId => {
     try {
       const Woattachments = await getWoThumbnails(woId);
-      console.log(Woattachments,'Woattachments>>>>')
       setwolistImages(Woattachments);
       try {
         const originalImagesOfWo = await getWoOriginalImages(woId);
@@ -102,7 +101,6 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
           (_, results) => {
             const attachments = [];
             for (let i = 0; i < results.rows.length; i++) {
-              console.log(attachments,'attachments>>>>>>>>')
               attachments.push({
                 attachment_name: results.rows.item(i).file_name,
                 attachment_type: results.rows.item(i).file_type,
@@ -153,11 +151,8 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
 
 
   const showPdfFun = async (AttachObj, index) => {
-    console.log(AttachObj,'AttachObj>>>>>')
-
     const workOrderId = AttachObj?.work_order_id || AttachObj?.workorder_id || '';
     const attachmentsFromDB = await getAttachmentsWithTimeout(workOrderId);
-
     if (attachmentsFromDB.length === 0) {
       try {
         const originalResponse = await getMediaOriginalImg(
@@ -190,29 +185,17 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
     }
   };
 
-  // const handleImageIndex = activeIndex => {
-  //   setImageindex(activeIndex);
-  //   console.log(woAttachments[activeIndex],'woAttachments[activeIndex]>>>>>')
-  //   SetWoImage(
-  //     woAttachments.length > 0
-  //       ? woAttachments[activeIndex]
-  //       : wolistImages[activeIndex],
-  //   );
-  // };
+
 
 
   const handleImageIndex = activeIndex => {
     setImageindex(activeIndex);
     const currentAttachment = woAttachments[activeIndex];
-    console.log(currentAttachment, 'woAttachments[activeIndex]>>>>>');
-    // Determine if the file type is image or video
 
-    // currentAttachment?.file_type === 'image/png' ||
-    // currentAttachment?.file_type === 'video/mp4';
     const isImageOrVideo =
       currentAttachment?.file_type?.startsWith('image/') ||
       currentAttachment?.file_type?.startsWith('video/');
-    // Use the correct index: same if image/video, +1 otherwise
+
     const indexToUse = isImageOrVideo ? activeIndex : activeIndex + 1;
     SetWoImage(
       woAttachments.length > 0
