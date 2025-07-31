@@ -257,7 +257,7 @@ export const UpdateWorkorderstep = async inpObj => {
       workorder_id: inpObj?.workorder_id,
       workorder_workflow_id: MathTruncHandler(inpObj?.workorder_workflow_id),
       content_note: inpObj?.content_note,
-      // choice_result: inpObj?.choice_result,
+      choice_result: inpObj?.choice_result,
     };
     await insertTransactionFun(
       'step complete',
@@ -309,7 +309,7 @@ export const updateLocalDbWorkOrderStep = async (
     db.transaction(tx => {
       tx.executeSql(
         'UPDATE work_order_workflow_step SET content_note = ?, choice_result = ? WHERE work_order_workflow_step_id = ?',
-        [contentNote,JSON.stringify(choiceResult), Number(wostepId)],
+        [contentNote, JSON.stringify(choiceResult), Number(wostepId)],
         (_, result) => resolve(result.rowsAffected > 0),
         (_, error) => {
           console.error('DB update error:', error);
@@ -804,7 +804,7 @@ export const automationWorkflowsApiCall = async (
     const requestUrl =
       Environment.ninePackUrl + '/workorder_workflow/workorder_steps/update';
     const token = await getUserFromStorageAsync(TOKEN);
- 
+
     const res = await RNFetchBlob.config({trusty: true})
       .fetch(
         APIMETHODS.POST,
@@ -830,7 +830,7 @@ export const automationWorkflowsApiCall = async (
         //         request_body?.uuid, // Client-TransactionId
         //         data ? JSON.stringify(data) : null,
         //       );
- 
+
         //       await UpdateTransactionInUUID(
         //         data,
         //         transId[0].transaction_id, // Client-TransactionId
@@ -842,7 +842,7 @@ export const automationWorkflowsApiCall = async (
         console.log(resJson,'resJsonresJson')
         return resJson;
       });
- 
+
     return res;
   } catch (error) {
     // Log the error and return or rethrow it as needed

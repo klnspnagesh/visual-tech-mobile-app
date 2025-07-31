@@ -97,8 +97,11 @@ const defaultPickerOptions = {
   height: DEFAULT_HEIGHT,
   width: DEFAULT_WITH,
 };
-import { PostAttachMediaAsync } from '../../services/WorkFlowService';
-import { getUserFromStorageAsync, saveUserInLocalStorageAsync } from '../../services/LocalStorage';
+import {PostAttachMediaAsync} from '../../services/WorkFlowService';
+import {
+  getUserFromStorageAsync,
+  saveUserInLocalStorageAsync,
+} from '../../services/LocalStorage';
 import RadioForm, {
   RadioButton,
   RadioButtonInput,
@@ -182,8 +185,13 @@ const ChildrenSerisSteps = ({
 }) => {
   const [startTimeModalIsVisible, setStartTimeModalIsVisible] =
     React.useState(false);
-  const { setworkflows, workflows, handleRemovedWorkflowData,
-    handleYesOrNoModalData, yesOrNoModalData,setExpandedSteps,
+  const {
+    setworkflows,
+    workflows,
+    handleRemovedWorkflowData,
+    handleYesOrNoModalData,
+    yesOrNoModalData,
+    setExpandedSteps,
     expandedSteps,
   } = useTabData();
   const [endTimeModalIsVisible, setEndTimeModalIsVisible] =
@@ -341,7 +349,8 @@ const ChildrenSerisSteps = ({
     item?.attachment_list?.length > 0,
   );
 
-  const [selectedYesNoChoiceId, setSelectedYesNoChoiceId] = React.useState(null);
+  const [selectedYesNoChoiceId, setSelectedYesNoChoiceId] =
+    React.useState(null);
   const [internetConnection, setinternetConnection] = React.useState(true);
   const [error, setError] = React.useState('');
   const [loading, setLoading] = useState(false);
@@ -378,17 +387,15 @@ const ChildrenSerisSteps = ({
   const executeInBackground = async (item, inpObj) => {
     try {
       const res = await PostAttachMediaAsync(inpObj);
-const checkFlag = checkStepRules({
-          item: item,
-          flag: true,
-          replaceWorkflowStep: replaceWorkflowStep,
-          it: it,
-          autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
-          isConnected: isConnected,
-        })
-      if (
-checkFlag
-      ) {
+      const checkFlag = checkStepRules({
+        item: item,
+        flag: true,
+        replaceWorkflowStep: replaceWorkflowStep,
+        it: it,
+        autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
+        isConnected: isConnected,
+      });
+      if (checkFlag) {
         const {numeric_unit, content_note, workorder_step_id} = item;
         const trimmedNote = content_note?.trim() || '';
         let isValid = false;
@@ -945,15 +952,15 @@ checkFlag
 
         // ✅ Update Workorder Step
         const allowStepContent =
-          item?.type === ContentTypes.YESNO || ContentTypes.MULTIPLECHOICE;
+          item?.type === (ContentTypes.YESNO || ContentTypes.MULTIPLECHOICE);
         if (!allowStepContent) {
           UpdateWorkorderstep({
-          workorder_step_id: inputitem.workorder_step_id,
-          workorder_id: sono,
-          workorder_workflow_id: inputitem.work_order_workflow_id,
-          content_note: inputFrom === 'dropdown' ? '' : addInput,
-          choice_result: inputFrom === 'dropdown' ? addInput : '',
-          uuid_id: uuidNo,
+            workorder_step_id: inputitem.workorder_step_id,
+            workorder_id: sono,
+            workorder_workflow_id: inputitem.work_order_workflow_id,
+            content_note: inputFrom === 'dropdown' ? '' : addInput,
+            choice_result: inputFrom === 'dropdown' ? addInput : '',
+            uuid_id: uuidNo,
           });
         }
         await updateLocalDbWorkOrderStep(
@@ -1029,7 +1036,7 @@ checkFlag
     item.notes.workorder_workflow_step_notes = updatedNotes;
 
     if (item?.note_required === true) {
-      item.step_complete = 0
+      item.step_complete = 0;
       await updateStepComplete(item?.workorder_step_id, true);
       await backwardworkflowfun(item, false);
     }
@@ -2385,7 +2392,7 @@ checkFlag
 
         updatedWorkflows = updatedWorkflows.filter(
           item =>
-           MathTruncHandler( item.work_order_workflow_id).toString() !==
+            MathTruncHandler(item.work_order_workflow_id).toString() !==
             MathTruncHandler(workOrderWorkflowId).toString(),
         );
 
@@ -2422,7 +2429,7 @@ checkFlag
         workorder_workflow_id: MathTruncHandler(item?.work_order_workflow_id),
         content_note: item?.content_note || '',
         choice_result: item?.choice_result || null,
-      }
+      };
 
       if (isConnected) {
         const response = await automationWorkflowsApiCall(request_body);
@@ -2501,42 +2508,39 @@ checkFlag
     });
   };
 
+  const handleChangeRadioEventsInAutomation = async (obj, item) => {
+    const getResponseWorkflowData = await getResponseWorkflow(obj.choice_id);
 
+    // Set modal text style depending on conditions
+    if (getResponseWorkflowData?.[0]?.response_workflow_id?.length > 0) {
+      handleYesOrNoModalData({
+        isAddOrRemoveText: obj.choice_id === item.choice_result,
+      });
+    }
 
+    if (
+      getResponseWorkflowData?.[0]?.response_workflow_id?.length === 0 &&
+      item.automation_work_flow_ids?.length > 0
+    ) {
+      handleYesOrNoModalData({isAddOrRemoveText: true});
+    }
 
-const handleChangeRadioEventsInAutomation = async (obj, item) => {
-  const getResponseWorkflowData = await getResponseWorkflow(obj.choice_id);
-
-  // Set modal text style depending on conditions
-  if (getResponseWorkflowData?.[0]?.response_workflow_id?.length > 0) {
-    handleYesOrNoModalData({
-      isAddOrRemoveText: obj.choice_id === item.choice_result,
-    });
-  }
-
-  if (
-    getResponseWorkflowData?.[0]?.response_workflow_id?.length === 0 &&
-    item.automation_work_flow_ids?.length > 0
-  ) {
-    handleYesOrNoModalData({ isAddOrRemoveText: true });
-  }
-
-  // If automation workflows exist, open modal with callback stored in ref
-  if (item.automation_work_flow_ids?.length > 0) {
-    handleRemovedWorkflowData({
-      isOpen: true,
-      selectedResponse: item.step_choice.find(
-        step => step.choice_id === selectedYesNoChoiceId
-      )?.response,
-      removedWorkflows: item.automation_workflows_name.join(','),
-      proceedButtonCallbackHandler: () =>
-        handleRadioEventsOnModalConfirmation(obj, item),
-    });
-  } else {
-    // If no automation workflows, trigger action directly
-    await handleRadioEventsOnModalConfirmation(obj, item);
-  }
-};
+    // If automation workflows exist, open modal with callback stored in ref
+    if (item.automation_work_flow_ids?.length > 0) {
+      handleRemovedWorkflowData({
+        isOpen: true,
+        selectedResponse: item.step_choice.find(
+          step => step.choice_id === selectedYesNoChoiceId,
+        )?.response,
+        removedWorkflows: item.automation_workflows_name.join(','),
+        proceedButtonCallbackHandler: () =>
+          handleRadioEventsOnModalConfirmation(obj, item),
+      });
+    } else {
+      // If no automation workflows, trigger action directly
+      await handleRadioEventsOnModalConfirmation(obj, item);
+    }
+  };
 
   const getWorkflowIdByWorkOrderWorkFlowId = work_order_workflow_id => {
     return new Promise((resolve, reject) => {
@@ -2574,7 +2578,6 @@ const handleChangeRadioEventsInAutomation = async (obj, item) => {
           obj.choice_id,
           uuidNo,
         );
-        console.log(allWfls, 'allWfls>>>>>')
         let updatedWorkflows =
           Array.isArray(allWfls) && allWfls.length > 0
             ? allWfls
