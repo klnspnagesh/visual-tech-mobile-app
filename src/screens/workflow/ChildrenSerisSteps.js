@@ -928,7 +928,20 @@ const ChildrenSerisSteps = ({
             workorder_id: sono,
             workorder_workflow_id: inputitem.work_order_workflow_id,
             content_note: inputFrom === 'dropdown' ? '' : addInput,
-            choice_result: inputFrom === 'dropdown' ? addInput : '',
+            choice_result: inputFrom === 'dropdown' ? addInput : null,
+            uuid_id: uuidNo,
+          });
+        }
+        if (
+          allowStepContent &&
+          inputitem?.automation_work_flow_ids.length === 0
+        ) {
+          UpdateWorkorderstep({
+            workorder_step_id: inputitem.workorder_step_id,
+            workorder_id: sono,
+            workorder_workflow_id: inputitem.work_order_workflow_id,
+            content_note: inputFrom === 'dropdown' ? '' : addInput,
+            choice_result: inputFrom === 'dropdown' ? addInput : null,
             uuid_id: uuidNo,
           });
         }

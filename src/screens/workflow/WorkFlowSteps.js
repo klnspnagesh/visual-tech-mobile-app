@@ -1432,7 +1432,7 @@ const WorkFlowSteps = ({
     try {
       const isDropdown = inputFrom === 'dropdown';
       const contentNote = isDropdown ? '' : addInput;
-      const choiceResult = isDropdown ? addInput : '';
+      const choiceResult = isDropdown ? addInput : null;
 
       if (isDropdown) {
         inputitem.choice_result = addInput;
@@ -1478,7 +1478,7 @@ const WorkFlowSteps = ({
       // 🔄 Run database update in the background
       const allowStepContent =
         item?.type === (ContentTypes.YESNO || ContentTypes.MULTIPLECHOICE);
-      if (!allowStepContent) {
+      if (!inputitem.automation_work_flow_ids || !allowStepContent) {
         UpdateWorkorderstep({
           workorder_step_id: inputitem.workorder_step_id,
           workorder_id: sono,
@@ -5499,7 +5499,7 @@ const WorkFlowSteps = ({
                           // const uuidNo = await generateUuidGlobal();
                           await handleChangeRadioEventsInAutomation(obj, item);
                           // handleRadioButtonPress(obj?.choice_id, uuidNo);
-                          // insertWorkFlowForYes(obj.choice_id);
+
                           Keyboard.dismiss();
                         }}
                         borderWidth={1}
