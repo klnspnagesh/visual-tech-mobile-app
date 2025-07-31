@@ -337,9 +337,7 @@ const WorkFlowSteps = ({
     item?.attachment_list?.length > 0 ? true : false,
   );
 
-  const [selectedYesNoChoiceId, setSelectedYesNoChoiceId] = React.useState(
-    Number(item.choice_result),
-  );
+  const [selectedYesNoChoiceId, setSelectedYesNoChoiceId] = React.useState(null);
   const [internetConnection, setinternetConnection] = React.useState(true);
   const [error, setError] = React.useState('');
   const [loading, setLoading] = useState(false);
@@ -362,6 +360,10 @@ const WorkFlowSteps = ({
 
   const isFocused = useIsFocused();
   const uuid_id = Uuid();
+
+  React.useEffect(() => {
+    setSelectedYesNoChoiceId(Number(item?.choice_result) || '');
+}, [item?.choice_result]);
 
   const iconSizeValue = increaseIconSize(22, iconSize);
 
@@ -1507,20 +1509,27 @@ const WorkFlowSteps = ({
       await updateStepComplete(item?.workorder_step_id, !stepComplete);
       const resultWfs = await completeStepLevel(it, item);// Optionally throttle this call
       // 🔄 Run database update in the background
-      await UpdateWorkorderstep({
-        workorder_step_id: inputitem.workorder_step_id,
-        workorder_id: sono,
-        workorder_workflow_id: inputitem.work_order_workflow_id,
-        content_note: contentNote,
+      const allowStepContent =
+        item?.type === ContentTypes.YESNO || ContentTypes.MULTIPLECHOICE;
+      if (!allowStepContent) {
+         UpdateWorkorderstep({
+          workorder_step_id: inputitem.workorder_step_id,
+          workorder_id: sono,
+          workorder_workflow_id: inputitem.work_order_workflow_id,
+          content_note: contentNote,
+          choice_result: choiceResult,
+          uuid_id: uuidNO,
+        });
+      }
 
-        choice_result: choiceResult,
-        uuid_id: uuidNO,
-      });
-
-      const trimmedContent = inputitem?.content_note?.trim() ?? '';      
-      await updateLocalDbWorkOrderStep(inputitem?.workorder_step_id, contentNote, choiceResult);
-      return resultWfs
-    } catch (error) { }
+      const trimmedContent = inputitem?.content_note?.trim() ?? '';
+      await updateLocalDbWorkOrderStep(
+        inputitem?.workorder_step_id,
+        contentNote,
+        choiceResult,
+      );
+      return resultWfs;
+    } catch (error) {}
   };
 
   const handleRadioButtonPress = async (choiceId, uuidNo) => {
@@ -1876,8 +1885,8 @@ const WorkFlowSteps = ({
         workorder_id: MathTruncHandler(sono),
         workorder_workflow_id: MathTruncHandler(item?.work_order_workflow_id),
         content_note: item?.content_note || '',
-        choice_result: item?.choice_result || '',
-      };
+        choice_result: item?.choice_result || null,
+      }
 
       if (isConnected) {
         const response = await automationWorkflowsApiCall(request_body);

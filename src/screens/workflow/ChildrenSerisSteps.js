@@ -341,9 +341,7 @@ const ChildrenSerisSteps = ({
     item?.attachment_list?.length > 0,
   );
 
-  const [selectedYesNoChoiceId, setSelectedYesNoChoiceId] = React.useState(
-    Number(item.choice_result),
-  );
+  const [selectedYesNoChoiceId, setSelectedYesNoChoiceId] = React.useState(null);
   const [internetConnection, setinternetConnection] = React.useState(true);
   const [error, setError] = React.useState('');
   const [loading, setLoading] = useState(false);
@@ -367,6 +365,10 @@ const ChildrenSerisSteps = ({
 
   const isFocused = useIsFocused();
   const uuid_id = useUuid();
+
+  React.useEffect(() => {
+    setSelectedYesNoChoiceId(Number(item?.choice_result) || '');
+  }, [item?.choice_result]);
 
   const NoteSuccess = (_val, Item) => {
     Item.resallowNote = true;
@@ -936,23 +938,24 @@ checkFlag
         } else {
           shouldMarkComplete = NonRequiredStepRules(item);
         }
-        item.step_complete = shouldMarkComplete ? 1 : 0
-        const resultWfs = await backwardworkflowfun(
-          item,
-          false,
-        );
+        item.step_complete = shouldMarkComplete ? 1 : 0;
+        const resultWfs = await backwardworkflowfun(item, false);
         await updateStepComplete(item?.workorder_step_id, !shouldMarkComplete);
         // ✅ Pass the updated object directly
 
         // ✅ Update Workorder Step
-        UpdateWorkorderstep({
+        const allowStepContent =
+          item?.type === ContentTypes.YESNO || ContentTypes.MULTIPLECHOICE;
+        if (!allowStepContent) {
+          UpdateWorkorderstep({
           workorder_step_id: inputitem.workorder_step_id,
           workorder_id: sono,
           workorder_workflow_id: inputitem.work_order_workflow_id,
           content_note: inputFrom === 'dropdown' ? '' : addInput,
           choice_result: inputFrom === 'dropdown' ? addInput : '',
           uuid_id: uuidNo,
-        });
+          });
+        }
         await updateLocalDbWorkOrderStep(
           inputitem?.workorder_step_id,
           addInput,
@@ -2418,8 +2421,8 @@ checkFlag
         workorder_id: MathTruncHandler(sono),
         workorder_workflow_id: MathTruncHandler(item?.work_order_workflow_id),
         content_note: item?.content_note || '',
-        choice_result: item?.choice_result || '',
-      };
+        choice_result: item?.choice_result || null,
+      }
 
       if (isConnected) {
         const response = await automationWorkflowsApiCall(request_body);
