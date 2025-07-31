@@ -5236,13 +5236,11 @@ const WorkFlowSteps = ({
                           <View style={WorkFlowStyles.customTextInputsecsound}>
                             <Text
                               style={{
-                                textAlign: 'center',
                                 letterSpacing: 0.5,
-                                fontSize: increaseFontSize(
-                                  FontsValues.SEMISMALL,
-                                  fontSize,
-                                ),
-                              }}>
+                                fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
+                              }}
+                              // numberOfLines={2}
+                            >
                               {item.numeric_unit}
                             </Text>
                           </View>
