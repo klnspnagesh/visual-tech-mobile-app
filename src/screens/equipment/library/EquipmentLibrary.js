@@ -209,9 +209,16 @@ const EquipmentLibrary = ({route, navigation}) => {
     }
   };
 
+
+
   const handleImageIndex = activeIndex => {
     setImageindex(activeIndex);
-    SetWoImage(eqptWoAttachments[activeIndex]);
+      const currentAttachment = eqptWoAttachments[activeIndex];
+    const isImageOrVideo =
+      currentAttachment?.file_type?.startsWith('image/') ||
+      currentAttachment?.file_type?.startsWith('video/');
+      const indexToUse = isImageOrVideo ? activeIndex : activeIndex + 1;
+    SetWoImage(eqptWoAttachments[indexToUse]);
     setGalleryAttachments(galleryAttachments);
   };
 

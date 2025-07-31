@@ -366,14 +366,31 @@ export const WorkFlowStyles = StyleSheet.create({
     marginLeft: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
   },
+    // customTextInputsecsound: {
+  //   height: 'auto',
+  //   padding:5,
+  //   width:'auto',
+  //   // backgroundColor:'red',
+  //   paddingHorizontal: 5,
+  //   borderWidth: 1,
+  //   borderColor: Colors.bgColor,
+  //   borderRadius: 8,
+  //   marginLeft: 1,
+  //   justifyContent: JustifyContentProps.CONTENTCENTER,
+  // },
   customTextInputsecsound: {
-    height: 30,
+    flexShrink: 1, // Allows the view to shrink if needed
+    height: 'auto',
+    padding: 5,
     paddingHorizontal: 5,
     borderWidth: 1,
     borderColor: Colors.bgColor,
     borderRadius: 8,
     marginLeft: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
+    // Optional: Set a maxWidth or rely on parent's width
+    maxWidth: 200, // Example: force wrapping within a max width
+    backgroundColor: 'transparent', // Optional: for debugging
   },
   customText: {
     textAlign: alignProps.ITEMSCENTER,

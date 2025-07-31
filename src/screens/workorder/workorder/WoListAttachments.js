@@ -8,11 +8,11 @@ import {
   Dimensions,
   useWindowDimensions,
 } from 'react-native';
-import {FlexProps, IconSizes, increaseIconSize} from '../../../utils/Values';
+import { FlexProps, IconSizes, increaseIconSize } from '../../../utils/Values';
 import Workorderstyles from './WorkorderStyles';
-import {PICK_MEDIA} from '../../../utils/constants';
+import { PICK_MEDIA } from '../../../utils/constants';
 import FileViewer from 'react-native-file-viewer';
-import {useFontSize} from '../../../components/FontSizeContext';
+import { useFontSize } from '../../../components/FontSizeContext';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {
   getMediaOriginalImg,
@@ -22,15 +22,16 @@ import {
 } from '../../../services/AuthService';
 import Strings from '../../../utils/Strings';
 import Colors from '../../../utils/Colors';
-import {WoListImageModal} from '../modals/wolistimagemodal/WoListImageModal';
+import { WoListImageModal } from '../modals/wolistimagemodal/WoListImageModal';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import InternetConnectionCheck from '../../../components/molecules/InternetConnectionCheck';
 import AttachmentDeleteModal from '../modals/wolistimagemodal/AttachmentDeleteModal';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import DeviceInfo from 'react-native-device-info';
 
-const WoListAttachments = ({data, attachmentList, HandleAttachCount}) => {
-  const {iconSize} = useFontSize();
+const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation }) => {
+
+  const { iconSize } = useFontSize();
   const isConnected = useIsConnected();
 
   const [wolistImages, setwolistImages] = React.useState([]);
@@ -56,9 +57,9 @@ const WoListAttachments = ({data, attachmentList, HandleAttachCount}) => {
   const getAttachemetnsList = React.useCallback(async () => {
     const network = await InternetConnectionCheck();
     if (attachmentList) {
-      setwolistImages({success: true, data: attachmentList, reason: ''});
+      setwolistImages({ success: true, data: attachmentList, reason: '' });
     } else if (!isConnected) {
-      setwolistImages({success: true, data: attachmentList, reason: ''});
+      setwolistImages({ success: true, data: attachmentList, reason: '' });
     } else {
       fetchImagesapi(data.id);
     }
@@ -80,15 +81,15 @@ const WoListAttachments = ({data, attachmentList, HandleAttachCount}) => {
           );
           return originalImage
             ? {
-                ...attachment,
-                content: originalImage.content,
-                work_order_id: Number(woId),
-              }
+              ...attachment,
+              content: originalImage.content,
+              work_order_id: Number(woId),
+            }
             : attachment;
         });
         originalWoDownLoadAttachments(updatedAttachments, woId);
-      } catch (bgError) {}
-    } catch (error) {}
+      } catch (bgError) { }
+    } catch (error) { }
   };
 
   const getAttachementsFromLocalDB = work_order_id => {
@@ -117,6 +118,7 @@ const WoListAttachments = ({data, attachmentList, HandleAttachCount}) => {
                 workorder_step_id: results.rows.item(i).workorder_step_id,
                 workorder_workflow_id:
                   results.rows.item(i).workorder_workflow_id,
+                  created_date: results.rows.item(i).created_date
               });
             }
             setWOAttachments(attachments);
@@ -129,68 +131,76 @@ const WoListAttachments = ({data, attachmentList, HandleAttachCount}) => {
   };
 
   const getAttachmentsWithTimeout = async (workOrderId, timeout = 300) => {
-  return new Promise(resolve => {
-    const timer = setTimeout(() => {
-      console.warn('⏱️ DB fetch took too long — falling back');
-      resolve([]);
-    }, timeout);
-
-    getAttachementsFromLocalDB(workOrderId)
-      .then(attachments => {
-        clearTimeout(timer);
-        resolve(attachments || []);
-      })
-      .catch(() => {
-        clearTimeout(timer);
+    return new Promise(resolve => {
+      const timer = setTimeout(() => {
+        console.warn('⏱️ DB fetch took too long — falling back');
         resolve([]);
-      });
-  });
-};
+      }, timeout);
+
+      getAttachementsFromLocalDB(workOrderId)
+        .then(attachments => {
+          clearTimeout(timer);
+          resolve(attachments || []);
+        })
+        .catch(() => {
+          clearTimeout(timer);
+          resolve([]);
+        });
+    });
+  };
 
 
-const showPdfFun = async (AttachObj, index) => {
+  const showPdfFun = async (AttachObj, index) => {
+    const workOrderId = AttachObj?.work_order_id || AttachObj?.workorder_id || '';
+    const attachmentsFromDB = await getAttachmentsWithTimeout(workOrderId);
+    if (attachmentsFromDB.length === 0) {
+      try {
+        const originalResponse = await getMediaOriginalImg(
+          AttachObj?.attachment_id || AttachObj?.id
+        );
+        const { content, ...rest } = originalResponse?.data || {};
 
-  const workOrderId = AttachObj?.work_order_id || AttachObj?.workorder_id || '';
-const attachmentsFromDB = await getAttachmentsWithTimeout(workOrderId);
-
-  if (attachmentsFromDB.length === 0) {
-    try {
-      const originalResponse = await getMediaOriginalImg(
-        AttachObj?.attachment_id || AttachObj?.id
-      );
-      const { content, ...rest } = originalResponse?.data || {};
-
-      const transformedObject = {
-        ...rest,
-        thumbnail: content,
-      };
+        const transformedObject = {
+          ...rest,
+          thumbnail: content,
+        };
 
 
-      setAttachApi(transformedObject); // ensure array if needed
-      setImageindex(0);
-      setImageModalVisible(true);
-    } catch (error) {
-      console.error('⚠️ Error fetching or transforming image:', error);
-    }
-  } else {
-    if ((AttachObj?.file_type || '').includes(PICK_MEDIA.IMAGE)) {
-      setImageModalVisible(true);
-      setImageindex(index);
-      SetWoImage(attachmentsFromDB[index]);
+        setAttachApi(transformedObject); // ensure array if needed
+        setImageindex(0);
+        setImageModalVisible(true);
+      } catch (error) {
+        console.error('⚠️ Error fetching or transforming image:', error);
+      }
     } else {
-      FileViewer.open(AttachObj.original_file_path).catch(error =>
-        console.error('⚠️ Error opening file:', error)
-      );
-    }
+      if ((AttachObj?.file_type || '').includes(PICK_MEDIA.IMAGE)) {
+        setImageModalVisible(true);
+        setImageindex(index);
+        SetWoImage(attachmentsFromDB[index]);
+      } else {
+        FileViewer.open(AttachObj.original_file_path).catch(error =>
+          console.error('⚠️ Error opening file:', error)
+        );
+      }
     }
   };
 
+
+
+
   const handleImageIndex = activeIndex => {
     setImageindex(activeIndex);
+    const currentAttachment = woAttachments[activeIndex];
+
+    const isImageOrVideo =
+      currentAttachment?.file_type?.startsWith('image/') ||
+      currentAttachment?.file_type?.startsWith('video/');
+
+    const indexToUse = isImageOrVideo ? activeIndex : activeIndex + 1;
     SetWoImage(
       woAttachments.length > 0
-        ? woAttachments[activeIndex]
-        : wolistImages[activeIndex],
+        ? woAttachments[indexToUse]
+        : wolistImages[indexToUse]
     );
   };
 
@@ -217,12 +227,12 @@ const attachmentsFromDB = await getAttachmentsWithTimeout(workOrderId);
       setWOAttachments(filteredAttachments);
       HandleAttachCount(filteredAttachments?.length);
       if (!filteredAttachments.length) setImageModalVisible(false);
-      setwolistImages({...wolistImages, data: filteredAttachments});
-    } catch (error) {}
+      setwolistImages({ ...wolistImages, data: filteredAttachments });
+    } catch (error) { }
   };
 
   // const {width: screenWidth } = useWindowDimensions();
-  const {width: fullWidth} = useWindowDimensions();
+  const { width: fullWidth } = useWindowDimensions();
   const screenWidth = fullWidth; // 5% reduction
   const itemWidth = increaseIconSize(IconSizes.SIZE45, iconSize) + 6;
   const imagesPerRow = Math.floor(screenWidth / itemWidth);
@@ -241,8 +251,8 @@ const attachmentsFromDB = await getAttachmentsWithTimeout(workOrderId);
         ? imagesPerRow - 1
         : imagesPerRow - 1
       : hasRemaining
-      ? imagesPerRow
-      : imagesPerRow;
+        ? imagesPerRow
+        : imagesPerRow;
 
     firstRow = wolistImages?.data?.slice(0, firstRowCount);
     remainingAttachments = wolistImages?.data?.slice(firstRowCount);
@@ -277,19 +287,19 @@ const attachmentsFromDB = await getAttachmentsWithTimeout(workOrderId);
         onPress={() => showPdfFun(it, globalIndex + index)}
         onLongPress={() => HandleAttachmentDeleteModal(it)}
         delayLongPress={300}
-        style={{marginHorizontal: 2, marginVertical: 1}}>
+        style={{ marginHorizontal: 2, marginVertical: 1 }}>
         <Image
           source={
             fileType === PICK_MEDIA.IMAGE
               ? {
-                  uri: it?.thumbnail_content
-                    ? `data:${it?.file_type};base64,${it?.thumbnail_content}`
-                    : `file://${it?.file_path}`,
-                }
+                uri: it?.thumbnail_content
+                  ? `data:${it?.file_type};base64,${it?.thumbnail_content}`
+                  : `file://${it?.file_path}`,
+              }
               : fileTypeMapping[fileType]
           }
           style={styles.excelandText(iconSize)}
-          // resizeMode="contain"
+        // resizeMode="contain"
         />
       </TouchableOpacity>
     );
@@ -303,14 +313,14 @@ const attachmentsFromDB = await getAttachmentsWithTimeout(workOrderId);
           <TouchableOpacity
             onPress={() => setShowAll(true)}
             style={Workorderstyles.newdotView}
-            hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
+            hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
             <Text style={styles.ellipsisText}>...</Text>
           </TouchableOpacity>
         )}
       </View>
 
       {showAll &&
-        Array.from({length: numRows}).map((_, rowIndex) => {
+        Array.from({ length: numRows }).map((_, rowIndex) => {
           const rowItems = remainingAttachments.slice(
             rowIndex * imagesPerRow,
             rowIndex * imagesPerRow + imagesPerRow,
@@ -340,7 +350,7 @@ const attachmentsFromDB = await getAttachmentsWithTimeout(workOrderId);
         })}
 
       <WoListImageModal
-        ImageModal={() => {setImageModalVisible(false), setAttachApi([])}}
+        ImageModal={() => { setImageModalVisible(false), setAttachApi([]) }}
         handleImage={ImageModalVisible}
         activeObject={WoImage || attachApi}
         workOrderAttachments={woAttachments}
@@ -353,6 +363,12 @@ const attachmentsFromDB = await getAttachmentsWithTimeout(workOrderId);
         attachmentItem={attachmentItem}
         TotalAttachmentsFilter={TotalAttachmentsFilter}
         specificStepItem={attachmentItem?.reference_id}
+        navigation={navigation}
+        // customerName={data?.Customer?.name}
+        // customerId={data?.Customer?.id}
+        // interfaceNumber={data?.interfacenumber}
+        // jobStatus={data?.status}
+        // sono={data?.id}
       />
       <AttachmentDeleteModal
         AttachmentCloseModal={AttachmentCloseModal}

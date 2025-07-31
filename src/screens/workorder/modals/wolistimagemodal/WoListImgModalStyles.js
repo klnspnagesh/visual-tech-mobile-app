@@ -59,8 +59,11 @@ export const WoListImgModalStyles = StyleSheet.create({
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
   ImageGallerytxt: fontSize => ({
-    paddingHorizontal: 5,
+    // paddingHorizontal: 5,
+
     color: Colors.black3,
+    // backgroundColor:'red',
+    textAlign:'center',
     fontFamily: FontsFamily.SOFIAPROBOLD,
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
   }),
@@ -127,13 +130,17 @@ export const WoListImgModalStyles = StyleSheet.create({
   },
   headerRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    borderBottomWidth:2,
+    borderBottomColor:Colors.blue7,
+    width:'100%',
+    // backgroundColor:'green'
   },
   buttonRow: {
     flexDirection: 'row',
   },
   padding: {
-    padding: 10,
+    padding: 8,
+    marginTop:3
   },
   iconStyle: {
     marginRight: -5,
