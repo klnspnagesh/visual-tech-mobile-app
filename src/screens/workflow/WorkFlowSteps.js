@@ -1848,7 +1848,7 @@ const WorkFlowSteps = ({
         workorder_id: MathTruncHandler(sono),
         workorder_workflow_id: MathTruncHandler(item?.work_order_workflow_id),
         content_note: item?.content_note || '',
-        choice_result: item?.choice_result || '',
+        choice_result: item?.choice_result || null,
       }
 
       if (isConnected) {
