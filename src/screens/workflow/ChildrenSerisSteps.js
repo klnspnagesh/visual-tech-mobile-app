@@ -881,7 +881,7 @@ const ChildrenSerisSteps = ({
     });
   }, []);
 
-  const addinputFunction = async (inputitem, addInput, inputFrom, uuidNO) => {
+  const addinputFunction = async (inputitem, addInput, inputFrom, uuidNO, isSyncApi) => {
     if (inputFrom === 'dropdown') {
       inputitem.choice_result = addInput;
     }
@@ -933,7 +933,7 @@ const ChildrenSerisSteps = ({
           });
         }
         if (
-          allowStepContent &&
+          allowStepContent && isSyncApi &&
           (inputitem?.automation_work_flow_ids == null ||
             inputitem.automation_work_flow_ids.length === 0)
         ) {
@@ -981,8 +981,7 @@ const ChildrenSerisSteps = ({
     );
   };
 
-  const handleRadioYesNoButtonPress = async choiceId => {
-    const uuidNo = await generateUuidGlobal();
+  const handleRadioYesNoButtonPress = async (choiceId, uuidNo, isSyncApi) => {
     const isAlreadySelected = selectedYesNoChoiceId === choiceId;
     setSelectedYesNoChoiceId(isAlreadySelected ? '' : choiceId);
     return await addinputFunction(
@@ -990,6 +989,7 @@ const ChildrenSerisSteps = ({
       isAlreadySelected ? '' : choiceId,
       'dropdown',
       uuidNo,
+      isSyncApi
     );
   };
 
@@ -2473,7 +2473,7 @@ const ChildrenSerisSteps = ({
         db.transaction(tx => {
           tx.executeSql(
             'SELECT response_workflow_id FROM workflow_step_choice WHERE workflow_step_choice_id = ?',
-            [workflow_step_choice_id],
+            [Number(workflow_step_choice_id)],
             (txSelect, results) => {
               const data = [];
               for (let i = 0; i < results.rows.length; i++) {
@@ -2562,6 +2562,7 @@ const ChildrenSerisSteps = ({
         const allWfls = await handleRadioYesNoButtonPress(
           obj.choice_id,
           uuidNo,
+          false
         );
         let updatedWorkflows =
           Array.isArray(allWfls) && allWfls.length > 0
@@ -2633,7 +2634,7 @@ const ChildrenSerisSteps = ({
         handleYesOrNoModalData({isOpen: false});
       } else {
         // Alert.alert('fff', JSON.stringify(getResponseWorkflowData))
-        await handleRadioYesNoButtonPress(obj.choice_id, uuidNo);
+        await handleRadioYesNoButtonPress(obj.choice_id, uuidNo, true);
       }
     } catch (error) {
       handleYesOrNoModalData({isOpen: false});

@@ -1428,7 +1428,7 @@ const WorkFlowSteps = ({
     });
   }, []);
 
-  const addinputFunction = async (inputitem, addInput, inputFrom, uuidNO) => {
+  const addinputFunction = async (inputitem, addInput, inputFrom, uuidNO, isSyncApi) => {
     try {
       const isDropdown = inputFrom === 'dropdown';
       const contentNote = isDropdown ? '' : addInput;
@@ -1489,7 +1489,7 @@ const WorkFlowSteps = ({
         });
       }
       if (
-        allowStepContent &&
+        allowStepContent && isSyncApi &&
         (inputitem?.automation_work_flow_ids == null ||
           inputitem.automation_work_flow_ids.length === 0)
       ) {
@@ -1525,7 +1525,7 @@ const WorkFlowSteps = ({
   };
 
   //for check and unchecks
-  const handleRadioYesNoButtonPress = async (choiceId, uuidNo) => {
+  const handleRadioYesNoButtonPress = async (choiceId, uuidNo, isSyncApi) => {
     const isAlreadySelected = selectedYesNoChoiceId === choiceId;
     setSelectedYesNoChoiceId(isAlreadySelected ? '' : choiceId);
     return await addinputFunction(
@@ -1533,6 +1533,7 @@ const WorkFlowSteps = ({
       isAlreadySelected ? '' : choiceId,
       'dropdown',
       uuidNo,
+      isSyncApi
     );
   };
 
@@ -1927,7 +1928,7 @@ const WorkFlowSteps = ({
         db.transaction(tx => {
           tx.executeSql(
             'SELECT * FROM workflow_step_choice WHERE workflow_step_choice_id = ?',
-            [workflow_step_choice_id],
+            [Number(workflow_step_choice_id)],
             (txSelect, results) => {
               const data = [];
               for (let i = 0; i < results.rows.length; i++) {
@@ -3175,7 +3176,7 @@ const WorkFlowSteps = ({
     try {
       const uuidNo = await generateUuiduuidv4();
       const getResponseWorkflowData = await getResponseWorkflow(obj.choice_id);
-
+Alert.alert("ff", JSON.stringify(getResponseWorkflowData))
       if (
         (item.automation_work_flow_ids &&
           item.automation_work_flow_ids.length > 0) ||
@@ -3185,6 +3186,7 @@ const WorkFlowSteps = ({
         const allWfls = await handleRadioYesNoButtonPress(
           obj.choice_id,
           uuidNo,
+          false
         );
         let updatedWorkflows =
           Array.isArray(allWfls) && allWfls.length > 0
@@ -3256,7 +3258,7 @@ const WorkFlowSteps = ({
         // return finalWorkflows;
       } else {
         // Alert.alert('fff', JSON.stringify(getResponseWorkflowData))
-        await handleRadioYesNoButtonPress(obj.choice_id, uuidNo);
+        await handleRadioYesNoButtonPress(obj.choice_id, uuidNo, true);
       }
     } catch (error) {
       handleYesOrNoModalData({isOpen: false});
