@@ -1473,7 +1473,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               </View>
             </View>
           )}
-          <View
+          <ScrollView
             pointerEvents={spinnerSave ? 'none' : 'auto'}
             style={{flex: 1, marginTop: 8}}>
             {orientation ? (
@@ -1654,7 +1654,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                 </View>
               </ScrollView>
             )}
-          </View>
+          </ScrollView>
         </View>
       ) : (
         <View style={styles.displayMoreWf}>

@@ -585,27 +585,31 @@ export const DeleteAttachmentFromDb = (
   reference_id,
   attachment_name,
 ) => {
-  return new Promise((resolve, reject) => {
-    db.transaction(tx => {
-      tx.executeSql(
-        `DELETE FROM attachment
-          WHERE id = ? 
-          AND reference_type = ? 
-          AND reference_id = ?
-          AND file_name = ?`,
-        [attachId, reference_type, reference_id, attachment_name],
-        async (innertx, results) => {
-          if (results && results.rowsAffected > 0) {
-            resolve(true);
-          } else {
-            resolve(false);
+  try {
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          `DELETE FROM attachment 
+           WHERE reference_type = ? 
+             AND reference_id = ? 
+             AND file_name = ?`,
+          [reference_type, reference_id, attachment_name],
+          (_, results) => {
+            const success = results?.rowsAffected > 0;
+            resolve(success);
+          },
+          (_, error) => {
+            reject(error);
+            return false;
           }
-        },
-        error => ({}),
-      );
+        );
+      });
     });
-  });
+  } catch (err) {
+    return false;
+  }
 };
+
 
 export const DeleteAttachmentsRecordInTransactionList = clientId => {
   return new Promise((resolve, reject) => {
