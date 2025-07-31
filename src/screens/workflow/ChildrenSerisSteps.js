@@ -934,7 +934,8 @@ const ChildrenSerisSteps = ({
         }
         if (
           allowStepContent &&
-          inputitem?.automation_work_flow_ids.length === 0
+          (inputitem?.automation_work_flow_ids == null ||
+            inputitem.automation_work_flow_ids.length === 0)
         ) {
           UpdateWorkorderstep({
             workorder_step_id: inputitem.workorder_step_id,
