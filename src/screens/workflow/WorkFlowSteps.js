@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, {useCallback, useState} from 'react';
 import {
   View,
   Text,
@@ -15,8 +15,8 @@ import {
   Modal,
   Pressable,
 } from 'react-native';
-import { useIsFocused } from '@react-navigation/native';
-import { WorkFlowStyles } from './WorkFlowStyles';
+import {useIsFocused} from '@react-navigation/native';
+import {WorkFlowStyles} from './WorkFlowStyles';
 import Strings from '../../utils/Strings';
 
 import AnchorIcon from '../../assets/Images/RedPencil.svg';
@@ -47,7 +47,7 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import AttachPickerModal from './WorkFlowModals/AttachPickerModal';
 import Colors from '../../utils/Colors';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
-import { checkStepRules } from './CheckStepRules';
+import {checkStepRules} from './CheckStepRules';
 import {
   ContentTypes,
   DocumentPickerTabs,
@@ -61,15 +61,15 @@ import {
   ADDEQUIPMENT,
   countryNameToCodeMap,
 } from '../../utils/constants';
-import { OriginalandCompressedModal } from '../workorder/modals/wolistimagemodal/OriginalandCompressedModal';
+import {OriginalandCompressedModal} from '../workorder/modals/wolistimagemodal/OriginalandCompressedModal';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import WorkFlowAttachments from './WorkFlowAttachments';
 import AddNoteModal from './WorkFlowModals/AddNoteModal';
 import CameraModal from './CameraModal';
 import VideoModal from './VideoModal';
-import { SubNavigation } from '../../navigation/SubNavigation';
+import {SubNavigation} from '../../navigation/SubNavigation';
 
-import { WorkflowLatestStyles } from './WorkflowLatestStyles';
+import {WorkflowLatestStyles} from './WorkflowLatestStyles';
 import RNFS from 'react-native-fs';
 import db from '../../sqlDatabase/SqliteMainDb';
 import {
@@ -80,10 +80,10 @@ import {
   UpdateWorkorderstep,
   workflowApiCall,
 } from '../../services/WorkFlowService';
-import { Video } from 'react-native-compressor';
+import {Video} from 'react-native-compressor';
 import FileViewer from 'react-native-file-viewer';
 import useIsConnected from '../../components/atoms/useIsConnected';
-import { Buffer } from 'buffer';
+import {Buffer} from 'buffer';
 
 const DEFAULT_HEIGHT = 500;
 const DEFAULT_WITH = 600;
@@ -92,8 +92,11 @@ const defaultPickerOptions = {
   height: DEFAULT_HEIGHT,
   width: DEFAULT_WITH,
 };
-import { PostAttachMediaAsync } from '../../services/WorkFlowService';
-import { getUserFromStorageAsync, saveUserInLocalStorageAsync } from '../../services/LocalStorage';
+import {PostAttachMediaAsync} from '../../services/WorkFlowService';
+import {
+  getUserFromStorageAsync,
+  saveUserInLocalStorageAsync,
+} from '../../services/LocalStorage';
 import RadioForm, {
   RadioButton,
   RadioButtonInput,
@@ -108,10 +111,10 @@ import {
   compressImagefun,
   originalImageCompressFun,
 } from '../../components/organisms/CompressFunction';
-import { useFontSize } from '../../components/FontSizeContext';
+import {useFontSize} from '../../components/FontSizeContext';
 import WorkflowNoteItem from './WorkflowNoteItem';
-import { updateStepComplete } from '../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
-import { NonRequiredStepRules } from './NonRequiredStepRules';
+import {updateStepComplete} from '../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
+import {NonRequiredStepRules} from './NonRequiredStepRules';
 import moment from 'moment';
 import EquipmentInfoStyles from '../equipment/info/EquipmentInfoStyles';
 import {
@@ -119,19 +122,19 @@ import {
   generateUuiduuidv4,
   Uuid,
 } from '../../services/Uuid';
-import { PDFDocument } from 'pdf-lib';
+import {PDFDocument} from 'pdf-lib';
 import RNFetchBlob from 'rn-fetch-blob';
 import AddEditNoteNewModal from '../notes/AddEditNoteNewModal';
-import { addWorkFlowNotesAsync } from '../../services/NotesService';
+import {addWorkFlowNotesAsync} from '../../services/NotesService';
 import AttachmentDeleteModal from '../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
 
-import { checkWorkOrderAttachmentExists } from '../../sqlDatabase/LocalDbComponents/DbAttachments';
-import { HandleModeChange } from '../../utils/OrientationChange';
+import {checkWorkOrderAttachmentExists} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
+import {HandleModeChange} from '../../utils/OrientationChange';
 import YesOrNoModal from './WorkFlowModals/YesOrNoModal';
 import generateUuid from '../../services/generateUuid';
-import { getTransactionIdFun } from '../../sqlDatabase/LocalDbComponents/CommonTransaction';
-import { woFlowResponse } from '../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
-import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
+import {getTransactionIdFun} from '../../sqlDatabase/LocalDbComponents/CommonTransaction';
+import {woFlowResponse} from '../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
+import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 
 import EquipmentCard from '../equipment/components/EquipmentCard';
 import CustomCalendarModal from './WorkFlowModals/CustomCalendarModal';
@@ -141,17 +144,16 @@ import {
   deleteWorkorderWorkflowBasedOnId,
   getAllMasterfields,
 } from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
-import { CommunicationStatusModalStyle } from '../communication/modals/CommunicationStatusModal/CommunicationStatusModalStyle';
+import {CommunicationStatusModalStyle} from '../communication/modals/CommunicationStatusModal/CommunicationStatusModalStyle';
 import ShowMessageModal from './WorkFlowModals/ShowMessageModal';
-import { getWoCaliculations } from '../../services/WorkOrderService';
+import {getWoCaliculations} from '../../services/WorkOrderService';
 import {
   emailValidation,
   mobileNumberValidation,
 } from '../../utils/MobileEmailValidations';
-import { MathTruncHandler } from '../../components/MathTruncHandler';
+import {MathTruncHandler} from '../../components/MathTruncHandler';
 
 let debounceTimer;
-
 
 const WorkFlowSteps = ({
   item,
@@ -187,14 +189,18 @@ const WorkFlowSteps = ({
   const [removeautomationWfModal, setremoveautomationWfModal] = useState(false);
   const [wfAddYesNoLoading, setwfAddYesNoLoading] = useState(false);
   const [cameraLoading, setcameraLoading] = React.useState(false);
-  const { setworkflows, workflows, handleRemovedWorkflowData,
-    handleYesOrNoModalData, yesOrNoModalData,setExpandedSteps,
+  const {
+    setworkflows,
+    workflows,
+    handleRemovedWorkflowData,
+    handleYesOrNoModalData,
+    yesOrNoModalData,
+    setExpandedSteps,
     expandedSteps,
   } = useTabData();
   const [selectedSepTime, setSelectedSepTime] = React.useState(new Date());
   const [selectedStartTime, setSelectedStartTime] = React.useState(new Date());
   const [selectedEndTime, setSelectedEndTime] = React.useState(new Date());
-
 
   // const [localDateAndTime, setLocalDateAndTime] = React.useState(
   //   (item?.numeric_type === 'Date/Time' || item?.numeric_type === 'Date') &&
@@ -222,15 +228,15 @@ const WorkFlowSteps = ({
   });
   const [selectedDay, setSelectedDay] = useState(
     (item?.numeric_type === 'Date/Time' || item?.numeric_type === 'Date') &&
-    item?.numeric_unit === 'Day of the week selection' &&
-    item?.content_note &&
-    item?.content_note,
+      item?.numeric_unit === 'Day of the week selection' &&
+      item?.content_note &&
+      item?.content_note,
   );
   const [selectedMonth, setSelectedMonth] = useState(
     (item?.numeric_type === 'Date/Time' || item?.numeric_type === 'Date') &&
-    item?.numeric_unit === 'Month' &&
-    item?.content_note &&
-    item?.content_note,
+      item?.numeric_unit === 'Month' &&
+      item?.content_note &&
+      item?.content_note,
   );
 
   const [selectedNoteId2, setSelectedNoteId2] = React.useState(null);
@@ -240,7 +246,7 @@ const WorkFlowSteps = ({
     phoneNumber: '',
     email: '',
   });
-  const { fontSize, iconSize } = useFontSize();
+  const {fontSize, iconSize} = useFontSize();
 
   const isConnected = useIsConnected();
 
@@ -298,7 +304,8 @@ const WorkFlowSteps = ({
     item?.attachment_list?.length > 0 ? true : false,
   );
 
-  const [selectedYesNoChoiceId, setSelectedYesNoChoiceId] = React.useState(null);
+  const [selectedYesNoChoiceId, setSelectedYesNoChoiceId] =
+    React.useState(null);
   const [internetConnection, setinternetConnection] = React.useState(true);
   const [error, setError] = React.useState('');
   const [loading, setLoading] = useState(false);
@@ -324,7 +331,7 @@ const WorkFlowSteps = ({
 
   React.useEffect(() => {
     setSelectedYesNoChoiceId(Number(item?.choice_result) || '');
-}, [item?.choice_result]);
+  }, [item?.choice_result]);
 
   const iconSizeValue = increaseIconSize(22, iconSize);
 
@@ -409,7 +416,8 @@ const WorkFlowSteps = ({
 
       const inpObj = {
         file_type: imageObj.fileType,
-        filename: MathTruncHandler(item.workorder_step_id) + '_' + imageObj.fileName,
+        filename:
+          MathTruncHandler(item.workorder_step_id) + '_' + imageObj.fileName,
         content: imageObj.base64,
         work_order_id: sono,
         reference_id: MathTruncHandler(item?.workorder_step_id),
@@ -453,7 +461,7 @@ const WorkFlowSteps = ({
           conpanyId,
         );
       }
-    } catch (error) { }
+    } catch (error) {}
   };
 
   const takePicture = async photo => {
@@ -471,7 +479,7 @@ const WorkFlowSteps = ({
 
         await PostAttachmentMedia(reqBody, DocumentPickerTabs.IMAGE);
         setcameraModalVisible(false);
-      } catch (error) { }
+      } catch (error) {}
     }
   };
 
@@ -507,7 +515,7 @@ const WorkFlowSteps = ({
           Alert.alert(
             'File Size Exceeded',
             'Video file size exceeds the limit. Please record a shorter video.',
-            [{ text: 'OK', onPress: () => setRecVideo(false) }],
+            [{text: 'OK', onPress: () => setRecVideo(false)}],
           );
           return;
         }
@@ -525,7 +533,7 @@ const WorkFlowSteps = ({
           uri: uri,
         };
         await PostAttachmentMedia(data, DocumentPickerTabs.VIDEO);
-      } catch (error) { }
+      } catch (error) {}
     }
   };
 
@@ -565,14 +573,14 @@ const WorkFlowSteps = ({
             value: fieldValue,
             type: fieldType,
           });
-        } catch (error) { }
+        } catch (error) {}
       });
 
       // Step 5: Return the extracted field values as an array
       return extractedFieldsArray;
     } catch (error) {
       // Handle errors and return an empty array with the error reason
-      return { success: false, data: [], reason: error.message };
+      return {success: false, data: [], reason: error.message};
     }
   };
 
@@ -592,7 +600,7 @@ const WorkFlowSteps = ({
         selectedStep?.workflow_id,
         jsonPdf,
       );
-    } catch (error) { }
+    } catch (error) {}
   };
 
   async function updatePdfmapping_fields(
@@ -918,7 +926,7 @@ const WorkFlowSteps = ({
 
                 if (!note) {
                   if (updatedText) {
-                    const inpObj = { title: '', content: updatedText };
+                    const inpObj = {title: '', content: updatedText};
 
                     await addWorkFlowNotesAsync(
                       0,
@@ -1013,15 +1021,15 @@ const WorkFlowSteps = ({
             pdf: pdfContent
               ? pdfContent.toString()
               : mappings.pdf
-                ? mappings.pdf.toString()
-                : null,
+              ? mappings.pdf.toString()
+              : null,
             field_values: pdfMappingFields,
           });
-        } catch (error) { }
+        } catch (error) {}
       }
-      return { success: true, data: mappingsFields };
+      return {success: true, data: mappingsFields};
     } catch (error) {
-      return { success: false, data: {}, reason: error };
+      return {success: false, data: {}, reason: error};
     }
   }
 
@@ -1032,7 +1040,7 @@ const WorkFlowSteps = ({
 
     const whereArgs = keys.map(key => conditions[key]);
 
-    return { whereCondition, whereArgs };
+    return {whereCondition, whereArgs};
   };
 
   const updateRecord = async (
@@ -1064,13 +1072,13 @@ const WorkFlowSteps = ({
           [value, ...whereArgsArray], // Bind value and where condition arguments
           (tx, results) => {
             if (results.rowsAffected > 0) {
-              resolve({ success: true, message: 'Record updated successfully.' });
+              resolve({success: true, message: 'Record updated successfully.'});
             } else {
-              resolve({ success: false, message: 'No rows were updated.' });
+              resolve({success: false, message: 'No rows were updated.'});
             }
           },
           error => {
-            reject({ success: false, message: error.message });
+            reject({success: false, message: error.message});
           },
         );
       });
@@ -1082,13 +1090,13 @@ const WorkFlowSteps = ({
       try {
         await cameraRef.current.stopRecording();
         setRecVideo(false);
-      } catch (error) { }
+      } catch (error) {}
     }
   };
   const showPdfFun = async data => {
     FileViewer.open(data.original_file_path)
-      .then(() => { })
-      .catch(error => { });
+      .then(() => {})
+      .catch(error => {});
   };
 
   const Stop = camera => {
@@ -1136,7 +1144,7 @@ const WorkFlowSteps = ({
     });
 
     if (dataFlag) {
-      const { numeric_unit, content_note, workorder_step_id } = item;
+      const {numeric_unit, content_note, workorder_step_id} = item;
       const trimmedNote = content_note?.trim() || '';
       let isValid = false;
 
@@ -1151,7 +1159,7 @@ const WorkFlowSteps = ({
       if (isValid) {
         item.step_complete = 1;
         await updateStepComplete(workorder_step_id, false);
-    const result = completeStepLevel(it, item);
+        const result = completeStepLevel(it, item);
       }
     }
     setContentState(true);
@@ -1194,7 +1202,6 @@ const WorkFlowSteps = ({
     item?.attachment_list?.push(img);
     setWorkOrderAttachments(item?.attachment_list);
 
-   
     const checkFlag = checkStepRules({
       item: item,
       flag: true,
@@ -1219,7 +1226,7 @@ const WorkFlowSteps = ({
       if (isValid) {
         item.step_complete = 1;
         await updateStepComplete(workorder_step_id, false);
-    const result = completeStepLevel(it, item);
+        const result = completeStepLevel(it, item);
       }
     }
     item.resallowAttachment = true;
@@ -1401,8 +1408,6 @@ const WorkFlowSteps = ({
     }
   };
 
-
-
   const refreshnewEquipment = equipment => {
     setaddedEquipment(equipment?.data);
   };
@@ -1418,12 +1423,10 @@ const WorkFlowSteps = ({
             DataArray.push(res.rows.item(i));
           }
         },
-        error => { },
+        error => {},
       );
     });
   }, []);
-
-
 
   const addinputFunction = async (inputitem, addInput, inputFrom, uuidNO) => {
     try {
@@ -1471,12 +1474,12 @@ const WorkFlowSteps = ({
       }
       item.step_complete = stepComplete;
       await updateStepComplete(item?.workorder_step_id, !stepComplete);
-      const resultWfs = await completeStepLevel(it, item);// Optionally throttle this call
+      const resultWfs = await completeStepLevel(it, item); // Optionally throttle this call
       // 🔄 Run database update in the background
       const allowStepContent =
-        item?.type === ContentTypes.YESNO || ContentTypes.MULTIPLECHOICE;
+        item?.type === (ContentTypes.YESNO || ContentTypes.MULTIPLECHOICE);
       if (!allowStepContent) {
-         UpdateWorkorderstep({
+        UpdateWorkorderstep({
           workorder_step_id: inputitem.workorder_step_id,
           workorder_id: sono,
           workorder_workflow_id: inputitem.work_order_workflow_id,
@@ -1511,7 +1514,7 @@ const WorkFlowSteps = ({
   const handleRadioYesNoButtonPress = async (choiceId, uuidNo) => {
     const isAlreadySelected = selectedYesNoChoiceId === choiceId;
     setSelectedYesNoChoiceId(isAlreadySelected ? '' : choiceId);
-   return await addinputFunction(
+    return await addinputFunction(
       item,
       isAlreadySelected ? '' : choiceId,
       'dropdown',
@@ -1535,7 +1538,7 @@ const WorkFlowSteps = ({
     const afterDeleteNote = localdbnotes?.filter(note => {
       const condition = !(
         (note.id ? note.id.toString() : note.note_id.toString()) ===
-        noteId.toString() &&
+          noteId.toString() &&
         note.workorder_workflow_id === WorkOrderWorkflowId &&
         note.workorder_step_id === workOrderStepId
       );
@@ -1546,7 +1549,7 @@ const WorkFlowSteps = ({
       note =>
         !(
           (note.id ? note.id.toString() : note.note_id.toString()) ===
-          noteId.toString() &&
+            noteId.toString() &&
           note.workorder_workflow_id === WorkOrderWorkflowId &&
           note.workorder_step_id === workOrderStepId
         ),
@@ -1599,7 +1602,7 @@ const WorkFlowSteps = ({
         !item?.step_required &&
         item.type === ContentTypes.CONTENT_TYPE &&
         !item?.image_required;
-      if (needsImageButMissing || isOptionalContentTypeWithoutImage) {   
+      if (needsImageButMissing || isOptionalContentTypeWithoutImage) {
         item.step_complete = 0;
         await updateStepComplete(item?.workorder_step_id, true);
       }
@@ -1614,7 +1617,7 @@ const WorkFlowSteps = ({
 
         setActiveAttachment(nextIndex);
       }
-        await completeStepLevel(it, item);
+      await completeStepLevel(it, item);
       setWorkOrderAttachments([...afterDeleteNote]);
       // forwardworkflowfun(it);
     },
@@ -1836,7 +1839,7 @@ const WorkFlowSteps = ({
       return false;
     }
 
-    uniqueRecords.forEach(record => { });
+    uniqueRecords.forEach(record => {});
 
     return uniqueRecords;
   };
@@ -1849,29 +1852,35 @@ const WorkFlowSteps = ({
         workorder_workflow_id: MathTruncHandler(item?.work_order_workflow_id),
         content_note: item?.content_note || '',
         choice_result: item?.choice_result || null,
-      }
+      };
 
       if (isConnected) {
         const response = await automationWorkflowsApiCall(request_body);
 
         if (response?.success === true) {
-          handleYesOrNoModalData({ isLoadingOrCheck: false })
+          handleYesOrNoModalData({isLoadingOrCheck: false});
 
-          await updateLocalDbWorkOrderStep(item?.workorder_step_id, '', response?.data?.choice_result);
-          await bulkUpdateUsers(response?.updated_workflows)
-          item.automation_work_flow_ids = response?.data?.choice_result?.work_order_workflow_ids
-          item.automation_workflows_name = response?.data?.choice_result?.workflows_name
+          await updateLocalDbWorkOrderStep(
+            item?.workorder_step_id,
+            '',
+            response?.data?.choice_result,
+          );
+          await bulkUpdateUsers(response?.updated_workflows);
+          item.automation_work_flow_ids =
+            response?.data?.choice_result?.work_order_workflow_ids;
+          item.automation_workflows_name =
+            response?.data?.choice_result?.workflows_name;
           const result = await insertWorkflowData(
             response?.workflow_response,
             response?.workflow_response[0]?.Steps,
           );
-          return { result, updatedWorkflows: response?.updated_workflows };
+          return {result, updatedWorkflows: response?.updated_workflows};
         }
       } else {
         const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
         const result = await addWorkflowSummaryFromUuid(
           request_body,
-          { id: techcode, sponsor: loggedInSponsor },
+          {id: techcode, sponsor: loggedInSponsor},
           sono,
           selOptions,
         );
@@ -2022,7 +2031,7 @@ const WorkFlowSteps = ({
   };
 
   const removeLocalDateAndTimeKey = keyToRemove => {
-    const { [keyToRemove]: _, ...updatedLocalDateAndTime } =
+    const {[keyToRemove]: _, ...updatedLocalDateAndTime} =
       localDateAndTime || {};
     setLocalDateAndTime(updatedLocalDateAndTime);
     const stringify = JSON.stringify(updatedLocalDateAndTime);
@@ -2049,65 +2058,65 @@ const WorkFlowSteps = ({
   }
 
   const days = [
-    { label: 'Input Date (Weekday)', value: 'Input Date (Weekday)' },
-    { label: 'Sunday', value: 'Sunday' },
-    { label: 'Monday', value: 'Monday' },
-    { label: 'Tuesday', value: 'Tuesday' },
-    { label: 'Wednesday', value: 'Wednesday' },
-    { label: 'Thursday', value: 'Thursday' },
-    { label: 'Friday', value: 'Friday' },
-    { label: 'Saturday', value: 'Saturday' },
+    {label: 'Input Date (Weekday)', value: 'Input Date (Weekday)'},
+    {label: 'Sunday', value: 'Sunday'},
+    {label: 'Monday', value: 'Monday'},
+    {label: 'Tuesday', value: 'Tuesday'},
+    {label: 'Wednesday', value: 'Wednesday'},
+    {label: 'Thursday', value: 'Thursday'},
+    {label: 'Friday', value: 'Friday'},
+    {label: 'Saturday', value: 'Saturday'},
   ];
 
   const months = [
-    { label: 'Select month', value: 'Select month' },
-    { label: 'January', value: 'January' },
-    { label: 'February', value: 'February' },
-    { label: 'March', value: 'March' },
-    { label: 'April', value: 'April' },
-    { label: 'May', value: 'May' },
-    { label: 'June', value: 'June' },
-    { label: 'July', value: 'July' },
-    { label: 'August', value: 'August' },
-    { label: 'September', value: 'September' },
-    { label: 'October', value: 'October' },
-    { label: 'November', value: 'November' },
-    { label: 'December', value: 'December' },
+    {label: 'Select month', value: 'Select month'},
+    {label: 'January', value: 'January'},
+    {label: 'February', value: 'February'},
+    {label: 'March', value: 'March'},
+    {label: 'April', value: 'April'},
+    {label: 'May', value: 'May'},
+    {label: 'June', value: 'June'},
+    {label: 'July', value: 'July'},
+    {label: 'August', value: 'August'},
+    {label: 'September', value: 'September'},
+    {label: 'October', value: 'October'},
+    {label: 'November', value: 'November'},
+    {label: 'December', value: 'December'},
   ];
 
   const daysOfMonth = [
-    { label: 'Select day', value: 'Select day' },
-    { label: '1', value: '1' },
-    { label: '2', value: '2' },
-    { label: '3', value: '3' },
-    { label: '4', value: '4' },
-    { label: '5', value: '5' },
-    { label: '6', value: '6' },
-    { label: '7', value: '7' },
-    { label: '8', value: '8' },
-    { label: '9', value: '9' },
-    { label: '10', value: '10' },
-    { label: '11', value: '11' },
-    { label: '12', value: '12' },
-    { label: '13', value: '13' },
-    { label: '14', value: '14' },
-    { label: '15', value: '15' },
-    { label: '16', value: '16' },
-    { label: '17', value: '17' },
-    { label: '18', value: '18' },
-    { label: '19', value: '19' },
-    { label: '20', value: '20' },
-    { label: '21', value: '21' },
-    { label: '22', value: '22' },
-    { label: '23', value: '23' },
-    { label: '24', value: '24' },
-    { label: '25', value: '25' },
-    { label: '26', value: '26' },
-    { label: '27', value: '27' },
-    { label: '28', value: '28' },
-    { label: '29', value: '29' },
-    { label: '30', value: '30' },
-    { label: '31', value: '31' },
+    {label: 'Select day', value: 'Select day'},
+    {label: '1', value: '1'},
+    {label: '2', value: '2'},
+    {label: '3', value: '3'},
+    {label: '4', value: '4'},
+    {label: '5', value: '5'},
+    {label: '6', value: '6'},
+    {label: '7', value: '7'},
+    {label: '8', value: '8'},
+    {label: '9', value: '9'},
+    {label: '10', value: '10'},
+    {label: '11', value: '11'},
+    {label: '12', value: '12'},
+    {label: '13', value: '13'},
+    {label: '14', value: '14'},
+    {label: '15', value: '15'},
+    {label: '16', value: '16'},
+    {label: '17', value: '17'},
+    {label: '18', value: '18'},
+    {label: '19', value: '19'},
+    {label: '20', value: '20'},
+    {label: '21', value: '21'},
+    {label: '22', value: '22'},
+    {label: '23', value: '23'},
+    {label: '24', value: '24'},
+    {label: '25', value: '25'},
+    {label: '26', value: '26'},
+    {label: '27', value: '27'},
+    {label: '28', value: '28'},
+    {label: '29', value: '29'},
+    {label: '30', value: '30'},
+    {label: '31', value: '31'},
   ];
 
   const renderDay = (i, index) => {
@@ -2266,14 +2275,15 @@ const WorkFlowSteps = ({
     if (dataFlag && woItem.step_complete === 0) {
       woItem.step_complete = 1;
       await updateStepComplete(woItem?.workorder_step_id, false);
-    const result = completeStepLevel(it, woItem);
+      const result = completeStepLevel(it, woItem);
     }
     const masterFieldData = await getAllMasterfields();
     const localFields = masterFieldData?.filter(
       item => String(item?.field_type) === '1',
     );
     const calculationFields = masterFieldData?.filter(
-      item => String(item?.field_type) === '2' || String(item?.field_type) === '3',
+      item =>
+        String(item?.field_type) === '2' || String(item?.field_type) === '3',
     );
     const formattedCalculationFields = calculationFields
       .map(item => `[${item?.field_name}]`)
@@ -2717,8 +2727,8 @@ const WorkFlowSteps = ({
                 textObj.setText(String(calcValue));
               }
             }
-//             console.log(localFields,calculationFields,fieldName,matchedLocalField,matchedCalculationField,'calculationFields')
-// console.log(equipmentData,customerData,workOrder,contactData,assignmentData,sponsorData,technicianData,divisionData,fieldName,'equipmentData');
+            //             console.log(localFields,calculationFields,fieldName,matchedLocalField,matchedCalculationField,'calculationFields')
+            // console.log(equipmentData,customerData,workOrder,contactData,assignmentData,sponsorData,technicianData,divisionData,fieldName,'equipmentData');
             // If local field matched, get data based on table
             if (matchedLocalField) {
               let fieldValue;
@@ -2831,9 +2841,9 @@ const WorkFlowSteps = ({
                   matched_choice = choicesRes?.filter(
                     item =>
                       Number(item.workflow_step_choice_id) ===
-                      Number(woStep?.choice_result) &&
+                        Number(woStep?.choice_result) &&
                       item?.response?.toLowerCase() ===
-                      field_stepType?.toLowerCase(),
+                        field_stepType?.toLowerCase(),
                   );
                 }
                 if (checkBoxObj) {
@@ -3092,44 +3102,39 @@ const WorkFlowSteps = ({
     setDeleteModal(false);
   };
 
+  const handleChangeRadioEventsInAutomation = async (obj, item) => {
+    const getResponseWorkflowData = await getResponseWorkflow(obj.choice_id);
 
+    // Set modal text style depending on conditions
+    if (getResponseWorkflowData?.[0]?.response_workflow_id?.length > 0) {
+      handleYesOrNoModalData({
+        isAddOrRemoveText: obj.choice_id === item.choice_result,
+      });
+    }
 
-const handleChangeRadioEventsInAutomation = async (obj, item) => {
-  const getResponseWorkflowData = await getResponseWorkflow(obj.choice_id);
+    if (
+      getResponseWorkflowData?.[0]?.response_workflow_id?.length === 0 &&
+      item.automation_work_flow_ids?.length > 0
+    ) {
+      handleYesOrNoModalData({isAddOrRemoveText: true});
+    }
 
-  // Set modal text style depending on conditions
-  if (getResponseWorkflowData?.[0]?.response_workflow_id?.length > 0) {
-    handleYesOrNoModalData({
-      isAddOrRemoveText: obj.choice_id === item.choice_result,
-    });
-  }
-
-  if (
-    getResponseWorkflowData?.[0]?.response_workflow_id?.length === 0 &&
-    item.automation_work_flow_ids?.length > 0
-  ) {
-    handleYesOrNoModalData({ isAddOrRemoveText: true });
-  }
-
-  // If automation workflows exist, open modal with callback stored in ref
-  if (item.automation_work_flow_ids?.length > 0) {
-    handleRemovedWorkflowData({
-      isOpen: true,
-      selectedResponse: item.step_choice.find(
-        step => step.choice_id === selectedYesNoChoiceId
-      )?.response,
-      removedWorkflows: item.automation_workflows_name.join(','),
-      proceedButtonCallbackHandler: () =>
-        handleRadioEventsOnModalConfirmation(obj, item),
-    });
-  } else {
-    // If no automation workflows, trigger action directly
-    await handleRadioEventsOnModalConfirmation(obj, item);
-  }
-
+    // If automation workflows exist, open modal with callback stored in ref
+    if (item.automation_work_flow_ids?.length > 0) {
+      handleRemovedWorkflowData({
+        isOpen: true,
+        selectedResponse: item.step_choice.find(
+          step => step.choice_id === selectedYesNoChoiceId,
+        )?.response,
+        removedWorkflows: item.automation_workflows_name.join(','),
+        proceedButtonCallbackHandler: () =>
+          handleRadioEventsOnModalConfirmation(obj, item),
+      });
+    } else {
+      // If no automation workflows, trigger action directly
+      await handleRadioEventsOnModalConfirmation(obj, item);
+    }
   };
-
-
 
   const getWorkflowIdByWorkOrderWorkFlowId = work_order_workflow_id => {
     return new Promise((resolve, reject) => {
@@ -3153,90 +3158,97 @@ const handleChangeRadioEventsInAutomation = async (obj, item) => {
   };
 
   const handleRadioEventsOnModalConfirmation = async (obj, item) => {
-    try{
-    const uuidNo = await generateUuiduuidv4();
-    const getResponseWorkflowData = await getResponseWorkflow(obj.choice_id);
+    try {
+      const uuidNo = await generateUuiduuidv4();
+      const getResponseWorkflowData = await getResponseWorkflow(obj.choice_id);
 
-
-    if (
-      (item.automation_work_flow_ids &&
-        item.automation_work_flow_ids.length > 0) ||
-      getResponseWorkflowData?.[0]?.response_workflow_id?.length > 0
-    ) {
-      await handleYesOrNoModalData({isOpen: true, isLoadingOrCheck: true});
-      const allWfls = await handleRadioYesNoButtonPress(obj.choice_id, uuidNo);
-      let updatedWorkflows =
-        Array.isArray(allWfls) && allWfls.length > 0 ? allWfls : [...workflows];
       if (
-        item.automation_work_flow_ids &&
-        item.automation_work_flow_ids.length > 0
+        (item.automation_work_flow_ids &&
+          item.automation_work_flow_ids.length > 0) ||
+        getResponseWorkflowData?.[0]?.response_workflow_id?.length > 0
       ) {
-        for (const id of item.automation_work_flow_ids) {
-          const {workflow_id} = await getWorkflowIdByWorkOrderWorkFlowId(id);
-          updatedWorkflows = updatedWorkflows.filter(
-            wf =>
-              MathTruncHandler(wf.work_order_workflow_id).toString() !==
-              MathTruncHandler(id).toString(),
-          );
-          const resdel = await deleteWorkFlowAsync(
-            workflow_id,
-            id,
-            sono,
-            uuidNo,
-            isConnected,
-          );
+        await handleYesOrNoModalData({isOpen: true, isLoadingOrCheck: true});
+        const allWfls = await handleRadioYesNoButtonPress(
+          obj.choice_id,
+          uuidNo,
+        );
+        let updatedWorkflows =
+          Array.isArray(allWfls) && allWfls.length > 0
+            ? allWfls
+            : [...workflows];
+        if (
+          item.automation_work_flow_ids &&
+          item.automation_work_flow_ids.length > 0
+        ) {
+          for (const id of item.automation_work_flow_ids) {
+            const {workflow_id} = await getWorkflowIdByWorkOrderWorkFlowId(id);
+            updatedWorkflows = updatedWorkflows.filter(
+              wf =>
+                MathTruncHandler(wf.work_order_workflow_id).toString() !==
+                MathTruncHandler(id).toString(),
+            );
+            const resdel = await deleteWorkFlowAsync(
+              workflow_id,
+              id,
+              sono,
+              uuidNo,
+              isConnected,
+            );
 
-          deleteWorkorderWorkflowBasedOnId(id, 0, false);
-        }
-      }
-
-      const insertWorkFlowForYesData = await insertWorkFlowForYes(
-        obj.choice_id,
-        item,
-      );
-      const mergedWorkflows = [
-        ...updatedWorkflows,
-        ...(insertWorkFlowForYesData?.result?.updatedWorkflows || []),
-      ];
-      const updated = insertWorkFlowForYesData?.updatedWorkflows || [];
-
-      // Build a lookup map for faster access (O(1))
-      const updatedMap = new Map(
-        updated.map(item => [
-          Number(item.work_order_workflow_id),
-          item.line_number,
-        ]),
-      );
-
-      const finalWorkflows = mergedWorkflows.map(workflowItem => ({
-        ...workflowItem,
-        line_number:
-          updatedMap.get(Number(workflowItem.work_order_workflow_id)) ??
-          workflowItem.line_number,
-      }));
-
-      let initialExpandedSteps = {...expandedSteps};
-      finalWorkflows?.forEach(workflow => {
-        workflow?.Workflows_steps?.forEach(step => {
-          if (step?.children?.length > 0) {
-            initialExpandedSteps[step.workorder_step_id] = true;
+            deleteWorkorderWorkflowBasedOnId(id, 0, false);
           }
+        }
+
+        const insertWorkFlowForYesData = await insertWorkFlowForYes(
+          obj.choice_id,
+          item,
+        );
+        const mergedWorkflows = [
+          ...updatedWorkflows,
+          ...(insertWorkFlowForYesData?.result?.updatedWorkflows || []),
+        ];
+        const updated = insertWorkFlowForYesData?.updatedWorkflows || [];
+
+        // Build a lookup map for faster access (O(1))
+        const updatedMap = new Map(
+          updated.map(item => [
+            Number(item.work_order_workflow_id),
+            item.line_number,
+          ]),
+        );
+
+        const finalWorkflows = mergedWorkflows.map(workflowItem => ({
+          ...workflowItem,
+          line_number:
+            updatedMap.get(Number(workflowItem.work_order_workflow_id)) ??
+            workflowItem.line_number,
+        }));
+
+        let initialExpandedSteps = {...expandedSteps};
+        finalWorkflows?.forEach(workflow => {
+          workflow?.Workflows_steps?.forEach(step => {
+            if (step?.children?.length > 0) {
+              initialExpandedSteps[step.workorder_step_id] = true;
+            }
+          });
         });
-      });
-      await saveUserInLocalStorageAsync(initialExpandedSteps, 'expandedSteps');
-      setExpandedSteps(initialExpandedSteps);
-      setworkflows(finalWorkflows);
+        await saveUserInLocalStorageAsync(
+          initialExpandedSteps,
+          'expandedSteps',
+        );
+        setExpandedSteps(initialExpandedSteps);
+        setworkflows(finalWorkflows);
+        handleYesOrNoModalData({isOpen: false});
+        // return finalWorkflows;
+      } else {
+        // Alert.alert('fff', JSON.stringify(getResponseWorkflowData))
+        await handleRadioYesNoButtonPress(obj.choice_id, uuidNo);
+      }
+    } catch (error) {
       handleYesOrNoModalData({isOpen: false});
-      // return finalWorkflows;
-    } else {
-      // Alert.alert('fff', JSON.stringify(getResponseWorkflowData))
-      await handleRadioYesNoButtonPress(obj.choice_id, uuidNo);
+      // Optionally notify user here
     }
-     } catch (error) {
-    handleYesOrNoModalData({ isOpen: false });
-    // Optionally notify user here
-  }
-  }
+  };
 
   const removeAutomationWorkFlows = async (removeItem, uuidNo) => {
     setIsRemoving(true);
@@ -3258,7 +3270,9 @@ const handleChangeRadioEventsInAutomation = async (obj, item) => {
     let updatedWorkflows = [...workflows];
     for (const workflowId of removingWorkflowIds) {
       const matchingRecord = woWfRecords.find(
-        record => String(MathTruncHandler(record.workflow_id)) === String(MathTruncHandler(workflowId)),
+        record =>
+          String(MathTruncHandler(record.workflow_id)) ===
+          String(MathTruncHandler(workflowId)),
       );
 
       if (matchingRecord) {
@@ -3301,8 +3315,8 @@ const handleChangeRadioEventsInAutomation = async (obj, item) => {
     const Icon = hasNotes
       ? EditPencilIcon
       : item?.note_required
-        ? AnchorIcon
-        : BlackIcon;
+      ? AnchorIcon
+      : BlackIcon;
 
     const iconStyle = hasNotes
       ? WorkFlowStyles.editimgstyle(iconSize)
@@ -3348,22 +3362,22 @@ const handleChangeRadioEventsInAutomation = async (obj, item) => {
 
     const containerStyle = hasAttachments
       ? [
-        containerBaseStyle,
-        {
-          // height: 24,
-          // width: 24,
-          marginTop: 2,
-          // justifyContent: 'center',
-          // alignItems: 'center',
-        },
-      ]
+          containerBaseStyle,
+          {
+            // height: 24,
+            // width: 24,
+            marginTop: 2,
+            // justifyContent: 'center',
+            // alignItems: 'center',
+          },
+        ]
       : containerBaseStyle;
 
     const Icon = hasAttachments
       ? GalleryIcon
       : isRequired
-        ? ReqGalleryAddIcon
-        : GalleryAddIcon;
+      ? ReqGalleryAddIcon
+      : GalleryAddIcon;
 
     const iconSizeValue = increaseIconSize(24, iconSize);
 
@@ -3381,7 +3395,7 @@ const handleChangeRadioEventsInAutomation = async (obj, item) => {
             <Icon
               width={iconSizeValue}
               height={iconSizeValue}
-            // style={{backgroundColor: 'red'}}
+              // style={{backgroundColor: 'red'}}
             />
           </View>
         </View>
@@ -3458,7 +3472,7 @@ const handleChangeRadioEventsInAutomation = async (obj, item) => {
             extraData={localdbnotes}
             keyExtractor={item => item.id?.toString()}
             initialNumToRender={localdbnotes?.length}
-            renderItem={({ item }) => (
+            renderItem={({item}) => (
               <WorkflowNoteItem
                 item={item}
                 params={route.params}
@@ -3466,9 +3480,9 @@ const handleChangeRadioEventsInAutomation = async (obj, item) => {
                 refresh={isFocused}
                 selectedNoteId={selectedNoteId2}
                 id={userId}
-                when={() => { }}
+                when={() => {}}
                 isDetailsNotes={true}
-                handleDetailsSelectedNoteId={() => { }}
+                handleDetailsSelectedNoteId={() => {}}
                 numberOfLinesTwo={true}
                 removeNoteForStep={removeNoteForStep}
                 editNoteForStepSoftReload={editNoteForStepSoftReload}
@@ -3501,7 +3515,7 @@ const handleChangeRadioEventsInAutomation = async (obj, item) => {
                   onPress={() => NavigateToImage(it)}
                   onLongPress={() => HandleAttachmentDeleteModal(it)}>
                   <Image
-                    source={{ uri: it.thumbnail }}
+                    source={{uri: it.thumbnail}}
                     style={Workorderstyles.imageStyle(iconSize)}
                   />
                 </TouchableOpacity>
@@ -3523,7 +3537,7 @@ const handleChangeRadioEventsInAutomation = async (obj, item) => {
   };
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }}>
+    <KeyboardAvoidingView style={{flex: 1}}>
       <View
         key={MathTruncHandler(item.workorder_step_id)}
         pointerEvents={jobStatus === 'Completed' ? 'none' : 'auto'}>
@@ -3536,10 +3550,12 @@ const handleChangeRadioEventsInAutomation = async (obj, item) => {
                     <AttachContentIcon
                       width={30}
                       height={30}
-                      style={{ marginTop: 5 }}
-                    // style={{marginTop: 10}}
+                      style={{marginTop: 5}}
+                      // style={{marginTop: 10}}
                     />
-                    <View>{renderStepNameView(item, orientation, fontSize)}</View>
+                    <View>
+                      {renderStepNameView(item, orientation, fontSize)}
+                    </View>
                   </View>
 
                   <View style={WorkFlowStyles.stepsIconsContainer}>
@@ -3581,7 +3597,9 @@ const handleChangeRadioEventsInAutomation = async (obj, item) => {
                   <View style={WorkFlowStyles.titleSubView}>
                     <CheildIcon width={30} height={30} />
 
-                    <View>{renderStepNameView(item, orientation, fontSize)}</View>
+                    <View>
+                      {renderStepNameView(item, orientation, fontSize)}
+                    </View>
                   </View>
 
                   <View style={WorkFlowStyles.stepsIconsContainer}>
@@ -3753,7 +3771,7 @@ const handleChangeRadioEventsInAutomation = async (obj, item) => {
                   )}
                 {(item?.numeric_type === 'Date/Time' ||
                   item?.numeric_type === 'Date') &&
-                  item?.numeric_unit === 'Month/Year' ? (
+                item?.numeric_unit === 'Month/Year' ? (
                   <View>
                     <View>
                       <View
@@ -3913,7 +3931,8 @@ const handleChangeRadioEventsInAutomation = async (obj, item) => {
                                 borderColor: Colors.bgColor,
                               }}>
                               {localDateAndTime?.selectedStartTime &&
-                                localDateAndTime?.selectedStartTime.length === 2 ? (
+                              localDateAndTime?.selectedStartTime.length ===
+                                2 ? (
                                 <Text
                                   style={{
                                     fontSize: 15,
@@ -3946,7 +3965,7 @@ const handleChangeRadioEventsInAutomation = async (obj, item) => {
                               borderRadius: 10,
                             }}>
                             {localDateAndTime?.selectedStartTime &&
-                              localDateAndTime?.selectedStartTime.length === 2 ? (
+                            localDateAndTime?.selectedStartTime.length === 2 ? (
                               <Text
                                 style={{
                                   fontSize: 15,
@@ -4055,7 +4074,8 @@ const handleChangeRadioEventsInAutomation = async (obj, item) => {
                                 borderRadius: 8,
                               }}>
                               {localDateAndTime?.selectedStartTime &&
-                                localDateAndTime?.selectedStartTime.length === 2 ? (
+                              localDateAndTime?.selectedStartTime.length ===
+                                2 ? (
                                 <Text
                                   style={{
                                     fontSize: 15,
@@ -4088,7 +4108,7 @@ const handleChangeRadioEventsInAutomation = async (obj, item) => {
                               borderRadius: 10,
                             }}>
                             {localDateAndTime?.selectedStartTime &&
-                              localDateAndTime?.selectedStartTime.length === 2 ? (
+                            localDateAndTime?.selectedStartTime.length === 2 ? (
                               <Text
                                 style={{
                                   fontSize: 15,
@@ -4247,7 +4267,7 @@ const handleChangeRadioEventsInAutomation = async (obj, item) => {
                               borderColor: Colors.bgColor,
                             }}>
                             {localDateAndTime?.selectedStartTime &&
-                              localDateAndTime?.selectedStartTime.length === 2 ? (
+                            localDateAndTime?.selectedStartTime.length === 2 ? (
                               <Text
                                 style={{
                                   fontSize: 15,
@@ -4282,7 +4302,7 @@ const handleChangeRadioEventsInAutomation = async (obj, item) => {
                             borderColor: Colors.bgColor,
                           }}>
                           {localDateAndTime?.selectedStartTime &&
-                            localDateAndTime?.selectedStartTime.length === 2 ? (
+                          localDateAndTime?.selectedStartTime.length === 2 ? (
                             <Text
                               style={{
                                 fontSize: 15,
@@ -4334,7 +4354,7 @@ const handleChangeRadioEventsInAutomation = async (obj, item) => {
                               borderColor: Colors.bgColor,
                             }}>
                             {localDateAndTime?.selectedEndTime &&
-                              localDateAndTime?.selectedEndTime.length === 2 ? (
+                            localDateAndTime?.selectedEndTime.length === 2 ? (
                               <Text
                                 style={{
                                   fontSize: 15,
@@ -4378,7 +4398,7 @@ const handleChangeRadioEventsInAutomation = async (obj, item) => {
                             borderColor: Colors.bgColor,
                           }}>
                           {localDateAndTime?.selectedEndTime &&
-                            localDateAndTime?.selectedEndTime.length === 2 ? (
+                          localDateAndTime?.selectedEndTime.length === 2 ? (
                             <Text
                               style={{
                                 fontSize: 15,
@@ -4647,7 +4667,7 @@ const handleChangeRadioEventsInAutomation = async (obj, item) => {
                               borderColor: Colors.bgColor,
                             }}>
                             {localDateAndTime?.selectedStartTime &&
-                              localDateAndTime?.selectedStartTime.length === 2 ? (
+                            localDateAndTime?.selectedStartTime.length === 2 ? (
                               <Text
                                 style={{
                                   fontSize: 15,
@@ -4682,7 +4702,7 @@ const handleChangeRadioEventsInAutomation = async (obj, item) => {
                             borderColor: Colors.bgColor,
                           }}>
                           {localDateAndTime?.selectedStartTime &&
-                            localDateAndTime?.selectedStartTime.length === 2 ? (
+                          localDateAndTime?.selectedStartTime.length === 2 ? (
                             <Text
                               style={{
                                 fontSize: 15,
@@ -4735,7 +4755,7 @@ const handleChangeRadioEventsInAutomation = async (obj, item) => {
                               borderColor: Colors.bgColor,
                             }}>
                             {localDateAndTime?.selectedEndTime &&
-                              localDateAndTime?.selectedEndTime.length === 2 ? (
+                            localDateAndTime?.selectedEndTime.length === 2 ? (
                               <Text
                                 style={{
                                   fontSize: 15,
@@ -4779,7 +4799,7 @@ const handleChangeRadioEventsInAutomation = async (obj, item) => {
                             borderColor: Colors.bgColor,
                           }}>
                           {localDateAndTime?.selectedEndTime &&
-                            localDateAndTime?.selectedEndTime.length === 2 ? (
+                          localDateAndTime?.selectedEndTime.length === 2 ? (
                             <Text
                               style={{
                                 fontSize: 15,
@@ -4919,7 +4939,7 @@ const handleChangeRadioEventsInAutomation = async (obj, item) => {
                   )}
               </View>
 
-              {error ? <Text style={{ color: 'red' }}>{error}</Text> : null}
+              {error ? <Text style={{color: 'red'}}>{error}</Text> : null}
 
               <View
                 style={[
@@ -4927,7 +4947,7 @@ const handleChangeRadioEventsInAutomation = async (obj, item) => {
                   {
                     display:
                       item?.numeric_type === 'Date' ||
-                        item?.numeric_type === 'Date/Time'
+                      item?.numeric_type === 'Date/Time'
                         ? 'none'
                         : 'flex',
                   },
@@ -4958,19 +4978,19 @@ const handleChangeRadioEventsInAutomation = async (obj, item) => {
                                 ? 'default'
                                 : 'number-pad'
                             }
-                          // onBlur={() =>
-                          //   debouncedAddInputFunction(item, text, '')
-                          // }
+                            // onBlur={() =>
+                            //   debouncedAddInputFunction(item, text, '')
+                            // }
                           />
                         </TouchableOpacity>
                       </View>
                     ) : item?.numeric_type === 'General Fields' &&
                       item?.numeric_unit === 'Max/Min input' ? (
-                      <View style={{ flexDirection: 'row', gap: 12 }}>
+                      <View style={{flexDirection: 'row', gap: 12}}>
                         {/* Min Input */}
                         <View
-                          style={{ flexDirection: 'row', alignItems: 'center' }}>
-                          <Text style={{ marginRight: 2 }}>Min:</Text>
+                          style={{flexDirection: 'row', alignItems: 'center'}}>
+                          <Text style={{marginRight: 2}}>Min:</Text>
                           <TextInput
                             ref={minInputRef}
                             style={[
@@ -4987,7 +5007,10 @@ const handleChangeRadioEventsInAutomation = async (obj, item) => {
                             placeholderTextColor="#CCCCCC"
                             keyboardType="number-pad"
                             onChangeText={text => {
-                              const sanitizedText = text?.replace(/[^0-9]/g, '');
+                              const sanitizedText = text?.replace(
+                                /[^0-9]/g,
+                                '',
+                              );
                               handleTextChange(sanitizedText, item, 'min');
                             }}
                             onBlur={() => {
@@ -5001,15 +5024,17 @@ const handleChangeRadioEventsInAutomation = async (obj, item) => {
                                 'min',
                               );
                             }}
-                            value={(item?.content_note || '').split('-')[0] || ''}
+                            value={
+                              (item?.content_note || '').split('-')[0] || ''
+                            }
                             maxLength={50}
                             numberOfLines={1}
                             textAlign="left"
                           />
                         </View>
                         <View
-                          style={{ flexDirection: 'row', alignItems: 'center' }}>
-                          <Text style={{ marginRight: 2 }}>Max:</Text>
+                          style={{flexDirection: 'row', alignItems: 'center'}}>
+                          <Text style={{marginRight: 2}}>Max:</Text>
 
                           <TextInput
                             ref={maxInputRef}
@@ -5027,7 +5052,10 @@ const handleChangeRadioEventsInAutomation = async (obj, item) => {
                             placeholderTextColor="#CCCCCC"
                             keyboardType="number-pad"
                             onChangeText={text => {
-                              const sanitizedText = text?.replace(/[^0-9]/g, '');
+                              const sanitizedText = text?.replace(
+                                /[^0-9]/g,
+                                '',
+                              );
                               handleTextChange(sanitizedText, item, 'max');
                             }}
                             onBlur={() => {
@@ -5041,7 +5069,9 @@ const handleChangeRadioEventsInAutomation = async (obj, item) => {
                                 'max',
                               );
                             }}
-                            value={(item?.content_note || '').split('-')[1] || ''}
+                            value={
+                              (item?.content_note || '').split('-')[1] || ''
+                            }
                             maxLength={50}
                             numberOfLines={1}
                             textAlign="left"
@@ -5087,14 +5117,14 @@ const handleChangeRadioEventsInAutomation = async (obj, item) => {
                           }}
                           value={
                             item?.content_note !==
-                              ('Add Input Field' || 'Enter Value')
+                            ('Add Input Field' || 'Enter Value')
                               ? item?.content_note
                               : ''
                           }
                           keyboardType={
                             item?.numeric_type === 'General Fields' &&
-                              (item?.numeric_unit === 'Text Input' ||
-                                item?.numeric_unit === 'Email input')
+                            (item?.numeric_unit === 'Text Input' ||
+                              item?.numeric_unit === 'Email input')
                               ? 'default'
                               : 'number-pad'
                           }
@@ -5103,8 +5133,8 @@ const handleChangeRadioEventsInAutomation = async (obj, item) => {
                               ? item?.numeric_unit === 'Email input'
                                 ? 'Enter E-mail'
                                 : item?.numeric_unit === 'Phone number input'
-                                  ? 'Enter Phone Number'
-                                  : 'Enter Value'
+                                ? 'Enter Phone Number'
+                                : 'Enter Value'
                               : 'Enter Value'
                           }
                           placeholderTextColor="#CCCCCC"
@@ -5126,17 +5156,19 @@ const handleChangeRadioEventsInAutomation = async (obj, item) => {
                           numberOfLines={1} // Ensures that text doesn't wrap
                           textAlign="left" // Align text to the left
                           maxLength={
-                            item?.numeric_unit === 'Phone number input' ? 12 : 50
+                            item?.numeric_unit === 'Phone number input'
+                              ? 12
+                              : 50
                           } // Optionally set max length for placeholder
                         />
 
                         {genericFieldError.phoneNumber?.length > 0 && (
-                          <Text style={{ color: 'red' }}>
+                          <Text style={{color: 'red'}}>
                             {genericFieldError.phoneNumber}
                           </Text>
                         )}
                         {genericFieldError.email?.length > 0 && (
-                          <Text style={{ color: 'red' }}>
+                          <Text style={{color: 'red'}}>
                             {genericFieldError.email}
                           </Text>
                         )}
@@ -5145,30 +5177,30 @@ const handleChangeRadioEventsInAutomation = async (obj, item) => {
                   </View>
                   {(item?.numeric_type === 'Area' ||
                     item?.numeric_type === 'Volume') && (
-                      <TouchableOpacity>
-                        <View style={WorkFlowStyles.customTextInput}>
-                          <Text
-                            style={{
-                              fontSize: increaseFontSize(
-                                FontsValues.SEMISMALL,
-                                fontSize,
-                              ),
-                              textAlign: 'center',
-                            }}>
-                            {item?.numeric_type}
-                          </Text>
-                        </View>
-                      </TouchableOpacity>
-                    )}
+                    <TouchableOpacity>
+                      <View style={WorkFlowStyles.customTextInput}>
+                        <Text
+                          style={{
+                            fontSize: increaseFontSize(
+                              FontsValues.SEMISMALL,
+                              fontSize,
+                            ),
+                            textAlign: 'center',
+                          }}>
+                          {item?.numeric_type}
+                        </Text>
+                      </View>
+                    </TouchableOpacity>
+                  )}
 
                   {(item?.numeric_type === 'Area' ||
                     item?.numeric_type === 'Volume') && (
-                      <View style={{ marginLeft: 4 }}>
-                        <Text style={WorkFlowStyles.customTextPer(fontSize)}>
-                          Per
-                        </Text>
-                      </View>
-                    )}
+                    <View style={{marginLeft: 4}}>
+                      <Text style={WorkFlowStyles.customTextPer(fontSize)}>
+                        Per
+                      </Text>
+                    </View>
+                  )}
 
                   <View style={WorkFlowStyles.customtxtinptView}>
                     <TouchableOpacity
@@ -5177,7 +5209,7 @@ const handleChangeRadioEventsInAutomation = async (obj, item) => {
                       }}>
                       {item?.numeric_type !== 'General Fields' &&
                         (item?.numeric_type === 'Area' ||
-                          item?.numeric_type === 'Volume' ? (
+                        item?.numeric_type === 'Volume' ? (
                           <View
                             style={{
                               height: 30,
@@ -5247,7 +5279,9 @@ const handleChangeRadioEventsInAutomation = async (obj, item) => {
                     <TouchableOpacity>
                       <FormIcon width={30} height={30} />
                     </TouchableOpacity>
-                    <View>{renderStepNameView(item, orientation, fontSize)}</View>
+                    <View>
+                      {renderStepNameView(item, orientation, fontSize)}
+                    </View>
                   </View>
 
                   <View style={WorkFlowStyles.stepsIconsContainer}>
@@ -5303,8 +5337,7 @@ const handleChangeRadioEventsInAutomation = async (obj, item) => {
                       item,
                     );
                     Keyboard.dismiss();
-                  }
-                  }>
+                  }}>
                   <View
                     style={{
                       flex: 1,
@@ -5328,7 +5361,10 @@ const handleChangeRadioEventsInAutomation = async (obj, item) => {
                         style={{
                           color: 'black',
                           letterSpacing: 0.5,
-                          fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+                          fontSize: increaseFontSize(
+                            FontsValues.SMALL,
+                            fontSize,
+                          ),
                         }}>
                         View Form
                       </Text>
@@ -5362,7 +5398,9 @@ const handleChangeRadioEventsInAutomation = async (obj, item) => {
                       source={require('../../assets/Images/Table_light.png')}
                       style={WorkFlowStyles.titleAttachImgView(iconSize)}
                     />
-                    <View>{renderStepNameView(item, orientation, fontSize)}</View>
+                    <View>
+                      {renderStepNameView(item, orientation, fontSize)}
+                    </View>
                   </View>
 
                   <View style={WorkFlowStyles.stepsIconsContainer}>
@@ -5411,7 +5449,9 @@ const handleChangeRadioEventsInAutomation = async (obj, item) => {
                 <View style={WorkflowLatestStyles.ImageNameView}>
                   <View style={WorkFlowStyles.titleSubView}>
                     <StatusListIcon width={30} height={30} />
-                    <View>{renderStepNameView(item, orientation, fontSize)}</View>
+                    <View>
+                      {renderStepNameView(item, orientation, fontSize)}
+                    </View>
                   </View>
 
                   <View style={WorkFlowStyles.stepsIconsContainer}>
@@ -5452,7 +5492,9 @@ const handleChangeRadioEventsInAutomation = async (obj, item) => {
                       <RadioButtonInput
                         obj={obj}
                         index={i}
-                        isSelected={obj.choice_id === Number(item.choice_result)}
+                        isSelected={
+                          obj.choice_id === Number(item.choice_result)
+                        }
                         onPress={async () => {
                           // const uuidNo = await generateUuidGlobal();
                           await handleChangeRadioEventsInAutomation(obj, item);
@@ -5509,7 +5551,9 @@ const handleChangeRadioEventsInAutomation = async (obj, item) => {
                 <View style={WorkflowLatestStyles.ImageNameView}>
                   <View style={WorkFlowStyles.titleSubView}>
                     <YesNoIcon width={30} height={30} />
-                    <View>{renderStepNameView(item, orientation, fontSize)}</View>
+                    <View>
+                      {renderStepNameView(item, orientation, fontSize)}
+                    </View>
                   </View>
 
                   <View style={WorkFlowStyles.stepsIconsContainer}>
@@ -5578,14 +5622,15 @@ const handleChangeRadioEventsInAutomation = async (obj, item) => {
                             label="testing"
                           />
                         </RadioButton>
-                        <View style={{ marginLeft: 5 }}>
+                        <View style={{marginLeft: 5}}>
                           {orientation === Varaitions.LANDSCAPE ? (
                             <Text style={WorkFlowStyles.onelineText(fontSize)}>
                               {obj.response}
                             </Text>
                           ) : (
                             <View style={WorkFlowStyles.selectedView}>
-                              <Text style={WorkFlowStyles.yesSelected(fontSize)}>
+                              <Text
+                                style={WorkFlowStyles.yesSelected(fontSize)}>
                                 {obj.response}
                               </Text>
                             </View>
@@ -5637,11 +5682,13 @@ const handleChangeRadioEventsInAutomation = async (obj, item) => {
                         <EquipmentIcon
                           width={30}
                           height={30}
-                          style={{ marginLeft: 3 }}
+                          style={{marginLeft: 3}}
                         />
                       </View>
                     </TouchableOpacity>
-                    <View>{renderStepNameView(item, orientation, fontSize)}</View>
+                    <View>
+                      {renderStepNameView(item, orientation, fontSize)}
+                    </View>
                   </View>
 
                   <View style={WorkFlowStyles.stepsIconsContainer}>
@@ -5698,7 +5745,8 @@ const handleChangeRadioEventsInAutomation = async (obj, item) => {
                               jobStatus: route.params.jobStatus,
                               custNo: route.params.custNo,
                               customerName: route.params.customerName,
-                              work_order_workflow_id: item.work_order_workflow_id,
+                              work_order_workflow_id:
+                                item.work_order_workflow_id,
                               workorder_step_id: item.workorder_step_id,
                               pageName: 'workflows',
                               interfacenumber: route.params.interfacenumber,
@@ -5708,11 +5756,14 @@ const handleChangeRadioEventsInAutomation = async (obj, item) => {
                             },
                           })
                         }
-                        style={{ marginBottom: 1 }}>
+                        style={{marginBottom: 1}}>
                         <View style={WorkFlowStyles.galleryView}>
                           <Icon
                             name={'add'}
-                            size={increaseIconSize(IconSizes.VERYSMALL, iconSize)}
+                            size={increaseIconSize(
+                              IconSizes.VERYSMALL,
+                              iconSize,
+                            )}
                             style={WorkFlowStyles.manual}
                           />
                           <Text style={WorkFlowStyles.galleryText(fontSize)}>
@@ -5818,10 +5869,10 @@ const handleChangeRadioEventsInAutomation = async (obj, item) => {
                         <MenuIcon
                           width={30}
                           height={30}
-                          style={{ marginLeft: 3 }}
+                          style={{marginLeft: 3}}
                         />
                       </View>
-                      <View style={{ marginTop: 3 }}>
+                      <View style={{marginTop: 3}}>
                         {renderStepNameView(item, orientation, fontSize)}
                       </View>
                     </View>
@@ -5866,7 +5917,9 @@ const handleChangeRadioEventsInAutomation = async (obj, item) => {
         </View>
 
         <AttachPickerModal
-          handleAttachPickerModal={() => setSelectedDocPickerModalVisible(false)}
+          handleAttachPickerModal={() =>
+            setSelectedDocPickerModalVisible(false)
+          }
           handleAttachPickerCloseModal={selectedDocPickerModalVisible}
           navigation={navigation}
           route={route}
@@ -5905,7 +5958,6 @@ const handleChangeRadioEventsInAutomation = async (obj, item) => {
           noteState={noteState}
           noteStateTriggerEditPush={noteStateTriggerEditPush}
         />
-
 
         <CameraModal
           handleCameraModal={() => setcameraModalVisible(false)}
@@ -5947,7 +5999,7 @@ const handleChangeRadioEventsInAutomation = async (obj, item) => {
             // removeLocalDateAndTimeKey('selectedStartTime');
             setStartTimeModalIsVisible(false);
           }}
-        // onReset={() => selectedStartTimeFun(new Date())}
+          // onReset={() => selectedStartTimeFun(new Date())}
         />
         <DateTimePickerModal
           isVisible={endTimeModalIsVisible}
@@ -6079,7 +6131,7 @@ const handleChangeRadioEventsInAutomation = async (obj, item) => {
           navigateTwoStop={true}
           handleDetailsSelectedNoteId={null}
           newFigmaScreens={newFigmaScreens.NotesScreenVersion}
-          when={() => { }}
+          when={() => {}}
           isWorkflows={true}
           isWorkflowsAdd={localdbnotes?.length === 0 ? true : false}
           sono={sono}
@@ -6123,7 +6175,7 @@ const styles = StyleSheet.create({
     marginLeft: 12,
     resizeMode: 'contain',
   }),
-  attachContentFlex: { flexDirection: 'row' },
+  attachContentFlex: {flexDirection: 'row'},
   attachContentSub: {
     height: 36,
     width: '40%',
@@ -6134,7 +6186,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     backgroundColor: '#E9EBEC',
   },
-  attachContentMain: { justifyContent: 'center', alignItems: 'center' },
+  attachContentMain: {justifyContent: 'center', alignItems: 'center'},
   hidden: {
     display: 'none',
   },
