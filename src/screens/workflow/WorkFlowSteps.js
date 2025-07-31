@@ -1477,7 +1477,7 @@ const WorkFlowSteps = ({
       const resultWfs = await completeStepLevel(it, item); // Optionally throttle this call
       // 🔄 Run database update in the background
       const allowStepContent =
-        inputitem?.type === (ContentTypes.YESNO || ContentTypes.MULTIPLECHOICE);
+        inputitem?.type == ContentTypes.YESNO ||  inputitem?.type ==  ContentTypes.MULTIPLECHOICE;
       if (!allowStepContent) {
         UpdateWorkorderstep({
         workorder_step_id: inputitem.workorder_step_id,
@@ -3176,7 +3176,7 @@ const WorkFlowSteps = ({
     try {
       const uuidNo = await generateUuiduuidv4();
       const getResponseWorkflowData = await getResponseWorkflow(obj.choice_id);
-Alert.alert("ff", JSON.stringify(getResponseWorkflowData))
+      
       if (
         (item.automation_work_flow_ids &&
           item.automation_work_flow_ids.length > 0) ||

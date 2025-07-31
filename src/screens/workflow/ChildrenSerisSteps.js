@@ -920,8 +920,8 @@ const ChildrenSerisSteps = ({
         // ✅ Pass the updated object directly
 
         // ✅ Update Workorder Step
-        const allowStepContent =
-          item?.type === (ContentTypes.YESNO || ContentTypes.MULTIPLECHOICE);
+        const allowStepContent =  inputitem?.type == ContentTypes.YESNO ||  inputitem?.type ==  ContentTypes.MULTIPLECHOICE;
+          
         if (!allowStepContent) {
           UpdateWorkorderstep({
             workorder_step_id: inputitem.workorder_step_id,
@@ -2522,6 +2522,7 @@ const ChildrenSerisSteps = ({
           handleRadioEventsOnModalConfirmation(obj, item),
       });
     } else {
+      console.log('No automation workflows found, proceeding directly>>>>>');
       // If no automation workflows, trigger action directly
       await handleRadioEventsOnModalConfirmation(obj, item);
     }
@@ -2549,6 +2550,8 @@ const ChildrenSerisSteps = ({
   };
 
   const handleRadioEventsOnModalConfirmation = async (obj, item) => {
+        console.log('handleRadioEventsOnModalConfirmation', obj);
+
     try {
       const uuidNo = await generateUuiduuidv4();
       const getResponseWorkflowData = await getResponseWorkflow(obj.choice_id);
