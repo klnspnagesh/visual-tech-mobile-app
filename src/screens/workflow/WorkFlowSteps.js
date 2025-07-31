@@ -1473,7 +1473,7 @@ const WorkFlowSteps = ({
     try {
       const isDropdown = inputFrom === 'dropdown';
       const contentNote = isDropdown ? '' : addInput;
-      const choiceResult = isDropdown ? addInput : '';
+      const choiceResult = isDropdown ? addInput : null;
 
       if (isDropdown) {
         inputitem.choice_result = addInput;
@@ -1518,8 +1518,22 @@ const WorkFlowSteps = ({
       const resultWfs = await completeStepLevel(it, item); // Optionally throttle this call
       // 🔄 Run database update in the background
       const allowStepContent =
-        item?.type === (ContentTypes.YESNO || ContentTypes.MULTIPLECHOICE);
+        inputitem?.type === (ContentTypes.YESNO || ContentTypes.MULTIPLECHOICE);
       if (!allowStepContent) {
+        UpdateWorkorderstep({
+        workorder_step_id: inputitem.workorder_step_id,
+        workorder_id: sono,
+        workorder_workflow_id: inputitem.work_order_workflow_id,
+        content_note: contentNote,
+        choice_result: choiceResult,
+        uuid_id: uuidNO,
+        });
+      }
+      if (
+        allowStepContent &&
+        (inputitem?.automation_work_flow_ids == null ||
+          inputitem.automation_work_flow_ids.length === 0)
+      ) {
         UpdateWorkorderstep({
           workorder_step_id: inputitem.workorder_step_id,
           workorder_id: sono,
@@ -5542,7 +5556,7 @@ const WorkFlowSteps = ({
                           // const uuidNo = await generateUuidGlobal();
                           await handleChangeRadioEventsInAutomation(obj, item);
                           // handleRadioButtonPress(obj?.choice_id, uuidNo);
-                          // insertWorkFlowForYes(obj.choice_id);
+
                           Keyboard.dismiss();
                         }}
                         borderWidth={1}
