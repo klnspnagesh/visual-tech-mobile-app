@@ -190,13 +190,34 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
     }
   };
 
+  // const handleImageIndex = activeIndex => {
+  //   setImageindex(activeIndex);
+  //   console.log(woAttachments[activeIndex],'woAttachments[activeIndex]>>>>>')
+  //   SetWoImage(
+  //     woAttachments.length > 0
+  //       ? woAttachments[activeIndex]
+  //       : wolistImages[activeIndex],
+  //   );
+  // };
+
+
   const handleImageIndex = activeIndex => {
     setImageindex(activeIndex);
-    console.log(woAttachments[activeIndex],'woAttachments[activeIndex]>>>>>')
+    const currentAttachment = woAttachments[activeIndex];
+    console.log(currentAttachment, 'woAttachments[activeIndex]>>>>>');
+    // Determine if the file type is image or video
+
+    // currentAttachment?.file_type === 'image/png' ||
+    // currentAttachment?.file_type === 'video/mp4';
+    const isImageOrVideo =
+      currentAttachment?.file_type?.startsWith('image/') ||
+      currentAttachment?.file_type?.startsWith('video/');
+    // Use the correct index: same if image/video, +1 otherwise
+    const indexToUse = isImageOrVideo ? activeIndex : activeIndex + 1;
     SetWoImage(
       woAttachments.length > 0
-        ? woAttachments[activeIndex]
-        : wolistImages[activeIndex],
+        ? woAttachments[indexToUse]
+        : wolistImages[indexToUse]
     );
   };
 

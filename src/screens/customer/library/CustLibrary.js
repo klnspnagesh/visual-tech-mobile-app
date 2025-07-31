@@ -127,6 +127,7 @@ const CustLibrary = ({ route, navigation, data }) => {
                   workorder_id: rowItem?.work_order_id,
                   workorder_step_id: rowItem?.workorder_step_id,
                   workorder_workflow_id: rowItem?.workorder_workflow_id,
+                  created_date:rowItem?.created_date
                 });
               }
               setcustomerAttachments(custAttachments);
@@ -436,6 +437,7 @@ const CustLibrary = ({ route, navigation, data }) => {
         Index={imageindex}
         handleImageIndex={handleImageIndex}
         HandleAttachmentDeleteModal={HandleAttachmentDeleteModal}
+        navigation={navigation}
       />
 
       <AttachmentDeleteModal
