@@ -106,8 +106,8 @@ export const insertOrUpdateAttachment = async (
                 } else {
                   const insertQuery = `
                   INSERT INTO attachment 
-                  (id, work_order_id, path_url, original_path_url, type, file_name, file_type, reference_type, reference_id, uuid_id)
-                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                  (id, work_order_id, path_url, original_path_url, type, file_name, file_type, reference_type, reference_id, uuid_id,created_date)
+                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?)
                 `;
 
                   const insertParams = [
@@ -121,6 +121,7 @@ export const insertOrUpdateAttachment = async (
                     attachment?.reference_type,
                     attachment?.reference_id,
                     attachment?.uuid_uuid,
+                    attachment?.created_date
                   ];
 
                   tx.executeSql(
@@ -412,6 +413,7 @@ export const getWorkOrderAttachments = async work_order_id => {
                     attachment_id: results.rows.item(i).id,
                     reference_type: results.rows.item(i).reference_type,
                     reference_id: results.rows.item(i).reference_id,
+                    created_date:results.rows.item(i).created_date,
                     thumbnail: `data:${
                       results.rows.item(i).file_type
                     };base64,${content_type_compressed}`,
@@ -474,8 +476,9 @@ export const insertAttachment = async (
                 file_type,
                 work_order_id,
                 reference_id,
-                reference_type
-              ) VALUES (?, ?, ?, ?, ?, ?, ?, ?,?);
+                reference_type,
+                created_date
+              ) VALUES (?, ?, ?, ?, ?, ?, ?, ?,?,?);
             `;
 
             const values = [
@@ -488,6 +491,7 @@ export const insertAttachment = async (
               attachmentData?.work_order_id,
               attachmentData?.reference_id,
               attachmentData?.reference_type,
+              attachmentData?.created_date
             ];
 
             tx.executeSql(

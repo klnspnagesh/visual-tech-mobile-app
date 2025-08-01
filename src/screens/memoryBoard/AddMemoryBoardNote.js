@@ -10,6 +10,7 @@ import {
   Alert,
   ActivityIndicator,
   Image,
+  useColorScheme,
 } from 'react-native';
 import { notesTagsTypes, Varaitions, ViewType } from '../../utils/constants';
 
@@ -56,6 +57,8 @@ const AddMemoryBoardNote = ({
   const [description, setDescription] = React.useState('');
   const [descriptionError, setDescriptionError] = React.useState(false);
   const [loading, setLoading] = React.useState(false);
+
+      const colorScheme = useColorScheme();
 
   const memoryNoteRef = useRef(null);
   const handleChange = text => {
@@ -180,6 +183,7 @@ const AddMemoryBoardNote = ({
     <View>
       <Modal
         animationType={Strings.FADE}
+        supportedOrientations={['portrait', 'landscape']}
         transparent={true}
         propagateSwipe={true}
         visible={handleModal}
@@ -224,6 +228,7 @@ const AddMemoryBoardNote = ({
                     value={description}
                     onChangeText={handleChange}
                     ref={memoryNoteRef}
+                      style={{color: colorScheme === 'dark' ? Colors.white : Colors.black, }}
                   // style={styles.textInput}
                   />
                   <Text style={styles.remainingCount}>

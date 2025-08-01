@@ -421,6 +421,7 @@ const CreateContactModal = ({
       file_type: imageObj.fileType,
       filename: imageObj.fileName,
       content: imageObj.base64,
+        created_date:`${new Date()}`
     };
 
     const localfileattachmentsoriginal = await storeLocalDeviceAttachments(

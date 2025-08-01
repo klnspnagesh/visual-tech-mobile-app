@@ -11,6 +11,7 @@ import {
   FlatList,
   Platform,
   Dimensions,
+  useColorScheme,
 } from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -164,6 +165,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   const {handleScrollVerticalPostion} = useWorkflowContext();
   const combinedWorkflowsRef = useRef([]);
   const dragOccurredRef = useRef(false);
+    const colorScheme = useColorScheme();
 
   NetInfo.fetch().then(state => {
     setinternetConnection(state.isConnected);
@@ -1261,10 +1263,11 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                   marginBottom: 5,
                   paddingHorizontal: 10,
                   justifyContent: 'center',
+                   color: colorScheme === 'dark' ? Colors.white : Colors.black,
                 }}
                 multiline={true}
                 placeholder={item?.note ? item?.note : 'Input Note'}
-                placeholderTextColor={Colors.TXTINPT}
+          
                 value={item?.note}
                 onChangeText={newNotes =>
                   updateNotesByWorkflowId(item.work_order_workflow_id, newNotes)
@@ -1562,7 +1565,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                 </View>
               </ScrollView>
             ) : (
-              <ScrollView scrollEnabled={false} nestedScrollEnabled={true}>
+              <ScrollView nestedScrollEnabled={true}>
                 <View
                   style={{
                     height:

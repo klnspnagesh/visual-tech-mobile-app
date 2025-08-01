@@ -425,6 +425,7 @@ const WorkFlowSteps = ({
         uuid_uuid: uuidNo,
         id: uuidNo,
         isConnected: internetConnection,
+              created_date:`${new Date()}`
       };
       const ifFileExists = await checkWorkOrderAttachmentExists(
         inpObj.reference_id,
@@ -5251,13 +5252,11 @@ const WorkFlowSteps = ({
                           <View style={WorkFlowStyles.customTextInputsecsound}>
                             <Text
                               style={{
-                                textAlign: 'center',
                                 letterSpacing: 0.5,
-                                fontSize: increaseFontSize(
-                                  FontsValues.SEMISMALL,
-                                  fontSize,
-                                ),
-                              }}>
+                                fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
+                              }}
+                              // numberOfLines={2}
+                            >
                               {item.numeric_unit}
                             </Text>
                           </View>
