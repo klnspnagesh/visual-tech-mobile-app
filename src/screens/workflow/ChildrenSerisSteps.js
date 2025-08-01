@@ -330,6 +330,7 @@ const ChildrenSerisSteps = ({
   const [messageModalVisible, setMessageModalVisible] = React.useState(false);
   const maxInputRef = React.useRef(null);
   const minInputRef = React.useRef(null);
+  const isRadioEventDisableRef = React.useRef(false);
 
   NetInfo.fetch().then(state => {
     if (state.isConnected === false) {
@@ -2495,6 +2496,8 @@ const ChildrenSerisSteps = ({
   };
 
   const handleChangeRadioEventsInAutomation = async (obj, item) => {
+        try {
+      isRadioEventDisableRef.current = true
     const getResponseWorkflowData = await getResponseWorkflow(obj.choice_id);
 
     // Set modal text style depending on conditions
@@ -2523,10 +2526,13 @@ const ChildrenSerisSteps = ({
           handleRadioEventsOnModalConfirmation(obj, item),
       });
     } else {
-      console.log('No automation workflows found, proceeding directly>>>>>');
       // If no automation workflows, trigger action directly
       await handleRadioEventsOnModalConfirmation(obj, item);
-    }
+          }
+        } catch (error) {
+        } finally {
+          isRadioEventDisableRef.current = false;
+        }
   };
 
   const getWorkflowIdByWorkOrderWorkFlowId = work_order_workflow_id => {
@@ -2551,7 +2557,6 @@ const ChildrenSerisSteps = ({
   };
 
   const handleRadioEventsOnModalConfirmation = async (obj, item) => {
-        console.log('handleRadioEventsOnModalConfirmation', obj);
 
     try {
       const uuidNo = await generateUuiduuidv4();
@@ -4372,6 +4377,7 @@ const ChildrenSerisSteps = ({
               {item.step_choice.map((obj, i) => (
                 <TouchableOpacity
                   key={i}
+                  disabled={isRadioEventDisableRef.current}
                   onPress={async () => {
                     await handleChangeRadioEventsInAutomation(obj, item);
                     Keyboard.dismiss();
@@ -4380,6 +4386,7 @@ const ChildrenSerisSteps = ({
                     <RadioButtonInput
                       obj={obj}
                       index={i}
+                      disabled={isRadioEventDisableRef.current}
                       isSelected={obj.choice_id === Number(item.choice_result)}
                       onPress={async () => {
                         await handleChangeRadioEventsInAutomation(obj, item);
@@ -4475,6 +4482,7 @@ const ChildrenSerisSteps = ({
                 .map((obj, i) => (
                   <TouchableOpacity
                     key={i}
+                    disabled={isRadioEventDisableRef.current}
                     onPress={async () => {
                       await handleChangeRadioEventsInAutomation(obj, item);
                       Keyboard.dismiss();
@@ -4485,6 +4493,7 @@ const ChildrenSerisSteps = ({
                         <RadioButtonInput
                           obj={obj}
                           index={i}
+                          disabled={isRadioEventDisableRef.current}
                           isSelected={
                             obj.choice_id === Number(item.choice_result)
                           }

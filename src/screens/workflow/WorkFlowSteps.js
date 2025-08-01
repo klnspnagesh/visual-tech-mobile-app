@@ -201,7 +201,7 @@ const WorkFlowSteps = ({
   const [selectedSepTime, setSelectedSepTime] = React.useState(new Date());
   const [selectedStartTime, setSelectedStartTime] = React.useState(new Date());
   const [selectedEndTime, setSelectedEndTime] = React.useState(new Date());
-
+  const isRadioEventDisableRef = React.useRef(false);
   // const [localDateAndTime, setLocalDateAndTime] = React.useState(
   //   (item?.numeric_type === 'Date/Time' || item?.numeric_type === 'Date') &&
   //     item?.numeric_unit !== 'Day of the week selection' &&
@@ -3119,6 +3119,8 @@ const WorkFlowSteps = ({
   };
 
   const handleChangeRadioEventsInAutomation = async (obj, item) => {
+    try {
+      isRadioEventDisableRef.current = true
     const getResponseWorkflowData = await getResponseWorkflow(obj.choice_id);
 
     // Set modal text style depending on conditions
@@ -3149,6 +3151,10 @@ const WorkFlowSteps = ({
     } else {
       // If no automation workflows, trigger action directly
       await handleRadioEventsOnModalConfirmation(obj, item);
+      }
+    } catch (error) {
+    } finally {
+      isRadioEventDisableRef.current = false;
     }
   };
 
@@ -5497,6 +5503,7 @@ const WorkFlowSteps = ({
                 {item.step_choice.map((obj, i) => (
                   <TouchableOpacity
                     key={i}
+                    disabled={isRadioEventDisableRef.current}
                     onPress={async () => {
                       // const uuidNo = await generateUuidGlobal();
                       // handleRadioButtonPress(obj?.choice_id, uuidNo);
@@ -5507,6 +5514,7 @@ const WorkFlowSteps = ({
                       <RadioButtonInput
                         obj={obj}
                         index={i}
+                        disabled={isRadioEventDisableRef.current}
                         isSelected={
                           obj.choice_id === Number(item.choice_result)
                         }
@@ -5600,6 +5608,7 @@ const WorkFlowSteps = ({
                   .map((obj, i) => (
                     <TouchableOpacity
                       key={i}
+                      disabled={isRadioEventDisableRef.current}
                       onPress={() => {
                         handleChangeRadioEventsInAutomation(obj, item);
                         Keyboard.dismiss();
@@ -5609,6 +5618,7 @@ const WorkFlowSteps = ({
                           <RadioButtonInput
                             obj={obj}
                             index={i}
+                            disabled={isRadioEventDisableRef.current}
                             isSelected={
                               obj.choice_id == Number(item.choice_result)
                             }
