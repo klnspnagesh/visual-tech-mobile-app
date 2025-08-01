@@ -8,6 +8,7 @@ import {
   StyleSheet,
   PermissionsAndroid,
   Platform,
+  NativeModules,
   useWindowDimensions,
   PanResponder,
 } from 'react-native';
@@ -40,13 +41,14 @@ import { useFontSize } from '../../../../components/FontSizeContext';
 import SoundPlayer from 'react-native-sound-player';
 import { ProgressBar } from '@react-native-community/progress-bar-android';
 import Toast from '../../../../utils/Toast';
-import AttachmentDeleteModal from './AttachmentDeleteModal';
-const closeImg = '../../../../assets/Images/CloseOverlay.png';
-
-import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
-import CloseMainIcon from '../../../../assets/Images/CloseMain.svg';
+import ArrowIcon from '../../../../assets/Images/arrow.svg';
+import WoIcon from '../../../../assets/Images/ImagePath.svg';
+import DeleteIcon from '../../../../assets/Images/Delete.svg';
 import DownloadIcon from '../../../../assets/Images/download.svg';
-import {MathTruncHandler} from '../../../../components/MathTruncHandler';
+import CloseRoundIcon from '../../../../assets/Images/CloseRound.svg';
+import LeftChevronIcon from '../../../../assets/Images/right_chevron.svg';
+import RightChevronIcon from '../../../../assets/Images/left_chevron.svg';
+import { getUserFromStorageAsync } from '../../../../services/LocalStorage';
 
 
 export const WoListImageModal = ({
@@ -60,12 +62,11 @@ export const WoListImageModal = ({
   navigation,
   mediaButtonFlag,
   HandleAttachmentDeleteModal,
-  AttachmentCloseModal,
-  deleteModal,
-  attachmentItem,
-  TotalAttachmentsFilter,
-  specificStepItem,
-  deleteAttachment,
+  customerName,
+  customerId,
+  interfaceNumber,
+  jobStatus,
+  sono
 }) => {
   const { fontSize, iconSize } = useFontSize();
   const { width: deviceWidth, height: deviceHeight } = useWindowDimensions();
@@ -84,19 +85,22 @@ export const WoListImageModal = ({
   const [toastMessage, setToastMessage] = React.useState('');
   const [toastVisible, setToastVisible] = React.useState(false);
   const [videoEnded, setVideoEnded] = React.useState(false);
+  const [isFullScreen, setIsFullScreen] = React.useState(false);
+  const [volumeLevel, setVolumeLevel] = React.useState(1);
+  const [isVolumeVisible, setIsVolumeVisible] = React.useState(false);
+  const [lastTapTime, setLastTapTime] = React.useState(0);
+  const [zoomPercentage, setZoomPercentage] = React.useState(0);
+  const [userName, setUserNmae] = React.useState({});
+
+
   const videoRef = React.useRef(null);
+  const controlsTimeout = React.useRef(null);
+  const iconSizeValue = increaseIconSize(22, iconSize);
+  const lastIndex = workOrderAttachments?.length - 1;
 
-  const {width: deviceWidth, height: deviceHeight} = useWindowDimensions();
-  const orientation = HandleModeChange();
-
-  const zoomFactor = deviceWidth / 400; // Adjust base 400 as needed
-  const contentWidth = deviceWidth * 0.9;
-  const contentHeight = deviceHeight * 0.6;
-
-  const isLandscape = orientation === Varaitions.LANDSCAPE;
-
-  const imageWidth = isLandscape ? contentWidth : deviceWidth;
-  const imageHeight = isLandscape ? contentHeight : deviceHeight;
+  // Dynamic image size
+  const imageMaxWidth = isLandscape ? deviceWidth * 0.6 : deviceWidth * 0.8;
+  const imageMaxHeight = isLandscape ? deviceHeight * 0.6 : deviceHeight * 0.5;
 
   React.useEffect(() => {
     if (handleImage) {
@@ -217,6 +221,17 @@ export const WoListImageModal = ({
     }
   };
 
+  const getUserFromStorage = React.useCallback(async () => {
+    const loginuserName = await getUserFromStorageAsync(Strings.TECH_NAME);
+    setUserNmae(loginuserName)
+  }, []);
+
+  React.useEffect(() => {
+    getUserFromStorage();
+  }, [getUserFromStorage]);
+
+
+
   const getUniqueFilePath = async (basePath, fileName) => {
     let filePath = `${basePath}/${fileName}`;
     let fileExists = await RNFS.exists(filePath);
@@ -327,31 +342,27 @@ export const WoListImageModal = ({
 
   return (
     <Modal
-      animationType={ModalPositions.FADE}
-      transparent={true}
+      animationType="fade"
       supportedOrientations={['portrait', 'landscape']}
-      visible={handleImage}>
-      <View
-        style={{
-          flex: 1,
-          backgroundColor: 'white',
-          marginTop: '10%',
-        }}>
-        <View
-          style={{
-            flex: 1,
-            width:
-              orientation === Varaitions.LANDSCAPE
-                ? (WINDOWHEIGHT * 90) / 100
-                : WINDOWWIDTH,
-          }}>
-          <View style={WoListImgModalStyles.attachmentView}>
-            <View style={WoListImgModalStyles.headerRow}>
-              <View style={WoListImgModalStyles.padding}>
-                <Text style={WoListImgModalStyles.ImageGallerytxt(fontSize)}>
-                  {Strings.IMAGEGALLERY}
-                </Text>
-              </View>
+      transparent={false}
+      visible={handleImage}
+      onRequestClose={ImageModal}
+    >
+      <View style={styles.container}>
+        {/* Header */}
+        <View style={WoListImgModalStyles.headerRow}>
+          <View style={styles.headerMainView}>
+            <View style={styles.backButtonView}>
+              <TouchableOpacity onPress={ImageModal}>
+                <ArrowIcon width={25} height={25} />
+              </TouchableOpacity>
+            </View>
+
+            <View style={styles.headerCenterTextView}>
+              <Text style={WoListImgModalStyles.ImageGallerytxt(fontSize)}>
+                {Strings.IMAGEGALLERY}
+              </Text>
+            </View>
 
 
             <View style={styles.multipleIcons}>
@@ -394,263 +405,235 @@ export const WoListImageModal = ({
                   <RightChevronIcon width={28} height={28} />
                 </TouchableOpacity>
 
-                    <View
-                      style={{
-                        position: 'absolute',
-                        zIndex: 1,
-                        left: '90%',
-                      }}>
-                      {Index < lastIndex && (
-                        <TouchableOpacity
-                          onPress={handleNext}
-                          style={{
-                            color: 'white',
-                            height: 30,
-                            width: 30,
-                            borderRadius: 15,
-                            backgroundColor: Colors.gray9,
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                          }}>
-                          <Icon
-                            name={IconNames.CHEVRONFORWARD}
-                            size={increaseIconSize(IconSizes.LARGE, iconSize)}
-                            style={WoListImgModalStyles.iconStyle}
-                            color={Colors.white}
-                          />
-                        </TouchableOpacity>
-                      )}
-                    </View>
-                    {workOrderAttachImage?.file_type?.startsWith(
-                      PICK_MEDIA.VIDEO,
-                    ) || activeObject?.file_type?.includes(PICK_MEDIA.VIDEO) ? (
-                      <View
-                        style={{
-                          flex: 1,
-                          marginBottom: (WINDOWHEIGHT * 30) / 100,
-                          justifyContent: 'center',
-                          alignSelf: 'center',
-                        }}>
-                        <View style={styles.webViewStyle(orientation)}>
-                          <Video
-                            ref={videoRef}
-                            source={{
-                              uri: activeObject?.original_file_path
-                                ? activeObject?.original_file_path
-                                : activeObject?.original_path_url,
-                            }}
-                            style={styles.video(orientation)}
-                            resizeMode={'contain'}
-                            controls={false}
-                            paused={isVideoPlay}
-                            onTouchStart={onVideoTouch}
-                            onEnd={() => {
-                              setIsVideoPlay(true);
-                              setVideoEnded(true);
-                              setShowControls(true);
-                            }}
-                          />
-                              {showControls && (
-                                <View style={styles.controlsContainer}>
-                                  {videoEnded ? (
-                                    <TouchableOpacity
-                                      onPress={() => {
-                                        videoRef.current?.seek(0);
-                                        setIsVideoPlay(false); // restart
-                                        setVideoEnded(false);
-                                      }}>
-                                      <Image
-                                        source={require('../../../../assets/Images/Play.png')}
-                                        style={styles.videoPlay(iconSize)}
-                                      />
-                                    </TouchableOpacity>
-                                  ) : (
-                                    <TouchableOpacity onPress={videoPlayFun}>
-                                      {!isVideoPlay ? (
-                                        <Image
-                                          source={require('../../../../assets/Images/Pause.png')}
-                                          style={styles.videoPlay(iconSize)}
-                                        />
-                                      ) : (
-                                        <Image
-                                          source={require('../../../../assets/Images/Play.png')}
-                                          style={styles.videoPlay(iconSize)}
-                                        />
-                                      )}
-                                    </TouchableOpacity>
-                                  )}
-                                </View>
-                              )}
-                        </View>
-                      </View>
-                    ) : workOrderAttachImage?.file_type?.startsWith(
-                        PICK_MEDIA.IMAGE,
-                      ) ||
-                      activeObject?.file_type?.includes(PICK_MEDIA.IMAGE) ? (
-                      <View
-                        style={{
-                          flex: 1,
-                          // position: 'relative',
-                          flexDirection: 'row',
-                          justifyContent: 'center',
-                          alignItems: 'center',
-                        }}>
-                        <View
-                          style={{
-                            width: '100%',
-                            alignSelf: 'center',
-                            justifyContent: 'center',
-                            alignItems: 'center',
-                          }}>
-                          <View
-                            style={{
-                              height:
-                                orientation === Varaitions.LANDSCAPE
-                                  ? (WINDOWHEIGHT * 30) / 100
-                                  : (WINDOWHEIGHT * 86) / 100,
-                              width:
-                                orientation === Varaitions.LANDSCAPE
-                                  ? (WINDOWWIDTH * 90) / 100
-                                  : WINDOWWIDTH,
-                              justifyContent: 'center',
-                              alignItems: 'center',
-                              marginBottom: '7%',
-                            }}>
-                            <ReactNativeZoomableView
-                              key={
-                                MathTruncHandler(activeObject?.id) ||
-                                MathTruncHandler(activeObject?.attachment_id)
-                              }
-                              maxZoom={3 * zoomFactor} // Adjust based on device width
-                              contentWidth={contentWidth}
-                              contentHeight={contentHeight}>
-                              <Image
-                                source={{
-                                  uri: activeObject?.original_file_path
-                                    ? activeObject?.original_file_path.includes(
-                                        'storage',
-                                      )
-                                      ? `file://${activeObject?.original_file_path}`
-                                      : activeObject?.original_file_path
-                                    : activeObject?.thumbnail?.includes(
-                                        Strings.BASE64,
-                                      )
-                                    ? activeObject?.thumbnail
-                                    : `data:${activeObject?.file_type};base64,${activeObject?.thumbnail}`,
-                                  cache: 'default',
-                                }}
-                                style={{
-                                  width: imageWidth,
-                                  height: imageHeight,
-                                  alignSelf: 'center',
-                                  justifyContent: 'center',
-                                  resizeMode: 'contain',
-                                }}
-                              />
-                            </ReactNativeZoomableView>
-                          </View>
-                        </View>
-                      </View>
-                    ) : workOrderAttachImage?.file_type?.startsWith(
-                        PICK_MEDIA.AUDIOMP3,
-                      ) ||
-                      activeObject?.file_type?.includes(PICK_MEDIA.AUDIOMP3) ? (
-                      <View style={styles.webViewaudioStyle(orientation)}>
-                        <View style={styles.audiocontainer(orientation)}>
-                          <View style={styles.controls}>
-                            <TouchableOpacity
-                              onPress={playPauseToggle}
-                              style={styles.controlButton}>
-                              <Icon
-                                name={
-                                  isPlaying ? 'pause-circle' : 'play-circle'
-                                }
-                                size={30}
-                                color="#fff"
-                              />
-                            </TouchableOpacity>
-                          </View>
-                          <View style={styles.progressView}>
-                            {/* <ProgressBar
-                              styleAttr="Horizontal"
-                              indeterminate={false}
-                              progress={progress}
-                              color="#ffffff"
-                              style={styles.progressBar}
-                            /> */}
-                            <Text style={styles.time}>
-                              {currentPosition}s / {duration}s
-                            </Text>
-                          </View>
-                        </View>
-                      </View>
-                    ) : (
-                      <View>
-                        <Text>{Strings.UNKNOWNFILE}</Text>
-                      </View>
-                    )}
-                  </>
-                )}
-              </View>
-            </View>
+                {/* Video Container */}
+                <View
+                  style={[
+                    styles.videoContainer,
+                    isFullScreen && {
+                      marginHorizontal: 0,
+                      borderRadius: 0,
+                    },
+                  ]}
+                >
+                  <Video
+                    ref={videoRef}
+                    source={{
+                      uri: activeObject?.original_file_path || activeObject?.original_path_url,
+                    }}
+                    style={styles.video}
+                    resizeMode="contain"
+                    paused={isVideoPlay && !isSeeking}
+                    onTouchStart={onVideoTouch}
+                    onEnd={() => {
+                      setIsVideoPlay(true);
+                      setVideoEnded(true);
+                      setShowControls(true);
+                    }}
+                    onLoad={(data) => setVideoDuration(data.duration)}
+                    onProgress={(data) => {
+                      if (!isSeeking) {
+                        setVideoProgress(data.currentTime);
+                      }
+                    }}
+                    volume={volumeLevel}
+                    ignoreSilentSwitch="ignore"
+                  />
 
-            <View
-              style={{
-                marginBottom: 20,
-                padding: 10,
-                flexDirection: 'row',
-                justifyContent: 'space-around',
-              }}>
-              <TouchableOpacity
-                onPress={ImageModal}
-                style={{
-                  height: 30,
-                  width: '47%',
-                  borderWidth: 1,
-                  borderColor: Colors.gray4,
-                  justifyContent: 'center',
-                  borderRadius: 8,
-                  borderBottomWidth: 3,
-
-                  backgroundColor: Colors.white,
-                }}>
-                <View>
-                  <View
-                    style={{
-                      flexDirection: 'row',
-                      justifyContent: 'center',
-                    }}>
-                    <Text
-                      style={{
-                        textAlign: 'center',
-                        fontSize: 16,
-                        fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-                        letterSpacing: 0.5,
-                      }}>
-                      Close
-                    </Text>
-                    <View style={{marginLeft: 5}}>
-                      <CloseMainIcon
-                        width={iconSizeValue}
-                        height={iconSizeValue}
-                        style={WoListImgModalStyles.closeIconbtn(iconSize)}
-                      />
+                  {/* YouTube-Style Control Bar */}
+                  {showControls && (
+                    <View style={styles.youtubeBottomBar}>
+                      <TouchableOpacity
+                        style={styles.playPauseButtonOverlay}
+                        onPress={videoEnded ? handleRestart : videoPlayFun}
+                      >
+                        <Image
+                          source={
+                            videoEnded
+                              ? require('../../../../assets/Images/Play.png')
+                              : !isVideoPlay
+                                ? require('../../../../assets/Images/Pause.png')
+                                : require('../../../../assets/Images/Play.png')
+                          }
+                          style={styles.videoPlay(iconSize)}
+                        />
+                      </TouchableOpacity>
                     </View>
-                  </View>
+                  )}
                 </View>
-              </TouchableOpacity>
-              <TouchableOpacity
-                onPress={() => attachmentDownload()}
-                style={styles.downloadAttachmentView}>
-                <View>
-                  <View style={styles.downloadAttachmentContent}>
-                    <Text style={styles.downloadAttachmentText}>Download</Text>
 
-                    <DownloadIcon
-                      width={iconSizeValue}
-                      height={iconSizeValue}
-                      style={EquipmentCannotBeSavedModalStyles.icon2}
+                {/* Next Button */}
+                <TouchableOpacity
+                  onPress={handleNext}
+                  disabled={Index >= lastIndex}
+                  style={[styles.navButton, Index >= lastIndex && styles.disabledButton]}
+                >
+                  <LeftChevronIcon width={28} height={28} />
+                </TouchableOpacity>
+              </View>
+            ) : activeObject?.file_type?.includes(PICK_MEDIA.IMAGE) ? (
+              <View
+                style={[
+                  styles.imageContainer,
+                  {
+                    flexDirection: 'row',
+                    backgroundColor: Colors.gray4,
+                    ...isFullScreen && {
+                      position: 'absolute',
+                      top: 0,
+                      left: 0,
+                      width: '100%',
+                      height: '100%',
+                      zIndex: 1000,
+                      backgroundColor: 'black',
+                    },
+                  },
+                ]}
+              >
+                {/* Show nav buttons only if NOT in full screen */}
+                {/* {!isFullScreen && ( */}
+                  <TouchableOpacity
+                    onPress={handlePrevious}
+                    disabled={Index <= 0}
+                    style={[styles.navButton, Index <= 0 && styles.disabledButton]}
+                  >
+                    <RightChevronIcon width={28} height={28} />
+                  </TouchableOpacity>
+                {/* // )} */}
+
+                {/* Image Container */}
+                <View
+                  style={[
+                    styles.imagePadding,
+                    isFullScreen && {
+                      flex: 1,
+                      width: '100%',
+                      height: '100%',
+                      margin: 0,
+                    },
+                  ]}
+                >
+                  <ReactNativeZoomableView
+                    key={Index}
+                    maxZoom={5}
+                    minZoom={1}
+                    initialZoom={1}
+                    zoomStep={0.5}
+                    contentWidth={isFullScreen ? '100%' : imageMaxWidth}
+                    contentHeight={isFullScreen ? '100%' : imageMaxHeight}
+                    onZoomAfter={(event, gestureState, zoomableViewEventObject) => {
+                      const scale = zoomableViewEventObject.zoomLevel;
+                      const percentage = Math.round(((scale - 1) / 4) * 100); // max zoom 5 → (5-1)=4
+                      setZoomPercentage(Math.min(Math.max(percentage, 0), 100));
+                    }}
+                    style={[
+                      styles.zoomView,
+                      isFullScreen && {
+                        width: '100%',
+                        height: '100%',
+                      },
+                    ]}
+                  >
+                    <Image
+                      source={{
+                        uri: activeObject?.original_file_path?.includes('storage')
+                          ? `file://${activeObject.original_file_path}`
+                          : activeObject.original_file_path,
+                        cache: 'immutable',
+                      }}
+                      style={{
+                        width: isFullScreen ? '100%' : imageMaxWidth,
+                        height: isFullScreen ? '100%' : imageMaxHeight,
+                        resizeMode: 'contain',
+                      }}
                     />
+                  </ReactNativeZoomableView>
+                </View>
+
+                {/* Show next button only if NOT in full screen */}
+                {/* {!isFullScreen && ( */}
+                  <TouchableOpacity
+                    onPress={handleNext}
+                    disabled={Index >= lastIndex}
+                    style={[styles.navButton, Index >= lastIndex && styles.disabledButton]}
+                  >
+                    <LeftChevronIcon width={28} height={28} />
+                  </TouchableOpacity>
+                {/* )} */}
+
+                {/* Zoom / Exit Button */}
+
+              </View>
+
+            ) : activeObject?.file_type?.includes(PICK_MEDIA.AUDIOMP3) ? (
+              <View style={styles.audioContainer}>
+                <View style={styles.controls}>
+                  <TouchableOpacity onPress={playPauseToggle} style={styles.controlButton}>
+                    <Icon name={isPlaying ? 'pause-circle' : 'play-circle'} size={30} color="#fff" />
+                  </TouchableOpacity>
+                </View>
+                <View style={styles.progressView}>
+                  <ProgressBar
+                    styleAttr="Horizontal"
+                    indeterminate={false}
+                    progress={progress}
+                    color="#ffffff"
+                    style={styles.progressBar}
+                  />
+                  <Text style={styles.time}>
+                    {currentPosition}s / {duration}s
+                  </Text>
+                </View>
+              </View>
+            ) : (
+              <Text>{Strings.UNKNOWNFILE}</Text>
+            )}
+
+            {/* Zoom Percentage */}
+
+
+            {/* <TouchableOpacity
+              onPress={() => setIsFullScreen((prev) => !prev)}
+              style={{ padding: 10 }}
+            >
+              <Text style={{ color: 'black' }}>
+                {isFullScreen ? 'Close' : 'Zoom'}
+              </Text>
+            </TouchableOpacity> */}
+
+            {activeObject?.file_type?.includes(PICK_MEDIA.IMAGE) && (
+              <View style={{ justifyContent: 'center', alignItems: 'center', flexDirection: 'row', marginTop: 10 }}>
+                <Text style={{ marginRight: 10 }}>Zoom: </Text>
+                <View style={{ borderWidth: 1, borderColor: Colors.gray4, borderRadius: 4 }}>
+                  <Text style={styles.zoomText}>{zoomPercentage}%</Text>
+                </View>
+              </View>
+            )}
+
+
+            {/* Footer Info */}
+            <View style={styles.footer}>
+              <TouchableOpacity style={[styles.footerItem, { borderWidth: 1, borderColor: Colors.gray4 }]}
+              // onPress={() => {
+              //   SubNavigation({
+              //     to: TOP_TABS_NAVIGATION,
+              //     params: {
+              //       sono: sono,
+              //       interfacenumber: interfaceNumber,
+              //       custNo: customerId,
+              //       customerName: customerName,
+              //       jobStatus: jobStatus,
+              //       screen: MEDIA,
+              //     },
+              //     navigation: navigation,
+              //   });
+              // }}
+              >
+           
+                <View >
+                  <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                    <Text style={styles.footerText}>
+                      WorkOrder #{activeObject?.reference_id}</Text>
+                    <WoIcon width={20} height={20} style={{ marginLeft: 6, marginTop: 3 }} />
                   </View>
                   <Text>{referenceTypeLabels[activeObject?.reference_type] || 'Unknown'}</Text>
                 </View>
@@ -693,16 +676,10 @@ export const WoListImageModal = ({
             
             </View>
           </View>
-        </View>
+        )}
       </View>
-      <AttachmentDeleteModal
-        AttachmentCloseModal={AttachmentCloseModal}
-        deleteModal={deleteModal}
-        attachmentItem={attachmentItem}
-        TotalAttachmentsFilter={TotalAttachmentsFilter}
-        specificStepItem={specificStepItem}
-        deleteAttachment={deleteAttachment}
-      />
+
+      {/* Toast */}
       <Toast visible={toastVisible} message={toastMessage} />
     </Modal>
   );
@@ -879,63 +856,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 5,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
-    height: 30,
-    width: 140,
-    backgroundColor: Colors.searchbgColor,
-    borderRadius: 8,
-    borderWidth: 1,
-    marginBottom: 10,
+    borderRadius: 6,
   },
-  libImage: {height: 15},
-  openlibTxt: {
-    fontSize: 16,
-    color: Colors.black3,
-    fontWeight: FontWeight.BOLD,
-    letterSpacing: 0.5,
-  },
-  webview: {flex: 1},
-  next: {flex: 1, alignItems: alignProps.FLEXEND},
-  video: orientation => ({
-    // flex: 1,
-    width: '100%',
-    // aspectRatio: 16 / 9,
-    height:
-      orientation === Varaitions.LANDSCAPE
-        ? (WINDOWHEIGHT * 90) / 100
-        : (WINDOWHEIGHT * 60) / 100,
-  }),
-  controlsContainer: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: 'transparent',
-  },
-  videoPlay: iconSize => ({
-    resizeMode: 'contain',
-    width: increaseIconSize(IconSizes.LARGE, iconSize),
-    height: increaseIconSize(IconSizes.LARGE, iconSize),
-    backgroundColor: Colors.white,
-  }),
-  downloadAttachmentView: {
-    height: 30,
-    width: '47%',
-    borderWidth: 1,
-    borderColor: Colors.gray4,
-    justifyContent: 'center',
-    borderRadius: 8,
-    borderBottomWidth: 3,
-    backgroundColor: Colors.white,
-  },
-  downloadAttachmentContent: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  downloadAttachmentText: {
+  footerText: {
     textAlign: 'center',
     fontSize: 14,
     color: Colors.blue7,

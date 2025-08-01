@@ -3220,7 +3220,6 @@ const WorkFlowSteps = ({
     try {
       const uuidNo = await generateUuiduuidv4();
       const getResponseWorkflowData = await getResponseWorkflow(obj.choice_id);
-Alert.alert("ff", JSON.stringify(getResponseWorkflowData))
       if (
         (item.automation_work_flow_ids &&
           item.automation_work_flow_ids.length > 0) ||
