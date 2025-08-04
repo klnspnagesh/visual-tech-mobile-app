@@ -125,6 +125,7 @@ const AttachPickerContactModal = ({
         content_original: base64Content_original?.base64_original
           ? base64Content_original?.base64_original
           : '',
+            created_date:`${new Date()}`
       };
 
       let img = {

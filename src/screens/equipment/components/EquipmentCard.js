@@ -54,7 +54,7 @@ import {SubNavigation} from '../../../navigation/SubNavigation';
 
 import MemoryBoardIcon from '../../../assets/Images/MemoryBoard.svg';
 import BlueMemoryBoardIcon from '../../../assets/Images/BlueMemoryBoard.svg';
-import { MathTruncHandler } from '../../../components/MathTruncHandler';
+import {MathTruncHandler} from '../../../components/MathTruncHandler';
 
 const EquipmentCard = ({
   item,
@@ -290,12 +290,12 @@ const EquipmentCard = ({
         const isNumeric = /^\d+$/.test(equipmentId);
         if (!isNumeric) {
           tx.executeSql(
-          'DELETE FROM equipment WHERE equipment_id = ? AND customer_id = ?',
-          [equipmentId, custId],
-          (tx, deleteResults) => {
-            const equipmentDeleted = deleteResults.rowsAffected > 0;
-          }
-        )
+            'DELETE FROM equipment WHERE equipment_id = ? AND customer_id = ?',
+            [equipmentId, custId],
+            (tx, deleteResults) => {
+              const equipmentDeleted = deleteResults.rowsAffected > 0;
+            },
+          );
         }
         tx.executeSql(
           'DELETE FROM work_order_equipment WHERE equipment_id = ? AND work_order_id = ?',
@@ -387,24 +387,24 @@ const EquipmentCard = ({
       });
     });
   };
- const updateEquipmentRecordInTransactionList = clientId => {
-  return new Promise((resolve, reject) => {
-    db.transaction(tx => {
-      tx.executeSql(
-        'UPDATE Transactions SET server_sync = 1 WHERE client_id = ?',
-        [clientId], // Pass clientId as a parameter
-        async (tx, result) => {
-          if (result.rowsAffected > 0) {
-          }
-          resolve(result.rowsAffected); // Resolve with the number of rows updated
-        },
-        (tx, error) => {
-          reject(error); // Reject with the error
-        },
-      );
+  const updateEquipmentRecordInTransactionList = clientId => {
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          'UPDATE Transactions SET server_sync = 1 WHERE client_id = ?',
+          [clientId], // Pass clientId as a parameter
+          async (tx, result) => {
+            if (result.rowsAffected > 0) {
+            }
+            resolve(result.rowsAffected); // Resolve with the number of rows updated
+          },
+          (tx, error) => {
+            reject(error); // Reject with the error
+          },
+        );
+      });
     });
-  });
-};
+  };
   const {saveFlagForTabRender} = useTabData();
   const HandleEqpDelModal = delitem => {
     setEqpDeleteModalVisible(true);
@@ -422,7 +422,9 @@ const EquipmentCard = ({
           await DeleteAttachmnetById(isConnected, uuidNo, ids[i]);
         }
       }
-      await deleteAttachmentsEquipment(MathTruncHandler(eqpDeleteItem?.equipment_id));
+      await deleteAttachmentsEquipment(
+        MathTruncHandler(eqpDeleteItem?.equipment_id),
+      );
       await equipmentDelete(
         eqpDeleteItem?.equipment_id,
         eqpDeleteItem?.work_order_id || route?.params?.sono,
@@ -435,7 +437,9 @@ const EquipmentCard = ({
         String(eqpDeleteItem?.equipment_id),
         MathTruncHandler(workorderworkflowid),
       );
-      await updateEquipmentRecordInTransactionList(String(eqpDeleteItem?.equipment_id));
+      await updateEquipmentRecordInTransactionList(
+        String(eqpDeleteItem?.equipment_id),
+      );
       // saveFlagForTabRender(true);
       setEquipDeleteProgress(false);
       setEqpDeleteModalVisible(false);
@@ -443,7 +447,7 @@ const EquipmentCard = ({
   };
   const showPdfFun = async data => {
     if (data?.file_type?.includes(PDF)) {
-      FileViewer.open(data?.original_path_url)
+      FileViewer.open(data?.original_file_path)
         .then(() => {})
         .catch(error => {});
     }
@@ -460,9 +464,16 @@ const EquipmentCard = ({
   };
   const handleImageIndex = activeIndex => {
     setImageindex(activeIndex);
-    setSelectedEqpImage(eqptWoAttachments[activeIndex]);
+    const currentAttachment = eqptWoAttachments[activeIndex];
+    const isImageOrVideo =
+      currentAttachment?.file_type?.startsWith('image/') ||
+      currentAttachment?.file_type?.startsWith('video/');
+
+    const indexToUse = isImageOrVideo ? activeIndex : activeIndex + 1;
+    setSelectedEqpImage(eqptWoAttachments[indexToUse]);
     seteqptWoAttachments(eqptWoAttachments);
   };
+
   const HandleAttachmentDeleteModal = item => {
     setDeleteModal(true);
     setAttachmentItem(item);
@@ -545,7 +556,7 @@ const EquipmentCard = ({
       <TouchableOpacity
         style={{width: '100%', alignItems: 'center'}}
         onPress={() => {
-          // Navigate to the specified screen with the updated parameters
+        
           navigation.navigate(Strings.TOP_EQUIP_TABS_NAVIGATION, {
             screen: Strings.EQUIPMENT_INFO,
             params: {
@@ -631,10 +642,7 @@ const EquipmentCard = ({
                       setMemoryBoardPreview(!MemoryBoardPreview);
                       setSelectedItem({...item, type: 'EQUIPMENT'});
                     }}>
-                    {/* <Image
-                      source={require('../../../assets/Images/MBoardBlue.png')}
-                      style={EquipmentStyles.memoImg(iconSize)}
-                    /> */}
+                 
                     <BlueMemoryBoardIcon
                       width={iconSizeValue}
                       height={iconSizeValue}
@@ -648,10 +656,7 @@ const EquipmentCard = ({
                     setEqID(item?.equipment_id);
                   }}>
                   <View style={EquipmentStyles.memoView}>
-                    {/* <Image
-                      source={require('../../../assets/Images/MBoardimg.png')}
-                      style={EquipmentStyles.memoImg(iconSize)}
-                    /> */}
+                   
                     <MemoryBoardIcon
                       width={iconSizeValue}
                       height={iconSizeValue}
@@ -730,28 +735,64 @@ const EquipmentCard = ({
             </View>
           )}
           <View style={styles.equipmentImageContainer}>
-            {eqptWoAttachments?.length > 0 &&
-              eqptWoAttachments?.map((item, index) => (
-                <View>
-                  <TouchableOpacity
-                    onPress={() => NavigateToImage(item, index)}
-                    onLongPress={() => HandleAttachmentDeleteModal(item)}>
-                    <Image
-                      // key={it?.id}
-                      // source={{
-                      //   uri: `data:${it?.file_type};base64,${it?.thumbnail_content}`,
-                      // }}
-                      source={{
-                        uri: item?.thumbnail_content
-                          ? `data:${item?.file_type};base64,${item?.thumbnail_content}`
-                          : `file://${item?.file_path}`,
-                      }}
-                      style={{height: 45, width: 45, borderRadius: 3}}
-                      resizeMode="stretch"
-                    />
-                  </TouchableOpacity>
-                </View>
-              ))}
+          {eqptWoAttachments?.length > 0 && (
+  <View
+    style={{
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: 8, // Optional: adds space between items
+    }}>
+    
+    {eqptWoAttachments.map((item, index) => (
+      <TouchableOpacity
+        key={index}
+        onPress={() => NavigateToImage(item, index)}
+        onLongPress={() => HandleAttachmentDeleteModal(item)}
+        style={{
+          width: '14.5%', // (100% / 6) ≈ 16.66%, slightly less for gap/space
+          aspectRatio: 1, // Optional: keeps square shape
+          marginBottom: 8,
+        }}>
+        
+       
+
+        {item.file_type?.includes('image/') ? (
+  <Image
+    source={{
+      uri: item?.thumbnail_content
+        ? `data:${item?.file_type};base64,${item?.thumbnail_content}`
+        : `file://${item?.file_path}`,
+    }}
+    style={{
+      width: '100%',
+      height: '100%',
+      borderRadius: 3,
+    }}
+    resizeMode="cover"
+  />
+) : item.file_type?.includes('video/') ? (
+   <Image
+    source={require('../../../assets/Images/videoimage.png')}
+    style={{
+      width: '100%',
+      height: '100%',
+      resizeMode: 'cover',
+    }}
+  />
+) : (
+  <Image
+    source={require('../../../assets/Images/pdfimg.jpg')}
+    style={{
+      width: '100%',
+      height: '100%',
+      resizeMode: 'cover',
+    }}
+  />
+)}
+      </TouchableOpacity>
+    ))}
+  </View>
+)}
           </View>
           <View style={EquipmentStyles.tagsBottomMargin} />
 

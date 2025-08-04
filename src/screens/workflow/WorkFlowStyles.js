@@ -366,15 +366,32 @@ export const WorkFlowStyles = StyleSheet.create({
     marginLeft: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
   },
+  // customTextInputsecsound: {
+  //   height: 'auto',
+  //   padding:5,
+  //   width:'auto',
+  //   // backgroundColor:'red',
+  //   paddingHorizontal: 5,
+  //   borderWidth: 1,
+  //   borderColor: Colors.bgColor,
+  //   borderRadius: 8,
+  //   marginLeft: 1,
+  //   justifyContent: JustifyContentProps.CONTENTCENTER,
+  // },
   customTextInputsecsound: {
-    height: 30,
-    paddingHorizontal: 5,
-    borderWidth: 1,
-    borderColor: Colors.bgColor,
-    borderRadius: 8,
-    marginLeft: 1,
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-  },
+  flexShrink: 1, // Allows the view to shrink if needed
+  height: 'auto',
+  padding: 5,
+  paddingHorizontal: 5,
+  borderWidth: 1,
+  borderColor: Colors.bgColor,
+  borderRadius: 8,
+  marginLeft: 1,
+  justifyContent: JustifyContentProps.CONTENTCENTER,
+  // Optional: Set a maxWidth or rely on parent's width
+  maxWidth: 200, // Example: force wrapping within a max width
+  backgroundColor: 'transparent', // Optional: for debugging
+},
   customText: {
     textAlign: alignProps.ITEMSCENTER,
     color: Colors.detailsSearch,
@@ -697,7 +714,7 @@ export const WorkFlowStyles = StyleSheet.create({
     width: 100,
     height: 100,
   },
-  res: fontSize => ({paddingHorizontal: 8, marginTop: 5}),
+  res: fontSize => ({paddingHorizontal: 8, marginTop: 5,width:'80%'}),
   labelview: {fontSize: 20, color: Colors.COLORSTEPS},
   btnWrap: {marginLeft: 10},
   yesRadiobtn: orientation => ({
