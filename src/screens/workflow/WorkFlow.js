@@ -594,7 +594,7 @@ const WorkFlow = ({
         ? 1
         : 0,
     );
-    return updatedWorkflows
+    return workflowsRef.current 
   };
 
   const getWoFlowResponseFlag = async workflowId => {

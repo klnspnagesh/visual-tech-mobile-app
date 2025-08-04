@@ -201,7 +201,6 @@ const WorkFlowSteps = ({
   const [selectedSepTime, setSelectedSepTime] = React.useState(new Date());
   const [selectedStartTime, setSelectedStartTime] = React.useState(new Date());
   const [selectedEndTime, setSelectedEndTime] = React.useState(new Date());
-  const isRadioEventDisableRef = React.useRef(false);
   // const [localDateAndTime, setLocalDateAndTime] = React.useState(
   //   (item?.numeric_type === 'Date/Time' || item?.numeric_type === 'Date') &&
   //     item?.numeric_unit !== 'Day of the week selection' &&
@@ -330,7 +329,11 @@ const WorkFlowSteps = ({
   const uuid_id = Uuid();
 
   React.useEffect(() => {
-    setSelectedYesNoChoiceId(Number(item?.choice_result) || '');
+   if (Number(item?.choice_result)) {
+     setSelectedYesNoChoiceId(Number(item?.choice_result));
+   } else {
+     setSelectedYesNoChoiceId(null);
+   }
   }, [item?.choice_result]);
 
   const iconSizeValue = increaseIconSize(22, iconSize);
@@ -1488,13 +1491,18 @@ const WorkFlowSteps = ({
         choice_result: choiceResult,
         uuid_id: uuidNO,
         });
+        await updateLocalDbWorkOrderStep(
+        inputitem?.workorder_step_id,
+        contentNote,
+        choiceResult,
+      );
       }
       if (
         allowStepContent && isSyncApi &&
         (inputitem?.automation_work_flow_ids == null ||
           inputitem.automation_work_flow_ids.length === 0)
       ) {
-        UpdateWorkorderstep({
+        const choiceObj = await UpdateWorkorderstep({
           workorder_step_id: inputitem.workorder_step_id,
           workorder_id: sono,
           workorder_workflow_id: inputitem.work_order_workflow_id,
@@ -1502,14 +1510,13 @@ const WorkFlowSteps = ({
           choice_result: choiceResult,
           uuid_id: uuidNO,
         });
-      }
-
-      const trimmedContent = inputitem?.content_note?.trim() ?? '';
-      await updateLocalDbWorkOrderStep(
+        await updateLocalDbWorkOrderStep(
         inputitem?.workorder_step_id,
-        contentNote,
-        choiceResult,
+        addInput,
+        choiceObj?.data?.choice_result,
       );
+      }
+      const trimmedContent = inputitem?.content_note?.trim() ?? '';
       return resultWfs;
     } catch (error) {}
   };
@@ -1923,24 +1930,30 @@ const WorkFlowSteps = ({
     }
   };
 
-  const getResponseWorkflow = async workflow_step_choice_id => {
+  const getResponseWorkflow = async (workflow_step_choice_id) => {
     return new Promise((resolve, reject) => {
       try {
         db.transaction(tx => {
           tx.executeSql(
-            'SELECT * FROM workflow_step_choice WHERE workflow_step_choice_id = ?',
+            'SELECT response_workflow_id FROM workflow_step_choice WHERE workflow_step_choice_id = ?',
             [Number(workflow_step_choice_id)],
             (txSelect, results) => {
               const data = [];
               for (let i = 0; i < results.rows.length; i++) {
-                data.push(results.rows.item(i));
+                const row = results.rows.item(i);
+                let parsedRow = { ...row };
+                try {
+                  parsedRow.response_workflow_id = JSON.parse(row.response_workflow_id);
+                } catch (parseError) {
+                  parsedRow.response_workflow_id = []; // fallback if parse fails
+                }
+                data.push(parsedRow);
               }
-
               resolve(data);
             },
             (txError, error) => {
               reject(error);
-            },
+            }
           );
         });
       } catch (err) {
@@ -3119,8 +3132,6 @@ const WorkFlowSteps = ({
   };
 
   const handleChangeRadioEventsInAutomation = async (obj, item) => {
-    try {
-      isRadioEventDisableRef.current = true
     const getResponseWorkflowData = await getResponseWorkflow(obj.choice_id);
 
     // Set modal text style depending on conditions
@@ -3146,16 +3157,13 @@ const WorkFlowSteps = ({
         )?.response,
         removedWorkflows: item.automation_workflows_name.join(','),
         proceedButtonCallbackHandler: () =>
-          handleRadioEventsOnModalConfirmation(obj, item),
+          handleRadioEventsOnModalConfirmation(obj, item, getResponseWorkflowData),
       });
     } else {
       // If no automation workflows, trigger action directly
-      await handleRadioEventsOnModalConfirmation(obj, item);
+      await handleRadioEventsOnModalConfirmation(obj, item, getResponseWorkflowData);
       }
-    } catch (error) {
-    } finally {
-      isRadioEventDisableRef.current = false;
-    }
+    
   };
 
   const getWorkflowIdByWorkOrderWorkFlowId = work_order_workflow_id => {
@@ -3179,11 +3187,10 @@ const WorkFlowSteps = ({
     });
   };
 
-  const handleRadioEventsOnModalConfirmation = async (obj, item) => {
+  const handleRadioEventsOnModalConfirmation = async (obj, item, getResponseWorkflowData) => {
     try {
       const uuidNo = await generateUuiduuidv4();
-      const getResponseWorkflowData = await getResponseWorkflow(obj.choice_id);
-      
+      // const getResponseWorkflowData = await getResponseWorkflow(obj.choice_id);
       if (
         (item.automation_work_flow_ids &&
           item.automation_work_flow_ids.length > 0) ||
@@ -5503,28 +5510,20 @@ const WorkFlowSteps = ({
                 {item.step_choice.map((obj, i) => (
                   <TouchableOpacity
                     key={i}
-                    disabled={isRadioEventDisableRef.current}
                     onPress={async () => {
                       // const uuidNo = await generateUuidGlobal();
                       // handleRadioButtonPress(obj?.choice_id, uuidNo);
                       await handleChangeRadioEventsInAutomation(obj, item);
                       Keyboard.dismiss();
                     }}>
+                      <View pointerEvents='none'>
                     <RadioButton labelVertical={true} key={i}>
                       <RadioButtonInput
                         obj={obj}
                         index={i}
-                        disabled={isRadioEventDisableRef.current}
                         isSelected={
                           obj.choice_id === Number(item.choice_result)
                         }
-                        onPress={async () => {
-                          // const uuidNo = await generateUuidGlobal();
-                          await handleChangeRadioEventsInAutomation(obj, item);
-                          // handleRadioButtonPress(obj?.choice_id, uuidNo);
-
-                          Keyboard.dismiss();
-                        }}
                         borderWidth={1}
                         buttonInnerColor={Colors.black3}
                         buttonOuterColor={
@@ -5547,6 +5546,7 @@ const WorkFlowSteps = ({
                         {obj.response}
                       </Text>
                     </RadioButton>
+                    </View>
                   </TouchableOpacity>
                 ))}
               </RadioForm>
@@ -5608,24 +5608,18 @@ const WorkFlowSteps = ({
                   .map((obj, i) => (
                     <TouchableOpacity
                       key={i}
-                      disabled={isRadioEventDisableRef.current}
                       onPress={() => {
                         handleChangeRadioEventsInAutomation(obj, item);
                         Keyboard.dismiss();
                       }}>
-                      <View style={WorkFlowStyles.yesRadiobtn(orientation)}>
+                      <View pointerEvents='none' style={WorkFlowStyles.yesRadiobtn(orientation)}>
                         <RadioButton labelVertical={true} key={i}>
                           <RadioButtonInput
                             obj={obj}
                             index={i}
-                            disabled={isRadioEventDisableRef.current}
                             isSelected={
                               obj.choice_id == Number(item.choice_result)
                             }
-                            onPress={() => {
-                              handleChangeRadioEventsInAutomation(obj, item);
-                              Keyboard.dismiss();
-                            }}
                             borderWidth={1}
                             buttonInnerColor={Colors.black3}
                             buttonOuterColor={
