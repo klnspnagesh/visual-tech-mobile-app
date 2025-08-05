@@ -201,7 +201,6 @@ const WorkFlowSteps = ({
   const [selectedSepTime, setSelectedSepTime] = React.useState(new Date());
   const [selectedStartTime, setSelectedStartTime] = React.useState(new Date());
   const [selectedEndTime, setSelectedEndTime] = React.useState(new Date());
-
   // const [localDateAndTime, setLocalDateAndTime] = React.useState(
   //   (item?.numeric_type === 'Date/Time' || item?.numeric_type === 'Date') &&
   //     item?.numeric_unit !== 'Day of the week selection' &&
@@ -330,7 +329,11 @@ const WorkFlowSteps = ({
   const uuid_id = Uuid();
 
   React.useEffect(() => {
-    setSelectedYesNoChoiceId(Number(item?.choice_result) || '');
+   if (Number(item?.choice_result)) {
+     setSelectedYesNoChoiceId(Number(item?.choice_result));
+   } else {
+     setSelectedYesNoChoiceId(null);
+   }
   }, [item?.choice_result]);
 
   const iconSizeValue = increaseIconSize(22, iconSize);
@@ -1429,11 +1432,11 @@ const WorkFlowSteps = ({
     });
   }, []);
 
-  const addinputFunction = async (inputitem, addInput, inputFrom, uuidNO) => {
+  const addinputFunction = async (inputitem, addInput, inputFrom, uuidNO, isSyncApi) => {
     try {
       const isDropdown = inputFrom === 'dropdown';
       const contentNote = isDropdown ? '' : addInput;
-      const choiceResult = isDropdown ? addInput : '';
+      const choiceResult = isDropdown ? addInput : null;
 
       if (isDropdown) {
         inputitem.choice_result = addInput;
@@ -1478,9 +1481,28 @@ const WorkFlowSteps = ({
       const resultWfs = await completeStepLevel(it, item); // Optionally throttle this call
       // 🔄 Run database update in the background
       const allowStepContent =
-        item?.type === (ContentTypes.YESNO || ContentTypes.MULTIPLECHOICE);
+        inputitem?.type == ContentTypes.YESNO ||  inputitem?.type ==  ContentTypes.MULTIPLECHOICE;
       if (!allowStepContent) {
         UpdateWorkorderstep({
+        workorder_step_id: inputitem.workorder_step_id,
+        workorder_id: sono,
+        workorder_workflow_id: inputitem.work_order_workflow_id,
+        content_note: contentNote,
+        choice_result: choiceResult,
+        uuid_id: uuidNO,
+        });
+        await updateLocalDbWorkOrderStep(
+        inputitem?.workorder_step_id,
+        contentNote,
+        choiceResult,
+      );
+      }
+      if (
+        allowStepContent && isSyncApi &&
+        (inputitem?.automation_work_flow_ids == null ||
+          inputitem.automation_work_flow_ids.length === 0)
+      ) {
+        const choiceObj = await UpdateWorkorderstep({
           workorder_step_id: inputitem.workorder_step_id,
           workorder_id: sono,
           workorder_workflow_id: inputitem.work_order_workflow_id,
@@ -1488,14 +1510,13 @@ const WorkFlowSteps = ({
           choice_result: choiceResult,
           uuid_id: uuidNO,
         });
-      }
-
-      const trimmedContent = inputitem?.content_note?.trim() ?? '';
-      await updateLocalDbWorkOrderStep(
+        await updateLocalDbWorkOrderStep(
         inputitem?.workorder_step_id,
-        contentNote,
-        choiceResult,
+        addInput,
+        choiceObj?.data?.choice_result,
       );
+      }
+      const trimmedContent = inputitem?.content_note?.trim() ?? '';
       return resultWfs;
     } catch (error) {}
   };
@@ -1512,7 +1533,7 @@ const WorkFlowSteps = ({
   };
 
   //for check and unchecks
-  const handleRadioYesNoButtonPress = async (choiceId, uuidNo) => {
+  const handleRadioYesNoButtonPress = async (choiceId, uuidNo, isSyncApi) => {
     const isAlreadySelected = selectedYesNoChoiceId === choiceId;
     setSelectedYesNoChoiceId(isAlreadySelected ? '' : choiceId);
     return await addinputFunction(
@@ -1520,6 +1541,7 @@ const WorkFlowSteps = ({
       isAlreadySelected ? '' : choiceId,
       'dropdown',
       uuidNo,
+      isSyncApi
     );
   };
 
@@ -1908,24 +1930,30 @@ const WorkFlowSteps = ({
     }
   };
 
-  const getResponseWorkflow = async workflow_step_choice_id => {
+  const getResponseWorkflow = async (workflow_step_choice_id) => {
     return new Promise((resolve, reject) => {
       try {
         db.transaction(tx => {
           tx.executeSql(
-            'SELECT * FROM workflow_step_choice WHERE workflow_step_choice_id = ?',
-            [workflow_step_choice_id],
+            'SELECT response_workflow_id FROM workflow_step_choice WHERE workflow_step_choice_id = ?',
+            [Number(workflow_step_choice_id)],
             (txSelect, results) => {
               const data = [];
               for (let i = 0; i < results.rows.length; i++) {
-                data.push(results.rows.item(i));
+                const row = results.rows.item(i);
+                let parsedRow = { ...row };
+                try {
+                  parsedRow.response_workflow_id = JSON.parse(row.response_workflow_id);
+                } catch (parseError) {
+                  parsedRow.response_workflow_id = []; // fallback if parse fails
+                }
+                data.push(parsedRow);
               }
-
               resolve(data);
             },
             (txError, error) => {
               reject(error);
-            },
+            }
           );
         });
       } catch (err) {
@@ -3129,12 +3157,13 @@ const WorkFlowSteps = ({
         )?.response,
         removedWorkflows: item.automation_workflows_name.join(','),
         proceedButtonCallbackHandler: () =>
-          handleRadioEventsOnModalConfirmation(obj, item),
+          handleRadioEventsOnModalConfirmation(obj, item, getResponseWorkflowData),
       });
     } else {
       // If no automation workflows, trigger action directly
-      await handleRadioEventsOnModalConfirmation(obj, item);
-    }
+      await handleRadioEventsOnModalConfirmation(obj, item, getResponseWorkflowData);
+      }
+    
   };
 
   const getWorkflowIdByWorkOrderWorkFlowId = work_order_workflow_id => {
@@ -3158,11 +3187,10 @@ const WorkFlowSteps = ({
     });
   };
 
-  const handleRadioEventsOnModalConfirmation = async (obj, item) => {
+  const handleRadioEventsOnModalConfirmation = async (obj, item, getResponseWorkflowData) => {
     try {
       const uuidNo = await generateUuiduuidv4();
-      const getResponseWorkflowData = await getResponseWorkflow(obj.choice_id);
-
+      // const getResponseWorkflowData = await getResponseWorkflow(obj.choice_id);
       if (
         (item.automation_work_flow_ids &&
           item.automation_work_flow_ids.length > 0) ||
@@ -3172,6 +3200,7 @@ const WorkFlowSteps = ({
         const allWfls = await handleRadioYesNoButtonPress(
           obj.choice_id,
           uuidNo,
+          false
         );
         let updatedWorkflows =
           Array.isArray(allWfls) && allWfls.length > 0
@@ -3243,7 +3272,7 @@ const WorkFlowSteps = ({
         // return finalWorkflows;
       } else {
         // Alert.alert('fff', JSON.stringify(getResponseWorkflowData))
-        await handleRadioYesNoButtonPress(obj.choice_id, uuidNo);
+        await handleRadioYesNoButtonPress(obj.choice_id, uuidNo, true);
       }
     } catch (error) {
       handleYesOrNoModalData({isOpen: false});
@@ -3484,7 +3513,7 @@ const WorkFlowSteps = ({
                 when={() => {}}
                 isDetailsNotes={true}
                 handleDetailsSelectedNoteId={() => {}}
-                numberOfLinesTwo={true}
+                numberOfLinesTwo={false}
                 removeNoteForStep={removeNoteForStep}
                 editNoteForStepSoftReload={editNoteForStepSoftReload}
                 sono={sono}
@@ -5443,6 +5472,7 @@ const WorkFlowSteps = ({
                       await handleChangeRadioEventsInAutomation(obj, item);
                       Keyboard.dismiss();
                     }}>
+                      <View pointerEvents='none'>
                     <RadioButton labelVertical={true} key={i}>
                       <RadioButtonInput
                         obj={obj}
@@ -5450,13 +5480,6 @@ const WorkFlowSteps = ({
                         isSelected={
                           obj.choice_id === Number(item.choice_result)
                         }
-                        onPress={async () => {
-                          // const uuidNo = await generateUuidGlobal();
-                          await handleChangeRadioEventsInAutomation(obj, item);
-                          // handleRadioButtonPress(obj?.choice_id, uuidNo);
-                          // insertWorkFlowForYes(obj.choice_id);
-                          Keyboard.dismiss();
-                        }}
                         borderWidth={1}
                         buttonInnerColor={Colors.black3}
                         buttonOuterColor={
@@ -5479,6 +5502,7 @@ const WorkFlowSteps = ({
                         {obj.response}
                       </Text>
                     </RadioButton>
+                    </View>
                   </TouchableOpacity>
                 ))}
               </RadioForm>
@@ -5544,7 +5568,7 @@ const WorkFlowSteps = ({
                         handleChangeRadioEventsInAutomation(obj, item);
                         Keyboard.dismiss();
                       }}>
-                      <View style={WorkFlowStyles.yesRadiobtn(orientation)}>
+                      <View pointerEvents='none' style={WorkFlowStyles.yesRadiobtn(orientation)}>
                         <RadioButton labelVertical={true} key={i}>
                           <RadioButtonInput
                             obj={obj}
@@ -5552,10 +5576,6 @@ const WorkFlowSteps = ({
                             isSelected={
                               obj.choice_id == Number(item.choice_result)
                             }
-                            onPress={() => {
-                              handleChangeRadioEventsInAutomation(obj, item);
-                              Keyboard.dismiss();
-                            }}
                             borderWidth={1}
                             buttonInnerColor={Colors.black3}
                             buttonOuterColor={
