@@ -57,10 +57,6 @@ const localdbStepChoice = async stepChoice => {
                   ],
                   (_tx, insertResults) => {
                     if (insertResults.rowsAffected > 0) {
-                      console.log(
-                        '✅ Inserted workflow_step_choice_id:',
-                        formattedItem.workflow_step_choice_id
-                      );
                     }
                     resolve(true);
                   },

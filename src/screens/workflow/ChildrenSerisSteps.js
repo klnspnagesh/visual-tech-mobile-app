@@ -2793,7 +2793,7 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
               when={() => {}}
               isDetailsNotes={true}
               handleDetailsSelectedNoteId={() => {}}
-              numberOfLinesTwo={true}
+              numberOfLinesTwo={false}
               removeNoteForStep={removeNoteForStep}
               editNoteForStepSoftReload={editNoteForStepSoftReload}
               sono={sono}
@@ -4851,7 +4851,7 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
                               when={del => {}}
                               isDetailsNotes={true}
                               handleDetailsSelectedNoteId={() => {}}
-                              numberOfLinesTwo={true}
+                              numberOfLinesTwo={false}
                               removeNoteForStep={removeNoteForStep}
                               editNoteForStepSoftReload={
                                 editNoteForStepSoftReload
