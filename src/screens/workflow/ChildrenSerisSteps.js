@@ -4440,7 +4440,7 @@ const ChildrenSerisSteps = ({
                       <RadioButtonInput
                         obj={obj}
                         index={i}
-                        // isSelected={obj.choice_id === Number(item.choice_result)}
+                        isSelected={obj.choice_id === Number(item.choice_result)}
                         borderWidth={1}
                         buttonInnerColor={Colors.black3}
                         buttonOuterColor={

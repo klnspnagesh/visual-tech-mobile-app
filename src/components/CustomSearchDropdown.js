@@ -1,4 +1,4 @@
-import React, {useState, useRef, forwardRef, useEffect} from 'react';
+import React, { useState, useRef, forwardRef, useEffect } from 'react';
 import {
   View,
   Text,
@@ -18,13 +18,13 @@ import {
   increaseFontSize,
   IconSizes,
 } from '../utils/Values';
-import {useFontSize} from './FontSizeContext';
+import { useFontSize } from './FontSizeContext';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Strings from '../utils/Strings';
 
 const EmptyListComponent = (filteredData, textInput) => {
   if (filteredData?.length === 0 && textInput?.length > 0) {
-    return <Text style={{textAlign: 'center'}}>No Match Found</Text>;
+    return <Text style={{ textAlign: 'center' }}>No Match Found</Text>;
   }
 };
 
@@ -51,9 +51,9 @@ const CustomSearchDropdown = forwardRef(
     },
     ref,
   ) => {
-    const {fontSize, iconSize} = useFontSize();
+    const { fontSize, iconSize } = useFontSize();
     const textInputRef = useRef(null);
-    const {height} = useWindowDimensions();
+    const { height } = useWindowDimensions();
     const handleDropdown = activeDropdownId === dropDownLabel;
     const [textInput, setTextInput] = useState('');
     const [filteredData, setFilteredData] = useState(data);
@@ -66,7 +66,7 @@ const CustomSearchDropdown = forwardRef(
     }, [value, data]);
 
     const onLayout = event => {
-      const {height} = event.nativeEvent.layout;
+      const { height } = event.nativeEvent.layout;
       setComponentHeight(height);
     };
     const remainingHeight = height - componentHeight;
@@ -118,14 +118,14 @@ const CustomSearchDropdown = forwardRef(
       <View
         style={[
           styles.container(dropdownMargin),
-          !isLabelRequired && {width: '100%', alignSelf: 'center'},
-          handleDropdown && Platform.OS === 'ios' && {zIndex: 999},
+          !isLabelRequired && { width: '100%', alignSelf: 'center' },
+          handleDropdown && Platform.OS === 'ios' && { zIndex: 999 },
         ]}
         ref={ref}>
         {isLabelRequired && (
           <Text style={styles.dropdownLabelStyle(fontSize)}>
             {dropDownLabel}:
-            {isRequired && <Text style={{color: Colors.red}}>{' *'}</Text>}
+            {isRequired && <Text style={{ color: Colors.red }}>{' *'}</Text>}
           </Text>
         )}
         <Pressable
@@ -163,7 +163,7 @@ const CustomSearchDropdown = forwardRef(
           <Pressable
             onPress={dropDownHandler}
             disabled={activeDropdownId !== dropDownLabel}
-            style={{marginRight: 10}}>
+            style={{ marginRight: 10 }}>
             <Icon
               name={handleDropdown ? Strings.ARROWUP : Strings.ARROWDOWN}
               color={Colors.black2}
@@ -173,10 +173,10 @@ const CustomSearchDropdown = forwardRef(
         </Pressable>
 
         {handleDropdown && (
-          <View style={{position: 'relative'}}>
+          <View style={{ position: 'relative' }}>
             <FlatList
               data={textInput ? filteredData : data}
-              renderItem={({item}) => (
+              renderItem={({ item }) => (
                 <TouchableOpacity
                   style={styles.dropdownItem}
                   onPress={() => itemSelectHandler(item)}>
@@ -184,7 +184,7 @@ const CustomSearchDropdown = forwardRef(
                 </TouchableOpacity>
               )}
               keyExtractor={item => item[dropdownIdLabel].toString()}
-              contentContainerStyle={{flexGrow: 1, paddingBottom: 8}}
+              contentContainerStyle={{ flexGrow: 1, paddingBottom: 8 }}
               nestedScrollEnabled
               style={styles.dropdownContainer(
                 remainingHeight,
@@ -249,13 +249,13 @@ const styles = StyleSheet.create({
       ? isLabelRequired
         ? screenHeight - 200
         : heightHandlerValues?.spaceAbove
-        ? heightHandlerValues?.spaceAbove - 80
-        : screenHeight - 200
+          ? heightHandlerValues?.spaceAbove - 120
+          : screenHeight - 200
       : isLabelRequired
-      ? screenHeight - 120
-      : heightHandlerValues?.spaceBelow
-      ? heightHandlerValues?.spaceBelow - 80
-      : screenHeight - 120;
+        ? screenHeight - 120
+        : heightHandlerValues?.spaceBelow
+          ? heightHandlerValues?.spaceBelow - 120
+          : screenHeight - 120;
     return {
       maxHeight: calulatedHeight,
       position: 'absolute',
@@ -270,7 +270,7 @@ const styles = StyleSheet.create({
       marginTop: openAbove ? 0 : 4,
       marginBottom: openAbove ? 44 : 0,
       shadowColor: '#000',
-      shadowOffset: {width: 0, height: 2},
+      shadowOffset: { width: 0, height: 2 },
       shadowOpacity: 0.2,
       shadowRadius: 4,
       elevation: 5,
