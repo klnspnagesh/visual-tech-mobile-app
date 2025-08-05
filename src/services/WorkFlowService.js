@@ -257,7 +257,7 @@ export const UpdateWorkorderstep = async inpObj => {
       workorder_id: inpObj?.workorder_id,
       workorder_workflow_id: MathTruncHandler(inpObj?.workorder_workflow_id),
       content_note: inpObj?.content_note,
-      choice_result: inpObj?.choice_result,
+      choice_result: inpObj?.choice_result || null,
     };
     await insertTransactionFun(
       'step complete',
