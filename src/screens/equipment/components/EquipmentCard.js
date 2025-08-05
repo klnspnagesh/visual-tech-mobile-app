@@ -556,7 +556,7 @@ const EquipmentCard = ({
       <TouchableOpacity
         style={{width: '100%', alignItems: 'center'}}
         onPress={() => {
-          // Navigate to the specified screen with the updated parameters
+        
           navigation.navigate(Strings.TOP_EQUIP_TABS_NAVIGATION, {
             screen: Strings.EQUIPMENT_INFO,
             params: {
@@ -642,10 +642,7 @@ const EquipmentCard = ({
                       setMemoryBoardPreview(!MemoryBoardPreview);
                       setSelectedItem({...item, type: 'EQUIPMENT'});
                     }}>
-                    {/* <Image
-                      source={require('../../../assets/Images/MBoardBlue.png')}
-                      style={EquipmentStyles.memoImg(iconSize)}
-                    /> */}
+                 
                     <BlueMemoryBoardIcon
                       width={iconSizeValue}
                       height={iconSizeValue}
@@ -659,10 +656,7 @@ const EquipmentCard = ({
                     setEqID(item?.equipment_id);
                   }}>
                   <View style={EquipmentStyles.memoView}>
-                    {/* <Image
-                      source={require('../../../assets/Images/MBoardimg.png')}
-                      style={EquipmentStyles.memoImg(iconSize)}
-                    /> */}
+                   
                     <MemoryBoardIcon
                       width={iconSizeValue}
                       height={iconSizeValue}
@@ -760,30 +754,7 @@ const EquipmentCard = ({
           marginBottom: 8,
         }}>
         
-        {/* {item.file_type?.startsWith('image/') ? (
-          <Image
-            source={{
-              uri: item?.thumbnail_content
-                ? `data:${item?.file_type};base64,${item?.thumbnail_content}`
-                : `file://${item?.file_path}`,
-            }}
-            style={{
-              width: '100%',
-              height: '100%',
-              borderRadius: 3,
-            }}
-            resizeMode="cover"
-          />
-        ) : (
-          <Image
-            source={require('../../../assets/Images/pdfimg.jpg')}
-            style={{
-              width: '100%',
-              height: '100%',
-              resizeMode: 'cover',
-            }}
-          />
-        )} */}
+       
 
         {item.file_type?.includes('image/') ? (
   <Image
