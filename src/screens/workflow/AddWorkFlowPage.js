@@ -103,6 +103,7 @@ import { MathTruncHandler } from '../../components/MathTruncHandler';
 
 import ArrowIcon from '../../assets/Images/arrow.svg';
 import SaveIcon from '../../assets/Images/save.svg';
+import { disableBackButton, enableBackButton } from '../../utils/BackButtonHandler';
 
 const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   const {
@@ -464,41 +465,37 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   };
 
   const handleScrollStorage = async position => {
-      const savedState = await getUserFromStorageAsync(
-        'WORKFLOW_SCROLL_POSITIONS',
-      );
-      
-      let handleHeaderData;
+    const savedState = await getUserFromStorageAsync(
+      'WORKFLOW_SCROLL_POSITIONS',
+    );
+    let handleHeaderData;
 
       if (savedState) {
         if (Object.hasOwn(savedState, sono)) {
-          handleHeaderData = {
-            ...savedState,
-            [sono]: {
+        handleHeaderData = {
+          ...savedState,
+          [sono]: {
               ...savedState?.[sono],
-              scrollPostion: position,
+            scrollPostion: position,
             },
-          };
-        } else {
-          handleHeaderData = {
-            ...savedState,
-            [sono]: {
-              scrollPostion: position,
-            },
-          };
-        }
+        };
       } else {
-        handleHeaderData = {[sono]: {scrollPostion: position}};
+        handleHeaderData = {
+          ...savedState,
+          [sono]: {
+            scrollPostion: position,
+          },
+        };
       }
-  
-      await saveUserInLocalStorageAsync(
-        handleHeaderData,
-        'WORKFLOW_SCROLL_POSITIONS',
-      );
-  
-      handleScrollVerticalPostion(position);
-    
-    };
+    } else {
+      handleHeaderData = { [sono]: { scrollPostion: position } };
+    }
+    await saveUserInLocalStorageAsync(
+      handleHeaderData,
+      'WORKFLOW_SCROLL_POSITIONS',
+    );
+    handleScrollVerticalPostion(position);
+  };
 
   const PostWorkFlows = async () => {
     await handleScrollStorage(0)
@@ -1398,7 +1395,10 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             <TouchableOpacity
               disabled={spinnerSave}
               onPress={() => {
-                if (!spinnerSave) {
+                if (spinnerSave) {
+              disableBackButton()
+                } else {
+               enableBackButton()
                   navigation.goBack();
                 }
               }}>

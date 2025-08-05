@@ -211,12 +211,14 @@ const Loginstyles = StyleSheet.create({
     marginTop: '5%',
   },
 
-  logoContainerPin: {
+  logoContainerPin: (orientation) => ({
     backgroundColor: Colors.blue7,
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.CONTENTCENTER,
-    height: '35%',
-  },
+    padding: orientation === Varaitions.LANDSCAPE ? '10%' : 0,
+    height: orientation === Varaitions.LANDSCAPE ? 0 : '35%'
+    // height: '35%',
+  }),
 
   logoTextView: {
     fontSize: FontsValues.FONT30,

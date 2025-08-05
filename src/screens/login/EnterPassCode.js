@@ -361,9 +361,10 @@ const EnterPassCode = ({navigation, route, routeCallBack}) => {
   };
 
   return (
-    <ScrollView
-      contentContainerStyle={{flexGrow: 1}}
-      scrollEnabled={orientation === Varaitions.LANDSCAPE}>
+    <View style={{flex:1}}
+      // contentContainerStyle={{flexGrow: 1}}
+      // scrollEnabled={orientation === Varaitions.LANDSCAPE}
+      >
       {/* LoginHeader at the top */}
       <StatusBar
         translucent={true}
@@ -397,7 +398,7 @@ const EnterPassCode = ({navigation, route, routeCallBack}) => {
             </TouchableOpacity>
           </View>
         ) : (
-          <View>
+          <View style={{flex:1}}>
             <View style={{flex: 1, marginTop: 10}}>
               <Text style={styles.PinCodeTextTitle(fontSize)}>{errText}</Text>
               <Text style={styles.PinCodeTextSubTitle(fontSize)}>
@@ -440,7 +441,7 @@ const EnterPassCode = ({navigation, route, routeCallBack}) => {
                 paddingHorizontal: 30,
                 flexDirection: 'row',
                 justifyContent: JustifyContentProps.SPACEBETWEEN,
-                marginBottom: orientation === Varaitions.LANDSCAPE ? 200 : 0,
+                 marginBottom: orientation === Varaitions.LANDSCAPE ? '8%' : '8%',
               }}>
               <View>
                 {!isFromPinManager ? (
@@ -462,7 +463,7 @@ const EnterPassCode = ({navigation, route, routeCallBack}) => {
           </View>
         )}
       </View>
-    </ScrollView>
+    </View>
   );
 };
 
