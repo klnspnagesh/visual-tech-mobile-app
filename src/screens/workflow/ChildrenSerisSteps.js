@@ -2822,7 +2822,7 @@ const ChildrenSerisSteps = ({
               when={() => { }}
               isDetailsNotes={true}
               handleDetailsSelectedNoteId={() => { }}
-              numberOfLinesTwo={true}
+              numberOfLinesTwo={false}
               removeNoteForStep={removeNoteForStep}
               editNoteForStepSoftReload={editNoteForStepSoftReload}
               sono={sono}
@@ -4881,7 +4881,7 @@ const ChildrenSerisSteps = ({
                               when={del => { }}
                               isDetailsNotes={true}
                               handleDetailsSelectedNoteId={() => { }}
-                              numberOfLinesTwo={true}
+                              numberOfLinesTwo={false}
                               removeNoteForStep={removeNoteForStep}
                               editNoteForStepSoftReload={
                                 editNoteForStepSoftReload

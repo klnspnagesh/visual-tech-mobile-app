@@ -3556,7 +3556,7 @@ const WorkFlowSteps = ({
                 when={() => { }}
                 isDetailsNotes={true}
                 handleDetailsSelectedNoteId={() => { }}
-                numberOfLinesTwo={true}
+                numberOfLinesTwo={false}
                 removeNoteForStep={removeNoteForStep}
                 editNoteForStepSoftReload={editNoteForStepSoftReload}
                 sono={sono}
