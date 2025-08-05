@@ -1,4 +1,4 @@
-import {StyleSheet} from 'react-native';
+import { StyleSheet } from 'react-native';
 import Colors from '../../utils/Colors';
 import {
   FontsValues,
@@ -14,7 +14,7 @@ import {
   FontStyle,
   increaseFontSize,
 } from '../../utils/Values';
-import {Varaitions, WINDOWHEIGHT} from '../../utils/constants';
+import { Varaitions, WINDOWHEIGHT } from '../../utils/constants';
 
 const Loginstyles = StyleSheet.create({
   mainView: orientation => ({
@@ -26,7 +26,7 @@ const Loginstyles = StyleSheet.create({
     height: 100,
     width: 100,
   },
-  indicator: {marginTop: 10},
+  indicator: { marginTop: 10 },
   container: {
     flex: 1,
     backgroundColor: Colors.white,
@@ -38,8 +38,8 @@ const Loginstyles = StyleSheet.create({
     backgroundColor: Colors.searchbgColor,
     borderRadius: 8,
   },
-  largeView: {marginTop: 10},
-  checkBoxView: {flexDirection: FlexProps.DIRECTIONROW},
+  largeView: { marginTop: 10 },
+  checkBoxView: { flexDirection: FlexProps.DIRECTIONROW },
   customTIstyle: fontSize => ({
     height: 40,
     backgroundColor: Colors.customTxInpt,
@@ -283,8 +283,8 @@ const Loginstyles = StyleSheet.create({
       usePasswordLogin === true
         ? JustifyContentProps.SPACEBETWEEN
         : orientation === Varaitions.LANDSCAPE
-        ? JustifyContentProps.FLEXEND
-        : JustifyContentProps.SPACEAROUND,
+          ? JustifyContentProps.FLEXEND
+          : JustifyContentProps.SPACEAROUND,
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     color: Colors.grey12,
   }),

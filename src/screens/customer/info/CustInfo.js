@@ -872,7 +872,7 @@ const CustInfo = ({ route, navigation, data }) => {
                                               );
                                               handleEditDetails(it);
                                             }}>
-
+                                     
                                             {it?.picture ? (
                                               <Image
                                                 source={{
