@@ -294,7 +294,7 @@ const EquipementUI = ({
     )
       return;
     InteractionManager.runAfterInteractions(() => {
-      ref.current.measureLayout(
+      ref?.current?.measureLayout(
         scrollRef.current,
         (x, y) => {
           scrollRef.current.scrollTo({y, animated: true});

@@ -341,7 +341,12 @@ const ChildrenSerisSteps = ({
   const uuid_id = useUuid();
 
   React.useEffect(() => {
-    setSelectedYesNoChoiceId(Number(item?.choice_result) || '');
+    if (Number(item?.choice_result)) {
+     setSelectedYesNoChoiceId(Number(item?.choice_result));
+   } else {
+     setSelectedYesNoChoiceId(null);
+   }
+
   }, [item?.choice_result]);
 
   const NoteSuccess = (_val, Item) => {
@@ -882,7 +887,7 @@ const ChildrenSerisSteps = ({
     });
   }, []);
 
-  const addinputFunction = async (inputitem, addInput, inputFrom, uuidNO) => {
+  const addinputFunction = async (inputitem, addInput, inputFrom, uuidNO, isSyncApi) => {
     if (inputFrom === 'dropdown') {
       inputitem.choice_result = addInput;
     }
@@ -921,23 +926,42 @@ const ChildrenSerisSteps = ({
         // ✅ Pass the updated object directly
 
         // ✅ Update Workorder Step
-        const allowStepContent =
-          item?.type === (ContentTypes.YESNO || ContentTypes.MULTIPLECHOICE);
+        const allowStepContent =  inputitem?.type == ContentTypes.YESNO ||  inputitem?.type ==  ContentTypes.MULTIPLECHOICE;
+          
         if (!allowStepContent) {
           UpdateWorkorderstep({
             workorder_step_id: inputitem.workorder_step_id,
             workorder_id: sono,
             workorder_workflow_id: inputitem.work_order_workflow_id,
             content_note: inputFrom === 'dropdown' ? '' : addInput,
-            choice_result: inputFrom === 'dropdown' ? addInput : '',
+            choice_result: inputFrom === 'dropdown' ? addInput : null,
             uuid_id: uuidNo,
           });
-        }
-        await updateLocalDbWorkOrderStep(
+          await updateLocalDbWorkOrderStep(
           inputitem?.workorder_step_id,
           addInput,
           addInput,
         );
+        }
+        if (
+          allowStepContent && isSyncApi &&
+          (inputitem?.automation_work_flow_ids == null ||
+            inputitem.automation_work_flow_ids.length === 0)
+        ) {
+         const choiceObj = await UpdateWorkorderstep({
+            workorder_step_id: inputitem.workorder_step_id,
+            workorder_id: sono,
+            workorder_workflow_id: inputitem.work_order_workflow_id,
+            content_note: inputFrom === 'dropdown' ? '' : addInput,
+            choice_result: inputFrom === 'dropdown' ? addInput : null,
+            uuid_id: uuidNo,
+          });
+        await updateLocalDbWorkOrderStep(
+          inputitem?.workorder_step_id,
+          addInput,
+          choiceObj?.data?.choice_result,
+        );
+        }
         resolve(resultWfs);
       } catch (error) {
         console.error('Error in workflow processing:', error);
@@ -968,8 +992,7 @@ const ChildrenSerisSteps = ({
     );
   };
 
-  const handleRadioYesNoButtonPress = async choiceId => {
-    const uuidNo = await generateUuidGlobal();
+  const handleRadioYesNoButtonPress = async (choiceId, uuidNo, isSyncApi) => {
     const isAlreadySelected = selectedYesNoChoiceId === choiceId;
     setSelectedYesNoChoiceId(isAlreadySelected ? '' : choiceId);
     return await addinputFunction(
@@ -977,6 +1000,7 @@ const ChildrenSerisSteps = ({
       isAlreadySelected ? '' : choiceId,
       'dropdown',
       uuidNo,
+      isSyncApi
     );
   };
 
@@ -2454,33 +2478,40 @@ const ChildrenSerisSteps = ({
     }
   };
 
-  const getResponseWorkflow = async workflow_step_choice_id => {
-    return new Promise((resolve, reject) => {
-      try {
-        db.transaction(tx => {
-          tx.executeSql(
-            'SELECT response_workflow_id FROM workflow_step_choice WHERE workflow_step_choice_id = ?',
-            [workflow_step_choice_id],
-            (txSelect, results) => {
-              const data = [];
-              for (let i = 0; i < results.rows.length; i++) {
-                data.push(results.rows.item(i));
+const getResponseWorkflow = async (workflow_step_choice_id) => {
+  return new Promise((resolve, reject) => {
+    try {
+      db.transaction(tx => {
+        tx.executeSql(
+          'SELECT response_workflow_id FROM workflow_step_choice WHERE workflow_step_choice_id = ?',
+          [Number(workflow_step_choice_id)],
+          (txSelect, results) => {
+            const data = [];
+            for (let i = 0; i < results.rows.length; i++) {
+              const row = results.rows.item(i);
+              let parsedRow = { ...row };
+              try {
+                parsedRow.response_workflow_id = JSON.parse(row.response_workflow_id);
+              } catch (parseError) {
+                parsedRow.response_workflow_id = []; // fallback if parse fails
               }
-
-              resolve(data);
-            },
-            (txError, error) => {
-              reject(error);
-            },
-          );
-        });
-      } catch (err) {
-        reject(err);
-      }
-    });
-  };
+              data.push(parsedRow);
+            }
+            resolve(data);
+          },
+          (txError, error) => {
+            reject(error);
+          }
+        );
+      });
+    } catch (err) {
+      reject(err);
+    }
+  });
+};
 
   const handleChangeRadioEventsInAutomation = async (obj, item) => {
+        try {
     const getResponseWorkflowData = await getResponseWorkflow(obj.choice_id);
 
     // Set modal text style depending on conditions
@@ -2506,12 +2537,14 @@ const ChildrenSerisSteps = ({
         )?.response,
         removedWorkflows: item.automation_workflows_name.join(','),
         proceedButtonCallbackHandler: () =>
-          handleRadioEventsOnModalConfirmation(obj, item),
+          handleRadioEventsOnModalConfirmation(obj, item, getResponseWorkflowData),
       });
     } else {
       // If no automation workflows, trigger action directly
-      await handleRadioEventsOnModalConfirmation(obj, item);
-    }
+      await handleRadioEventsOnModalConfirmation(obj, item, getResponseWorkflowData);
+          }
+        } catch (error) {
+        }
   };
 
   const getWorkflowIdByWorkOrderWorkFlowId = work_order_workflow_id => {
@@ -2535,10 +2568,11 @@ const ChildrenSerisSteps = ({
     });
   };
 
-  const handleRadioEventsOnModalConfirmation = async (obj, item) => {
+  const handleRadioEventsOnModalConfirmation = async (obj, item, getResponseWorkflowData) => {
+
     try {
       const uuidNo = await generateUuiduuidv4();
-      const getResponseWorkflowData = await getResponseWorkflow(obj.choice_id);
+      // const getResponseWorkflowData = await getResponseWorkflow(obj.choice_id);
 
       if (
         (item.automation_work_flow_ids &&
@@ -2549,12 +2583,9 @@ const ChildrenSerisSteps = ({
         const allWfls = await handleRadioYesNoButtonPress(
           obj.choice_id,
           uuidNo,
+          false
         );
-        let updatedWorkflows =
-          Array.isArray(allWfls) && allWfls.length > 0
-            ? allWfls
-            : [...workflows];
-
+        let updatedWorkflows = [...workflows];
         if (
           item.automation_work_flow_ids &&
           item.automation_work_flow_ids.length > 0
@@ -2620,7 +2651,7 @@ const ChildrenSerisSteps = ({
         handleYesOrNoModalData({isOpen: false});
       } else {
         // Alert.alert('fff', JSON.stringify(getResponseWorkflowData))
-        await handleRadioYesNoButtonPress(obj.choice_id, uuidNo);
+        await handleRadioYesNoButtonPress(obj.choice_id, uuidNo, true);
       }
     } catch (error) {
       handleYesOrNoModalData({isOpen: false});
@@ -2762,7 +2793,7 @@ const ChildrenSerisSteps = ({
               when={() => {}}
               isDetailsNotes={true}
               handleDetailsSelectedNoteId={() => {}}
-              numberOfLinesTwo={true}
+              numberOfLinesTwo={false}
               removeNoteForStep={removeNoteForStep}
               editNoteForStepSoftReload={editNoteForStepSoftReload}
               sono={sono}
@@ -2933,7 +2964,7 @@ const ChildrenSerisSteps = ({
                             onPress={() => setStartDateModalIsVisible(true)}>
                             <View
                               style={{
-                                height: 37,
+                                height: 28,
                                 width: (WINDOWWIDTH * 90) / 100,
                                 borderWidth: 1,
                                 backgroundColor: 'white',
@@ -2992,7 +3023,7 @@ const ChildrenSerisSteps = ({
                           onPress={() => setCalendarModalVisible(true)}>
                           <View
                             style={{
-                              height: 37,
+                              height: 28,
                               width: (WINDOWWIDTH * 90) / 100,
                               borderWidth: 1,
 
@@ -3034,7 +3065,7 @@ const ChildrenSerisSteps = ({
                           onPress={() => setCalendarModalVisible(true)}>
                           <View
                             style={{
-                              height: 37,
+                              height: 28,
                               width: (WINDOWWIDTH * 90) / 100,
                               borderWidth: 1,
                               backgroundColor: 'white',
@@ -3076,7 +3107,7 @@ const ChildrenSerisSteps = ({
                           onPress={() => setCalendarModalVisible(true)}>
                           <View
                             style={{
-                              height: 37,
+                              height: 28,
                               width: (WINDOWWIDTH * 90) / 100,
                               borderWidth: 1,
                               backgroundColor: 'white',
@@ -3118,7 +3149,7 @@ const ChildrenSerisSteps = ({
                           onPress={() => setCalendarModalVisible(true)}>
                           <View
                             style={{
-                              height: 37,
+                              height: 28,
                               width: (WINDOWWIDTH * 90) / 100,
                               borderWidth: 1,
                               justifyContent: 'center',
@@ -3162,7 +3193,7 @@ const ChildrenSerisSteps = ({
                           onPress={() => setCalendarModalVisible(true)}>
                           <View
                             style={{
-                              height: 37,
+                              height: 28,
                               width: (WINDOWWIDTH * 90) / 100,
                               borderWidth: 1,
                               backgroundColor: 'white',
@@ -3227,6 +3258,7 @@ const ChildrenSerisSteps = ({
                                     fontSize: 15,
                                     letterSpacing: 0.5,
                                     fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                                    
                                   }}>
                                   Input Time
                                 </Text>
@@ -3236,13 +3268,13 @@ const ChildrenSerisSteps = ({
                           <View
                             style={{
                               marginLeft: 10,
-                              height: 40,
+                              height: 28,
                               width: 80,
                               borderWidth: 1,
                               backgroundColor: 'white',
                               justifyContent: 'center',
                               alignItems: 'center',
-                              borderRadius: 10,
+                              borderRadius: 8,
                             }}>
                             {localDateAndTime?.selectedStartTime &&
                             localDateAndTime?.selectedStartTime.length === 2 ? (
@@ -3292,13 +3324,13 @@ const ChildrenSerisSteps = ({
                               onPress={() => setStartDateModalIsVisible(true)}>
                               <View
                                 style={{
-                                  height: 40,
+                                  height: 28,
                                   width: 148,
                                   borderWidth: 1,
                                   backgroundColor: 'white',
                                   justifyContent: 'center',
                                   alignItems: 'center',
-                                  borderRadius: 10,
+                                  borderRadius: 8,
                                   borderColor: Colors.bgColor,
                                 }}>
                                 {localDateAndTime?.selectedStartDate ? (
@@ -3345,7 +3377,7 @@ const ChildrenSerisSteps = ({
                             onPress={() => setStartTimeModalIsVisible(true)}>
                             <View
                               style={{
-                                height: 45,
+                                height: 28,
                                 width: 90,
                                 borderWidth: 1,
                                 justifyContent: 'center',
@@ -3369,6 +3401,7 @@ const ChildrenSerisSteps = ({
                                     fontSize: 15,
                                     letterSpacing: 0.5,
                                     fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                                    
                                   }}>
                                   Input Time
                                 </Text>
@@ -3378,13 +3411,13 @@ const ChildrenSerisSteps = ({
                           <View
                             style={{
                               marginLeft: 10,
-                              height: 45,
+                              height:28,
                               width: 90,
                               borderWidth: 1,
 
                               justifyContent: 'center',
                               alignItems: 'center',
-                              borderRadius: 10,
+                              borderRadius: 8,
                             }}>
                             {localDateAndTime?.selectedStartTime &&
                             localDateAndTime?.selectedStartTime.length === 2 ? (
@@ -3435,13 +3468,13 @@ const ChildrenSerisSteps = ({
                             onPress={() => setStartDateModalIsVisible(true)}>
                             <View
                               style={{
-                                height: 45,
+                                height: 28,
                                 width: 155,
                                 borderWidth: 1,
                                 backgroundColor: 'white',
                                 justifyContent: 'center',
                                 alignItems: 'center',
-                                borderRadius: 10,
+                                borderRadius: 8,
                                 borderColor: Colors.bgColor,
                               }}>
                               {localDateAndTime?.selectedStartDate ? (
@@ -3485,13 +3518,13 @@ const ChildrenSerisSteps = ({
                             <View
                               style={{
                                 marginLeft: 10,
-                                height: 45,
+                                height:28,
                                 width: 155,
                                 borderWidth: 1,
                                 backgroundColor: 'white',
                                 justifyContent: 'center',
                                 alignItems: 'center',
-                                borderRadius: 10,
+                                borderRadius: 8,
                                 borderColor: Colors.bgColor,
                               }}>
                               {localDateAndTime?.selectedEndDate ? (
@@ -3529,12 +3562,13 @@ const ChildrenSerisSteps = ({
                           justifyContent: 'center',
                           alignItems: 'center',
                           marginTop: 3,
+                          // backgroundColor:'red'
                         }}>
                         <TouchableOpacity
                           onPress={() => setStartTimeModalIsVisible(true)}>
                           <View
                             style={{
-                              height: 45,
+                              height: 28,
                               width: 90,
                               borderWidth: 1,
                               borderColor: Colors.bgColor,
@@ -3569,13 +3603,13 @@ const ChildrenSerisSteps = ({
                         <View
                           style={{
                             marginLeft: 10,
-                            height: 45,
+                            height: 28,
                             width: 90,
                             borderWidth: 1,
                             // backgroundColor: 'white',
                             justifyContent: 'center',
                             alignItems: 'center',
-                            borderRadius: 10,
+                            borderRadius: 8,
                             borderColor: Colors.bgColor,
                           }}>
                           {localDateAndTime?.selectedStartTime &&
@@ -3620,13 +3654,13 @@ const ChildrenSerisSteps = ({
                           <View
                             style={{
                               marginLeft: 10,
-                              height: 45,
+                              height: 28,
                               width: 90,
                               borderWidth: 1,
                               // backgroundColor: 'white',
                               justifyContent: 'center',
                               alignItems: 'center',
-                              borderRadius: 10,
+                              borderRadius: 8,
                               borderColor: Colors.bgColor,
                             }}>
                             {localDateAndTime?.selectedEndTime &&
@@ -3664,13 +3698,13 @@ const ChildrenSerisSteps = ({
                         <View
                           style={{
                             marginLeft: 10,
-                            height: 45,
+                            height: 28,
                             width: 90,
                             borderWidth: 1,
                             borderColor: Colors.bgColor,
                             justifyContent: 'center',
                             alignItems: 'center',
-                            borderRadius: 10,
+                            borderRadius: 8,
                           }}>
                           {localDateAndTime?.selectedEndTime &&
                           localDateAndTime?.selectedEndTime.length === 2 ? (
@@ -3716,14 +3750,14 @@ const ChildrenSerisSteps = ({
                           <View
                             style={{
                               marginLeft: 10,
-                              height: 45,
+                              height: 28,
                               width: 155,
                               borderWidth: 1,
                               borderColor: Colors.bgColor,
-                              // backgroundColor: 'white',
+                              //  backgroundColor: 'red',
                               justifyContent: 'center',
                               alignItems: 'center',
-                              borderRadius: 10,
+                              borderRadius: 8,
                             }}>
                             {localDateAndTime?.selectedStartDate ? (
                               <Text
@@ -3781,13 +3815,13 @@ const ChildrenSerisSteps = ({
                           <View
                             style={{
                               marginLeft: 10,
-                              height: 45,
+                              height: 28,
                               width: 155,
                               borderWidth: 1,
                               borderColor: Colors.bgColor,
                               justifyContent: 'center',
                               alignItems: 'center',
-                              borderRadius: 10,
+                              borderRadius: 8,
                             }}>
                             {localDateAndTime?.selectedEndDate ? (
                               <Text
@@ -4358,15 +4392,12 @@ const ChildrenSerisSteps = ({
                     await handleChangeRadioEventsInAutomation(obj, item);
                     Keyboard.dismiss();
                   }}>
+                    <View pointerEvents='none'>
                   <RadioButton labelVertical={true} key={i}>
                     <RadioButtonInput
                       obj={obj}
                       index={i}
                       isSelected={obj.choice_id === Number(item.choice_result)}
-                      onPress={async () => {
-                        await handleChangeRadioEventsInAutomation(obj, item);
-                        Keyboard.dismiss();
-                      }}
                       borderWidth={1}
                       buttonInnerColor={Colors.black3}
                       buttonOuterColor={
@@ -4389,6 +4420,7 @@ const ChildrenSerisSteps = ({
                       {obj.response}
                     </Text>
                   </RadioButton>
+                  </View>
                 </TouchableOpacity>
               ))}
             </RadioForm>
@@ -4461,7 +4493,7 @@ const ChildrenSerisSteps = ({
                       await handleChangeRadioEventsInAutomation(obj, item);
                       Keyboard.dismiss();
                     }}>
-                    <View
+                    <View pointerEvents='none'
                       style={ChildrenworkflowStyles.yesRadiobtn(orientation)}>
                       <RadioButton labelVertical={true} key={i}>
                         <RadioButtonInput
@@ -4470,13 +4502,6 @@ const ChildrenSerisSteps = ({
                           isSelected={
                             obj.choice_id === Number(item.choice_result)
                           }
-                          onPress={async () => {
-                            await handleChangeRadioEventsInAutomation(
-                              obj,
-                              item,
-                            );
-                            Keyboard.dismiss();
-                          }}
                           borderWidth={1}
                           buttonInnerColor={Colors.black3}
                           buttonOuterColor={
@@ -4829,7 +4854,7 @@ const ChildrenSerisSteps = ({
                               when={del => {}}
                               isDetailsNotes={true}
                               handleDetailsSelectedNoteId={() => {}}
-                              numberOfLinesTwo={true}
+                              numberOfLinesTwo={false}
                               removeNoteForStep={removeNoteForStep}
                               editNoteForStepSoftReload={
                                 editNoteForStepSoftReload

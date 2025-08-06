@@ -33,6 +33,7 @@ import {getDynamicPreferences} from '../../sqlDatabase/LocalDbComponents/DbDynam
 import WorkOrderErrorModal from '../workorder/workorder/modals/WorkOrderErrorModal';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {MathTruncHandler} from '../../components/MathTruncHandler';
+import { disableBackButton, enableBackButton } from '../../utils/BackButtonHandler';
 
 const CreateEquipment = ({route, navigation}) => {
   const [equipObj, setEquipObj] = React.useState({});
@@ -160,6 +161,7 @@ const CreateEquipment = ({route, navigation}) => {
   };
   const handleSaveFun = async () => {
     setSpinnerSave(true);
+    disableBackButton()
     const user = await getUserFromStorageAsync(Strings.TECH_ID);
     const {sono, work_order_workflow_id} = route?.params;
     let inpObj = {...equipObj};
@@ -330,9 +332,11 @@ const CreateEquipment = ({route, navigation}) => {
         });
         await AsyncStorage.removeItem(Strings.EQUIPMENTIMAGE);
         setSpinnerSave(false);
+        enableBackButton();
       } else {
         Alert.alert(resOfAddEquip?.reason);
         setSpinnerSave(false);
+        enableBackButton();
       }
     },
     [cusNo, interFaceNo, navigation, route, validateNotNull],

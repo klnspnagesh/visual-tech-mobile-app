@@ -635,53 +635,63 @@ const CustInfo = ({ route, navigation, data }) => {
                       {customerData?.map((item, _index) => (
                         <View>
                           <View>
-                            {isNameVisible && item?.name?.trim() ? (
+                            {isNameVisible && item?.name?.trim() !== '' ? (
                               <View>
                                 <Text style={styles.addressView(fontSize)}>{item.name}</Text>
                               </View>
                             ) : null}
 
-                            {isEmailVisible && item?.name?.trim() && item?.email ? (
+                            {isEmailVisible && item?.name?.trim() && item?.email?.trim() !== '' && (
                               <View style={{ width: '90%' }}>
                                 <Text style={styles.addressView(fontSize)}>{item?.email}</Text>
                               </View>
-                            ) : null}
+                            )}
 
 
-                            <View>
-                              {isPhoneVisible && item?.name && (
-                                <View>
-                                  <Text style={styles.addressView(fontSize)}>
-                                    {item?.telephone.replace(
-                                      /(\d{3})(\d{3})(\d{4})/,
-                                      (_, areaCode, prefix, lineNumber) =>
-                                        `${areaCode}-${prefix}-${lineNumber}`,
-                                    )}
-                                  </Text>
-                                </View>
-                              )}
-                            </View>
+
+                            {isPhoneVisible && item?.name && item?.telephone?.trim() !== '' && (
+                              <View>
+                                <Text style={styles.addressView(fontSize)}>
+                                  {item?.telephone.replace(
+                                    /(\d{3})(\d{3})(\d{4})/,
+                                    (_, areaCode, prefix, lineNumber) =>
+                                      `${areaCode}-${prefix}-${lineNumber}`,
+                                  )}
+                                </Text>
+                              </View>
+                            )}
+
 
                             {isAddressVisible &&
-                              item?.name?.trim() &&
-                              (item?.address || item?.city || item?.state) ? (
+                              item?.name?.trim() !== '' &&
+                              (
+                                item?.address?.trim() !== '' ||
+                                item?.city?.trim() !== '' ||
+                                item?.state?.trim() !== ''
+                              ) ? (
                               <View>
-                                <Text style={styles.addressView(fontSize)}>{item?.address}</Text>
-                                <Text style={styles.addressView(fontSize)}>{item?.city}</Text>
-                                <Text style={styles.addressView(fontSize)}>{item?.state}</Text>
+                                {item?.address?.trim() !== '' && (
+                                  <Text style={styles.addressView(fontSize)}>{item?.address}</Text>
+                                )}
+                                {item?.city?.trim() !== '' && (
+                                  <Text style={styles.addressView(fontSize)}>{item?.city}</Text>
+                                )}
+                                {item?.state?.trim() !== '' && (
+                                  <Text style={styles.addressView(fontSize)}>{item?.state}</Text>
+                                )}
                               </View>
-
                             ) : null}
 
-                            {isCountryVisible && item?.name?.trim() && item?.country ? (
+
+                            {isCountryVisible && item?.name?.trim() !== '' && item?.country ? (
                               <View>
-                                <Text style={styles.addressView(fontSize)}>{item.country}</Text>
+                                <Text style={styles.addressView(fontSize)}>{item?.country}</Text>
                               </View>
                             ) : null}
 
                             <View style={{ flex: 1, flexDirection: 'row', justifyContent: 'space-between' }}>
                               <View>
-                                {isZipCodeVisible && item?.name?.trim() && item?.zip_code ? (
+                                {isZipCodeVisible && item?.name?.trim()!=='' && item?.zip_code ? (
                                   <View>
                                     <Text style={styles.addressView(fontSize)}>{item.zip_code}</Text>
                                   </View>
@@ -862,6 +872,7 @@ const CustInfo = ({ route, navigation, data }) => {
                                               );
                                               handleEditDetails(it);
                                             }}>
+                                     
                                             {it?.picture ? (
                                               <Image
                                                 source={{

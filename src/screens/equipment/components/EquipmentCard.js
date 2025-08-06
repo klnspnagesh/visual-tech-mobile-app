@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -15,7 +15,7 @@ import TagItems from '../../workorder/workorder/tags/TagItems';
 import DeleteTagModal from '../../workorder/modals/tagdeletemodal/DeleteTagModal';
 import TagNameModal from '../../workorder/modals/tagdeletemodal/TagNameModal';
 import ColorModal from '../../workorderdetails/ColorModal';
-import {useNavigation} from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
 import CommonEquipObj from '../CommonEquipObj';
 import AnchorIcon from '../../../assets/Images/Manuals.svg';
 import EditPlusIcon from '../../../assets/Images/EditPlus.svg';
@@ -26,35 +26,36 @@ import {
   Varaitions,
   WINDOWWIDTH,
 } from '../../../utils/constants';
-import {getEquiptagDetails} from '../../../sqlDatabase/LocalDbComponents/DbTags';
+import { getEquiptagDetails } from '../../../sqlDatabase/LocalDbComponents/DbTags';
 import AddMemoryBoardNote from '../../memoryBoard/AddMemoryBoardNote';
 import {
   fetchSingeResultSet,
   findByEquipmentRcentViewExists,
 } from '../../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
-import {useFontSize} from '../../../components/FontSizeContext';
+import { useFontSize } from '../../../components/FontSizeContext';
 import MemoryBoardModalPreview from '../../memoryBoard/MemoryBoardModalPreview';
 import db from '../../../sqlDatabase/SqliteMainDb';
-import {generateUuidGlobal, Uuid} from '../../../services/Uuid';
-import {HandleModeChange} from '../../../utils/OrientationChange';
+import { generateUuidGlobal, Uuid } from '../../../services/Uuid';
+import { HandleModeChange } from '../../../utils/OrientationChange';
 import EquipmentDeleteModal from '../modals/EquipmentDeleteModal';
 import {
   equipmentDelete,
   getManualCountAsync,
 } from '../../../services/EquipmentServices';
-import {WoListImageModal} from '../../workorder/modals/wolistimagemodal/WoListImageModal';
+import { WoListImageModal } from '../../workorder/modals/wolistimagemodal/WoListImageModal';
 import FileViewer from 'react-native-file-viewer';
 import AttachmentDeleteModal from '../../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
-import {ReadFilesFromLocalStorage} from '../../../services/LocalDeviceStorage';
-import {useTabData} from '../../../navigation/CreateTopTabContext/TabDataContext';
+import { ReadFilesFromLocalStorage } from '../../../services/LocalDeviceStorage';
+import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
 import useIsConnected from '../../../components/atoms/useIsConnected';
-import {DeleteAttachmnetById} from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
-import {FontsFamily, increaseIconSize} from '../../../utils/Values';
-import {SubNavigation} from '../../../navigation/SubNavigation';
+import { DeleteAttachmnetById } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
+import { FlexProps, FontsFamily, increaseIconSize } from '../../../utils/Values';
+import { SubNavigation } from '../../../navigation/SubNavigation';
 
 import MemoryBoardIcon from '../../../assets/Images/MemoryBoard.svg';
 import BlueMemoryBoardIcon from '../../../assets/Images/BlueMemoryBoard.svg';
-import {MathTruncHandler} from '../../../components/MathTruncHandler';
+import { MathTruncHandler } from '../../../components/MathTruncHandler';
+import Colors from '../../../utils/Colors';
 
 const EquipmentCard = ({
   item,
@@ -70,7 +71,7 @@ const EquipmentCard = ({
 }) => {
   const workorderworkflowid =
     work_order_workflow_id || mBoardProps?.work_order_workflow_id;
-  const {fontSize, iconSize} = useFontSize();
+  const { fontSize, iconSize } = useFontSize();
   const newBuildRoute = route?.params?.params?.route
     ? route?.params?.params?.route
     : route?.params;
@@ -238,7 +239,7 @@ const EquipmentCard = ({
             try {
               if (results.rows.length > 0) {
                 const woEqptAttachments = await Promise.all(
-                  Array.from({length: results.rows.length}).map(
+                  Array.from({ length: results.rows.length }).map(
                     async (_, i) => {
                       const row = results.rows.item(i);
 
@@ -263,12 +264,12 @@ const EquipmentCard = ({
                 );
                 seteqptWoAttachments(woEqptAttachments);
               }
-            } catch (error) {}
+            } catch (error) { }
           },
-          (_, _error) => {},
+          (_, _error) => { },
         );
       });
-    } catch (error) {}
+    } catch (error) { }
   }, [item?.equipment_id]);
 
   React.useEffect(() => {
@@ -392,20 +393,20 @@ const EquipmentCard = ({
       db.transaction(tx => {
         tx.executeSql(
           'UPDATE Transactions SET server_sync = 1 WHERE client_id = ?',
-          [clientId], // Pass clientId as a parameter
+          [clientId],
           async (tx, result) => {
             if (result.rowsAffected > 0) {
             }
-            resolve(result.rowsAffected); // Resolve with the number of rows updated
+            resolve(result.rowsAffected);
           },
           (tx, error) => {
-            reject(error); // Reject with the error
+            reject(error);
           },
         );
       });
     });
   };
-  const {saveFlagForTabRender} = useTabData();
+  const { saveFlagForTabRender } = useTabData();
   const HandleEqpDelModal = delitem => {
     setEqpDeleteModalVisible(true);
     setEqpDeleteItem(delitem);
@@ -443,13 +444,13 @@ const EquipmentCard = ({
       // saveFlagForTabRender(true);
       setEquipDeleteProgress(false);
       setEqpDeleteModalVisible(false);
-    } catch (error) {}
+    } catch (error) { }
   };
   const showPdfFun = async data => {
     if (data?.file_type?.includes(PDF)) {
       FileViewer.open(data?.original_file_path)
-        .then(() => {})
-        .catch(error => {});
+        .then(() => { })
+        .catch(error => { });
     }
   };
   const NavigateToImage = (it, index) => {
@@ -509,7 +510,7 @@ const EquipmentCard = ({
         seteqptImageModalVisible(false);
       }
       seteqptWoAttachments(attachments);
-    } catch (error) {}
+    } catch (error) { }
   };
 
   const handleManualPress = () => {
@@ -541,10 +542,10 @@ const EquipmentCard = ({
         interfacenumber: route?.params?.interfacenumber
           ? route?.params?.interfacenumber
           : route?.params?.route?.params?.interfacenumber
-          ? route?.params?.route?.params?.interfacenumber
-          : route?.params?.interface_number
-          ? route?.params?.interface_number
-          : null,
+            ? route?.params?.route?.params?.interfacenumber
+            : route?.params?.interface_number
+              ? route?.params?.interface_number
+              : null,
         work_order_workflow_id: workorderworkflowid,
         screen: 'Library',
       },
@@ -554,9 +555,8 @@ const EquipmentCard = ({
   return (
     <View style={EquipmentStyles.equipViewDetails}>
       <TouchableOpacity
-        style={{width: '100%', alignItems: 'center'}}
+        style={{ width: '100%', alignItems: 'center' }}
         onPress={() => {
-        
           navigation.navigate(Strings.TOP_EQUIP_TABS_NAVIGATION, {
             screen: Strings.EQUIPMENT_INFO,
             params: {
@@ -586,10 +586,10 @@ const EquipmentCard = ({
               interfacenumber: route?.params?.interfacenumber
                 ? route?.params?.interfacenumber
                 : route?.params?.route?.params?.interfacenumber
-                ? route?.params?.route?.params?.interfacenumber
-                : route?.params?.interface_number
-                ? route?.params?.interface_number
-                : null,
+                  ? route?.params?.route?.params?.interfacenumber
+                  : route?.params?.interface_number
+                    ? route?.params?.interface_number
+                    : null,
               work_order_workflow_id: workorderworkflowid,
             },
           });
@@ -599,10 +599,9 @@ const EquipmentCard = ({
             HandleEqpDelModal(item);
           }
         }}
-        // }}
+      // }}
       >
         <View
-          //  key={index}
           style={EquipmentStyles.eqCardStyles(orientation)}>
           <View style={EquipmentStyles.eqptMainView}>
             <View
@@ -623,7 +622,7 @@ const EquipmentCard = ({
 
               {eqptmanualCount > 0 && (
                 <TouchableOpacity onPress={handleManualPress}>
-                  <View style={{paddingHorizontal: 5}}>
+                  <View style={{ paddingHorizontal: 5 }}>
                     <AnchorIcon width={25} height={25} />
                   </View>
                 </TouchableOpacity>
@@ -640,7 +639,7 @@ const EquipmentCard = ({
                   <TouchableOpacity
                     onPress={() => {
                       setMemoryBoardPreview(!MemoryBoardPreview);
-                      setSelectedItem({...item, type: 'EQUIPMENT'});
+                      setSelectedItem({ ...item, type: 'EQUIPMENT' });
                     }}>
                  
                     <BlueMemoryBoardIcon
@@ -676,7 +675,7 @@ const EquipmentCard = ({
                   <EditPlusIcon
                     width={15}
                     height={15}
-                    style={{color: 'black', marginLeft: 3}}
+                    style={{ color: Colors.black, marginLeft: 3 }}
                   />
                 </View>
               </TouchableOpacity>
@@ -688,8 +687,8 @@ const EquipmentCard = ({
               justifyContent: 'flex-end',
               flexDirection: 'row',
             }}>
-            <View style={{width: '50%'}}>
-              <Text style={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}>
+            <View style={{ width: '50%' }}>
+              <Text style={{ fontFamily: FontsFamily.SOFIAPROMEDIUM }}>
                 {item?.model_number}
               </Text>
             </View>
@@ -712,7 +711,7 @@ const EquipmentCard = ({
           {cardViewExpanded === true && (
             <View>
               <ScrollView
-                contentContainerStyle={{flexGrow: 1}}
+                contentContainerStyle={{ flexGrow: 1 }}
                 horizontal={false}
                 showsVerticalScrollIndicator={false}>
                 <View
@@ -735,64 +734,64 @@ const EquipmentCard = ({
             </View>
           )}
           <View style={styles.equipmentImageContainer}>
-          {eqptWoAttachments?.length > 0 && (
-  <View
-    style={{
-      flexDirection: 'row',
-      flexWrap: 'wrap',
-      gap: 8, // Optional: adds space between items
-    }}>
-    
-    {eqptWoAttachments.map((item, index) => (
-      <TouchableOpacity
-        key={index}
-        onPress={() => NavigateToImage(item, index)}
-        onLongPress={() => HandleAttachmentDeleteModal(item)}
-        style={{
-          width: '14.5%', // (100% / 6) ≈ 16.66%, slightly less for gap/space
-          aspectRatio: 1, // Optional: keeps square shape
-          marginBottom: 8,
-        }}>
-        
-       
+            {eqptWoAttachments?.length > 0 && (
+              <View
+                style={{
+                  flexDirection: 'row',
+                  flexWrap: 'wrap',
+                  gap: 8,
+                }}>
 
-        {item.file_type?.includes('image/') ? (
-  <Image
-    source={{
-      uri: item?.thumbnail_content
-        ? `data:${item?.file_type};base64,${item?.thumbnail_content}`
-        : `file://${item?.file_path}`,
-    }}
-    style={{
-      width: '100%',
-      height: '100%',
-      borderRadius: 3,
-    }}
-    resizeMode="cover"
-  />
-) : item.file_type?.includes('video/') ? (
-   <Image
-    source={require('../../../assets/Images/videoimage.png')}
-    style={{
-      width: '100%',
-      height: '100%',
-      resizeMode: 'cover',
-    }}
-  />
-) : (
-  <Image
-    source={require('../../../assets/Images/pdfimg.jpg')}
-    style={{
-      width: '100%',
-      height: '100%',
-      resizeMode: 'cover',
-    }}
-  />
-)}
-      </TouchableOpacity>
-    ))}
-  </View>
-)}
+                {eqptWoAttachments.map((item, index) => (
+                  <TouchableOpacity
+                    key={index}
+                    onPress={() => NavigateToImage(item, index)}
+                    onLongPress={() => HandleAttachmentDeleteModal(item)}
+                    style={{
+                      width: '14.5%',
+                      aspectRatio: 1,
+                      marginBottom: 8,
+                    }}>
+
+
+
+                    {item.file_type?.includes('image/') ? (
+                      <Image
+                        source={{
+                          uri: item?.thumbnail_content
+                            ? `data:${item?.file_type};base64,${item?.thumbnail_content}`
+                            : `file://${item?.file_path}`,
+                        }}
+                        style={{
+                          width: '100%',
+                          height: '100%',
+                          borderRadius: 3,
+                        }}
+                        resizeMode="cover"
+                      />
+                    ) : item.file_type?.includes('video/') ? (
+                      <Image
+                        source={require('../../../assets/Images/videoimage.png')}
+                        style={{
+                          width: '100%',
+                          height: '100%',
+                          resizeMode: 'cover',
+                        }}
+                      />
+                    ) : (
+                      <Image
+                        source={require('../../../assets/Images/pdfimg.jpg')}
+                        style={{
+                          width: '100%',
+                          height: '100%',
+                          resizeMode: 'cover',
+                        }}
+                      />
+                    )}
+                  </TouchableOpacity>
+                ))}
+              </View>
+            )}
           </View>
           <View style={EquipmentStyles.tagsBottomMargin} />
 
@@ -899,7 +898,7 @@ export default EquipmentCard;
 
 const styles = StyleSheet.create({
   equipmentImageContainer: {
-    flexDirection: 'row',
+    flexDirection: FlexProps.DIRECTIONROW,
     gap: 3,
   },
 });

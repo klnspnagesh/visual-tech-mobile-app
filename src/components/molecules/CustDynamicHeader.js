@@ -432,7 +432,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
                       onPress={() => expandAllCustomersHandle()}>
                       <View style={styles.nameView(orientation)}>
                         <Text numberOfLines={1} style={styles.title1(fontSize)}>
-                          {item.name}
+                          {item?.name}
                         </Text>
                         <Text numberOfLines={1} style={styles.title2(fontSize)}>
                           {' '}

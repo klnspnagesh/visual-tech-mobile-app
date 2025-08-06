@@ -594,7 +594,7 @@ const WorkFlow = ({
         ? 1
         : 0,
     );
-    return updatedWorkflows
+    return workflowsRef.current 
   };
 
   const getWoFlowResponseFlag = async workflowId => {
@@ -1939,24 +1939,28 @@ const completeStepLevel = async (specificWKflow, specificStep) => {
                 }}>
                 <TouchableOpacity
                   onPress={async () => {
-                    if (
-                      !(await getWoFlowResponseFlag(it?.work_order_workflow_id))
-                    ) {
-                      setRequiredStepExistModalVisible(true);
-                      setWorkflowsCounts(it.work_order_workflow_id);
-                      setIsReqWWID(it.work_order_workflow_id);
-                      setIsAllRequiredStepsAreDone(
-                        areAllRequiredStepsCompleted(it),
-                      );
+                    if (jobStatus !== Status.COMPLETED) {
+                      if (
+                        !(await getWoFlowResponseFlag(
+                          it?.work_order_workflow_id,
+                        ))
+                      ) {
+                        setRequiredStepExistModalVisible(true);
+                        setWorkflowsCounts(it.work_order_workflow_id);
+                        setIsReqWWID(it.work_order_workflow_id);
+                        setIsAllRequiredStepsAreDone(
+                          areAllRequiredStepsCompleted(it),
+                        );
 
-                      setIsAllNonRequiredStepsAreDone(
-                        areAllNonRequiredStepsCompleted(it),
-                      );
-                    } else {
-                      completeworkflowLevel(
-                        it?.work_order_workflow_id,
-                        it?.workflow_complete === 1 ? 0 : 1,
-                      );
+                        setIsAllNonRequiredStepsAreDone(
+                          areAllNonRequiredStepsCompleted(it),
+                        );
+                      } else {
+                        completeworkflowLevel(
+                          it?.work_order_workflow_id,
+                          it?.workflow_complete === 1 ? 0 : 1,
+                        );
+                      }
                     }
                   }}
                   // disabled={
@@ -2550,7 +2554,7 @@ const completeStepLevel = async (specificWKflow, specificStep) => {
           nonRequiredCount={nonRequiredCount}
           requiredCount={requiredCount}
           forciblyCompletesAll={forciblyCompletesAll}
-          wflows={wWflows}
+          wflows={workflowsRef.current}
           work_order_id={sono}
           status={Status.COMPLETED}
         />

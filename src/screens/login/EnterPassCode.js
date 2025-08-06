@@ -317,14 +317,16 @@ const EnterPassCode = ({navigation, route, routeCallBack}) => {
 
       if (user && pswd && company_Id) {
         const deviceToken = await DeviceInfo.getUniqueId();
-        const location = await LocationService.getCurrentLocation();
+        // const location = await LocationService.getCurrentLocation();
         const deviceName = await DeviceInfo.getDeviceName();
 
         const inpObj = {
           name: deviceName,
           device_id: deviceToken,
-          longitude: location['longitude'],
-          latitude: location['latitude'],
+          // longitude: location['longitude'],
+          // latitude: location['latitude'],
+          longitude: 0,
+          latitude: 0,
         };
 
         const res = await loginAsync(user, pswd, company_Id, inpObj);
@@ -361,9 +363,10 @@ const EnterPassCode = ({navigation, route, routeCallBack}) => {
   };
 
   return (
-    <ScrollView
-      contentContainerStyle={{flexGrow: 1}}
-      scrollEnabled={orientation === Varaitions.LANDSCAPE}>
+    <View style={{flex:1}}
+      // contentContainerStyle={{flexGrow: 1}}
+      // scrollEnabled={orientation === Varaitions.LANDSCAPE}
+      >
       {/* LoginHeader at the top */}
       <StatusBar
         translucent={true}
@@ -397,7 +400,7 @@ const EnterPassCode = ({navigation, route, routeCallBack}) => {
             </TouchableOpacity>
           </View>
         ) : (
-          <View>
+          <View style={{flex:1}}>
             <View style={{flex: 1, marginTop: 10}}>
               <Text style={styles.PinCodeTextTitle(fontSize)}>{errText}</Text>
               <Text style={styles.PinCodeTextSubTitle(fontSize)}>
@@ -440,7 +443,7 @@ const EnterPassCode = ({navigation, route, routeCallBack}) => {
                 paddingHorizontal: 30,
                 flexDirection: 'row',
                 justifyContent: JustifyContentProps.SPACEBETWEEN,
-                marginBottom: orientation === Varaitions.LANDSCAPE ? 200 : 0,
+                 marginBottom: orientation === Varaitions.LANDSCAPE ? '8%' : '8%',
               }}>
               <View>
                 {!isFromPinManager ? (
@@ -462,7 +465,7 @@ const EnterPassCode = ({navigation, route, routeCallBack}) => {
           </View>
         )}
       </View>
-    </ScrollView>
+    </View>
   );
 };
 
