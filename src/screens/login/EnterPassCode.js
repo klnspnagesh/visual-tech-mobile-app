@@ -317,14 +317,16 @@ const EnterPassCode = ({navigation, route, routeCallBack}) => {
 
       if (user && pswd && company_Id) {
         const deviceToken = await DeviceInfo.getUniqueId();
-        const location = await LocationService.getCurrentLocation();
+        // const location = await LocationService.getCurrentLocation();
         const deviceName = await DeviceInfo.getDeviceName();
 
         const inpObj = {
           name: deviceName,
           device_id: deviceToken,
-          longitude: location['longitude'],
-          latitude: location['latitude'],
+          // longitude: location['longitude'],
+          // latitude: location['latitude'],
+          longitude: 0,
+          latitude: 0,
         };
 
         const res = await loginAsync(user, pswd, company_Id, inpObj);
