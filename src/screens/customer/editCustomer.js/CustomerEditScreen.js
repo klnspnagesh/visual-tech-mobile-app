@@ -58,6 +58,7 @@ import ListIcon from '../../../assets/Images/list.svg';
 import PersonsIcon from '../../../assets/Images/Persons.svg';
 import UserCircleIcon from '../../../assets/Images/UserCircle.svg';
 import AddFieldsIcon from '../../../assets/Images/addFields.svg';
+import { disableBackButton, enableBackButton } from '../../../utils/BackButtonHandler';
 
 const CustomerEditScreen = ({route, navigation}) => {
   const {custNo} = route?.params;

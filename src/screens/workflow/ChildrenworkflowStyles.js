@@ -36,6 +36,7 @@ export const ChildrenworkflowStyles = StyleSheet.create({
     borderRadius: 8,
     paddingHorizontal: 10,
     paddingVertical: 0,
+    // backgroundColor:'red'
   }),
   txtInptStylenew: flag => ({
     width: WINDOWWIDTH,
@@ -616,7 +617,7 @@ export const ChildrenworkflowStyles = StyleSheet.create({
   addInpt: {
     borderWidth: 1,
     borderColor: Colors.TXTINPT,
-    marginTop: 2,
+    // marginTop: 2,
     // paddingHorizontal: 5,
 
     borderRadius: 8,

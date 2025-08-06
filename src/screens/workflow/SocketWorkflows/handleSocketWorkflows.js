@@ -253,7 +253,7 @@ setworkflows(prev =>
         Object.assign(updatedStep, {
           content_note: obj.content_note,
           choice_result: choiceResdata?.choice_result,
-          automation_work_flow_ids: choiceResdata?.work_order_workflow_ids,
+          automation_work_flow_ids: choiceResdata?.work_order_workflow_ids || [],
           automation_workflows_name: choiceResdata?.workflows_name,
           step_complete: Number(obj.step_complete),
         });

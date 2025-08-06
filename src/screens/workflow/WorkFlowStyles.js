@@ -295,14 +295,31 @@ export const WorkFlowStyles = StyleSheet.create({
     marginLeft: 25,
     paddingHorizontal: 5,
   }),
+  dateAndTime: {
+    marginLeft: 10,
+    height: 45,
+    width: 90,
+    borderWidth: 1,
+    backgroundColor: 'white',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: 8,
+    borderColor: Colors.bgColor
+  },
+  dateTimeMainView: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 8
+  },
   mainItemView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     alignItems: alignProps.FLEXSTART,
     // backgroundColor: 'red',
   },
-  textInptStyle: {marginTop: 5, paddingVertical: 0},
-  searchandtextView: {flexDirection: FlexProps.DIRECTIONROW},
+  textInptStyle: { marginTop: 5, paddingVertical: 0, height: 28, },
+  searchandtextView: { flexDirection: FlexProps.DIRECTIONROW },
   searchinptStyle: {
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     paddingVertical: 0,
@@ -379,19 +396,20 @@ export const WorkFlowStyles = StyleSheet.create({
   //   justifyContent: JustifyContentProps.CONTENTCENTER,
   // },
   customTextInputsecsound: {
-  flexShrink: 1, // Allows the view to shrink if needed
-  height: 'auto',
-  padding: 5,
-  paddingHorizontal: 5,
-  borderWidth: 1,
-  borderColor: Colors.bgColor,
-  borderRadius: 8,
-  marginLeft: 1,
-  justifyContent: JustifyContentProps.CONTENTCENTER,
-  // Optional: Set a maxWidth or rely on parent's width
-  maxWidth: 200, // Example: force wrapping within a max width
-  backgroundColor: 'transparent', // Optional: for debugging
-},
+    flexShrink: 1, // Allows the view to shrink if needed
+    height: 'auto',
+    padding: 5,
+    paddingHorizontal: 5,
+    borderWidth: 1,
+    borderColor: Colors.bgColor,
+    borderRadius: 8,
+    marginLeft: 1,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    
+    // Optional: Set a maxWidth or rely on parent's width
+     maxWidth: 200, // Example: force wrapping within a max width
+    backgroundColor: 'transparent', // Optional: for debugging
+  },
   customText: {
     textAlign: alignProps.ITEMSCENTER,
     color: Colors.detailsSearch,

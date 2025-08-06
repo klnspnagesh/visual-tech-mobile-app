@@ -597,7 +597,7 @@ const AddEditNoteNewModal = ({
                       const newHeight = event.nativeEvent.contentSize.height;
                       setInputHeight(newHeight);
                     }}
-                    style={{color: colorScheme === 'dark' ? 'white' : 'black', }}
+                    style={{color: colorScheme === 'dark' ? 'black' : 'black', }}
                     // autoFocus={true}
                     ref={noteRef}
                   />

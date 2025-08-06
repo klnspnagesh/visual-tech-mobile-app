@@ -31,6 +31,8 @@ import {
   MEDIA,
   TOP_TABS_NAVIGATION,
   notesTagsTypes,
+  WINDOWHEIGHT,
+  WINDOWWIDTH,
 } from '../../../../utils/constants';
 import RNFS from 'react-native-fs';
 import CameraRoll from '@react-native-camera-roll/camera-roll';
@@ -49,6 +51,7 @@ import CloseRoundIcon from '../../../../assets/Images/CloseRound.svg';
 import LeftChevronIcon from '../../../../assets/Images/right_chevron.svg';
 import RightChevronIcon from '../../../../assets/Images/left_chevron.svg';
 import { getUserFromStorageAsync } from '../../../../services/LocalStorage';
+import VideoComponent from './VideoComponent';
 
 
 export const WoListImageModal = ({
@@ -390,7 +393,7 @@ export const WoListImageModal = ({
         ) : (
           <View style={styles.content}>
             {/* Image Index */}
-            <View style={{justifyContent:'center',alignItems:'center',padding:10}}>
+            <View style={{ justifyContent: 'center', alignItems: 'center', padding: 10 }}>
               <Text style={styles.indexText}>{`${Index + 1} / ${workOrderAttachments.length}`}</Text>
             </View>
 
@@ -406,60 +409,10 @@ export const WoListImageModal = ({
                 </TouchableOpacity>
 
                 {/* Video Container */}
-                <View
-                  style={[
-                    styles.videoContainer,
-                    isFullScreen && {
-                      marginHorizontal: 0,
-                      borderRadius: 0,
-                    },
-                  ]}
-                >
-                  <Video
-                    ref={videoRef}
-                    source={{
-                      uri: activeObject?.original_file_path || activeObject?.original_path_url,
-                    }}
-                    style={styles.video}
-                    resizeMode="contain"
-                    paused={isVideoPlay && !isSeeking}
-                    onTouchStart={onVideoTouch}
-                    onEnd={() => {
-                      setIsVideoPlay(true);
-                      setVideoEnded(true);
-                      setShowControls(true);
-                    }}
-                    onLoad={(data) => setVideoDuration(data.duration)}
-                    onProgress={(data) => {
-                      if (!isSeeking) {
-                        setVideoProgress(data.currentTime);
-                      }
-                    }}
-                    volume={volumeLevel}
-                    ignoreSilentSwitch="ignore"
-                  />
+              
 
-                  {/* YouTube-Style Control Bar */}
-                  {showControls && (
-                    <View style={styles.youtubeBottomBar}>
-                      <TouchableOpacity
-                        style={styles.playPauseButtonOverlay}
-                        onPress={videoEnded ? handleRestart : videoPlayFun}
-                      >
-                        <Image
-                          source={
-                            videoEnded
-                              ? require('../../../../assets/Images/Play.png')
-                              : !isVideoPlay
-                                ? require('../../../../assets/Images/Pause.png')
-                                : require('../../../../assets/Images/Play.png')
-                          }
-                          style={styles.videoPlay(iconSize)}
-                        />
-                      </TouchableOpacity>
-                    </View>
-                  )}
-                </View>
+             <VideoComponent activeObject={activeObject} />
+
 
                 {/* Next Button */}
                 <TouchableOpacity
@@ -491,13 +444,13 @@ export const WoListImageModal = ({
               >
                 {/* Show nav buttons only if NOT in full screen */}
                 {/* {!isFullScreen && ( */}
-                  <TouchableOpacity
-                    onPress={handlePrevious}
-                    disabled={Index <= 0}
-                    style={[styles.navButton, Index <= 0 && styles.disabledButton]}
-                  >
-                    <RightChevronIcon width={28} height={28} />
-                  </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={handlePrevious}
+                  disabled={Index <= 0}
+                  style={[styles.navButton, Index <= 0 && styles.disabledButton]}
+                >
+                  <RightChevronIcon width={28} height={28} />
+                </TouchableOpacity>
                 {/* // )} */}
 
                 {/* Image Container */}
@@ -551,13 +504,13 @@ export const WoListImageModal = ({
 
                 {/* Show next button only if NOT in full screen */}
                 {/* {!isFullScreen && ( */}
-                  <TouchableOpacity
-                    onPress={handleNext}
-                    disabled={Index >= lastIndex}
-                    style={[styles.navButton, Index >= lastIndex && styles.disabledButton]}
-                  >
-                    <LeftChevronIcon width={28} height={28} />
-                  </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={handleNext}
+                  disabled={Index >= lastIndex}
+                  style={[styles.navButton, Index >= lastIndex && styles.disabledButton]}
+                >
+                  <LeftChevronIcon width={28} height={28} />
+                </TouchableOpacity>
                 {/* )} */}
 
                 {/* Zoom / Exit Button */}
@@ -628,7 +581,7 @@ export const WoListImageModal = ({
               //   });
               // }}
               >
-           
+
                 <View >
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                     <Text style={styles.footerText}>
@@ -673,7 +626,7 @@ export const WoListImageModal = ({
                   {formatedDate(activeObject?.created_date)}
                 </Text>
               </View>
-            
+
             </View>
           </View>
         )}
@@ -690,7 +643,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: Colors.white,
-    marginTop:Platform.OS === 'ios' ? 40 : 0,
+    marginTop: Platform.OS === 'ios' ? 40 : 0,
   },
   content: {
     flex: 1,
@@ -702,12 +655,12 @@ const styles = StyleSheet.create({
   },
   indexText: {
     fontSize: 16,
-    fontFamily:FontsFamily.SOFIAPROMEDIUM,
-     borderWidth: 1,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    borderWidth: 1,
     color: Colors.black3,
     paddingHorizontal: 10,
-    borderColor:Colors.gray4,
-    borderRadius:4
+    borderColor: Colors.gray4,
+    borderRadius: 4
 
   },
   videoContainer: {
@@ -730,10 +683,10 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
-    height: 60,
-    backgroundColor: 'rgba(0, 0, 0, 0.7)',
+    height: 90,
+    // backgroundColor: 'rgba(0, 0, 0, 0.7)',
     justifyContent: JustifyContentProps.CONTENTCENTER,
-    paddingHorizontal: 20,
+    // paddingHorizontal: 20,
   },
   seekBarContainer: {
     width: '100%',

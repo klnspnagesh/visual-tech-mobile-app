@@ -25,7 +25,7 @@ export const WorkflowLatestStyles = StyleSheet.create({
     // marginTop: 5,
     paddingHorizontal: 5,
     borderRadius: 8,
-    backgroundColor: Colors.white,
+    // backgroundColor: 'red',
     width: '100%',
   },
 

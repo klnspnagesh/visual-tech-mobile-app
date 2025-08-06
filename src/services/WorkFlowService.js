@@ -255,14 +255,14 @@ export const UpdateWorkorderstep = async inpObj => {
     await addTransactionInUUID('', inpObj?.uuid_id);
     const token = await getUserFromStorageAsync(TOKEN);
     const requestUrl =
-      Environment.ninePackUrl + '/workorder_workflow/workorder_step/update';
+      Environment.ninePackUrl + '/workorder_workflow/workorder_steps/update';
 
     const UpdatedObject = {
       workorder_step_id: MathTruncHandler(inpObj.workorder_step_id),
       workorder_id: inpObj?.workorder_id,
       workorder_workflow_id: MathTruncHandler(inpObj?.workorder_workflow_id),
       content_note: inpObj?.content_note,
-      choice_result: inpObj?.choice_result,
+      choice_result: inpObj?.choice_result || null,
     };
 
     await insertTransactionFun(

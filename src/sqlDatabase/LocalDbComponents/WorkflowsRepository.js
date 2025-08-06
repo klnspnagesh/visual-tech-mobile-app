@@ -452,7 +452,7 @@ export const getWorkOrderStepsBasedOnWorkflowId =
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          'SELECT step_complete FROM work_order_workflow_step WHERE workorder_workflow_id = ?',
+          'SELECT step_complete FROM work_order_workflow_step WHERE work_order_workflow_id = ?',
           [work_order_workflow_id],
           (_, resultSet) => {
             const workOrderSteps = resultSet.rows.raw();

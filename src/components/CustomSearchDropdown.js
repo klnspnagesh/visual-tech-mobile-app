@@ -248,10 +248,10 @@ const styles = StyleSheet.create({
     const calulatedHeight = openAbove
       ? isLabelRequired
         ? screenHeight - 200
-        : heightHandlerValues?.spaceAbove - 80 ?? screenHeight - 200
+        : heightHandlerValues?.spaceAbove - 120 ?? screenHeight - 200
       : isLabelRequired
       ? screenHeight - 120
-      : heightHandlerValues?.spaceBelow - 80 ?? screenHeight - 120;
+      : heightHandlerValues?.spaceBelow - 120 ?? screenHeight - 120;
     return {
       maxHeight: calulatedHeight,
       position: 'absolute',
