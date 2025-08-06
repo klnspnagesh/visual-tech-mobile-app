@@ -1,11 +1,11 @@
 import { Modal, StyleSheet, TouchableOpacity, TouchableWithoutFeedback, View,Text } from "react-native";
-import { alignProps, FlexProps, FontsFamily, FontsValues, increaseFontSize, increaseIconSize, JustifyContentProps, LettersSpacing, ModalPositions } from "../../utils/Values";
+import { alignProps, FlexProps, FontsFamily, FontsValues, increaseFontSize, JustifyContentProps, LettersSpacing, ModalPositions } from "../../utils/Values";
 import { CreateWoSaveDiscardStyles } from "../workorder/workorder/modals/CreateWoSaveDiscardStyles";
+
 import { useFontSize } from "../../components/FontSizeContext";
 import Colors from "../../utils/Colors";
 const EquipScanErrorModal = ({visible,closeModal})=>{
-    const {fontSize, iconSize} = useFontSize();
-     const iconSizeValue = increaseIconSize(22, iconSize);
+    const {fontSize} = useFontSize();
     return(
         <View>
       <Modal
@@ -22,16 +22,16 @@ const EquipScanErrorModal = ({visible,closeModal})=>{
  
                 <View>
                   <Text
-                    style={CreateWoSaveDiscardStyles.custdescTxtStyle(
+                    style={styles.TextStyle(
                       fontSize,
                     )}>
-                    {'No image could be uploaded or scanned. Please try again.'}
+                    {'No image could be uploaded or scanned.\nPlease try again.'}
                   </Text>
                 </View>
                 <View>
                   <View style={styles.buttons}>
                     <TouchableOpacity
-                      style={styles.cancelButton}
+                      style={styles.okButton}
                       onPress={closeModal}
                       activeOpacity={0.7}>
                       <Text style={styles.buttonText2(fontSize)}>OK</Text>
@@ -61,16 +61,25 @@ const styles = StyleSheet.create({
         color: Colors.black3,
         letterSpacing: LettersSpacing.EMWIDER,
       }),
-       cancelButton: {
-          width: '48%',
+       okButton: {
+          // width: '48%',
+          paddingVertical:4,
           backgroundColor: Colors.white,
-          height: 38,
           justifyContent: JustifyContentProps.CONTENTCENTER,
           alignItems: alignProps.ITEMSCENTER,
           borderRadius: 8,
           borderColor: Colors.gray4,
           borderWidth: 1,
-          flexDirection: 'row',
+          flexDirection: FlexProps.DIRECTIONROW,
           borderBottomWidth: 3,
+          paddingHorizontal:24
         },
+        TextStyle: fontSize => ({  letterSpacing: LettersSpacing.NORMAL,
+            paddingHorizontal: 10,
+            color: Colors.black3,
+            fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+            fontFamily: FontsFamily.SOFIAPRO,
+            textAlign: alignProps.ITEMSCENTER,
+            letterSpacing:0.5,
+            marginTop: 5,})
 })
