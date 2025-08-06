@@ -1,0 +1,76 @@
+import { Modal, StyleSheet, TouchableOpacity, TouchableWithoutFeedback, View,Text } from "react-native";
+import { alignProps, FlexProps, FontsFamily, FontsValues, increaseFontSize, increaseIconSize, JustifyContentProps, LettersSpacing, ModalPositions } from "../../utils/Values";
+import { CreateWoSaveDiscardStyles } from "../workorder/workorder/modals/CreateWoSaveDiscardStyles";
+import { useFontSize } from "../../components/FontSizeContext";
+import Colors from "../../utils/Colors";
+const EquipScanErrorModal = ({visible,closeModal})=>{
+    const {fontSize, iconSize} = useFontSize();
+     const iconSizeValue = increaseIconSize(22, iconSize);
+    return(
+        <View>
+      <Modal
+        animationType={ModalPositions.FADE}
+        transparent={true}
+        propagateSwipe={true}
+        visible={visible}>
+        <TouchableOpacity
+          style={CreateWoSaveDiscardStyles.mainView}
+          onPress={closeModal}>
+          <View>
+            <TouchableWithoutFeedback>
+              <View style={CreateWoSaveDiscardStyles.modalView}>
+ 
+                <View>
+                  <Text
+                    style={CreateWoSaveDiscardStyles.custdescTxtStyle(
+                      fontSize,
+                    )}>
+                    {'No image could be uploaded or scanned. Please try again.'}
+                  </Text>
+                </View>
+                <View>
+                  <View style={styles.buttons}>
+                    <TouchableOpacity
+                      style={styles.cancelButton}
+                      onPress={closeModal}
+                      activeOpacity={0.7}>
+                      <Text style={styles.buttonText2(fontSize)}>OK</Text>
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              </View>
+            </TouchableWithoutFeedback>
+          </View>
+        </TouchableOpacity>
+      </Modal>
+    </View>
+    )
+}
+ 
+export default EquipScanErrorModal;
+ 
+const styles = StyleSheet.create({
+    buttons: {
+        flexDirection: FlexProps.DIRECTIONROW,
+        justifyContent: JustifyContentProps.SPACEAROUND,
+        marginTop: 10,
+      },
+     buttonText2: fontSize => ({
+        fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
+        fontFamily: FontsFamily.SOFIAPROMEDIUM,
+        color: Colors.black3,
+        letterSpacing: LettersSpacing.EMWIDER,
+      }),
+       cancelButton: {
+          width: '48%',
+          backgroundColor: Colors.white,
+          height: 38,
+          justifyContent: JustifyContentProps.CONTENTCENTER,
+          alignItems: alignProps.ITEMSCENTER,
+          borderRadius: 8,
+          borderColor: Colors.gray4,
+          borderWidth: 1,
+          flexDirection: 'row',
+          borderBottomWidth: 3,
+        },
+})
