@@ -524,12 +524,13 @@ const CustomerEditScreen = ({route, navigation}) => {
   };
 
   return (
-    <KeyboardAvoidingView style={{flex:1,}} behavior={Platform.OS ==='ios' ? "padding" :'height'} >
+    
     <SafeAreaView
       style={{
         flex: 1,
         backgroundColor: bgColorHandle ? 'rgba(0,0,0,.2)' : '#fff',
       }}>
+        <KeyboardAvoidingView style={{flex:1,}} behavior={Platform.OS ==='ios' ? "padding" :'height'} keyboardVerticalOffset={0}>
       <View style={CreateWoUiStyles.custEditmainView}>
         <TouchableOpacity
           disabled={Boolean(activeDropdownId) || spinnerSave}
@@ -952,8 +953,8 @@ const CustomerEditScreen = ({route, navigation}) => {
           handleAddFieldDateModal();
         }} // Your reset function
       />
-    </SafeAreaView>
     </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 };
 
