@@ -84,6 +84,7 @@ import AddFieldsIcon from '../../assets/Images/addFields.svg';
 import WorkOrderErrorModal from '../workorder/workorder/modals/WorkOrderErrorModal';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {MathTruncHandler} from '../../components/MathTruncHandler';
+import EquipScanErrorModal from './EquipScanErrorModal';
 
 const EquipementUI = ({
   data,
@@ -157,6 +158,8 @@ const EquipementUI = ({
   const [openAboveMap, setOpenAboveMap] = useState(false);
   const [dropdownZIndex, setDropdownZIndex] = useState(false);
   const [heightHandlerValues, setHeightHandlerValues] = useState({});
+  const [equiScanModal,setEquiScanModal] = useState(false);
+
   const uuid = Uuid();
 
   const statusArray = [
@@ -900,7 +903,8 @@ const EquipementUI = ({
           openCamera = false;
           await recognizeText(base64Image, scannedImages[0]);
         } else {
-          Alert.alert('No documents found');
+          setEquiScanModal(true);
+          // Alert.alert('No documents found');
         }
       } catch (error) {
         Alert.alert('Scanner Error', error.message || 'ERROR.');
@@ -2312,6 +2316,7 @@ const EquipementUI = ({
             modalErrors={modalErrors}
             onErrorPress={handleErrorPress}
           />
+           <EquipScanErrorModal visible={equiScanModal} closeModal={()=>setEquiScanModal(false)}/>
         </ScrollView>
       </View>
     </KeyboardAvoidingView>
