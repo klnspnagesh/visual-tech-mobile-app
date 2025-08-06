@@ -341,7 +341,7 @@ const ColorModal = ({
                   />
                   {showDropdown &&
                    (filteredTags?.length > 0 ? (
-                    <View style={styles.dropdownContainer}>
+                    <View style={styles.dropdownContainer(orientation)}>
                       <ScrollView
                         nestedScrollEnabled
                         keyboardShouldPersistTaps="handled"
@@ -532,14 +532,16 @@ const styles = StyleSheet.create({
     color: Colors.black3,
     letterSpacing: LettersSpacing.EMWIDER,
   }),
-  dropdownContainer: {
+dropdownContainer: orientation => ({
     backgroundColor: Colors.white,
     borderColor: Colors.gray4,
     borderWidth: 1,
     borderRadius: 5,
     marginTop: 5,
-    maxHeight: (WINDOWHEIGHT * 25) / 100,
-  },
+    maxHeight: orientation === Varaitions.LANDSCAPE 
+    ? (WINDOWHEIGHT * 10) / 100
+    : (WINDOWHEIGHT * 25) / 100,
+  }),
   dropdownScroll: {
     // paddingVertical: 5,
   },

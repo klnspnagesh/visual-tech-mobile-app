@@ -262,6 +262,18 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
         transactions[0].transaction_type === transactionType?.TYPE_PUT
           ? transactionType?.TYPE_UPDATE_EQUIPMENT_WORKLFLOW
           : transactionType?.TRANSACTION_UNKNOWN;
+    }else if (
+      transactions[0].table_name ===
+      transactionType?.TYPE_WORKFLOW_ORDER
+    ) {
+      clientUuid = await transactions[0].client_id;
+      let jsonData = await JSON.parse(transactions[0].transaction_data);
+      console.log(jsonData,'UGWDJVJWVJVWVF');
+      bodyData = jsonData;
+      transType =
+        transactions[0].transaction_type === transactionType?.TYPE_EDIT
+          ? transactionType?.TYPE_WORKFLOW_ORDER
+          : transactionType?.TRANSACTION_UNKNOWN;
     }
      else {
     }
