@@ -463,7 +463,8 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
         wo_workflow_id_and_line_number_array: mappedlineArr,
       };
 
-      await WorkFlowlineAdd(inplineObj);
+      const uuid = await generateUuidGlobal();
+      await WorkFlowlineAdd(inplineObj,uuid);
     }
   };
 

@@ -1,4 +1,4 @@
-import React, {useCallback} from 'react';
+import React, { useCallback } from 'react';
 import {
   View,
   Modal,
@@ -37,11 +37,11 @@ import {
   WINDOWHEIGHT,
   WINDOWWIDTH,
 } from '../../utils/constants';
-import {useRef} from 'react';
-import {useFontSize} from '../../components/FontSizeContext';
-import {postTagsAsync} from '../../services/TagService';
+import { useRef } from 'react';
+import { useFontSize } from '../../components/FontSizeContext';
+import { postTagsAsync } from '../../services/TagService';
 import DeviceInfo from 'react-native-device-info';
-import {HandleModeChange} from '../../utils/OrientationChange';
+import { HandleModeChange } from '../../utils/OrientationChange';
 
 import CloseIcon from '../../assets/Images/CloseOverlay.svg';
 import SaveIcon from '../../assets/Images/save.svg';
@@ -64,7 +64,7 @@ const ColorModal = ({
   referenceType,
   pageName,
 }) => {
-  const {fontSize, iconSize} = useFontSize();
+  const { fontSize, iconSize } = useFontSize();
   const [oldColor, setOldColor] = React.useState(Colors.TXTINPT);
   const [title, setTitle] = React.useState('');
   const [isValid, setIsValid] = React.useState(false);
@@ -153,8 +153,8 @@ const ColorModal = ({
         const inpObj = {
           work_order_id:
             customertag === true ||
-            (pageName === CUSTOMER &&
-              referenceType === notesTagsTypes.equipment)
+              (pageName === CUSTOMER &&
+                referenceType === notesTagsTypes.equipment)
               ? 0
               : serviceId,
           referenceType: referenceType,
@@ -231,7 +231,7 @@ const ColorModal = ({
               new Map(
                 tagsArray?.map(tag => [tag?.tag_data, tag])
               ).values()
-            )?.sort((a,b)=>
+            )?.sort((a, b) =>
               a?.tag_data?.toLowerCase().localeCompare(b?.tag_data?.toLowerCase())
             );
 
@@ -268,7 +268,7 @@ const ColorModal = ({
           <TouchableWithoutFeedback>
             <View style={styles.modalContent(orientation)}>
               <View style={styles.headerContainer}>
-                <View style={{flexDirection: 'row'}}>
+                <View style={{ flexDirection: 'row' }}>
                   <CustomText
                     txtStyle={styles.headerText(fontSize)}
                     text={'Add Tag'}
@@ -288,7 +288,7 @@ const ColorModal = ({
                     text={errTxt}
                   />
                 )}
-                <View style={{marginTop: 10}}>
+                <View style={{ marginTop: 10 }}>
                   {/* <CustomTextInput
                     style={styles.textInput(fontSize, orientation)}
                     placeholder={Strings.TAGNAMEPLACEHOLDER}
@@ -339,51 +339,51 @@ const ColorModal = ({
                       }
                     }}
                     placeholderTextColor={Colors.gray_7} // optional, to match style
-                    // keep text at top when multiline
+                  // keep text at top when multiline
                   />
                   {showDropdown &&
-                   (filteredTags?.length > 0 ? (
-                    <View style={styles.dropdownContainer(orientation)}>
-                      <ScrollView
-                        nestedScrollEnabled
-                        keyboardShouldPersistTaps="handled"
-                        contentContainerStyle={styles.dropdownScroll}>
-                        {filteredTags.map(tag => (
-                          <TouchableOpacity
-                            key={MathTruncHandler(tag?.tag_id)}
-                            style={styles.dropdownItem}
-                            onPress={() => {
-                              setTitle(tag?.tag_data);
-                              setShowDropdown(false);
-                              setIsValid(false);
-                            }}>
-                            <View style={{flexDirection:'row',justifyContent:'space-between',width:'98%'}}>
-                              <View>
-                              <Text style={styles.dropdownText(fontSize)}>
-                                {tag?.tag_data}
-                              </Text>
+                    (filteredTags?.length > 0 ? (
+                      <View style={styles.dropdownContainer(orientation)}>
+                        <ScrollView
+                          nestedScrollEnabled
+                          keyboardShouldPersistTaps="handled"
+                          contentContainerStyle={styles.dropdownScroll}>
+                          {filteredTags.map(tag => (
+                            <TouchableOpacity
+                              key={MathTruncHandler(tag?.tag_id)}
+                              style={styles.dropdownItem}
+                              onPress={() => {
+                                setTitle(tag?.tag_data);
+                                setShowDropdown(false);
+                                setIsValid(false);
+                              }}>
+                              <View style={{ flexDirection: 'row', justifyContent: 'space-between', width: '98%' }}>
+                                <View>
+                                  <Text style={styles.dropdownText(fontSize)}>
+                                    {tag?.tag_data}
+                                  </Text>
+                                </View>
+                                <View>
+                                  {/* <View style={{height:20,width:20,backgroundColor:tag?.color}}/> */}
+                                </View>
                               </View>
-                              <View>
-                              {/* <View style={{height:20,width:20,backgroundColor:tag?.color}}/> */}
-                              </View>
-                            </View>
-                          </TouchableOpacity>
-                        ))}
-                      </ScrollView>
-                    </View>
-                  ) : (
+                            </TouchableOpacity>
+                          ))}
+                        </ScrollView>
+                      </View>
+                    ) : (
                       <View>
                         <Text style={styles.noTagText}>{'No options'}</Text>
                       </View>
-                  ))}
+                    ))}
                 </View>
 
                 <View style={styles.buttons}>
                   <TouchableOpacity
-                    style={[styles.cancelButton, isTagSaving && {opacity: 0.5}]}
+                    style={[styles.cancelButton, isTagSaving && { opacity: 0.5 }]}
                     onPress={!isTagSaving ? handleCancelColor : undefined}
                     activeOpacity={0.7}>
-                    <View style={{flexDirection: 'row', alignItems: 'center'}}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                       <Text style={styles.buttonText2(fontSize)}>
                         {Strings.CANCEL}
                       </Text>
@@ -540,8 +540,8 @@ const styles = StyleSheet.create({
     borderRadius: 5,
     marginTop: 5,
     maxHeight: orientation === Varaitions.LANDSCAPE
-    ? (WINDOWHEIGHT * 6) / 100
-    : (WINDOWHEIGHT * 25) / 100,
+      ? (WINDOWHEIGHT * 10) / 100
+      : (WINDOWHEIGHT * 25) / 100,
   }),
   dropdownScroll: {
     // paddingVertical: 5,
@@ -558,10 +558,10 @@ const styles = StyleSheet.create({
     color: Colors.black3,
   }),
   noTagText: {
-  paddingVertical: 6,
-  textAlign: 'center',
-  color: '#999',
-  fontSize: 14,
-  fontFamily: FontsFamily.SOFIAPROREGULAR,
-},
+    paddingVertical: 6,
+    textAlign: 'center',
+    color: '#999',
+    fontSize: 14,
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+  },
 });

@@ -1,5 +1,5 @@
-import {MathTruncHandler} from '../components/MathTruncHandler';
-import {GconsoleLog} from '../Helpers/Helpers';
+import { MathTruncHandler } from '../components/MathTruncHandler';
+import { GconsoleLog } from '../Helpers/Helpers';
 import {
   ACCEPT,
   action,
@@ -23,9 +23,9 @@ import {
   getTransactions,
   updateMobileClientOnSuccessfulServerRequest,
 } from './DbInteractor';
-import {getUserFromStorageAsync} from './LocalStorage';
+import { getUserFromStorageAsync } from './LocalStorage';
 import NetInfo from '@react-native-community/netinfo';
-import {EventRegister} from 'react-native-event-listeners';
+import { EventRegister } from 'react-native-event-listeners';
 
 // Set to keep track of processed transaction IDs
 const processedTransactionIds = new Set();
@@ -265,7 +265,20 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
         transactions[0].transaction_type === transactionType?.TYPE_PUT
           ? transactionType?.TYPE_UPDATE_EQUIPMENT_WORKLFLOW
           : transactionType?.TRANSACTION_UNKNOWN;
-    } else {
+    } else if (
+      transactions[0].table_name ===
+      transactionType?.TYPE_WORKFLOW_ORDER
+    ) {
+      clientUuid = await transactions[0].client_id;
+      let jsonData = await JSON.parse(transactions[0].transaction_data);
+      console.log(jsonData, 'UGWDJVJWVJVWVF');
+      bodyData = jsonData;
+      transType =
+        transactions[0].transaction_type === transactionType?.TYPE_EDIT
+          ? transactionType?.TYPE_WORKFLOW_ORDER
+          : transactionType?.TRANSACTION_UNKNOWN;
+    }
+    else {
     }
     // const apiMethod =
     //   transType === transactionType?.TYPE_DELETE_NOTES ||
@@ -440,7 +453,7 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
           await DeleteTransactionTransactionUploader(transactions[0].client_id);
           return;
         }
-      } catch (error) {}
+      } catch (error) { }
     }
 
     if (!response.ok) {

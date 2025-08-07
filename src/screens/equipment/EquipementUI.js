@@ -1344,7 +1344,10 @@ const EquipementUI = ({
   };
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }}>
+    <KeyboardAvoidingView style={{ flex: 1 }}
+      behavior={Platform.OS === 'ios' ? "padding" : 'height'}
+      keyboardVerticalOffset={0}
+    >
       <View style={EquipmentInfoStyles.container}>
         {Loading && (
           <View style={{ justifyContent: 'center', alignItems: 'center' }}>
