@@ -49,12 +49,13 @@ import { ReadFilesFromLocalStorage } from '../../../services/LocalDeviceStorage'
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import { DeleteAttachmnetById } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
-import { FontsFamily, increaseIconSize } from '../../../utils/Values';
+import { FlexProps, FontsFamily, increaseIconSize } from '../../../utils/Values';
 import { SubNavigation } from '../../../navigation/SubNavigation';
 
 import MemoryBoardIcon from '../../../assets/Images/MemoryBoard.svg';
 import BlueMemoryBoardIcon from '../../../assets/Images/BlueMemoryBoard.svg';
 import { MathTruncHandler } from '../../../components/MathTruncHandler';
+import Colors from '../../../utils/Colors';
 
 const EquipmentCard = ({
   item,
@@ -392,14 +393,14 @@ const EquipmentCard = ({
       db.transaction(tx => {
         tx.executeSql(
           'UPDATE Transactions SET server_sync = 1 WHERE client_id = ?',
-          [clientId], // Pass clientId as a parameter
+          [clientId],
           async (tx, result) => {
             if (result.rowsAffected > 0) {
             }
-            resolve(result.rowsAffected); // Resolve with the number of rows updated
+            resolve(result.rowsAffected);
           },
           (tx, error) => {
-            reject(error); // Reject with the error
+            reject(error);
           },
         );
       });
@@ -556,7 +557,6 @@ const EquipmentCard = ({
       <TouchableOpacity
         style={{ width: '100%', alignItems: 'center' }}
         onPress={() => {
-
           navigation.navigate(Strings.TOP_EQUIP_TABS_NAVIGATION, {
             screen: Strings.EQUIPMENT_INFO,
             params: {
@@ -602,7 +602,6 @@ const EquipmentCard = ({
       // }}
       >
         <View
-          //  key={index}
           style={EquipmentStyles.eqCardStyles(orientation)}>
           <View style={EquipmentStyles.eqptMainView}>
             <View
@@ -676,7 +675,7 @@ const EquipmentCard = ({
                   <EditPlusIcon
                     width={15}
                     height={15}
-                    style={{ color: 'black', marginLeft: 3 }}
+                    style={{ color: Colors.black, marginLeft: 3 }}
                   />
                 </View>
               </TouchableOpacity>
@@ -739,7 +738,7 @@ const EquipmentCard = ({
                 style={{
                   flexDirection: 'row',
                   flexWrap: 'wrap',
-                  gap: 8, // Optional: adds space between items
+                  gap: 8,
                 }}>
 
                 {eqptWoAttachments.map((item, index) => (
@@ -748,8 +747,8 @@ const EquipmentCard = ({
                     onPress={() => NavigateToImage(item, index)}
                     onLongPress={() => HandleAttachmentDeleteModal(item)}
                     style={{
-                      width: '14.5%', // (100% / 6) ≈ 16.66%, slightly less for gap/space
-                      aspectRatio: 1, // Optional: keeps square shape
+                      width: '14.5%',
+                      aspectRatio: 1,
                       marginBottom: 8,
                     }}>
 
@@ -902,7 +901,7 @@ export default EquipmentCard;
 
 const styles = StyleSheet.create({
   equipmentImageContainer: {
-    flexDirection: 'row',
+    flexDirection: FlexProps.DIRECTIONROW,
     gap: 3,
   },
 });

@@ -173,7 +173,8 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
         console.error('⚠️ Error fetching or transforming image:', error);
       }
     } else {
-      if ((AttachObj?.file_type || '').includes(PICK_MEDIA.IMAGE)) {
+      // if ((AttachObj?.file_type || '').includes(PICK_MEDIA.IMAGE)) {
+      if ((AttachObj?.file_type || '').includes(PICK_MEDIA.IMAGE) || (AttachObj?.file_type || '').includes(PICK_MEDIA.VIDEO)) {
         setImageModalVisible(true);
         setImageindex(index);
         SetWoImage(attachmentsFromDB[index]);
@@ -188,21 +189,26 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
 
 
 
-  const handleImageIndex = activeIndex => {
-    setImageindex(activeIndex);
-    const currentAttachment = woAttachments[activeIndex];
+ const handleImageIndex = activeIndex => {
+  console.log(activeIndex, 'activeIndex>>>>>');
 
-    const isImageOrVideo =
-      currentAttachment?.file_type?.startsWith('image/') ||
-      currentAttachment?.file_type?.startsWith('video/');
+  setImageindex(activeIndex);
 
-    const indexToUse = isImageOrVideo ? activeIndex : activeIndex + 1;
-    SetWoImage(
-      woAttachments.length > 0
-        ? woAttachments[indexToUse]
-        : wolistImages[indexToUse]
-    );
-  };
+  // Find next valid image or video starting from activeIndex
+  const nextValidIndex = woAttachments.findIndex((item, index) =>
+    index >= activeIndex &&
+    (item.file_type?.startsWith('image/') || item.file_type?.startsWith('video/'))
+  );
+
+  if (nextValidIndex !== -1) {
+    const selectedAttachment = woAttachments[nextValidIndex];
+    console.log(selectedAttachment, 'selectedAttachment>>>>>');
+    SetWoImage(selectedAttachment);
+  } else {
+    console.log('No image or video found to display');
+  }
+};
+
 
   const HandleAttachmentDeleteModal = item => {
     setDeleteModal(true);

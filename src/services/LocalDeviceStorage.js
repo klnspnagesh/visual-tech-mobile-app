@@ -28,8 +28,10 @@ export const storeLocalDeviceAttachments = async (
       // Write the base64 image data to the file
       const stream = await RNFetchBlob.fs.writeStream(filePath, 'base64');
 
-      await stream.write(base64ImageData, 'base64');
-      await stream.close();
+      if (base64ImageData) {
+        await stream.write(base64ImageData, 'base64');
+        await stream.close();
+      }
     }
 
     return filePath;

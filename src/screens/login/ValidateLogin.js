@@ -1,9 +1,9 @@
-import {loginAsync} from '../../services/AuthService';
+import { loginAsync } from '../../services/AuthService';
 import LocationService from '../../services/LocationService';
 import DeviceInfo from 'react-native-device-info';
-import {saveUserInLocalStorageAsync} from '../../services/LocalStorage';
-import {BottomTabValues} from '../../utils/constants';
-import {Platform} from 'react-native';
+import { saveUserInLocalStorageAsync } from '../../services/LocalStorage';
+import { BottomTabValues } from '../../utils/constants';
+import { Platform } from 'react-native';
 
 export const LoginValidation = async (username, password, companyId) => {
   if (

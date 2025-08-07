@@ -1,4 +1,4 @@
-import {Platform, StyleSheet} from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 import Colors from '../../utils/Colors';
 import {
   FontsFamily,
@@ -12,7 +12,7 @@ import {
   increaseIconSize,
   IconSizes,
 } from '../../utils/Values';
-import {Varaitions, WINDOWHEIGHT, WINDOWWIDTH} from '../../utils/constants';
+import { Varaitions, WINDOWHEIGHT, WINDOWWIDTH } from '../../utils/constants';
 
 export const WorkFlowStyles = StyleSheet.create({
   mainView: {
@@ -63,7 +63,7 @@ export const WorkFlowStyles = StyleSheet.create({
     marginLeft: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
   },
-  addedEquip: {height: 30},
+  addedEquip: { height: 30 },
   addedEquipCard: {
     minHeight: (WINDOWHEIGHT * 10) / 100,
   },
@@ -72,12 +72,12 @@ export const WorkFlowStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
-  bottomView: {marginBottom: 50},
-  dropDownIcon: {marginLeft: 40},
+  bottomView: { marginBottom: 50 },
+  dropDownIcon: { marginLeft: 40 },
   iconTxtView: {
     flexDirection: FlexProps.DIRECTIONROW,
   },
-  iconStyle: {marginTop: 4, marginLeft: 4},
+  iconStyle: { marginTop: 4, marginLeft: 4 },
   headerTextStyle: {
     fontFamily: FontsFamily.SOFIAPROBOLD,
     fontSize: FontsValues.MEDIUM,
@@ -85,11 +85,11 @@ export const WorkFlowStyles = StyleSheet.create({
     paddingLeft: 5,
     marginTop: 1,
   },
-  arrowstyle: {marginLeft: 40},
-  imageIconView: {flexDirection: FlexProps.DIRECTIONROW},
-  notes: {justifyContent: JustifyContentProps.CONTENTCENTER},
-  notesMain: {alignSelf: alignProps.SELFCENTER, marginRight: 10},
-  gapView: {height: 5, backgroundColor: Colors.white},
+  arrowstyle: { marginLeft: 40 },
+  imageIconView: { flexDirection: FlexProps.DIRECTIONROW },
+  notes: { justifyContent: JustifyContentProps.CONTENTCENTER },
+  notesMain: { alignSelf: alignProps.SELFCENTER, marginRight: 10 },
+  gapView: { height: 5, backgroundColor: Colors.white },
   tagsMainView: {
     paddingHorizontal: 12,
     marginTop: 5,
@@ -128,7 +128,7 @@ export const WorkFlowStyles = StyleSheet.create({
     // alignItems: 'center',
     marginRight: 5,
   },
-  descView: {paddingHorizontal: 34, flexDirection: FlexProps.DIRECTIONROW},
+  descView: { paddingHorizontal: 34, flexDirection: FlexProps.DIRECTIONROW },
   descTxt: {
     fontSize: FontsValues.SEMISMALL,
     letterSpacing: LettersSpacing.PXWIDE,
@@ -181,13 +181,13 @@ export const WorkFlowStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: 'center',
   },
-  textInptView: {paddingHorizontal: 15, flexDirection: FlexProps.DIRECTIONROW},
+  textInptView: { paddingHorizontal: 15, flexDirection: FlexProps.DIRECTIONROW },
   titleSubView2: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
-  titleImgView: {height: 33, width: 33, borderRadius: 2},
-  titleImgViewdropdown: {height: 33, width: 33, borderRadius: 2},
+  titleImgView: { height: 33, width: 33, borderRadius: 2 },
+  titleImgViewdropdown: { height: 33, width: 33, borderRadius: 2 },
   titleAttachImgView: iconSize => ({
     height: increaseIconSize(38, iconSize),
     width: increaseIconSize(38, iconSize),
@@ -227,7 +227,7 @@ export const WorkFlowStyles = StyleSheet.create({
     borderColor: Colors.TXTINPT,
     textAlign: alignProps.CONTENTCENTER,
   },
-  titleImgpenView: {height: 30, width: 30},
+  titleImgpenView: { height: 30, width: 30 },
   titleofStep: {
     marginLeft: 6,
     fontSize: 14,
@@ -295,19 +295,36 @@ export const WorkFlowStyles = StyleSheet.create({
     marginLeft: 25,
     paddingHorizontal: 5,
   }),
+  dateAndTime: {
+    marginLeft: 10,
+    height: 45,
+    width: 90,
+    borderWidth: 1,
+    backgroundColor: 'white',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: 8,
+    borderColor: Colors.bgColor
+  },
+  dateTimeMainView: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 8
+  },
   mainItemView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     alignItems: alignProps.FLEXSTART,
     // backgroundColor: 'red',
   },
-  textInptStyle: {marginTop: 5, paddingVertical: 0},
-  searchandtextView: {flexDirection: FlexProps.DIRECTIONROW},
+  textInptStyle: { marginTop: 5, paddingVertical: 0, height: 28, },
+  searchandtextView: { flexDirection: FlexProps.DIRECTIONROW },
   searchinptStyle: {
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     paddingVertical: 0,
   },
-  loaderStyle: {marginTop: (WINDOWHEIGHT * 40) / 100},
+  loaderStyle: { marginTop: (WINDOWHEIGHT * 40) / 100 },
   headerView: {
     flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
@@ -345,8 +362,8 @@ export const WorkFlowStyles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
   },
   labelStyle: {},
-  labelGap: {marginTop: 5},
-  customtxtinptView: {marginLeft: 2},
+  labelGap: { marginTop: 5 },
+  customtxtinptView: { marginLeft: 2 },
   customTextInput: {
     height: 30,
     width: 'auto',
@@ -366,7 +383,7 @@ export const WorkFlowStyles = StyleSheet.create({
     marginLeft: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
   },
-    // customTextInputsecsound: {
+  // customTextInputsecsound: {
   //   height: 'auto',
   //   padding:5,
   //   width:'auto',
@@ -388,6 +405,7 @@ export const WorkFlowStyles = StyleSheet.create({
     borderRadius: 8,
     marginLeft: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
+
     // Optional: Set a maxWidth or rely on parent's width
     maxWidth: 200, // Example: force wrapping within a max width
     backgroundColor: 'transparent', // Optional: for debugging
@@ -448,7 +466,7 @@ export const WorkFlowStyles = StyleSheet.create({
     height: 20,
     width: 20,
   },
-  woname: {marginLeft: 2, flexDirection: FlexProps.DIRECTIONROW},
+  woname: { marginLeft: 2, flexDirection: FlexProps.DIRECTIONROW },
   nameStyle: {
     flexDirection: FlexProps.DIRECTIONROW,
     // justifyContent: 'flex-end',
@@ -480,11 +498,11 @@ export const WorkFlowStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
-  addTagView: {flexDirection: FlexProps.DIRECTIONROW},
-  addTagsecondView: {marginRight: 1},
-  delIconView: {marginTop: 9},
-  tagsexpand: {paddingHorizontal: 13},
-  tagsView: {flexDirection: FlexProps.DIRECTIONROW, paddingHorizontal: 8},
+  addTagView: { flexDirection: FlexProps.DIRECTIONROW },
+  addTagsecondView: { marginRight: 1 },
+  delIconView: { marginTop: 9 },
+  tagsexpand: { paddingHorizontal: 13 },
+  tagsView: { flexDirection: FlexProps.DIRECTIONROW, paddingHorizontal: 8 },
   recentlyAddedWorkflow: Colors.red,
   highlightedWorkflow: {
     backgroundColor: Colors.DARKREF,
@@ -513,7 +531,7 @@ export const WorkFlowStyles = StyleSheet.create({
     marginTop: 1,
     textAlign: alignProps.ITEMSCENTER,
   }),
-  NotesForwardArrow: fontSize => ({marginTop: 4}),
+  NotesForwardArrow: fontSize => ({ marginTop: 4 }),
   NotesFlatListView: {
     borderColor: Colors.gray4,
     borderWidth: 1,
@@ -524,21 +542,21 @@ export const WorkFlowStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
-  iconViews: {flexDirection: FlexProps.DIRECTIONROW},
+  iconViews: { flexDirection: FlexProps.DIRECTIONROW },
   editIconView: {
     height: 30,
     marginTop: 5,
     marginLeft: 10,
   },
-  titleMargin: {marginTop: 4},
+  titleMargin: { marginTop: 4 },
   titleSubView3: {
     flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
-  titleFlexView: {flexDirection: FlexProps.DIRECTIONROW},
-  speechView: {marginTop: 5},
-  speechSelf: {alignSelf: alignProps.ITEMSCENTER},
+  titleFlexView: { flexDirection: FlexProps.DIRECTIONROW },
+  speechView: { marginTop: 5 },
+  speechSelf: { alignSelf: alignProps.ITEMSCENTER },
   listionView: {
     height: 27,
     width: (WINDOWWIDTH * 90) / 100,
@@ -568,8 +586,8 @@ export const WorkFlowStyles = StyleSheet.create({
     borderColor: Colors.DEFAULTGREY,
     borderRadius: 4,
   }),
-  scanView: {marginTop: 1},
-  scanSubView: {marginTop: 5, marginBottom: 15},
+  scanView: { marginTop: 1 },
+  scanSubView: { marginTop: 5, marginBottom: 15 },
   reconizeFromCamView: {
     flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
@@ -589,7 +607,7 @@ export const WorkFlowStyles = StyleSheet.create({
     letterSpacing: 0.5,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
   },
-  manual: {marginRight: 5},
+  manual: { marginRight: 5 },
   galleryView: {
     flexDirection: FlexProps.DIRECTIONROW,
     height: 33,
@@ -666,7 +684,7 @@ export const WorkFlowStyles = StyleSheet.create({
     backgroundColor: Colors.white,
     paddingBottom: Platform.OS === 'ios' ? 7 : 0,
   },
-  editIconView2: {marginRight: 8},
+  editIconView2: { marginRight: 8 },
   editimgstyle: iconSize => ({
     resizeMode: 'contain',
     height: increaseIconSize(24, iconSize),
@@ -674,7 +692,7 @@ export const WorkFlowStyles = StyleSheet.create({
     marginLeft: 5,
     marginTop: 2,
   }),
-  pencilView: {marginRight: 10, marginTop: 1},
+  pencilView: { marginRight: 10, marginTop: 1 },
   pencilImgstyle: iconSize => ({
     resizeMode: 'contain',
     height: increaseIconSize(24, iconSize),
@@ -693,17 +711,17 @@ export const WorkFlowStyles = StyleSheet.create({
     marginTop: 3,
   }),
 
-  userIconView: {marginTop: 2},
+  userIconView: { marginTop: 2 },
   eyeImg: iconSize => ({
     height: increaseIconSize(15, iconSize),
     width: increaseIconSize(15, iconSize),
     marginLeft: 3,
     marginTop: 8,
   }),
-  yesnobtn: {fontSize: 20, color: Colors.COLORSTEPS},
-  btnstyle: {marginTop: 5},
-  btnWrapStyle: {marginLeft: 10},
-  topview: {marginTop: 5},
+  yesnobtn: { fontSize: 20, color: Colors.COLORSTEPS },
+  btnstyle: { marginTop: 5 },
+  btnWrapStyle: { marginLeft: 10 },
+  topview: { marginTop: 5 },
   topradio: {
     // marginTop: 8,
     alignItems: 'center',
@@ -715,9 +733,9 @@ export const WorkFlowStyles = StyleSheet.create({
     width: 100,
     height: 100,
   },
-  res: fontSize => ({paddingHorizontal: 8, marginTop: 5,width:'80%'}),
-  labelview: {fontSize: 20, color: Colors.COLORSTEPS},
-  btnWrap: {marginLeft: 10},
+  res: fontSize => ({ paddingHorizontal: 8, marginTop: 5, width: '80%' }),
+  labelview: { fontSize: 20, color: Colors.COLORSTEPS },
+  btnWrap: { marginLeft: 10 },
   yesRadiobtn: orientation => ({
     flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,

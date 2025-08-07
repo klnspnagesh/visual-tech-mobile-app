@@ -1,4 +1,4 @@
-import {StyleSheet} from 'react-native';
+import { StyleSheet } from 'react-native';
 import Colors from '../../utils/Colors';
 import {
   FontsValues,
@@ -14,7 +14,7 @@ import {
   FontStyle,
   increaseFontSize,
 } from '../../utils/Values';
-import {Varaitions, WINDOWHEIGHT, WINDOWWIDTH} from '../../utils/constants';
+import { Varaitions, WINDOWHEIGHT, WINDOWWIDTH } from '../../utils/constants';
 
 const Loginstyles = StyleSheet.create({
   mainView: orientation => ({
@@ -26,7 +26,7 @@ const Loginstyles = StyleSheet.create({
     height: 100,
     width: 100,
   },
-  indicator: {marginTop: 10},
+  indicator: { marginTop: 10 },
   container: {
     flex: 1,
     backgroundColor: Colors.white,
@@ -38,8 +38,8 @@ const Loginstyles = StyleSheet.create({
     backgroundColor: Colors.searchbgColor,
     borderRadius: 8,
   },
-  largeView: {marginTop: 10},
-  checkBoxView: {flexDirection: FlexProps.DIRECTIONROW},
+  largeView: { marginTop: 10 },
+  checkBoxView: { flexDirection: FlexProps.DIRECTIONROW },
   customTIstyle: fontSize => ({
     height: 40,
     backgroundColor: Colors.customTxInpt,
@@ -212,12 +212,14 @@ const Loginstyles = StyleSheet.create({
     marginTop: '5%',
   },
 
-  logoContainerPin: {
+  logoContainerPin: (orientation) => ({
     backgroundColor: Colors.blue7,
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.CONTENTCENTER,
-    height: '35%',
-  },
+    padding: orientation === Varaitions.LANDSCAPE ? '10%' : 0,
+    height: orientation === Varaitions.LANDSCAPE ? 0 : '35%'
+    // height: '35%',
+  }),
 
   logoTextView: {
     fontSize: FontsValues.FONT30,
@@ -282,8 +284,8 @@ const Loginstyles = StyleSheet.create({
       usePasswordLogin === true
         ? JustifyContentProps.SPACEBETWEEN
         : orientation === Varaitions.LANDSCAPE
-        ? JustifyContentProps.FLEXEND
-        : JustifyContentProps.SPACEAROUND,
+          ? JustifyContentProps.FLEXEND
+          : JustifyContentProps.SPACEAROUND,
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     color: Colors.grey12,
   }),

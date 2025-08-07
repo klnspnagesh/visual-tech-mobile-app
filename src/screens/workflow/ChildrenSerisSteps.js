@@ -2993,7 +2993,7 @@ const ChildrenSerisSteps = ({
                             onPress={() => setStartDateModalIsVisible(true)}>
                             <View
                               style={{
-                                height: 37,
+                                height: 28,
                                 width: (WINDOWWIDTH * 90) / 100,
                                 borderWidth: 1,
                                 backgroundColor: 'white',
@@ -3052,7 +3052,7 @@ const ChildrenSerisSteps = ({
                           onPress={() => setCalendarModalVisible(true)}>
                           <View
                             style={{
-                              height: 37,
+                              height: 28,
                               width: (WINDOWWIDTH * 90) / 100,
                               borderWidth: 1,
 
@@ -3094,7 +3094,7 @@ const ChildrenSerisSteps = ({
                           onPress={() => setCalendarModalVisible(true)}>
                           <View
                             style={{
-                              height: 37,
+                              height: 28,
                               width: (WINDOWWIDTH * 90) / 100,
                               borderWidth: 1,
                               backgroundColor: 'white',
@@ -3141,7 +3141,7 @@ const ChildrenSerisSteps = ({
                           }}>
                           <View
                             style={{
-                              height: 37,
+                              height: 28,
                               width: (WINDOWWIDTH * 90) / 100,
                               borderWidth: 1,
                               backgroundColor: 'white',
@@ -3180,7 +3180,7 @@ const ChildrenSerisSteps = ({
                           onPress={() => setCalendarModalVisible(true)}>
                           <View
                             style={{
-                              height: 37,
+                              height: 28,
                               width: (WINDOWWIDTH * 90) / 100,
                               borderWidth: 1,
                               justifyContent: 'center',
@@ -3224,7 +3224,7 @@ const ChildrenSerisSteps = ({
                           onPress={() => setCalendarModalVisible(true)}>
                           <View
                             style={{
-                              height: 37,
+                              height: 28,
                               width: (WINDOWWIDTH * 90) / 100,
                               borderWidth: 1,
                               backgroundColor: 'white',
@@ -3289,6 +3289,7 @@ const ChildrenSerisSteps = ({
                                     fontSize: 15,
                                     letterSpacing: 0.5,
                                     fontFamily: FontsFamily.SOFIAPROMEDIUM,
+
                                   }}>
                                   Input Time
                                 </Text>
@@ -3298,13 +3299,13 @@ const ChildrenSerisSteps = ({
                           <View
                             style={{
                               marginLeft: 10,
-                              height: 40,
+                              height: 28,
                               width: 80,
                               borderWidth: 1,
                               backgroundColor: 'white',
                               justifyContent: 'center',
                               alignItems: 'center',
-                              borderRadius: 10,
+                              borderRadius: 8,
                             }}>
                             {localDateAndTime?.selectedStartTime &&
                               localDateAndTime?.selectedStartTime.length === 2 ? (
@@ -3354,13 +3355,13 @@ const ChildrenSerisSteps = ({
                               onPress={() => setStartDateModalIsVisible(true)}>
                               <View
                                 style={{
-                                  height: 40,
+                                  height: 28,
                                   width: 148,
                                   borderWidth: 1,
                                   backgroundColor: 'white',
                                   justifyContent: 'center',
                                   alignItems: 'center',
-                                  borderRadius: 10,
+                                  borderRadius: 8,
                                   borderColor: Colors.bgColor,
                                 }}>
                                 {localDateAndTime?.selectedStartDate ? (
@@ -3407,7 +3408,7 @@ const ChildrenSerisSteps = ({
                             onPress={() => setStartTimeModalIsVisible(true)}>
                             <View
                               style={{
-                                height: 45,
+                                height: 28,
                                 width: 90,
                                 borderWidth: 1,
                                 justifyContent: 'center',
@@ -3431,6 +3432,7 @@ const ChildrenSerisSteps = ({
                                     fontSize: 15,
                                     letterSpacing: 0.5,
                                     fontFamily: FontsFamily.SOFIAPROMEDIUM,
+
                                   }}>
                                   Input Time
                                 </Text>
@@ -3440,13 +3442,13 @@ const ChildrenSerisSteps = ({
                           <View
                             style={{
                               marginLeft: 10,
-                              height: 45,
+                              height: 28,
                               width: 90,
                               borderWidth: 1,
 
                               justifyContent: 'center',
                               alignItems: 'center',
-                              borderRadius: 10,
+                              borderRadius: 8,
                             }}>
                             {localDateAndTime?.selectedStartTime &&
                               localDateAndTime?.selectedStartTime.length === 2 ? (
@@ -3502,13 +3504,13 @@ const ChildrenSerisSteps = ({
                             }}>
                             <View
                               style={{
-                                height: 45,
+                                height: 28,
                                 width: 155,
                                 borderWidth: 1,
                                 backgroundColor: 'white',
                                 justifyContent: 'center',
                                 alignItems: 'center',
-                                borderRadius: 10,
+                                borderRadius: 8,
                                 borderColor: Colors.bgColor,
                               }}>
                               {localDateAndTime?.selectedStartDate ? (
@@ -3552,13 +3554,13 @@ const ChildrenSerisSteps = ({
                             <View
                               style={{
                                 marginLeft: 10,
-                                height: 45,
+                                height: 28,
                                 width: 155,
                                 borderWidth: 1,
                                 backgroundColor: 'white',
                                 justifyContent: 'center',
                                 alignItems: 'center',
-                                borderRadius: 10,
+                                borderRadius: 8,
                                 borderColor: Colors.bgColor,
                               }}>
                               {localDateAndTime?.selectedEndDate ? (
@@ -3596,12 +3598,13 @@ const ChildrenSerisSteps = ({
                           justifyContent: 'center',
                           alignItems: 'center',
                           marginTop: 3,
+                          // backgroundColor:'red'
                         }}>
                         <TouchableOpacity
                           onPress={() => setStartTimeModalIsVisible(true)}>
                           <View
                             style={{
-                              height: 45,
+                              height: 28,
                               width: 90,
                               borderWidth: 1,
                               borderColor: Colors.bgColor,
@@ -3636,13 +3639,13 @@ const ChildrenSerisSteps = ({
                         <View
                           style={{
                             marginLeft: 10,
-                            height: 45,
+                            height: 28,
                             width: 90,
                             borderWidth: 1,
                             // backgroundColor: 'white',
                             justifyContent: 'center',
                             alignItems: 'center',
-                            borderRadius: 10,
+                            borderRadius: 8,
                             borderColor: Colors.bgColor,
                           }}>
                           {localDateAndTime?.selectedStartTime &&
@@ -3687,13 +3690,13 @@ const ChildrenSerisSteps = ({
                           <View
                             style={{
                               marginLeft: 10,
-                              height: 45,
+                              height: 28,
                               width: 90,
                               borderWidth: 1,
                               // backgroundColor: 'white',
                               justifyContent: 'center',
                               alignItems: 'center',
-                              borderRadius: 10,
+                              borderRadius: 8,
                               borderColor: Colors.bgColor,
                             }}>
                             {localDateAndTime?.selectedEndTime &&
@@ -3731,13 +3734,13 @@ const ChildrenSerisSteps = ({
                         <View
                           style={{
                             marginLeft: 10,
-                            height: 45,
+                            height: 28,
                             width: 90,
                             borderWidth: 1,
                             borderColor: Colors.bgColor,
                             justifyContent: 'center',
                             alignItems: 'center',
-                            borderRadius: 10,
+                            borderRadius: 8,
                           }}>
                           {localDateAndTime?.selectedEndTime &&
                             localDateAndTime?.selectedEndTime.length === 2 ? (
@@ -3788,14 +3791,14 @@ const ChildrenSerisSteps = ({
                           <View
                             style={{
                               marginLeft: 10,
-                              height: 45,
+                              height: 28,
                               width: 155,
                               borderWidth: 1,
                               borderColor: Colors.bgColor,
-                              // backgroundColor: 'white',
+                              //  backgroundColor: 'red',
                               justifyContent: 'center',
                               alignItems: 'center',
-                              borderRadius: 10,
+                              borderRadius: 8,
                             }}>
                             {localDateAndTime?.selectedStartDate ? (
                               <Text
@@ -3858,13 +3861,13 @@ const ChildrenSerisSteps = ({
                           <View
                             style={{
                               marginLeft: 10,
-                              height: 45,
+                              height: 28,
                               width: 155,
                               borderWidth: 1,
                               borderColor: Colors.bgColor,
                               justifyContent: 'center',
                               alignItems: 'center',
-                              borderRadius: 10,
+                              borderRadius: 8,
                             }}>
                             {localDateAndTime?.selectedEndDate ? (
                               <Text
