@@ -10,7 +10,6 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import Colors from './src/utils/Colors';
 
-
 export default function App() {
   LogBox.ignoreAllLogs();
   return (

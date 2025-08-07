@@ -778,6 +778,7 @@ export const transactionType = {
   TYPE_UPDATE_EQUIPMENT_WORKLFLOW:'Upadte WorkFlow Equipment',
   TRANSACTION_UNKNOWN: 'Unknown Action',
   TYPE_UPDATE_WORKORDER_WORKFLOW: 'updateWoWfEquipment',
+  TYPE_WORKFLOW_ORDER: 'workflow_order',
   TYPE_ADD: 'Add',
   TYPE_EDIT: 'Edit',
   TYPE_DELETE: 'Delete',

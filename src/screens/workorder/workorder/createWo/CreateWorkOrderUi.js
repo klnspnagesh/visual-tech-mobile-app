@@ -1637,13 +1637,14 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   const iconSizeValue = increaseIconSize(22, iconSize);
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1, }} behavior={Platform.OS === 'ios' ? "padding" : 'height'}
-      keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 0}>
-      <SafeAreaView
+    <SafeAreaView
         style={{
           flex: 1,
           backgroundColor: bgColorHandle ? 'rgba(0,0,0,.2)' : '#fff',
         }}>
+          <KeyboardAvoidingView style={{ flex: 1, }} behavior={Platform.OS === 'ios' ? "padding" : 'height'}
+            keyboardVerticalOffset={0}
+          >
         <View style={CreateWoUiStyles.mainView}>
           <TouchableOpacity
             onPress={handleBackButtonModal}
@@ -3137,8 +3138,8 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
           editContactModal={editContactModal}
           editData={contactObj}
         />
-      </SafeAreaView>
     </KeyboardAvoidingView>
+      </SafeAreaView>
   );
 };
 
