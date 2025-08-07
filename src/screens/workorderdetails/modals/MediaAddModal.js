@@ -34,7 +34,7 @@ import {
   WINDOWWIDTH,
   notesTagsTypes,
 } from '../../../utils/constants';
-import DocumentPicker from 'react-native-document-picker';
+import { pick, types, isCancel } from '@react-native-documents/picker';
 import CameraModal from '../../workflow/CameraModal';
 import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import {storeLocalDeviceAttachments} from '../../../services/LocalDeviceStorage';
@@ -115,13 +115,13 @@ const MediaAddModal = ({mediamodalVisible, handleCloseModal, item}) => {
 
   const openDocumentPicker = async () => {
     try {
-      const result = await DocumentPicker.pick({
-        type: [DocumentPicker.types.allFiles],
+      const result = await pick({
+        type: [types.allFiles],
       });
 
       // Do something with the selected document
     } catch (err) {
-      if (DocumentPicker.isCancel(err)) {
+      if (isCancel(err)) {
         // User cancelled the picker, exit any dialogs or menus and move on
       } else {
         throw err;
@@ -131,17 +131,17 @@ const MediaAddModal = ({mediamodalVisible, handleCloseModal, item}) => {
 
   const openDeviceDocuments = async () => {
     try {
-      const result = await DocumentPicker.pick({
+      const result = await pick({
         type: [
-          DocumentPicker.types.pdf,
-          DocumentPicker.types.doc,
-          DocumentPicker.types.docx,
+          types.pdf,
+          types.doc,
+          types.docx,
         ],
       });
 
       // Do something with the selected document
     } catch (err) {
-      if (DocumentPicker.isCancel(err)) {
+      if (isCancel(err)) {
         // User cancelled the picker, exit any dialogs or menus and move on
       } else {
         throw err;

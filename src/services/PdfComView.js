@@ -1,6 +1,6 @@
 import React, {useState, useEffect, useRef} from 'react';
 import {StyleSheet, Text, Alert, Platform} from 'react-native';
-import DocumentPicker from 'react-native-document-picker';
+import { pick, types } from '@react-native-documents/picker';
 import {ComPDFKit, CPDFReaderView} from '@compdfkit_pdf_sdk/react_native';
 import RNFetchBlob from 'rn-fetch-blob';
 import {SafeAreaView} from 'react-native-safe-area-context';
@@ -87,9 +87,11 @@ const PdfComView = ({route, navigation}) => {
   // Pick a PDF file
   const pickPDFFile = async () => {
     try {
-      const pickerResult = await DocumentPicker.pick({
-        type: [DocumentPicker.types.pdf],
+      const [pickerResult] = await pick({
+        type: [types.pdf],
       });
+
+      if (!pickerResult?.uri) return;
 
       const config = ComPDFKit.getDefaultConfig({
         modeConfig: {
@@ -97,8 +99,11 @@ const PdfComView = ({route, navigation}) => {
           availableViewModes: [CPDFViewMode.ANNOTATIONS],
         },
       });
-      ComPDFKit.openDocument(pickerResult[0]?.uri, '', config);
-    } catch (err) {}
+
+      ComPDFKit.openDocument(pickerResult.uri, '', config);
+    } catch (err) {
+      // Optional: handle errors here
+    }
   };
 
   const openSample = () => {

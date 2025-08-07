@@ -12,7 +12,7 @@ react {
 }
 
 def enableProguardInReleaseBuilds = true
-def jscFlavor = 'org.webkit:android-jsc:+'
+def jscFlavor = 'io.github.react-native-community:jsc-android:2026004.+'
 def enableHermes = true
 
 android {

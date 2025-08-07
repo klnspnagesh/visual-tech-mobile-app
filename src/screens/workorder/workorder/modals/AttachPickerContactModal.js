@@ -1,6 +1,6 @@
 import React, {useEffect} from 'react';
 import {View, Modal, TouchableOpacity, Text, StyleSheet} from 'react-native';
-import DocumentPicker from 'react-native-document-picker';
+import { pick, keepLocalCopy, types } from '@react-native-documents/picker';
 import RNFS from 'react-native-fs';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Colors from '../../../../utils/Colors';
@@ -44,17 +44,37 @@ const AttachPickerContactModal = ({
         case PickerTypes.PICKERIMAGE:
           handleNextPageNavigation();
           break;
+
         case PickerTypes.DOCUMENT:
-          res = await DocumentPicker.pick({
-            type: [DocumentPicker.types.allFiles],
-            copyTo: 'documentDirectory',
+          res = await pick({
+            type: [types.allFiles],
           });
-          PostAttachmentMedia(res[0], companyId);
+
+          const file = res[0];
+
+          const [localCopy] = await keepLocalCopy({
+            files: [
+              {
+                uri: file.uri,
+                fileName: file.name ?? 'fallbackName',
+              },
+            ],
+            destination: 'documentDirectory',
+          });
+
+          const fileToSend = {
+            ...file,
+            uri: localCopy.uri,
+          };
+
+          PostAttachmentMedia(fileToSend, companyId);
           break;
         default:
           break;
       }
-    } catch (err) {}
+    } catch (err) {
+      // Optional: handle errors here
+    }
   };
   const closeModal = () => {
     if (selectedDocument) {

@@ -7,7 +7,7 @@ import {
   StyleSheet,
   Alert,
 } from 'react-native';
-import DocumentPicker from 'react-native-document-picker';
+import { pick, keepLocalCopy, types } from '@react-native-documents/picker';
 import RNFS from 'react-native-fs';
 import {
   FlexProps,
@@ -65,31 +65,36 @@ const AttachPickerModal = ({
 
   const openDocumentPicker = async type => {
     const companyId = await getUserFromStorageAsync('companyId');
+
     try {
       let res;
+
       switch (type) {
         case PickerTypes.PICKERIMAGE:
           handleNextPageNavigation();
           break;
-        // case PickerTypes.DOCUMENT:
-        //   res = await DocumentPicker.pick({
-        //     type: [DocumentPicker.types.allFiles],
-        //     copyTo: 'documentDirectory',
-        //   });
-
-        //   PostAttachmentMedia(res[0], companyId);
-        //   break;
 
         case PickerTypes.DOCUMENT:
-          res = await DocumentPicker.pick({
+          res = await pick({
             type: [
-              DocumentPicker.types.images, // public.image
-              DocumentPicker.types.audio, // public.audio
-              DocumentPicker.types.video, // public.movie
-              DocumentPicker.types.pdf, // com.adobe.pdf
-              DocumentPicker.types.plainText, // public.plain-text
+              types.images,      // public.image
+              types.audio,       // public.audio
+              types.video,       // public.movie
+              types.pdf,         // com.adobe.pdf
+              types.plainText,   // public.plain-text
             ],
-            copyTo: 'cachesDirectory',
+          });
+
+          const file = res[0];
+
+          const [localCopy] = await keepLocalCopy({
+            files: [
+              {
+                uri: file.uri,
+                fileName: file.name ?? 'fallbackName',
+              },
+            ],
+            destination: 'cachesDirectory',
           });
 
           const allowedTypes = [
@@ -100,13 +105,16 @@ const AttachPickerModal = ({
             'text/plain',
           ];
 
-          const file = res[0];
           const isValid = allowedTypes.some(
-            type => file.type.startsWith(type) || file.type === type,
+            type => file.type?.startsWith(type) || file.type === type,
           );
 
           if (isValid) {
-            PostAttachmentMedia(file, companyId);
+            const fileToSend = {
+              ...file,
+              uri: localCopy.uri,
+            };
+            PostAttachmentMedia(fileToSend, companyId);
           } else {
             Alert.alert(
               'Unsupported file',
@@ -115,21 +123,42 @@ const AttachPickerModal = ({
           }
 
           break;
+
         case PickerTypes.PICKERAUDIO:
-          res = await DocumentPicker.pick({
-            type: [DocumentPicker.types.audio],
-            copyTo: 'documentDirectory',
+          res = await pick({
+            type: [types.audio],
           });
 
-          PostAttachmentMedia(res[0], companyId);
+          const audioFile = res[0];
+
+          const [audioCopy] = await keepLocalCopy({
+            files: [
+              {
+                uri: audioFile.uri,
+                fileName: audioFile.name ?? 'fallbackName',
+              },
+            ],
+            destination: 'documentDirectory',
+          });
+
+          const audioToSend = {
+            ...audioFile,
+            uri: audioCopy.uri,
+          };
+
+          PostAttachmentMedia(audioToSend, companyId);
           break;
+
         case PickerTypes.PICKERVIDEO:
           handleVideoPageNavigation();
           break;
+
         default:
           break;
       }
-    } catch (err) {}
+    } catch (err) {
+      // You can optionally handle errors here
+    }
   };
   const closeModal = () => {
     if (selectedDocument) {

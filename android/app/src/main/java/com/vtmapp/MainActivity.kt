@@ -8,7 +8,7 @@ import com.facebook.react.defaults.DefaultReactActivityDelegate
 import androidx.appcompat.app.AppCompatDelegate
  
 class MainActivity : ReactActivity() {
-  override fun getMainComponentName(): String = "vtmapp"
+  override fun getMainComponentName(): String = "VTMAPP"
  
   override fun createReactActivityDelegate(): ReactActivityDelegate =
       DefaultReactActivityDelegate(this, mainComponentName, fabricEnabled)
