@@ -293,9 +293,7 @@ const ChildrenSerisSteps = ({
   const [workflownotes, setworkflownotes] = React.useState(
     item?.notes?.workorder_workflow_step_notes,
   );
-  const [localdbnotes, setlocaldbnotes] = React.useState(
-    item?.notes?.workorder_workflow_step_notes,
-  );
+  const [localdbnotes, setlocaldbnotes] = React.useState('');
   const [isNoteDeleteState, setIsNoteDeleteState] = React.useState(false);
   const [selectedDocPickerModalVisible, setSelectedDocPickerModalVisible] =
     React.useState(false);
@@ -2305,7 +2303,7 @@ const ChildrenSerisSteps = ({
 
   const handleNoteModalToggle = item => {
     setNoteModalVisible(prev => !prev);
-    setselectedWorkflowstepItem(item);
+    setselectedWorkflowstepItem(item?.notes?.workorder_workflow_step_notes[0]);
   };
 
   const handleNoteEditPress = item => {

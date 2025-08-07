@@ -852,7 +852,6 @@ export const automationWorkflowsApiCall = async (
 
 export const WorkFlowlineAdd = async (inpObj,uuid) => {
   try {
-    console.log(inpObj,'utehgehjvehv');
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
     const token = await getUserFromStorageAsync(TOKEN);
 
@@ -909,7 +908,6 @@ export const WorkFlowlineAdd = async (inpObj,uuid) => {
             //   uuid,
             // );
           }
-          console.log(resJson,'ytwehfwdhvhsxcys')
           return resJson;
         });
     }

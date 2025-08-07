@@ -190,7 +190,6 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
 
 
  const handleImageIndex = activeIndex => {
-  console.log(activeIndex, 'activeIndex>>>>>');
 
   setImageindex(activeIndex);
 
@@ -202,7 +201,6 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
 
   if (nextValidIndex !== -1) {
     const selectedAttachment = woAttachments[nextValidIndex];
-    console.log(selectedAttachment, 'selectedAttachment>>>>>');
     SetWoImage(selectedAttachment);
   } else {
     console.log('No image or video found to display');
