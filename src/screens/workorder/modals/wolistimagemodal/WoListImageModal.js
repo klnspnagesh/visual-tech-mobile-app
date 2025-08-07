@@ -93,7 +93,7 @@ export const WoListImageModal = ({
   const [isVolumeVisible, setIsVolumeVisible] = React.useState(false);
   const [lastTapTime, setLastTapTime] = React.useState(0);
   const [zoomPercentage, setZoomPercentage] = React.useState(0);
-  const [userName, setUserNmae] = React.useState({});
+  const [userName, setUserNmae] = React.useState("");
 
 
   const videoRef = React.useRef(null);
@@ -409,9 +409,9 @@ export const WoListImageModal = ({
                 </TouchableOpacity>
 
                 {/* Video Container */}
-              
 
-             <VideoComponent activeObject={activeObject} />
+
+                <VideoComponent activeObject={activeObject} />
 
 
                 {/* Next Button */}

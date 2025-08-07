@@ -1,5 +1,5 @@
-import React, {useEffect, useState} from 'react';
-import {View, TouchableOpacity, Image, StyleSheet} from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { View, TouchableOpacity, Image, StyleSheet } from 'react-native';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {
@@ -10,10 +10,10 @@ import {
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import FileViewer from 'react-native-file-viewer';
-import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
+import { WoListImageModal } from '../workorder/modals/wolistimagemodal/WoListImageModal';
 import DeviceInfo from 'react-native-device-info';
-import {useFontSize} from '../../components/FontSizeContext';
-import {useWindowDimensions} from 'react-native';
+import { useFontSize } from '../../components/FontSizeContext';
+import { useWindowDimensions } from 'react-native';
 import AttachmentDeleteModal from '../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
 
 const WorkFlowAttachments = ({
@@ -26,8 +26,8 @@ const WorkFlowAttachments = ({
   activeAttachment,
   setShowWoListModal,
 }) => {
-  const {fontSize, iconSize} = useFontSize();
-  const {width: screenWidth} = useWindowDimensions();
+  const { fontSize, iconSize } = useFontSize();
+  const { width: screenWidth } = useWindowDimensions();
   const CustNo = route.params.custNo;
   const [galleryAttachments, setGalleryAttachments] = React.useState([]);
 
@@ -44,7 +44,7 @@ const WorkFlowAttachments = ({
 
   const getAttachemetsList = React.useCallback(async () => {
     if (media) {
-      setGalleryAttachments({success: true, data: media, reason: ''});
+      setGalleryAttachments({ success: true, data: media, reason: '' });
     }
   }, [media]);
 
@@ -206,9 +206,9 @@ const WorkFlowAttachments = ({
         handleImageIndex(nextIndex);
       }
 
-      setGalleryAttachments({...galleryAttachments, data: attachments});
+      setGalleryAttachments({ ...galleryAttachments, data: attachments });
       // Update your media here if needed
-    } catch (error) {}
+    } catch (error) { }
   };
 
   const getImageSource = thumbnail => {
@@ -226,12 +226,12 @@ const WorkFlowAttachments = ({
       return require('../../assets/Images/Notes.png');
 
     return thumbnail.includes('storage')
-      ? {uri: `file://${thumbnail}`}
-      : {uri: thumbnail};
+      ? { uri: `file://${thumbnail}` }
+      : { uri: thumbnail };
   };
 
   return (
-    <View style={{flex: 1}}>
+    <View style={{ flex: 1 }}>
       {/* First Row */}
       <View style={styles.mainView}>
         {firstRow?.map((it, index) => (
@@ -250,7 +250,7 @@ const WorkFlowAttachments = ({
         {!imageViewExpanded && hasRemaining && (
           <TouchableOpacity
             onPress={() => setImageViewExpanded(true)}
-            style={{marginLeft: 4}}>
+            style={{ marginLeft: 4 }}>
             <Image
               source={require('../../assets/Images/elipsehorizontal.png')}
               style={Workorderstyles.imgthreedots(iconSize)}
@@ -260,7 +260,7 @@ const WorkFlowAttachments = ({
       </View>
 
       {imageViewExpanded &&
-        Array.from({length: numRows}).map((_, rowIndex) => {
+        Array.from({ length: numRows }).map((_, rowIndex) => {
           const start = rowIndex * imagesPerRow;
           const end = start + imagesPerRow;
           const rowItems = remainingAttachments?.slice(start, end) || [];
@@ -300,7 +300,7 @@ const WorkFlowAttachments = ({
                     name={IconNames.CHEVRONUPOUTLINE}
                     size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
                     color={Colors.black2}
-                    style={[Workorderstyles.imgLstIcon, {marginLeft: 6}]}
+                    style={[Workorderstyles.imgLstIcon, { marginLeft: 6 }]}
                   />
                 </TouchableOpacity>
               )}
@@ -333,7 +333,7 @@ const WorkFlowAttachments = ({
         TotalAttachmentsFilter={TotalAttachmentsFilter}
         deleteAttachment={deleteAttachment}
       />
-      <View style={{marginBottom: 8}} />
+      <View style={{ marginBottom: 8 }} />
     </View>
   );
 };
