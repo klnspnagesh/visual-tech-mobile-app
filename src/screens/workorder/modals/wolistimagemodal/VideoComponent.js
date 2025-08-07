@@ -9,6 +9,8 @@ import {
   Text,
   PanResponder,
   Modal,
+  Pressable,
+  TouchableWithoutFeedback,
 } from 'react-native';
 import Video from 'react-native-video';
 
@@ -40,30 +42,66 @@ const VideoComponent = ({ activeObject }) => {
 
 const SmallVideoPlayer = ({ activeObject, onFullScreen }) => {
   const videoRef = useRef(null);
-
   const [isVideoPlay, setIsVideoPlay] = useState(false);
   const [isSeeking, setIsSeeking] = useState(false);
   const [videoEnded, setVideoEnded] = useState(false);
   const [videoDuration, setVideoDuration] = useState(0);
   const [videoProgress, setVideoProgress] = useState(0);
+  const [seekLabel, setSeekLabel] = useState('');
+  const [seekBarLayout, setSeekBarLayout] = useState({ x: 0, width: 0 });
 
-  const { width: SCREEN_WIDTH } = Dimensions.get('window');
-  const seekBarWidth = SCREEN_WIDTH - 60;
+  const lastTapLeft = useRef(0);
+  const lastTapRight = useRef(0);
 
-  const handleSeek = (gestureState) => {
-    const { dx } = gestureState;
-    const percent = Math.min(Math.max(dx / seekBarWidth, 0), 1);
-    const seekTime = percent * videoDuration;
-    setVideoProgress(seekTime);
-    if (videoRef.current) videoRef.current.seek(seekTime);
+  const handleSeek = (x, final = false) => {
+    const { width } = seekBarLayout;
+    if (!videoDuration || !width) return;
+    const clampedX = Math.max(0, Math.min(x, width));
+    const progress = clampedX / width;
+    const newTime = progress * videoDuration;
+    setVideoProgress(newTime);
+    if (final && videoRef.current) {
+      videoRef.current.seek(newTime);
+    }
+  };
+
+  const seekBy = (offsetSeconds) => {
+    const newTime = Math.min(Math.max(0, videoProgress + offsetSeconds), videoDuration);
+    setVideoProgress(newTime);
+    if (videoRef.current) {
+      videoRef.current.seek(newTime);
+    }
+  };
+
+  const handleDoubleTap = (side) => {
+    const now = Date.now();
+    const lastTap = side === 'left' ? lastTapLeft.current : lastTapRight.current;
+
+    if (now - lastTap < 300) {
+      const offset = side === 'left' ? -5 : 5;
+      seekBy(offset);
+      setSeekLabel(`${offset > 0 ? '+' : ''}${offset}s`);
+      setTimeout(() => setSeekLabel(''), 800);
+    }
+
+    if (side === 'left') lastTapLeft.current = now;
+    else lastTapRight.current = now;
   };
 
   const panResponder = useRef(
     PanResponder.create({
       onStartShouldSetPanResponder: () => true,
-      onPanResponderGrant: () => setIsSeeking(true),
-      onPanResponderMove: (_, gestureState) => handleSeek(gestureState),
-      onPanResponderRelease: () => setIsSeeking(false),
+      onPanResponderGrant: (evt) => {
+        setIsSeeking(true);
+        handleSeek(evt.nativeEvent.locationX);
+      },
+      onPanResponderMove: (evt) => {
+        handleSeek(evt.nativeEvent.locationX);
+      },
+      onPanResponderRelease: (evt) => {
+        handleSeek(evt.nativeEvent.locationX, true);
+        setIsSeeking(false);
+      },
     })
   ).current;
 
@@ -92,10 +130,41 @@ const SmallVideoPlayer = ({ activeObject, onFullScreen }) => {
         ignoreSilentSwitch="ignore"
       />
 
-      <View style={styles.controlOverlay}>
+      {/* Seek Feedback */}
+      {seekLabel !== '' && (
+        <View style={styles.seekLabelContainer}>
+          <Text style={styles.seekLabelText}>{seekLabel}</Text>
+        </View>
+      )}
+
+      {/* Double-tap overlay */}
+      <View style={styles.doubleTapContainer} pointerEvents="box-none">
+        <View style={styles.leftHalf} pointerEvents="box-only">
+          <TouchableWithoutFeedback onPress={() => handleDoubleTap('left')}>
+            <View style={{ flex: 1 }} />
+          </TouchableWithoutFeedback>
+        </View>
+
+        <View style={styles.rightHalf} pointerEvents="box-only">
+          <TouchableWithoutFeedback onPress={() => handleDoubleTap('right')}>
+            <View style={{ flex: 1 }} />
+          </TouchableWithoutFeedback>
+        </View>
+      </View>
+ 
+      {/* Controls */}
+      <View style={styles.controlOverlay} pointerEvents="box-none">
         <TouchableOpacity
           style={styles.playPauseButton}
-          onPress={() => setIsVideoPlay((prev) => !prev)}
+          onPress={() => {
+            if (videoEnded) {
+              videoRef.current.seek(0);        // seek to beginning
+              setVideoEnded(false);            // reset end state
+              setIsVideoPlay(true);            // start playing
+            } else {
+              setIsVideoPlay((prev) => !prev); // toggle play/pause
+            }
+          }}
         >
           <Image
             source={
@@ -110,14 +179,22 @@ const SmallVideoPlayer = ({ activeObject, onFullScreen }) => {
         <View style={styles.bottomControls}>
           <Text style={styles.timeText}>{formatTime(videoProgress)}</Text>
 
-          <View style={styles.seekBarContainer} {...panResponder.panHandlers}>
-            <View style={styles.seekBarBg} />
-            <View
-              style={[
-                styles.seekBarFill,
-                { width: `${(videoProgress / videoDuration) * 100}%` },
-              ]}
-            />
+          <View
+            onLayout={(event) => {
+              const { x, width } = event.nativeEvent.layout;
+              setSeekBarLayout({ x, width });
+            }}
+            style={styles.seekBarContainer}
+            {...panResponder.panHandlers}
+          >
+            <View style={styles.seekBarTrack}>
+              <View
+                style={[
+                  styles.seekBarFill,
+                  { width: `${(videoProgress / videoDuration) * 100}%` },
+                ]}
+              />
+            </View>
             <View
               style={[
                 styles.seekThumb,
@@ -128,9 +205,13 @@ const SmallVideoPlayer = ({ activeObject, onFullScreen }) => {
 
           <Text style={styles.timeText}>{formatTime(videoDuration)}</Text>
 
-          <TouchableOpacity onPress={onFullScreen}>
+          <TouchableOpacity
+            onPress={() => {
+              onFullScreen();
+            }}
+          >
             <Image
-              source={require('../../../../assets/Images/add_chat.png')}
+              source={require('../../../../assets/Images/expand.png')}
               style={styles.fullscreenIcon}
             />
           </TouchableOpacity>
@@ -254,22 +335,30 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   seekBarContainer: {
-    flex: 1,
-    height: 20,
-    justifyContent: 'center',
+  flex: 1,
+  height: 20,
+  justifyContent: 'center',
+  position: 'relative',
+  },
+  seekBarTrack: {
+    height: 3,
+    backgroundColor: 'gray',
+    borderRadius: 2,
+    width: '100%',
+    position: 'relative',
   },
   seekBarBg: {
-    // height: 3,
-    // backgroundColor: 'gray',
+    height: 3,
+    backgroundColor: 'gray',
     borderRadius: 2,
   },
   seekBarFill: {
     height: 3,
     backgroundColor: '#fff',
-    position: 'absolute',
-    left: 0,
-    top: 0,
     borderRadius: 2,
+    position: 'absolute',
+    top: 0,
+    left: 0,
   },
   seekThumb: {
     width: 12,
@@ -277,8 +366,9 @@ const styles = StyleSheet.create({
     backgroundColor: 'white',
     borderRadius: 6,
     position: 'absolute',
-    top: -4.5,
+    top: 4, // align with track center
     marginLeft: -6,
+    zIndex: 10,
   },
   fullscreenIcon: {
     width: 24,
@@ -304,6 +394,42 @@ const styles = StyleSheet.create({
     top: 40,
     right: 20,
     zIndex: 3,
+  },
+  doubleTapContainer: {
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    left: 0,
+    right: 0,
+    flexDirection: 'row',
+    zIndex: 0,
+  },
+  leftHalf: {
+    flex: 1,
+    justifyContent: 'flex-start',
+    paddingBottom: 60,
+  },
+  rightHalf: {
+    flex: 1,
+    justifyContent: 'flex-start',
+    paddingBottom: 60,
+  },
+  seekLabelContainer: {
+    position: 'absolute',
+    top: '40%',
+    left: 0,
+    right: 0,
+    alignItems: 'center',
+    zIndex: 10,
+  },
+  seekLabelText: {
+    fontSize: 32,
+    fontWeight: 'bold',
+    color: 'white',
+    backgroundColor: 'rgba(0, 0, 0, 0.6)',
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+    borderRadius: 10,
   },
 });
 
