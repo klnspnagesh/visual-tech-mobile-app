@@ -1,8 +1,53 @@
-diff --git a/node_modules/react-native-modal-datetime-picker/src/.DateTimePickerModal.ios.js.swp b/node_modules/react-native-modal-datetime-picker/src/.DateTimePickerModal.ios.js.swp
-new file mode 100644
-index 0000000..e69de29
+diff --git a/node_modules/react-native-modal-datetime-picker/src/DateTimePickerModal.android.js b/node_modules/react-native-modal-datetime-picker/src/DateTimePickerModal.android.js
+index 2add5cb..ad601a4 100644
+--- a/node_modules/react-native-modal-datetime-picker/src/DateTimePickerModal.android.js
++++ b/node_modules/react-native-modal-datetime-picker/src/DateTimePickerModal.android.js
+@@ -17,6 +17,8 @@ const DateTimePickerModal = memo(
+     isVisible = false,
+     onCancel,
+     onConfirm,
++     onReset, // Added onReset prop
++    resetTextIOS = "Reset", // Optional text for iOS reset button
+     onHide = () => { },
+     ...otherProps
+   }) => {
+@@ -38,6 +40,12 @@ const DateTimePickerModal = memo(
+         onCancel();
+         onHide(false);
+         return;
++      }
++       else if (event.type === 'neutralButtonPressed')
++      {
++        onReset();
++        onHide(false);
++        return;
+       }
+       let nextDate = date;
+       if (mode === 'datetime') {
+@@ -64,6 +72,11 @@ const DateTimePickerModal = memo(
+         mode={currentMode}
+         value={date}
+         onChange={handleChange}
++        neutralButton={
++          Platform.OS === 'android' && onReset
++            ? { label: resetTextIOS, onPress: onReset }
++            : undefined
++        }
+       />
+     );
+   },
+@@ -80,6 +93,8 @@ DateTimePickerModal.propTypes = {
+   onHide: PropTypes.func,
+   maximumDate: PropTypes.instanceOf(Date),
+   minimumDate: PropTypes.instanceOf(Date),
++  onReset: PropTypes.func, // Added onReset prop
++  resetTextIOS: PropTypes.string, // Optional text for iOS reset button
+ };
+ 
+ export { DateTimePickerModal };
+\ No newline at end of file
 diff --git a/node_modules/react-native-modal-datetime-picker/src/DateTimePickerModal.ios.js b/node_modules/react-native-modal-datetime-picker/src/DateTimePickerModal.ios.js
-index 6ef0b0a..7c333a1 100644
+index 6ef0b0a..f9bd8bd 100644
 --- a/node_modules/react-native-modal-datetime-picker/src/DateTimePickerModal.ios.js
 +++ b/node_modules/react-native-modal-datetime-picker/src/DateTimePickerModal.ios.js
 @@ -27,10 +27,13 @@ export class DateTimePickerModal extends React.PureComponent {
@@ -49,7 +94,7 @@ index 6ef0b0a..7c333a1 100644
 +      this.setState({ currentDate: this.props.date });
 +    }
 +  };
-+
++ 
    handleHide = () => {
      const { onHide } = this.props;
      if (onHide) {
@@ -106,7 +151,7 @@ index 6ef0b0a..7c333a1 100644
 -            label={confirmTextIOS}
 -            buttonTextColorIOS={buttonTextColorIOS}
 -          />
-+
++ 
          </View>
 -        <CancelButtonComponent
 -          cancelButtonTestID={cancelButtonTestID}
@@ -115,19 +160,19 @@ index 6ef0b0a..7c333a1 100644
 -          label={cancelTextIOS}
 -          buttonTextColorIOS={buttonTextColorIOS}
 -        />
-+        <View style={[pickerStyles.buttonContainer,themedContainerStyle]}>
-+            <CancelButtonComponent
-+              cancelButtonTestID={cancelButtonTestID}
-+              isDarkModeEnabled={_isDarkModeEnabled}
-+              onPress={this.handleCancel}
-+              label={cancelTextIOS}
-+              buttonTextColorIOS={buttonTextColorIOS}
-+            />
++        <View style={[pickerStyles.buttonContainer,themedContainerStyle]}>           
 +            <ResetButtonComponent // Render the Reset button
 +              resetButtonTestID={resetButtonTestID}
 +              isDarkModeEnabled={_isDarkModeEnabled}
 +              onPress={this.handleReset}
 +              label={resetTextIOS}
++              buttonTextColorIOS={buttonTextColorIOS}
++            />
++             <CancelButtonComponent
++              cancelButtonTestID={cancelButtonTestID}
++              isDarkModeEnabled={_isDarkModeEnabled}
++              onPress={this.handleCancel}
++              label={cancelTextIOS}
 +              buttonTextColorIOS={buttonTextColorIOS}
 +            />
 +            <ConfirmButtonComponent
@@ -187,7 +232,7 @@ index 6ef0b0a..7c333a1 100644
      backgroundColor: "transparent",
    },
  });
-+
++ 
 +// Create the ResetButton component
 +export const ResetButton = ({
 +  resetButtonTestID,
@@ -224,7 +269,7 @@ index 6ef0b0a..7c333a1 100644
 +    </TouchableHighlight>
 +  );
 +};
-+
++ 
 +// Create the resetButtonStyles
 +export const resetButtonStyles = StyleSheet.create({
 +  button: {
