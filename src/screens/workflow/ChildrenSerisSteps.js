@@ -2478,37 +2478,37 @@ const ChildrenSerisSteps = ({
     }
   };
 
-const getResponseWorkflow = async (workflow_step_choice_id) => {
-  return new Promise((resolve, reject) => {
-    try {
-      db.transaction(tx => {
-        tx.executeSql(
-          'SELECT response_workflow_id FROM workflow_step_choice WHERE workflow_step_choice_id = ?',
-          [Number(workflow_step_choice_id)],
-          (txSelect, results) => {
-            const data = [];
-            for (let i = 0; i < results.rows.length; i++) {
-              const row = results.rows.item(i);
-              let parsedRow = { ...row };
-              try {
-                parsedRow.response_workflow_id = JSON.parse(row.response_workflow_id);
-              } catch (parseError) {
-                parsedRow.response_workflow_id = []; // fallback if parse fails
+  const getResponseWorkflow = async (workflow_step_choice_id) => {
+    return new Promise((resolve, reject) => {
+      try {
+        db.transaction(tx => {
+          tx.executeSql(
+            'SELECT response_workflow_id FROM workflow_step_choice WHERE workflow_step_choice_id = ?',
+            [Number(workflow_step_choice_id)],
+            (txSelect, results) => {
+              const data = [];
+              for (let i = 0; i < results.rows.length; i++) {
+                const row = results.rows.item(i);
+                let parsedRow = { ...row };
+                try {
+                  parsedRow.response_workflow_id = JSON.parse(row.response_workflow_id);
+                } catch (parseError) {
+                  parsedRow.response_workflow_id = []; // fallback if parse fails
+                }
+                data.push(parsedRow);
               }
-              data.push(parsedRow);
+              resolve(data);
+            },
+            (txError, error) => {
+              reject(error);
             }
-            resolve(data);
-          },
-          (txError, error) => {
-            reject(error);
-          }
-        );
-      });
-    } catch (err) {
-      reject(err);
-    }
-  });
-};
+          );
+        });
+      } catch (err) {
+        reject(err);
+      }
+    });
+  };
 
   const handleChangeRadioEventsInAutomation = async (obj, item) => {
         try {
@@ -2521,30 +2521,30 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
       });
     }
 
-    if (
-      getResponseWorkflowData?.[0]?.response_workflow_id?.length === 0 &&
-      item.automation_work_flow_ids?.length > 0
-    ) {
-      handleYesOrNoModalData({isAddOrRemoveText: true});
-    }
+      if (
+        getResponseWorkflowData?.[0]?.response_workflow_id?.length === 0 &&
+        item.automation_work_flow_ids?.length > 0
+      ) {
+        handleYesOrNoModalData({ isAddOrRemoveText: true });
+      }
 
-    // If automation workflows exist, open modal with callback stored in ref
-    if (item.automation_work_flow_ids?.length > 0) {
-      handleRemovedWorkflowData({
-        isOpen: true,
-        selectedResponse: item.step_choice.find(
-          step => step.choice_id === selectedYesNoChoiceId,
-        )?.response,
-        removedWorkflows: item.automation_workflows_name.join(','),
-        proceedButtonCallbackHandler: () =>
-          handleRadioEventsOnModalConfirmation(obj, item, getResponseWorkflowData),
-      });
-    } else {
-      // If no automation workflows, trigger action directly
-      await handleRadioEventsOnModalConfirmation(obj, item, getResponseWorkflowData);
-          }
-        } catch (error) {
-        }
+      // If automation workflows exist, open modal with callback stored in ref
+      if (item.automation_work_flow_ids?.length > 0) {
+        handleRemovedWorkflowData({
+          isOpen: true,
+          selectedResponse: item.step_choice.find(
+            step => step.choice_id === selectedYesNoChoiceId,
+          )?.response,
+          removedWorkflows: item.automation_workflows_name.join(','),
+          proceedButtonCallbackHandler: () =>
+            handleRadioEventsOnModalConfirmation(obj, item, getResponseWorkflowData),
+        });
+      } else {
+        // If no automation workflows, trigger action directly
+        await handleRadioEventsOnModalConfirmation(obj, item, getResponseWorkflowData);
+      }
+    } catch (error) {
+    }
   };
 
   const getWorkflowIdByWorkOrderWorkFlowId = work_order_workflow_id => {
@@ -2579,7 +2579,7 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
           item.automation_work_flow_ids.length > 0) ||
         getResponseWorkflowData?.[0]?.response_workflow_id?.length > 0
       ) {
-        await handleYesOrNoModalData({isOpen: true, isLoadingOrCheck: true});
+        await handleYesOrNoModalData({ isOpen: true, isLoadingOrCheck: true });
         const allWfls = await handleRadioYesNoButtonPress(
           obj.choice_id,
           uuidNo,
@@ -2591,7 +2591,7 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
           item.automation_work_flow_ids.length > 0
         ) {
           for (const id of item.automation_work_flow_ids) {
-            const {workflow_id} = await getWorkflowIdByWorkOrderWorkFlowId(id);
+            const { workflow_id } = await getWorkflowIdByWorkOrderWorkFlowId(id);
             updatedWorkflows = updatedWorkflows.filter(
               wf =>
                 MathTruncHandler(wf.work_order_workflow_id).toString() !==
@@ -2634,7 +2634,7 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
             updatedMap.get(Number(workflowItem.work_order_workflow_id)) ??
             workflowItem.line_number,
         }));
-        let initialExpandedSteps = {...expandedSteps};
+        let initialExpandedSteps = { ...expandedSteps };
         finalWorkflows?.forEach(workflow => {
           workflow?.Workflows_steps?.forEach(step => {
             if (step?.children?.length > 0) {
@@ -2648,13 +2648,13 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
         );
         setExpandedSteps(initialExpandedSteps);
         setworkflows(finalWorkflows);
-        handleYesOrNoModalData({isOpen: false});
+        handleYesOrNoModalData({ isOpen: false });
       } else {
         // Alert.alert('fff', JSON.stringify(getResponseWorkflowData))
         await handleRadioYesNoButtonPress(obj.choice_id, uuidNo, true);
       }
     } catch (error) {
-      handleYesOrNoModalData({isOpen: false});
+      handleYesOrNoModalData({ isOpen: false });
       // Optionally notify user here
     }
   };
@@ -2691,7 +2691,7 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
     return (
       <TouchableOpacity onPress={handleAttachModal}>
         <View style={WorkFlowStyles.userIconView}>
-          <View style={{marginTop: 2, marginRight: 8}}>
+          <View style={{ marginTop: 2, marginRight: 8 }}>
             <IconComponent width={iconSizeValue} height={iconSizeValue} />
           </View>
         </View>
@@ -2713,8 +2713,8 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
     const Icon = hasNotes
       ? EditPencilIcon
       : item?.note_required
-      ? AnchorIcon
-      : BlackIcon;
+        ? AnchorIcon
+        : BlackIcon;
 
     const iconStyle = hasNotes
       ? WorkFlowStyles.editimgstyle(iconSize)
@@ -2723,7 +2723,7 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
     return (
       <TouchableOpacity onPress={onPress}>
         <View style={ContainerStyle}>
-          <View style={{marginTop: 2, marginRight: 2}}>
+          <View style={{ marginTop: 2, marginRight: 2 }}>
             <Icon
               style={iconStyle}
               width={iconSizeValue}
@@ -2782,7 +2782,7 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
           extraData={localdbnotes}
           keyExtractor={item => item?.id?.toString()}
           initialNumToRender={localdbnotes.length}
-          renderItem={({item}) => (
+          renderItem={({ item }) => (
             <WorkflowNoteItem
               item={item}
               params={route.params}
@@ -2790,9 +2790,9 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
               refresh={isFocused}
               selectedNoteId={selectedNoteId2}
               id={userId}
-              when={() => {}}
+              when={() => { }}
               isDetailsNotes={true}
-              handleDetailsSelectedNoteId={() => {}}
+              handleDetailsSelectedNoteId={() => { }}
               numberOfLinesTwo={false}
               removeNoteForStep={removeNoteForStep}
               editNoteForStepSoftReload={editNoteForStepSoftReload}
@@ -2824,7 +2824,7 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
                   onPress={() => NavigateToImage(it)}
                   onLongPress={() => HandleAttachmentDeleteModal(it)}>
                   <Image
-                    source={{uri: it.thumbnail}}
+                    source={{ uri: it.thumbnail }}
                     style={Workorderstyles.imageStyle(iconSize)}
                   />
                 </TouchableOpacity>
@@ -2870,7 +2870,7 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
                       // height={iconSizeValue}
                       width={30}
                       height={30}
-                      style={{marginTop: 5}}
+                    //  style={{padding: 5}}
                     />
                   </View>
 
@@ -2956,9 +2956,10 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
                         <View
                           style={{
                             flexDirection: 'row',
-                            alignItems: 'center',
-                            justifyContent: 'center',
+                            // alignItems: 'center',
+                            // justifyContent: 'center',
                             marginTop: 3,
+                            // margin:3
                           }}>
                           <TouchableOpacity
                             onPress={() => setStartDateModalIsVisible(true)}>
@@ -2967,7 +2968,6 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
                                 height: 28,
                                 width: (WINDOWWIDTH * 90) / 100,
                                 borderWidth: 1,
-                              
                                 justifyContent: 'center',
                                 borderColor: Colors.bgColor,
                                 borderRadius: 8,
@@ -2978,7 +2978,7 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
                                   style={{
                                     marginHorizontal: 10,
                                     fontSize: 15,
-                                    letterSpacing: 0.5,
+                                    // letterSpacing: 0.5,
                                     fontFamily: FontsFamily.SOFIAPRO,
                                   }}>
                                   {moment(
@@ -3003,9 +3003,7 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
                             </View>
                           </TouchableOpacity>
                         </View>
-                        {/* Second Line */}
 
-                        {/* Third Line */}
                       </View>
                     </View>
                   )}
@@ -3017,8 +3015,10 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
                     <View>
                       <View
                         style={{
-                          justifyContent: 'center',
-                          alignItems: 'center',
+                          // justifyContent: 'center',
+                          // alignItems: 'center',
+                          margin: 5,
+                          //  backgroundColor:'orange'
                         }}>
                         <TouchableOpacity
                           onPress={() => setCalendarModalVisible(true)}>
@@ -3027,11 +3027,10 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
                               height: 28,
                               width: (WINDOWWIDTH * 90) / 100,
                               borderWidth: 1,
-
                               justifyContent: 'center',
                               borderColor: Colors.bgColor,
                               borderRadius: 8,
-                              margin:5
+
                             }}>
                             <Text
                               style={{
@@ -3060,8 +3059,10 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
                     <View>
                       <View
                         style={{
-                          justifyContent: 'center',
-                          alignItems: 'center',
+                          // justifyContent: 'center',
+                          // alignItems: 'center',
+                          //  backgroundColor:'red',
+                          margin: 5
                         }}>
                         <TouchableOpacity
                           onPress={() => setCalendarModalVisible(true)}>
@@ -3074,7 +3075,7 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
                               justifyContent: 'center',
                               borderColor: Colors.bgColor,
                               borderRadius: 8,
-                              marginBottom:4
+                              // marginBottom:4
                             }}>
                             <Text
                               style={{
@@ -3096,16 +3097,17 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
 
                 {(item?.numeric_type === 'Date/Time' ||
                   item?.numeric_type === 'Date') &&
-                item?.numeric_unit === 'Month/Year' ? (
+                  item?.numeric_unit === 'Month/Year' ? (
                   <View>
                     <View>
                       <View
                         style={{
                           flexDirection: 'row',
-                          alignItems: 'center',
-                          justifyContent: 'center',
+                          // alignItems: 'center',
+                          // justifyContent: 'center',
                           marginTop: 3,
-                          margin:4
+                          margin: 4,
+
                         }}>
                         <TouchableOpacity
                           onPress={() => setCalendarModalVisible(true)}>
@@ -3145,10 +3147,10 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
                       <View
                         style={{
                           flexDirection: 'row',
-                          alignItems: 'center',
-                          justifyContent: 'center',
+                          // alignItems: 'center',
+                          // justifyContent: 'center',
                           marginTop: 3,
-                          margin:4
+                          margin: 4
                         }}>
                         <TouchableOpacity
                           onPress={() => setCalendarModalVisible(true)}>
@@ -3191,8 +3193,9 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
                     <View>
                       <View
                         style={{
-                          alignItems: 'center',
-                          justifyContent: 'center',
+                          // alignItems: 'center',
+                          // justifyContent: 'center',
+                          // margin:4
                         }}>
                         <TouchableOpacity
                           onPress={() => setCalendarModalVisible(true)}>
@@ -3205,7 +3208,7 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
                               justifyContent: 'center',
                               borderColor: Colors.bgColor,
                               borderRadius: 8,
-                              margin:4
+                              margin: 4
                             }}>
                             <Text
                               style={{
@@ -3264,7 +3267,7 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
                                     fontSize: 15,
                                     letterSpacing: 0.5,
                                     fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                                    
+
                                   }}>
                                   Input Time
                                 </Text>
@@ -3296,7 +3299,7 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
                               <Text
                                 style={{
                                   fontSize: 15,
-                                  letterSpacing: 0.5,
+                                  // letterSpacing: 0.5,
                                   fontFamily: FontsFamily.SOFIAPROMEDIUM,
                                 }}>
                                 AM/PM
@@ -3325,7 +3328,7 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
                               justifyContent: 'center',
                               alignItems: 'center',
                               marginLeft: 8,
-                              margin:4
+                              margin: 4
                             }}>
                             <TouchableOpacity
                               onPress={() => setStartDateModalIsVisible(true)}>
@@ -3408,7 +3411,7 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
                                     fontSize: 15,
                                     letterSpacing: 0.5,
                                     fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                                    
+
                                   }}>
                                   Input Time
                                 </Text>
@@ -3418,7 +3421,7 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
                           <View
                             style={{
                               marginLeft: 10,
-                              height:28,
+                              height: 28,
                               width: 90,
                               borderWidth: 1,
 
@@ -3470,7 +3473,7 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
                             justifyContent: 'center',
                             alignItems: 'center',
                             marginTop: 8,
-                            margin:4
+                            margin: 4
                           }}>
                           <TouchableOpacity
                             onPress={() => setStartDateModalIsVisible(true)}>
@@ -3484,7 +3487,7 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
                                 alignItems: 'center',
                                 borderRadius: 8,
                                 borderColor: Colors.bgColor,
-                                margin:4
+                                margin: 4
                               }}>
                               {localDateAndTime?.selectedStartDate ? (
                                 <Text
@@ -3527,7 +3530,7 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
                             <View
                               style={{
                                 marginLeft: 10,
-                                height:28,
+                                height: 28,
                                 width: 155,
                                 borderWidth: 1,
                                 backgroundColor: 'white',
@@ -3535,7 +3538,7 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
                                 alignItems: 'center',
                                 borderRadius: 8,
                                 borderColor: Colors.bgColor,
-                                margin:4
+                                margin: 4
                               }}>
                               {localDateAndTime?.selectedEndDate ? (
                                 <Text
@@ -3572,7 +3575,7 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
                           justifyContent: 'center',
                           alignItems: 'center',
                           marginTop: 3,
-                          // backgroundColor:'red'
+
                         }}>
                         <TouchableOpacity
                           onPress={() => setStartTimeModalIsVisible(true)}>
@@ -3582,13 +3585,12 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
                               width: 90,
                               borderWidth: 1,
                               borderColor: Colors.bgColor,
-                              // backgroundColor: 'white',
                               justifyContent: 'center',
                               alignItems: 'center',
                               borderRadius: 8,
                             }}>
                             {localDateAndTime?.selectedStartTime &&
-                            localDateAndTime?.selectedStartTime.length === 2 ? (
+                              localDateAndTime?.selectedStartTime.length === 2 ? (
                               <Text
                                 style={{
                                   fontSize: 15,
@@ -3616,14 +3618,13 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
                             height: 28,
                             width: 90,
                             borderWidth: 1,
-                            // backgroundColor: 'white',
                             justifyContent: 'center',
                             alignItems: 'center',
                             borderRadius: 8,
                             borderColor: Colors.bgColor,
                           }}>
                           {localDateAndTime?.selectedStartTime &&
-                          localDateAndTime?.selectedStartTime.length === 2 ? (
+                            localDateAndTime?.selectedStartTime.length === 2 ? (
                             <Text
                               style={{
                                 fontSize: 15,
@@ -3667,14 +3668,13 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
                               height: 28,
                               width: 90,
                               borderWidth: 1,
-                              // backgroundColor: 'white',
                               justifyContent: 'center',
                               alignItems: 'center',
                               borderRadius: 8,
                               borderColor: Colors.bgColor,
                             }}>
                             {localDateAndTime?.selectedEndTime &&
-                            localDateAndTime?.selectedEndTime.length === 2 ? (
+                              localDateAndTime?.selectedEndTime.length === 2 ? (
                               <Text
                                 style={{
                                   fontSize: 15,
@@ -3703,7 +3703,7 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
                           flexDirection: 'row',
                           justifyContent: 'center',
                           alignItems: 'center',
-                          marginTop: 8,
+                          // marginTop: 8,
                         }}>
                         <View
                           style={{
@@ -3717,7 +3717,7 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
                             borderRadius: 8,
                           }}>
                           {localDateAndTime?.selectedEndTime &&
-                          localDateAndTime?.selectedEndTime.length === 2 ? (
+                            localDateAndTime?.selectedEndTime.length === 2 ? (
                             <Text
                               style={{
                                 fontSize: 15,
@@ -3768,7 +3768,7 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
                               justifyContent: 'center',
                               alignItems: 'center',
                               borderRadius: 8,
-                              margin:4
+                              margin: 4
                             }}>
                             {localDateAndTime?.selectedStartDate ? (
                               <Text
@@ -3819,7 +3819,7 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
                           flexDirection: 'row',
                           justifyContent: 'center',
                           alignItems: 'center',
-                          marginTop: 8,
+                          marginBottom: 4,
                           // margin:4
                         }}>
                         <TouchableOpacity
@@ -3863,311 +3863,324 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
                   )}
               </View>
 
-              {error ? <Text style={{color: 'red'}}>{error}</Text> : null}
+              {error ? <Text style={{ color: 'red' }}>{error}</Text> : null}
 
               {(item?.numeric_type !== 'Date' ||
                 item?.numeric_type !== 'Date/Time') && (
-                <View
-                  style={[
-                    ChildrenworkflowStyles.textInptStyle,
-                    {
-                      display:
-                        item?.numeric_type === 'Date' ||
-                        item?.numeric_type === 'Date/Time'
-                          ? 'none'
-                          : 'flex',
-                    },
-                  ]}>
-                  <View style={ChildrenworkflowStyles.searchandtextView}>
-                    <View>
-                      {item?.numeric_type === 'Time' ? (
-                        <View
-                          style={{
-                            paddingHorizontal: 5,
-                            // backgroundColor: 'red',
-                          }}>
-                          <TouchableOpacity
-                            activeOpacity={0.8}
-                            onPress={() => {
-                              if (item?.numeric_type === 'Time') {
-                                Keyboard.dismiss();
-                                setSeperateTimeModalIsVisible(true);
-                              }
+                  <View
+                    style={[
+                      ChildrenworkflowStyles.textInptStyle,
+                      {
+                        display:
+                          item?.numeric_type === 'Date' ||
+                            item?.numeric_type === 'Date/Time'
+                            ? 'none'
+                            : 'flex',
+                      },
+                    ]}>
+                    <View style={ChildrenworkflowStyles.searchandtextView}>
+                      <View>
+                        {item?.numeric_type === 'Time' ? (
+                          <View
+                            style={{
+                              paddingHorizontal: 5,
+                              // backgroundColor: 'red',
                             }}>
-                            <TextInput
-                              style={WorkFlowStyles.txtInptStyle4(
-                                item?.numeric_type === 'Time',
-                              )}
-                              editable={false}
-                              pointerEvents="none"
-                              value={item?.content_note || ''}
-                              placeholder="Enter Time"
-                              placeholderTextColor="#CCCCCC"
-                              keyboardType={
-                                item?.numeric_type === 'Time'
-                                  ? 'default'
-                                  : 'number-pad'
-                              }
+                            <TouchableOpacity
+                              activeOpacity={0.8}
+                              onPress={() => {
+                                if (item?.numeric_type === 'Time') {
+                                  Keyboard.dismiss();
+                                  setSeperateTimeModalIsVisible(true);
+                                }
+                              }}>
+                              <TextInput
+                                style={WorkFlowStyles.txtInptStyle4(
+                                  item?.numeric_type === 'Time',
+                                )}
+                                editable={false}
+                                pointerEvents="none"
+                                value={item?.content_note || ''}
+                                placeholder="Enter Time"
+                                placeholderTextColor="#CCCCCC"
+                                keyboardType={
+                                  item?.numeric_type === 'Time'
+                                    ? 'default'
+                                    : 'number-pad'
+                                }
                               // onBlur={() =>
                               //   debouncedAddInputFunction(item, text, '')
                               // }
-                            />
-                          </TouchableOpacity>
-                        </View>
-                      ) : item?.numeric_type === 'General Fields' &&
-                        item?.numeric_unit === 'Max/Min input' ? (
-                        <View style={{flexDirection: 'row', gap: 12}}>
-                          {/* Min Input */}
-                          <View
-                            style={{
-                              flexDirection: 'row',
-                              alignItems: 'center',
-                              paddingHorizontal: 5,
-                              margin:4
-                            }}>
-                            <Text style={{marginRight: 2}}>Min:</Text>
-                            <TextInput
-                              ref={minInputRef}
-                              style={WorkFlowStyles.maxtxtInptStyle(true)}
-                              placeholder="Enter Min Value"
-                              placeholderTextColor="#CCCCCC"
-                              keyboardType="number-pad"
-                              onChangeText={text => {
-                                const sanitizedText = text?.replace(
-                                  /[^0-9]/g,
-                                  '',
-                                );
-                                handleTextChange(sanitizedText, item, 'min');
-                              }}
-                              onBlur={() => {
-                                const sanitizedText =
-                                  item?.content_note?.replace(/[^0-9]/g, '');
-                                debouncedAddInputFunction(
-                                  item,
-                                  sanitizedText,
-                                  'min',
-                                );
-                              }}
-                              value={
-                                (item?.content_note || '').split('-')[0] || ''
-                              }
-                              maxLength={50}
-                              numberOfLines={1}
-                              textAlign="left"
-                            />
+                              />
+                            </TouchableOpacity>
                           </View>
-                          <View
-                            style={{
-                              flexDirection: 'row',
-                              alignItems: 'center',
-                            }}>
-                            <Text style={{marginRight: 2}}>Max:</Text>
-                            <TextInput
-                              ref={maxInputRef}
-                              style={[WorkFlowStyles.maxtxtInptStyle(true)]}
-                              placeholder="Enter Max Value"
-                              placeholderTextColor="#CCCCCC"
-                              keyboardType="number-pad"
-                              onChangeText={text => {
-                                const sanitizedText = text?.replace(
-                                  /[^0-9]/g,
-                                  '',
-                                );
-                                handleTextChange(sanitizedText, item, 'max');
-                              }}
-                              onBlur={() => {
-                                const sanitizedText =
-                                  item?.content_note?.replace(/[^0-9]/g, '');
-                                debouncedAddInputFunction(
-                                  item,
-                                  sanitizedText,
-                                  'max',
-                                );
-                              }}
-                              value={
-                                (item?.content_note || '').split('-')[1] || ''
-                              }
-                              maxLength={50}
-                              numberOfLines={1}
-                              textAlign="left"
-                            />
-                          </View>
-                        </View>
-                      ) : (
-                        <View style={{paddingHorizontal: 5}}>
-                          <TextInput
-                            style={[
-                              ChildrenworkflowStyles.txtInptStyle3(
-                                item?.numeric_type === 'Text Field',
-                              ),
-                              // {width: '100%', paddingHorizontal: 10},
-                              // {color: useColorScheme() === 'dark'? 'white' : Colors.black}
-                            ]}
-                            disableFullscreenUI={true}
-                            editable={true}
-                            onChangeText={Inpttext => {
-                              const isNumberPad =
-                                item?.numeric_type !== 'General Fields' ||
-                                (item?.numeric_type === 'General Fields' &&
-                                  item?.numeric_unit !== 'Text Input' &&
-                                  item?.numeric_unit !== 'Email input');
-
-                              const sanitizedText = isNumberPad
-                                ? Inpttext?.replace(/[^0-9]/g, '')
-                                : Inpttext;
-                              handleTextChange(
-                                sanitizedText,
-                                item,
-                                getShorterForm(
-                                  item?.numeric_type,
-                                  item?.numeric_unit,
-                                ),
-                              );
-                              // debouncedAddInputFunction(item, Inpttext, '');
-                            }}
-                            value={item.content_note}
-                            // onEndEditing={() => addinputFunction(item, text, '')}
-                            placeholder={
-                              item?.numeric_type === 'General Fields'
-                                ? item?.numeric_unit === 'Email input'
-                                  ? 'Enter E-mail'
-                                  : item?.numeric_unit === 'Phone number input'
-                                  ? 'Enter Phone Number'
-                                  : 'Enter Value'
-                                : 'Enter Value'
-                            }
-                            keyboardType={
-                              item?.numeric_type === 'General Fields' &&
-                              (item?.numeric_unit === 'Text Input' ||
-                                item?.numeric_unit === 'Email input')
-                                ? 'default'
-                                : 'number-pad'
-                            }
-                            placeholderTextColor="#CCCCCC"
-                            onBlur={() => {
-                              const isPhoneInput =
-                                item?.numeric_unit === 'Phone number input';
-                              const isNumberPad =
-                                item?.numeric_type !== 'General Fields' ||
-                                (item?.numeric_type === 'General Fields' &&
-                                  item?.numeric_unit !== 'Text Input' &&
-                                  item?.numeric_unit !== 'Email input');
-
-                              const sanitizedText = isNumberPad
-                                ? isPhoneInput
-                                  ? item?.content_note?.replace(/[^0-9-]/g, '')
-                                  : item?.content_note?.replace(/[^0-9]/g, '')
-                                : item?.content_note;
-                              debouncedAddInputFunction(
-                                item,
-                                sanitizedText,
-                                '',
-                              );
-                            }}
-                            maxLength={
-                              item?.numeric_unit === 'Phone number input'
-                                ? 12
-                                : 50
-                            }
-                          />
-                          {genericFieldError.phoneNumber?.length > 0 && (
-                            <Text style={{color: 'red'}}>
-                              {genericFieldError.phoneNumber}
-                            </Text>
-                          )}
-                          {genericFieldError.email?.length > 0 && (
-                            <Text style={{color: 'red'}}>
-                              {genericFieldError.email}
-                            </Text>
-                          )}
-                        </View>
-                      )}
-                    </View>
-                    {(item?.numeric_type === 'Area' ||
-                      item?.numeric_type === 'Volume') && (
-                      <TouchableOpacity>
-                        <View style={ChildrenworkflowStyles.customTextInput}>
-                          <Text
-                            style={{
-                              fontSize: increaseFontSize(
-                                FontsValues.SEMISMALL,
-                                fontSize,
-                              ),
-                              textAlign: 'center',
-                            }}>
-                            {item?.numeric_type}
-                          </Text>
-                        </View>
-                      </TouchableOpacity>
-                    )}
-
-                    {(item?.numeric_type === 'Area' ||
-                      item?.numeric_type === 'Volume') && (
-                      <View style={{marginLeft: 4}}>
-                        <Text
-                          style={ChildrenworkflowStyles.customTextPer(
-                            fontSize,
-                          )}>
-                          Per
-                        </Text>
-                      </View>
-                    )}
-
-                    <View style={ChildrenworkflowStyles.customtxtinptView}>
-                      <TouchableOpacity
-                        style={{
-                          marginLeft:
-                            item?.numeric_type === 'Text Field' ? 5 : 0,
-                        }}>
-                        {item?.numeric_type !== 'General Fields' &&
-                          (item?.numeric_type === 'Area' ||
-                          item?.numeric_type === 'Volume' ? (
+                        ) : item?.numeric_type === 'General Fields' &&
+                          item?.numeric_unit === 'Max/Min input' ? (
+                          <View style={{ flexDirection: 'row', gap: 12 }}>
+                            {/* Min Input */}
                             <View
                               style={{
-                                height: 30,
-                                width: 'auto',
-                                paddingHorizontal: 8,
-                                borderWidth: 1,
-                                borderColor: Colors.bgColor,
-                                borderRadius: 8,
-                                justifyContent:
-                                  JustifyContentProps.CONTENTCENTER,
-                                  margin:4
+                                flexDirection: 'row',
+                                alignItems: 'center',
+                                paddingHorizontal: 5,
+                                margin: 4
                               }}>
-                              <Text
-                                style={{
-                                  textAlign: 'center',
-                                  fontSize: increaseFontSize(
-                                    FontsValues.SEMISMALL,
-                                    fontSize,
-                                  ),
-                                }}>
-                                {item.numeric_unit}
-                              </Text>
+                              <Text style={{ marginRight: 2 }}>Min:</Text>
+                              <TextInput
+                                ref={minInputRef}
+                                style={WorkFlowStyles.maxtxtInptStyle(true)}
+                                placeholder="Enter Min Value"
+                                placeholderTextColor="#CCCCCC"
+                                keyboardType="number-pad"
+                                onChangeText={text => {
+                                  const sanitizedText = text?.replace(
+                                    /[^0-9]/g,
+                                    '',
+                                  );
+                                  handleTextChange(sanitizedText, item, 'min');
+                                }}
+                                onBlur={() => {
+                                  const sanitizedText =
+                                    item?.content_note?.replace(/[^0-9]/g, '');
+                                  debouncedAddInputFunction(
+                                    item,
+                                    sanitizedText,
+                                    'min',
+                                  );
+                                }}
+                                value={
+                                  (item?.content_note || '').split('-')[0] || ''
+                                }
+                                maxLength={50}
+                                numberOfLines={1}
+                                textAlign="left"
+                              />
                             </View>
-                          ) : (
                             <View
-                              style={
-                                ChildrenworkflowStyles.customTextInputsecsound
-                              }>
+                              style={{
+                                flexDirection: 'row',
+                                alignItems: 'center',
+                              }}>
+                              <Text style={{ marginRight: 2 }}>Max:</Text>
+                              <TextInput
+                                ref={maxInputRef}
+                                style={[WorkFlowStyles.maxtxtInptStyle(true)]}
+                                placeholder="Enter Max Value"
+                                placeholderTextColor="#CCCCCC"
+                                keyboardType="number-pad"
+                                onChangeText={text => {
+                                  const sanitizedText = text?.replace(
+                                    /[^0-9]/g,
+                                    '',
+                                  );
+                                  handleTextChange(sanitizedText, item, 'max');
+                                }}
+                                onBlur={() => {
+                                  const sanitizedText =
+                                    item?.content_note?.replace(/[^0-9]/g, '');
+                                  debouncedAddInputFunction(
+                                    item,
+                                    sanitizedText,
+                                    'max',
+                                  );
+                                }}
+                                value={
+                                  (item?.content_note || '').split('-')[1] || ''
+                                }
+                                maxLength={50}
+                                numberOfLines={1}
+                                textAlign="left"
+                              />
+                            </View>
+                          </View>
+                        ) : (
+                          <View style={{ paddingHorizontal: 5 }}>
+                            <TextInput
+                              style={[
+                                ChildrenworkflowStyles.txtInptStyle3(
+                                  item?.numeric_type === 'Text Field',
+                                ),
+                                // {width: '100%', paddingHorizontal: 10},
+                                // {color: useColorScheme() === 'dark'? 'white' : Colors.black}
+                              ]}
+                              disableFullscreenUI={true}
+                              editable={true}
+                              onChangeText={Inpttext => {
+                                const isNumberPad =
+                                  item?.numeric_type !== 'General Fields' ||
+                                  (item?.numeric_type === 'General Fields' &&
+                                    item?.numeric_unit !== 'Text Input' &&
+                                    item?.numeric_unit !== 'Email input');
+
+                                const sanitizedText = isNumberPad
+                                  ? Inpttext?.replace(/[^0-9]/g, '')
+                                  : Inpttext;
+                                handleTextChange(
+                                  sanitizedText,
+                                  item,
+                                  getShorterForm(
+                                    item?.numeric_type,
+                                    item?.numeric_unit,
+                                  ),
+                                );
+                                // debouncedAddInputFunction(item, Inpttext, '');
+                              }}
+                              value={item.content_note}
+                              // onEndEditing={() => addinputFunction(item, text, '')}
+                              placeholder={
+                                item?.numeric_type === 'General Fields'
+                                  ? item?.numeric_unit === 'Email input'
+                                    ? 'Enter E-mail'
+                                    : item?.numeric_unit === 'Phone number input'
+                                      ? 'Enter Phone Number'
+                                      : 'Enter Value'
+                                  : 'Enter Value'
+                              }
+                              keyboardType={
+                                item?.numeric_type === 'General Fields' &&
+                                  (item?.numeric_unit === 'Text Input' ||
+                                    item?.numeric_unit === 'Email input')
+                                  ? 'default'
+                                  : 'number-pad'
+                              }
+                              placeholderTextColor="#CCCCCC"
+                              onBlur={() => {
+                                const isPhoneInput =
+                                  item?.numeric_unit === 'Phone number input';
+                                const isNumberPad =
+                                  item?.numeric_type !== 'General Fields' ||
+                                  (item?.numeric_type === 'General Fields' &&
+                                    item?.numeric_unit !== 'Text Input' &&
+                                    item?.numeric_unit !== 'Email input');
+
+                                const sanitizedText = isNumberPad
+                                  ? isPhoneInput
+                                    ? item?.content_note?.replace(/[^0-9-]/g, '')
+                                    : item?.content_note?.replace(/[^0-9]/g, '')
+                                  : item?.content_note;
+                                debouncedAddInputFunction(
+                                  item,
+                                  sanitizedText,
+                                  '',
+                                );
+                              }}
+                              maxLength={
+                                item?.numeric_unit === 'Phone number input'
+                                  ? 12
+                                  : 50
+                              }
+                            />
+                            {genericFieldError.phoneNumber?.length > 0 && (
+                              <Text style={{ color: 'red' }}>
+                                {genericFieldError.phoneNumber}
+                              </Text>
+                            )}
+                            {genericFieldError.email?.length > 0 && (
+                              <Text style={{ color: 'red' }}>
+                                {genericFieldError.email}
+                              </Text>
+                            )}
+                          </View>
+                        )}
+                      </View>
+                      {(item?.numeric_type === 'Area' ||
+                        item?.numeric_type === 'Volume') && (
+                          <TouchableOpacity>
+                            <View style={ChildrenworkflowStyles.customTextInput}>
                               <Text
                                 style={{
-                                  textAlign: 'center',
-                                  letterSpacing: 0.5,
                                   fontSize: increaseFontSize(
                                     FontsValues.SEMISMALL,
                                     fontSize,
                                   ),
+                                  textAlign: 'center',
                                 }}>
-                                {item.numeric_unit}
+                                {item?.numeric_type}
                               </Text>
                             </View>
-                          ))}
-                      </TouchableOpacity>
+                          </TouchableOpacity>
+                        )}
+
+                      {(item?.numeric_type === 'Area' ||
+                        item?.numeric_type === 'Volume') && (
+                          <View style={{ marginLeft: 4 }}>
+                            <Text
+                              style={ChildrenworkflowStyles.customTextPer(
+                                fontSize,
+                              )}>
+                              Per
+                            </Text>
+                          </View>
+                        )}
+
+                      <View style={[ChildrenworkflowStyles.customtxtinptView, { width: "50%" }]}>
+                        <TouchableOpacity
+                          style={{
+                            marginLeft:
+                              item?.numeric_type === 'Text Field' ? 5 : 0,
+                          }}>
+                          {item?.numeric_type !== 'General Fields' &&
+                            (item?.numeric_type === 'Area' ||
+                              item?.numeric_type === 'Volume' ? (
+                              <View
+                                style={{
+                                  height: 30,
+                                  width: 'auto',
+                                  paddingHorizontal: 8,
+                                  borderWidth: 1,
+                                  borderColor: Colors.bgColor,
+                                  borderRadius: 8,
+                                  justifyContent:
+                                    JustifyContentProps.CONTENTCENTER,
+                                  margin: 4
+                                }}>
+                                <Text
+                                  style={{
+                                    textAlign: 'center',
+                                    fontSize: increaseFontSize(
+                                      FontsValues.SEMISMALL,
+                                      fontSize,
+                                    ),
+                                  }}>
+                                  {item.numeric_unit}
+                                </Text>
+                              </View>
+                            ) : (
+                              <View
+                                style={{
+                                  // height:90,
+                                  //  borderWidth: 1,
+                                  // height: 'auto',
+                                  //  maxWidth: 250,
+                                  flexWrap: 'wrap',
+                                  flexDirection: 'row',
+                                  // alignSelf: 'flex-start', // important to prevent full-width stretching
+                                  // backgroundColor: 'red',
+                                  // margin:5
+                                }}
+                              >
+                                <Text
+                                  style={{
+                                    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
+                                    // flexShrink: 1,
+                                    borderWidth: 1,
+                                    padding: 5,
+                                    borderRadius: 8,
+                                    marginLeft: 1,
+                                    borderColor: Colors.bgColor,
+                                  }}
+
+                                >
+                                  {item.numeric_unit}
+                                </Text>
+
+                              </View>
+                            ))}
+                        </TouchableOpacity>
+                      </View>
                     </View>
                   </View>
-                </View>
-              )}
+                )}
 
               <View>{renderNotesTitle()}</View>
               <View>{renderNotesList()}</View>
@@ -4265,7 +4278,7 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
                       flex: 1,
                       justifyContent: 'center',
                       alignItems: 'center',
-                      // marginBottom: 6,
+                      marginBottom: 4,
                     }}>
                     <View
                       style={{
@@ -4279,7 +4292,7 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
                         borderColor: Colors.gray4,
                         borderWidth: 1,
                       }}>
-                      <Text style={{color: 'black', letterSpacing: 0.5}}>
+                      <Text style={{ color: 'black', letterSpacing: 0.5 }}>
                         View Form
                       </Text>
                     </View>
@@ -4407,34 +4420,34 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
                     await handleChangeRadioEventsInAutomation(obj, item);
                     Keyboard.dismiss();
                   }}>
-                    <View pointerEvents='none'>
-                  <RadioButton labelVertical={true} key={i}>
-                    <RadioButtonInput
-                      obj={obj}
-                      index={i}
-                      isSelected={obj.choice_id === Number(item.choice_result)}
-                      borderWidth={1}
-                      buttonInnerColor={Colors.black3}
-                      buttonOuterColor={
-                        obj.choice_id === Number(item.choice_result)
-                          ? Colors.black3
-                          : Colors.black3
-                      }
-                      buttonSize={20}
-                      buttonOuterSize={23}
-                      buttonStyle={ChildrenworkflowStyles.btnstyle2}
-                      buttonWrapStyle={ChildrenworkflowStyles.btnWrap}
-                    />
-                    <RadioButtonLabel
-                      obj={obj}
-                      index={i}
-                      labelStyle={ChildrenworkflowStyles.labelview}
-                      labelWrapStyle={{}}
-                    />
-                    <Text style={ChildrenworkflowStyles.res(fontSize)}>
-                      {obj.response}
-                    </Text>
-                  </RadioButton>
+                  <View pointerEvents='none'>
+                    <RadioButton labelVertical={true} key={i}>
+                      <RadioButtonInput
+                        obj={obj}
+                        index={i}
+                        isSelected={obj.choice_id === Number(item.choice_result)}
+                        borderWidth={1}
+                        buttonInnerColor={Colors.black3}
+                        buttonOuterColor={
+                          obj.choice_id === Number(item.choice_result)
+                            ? Colors.black3
+                            : Colors.black3
+                        }
+                        buttonSize={20}
+                        buttonOuterSize={23}
+                        buttonStyle={ChildrenworkflowStyles.btnstyle2}
+                        buttonWrapStyle={ChildrenworkflowStyles.btnWrap}
+                      />
+                      <RadioButtonLabel
+                        obj={obj}
+                        index={i}
+                        labelStyle={ChildrenworkflowStyles.labelview}
+                        labelWrapStyle={{}}
+                      />
+                      <Text style={ChildrenworkflowStyles.res(fontSize)}>
+                        {obj.response}
+                      </Text>
+                    </RadioButton>
                   </View>
                 </TouchableOpacity>
               ))}

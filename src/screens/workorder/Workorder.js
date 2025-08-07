@@ -250,7 +250,6 @@ const Workorder = ({ navigation, route }) => {
       if (woIds?.length > 0) {
         try {
           const deviceRes = await addDeviceDetailsfun(deviceInput);
-          console.log(deviceRes,'deviceRes>>>>>>')
         } catch (e) {
           console.warn('Failed to save device details:>>>>', e.message);
         }

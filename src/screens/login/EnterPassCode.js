@@ -12,7 +12,6 @@ import {CodeField} from 'react-native-confirmation-code-field';
 import {LogoutNavigation, SubNavigation} from '../../navigation/SubNavigation';
 import LoginHeader from '../../components/organisms/LoginHeader';
 import {
-  getLoginTimeStampStorageAsync,
   getUserFromStorageAsync,
   saveUserInLocalStorageAsync,
 } from '../../services/LocalStorage';
@@ -23,7 +22,7 @@ import {
   JustifyContentProps,
 } from '../../utils/Values';
 import {UseAppContext} from '../AppContextLogin/LoginAppContext';
-import {TOKEN, Varaitions} from '../../utils/constants';
+import {TOKEN, Varaitions, WINDOWWIDTH} from '../../utils/constants';
 import Strings from '../../utils/Strings';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {loginAsync} from '../../services/AuthService';
@@ -42,6 +41,7 @@ import {
 } from '../../services/CustomisedBGActions';
 import RNFS from 'react-native-fs';
 import RNFetchBlob from 'rn-fetch-blob';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 const allTables = [
   'work_order',
@@ -363,23 +363,22 @@ const EnterPassCode = ({navigation, route, routeCallBack}) => {
   };
 
   return (
-    <View style={{flex:1}}
+    <SafeAreaView  edges={["bottom,left,right"]} style={{flex:1}}>
+    <ScrollView 
+    
       // contentContainerStyle={{flexGrow: 1}}
       // scrollEnabled={orientation === Varaitions.LANDSCAPE}
       >
-      {/* LoginHeader at the top */}
+
       <StatusBar
         translucent={true}
         backgroundColor={Colors.blue7}
         barStyle={Strings.DARKCONTENT}
       />
       <View
-        style={{
-          flex: 1,
-        }}>
+      >
         <LoginHeader />
 
-        {/* Pin-related UI below */}
         {verifyFailed ? (
           <View style={{flex: 1, marginTop: 10}}>
             <Text style={styles.PinCodeTextTitle(fontSize)}>{errText}</Text>
@@ -400,7 +399,7 @@ const EnterPassCode = ({navigation, route, routeCallBack}) => {
             </TouchableOpacity>
           </View>
         ) : (
-          <View style={{flex:1}}>
+          <View style={{flex:1,justifyContent:'center',alignItems:'center'}}>
             <View style={{flex: 1, marginTop: 10}}>
               <Text style={styles.PinCodeTextTitle(fontSize)}>{errText}</Text>
               <Text style={styles.PinCodeTextSubTitle(fontSize)}>
@@ -423,19 +422,19 @@ const EnterPassCode = ({navigation, route, routeCallBack}) => {
                     style={{
                       fontSize: 35,
                       textAlign: 'center',
-                      color: symbol ? '#000' : 'gray', // Black for entered Pin, gray for placeholder
+                      color: symbol ? '#000' : 'gray',
                       marginHorizontal: 10,
                       paddingVertical: 5,
                     }}>
                     {symbol ? '●' : '●'}
-                    {/* Always show a dot; black if entered, gray if not */}
+                
                   </Text>
                 )}
               />
 
               {renderCustomNumberPad()}
 
-              {/* Delete button at the bottom right */}
+       
             </View>
 
             <View
@@ -444,6 +443,10 @@ const EnterPassCode = ({navigation, route, routeCallBack}) => {
                 flexDirection: 'row',
                 justifyContent: JustifyContentProps.SPACEBETWEEN,
                  marginBottom: orientation === Varaitions.LANDSCAPE ? '8%' : '8%',
+                  width:
+                       orientation === Varaitions.LANDSCAPE
+                         ? '80%'
+                         : WINDOWWIDTH,
               }}>
               <View>
                 {!isFromPinManager ? (
@@ -465,7 +468,8 @@ const EnterPassCode = ({navigation, route, routeCallBack}) => {
           </View>
         )}
       </View>
-    </View>
+    </ScrollView>
+    </SafeAreaView>
   );
 };
 

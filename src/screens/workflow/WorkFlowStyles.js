@@ -20,16 +20,21 @@ export const WorkFlowStyles = StyleSheet.create({
     backgroundColor: Colors.white,
   },
   txtInptStyle3: flag => ({
+
     marginTop: 1,
     height: 28,
-    borderColor: Colors.#d6c5c5,
+    borderColor: Colors.bgColor,
     borderWidth: 1,
     width: flag ? (WINDOWWIDTH * 60) / 100 : (WINDOWWIDTH * 40) / 100,
     borderRadius: 8,
     paddingHorizontal: 10,
     paddingVertical: 0,
-   
+    marginBottom: 4
+    // backgroundColor:'red'
+
   }),
+
+
   maxtxtInptStyle: flag => ({
     marginTop: 1,
     height: 28,
@@ -50,6 +55,7 @@ export const WorkFlowStyles = StyleSheet.create({
     borderRadius: 8,
     paddingHorizontal: 10,
     paddingVertical: 0,
+    marginBottom: 4
   }),
   txtInptStylenew: flag => ({
     width: WINDOWWIDTH,
@@ -64,7 +70,7 @@ export const WorkFlowStyles = StyleSheet.create({
     marginLeft: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
   },
-  addedEquip: {height: 30},
+  addedEquip: { height: 30 },
   addedEquipCard: {
     minHeight: (WINDOWHEIGHT * 10) / 100,
   },
@@ -73,8 +79,8 @@ export const WorkFlowStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
-  bottomView: {marginBottom: 50},
-  dropDownIcon: {marginLeft: 40},
+  bottomView: { marginBottom: 50 },
+  dropDownIcon: { marginLeft: 40 },
   iconTxtView: {
     flexDirection: FlexProps.DIRECTIONROW,
   },
@@ -298,7 +304,7 @@ export const WorkFlowStyles = StyleSheet.create({
   }),
   dateAndTime: {
     marginLeft: 10,
-    height: 45,
+    height: 28,
     width: 90,
     borderWidth: 1,
     backgroundColor: 'white',
@@ -311,7 +317,7 @@ export const WorkFlowStyles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    marginTop: 8
+    // marginTop: 8
   },
   mainItemView: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -319,13 +325,13 @@ export const WorkFlowStyles = StyleSheet.create({
     alignItems: alignProps.FLEXSTART,
     // backgroundColor: 'red',
   },
-  textInptStyle: { marginTop: 5, paddingVertical: 0, height: 28,marginBottom:5 },
+  textInptStyle: { marginTop: 5, paddingVertical: 0, marginBottom: 5 },
   searchandtextView: { flexDirection: FlexProps.DIRECTIONROW},
   searchinptStyle: {
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     paddingVertical: 0,
   },
-  loaderStyle: {marginTop: (WINDOWHEIGHT * 40) / 100},
+  loaderStyle: { marginTop: (WINDOWHEIGHT * 40) / 100 },
   headerView: {
     flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
@@ -407,9 +413,9 @@ export const WorkFlowStyles = StyleSheet.create({
     borderRadius: 8,
     marginLeft: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
-    
+
     // Optional: Set a maxWidth or rely on parent's width
-     maxWidth: 200, // Example: force wrapping within a max width
+    maxWidth: 200, // Example: force wrapping within a max width
     backgroundColor: 'transparent', // Optional: for debugging
   },
   customText: {
@@ -595,6 +601,17 @@ export const WorkFlowStyles = StyleSheet.create({
     flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEEVENLY,
+    marginBottom: 4
+  },
+  calendarStyles: {
+    height: 28,
+    width: (WINDOWWIDTH * 90) / 100,
+    borderWidth: 1,
+    // backgroundColor: 'red',
+    justifyContent: 'center',
+    borderColor: Colors.bgColor,
+    borderRadius: 8,
+
   },
   camMainView: {
     height: 27,
@@ -684,9 +701,10 @@ export const WorkFlowStyles = StyleSheet.create({
     marginTop: 2,
     paddingHorizontal: 5,
     borderRadius: 8,
-    backgroundColor: Colors.white,
+
+    // backgroundColor: Colors.blue,
   },
-  editIconView2: {marginRight: 8},
+  editIconView2: { marginRight: 8 },
   editimgstyle: iconSize => ({
     resizeMode: 'contain',
     height: increaseIconSize(24, iconSize),
@@ -756,5 +774,6 @@ export const WorkFlowStyles = StyleSheet.create({
       orientation === Varaitions.LANDSCAPE
         ? (WINDOWHEIGHT * 10) / 100
         : (WINDOWHEIGHT * 10) / 100,
+    marginBottom: 5,
   }),
 });

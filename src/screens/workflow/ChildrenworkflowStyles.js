@@ -531,7 +531,7 @@ export const ChildrenworkflowStyles = StyleSheet.create({
     flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEEVENLY,
-    // marginBottom: 8,
+    marginBottom: 5,
     // marginTop: 8,
   },
   camMainView: {
@@ -689,5 +689,6 @@ export const ChildrenworkflowStyles = StyleSheet.create({
       orientation === Varaitions.LANDSCAPE
         ? (WINDOWHEIGHT * 10) / 100
         : (WINDOWHEIGHT * 10) / 100,
+        marginBottom:5
   }),
 });
