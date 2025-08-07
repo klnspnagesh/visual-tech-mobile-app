@@ -109,6 +109,7 @@ const AttachMediaModal = ({
         reference_id: workordStepId,
         reference_type: notesTagsTypes.work_order_step,
         uuid: '',
+              created_date:`${new Date()}`
       };
       const ifFileExists = await checkWorkOrderAttachmentExists(
         inpObj.reference_id,

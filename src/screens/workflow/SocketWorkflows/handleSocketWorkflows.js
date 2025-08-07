@@ -1,3 +1,4 @@
+import { MathTruncHandler } from '../../../components/MathTruncHandler';
 import {useTabData} from '../../../navigation/CreateTopTabContext/TabDataContext';
 import {saveUserInLocalStorageAsync} from '../../../services/LocalStorage';
 import {getAttachmentDetailsByFilename} from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
@@ -242,7 +243,7 @@ setworkflows(prev =>
     function updateStep(step) {
       const updatedStep = {...step};
  
-      if (String(step.workorder_step_id) === String(stepId)) {
+      if (MathTruncHandler(step.workorder_step_id) === MathTruncHandler(stepId)) {
         let choiceResdata = {};
         try {
           choiceResdata =
@@ -256,7 +257,7 @@ setworkflows(prev =>
         Object.assign(updatedStep, {
           content_note: obj.content_note,
           choice_result: choiceResdata?.choice_result,
-          automation_work_flow_ids: choiceResdata?.work_order_workflow_ids,
+          automation_work_flow_ids: choiceResdata?.work_order_workflow_ids || [],
           automation_workflows_name: choiceResdata?.workflows_name,
           step_complete: Number(obj.step_complete),
         });

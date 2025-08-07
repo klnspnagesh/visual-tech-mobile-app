@@ -58,6 +58,7 @@ import ListIcon from '../../../assets/Images/list.svg';
 import PersonsIcon from '../../../assets/Images/Persons.svg';
 import UserCircleIcon from '../../../assets/Images/UserCircle.svg';
 import AddFieldsIcon from '../../../assets/Images/addFields.svg';
+import { disableBackButton, enableBackButton } from '../../../utils/BackButtonHandler';
 
 const CustomerEditScreen = ({route, navigation}) => {
   const {custNo} = route?.params;
@@ -527,30 +528,33 @@ const CustomerEditScreen = ({route, navigation}) => {
   };
 
   return (
-    <KeyboardAvoidingView style={{flex:1,}} behavior={Platform.OS ==='ios' ? "padding" :'height'} >
-    <SafeAreaView
-      style={{
-        flex: 1,
-        backgroundColor: bgColorHandle ? 'rgba(0,0,0,.2)' : '#fff',
-      }}>
-      <View style={CreateWoUiStyles.custEditmainView}>
-        <TouchableOpacity
-          disabled={Boolean(activeDropdownId) || spinnerSave}
-          onPress={() => {
-            if (!spinnerSave) {
-              navigation.goBack();
-            }
-          }}
-          style={{opacity: spinnerSave ? 0.3 : 1}}>
-          <View
-            style={{
-              alignItems: 'center',
-              justifyContent: 'center',
-              width: (WINDOWWIDTH * 8) / 100,
-            }}>
-            <ArrowIcon width={25} height={25} style={{color: 'black'}} />
-          </View>
-        </TouchableOpacity>
+    <KeyboardAvoidingView style={{flex: 1,}} behavior={Platform.OS ==='ios' ? "padding" : 'height'} >
+      <SafeAreaView
+        style={{
+          flex: 1,
+          backgroundColor: bgColorHandle ? 'rgba(0,0,0,.2)' : '#fff',
+        }}>
+        <View style={CreateWoUiStyles.custEditmainView}>
+          <TouchableOpacity
+            disabled={Boolean(activeDropdownId) || spinnerSave}
+            onPress={() => {
+              if (spinnerSave) {
+                disableBackButton()
+              } else {
+                enableBackButton()
+                navigation.goBack();
+              }
+            }}
+            style={{opacity: spinnerSave ? 0.3 : 1}}>
+            <View
+              style={{
+                alignItems: 'center',
+                justifyContent: 'center',
+                width: (WINDOWWIDTH * 8) / 100,
+              }}>
+              <ArrowIcon width={25} height={25} style={{color: 'black'}} />
+            </View>
+          </TouchableOpacity>
 
         <View style={CreateWoUiStyles.woNumViewcust}>
           <View>

@@ -126,6 +126,7 @@ const CustLibrary = ({route, navigation, data}) => {
                   workorder_id: rowItem?.work_order_id,
                   workorder_step_id: rowItem?.workorder_step_id,
                   workorder_workflow_id: rowItem?.workorder_workflow_id,
+                  created_date: rowItem?.created_date,
                 });
               }
               setcustomerAttachments(custAttachments);
@@ -214,7 +215,13 @@ const CustLibrary = ({route, navigation, data}) => {
 
   const handleImageIndex = activeIndex => {
     setImageindex(activeIndex);
-    SetWoImage(customerAttachments[activeIndex]);
+    const currentAttachment = customerAttachments[activeIndex];
+    const isImageOrVideo =
+      currentAttachment?.file_type?.startsWith('image/') ||
+      currentAttachment?.file_type?.startsWith('video/');
+
+    const indexToUse = isImageOrVideo ? activeIndex : activeIndex + 1;
+    SetWoImage(customerAttachments[indexToUse]);
     setGalleryAttachments(customerAttachments);
   };
 
@@ -448,6 +455,7 @@ const CustLibrary = ({route, navigation, data}) => {
         attachmentItem={attachmentItem}
         TotalAttachmentsFilter={TotalAttachmentsFilter}
         specificStepItem={attachmentItem?.reference_id}
+        navigation={navigation}
       />
       <AttachmentDeleteModal
         AttachmentCloseModal={AttachmentCloseModal}

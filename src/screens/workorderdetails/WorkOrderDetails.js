@@ -1899,7 +1899,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                       isDetailsNotes={true}
                       handleDetailsSelectedNoteId={handleDetailsSelectedNoteId}
                       handleinstantNotePush={handleinstantNotePush}
-                      numberOfLinesTwo={true}
+                      numberOfLinesTwo={false}
                       noteIdUrl={item.sono}
                       index={index}
                     />

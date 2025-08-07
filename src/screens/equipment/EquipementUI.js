@@ -14,8 +14,9 @@ import {
   Platform,
   KeyboardAvoidingView,
 } from 'react-native';
-import React, {useEffect, useRef, useState} from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import EquipmentInfoStyles from './info/EquipmentInfoStyles';
+import FileViewer from 'react-native-file-viewer';
 import moment from 'moment';
 import {
   GEMINI_VERSION,
@@ -44,16 +45,16 @@ import {
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import ImageFilled from '../../assets/Images/Galleryimg.png';
-import {useFontSize} from '../../components/FontSizeContext';
+import { useFontSize } from '../../components/FontSizeContext';
 import CommonEquipObj from './CommonEquipObj';
 
 import useIsConnected from '../../components/atoms/useIsConnected';
-import {generateUuidGlobal, Uuid} from '../../services/Uuid';
-import {HandleModeChange} from '../../utils/OrientationChange';
+import { generateUuidGlobal, Uuid } from '../../services/Uuid';
+import { HandleModeChange } from '../../utils/OrientationChange';
 import Strings from '../../utils/Strings';
 import CreateWoUiStyles from '../workorder/workorder/createWo/CreateWoUiStyles';
 
-import {WorkOrderUseContext} from '../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
+import { WorkOrderUseContext } from '../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import BrowseDropdown from '../../utils/BrowseDropdownTemp';
 import RNFS from 'react-native-fs';
 import {
@@ -74,15 +75,16 @@ import {
 } from '../../services/LocalDeviceStorage';
 import db from '../../sqlDatabase/SqliteMainDb';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
+import { WoListImageModal } from '../workorder/modals/wolistimagemodal/WoListImageModal';
 import AttachmentDeleteModal from '../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
-import {getDynamicPreferences} from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
+import { getDynamicPreferences } from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 
 import ListIcon from '../../assets/Images/list.svg';
 import AddFieldsIcon from '../../assets/Images/addFields.svg';
 import WorkOrderErrorModal from '../workorder/workorder/modals/WorkOrderErrorModal';
-import {SafeAreaView} from 'react-native-safe-area-context';
-import {MathTruncHandler} from '../../components/MathTruncHandler';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { MathTruncHandler } from '../../components/MathTruncHandler';
+import EquipScanErrorModal from './EquipScanErrorModal';
 
 const EquipementUI = ({
   data,
@@ -103,8 +105,8 @@ const EquipementUI = ({
   modalErrors,
 }) => {
   const ContextData = WorkOrderUseContext();
-  const {handleAddFieldDateModal, addfieldsDatePickerStatus} = ContextData;
-  const {fontSize, iconSize} = useFontSize();
+  const { handleAddFieldDateModal, addfieldsDatePickerStatus } = ContextData;
+  const { fontSize, iconSize } = useFontSize();
   const [getData, setGetData] = React.useState({});
   const equipObject = data?.equipObj && CommonEquipObj(data?.equipObj);
   const scrollRef = useRef(null);
@@ -156,11 +158,13 @@ const EquipementUI = ({
   const [openAboveMap, setOpenAboveMap] = useState(false);
   const [dropdownZIndex, setDropdownZIndex] = useState(false);
   const [heightHandlerValues, setHeightHandlerValues] = useState({});
+  const [equiScanModal, setEquiScanModal] = useState(false);
+
   const uuid = Uuid();
 
   const statusArray = [
-    {status: 'Active', statusId: 1},
-    {status: 'Inactive', statusId: 0},
+    { status: 'Active', statusId: 1 },
+    { status: 'Inactive', statusId: 0 },
   ];
   const [selectedStatus, setselectedStatus] = useState(statusArray[0]);
   const [equipmentLocationHeights, setEquipmentLocationHeights] =
@@ -224,9 +228,9 @@ const EquipementUI = ({
               },
             );
           },
-          transactionError => {},
+          transactionError => { },
         );
-      } catch (err) {}
+      } catch (err) { }
     } else {
       setGalleryAttachments([]);
     }
@@ -275,7 +279,7 @@ const EquipementUI = ({
   };
 
   const scrollToOriginal = () => {
-    scrollRef.current?.scrollTo({y: 0, animated: true});
+    scrollRef.current?.scrollTo({ y: 0, animated: true });
   };
 
   const scrollToTarget = ref => {
@@ -286,10 +290,10 @@ const EquipementUI = ({
     )
       return;
     InteractionManager.runAfterInteractions(() => {
-      ref.current.measureLayout(
+      ref?.current?.measureLayout(
         scrollRef.current,
         (x, y) => {
-          scrollRef.current.scrollTo({y, animated: true});
+          scrollRef.current.scrollTo({ y, animated: true });
         },
         err => console.warn('measureLayout error', err),
       );
@@ -303,7 +307,7 @@ const EquipementUI = ({
       viewRef.measureLayout(
         scrollRef.current,
         (x, y) => {
-          scrollRef.current.scrollTo({y, animated: true});
+          scrollRef.current.scrollTo({ y, animated: true });
         },
         err => console.warn('measureLayout error', err),
       );
@@ -313,7 +317,7 @@ const EquipementUI = ({
   const handleDropdownOpen = (label, ref) => {
     if (!label || !ref?.current) {
       scrollToOriginal();
-      setOpenAboveMap(prev => ({...prev, [label]: false}));
+      setOpenAboveMap(prev => ({ ...prev, [label]: false }));
       return;
     }
 
@@ -321,7 +325,7 @@ const EquipementUI = ({
       const spaceBelow = DimensionsHeight - (y + height);
       const shouldOpenAbove = spaceBelow < 150;
 
-      setOpenAboveMap(prev => ({...prev, [label]: shouldOpenAbove}));
+      setOpenAboveMap(prev => ({ ...prev, [label]: shouldOpenAbove }));
 
       shouldOpenAbove ? null : scrollToTarget(ref);
     });
@@ -330,7 +334,7 @@ const EquipementUI = ({
   const handleAdditDropdownOpen = (label, ref) => {
     if (!label || !ref) {
       // scrollToOriginal();
-      setOpenAboveMap(prev => ({...prev, [label]: false}));
+      setOpenAboveMap(prev => ({ ...prev, [label]: false }));
       return;
     }
 
@@ -338,8 +342,8 @@ const EquipementUI = ({
       const spaceAbove = y;
       const spaceBelow = DimensionsHeight - (y + height);
       const shouldOpenAbove = spaceAbove > spaceBelow;
-      setHeightHandlerValues({spaceAbove, spaceBelow});
-      setOpenAboveMap(prev => ({...prev, [label]: shouldOpenAbove}));
+      setHeightHandlerValues({ spaceAbove, spaceBelow });
+      setOpenAboveMap(prev => ({ ...prev, [label]: shouldOpenAbove }));
 
       shouldOpenAbove ? null : scrollToTargetForAddlitonalDropdown(ref);
     });
@@ -381,10 +385,12 @@ const EquipementUI = ({
       setEquipID(data?.equipObj?.equipment_id);
     } else if (
       (params?.screen === 'Duplicate_Equipment' || params?.type === 'Add') &&
+      (params?.screen === 'Duplicate_Equipment' || params?.type === 'Add') &&
       IsConnected === false
     ) {
       setEquipID(uuid);
     } else if (
+      (params?.screen === 'Duplicate_Equipment' || params?.type === 'Add') &&
       (params?.screen === 'Duplicate_Equipment' || params?.type === 'Add') &&
       IsConnected === true
     ) {
@@ -417,7 +423,7 @@ const EquipementUI = ({
 
   const setInputObject = React.useCallback(() => {
     if (paramsObj !== undefined) {
-      const {custNo} = paramsObj;
+      const { custNo } = paramsObj;
       let equipment_id;
 
       if (params?.type === 'Add' || params?.screen === 'Duplicate_Equipment') {
@@ -504,7 +510,7 @@ const EquipementUI = ({
           const mappedFields = additionalFields.map(item => {
             const key = item?.master_field;
             const value = data?.equipObj?.[key] ?? '';
-            return {...item, value};
+            return { ...item, value };
           });
           setAdditionalFields(mappedFields);
         } else {
@@ -664,7 +670,7 @@ const EquipementUI = ({
   };
 
   const showDatePicker = (index, field_id, item) => {
-    setSelectedAddFieldDate({index: index, field_id: field_id, item: item});
+    setSelectedAddFieldDate({ index: index, field_id: field_id, item: item });
     setTimeout(() => handleAddFieldDateModal(), 100);
   };
 
@@ -735,7 +741,7 @@ const EquipementUI = ({
               <View>
                 <Text>
                   : {!item?.required && ' '}
-                  {item?.required && <Text style={{color: 'red'}}> *</Text>}
+                  {item?.required && <Text style={{ color: 'red' }}> *</Text>}
                 </Text>
               </View>
 
@@ -788,7 +794,7 @@ const EquipementUI = ({
                         item?.field_id,
                         fontSize,
                       ),
-                      {paddingTop: 8},
+                      { paddingTop: 8 },
                     ]}
                     multiline={true}
                     paddingVertical={6}
@@ -799,20 +805,20 @@ const EquipementUI = ({
                       item.control_type === 'Numeric'
                         ? 'Enter Numeric Value'
                         : item.control_type === 'integer'
-                        ? 'Enter Numbers'
-                        : item.control_type === 'Character'
-                        ? 'Enter Text'
-                        : item.control_type === 'Date'
-                        ? 'Select Date'
-                        : 'Enter Value'
+                          ? 'Enter Numbers'
+                          : item.control_type === 'Character'
+                            ? 'Enter Text'
+                            : item.control_type === 'Date'
+                              ? 'Select Date'
+                              : 'Enter Value'
                     }
                     placeholderTextColor={Colors.black}
                     keyboardType={
                       item.control_type === 'Numeric'
                         ? 'numeric'
                         : item.control_type === 'integer'
-                        ? 'phone-pad'
-                        : 'default'
+                          ? 'phone-pad'
+                          : 'default'
                     }
                     value={item?.value}
                     onChangeText={text => onChangeTextHandler(text, item)}
@@ -882,7 +888,7 @@ const EquipementUI = ({
       setLoading(true);
       try {
         setLoading(true);
-        const {scannedImages} = await DocumentScanner.scanDocument();
+        const { scannedImages } = await DocumentScanner.scanDocument();
         if (
           scannedImages &&
           scannedImages.length > 0 &&
@@ -892,9 +898,8 @@ const EquipementUI = ({
           openCamera = false;
           await recognizeText(base64Image, scannedImages[0]);
         } else {
-          Alert.alert(
-            'No image could be uploaded or scanned. Please try again.',
-          );
+          setEquiScanModal(true);
+          // Alert.alert('No documents found');
         }
       } catch (error) {
         Alert.alert('Scanner Error', error.message || 'ERROR.');
@@ -1034,7 +1039,7 @@ const EquipementUI = ({
           field.control_type === 'Character' ||
           field.control_type === 'Numeric'
         ) {
-          return {...field, value: matchedValue};
+          return { ...field, value: matchedValue };
         }
 
         return field;
@@ -1077,18 +1082,18 @@ const EquipementUI = ({
       const uuidNo = await generateUuidGlobal();
       const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
         'original_' +
-          data?.equipObj?.equipment_id +
-          data?.equipObj?.equipment_type +
-          uuidNo +
-          '.jpg',
+        data?.equipObj?.equipment_id +
+        data?.equipObj?.equipment_type +
+        uuidNo +
+        '.jpg',
         base64Image,
       );
 
       const localfileattachmentscompressed = await storeLocalDeviceAttachments(
         data?.equipObj?.equipment_id +
-          data?.equipObj?.equipment_type +
-          uuidNo +
-          '.jpg',
+        data?.equipObj?.equipment_type +
+        uuidNo +
+        '.jpg',
         base64Image,
       );
 
@@ -1145,15 +1150,57 @@ const EquipementUI = ({
     }
   };
 
-  const NavigateToImage = (it, index) => {
-    setImageModalVisible(true);
-    setImageindex(index);
-    SetWoImage(it);
+  const getSelectedFieldDate = () => {
+    const rawValue = addtionalFields?.[selectedAddFieldDate?.index]?.value;
+    if (rawValue) {
+      const [month, day, year] = rawValue.split('/').map(Number);
+      const parsedDate = new Date(year, month - 1, day);
+
+      return isNaN(parsedDate.getTime()) ? new Date() : parsedDate;
+    }
+
+    return new Date();
   };
+
+  // React.useEffect(() => {
+  //   getWoEquipmentAttachments();
+  // }, [getWoEquipmentAttachments]);
+
+  // const NavigateToImage = (it, index) => {
+  //   setImageModalVisible(true);
+  //   setImageindex(index);
+  //   SetWoImage(it);
+  // };
+
+
+
+  const showPdfFun = async dataObj => {
+    if (dataObj?.file_type.includes('application/pdf')) {
+      FileViewer.open(dataObj?.original_file_path).catch(() => { });
+    }
+  };
+  const NavigateToImage = (attachment, fullIndex) => {
+    if (attachment?.file_type?.startsWith('application/')) {
+      showPdfFun(attachment);
+    } else {
+      setImageModalVisible(true);
+      setImageindex(fullIndex);
+      SetWoImage(attachment);
+
+    }
+  };
+
+
 
   const handleImageIndex = activeIndex => {
     setImageindex(activeIndex);
-    SetWoImage(galleryAttachments[activeIndex]);
+    const currentAttachment = galleryAttachments[activeIndex];
+    const isImageOrVideo =
+      currentAttachment?.file_type?.startsWith('image/') ||
+      currentAttachment?.file_type?.startsWith('video/');
+
+    const indexToUse = isImageOrVideo ? activeIndex : activeIndex + 1;
+    SetWoImage(galleryAttachments[indexToUse]);
   };
 
   const HandleAttachmentDeleteModal = item => {
@@ -1196,18 +1243,6 @@ const EquipementUI = ({
     } catch (error) {
       console.log(error, 'sadfadf');
     }
-  };
-
-  const getSelectedFieldDate = () => {
-    const rawValue = addtionalFields?.[selectedAddFieldDate?.index]?.value;
-    if (rawValue) {
-      const [month, day, year] = rawValue.split('/').map(Number);
-      const parsedDate = new Date(year, month - 1, day);
-
-      return isNaN(parsedDate.getTime()) ? new Date() : parsedDate;
-    }
-
-    return new Date();
   };
 
   // Inside your component
@@ -1299,20 +1334,20 @@ const EquipementUI = ({
       if (fieldRef && scrollRef.current) {
         if (typeof fieldRef.measure === 'function') {
           fieldRef.measure((fx, fy, width, height, px, py) => {
-            scrollRef.current.scrollTo({y: py, animated: true});
+            scrollRef.current.scrollTo({ y: py, animated: true });
           });
         } else if (fieldRef.y !== undefined) {
-          scrollRef.current.scrollTo({y: fieldRef.y, animated: true});
+          scrollRef.current.scrollTo({ y: fieldRef.y, animated: true });
         }
       }
     }, 300);
   };
 
   return (
-    <KeyboardAvoidingView style={{flex: 1}}>
+    <KeyboardAvoidingView style={{ flex: 1 }}>
       <View style={EquipmentInfoStyles.container}>
         {Loading && (
-          <View style={{justifyContent: 'center', alignItems: 'center'}}>
+          <View style={{ justifyContent: 'center', alignItems: 'center' }}>
             <ActivityIndicator size="large" color={Colors.blue7} />
           </View>
         )}
@@ -1333,7 +1368,7 @@ const EquipementUI = ({
             {InfoViewExpanded === true && (
               <View
                 style={[
-                  Platform.OS === 'ios' && {zIndex: dropdownZIndex ? 0 : 999},
+                  Platform.OS === 'ios' && { zIndex: dropdownZIndex ? 0 : 999 },
                 ]}>
                 {/* EQUIPMENT TYPE DROPDOWN */}
                 {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE) && (
@@ -1419,11 +1454,11 @@ const EquipementUI = ({
                           {isFieldRequired(
                             ORIGINALEQPTMASTERFIELDS.EQPTLOCATION,
                           ) && (
-                            <Text style={EquipmentUiStyles.requiredAsterisk}>
-                              {' '}
-                              *
-                            </Text>
-                          )}
+                              <Text style={EquipmentUiStyles.requiredAsterisk}>
+                                {' '}
+                                *
+                              </Text>
+                            )}
                         </Text>
                       </View>
                       <TouchableOpacity>
@@ -1519,7 +1554,7 @@ const EquipementUI = ({
                       )}
                       value={
                         manufactureID?.[
-                          ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER
+                        ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER
                         ]
                       }
                       placeholder={equipementUI_keys.Manufacturer_Placeholder}
@@ -1568,11 +1603,11 @@ const EquipementUI = ({
                           {isFieldRequired(
                             ORIGINALEQPTMASTERFIELDS.EQPTMODAL,
                           ) && (
-                            <Text style={EquipmentUiStyles.requiredAsterisk}>
-                              {' '}
-                              *
-                            </Text>
-                          )}
+                              <Text style={EquipmentUiStyles.requiredAsterisk}>
+                                {' '}
+                                *
+                              </Text>
+                            )}
                         </Text>
                       </View>
                       <View
@@ -1586,7 +1621,7 @@ const EquipementUI = ({
                             editable={!Boolean(activeDropdownId)}
                             style={[
                               EquipmentUiStyles.eqptIdView(fontSize),
-                              {height: equipmentModelHeights},
+                              { height: equipmentModelHeights },
                               {
                                 fontSize: increaseFontSize(
                                   FontsValues.SMALL,
@@ -1643,11 +1678,11 @@ const EquipementUI = ({
                           {isFieldRequired(
                             ORIGINALEQPTMASTERFIELDS.EQPTSERIAL,
                           ) && (
-                            <Text style={EquipmentUiStyles.requiredAsterisk}>
-                              {' '}
-                              *
-                            </Text>
-                          )}
+                              <Text style={EquipmentUiStyles.requiredAsterisk}>
+                                {' '}
+                                *
+                              </Text>
+                            )}
                         </Text>
                       </View>
                       <View
@@ -1661,7 +1696,7 @@ const EquipementUI = ({
                             editable={!Boolean(activeDropdownId)}
                             style={[
                               EquipmentUiStyles.eqptIdView(fontSize),
-                              {height: equipmentSerialHeights},
+                              { height: equipmentSerialHeights },
                               {
                                 fontSize: increaseFontSize(
                                   FontsValues.SMALL,
@@ -1717,11 +1752,11 @@ const EquipementUI = ({
                           {isFieldRequired(
                             ORIGINALEQPTMASTERFIELDS.EQPTNOTE,
                           ) && (
-                            <Text style={EquipmentUiStyles.requiredAsterisk}>
-                              {' '}
-                              *
-                            </Text>
-                          )}
+                              <Text style={EquipmentUiStyles.requiredAsterisk}>
+                                {' '}
+                                *
+                              </Text>
+                            )}
                         </Text>
                       </View>
                       <TouchableOpacity>
@@ -1736,7 +1771,7 @@ const EquipementUI = ({
                               editable={!Boolean(activeDropdownId)}
                               style={[
                                 EquipmentUiStyles.eqptIdView(fontSize),
-                                {height: inputHeight},
+                                { height: inputHeight },
                                 {
                                   fontSize: increaseFontSize(
                                     FontsValues.SMALL,
@@ -1805,11 +1840,11 @@ const EquipementUI = ({
                           {isFieldRequired(
                             ORIGINALEQPTMASTERFIELDS.EQPTINSTALLDATE,
                           ) && (
-                            <Text style={EquipmentUiStyles.requiredAsterisk}>
-                              {' '}
-                              *
-                            </Text>
-                          )}
+                              <Text style={EquipmentUiStyles.requiredAsterisk}>
+                                {' '}
+                                *
+                              </Text>
+                            )}
                         </Text>
                       </View>
 
@@ -1826,11 +1861,11 @@ const EquipementUI = ({
                         )}>
                         <View
                           pointerEvents="none"
-                          style={{...EquipmentUiStyles.textinputIcon}}>
+                          style={{ ...EquipmentUiStyles.textinputIcon }}>
                           <TextInput
                             style={[
                               EquipmentUiStyles.eqptIdView(fontSize),
-                              {paddingVertical: 0},
+                              { paddingVertical: 0 },
                             ]}
                             editable={false}
                             placeholder={'Select Install Date'}
@@ -1882,11 +1917,11 @@ const EquipementUI = ({
                           {isFieldRequired(
                             ORIGINALEQPTMASTERFIELDS.EQPTWARRENTYDATE,
                           ) && (
-                            <Text style={EquipmentUiStyles.requiredAsterisk}>
-                              {' '}
-                              *
-                            </Text>
-                          )}
+                              <Text style={EquipmentUiStyles.requiredAsterisk}>
+                                {' '}
+                                *
+                              </Text>
+                            )}
                         </Text>
                       </View>
 
@@ -1907,7 +1942,7 @@ const EquipementUI = ({
                           <TextInput
                             style={[
                               EquipmentUiStyles.eqptIdView(fontSize),
-                              {paddingVertical: 0},
+                              { paddingVertical: 0 },
                             ]}
                             editable={false}
                             placeholder={'Select Warranty Date'}
@@ -1976,10 +2011,10 @@ const EquipementUI = ({
                           ? selectedStatus?.['status']
                             ? selectedStatus?.['status']
                             : showHideFields?.find(
-                                i =>
-                                  i?.master_field ===
-                                  ORIGINALEQPTMASTERFIELDS.EQPTSTATUS,
-                              )?.default_value
+                              i =>
+                                i?.master_field ===
+                                ORIGINALEQPTMASTERFIELDS.EQPTSTATUS,
+                            )?.default_value
                           : selectedStatus?.['status']
                       }
                       placeholder={'status'}
@@ -2063,17 +2098,17 @@ const EquipementUI = ({
                     <View style={Workorderstyles.mediaimageLeft} key={index}>
                       <TouchableOpacity
                         onPress={() => NavigateToImage(data, index)}
-                        // onLongPress={() => HandleAttachmentDeleteModal(data)}
+                      // onLongPress={() => HandleAttachmentDeleteModal(data)}
                       >
-                        {data?.file_type?.startsWith('image/') ? (
+                        {data?.file_type?.includes('image/') ? (
                           <Image
                             key={data.id}
                             source={
                               data?.thumbnail?.includes(Strings.BASE64)
-                                ? {uri: data?.thumbnail}
+                                ? { uri: data?.thumbnail }
                                 : {
-                                    uri: `data:${data?.file_type};base64,${data?.thumbnail}`,
-                                  }
+                                  uri: `data:${data?.file_type};base64,${data?.thumbnail}`,
+                                }
                             }
                             style={[
                               Workorderstyles.mediaImageStyle(iconSize),
@@ -2084,15 +2119,24 @@ const EquipementUI = ({
                                       data?.attachment_name?.includes(
                                         'undefined',
                                       ) ||
-                                      data?.attachment_name?.includes(
-                                        'Screenshot',
-                                      )
+                                        data?.attachment_name?.includes(
+                                          'Screenshot',
+                                        )
                                         ? '0deg'
                                         : '0deg',
                                   },
                                 ],
                               },
                             ]}
+                          />
+                        ) : data?.file_type?.includes('application/pdf') ? (
+                          <Image
+                            source={require('../../assets/Images/pdfimg.jpg')}
+                            style={{
+                              width: 48,
+                              height: 48,
+                              resizeMode: 'cover',
+                            }}
                           />
                         ) : data?.file_type?.startsWith('audio/') ? (
                           <Image
@@ -2107,9 +2151,9 @@ const EquipementUI = ({
                                       data?.attachment_name?.includes(
                                         'undefined',
                                       ) ||
-                                      data?.attachment_name?.includes(
-                                        'Screenshot',
-                                      )
+                                        data?.attachment_name?.includes(
+                                          'Screenshot',
+                                        )
                                         ? '0deg'
                                         : '0deg',
                                   },
@@ -2118,6 +2162,7 @@ const EquipementUI = ({
                             ]}
                           />
                         ) : (
+                          // Default: Assume video or other
                           <Image
                             source={require('../../assets/Images/videoimage.png')}
                             style={[
@@ -2129,9 +2174,9 @@ const EquipementUI = ({
                                       data?.attachment_name?.includes(
                                         'undefined',
                                       ) ||
-                                      data?.attachment_name?.includes(
-                                        'Screenshot',
-                                      )
+                                        data?.attachment_name?.includes(
+                                          'Screenshot',
+                                        )
                                         ? '0deg'
                                         : '0deg',
                                   },
@@ -2171,10 +2216,10 @@ const EquipementUI = ({
                                     key={it.id}
                                     source={
                                       it?.thumbnail?.includes(Strings.BASE64)
-                                        ? {uri: it?.thumbnail}
+                                        ? { uri: it?.thumbnail }
                                         : {
-                                            uri: `data:${it.file_type};base64,${it.thumbnail}`,
-                                          }
+                                          uri: `data:${it.file_type};base64,${it.thumbnail}`,
+                                        }
                                     }
                                     style={Workorderstyles.mediaImageStyle(
                                       iconSize,
@@ -2200,7 +2245,7 @@ const EquipementUI = ({
                     <TouchableOpacity
                       onPress={() => setimageViewExpanded(false)}
                       style={Workorderstyles.newView}
-                      hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
+                      hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
                       <Icon
                         name={IconNames.CHEVRONUPOUTLINE}
                         size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
@@ -2216,7 +2261,7 @@ const EquipementUI = ({
           </View>
           <DateTimePickerModal
             isVisible={datePickerModalVisible}
-            modalPropsIOS={{supportedOrientations: ['portrait', 'landscape']}}
+            modalPropsIOS={{ supportedOrientations: ['portrait', 'landscape'] }}
             pickerStyleIOS={{
               alignSelf: 'center',
               alignItems: 'center',
@@ -2249,7 +2294,7 @@ const EquipementUI = ({
 
           <DateTimePickerModal
             isVisible={warrantyDatePickerModalVisible}
-            modalPropsIOS={{supportedOrientations: ['portrait', 'landscape']}}
+            modalPropsIOS={{ supportedOrientations: ['portrait', 'landscape'] }}
             pickerStyleIOS={{
               alignSelf: 'center',
               alignItems: 'center',
@@ -2281,7 +2326,7 @@ const EquipementUI = ({
           />
           <DateTimePickerModal
             isVisible={addfieldsDatePickerStatus}
-            modalPropsIOS={{supportedOrientations: ['portrait', 'landscape']}}
+            modalPropsIOS={{ supportedOrientations: ['portrait', 'landscape'] }}
             pickerStyleIOS={{
               alignSelf: 'center',
               alignItems: 'center',
@@ -2344,6 +2389,7 @@ const EquipementUI = ({
             modalErrors={modalErrors}
             onErrorPress={handleErrorPress}
           />
+          <EquipScanErrorModal visible={equiScanModal} closeModal={() => setEquiScanModal(false)} />
         </ScrollView>
       </View>
     </KeyboardAvoidingView>
@@ -2440,7 +2486,7 @@ const styles = StyleSheet.create({
     // borderBottomWidth: 1,
     borderBottomColor: Colors.TXTINPT,
   }),
-  funLnline: {flexDirection: FlexProps.DIRECTIONROW},
+  funLnline: { flexDirection: FlexProps.DIRECTIONROW },
   addInputStyle: (emptyRequiredFields, field, fontSize) => ({
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),

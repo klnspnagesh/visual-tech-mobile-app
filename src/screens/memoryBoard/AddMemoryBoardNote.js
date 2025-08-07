@@ -13,6 +13,7 @@ import {
   Keyboard,
   ActivityIndicator,
   Image,
+  useColorScheme,
 } from 'react-native';
 import {notesTagsTypes, Varaitions, ViewType} from '../../utils/constants';
 
@@ -59,6 +60,8 @@ const AddMemoryBoardNote = ({
   const [description, setDescription] = React.useState('');
   const [descriptionError, setDescriptionError] = React.useState(false);
   const [loading, setLoading] = React.useState(false);
+
+      const colorScheme = useColorScheme();
 
   const memoryNoteRef = useRef(null);
   const handleChange = text => {
@@ -222,9 +225,10 @@ const AddMemoryBoardNote = ({
                     placeholder="Please enter description."
                     value={description}
                     onChangeText={handleChange}
-                    style={{padding: 8}}
+                  
                     ref={memoryNoteRef}
-                    // style={styles.textInput}
+                      style={{color: colorScheme === 'dark' ? Colors.white : Colors.black,padding: 8 }}
+                  // style={styles.textInput}
                   />
                   <Text style={styles.remainingCount}>
                     {remainingChars}/{maxChars}

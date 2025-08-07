@@ -9,7 +9,7 @@ export default function LoginHeader(isLandscape) {
     <View
       style={
         isLandscape
-          ? LoginStyles.logoContainerPin
+          ? LoginStyles.logoContainerPin(orientation)
           : LoginStyles.logoContainer(orientation)
       }>
       <Image

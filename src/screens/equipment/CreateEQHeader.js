@@ -1,6 +1,6 @@
 import React from 'react';
 
-import {View, Text, TouchableOpacity, StyleSheet, Alert} from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, Alert } from 'react-native';
 import {
   FontsValues,
   FontsFamily,
@@ -13,16 +13,16 @@ import {
   IconSizes,
   increaseFontSize,
 } from '../../utils/Values';
-import {Image} from 'react-native';
-import {Varaitions, WINDOWHEIGHT, WINDOWWIDTH} from '../../utils/constants';
+import { Image } from 'react-native';
+import { Varaitions, WINDOWHEIGHT, WINDOWWIDTH } from '../../utils/constants';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Colors from '../../utils/Colors';
-import {useFontSize} from '../../components/FontSizeContext';
+import { useFontSize } from '../../components/FontSizeContext';
 import WorkflowSaveLoader from '../workflow/WorkFlowModals/WorkflowSaveLoader';
-import {SafeAreaView} from 'react-native-safe-area-context';
-import {HandleModeChange} from '../../utils/OrientationChange';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { HandleModeChange } from '../../utils/OrientationChange';
 import Strings from '../../utils/Strings';
-import {getCustomerDataFromDb} from '../../utils/CustomerNameById';
+import { getCustomerDataFromDb } from '../../utils/CustomerNameById';
 import useIsConnected from '../../components/atoms/useIsConnected';
 
 import SaveIcon from '../../assets/Images/save.svg';
@@ -38,7 +38,7 @@ const CreateEQHeader = ({
   handleScanDataFun,
   isDropodownOpen,
 }) => {
-  const {fontSize, iconSize} = useFontSize();
+  const { fontSize, iconSize } = useFontSize();
   const [custNameFromdb, setcustNameFromdb] = React.useState('');
   let orientation = HandleModeChange();
 
@@ -52,7 +52,7 @@ const CreateEQHeader = ({
       );
 
       setcustNameFromdb(customerNameFromDb?.name || 'Unknown Customer'); // Use the name field
-    } catch (error) {}
+    } catch (error) { }
   };
 
   React.useEffect(() => {
@@ -60,15 +60,20 @@ const CreateEQHeader = ({
   }, []);
 
   return (
-    <View style={{width: '100%'}}>
+    <View style={{ width: '100%' }}>
       <View
         style={styles.headerDetails(orientation)}
         pointerEvents={isDropodownOpen ? 'none' : 'auto'}>
         <View style={styles.threeViews(orientation)}>
           <View style={styles.leftSideView}>
-            <TouchableOpacity onPress={handleBackFun}>
-              <ArrowIcon width={28} height={28} />
-            </TouchableOpacity>
+            <View
+              pointerEvents={spinnerSave ? 'none' : 'auto'}
+              style={{ opacity: spinnerSave ? 0.5 : 1 }} 
+            >
+              <TouchableOpacity onPress={handleBackFun}>
+                <ArrowIcon width={28} height={28} />
+              </TouchableOpacity>
+            </View>
           </View>
 
           <View style={styles.titleView}>
@@ -80,7 +85,7 @@ const CreateEQHeader = ({
                   <>
                     {route.equipObj.equipment_type}
                     {route?.equipObj?.unit_reference ? (
-                      <Text style={{fontSize: 15, marginBottom: 2}}>
+                      <Text style={{ fontSize: 15, marginBottom: 2 }}>
                         {''} ({route?.equipObj?.unit_reference})
                       </Text>
                     ) : null}
@@ -190,7 +195,7 @@ const styles = StyleSheet.create({
     width: '10%',
     paddingLeft: 5,
   },
-  rightSideViewStyle: {marginRight: 0},
+  rightSideViewStyle: { marginRight: 0 },
   bottomLine: orientation => ({
     borderBottomWidth: 2,
     // width: orientation === Varaitions.LANDSCAPE ? WINDOWHEIGHT : WINDOWWIDTH,
@@ -230,7 +235,7 @@ const styles = StyleSheet.create({
     fontWeight: FontWeight.BOLD,
     marginLeft: 30,
   }),
-  direction: {flexDirection: FlexProps.DIRECTIONROW},
+  direction: { flexDirection: FlexProps.DIRECTIONROW },
   backbutton: iconSize => ({
     marginTop: 2,
     resizeMode: 'contain',
@@ -267,7 +272,7 @@ const styles = StyleSheet.create({
     marginTop: 3,
     marginRight: 10,
   },
-  filterMainTop: {flexDirection: FlexProps.DIRECTIONROW},
+  filterMainTop: { flexDirection: FlexProps.DIRECTIONROW },
   rightSideView: orientation => ({
     flexDirection: FlexProps.DIRECTIONROW,
     width: '10%',

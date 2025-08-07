@@ -255,6 +255,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
       uuid_uuid: uuid_id,
       isConnected: isConnected,
       id: uuid_id,
+      created_date:`${new Date()}`
     };
 
     const ifFileExists = await checkWorkOrderAttachmentExists(
@@ -430,7 +431,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
                       onPress={() => expandAllCustomersHandle()}>
                       <View style={styles.nameView(orientation)}>
                         <Text numberOfLines={1} style={styles.title1(fontSize)}>
-                          {item.name}
+                          {item?.name}
                         </Text>
                         <Text numberOfLines={1} style={styles.title2(fontSize)}>
                           {' '}

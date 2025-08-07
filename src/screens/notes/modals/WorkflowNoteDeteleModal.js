@@ -21,10 +21,13 @@ import NetInfo from '@react-native-community/netinfo';
 import {useFontSize} from '../../../components/FontSizeContext';
 import {generateUuidGlobal} from '../../../services/Uuid';
 import {WorkOrderUseContext} from '../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
+import { HandleModeChange } from '../../../utils/OrientationChange';
+import { Varaitions } from '../../../utils/constants';
 
 const WorkflowNoteDeleteModal = ({onClose, ...props}) => {
   const [internetConnection, setinternetConnection] = React.useState(true);
   const {fontSize, iconSize} = useFontSize();
+    const orientation = HandleModeChange();
   const {handleworkflowStepNoteDeleteUpdate} = WorkOrderUseContext();
 
   NetInfo.fetch().then(state => {
@@ -51,24 +54,26 @@ const WorkflowNoteDeleteModal = ({onClose, ...props}) => {
       transparent={true}
       propagateSwipe={true}
       visible={props.props3}>
-      <TouchableOpacity style={WorkFlowModalStyles.modalfirst}>
+      <TouchableOpacity onPress={props.props} style={WorkFlowModalStyles.modalfirst}>
         <View style={WorkFlowModalStyles.centeredView}>
-          <TouchableWithoutFeedback style={WorkFlowModalStyles.pswdmodalView}>
+          <TouchableWithoutFeedback style={WorkFlowModalStyles.pswdmodalView(orientation)}>
             <View style={WorkFlowModalStyles.DelTAGmodalView}>
               <View style={WorkFlowModalStyles.completeWoView}>
                 <Text style={WorkFlowModalStyles.deletetagTxt(fontSize)}>
                   {Strings.DELETEDESC1}
                 </Text>
-                <View>
-                  <Text style={WorkFlowModalStyles.deletetagname}>
+                  <View
+                    style={{
+                      maxHeight:
+                        orientation === Varaitions.LANDSCAPE ? '70%' : 'auto',
+                    }}>
                     <Text
-                      numberOfLines={2}
-                      style={NoteDelete2Styles.custdescTxtdelStyle(fontSize)}>
+                      style={WorkFlowModalStyles.deletetagname(fontSize)}
+                      numberOfLines={5}>
                       {'    ' + props.content}
+                      <Text style={{color: Colors.red}}> ?</Text>
                     </Text>
-                    <Text style={{color: Colors.red, marginBottom: 2}}> ?</Text>
-                  </Text>
-                </View>
+                  </View>
               </View>
               <View>
                 <View style={WorkFlowModalStyles.buttons}>

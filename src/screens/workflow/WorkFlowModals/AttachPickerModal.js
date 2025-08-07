@@ -238,6 +238,7 @@ const AttachPickerModal = ({
         uuid_uuid: uuidNo,
         id: uuidNo,
         isConnected: isConnected,
+          created_date:`${new Date()}`
       };
       const ifFileExists = await checkWorkOrderAttachmentExists(
         inpObj.reference_id,
