@@ -220,9 +220,7 @@ const WorkFlowSteps = ({
   const [workflownotes, setworkflownotes] = React.useState(
     item?.notes?.workorder_workflow_step_notes,
   );
-  const [localdbnotes, setlocaldbnotes] = React.useState(
-    item?.notes?.workorder_workflow_step_notes,
-  );
+  const [localdbnotes, setlocaldbnotes] = React.useState('');
 
   const [isNoteDeleteState, setIsNoteDeleteState] = React.useState(false);
   const [selectedDocPickerModalVisible, setSelectedDocPickerModalVisible] =
@@ -2840,12 +2838,12 @@ const WorkFlowSteps = ({
 
   const handleNoteModalToggle = item => {
     setNoteModalVisible(prev => !prev);
-    setselectedWorkflowstepItem(item);
+    setselectedWorkflowstepItem(item?.notes?.workorder_workflow_step_notes[0] || null);
   };
 
   const handleNoteEditPress = item => {
     setNoteModalVisible(prev => !prev);
-    setselectedWorkflowstepItem(item?.notes?.workorder_workflow_step_notes[0]);
+    setselectedWorkflowstepItem(item?.notes?.workorder_workflow_step_notes[0] || null);
     setNoteState(true);
   };
 
