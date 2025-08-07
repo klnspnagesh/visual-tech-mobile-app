@@ -4815,7 +4815,7 @@ const WorkFlowSteps = ({
                       </View>
                     )}
                   </View>
-                  {(item?.numeric_type === 'Area' ||
+                  {/* {(item?.numeric_type === 'Area' ||
                     item?.numeric_type === 'Volume') && (
                       <TouchableOpacity>
                         <View style={WorkFlowStyles.customTextInput}>
@@ -4831,7 +4831,7 @@ const WorkFlowSteps = ({
                           </Text>
                         </View>
                       </TouchableOpacity>
-                    )}
+                    )} */}
 
                   {(item?.numeric_type === 'Area' ||
                     item?.numeric_type === 'Volume') && (
@@ -4853,7 +4853,7 @@ const WorkFlowSteps = ({
                           <View
                             style={{
                               height: 30,
-                              width: 'auto',
+                              maxWidth:'70%',
                               // backgroundColor:'blue',
                               paddingHorizontal: 8,
                               borderWidth: 1,

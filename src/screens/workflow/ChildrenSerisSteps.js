@@ -4081,7 +4081,7 @@ const ChildrenSerisSteps = ({
                           </View>
                         )}
                       </View>
-                      {(item?.numeric_type === 'Area' ||
+                      {/* {(item?.numeric_type === 'Area' ||
                         item?.numeric_type === 'Volume') && (
                           <TouchableOpacity>
                             <View style={ChildrenworkflowStyles.customTextInput}>
@@ -4097,7 +4097,7 @@ const ChildrenSerisSteps = ({
                               </Text>
                             </View>
                           </TouchableOpacity>
-                        )}
+                        )} */}
 
                       {(item?.numeric_type === 'Area' ||
                         item?.numeric_type === 'Volume') && (
@@ -4123,7 +4123,8 @@ const ChildrenSerisSteps = ({
                               <View
                                 style={{
                                   height: 30,
-                                  width: 'auto',
+                                      maxWidth:'70%',
+                                  // width: 'auto',
                                   paddingHorizontal: 8,
                                   borderWidth: 1,
                                   borderColor: Colors.bgColor,
