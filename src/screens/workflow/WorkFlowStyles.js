@@ -22,12 +22,13 @@ export const WorkFlowStyles = StyleSheet.create({
   txtInptStyle3: flag => ({
     marginTop: 1,
     height: 28,
-    borderColor: Colors.bgColor,
+    borderColor: Colors.#d6c5c5,
     borderWidth: 1,
     width: flag ? (WINDOWWIDTH * 60) / 100 : (WINDOWWIDTH * 40) / 100,
     borderRadius: 8,
     paddingHorizontal: 10,
     paddingVertical: 0,
+   
   }),
   maxtxtInptStyle: flag => ({
     marginTop: 1,
@@ -318,8 +319,8 @@ export const WorkFlowStyles = StyleSheet.create({
     alignItems: alignProps.FLEXSTART,
     // backgroundColor: 'red',
   },
-  textInptStyle: { marginTop: 5, paddingVertical: 0, height: 28, },
-  searchandtextView: { flexDirection: FlexProps.DIRECTIONROW },
+  textInptStyle: { marginTop: 5, paddingVertical: 0, height: 28,marginBottom:5 },
+  searchandtextView: { flexDirection: FlexProps.DIRECTIONROW},
   searchinptStyle: {
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     paddingVertical: 0,
@@ -363,6 +364,7 @@ export const WorkFlowStyles = StyleSheet.create({
   },
   labelStyle: {},
   labelGap: {marginTop: 5},
+    SerislabelGap: {marginTop: 5},
   customtxtinptView: {marginLeft: 2},
   customTextInput: {
     height: 30,
@@ -493,6 +495,7 @@ export const WorkFlowStyles = StyleSheet.create({
   attachmentView: {
     // marginTop: 5,
     flexDirection: FlexProps.DIRECTIONROW,
+    alignItems:"center",
   },
   iconView: {
     flexDirection: FlexProps.DIRECTIONROW,

@@ -2936,10 +2936,11 @@ const ChildrenSerisSteps = ({
                                 height: 28,
                                 width: (WINDOWWIDTH * 90) / 100,
                                 borderWidth: 1,
-                                backgroundColor: 'white',
+                              
                                 justifyContent: 'center',
                                 borderColor: Colors.bgColor,
                                 borderRadius: 8,
+                                margin:5
                               }}>
                               {localDateAndTime?.selectedStartDate ? (
                                 <Text
@@ -2999,6 +3000,7 @@ const ChildrenSerisSteps = ({
                               justifyContent: 'center',
                               borderColor: Colors.bgColor,
                               borderRadius: 8,
+                              margin:5
                             }}>
                             <Text
                               style={{
@@ -3041,6 +3043,7 @@ const ChildrenSerisSteps = ({
                               justifyContent: 'center',
                               borderColor: Colors.bgColor,
                               borderRadius: 8,
+                              marginBottom:4
                             }}>
                             <Text
                               style={{
@@ -3071,6 +3074,7 @@ const ChildrenSerisSteps = ({
                           alignItems: 'center',
                           justifyContent: 'center',
                           marginTop: 3,
+                          margin:4
                         }}>
                         <TouchableOpacity
                           onPress={() => setCalendarModalVisible(true)}>
@@ -3113,6 +3117,7 @@ const ChildrenSerisSteps = ({
                           alignItems: 'center',
                           justifyContent: 'center',
                           marginTop: 3,
+                          margin:4
                         }}>
                         <TouchableOpacity
                           onPress={() => setCalendarModalVisible(true)}>
@@ -3169,6 +3174,7 @@ const ChildrenSerisSteps = ({
                               justifyContent: 'center',
                               borderColor: Colors.bgColor,
                               borderRadius: 8,
+                              margin:4
                             }}>
                             <Text
                               style={{
@@ -3288,6 +3294,7 @@ const ChildrenSerisSteps = ({
                               justifyContent: 'center',
                               alignItems: 'center',
                               marginLeft: 8,
+                              margin:4
                             }}>
                             <TouchableOpacity
                               onPress={() => setStartDateModalIsVisible(true)}>
@@ -3432,6 +3439,7 @@ const ChildrenSerisSteps = ({
                             justifyContent: 'center',
                             alignItems: 'center',
                             marginTop: 8,
+                            margin:4
                           }}>
                           <TouchableOpacity
                             onPress={() => setStartDateModalIsVisible(true)}>
@@ -3445,6 +3453,7 @@ const ChildrenSerisSteps = ({
                                 alignItems: 'center',
                                 borderRadius: 8,
                                 borderColor: Colors.bgColor,
+                                margin:4
                               }}>
                               {localDateAndTime?.selectedStartDate ? (
                                 <Text
@@ -3495,6 +3504,7 @@ const ChildrenSerisSteps = ({
                                 alignItems: 'center',
                                 borderRadius: 8,
                                 borderColor: Colors.bgColor,
+                                margin:4
                               }}>
                               {localDateAndTime?.selectedEndDate ? (
                                 <Text
@@ -3727,6 +3737,7 @@ const ChildrenSerisSteps = ({
                               justifyContent: 'center',
                               alignItems: 'center',
                               borderRadius: 8,
+                              margin:4
                             }}>
                             {localDateAndTime?.selectedStartDate ? (
                               <Text
@@ -3778,6 +3789,7 @@ const ChildrenSerisSteps = ({
                           justifyContent: 'center',
                           alignItems: 'center',
                           marginTop: 8,
+                          // margin:4
                         }}>
                         <TouchableOpacity
                           onPress={() => setEndDateModalIsVisible(true)}>
@@ -3791,6 +3803,7 @@ const ChildrenSerisSteps = ({
                               justifyContent: 'center',
                               alignItems: 'center',
                               borderRadius: 8,
+
                             }}>
                             {localDateAndTime?.selectedEndDate ? (
                               <Text
@@ -3879,6 +3892,7 @@ const ChildrenSerisSteps = ({
                               flexDirection: 'row',
                               alignItems: 'center',
                               paddingHorizontal: 5,
+                              margin:4
                             }}>
                             <Text style={{marginRight: 2}}>Min:</Text>
                             <TextInput
@@ -4087,6 +4101,7 @@ const ChildrenSerisSteps = ({
                                 borderRadius: 8,
                                 justifyContent:
                                   JustifyContentProps.CONTENTCENTER,
+                                  margin:4
                               }}>
                               <Text
                                 style={{

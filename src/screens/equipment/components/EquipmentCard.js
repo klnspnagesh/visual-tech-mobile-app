@@ -55,6 +55,7 @@ import { SubNavigation } from '../../../navigation/SubNavigation';
 import MemoryBoardIcon from '../../../assets/Images/MemoryBoard.svg';
 import BlueMemoryBoardIcon from '../../../assets/Images/BlueMemoryBoard.svg';
 import { MathTruncHandler } from '../../../components/MathTruncHandler';
+import Colors from '../../../utils/Colors';
 
 const EquipmentCard = ({
   item,
