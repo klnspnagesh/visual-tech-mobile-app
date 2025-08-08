@@ -112,6 +112,7 @@ import ClipBoardIcon from '../../assets/Images/list.svg';
 import EditPlusIcon from '../../assets/Images/EditPlus.svg';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import { MathTruncHandler } from '../../components/MathTruncHandler';
+import DeviceInfo from 'react-native-device-info';
 
 const WorkOrderDetails = ({ route, navigation }) => {
   const {
@@ -127,6 +128,7 @@ const WorkOrderDetails = ({ route, navigation }) => {
   const orientation = HandleModeChange();
 
   const uuid = useUuid();
+  const isTablet = DeviceInfo.isTablet();
 
   const { fontSize, iconSize } = useFontSize();
   const iconSizeValue = increaseIconSize(20, iconSize);
@@ -1221,10 +1223,10 @@ const WorkOrderDetails = ({ route, navigation }) => {
                           tagsStartY <= rightEndY - 1
                             ? orientation !== Varaitions.LANDSCAPE
                               ? WINDOWWIDTH - (32 / 100) * WINDOWWIDTH
-                              : WINDOWWIDTH * 1.6
+                              : isTablet ? WINDOWWIDTH * 1.4 : WINDOWWIDTH * 1.6
                             : orientation !== Varaitions.LANDSCAPE
                               ? WINDOWWIDTH
-                              : WINDOWWIDTH * 1.9,
+                              : isTablet ? WINDOWWIDTH * 1.6 : WINDOWWIDTH * 1.9,
                       }}>
                       <ScrollView
                         horizontal={false}
@@ -1263,10 +1265,10 @@ const WorkOrderDetails = ({ route, navigation }) => {
                             reasonStartY <= rightEndY - 1
                               ? orientation !== Varaitions.LANDSCAPE
                                 ? WINDOWWIDTH - (33 / 100) * WINDOWWIDTH
-                                : WINDOWWIDTH * 1.5
+                                : isTablet ? WINDOWWIDTH * 1.4 : WINDOWWIDTH * 1.5
                               : orientation !== Varaitions.LANDSCAPE
                                 ? WINDOWWIDTH - 2
-                                : WINDOWWIDTH * 1.9,
+                                : isTablet ? WINDOWWIDTH * 1.6 : WINDOWWIDTH * 1.9,
                         },
                       ]}>
                       <Text style={WoDetailsStyles.descView(fontSize)}>
@@ -1290,10 +1292,10 @@ const WorkOrderDetails = ({ route, navigation }) => {
                             descStartY <= rightEndY - 1
                               ? orientation !== Varaitions.LANDSCAPE
                                 ? WINDOWWIDTH - (33 / 100) * WINDOWWIDTH
-                                : WINDOWWIDTH * 1.5
+                                : isTablet ? WINDOWWIDTH * 1.4 : WINDOWWIDTH * 1.5
                               : orientation !== Varaitions.LANDSCAPE
                                 ? WINDOWWIDTH - 2
-                                : WINDOWWIDTH * 1.9,
+                                : isTablet ? WINDOWWIDTH * 1.6 : WINDOWWIDTH * 1.9,
                         },
                       ]}>
                       <View>

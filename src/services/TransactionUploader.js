@@ -268,7 +268,6 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
     ) {
       clientUuid = await transactions[0].client_id;
       let jsonData = await JSON.parse(transactions[0].transaction_data);
-      console.log(jsonData,'UGWDJVJWVJVWVF');
       bodyData = jsonData;
       transType =
         transactions[0].transaction_type === transactionType?.TYPE_EDIT
