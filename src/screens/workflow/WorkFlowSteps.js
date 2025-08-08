@@ -4842,7 +4842,7 @@ const WorkFlowSteps = ({
                       </View>
                     )}
 
-                  <View style={[WorkFlowStyles.customtxtinptView, { width: "50%" }]}>
+                  <View style={[WorkFlowStyles.customtxtinptView, { width: "60%" }]}>
                     <TouchableOpacity
                       style={{
                         marginLeft: item?.numeric_type === 'Text Field' ? 5 : 0,
@@ -4852,22 +4852,25 @@ const WorkFlowSteps = ({
                           item?.numeric_type === 'Volume' ? (
                           <View
                             style={{
-                              height: 30,
-                              maxWidth:'70%',
-                              // backgroundColor:'blue',
-                              paddingHorizontal: 8,
-                              borderWidth: 1,
-                              borderColor: Colors.bgColor,
-                              borderRadius: 8,
-                              justifyContent: JustifyContentProps.CONTENTCENTER,
+                                   flexWrap: 'wrap',
+                              flexDirection: 'row',
+                              // height: 30,
+                              // maxWidth:'70%',
+                              // // backgroundColor:'blue',
+                              // paddingHorizontal: 8,
+                              // borderWidth: 1,
+                              // borderColor: Colors.bgColor,
+                              // borderRadius: 8,
+                              // justifyContent: JustifyContentProps.CONTENTCENTER,
                             }}>
                             <Text
                               style={{
-                                textAlign: 'center',
-                                fontSize: increaseFontSize(
-                                  FontsValues.SEMISMALL,
-                                  fontSize,
-                                ),
+                                borderWidth: 1,
+                                padding: 5,
+                                borderRadius: 8,
+                                marginLeft: 1,
+                                borderColor: Colors.bgColor,
+                                fontSize:12
                               }}>
                               {item.numeric_unit}
                             </Text>
@@ -4896,7 +4899,6 @@ const WorkFlowSteps = ({
                                 marginLeft: 1,
                                 borderColor: Colors.bgColor,
                               }}
-
                             >
                               {item.numeric_unit}
                             </Text>
@@ -4969,6 +4971,7 @@ const WorkFlowSteps = ({
                       flex: 1,
                       justifyContent: 'center',
                       alignItems: 'center',
+                        marginBottom: 4,
                       // marginBottom: 3,
                     }}>
                     <View
@@ -5016,6 +5019,7 @@ const WorkFlowSteps = ({
                         borderRadius: 6,
                         borderColor: Colors.gray4,
                         borderWidth: 1,
+                          // marginBottom: 4,
 
                       }}>
                       <Text

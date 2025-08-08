@@ -739,58 +739,55 @@ const EquipmentCard = ({
                 style={{
                   flexDirection: 'row',
                   flexWrap: 'wrap',
-                  gap: 8,
+                  // gap: 8,
                 }}>
 
-                {eqptWoAttachments.map((item, index) => (
+           {eqptWoAttachments.map((item, index) => (
                   <TouchableOpacity
                     key={index}
                     onPress={() => NavigateToImage(item, index)}
                     onLongPress={() => HandleAttachmentDeleteModal(item)}
-                    style={{
-                      width: '14.5%',
-                      aspectRatio: 1,
-                      marginBottom: 8,
-                      margin:3
-                    }}>
-
-
-
-                    {item.file_type?.includes('image/') ? (
-                      <Image
-                        source={{
-                          uri: item?.thumbnail_content
-                            ? `data:${item?.file_type};base64,${item?.thumbnail_content}`
-                            : `file://${item?.file_path}`,
-                        }}
-                        style={{
-                         width: 45,
-                          height: 45,
-                          borderRadius: 3,
-                        
-                        }}
-                        resizeMode="cover"
-                      />
-                    ) : item.file_type?.includes('video/') ? (
-                      <Image
-                        source={require('../../../assets/Images/videoimage.png')}
-                        style={{
-                          width: '100%',
-                          height: '100%',
-                          resizeMode: 'cover',
-                          marginLeft:5
-                        }}
-                      />
-                    ) : (
-                      <Image
-                        source={require('../../../assets/Images/pdfimg.jpg')}
-                        style={{
-                          width: '100%',
-                          height: '100%',
-                          resizeMode: 'cover',
-                        }}
-                      />
-                    )}
+                 
+                    >
+ 
+ 
+                    <View style={{ margin: 2, flex: 1 }}>
+                      {item.file_type?.includes('image/') ? (
+                        <Image
+                          source={{
+                            uri: item?.thumbnail_content
+                              ? `data:${item?.file_type};base64,${item?.thumbnail_content}`
+                              : `file://${item?.file_path}`,
+                          }}
+                          style={{
+                            width: 45,
+                            height: 45,
+                            borderRadius: 3,
+ 
+                          }}
+                          resizeMode="cover"
+                        />
+                      ) : item.file_type?.includes('video/') ? (
+                        <Image
+                          source={require('../../../assets/Images/videoimage.png')}
+                          style={{
+                            width: 45,
+                            height: 45,
+                            // resizeMode: 'cover',
+                            //  marginLeft:3
+                          }}
+                        />
+                      ) : (
+                        <Image
+                          source={require('../../../assets/Images/pdfimg.jpg')}
+                          style={{
+                            width: 45,
+                            height: 45,
+                            // resizeMode: 'cover',
+                          }}
+                        />
+                      )}
+                    </View>
                   </TouchableOpacity>
                 ))}
               </View>

@@ -4111,7 +4111,7 @@ const ChildrenSerisSteps = ({
                           </View>
                         )}
 
-                      <View style={[ChildrenworkflowStyles.customtxtinptView, { width: "50%" }]}>
+                      <View style={[ChildrenworkflowStyles.customtxtinptView, { width: "60%" }]}>
                         <TouchableOpacity
                           style={{
                             marginLeft:
@@ -4244,7 +4244,7 @@ const ChildrenSerisSteps = ({
                       flex: 1,
                       justifyContent: 'center',
                       alignItems: 'center',
-                      // marginBottom: 6,
+                       marginBottom: 4,
                     }}>
                     <View
                       style={{
