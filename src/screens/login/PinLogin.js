@@ -8,16 +8,16 @@ import {
   ScrollView,
   BackHandler,
 } from 'react-native';
-import { CodeField } from 'react-native-confirmation-code-field';
+import {CodeField} from 'react-native-confirmation-code-field';
 import LoginHeader from '../../components/organisms/LoginHeader';
 import {
   getUserFromStorageAsync,
   saveUserInLocalStorageAsync,
 } from '../../services/LocalStorage';
-import { useFontSize } from '../../components/FontSizeContext';
-import { alignProps, FlexProps, FontsValues, increaseFontSize, JustifyContentProps } from '../../utils/Values';
+import {useFontSize} from '../../components/FontSizeContext';
+import {alignProps, FlexProps, FontsValues, increaseFontSize, JustifyContentProps } from '../../utils/Values';
 import Strings from '../../utils/Strings';
-import { scheduleUploadTransactions } from '../../services/CustomisedBGActions';
+import {scheduleUploadTransactions} from '../../services/CustomisedBGActions';
 import { UseAppContext } from '../AppContextLogin/LoginAppContext';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { HandleModeChange } from '../../utils/OrientationChange';

@@ -2476,37 +2476,37 @@ const ChildrenSerisSteps = ({
     }
   };
 
-  const getResponseWorkflow = async (workflow_step_choice_id) => {
-    return new Promise((resolve, reject) => {
-      try {
-        db.transaction(tx => {
-          tx.executeSql(
-            'SELECT response_workflow_id FROM workflow_step_choice WHERE workflow_step_choice_id = ?',
-            [Number(workflow_step_choice_id)],
-            (txSelect, results) => {
-              const data = [];
-              for (let i = 0; i < results.rows.length; i++) {
-                const row = results.rows.item(i);
-                let parsedRow = { ...row };
-                try {
-                  parsedRow.response_workflow_id = JSON.parse(row.response_workflow_id);
-                } catch (parseError) {
-                  parsedRow.response_workflow_id = []; // fallback if parse fails
-                }
-                data.push(parsedRow);
+const getResponseWorkflow = async (workflow_step_choice_id) => {
+  return new Promise((resolve, reject) => {
+    try {
+      db.transaction(tx => {
+        tx.executeSql(
+          'SELECT response_workflow_id FROM workflow_step_choice WHERE workflow_step_choice_id = ?',
+          [Number(workflow_step_choice_id)],
+          (txSelect, results) => {
+            const data = [];
+            for (let i = 0; i < results.rows.length; i++) {
+              const row = results.rows.item(i);
+              let parsedRow = { ...row };
+              try {
+                parsedRow.response_workflow_id = JSON.parse(row.response_workflow_id);
+              } catch (parseError) {
+                parsedRow.response_workflow_id = []; // fallback if parse fails
               }
-              resolve(data);
-            },
-            (txError, error) => {
-              reject(error);
+              data.push(parsedRow);
             }
-          );
-        });
-      } catch (err) {
-        reject(err);
-      }
-    });
-  };
+            resolve(data);
+          },
+          (txError, error) => {
+            reject(error);
+          }
+        );
+      });
+    } catch (err) {
+      reject(err);
+    }
+  });
+};
 
   const handleChangeRadioEventsInAutomation = async (obj, item) => {
         try {
@@ -2519,30 +2519,30 @@ const ChildrenSerisSteps = ({
       });
     }
 
-      if (
-        getResponseWorkflowData?.[0]?.response_workflow_id?.length === 0 &&
-        item.automation_work_flow_ids?.length > 0
-      ) {
-        handleYesOrNoModalData({ isAddOrRemoveText: true });
-      }
-
-      // If automation workflows exist, open modal with callback stored in ref
-      if (item.automation_work_flow_ids?.length > 0) {
-        handleRemovedWorkflowData({
-          isOpen: true,
-          selectedResponse: item.step_choice.find(
-            step => step.choice_id === selectedYesNoChoiceId,
-          )?.response,
-          removedWorkflows: item.automation_workflows_name.join(','),
-          proceedButtonCallbackHandler: () =>
-            handleRadioEventsOnModalConfirmation(obj, item, getResponseWorkflowData),
-        });
-      } else {
-        // If no automation workflows, trigger action directly
-        await handleRadioEventsOnModalConfirmation(obj, item, getResponseWorkflowData);
-      }
-    } catch (error) {
+    if (
+      getResponseWorkflowData?.[0]?.response_workflow_id?.length === 0 &&
+      item.automation_work_flow_ids?.length > 0
+    ) {
+      handleYesOrNoModalData({isAddOrRemoveText: true});
     }
+
+    // If automation workflows exist, open modal with callback stored in ref
+    if (item.automation_work_flow_ids?.length > 0) {
+      handleRemovedWorkflowData({
+        isOpen: true,
+        selectedResponse: item.step_choice.find(
+          step => step.choice_id === selectedYesNoChoiceId,
+        )?.response,
+        removedWorkflows: item.automation_workflows_name.join(','),
+        proceedButtonCallbackHandler: () =>
+          handleRadioEventsOnModalConfirmation(obj, item, getResponseWorkflowData),
+      });
+    } else {
+      // If no automation workflows, trigger action directly
+      await handleRadioEventsOnModalConfirmation(obj, item, getResponseWorkflowData);
+          }
+        } catch (error) {
+        }
   };
 
   const getWorkflowIdByWorkOrderWorkFlowId = work_order_workflow_id => {
@@ -2577,7 +2577,7 @@ const ChildrenSerisSteps = ({
           item.automation_work_flow_ids.length > 0) ||
         getResponseWorkflowData?.[0]?.response_workflow_id?.length > 0
       ) {
-        await handleYesOrNoModalData({ isOpen: true, isLoadingOrCheck: true });
+        await handleYesOrNoModalData({isOpen: true, isLoadingOrCheck: true});
         const allWfls = await handleRadioYesNoButtonPress(
           obj.choice_id,
           uuidNo,
@@ -2589,7 +2589,7 @@ const ChildrenSerisSteps = ({
           item.automation_work_flow_ids.length > 0
         ) {
           for (const id of item.automation_work_flow_ids) {
-            const { workflow_id } = await getWorkflowIdByWorkOrderWorkFlowId(id);
+            const {workflow_id} = await getWorkflowIdByWorkOrderWorkFlowId(id);
             updatedWorkflows = updatedWorkflows.filter(
               wf =>
                 MathTruncHandler(wf.work_order_workflow_id).toString() !==
@@ -2632,7 +2632,7 @@ const ChildrenSerisSteps = ({
             updatedMap.get(Number(workflowItem.work_order_workflow_id)) ??
             workflowItem.line_number,
         }));
-        let initialExpandedSteps = { ...expandedSteps };
+        let initialExpandedSteps = {...expandedSteps};
         finalWorkflows?.forEach(workflow => {
           workflow?.Workflows_steps?.forEach(step => {
             if (step?.children?.length > 0) {
@@ -2646,13 +2646,13 @@ const ChildrenSerisSteps = ({
         );
         setExpandedSteps(initialExpandedSteps);
         setworkflows(finalWorkflows);
-        handleYesOrNoModalData({ isOpen: false });
+        handleYesOrNoModalData({isOpen: false});
       } else {
         // Alert.alert('fff', JSON.stringify(getResponseWorkflowData))
         await handleRadioYesNoButtonPress(obj.choice_id, uuidNo, true);
       }
     } catch (error) {
-      handleYesOrNoModalData({ isOpen: false });
+      handleYesOrNoModalData({isOpen: false});
       // Optionally notify user here
     }
   };
@@ -2689,7 +2689,7 @@ const ChildrenSerisSteps = ({
     return (
       <TouchableOpacity onPress={handleAttachModal}>
         <View style={WorkFlowStyles.userIconView}>
-          <View style={{ marginTop: 2, marginRight: 8 }}>
+          <View style={{marginTop: 2, marginRight: 8}}>
             <IconComponent width={iconSizeValue} height={iconSizeValue} />
           </View>
         </View>
@@ -2711,8 +2711,8 @@ const ChildrenSerisSteps = ({
     const Icon = hasNotes
       ? EditPencilIcon
       : item?.note_required
-        ? AnchorIcon
-        : BlackIcon;
+      ? AnchorIcon
+      : BlackIcon;
 
     const iconStyle = hasNotes
       ? WorkFlowStyles.editimgstyle(iconSize)
@@ -2721,7 +2721,7 @@ const ChildrenSerisSteps = ({
     return (
       <TouchableOpacity onPress={onPress}>
         <View style={ContainerStyle}>
-          <View style={{ marginTop: 2, marginRight: 2 }}>
+          <View style={{marginTop: 2, marginRight: 2}}>
             <Icon
               style={iconStyle}
               width={iconSizeValue}
@@ -2780,7 +2780,7 @@ const ChildrenSerisSteps = ({
           extraData={localdbnotes}
           keyExtractor={item => item?.id?.toString()}
           initialNumToRender={localdbnotes.length}
-          renderItem={({ item }) => (
+          renderItem={({item}) => (
             <WorkflowNoteItem
               item={item}
               params={route.params}
@@ -2788,9 +2788,9 @@ const ChildrenSerisSteps = ({
               refresh={isFocused}
               selectedNoteId={selectedNoteId2}
               id={userId}
-              when={() => { }}
+              when={() => {}}
               isDetailsNotes={true}
-              handleDetailsSelectedNoteId={() => { }}
+              handleDetailsSelectedNoteId={() => {}}
               numberOfLinesTwo={false}
               removeNoteForStep={removeNoteForStep}
               editNoteForStepSoftReload={editNoteForStepSoftReload}
@@ -2822,7 +2822,7 @@ const ChildrenSerisSteps = ({
                   onPress={() => NavigateToImage(it)}
                   onLongPress={() => HandleAttachmentDeleteModal(it)}>
                   <Image
-                    source={{ uri: it.thumbnail }}
+                    source={{uri: it.thumbnail}}
                     style={Workorderstyles.imageStyle(iconSize)}
                   />
                 </TouchableOpacity>
@@ -3028,7 +3028,6 @@ const ChildrenSerisSteps = ({
                               justifyContent: 'center',
                               borderColor: Colors.bgColor,
                               borderRadius: 8,
-
                             }}>
                             <Text
                               style={{
@@ -3095,7 +3094,7 @@ const ChildrenSerisSteps = ({
 
                 {(item?.numeric_type === 'Date/Time' ||
                   item?.numeric_type === 'Date') &&
-                  item?.numeric_unit === 'Month/Year' ? (
+                item?.numeric_unit === 'Month/Year' ? (
                   <View>
                     <View>
                       <View
@@ -3265,7 +3264,7 @@ const ChildrenSerisSteps = ({
                                     fontSize: 15,
                                     letterSpacing: 0.5,
                                     fontFamily: FontsFamily.SOFIAPROMEDIUM,
-
+                                    
                                   }}>
                                   Input Time
                                 </Text>
@@ -3409,7 +3408,7 @@ const ChildrenSerisSteps = ({
                                     fontSize: 15,
                                     letterSpacing: 0.5,
                                     fontFamily: FontsFamily.SOFIAPROMEDIUM,
-
+                                    
                                   }}>
                                   Input Time
                                 </Text>
@@ -3419,7 +3418,7 @@ const ChildrenSerisSteps = ({
                           <View
                             style={{
                               marginLeft: 10,
-                              height: 28,
+                              height:28,
                               width: 90,
                               borderWidth: 1,
 
@@ -3528,7 +3527,7 @@ const ChildrenSerisSteps = ({
                             <View
                               style={{
                                 marginLeft: 10,
-                                height: 28,
+                                height:28,
                                 width: 155,
                                 borderWidth: 1,
                                 backgroundColor: 'white',
@@ -3588,7 +3587,7 @@ const ChildrenSerisSteps = ({
                               borderRadius: 8,
                             }}>
                             {localDateAndTime?.selectedStartTime &&
-                              localDateAndTime?.selectedStartTime.length === 2 ? (
+                            localDateAndTime?.selectedStartTime.length === 2 ? (
                               <Text
                                 style={{
                                   fontSize: 15,
@@ -3622,7 +3621,7 @@ const ChildrenSerisSteps = ({
                             borderColor: Colors.bgColor,
                           }}>
                           {localDateAndTime?.selectedStartTime &&
-                            localDateAndTime?.selectedStartTime.length === 2 ? (
+                          localDateAndTime?.selectedStartTime.length === 2 ? (
                             <Text
                               style={{
                                 fontSize: 15,
@@ -3672,7 +3671,7 @@ const ChildrenSerisSteps = ({
                               borderColor: Colors.bgColor,
                             }}>
                             {localDateAndTime?.selectedEndTime &&
-                              localDateAndTime?.selectedEndTime.length === 2 ? (
+                            localDateAndTime?.selectedEndTime.length === 2 ? (
                               <Text
                                 style={{
                                   fontSize: 15,
@@ -3715,7 +3714,7 @@ const ChildrenSerisSteps = ({
                             borderRadius: 8,
                           }}>
                           {localDateAndTime?.selectedEndTime &&
-                            localDateAndTime?.selectedEndTime.length === 2 ? (
+                          localDateAndTime?.selectedEndTime.length === 2 ? (
                             <Text
                               style={{
                                 fontSize: 15,
@@ -4010,46 +4009,46 @@ const ChildrenSerisSteps = ({
                                     item?.numeric_unit !== 'Text Input' &&
                                     item?.numeric_unit !== 'Email input');
 
-                                const sanitizedText = isNumberPad
-                                  ? Inpttext?.replace(/[^0-9]/g, '')
-                                  : Inpttext;
-                                handleTextChange(
-                                  sanitizedText,
-                                  item,
-                                  getShorterForm(
-                                    item?.numeric_type,
-                                    item?.numeric_unit,
-                                  ),
-                                );
-                                // debouncedAddInputFunction(item, Inpttext, '');
-                              }}
-                              value={item.content_note}
-                              // onEndEditing={() => addinputFunction(item, text, '')}
-                              placeholder={
-                                item?.numeric_type === 'General Fields'
-                                  ? item?.numeric_unit === 'Email input'
-                                    ? 'Enter E-mail'
-                                    : item?.numeric_unit === 'Phone number input'
-                                      ? 'Enter Phone Number'
-                                      : 'Enter Value'
+                              const sanitizedText = isNumberPad
+                                ? Inpttext?.replace(/[^0-9]/g, '')
+                                : Inpttext;
+                              handleTextChange(
+                                sanitizedText,
+                                item,
+                                getShorterForm(
+                                  item?.numeric_type,
+                                  item?.numeric_unit,
+                                ),
+                              );
+                              // debouncedAddInputFunction(item, Inpttext, '');
+                            }}
+                            value={item.content_note}
+                            // onEndEditing={() => addinputFunction(item, text, '')}
+                            placeholder={
+                              item?.numeric_type === 'General Fields'
+                                ? item?.numeric_unit === 'Email input'
+                                  ? 'Enter E-mail'
+                                  : item?.numeric_unit === 'Phone number input'
+                                  ? 'Enter Phone Number'
                                   : 'Enter Value'
-                              }
-                              keyboardType={
-                                item?.numeric_type === 'General Fields' &&
-                                  (item?.numeric_unit === 'Text Input' ||
-                                    item?.numeric_unit === 'Email input')
-                                  ? 'default'
-                                  : 'number-pad'
-                              }
-                              placeholderTextColor="#CCCCCC"
-                              onBlur={() => {
-                                const isPhoneInput =
-                                  item?.numeric_unit === 'Phone number input';
-                                const isNumberPad =
-                                  item?.numeric_type !== 'General Fields' ||
-                                  (item?.numeric_type === 'General Fields' &&
-                                    item?.numeric_unit !== 'Text Input' &&
-                                    item?.numeric_unit !== 'Email input');
+                                : 'Enter Value'
+                            }
+                            keyboardType={
+                              item?.numeric_type === 'General Fields' &&
+                              (item?.numeric_unit === 'Text Input' ||
+                                item?.numeric_unit === 'Email input')
+                                ? 'default'
+                                : 'number-pad'
+                            }
+                            placeholderTextColor="#CCCCCC"
+                            onBlur={() => {
+                              const isPhoneInput =
+                                item?.numeric_unit === 'Phone number input';
+                              const isNumberPad =
+                                item?.numeric_type !== 'General Fields' ||
+                                (item?.numeric_type === 'General Fields' &&
+                                  item?.numeric_unit !== 'Text Input' &&
+                                  item?.numeric_unit !== 'Email input');
 
                                 const sanitizedText = isNumberPad
                                   ? isPhoneInput
@@ -4099,17 +4098,17 @@ const ChildrenSerisSteps = ({
                           </TouchableOpacity>
                         )} */}
 
-                      {(item?.numeric_type === 'Area' ||
-                        item?.numeric_type === 'Volume') && (
-                          <View style={{ marginLeft: 4 }}>
-                            <Text
-                              style={ChildrenworkflowStyles.customTextPer(
-                                fontSize,
-                              )}>
-                              Per
-                            </Text>
-                          </View>
-                        )}
+                    {(item?.numeric_type === 'Area' ||
+                      item?.numeric_type === 'Volume') && (
+                      <View style={{marginLeft: 4}}>
+                        <Text
+                          style={ChildrenworkflowStyles.customTextPer(
+                            fontSize,
+                          )}>
+                          Per
+                        </Text>
+                      </View>
+                    )}
 
                       <View style={[ChildrenworkflowStyles.customtxtinptView, { width: "60%" }]}>
                         <TouchableOpacity
@@ -4291,7 +4290,7 @@ const ChildrenSerisSteps = ({
                         borderColor: Colors.gray4,
                         borderWidth: 1,
                       }}>
-                      <Text style={{ color: 'black', letterSpacing: 0.5 }}>
+                      <Text style={{color: 'black', letterSpacing: 0.5}}>
                         View Form
                       </Text>
                     </View>
@@ -4419,34 +4418,34 @@ const ChildrenSerisSteps = ({
                     await handleChangeRadioEventsInAutomation(obj, item);
                     Keyboard.dismiss();
                   }}>
-                  <View pointerEvents='none'>
-                    <RadioButton labelVertical={true} key={i}>
-                      <RadioButtonInput
-                        obj={obj}
-                        index={i}
-                        isSelected={obj.choice_id === Number(item.choice_result)}
-                        borderWidth={1}
-                        buttonInnerColor={Colors.black3}
-                        buttonOuterColor={
-                          obj.choice_id === Number(item.choice_result)
-                            ? Colors.black3
-                            : Colors.black3
-                        }
-                        buttonSize={20}
-                        buttonOuterSize={23}
-                        buttonStyle={ChildrenworkflowStyles.btnstyle2}
-                        buttonWrapStyle={ChildrenworkflowStyles.btnWrap}
-                      />
-                      <RadioButtonLabel
-                        obj={obj}
-                        index={i}
-                        labelStyle={ChildrenworkflowStyles.labelview}
-                        labelWrapStyle={{}}
-                      />
-                      <Text style={ChildrenworkflowStyles.res(fontSize)}>
-                        {obj.response}
-                      </Text>
-                    </RadioButton>
+                    <View pointerEvents='none'>
+                  <RadioButton labelVertical={true} key={i}>
+                    <RadioButtonInput
+                      obj={obj}
+                      index={i}
+                      isSelected={obj.choice_id === Number(item.choice_result)}
+                      borderWidth={1}
+                      buttonInnerColor={Colors.black3}
+                      buttonOuterColor={
+                        obj.choice_id === Number(item.choice_result)
+                          ? Colors.black3
+                          : Colors.black3
+                      }
+                      buttonSize={20}
+                      buttonOuterSize={23}
+                      buttonStyle={ChildrenworkflowStyles.btnstyle2}
+                      buttonWrapStyle={ChildrenworkflowStyles.btnWrap}
+                    />
+                    <RadioButtonLabel
+                      obj={obj}
+                      index={i}
+                      labelStyle={ChildrenworkflowStyles.labelview}
+                      labelWrapStyle={{}}
+                    />
+                    <Text style={ChildrenworkflowStyles.res(fontSize)}>
+                      {obj.response}
+                    </Text>
+                  </RadioButton>
                   </View>
                 </TouchableOpacity>
               ))}
