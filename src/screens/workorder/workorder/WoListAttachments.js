@@ -232,6 +232,7 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
       HandleAttachCount(filteredAttachments?.length);
       if (!filteredAttachments.length) setImageModalVisible(false);
       setwolistImages({ ...wolistImages, data: filteredAttachments });
+      setImageModalVisible(false);
     } catch (error) { }
   };
 

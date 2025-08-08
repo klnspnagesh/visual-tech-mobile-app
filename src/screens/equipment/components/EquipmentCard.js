@@ -510,6 +510,7 @@ const EquipmentCard = ({
         seteqptImageModalVisible(false);
       }
       seteqptWoAttachments(attachments);
+      seteqptImageModalVisible(false);
     } catch (error) { }
   };
 

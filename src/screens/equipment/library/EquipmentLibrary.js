@@ -254,6 +254,7 @@ const EquipmentLibrary = ({route, navigation}) => {
       }
       setGalleryAttachments(attachments);
       seteqptWoAttachments(attachments);
+      setImageModalVisible(false);
     } catch (error) {}
   };
   return (

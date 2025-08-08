@@ -2207,7 +2207,9 @@ const completeStepLevel = async (specificWKflow, specificStep) => {
                   borderColor:
                     item.type === ContentTypes.CREATESERIES ? '#d9d9d9' : '',
                   borderRadius: 10,
-                  marginTop: 5,
+                  margin: 2,
+                  // padding:3
+               
   
                 }}>
                 {/* Parent Workflow Step */}

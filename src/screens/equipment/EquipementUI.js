@@ -1250,6 +1250,7 @@ const EquipementUI = ({
         setTempScanAttachments([]);
       }
       setGalleryAttachments(attachments);
+      setImageModalVisible(false);
     } catch (error) {}
   };
 
