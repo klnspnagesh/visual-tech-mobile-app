@@ -2572,31 +2572,6 @@ const ChildrenSerisSteps = ({
       }
     } catch (error) {
     }
-
-    //   if (
-    //     getResponseWorkflowData?.[0]?.response_workflow_id?.length === 0 &&
-    //     item.automation_work_flow_ids?.length > 0
-    //   ) {
-    //     handleYesOrNoModalData({ isAddOrRemoveText: true });
-    //   }
-
-    //   // If automation workflows exist, open modal with callback stored in ref
-    //   if (item.automation_work_flow_ids?.length > 0) {
-    //     handleRemovedWorkflowData({
-    //       isOpen: true,
-    //       selectedResponse: item.step_choice.find(
-    //         step => step.choice_id === selectedYesNoChoiceId,
-    //       )?.response,
-    //       removedWorkflows: item.automation_workflows_name.join(','),
-    //       proceedButtonCallbackHandler: () =>
-    //         handleRadioEventsOnModalConfirmation(obj, item, getResponseWorkflowData),
-    //     });
-    //   } else {
-    //     // If no automation workflows, trigger action directly
-    //     await handleRadioEventsOnModalConfirmation(obj, item, getResponseWorkflowData);
-    //   }
-    // } catch (error) {
-    // }
   };
 
   const getWorkflowIdByWorkOrderWorkFlowId = work_order_workflow_id => {
@@ -3082,7 +3057,6 @@ const ChildrenSerisSteps = ({
                               justifyContent: 'center',
                               borderColor: Colors.bgColor,
                               borderRadius: 8,
-
                             }}>
                             <Text
                               style={{
@@ -4152,7 +4126,7 @@ const ChildrenSerisSteps = ({
                           </View>
                         )}
                       </View>
-                      {(item?.numeric_type === 'Area' ||
+                      {/* {(item?.numeric_type === 'Area' ||
                         item?.numeric_type === 'Volume') && (
                           <TouchableOpacity>
                             <View style={ChildrenworkflowStyles.customTextInput}>
@@ -4168,7 +4142,7 @@ const ChildrenSerisSteps = ({
                               </Text>
                             </View>
                           </TouchableOpacity>
-                        )}
+                        )} */}
 
                       {(item?.numeric_type === 'Area' ||
                         item?.numeric_type === 'Volume') && (
@@ -4182,7 +4156,7 @@ const ChildrenSerisSteps = ({
                           </View>
                         )}
 
-                      <View style={[ChildrenworkflowStyles.customtxtinptView, { width: "50%" }]}>
+                      <View style={[ChildrenworkflowStyles.customtxtinptView, { width: "60%" }]}>
                         <TouchableOpacity
                           style={{
                             marginLeft:
@@ -4194,7 +4168,8 @@ const ChildrenSerisSteps = ({
                               <View
                                 style={{
                                   height: 30,
-                                  width: 'auto',
+                                  maxWidth: '70%',
+                                  // width: 'auto',
                                   paddingHorizontal: 8,
                                   borderWidth: 1,
                                   borderColor: Colors.bgColor,
@@ -4314,7 +4289,7 @@ const ChildrenSerisSteps = ({
                       flex: 1,
                       justifyContent: 'center',
                       alignItems: 'center',
-                      // marginBottom: 6,
+                      marginBottom: 4,
                     }}>
                     <View
                       style={{

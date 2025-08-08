@@ -227,6 +227,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   const [openAboveMap, setOpenAboveMap] = useState(false);
   const [dropdownZIndex, setDropdownZIndex] = useState(false);
   const [heightHandlerValues, setHeightHandlerValues] = useState({});
+  const [dropdownScrollDisable, setDropdownScrollDisable] = useState(false);
   const dropdownRefs = {
     workOrderType: useRef(null),
     status: useRef(null),
@@ -1426,7 +1427,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
       setOpenAboveMap(prev => ({ ...prev, [label]: shouldOpenAbove }));
 
       // Now scroll to input
-      shouldOpenAbove ? null : scrollToTarget(ref);
+      shouldOpenAbove ? setDropdownScrollDisable(true) : scrollToTarget(ref);
     });
   };
 
@@ -1446,7 +1447,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
       setOpenAboveMap(prev => ({ ...prev, [label]: shouldOpenAbove }));
 
       // Now scroll to input
-      shouldOpenAbove ? null : scrollToTargetForAddlitonalDropdown(ref);
+      shouldOpenAbove ? setDropdownScrollDisable(true) : scrollToTargetForAddlitonalDropdown(ref);
     });
   };
 
@@ -1457,7 +1458,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   const scrollToTarget = ref => {
     if (!ref?.current || !scrollRef?.current) return;
     InteractionManager.runAfterInteractions(() => {
-      ref.current.measureLayout(
+      ref?.current?.measureLayout(
         scrollRef.current,
         (x, y) => {
           scrollRef.current.scrollTo({ y, animated: true });
@@ -1465,6 +1466,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
         err => console.warn('measureLayout error', err),
       );
     });
+    setDropdownScrollDisable(true)
   };
 
   const scrollToTargetForAddlitonalDropdown = viewRef => {
@@ -1479,6 +1481,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
         err => console.warn('measureLayout error', err),
       );
     });
+    setDropdownScrollDisable(true)
   };
 
   const fetchPreferences = React.useCallback(async () => {
@@ -1686,6 +1689,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
 
         <ScrollView
           ref={scrollRef}
+          scrollEnabled={!dropdownScrollDisable}
           contentContainerStyle={{ flexGrow: 1 }}
           keyboardShouldPersistTaps={'handled'}
           automaticallyAdjustKeyboardInsets={true}>
@@ -1693,7 +1697,8 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
             <View>
               <View style={CreateWoUiStyles.scrollTopView}>
                 <ScrollView
-                  nestedScrollEnabled={true}
+                scrollEnabled={!dropdownScrollDisable}
+                  nestedScrollEnabled={!dropdownScrollDisable}
                   keyboardShouldPersistTaps={'handled'}>
                   <TouchableWithoutFeedback>
                     <View>
@@ -1941,6 +1946,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                                 <View style={CreateWoUiStyles.textinputIcon}>
                                   <ScrollView
                                     style={{ flex: 1 }}
+                                    scrollEnabled={!dropdownScrollDisable}
                                     keyboardShouldPersistTaps={'handled'}>
                                     <TextInput
                                       style={[
@@ -2187,6 +2193,9 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                                 }
                                 onDropDownActive={label => {
                                   handleBgColorForDropDown(label);
+                                  if(!label) {
+                                    setDropdownScrollDisable(Boolean(label))
+                                  }
                                   handleDropdownOpen(
                                     label,
                                     dropdownRefs.workOrderType,
@@ -2256,6 +2265,9 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                                 } // Pass it in
                                 onDropDownActive={label => {
                                   handleBgColorForDropDown(label);
+                                  if(!label) {
+                                     setDropdownScrollDisable(Boolean(label))
+                                  }
                                   handleDropdownOpen(
                                     label,
                                     dropdownRefs.status,
@@ -2324,6 +2336,9 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                                 } // Pass it in
                                 onDropDownActive={label => {
                                   handleBgColorForDropDown(label);
+                                  if(!label) {
+                                    setDropdownScrollDisable(Boolean(label))
+                                  }
                                   handleDropdownOpen(
                                     label,
                                     dropdownRefs.callType,
@@ -2945,7 +2960,10 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                                                 openAboveMap[item?.name]
                                               }
                                               onDropDownActive={bool => {
-                                                setDropdownZIndex(bool);
+                                                setDropdownZIndex(Boolean(bool));
+                                                if(!bool) {
+                                                    setDropdownScrollDisable(Boolean(bool))
+                                                }
                                                 handleBgColorForDropDown(bool);
                                                 handleAdditDropdownOpen(
                                                   bool,

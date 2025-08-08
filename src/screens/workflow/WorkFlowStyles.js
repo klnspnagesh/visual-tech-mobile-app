@@ -70,7 +70,7 @@ export const WorkFlowStyles = StyleSheet.create({
     marginLeft: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
   },
-  addedEquip: { height: 30 },
+  addedEquip: {height: 30},
   addedEquipCard: {
     minHeight: (WINDOWHEIGHT * 10) / 100,
   },
@@ -79,8 +79,8 @@ export const WorkFlowStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
-  bottomView: { marginBottom: 50 },
-  dropDownIcon: { marginLeft: 40 },
+  bottomView: {marginBottom: 50},
+  dropDownIcon: {marginLeft: 40},
   iconTxtView: {
     flexDirection: FlexProps.DIRECTIONROW,
   },
@@ -331,7 +331,7 @@ export const WorkFlowStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     paddingVertical: 0,
   },
-  loaderStyle: { marginTop: (WINDOWHEIGHT * 40) / 100 },
+  loaderStyle: {marginTop: (WINDOWHEIGHT * 40) / 100},
   headerView: {
     flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
@@ -415,7 +415,7 @@ export const WorkFlowStyles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
 
     // Optional: Set a maxWidth or rely on parent's width
-    maxWidth: 200, // Example: force wrapping within a max width
+     maxWidth: 200, // Example: force wrapping within a max width
     backgroundColor: 'transparent', // Optional: for debugging
   },
   customText: {
