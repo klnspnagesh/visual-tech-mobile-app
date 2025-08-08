@@ -2189,6 +2189,7 @@ const completeStepLevel = async (specificWKflow, specificStep) => {
             alignItems: 'center',
             width: '100%',
 
+
             paddingHorizontal: 4,
           }}>
           {it?.Workflows_steps?.sort(
@@ -2206,8 +2207,8 @@ const completeStepLevel = async (specificWKflow, specificStep) => {
                   borderColor:
                     item.type === ContentTypes.CREATESERIES ? '#d9d9d9' : '',
                   borderRadius: 10,
-                  marginTop: 1,
-                  // paddingHorizontal: 4,
+                  marginTop: 5,
+  
                 }}>
                 {/* Parent Workflow Step */}
                 <TouchableOpacity
@@ -2259,6 +2260,8 @@ const completeStepLevel = async (specificWKflow, specificStep) => {
                             width: '100%',
                             alignItems: 'flex-end',
                             alignSelf: 'flex-end',
+                             
+
                           }}>
                           <ChildrenSerisSteps
                             item={
@@ -2294,7 +2297,7 @@ const completeStepLevel = async (specificWKflow, specificStep) => {
                       ))}
                   </View>
                 )}
-                <View style={WorkFlowStyles.labelGap} />
+                {/* <View style={WorkFlowStyles.SerislabelGap} /> */}
               </View>
             );
           })}

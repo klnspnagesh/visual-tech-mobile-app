@@ -228,7 +228,7 @@ const AddMemoryBoardNote = ({
                     value={description}
                     onChangeText={handleChange}
                     ref={memoryNoteRef}
-                      style={{color: colorScheme === 'dark' ? Colors.white : Colors.black, }}
+                      style={{color:Colors.black }}
                   // style={styles.textInput}
                   />
                   <Text style={styles.remainingCount}>

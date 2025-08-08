@@ -237,6 +237,7 @@ const WorkFlowAttachments = ({
                   flexDirection: 'row',
                   flexWrap: 'nowrap',
                   alignItems: 'center',
+                  
                 },
               ]}>
               {rowItems.map((it, index) => {
@@ -299,7 +300,7 @@ const WorkFlowAttachments = ({
         handleImageIndex={handleImageIndex}
       />
 
-      <View style={{marginBottom: 8}} />
+      {/* <View style={{padding: 3}} /> */}
     </View>
   );
 };
@@ -313,8 +314,9 @@ const styles = StyleSheet.create({
   imgStyle: iconSize => ({
     height: increaseIconSize(IconSizes.SIZE44, iconSize),
     width: increaseIconSize(IconSizes.SIZE44, iconSize),
-    marginTop: 3,
-    marginLeft: 2,
+    // marginTop: 3,
+    margin:4,
+    // marginLeft: 2,
     borderRadius: 3,
   }),
 });

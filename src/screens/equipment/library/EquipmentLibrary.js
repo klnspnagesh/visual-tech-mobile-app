@@ -129,9 +129,7 @@ const EquipmentLibrary = ({route, navigation}) => {
     const zoneWoStatusListener = EventRegister.addEventListener(
       'EventListener for Equipment Library add',
       inpObj => {
-        !inpObj?.file_type?.includes('application')
-          ? seteqptWoAttachments(prevState => [...prevState, inpObj])
-          : setDocAttachments(prevState => [...prevState, inpObj]);
+        seteqptWoAttachments(prevState => [...prevState, inpObj])
       },
     );
     return () => {
