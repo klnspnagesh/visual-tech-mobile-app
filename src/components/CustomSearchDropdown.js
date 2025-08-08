@@ -185,7 +185,7 @@ const CustomSearchDropdown = forwardRef(
               )}
               keyExtractor={item => item[dropdownIdLabel].toString()}
               contentContainerStyle={{flexGrow: 1, paddingBottom: 8}}
-              nestedScrollEnabled
+              nestedScrollEnabled={false}
               style={styles.dropdownContainer(
                 remainingHeight,
                 openAbove,
@@ -250,8 +250,8 @@ const styles = StyleSheet.create({
         ? screenHeight - 200
         : heightHandlerValues?.spaceAbove - 120 ?? screenHeight - 200
       : isLabelRequired
-      ? screenHeight - 120
-      : heightHandlerValues?.spaceBelow - 120 ?? screenHeight - 120;
+      ? screenHeight - 150
+      : heightHandlerValues?.spaceBelow - 130 ?? screenHeight - 120;
     return {
       maxHeight: calulatedHeight,
       position: 'absolute',

@@ -230,7 +230,7 @@ const CustomerEditScreen = ({route, navigation}) => {
               setActiveDropdownId={setActiveDropdownId}
               openAbove={openAboveMap[item?.name]}
               onDropDownActive={bool => {
-                setDropdownZIndex(bool);
+                setDropdownZIndex(Boolean(bool));
                 handleBgColorForDropDown(bool);
                 handleAdditDropdownOpen(
                   bool,
@@ -579,6 +579,7 @@ const CustomerEditScreen = ({route, navigation}) => {
       <ScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{flexGrow: 1}}
+        scrollEnabled={!dropdownZIndex}
         ref={scrollRef}>
         <View style={{flex: 1}}>
           <TouchableOpacity

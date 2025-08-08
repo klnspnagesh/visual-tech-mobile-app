@@ -159,6 +159,7 @@ const EquipementUI = ({
   const [dropdownZIndex, setDropdownZIndex] = useState(false);
   const [heightHandlerValues, setHeightHandlerValues] = useState({});
   const [equiScanModal,setEquiScanModal] = useState(false);
+  const [dropdownScrollDisable, setDropdownScrollDisable] = useState(false);
 
   const uuid = Uuid();
 
@@ -302,6 +303,7 @@ const EquipementUI = ({
         err => console.warn('measureLayout error', err),
       );
     });
+      setDropdownScrollDisable(true)
   };
 
   const scrollToTargetForAddlitonalDropdown = viewRef => {
@@ -316,6 +318,7 @@ const EquipementUI = ({
         err => console.warn('measureLayout error', err),
       );
     });
+    setDropdownScrollDisable(true)
   };
 
   const handleDropdownOpen = (label, ref) => {
@@ -331,7 +334,7 @@ const EquipementUI = ({
 
       setOpenAboveMap(prev => ({...prev, [label]: shouldOpenAbove}));
 
-      shouldOpenAbove ? null : scrollToTarget(ref);
+      shouldOpenAbove ? setDropdownScrollDisable(true) : scrollToTarget(ref);
     });
   };
 
@@ -349,7 +352,7 @@ const EquipementUI = ({
       setHeightHandlerValues({spaceAbove, spaceBelow});
       setOpenAboveMap(prev => ({...prev, [label]: shouldOpenAbove}));
 
-      shouldOpenAbove ? null : scrollToTargetForAddlitonalDropdown(ref);
+      shouldOpenAbove ? setDropdownScrollDisable(true) : scrollToTargetForAddlitonalDropdown(ref);
     });
   };
 
@@ -783,6 +786,9 @@ const EquipementUI = ({
                       heightHandlerValues={heightHandlerValues}
                       onDropDownActive={bool => {
                         setDropdownZIndex(bool);
+                        if(!bool) {
+                          setDropdownScrollDisable(Boolean(bool))
+                        }
                         handleBgColorForDropDown(bool);
                         handleAdditDropdownOpen(
                           bool,
@@ -1358,9 +1364,10 @@ const EquipementUI = ({
           </View>
         )}
         <ScrollView
+        scrollEnabled={!dropdownScrollDisable}
           automaticallyAdjustKeyboardInsets={true}
           keyboardShouldPersistTaps={'handled'}
-          nestedScrollEnabled
+          nestedScrollEnabled={!dropdownScrollDisable}
           ref={scrollRef}>
           <View>
             <TouchableOpacity
@@ -1414,6 +1421,9 @@ const EquipementUI = ({
                       openAbove={openAboveMap[equipementUI_keys.Equipment_Type]} // Pass it in
                       onDropDownActive={label => {
                         handleBgColorForDropDown(label);
+                        if(!label) {
+                          setDropdownScrollDisable(Boolean(label))
+                        }
                         handleDropdownOpen(label, dropdownRefs.equipmentType);
                       }}
                       activeDropdownId={activeDropdownId}
@@ -1558,6 +1568,9 @@ const EquipementUI = ({
                       } // Pass it in
                       onDropDownActive={label => {
                         handleBgColorForDropDown(label);
+                        if(!label) {
+                          setDropdownScrollDisable(Boolean(label))
+                        }
                         handleDropdownOpen(label, dropdownRefs.manufacturer);
                       }}
                       onItemSelect={item => {
@@ -2010,6 +2023,9 @@ const EquipementUI = ({
                       }
                       onDropDownActive={label => {
                         handleBgColorForDropDown(label);
+                        if(!label) {
+                          setDropdownScrollDisable(Boolean(label))
+                        }
                         handleDropdownOpen(label, dropdownRefs.status);
                       }}
                       onItemSelect={item => {
