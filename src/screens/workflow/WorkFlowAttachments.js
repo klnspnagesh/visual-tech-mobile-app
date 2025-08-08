@@ -15,6 +15,7 @@ import DeviceInfo from 'react-native-device-info';
 import { useFontSize } from '../../components/FontSizeContext';
 import { useWindowDimensions } from 'react-native';
 import AttachmentDeleteModal from '../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
+import { OriginalandCompressedModal } from '../workorder/modals/wolistimagemodal/OriginalandCompressedModal';
 
 const WorkFlowAttachments = ({
   media,
@@ -277,6 +278,7 @@ const WorkFlowAttachments = ({
                   flexDirection: 'row',
                   flexWrap: 'nowrap',
                   alignItems: 'center',
+
                 },
               ]}>
               {rowItems.map((it, index) => {
@@ -333,7 +335,18 @@ const WorkFlowAttachments = ({
         TotalAttachmentsFilter={TotalAttachmentsFilter}
         deleteAttachment={deleteAttachment}
       />
-      <View style={{ marginBottom: 8 }} />
+
+      <OriginalandCompressedModal
+        ImageModal={() => setOriginalAndCompressedModalVisible(false)}
+        handleImage={OriginalAndCompressedModalVisible}
+        activeObject={WoImage}
+        customerNum={CustNo}
+        workOrderAttachments={media}
+        SetActiveObject={SetWoImage}
+        handleImageIndex={handleImageIndex}
+      />
+
+      {/* <View style={{padding: 3}} /> */}
     </View>
   );
 };
@@ -347,8 +360,9 @@ const styles = StyleSheet.create({
   imgStyle: iconSize => ({
     height: increaseIconSize(IconSizes.SIZE44, iconSize),
     width: increaseIconSize(IconSizes.SIZE44, iconSize),
-    marginTop: 3,
-    marginLeft: 2,
+    // marginTop: 3,
+    margin: 4,
+    // marginLeft: 2,
     borderRadius: 3,
   }),
 });

@@ -746,11 +746,7 @@ const EquipmentCard = ({
                     key={index}
                     onPress={() => NavigateToImage(item, index)}
                     onLongPress={() => HandleAttachmentDeleteModal(item)}
-                    style={{
-                      width: '14.5%',
-                      aspectRatio: 1,
-                      marginBottom: 8,
-                    }}>
+                  >
 
 
 
@@ -762,8 +758,8 @@ const EquipmentCard = ({
                             : `file://${item?.file_path}`,
                         }}
                         style={{
-                          width: '100%',
-                          height: '100%',
+                         width: 45,
+                          height: 45,
                           borderRadius: 3,
                         }}
                         resizeMode="cover"

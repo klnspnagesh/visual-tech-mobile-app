@@ -2572,6 +2572,31 @@ const ChildrenSerisSteps = ({
       }
     } catch (error) {
     }
+
+    //   if (
+    //     getResponseWorkflowData?.[0]?.response_workflow_id?.length === 0 &&
+    //     item.automation_work_flow_ids?.length > 0
+    //   ) {
+    //     handleYesOrNoModalData({ isAddOrRemoveText: true });
+    //   }
+
+    //   // If automation workflows exist, open modal with callback stored in ref
+    //   if (item.automation_work_flow_ids?.length > 0) {
+    //     handleRemovedWorkflowData({
+    //       isOpen: true,
+    //       selectedResponse: item.step_choice.find(
+    //         step => step.choice_id === selectedYesNoChoiceId,
+    //       )?.response,
+    //       removedWorkflows: item.automation_workflows_name.join(','),
+    //       proceedButtonCallbackHandler: () =>
+    //         handleRadioEventsOnModalConfirmation(obj, item, getResponseWorkflowData),
+    //     });
+    //   } else {
+    //     // If no automation workflows, trigger action directly
+    //     await handleRadioEventsOnModalConfirmation(obj, item, getResponseWorkflowData);
+    //   }
+    // } catch (error) {
+    // }
   };
 
   const getWorkflowIdByWorkOrderWorkFlowId = work_order_workflow_id => {
@@ -2897,7 +2922,7 @@ const ChildrenSerisSteps = ({
                       // height={iconSizeValue}
                       width={30}
                       height={30}
-                      style={{ marginTop: 5 }}
+                    //  style={{padding: 5}}
                     />
                   </View>
 
@@ -2983,9 +3008,10 @@ const ChildrenSerisSteps = ({
                         <View
                           style={{
                             flexDirection: 'row',
-                            alignItems: 'center',
-                            justifyContent: 'center',
+                            // alignItems: 'center',
+                            // justifyContent: 'center',
                             marginTop: 3,
+                            // margin:3
                           }}>
                           <TouchableOpacity
                             onPress={() => setStartDateModalIsVisible(true)}>
@@ -2994,17 +3020,17 @@ const ChildrenSerisSteps = ({
                                 height: 28,
                                 width: (WINDOWWIDTH * 90) / 100,
                                 borderWidth: 1,
-                                backgroundColor: 'white',
                                 justifyContent: 'center',
                                 borderColor: Colors.bgColor,
                                 borderRadius: 8,
+                                margin: 5
                               }}>
                               {localDateAndTime?.selectedStartDate ? (
                                 <Text
                                   style={{
                                     marginHorizontal: 10,
                                     fontSize: 15,
-                                    letterSpacing: 0.5,
+                                    // letterSpacing: 0.5,
                                     fontFamily: FontsFamily.SOFIAPRO,
                                   }}>
                                   {moment(
@@ -3029,9 +3055,7 @@ const ChildrenSerisSteps = ({
                             </View>
                           </TouchableOpacity>
                         </View>
-                        {/* Second Line */}
 
-                        {/* Third Line */}
                       </View>
                     </View>
                   )}
@@ -3043,8 +3067,10 @@ const ChildrenSerisSteps = ({
                     <View>
                       <View
                         style={{
-                          justifyContent: 'center',
-                          alignItems: 'center',
+                          // justifyContent: 'center',
+                          // alignItems: 'center',
+                          margin: 5,
+                          //  backgroundColor:'orange'
                         }}>
                         <TouchableOpacity
                           onPress={() => setCalendarModalVisible(true)}>
@@ -3053,10 +3079,10 @@ const ChildrenSerisSteps = ({
                               height: 28,
                               width: (WINDOWWIDTH * 90) / 100,
                               borderWidth: 1,
-
                               justifyContent: 'center',
                               borderColor: Colors.bgColor,
                               borderRadius: 8,
+
                             }}>
                             <Text
                               style={{
@@ -3085,8 +3111,10 @@ const ChildrenSerisSteps = ({
                     <View>
                       <View
                         style={{
-                          justifyContent: 'center',
-                          alignItems: 'center',
+                          // justifyContent: 'center',
+                          // alignItems: 'center',
+                          //  backgroundColor:'red',
+                          margin: 5
                         }}>
                         <TouchableOpacity
                           onPress={() => setCalendarModalVisible(true)}>
@@ -3099,6 +3127,7 @@ const ChildrenSerisSteps = ({
                               justifyContent: 'center',
                               borderColor: Colors.bgColor,
                               borderRadius: 8,
+                              // marginBottom:4
                             }}>
                             <Text
                               style={{
@@ -3126,9 +3155,11 @@ const ChildrenSerisSteps = ({
                       <View
                         style={{
                           flexDirection: 'row',
-                          alignItems: 'center',
-                          justifyContent: 'center',
+                          // alignItems: 'center',
+                          // justifyContent: 'center',
                           marginTop: 3,
+                          margin: 4,
+
                         }}>
                         <TouchableOpacity
                           onPress={() => {
@@ -3170,9 +3201,10 @@ const ChildrenSerisSteps = ({
                       <View
                         style={{
                           flexDirection: 'row',
-                          alignItems: 'center',
-                          justifyContent: 'center',
+                          // alignItems: 'center',
+                          // justifyContent: 'center',
                           marginTop: 3,
+                          margin: 4
                         }}>
                         <TouchableOpacity
                           onPress={() => setCalendarModalVisible(true)}>
@@ -3215,8 +3247,9 @@ const ChildrenSerisSteps = ({
                     <View>
                       <View
                         style={{
-                          alignItems: 'center',
-                          justifyContent: 'center',
+                          // alignItems: 'center',
+                          // justifyContent: 'center',
+                          // margin:4
                         }}>
                         <TouchableOpacity
                           onPress={() => setCalendarModalVisible(true)}>
@@ -3229,6 +3262,7 @@ const ChildrenSerisSteps = ({
                               justifyContent: 'center',
                               borderColor: Colors.bgColor,
                               borderRadius: 8,
+                              margin: 4
                             }}>
                             <Text
                               style={{
@@ -3319,7 +3353,7 @@ const ChildrenSerisSteps = ({
                               <Text
                                 style={{
                                   fontSize: 15,
-                                  letterSpacing: 0.5,
+                                  // letterSpacing: 0.5,
                                   fontFamily: FontsFamily.SOFIAPROMEDIUM,
                                 }}>
                                 AM/PM
@@ -3348,6 +3382,7 @@ const ChildrenSerisSteps = ({
                               justifyContent: 'center',
                               alignItems: 'center',
                               marginLeft: 8,
+                              margin: 4
                             }}>
                             <TouchableOpacity
                               onPress={() => setStartDateModalIsVisible(true)}>
@@ -3492,6 +3527,7 @@ const ChildrenSerisSteps = ({
                             justifyContent: 'center',
                             alignItems: 'center',
                             marginTop: 8,
+                            margin: 4
                           }}>
                           <TouchableOpacity
                             onPress={() => {
@@ -3510,6 +3546,7 @@ const ChildrenSerisSteps = ({
                                 alignItems: 'center',
                                 borderRadius: 8,
                                 borderColor: Colors.bgColor,
+                                margin: 4
                               }}>
                               {localDateAndTime?.selectedStartDate ? (
                                 <Text
@@ -3560,6 +3597,7 @@ const ChildrenSerisSteps = ({
                                 alignItems: 'center',
                                 borderRadius: 8,
                                 borderColor: Colors.bgColor,
+                                margin: 4
                               }}>
                               {localDateAndTime?.selectedEndDate ? (
                                 <Text
@@ -3596,7 +3634,7 @@ const ChildrenSerisSteps = ({
                           justifyContent: 'center',
                           alignItems: 'center',
                           marginTop: 3,
-                          // backgroundColor:'red'
+
                         }}>
                         <TouchableOpacity
                           onPress={() => setStartTimeModalIsVisible(true)}>
@@ -3606,7 +3644,6 @@ const ChildrenSerisSteps = ({
                               width: 90,
                               borderWidth: 1,
                               borderColor: Colors.bgColor,
-                              // backgroundColor: 'white',
                               justifyContent: 'center',
                               alignItems: 'center',
                               borderRadius: 8,
@@ -3640,7 +3677,6 @@ const ChildrenSerisSteps = ({
                             height: 28,
                             width: 90,
                             borderWidth: 1,
-                            // backgroundColor: 'white',
                             justifyContent: 'center',
                             alignItems: 'center',
                             borderRadius: 8,
@@ -3691,7 +3727,6 @@ const ChildrenSerisSteps = ({
                               height: 28,
                               width: 90,
                               borderWidth: 1,
-                              // backgroundColor: 'white',
                               justifyContent: 'center',
                               alignItems: 'center',
                               borderRadius: 8,
@@ -3727,7 +3762,7 @@ const ChildrenSerisSteps = ({
                           flexDirection: 'row',
                           justifyContent: 'center',
                           alignItems: 'center',
-                          marginTop: 8,
+                          // marginTop: 8,
                         }}>
                         <View
                           style={{
@@ -3797,6 +3832,7 @@ const ChildrenSerisSteps = ({
                               justifyContent: 'center',
                               alignItems: 'center',
                               borderRadius: 8,
+                              margin: 4
                             }}>
                             {localDateAndTime?.selectedStartDate ? (
                               <Text
@@ -3847,7 +3883,8 @@ const ChildrenSerisSteps = ({
                           flexDirection: 'row',
                           justifyContent: 'center',
                           alignItems: 'center',
-                          marginTop: 8,
+                          marginBottom: 4,
+                          // margin:4
                         }}>
                         <TouchableOpacity
                           onPress={() => {
@@ -3866,6 +3903,7 @@ const ChildrenSerisSteps = ({
                               justifyContent: 'center',
                               alignItems: 'center',
                               borderRadius: 8,
+
                             }}>
                             {localDateAndTime?.selectedEndDate ? (
                               <Text
@@ -3954,6 +3992,7 @@ const ChildrenSerisSteps = ({
                                 flexDirection: 'row',
                                 alignItems: 'center',
                                 paddingHorizontal: 5,
+                                margin: 4
                               }}>
                               <Text style={{ marginRight: 2 }}>Min:</Text>
                               <TextInput
@@ -4143,7 +4182,7 @@ const ChildrenSerisSteps = ({
                           </View>
                         )}
 
-                      <View style={ChildrenworkflowStyles.customtxtinptView}>
+                      <View style={[ChildrenworkflowStyles.customtxtinptView, { width: "50%" }]}>
                         <TouchableOpacity
                           style={{
                             marginLeft:
@@ -4162,6 +4201,7 @@ const ChildrenSerisSteps = ({
                                   borderRadius: 8,
                                   justifyContent:
                                     JustifyContentProps.CONTENTCENTER,
+                                  margin: 4
                                 }}>
                                 <Text
                                   style={{
@@ -4176,20 +4216,33 @@ const ChildrenSerisSteps = ({
                               </View>
                             ) : (
                               <View
-                                style={
-                                  ChildrenworkflowStyles.customTextInputsecsound
-                                }>
+                                style={{
+                                  // height:90,
+                                  //  borderWidth: 1,
+                                  // height: 'auto',
+                                  //  maxWidth: 250,
+                                  flexWrap: 'wrap',
+                                  flexDirection: 'row',
+                                  // alignSelf: 'flex-start', // important to prevent full-width stretching
+                                  // backgroundColor: 'red',
+                                  // margin:5
+                                }}
+                              >
                                 <Text
                                   style={{
-                                    textAlign: 'center',
-                                    letterSpacing: 0.5,
-                                    fontSize: increaseFontSize(
-                                      FontsValues.SEMISMALL,
-                                      fontSize,
-                                    ),
-                                  }}>
+                                    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
+                                    // flexShrink: 1,
+                                    borderWidth: 1,
+                                    padding: 5,
+                                    borderRadius: 8,
+                                    marginLeft: 1,
+                                    borderColor: Colors.bgColor,
+                                  }}
+
+                                >
                                   {item.numeric_unit}
                                 </Text>
+
                               </View>
                             ))}
                         </TouchableOpacity>
@@ -4294,7 +4347,7 @@ const ChildrenSerisSteps = ({
                       flex: 1,
                       justifyContent: 'center',
                       alignItems: 'center',
-                      // marginBottom: 6,
+                      marginBottom: 4,
                     }}>
                     <View
                       style={{

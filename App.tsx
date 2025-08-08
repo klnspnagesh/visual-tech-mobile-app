@@ -26,15 +26,13 @@ export default function App() {
   }, []);
 
   return (
-    <SafeAreaProvider>
-       
-         <StatusBar
+<SafeAreaProvider>
+  <StatusBar
    barStyle="dark-content"
   translucent={true}
   backgroundColor={Colors.blue7}
 />
       <GestureHandlerRootView style={{ flex: 1 }}>
-          
         <FontSizeProvider>
           <WorkOrderProvider>
             <WorkflowProvider>
@@ -46,9 +44,7 @@ export default function App() {
             </WorkflowProvider>
           </WorkOrderProvider>
         </FontSizeProvider>
-       
       </GestureHandlerRootView>
-     
     </SafeAreaProvider>
   );
 }

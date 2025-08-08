@@ -29,7 +29,7 @@ import db from '../../../../sqlDatabase/SqliteMainDb';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
 import {generateUuidGlobal} from '../../../../services/Uuid';
 import {HandleModeChange} from '../../../../utils/OrientationChange';
-import {Varaitions} from '../../../../utils/constants';
+import {Varaitions, WINDOWHEIGHT} from '../../../../utils/constants';
 
 import CloseMainIcon from '../../../../assets/Images/CloseMain.svg';
 import DeleteIcon from '../../../../assets/Images/Delete.svg';
@@ -107,7 +107,7 @@ const DeleteTagModal = ({
                       nestedScrollEnabled={true}
                       style={{
                         maxHeight:
-                          orientation === Varaitions.LANDSCAPE ? '80%' : 'auto',
+                          orientation === Varaitions.LANDSCAPE ? '80%' : WINDOWHEIGHT*80/100,
                       }}>
                       <Text style={WorkFlowModalStyles.deletetagname(fontSize)}>
                         {tagname?.name ? tagname?.name : tagname?.tag_data}
