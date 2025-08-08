@@ -100,6 +100,7 @@ import ChatIcon from '../../../../assets/Images/chat.svg';
 import PhoneIcon from '../../../../assets/Images/phone.svg';
 import ArrowIcon from '../../../../assets/Images/arrow.svg';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
+import { disableBackButton, enableBackButton } from '../../../../utils/BackButtonHandler';
 
 let previousDate = new Date();
 
@@ -916,6 +917,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
 
   const ValidationsFun = async () => {
     setSpinnerSave(true);
+    disableBackButton()
     let Errormsg = 0;
     if (
       !customername &&
@@ -1133,8 +1135,10 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
         });
         setSpinnerSave(false);
         setdataChanged(false);
+        enableBackButton()
       } else {
         setSpinnerSave(false);
+        enableBackButton()
         Alert.alert('not success');
       }
     }

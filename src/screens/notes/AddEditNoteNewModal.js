@@ -85,7 +85,7 @@ const AddEditNoteNewModal = ({
 }) => {
   const {fontSize, iconSize} = useFontSize();
   const [noteLoading, setNoteLoading] = React.useState(false);
-  const [discription, setDiscription] = React.useState(item?.note);
+  const [discription, setDiscription] = React.useState('');
   const [title, setTitle] = React.useState('');
   const [noteId, setNoteId] = React.useState(0);
   const [noteCannotBeSavedModal, setNoteCannotBeSavedModal] =
@@ -132,7 +132,7 @@ const AddEditNoteNewModal = ({
       setNoteId(item?.note_id ? item?.note_id : item?.id ? item?.id : 0);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [flag, item?.content, getWorkOrdersDetails, item]);
+  }, [flag, item?.content, getWorkOrdersDetails, item, isEdited]);
 
   useEffect(() => {
     if (isConnected && item !== undefined) {

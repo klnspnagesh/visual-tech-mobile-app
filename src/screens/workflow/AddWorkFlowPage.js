@@ -1261,7 +1261,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                   marginBottom: 5,
                   paddingHorizontal: 10,
                   justifyContent: 'center',
-                   color: colorScheme === 'dark' ? Colors.white : Colors.black,
+                   color:Colors.black
                 }}
                 multiline={true}
                 placeholder={item?.note ? item?.note : 'Input Note'}

@@ -72,7 +72,7 @@ const CameraModal = ({
               exifData?.ImageHeight,
               'JPEG',
               80,
-              0,
+              cameraFlip ? -90 : 0,
             ) // 0 = no forced rotation
               .then(async resizedImage => {
                 const imageData = {
