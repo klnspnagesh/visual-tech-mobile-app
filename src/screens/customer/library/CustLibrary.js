@@ -268,6 +268,7 @@ const CustLibrary = ({route, navigation, data}) => {
       }
       setGalleryAttachments(attachments);
       setcustomerAttachments(attachments);
+      setImageModalVisible(false);
     } catch (error) {}
   };
 

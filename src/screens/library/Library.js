@@ -310,6 +310,7 @@ const Library = ({route, navigation}) => {
       if (!updatedGalleryAttachments.length) {
         setTimeout(() => setImageModalVisible(false), 100);
       }
+      setImageModalVisible(false);
     } catch (error) {}
   };
   return (

@@ -167,6 +167,7 @@ const WorkFlowAttachments = ({
       }
 
       setGalleryAttachments({...galleryAttachments, data: attachments});
+      setImageModalVisible(false);
       // Update your media here if needed
     } catch (error) {}
   };
