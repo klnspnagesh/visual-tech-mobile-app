@@ -7,6 +7,7 @@ import {
   BackHandler,
   StatusBar,
   ScrollView,
+  Platform,
 } from 'react-native';
 import {CodeField} from 'react-native-confirmation-code-field';
 import {LogoutNavigation, SubNavigation} from '../../navigation/SubNavigation';
@@ -18,6 +19,7 @@ import {
 import {useFontSize} from '../../components/FontSizeContext';
 import {
   FontsValues,
+  getPersistentDeviceId,
   increaseFontSize,
   JustifyContentProps,
 } from '../../utils/Values';
@@ -316,7 +318,7 @@ const EnterPassCode = ({navigation, route, routeCallBack}) => {
       const company_Id = await getUserFromStorageAsync(Strings.SPONSOR);
 
       if (user && pswd && company_Id) {
-        const deviceToken = await DeviceInfo.getUniqueId();
+        const deviceToken = Platform.OS === 'ios' ? await getPersistentDeviceId() : await DeviceInfo.getUniqueId();
         // const location = await LocationService.getCurrentLocation();
         const deviceName = await DeviceInfo.getDeviceName();
 

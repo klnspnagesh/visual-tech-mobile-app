@@ -4,6 +4,7 @@ import DeviceInfo from 'react-native-device-info';
 import {saveUserInLocalStorageAsync} from '../../services/LocalStorage';
 import {BottomTabValues} from '../../utils/constants';
 import {Platform} from 'react-native';
+import { getPersistentDeviceId } from '../../utils/Values';
 
 export const LoginValidation = async (username, password, companyId) => {
   if (
@@ -14,7 +15,8 @@ export const LoginValidation = async (username, password, companyId) => {
     return false;
   } else {
     try {
-      const deviceToken = await DeviceInfo.getUniqueId();
+      const deviceToken = Platform.OS === 'ios' ? await getPersistentDeviceId() : await DeviceInfo.getUniqueId();
+
       // const location = await LocationService.getCurrentLocation();
       const deviceName = await DeviceInfo.getDeviceName();
 
