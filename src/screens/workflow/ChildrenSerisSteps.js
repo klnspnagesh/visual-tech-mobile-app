@@ -2268,7 +2268,7 @@ const ChildrenSerisSteps = ({
 
   const handleNoteModalToggle = item => {
     setNoteModalVisible(prev => !prev);
-    setselectedWorkflowstepItem(item?.notes?.workorder_workflow_step_notes[0]);
+    setselectedWorkflowstepItem(item);
   };
 
   const handleNoteEditPress = item => {
