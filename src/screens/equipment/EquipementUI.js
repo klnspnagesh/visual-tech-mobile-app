@@ -1246,6 +1246,7 @@ const EquipementUI = ({
         setTempScanAttachments([]);
       }
       setGalleryAttachments(attachments);
+      setImageModalVisible(false);
     } catch (error) {
       console.log(error, 'sadfadf');
     }
@@ -1365,6 +1366,7 @@ const EquipementUI = ({
           automaticallyAdjustKeyboardInsets={true}
           keyboardShouldPersistTaps={'handled'}
           nestedScrollEnabled={!dropdownScrollDisable}
+          contentContainerStyle={{ flexGrow: 1 }}
           ref={scrollRef}>
           <View>
             <TouchableOpacity

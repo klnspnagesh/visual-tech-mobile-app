@@ -16,28 +16,28 @@ import {
 import EquipmentLibraryStyles from './EquipmentLibraryStyles';
 import Strings from '../../../utils/Strings';
 import FileViewer from 'react-native-file-viewer';
-import {IconSizes, increaseIconSize, FlexProps} from '../../../utils/Values';
+import { IconSizes, increaseIconSize, FlexProps } from '../../../utils/Values';
 import Loader from '../../../utils/Loader';
-import {LibraryCategories} from '../../../utils/Values';
-import {WoListImageModal} from '../../workorder/modals/wolistimagemodal/WoListImageModal';
+import { LibraryCategories } from '../../../utils/Values';
+import { WoListImageModal } from '../../workorder/modals/wolistimagemodal/WoListImageModal';
 import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
-import {notesTagsTypes, PDFVIEW, PICK_MEDIA} from '../../../utils/constants';
+import { notesTagsTypes, PDFVIEW, PICK_MEDIA } from '../../../utils/constants';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import RNFetchBlob from 'rn-fetch-blob';
-import {useFontSize} from '../../../components/FontSizeContext';
-import {EventRegister} from 'react-native-event-listeners';
+import { useFontSize } from '../../../components/FontSizeContext';
+import { EventRegister } from 'react-native-event-listeners';
 import AttachmentDeleteModal from '../../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
-import {ReadFilesFromLocalStorage} from '../../../services/LocalDeviceStorage';
+import { ReadFilesFromLocalStorage } from '../../../services/LocalDeviceStorage';
 import {
   getEqptManualsAsync,
   getViewEqptManualsAsync,
 } from '../../../services/EquipmentServices';
 import AnchorIcon from '../../../assets/Images/Manuals.svg';
 import GalleryIcon from '../../../assets/Images/Gallery.svg';
-import {MathTruncHandler} from '../../../components/MathTruncHandler';
+import { MathTruncHandler } from '../../../components/MathTruncHandler';
 
-const EquipmentLibrary = ({route, navigation}) => {
-  const {fontSize, iconSize} = useFontSize();
+const EquipmentLibrary = ({ route, navigation }) => {
+  const { fontSize, iconSize } = useFontSize();
 
   let manufacturecode = route?.params?.equipObj?.manufacturer_code;
   let modalnumber = route?.params?.equipObj?.model_number;
@@ -51,8 +51,6 @@ const EquipmentLibrary = ({route, navigation}) => {
   const [WoImage, SetWoImage] = React.useState('');
   const [imageindex, setImageindex] = React.useState(0);
   const [galleryAttachments, setGalleryAttachments] = React.useState([]);
-  const [docAttachments, setDocAttachments] = React.useState([]);
-
   const [eqptWoAttachments, seteqptWoAttachments] = React.useState([]);
   const [base64Images, setBase64Images] = React.useState([]);
   const [manualsArray, setmanualsArray] = React.useState([]);
@@ -100,9 +98,10 @@ const EquipmentLibrary = ({route, navigation}) => {
   };
 
   const showPdfFun = async data => {
-    FileViewer.open(data?.path_url)
-      .then(() => {})
-      .catch(error => {});
+    const path = data?.path_url || data?.file_path
+    FileViewer.open(path)
+      .then(() => { })
+      .catch(error => { });
   };
 
   React.useEffect(() => {
@@ -211,11 +210,11 @@ const EquipmentLibrary = ({route, navigation}) => {
 
   const handleImageIndex = activeIndex => {
     setImageindex(activeIndex);
-      const currentAttachment = eqptWoAttachments[activeIndex];
+    const currentAttachment = eqptWoAttachments[activeIndex];
     const isImageOrVideo =
       currentAttachment?.file_type?.startsWith('image/') ||
       currentAttachment?.file_type?.startsWith('video/');
-      const indexToUse = isImageOrVideo ? activeIndex : activeIndex + 1;
+    const indexToUse = isImageOrVideo ? activeIndex : activeIndex + 1;
     SetWoImage(eqptWoAttachments[indexToUse]);
     setGalleryAttachments(galleryAttachments);
   };
@@ -254,7 +253,8 @@ const EquipmentLibrary = ({route, navigation}) => {
       }
       setGalleryAttachments(attachments);
       seteqptWoAttachments(attachments);
-    } catch (error) {}
+      setImageModalVisible(false);
+    } catch (error) { }
   };
   return (
     <View style={EquipmentLibraryStyles.mainView}>
@@ -309,9 +309,9 @@ const EquipmentLibrary = ({route, navigation}) => {
                                           data?.attachment_name?.includes(
                                             'undefined',
                                           ) ||
-                                          data?.attachment_name?.includes(
-                                            'Screenshot',
-                                          )
+                                            data?.attachment_name?.includes(
+                                              'Screenshot',
+                                            )
                                             ? '0deg'
                                             : '0deg',
                                       },
@@ -332,9 +332,9 @@ const EquipmentLibrary = ({route, navigation}) => {
                                           data?.attachment_name?.includes(
                                             'undefined',
                                           ) ||
-                                          data?.attachment_name?.includes(
-                                            'Screenshot',
-                                          )
+                                            data?.attachment_name?.includes(
+                                              'Screenshot',
+                                            )
                                             ? '0deg'
                                             : '0deg',
                                       },
@@ -382,8 +382,8 @@ const EquipmentLibrary = ({route, navigation}) => {
 
             <CollapseBody>
               {ManualsExpanded && (
-                <View style={{padding: 15}}>
-                  <View style={{flexDirection: 'row', flexWrap: 'wrap'}}>
+                <View style={{ padding: 15 }}>
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
                     {manualsArray?.manuals?.map(item => (
                       <TouchableOpacity
                         key={item.id}
@@ -394,10 +394,10 @@ const EquipmentLibrary = ({route, navigation}) => {
                             item?.manufacturer_code,
                           )
                         }
-                        style={{alignItems: 'center', margin: 5}}>
+                        style={{ alignItems: 'center', margin: 5 }}>
                         <Image
                           source={require('../../../assets/Images/pdfimg.jpg')}
-                          style={{height: 60, width: 60}}
+                          style={{ height: 60, width: 60 }}
                         />
                         <Text
                           style={{
@@ -450,7 +450,7 @@ const EquipmentLibrary = ({route, navigation}) => {
 };
 
 const styles = StyleSheet.create({
-  mainView: {flexDirection: FlexProps.DIRECTIONROW},
+  mainView: { flexDirection: FlexProps.DIRECTIONROW },
   pdfwordIcon: iconSize => ({
     marginLeft: 3,
     height: increaseIconSize(IconSizes.SIZE48, iconSize),

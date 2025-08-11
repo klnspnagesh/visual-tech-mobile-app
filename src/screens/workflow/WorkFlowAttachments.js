@@ -208,6 +208,7 @@ const WorkFlowAttachments = ({
       }
 
       setGalleryAttachments({ ...galleryAttachments, data: attachments });
+      setShowWoListModal(false);
       // Update your media here if needed
     } catch (error) { }
   };

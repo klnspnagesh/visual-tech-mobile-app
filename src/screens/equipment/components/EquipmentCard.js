@@ -510,6 +510,7 @@ const EquipmentCard = ({
         seteqptImageModalVisible(false);
       }
       seteqptWoAttachments(attachments);
+      seteqptImageModalVisible(false);
     } catch (error) { }
   };
 
@@ -741,15 +742,15 @@ const EquipmentCard = ({
                   // gap: 8,
                 }}>
 
-           {eqptWoAttachments.map((item, index) => (
+                {eqptWoAttachments.map((item, index) => (
                   <TouchableOpacity
                     key={index}
                     onPress={() => NavigateToImage(item, index)}
                     onLongPress={() => HandleAttachmentDeleteModal(item)}
-                 
-                    >
- 
- 
+
+                  >
+
+
                     <View style={{ margin: 2, flex: 1 }}>
                       {item.file_type?.includes('image/') ? (
                         <Image
@@ -762,7 +763,7 @@ const EquipmentCard = ({
                             width: 45,
                             height: 45,
                             borderRadius: 3,
- 
+
                           }}
                           resizeMode="cover"
                         />

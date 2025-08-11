@@ -118,7 +118,7 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
                 workorder_step_id: results.rows.item(i).workorder_step_id,
                 workorder_workflow_id:
                   results.rows.item(i).workorder_workflow_id,
-                  created_date: results.rows.item(i).created_date
+                created_date: results.rows.item(i).created_date
               });
             }
             setWOAttachments(attachments);
@@ -189,23 +189,23 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
 
 
 
- const handleImageIndex = activeIndex => {
+  const handleImageIndex = activeIndex => {
 
-  setImageindex(activeIndex);
+    setImageindex(activeIndex);
 
-  // Find next valid image or video starting from activeIndex
-  const nextValidIndex = woAttachments.findIndex((item, index) =>
-    index >= activeIndex &&
-    (item.file_type?.startsWith('image/') || item.file_type?.startsWith('video/'))
-  );
+    // Find next valid image or video starting from activeIndex
+    const nextValidIndex = woAttachments.findIndex((item, index) =>
+      index >= activeIndex &&
+      (item.file_type?.startsWith('image/') || item.file_type?.startsWith('video/'))
+    );
 
-  if (nextValidIndex !== -1) {
-    const selectedAttachment = woAttachments[nextValidIndex];
-    SetWoImage(selectedAttachment);
-  } else {
-    console.log('No image or video found to display');
-  }
-};
+    if (nextValidIndex !== -1) {
+      const selectedAttachment = woAttachments[nextValidIndex];
+      SetWoImage(selectedAttachment);
+    } else {
+      console.log('No image or video found to display');
+    }
+  };
 
 
   const HandleAttachmentDeleteModal = item => {
@@ -232,6 +232,7 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
       HandleAttachCount(filteredAttachments?.length);
       if (!filteredAttachments.length) setImageModalVisible(false);
       setwolistImages({ ...wolistImages, data: filteredAttachments });
+      setImageModalVisible(false);
     } catch (error) { }
   };
 
@@ -368,11 +369,11 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
         TotalAttachmentsFilter={TotalAttachmentsFilter}
         specificStepItem={attachmentItem?.reference_id}
         navigation={navigation}
-        // customerName={data?.Customer?.name}
-        // customerId={data?.Customer?.id}
-        // interfaceNumber={data?.interfacenumber}
-        // jobStatus={data?.status}
-        // sono={data?.id}
+      // customerName={data?.Customer?.name}
+      // customerId={data?.Customer?.id}
+      // interfaceNumber={data?.interfacenumber}
+      // jobStatus={data?.status}
+      // sono={data?.id}
       />
       <AttachmentDeleteModal
         AttachmentCloseModal={AttachmentCloseModal}

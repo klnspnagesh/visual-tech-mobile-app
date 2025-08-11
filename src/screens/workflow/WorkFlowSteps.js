@@ -2841,7 +2841,7 @@ const WorkFlowSteps = ({
 
   const handleNoteModalToggle = item => {
     setNoteModalVisible(prev => !prev);
-    setselectedWorkflowstepItem(item?.notes?.workorder_workflow_step_notes[0] || null);
+    setselectedWorkflowstepItem(item || null);
   };
 
   const handleNoteEditPress = item => {
