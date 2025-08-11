@@ -33,8 +33,6 @@ import {useFontSize} from '../../components/FontSizeContext';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import TechsUi from './TechsUi';
 import {deleteWoAssignment} from '../../sqlDatabase/LocalDbComponents/DbAssignmentTable';
-import {getUserFromStorageAsync} from '../../services/LocalStorage';
-import { deleteWoAssignment } from '../../sqlDatabase/LocalDbComponents/DbAssignmentTable';
 import ArrowIcon from '../../assets/Images/arrow.svg';
 import SaveIcon from '../../assets/Images/save.svg';
 
@@ -66,13 +64,15 @@ const AllTechnicians = ({route, navigation}) => {
         const sortedTechnicians = res.sort((a, b) =>
           a.name.toLowerCase().localeCompare(b.name.toLowerCase()),
         );
-
+ 
+        // Set the technician list based on network status
         network ? setTechnicianList(sortedTechnicians) : setTechnicianList(res);
       } else {
         let filteredTechnicians1 = res.filter(item =>
           route?.params?.workOrderData?.technician_code?.includes(item?.id),
         );
-
+ 
+        // Add `checked: true` to matched items
         filteredTechnicians1 = filteredTechnicians1.map(item => ({
           ...item,
           checked: true,
