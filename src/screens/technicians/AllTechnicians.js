@@ -3,50 +3,59 @@ import {
   View,
   Text,
   TouchableOpacity,
+  Image,
   ScrollView,
   StyleSheet,
   FlatList,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import {SafeAreaView} from 'react-native-safe-area-context';
 import {
   FlexProps,
   FontsFamily,
   FontsValues,
+  IconSizes,
   JustifyContentProps,
   SearchDimensions,
   alignProps,
   increaseFontSize,
   increaseIconSize,
 } from '../../utils/Values';
+import Icon from 'react-native-vector-icons/Ionicons';
 import Strings from '../../utils/Strings';
 
 import Colors from '../../utils/Colors';
 import Search from '../workorder/search/Search';
-import { getTechnicianAync } from '../../services/TechnicianService';
+import {getTechnicianAync} from '../../services/TechnicianService';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
+import {Varaitions} from '../../utils/constants';
 import WorkOrderSkeleton from '../../components/organisms/WorkOrderSkeleton';
-import { useFontSize } from '../../components/FontSizeContext';
-import { HandleModeChange } from '../../utils/OrientationChange';
+import {useFontSize} from '../../components/FontSizeContext';
+import {HandleModeChange} from '../../utils/OrientationChange';
 import TechsUi from './TechsUi';
+import {deleteWoAssignment} from '../../sqlDatabase/LocalDbComponents/DbAssignmentTable';
+import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import { deleteWoAssignment } from '../../sqlDatabase/LocalDbComponents/DbAssignmentTable';
 import ArrowIcon from '../../assets/Images/arrow.svg';
 import SaveIcon from '../../assets/Images/save.svg';
 
-const AllTechnicians = ({ route, navigation }) => {
-  const { fontSize, iconSize } = useFontSize();
+const EMAIL_ICON = require('../../assets/Images/Backimg.png');
+
+const AllTechnicians = ({route, navigation}) => {
+  const {fontSize, iconSize} = useFontSize();
   const [loading, setLoading] = React.useState(false);
   const [technicianList, setTechnicianList] = React.useState([]);
   const [searchText, setSearchText] = React.useState('');
   const [filteredTechnicianList, setFilteredTechnicianList] = React.useState(
     [],
   );
-
+  const [checked, setChecked] = React.useState(false);
   const [selectedTechs, setselectedTechs] = React.useState([]);
   const [unselectedTechs, setunselectedTechs] = React.useState([]);
 
 
   const getTechniciansList = React.useCallback(async () => {
     setLoading(true);
+    const techCode = await getUserFromStorageAsync(Strings.TECH_ID);
     try {
       const network = await InternetConnectionCheck();
       let res = await getTechnicianAync();
@@ -68,18 +77,18 @@ const AllTechnicians = ({ route, navigation }) => {
           ...item,
           checked: true,
         }));
+
         setselectedTechs(filteredTechnicians1);
-        let filteredTechnicians2 = res.filter(
-          item =>
-            !route?.params?.workOrderData?.technician_code?.includes(item?.id),
-        );
+
+        let filteredTechnicians2 = res.filter(item => item.id !== techCode);
+
         filteredTechnicians2 = filteredTechnicians2.map(item => ({
           ...item,
           checked: false,
         }));
-
+ 
         let totalTechs = [...filteredTechnicians1, ...filteredTechnicians2];
-
+ 
         const sortedTechnicians = totalTechs.sort((a, b) =>
           a.name.toLowerCase().localeCompare(b.name.toLowerCase()),
         );
@@ -88,11 +97,11 @@ const AllTechnicians = ({ route, navigation }) => {
           : setTechnicianList(sortedTechnicians);
       }
     } catch (error) {
+      // Handle error fetching technicians
     } finally {
       setLoading(false);
     }
   }, [setLoading, setTechnicianList]);
-
   let orientation = HandleModeChange();
 
   React.useEffect(() => {
@@ -102,7 +111,7 @@ const AllTechnicians = ({ route, navigation }) => {
   const handleCustomerPress = async (item, checked) => {
     setTechnicianList(prevList =>
       prevList.map(tech =>
-        tech.id === item.id ? { ...tech, checked: checked } : tech,
+        tech.id === item.id ? {...tech, checked: checked} : tech,
       ),
     );
     if (checked) {
@@ -141,6 +150,7 @@ const AllTechnicians = ({ route, navigation }) => {
 
   const handleTechSave = async () => {
     const removedTech = await delTechnicianFromLocaldb(unselectedTechs);
+
     if (removedTech === true) {
       route.params.getTechFromStorage(selectedTechs);
       navigation.goBack();
@@ -155,7 +165,6 @@ const AllTechnicians = ({ route, navigation }) => {
     setFilteredTechnicianList(filteredList);
   };
 
-  const avatariconSizeValue = increaseIconSize(28, iconSize);
   return (
     <SafeAreaView style={styles.safeView}>
       <View>
@@ -165,7 +174,7 @@ const AllTechnicians = ({ route, navigation }) => {
               onPress={() => {
                 navigation.goBack();
               }}>
-              <ArrowIcon width={avatariconSizeValue} height={avatariconSizeValue} />
+              <ArrowIcon width={28} height={28} />
             </TouchableOpacity>
           </View>
           <View style={styles.addcust(orientation)}>
@@ -173,21 +182,28 @@ const AllTechnicians = ({ route, navigation }) => {
           </View>
 
           <View
-            style={styles.SaveIconView}>
+            style={{
+              width: '5%',
+              alignItems: 'flex-end',
+            }}>
             <TouchableOpacity onPress={handleTechSave}>
-              <SaveIcon width={avatariconSizeValue} height={avatariconSizeValue} />
+              <SaveIcon width={26} height={26} />
             </TouchableOpacity>
           </View>
         </View>
         <View
-          style={styles.lineColor}
+          style={{
+            width: '100%',
+            height: 2,
+            backgroundColor: Colors.blue7,
+          }}
         />
         {technicianList?.length > 0 && (
-          <View style={{ marginTop: 6 }}>
+          <View>
             <Search
               onChangeText={filterTechnicians}
               placeholder={Strings.SEARCHCUSTOMER}
-              placeholderTextColor={Colors.detailsSearch}
+              placeholderTextColor={Colors.black3}
               width={'98%'}
               height={SearchDimensions.HEIGHT}
               borderWidth={1}
@@ -207,7 +223,7 @@ const AllTechnicians = ({ route, navigation }) => {
             />
           </View>
         )}
-        <ScrollView>
+        <ScrollView style={{marginTop: 10}}>
           {loading ? (
             <View>
               <WorkOrderSkeleton />
@@ -224,14 +240,14 @@ const AllTechnicians = ({ route, navigation }) => {
                 searchText.length > 0 ? filteredTechnicianList : technicianList
               }
               keyExtractor={item => item.id}
-              renderItem={({ item }) => (
+              renderItem={({item}) => (
                 <View key={item.id} style={styles.main}>
                   <TechsUi it={item} handlerClick={handleCustomerPress} />
                 </View>
               )}
             />
           )}
-          <View style={{ marginBottom: 100 }}></View>
+          <View style={{marginBottom: 100}}></View>
         </ScrollView>
       </View>
     </SafeAreaView>
@@ -241,14 +257,14 @@ const AllTechnicians = ({ route, navigation }) => {
 export default AllTechnicians;
 
 const styles = StyleSheet.create({
-  safeView: { flex: 1, backgroundColor: Colors.white },
+  safeView: {flex: 1, backgroundColor: 'white'},
   secondView: orientation => ({
     flexDirection: FlexProps.DIRECTIONROW,
     width: '100%',
     paddingHorizontal: 5,
     paddingVertical: 4,
   }),
-  iconView: { width: '5%' },
+  iconView: {width: '5%'},
   addcust: orientation => ({
     width: '90%',
     marginTop: 1,
@@ -261,30 +277,44 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black,
   }),
+  borderLine: {borderWidth: 0.7, borderColor: Colors.black},
   main: {
     paddingHorizontal: 13,
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
     marginTop: 10,
   },
+  second: {
+    flexDirection: FlexProps.DIRECTIONROW,
+  },
+  imageText: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    alignItems: alignProps.ITEMSCENTER,
+  },
+  nameText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
+    paddingHorizontal: 10,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    color: Colors.black,
+  }),
+  imageline: iconSize => ({
+    width: increaseIconSize(40, iconSize),
+    height: increaseIconSize(40, iconSize),
+  }),
+  loaderView: {
+    flex: 1,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+  },
   noResultsText: fontSize => ({
     flex: 1,
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
+    justifyContent: 'center',
+    alignItems: 'center',
   }),
-  SaveIconView: {
-    width: '5%',
-    alignItems: 'flex-end',
-  },
   noResultsContainer: {
     flex: 1,
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
+    justifyContent: 'center',
+    alignItems: 'center',
     marginTop: 10,
   },
-  lineColor: {
-    width: '100%',
-    height: 2,
-    backgroundColor: Colors.blue7,
-  }
 });

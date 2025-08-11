@@ -146,7 +146,6 @@ const DuplicateWoCreationModal = ({
     setLoading(true);
     try {
       const user = await getUserFromStorageAsync(Strings.EMPID);
-
       const uuidNo = await generateUuidGlobal();
       const data = {
         workorder_id: MathTruncHandler(`${cID}`),
@@ -155,7 +154,6 @@ const DuplicateWoCreationModal = ({
         equipments: eqId,
         uuid: uuidNo,
       };
-
       const network = await InternetConnectionCheck();
       if (network) {
         const responseData = await CreateDuplicateAsyn(data);
@@ -359,6 +357,9 @@ const DuplicateWoCreationModal = ({
                         }
                       />
                     </View>
+                  ) : (
+                    ''
+                  )}
 
                     <Text style={{marginLeft: 8}}>Technicians</Text>
                   </View>

@@ -2118,13 +2118,89 @@ const SelectServerIdfromRefIdEqp = async ref_id => {
   });
 };
 
+// const UpdateNotesForStepsInOffline = async () => {
+//   return new Promise((resolve, reject) => {
+//     db.transaction(tx => {
+//       tx.executeSql(
+//         `SELECT * FROM Transactions WHERE server_sync = 0 AND table_name = 'Notes'`,
+//         [],
+//         async (_, {rows}) => {
+//           try {
+//             const data = rows.raw();
+
+//             // Process each record individually
+//             for (const transData of data) {
+//               const {request_uri, client_id, transaction_data} = transData;
+
+//               if (!request_uri) {
+//                 console.warn(
+//                   `Skipping record with missing request_uri for client_id: ${client_id}`,
+//                 );
+//                 continue;
+//               }
+
+//               // Extract referenceId from request_uri
+//               const regex = /referenceId=([a-zA-Z0-9]+)/;
+//               const match = request_uri.match(regex);
+
+//               if (!match) {
+//                 console.warn(
+//                   `No referenceId found in request_uri for client_id: ${client_id}`,
+//                 );
+//                 continue;
+//               }
+
+//               const referenceId = match[1];
+
+//               // Fetch stepId based on referenceId
+//               const setpId = await getStepIdBasedOnReferenceId(referenceId);
+
+//               if (!setpId?.[0]?.work_order_workflow_step_id) {
+//                 console.warn(
+//                   `No stepId found for referenceId: ${referenceId}, client_id: ${client_id}`,
+//                 );
+//                 continue;
+//               }
+
+//               // Update requestUrl with the new stepId
+//               const updatedRequestUrl = await request_uri.replace(
+//                 /(referenceId=)[^&]*/,
+//                 `$1${setpId[0].work_order_workflow_step_id}`,
+//               );
+
+//               // Update the transaction list for the dependent endpoint
+//               // await updatedTransactionListForDependentEndPoint(
+//               //   updatedRequestUrl,
+//               //   client_id,
+//               //   transaction_data,
+//               // );
+
+//               await UpdateNotesForStepsInOfflineTransaction(
+//                 updatedRequestUrl,
+//                 client_id,
+//               );
+//             }
+
+//             resolve(data); // Resolve with the processed data
+//           } catch (error) {
+//             reject(error); // Reject the Promise if any error occurs
+//           }
+//         },
+//         (_, error) => {
+//           reject(error); // Reject the Promise if the SQL query fails
+//         },
+//       );
+//     });
+//   });
+// };
+
 const UpdateNotesForStepsInOffline = async () => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
         `SELECT * FROM Transactions WHERE server_sync = 0 AND table_name = 'Notes'`,
         [],
-        async (_, {rows}) => {
+        async (_, { rows }) => {
           try {
             const data = rows.raw();
 
@@ -2181,6 +2257,7 @@ const UpdateNotesForStepsInOffline = async () => {
     });
   });
 };
+
 
 const UpdateNotesForStepsInOfflineTransaction = async (
   updatedRequestUrl,

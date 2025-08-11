@@ -233,7 +233,6 @@ const CreateEquipment = ({route, navigation}) => {
         work_order_workflow_id,
         sanitizedInpObj,
       );
-
       if (resOfAddEquip.success) {
         const item = resOfAddEquip?.data;
         //add code
