@@ -1247,9 +1247,7 @@ const EquipementUI = ({
       }
       setGalleryAttachments(attachments);
       setImageModalVisible(false);
-    } catch (error) {
-      console.log(error, 'sadfadf');
-    }
+    } catch (error) { }
   };
 
   // Inside your component

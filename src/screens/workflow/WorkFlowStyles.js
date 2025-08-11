@@ -53,9 +53,10 @@ export const WorkFlowStyles = StyleSheet.create({
     borderWidth: 1,
     width: flag ? (WINDOWWIDTH * 35) / 100 : '45%',
     borderRadius: 8,
-    paddingHorizontal: 10,
+     paddingHorizontal: 10,
     paddingVertical: 0,
-    marginBottom: 4
+    // margin:2
+     marginBottom: 4
   }),
   txtInptStylenew: flag => ({
     width: WINDOWWIDTH,

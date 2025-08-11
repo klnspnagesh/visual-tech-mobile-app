@@ -98,7 +98,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
   };
 
   const showPdfFun = async data => {
-    const path = data?.path_url || data?.file_path
+    const path = data?.path_url || data?.file_path;
     FileViewer.open(path)
       .then(() => { })
       .catch(error => { });
