@@ -304,6 +304,13 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       await updateStepCompleteOffline(data);
       break;
 
+    case transactionType.TYPE_WORKFLOW_ORDER:
+      await UpdateTransactionForWorkflowOrder(
+        transID, // zero
+        JSON.stringify(data),
+      );
+      break;
+
     case transactionType.TYPE_DELETE_NOTES:
       await UpdateTransactionFunOfflineDelete(
         transID, // zero
@@ -333,6 +340,13 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       break;
 
     case transactionType.TYPE_DELETE_ATTACHMENT:
+      await UpdateTransactionFunOfflineDelete(
+        transID, // zero
+        JSON.stringify(data),
+      );
+      break;
+
+    case transactionType.TYPE_DELETE_EQUIPMENT:
       await UpdateTransactionFunOfflineDelete(
         transID, // zero
         JSON.stringify(data),
@@ -396,6 +410,31 @@ export const UpdateTransactionFun = (transId, indexID, data, serverId) => {
         tx.executeSql(
           'UPDATE Transactions SET  server_sync = ? ,index_id = ? ,transaction_data = ? , server_id = ? WHERE transaction_id = ?',
           [true, indexID, data, serverId, transId],
+          (_, results) => {
+            GconsoleLog('Transactions Update Successfull:', results);
+            resolve(results);
+          },
+          (_, error) => {
+            GconsoleError('Transactions Update error:', error);
+            reject(error);
+          },
+        );
+      },
+      error => {
+        GconsoleError('Transaction error:', error);
+        reject(error);
+      },
+    );
+  });
+};
+
+export const UpdateTransactionForWorkflowOrder = (transId, data) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(
+      tx => {
+        tx.executeSql(
+          'UPDATE Transactions SET  server_sync = ? ,transaction_data = ? WHERE transaction_id = ?',
+          [true, data, transId],
           (_, results) => {
             GconsoleLog('Transactions Update Successfull:', results);
             resolve(results);
@@ -2507,6 +2546,31 @@ export const checkAttachmentInLocalDb = (clientId, indexId) => {
       tx.executeSql(
         'SELECT * FROM attachment WHERE id = ?',
         [MathTruncHandler(indexId)],
+        async (_, {rows}) => {
+          const data = rows.raw();
+          if (data.length === 0) {
+            resolve(false);
+            await UpdateTransactionTransactionUploader(clientId);
+            // await DeleteTransactionTransactionUploader(clientId);
+            // await uploadTransactions();
+          } else {
+            resolve(true);
+          }
+        },
+        (_, error) => {
+          reject(error);
+        },
+      );
+    });
+  });
+};
+
+export const checkEquipmentInLocalDb = (clientId,indexId) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT * FROM work_order_equipment WHERE equipment_id = ?',
+        [indexId],
         async (_, {rows}) => {
           const data = rows.raw();
           if (data.length === 0) {

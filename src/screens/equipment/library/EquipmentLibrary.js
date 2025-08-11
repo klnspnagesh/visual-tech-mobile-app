@@ -100,7 +100,8 @@ const EquipmentLibrary = ({route, navigation}) => {
   };
 
   const showPdfFun = async data => {
-    FileViewer.open(data?.path_url)
+    const path = data?.path_url || data?.file_path;
+    FileViewer.open(path)
       .then(() => {})
       .catch(error => {});
   };
@@ -129,9 +130,7 @@ const EquipmentLibrary = ({route, navigation}) => {
     const zoneWoStatusListener = EventRegister.addEventListener(
       'EventListener for Equipment Library add',
       inpObj => {
-        !inpObj?.file_type?.includes('application')
-          ? seteqptWoAttachments(prevState => [...prevState, inpObj])
-          : setDocAttachments(prevState => [...prevState, inpObj]);
+        seteqptWoAttachments(prevState => [...prevState, inpObj])
       },
     );
     return () => {
@@ -209,9 +208,16 @@ const EquipmentLibrary = ({route, navigation}) => {
     }
   };
 
+
+
   const handleImageIndex = activeIndex => {
     setImageindex(activeIndex);
-    SetWoImage(eqptWoAttachments[activeIndex]);
+      const currentAttachment = eqptWoAttachments[activeIndex];
+    const isImageOrVideo =
+      currentAttachment?.file_type?.startsWith('image/') ||
+      currentAttachment?.file_type?.startsWith('video/');
+      const indexToUse = isImageOrVideo ? activeIndex : activeIndex + 1;
+    SetWoImage(eqptWoAttachments[indexToUse]);
     setGalleryAttachments(galleryAttachments);
   };
 
@@ -249,6 +255,7 @@ const EquipmentLibrary = ({route, navigation}) => {
       }
       setGalleryAttachments(attachments);
       seteqptWoAttachments(attachments);
+      setImageModalVisible(false);
     } catch (error) {}
   };
   return (

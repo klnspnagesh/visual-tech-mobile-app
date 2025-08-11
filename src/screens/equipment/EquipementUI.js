@@ -16,6 +16,7 @@ import {
 } from 'react-native';
 import React, {useEffect, useRef, useState} from 'react';
 import EquipmentInfoStyles from './info/EquipmentInfoStyles';
+import FileViewer from 'react-native-file-viewer';
 import moment from 'moment';
 import {
   GEMINI_VERSION,
@@ -83,6 +84,7 @@ import AddFieldsIcon from '../../assets/Images/addFields.svg';
 import WorkOrderErrorModal from '../workorder/workorder/modals/WorkOrderErrorModal';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {MathTruncHandler} from '../../components/MathTruncHandler';
+import EquipScanErrorModal from './EquipScanErrorModal';
 
 const EquipementUI = ({
   data,
@@ -156,6 +158,9 @@ const EquipementUI = ({
   const [openAboveMap, setOpenAboveMap] = useState(false);
   const [dropdownZIndex, setDropdownZIndex] = useState(false);
   const [heightHandlerValues, setHeightHandlerValues] = useState({});
+  const [equiScanModal,setEquiScanModal] = useState(false);
+  const [dropdownScrollDisable, setDropdownScrollDisable] = useState(false);
+
   const uuid = Uuid();
 
   const statusArray = [
@@ -290,7 +295,7 @@ const EquipementUI = ({
     )
       return;
     InteractionManager.runAfterInteractions(() => {
-      ref.current.measureLayout(
+      ref?.current?.measureLayout(
         scrollRef.current,
         (x, y) => {
           scrollRef.current.scrollTo({y, animated: true});
@@ -298,6 +303,7 @@ const EquipementUI = ({
         err => console.warn('measureLayout error', err),
       );
     });
+      setDropdownScrollDisable(true)
   };
 
   const scrollToTargetForAddlitonalDropdown = viewRef => {
@@ -312,6 +318,7 @@ const EquipementUI = ({
         err => console.warn('measureLayout error', err),
       );
     });
+    setDropdownScrollDisable(true)
   };
 
   const handleDropdownOpen = (label, ref) => {
@@ -327,7 +334,7 @@ const EquipementUI = ({
 
       setOpenAboveMap(prev => ({...prev, [label]: shouldOpenAbove}));
 
-      shouldOpenAbove ? null : scrollToTarget(ref);
+      shouldOpenAbove ? setDropdownScrollDisable(true) : scrollToTarget(ref);
     });
   };
 
@@ -345,7 +352,7 @@ const EquipementUI = ({
       setHeightHandlerValues({spaceAbove, spaceBelow});
       setOpenAboveMap(prev => ({...prev, [label]: shouldOpenAbove}));
 
-      shouldOpenAbove ? null : scrollToTargetForAddlitonalDropdown(ref);
+      shouldOpenAbove ? setDropdownScrollDisable(true) : scrollToTargetForAddlitonalDropdown(ref);
     });
   };
 
@@ -384,14 +391,12 @@ const EquipementUI = ({
     ) {
       setEquipID(data?.equipObj?.equipment_id);
     } else if (
-      params?.screen === 'Duplicate_Equipment' &&
-      params?.type === 'Add' &&
+      (params?.screen === 'Duplicate_Equipment' || params?.type === 'Add') &&
       IsConnected === false
     ) {
       setEquipID(uuid);
     } else if (
-      params?.screen === 'Duplicate_Equipment' &&
-      params?.type === 'Add' &&
+      (params?.screen === 'Duplicate_Equipment' || params?.type === 'Add') &&
       IsConnected === true
     ) {
       setEquipID(0);
@@ -714,7 +719,7 @@ const EquipementUI = ({
   const renderItemFun = (item, index) => {
     return (
       <View
-        key={index + "aa"}
+        key={index + 'aa'}
         style={[
           Platform.OS === 'ios' && {
             zIndex: item?.name === activeDropdownId ? 999 : 0,
@@ -781,6 +786,9 @@ const EquipementUI = ({
                       heightHandlerValues={heightHandlerValues}
                       onDropDownActive={bool => {
                         setDropdownZIndex(bool);
+                        if(!bool) {
+                          setDropdownScrollDisable(Boolean(bool))
+                        }
                         handleBgColorForDropDown(bool);
                         handleAdditDropdownOpen(
                           bool,
@@ -901,7 +909,8 @@ const EquipementUI = ({
           openCamera = false;
           await recognizeText(base64Image, scannedImages[0]);
         } else {
-          Alert.alert('No documents found');
+          setEquiScanModal(true);
+          // Alert.alert('No documents found');
         }
       } catch (error) {
         Alert.alert('Scanner Error', error.message || 'ERROR.');
@@ -1169,15 +1178,41 @@ const EquipementUI = ({
   //   getWoEquipmentAttachments();
   // }, [getWoEquipmentAttachments]);
 
-  const NavigateToImage = (it, index) => {
-    setImageModalVisible(true);
-    setImageindex(index);
-    SetWoImage(it);
+  // const NavigateToImage = (it, index) => {
+  //   setImageModalVisible(true);
+  //   setImageindex(index);
+  //   SetWoImage(it);
+  // };
+
+
+
+    const showPdfFun = async dataObj => {
+      if (dataObj?.file_type.includes('application/pdf')) {
+        FileViewer.open(dataObj?.original_file_path).catch(() => {});
+      }
+    };
+    const NavigateToImage = (attachment, fullIndex) => {
+    if (attachment?.file_type?.startsWith('application/')) {
+      showPdfFun(attachment);
+    } else {
+      setImageModalVisible(true);
+      setImageindex(fullIndex);
+      SetWoImage(attachment);
+      
+    }
   };
+
+
 
   const handleImageIndex = activeIndex => {
     setImageindex(activeIndex);
-    SetWoImage(galleryAttachments[activeIndex]);
+    const currentAttachment = galleryAttachments[activeIndex];
+    const isImageOrVideo =
+      currentAttachment?.file_type?.startsWith('image/') ||
+      currentAttachment?.file_type?.startsWith('video/');
+      
+    const indexToUse = isImageOrVideo ? activeIndex : activeIndex + 1;
+    SetWoImage(galleryAttachments[indexToUse]);
   };
 
   const HandleAttachmentDeleteModal = item => {
@@ -1215,6 +1250,7 @@ const EquipementUI = ({
         setTempScanAttachments([]);
       }
       setGalleryAttachments(attachments);
+      setImageModalVisible(false);
     } catch (error) {}
   };
 
@@ -1318,7 +1354,10 @@ const EquipementUI = ({
   };
 
   return (
-    <KeyboardAvoidingView style={{flex: 1}}>
+    <KeyboardAvoidingView style={{flex: 1}}
+     behavior={Platform.OS === 'ios' ? "padding" : 'height'}
+     keyboardVerticalOffset={0}
+    >
       <View style={EquipmentInfoStyles.container}>
         {Loading && (
           <View style={{justifyContent: 'center', alignItems: 'center'}}>
@@ -1326,9 +1365,10 @@ const EquipementUI = ({
           </View>
         )}
         <ScrollView
+        scrollEnabled={!dropdownScrollDisable}
           automaticallyAdjustKeyboardInsets={true}
           keyboardShouldPersistTaps={'handled'}
-          nestedScrollEnabled
+          nestedScrollEnabled={!dropdownScrollDisable}
           ref={scrollRef}>
           <View>
             <TouchableOpacity
@@ -1382,6 +1422,9 @@ const EquipementUI = ({
                       openAbove={openAboveMap[equipementUI_keys.Equipment_Type]} // Pass it in
                       onDropDownActive={label => {
                         handleBgColorForDropDown(label);
+                        if(!label) {
+                          setDropdownScrollDisable(Boolean(label))
+                        }
                         handleDropdownOpen(label, dropdownRefs.equipmentType);
                       }}
                       activeDropdownId={activeDropdownId}
@@ -1526,6 +1569,9 @@ const EquipementUI = ({
                       } // Pass it in
                       onDropDownActive={label => {
                         handleBgColorForDropDown(label);
+                        if(!label) {
+                          setDropdownScrollDisable(Boolean(label))
+                        }
                         handleDropdownOpen(label, dropdownRefs.manufacturer);
                       }}
                       onItemSelect={item => {
@@ -1978,6 +2024,9 @@ const EquipementUI = ({
                       }
                       onDropDownActive={label => {
                         handleBgColorForDropDown(label);
+                        if(!label) {
+                          setDropdownScrollDisable(Boolean(label))
+                        }
                         handleDropdownOpen(label, dropdownRefs.status);
                       }}
                       onItemSelect={item => {
@@ -2052,7 +2101,7 @@ const EquipementUI = ({
                         onPress={() => NavigateToImage(data, index)}
                         // onLongPress={() => HandleAttachmentDeleteModal(data)}
                       >
-                        {data?.file_type?.startsWith('image/') ? (
+                        {data?.file_type?.includes('image/') ? (
                           <Image
                             key={data.id}
                             source={
@@ -2081,6 +2130,15 @@ const EquipementUI = ({
                               },
                             ]}
                           />
+                        ) : data?.file_type?.includes('application/pdf') ? (
+                          <Image
+                            source={require('../../assets/Images/pdfimg.jpg')}
+                            style={{
+                              width: 48,
+                              height: 48,
+                              resizeMode: 'cover',
+                            }}
+                          />
                         ) : data?.file_type?.startsWith('audio/') ? (
                           <Image
                             key={data.id}
@@ -2105,6 +2163,7 @@ const EquipementUI = ({
                             ]}
                           />
                         ) : (
+                          // Default: Assume video or other
                           <Image
                             source={require('../../assets/Images/videoimage.png')}
                             style={[
@@ -2277,6 +2336,7 @@ const EquipementUI = ({
             modalErrors={modalErrors}
             onErrorPress={handleErrorPress}
           />
+           <EquipScanErrorModal visible={equiScanModal} closeModal={()=>setEquiScanModal(false)}/>
         </ScrollView>
       </View>
     </KeyboardAvoidingView>

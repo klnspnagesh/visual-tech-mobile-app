@@ -228,6 +228,7 @@ const DetailHeaderModal = ({
       setcameraModalVisible(false);
       setvideoModalVisible(false);
       setcameraSwitch(false);
+      setVideoSwitch(false);
       setcameraLoading(false);
       handleWorkFlowHeaderModal();
       // Emit early, before upload
@@ -284,6 +285,7 @@ const DetailHeaderModal = ({
       uuid_uuid: uuid_id,
       isConnected: isConnected,
       id: uuid_id,
+        created_date:`${new Date()}`
     };
     const ifFileExists = await checkWorkOrderAttachmentExists(
       inpObj.reference_id,
@@ -564,7 +566,10 @@ const DetailHeaderModal = ({
         setloading={setcameraLoading}
       />
       <VideoModal
-        handleVideoModal={() => setvideoModalVisible(false)}
+        handleVideoModal={() =>{
+          setvideoModalVisible(false);
+          setVideoSwitch(false);
+        }}
         handleVideoCloseModal={videoModalVisible}
         switchCameraFun={switchVideoFun}
         takeVideo={handleStartRecording}

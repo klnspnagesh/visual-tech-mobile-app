@@ -77,40 +77,67 @@ const CustLibrary = ({route, navigation, data}) => {
   const getCustomerAttachments = React.useCallback(() => {
     setLoading(true);
     db.transaction(tx => {
+      const refIds = [];
       tx.executeSql(
-        `SELECT *
-         FROM attachment
-         WHERE reference_id = ? OR work_order_id = ?
-         GROUP BY reference_id, file_name`,
-        [route?.params?.custItem, route?.params?.wonum],
+        `SELECT work_order_id FROM work_order WHERE customer_id = ?`,
+        [route?.params?.custItem],
         (_, results) => {
-          if (results.rows.length > 0) {
-            let custAttachments = [];
-            for (let i = 0; i < results.rows.length; i++) {
-              let rowItem = results.rows.item(i);
-              custAttachments.push({
-                attachment_name: rowItem.file_name,
-                attachment_type: rowItem.file_type,
-                company_id: rowItem.sponsor_id,
-                customer_id: rowItem.reference_id,
-                equipment_id: rowItem.equipment_id,
-                file_type: rowItem.file_type,
-                id: rowItem.id,
-                reference_type: rowItem.reference_type,
-                reference_id: rowItem.reference_id,
-                technician_id: rowItem.technician_id,
-                file_path: rowItem.path_url,
-                original_file_path: rowItem.original_path_url,
-                workorder_id: rowItem.work_order_id,
-                workorder_step_id: rowItem.workorder_step_id,
-                workorder_workflow_id: rowItem.workorder_workflow_id,
-              });
-            }
-            setcustomerAttachments(custAttachments);
+          for (let i = 0; i < results.rows.length; i++) {
+            const rowItem = results.rows.item(i);
+            refIds.push(String(rowItem.work_order_id));
           }
-          setLoading(false);
+          let placeholders = '';
+          let params = [String(route?.params?.custItem)];
+
+          if (refIds.length > 0) {
+            placeholders = `(${refIds.map(() => '?').join(',')})`;
+            params = [String(route?.params?.custItem), ...refIds];
+          } else {
+            placeholders = `(NULL)`;
+          }
+
+          const sql = `
+          SELECT * FROM attachment
+          WHERE reference_id = ?
+          OR work_order_id IN ${placeholders}
+        `;
+
+          tx.executeSql(
+            sql,
+            params,
+            (_, resultSet) => {
+              const custAttachments = [];
+
+              for (let i = 0; i < resultSet.rows.length; i++) {
+                const rowItem = resultSet.rows.item(i);
+                custAttachments.push({
+                  attachment_name: rowItem?.file_name,
+                  attachment_type: rowItem?.file_type,
+                  company_id: rowItem?.sponsor_id,
+                  customer_id: rowItem?.reference_id,
+                  equipment_id: rowItem?.equipment_id,
+                  file_type: rowItem?.file_type,
+                  id: rowItem?.id,
+                  reference_type: rowItem?.reference_type,
+                  reference_id: rowItem?.reference_id,
+                  technician_id: rowItem?.technician_id,
+                  file_path: rowItem?.path_url,
+                  original_file_path: rowItem?.original_path_url,
+                  workorder_id: rowItem?.work_order_id,
+                  workorder_step_id: rowItem?.workorder_step_id,
+                  workorder_workflow_id: rowItem?.workorder_workflow_id,
+                  created_date: rowItem?.created_date,
+                });
+              }
+              setcustomerAttachments(custAttachments);
+              setLoading(false);
+            },
+            (tx, error) => {
+              setLoading(false);
+            },
+          );
         },
-        () => {
+        (tx, error) => {
           setLoading(false);
         },
       );
@@ -188,16 +215,22 @@ const CustLibrary = ({route, navigation, data}) => {
 
   const handleImageIndex = activeIndex => {
     setImageindex(activeIndex);
-    SetWoImage(customerAttachments[activeIndex]);
+    const currentAttachment = customerAttachments[activeIndex];
+    const isImageOrVideo =
+      currentAttachment?.file_type?.startsWith('image/') ||
+      currentAttachment?.file_type?.startsWith('video/');
+
+    const indexToUse = isImageOrVideo ? activeIndex : activeIndex + 1;
+    SetWoImage(customerAttachments[indexToUse]);
     setGalleryAttachments(customerAttachments);
   };
 
   const galleryCount = customerAttachments.filter(
-    attachment => !attachment?.file_type?.startsWith('application/'),
+    attachment => !attachment?.file_type?.startsWith(APPLICATIONSLASH),
   ).length;
 
   const documentCount = customerAttachments.filter(attachment =>
-    attachment?.file_type?.startsWith('application/'),
+    attachment?.file_type?.startsWith(APPLICATIONSLASH),
   ).length;
 
   const HandleAttachmentDeleteModal = item => {
@@ -235,6 +268,7 @@ const CustLibrary = ({route, navigation, data}) => {
       }
       setGalleryAttachments(attachments);
       setcustomerAttachments(attachments);
+      setImageModalVisible(false);
     } catch (error) {}
   };
 
@@ -356,10 +390,6 @@ const CustLibrary = ({route, navigation, data}) => {
                       width={iconSizeValue}
                       height={iconSizeValue}
                     />
-                    {/* <Image
-                      source={require('../../../assets/Images/DocumentLib.png')}
-                      style={CustLibraryStyles.forwardIcon(iconSize)}
-                    /> */}
                     <Text style={CustLibraryStyles.typeText(fontSize)}>
                       {Strings.DOCUMENTS} ({documentCount})
                     </Text>
@@ -413,6 +443,7 @@ const CustLibrary = ({route, navigation, data}) => {
         Index={imageindex}
         handleImageIndex={handleImageIndex}
         HandleAttachmentDeleteModal={HandleAttachmentDeleteModal}
+        navigation={navigation}
       />
 
       <AttachmentDeleteModal

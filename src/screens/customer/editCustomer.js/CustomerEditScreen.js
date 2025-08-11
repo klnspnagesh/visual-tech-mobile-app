@@ -58,6 +58,7 @@ import ListIcon from '../../../assets/Images/list.svg';
 import PersonsIcon from '../../../assets/Images/Persons.svg';
 import UserCircleIcon from '../../../assets/Images/UserCircle.svg';
 import AddFieldsIcon from '../../../assets/Images/addFields.svg';
+import { disableBackButton, enableBackButton } from '../../../utils/BackButtonHandler';
 
 const CustomerEditScreen = ({route, navigation}) => {
   const {custNo} = route?.params;
@@ -229,7 +230,7 @@ const CustomerEditScreen = ({route, navigation}) => {
               setActiveDropdownId={setActiveDropdownId}
               openAbove={openAboveMap[item?.name]}
               onDropDownActive={bool => {
-                setDropdownZIndex(bool);
+                setDropdownZIndex(Boolean(bool));
                 handleBgColorForDropDown(bool);
                 handleAdditDropdownOpen(
                   bool,
@@ -524,12 +525,13 @@ const CustomerEditScreen = ({route, navigation}) => {
   };
 
   return (
-    <KeyboardAvoidingView style={{flex:1,}} behavior={Platform.OS ==='ios' ? "padding" :'height'} >
+    
     <SafeAreaView
       style={{
         flex: 1,
         backgroundColor: bgColorHandle ? 'rgba(0,0,0,.2)' : '#fff',
       }}>
+        <KeyboardAvoidingView style={{flex:1,}} behavior={Platform.OS ==='ios' ? "padding" :'height'} keyboardVerticalOffset={0}>
       <View style={CreateWoUiStyles.custEditmainView}>
         <TouchableOpacity
           disabled={Boolean(activeDropdownId) || spinnerSave}
@@ -577,6 +579,7 @@ const CustomerEditScreen = ({route, navigation}) => {
       <ScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{flexGrow: 1}}
+        scrollEnabled={!dropdownZIndex}
         ref={scrollRef}>
         <View style={{flex: 1}}>
           <TouchableOpacity
@@ -952,8 +955,8 @@ const CustomerEditScreen = ({route, navigation}) => {
           handleAddFieldDateModal();
         }} // Your reset function
       />
-    </SafeAreaView>
     </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 };
 

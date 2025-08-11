@@ -36,6 +36,8 @@ export const ChildrenworkflowStyles = StyleSheet.create({
     borderRadius: 8,
     paddingHorizontal: 10,
     paddingVertical: 0,
+    marginBottom:4
+    // backgroundColor:'red'
   }),
   txtInptStylenew: flag => ({
     width: WINDOWWIDTH,
@@ -333,14 +335,20 @@ export const ChildrenworkflowStyles = StyleSheet.create({
     marginLeft: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
   },
-  customTextInputsecsound: {
-    height: 30,
+  
+   customTextInputsecsound: {
+    flexShrink: 1, // Allows the view to shrink if needed
+    height: 'auto',
+    padding: 5,
     paddingHorizontal: 5,
     borderWidth: 1,
     borderColor: Colors.bgColor,
     borderRadius: 8,
     marginLeft: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
+    // Optional: Set a maxWidth or rely on parent's width
+    maxWidth: 200, // Example: force wrapping within a max width
+    backgroundColor: 'transparent', // Optional: for debugging
   },
   customText: {
     textAlign: alignProps.ITEMSCENTER,
@@ -523,7 +531,7 @@ export const ChildrenworkflowStyles = StyleSheet.create({
     flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEEVENLY,
-    // marginBottom: 8,
+    marginBottom: 5,
     // marginTop: 8,
   },
   camMainView: {
@@ -610,7 +618,7 @@ export const ChildrenworkflowStyles = StyleSheet.create({
   addInpt: {
     borderWidth: 1,
     borderColor: Colors.TXTINPT,
-    marginTop: 2,
+    // marginTop: 2,
     // paddingHorizontal: 5,
 
     borderRadius: 8,
@@ -681,5 +689,6 @@ export const ChildrenworkflowStyles = StyleSheet.create({
       orientation === Varaitions.LANDSCAPE
         ? (WINDOWHEIGHT * 10) / 100
         : (WINDOWHEIGHT * 10) / 100,
+        marginBottom:5
   }),
 });

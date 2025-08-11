@@ -20,6 +20,7 @@ export const WorkFlowStyles = StyleSheet.create({
     backgroundColor: Colors.white,
   },
   txtInptStyle3: flag => ({
+
     marginTop: 1,
     height: 28,
     borderColor: Colors.bgColor,
@@ -28,7 +29,12 @@ export const WorkFlowStyles = StyleSheet.create({
     borderRadius: 8,
     paddingHorizontal: 10,
     paddingVertical: 0,
+    // marginBottom: 4
+    // backgroundColor:'red'
+
   }),
+
+
   maxtxtInptStyle: flag => ({
     marginTop: 1,
     height: 28,
@@ -47,8 +53,10 @@ export const WorkFlowStyles = StyleSheet.create({
     borderWidth: 1,
     width: flag ? (WINDOWWIDTH * 35) / 100 : '45%',
     borderRadius: 8,
-    paddingHorizontal: 10,
+     paddingHorizontal: 10,
     paddingVertical: 0,
+    // margin:2
+     marginBottom: 4
   }),
   txtInptStylenew: flag => ({
     width: WINDOWWIDTH,
@@ -295,14 +303,31 @@ export const WorkFlowStyles = StyleSheet.create({
     marginLeft: 25,
     paddingHorizontal: 5,
   }),
+  dateAndTime: {
+    marginLeft: 10,
+    height: 28,
+    width: 90,
+    borderWidth: 1,
+    backgroundColor: 'white',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: 8,
+    borderColor: Colors.bgColor
+  },
+  dateTimeMainView: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    // marginTop: 8
+  },
   mainItemView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     alignItems: alignProps.FLEXSTART,
     // backgroundColor: 'red',
   },
-  textInptStyle: {marginTop: 5, paddingVertical: 0},
-  searchandtextView: {flexDirection: FlexProps.DIRECTIONROW},
+  textInptStyle: { marginTop: 5, paddingVertical: 0, marginBottom: 5 },
+  searchandtextView: { flexDirection: FlexProps.DIRECTIONROW},
   searchinptStyle: {
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     paddingVertical: 0,
@@ -346,6 +371,7 @@ export const WorkFlowStyles = StyleSheet.create({
   },
   labelStyle: {},
   labelGap: {marginTop: 5},
+    SerislabelGap: {marginTop: 5},
   customtxtinptView: {marginLeft: 2},
   customTextInput: {
     height: 30,
@@ -366,14 +392,32 @@ export const WorkFlowStyles = StyleSheet.create({
     marginLeft: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
   },
+  // customTextInputsecsound: {
+  //   height: 'auto',
+  //   padding:5,
+  //   width:'auto',
+  //   // backgroundColor:'red',
+  //   paddingHorizontal: 5,
+  //   borderWidth: 1,
+  //   borderColor: Colors.bgColor,
+  //   borderRadius: 8,
+  //   marginLeft: 1,
+  //   justifyContent: JustifyContentProps.CONTENTCENTER,
+  // },
   customTextInputsecsound: {
-    height: 30,
+    flexShrink: 1, // Allows the view to shrink if needed
+    height: 'auto',
+    padding: 5,
     paddingHorizontal: 5,
     borderWidth: 1,
     borderColor: Colors.bgColor,
     borderRadius: 8,
     marginLeft: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
+
+    // Optional: Set a maxWidth or rely on parent's width
+     maxWidth: 200, // Example: force wrapping within a max width
+    backgroundColor: 'transparent', // Optional: for debugging
   },
   customText: {
     textAlign: alignProps.ITEMSCENTER,
@@ -458,6 +502,7 @@ export const WorkFlowStyles = StyleSheet.create({
   attachmentView: {
     // marginTop: 5,
     flexDirection: FlexProps.DIRECTIONROW,
+    alignItems:"center",
   },
   iconView: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -557,6 +602,17 @@ export const WorkFlowStyles = StyleSheet.create({
     flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEEVENLY,
+    marginBottom: 4
+  },
+  calendarStyles: {
+    height: 28,
+    width: (WINDOWWIDTH * 90) / 100,
+    borderWidth: 1,
+    // backgroundColor: 'red',
+    justifyContent: 'center',
+    borderColor: Colors.bgColor,
+    borderRadius: 8,
+
   },
   camMainView: {
     height: 27,
@@ -646,9 +702,10 @@ export const WorkFlowStyles = StyleSheet.create({
     marginTop: 2,
     paddingHorizontal: 5,
     borderRadius: 8,
-    backgroundColor: Colors.white,
+
+    // backgroundColor: Colors.blue,
   },
-  editIconView2: {marginRight: 8},
+  editIconView2: { marginRight: 8 },
   editimgstyle: iconSize => ({
     resizeMode: 'contain',
     height: increaseIconSize(24, iconSize),
@@ -697,7 +754,7 @@ export const WorkFlowStyles = StyleSheet.create({
     width: 100,
     height: 100,
   },
-  res: fontSize => ({paddingHorizontal: 8, marginTop: 5}),
+  res: fontSize => ({paddingHorizontal: 8, marginTop: 5,width:'80%'}),
   labelview: {fontSize: 20, color: Colors.COLORSTEPS},
   btnWrap: {marginLeft: 10},
   yesRadiobtn: orientation => ({
@@ -718,5 +775,6 @@ export const WorkFlowStyles = StyleSheet.create({
       orientation === Varaitions.LANDSCAPE
         ? (WINDOWHEIGHT * 10) / 100
         : (WINDOWHEIGHT * 10) / 100,
+    marginBottom: 5,
   }),
 });

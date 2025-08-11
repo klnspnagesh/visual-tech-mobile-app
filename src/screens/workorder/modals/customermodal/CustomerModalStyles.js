@@ -1,4 +1,4 @@
-import {StyleSheet} from 'react-native';
+import { StyleSheet } from 'react-native';
 import Colors from '../../../../utils/Colors';
 import {
   FontsValues,
@@ -120,6 +120,12 @@ export const CustomerModalStyles = StyleSheet.create({
     flexDirection: 'row',
     width: '100%',
   }),
+
+  fisrttechnicianView: orientation => ({
+    flexDirection: 'row',
+    width: '100%',
+    alignItems: 'center',
+  }),
   modalView: {
     margin: 20,
     backgroundColor: Colors.white,
@@ -166,6 +172,21 @@ export const CustomerModalStyles = StyleSheet.create({
         ? (WINDOWWIDTH * 90) / 100
         : (WINDOWWIDTH * 70) / 100,
     marginTop: 5,
+  }),
+
+
+  techWidth: (orientation) => ({
+    width:
+      orientation === Varaitions.LANDSCAPE
+        ? '90%'
+        : '88%',
+  }),
+
+  ImageTechGallerytxt: (fontSize, orientation) => ({
+    color: Colors.black3,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+    paddingLeft: 5,
   }),
   closeIcon: iconSize => ({
     height: increaseIconSize(IconSizes.ICONFIGMA, iconSize),
@@ -246,4 +267,22 @@ export const CustomerModalStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     letterSpacing: LettersSpacing.NORMAL,
   },
+   fisrttechnicianView: orientation => ({
+    flexDirection: 'row',
+    width: '100%',
+    alignItems: 'center',
+  }),
+   techWidth: (orientation) => ({
+    width:
+      orientation === Varaitions.LANDSCAPE
+        ? '90%'
+        : '88%',
+  }),
+  ImageTechGallerytxt: (fontSize, orientation) => ({
+    color: Colors.black3,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+    paddingLeft: 5,
+  }),
+ 
 });

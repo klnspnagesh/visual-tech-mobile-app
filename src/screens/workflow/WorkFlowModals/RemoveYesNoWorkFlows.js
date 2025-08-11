@@ -1,125 +1,80 @@
-import React from 'react';
+import React, { memo } from 'react';
 import {
   Modal,
   View,
   Text,
   StyleSheet,
   TouchableOpacity,
-  ActivityIndicator,
 } from 'react-native';
-import {Varaitions, WINDOWHEIGHT, WINDOWWIDTH} from '../../../utils/constants';
-import {HandleModeChange} from '../../../utils/OrientationChange';
+import { Varaitions } from '../../../utils/constants';
+import { HandleModeChange } from '../../../utils/OrientationChange';
 import {
+  alignProps,
+  FlexProps,
   FontsFamily,
-  FontsValues,
-  increaseFontSize,
+  JustifyContentProps,
 } from '../../../utils/Values';
-import {useFontSize} from '../../../components/FontSizeContext';
+import { useFontSize } from '../../../components/FontSizeContext';
 import Colors from '../../../utils/Colors';
+import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
 
-const RemoveYesNoWorkFlows = ({
-  RemoveWfModal,
-  onModalClose,
-  removeAutomationWorkFlows,
-  uuidNO,
-  removeItem,
-  loading,
-}) => {
-  const {fontSize} = useFontSize();
+import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
+const RemoveYesNoWorkFlows = memo(() => {
+  const { removeWorkflowModalData, handleRemovedWorkflowData, runModalProceedCallback } = useTabData();
+  const { fontSize } = useFontSize();
   const orientation = HandleModeChange();
+  const onModalClose = () => {
+    handleRemovedWorkflowData({ isOpen: false, selectedResponse: "", removedWorkflows: "", })
+  }
+
   return (
     <Modal
-      visible={RemoveWfModal}
+      visible={removeWorkflowModalData.isOpen}
       transparent={true}
       onRequestClose={onModalClose}>
       <View style={styles.modalOverlay}>
         <View style={styles.modalContent(orientation)}>
-          <Text style={styles.modalText}>Remove Workflow?</Text>
           <View>
-            <Text
-              style={{
-                textAlign: 'center',
-                fontSize: increaseFontSize(FontsValues.FONTSIZE13, fontSize),
-              }}>
-              A Workflow has been added since Yes was selected.
-            </Text>
-            <Text
-              style={{
-                textAlign: 'center',
-                fontSize: increaseFontSize(FontsValues.FONTSIZE13, fontSize),
-              }}>
-              Are you sure you would like to change your choice?
-            </Text>
-            <Text
-              style={{
-                textAlign: 'center',
-                fontSize: increaseFontSize(FontsValues.FONTSIZE13, fontSize),
-              }}>
-              This will remove the create checklist workflow.
-            </Text>
-          </View>
-          <View
-            style={{
-              flexDirection: 'row',
-              justifyContent: 'center',
-              marginTop: 10,
-            }}>
-            <TouchableOpacity onPress={onModalClose}>
-              <View
-                style={{
-                  height: 30,
-                  paddingHorizontal: 10,
-                  width: (WINDOWWIDTH * 35) / 100,
-                  borderWidth: 1,
-                  borderRadius: 6,
-                  borderColor: Colors.gray4,
-                  marginBottom: 8,
-                  flexDirection: 'row',
-                  marginRight: 10,
-                  borderBottomWidth: 3,
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                }}>
-                <Text
-                  style={{
-                    textAlign: 'center',
-                    // fontSize: increaseFontSize(
-                    //   FontsValues.SMALL,
-                    //   fontSize,
-                    // ),
-                    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                  }}>
-                  Cancel
-                </Text>
+            <View style={styles.closeView}>
+              <View>
+                <Text style={styles.modalText}>Remove Workflow?</Text>
               </View>
-            </TouchableOpacity>
+              <TouchableOpacity style={styles.closeMain}
+                onPress={onModalClose}>
+                <View>
+                  <CloseIcon width={23} height={23} style={{ marginRight: 5 }} />
+                </View>
+              </TouchableOpacity>
+            </View>
 
+             <View style={{ paddingHorizontal:8 }}>
+              <Text style={{ textAlign: 'justify',fontSize:15,letterSpacing:0.5 }}>
+                A workflow has been added since{' '}
+                <Text style={{ fontWeight: 'bold' }}>
+                  {removeWorkflowModalData.selectedResponse}
+                </Text>{' '}
+                was selected. Are you sure you would like to change your choice? This will remove the
+                <Text style={{ fontWeight: 'bold',  paddingHorizontal: 6 }}>
+                  {' '}{removeWorkflowModalData.removedWorkflows}{' '}
+                </Text>
+                workflow.
+              </Text>
+            </View>
+          </View>
+
+          <View
+            style={styles.buttonView}>
             <TouchableOpacity
-              onPress={() => removeAutomationWorkFlows(removeItem, uuidNO)}>
+              onPress={() => {
+                runModalProceedCallback()
+                onModalClose()
+              }}
+            >
               <View
-                style={{
-                  height: 30,
-                  paddingHorizontal: 10,
-                  borderWidth: 1,
-                  borderRadius: 6,
-                  borderColor: Colors.gray4,
-                  width: (WINDOWWIDTH * 35) / 100,
-                  flexDirection: 'row',
-                  marginRight: 10,
-                  borderBottomWidth: 3,
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                }}>
+                style={styles.proceedView}>
                 <Text
-                  style={{
-                    textAlign: 'center',
-                    // fontSize: increaseFontSize(
-                    //   FontsValues.SMALL,
-                    //   fontSize,
-                    // ),
-                    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                  }}>
-                  {loading ? <ActivityIndicator /> : <Text>Proceed</Text>}
+                  style={styles.proceedText}>
+                  <Text>Proceed</Text>
                 </Text>
               </View>
             </TouchableOpacity>
@@ -128,7 +83,7 @@ const RemoveYesNoWorkFlows = ({
       </View>
     </Modal>
   );
-};
+});
 
 export default RemoveYesNoWorkFlows;
 
@@ -136,30 +91,48 @@ const styles = StyleSheet.create({
   modalOverlay: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.5)',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  closeButton: {
-    borderWidth: 1,
-    borderColor: 'gray',
-    // justifyContent: 'space-between',
-    height: 50,
-    width: (WINDOWWIDTH * 30) / 100,
-    // alignSelf: 'flex-end',
-    padding: 10,
-  },
-  closeText: {
-    fontSize: 16,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
   },
   modalContent: orientation => ({
     backgroundColor: '#fff',
-    height: (WINDOWHEIGHT * 17) / 100,
     borderRadius: 10,
+    paddingBottom: 8,
     width: orientation === Varaitions.LANDSCAPE ? '50%' : '95%',
   }),
   modalText: {
-    padding: 10,
+    padding: 8,
     fontSize: 18,
     fontWeight: '600',
   },
+  closeView: {
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
+    flexDirection: FlexProps.DIRECTIONROW,
+    width: '99%'
+  },
+  closeMain: {
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER
+  },
+  proceedText: {
+    textAlign: 'center',
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+  },
+  proceedView: {
+    height: 30,
+    paddingHorizontal: 10,
+    borderWidth: 1,
+    borderRadius: 6,
+    borderColor: Colors.gray4,
+    flexDirection: FlexProps.DIRECTIONROW,
+    marginRight: 10,
+    borderBottomWidth: 3,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+  },
+  buttonView: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: 'flex-end',
+    marginTop: 10,
+  }
 });

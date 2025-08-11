@@ -11,6 +11,7 @@ import {
   Dimensions,
   Keyboard,
   Text,
+  useColorScheme,
 } from 'react-native';
 import {
   EMP_NAME,
@@ -84,11 +85,14 @@ const AddEditNoteNewModal = ({
 }) => {
   const {fontSize, iconSize} = useFontSize();
   const [noteLoading, setNoteLoading] = React.useState(false);
-  const [discription, setDiscription] = React.useState(item?.note);
+  const [discription, setDiscription] = React.useState('');
   const [title, setTitle] = React.useState('');
   const [noteId, setNoteId] = React.useState(0);
   const [noteCannotBeSavedModal, setNoteCannotBeSavedModal] =
     React.useState(false);
+
+
+     const colorScheme = useColorScheme();
 
   const orientation = HandleModeChange();
   const uuid = Uuid();
@@ -128,7 +132,7 @@ const AddEditNoteNewModal = ({
       setNoteId(item?.note_id ? item?.note_id : item?.id ? item?.id : 0);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [flag, item?.content, getWorkOrdersDetails, item]);
+  }, [flag, item?.content, getWorkOrdersDetails, item, isEdited]);
 
   useEffect(() => {
     if (isConnected && item !== undefined) {
@@ -595,6 +599,7 @@ const AddEditNoteNewModal = ({
                       const newHeight = event.nativeEvent.contentSize.height;
                       setInputHeight(newHeight);
                     }}
+                    style={{color: colorScheme === 'dark' ? 'black' : 'black', }}
                     // autoFocus={true}
                     ref={noteRef}
                   />

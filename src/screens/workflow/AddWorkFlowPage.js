@@ -11,7 +11,7 @@ import {
   FlatList,
   Platform,
   Dimensions,
-  Keyboard,
+  useColorScheme,
 } from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -103,6 +103,7 @@ import { MathTruncHandler } from '../../components/MathTruncHandler';
 
 import ArrowIcon from '../../assets/Images/arrow.svg';
 import SaveIcon from '../../assets/Images/save.svg';
+import { disableBackButton, enableBackButton } from '../../utils/BackButtonHandler';
 
 const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   const {
@@ -165,6 +166,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   const {handleScrollVerticalPostion} = useWorkflowContext();
   const combinedWorkflowsRef = useRef([]);
   const dragOccurredRef = useRef(false);
+    const colorScheme = useColorScheme();
 
   NetInfo.fetch().then(state => {
     setinternetConnection(state.isConnected);
@@ -458,46 +460,43 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
         wo_workflow_id_and_line_number_array: mappedlineArr,
       };
 
-      await WorkFlowlineAdd(inplineObj);
+      const uuid = await generateUuidGlobal();
+      await WorkFlowlineAdd(inplineObj,uuid);
     }
   };
 
   const handleScrollStorage = async position => {
-      const savedState = await getUserFromStorageAsync(
-        'WORKFLOW_SCROLL_POSITIONS',
-      );
-      
-      let handleHeaderData;
+    const savedState = await getUserFromStorageAsync(
+      'WORKFLOW_SCROLL_POSITIONS',
+    );
+    let handleHeaderData;
 
       if (savedState) {
         if (Object.hasOwn(savedState, sono)) {
-          handleHeaderData = {
-            ...savedState,
-            [sono]: {
+        handleHeaderData = {
+          ...savedState,
+          [sono]: {
               ...savedState?.[sono],
-              scrollPostion: position,
+            scrollPostion: position,
             },
-          };
-        } else {
-          handleHeaderData = {
-            ...savedState,
-            [sono]: {
-              scrollPostion: position,
-            },
-          };
-        }
+        };
       } else {
-        handleHeaderData = {[sono]: {scrollPostion: position}};
+        handleHeaderData = {
+          ...savedState,
+          [sono]: {
+            scrollPostion: position,
+          },
+        };
       }
-  
-      await saveUserInLocalStorageAsync(
-        handleHeaderData,
-        'WORKFLOW_SCROLL_POSITIONS',
-      );
-  
-      handleScrollVerticalPostion(position);
-    
-    };
+    } else {
+      handleHeaderData = { [sono]: { scrollPostion: position } };
+    }
+    await saveUserInLocalStorageAsync(
+      handleHeaderData,
+      'WORKFLOW_SCROLL_POSITIONS',
+    );
+    handleScrollVerticalPostion(position);
+  };
 
   const PostWorkFlows = async () => {
     await handleScrollStorage(0)
@@ -1262,10 +1261,11 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                   marginBottom: 5,
                   paddingHorizontal: 10,
                   justifyContent: 'center',
+                   color:Colors.black
                 }}
                 multiline={true}
                 placeholder={item?.note ? item?.note : 'Input Note'}
-                placeholderTextColor={Colors.TXTINPT}
+          
                 value={item?.note}
                 onChangeText={newNotes =>
                   updateNotesByWorkflowId(item.work_order_workflow_id, newNotes)
@@ -1396,7 +1396,10 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             <TouchableOpacity
               disabled={spinnerSave}
               onPress={() => {
-                if (!spinnerSave) {
+                if (spinnerSave) {
+              disableBackButton()
+                } else {
+               enableBackButton()
                   navigation.goBack();
                 }
               }}>
@@ -1471,7 +1474,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               </View>
             </View>
           )}
-          <View
+          <ScrollView
             pointerEvents={spinnerSave ? 'none' : 'auto'}
             style={{flex: 1, marginTop: 8}}>
             {orientation ? (
@@ -1563,7 +1566,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                 </View>
               </ScrollView>
             ) : (
-              <ScrollView scrollEnabled={false} nestedScrollEnabled={true}>
+              <ScrollView nestedScrollEnabled={true}>
                 <View
                   style={{
                     height:
@@ -1652,7 +1655,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                 </View>
               </ScrollView>
             )}
-          </View>
+          </ScrollView>
         </View>
       ) : (
         <View style={styles.displayMoreWf}>

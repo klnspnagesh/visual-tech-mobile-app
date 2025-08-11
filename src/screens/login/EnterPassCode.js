@@ -12,7 +12,6 @@ import {CodeField} from 'react-native-confirmation-code-field';
 import {LogoutNavigation, SubNavigation} from '../../navigation/SubNavigation';
 import LoginHeader from '../../components/organisms/LoginHeader';
 import {
-  getLoginTimeStampStorageAsync,
   getUserFromStorageAsync,
   saveUserInLocalStorageAsync,
 } from '../../services/LocalStorage';
@@ -23,7 +22,7 @@ import {
   JustifyContentProps,
 } from '../../utils/Values';
 import {UseAppContext} from '../AppContextLogin/LoginAppContext';
-import {TOKEN, Varaitions} from '../../utils/constants';
+import {TOKEN, Varaitions, WINDOWWIDTH} from '../../utils/constants';
 import Strings from '../../utils/Strings';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {loginAsync} from '../../services/AuthService';
@@ -42,6 +41,7 @@ import {
 } from '../../services/CustomisedBGActions';
 import RNFS from 'react-native-fs';
 import RNFetchBlob from 'rn-fetch-blob';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 const allTables = [
   'work_order',
@@ -79,8 +79,9 @@ const allTables = [
   'division',
 ];
 
-const EnterPassCode = ({navigation, route}) => {
-  const {handleUsePasswordLoginHide} = UseAppContext();
+const EnterPassCode = ({navigation, route, routeCallBack}) => {
+  
+  const {handleUsePasswordLoginHide, isFromPinManager, handleIsFromPinManager,isPinVerified} = UseAppContext();
   const orientation = HandleModeChange();
   const {fontSize} = useFontSize();
   const [value, setValue] = useState('');
@@ -118,16 +119,18 @@ const EnterPassCode = ({navigation, route}) => {
   const handleLogout = async () => {
     await clearAllTableData();
     await AsyncStorage.clear();
+    await LogoutNavigation({
+      to: Strings.AUTHPAGE,
+      params: '',
+      navigation: navigation,
+    });
     await RNFetchBlob.fs.unlink(RNFS.CachesDirectoryPath).then(data => {});
     await RNFetchBlob.fs
       .unlink(RNFS.ExternalDirectoryPath + '/ninepack')
       .then(data => {});
     handleUsePasswordLoginHide();
-    LogoutNavigation({
-      to: Strings.AUTHPAGE,
-      params: '',
-      navigation: navigation,
-    });
+    await routeCallBack(false, undefined)
+    await handleIsFromPinManager(false);
   };
   useEffect(() => {
     const getUserId = async () => {
@@ -142,17 +145,25 @@ const EnterPassCode = ({navigation, route}) => {
       try {
         const storedPassCode = await getUserFromStorageAsync(Strings.PASSCODE);
 
-        if (!route?.params?.route?.length > 0) {
+        if (!isFromPinManager) {
           if (value.length === codeLength) {
             if (storedPassCode.length > 0 && value === storedPassCode) {
               try {
                 await saveUserInLocalStorageAsync(0, 'DownloadCount');
+                const state = await getUserFromStorageAsync(Strings.PERSISTENCE_KEY);
                 refreshTokenFunction();
-                SubNavigation({
-                  to: 'Homepage',
-                  params: storedUser,
-                  navigation: navigation,
-                });
+                // just replace to Homepage
+                routeCallBack(true,state)
+                handleIsFromPinManager(false)
+                //  navigation.reset({
+                //   index: 0,
+                //   routes: [{name: 'Homepage'}],
+                // });
+                // SubNavigation({
+                //   to: 'Homepage',
+                //   params: storedUser,
+                //   navigation: navigation,
+                // });
                 setValue('');
                 CustomisedBGActions();
                 scheduleUploadTransactions();
@@ -236,12 +247,17 @@ const EnterPassCode = ({navigation, route}) => {
     setValue(prev => prev.slice(0, -1)); // Remove the last character
   };
 
-  const handleCancelButton = () => {
-    SubNavigation({
-      to: 'Homepage',
-      params: storedUser,
-      navigation: navigation,
-    });
+  const handleCancelButton = async () => {
+     const state = await getUserFromStorageAsync(Strings.PERSISTENCE_KEY);
+                // refreshTokenFunction();
+                // just replace to Homepage
+                routeCallBack(true,state)
+                handleIsFromPinManager(false)
+    // SubNavigation({
+    //   to: 'Homepage',
+    //   params: storedUser,
+    //   navigation: navigation,
+    // });
   };
   // Reset Pin to allow the user to set a new Pin
 
@@ -301,14 +317,16 @@ const EnterPassCode = ({navigation, route}) => {
 
       if (user && pswd && company_Id) {
         const deviceToken = await DeviceInfo.getUniqueId();
-        const location = await LocationService.getCurrentLocation();
+        // const location = await LocationService.getCurrentLocation();
         const deviceName = await DeviceInfo.getDeviceName();
 
         const inpObj = {
           name: deviceName,
           device_id: deviceToken,
-          longitude: location['longitude'],
-          latitude: location['latitude'],
+          // longitude: location['longitude'],
+          // latitude: location['latitude'],
+          longitude: 0,
+          latitude: 0,
         };
 
         const res = await loginAsync(user, pswd, company_Id, inpObj);
@@ -345,22 +363,22 @@ const EnterPassCode = ({navigation, route}) => {
   };
 
   return (
-    <ScrollView
-      contentContainerStyle={{flexGrow: 1}}
-      scrollEnabled={orientation === Varaitions.LANDSCAPE}>
-      {/* LoginHeader at the top */}
+    <SafeAreaView  edges={["bottom,left,right"]} style={{flex:1}}>
+    <ScrollView 
+    
+      // contentContainerStyle={{flexGrow: 1}}
+      // scrollEnabled={orientation === Varaitions.LANDSCAPE}
+      >
+
       <StatusBar
         translucent={true}
         backgroundColor={Colors.blue7}
         barStyle={Strings.DARKCONTENT}
       />
       <View
-        style={{
-          flex: 1,
-        }}>
+      >
         <LoginHeader />
 
-        {/* Pin-related UI below */}
         {verifyFailed ? (
           <View style={{flex: 1, marginTop: 10}}>
             <Text style={styles.PinCodeTextTitle(fontSize)}>{errText}</Text>
@@ -381,7 +399,7 @@ const EnterPassCode = ({navigation, route}) => {
             </TouchableOpacity>
           </View>
         ) : (
-          <View>
+          <View style={{flex:1,justifyContent:'center',alignItems:'center'}}>
             <View style={{flex: 1, marginTop: 10}}>
               <Text style={styles.PinCodeTextTitle(fontSize)}>{errText}</Text>
               <Text style={styles.PinCodeTextSubTitle(fontSize)}>
@@ -404,19 +422,19 @@ const EnterPassCode = ({navigation, route}) => {
                     style={{
                       fontSize: 35,
                       textAlign: 'center',
-                      color: symbol ? '#000' : 'gray', // Black for entered Pin, gray for placeholder
+                      color: symbol ? '#000' : 'gray',
                       marginHorizontal: 10,
                       paddingVertical: 5,
                     }}>
                     {symbol ? '●' : '●'}
-                    {/* Always show a dot; black if entered, gray if not */}
+                
                   </Text>
                 )}
               />
 
               {renderCustomNumberPad()}
 
-              {/* Delete button at the bottom right */}
+       
             </View>
 
             <View
@@ -424,10 +442,14 @@ const EnterPassCode = ({navigation, route}) => {
                 paddingHorizontal: 30,
                 flexDirection: 'row',
                 justifyContent: JustifyContentProps.SPACEBETWEEN,
-                marginBottom: orientation === Varaitions.LANDSCAPE ? 200 : 0,
+                 marginBottom: orientation === Varaitions.LANDSCAPE ? '8%' : '8%',
+                  width:
+                       orientation === Varaitions.LANDSCAPE
+                         ? '80%'
+                         : WINDOWWIDTH,
               }}>
               <View>
-                {!route?.params?.route?.length > 0 ? (
+                {!isFromPinManager ? (
                   <TouchableOpacity onPress={handleLogout} zIndex={1}>
                     <Text>Use Password Login</Text>
                   </TouchableOpacity>
@@ -447,6 +469,7 @@ const EnterPassCode = ({navigation, route}) => {
         )}
       </View>
     </ScrollView>
+    </SafeAreaView>
   );
 };
 

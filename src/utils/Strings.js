@@ -244,6 +244,7 @@ export default {
   NEWNOTE: 'New Note',
   EDITNOTE: 'Edit Note',
   IMAGEGALLERY: 'Image Gallery',
+    IMAGEVIEWER: 'Image Viewer',
   IMAGE: 'Image',
   CAMERA: 'Camera',
   LOCATION: 'Location',
@@ -524,4 +525,5 @@ export default {
   REQUIRED_FIELDS: 'Please Enter Username or Email or Phone number',
   VALID_EMAIL: 'Please enter a valid email address',
   VALID_USERNAME: 'Please enter a valid username',
+  PERSISTENCE_KEY: 'navigationState'
 };

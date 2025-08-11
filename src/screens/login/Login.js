@@ -17,6 +17,7 @@ import { loginUserDataAsync } from '../../services/AuthService';
 
 import {
   getUserFromStorageAsync,
+  removeUserFromStorageAsync,
   saveUserInLocalStorageAsync,
 } from '../../services/LocalStorage';
 import CustomText from '../../components/atoms/CustomText';
@@ -51,6 +52,7 @@ import { localdbMultiplePdfs } from '../../sqlDatabase/LocalDbComponents/DbMulti
 import {
   downloadMasterFields,
   downloadPreferences,
+  downloadTagsBasedOnSponsor,
   initialBrowseData,
 } from '../../services/WorkOrderService';
 import {
@@ -58,6 +60,7 @@ import {
   scheduleLoginSuccess,
   stopBackgroundTasks,
 } from '../../services/CustomisedBGActions';
+
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 
 const Login = ({ navigation, EsLintIssues }) => {
@@ -157,7 +160,7 @@ const Login = ({ navigation, EsLintIssues }) => {
       downloadMasterFields(),
       localdbSponsor(),
       localdbSponsorMaintanance(),
-
+      downloadTagsBasedOnSponsor(),
       localdbMultiplePdfs(),
       initialBrowseData(),
     ])
@@ -188,13 +191,13 @@ const Login = ({ navigation, EsLintIssues }) => {
     } else {
       try {
         setIsLoading(true);
+        await removeUserFromStorageAsync(Strings.PERSISTENCE_KEY)
 
         const res = await LoginValidation(
           internetConnection ? username : storedUser,
           internetConnection ? password : storedPswd,
           0,
         );
-
         if (internetConnection) {
           await onlineLoginHandler(res);
         } else {

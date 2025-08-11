@@ -1,4 +1,4 @@
-import React, {useState, useEffect} from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -11,7 +11,7 @@ import {
 import Icon from 'react-native-vector-icons/Ionicons';
 import moment from 'moment';
 import NoteEditDeleteModal from '../notes/modals/NoteEditDeleteModal';
-import {WoDetailsStyles} from './WoDetailsStyles';
+import { WoDetailsStyles } from './WoDetailsStyles';
 import {
   newFigmaScreens,
   IconSizes,
@@ -24,12 +24,12 @@ import Colors from '../../utils/Colors';
 
 import NoteDeleteModal from '../notes/modals/NoteDeteleModal';
 
-import {EMP_NAME} from '../../utils/constants';
-import {useNavigation} from '@react-navigation/native';
-import {getUserFromStorageAsync} from '../../services/LocalStorage';
-import {useFontSize} from '../../components/FontSizeContext';
+import { EMP_NAME } from '../../utils/constants';
+import { useNavigation } from '@react-navigation/native';
+import { getUserFromStorageAsync } from '../../services/LocalStorage';
+import { useFontSize } from '../../components/FontSizeContext';
 import AddEditNoteNewModal from '../notes/AddEditNoteNewModal';
-import {HandleModeChange} from '../../utils/OrientationChange';
+import { HandleModeChange } from '../../utils/OrientationChange';
 
 import UserCircleIcon from '../../assets/Images/UserCircle.svg';
 import Strings from '../../utils/Strings';
@@ -59,7 +59,7 @@ const NotesItem = ({
   handleCustomerSelectedNoteId,
   index,
 }) => {
-  const {fontSize, iconSize} = useFontSize();
+  const { fontSize, iconSize } = useFontSize();
   const [notesViewExpanded] = useState(true);
   const [showDeleteIcon, setShowDeleteIcon] = useState(false);
   const [noteDeleteModal, setNoteDeleteModal] = React.useState(false);
@@ -142,7 +142,7 @@ const NotesItem = ({
           delayLongPress={1000}
           onPressOut={handlePressOut}
           onPress={() => {
-            const {date_created, ...newItem} = item;
+            const { date_created, ...newItem } = item;
             setNoteModalVisible(!isNoteModalVisible);
             setselectedNoteItem(item);
           }}>
@@ -151,14 +151,16 @@ const NotesItem = ({
               <View style={WoDetailsStyles.oneView}>
                 {techAvatar ? (
                   <UserAvatar
-                    size={iconSizeValue}
+                    size={30}
                     name={techAvatar}
-                    bgColor="gray"
+                    bgColor="#dddddd"
+                    textColor="black"
+                    style={{ marginRight: 3 }}
                   />
                 ) : (
                   <UserCircleIcon
-                    width={iconSizeValue}
-                    height={iconSizeValue}
+                    width={30}
+                    height={30}
                   />
                 )}
 
@@ -187,7 +189,7 @@ const NotesItem = ({
                       name={IconNames.TRASH}
                       size={increaseIconSize(IconSizes.VERYSMALL, iconSize)}
                       color={Colors.shadow}
-                      style={{marginTop: 4}}
+                      style={{ marginTop: 4 }}
                     />
                   </TouchableOpacity>
                 )}
@@ -297,9 +299,9 @@ const styles = StyleSheet.create({
     height: increaseIconSize(IconSizes.LARGE, iconSize),
     width: increaseIconSize(IconSizes.LARGE, iconSize),
   }),
-  custContentView: {marginTop: 3},
-  itemYou: fontSize => ({marginLeft: 10}),
-  itemTitle: {flexDirection: 'row'},
+  custContentView: { marginTop: 3 },
+  itemYou: fontSize => ({ marginLeft: 10 }),
+  itemTitle: { flexDirection: 'row' },
   SelectedNote: {
     // flex: 1,
     //  justifyContent: JustifyContentProps.CONTENTCENTER,

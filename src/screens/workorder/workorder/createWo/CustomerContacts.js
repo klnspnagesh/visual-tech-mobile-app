@@ -1,4 +1,4 @@
-import React, {useState, useEffect} from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -8,10 +8,10 @@ import {
   StyleSheet,
 } from 'react-native';
 import CreateWoUiStyles from './CreateWoUiStyles';
-import {WorkOrderUseContext} from './CreateWorkOrderContext/WorkOrderContext';
-import {SafeAreaView} from 'react-native-safe-area-context';
+
+import { SafeAreaView } from 'react-native-safe-area-context';
 import Search from '../../search/Search';
-import {useFontSize} from '../../../../components/FontSizeContext';
+import { useFontSize } from '../../../../components/FontSizeContext';
 import Strings from '../../../../utils/Strings';
 import Colors from '../../../../utils/Colors';
 import {
@@ -26,19 +26,22 @@ import {
   increaseIconSize,
 } from '../../../../utils/Values';
 import CreateContactModal from './CreateContactModal';
-import {getContactList} from '../../../../services/CreateWoService';
-import {convertToBase64, getImageUri} from '../workOrderUtils/WorkOrderUtils';
+import { getContactList } from '../../../../services/CreateWoService';
+import { getImageUri } from '../workOrderUtils/WorkOrderUtils';
+import UserAvatar from 'react-native-user-avatar';
+
+
+import AddIcon from '../../../../assets/Images/plus.svg';
+import ArrowIcon from '../../../../assets/Images/arrow.svg';
+import PhoneIcon from '../../../../assets/Images/phone.svg';
+import ChatIcon from '../../../../assets/Images/chat.svg';
 
 const CONTACT_USER = require('../../../../assets/Images/UserCircle.png');
-const CALL_USER = require('../../../../assets/Images/Callimg.png');
-const CHAT_DETAILS = require('../../../../assets/Images/Chatbubbleimg.png');
-const EMAIL_ICON = require('../../../../assets/Images/Backimg.png');
-const ADD_MAIN = require('../../../../assets/Images/Addimg.png');
 
-const CustomerContacts = ({route, navigation, CustomerContacts}) => {
-  const contextData = WorkOrderUseContext();
-  const {fontSize, iconSize} = useFontSize();
-  const [data, setData] = useState(contextData?.data);
+const CustomerContacts = ({ route, navigation, CustomerContacts }) => {
+
+  const { fontSize, iconSize } = useFontSize();
+
   const [searchQuery, setSearchQuery] = useState('');
   const [filteredData, setFilteredData] = useState([]);
   const [createContactModal, setCreateContactModal] = useState(false);
@@ -47,12 +50,10 @@ const CustomerContacts = ({route, navigation, CustomerContacts}) => {
     let sortedData = [];
 
     if (searchQuery.trim() === '') {
-      // If search query is empty, sort all customerAllContactsList
       sortedData = [...customerAllContactsList].sort((a, b) =>
         a?.name?.toLowerCase().localeCompare(b?.name?.toLowerCase()),
       );
     } else {
-      // If search query is not empty, filter and then sort the filtered data
       const filtered = customerAllContactsList.filter(
         item =>
           item?.name &&
@@ -69,10 +70,9 @@ const CustomerContacts = ({route, navigation, CustomerContacts}) => {
   const getCustomerContactsList = React.useCallback(async () => {
     try {
       const res = await getContactList(route?.params?.customerIdforContact);
-
       const reverse = res.reverse();
       setcustomerAllContactsList(reverse);
-    } catch (error) {}
+    } catch (error) { }
   }, [route?.params?.customerIdforContact]);
 
   React.useEffect(() => {
@@ -88,19 +88,25 @@ const CustomerContacts = ({route, navigation, CustomerContacts}) => {
     navigation.goBack();
   };
 
-  const renderItem = ({item}) => {
+
+
+  const getAvatarInitials = (item) => {
+    return item?.name?.trim()
+      ? item.name
+      : `${item?.first_name ?? ''} ${item?.last_name ?? ''}`.trim();
+  };
+
+  const renderItem = ({ item }) => {
     const processedPicture = item?.picture
-      ? getImageUri(item?.picture) // If already base64, use as is
+      ? getImageUri(item?.picture)
       : CONTACT_USER;
+
 
     return (
       <TouchableOpacity
         onPress={() => !route.params.custinfoParam && handleContactPress(item)}
         disabled={!!route.params.custinfoParam}
-        style={{
-          justifyContent: JustifyContentProps.CONTENTCENTER,
-          alignItems: alignProps.ITEMSCENTER,
-        }}>
+        style={styles.iconView}>
         <View
           style={{
             flex: 1,
@@ -111,14 +117,14 @@ const CustomerContacts = ({route, navigation, CustomerContacts}) => {
             marginTop: 7,
             width: '98%',
           }}>
-          <View style={{flexDirection: 'row'}}>
+          <View style={{ flexDirection: 'row', paddingHorizontal: 3 }}>
             <View
               style={{
                 flex: 1,
                 flexDirection: 'row',
                 justifyContent: 'space-between',
               }}>
-              <View style={{flexDirection: 'row'}}>
+              <View style={{ flexDirection: 'row' }}>
                 <View>
                   {item?.picture ? (
                     <Image
@@ -128,13 +134,20 @@ const CustomerContacts = ({route, navigation, CustomerContacts}) => {
                       style={styles.contactUserPic(iconSize)}
                     />
                   ) : (
-                    <Image
-                      source={CONTACT_USER}
-                      style={styles.contactUser(iconSize)}
-                    />
-                  )}
+                    <View style={{ height: 40, width: 40, justifyContent: 'center', alignItems: 'center' }}>
+                      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                        <UserAvatar
+                          size={30}
+                          name={getAvatarInitials(item)}
+                          bgColor="#dddddd"
+                          textColor="black"
+                          style={{ marginRight: 8 }}
+                        />
+
+                      </View>
+                    </View>)}
                 </View>
-                <View style={{marginLeft: 3}}>
+                <View style={{ marginLeft: 3 }}>
                   <Text style={CreateWoUiStyles.contactMainText(fontSize)}>
                     {item?.name
                       ? item?.name
@@ -159,14 +172,11 @@ const CustomerContacts = ({route, navigation, CustomerContacts}) => {
                 justifyContent: 'center',
                 alignItems: 'center',
               }}>
-              <Image
-                source={CALL_USER}
-                style={styles.callUserImage(iconSize)}
-              />
-              <Image
-                source={CHAT_DETAILS}
-                style={styles.chatDetailsImage(iconSize)}
-              />
+
+
+              <PhoneIcon width={iconSizeValue} height={iconSizeValue} style={{ marginRight: 12 }} />
+              <ChatIcon width={iconSizeValue} height={iconSizeValue} />
+
             </View>
           </View>
         </View>
@@ -174,15 +184,18 @@ const CustomerContacts = ({route, navigation, CustomerContacts}) => {
     );
   };
 
+  const iconSizeValue = increaseIconSize(22, iconSize);
+  const headericonSizeValue = increaseIconSize(28, iconSize);
+
   return (
-    <SafeAreaView style={{flex: 1}}>
+    <SafeAreaView style={{ flex: 1 }}>
       <View style={styles.secondView}>
         <TouchableOpacity
           style={styles.iconView}
           onPress={() => {
             navigation.goBack();
           }}>
-          <Image source={EMAIL_ICON} style={styles.backIcon(iconSize)} />
+          <ArrowIcon width={headericonSizeValue} height={headericonSizeValue} />
         </TouchableOpacity>
 
         <View style={styles.addcust}>
@@ -194,19 +207,19 @@ const CustomerContacts = ({route, navigation, CustomerContacts}) => {
           onPress={() => {
             setCreateContactModal(!createContactModal);
           }}>
-          <Image source={ADD_MAIN} style={styles.addBtn(iconSize)} />
+          <AddIcon width={headericonSizeValue} height={headericonSizeValue} />
         </TouchableOpacity>
       </View>
 
       <View style={styles.blueLine} />
-      <View>
+      <View style={{ marginTop: 4 }}>
         <Search
           onChangeText={setSearchQuery}
           placeholder={Strings.SEARCHCUSTOMER}
           placeholderTextColor={Colors.black}
           width={'98%'}
           height={SearchDimensions.HEIGHT}
-          inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
+          inputStyle={{ fontFamily: FontsFamily.SOFIAPROMEDIUM }}
           borderBottomWidth={4}
           borderWidth={1}
           borderBottomColor={Colors.gray4}
@@ -217,18 +230,13 @@ const CustomerContacts = ({route, navigation, CustomerContacts}) => {
       </View>
 
       <FlatList
-        style={{marginTop: 15}}
         data={filteredData}
         renderItem={renderItem}
         keyExtractor={item => item.id}
         ListEmptyComponent={() => (
           <View
-            style={{
-              flex: 1, // To occupy the full space
-              justifyContent: 'center', // Centers vertically
-              alignItems: 'center', // Centers horizontally}}>
-            }}>
-            <Text style={{textAlign: 'center'}}>No Contacts found</Text>
+            style={styles.noContactsView}>
+            <Text style={{ textAlign: 'center' }}>No Contacts found</Text>
           </View>
         )}
       />
@@ -240,7 +248,7 @@ const CustomerContacts = ({route, navigation, CustomerContacts}) => {
         setNewContact={setNewContact}
         editContactModal={false}
       />
-      <View style={{marginTop: 10}}></View>
+      <View style={{ marginTop: 10 }}></View>
     </SafeAreaView>
   );
 };
@@ -248,17 +256,8 @@ const CustomerContacts = ({route, navigation, CustomerContacts}) => {
 export default CustomerContacts;
 
 const styles = StyleSheet.create({
-  chatDetailsImage: iconSize => ({
-    height: increaseIconSize(IconSizes.SEMILARGE, iconSize),
-    width: increaseIconSize(IconSizes.SEMILARGE, iconSize),
-    marginRight: 4,
-  }),
-  callUserImage: iconSize => ({
-    height: increaseIconSize(IconSizes.SEMISMALL, iconSize),
-    width: increaseIconSize(IconSizes.SEMISMALL, iconSize),
-    marginRight: 10,
-    marginTop: 3,
-  }),
+
+
   contactUser: iconSize => ({
     height: increaseIconSize(IconSizes.LITTLELARGE, iconSize),
     width: increaseIconSize(IconSizes.LITTLELARGE, iconSize),
@@ -292,27 +291,17 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black,
   }),
-  borderLine: {borderWidth: 0.7, borderColor: Colors.black},
-  noResultsContainer: {
-    flex: 1,
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
-  },
+  borderLine: { borderWidth: 0.7, borderColor: Colors.black },
+
   blueLine: {
     width: '100%',
     height: 2,
     backgroundColor: Colors.blue7,
     marginVertical: 2,
   },
-  backIcon: iconSize => ({
-    height: increaseIconSize(IconSizes.LARGE, iconSize),
-    width: increaseIconSize(IconSizes.LARGE, iconSize),
-    marginTop: 3,
-  }),
-  addBtn: iconSize => ({
-    height: increaseIconSize(IconSizes.SEMISMALL, iconSize),
-    width: increaseIconSize(IconSizes.SEMISMALL, iconSize),
-    marginTop: 3,
-    marginRight: 5,
-  }),
+  noContactsView: {
+    flex: 1,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+  }
 });

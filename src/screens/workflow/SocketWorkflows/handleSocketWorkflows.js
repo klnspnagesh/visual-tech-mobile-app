@@ -228,30 +228,43 @@ async function handleWorkOrderOperation(
   ) {
     const stepId = record1?.objects[0]?.work_order_workflow_step_id;
     const obj = record1?.objects[0];
-
-    setworkflows(prev =>
+    
+setworkflows(prev =>
       prev.map(workflow => ({
         ...workflow,
-        Workflows_steps: workflow.Workflows_steps.map(step => {
-          const updateStep = s => {
-            if (String(s.workorder_step_id) === String(stepId)) {
-              return {
-                ...s,
-                content_note: obj.content_note,
-                choice_result: obj.choice_result,
-                step_complete: Number(obj.step_complete),
-              };
-            }
-            return s;
-          };
-
-          return {
-            ...updateStep(step),
-            children: step.children?.map(updateStep) || step.children,
-          };
-        }),
+        Workflows_steps: workflow.Workflows_steps.map(updateStep),
       })),
     );
+ 
+    function updateStep(step) {
+      const updatedStep = {...step};
+ 
+      if (String(step.workorder_step_id) === String(stepId)) {
+        let choiceResdata = {};
+        try {
+          choiceResdata =
+            typeof obj?.choice_result === 'string'
+              ? JSON.parse(obj.choice_result)
+              : obj?.choice_result || {};
+        } catch (e) {
+          console.error('Failed to parse choice_result:', e);
+        }
+ 
+        Object.assign(updatedStep, {
+          content_note: obj.content_note,
+          choice_result: choiceResdata?.choice_result,
+          automation_work_flow_ids: choiceResdata?.work_order_workflow_ids || [],
+          automation_workflows_name: choiceResdata?.workflows_name,
+          step_complete: Number(obj.step_complete),
+        });
+      }
+ 
+      if (step.children?.length) {
+        updatedStep.children = step.children.map(updateStep);
+      }
+ 
+      return updatedStep;
+    }
   } else if (
     record1?.operation === 'UPDATE' &&
     record1?.tableName === 'work_order_workflow'

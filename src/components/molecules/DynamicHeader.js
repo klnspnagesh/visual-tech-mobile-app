@@ -342,6 +342,7 @@ const DynamicHeader = ({
       setcameraModalVisible(false);
       setvideoModalVisible(false);
       setcameraLoading(false);
+      setVideoSwitch(false);
       const tempInpObj = {...inpObj, local_id: Date.now().toString()};
 
       // Emit immediately so UI updates fast
@@ -397,6 +398,7 @@ const DynamicHeader = ({
       uuid_uuid: uuid_id,
       isConnected: isConnected,
       id: uuid_id,
+      created_date:`${new Date()}`
     };
     const ifFileExists = await checkWorkOrderAttachmentExists(
       inpObj.reference_id,
@@ -754,7 +756,10 @@ const DynamicHeader = ({
         setloading={setcameraLoading}
       />
       <VideoModal
-        handleVideoModal={() => setvideoModalVisible(false)}
+        handleVideoModal={() =>{
+          setvideoModalVisible(false);
+          setVideoSwitch(false);
+        }}
         handleVideoCloseModal={videoModalVisible}
         switchCameraFun={switchVideoFun}
         takeVideo={handleStartRecording}
