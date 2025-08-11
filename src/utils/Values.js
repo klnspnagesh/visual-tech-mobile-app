@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import {WINDOWWIDTH, WINDOWHEIGHT} from './constants';
 import * as Keychain from 'react-native-keychain';
 import { v4 as uuidv4 } from 'uuid';
@@ -37,14 +38,24 @@ export const increaseFontSize = (currentSize, increaseSize) => {
   }
 };
 
-export const FontsFamily = {
-  SOFIAPROBOLD: 'Roboto-Bold',
-  SOFIAPRO: 'Roboto-Regular',
-  SOFIAPROSEMIBOLD: 'Roboto-Semi-Bold',
-  SOFIAPROREGULAR: 'Roboto-Regular',
-  SOFIAPROMEDIUM: 'Roboto-Medium',
-  ROBOTO: 'Roboto',
-};
+export const FontsFamily = Platform.select({
+  ios: {
+    SOFIAPROBOLD: 'Roboto-Bold',
+    SOFIAPRO: 'Roboto-Regular',
+    SOFIAPROSEMIBOLD: 'Roboto-Semi-Bold',
+    SOFIAPROREGULAR: 'Roboto-Regular',
+    SOFIAPROMEDIUM: 'Roboto-Medium',
+    ROBOTO: 'Roboto',
+  },
+  android: {
+    SOFIAPROBOLD: 'RobotoBold',
+    SOFIAPRO: 'Roboto',
+    SOFIAPROSEMIBOLD: 'RobotoBlack',
+    SOFIAPROREGULAR: 'Roboto',
+    SOFIAPROMEDIUM: 'RobotoMedium',
+    ROBOTO: 'Roboto',
+  },
+});
 
 export const RadiusValues = {
   RADIUS_8: 8,
