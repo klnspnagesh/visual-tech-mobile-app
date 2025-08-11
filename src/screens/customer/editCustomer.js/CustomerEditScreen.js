@@ -11,6 +11,8 @@ import {
   Platform,
   useWindowDimensions,
   KeyboardAvoidingView,
+  TouchableWithoutFeedback,
+  Keyboard,
 } from 'react-native';
 import {
   FlexProps,
@@ -230,7 +232,7 @@ const CustomerEditScreen = ({route, navigation}) => {
               setActiveDropdownId={setActiveDropdownId}
               openAbove={openAboveMap[item?.name]}
               onDropDownActive={bool => {
-                setDropdownZIndex(bool);
+                setDropdownZIndex(Boolean(bool));
                 handleBgColorForDropDown(bool);
                 handleAdditDropdownOpen(
                   bool,
@@ -528,33 +530,32 @@ const CustomerEditScreen = ({route, navigation}) => {
   };
 
   return (
-    <KeyboardAvoidingView style={{flex: 1,}} behavior={Platform.OS ==='ios' ? "padding" : 'height'} >
-      <SafeAreaView
-        style={{
-          flex: 1,
-          backgroundColor: bgColorHandle ? 'rgba(0,0,0,.2)' : '#fff',
-        }}>
-        <View style={CreateWoUiStyles.custEditmainView}>
-          <TouchableOpacity
-            disabled={Boolean(activeDropdownId) || spinnerSave}
-            onPress={() => {
-              if (spinnerSave) {
-                disableBackButton()
-              } else {
-                enableBackButton()
-                navigation.goBack();
-              }
-            }}
-            style={{opacity: spinnerSave ? 0.3 : 1}}>
-            <View
-              style={{
-                alignItems: 'center',
-                justifyContent: 'center',
-                width: (WINDOWWIDTH * 8) / 100,
-              }}>
-              <ArrowIcon width={25} height={25} style={{color: 'black'}} />
-            </View>
-          </TouchableOpacity>
+    
+    <SafeAreaView
+      style={{
+        flex: 1,
+        backgroundColor: bgColorHandle ? 'rgba(0,0,0,.2)' : '#fff',
+      }}>
+        <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+        <KeyboardAvoidingView style={{flex:1}} behavior={Platform.OS ==='ios' ? "padding" :'height'} keyboardVerticalOffset={0}>
+      <View style={CreateWoUiStyles.custEditmainView}>
+        <TouchableOpacity
+          disabled={Boolean(activeDropdownId) || spinnerSave}
+          onPress={() => {
+            if (!spinnerSave) {
+              navigation.goBack();
+            }
+          }}
+          style={{opacity: spinnerSave ? 0.3 : 1}}>
+          <View
+            style={{
+              alignItems: 'center',
+              justifyContent: 'center',
+              width: (WINDOWWIDTH * 8) / 100,
+            }}>
+            <ArrowIcon width={25} height={25} style={{color: 'black'}} />
+          </View>
+        </TouchableOpacity>
 
         <View style={CreateWoUiStyles.woNumViewcust}>
           <View>
@@ -585,6 +586,8 @@ const CustomerEditScreen = ({route, navigation}) => {
       <ScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{flexGrow: 1}}
+        automaticallyAdjustKeyboardInsets={true}
+        scrollEnabled={!dropdownZIndex}
         ref={scrollRef}>
         <View style={{flex: 1}}>
           <TouchableOpacity
@@ -963,8 +966,9 @@ const CustomerEditScreen = ({route, navigation}) => {
         }} // Your reset function
         clearTextIOS="Reset" // Optionally customize the button text
       />
-    </SafeAreaView>
     </KeyboardAvoidingView>
+    </TouchableWithoutFeedback>
+    </SafeAreaView>
   );
 };
 

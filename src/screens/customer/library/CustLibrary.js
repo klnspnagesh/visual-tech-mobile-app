@@ -15,27 +15,27 @@ import {
 import CustLibraryStyles from './CustLibraryStyles';
 import Strings from '../../../utils/Strings';
 import FileViewer from 'react-native-file-viewer';
-import {increaseIconSize, LibraryCategories} from '../../../utils/Values';
-import {WoListImageModal} from '../../workorder/modals/wolistimagemodal/WoListImageModal';
+import { increaseIconSize, LibraryCategories } from '../../../utils/Values';
+import { WoListImageModal } from '../../workorder/modals/wolistimagemodal/WoListImageModal';
 import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
-import {APPLICATIONSLASH, PDF} from '../../../utils/constants';
+import { APPLICATIONSLASH, PDF } from '../../../utils/constants';
 import db from '../../../sqlDatabase/SqliteMainDb';
-import {useFontSize} from '../../../components/FontSizeContext';
+import { useFontSize } from '../../../components/FontSizeContext';
 import PdfIcon from '../../../assets/Images/pdfimg.jpg';
-import {WorkOrderUseContext} from '../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
+import { WorkOrderUseContext } from '../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import AttachmentDeleteModal from '../../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
-import {useWebSocket} from '../../WebSocket/WebSocketContext';
-import {getAttachmentDetailsByFilenameForCustomer} from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
-import {EventRegister} from 'react-native-event-listeners';
+import { useWebSocket } from '../../WebSocket/WebSocketContext';
+import { getAttachmentDetailsByFilenameForCustomer } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
+import { EventRegister } from 'react-native-event-listeners';
 import Loader from '../../../utils/Loader';
 import GalleryIcon from '../../../assets/Images/Gallery.svg';
 import FileOutlineIcon from '../../../assets/Images/File.svg';
 
-const CustLibrary = ({route, navigation, data}) => {
-  const {fontSize, iconSize} = useFontSize();
+const CustLibrary = ({ route, navigation, data }) => {
+  const { fontSize, iconSize } = useFontSize();
   const iconSizeValue = increaseIconSize(22, iconSize);
   const ContextData = WorkOrderUseContext();
-  const {getFlagForSocketRender} = useWebSocket();
+  const { getFlagForSocketRender } = useWebSocket();
 
   const [GalleryExpanded, setGalleryExpanded] = React.useState(true);
   const [dExpanded, setdExpanded] = React.useState(true);
@@ -70,7 +70,7 @@ const CustLibrary = ({route, navigation, data}) => {
 
   const showPdfFun = async dataObj => {
     if (dataObj?.file_type.includes(PDF)) {
-      FileViewer.open(dataObj?.original_file_path).catch(() => {});
+      FileViewer.open(dataObj?.original_file_path).catch(() => { });
     }
   };
 
@@ -161,7 +161,7 @@ const CustLibrary = ({route, navigation, data}) => {
   }, []);
 
   React.useEffect(() => {
-    const {fetchFlag, workOrderData} = getFlagForSocketRender();
+    const { fetchFlag, workOrderData } = getFlagForSocketRender();
     setSocketUpdate(fetchFlag, workOrderData);
   }, [getFlagForSocketRender]);
 
@@ -268,7 +268,8 @@ const CustLibrary = ({route, navigation, data}) => {
       }
       setGalleryAttachments(attachments);
       setcustomerAttachments(attachments);
-    } catch (error) {}
+      setImageModalVisible(false);
+    } catch (error) { }
   };
 
   return (
@@ -321,51 +322,51 @@ const CustLibrary = ({route, navigation, data}) => {
                               {!attachment?.file_type.startsWith(
                                 APPLICATIONSLASH,
                               ) && (
-                                <View style={{flex: 1, paddingHorizontal: 3}}>
-                                  {attachment?.attachment_type?.includes(
-                                    'image',
-                                  ) ? (
-                                    <Image
-                                      source={{
-                                        uri: attachment?.file_path?.includes(
-                                          'storage',
-                                        )
-                                          ? `file://${attachment?.file_path}`
-                                          : attachment?.file_path,
-                                      }}
-                                      style={Workorderstyles.mediaImageStyle(
-                                        iconSize,
-                                      )}
-                                    />
-                                  ) : attachment?.attachment_type?.includes(
+                                  <View style={{ flex: 1, paddingHorizontal: 3 }}>
+                                    {attachment?.attachment_type?.includes(
+                                      'image',
+                                    ) ? (
+                                      <Image
+                                        source={{
+                                          uri: attachment?.file_path?.includes(
+                                            'storage',
+                                          )
+                                            ? `file://${attachment?.file_path}`
+                                            : attachment?.file_path,
+                                        }}
+                                        style={Workorderstyles.mediaImageStyle(
+                                          iconSize,
+                                        )}
+                                      />
+                                    ) : attachment?.attachment_type?.includes(
                                       'video',
                                     ) ? (
-                                    <Image
-                                      source={require('../../../assets/Images/videoimage.png')}
-                                      style={[
-                                        Workorderstyles.mediaImageStyle(
-                                          iconSize,
-                                        ),
-                                        {transform: [{rotate: '0deg'}]},
-                                      ]}
-                                    />
-                                  ) : attachment?.attachment_type?.includes(
+                                      <Image
+                                        source={require('../../../assets/Images/videoimage.png')}
+                                        style={[
+                                          Workorderstyles.mediaImageStyle(
+                                            iconSize,
+                                          ),
+                                          { transform: [{ rotate: '0deg' }] },
+                                        ]}
+                                      />
+                                    ) : attachment?.attachment_type?.includes(
                                       'audio',
                                     ) ? (
-                                    <Image
-                                      source={require('../../../assets/Images/audio.png')}
-                                      style={[
-                                        Workorderstyles.mediaImageStyle(
-                                          iconSize,
-                                        ),
-                                        {transform: [{rotate: '0deg'}]},
-                                      ]}
-                                    />
-                                  ) : (
-                                    ''
-                                  )}
-                                </View>
-                              )}
+                                      <Image
+                                        source={require('../../../assets/Images/audio.png')}
+                                        style={[
+                                          Workorderstyles.mediaImageStyle(
+                                            iconSize,
+                                          ),
+                                          { transform: [{ rotate: '0deg' }] },
+                                        ]}
+                                      />
+                                    ) : (
+                                      ''
+                                    )}
+                                  </View>
+                                )}
                             </TouchableOpacity>
                           ))}
                         </View>
@@ -402,7 +403,7 @@ const CustLibrary = ({route, navigation, data}) => {
                   <View style={Workorderstyles.apiImage}>
                     {customerAttachments?.map((docAttachItem, index) => (
                       <View
-                        style={{paddingHorizontal: 0.3}}
+                        style={{ paddingHorizontal: 0.3 }}
                         key={
                           docAttachItem?.attachment_name ||
                           parseInt(docAttachItem?.attachment_id)
@@ -410,23 +411,23 @@ const CustLibrary = ({route, navigation, data}) => {
                         {docAttachItem?.attachment_type?.startsWith(
                           'application/pdf',
                         ) && (
-                          <TouchableOpacity
-                            onPress={() =>
-                              NavigateToImage(docAttachItem, index)
-                            }
-                            onLongPress={() =>
-                              HandleAttachmentDeleteModal(docAttachItem)
-                            }>
-                            <Image
-                              key={
-                                parseInt(docAttachItem?.attachment_id) ||
-                                parseInt(docAttachItem?.id)
+                            <TouchableOpacity
+                              onPress={() =>
+                                NavigateToImage(docAttachItem, index)
                               }
-                              source={PdfIcon}
-                              style={Workorderstyles.mediaImageStyle(iconSize)}
-                            />
-                          </TouchableOpacity>
-                        )}
+                              onLongPress={() =>
+                                HandleAttachmentDeleteModal(docAttachItem)
+                              }>
+                              <Image
+                                key={
+                                  parseInt(docAttachItem?.attachment_id) ||
+                                  parseInt(docAttachItem?.id)
+                                }
+                                source={PdfIcon}
+                                style={Workorderstyles.mediaImageStyle(iconSize)}
+                              />
+                            </TouchableOpacity>
+                          )}
                       </View>
                     ))}
                   </View>

@@ -850,27 +850,67 @@ export const automationWorkflowsApiCall = async (
   }
 };
 
-export const WorkFlowlineAdd = async inpObj => {
+export const WorkFlowlineAdd = async (inpObj,uuid) => {
   try {
+    const isConnected = await NetInfo.fetch().then(state => state.isConnected);
     const token = await getUserFromStorageAsync(TOKEN);
-    const res = await RNFetchBlob.config({
-      trusty: true,
-    })
-      .fetch(
-        APIMETHODS.POST,
-        Environment.ninePackUrl +
-          '/workorder_workflow/updateLineNumberforWorkflow',
-        {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `Bearer ${token}`,
-        },
-        JSON.stringify(inpObj),
-      )
-      .then(resp => resp.json())
-      .then(resJson => {
-        return resJson;
-      });
+
+    await addTransactionInUUID(inpObj, uuid);
+
+    const requestUrl = Environment.ninePackUrl + '/workorder_workflow/updateLineNumberforWorkflow';
+
+    await insertTransactionFun(
+      'workflow_order',
+      'Edit',
+      0, // Zero
+      isConnected,
+      uuid, // Client-UUID
+      requestUrl,
+      inpObj,
+      isConnected,
+    );
+
+    const transId = await getTransactionIdFun(uuid);
+
+    await UpdateTransactionIdInUUID(
+      transId[0].transaction_id, // Client-TransactionId
+      uuid,
+    );
+    let res;
+    if (isConnected) {
+      res = await RNFetchBlob.config({
+        trusty: true,
+      })
+        .fetch(
+          APIMETHODS.POST,
+          requestUrl,
+          {
+            'Content-Type': CONTENT_TYPE,
+            Accept: ACCEPT,
+            Authorization: `Bearer ${token}`,
+          },
+          JSON.stringify(inpObj),
+        )
+        .then(resp => resp.json())
+        .then(async resJson => {
+          if (resJson?.success === true) {
+
+            await UpdateTransactionFun(
+              isConnected ? true : false,
+              null, // zero
+              uuid, // Client-TransactionId
+              resJson ? JSON.stringify(resJson) : null,
+            );
+
+            // await UpdateTransactionInUUID(
+            //   responseData?.data?.tag,
+            //   transId[0].transaction_id,
+            //   uuid,
+            // );
+          }
+          return resJson;
+        });
+    }
     return res;
   } catch (error) {}
 };

@@ -15,7 +15,7 @@ import {
   Image,
   useColorScheme,
 } from 'react-native';
-import {notesTagsTypes, Varaitions, ViewType} from '../../utils/constants';
+import { notesTagsTypes, Varaitions, ViewType } from '../../utils/constants';
 
 import {
   FontsFamily,
@@ -30,20 +30,20 @@ import {
 import Colors from '../../utils/Colors';
 import CustomText from '../../components/atoms/CustomText';
 import Strings from '../../utils/Strings';
-import {HandleModeChange} from '../../utils/OrientationChange';
+import { HandleModeChange } from '../../utils/OrientationChange';
 import CustomIcon from '../../components/atoms/CustomIcon';
-import {addMemoryBoardNoteAsync} from '../../services/MemoryBoardNoteService';
+import { addMemoryBoardNoteAsync } from '../../services/MemoryBoardNoteService';
 
-import {findByRecordeRcentViewExists} from '../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
-import {useFontSize} from '../../components/FontSizeContext';
+import { findByRecordeRcentViewExists } from '../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
+import { useFontSize } from '../../components/FontSizeContext';
 
-import {generateUuidGlobal} from '../../services/Uuid';
-import {useRef} from 'react';
+import { generateUuidGlobal } from '../../services/Uuid';
+import { useRef } from 'react';
 
 import CloseIcon from '../../assets/Images/CloseOverlay.svg';
 import SaveIcon from '../../assets/Images/save.svg';
 import CloseMainIcon from '../../assets/Images/CloseMain.svg';
-import {MathTruncHandler} from '../../components/MathTruncHandler';
+import { MathTruncHandler } from '../../components/MathTruncHandler';
 
 const AddMemoryBoardNote = ({
   ModalVisible,
@@ -56,12 +56,12 @@ const AddMemoryBoardNote = ({
   setIsInMemoryBoardState,
   savePushInMemoryBoard,
 }) => {
-  const {fontSize, iconSize} = useFontSize();
+  const { fontSize, iconSize } = useFontSize();
   const [description, setDescription] = React.useState('');
   const [descriptionError, setDescriptionError] = React.useState(false);
   const [loading, setLoading] = React.useState(false);
 
-      const colorScheme = useColorScheme();
+  const colorScheme = useColorScheme();
 
   const memoryNoteRef = useRef(null);
   const handleChange = text => {
@@ -225,9 +225,9 @@ const AddMemoryBoardNote = ({
                     placeholder="Please enter description."
                     value={description}
                     onChangeText={handleChange}
-                  
+
                     ref={memoryNoteRef}
-                      style={{color: colorScheme === 'dark' ? Colors.white : Colors.black,padding: 8 }}
+                    style={{ color: Colors.black }}
                   // style={styles.textInput}
                   />
                   <Text style={styles.remainingCount}>
@@ -273,7 +273,7 @@ const AddMemoryBoardNote = ({
                           <ActivityIndicator
                             size="small"
                             color={Colors.blue7}
-                            style={{marginRight: 5}}
+                            style={{ marginRight: 5 }}
                           />
                         ) : (
                           <>

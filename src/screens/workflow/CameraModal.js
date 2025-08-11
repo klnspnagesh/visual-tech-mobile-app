@@ -1,5 +1,5 @@
-import React, {useState, useRef} from 'react';
-import {View, Modal, TouchableOpacity, Text, StyleSheet} from 'react-native';
+import React, { useState, useRef } from 'react';
+import { View, Modal, TouchableOpacity, Text, StyleSheet } from 'react-native';
 import {
   Camera,
   useCameraDevices,
@@ -9,9 +9,9 @@ import {
 import Icon from 'react-native-vector-icons/Ionicons';
 import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
-import {WINDOWWIDTH} from '../../utils/constants';
+import { WINDOWWIDTH } from '../../utils/constants';
 import Loader from '../../utils/Loader';
-import {useFontSize} from '../../components/FontSizeContext';
+import { useFontSize } from '../../components/FontSizeContext';
 import Exif from 'react-native-exif';
 import ImageResizer from 'react-native-image-resizer';
 import {
@@ -24,7 +24,7 @@ import {
   increaseFontSize,
   increaseIconSize,
 } from '../../utils/Values';
-import {Orientation} from 'react-native-video';
+import { Orientation } from 'react-native-video';
 
 const CameraModal = ({
   handleCameraModal,
@@ -37,11 +37,11 @@ const CameraModal = ({
   loading,
   setloading,
 }) => {
-  const {fontSize, iconSize} = useFontSize();
+  const { fontSize, iconSize } = useFontSize();
   const cameraRef = useRef(null);
 
   const devices = useCameraDevices();
-  const {hasPermission} = useCameraPermission();
+  const { hasPermission } = useCameraPermission();
   const allDevices = Object.values(devices);
 
   const backCamera = allDevices.find(
@@ -51,10 +51,10 @@ const CameraModal = ({
   const frontCamera = allDevices.find(d => d.position === 'front');
   const device = cameraFlip ? frontCamera : backCamera;
   const format = useCameraFormat(device, [
-    {fps: 60},
-    {autoFocusSystem: 'phase-detection'},
-    {photoResolution: 'max'}, // Max resolution for sharp photos
-    {videoResolution: 'max'},
+    { fps: 60 },
+    { autoFocusSystem: 'phase-detection' },
+    { photoResolution: 'max' }, // Max resolution for sharp photos
+    { videoResolution: 'max' },
   ]);
   const [cameraDevice, setCameraDevice] = useState(null);
   const [zoom, setZoom] = useState(1);
@@ -105,12 +105,13 @@ const CameraModal = ({
                   size: resizedImage?.size,
                 };
                 await takePicture(imageData);
+                setcameraSwitch(false);
                 // use resizedImage.uri which has correct orientation
               })
-              .catch(err => {});
+              .catch(err => { });
           })
-          .catch(error => {});
-      } catch (error) {}
+          .catch(error => { });
+      } catch (error) { }
     }
   };
 

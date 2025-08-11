@@ -52,6 +52,7 @@ import LeftChevronIcon from '../../../../assets/Images/right_chevron.svg';
 import RightChevronIcon from '../../../../assets/Images/left_chevron.svg';
 import { getUserFromStorageAsync } from '../../../../services/LocalStorage';
 import VideoComponent from './VideoComponent';
+import AttachmentDeleteModal from './AttachmentDeleteModal';
 
 
 export const WoListImageModal = ({
@@ -69,7 +70,13 @@ export const WoListImageModal = ({
   customerId,
   interfaceNumber,
   jobStatus,
-  sono
+  sono,
+  AttachmentCloseModal,
+  deleteModal,
+  attachmentItem,
+  TotalAttachmentsFilter,
+  deleteAttachment,
+  specificStepItem
 }) => {
   const { fontSize, iconSize } = useFontSize();
   const { width: deviceWidth, height: deviceHeight } = useWindowDimensions();
@@ -93,7 +100,7 @@ export const WoListImageModal = ({
   const [isVolumeVisible, setIsVolumeVisible] = React.useState(false);
   const [lastTapTime, setLastTapTime] = React.useState(0);
   const [zoomPercentage, setZoomPercentage] = React.useState(0);
-  const [userName, setUserNmae] = React.useState("");
+  const [userName, setUserNmae] = React.useState('');
 
 
   const videoRef = React.useRef(null);
@@ -631,7 +638,14 @@ export const WoListImageModal = ({
           </View>
         )}
       </View>
-
+      <AttachmentDeleteModal
+        AttachmentCloseModal={AttachmentCloseModal}
+        deleteModal={deleteModal}
+        attachmentItem={attachmentItem}
+        TotalAttachmentsFilter={TotalAttachmentsFilter}
+        specificStepItem={specificStepItem}
+        deleteAttachment={deleteAttachment}
+      />
       {/* Toast */}
       <Toast visible={toastVisible} message={toastMessage} />
     </Modal>

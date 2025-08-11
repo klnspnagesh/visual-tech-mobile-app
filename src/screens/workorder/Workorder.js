@@ -28,6 +28,7 @@ import {
   FontsValues,
   IconSizes,
   SearchDimensions,
+  getPersistentDeviceId,
   increaseFontSize,
   increaseIconSize,
 } from '../../utils/Values';
@@ -238,7 +239,7 @@ const Workorder = ({navigation, route}) => {
       ];
 
       const deviceName = await safeGetDeviceName();
-      const deviceId = await DeviceInfo.getUniqueId();
+      const deviceId = Platform.OS === 'ios' ? await getPersistentDeviceId() : await DeviceInfo.getUniqueId();
 
       const deviceInput = {
         name: deviceName || 'Unknown Device',

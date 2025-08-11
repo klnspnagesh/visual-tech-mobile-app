@@ -1,4 +1,4 @@
-import React, {useEffect} from 'react';
+import React, { useEffect } from 'react';
 import {
   View,
   Text,
@@ -14,7 +14,7 @@ import {
 } from 'accordion-collapse-react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import LibraryStyles from './LibraryStyles';
-import {useIsFocused} from '@react-navigation/native';
+import { useIsFocused } from '@react-navigation/native';
 import Strings from '../../utils/Strings';
 import FileViewer from 'react-native-file-viewer';
 import {
@@ -34,25 +34,25 @@ import {
   SMALLAUDIO,
 } from '../../utils/constants';
 
-import {getWorkOrderAttachments} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
-import {getUserFromStorageAsync} from '../../services/LocalStorage';
-import {LibraryCategories} from '../../utils/Values';
+import { getWorkOrderAttachments } from '../../sqlDatabase/LocalDbComponents/DbAttachments';
+import { getUserFromStorageAsync } from '../../services/LocalStorage';
+import { LibraryCategories } from '../../utils/Values';
 
-import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
+import { WoListImageModal } from '../workorder/modals/wolistimagemodal/WoListImageModal';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 
 import ImageFilled from '../../assets/Images/Galleryimg.png';
 import DocFilled from '../../assets/Images/docImg.png';
 import PdfIcon from '../../assets/Images/pdfimg.jpg';
-import {useFontSize} from '../../components/FontSizeContext';
+import { useFontSize } from '../../components/FontSizeContext';
 
-import {EventRegister} from 'react-native-event-listeners';
-import {useWebSocket} from '../WebSocket/WebSocketContext';
+import { EventRegister } from 'react-native-event-listeners';
+import { useWebSocket } from '../WebSocket/WebSocketContext';
 import AttachmentDeleteModal from '../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
 
-const Library = ({route, navigation}) => {
-  const {fontSize, iconSize} = useFontSize();
-  const {getFlagForSocketRender, resetFlagForSocketRender} = useWebSocket();
+const Library = ({ route, navigation }) => {
+  const { fontSize, iconSize } = useFontSize();
+  const { getFlagForSocketRender, resetFlagForSocketRender } = useWebSocket();
   const isFocused = useIsFocused();
   const [pExpanded, setpExpanded] = React.useState(false);
   const [GalleryExpanded, setGalleryExpanded] = React.useState(true);
@@ -122,8 +122,8 @@ const Library = ({route, navigation}) => {
   const showPdfFun = async data => {
     if (data.file_type.includes(PDF)) {
       FileViewer.open(data.original_file_path)
-        .then(() => {})
-        .catch(error => {});
+        .then(() => { })
+        .catch(error => { });
     }
   };
 
@@ -155,7 +155,7 @@ const Library = ({route, navigation}) => {
   }, [getPreviousWorkorders, isFocused]);
 
   React.useEffect(() => {
-    const {fetchFlag, workOrderData} = getFlagForSocketRender();
+    const { fetchFlag, workOrderData } = getFlagForSocketRender();
     setSocketUpdate(fetchFlag, workOrderData);
   }, [getFlagForSocketRender]);
 
@@ -312,7 +312,8 @@ const Library = ({route, navigation}) => {
       if (!updatedGalleryAttachments.length) {
         setTimeout(() => setImageModalVisible(false), 100);
       }
-    } catch (error) {}
+      setImageModalVisible(false);
+    } catch (error) { }
   };
   return (
     <View style={LibraryStyles.mainView}>
@@ -362,10 +363,10 @@ const Library = ({route, navigation}) => {
                               }
                               source={
                                 data?.thumbnail.includes(Strings.BASE64)
-                                  ? {uri: data?.thumbnail}
+                                  ? { uri: data?.thumbnail }
                                   : {
-                                      uri: `data:${data?.file_type};base64,${data?.thumbnail}`,
-                                    }
+                                    uri: `data:${data?.file_type};base64,${data?.thumbnail}`,
+                                  }
                               }
                               style={[
                                 Workorderstyles.mediaImageStyle(iconSize), // Remove the extra comma here
@@ -376,9 +377,9 @@ const Library = ({route, navigation}) => {
                                         data?.attachment_name?.includes(
                                           'undefined',
                                         ) ||
-                                        data?.attachment_name?.includes(
-                                          'Screenshot',
-                                        )
+                                          data?.attachment_name?.includes(
+                                            'Screenshot',
+                                          )
                                           ? '0deg'
                                           : '0deg',
                                     },
@@ -402,9 +403,9 @@ const Library = ({route, navigation}) => {
                                         data?.attachment_name?.includes(
                                           'undefined',
                                         ) ||
-                                        data?.attachment_name?.includes(
-                                          'Screenshot',
-                                        )
+                                          data?.attachment_name?.includes(
+                                            'Screenshot',
+                                          )
                                           ? '0deg'
                                           : '0deg',
                                     },
@@ -424,9 +425,9 @@ const Library = ({route, navigation}) => {
                                         data?.attachment_name?.includes(
                                           'undefined',
                                         ) ||
-                                        data?.attachment_name?.includes(
-                                          'Screenshot',
-                                        )
+                                          data?.attachment_name?.includes(
+                                            'Screenshot',
+                                          )
                                           ? '0deg'
                                           : '0deg',
                                     },
@@ -469,10 +470,10 @@ const Library = ({route, navigation}) => {
                                       }
                                       source={
                                         it?.thumbnail.includes(Strings.BASE64)
-                                          ? {uri: it?.thumbnail}
+                                          ? { uri: it?.thumbnail }
                                           : {
-                                              uri: `data:${it.file_type};base64,${it.thumbnail}`,
-                                            }
+                                            uri: `data:${it.file_type};base64,${it.thumbnail}`,
+                                          }
                                       }
                                       style={Workorderstyles.mediaImageStyle(
                                         iconSize,
@@ -498,7 +499,7 @@ const Library = ({route, navigation}) => {
                       <TouchableOpacity
                         onPress={() => setimageViewExpanded(false)}
                         style={Workorderstyles.newView}
-                        hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
+                        hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
                         <Icon
                           name={IconNames.CHEVRONUPOUTLINE}
                           size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
@@ -521,7 +522,7 @@ const Library = ({route, navigation}) => {
                 onPress={() => funExpand(LibraryCategories.DOCS)}>
                 <View style={LibraryStyles.mainIconTxt}>
                   <View style={LibraryStyles.iconTxt}>
-                    <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
+                    <View style={{ flexDirection: FlexProps.DIRECTIONROW }}>
                       <Image
                         source={DocFilled}
                         resizeMode="contain"
@@ -580,7 +581,7 @@ const Library = ({route, navigation}) => {
                                   HandleAttachmentDeleteModal(it)
                                 }>
                                 <Image
-                                  source={{uri: it.thumbnail}}
+                                  source={{ uri: it.thumbnail }}
                                   style={Workorderstyles.mediaImageStyle(
                                     iconSize,
                                   )}
@@ -595,7 +596,7 @@ const Library = ({route, navigation}) => {
                       <TouchableOpacity
                         onPress={() => setimageViewExpanded(false)}
                         style={Workorderstyles.newView}
-                        hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
+                        hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
                         <Icon
                           name={Strings.UPARROW}
                           size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
@@ -644,5 +645,5 @@ const Library = ({route, navigation}) => {
 export default Library;
 
 const styles = StyleSheet.create({
-  funLnline: {flexDirection: FlexProps.DIRECTIONROW},
+  funLnline: { flexDirection: FlexProps.DIRECTIONROW },
 });

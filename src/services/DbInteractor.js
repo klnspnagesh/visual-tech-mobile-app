@@ -299,6 +299,13 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       await updateStepCompleteOffline(data);
       break;
 
+    case transactionType.TYPE_WORKFLOW_ORDER:
+      await UpdateTransactionForWorkflowOrder(
+        transID, // zero
+        JSON.stringify(data),
+      );
+      break;
+
     case transactionType.TYPE_DELETE_NOTES:
       await UpdateTransactionFunOfflineDelete(
         transID, // zero
@@ -398,6 +405,31 @@ export const UpdateTransactionFun = (transId, indexID, data, serverId) => {
         tx.executeSql(
           'UPDATE Transactions SET  server_sync = ? ,index_id = ? ,transaction_data = ? , server_id = ? WHERE transaction_id = ?',
           [true, indexID, data, serverId, transId],
+          (_, results) => {
+            GconsoleLog('Transactions Update Successfull:', results);
+            resolve(results);
+          },
+          (_, error) => {
+            GconsoleError('Transactions Update error:', error);
+            reject(error);
+          },
+        );
+      },
+      error => {
+        GconsoleError('Transaction error:', error);
+        reject(error);
+      },
+    );
+  });
+};
+
+export const UpdateTransactionForWorkflowOrder = (transId, data) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(
+      tx => {
+        tx.executeSql(
+          'UPDATE Transactions SET  server_sync = ? ,transaction_data = ? WHERE transaction_id = ?',
+          [true, data, transId],
           (_, results) => {
             GconsoleLog('Transactions Update Successfull:', results);
             resolve(results);

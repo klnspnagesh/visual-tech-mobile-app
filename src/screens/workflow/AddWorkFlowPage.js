@@ -463,7 +463,8 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
         wo_workflow_id_and_line_number_array: mappedlineArr,
       };
 
-      await WorkFlowlineAdd(inplineObj);
+      const uuid = await generateUuidGlobal();
+      await WorkFlowlineAdd(inplineObj, uuid);
     }
   };
 
@@ -1256,7 +1257,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
                   paddingHorizontal: 10,
                   paddingTop: 10,
                   justifyContent: 'center',
-                  color: colorScheme === 'dark' ? Colors.white : Colors.black,
+                  color: Colors.black,
                 }}
                 multiline={true}
                 placeholder={item?.note ? item?.note : 'Input Note'}

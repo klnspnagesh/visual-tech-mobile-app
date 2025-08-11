@@ -20,6 +20,7 @@ export const WorkFlowStyles = StyleSheet.create({
     backgroundColor: Colors.white,
   },
   txtInptStyle3: flag => ({
+
     marginTop: 1,
     height: 28,
     borderColor: Colors.bgColor,
@@ -28,7 +29,12 @@ export const WorkFlowStyles = StyleSheet.create({
     borderRadius: 8,
     paddingHorizontal: 10,
     paddingVertical: 0,
+    // marginBottom: 4
+    // backgroundColor:'red'
+
   }),
+
+
   maxtxtInptStyle: flag => ({
     marginTop: 1,
     height: 28,
@@ -47,8 +53,10 @@ export const WorkFlowStyles = StyleSheet.create({
     borderWidth: 1,
     width: flag ? (WINDOWWIDTH * 35) / 100 : '45%',
     borderRadius: 8,
-    paddingHorizontal: 10,
+     paddingHorizontal: 10,
     paddingVertical: 0,
+    // margin:2
+     marginBottom: 4
   }),
   txtInptStylenew: flag => ({
     width: WINDOWWIDTH,
@@ -297,7 +305,7 @@ export const WorkFlowStyles = StyleSheet.create({
   }),
   dateAndTime: {
     marginLeft: 10,
-    height: 45,
+    height: 28,
     width: 90,
     borderWidth: 1,
     backgroundColor: 'white',
@@ -310,7 +318,7 @@ export const WorkFlowStyles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    marginTop: 8
+    // marginTop: 8
   },
   mainItemView: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -318,7 +326,7 @@ export const WorkFlowStyles = StyleSheet.create({
     alignItems: alignProps.FLEXSTART,
     // backgroundColor: 'red',
   },
-  textInptStyle: { marginTop: 5, paddingVertical: 0, height: 28, },
+  textInptStyle: { marginTop: 5, paddingVertical: 0, marginBottom: 5 },
   searchandtextView: { flexDirection: FlexProps.DIRECTIONROW },
   searchinptStyle: {
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
@@ -363,6 +371,7 @@ export const WorkFlowStyles = StyleSheet.create({
   },
   labelStyle: {},
   labelGap: { marginTop: 5 },
+  SerislabelGap: { marginTop: 5 },
   customtxtinptView: { marginLeft: 2 },
   customTextInput: {
     height: 30,
@@ -493,6 +502,7 @@ export const WorkFlowStyles = StyleSheet.create({
   attachmentView: {
     // marginTop: 5,
     flexDirection: FlexProps.DIRECTIONROW,
+    alignItems: "center",
   },
   iconView: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -592,6 +602,17 @@ export const WorkFlowStyles = StyleSheet.create({
     flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEEVENLY,
+    marginBottom: 4
+  },
+  calendarStyles: {
+    height: 28,
+    width: (WINDOWWIDTH * 90) / 100,
+    borderWidth: 1,
+    // backgroundColor: 'red',
+    justifyContent: 'center',
+    borderColor: Colors.bgColor,
+    borderRadius: 8,
+
   },
   camMainView: {
     height: 27,
@@ -681,7 +702,7 @@ export const WorkFlowStyles = StyleSheet.create({
     // marginTop: 2,
     paddingHorizontal: 5,
     borderRadius: 8,
-    backgroundColor: Colors.white,
+    // backgroundColor: Colors.white,
     paddingBottom: Platform.OS === 'ios' ? 7 : 0,
   },
   editIconView2: { marginRight: 8 },
@@ -754,5 +775,6 @@ export const WorkFlowStyles = StyleSheet.create({
       orientation === Varaitions.LANDSCAPE
         ? (WINDOWHEIGHT * 10) / 100
         : (WINDOWHEIGHT * 10) / 100,
+    marginBottom: 5,
   }),
 });

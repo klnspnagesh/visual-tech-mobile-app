@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Alert, BackHandler, KeyboardAvoidingView, Platform, View } from 'react-native';
+import { Alert, BackHandler, Keyboard, KeyboardAvoidingView, Platform, TouchableWithoutFeedback, View } from 'react-native';
 import EquipmentInfoStyles from './info/EquipmentInfoStyles';
 import CreateEQHeader from './CreateEQHeader';
 import EquipementUI from './EquipementUI';
@@ -400,60 +400,62 @@ const CreateEquipment = ({ route, navigation }) => {
     setModalErrors([]);
   };
   return (
-    <KeyboardAvoidingView style={{ flex: 1, }} behavior={Platform.OS === 'ios' ? "padding" : 'height'}
-      keyboardVerticalOffset={Platform.OS === "ios" ? 0 : -65}
-    >
-      <SafeAreaView
-        style={[
-          EquipmentInfoStyles.topMainView,
-          { backgroundColor: bgColorHandle ? 'rgba(0,0,0,.2)' : '#fff' },
-        ]}>
-        <CreateEQHeader
-          title={equipmentTypeName}
-          route={route?.params}
-          reload={''}
-          handleBackFun={hardwareBackPressHandler}
-          handleSaveFun={handleSaveFun}
-          type={route?.params?.type}
-          handleScanDataFun={handleScanDataFun}
-          spinnerSave={spinnerSave}
-          isDropodownOpen={bgColorHandle}
-        />
-        <EquipementUI
-          data={
-            route?.params?.equipObj ? { equipObj: route?.params?.equipObj } : {}
-          }
-          params={route?.params}
-          parametersFun={parametersFun}
-          highlightedFields={highlightedFields}
-          setHighlightedFields={setHighlightedFields}
-          emptyRequiredFields={emptyRequiredFields}
-          setEmptyRequiredFields={setEmptyRequiredFields}
-          clientID={clientID}
-          navigation={navigation}
-          handleScanDataFun={handleScanDataFun}
-          openCamera={cameraVisible}
-          handleclose={handleclose}
-          sono={route?.params?.sono}
-          createEquipFun={createEquipFun}
-          handleBgColorForDropDown={bgColorDropdownHandler}
-          setHasEdited={setHasEdited}
-          errorModal={errorModal}
-          HandleCloseErrorModal={HandleCloseErrorModal}
-          modalErrors={modalErrors}
-        />
-        <EquipmentCannotBeSavedModal
-          isVisible={isVisible}
-          backButtonFun={backBtnFun}
-          onClose={() => setVisible(false)}
-          equipObj={equipObj}
-          setEquipObj={setEquipObj}
-          createEquipFun={createEquipFun}
-          route={route}
-          navigation={navigation}
-        />
-      </SafeAreaView>
-    </KeyboardAvoidingView>
+
+    <SafeAreaView
+      style={[
+        EquipmentInfoStyles.topMainView,
+        { backgroundColor: bgColorHandle ? 'rgba(0,0,0,.2)' : '#fff' },
+      ]}>
+      <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+        <>
+          <CreateEQHeader
+            title={equipmentTypeName}
+            route={route?.params}
+            reload={''}
+            handleBackFun={hardwareBackPressHandler}
+            handleSaveFun={handleSaveFun}
+            type={route?.params?.type}
+            handleScanDataFun={handleScanDataFun}
+            spinnerSave={spinnerSave}
+            isDropodownOpen={bgColorHandle}
+          />
+          <EquipementUI
+            data={
+              route?.params?.equipObj ? { equipObj: route?.params?.equipObj } : {}
+            }
+            params={route?.params}
+            parametersFun={parametersFun}
+            highlightedFields={highlightedFields}
+            setHighlightedFields={setHighlightedFields}
+            emptyRequiredFields={emptyRequiredFields}
+            setEmptyRequiredFields={setEmptyRequiredFields}
+            clientID={clientID}
+            navigation={navigation}
+            handleScanDataFun={handleScanDataFun}
+            openCamera={cameraVisible}
+            handleclose={handleclose}
+            sono={route?.params?.sono}
+            createEquipFun={createEquipFun}
+            handleBgColorForDropDown={bgColorDropdownHandler}
+            setHasEdited={setHasEdited}
+            errorModal={errorModal}
+            HandleCloseErrorModal={HandleCloseErrorModal}
+            modalErrors={modalErrors}
+          />
+          <EquipmentCannotBeSavedModal
+            isVisible={isVisible}
+            backButtonFun={backBtnFun}
+            onClose={() => setVisible(false)}
+            equipObj={equipObj}
+            setEquipObj={setEquipObj}
+            createEquipFun={createEquipFun}
+            route={route}
+            navigation={navigation}
+          />
+        </>
+      </TouchableWithoutFeedback>
+    </SafeAreaView>
+
   );
 };
 
