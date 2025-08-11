@@ -15,7 +15,6 @@ export const ChildSerisStepsStyles = StyleSheet.create({
   mainBorderView: {
     borderWidth: 1,
     borderColor: Colors.TXTINPT,
-    marginTop: 2,
     // paddingHorizontal: 5,
     // backgroundColor: 'red',
     borderRadius: 8,
