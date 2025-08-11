@@ -11,6 +11,8 @@ import {
   Platform,
   useWindowDimensions,
   KeyboardAvoidingView,
+  TouchableWithoutFeedback,
+  Keyboard,
 } from 'react-native';
 import {
   FlexProps,
@@ -534,7 +536,8 @@ const CustomerEditScreen = ({route, navigation}) => {
         flex: 1,
         backgroundColor: bgColorHandle ? 'rgba(0,0,0,.2)' : '#fff',
       }}>
-        <KeyboardAvoidingView style={{flex:1,}} behavior={Platform.OS ==='ios' ? "padding" :'height'} keyboardVerticalOffset={0}>
+        <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+        <KeyboardAvoidingView style={{flex:1}} behavior={Platform.OS ==='ios' ? "padding" :'height'} keyboardVerticalOffset={0}>
       <View style={CreateWoUiStyles.custEditmainView}>
         <TouchableOpacity
           disabled={Boolean(activeDropdownId) || spinnerSave}
@@ -583,6 +586,7 @@ const CustomerEditScreen = ({route, navigation}) => {
       <ScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{flexGrow: 1}}
+        automaticallyAdjustKeyboardInsets={true}
         scrollEnabled={!dropdownZIndex}
         ref={scrollRef}>
         <View style={{flex: 1}}>
@@ -963,6 +967,7 @@ const CustomerEditScreen = ({route, navigation}) => {
         clearTextIOS="Reset" // Optionally customize the button text
       />
     </KeyboardAvoidingView>
+    </TouchableWithoutFeedback>
     </SafeAreaView>
   );
 };
