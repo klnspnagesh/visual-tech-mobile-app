@@ -294,7 +294,7 @@ const WorkOrderDetails = ({ route, navigation }) => {
     state.WfConformClick,
   ]);
 
-  React.useEffect(() => {
+  useEffect(() => {
     setTimeout(() => {
       rightViewRef.current?.measure((x, y, width, height, pageX, pageY) => {
         setRightEndY(pageY + height);
@@ -486,7 +486,7 @@ const WorkOrderDetails = ({ route, navigation }) => {
   const toggleModal = () => {
     setNoteModalVisible(!isNoteModalVisible);
   };
-  const getWorkOrdersDetails = React.useCallback(async () => {
+  const getWorkOrdersDetails = useCallback(async () => {
     try {
       const [isConnected, user] = await Promise.all([
         NetInfo.fetch().then(state => state.isConnected),
@@ -612,7 +612,7 @@ const WorkOrderDetails = ({ route, navigation }) => {
     });
     setIsInMemoryBoard(false);
   };
-  const showWorkOrderDetailsHandle = React.useCallback(async () => {
+  const showWorkOrderDetailsHandle = useCallback(async () => {
     setDetailsExpanded(!DetailsExpanded);
     setNotesExpanded(!NotesExpanded);
     setContactsExpanded(!ContactsExpanded);
@@ -630,7 +630,7 @@ const WorkOrderDetails = ({ route, navigation }) => {
     additionalFields,
   ]);
 
-  React.useEffect(() => {
+  useEffect(() => {
     const showInst = EventRegister.addEventListener(
       'EXPANDED_ALL_WORKORDER_DETAILS',
       _newStatus => {
@@ -642,14 +642,14 @@ const WorkOrderDetails = ({ route, navigation }) => {
     };
   }, [showWorkOrderDetailsHandle]);
 
-  React.useEffect(() => {
+  useEffect(() => {
     const { fetchFlag, workOrderData } = getFlagForSocketRender();
     if (fetchFlag) {
       handleSocketUpdate(fetchFlag, workOrderData);
     }
   }, [getFlagForSocketRender]);
 
-const handleSocketUpdate = React.useCallback(
+const handleSocketUpdate = useCallback(
   async (shouldFetch, socketPayload) => {
     try {
       if (
@@ -800,7 +800,7 @@ const handleSocketUpdate = React.useCallback(
     }, [checkAndUpdateData]),
   );
 
-  React.useEffect(() => {
+  useEffect(() => {
     getWorkOrdersDetails();
   }, [getWorkOrdersDetails]);
 
@@ -895,7 +895,7 @@ const handleSocketUpdate = React.useCallback(
       null,
     );
   };
-  React.useEffect(() => {
+  useEffect(() => {
     getCustomerEquipmentList();
   }, [getCustomerEquipmentList]);
   const getCustomerEquipmentList = async () => {
@@ -956,7 +956,7 @@ const handleSocketUpdate = React.useCallback(
 
   const [hasValidCoordinates, setHasValidCoordinates] = React.useState(false);
 
-  React.useEffect(() => {
+  useEffect(() => {
     const checkCoordinates = () => {
       const isValid =
         woDetails?.Customer?.latitude &&
