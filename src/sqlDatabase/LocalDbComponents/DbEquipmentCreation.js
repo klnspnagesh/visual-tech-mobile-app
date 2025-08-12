@@ -229,7 +229,6 @@ export const insertEquipment = async (
             item.uuid_id || '',
           ],
           async (txx, results) => {
-            console.log(results, 'resultsresults');
             if (results && results.insertId) {
               txx.executeSql(
                 'select * from equipment',

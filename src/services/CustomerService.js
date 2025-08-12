@@ -615,7 +615,7 @@ export const createOfflineDuplicateWorder = async data => {
       reswo?.work_order_id,
     );
     const resTech = await technicianDataDuplicaeDetails(data?.technician_code);
-    const resEquipment = await equipmentDataDuplicaeDetails(
+    const resEquipment = await equipmentDuplicateDetails(
       data?.equipments,
       reswo?.work_order_id,
     );
@@ -1068,103 +1068,30 @@ const technicianDataDuplicaeDetails = async data => {
   }
 };
 
-const equipmentDataDuplicaeDetails = async (data, woId) => {
-  // Array to store promises
+export const equipmentDuplicateDetails = async (data, woId) => {
   const promises = data.map(equipId => {
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
           `SELECT * FROM equipment WHERE equipment_id = ?`,
           [equipId],
-          async (_tx, {rows}) => {
-            if (rows.raw().length > 0) {
-              const uuidNo = await generateUuiduuidv4();
-              const woEqpData = await getWorkOrderEquipmentData(
-                equipId,
-                uuidNo,
-                woId,
-              );
-              const data = rows.raw();
-              const EquipmentDetails = {
-                equipment_id: uuidNo || null,
-                transaction_id: data[0]?.transaction_id || null,
-                uuid_id: uuidNo,
-                customer_id: data[0]?.customer_id || null,
-                equipment_type: data[0]?.equipment_type || null,
-                location: data[0]?.location || null,
-                manufacturer_code: data[0]?.manufacturer_code || null,
-                model_number: data[0]?.model_number || null,
-                sequence_id: data[0]?.sequence_id || null,
-                serial_number: data[0]?.serial_number || null,
-                created_by: data[0]?.created_by || null,
-                modified_by: data[0]?.modified_by || null,
-                created_date: data[0]?.created_date || null,
-                modified_date: data[0]?.modified_date || null,
-                extra_field_1: data[0]?.extra_field_1 || null,
-                extra_field_2: data[0]?.extra_field_2 || null,
-                extra_field_3: data[0]?.extra_field_3 || null,
-                extra_field_4: data[0]?.extra_field_4 || null,
-                extra_field_5: data[0]?.extra_field_5 || null,
-                extra_field_6: data[0]?.extra_field_6 || null,
-                extra_field_7: data[0]?.extra_field_7 || null,
-                extra_field_8: data[0]?.extra_field_8 || null,
-                extra_field_9: data[0]?.extra_field_9 || null,
-                extra_field_10: data[0]?.extra_field_10 || null,
-                extra_field_11: data[0]?.extra_field_11 || null,
-                extra_field_12: data[0]?.extra_field_12 || null,
-                extra_field_13: data[0]?.extra_field_13 || null,
-                extra_field_14: data[0]?.extra_field_14 || null,
-                extra_field_15: data[0]?.extra_field_15 || null,
-                extra_field_16: data[0]?.extra_field_16 || null,
-                extra_field_17: data[0]?.extra_field_17 || null,
-                extra_field_18: data[0]?.extra_field_18 || null,
-                extra_field_19: data[0]?.extra_field_19 || null,
-                extra_field_20: data[0]?.extra_field_20 || null,
-                extra_field_21: data[0]?.extra_field_21 || null,
-                extra_field_22: data[0]?.extra_field_22 || null,
-                extra_field_23: data[0]?.extra_field_23 || null,
-                extra_field_24: data[0]?.extra_field_24 || null,
-                extra_field_25: data[0]?.extra_field_25 || null,
-                extra_field_26: data[0]?.extra_field_26 || null,
-                extra_field_27: data[0]?.extra_field_27 || null,
-                extra_field_28: data[0]?.extra_field_28 || null,
-                extra_field_29: data[0]?.extra_field_29 || null,
-                extra_field_30: data[0]?.extra_field_30 || null,
-                note: data[0]?.note || null,
-                interface_number: data[0]?.interface_number || null,
-                interface_sub_number: data[0]?.interface_sub_number || null,
-                sponsor_id: data[0]?.sponsor_id || null,
-                install_date: data[0]?.install_date || null,
-                warranty_date: data[0]?.warranty_date || null,
-                active: data[0]?.active || null,
-                unit_reference: data[0]?.unit_reference || null,
-              };
-
-              const EquipmentData = {
-                equipments: {
-                  ...EquipmentDetails,
-                },
-                newequipment: {
-                  ...woEqpData,
-                },
-              };
-
-              resolve(EquipmentData);
+          (_tx, { rows }) => {
+            if (rows.length > 0) {
+              resolve(rows.raw()); // Resolve with the found data
             } else {
-              resolve(null); // No data found, return null
+              resolve(null); // Resolve with null if not found
             }
           },
-          error => {
-            reject(error);
-          },
+          error => reject(error)
         );
       });
     });
   });
 
-  // Wait for all database calls to finish
   const results = await Promise.all(promises);
-  return results.filter(Boolean); // Remove null values if no records were found
+
+  // Flatten the array (since rows.raw() returns an array for each equipId)
+  return results.filter(Boolean).flat();
 };
 
 const getWorkOrderEquipmentData = async (equipId, newEqpId, newWoId) => {
