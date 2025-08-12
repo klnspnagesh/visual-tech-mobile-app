@@ -75,7 +75,6 @@ export const loginAsync = async (username, password, companyId, inpObj) => {
           return resJson;
         })
         .catch(err => {
-          console.warn(err, 'skdfjpieujggb');
           return err;
         });
  

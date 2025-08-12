@@ -238,6 +238,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
     callType: useRef(null),
     additionalField: useRef(new Map()),
   };
+  const [creationType, setCreationType] = useState(route?.params?.creation_type || '')
 
   const expandAllWoSectionsHandle = async () => {
     EventRegister.emit('SHOW_OPEN_WORKORDER_SECTIONS', true);
@@ -276,8 +277,8 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
       'HH:mm A',
     );
 
-    const utcScheduledTime = CombinedScheduledTime;
-    const formattedscheduledTime = utcScheduledTime.utc().format('HH:mm');
+    // const utcScheduledTime = CombinedScheduledTime;
+    const formattedscheduledTime = CombinedScheduledTime.format('HH:mm');
 
     try {
       const additionalFieldsObj = getAddFields?.reduce((acc, field) => {
@@ -289,7 +290,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
         ...additionalFieldsObj,
         customer_id: CustomerId ? CustomerId : 0,
         technician_code: workOrderData?.technician_code,
-        work_order_id: (route?.params?.sono && route?.params?.creation_type !== 'Duplicate')
+        work_order_id: (route?.params?.sono && creationType !== 'Duplicate')
           ? MathTruncHandler(route?.params?.sono)
           : IsConnected === false
             ? uuid
@@ -326,7 +327,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
 
       const res = await createWorkOrderasync(sanitizedInpObj, uuid, route);
       
-      if (route?.params?.creation_type === 'Duplicate' && res?.success && IsConnected === false) {
+      if (creationType === 'Duplicate' && res?.success && IsConnected === false) {
         const equipmentIds = route?.params.equipIds;
         if (equipmentIds?.length > 0) {
           const allEqptData = await equipmentDuplicateDetails(equipmentIds);
@@ -679,7 +680,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                   const original_fields = parsedPreferences?.filter(
                     item => !item?.additional,
                   );
-                  route?.params?.creation_type !== 'Duplicate' && setShowHideWoFields(original_fields);
+                  creationType !== 'Duplicate' && setShowHideWoFields(original_fields);
                   const additional_fields = parsedPreferences?.filter(
                     item => item?.additional,
                   );
@@ -692,7 +693,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                 }
 
                 const technicianId = await getTechniciansList(
-                  route?.params?.creation_type === 'Duplicate'
+                  creationType === 'Duplicate'
                   ? route?.params?.techIds
                   : technicianIds
                 );
@@ -714,7 +715,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                   sponsor_id: workOrderDetails.sponsor_id,
                   name: workOrderDetails.name,
                   status: getStatusType(
-                    route?.params?.creation_type === 'Duplicate' ? 'To Do' : workOrderDetails?.status,
+                    creationType === 'Duplicate' ? 'To Do' : workOrderDetails?.status,
                     stautsTyperes,
                   ),
                   work_order_type: getWOTypeName(
@@ -945,7 +946,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
       item => item?.master_field === valid_name,
     );
     const check =
-      (route?.params?.type === 'Add' || route?.params?.creation_type === 'Duplicate')
+      (route?.params?.type === 'Add' || creationType === 'Duplicate')
         ? item?.create && item?.required
         : route?.params?.type === 'Edit'
           ? item?.edit && item?.required
@@ -1130,7 +1131,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
 
     getAddFields.forEach(item => {
       if (
-        (((route?.params?.type === 'Add' || route?.params?.creation_type === 'Duplicate') && item?.create) ||
+        (((route?.params?.type === 'Add' || creationType === 'Duplicate') && item?.create) ||
           (route?.params?.type === 'Edit' && item?.edit)) &&
         item.required &&
         !item.value
@@ -1572,7 +1573,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
           it =>
             it?.call_type_code?.toLowerCase() === callTypeValue?.toLowerCase(),
         ) ?? {};
-      if(route?.params?.creation_type !== 'Duplicate'){
+      if(creationType !== 'Duplicate'){
       setWorkOrderTypeObj(woTypeObj);
       setStatusTypeObj(statusObj);
       setCallTypeObj(callTypeobj);
@@ -1598,14 +1599,14 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
         item => item?.additional,
       );
 
-      route?.params?.creation_type !== 'Duplicate' && setgetAddFields(
+      creationType !== 'Duplicate' && setgetAddFields(
         additional_fields?.map(item => ({
           ...item,
           value: item?.default_value || '',
         })),
       );
 
-      route?.params?.creation_type !== 'Duplicate' && setWorkOrderData(prev => ({
+      creationType !== 'Duplicate' && setWorkOrderData(prev => ({
         ...prev,
         work_order_additional_fields: additional_fields,
       }));
@@ -1615,7 +1616,8 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   }, [getWoType, statusType, woCallType]);
 
   React.useEffect(() => {
-    if (route?.params?.type === 'Add' || route?.params?.creation_type === 'Duplicate') {
+    setCreationType(route?.params?.creation_type);
+    if (route?.params?.type === 'Add' || creationType === 'Duplicate') {
       fetchPreferences();
     }
   }, [route?.params?.type, fetchPreferences]);
@@ -1624,7 +1626,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
     showHideWoFields?.some(
       item =>
         item?.master_field === fieldName &&
-        (((route?.params?.type === 'Add' || route?.params?.creation_type === 'Duplicate') && item?.create) ||
+        (((route?.params?.type === 'Add' || creationType === 'Duplicate') && item?.create) ||
           (route?.params?.type === 'Edit' && item?.edit)),
     );
 
@@ -2883,7 +2885,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                             ?.map((item, index) => (
                               <>
                                 {item?.additional &&
-                                  (((route?.params?.type === 'Add' || route?.params?.creation_type === 'Duplicate') &&
+                                  (((route?.params?.type === 'Add' || creationType === 'Duplicate') &&
                                     item?.create) ||
                                     (route?.params?.type === 'Edit' &&
                                       item?.edit)) && (
