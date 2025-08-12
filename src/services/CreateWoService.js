@@ -45,10 +45,10 @@ export const createWorkOrderasync = async (
 
     await insertTransactionFun(
       tableName?.work_order,
-      route.params.type === transactionType?.TYPE_ADD
+      (route.params.type === transactionType?.TYPE_ADD || route?.params?.creation_type === 'Duplicate')
         ? transactionType?.TYPE_ADD
         : transactionType?.TYPE_EDIT,
-      route.params.type === transactionType?.TYPE_ADD
+      (route.params.type === transactionType?.TYPE_ADD || route?.params?.creation_type === 'Duplicate')
         ? 0
         : createWorkOrderData.work_order_id, // Zero
       isConnected,
