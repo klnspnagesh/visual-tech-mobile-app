@@ -4845,7 +4845,7 @@ const WorkFlowSteps = ({
                       </View>
                     )}
 
-                  <View style={[WorkFlowStyles.customtxtinptView, { width: "60%" }]}>
+                  <View style={[WorkFlowStyles.customtxtinptView, { width: "58%" }]}>
                     <TouchableOpacity
                       style={{
                         marginLeft: item?.numeric_type === 'Text Field' ? 5 : 0,

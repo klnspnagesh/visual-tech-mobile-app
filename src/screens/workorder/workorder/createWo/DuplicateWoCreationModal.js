@@ -202,31 +202,33 @@ const DuplicateWoCreationModal = ({
         }
       } else {
         const responseData = await createOfflineDuplicateWorder(data);
-        const insertIntoWorkorderTable = await insertWorkoredrDataDuplicate(
-          responseData?.data?.WorkOrderData?.data,
-        );
-        const insertIntoAssignmentTable = await insertAssignmentDataDuplicate(
-          responseData?.data?.WorkOrderData?.data?.assignmentData,
-        );
-        const insertIntoWrokflowTable = await insertWorkFlowDataDuplicate(
-          responseData?.data?.workflowData,
-        );
-        const insertIntoEquipmentTable = await insertEquipmentDataDuplicate(
-          responseData?.data?.EquipmentsResponse,
-        );
-        if (responseData?.success) {
+
+        // const insertIntoWorkorderTable = await insertWorkoredrDataDuplicate(
+        //   responseData?.data?.WorkOrderData?.data,
+        // );
+        // const insertIntoAssignmentTable = await insertAssignmentDataDuplicate(
+        //   responseData?.data?.WorkOrderData?.data?.assignmentData,
+        // );
+        // const insertIntoWrokflowTable = await insertWorkFlowDataDuplicate(
+        //   responseData?.data?.workflowData,
+        // );
+        // const insertIntoEquipmentTable = await insertEquipmentDataDuplicate(
+        //   responseData?.data?.EquipmentsResponse,
+        // );
+        
+        // if (responseData?.success) {
           const newWoId =
             responseData?.data?.WorkOrderData?.data?.work_order_id;
           const newInterfaceNo =
             responseData?.data?.WorkOrderData?.data?.interface_number;
 
           const res = {
-            WorkOrderDetails: await fetchDetails(user, newWoId, customerId),
+            WorkOrderDetails: await fetchDetails(user, data?.workorder_id, customerId),
           };
 
           const workOrderDetails = {
-            sono: newWoId,
-            interfacenumber: newInterfaceNo,
+            sono: data?.workorder_id,
+            interfacenumber: interfaceNo,
             custNo: customerId,
             customerName: '',
             customerDesc: '',
@@ -239,12 +241,19 @@ const DuplicateWoCreationModal = ({
 
           SubNavigation({
             to: 'CreateWorkOrderUi',
-            params: {...workOrderDetails, type: 'Edit', uuid_id: newWoId},
+            params: {
+              ...workOrderDetails,
+              type: 'Edit',
+              creation_type: 'Duplicate',
+              techIds: data?.technician_code,
+              equipIds: data?.equipments,
+            },
             navigation: navigation,
           });
-        } else {
-          /* empty */
-        }
+        // }
+        // else {
+
+        // }
       }
     } catch (error) {
     } finally {

@@ -11,8 +11,6 @@ import {
   FlatList,
   Platform,
   Dimensions,
-  KeyboardAvoidingView,
-  Keyboard,
   useColorScheme,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';

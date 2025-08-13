@@ -53,7 +53,6 @@ export const loginAsync = async (username, password, companyId, inpObj) => {
         )
         .then(resp => resp.json())
         .then(async resJson => {
-          console.log(resJson, 'skdfjpieujggb');
           if (resJson.success) {
             await saveUserInLocalStorageAsync(
               resJson.data.technician_name,
@@ -74,7 +73,6 @@ export const loginAsync = async (username, password, companyId, inpObj) => {
           return resJson;
         })
         .catch(err => {
-          console.log(err, 'skdfjpieujggb');
           return err;
         });
 

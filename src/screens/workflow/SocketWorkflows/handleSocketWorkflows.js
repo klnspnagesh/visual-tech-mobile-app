@@ -23,7 +23,7 @@ export async function processSocketWorkOrderData({
     const workOrderId =
       workOrderData?.[0]?.work_order_id ||
       workOrderData?.[0]?.[0]?.work_order_id;
-    if (parseInt(workOrderId) !== parseInt(sono)) return;
+    if (parseInt(workOrderId) !== parseInt(sono) && workOrderData[0]?.tableName !== 'equipment') return;
 
     if (workOrderData.length > 0) {
       const firstItem = workOrderData[0][0];
@@ -311,6 +311,27 @@ setworkflows(prev =>
             Number(record1?.objects?.[0]?.workflow_complete) || 0,
         };
       }),
+    );
+  } else if (
+    record1?.operation === 'UPDATE' &&
+    record1?.tableName === 'equipment'
+  ){
+    const updatedEquipment = record1?.objects?.[0];
+    const incomingEquipmentId = updatedEquipment?.equipment_id;
+
+    setworkflows(prev =>
+      prev.map(workflow => ({
+        ...workflow,
+        Equipments: workflow.Equipments.map(equip => {
+          if (Number(equip.equipment_id) === Number(incomingEquipmentId)) {
+            return {
+              ...equip,
+              ...updatedEquipment,
+            };
+          }
+          return equip;
+        }),
+      })),
     );
   } else if (
     record1?.operation === 'INSERT' &&

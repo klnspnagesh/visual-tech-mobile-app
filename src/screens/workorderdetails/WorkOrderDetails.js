@@ -301,7 +301,7 @@ const WorkOrderDetails = ({ route, navigation }) => {
     state.WfConformClick,
   ]);
 
-  React.useEffect(() => {
+  useEffect(() => {
     setTimeout(() => {
       rightViewRef.current?.measure((x, y, width, height, pageX, pageY) => {
         setRightEndY(pageY + height);
@@ -442,9 +442,9 @@ const WorkOrderDetails = ({ route, navigation }) => {
   // };
 
   const tagUpdated = value => {
-    const tagId = value?.id ? String(value?.id) : String(value?.tag_id);
+    const tagId = value?.id ? MathTruncHandler(value?.id) : MathTruncHandler(value?.tag_id);
     const updateTagArr = workodrDetailsTags?.filter(
-      it => String(it.id) !== tagId,
+      it => MathTruncHandler(it.id) !== tagId,
     );
     setworkodrDetailsTags(updateTagArr);
   };
@@ -492,7 +492,7 @@ const WorkOrderDetails = ({ route, navigation }) => {
   const toggleModal = () => {
     setNoteModalVisible(!isNoteModalVisible);
   };
-  const getWorkOrdersDetails = React.useCallback(async () => {
+  const getWorkOrdersDetails = useCallback(async () => {
     try {
       const [isConnected, user] = await Promise.all([
         NetInfo.fetch().then(state => state.isConnected),
@@ -624,7 +624,7 @@ const WorkOrderDetails = ({ route, navigation }) => {
     });
     setIsInMemoryBoard(false);
   };
-  const showWorkOrderDetailsHandle = React.useCallback(async () => {
+  const showWorkOrderDetailsHandle = useCallback(async () => {
     setDetailsExpanded(!DetailsExpanded);
     setNotesExpanded(!NotesExpanded);
     setContactsExpanded(!ContactsExpanded);
@@ -642,7 +642,7 @@ const WorkOrderDetails = ({ route, navigation }) => {
     additionalFields,
   ]);
 
-  React.useEffect(() => {
+  useEffect(() => {
     const showInst = EventRegister.addEventListener(
       'EXPANDED_ALL_WORKORDER_DETAILS',
       _newStatus => {
@@ -654,121 +654,118 @@ const WorkOrderDetails = ({ route, navigation }) => {
     };
   }, [showWorkOrderDetailsHandle]);
 
-  React.useEffect(() => {
+  useEffect(() => {
     const { fetchFlag, workOrderData } = getFlagForSocketRender();
-    if (fetchFlag && isConnected) {
-      setSocketUpdate(fetchFlag, workOrderData);
+    if (fetchFlag) {
+      handleSocketUpdate(fetchFlag, workOrderData);
     }
   }, [getFlagForSocketRender]);
 
-  const setSocketUpdate = React.useCallback(
-    async (fetchFlag, workOrderData) => {
+const handleSocketUpdate = useCallback(
+  async (shouldFetch, socketPayload) => {
+    try {
       if (
-        fetchFlag &&
-        Array.isArray(workOrderData) &&
-        workOrderData.length > 0
+        shouldFetch &&
+        Array.isArray(socketPayload) &&
+        socketPayload.length > 0
       ) {
-        const eqptData = workOrderData[0]?.objects?.[0];
+        const equipmentData = socketPayload[0]?.objects?.[0];
 
-        const workOrderId = eqptData?.work_order_id;
+        const operation = socketPayload[0]?.operation;
+        const tableName = socketPayload[0]?.tableName;
 
-        // Check if the work order ID matches the expected 'sono'
-        if (String(workOrderId) !== String(sono)) {
-          return; // Exit early if IDs don't match
-        }
-        if (
-          (workOrderData[0]?.operation === 'INSERT' ||
-            workOrderData[0]?.operation === 'UPDATE') &&
-          workOrderData[0]?.tableName === 'note'
-        ) {
-          setServiceOrderNotes(prev => {
-            const operationData = workOrderData[0];
-            const newNote = operationData?.objects?.[0];
-            const workOrderId = newNote?.work_order_id;
-            const newNoteID = newNote?.note_id;
+        const incomingWorkOrderId = equipmentData?.work_order_id;
+        if (String(incomingWorkOrderId) !== String(sono) && tableName !== 'equipment') return;
+
+
+        if (['INSERT', 'UPDATE'].includes(operation) && tableName === 'note') {
+          setServiceOrderNotes(existingNotes => {
+            const noteOperation = socketPayload[0];
+            const newNote = noteOperation?.objects?.[0];
+            const newNoteId = newNote?.note_id;
             const referenceType = newNote?.reference_type;
 
-            // Only proceed if the work order ID matches the current service order (sono)
             if (
-              String(workOrderId) !== String(sono) ||
+              String(newNote?.work_order_id) !== String(sono) ||
               referenceType !== notesTagsTypes?.work_order
             ) {
-              return prev; // Do nothing if the IDs don't match
+              return existingNotes;
             }
 
-            // Handle INSERT
-            if (operationData?.operation === 'INSERT') {
-              return Array.isArray(prev) ? [...prev, newNote] : [newNote];
-            }
-
-            // Handle UPDATE
-            if (operationData?.operation === 'UPDATE') {
-              return Array.isArray(prev)
-                ? prev.map(note =>
-                  String(note.note_id) === String(newNoteID)
-                    ? { ...note, ...newNote }
-                    : note,
-                )
+            if (operation === 'INSERT') {
+              return Array.isArray(existingNotes)
+                ? [...existingNotes, newNote]
                 : [newNote];
             }
 
-            return prev; // Return previous state if no valid operation
-          });
-        } else if (
-          workOrderData[0]?.operation === 'INSERT' &&
-          workOrderData[0]?.tableName === 'work_order_equipment'
-        ) {
-          if (Array.isArray(workOrderData) && workOrderData.length > 1) {
-            const eqptData = workOrderData[0]?.objects?.[0];
-            const noteData = workOrderData[1]?.objects?.[0];
-
-            // Only update if there's a valid note to push
-            if (
-              noteData &&
-              typeof noteData === 'object' &&
-              Object.keys(noteData).length > 0
-            ) {
-              setWorkOrderList(prevList => [...prevList, noteData]);
+            if (operation === 'UPDATE') {
+              return Array.isArray(existingNotes)
+                ? existingNotes.map(note =>
+                    String(note.note_id) === String(newNoteId)
+                      ? { ...note, ...newNote }
+                      : note,
+                  )
+                : [newNote];
             }
+
+            return existingNotes;
+          });
+        } else if (operation === 'INSERT' && tableName === 'work_order_equipment') {
+          const newEquipment = socketPayload[1]?.objects?.[0];
+          if (newEquipment && typeof newEquipment === 'object') {
+            setWorkOrderList(existingEquipmentList => [
+              ...existingEquipmentList,
+              newEquipment,
+            ]);
           }
+        } else if (operation === 'UPDATE' && tableName === 'equipment') {
+          const updatedEquipment = socketPayload[0]?.objects?.[0];
+          const incomingEquipmentId = updatedEquipment?.equipment_id;
+
+          setWorkOrderList(existingEquipmentList =>
+            existingEquipmentList.map(existingEquipment =>
+              MathTruncHandler(existingEquipment.equipment_id) === incomingEquipmentId
+                ? { ...existingEquipment, ...updatedEquipment }
+                : existingEquipment,
+            ),
+          );
         } else {
           getWorkOrdersDetails();
         }
       } else if (
-        fetchFlag &&
-        typeof workOrderData === 'object' &&
-        workOrderData.objects?.length > 0
+        shouldFetch &&
+        typeof socketPayload === 'object' &&
+        socketPayload.objects?.length > 0
       ) {
-        const tableName = workOrderData?.tableName;
-        const operation = workOrderData?.operation;
-        const firstObject = workOrderData?.objects[0];
-        const workOrderId = firstObject?.work_order_id;
-        if (String(workOrderId) !== String(sono)) {
-          return;
-        }
+        const { tableName, operation, objects } = socketPayload;
+        const deletedItem = objects[0];
+        const incomingWorkOrderId = deletedItem?.work_order_id;
+
+        if (String(incomingWorkOrderId) !== String(sono)) return;
+
         if (operation === 'DELETE' && tableName === 'note') {
-          handleDeletedNotePush(firstObject?.note_id.toString());
-        } else if (
-          operation === 'DELETE' &&
-          tableName === 'work_order_equipment'
-        ) {
-          // handleDeleteEquip(firstObject?.equipment_id);
+          handleDeletedNotePush(deletedItem?.note_id.toString());
+        } else if (operation === 'DELETE' && tableName === 'work_order_equipment') {
           equipmentUpdate(
-            firstObject?.equipment_id,
+            deletedItem?.equipment_id,
             route?.params?.work_order_workflow_id || 0,
           );
         } else if (operation === 'DELETE' && tableName === 'tag') {
-          const referenceID = firstObject?.reference_id.toString();
-          if (sono.toString() === referenceID) {
-            tagUpdated(firstObject);
+          const referenceId = deletedItem?.reference_id?.toString();
+
+          if (String(sono) === referenceId) {
+            tagUpdated(deletedItem);
           } else {
             getWorkOrdersDetails();
           }
         }
       }
-    },
-    [serviceOrderNotes, workOrderList, getWorkOrdersDetails],
-  );
+    } catch (error) {
+      console.error('Error in handleSocketUpdate:', error);
+    }
+  },
+  [serviceOrderNotes, workOrderList, getWorkOrdersDetails],
+);
 
   const checkAndUpdateData = useCallback(async () => {
     const showInst = EventRegister.addEventListener(
@@ -815,7 +812,7 @@ const WorkOrderDetails = ({ route, navigation }) => {
     }, [checkAndUpdateData]),
   );
 
-  React.useEffect(() => {
+  useEffect(() => {
     getWorkOrdersDetails();
   }, [getWorkOrdersDetails]);
 
@@ -913,7 +910,7 @@ const WorkOrderDetails = ({ route, navigation }) => {
       null,
     );
   };
-  React.useEffect(() => {
+  useEffect(() => {
     getCustomerEquipmentList();
   }, [getCustomerEquipmentList]);
   const getCustomerEquipmentList = async () => {
@@ -974,7 +971,7 @@ const WorkOrderDetails = ({ route, navigation }) => {
 
   const [hasValidCoordinates, setHasValidCoordinates] = React.useState(false);
 
-  React.useEffect(() => {
+  useEffect(() => {
     const checkCoordinates = () => {
       const isValid =
         woDetails?.Customer?.latitude &&
