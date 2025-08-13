@@ -2395,6 +2395,8 @@ const WorkFlowSteps = ({
                 if (result.rows.length > 0) {
                   resolve(result.rows.item(0));
                 } else {
+                  setShowMessage('No mappings found for the master form, please check the workflow in the maintenance.');
+                  setMessageModalVisible(true);
                   reject('No mapping found for the provided master_form_id');
                 }
               },
@@ -5022,8 +5024,7 @@ const WorkFlowSteps = ({
                         borderRadius: 6,
                         borderColor: Colors.gray4,
                         borderWidth: 1,
-                        // marginBottom: 4,
-
+                          // marginBottom: 4,
                       }}>
                       <Text
                         style={{

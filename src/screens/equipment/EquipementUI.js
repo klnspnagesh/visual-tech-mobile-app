@@ -603,9 +603,67 @@ const EquipementUI = ({
     }
   }, [params?.type]);
 
+  const getManfAndEquipTypesFromDb = async () => {
+    const sponsorId = await getUserFromStorageAsync(Strings.SPONSOR);
+
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        let equipTypes = [];
+        let manufacturers = [];
+
+        const equipTypesPromise = new Promise((res, rej) => {
+          tx.executeSql(
+            `SELECT * FROM equipment_type WHERE sponsor_id = ?`,
+            [sponsorId],
+            (tx, selectResults) => {
+              if (selectResults?.rows?.length > 0) {
+                for (let i = 0; i < selectResults.rows.length; i++) {
+                  equipTypes.push(selectResults.rows.item(i));
+                }
+              }
+              res();
+            },
+            (tx, error) => rej(error)
+          );
+        });
+
+        const manufacturersPromise = new Promise((res, rej) => {
+          tx.executeSql(
+            `SELECT * FROM manufacturer WHERE sponsor_id = ?`,
+            [sponsorId],
+            (tx, selectResults) => {
+              if (selectResults?.rows?.length > 0) {
+                for (let i = 0; i < selectResults.rows.length; i++) {
+                  manufacturers.push(selectResults.rows.item(i));
+                }
+              }
+              res();
+            },
+            (tx, error) => rej(error)
+          );
+        });
+
+        Promise.all([equipTypesPromise, manufacturersPromise])
+          .then(() => {
+            equipTypes = equipTypes?.filter(it => it?.equipment_type_name?.trim() !== '')
+              ?.sort((a, b) =>
+                 a?.equipment_type_name?.trim().localeCompare(b?.equipment_type_name?.trim()),
+              )
+            manufacturers = manufacturers?.filter(it => it?.manufacturer_code?.trim() !== '')
+              ?.sort((a, b) =>
+                a?.manufacturer_code?.trim().localeCompare(b?.manufacturer_code?.trim()),
+              ),
+            resolve({ equipTypes, manufacturers });
+          })
+          .catch(reject);
+      });
+    });
+  };
+
   const getEquipTypeandManufacture = React.useCallback(async () => {
-    setEquipTypeArr(equipement_type);
-    setManfArr(manufacture_type);
+    const manfandEquipTypeData = await getManfAndEquipTypesFromDb();
+    setEquipTypeArr(manfandEquipTypeData?.equipTypes);
+    setManfArr(manfandEquipTypeData?.manufacturers);
 
     if (data?.equipObj) {
       setGetData(data?.equipObj);

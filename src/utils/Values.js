@@ -330,6 +330,11 @@ export const MimeTypeEnum = {
   PNG: 'image/png',
 };
 
+export const creationTypes = {
+  DUPLICATE: 'Duplicate',
+  ADD: 'Add',
+}
+
 export const base64Prefix = '/9j/';
 
 export const newFigmaScreens = {

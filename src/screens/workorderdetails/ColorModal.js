@@ -1,11 +1,10 @@
-import React, { useCallback } from 'react';
+import React, {useCallback,useState,useEffect,useRef} from 'react';
 import {
   View,
   Modal,
   TouchableOpacity,
   TouchableWithoutFeedback,
   StyleSheet,
-  Image,
   Platform,
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -14,7 +13,7 @@ import {
   Text,
   ScrollView,
 } from 'react-native';
-import Colors from '../../utils/Colors';
+import Colors, { getContrastTextColor } from '../../utils/Colors';
 import {
   FontsFamily,
   FontsValues,
@@ -28,8 +27,6 @@ import {
 } from '../../utils/Values';
 import Strings from '../../utils/Strings';
 import CustomText from '../../components/atoms/CustomText';
-import CustomTextInput from '../../components/molecules/CustomTextInput';
-import CustomButton from '../../components/atoms/CustomButton';
 import {
   CUSTOMER,
   notesTagsTypes,
@@ -37,7 +34,6 @@ import {
   WINDOWHEIGHT,
   WINDOWWIDTH,
 } from '../../utils/constants';
-import { useRef } from 'react';
 import { useFontSize } from '../../components/FontSizeContext';
 import { postTagsAsync } from '../../services/TagService';
 import DeviceInfo from 'react-native-device-info';
@@ -64,16 +60,16 @@ const ColorModal = ({
   referenceType,
   pageName,
 }) => {
-  const { fontSize, iconSize } = useFontSize();
-  const [oldColor, setOldColor] = React.useState(Colors.TXTINPT);
-  const [title, setTitle] = React.useState('');
-  const [isValid, setIsValid] = React.useState(false);
-  const [isTagSaving, setIsTagSaving] = React.useState(false);
-  const [isvalid, setisvalid] = React.useState(false);
-  const [errTxt, seterrTxt] = React.useState('');
-  const [allTags, setAllTags] = React.useState([]);
-  const [filteredTags, setFilteredTags] = React.useState([]);
-  const [showDropdown, setShowDropdown] = React.useState(false);
+  const {fontSize, iconSize} = useFontSize();
+  const [oldColor, setOldColor] = useState(Colors.TXTINPT);
+  const [title, setTitle] = useState('');
+  const [isValid, setIsValid] = useState(false);
+  const [isTagSaving, setIsTagSaving] = useState(false);
+  const [isvalid, setisvalid] = useState(false);
+  const [errTxt, seterrTxt] = useState('');
+  const [allTags, setAllTags] = useState([]);
+  const [filteredTags, setFilteredTags] = useState([]);
+  const [showDropdown, setShowDropdown] = useState(false);
 
   const orientation = HandleModeChange();
 
@@ -226,10 +222,9 @@ const ColorModal = ({
             for (let i = 0; i < results.rows.length; i++) {
               tagsArray.push(results.rows.item(i));
             }
-
             tagsArray = Array.from(
               new Map(
-                tagsArray?.map(tag => [tag?.tag_data, tag])
+                tagsArray?.map(tag => [`${tag?.tag_data}_${tag?.color}`, tag])
               ).values()
             )?.sort((a, b) =>
               a?.tag_data?.toLowerCase().localeCompare(b?.tag_data?.toLowerCase())
@@ -288,26 +283,8 @@ const ColorModal = ({
                     text={errTxt}
                   />
                 )}
-                <View style={{ marginTop: 10 }}>
-                  {/* <CustomTextInput
-                    style={styles.textInput(fontSize, orientation)}
-                    placeholder={Strings.TAGNAMEPLACEHOLDER}
-                    inputStyle={styles.inputStyle(fontSize, orientation)}
-                    value={title}
-                    multiline={true}
-                    inputRef={tagNoteRef}
-                    onChangeText={text => {
-                      if (text.length <= 2000) {
-                        setTitle(text);
-                        setIsValid(false);
-                      } else {
-                        Alert.alert(
-                          'Warning',
-                          'Tag length exceeded 2000 characters!',
-                        );
-                      }
-                    }}
-                  /> */}
+                <View style={{marginTop: 10}}>
+                
                   <TextInput
                     style={[
                       styles.textInput(fontSize, orientation),
@@ -338,40 +315,54 @@ const ColorModal = ({
                         );
                       }
                     }}
-                    placeholderTextColor={Colors.gray_7} // optional, to match style
-                  // keep text at top when multiline
+                    placeholderTextColor={Colors.gray_7} 
                   />
                   {showDropdown &&
-                    (filteredTags?.length > 0 ? (
-                      <View style={styles.dropdownContainer(orientation)}>
-                        <ScrollView
-                          nestedScrollEnabled
-                          keyboardShouldPersistTaps="handled"
-                          contentContainerStyle={styles.dropdownScroll}>
-                          {filteredTags.map(tag => (
-                            <TouchableOpacity
-                              key={MathTruncHandler(tag?.tag_id)}
-                              style={styles.dropdownItem}
-                              onPress={() => {
-                                setTitle(tag?.tag_data);
-                                setShowDropdown(false);
-                                setIsValid(false);
-                              }}>
-                              <View style={{ flexDirection: 'row', justifyContent: 'space-between', width: '98%' }}>
-                                <View>
-                                  <Text style={styles.dropdownText(fontSize)}>
-                                    {tag?.tag_data}
-                                  </Text>
-                                </View>
-                                <View>
-                                  {/* <View style={{height:20,width:20,backgroundColor:tag?.color}}/> */}
-                                </View>
-                              </View>
-                            </TouchableOpacity>
-                          ))}
-                        </ScrollView>
-                      </View>
-                    ) : (
+                   (filteredTags?.length > 0 ? (
+                    <View style={styles.dropdownContainer(orientation)}>
+                      <ScrollView
+                        nestedScrollEnabled
+                        keyboardShouldPersistTaps="handled"
+                        contentContainerStyle={styles.dropdownScroll}>
+                    {filteredTags.map(tag => {
+                      const bgColor = tag?.color || Colors.todostatusbgColor;
+                      const textColor = getContrastTextColor(bgColor);
+
+                      return (
+                        <TouchableOpacity
+                          key={MathTruncHandler(tag?.tag_id)}
+                          style={styles.dropdownItem}
+                          onPress={() => {
+                            setTitle(tag?.tag_data);
+                            setOldColor(tag?.color || Colors.todostatusbgColor); 
+                            setShowDropdown(false);
+                            setIsValid(false);
+                          }}
+                        >
+                          <View
+                            style={styles.tagData(bgColor)}
+                          >
+                            <View>
+                              <Text
+                                style={[
+                                  styles.dropdownText(fontSize),
+                                  { color: textColor }
+                                ]}
+                              >
+                                {tag?.tag_data}
+                              </Text>
+                            </View>
+                            <View>
+
+                            </View>
+                          </View>
+                        </TouchableOpacity>
+                      );
+                    })}
+
+                      </ScrollView>
+                    </View>
+                  ) : (
                       <View>
                         <Text style={styles.noTagText}>{'No options'}</Text>
                       </View>
@@ -507,9 +498,17 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     borderColor: Colors.gray4,
     borderWidth: 1,
-    flexDirection: 'row',
+    flexDirection: FlexProps.DIRECTIONROW,
     borderBottomWidth: 3,
   },
+  tagData: bgColor => ( {
+    flexDirection:FlexProps.DIRECTIONROW,
+    justifyContent: 'space-between',
+    width: '98%',
+    backgroundColor: bgColor,
+    paddingHorizontal: 5,
+    borderRadius: 5
+  }),
   cancelButton: {
     width: '48.8%',
     backgroundColor: Colors.white,
@@ -519,7 +518,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     borderColor: Colors.gray4,
     borderWidth: 1,
-    flexDirection: 'row',
+    flexDirection: FlexProps.DIRECTIONROW,
     borderBottomWidth: 3,
   },
   buttonText: fontSize => ({
@@ -557,6 +556,8 @@ const styles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     color: Colors.black3,
+    padding:5,
+    borderRadius:5
   }),
   noTagText: {
     paddingVertical: 6,

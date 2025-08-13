@@ -14,11 +14,7 @@ import {
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 import {SubNavigation} from '../../../navigation/SubNavigation';
-import {
-  ADDEQUIPMENT,
-  CREATEEQUIPMENT,
-  Varaitions,
-} from '../../../utils/constants';
+import {ADDEQUIPMENT, CREATEEQUIPMENT, notesTagsTypes, Varaitions} from '../../../utils/constants';
 import {useFontSize} from '../../../components/FontSizeContext';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {fetchEquipmentDetails} from '../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
@@ -26,7 +22,7 @@ import {HandleModeChange} from '../../../utils/OrientationChange';
 import AddEquipmentCard from './AddEquipmentCard';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import {generateUuidGlobal, generateUuiduuidv4} from '../../../services/Uuid';
-import {insertWorkorderEquipment} from '../../../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
+import {getTagsByReferenceId, insertWorkorderEquipment} from '../../../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
 import {getTransactionIdFun} from '../../../sqlDatabase/LocalDbComponents/CommonTransaction';
 import {useTabData} from '../../../navigation/CreateTopTabContext/TabDataContext';
 import {
@@ -36,7 +32,9 @@ import {
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import Search from '../../workorder/search/Search';
 import Strings from '../../../utils/Strings';
-import {MathTruncHandler} from '../../../components/MathTruncHandler';
+import { MathTruncHandler } from '../../../components/MathTruncHandler';
+import { postTagsAsync } from '../../../services/TagService';
+import { deleteTagAsync, deleteTagByIdLocal } from '../../../services/WorkOrderService';
 
 const AddEquipment = ({route, navigation}) => {
   const {sono} = route?.params;
@@ -158,6 +156,30 @@ const AddEquipment = ({route, navigation}) => {
       });
     } catch (error) {}
   };
+  const getTagsEquipment = EquipmentId => {
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          `SELECT * FROM tag WHERE reference_id = ? 
+            AND reference_type = ${notesTagsTypes.equipment}
+            AND work_order_id = ?`,
+          [EquipmentId, route?.params?.sono],
+          (tx, selectResults) => {
+            if (selectResults?.rows?.length > 0) {
+              let items = [];
+              for (let i = 0; i < selectResults?.rows?.length; i++) {
+                items.push(selectResults?.rows.item(i));
+              }
+              resolve(items);
+            } else {
+              resolve([]);
+            }
+          },
+          (tx, error) => ({}),
+        );
+      });
+    });
+  };
 
   const addToCurrentEquipments = item => {
     const updated_customerEquipments = equipList?.filter(
@@ -200,6 +222,20 @@ const AddEquipment = ({route, navigation}) => {
           MathTruncHandler(it?.equipment_id),
         );
         const uuidNo = await generateUuiduuidv4();
+
+        if(eqipIds?.length > 0){
+          for(let i=0; i<eqipIds?.length; i++){
+            const eqpTags = await getTagsEquipment(MathTruncHandler(eqipIds[i]));
+            if (eqpTags?.length > 0) {
+              for (let i = 0; i < eqpTags?.length; i++) {
+                const tagId = eqpTags[i]?.id ? eqpTags[i]?.id : eqpTags[i]?.tag_id;
+                const uuidNo = await generateUuidGlobal();
+                await deleteTagAsync(tagId, isConnected, eqpTags[i], uuidNo);
+                await deleteTagByIdLocal(MathTruncHandler(tagId));
+              }
+            }
+          }
+        }
 
         if (!isConnected) {
           await handleBulkEquipmentSaveDeleteOfline(
@@ -253,6 +289,21 @@ const AddEquipment = ({route, navigation}) => {
             route?.params?.sono,
             transId,
           );
+
+          const eqpTags = await getTagsByReferenceId(MathTruncHandler(filtered_list[i]?.equipment_id));
+          if (eqpTags?.length > 0) {
+            for (let i = 0; i < eqpTags?.length; i++) {
+              const tagObj = {
+                work_order_id: route?.params?.sono,
+                referenceType: notesTagsTypes.equipment,
+                referenceId: filtered_list[i]?.equipment_id,
+                name: eqpTags[i]?.tag_data,
+                color: eqpTags[i]?.color,
+              };
+              const uuid = await generateUuidGlobal();
+              await postTagsAsync(tagObj, uuid);
+            }
+          }
         }
       }
 
@@ -492,19 +543,19 @@ const AddEquipment = ({route, navigation}) => {
               alignSelf: 'center',
               justifyContent: 'center',
             }}>
-            {woEquipList?.length > 0 ? (
               <FlatList
                 data={woEquipList}
                 keyExtractor={item => {
                   Number(item.equipment_id);
                 }}
                 renderItem={renderWoEquipItem}
+                ListEmptyComponent={() => (
+                  
+                <Text style={styles.noListHeading(fontSize)}>
+                  No Current Equipments found
+                </Text>
+                )}
               />
-            ) : (
-              <Text style={styles.noListHeading(fontSize)}>
-                No Current Equipments found
-              </Text>
-            )}
           </View>
         )}
       {route?.params.pageName === 'workorder' &&
@@ -517,14 +568,13 @@ const AddEquipment = ({route, navigation}) => {
         )}
       <View
         style={{
-          // flex:1,
-          maxHeight: route?.params.pageName === 'workorder' ? '70%' : '82%',
+          flex:1,
           width: '97%',
+          marginBottom:16,
           // alignItems: 'center',
           justifyContent: 'center',
           alignSelf: 'center',
         }}>
-        {filteredEquipments?.length > 0 ? (
           <FlatList
             data={filteredEquipments}
             keyExtractor={item => {
@@ -532,14 +582,12 @@ const AddEquipment = ({route, navigation}) => {
             }}
             renderItem={renderEquipItem}
             contentContainerStyle={{paddingBottom: 180}}
-          />
-        ) : (
-          route?.params.pageName === 'workorder' && (
+            ListEmptyComponent={() => (
             <Text style={styles.noListHeading(fontSize)}>
               No Customer Equipments found
             </Text>
-          )
-        )}
+            )}
+          />
       </View>
     </SafeAreaView>
   );
@@ -617,5 +665,6 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
     paddingHorizontal: 5,
     letterSpacing: 0.5,
+    textAlign:'center'
   }),
 });

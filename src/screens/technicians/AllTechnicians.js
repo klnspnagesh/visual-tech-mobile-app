@@ -200,7 +200,7 @@ const AllTechnicians = ({route, navigation}) => {
           }}
         />
         {technicianList?.length > 0 && (
-          <View>
+          <View style={{marginTop:10}}>
             <Search
               onChangeText={filterTechnicians}
               placeholder={Strings.SEARCHCUSTOMER}
@@ -224,7 +224,7 @@ const AllTechnicians = ({route, navigation}) => {
             />
           </View>
         )}
-        <ScrollView style={{marginTop: 10}}>
+        <ScrollView style={{marginTop:1 }}>
           {loading ? (
             <View>
               <WorkOrderSkeleton />

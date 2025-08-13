@@ -243,6 +243,27 @@ export const deleteTagOffline = async tagId => {
   });
 };
 
+export const deleteTagByIdLocal = tagId => {
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          'DELETE FROM tag WHERE tag_id = ?',
+          [tagId],
+          (_tx, results) => {
+            if (results.rowsAffected > 0) {
+              resolve({success: true});
+            } else {
+              resolve({success: false, message: 'Tag not found'});
+            }
+          },
+          (_tx, error) => {
+            reject({success: false, error: error.message});
+          },
+        );
+      });
+    });
+  };
+
 const DeleteTagFromDb = tagId => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
