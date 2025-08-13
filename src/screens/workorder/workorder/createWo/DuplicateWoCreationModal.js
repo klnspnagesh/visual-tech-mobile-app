@@ -19,6 +19,7 @@ import {
   LettersSpacing,
   ModalPositions,
   alignProps,
+  creationTypes,
   increaseFontSize,
   increaseIconSize,
 } from '../../../../utils/Values';
@@ -59,7 +60,9 @@ import {generateUuidGlobal} from '../../../../services/Uuid';
 import SaveIcon from '../../../../assets/Images/save.svg';
 import CloseMainIcon from '../../../../assets/Images/CloseMain.svg';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
-// const CancelIcon = require('../../../../assets/Images/AddMain.png');
+import { getTagsByReferenceId } from '../../../../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
+import { notesTagsTypes } from '../../../../utils/constants';
+import { postTagsAsync } from '../../../../services/TagService';
 
 const DuplicateWoCreationModal = ({
   handleDuplicateModal,
@@ -169,6 +172,43 @@ const DuplicateWoCreationModal = ({
 
           const respr = await insertOrReplaceBulkObjects(parsedRes.data);
 
+          const woTagData = await getTagsByReferenceId(String(cID));
+
+          if (woTagData?.length > 0) {
+            for (let i = 0; i < woTagData?.length; i++) {
+              const woTagObj = {
+                work_order_id: responseData?.data?.WorkOrderData?.data?.work_order_id,
+                referenceType: notesTagsTypes.work_order,
+                referenceId: responseData?.data?.WorkOrderData?.data?.work_order_id,
+                name: woTagData[i]?.tag_data,
+                color: woTagData[i]?.color,
+              };
+              const uuid = await generateUuidGlobal();
+              await postTagsAsync(woTagObj, uuid);
+
+            }
+          }
+          if(eqId?.length > 0){
+            for(let i=0; i < eqId?.length; i++){
+              const eqpTagData = await getTagsByReferenceId(MathTruncHandler(eqId[i]));
+
+              if (eqpTagData?.length > 0) {
+                for (let i = 0; i < eqpTagData?.length; i++) {
+                  const eqpTagObj = {
+                    work_order_id: responseData?.data?.WorkOrderData?.data?.work_order_id,
+                    referenceType: notesTagsTypes.equipment,
+                    referenceId: MathTruncHandler(eqId[i]),
+                    name: eqpTagData[i]?.tag_data,
+                    color: eqpTagData[i]?.color,
+                  };
+                  const uuid = await generateUuidGlobal();
+                  await postTagsAsync(eqpTagObj, uuid);
+
+                }
+              }
+            }
+          }
+
           const res = {
             WorkOrderDetails: await fetchDetails(user, newWoId, customerId),
           };
@@ -240,7 +280,7 @@ const DuplicateWoCreationModal = ({
             params: {
               ...workOrderDetails,
               type: 'Edit',
-              creation_type: 'Duplicate',
+              creation_type: creationTypes.DUPLICATE,
               techIds: data?.technician_code,
               equipIds: data?.equipments,
             },

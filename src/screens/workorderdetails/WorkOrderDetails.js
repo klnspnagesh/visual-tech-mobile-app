@@ -1775,6 +1775,7 @@ const handleSocketUpdate = useCallback(
                         }}
                         pageName={'workorder'}
                         equipmentUpdate={equipmentUpdate}
+                        taglistupdate={value => tagUpdated(value)}
                       />
                     ))}
                 </View>

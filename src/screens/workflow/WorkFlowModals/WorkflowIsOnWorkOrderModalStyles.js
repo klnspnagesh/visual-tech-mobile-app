@@ -27,9 +27,10 @@ export const WorkflowIsOnWorkOrderModalStyles = StyleSheet.create({
   modalView: {
     // margin: 20,
     backgroundColor: Colors.white,
-    marginTop: 10,
+    // marginTop: 10,
     shadowColor: Colors.shadow,
-    height: (WINDOWHEIGHT * 18) / 100,
+    padding: 8,
+    // height: (WINDOWHEIGHT * 18) / 100,
     width: (WINDOWWIDTH * 95) / 100,
     shadowOffset: {
       width: 0,
@@ -73,7 +74,7 @@ export const WorkflowIsOnWorkOrderModalStyles = StyleSheet.create({
     color: Colors.black3,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
-    padding: 4,
+    paddingHorizontal: 4,
     letterSpacing: 0.5,
   }),
   closeIcon: {

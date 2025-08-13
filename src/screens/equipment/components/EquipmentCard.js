@@ -56,6 +56,7 @@ import MemoryBoardIcon from '../../../assets/Images/MemoryBoard.svg';
 import BlueMemoryBoardIcon from '../../../assets/Images/BlueMemoryBoard.svg';
 import { MathTruncHandler } from '../../../components/MathTruncHandler';
 import Colors from '../../../utils/Colors';
+import { deleteTagAsync, deleteTagByIdLocal } from '../../../services/WorkOrderService';
 
 const EquipmentCard = ({
   item,
@@ -68,6 +69,7 @@ const EquipmentCard = ({
   equipmentUpdate,
   referencetype,
   work_order_workflow_id,
+  taglistupdate,
 }) => {
   const workorderworkflowid =
     work_order_workflow_id || mBoardProps?.work_order_workflow_id;
@@ -120,9 +122,11 @@ const EquipmentCard = ({
   const isConnected = useIsConnected();
 
   const getEquipmentTags = React.useCallback(async () => {
+    const pageName = route?.params?.pageName || route?.pageName;
     const TagsList = await getEquiptagDetails(
       woId || route?.params?.sono,
       item?.equipment_id,
+      pageName,
     );
 
     const renameTagArr = TagsList?.map(item => ({
@@ -388,6 +392,31 @@ const EquipmentCard = ({
       });
     });
   };
+  const getTagsEquipment = EquipmentId => {
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          `SELECT * FROM tag WHERE reference_id = ? 
+          AND reference_type = ${notesTagsTypes.equipment}
+          AND work_order_id = ?`,
+          [EquipmentId,route?.params?.sono],
+          (tx, selectResults) => {
+            if (selectResults?.rows?.length > 0) {
+              let items = [];
+              for (let i = 0; i < selectResults?.rows?.length; i++) {
+                items.push(selectResults?.rows.item(i));
+              }
+              resolve(items);
+            } else {
+              resolve([]);
+            }
+          },
+          (tx, error) => ({}),
+        );
+      });
+    });
+  };
+
   const updateEquipmentRecordInTransactionList = clientId => {
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
@@ -426,6 +455,17 @@ const EquipmentCard = ({
       await deleteAttachmentsEquipment(
         MathTruncHandler(eqpDeleteItem?.equipment_id),
       );
+      const eqptTagsData = await getTagsEquipment(MathTruncHandler(eqpDeleteItem?.equipment_id));
+      if(eqptTagsData?.length > 0){
+        for (let i = 0; i < eqptTagsData?.length; i++) {
+          const tagId = eqptTagsData[i]?.id ? eqptTagsData[i]?.id : eqptTagsData[i]?.tag_id;
+          const uuidNo = await generateUuidGlobal();
+          await deleteTagAsync(tagId, isConnected, eqptTagsData[i], uuidNo);
+          await deleteTagByIdLocal(MathTruncHandler(tagId));
+          await taglistupdate(eqptTagsData[i]);
+        }
+      }
+
       await equipmentDelete(
         eqpDeleteItem?.equipment_id,
         eqpDeleteItem?.work_order_id || route?.params?.sono,
