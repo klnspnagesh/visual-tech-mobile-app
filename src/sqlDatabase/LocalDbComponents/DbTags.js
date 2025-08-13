@@ -84,12 +84,20 @@ export const gettagDetails = async (work_order_id, WoWfId) => {
   }
 };
 
-export const getEquiptagDetails = async (work_order_id, eqpId) => {
+export const getEquiptagDetails = async (work_order_id, eqpId, pageName) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
+      let query = 'SELECT * FROM tag WHERE reference_type=11 AND reference_id = ?';
+      let params = [eqpId];
+
+      if (pageName?.toLowerCase().includes('workflow') || pageName?.toLowerCase().includes('workorder')) {
+        query += ' AND work_order_id = ?';
+        params.push(work_order_id);
+      }
+
       tx.executeSql(
-        'SELECT * FROM tag WHERE reference_type=11 AND reference_id = ? ',
-        [eqpId],
+        query,
+        params,
         (_, results) => {
           let tagsArray = [];
           for (let i = 0; i < results.rows.length; i++) {

@@ -35,6 +35,7 @@ import TechsUi from './TechsUi';
 import {deleteWoAssignment} from '../../sqlDatabase/LocalDbComponents/DbAssignmentTable';
 import ArrowIcon from '../../assets/Images/arrow.svg';
 import SaveIcon from '../../assets/Images/save.svg';
+import { getUserFromStorageAsync } from '../../services/LocalStorage';
 
 const EMAIL_ICON = require('../../assets/Images/Backimg.png');
 
@@ -199,7 +200,7 @@ const AllTechnicians = ({route, navigation}) => {
           }}
         />
         {technicianList?.length > 0 && (
-          <View>
+          <View style={{marginTop:10}}>
             <Search
               onChangeText={filterTechnicians}
               placeholder={Strings.SEARCHCUSTOMER}
@@ -223,7 +224,7 @@ const AllTechnicians = ({route, navigation}) => {
             />
           </View>
         )}
-        <ScrollView style={{marginTop: 10}}>
+        <ScrollView style={{marginTop:1 }}>
           {loading ? (
             <View>
               <WorkOrderSkeleton />
