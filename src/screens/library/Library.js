@@ -175,13 +175,23 @@ const Library = ({route, navigation}) => {
           firstEntry?.operation === 'INSERT' &&
           firstEntry?.tableName === 'attachment'
         ) {
-          const newNotes = firstEntry?.objects[0];
+          const syncData = firstEntry?.objects[0];
+          const syncAttachmentName = syncData?.attachment_name?.toString();
 
-          // Fetch the attachment details
-          const attachSocket = await getWorkOrderAttachments(
-            newNotes?.work_order_id,
-          );
-          setGalleryAttachments(attachSocket);
+          if (syncData?.work_order_id === route?.params?.sono) {
+            const existingAttachment = galleryAttachments?.some(
+              item => item?.attachment_name?.toString() === syncAttachmentName,
+            );
+
+            if (!existingAttachment) {
+              const newAttachments = await getWorkOrderAttachments(
+                syncData?.work_order_id,
+              );
+              setGalleryAttachments(prev => [...prev, ...newAttachments]);
+            } else {
+
+            }
+          }
         }
       } else if (typeof workOrderData === 'object' && workOrderData !== null) {
         const workOrderId = workOrderData?.objects?.[0]?.work_order_id;

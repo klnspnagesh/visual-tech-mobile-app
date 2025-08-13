@@ -1,4 +1,7 @@
 import {WINDOWWIDTH, WINDOWHEIGHT} from './constants';
+import * as Keychain from 'react-native-keychain';
+import { v4 as uuidv4 } from 'uuid';
+
 export let FontsValues = {
   VERYSMALL: 10,
   MINISMALL: 11,
@@ -327,6 +330,11 @@ export const MimeTypeEnum = {
   PNG: 'image/png',
 };
 
+export const creationTypes = {
+  DUPLICATE: 'Duplicate',
+  ADD: 'Add',
+}
+
 export const base64Prefix = '/9j/';
 
 export const newFigmaScreens = {
@@ -336,4 +344,21 @@ export const newFigmaScreens = {
 export const Flags = {
   isUploadTransactionsRunning: false,
   isLoginSuccessRunning: false,
+};
+
+
+export const getPersistentDeviceId = async () => {
+  try {
+    const credentials = await Keychain.getGenericPassword();
+    if (credentials) {
+      return credentials.password;
+    } else {
+      const newId = uuidv4();
+      await Keychain.setGenericPassword('device_id', newId);
+      return newId;
+    }
+  } catch (error) {
+    console.error('Error accessing Keychain:', error);
+    return null;
+  }
 };

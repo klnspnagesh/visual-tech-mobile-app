@@ -11,6 +11,7 @@ import Strings from '../../../../utils/Strings';
 import {WorkFlowModalStyles} from '../../../workflow/WorkFlowModals/WorkFlowModalStyles';
 import {
   deleteTagAsync,
+  deleteTagByIdLocal,
   deleteTagOffline,
 } from '../../../../services/WorkOrderService';
 import Colors from '../../../../utils/Colors';
@@ -65,26 +66,6 @@ const DeleteTagModal = ({
     }
   };
 
-  const deleteTagByIdLocal = tagId => {
-    return new Promise((resolve, reject) => {
-      db.transaction(tx => {
-        tx.executeSql(
-          'DELETE FROM tag WHERE tag_id = ?',
-          [tagId],
-          (_tx, results) => {
-            if (results.rowsAffected > 0) {
-              resolve({success: true});
-            } else {
-              resolve({success: false, message: 'Tag not found'});
-            }
-          },
-          (_tx, error) => {
-            reject({success: false, error: error.message});
-          },
-        );
-      });
-    });
-  };
 
   return (
     <View>

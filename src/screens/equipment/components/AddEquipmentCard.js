@@ -30,6 +30,7 @@ import {getTransactionIdFun} from '../../../sqlDatabase/LocalDbComponents/Common
 import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 import { checkNumberOrString } from '../../../services/WorkOrderService';
+import { MathTruncHandler } from '../../../components/MathTruncHandler';
 
 const AddEquipmentCard = ({
   item,
@@ -66,9 +67,9 @@ const AddEquipmentCard = ({
         device_id: '',
         action: APIMETHODS.PUT,
         uuid: uuidNo,
-        work_order_id: checkNumberOrString(sono),
-        work_order_woworkflowid: checkNumberOrString(woWfId),
-        equipmentid: checkNumberOrString(item?.equipment_id),
+        work_order_id: MathTruncHandler(sono),
+        work_order_woworkflowid: MathTruncHandler(woWfId),
+        equipmentid: MathTruncHandler(item?.equipment_id),
         reference_type: notesTagsTypes.work_order_work_flow,
       };
 

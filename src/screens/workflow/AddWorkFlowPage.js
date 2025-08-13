@@ -746,9 +746,9 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             }
           }
         }
-
         setSpinnerSave(false);
         navigation.goBack();
+          enableBackButton()
         resolve('All operations completed successfully.');
       } catch (error) {
         reject(error); // Reject on any other error
@@ -940,6 +940,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
 
   const handleButtonClick = async () => {
     setSpinnerSave(true);
+    disableBackButton()
     const dragOccurred = dragOccurredRef.current;
     const foundRecords = combinedWorkflowsRef.current?.filter(
       workflow =>

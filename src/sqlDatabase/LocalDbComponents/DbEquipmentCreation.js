@@ -229,7 +229,6 @@ export const insertEquipment = async (
             item.uuid_id || '',
           ],
           async (txx, results) => {
-            console.log(results, 'resultsresults');
             if (results && results.insertId) {
               txx.executeSql(
                 'select * from equipment',
@@ -589,5 +588,28 @@ export const updateWorkorderEquipmentOffline = async (dataObjArray, workorder, t
   } catch (error) {
     throw error;
   }
+};
+
+export const getTagsByReferenceId = id => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        `SELECT * FROM tag WHERE reference_id = ?`,
+        [id],
+        (tx, selectResults) => {
+          if (selectResults?.rows?.length > 0) {
+            let items = [];
+            for (let i = 0; i < selectResults?.rows?.length; i++) {
+              items.push(selectResults?.rows.item(i));
+            }
+            resolve(items);
+          } else {
+            resolve([]);
+          }
+        },
+        (tx, error) => ({}),
+      );
+    });
+  });
 };
 
