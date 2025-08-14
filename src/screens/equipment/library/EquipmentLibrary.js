@@ -208,16 +208,27 @@ const EquipmentLibrary = ({ route, navigation }) => {
 
 
 
-  const handleImageIndex = activeIndex => {
-    setImageindex(activeIndex);
-    const currentAttachment = eqptWoAttachments[activeIndex];
-    const isImageOrVideo =
-      currentAttachment?.file_type?.startsWith('image/') ||
-      currentAttachment?.file_type?.startsWith('video/');
-    const indexToUse = isImageOrVideo ? activeIndex : activeIndex + 1;
-    SetWoImage(eqptWoAttachments[indexToUse]);
-    setGalleryAttachments(galleryAttachments);
-  };
+const handleImageIndex = activeIndex => {
+  setImageindex(activeIndex);
+  const currentAttachment = eqptWoAttachments[activeIndex];
+  const isPDF = currentAttachment?.file_type === 'application/pdf';
+  let indexToUse = isPDF ? activeIndex + 1 : activeIndex;
+  if (indexToUse >= eqptWoAttachments.length) {
+    console.log('No image or video found to display');
+    return;
+  }
+  const nextAttachment = eqptWoAttachments[indexToUse];
+  if (
+    !nextAttachment.file_type.startsWith('image/') &&
+    !nextAttachment.file_type.startsWith('video/')
+  ) {
+    console.log('Next attachment is not image/video');
+    return;
+  }
+  SetWoImage(nextAttachment);
+  setGalleryAttachments(galleryAttachments);
+};
+
 
   const HandleAttachmentDeleteModal = item => {
     setDeleteModal(true);

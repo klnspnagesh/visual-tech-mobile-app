@@ -12,6 +12,7 @@ import {
   Platform,
   Dimensions,
   useColorScheme,
+  KeyboardAvoidingView,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -1247,10 +1248,10 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
                   marginRight: 10,
                   borderRadius: 7,
                   borderWidth: 0.5,
-                  height: Math.max(
-                    40,
-                    5 + inputHeights[item.work_order_workflow_id] || 40,
-                  ),
+                  // height: Math.max(
+                  //   40,
+                  //   5 + inputHeights[item.work_order_workflow_id] || 40,
+                  // ),
                   marginBottom: 5,
                   paddingHorizontal: 10,
                   paddingTop: 10,
@@ -1315,11 +1316,11 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
                   marginRight: 10,
                   borderRadius: 7,
                   borderWidth: 0.5,
-                  height: Math.max(
-                    40,
-                    5 + inputHeights[item?.workflow_id] || 40,
-                  ),
-                  marginBottom: 5,
+                  // height: Math.max(
+                  //   40,
+                  //   5 + inputHeights[item?.workflow_id] || 40,
+                  // ),
+                  // marginBottom: 5,
                   paddingHorizontal: 10,
                   justifyContent: 'center',
                 }}
@@ -1384,6 +1385,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
 
   return (
     <SafeAreaView style={styles.mainView}>
+      <KeyboardAvoidingView style={{flex:1}} behavior='padding'>
       {!indicatorLoad ? (
         <View style={{ flex: 1 }}>
           <View style={styles.subView}>
@@ -1665,6 +1667,8 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
           <AddWorkFlowPageSkeleton />
         </View>
       )}
+      </KeyboardAvoidingView>
+
       <DeleteWorkFlowModal
         handleDeleteWorkFlowModal={() => SetDeleteWorkFlowModalVisible(false)}
         handleDeleteWorkflowCloseModal={DeleteWorkFlowModalVisible}

@@ -1,12 +1,10 @@
-import React, {useEffect} from 'react';
+import React, { useEffect,useState } from 'react';
 import {
   View,
-  StatusBar,
   TouchableOpacity,
-  KeyboardAvoidingView,
   ActivityIndicator,
-  ScrollView,
-  Platform,
+  Text,
+  Image,
 } from 'react-native';
 import LoginStyles from '../login/LoginStyles';
 import CustomTextInput from '../../components/molecules/CustomTextInput';
@@ -60,22 +58,28 @@ import {
   scheduleLoginSuccess,
   stopBackgroundTasks,
 } from '../../services/CustomisedBGActions.android';
-import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 
-const Login = ({navigation, EsLintIssues}) => {
-  const {fontSize} = useFontSize();
-  const [username, setUsername] = React.useState('');
-  const [companyId, setCompanyId] = React.useState('');
-  const [password, setPassword] = React.useState('');
-  const [storedUser, setStoredUser] = React.useState('');
-  const [storedPswd, setStoredPswd] = React.useState('');
-  const [storedCompanyId, setStoredCompanyId] = React.useState('');
-  const [pwdEye, setPwdEye] = React.useState(true);
-  const [isvalid, setisvalid] = React.useState(false);
-  const [errTxt, seterrTxt] = React.useState('');
-  const [isLoading, setIsLoading] = React.useState(false);
-  const [internetConnection, setinternetConnection] = React.useState(false);
-  const [isChecked, setIsChecked] = React.useState(false);
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
+import { alignProps, FontsFamily } from '../../utils/Values';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import DeviceInfo from 'react-native-device-info';
+
+const Login = ({ navigation, EsLintIssues }) => {
+
+   const appVersion = DeviceInfo.getVersion();
+  const { fontSize } = useFontSize();
+  const [username, setUsername] = useState('');
+  const [companyId, setCompanyId] = useState('');
+  const [password, setPassword] = useState('');
+  const [storedUser, setStoredUser] =useState('');
+  const [storedPswd, setStoredPswd] =useState('');
+  const [storedCompanyId, setStoredCompanyId] =useState('');
+  const [pwdEye, setPwdEye] =useState(true);
+  const [isvalid, setisvalid] =useState(false);
+  const [errTxt, seterrTxt] =useState('');
+  const [isLoading, setIsLoading] =useState(false);
+  const [internetConnection, setinternetConnection] =useState(false);
+  const [isChecked, setIsChecked] =useState(false);
   const state = UseAppContext();
   const {hasPin, usePasswordLogin, handleHideResetPin, handleClearPassword} =
     state;
@@ -278,27 +282,16 @@ const Login = ({navigation, EsLintIssues}) => {
   };
 
   return (
-    // <KeyboardAvoidingView
-    //   style={{flexGrow: 1}}
-    //   behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-    //   <StatusBar
-    //     translucent={true}
-    //     backgroundColor={Colors.blue7}
-    //     barStyle={Strings.DARKCONTENT}
-    //   />
-    //   <ScrollView
-    //     // scrollEnabled={orientation === Varaitions.LANDSCAPE}
-    //     contentContainerStyle={{flexGrow: 1}}
-    //     keyboardShouldPersistTaps="always">
-    <KeyboardAwareScrollView
-      style={{flex: 1}}
-      contentContainerStyle={{flexGrow: 1}}
-      keyboardShouldPersistTaps={'handled'}
-      enableOnAndroid>
-      <LoginHeader />
+    
+    <SafeAreaView style={{flex:1}} edges={['left','right']}>
+    <KeyboardAwareScrollView style={{flex:1}} contentContainerStyle={{flexGrow:1}} keyboardShouldPersistTaps={'handled'} enableOnAndroid>
+    
+     
+           <LoginHeader /> 
+     
 
-      <View style={LoginStyles.bodyContainer}>
-        <View style={LoginStyles.Welcome_view}>
+        <View style={LoginStyles.welcomeStyles}>
+
           <CustomText
             txtStyle={LoginStyles.welcomeText(fontSize)}
             text={Strings.WELCOME}
@@ -308,6 +301,9 @@ const Login = ({navigation, EsLintIssues}) => {
             text={Strings.SIGININTOCONTINUE}
           />
         </View>
+ 
+    
+      
         {isvalid === true &&
         (username.length === 0 || password.length === 0) ? (
           <View style={LoginStyles.errorTextView}>
@@ -324,7 +320,7 @@ const Login = ({navigation, EsLintIssues}) => {
             />
           </View>
         )}
-        <View>
+        <View style={{alignSelf:'center',width:'95%'}}>
           <View style={LoginStyles.inputContainer}>
             <View style={LoginStyles.inputContainerShadow}>
               <CustomTextInput
@@ -360,20 +356,6 @@ const Login = ({navigation, EsLintIssues}) => {
               />
             </View>
           </View>
-          {!isLoading ? (
-            <View style={LoginStyles.signinbutton}>
-              <CustomButton
-                btnStyle={LoginStyles.customButton}
-                text={Strings.SIGNIN}
-                textStyle={LoginStyles.buttonText(fontSize)}
-                onClick={handleButton}
-              />
-            </View>
-          ) : (
-            <View style={[LoginStyles.rememberView, LoginStyles.checkBoxView]}>
-              <ActivityIndicator size={Strings.LARGE} color={Colors.blue7} />
-            </View>
-          )}
 
           <View style={LoginStyles.pinforgot(orientation, usePasswordLogin)}>
             {usePasswordLogin && (
@@ -405,24 +387,68 @@ const Login = ({navigation, EsLintIssues}) => {
                   navigation: navigation,
                 });
               }}>
-              <CustomText
-                txtStyle={LoginStyles.fogotpasTxt(fontSize)}
-                text={Strings.FORGOTPASSWORD}
-              />
+              <Text style={LoginStyles.fogotpasTxt(fontSize)}>{Strings.FORGOTPASSWORD}</Text>
+
             </TouchableOpacity>
           </View>
+          {!isLoading ? (
+            <View style={LoginStyles.signinbutton}>
+              <CustomButton
+                btnStyle={LoginStyles.customButton}
+                text={Strings.SIGNIN}
+                textStyle={LoginStyles.buttonText(fontSize)}
+                onClick={handleButton}
+              />
+            </View>
+          ) : (
+            <View
+              style={[LoginStyles.rememberView, LoginStyles.checkBoxView]}>
+              <ActivityIndicator size={Strings.LARGE} color={Colors.blue7} />
+            </View>
+          )}
+
+    
         </View>
 
-        <View style={LoginStyles.copyrightView}>
-          <CustomText
-            txtStyle={LoginStyles.copyright(fontSize)}
-            text={Strings.COPYRIGHT}
+      <View style={LoginStyles.poweredByStyles}>
+        <Text style={{ textAlign: 'center' }}>Powered By</Text>
+        <View style={LoginStyles.imageStyles}>
+          <Image
+            source={require('../../assets/Images/nlogo.png')}
+            size={10}
+            style={{ height: 80, width: 100 }}
+            resizeMode='contain'
+          />
+          <Image
+            source={require('../../assets/Images/vtLogo.png')}
+            size={10}
+            style={{ height: 70, width: 100 }}
+            resizeMode='contain'
           />
         </View>
+        
+        </View>
+      <View style={{padding:10}}>
+        <Text style={{
+          textAlign: alignProps.ITEMSCENTER,
+          alignItems: alignProps.ITEMSCENTER,
+          fontFamily: FontsFamily.SOFIAPROREGULAR,
+          color: Colors.grey12,
+        }}>App Version: {appVersion}</Text>
       </View>
+
+
+      <View style={{padding: 0 }}>
+        <Text style={{
+          textAlign: alignProps.ITEMSCENTER,
+          alignItems: alignProps.ITEMSCENTER,
+          fontFamily: FontsFamily.SOFIAPROREGULAR,
+          color: Colors.grey12,
+        }}>{Strings.COPYRIGHT}</Text>
+      </View>
+    
     </KeyboardAwareScrollView>
-    //   </ScrollView>
-    // </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 };
 

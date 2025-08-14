@@ -293,8 +293,7 @@ export const equipAdditionalFieldFun = async () => {
 
 export const equipmentDelete = async (eqid, woid) => {
   const requestUrl =
-    Environment.ninePackUrl +
-    `/equipment/delete/${Math.trunc(eqid)}?workorder_id=${Math.trunc(woid)}`;
+    Environment.ninePackUrl + `/equipment/delete/${Number(eqid)}?workorder_id=${Number(woid)}`;
   const isConnected = await InternetConnectionCheck();
   const uuidNo = await generateUuidGlobal();
   await addTransactionInUUID('', uuidNo);
