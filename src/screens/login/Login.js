@@ -7,6 +7,8 @@ import {
   ActivityIndicator,
   ScrollView,
   Platform,
+  Text,
+  Image,
 } from 'react-native';
 import LoginStyles from '../login/LoginStyles';
 import CustomTextInput from '../../components/molecules/CustomTextInput';
@@ -28,6 +30,7 @@ import {
   equipmentAssignArr,
   FORGET_PASSWORD,
   manufactureAssignArr,
+  WINDOWWIDTH,
 } from '../../utils/constants';
 import db from '../../sqlDatabase/SqliteMainDb';
 import NetInfo from '@react-native-community/netinfo';
@@ -62,6 +65,8 @@ import {
 } from '../../services/CustomisedBGActions';
 
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
+import { alignProps, FontsFamily } from '../../utils/Values';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 const Login = ({ navigation, EsLintIssues }) => {
   const { fontSize } = useFontSize();
@@ -274,23 +279,16 @@ const Login = ({ navigation, EsLintIssues }) => {
   };
 
   return (
-    // <KeyboardAvoidingView
-    //   style={{flexGrow: 1}}
-    //   behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-    //   <StatusBar
-    //     translucent={true}
-    //     backgroundColor={Colors.blue7}
-    //     barStyle={Strings.DARKCONTENT}
-    //   />
-    //   <ScrollView
-    //     // scrollEnabled={orientation === Varaitions.LANDSCAPE}
-    //     contentContainerStyle={{flexGrow: 1}}
-    //     keyboardShouldPersistTaps="always">
+    
+    <SafeAreaView style={{flex:1}} edges={['left','right','bottom']}>
     <KeyboardAwareScrollView style={{flex:1}} contentContainerStyle={{flexGrow:1}} keyboardShouldPersistTaps={'handled'} enableOnAndroid>
-      <LoginHeader />
+    
+      <View style={{flex:1,backgroundColor:Colors.blue7}}>
+           <LoginHeader /> 
+      </View>
 
-      <View style={LoginStyles.bodyContainer}>
-        <View style={LoginStyles.Welcome_view}>
+<View style={{height:'8%',justifyContent:'center',alignItems:'center'}}>
+
           <CustomText
             txtStyle={LoginStyles.welcomeText(fontSize)}
             text={Strings.WELCOME}
@@ -300,6 +298,9 @@ const Login = ({ navigation, EsLintIssues }) => {
             text={Strings.SIGININTOCONTINUE}
           />
         </View>
+ 
+    
+      
         {isvalid === true &&
           (username.length === 0 || password.length === 0) ? (
           <View style={LoginStyles.errorTextView}>
@@ -316,7 +317,7 @@ const Login = ({ navigation, EsLintIssues }) => {
             />
           </View>
         )}
-        <View>
+        <View style={{alignSelf:'center',width:'95%'}}>
           <View style={LoginStyles.inputContainer}>
             <View style={LoginStyles.inputContainerShadow}>
               <CustomTextInput
@@ -352,23 +353,9 @@ const Login = ({ navigation, EsLintIssues }) => {
               />
             </View>
           </View>
-          {!isLoading ? (
-            <View style={LoginStyles.signinbutton}>
-              <CustomButton
-                btnStyle={LoginStyles.customButton}
-                text={Strings.SIGNIN}
-                textStyle={LoginStyles.buttonText(fontSize)}
-                onClick={handleButton}
-              />
-            </View>
-          ) : (
-            <View
-              style={[LoginStyles.rememberView, LoginStyles.checkBoxView]}>
-              <ActivityIndicator size={Strings.LARGE} color={Colors.blue7} />
-            </View>
-          )}
 
-          <View style={LoginStyles.pinforgot(orientation, usePasswordLogin)}>
+
+                <View style={LoginStyles.pinforgot(orientation, usePasswordLogin)}>
             {usePasswordLogin && (
               <View>
                 <TouchableOpacity
@@ -387,7 +374,7 @@ const Login = ({ navigation, EsLintIssues }) => {
                   />
                 </TouchableOpacity>
               </View>
-            )}
+             )} 
 
             <TouchableOpacity
               disabled={isLoading}
@@ -398,24 +385,68 @@ const Login = ({ navigation, EsLintIssues }) => {
                   navigation: navigation,
                 });
               }}>
-              <CustomText
-                txtStyle={LoginStyles.fogotpasTxt(fontSize)}
-                text={Strings.FORGOTPASSWORD}
-              />
+                <Text style={LoginStyles.fogotpasTxt(fontSize)}>{Strings.FORGOTPASSWORD}</Text>
+            
             </TouchableOpacity>
           </View>
+          {!isLoading ? (
+            <View style={LoginStyles.signinbutton}>
+              <CustomButton
+                btnStyle={LoginStyles.customButton}
+                text={Strings.SIGNIN}
+                textStyle={LoginStyles.buttonText(fontSize)}
+                onClick={handleButton}
+              />
+            </View>
+          ) : (
+            <View
+              style={[LoginStyles.rememberView, LoginStyles.checkBoxView]}>
+              <ActivityIndicator size={Strings.LARGE} color={Colors.blue7} />
+            </View>
+          )}
+
+    
         </View>
 
-        <View style={LoginStyles.copyrightView}>
-          <CustomText
-            txtStyle={LoginStyles.copyright(fontSize)}
-            text={Strings.COPYRIGHT}
+      <View style={{height:'18%', alignItems: 'center', justifyContent: 'center'}}>
+        <Text style={{ textAlign: 'center' }}>Powered By</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
+          <Image
+            source={require('../../assets/Images/nlogo.png')}
+            size={10}
+            style={{ height: 80, width: 100 }}
+            resizeMode='contain'
+          />
+          <Image
+            source={require('../../assets/Images/vtLogo.png')}
+            size={10}
+            style={{ height: 70, width: 100 }}
+            resizeMode='contain'
           />
         </View>
+        
+        </View>
+      <View style={{padding:10}}>
+        <Text style={{
+          textAlign: alignProps.ITEMSCENTER,
+          alignItems: alignProps.ITEMSCENTER,
+          fontFamily: FontsFamily.SOFIAPROREGULAR,
+          color: Colors.grey12,
+        }}>App Version: 1.0.0</Text>
       </View>
+
+
+      <View style={{padding: 0 }}>
+        <Text style={{
+          textAlign: alignProps.ITEMSCENTER,
+          alignItems: alignProps.ITEMSCENTER,
+          fontFamily: FontsFamily.SOFIAPROREGULAR,
+          color: Colors.grey12,
+        }}>{Strings.COPYRIGHT}</Text>
+      </View>
+    
     </KeyboardAwareScrollView>
-    //   </ScrollView>
-    // </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 };
 
