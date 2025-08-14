@@ -199,10 +199,10 @@ const Loginstyles = StyleSheet.create({
     backgroundColor: Colors.blue7,
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.CONTENTCENTER,
-    // height:
-    //   orientation === Varaitions.LANDSCAPE
-    //     ? ChangePswdModal.HEIGHT20
-    //     : '50%',
+    height:
+      orientation === Varaitions.LANDSCAPE
+        ? ChangePswdModal.HEIGHT20
+        : '50%',
   }),
 
   logoImgPin: {
@@ -216,11 +216,13 @@ const Loginstyles = StyleSheet.create({
     backgroundColor: Colors.blue7,
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.CONTENTCENTER,
-    //]] padding: orientation === Varaitions.LANDSCAPE ? '8.5%' : 0,
-    // height: orientation === Varaitions.LANDSCAPE ? 0 : '35%'
-    // height: '35%',
+     padding: orientation === Varaitions.LANDSCAPE ? '10%' : 0,
+     height: orientation === Varaitions.LANDSCAPE ? 0 : '35%'
+  
   }),
-
+  welcomeStyles: { height: '8%', justifyContent: 'center', alignItems: 'center' },
+  poweredByStyles: { height: '18%', alignItems: 'center', justifyContent: 'center' },
+  imageStyles: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
   logoTextView: {
     fontSize: FontsValues.FONT30,
     color: Colors.white,

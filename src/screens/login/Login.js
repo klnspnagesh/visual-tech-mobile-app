@@ -1,12 +1,8 @@
-import React, { useEffect } from 'react';
+import React, { useEffect,useState } from 'react';
 import {
   View,
-  StatusBar,
   TouchableOpacity,
-  KeyboardAvoidingView,
   ActivityIndicator,
-  ScrollView,
-  Platform,
   Text,
   Image,
 } from 'react-native';
@@ -30,7 +26,6 @@ import {
   equipmentAssignArr,
   FORGET_PASSWORD,
   manufactureAssignArr,
-  WINDOWWIDTH,
 } from '../../utils/constants';
 import db from '../../sqlDatabase/SqliteMainDb';
 import NetInfo from '@react-native-community/netinfo';
@@ -67,21 +62,24 @@ import {
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { alignProps, FontsFamily } from '../../utils/Values';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import DeviceInfo from 'react-native-device-info';
 
 const Login = ({ navigation, EsLintIssues }) => {
+
+   const appVersion = DeviceInfo.getVersion();
   const { fontSize } = useFontSize();
-  const [username, setUsername] = React.useState('');
-  const [companyId, setCompanyId] = React.useState('');
-  const [password, setPassword] = React.useState('');
-  const [storedUser, setStoredUser] = React.useState('');
-  const [storedPswd, setStoredPswd] = React.useState('');
-  const [storedCompanyId, setStoredCompanyId] = React.useState('');
-  const [pwdEye, setPwdEye] = React.useState(true);
-  const [isvalid, setisvalid] = React.useState(false);
-  const [errTxt, seterrTxt] = React.useState('');
-  const [isLoading, setIsLoading] = React.useState(false);
-  const [internetConnection, setinternetConnection] = React.useState(false);
-  const [isChecked, setIsChecked] = React.useState(false);
+  const [username, setUsername] = useState('');
+  const [companyId, setCompanyId] = useState('');
+  const [password, setPassword] = useState('');
+  const [storedUser, setStoredUser] =useState('');
+  const [storedPswd, setStoredPswd] =useState('');
+  const [storedCompanyId, setStoredCompanyId] =useState('');
+  const [pwdEye, setPwdEye] =useState(true);
+  const [isvalid, setisvalid] =useState(false);
+  const [errTxt, seterrTxt] =useState('');
+  const [isLoading, setIsLoading] =useState(false);
+  const [internetConnection, setinternetConnection] =useState(false);
+  const [isChecked, setIsChecked] =useState(false);
   const state = UseAppContext();
   const { hasPin, usePasswordLogin, handleHideResetPin, handleClearPassword } =
     state;
@@ -280,14 +278,14 @@ const Login = ({ navigation, EsLintIssues }) => {
 
   return (
     
-    <SafeAreaView style={{flex:1}} edges={['left','right','bottom']}>
+    <SafeAreaView style={{flex:1}} edges={['left','right']}>
     <KeyboardAwareScrollView style={{flex:1}} contentContainerStyle={{flexGrow:1}} keyboardShouldPersistTaps={'handled'} enableOnAndroid>
     
-      <View style={{flex:1,backgroundColor:Colors.blue7}}>
+     
            <LoginHeader /> 
-      </View>
+     
 
-<View style={{height:'8%',justifyContent:'center',alignItems:'center'}}>
+        <View style={LoginStyles.welcomeStyles}>
 
           <CustomText
             txtStyle={LoginStyles.welcomeText(fontSize)}
@@ -355,7 +353,7 @@ const Login = ({ navigation, EsLintIssues }) => {
           </View>
 
 
-                <View style={LoginStyles.pinforgot(orientation, usePasswordLogin)}>
+          <View style={LoginStyles.pinforgot(orientation, usePasswordLogin)}>
             {usePasswordLogin && (
               <View>
                 <TouchableOpacity
@@ -374,7 +372,7 @@ const Login = ({ navigation, EsLintIssues }) => {
                   />
                 </TouchableOpacity>
               </View>
-             )} 
+            )}
 
             <TouchableOpacity
               disabled={isLoading}
@@ -385,8 +383,8 @@ const Login = ({ navigation, EsLintIssues }) => {
                   navigation: navigation,
                 });
               }}>
-                <Text style={LoginStyles.fogotpasTxt(fontSize)}>{Strings.FORGOTPASSWORD}</Text>
-            
+              <Text style={LoginStyles.fogotpasTxt(fontSize)}>{Strings.FORGOTPASSWORD}</Text>
+
             </TouchableOpacity>
           </View>
           {!isLoading ? (
@@ -408,9 +406,9 @@ const Login = ({ navigation, EsLintIssues }) => {
     
         </View>
 
-      <View style={{height:'18%', alignItems: 'center', justifyContent: 'center'}}>
+      <View style={LoginStyles.poweredByStyles}>
         <Text style={{ textAlign: 'center' }}>Powered By</Text>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
+        <View style={LoginStyles.imageStyles}>
           <Image
             source={require('../../assets/Images/nlogo.png')}
             size={10}
@@ -432,7 +430,7 @@ const Login = ({ navigation, EsLintIssues }) => {
           alignItems: alignProps.ITEMSCENTER,
           fontFamily: FontsFamily.SOFIAPROREGULAR,
           color: Colors.grey12,
-        }}>App Version: 1.0.0</Text>
+        }}>App Version: {appVersion}</Text>
       </View>
 
 
