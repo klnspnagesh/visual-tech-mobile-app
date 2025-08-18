@@ -100,7 +100,7 @@ export const createWorkOrderasync = async (
       });
 
       const responseData = await response.json();
-
+console.log(responseData,'reponse>>>>ajskhd>>>>>>')
       if (responseData?.success === true) {
         await createandUpdateWoFn(
           responseData?.data?.workOrderResponse?.data,

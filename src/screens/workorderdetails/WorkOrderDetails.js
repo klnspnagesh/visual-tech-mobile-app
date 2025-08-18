@@ -507,6 +507,7 @@ const WorkOrderDetails = ({ route, navigation }) => {
         custNo,
         additional_fields,
       );
+      console.log(res,'adhadjhaskjdresRes>>>>>>>>>>>')
       if (res) {
         const workordertechs = await wolinkedTechs(res);
         const uniqueArray = Array.from(
@@ -1485,7 +1486,9 @@ const handleSocketUpdate = useCallback(
             </CollapseHeader>
             <CollapseBody>
               {Object?.keys(contactDisplayObj)?.length > 0 ? (
+             
                 <View>
+                  
                   <View style={WoDetailsStyles.contactsMainView}>
                     <View style={WoDetailsStyles.contactsSubView}>
                       <View style={WoDetailsStyles.iconTxtView}>
