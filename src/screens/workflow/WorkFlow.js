@@ -1217,12 +1217,16 @@ const WorkFlow = ({
   }, [showInstructions]);
 
   React.useEffect(() => {
-    const showInst = EventRegister.addEventListener(
-      'SHOW_OPEN_STEPS',
-      newStatus => {
-        viewRemainingOpenSteps(newStatus, 0, 'header');
-      },
-    );
+    const showInst = EventRegister.addEventListener('SHOW_STEP_MODE', mode => {
+      if (mode === 'open') {
+        viewRemainingOpenSteps(false, 0, 'header', 'required');
+      } else if (mode === 'all') {
+        viewRemainingOpenSteps(true, 0, 'header', 'open');
+      } else if (mode === 'required') {
+        viewRemainingOpenSteps(true, 0, 'header', 'all');
+      }
+    });
+ 
     return () => {
       EventRegister.removeEventListener(showInst);
     };
@@ -1261,16 +1265,26 @@ const WorkFlow = ({
 
           updateWorkflows = workflowsResults?.flatMap(item => item[0]);
         } else if (type === 'header') {
-          if (val) {
-            await getWoResponse();
-          } else {
+          if (val2 === 'all') {
+          await getWoResponse();
+          } else if (val2 === 'open') {
             try {
-              const woresult = await woresponseNonComplited(sono, false);
+              const woresult = await woresponseNonComplited(sono, false, false);
               updateWorkflows = woresult[0];
               setWWflowsMain(updateWorkflows);
             } catch (_error) {
               console.error('Error fetching non-completed workflows:', _error);
             }
+          } else if (val2 === 'required') {
+            try {
+              const woresult = await woresponseNonComplited(sono, false, true);
+              updateWorkflows = woresult[0];
+              setWWflowsMain(updateWorkflows);
+            } catch (_error) {
+              console.error('Error fetching required workflows:', _error);
+            }
+          } else {
+            console.warn('Unknown val2 mode:', val2);
           }
         } else if (type === 'children') {
           const workflowRes = await getIncompleteStepsBySeriesNumber(

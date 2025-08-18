@@ -962,29 +962,40 @@ export const woFlowResponse = async (sono, workflowId) => {
   }
 };
 
-export const woresponseNonComplited = async (sono, stepCompleted) => {
+export const woresponseNonComplited = async (sono, stepCompleted, stepRequired) => {
   try {
     let workorderWorkflowResponse = [];
     let workordworkflowarray = [];
-
+ 
     await getWoWorkFlow(MathTruncHandler(sono))
       .then(result => {
         workordworkflowarray = result;
       })
       .catch(error => {});
-
+ 
     const results = await Promise.all(
       workordworkflowarray.map(async woworkflowitem => {
         let work_order_step = [];
         let workflow_steps = [];
         let workorderstep = [];
-        await getwoworkflowstepNon(
-          MathTruncHandler(sono),
-          woworkflowitem.work_order_workflow_id,
-          stepCompleted,
-        ).then(woworkflowstepRes => {
-          workorderstep = woworkflowstepRes;
-        });
+        if (stepRequired) {
+          await getRequiredNonCompletedWorkflowSteps(
+            MathTruncHandler(sono),
+            woworkflowitem.work_order_workflow_id,
+            stepCompleted,
+            stepRequired
+          ).then(woworkflowstepRes => {
+            workorderstep = woworkflowstepRes;
+          });
+        } else {
+          await getwoworkflowstepNon(
+            MathTruncHandler(sono),
+            woworkflowitem.work_order_workflow_id,
+            stepCompleted
+          ).then(woworkflowstepRes => {
+            workorderstep = woworkflowstepRes;
+          });
+        }
 
         if (workorderstep.length > 0) {
           let workflows = [];
