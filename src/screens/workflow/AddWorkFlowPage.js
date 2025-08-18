@@ -1248,10 +1248,10 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
                   marginRight: 10,
                   borderRadius: 7,
                   borderWidth: 0.5,
-                  // height: Math.max(
-                  //   40,
-                  //   5 + inputHeights[item.work_order_workflow_id] || 40,
-                  // ),
+                  height: Math.max(
+                    40,
+                    5 + inputHeights[item.work_order_workflow_id] || 40,
+                  ),
                   marginBottom: 5,
                   paddingHorizontal: 10,
                   paddingTop: 10,

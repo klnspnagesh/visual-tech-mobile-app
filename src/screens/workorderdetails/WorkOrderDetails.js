@@ -1632,7 +1632,6 @@ const handleSocketUpdate = useCallback(
             funExpand={funExpand}
             additionalFieldsRes={additionalFieldsRes}
           />
-
           <Collapse
             isExpanded={!EquipmentsExpanded}
             onToggle={isExpanded => setEquipmentsExpanded(isExpanded)}>
