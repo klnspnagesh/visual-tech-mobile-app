@@ -558,7 +558,7 @@ const WorkFlow = ({
             Workflows_steps: updatedSteps,
           };
 
-          forwardStatus = await areAllCompeted(updatedWorkflowObject);
+          forwardStatus = await areAllStepsCompleted(updatedWorkflowObject);
 
           rqrdIncmpUpdt =
             forwardStatus &&
@@ -982,7 +982,6 @@ const WorkFlow = ({
       const initialExpandedSteps = {...expSteps};
       if (Object.keys(initialExpandedSteps).length > 0) {
         response[0]?.forEach((workflow, index) => {
-          const result = areAllCompeted(workflow, index);
           workflow?.Workflows_steps?.forEach(step => {
             if (step?.children?.length > 0) {
               if (initialExpandedSteps[step.workorder_step_id] !== undefined) {
@@ -997,7 +996,6 @@ const WorkFlow = ({
         setExpandedSteps(initialExpandedSteps);
       } else {
         response[0]?.forEach((workflow, index) => {
-          const result = areAllCompeted(workflow, index);
           workflow?.Workflows_steps?.forEach(step => {
             if (step?.children?.length > 0) {
               initialExpandedSteps[step.workorder_step_id] = true;
@@ -1313,10 +1311,7 @@ const WorkFlow = ({
         } else {
           console.warn('No matching workflow found for ID:', id);
         }
-
-        if (updateWorkflows.length) {
-          setworkflows(updateWorkflows);
-        }
+        setworkflows(updateWorkflows || []);
       } catch (error) {
         console.error('Error in viewRemainingOpenSteps:', error);
       } finally {
@@ -1384,7 +1379,7 @@ const WorkFlow = ({
   const updateSoftCheck = (workflowId, value) => {
     setSoftCheckMap(prevState => ({...prevState, [workflowId]: value}));
   };
-  const areAllCompeted = (workflow, index) => {
+  const areAllStepsCompleted = (workflow, index) => {
     if (softRefersh) {
       const softCheckValue = workflow.Workflows_steps.every(step => {
         const isStepCompleted = step?.step_complete === 1;
@@ -1405,7 +1400,7 @@ const completeStepLevel = async (specificWKflow, specificStep) => {
     const currentWorkflows = workflowsRef.current;
 
     // Evaluate if all steps are completed
-    const forwardStatus = areAllCompeted(specificWKflow);
+    const forwardStatus = areAllStepsCompleted(specificWKflow);
 
     // Check if workflow should be marked complete based on response flag
     const rqrdIncmpUpdt =
@@ -1578,7 +1573,7 @@ const completeStepLevel = async (specificWKflow, specificStep) => {
             Workflows_steps: updatedSteps,
           };
 
-          const forwardStatus = areAllCompeted(CmplWkfl);
+          const forwardStatus = areAllStepsCompleted(CmplWkfl);
           const rqrdIncmpUpdt =
             forwardStatus &&
             (await getWoFlowResponseFlag(CmplWkfl?.work_order_workflow_id));

@@ -38,7 +38,7 @@ const PdfComView = ({route, navigation}) => {
     workorder_workflow,
     workflow_id,
     item: selectedStep,
-    areAllCompeted,
+    areAllStepsCompleted,
   } = route.params;
   const uuid_id = useUuid();
   const isConnected = useIsConnected();
@@ -1472,7 +1472,7 @@ const PdfComView = ({route, navigation}) => {
         const contentNote = inputitem?.content_note.trim(); // Get the trimmed content
 
         if (!hasTriggered && (contentNote === '' || contentNote !== '')) {
-          // const result = areAllCompeted(it);
+          // const result = areAllStepsCompleted(it);
           hasTriggered = true;
         }
       });
