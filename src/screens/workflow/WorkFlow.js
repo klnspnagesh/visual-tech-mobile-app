@@ -1306,6 +1306,7 @@ const WorkFlow = ({
             id?.series_number,
             !val,
           );
+          updateWorkflows = null
           setworkflows(prevWorkflows =>
             prevWorkflows.map(workflow =>
               workflow.work_order_workflow_id === id?.work_order_workflow_id
@@ -1326,7 +1327,9 @@ const WorkFlow = ({
         } else {
           console.warn('No matching workflow found for ID:', id);
         }
-        setworkflows(updateWorkflows || []);
+       if (updateWorkflows != null) {
+         setworkflows(updateWorkflows || []);
+       }
       } catch (error) {
         console.error('Error in viewRemainingOpenSteps:', error);
       } finally {
