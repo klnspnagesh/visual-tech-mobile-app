@@ -1559,6 +1559,40 @@ export const HandleSeriesSubArrChildrenOnly = data => {
   return [...groupedResult, ...nullSeriesResult].flat();
 };
 
+
+export const getWoFlowStepAndType = async (sono, WoWfId) => {
+  try {
+    const [workorderstep] = await Promise.all([
+      getwoworkflowstep(sono, WoWfId),
+    ]);
+
+    // Flatten and extract the steps
+    const allSteps = workorderstep.flatMap(wostepitem => {
+      try {
+        const attributeParse = JSON.parse(wostepitem?.attribute);
+
+        // Ensure it's an array
+        if (Array.isArray(attributeParse)) {
+          return attributeParse.map(step => ({
+            step_name: step.step_name,
+            step_type: step.step_type,
+            step_required: step.step_required,
+          }));
+        } else {
+          return [];
+        }
+      } catch (e) {
+        console.warn('Invalid JSON in attribute:', wostepitem?.attribute);
+        return [];
+      }
+    });
+    return allSteps;
+  } catch (error) {
+    return []; // or throw error if you want to propagate it
+  }
+};
+
+
 export const checkWorkflowCompletion = async (sono, workflowId) => {
   try {
     // ✅ Fetch workflow steps
