@@ -220,7 +220,7 @@ const Workorder = ({navigation, route}) => {
 
     try {
       const res = await workorderListAsync();
-
+console.log(res,'readasd>>>>>>>')
       if (!res?.data)
         throw new Error('workorderListAsync returned no data?>>>>');
 
@@ -361,6 +361,7 @@ const Workorder = ({navigation, route}) => {
       const network = await InternetConnectionCheck();
       if (network && (downloadcount < 1 || downloadcount === undefined)) {
         const res = await initialworkorderListAsync();
+        console.log(res,'asjkdsjd>>>>>>>>>>')
         const workorder = [];
         res?.data.map(async workOrder => {
           workOrder.attachments_count > 0 && workorder.push(workOrder?.id);

@@ -980,29 +980,40 @@ export const woFlowResponse = async (sono, workflowId) => {
   }
 };
 
-export const woresponseNonComplited = async (sono, stepCompleted) => {
+export const woresponseNonComplited = async (sono, stepCompleted, stepRequired) => {
   try {
     let workorderWorkflowResponse = [];
     let workordworkflowarray = [];
-
+ 
     await getWoWorkFlow(MathTruncHandler(sono))
       .then(result => {
         workordworkflowarray = result;
       })
       .catch(error => {});
-
+ 
     const results = await Promise.all(
       workordworkflowarray.map(async woworkflowitem => {
         let work_order_step = [];
         let workflow_steps = [];
         let workorderstep = [];
-        await getwoworkflowstepNon(
-          MathTruncHandler(sono),
-          woworkflowitem.work_order_workflow_id,
-          stepCompleted,
-        ).then(woworkflowstepRes => {
-          workorderstep = woworkflowstepRes;
-        });
+        if (stepRequired) {
+          await getRequiredNonCompletedWorkflowSteps(
+            MathTruncHandler(sono),
+            woworkflowitem.work_order_workflow_id,
+            stepCompleted,
+            stepRequired
+          ).then(woworkflowstepRes => {
+            workorderstep = woworkflowstepRes;
+          });
+        } else {
+          await getwoworkflowstepNon(
+            MathTruncHandler(sono),
+            woworkflowitem.work_order_workflow_id,
+            stepCompleted
+          ).then(woworkflowstepRes => {
+            workorderstep = woworkflowstepRes;
+          });
+        }
 
         if (workorderstep.length > 0) {
           let workflows = [];
@@ -1565,6 +1576,40 @@ export const HandleSeriesSubArrChildrenOnly = data => {
   // Combine and flatten the results
   return [...groupedResult, ...nullSeriesResult].flat();
 };
+
+
+export const getWoFlowStepAndType = async (sono, WoWfId) => {
+  try {
+    const [workorderstep] = await Promise.all([
+      getwoworkflowstep(sono, WoWfId),
+    ]);
+
+    // Flatten and extract the steps
+    const allSteps = workorderstep.flatMap(wostepitem => {
+      try {
+        const attributeParse = JSON.parse(wostepitem?.attribute);
+
+        // Ensure it's an array
+        if (Array.isArray(attributeParse)) {
+          return attributeParse.map(step => ({
+            step_name: step.step_name,
+            step_type: step.step_type,
+            step_required: step.step_required,
+          }));
+        } else {
+          return [];
+        }
+      } catch (e) {
+        console.warn('Invalid JSON in attribute:', wostepitem?.attribute);
+        return [];
+      }
+    });
+    return allSteps;
+  } catch (error) {
+    return []; // or throw error if you want to propagate it
+  }
+};
+
 
 export const checkWorkflowCompletion = async (sono, workflowId) => {
   try {

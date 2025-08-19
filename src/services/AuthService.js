@@ -457,7 +457,6 @@ export const initialworkorderListAsync = async workOrderNum => {
     if (!response.ok) {
       throw new Error('Network response was not ok');
     }
-
     const responseData = await response.json();
     return responseData;
   } catch (error) {
