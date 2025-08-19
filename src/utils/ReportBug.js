@@ -53,7 +53,7 @@ const ReportBug = ({ navigation }) => {
   };
 
   const isLandscape = orientation === 'LANDSCAPE';
-  const containerWidth = isLandscape ? '70%' : '99%';
+  const containerWidth = isLandscape ? '70%' : '95%';
   const inputHeight = isLandscape ? 40 : 50;
 
   return (
@@ -62,11 +62,11 @@ const ReportBug = ({ navigation }) => {
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Icon name="close" size={24} color={Colors.black} />
+          <Icon name="close" size={24} color={Colors.black}  style={{paddingHorizontal:10}}/>
         </TouchableOpacity>
-        <Text style={styles.title}>Report Bug</Text>
+        <Text style={styles.title}>Report technical Problem</Text>
         <TouchableOpacity onPress={handleSubmit}>
-          <Icon name="send" size={24} color={Colors.blue7} />
+          <Icon name="send" size={20} color={Colors.black} style={{paddingHorizontal:10}}/>
         </TouchableOpacity>
       </View>
 
@@ -123,7 +123,7 @@ const ReportBug = ({ navigation }) => {
           ) : (
             <TouchableOpacity style={styles.uploadButton} onPress={handleImageUpload}>
               <Text style={styles.uploadButtonText}>Upload</Text>
-              <Icon name="upload" size={16} color={Colors.black} />
+              {/* <Icon name="upload" size={16} color={Colors.black} /> */}
             </TouchableOpacity>
           )}
         </View>
@@ -139,7 +139,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: Colors.white,
-    paddingHorizontal:10,
+    // paddingHorizontal:10,
     //  paddingHorizontal: 10,
     // paddingTop: 20,
   },
@@ -148,8 +148,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     // alignItems: 'center',
     paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.gray3,
+    borderBottomWidth: 2,
+    borderBottomColor: Colors.blue7,
     width:'100%'
   },
   title: {
