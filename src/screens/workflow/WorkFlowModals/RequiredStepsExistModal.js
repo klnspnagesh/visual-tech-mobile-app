@@ -50,11 +50,11 @@ const RequiredStepsExistModal = ({ ...props }) => {
         transparent={true}
         propagateSwipe={true}
         visible={props.onVisible}>
-        <TouchableOpacity
+        {/* <TouchableOpacity
           style={CustomerModalStyles.mainView}
-          onPress={props.onClose}>
-          <View>
-            <TouchableWithoutFeedback>
+          onPress={props.onClose}> */}
+          <View  style={CustomerModalStyles.mainView}>
+            {/* <TouchableWithoutFeedback> */}
               <View style={CustomerModalStyles.newView(orientation)}>
                   <View
                     style={{
@@ -142,9 +142,9 @@ const RequiredStepsExistModal = ({ ...props }) => {
                     )}
                 </View>
               </View>
-            </TouchableWithoutFeedback>
+            {/* </TouchableWithoutFeedback> */}
           </View>
-        </TouchableOpacity>
+        {/* </TouchableOpacity> */}
       </Modal>
     </View>
   );

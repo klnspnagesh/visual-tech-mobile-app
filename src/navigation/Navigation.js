@@ -41,7 +41,6 @@ import {
   PDFCOMVIEW,
   DYNAMICTABLEINFO,
   REPORTABUG,
-  TABLECOMPONENT,
 } from '../utils/constants';
 import TopTabsNavigation from '../navigation/TopTabsNavigation';
 import TopCustTabsNavigation from './TopCustTabsNavigation';
@@ -86,7 +85,7 @@ import PdfComView from '../services/PdfComView';
 import DynamicTableInfo from '../sqlDatabase/LocalDbComponents/DynamicTableInfo';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import ReportBug from '../utils/ReportBug';
-import TableComponent from '../utils/TableComponent';
+
 const Stack = createNativeStackNavigator();
 
 const AuthStack = ({route, routeCallBack}) => {
@@ -307,16 +306,6 @@ const HomepageStack = () => (
         <Stack.Screen
       name={REPORTABUG}
       component={ReportBug}
-      options={{
-        headerShown: false,
-        headerStyle: {backgroundColor: Colors.blue_6},
-        headerTitleStyle: {color: Colors.white},
-        headerTintColor: Colors.white,
-      }}
-    />
-            <Stack.Screen
-      name={TABLECOMPONENT}
-      component={TableComponent}
       options={{
         headerShown: false,
         headerStyle: {backgroundColor: Colors.blue_6},
