@@ -3,6 +3,7 @@ import {
   View,
   Text,
   TouchableOpacity,
+  Image,
   ScrollView,
   StyleSheet,
   FlatList,
@@ -12,12 +13,14 @@ import {
   FlexProps,
   FontsFamily,
   FontsValues,
+  IconSizes,
   JustifyContentProps,
   SearchDimensions,
   alignProps,
   increaseFontSize,
   increaseIconSize,
 } from '../../utils/Values';
+import Icon from 'react-native-vector-icons/Ionicons';
 import Strings from '../../utils/Strings';
 
 import Colors from '../../utils/Colors';
@@ -30,9 +33,11 @@ import {useFontSize} from '../../components/FontSizeContext';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import TechsUi from './TechsUi';
 import {deleteWoAssignment} from '../../sqlDatabase/LocalDbComponents/DbAssignmentTable';
-import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import ArrowIcon from '../../assets/Images/arrow.svg';
 import SaveIcon from '../../assets/Images/save.svg';
+import { getUserFromStorageAsync } from '../../services/LocalStorage';
+
+const EMAIL_ICON = require('../../assets/Images/Backimg.png');
 
 const AllTechnicians = ({route, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -42,60 +47,10 @@ const AllTechnicians = ({route, navigation}) => {
   const [filteredTechnicianList, setFilteredTechnicianList] = React.useState(
     [],
   );
-
+  const [checked, setChecked] = React.useState(false);
   const [selectedTechs, setselectedTechs] = React.useState([]);
   const [unselectedTechs, setunselectedTechs] = React.useState([]);
 
-  // const getTechniciansList = React.useCallback(async () => {
-  //   setLoading(true);
-  //   const techCode = await getUserFromStorageAsync(Strings.TECH_ID);
-  //   try {
-  //     const network = await InternetConnectionCheck();
-  //     let res = await getTechnicianAync();
-
-  //     if (res.data) {
-  //       res = res.data;
-  //     }
-
-  //     if (techCode === 0) {
-  //       const sortedTechnicians = res.sort((a, b) =>
-  //         a.name.toLowerCase().localeCompare(b.name.toLowerCase()),
-  //       );
-
-  //       network ? setTechnicianList(sortedTechnicians) : setTechnicianList(res);
-  //     } else {
-  //       let filteredTechnicians1 = res.filter(item => item.id === techCode);
-
-  //       filteredTechnicians1 = filteredTechnicians1.map(item => ({
-  //         ...item,
-  //         checked: true,
-  //       }));
-
-  //       setselectedTechs(filteredTechnicians1);
-
-  //       let filteredTechnicians2 = res.filter(item => item.id !== techCode);
-
-  //       filteredTechnicians2 = filteredTechnicians2.map(item => ({
-  //         ...item,
-  //         checked: false,
-  //       }));
-
-  //       let totalTechs = [...filteredTechnicians1, ...filteredTechnicians2];
-
-  //       const sortedTechnicians = totalTechs.sort((a, b) =>
-  //         a.name.toLowerCase().localeCompare(b.name.toLowerCase()),
-  //       );
-  //       network
-  //         ? setTechnicianList(sortedTechnicians)
-  //         : setTechnicianList(sortedTechnicians);
-  //     }
-  //   } catch (error) {
-  //     console.error('Error fetching technicians:', error);
-  //     // Handle error fetching technicians
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // }, [setLoading, setTechnicianList]);
 
   const getTechniciansList = React.useCallback(async () => {
     setLoading(true);
@@ -110,13 +65,15 @@ const AllTechnicians = ({route, navigation}) => {
         const sortedTechnicians = res.sort((a, b) =>
           a.name.toLowerCase().localeCompare(b.name.toLowerCase()),
         );
-
+ 
+        // Set the technician list based on network status
         network ? setTechnicianList(sortedTechnicians) : setTechnicianList(res);
       } else {
         let filteredTechnicians1 = res.filter(item =>
           route?.params?.workOrderData?.technician_code?.includes(item?.id),
         );
-
+ 
+        // Add `checked: true` to matched items
         filteredTechnicians1 = filteredTechnicians1.map(item => ({
           ...item,
           checked: true,
@@ -141,6 +98,7 @@ const AllTechnicians = ({route, navigation}) => {
           : setTechnicianList(sortedTechnicians);
       }
     } catch (error) {
+      // Handle error fetching technicians
     } finally {
       setLoading(false);
     }
@@ -193,6 +151,7 @@ const AllTechnicians = ({route, navigation}) => {
 
   const handleTechSave = async () => {
     const removedTech = await delTechnicianFromLocaldb(unselectedTechs);
+
     if (removedTech === true) {
       route.params.getTechFromStorage(selectedTechs);
       navigation.goBack();
@@ -207,7 +166,6 @@ const AllTechnicians = ({route, navigation}) => {
     setFilteredTechnicianList(filteredList);
   };
 
-  const avatariconSizeValue = increaseIconSize(28, iconSize);
   return (
     <SafeAreaView style={styles.safeView}>
       <View>
@@ -217,32 +175,36 @@ const AllTechnicians = ({route, navigation}) => {
               onPress={() => {
                 navigation.goBack();
               }}>
-              <ArrowIcon
-                width={avatariconSizeValue}
-                height={avatariconSizeValue}
-              />
+              <ArrowIcon width={28} height={28} />
             </TouchableOpacity>
           </View>
           <View style={styles.addcust(orientation)}>
             <Text style={styles.addcustText(fontSize)}>Add Technician</Text>
           </View>
 
-          <View style={styles.SaveIconView}>
+          <View
+            style={{
+              width: '5%',
+              alignItems: 'flex-end',
+            }}>
             <TouchableOpacity onPress={handleTechSave}>
-              <SaveIcon
-                width={avatariconSizeValue}
-                height={avatariconSizeValue}
-              />
+              <SaveIcon width={26} height={26} />
             </TouchableOpacity>
           </View>
         </View>
-        <View style={styles.lineColor} />
+        <View
+          style={{
+            width: '100%',
+            height: 2,
+            backgroundColor: Colors.blue7,
+          }}
+        />
         {technicianList?.length > 0 && (
-          <View style={{marginTop: 6}}>
+          <View style={{marginTop:10}}>
             <Search
               onChangeText={filterTechnicians}
               placeholder={Strings.SEARCHCUSTOMER}
-              placeholderTextColor={Colors.detailsSearch}
+              placeholderTextColor={Colors.black3}
               width={'98%'}
               height={SearchDimensions.HEIGHT}
               borderWidth={1}
@@ -262,7 +224,7 @@ const AllTechnicians = ({route, navigation}) => {
             />
           </View>
         )}
-        <ScrollView>
+        <ScrollView style={{marginTop:1 }}>
           {loading ? (
             <View>
               <WorkOrderSkeleton />
@@ -296,7 +258,7 @@ const AllTechnicians = ({route, navigation}) => {
 export default AllTechnicians;
 
 const styles = StyleSheet.create({
-  safeView: {flex: 1, backgroundColor: Colors.white},
+  safeView: {flex: 1, backgroundColor: 'white'},
   secondView: orientation => ({
     flexDirection: FlexProps.DIRECTIONROW,
     width: '100%',
@@ -316,30 +278,44 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black,
   }),
+  borderLine: {borderWidth: 0.7, borderColor: Colors.black},
   main: {
     paddingHorizontal: 13,
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
     marginTop: 10,
   },
+  second: {
+    flexDirection: FlexProps.DIRECTIONROW,
+  },
+  imageText: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    alignItems: alignProps.ITEMSCENTER,
+  },
+  nameText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
+    paddingHorizontal: 10,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    color: Colors.black,
+  }),
+  imageline: iconSize => ({
+    width: increaseIconSize(40, iconSize),
+    height: increaseIconSize(40, iconSize),
+  }),
+  loaderView: {
+    flex: 1,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+  },
   noResultsText: fontSize => ({
     flex: 1,
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
+    justifyContent: 'center',
+    alignItems: 'center',
   }),
-  SaveIconView: {
-    width: '5%',
-    alignItems: 'flex-end',
-  },
   noResultsContainer: {
     flex: 1,
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
+    justifyContent: 'center',
+    alignItems: 'center',
     marginTop: 10,
-  },
-  lineColor: {
-    width: '100%',
-    height: 2,
-    backgroundColor: Colors.blue7,
   },
 });

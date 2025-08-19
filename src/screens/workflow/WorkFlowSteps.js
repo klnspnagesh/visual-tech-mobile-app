@@ -2395,6 +2395,8 @@ const WorkFlowSteps = ({
                 if (result.rows.length > 0) {
                   resolve(result.rows.item(0));
                 } else {
+                  setShowMessage('No mappings found for the master form, please check the workflow in the maintenance.');
+                  setMessageModalVisible(true);
                   reject('No mapping found for the provided master_form_id');
                 }
               },
@@ -4845,7 +4847,7 @@ const WorkFlowSteps = ({
                       </View>
                     )}
 
-                  <View style={[WorkFlowStyles.customtxtinptView, { width: "60%" }]}>
+                  <View style={[WorkFlowStyles.customtxtinptView, { width: "58%" }]}>
                     <TouchableOpacity
                       style={{
                         marginLeft: item?.numeric_type === 'Text Field' ? 5 : 0,
@@ -5022,8 +5024,7 @@ const WorkFlowSteps = ({
                         borderRadius: 6,
                         borderColor: Colors.gray4,
                         borderWidth: 1,
-                        // marginBottom: 4,
-
+                          // marginBottom: 4,
                       }}>
                       <Text
                         style={{

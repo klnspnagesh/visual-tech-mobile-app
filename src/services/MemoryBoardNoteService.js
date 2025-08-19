@@ -242,9 +242,7 @@ export const deleteMemoryBoardNoteAsync = async (
     const token = await getUserFromStorageAsync(TOKEN);
     const requestUrl =
       Environment.ninePackUrl +
-      `/customer/delete/recent/view/${recViewId}?workorder=${MathTruncHandler(
-        woId,
-      )}`;
+      `/customer/delete/recent/view/${recViewId}/${woId}`;
     const headers = {
       'Content-Type': CONTENT_TYPE,
       Accept: ACCEPT,

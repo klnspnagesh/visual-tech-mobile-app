@@ -1641,7 +1641,7 @@ PODS:
     - ReactCommon/turbomodule/bridging
     - ReactCommon/turbomodule/core
     - Yoga
-  - react-native-skia (2.2.2):
+  - react-native-skia (2.2.3):
     - DoubleConversion
     - glog
     - hermes-engine
@@ -2942,7 +2942,7 @@ SPEC CHECKSUMS:
   react-native-pdf: 36118ab1926ea47ea8de8b1b8f681b69e3afc7d3
   react-native-progress-bar-android: 70caf8832e7a6378a3340bc81f361f65ad406a54
   react-native-safe-area-context: 7e926a200d4bc9c56562275743705c6b56176455
-  react-native-skia: bf281653010a758e13200d4a938a5b106875cbd5
+  react-native-skia: 95740a7c96b467eca4482dd7452750b3a3deaf23
   react-native-sqlite-storage: 0c84826214baaa498796c7e46a5ccc9a82e114ed
   react-native-tracking-transparency: 15eb319f2b982070eb9831582af27d87badfa624
   react-native-video: 8b867791128487bf82c9b6070ceddd2697bfabec

@@ -35,6 +35,8 @@ import WorkOrderErrorModal from '../workorder/workorder/modals/WorkOrderErrorMod
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MathTruncHandler } from '../../components/MathTruncHandler';
 import { disableBackButton, enableBackButton } from '../../utils/BackButtonHandler';
+import { getTagsByReferenceId} from '../../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
+import { postTagsAsync } from '../../services/TagService';
 
 const CreateEquipment = ({ route, navigation }) => {
   const [equipObj, setEquipObj] = React.useState({});
@@ -239,25 +241,42 @@ const CreateEquipment = ({ route, navigation }) => {
         sanitizedInpObj,
       );
       if (resOfAddEquip.success) {
-        try {
-          const item = resOfAddEquip?.data;
-          //add code
-          await createWorkflowEquipFun(
-            setworkflows,
-            setWorkOrderList,
-            work_order_workflow_id,
-            item,
-            sono,
-            internetConnection,
-          );
-          const EquipmentImage = await getUserFromStorageAsync(
-            Strings.EQUIPMENTIMAGE,
-          );
-          if (EquipmentImage !== undefined) {
-            const uuidNo = await generateUuidGlobal();
-            const localfileattachmentsoriginal =
-              await storeLocalDeviceAttachments(
-                'original_' +
+        const item = resOfAddEquip?.data;
+        //add code
+        await createWorkflowEquipFun(
+          setworkflows,
+          setWorkOrderList,
+          work_order_workflow_id,
+          item,
+          sono,
+          internetConnection,
+        );
+
+        if (route?.params?.screen === 'Duplicate_Equipment') {
+          const data = await getTagsByReferenceId(MathTruncHandler(route?.params?.equipObj?.equipment_id));
+          if (data?.length > 0) {
+            for (let i = 0; i < data?.length; i++) {
+              const tagObj = {
+                work_order_id: route?.params?.sono,
+                referenceType: notesTagsTypes.equipment,
+                referenceId: item?.equipment_id,
+                name: data[i]?.tag_data,
+                color: data[i]?.color,
+              };
+              const uuid = await generateUuidGlobal();
+              await postTagsAsync(tagObj, uuid);
+            }
+          }
+        }
+
+        const EquipmentImage = await getUserFromStorageAsync(
+          Strings.EQUIPMENTIMAGE,
+        );
+        if (EquipmentImage !== undefined) {
+          const uuidNo = await generateUuidGlobal();
+          const localfileattachmentsoriginal =
+            await storeLocalDeviceAttachments(
+              'original_' +
                 MathTruncHandler(item.equipment_id) +
                 item.equipment_type +
                 new Date() +
@@ -340,9 +359,6 @@ const CreateEquipment = ({ route, navigation }) => {
           await AsyncStorage.removeItem(Strings.EQUIPMENTIMAGE);
           setSpinnerSave(false);
           enableBackButton();
-        } catch (err) {
-          console.log(err, 'ajfsdjflksdjfkd');
-        }
       } else {
         Alert.alert(resOfAddEquip?.reason);
         setSpinnerSave(false);

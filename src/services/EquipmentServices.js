@@ -100,59 +100,50 @@ export const addEquipmentFun = async (
 
     obj.device_local_db_id = transId[0].transaction_id;
     if (isConnected) {
-      res = await RNFetchBlob.config({
-        trusty: true,
-      })
-        .fetch(
-          APIMETHODS.POST,
-          requestUrl,
-          {
+      try {
+        const response = await fetch(requestUrl, {
+          method: APIMETHODS.POST,
+          headers: {
             'Content-Type': CONTENT_TYPE,
             Accept: ACCEPT,
             Authorization: `${BEARER_VALUE} ${token}`,
           },
+          body: JSON.stringify(obj),
+        });
+        const resJson = await response.json();
 
-          JSON.stringify(obj),
-        )
-        .then(resp => resp.json())
-        .then(async resJson => {
-          const isSuccess = resJson?.data?.success;
-          if (isSuccess) {
-            // Update Transaction if Success
-            await UpdateTransactionFun(
-              resJson?.data?.data != null ? true : false,
-              resJson?.data?.data != null &&
-                resJson?.data?.data?.equipmentResponse?.equipment_id != null
-                ? Number(resJson?.data?.data?.equipmentResponse?.equipment_id)
-                : 0, // zero
-              obj.uuid, // Client-TransactionId
-              resJson?.data?.data?.equipmentResponse
-                ? JSON.stringify(resJson?.data?.data?.equipmentResponse)
-                : null,
-            );
+        const isSuccess = resJson?.data?.success;
 
-            // Update Server UUID details based on Client UUID
-            await UpdateTransactionInUUID(
-              resJson?.data?.data,
-              transId[0].transaction_id, // Client-TransactionId
-              obj.uuid,
-            );
-          } else if (isSuccess === false) {
-            await UpdateTransactionFun(
-              resJson?.data != null ? true : false,
-              resJson?.data != null && typeof resJson?.data?.reason === String
-                ? 1
-                : 0, // zero
-              obj.uuid, // Client-TransactionId
-              resJson?.data ? JSON.stringify(resJson?.data) : null,
-            );
-            // TODO : Ideally we should Update Transactions table for failure case also with error msg
-          } else {
-            Alert.alert('addEquipmentFun api call failed');
-          }
-          return resJson;
-        })
-        .catch(_err => {});
+        if (isSuccess) {
+          await UpdateTransactionFun(
+            resJson?.data?.data != null,
+            resJson?.data?.data?.equipmentResponse?.equipment_id ?? 0,
+            obj.uuid,
+            resJson?.data?.data?.equipmentResponse
+              ? JSON.stringify(resJson?.data?.data?.equipmentResponse)
+              : null,
+          );
+
+          // Update Server UUID details based on Client UUID
+          await UpdateTransactionInUUID(
+            resJson?.data?.data,
+            transId[0].transaction_id,
+            obj.uuid,
+          );
+        } else if (isSuccess === false) {
+          await UpdateTransactionFun(
+            resJson?.data != null,
+            typeof resJson?.data?.reason === 'string' ? 1 : 0,
+            obj.uuid,
+            resJson?.data ? JSON.stringify(resJson?.data) : null,
+          );
+        } else {
+          Alert.alert('addEquipmentFun API call failed');
+        }
+        res = resJson;
+      } catch (err) {
+        Alert.alert('Network Error', err.message || 'Unexpected end of stream');
+      }
     } else {
       // Update Client TransactionId based on Client UUID
       await UpdateTransactionIdInUUID(
@@ -215,12 +206,22 @@ export const addEquipmentFun = async (
       additionalFieldsObj,
       uuid_id: isConnected ? uuid_id : equipment_id,
     };
-    const existing = await getEquipmentById(
-      offlineinpObj.equipment_id,
-      isConnected,
-    );
-    if (!existing) {
-      // Safe to insert
+    // Check if equipment exists locally before deciding to update
+    const existingEquipment = await new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          'SELECT * FROM equipment WHERE equipment_id = ?',
+          [offlineinpObj.equipment_id],
+          (_tx, results) => {
+            resolve(results.rows.length > 0);
+          },
+          error => {
+            resolve(false);
+          }
+        );
+      });
+    });
+    if (!existingEquipment) {
       const resp = await insertEquipment(
         offlineinpObj,
         transId,
@@ -292,8 +293,7 @@ export const equipAdditionalFieldFun = async () => {
 
 export const equipmentDelete = async (eqid, woid) => {
   const requestUrl =
-    Environment.ninePackUrl +
-    `/equipment/delete/${Math.trunc(eqid)}?workorder_id=${Math.trunc(woid)}`;
+    Environment.ninePackUrl + `/equipment/delete/${Number(eqid)}?workorder_id=${Number(woid)}`;
   const isConnected = await InternetConnectionCheck();
   const uuidNo = await generateUuidGlobal();
   await addTransactionInUUID('', uuidNo);

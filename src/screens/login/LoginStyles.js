@@ -34,7 +34,7 @@ const Loginstyles = StyleSheet.create({
   inputContainer: {
     height: 100,
     justifyContent: JustifyContentProps.CONTENTCENTER,
-    marginTop: 15,
+     marginTop: 5,
     backgroundColor: Colors.searchbgColor,
     borderRadius: 8,
   },
@@ -89,7 +89,7 @@ const Loginstyles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.FONTSIZE24, fontSize),
     color: Colors.black2,
     fontFamily: FontsFamily.SOFIAPRO,
-    lineHeight: 28,
+    // lineHeight: 28,
     fontWeight: '400',
     letterSpacing: 1,
   }),
@@ -129,7 +129,7 @@ const Loginstyles = StyleSheet.create({
     color: Colors.gray_7,
     letterSpacing: LettersSpacing.NORMAL,
     fontFamily: FontsFamily.ROBOTO,
-    lineHeight: 16,
+    // lineHeight: 16,
     fontWeight: '400',
   }),
 
@@ -196,13 +196,14 @@ const Loginstyles = StyleSheet.create({
   }),
 
   logoContainer: orientation => ({
+// flex:0.3,
     backgroundColor: Colors.blue7,
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     height:
       orientation === Varaitions.LANDSCAPE
         ? ChangePswdModal.HEIGHT20
-        : ChangePswdModal.HEIGHT35,
+        : '50%',
   }),
 
   logoImgPin: {
@@ -216,21 +217,26 @@ const Loginstyles = StyleSheet.create({
     backgroundColor: Colors.blue7,
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.CONTENTCENTER,
-    padding: orientation === Varaitions.LANDSCAPE ? '10%' : 0,
-    height: orientation === Varaitions.LANDSCAPE ? 0 : '35%'
-    // height: '35%',
+     padding: orientation === Varaitions.LANDSCAPE ? '10%' : 0,
+     height: orientation === Varaitions.LANDSCAPE ? 0 : '35%'
+  
   }),
-
+  welcomeStyles: { height: '8%', justifyContent: 'center', alignItems: 'center' },
+  poweredByStyles: { height: '18%', alignItems: 'center', justifyContent: 'center' },
+  imageStyles: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
   logoTextView: {
     fontSize: FontsValues.FONT30,
     color: Colors.white,
     letterSpacing: LettersSpacing.EMWIDER,
   },
   bodyContainer: {
-    flex: 1,
-    width: SearchDimensions.WIDTH2,
-    alignSelf: alignProps.ITEMSCENTER,
-    marginTop: 20,
+    // flex: 1,
+    // width: SearchDimensions.WIDTH2,
+    // alignSelf: alignProps.ITEMSCENTER,
+    // // marginTop: 20,
+    //  paddingVertical:'8%',
+    // // alignItems:'center',
+    // backgroundColor:'orange'
   },
   bodyfogetContainer: {
     backgroundColor: Colors.white,
@@ -263,9 +269,10 @@ const Loginstyles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     color: Colors.gray_7,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    textDecorationLine: 'underline' 
   }),
   errorTextView: {
-    marginTop: 6,
+    // marginTop: 6,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
   },
@@ -275,7 +282,7 @@ const Loginstyles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
   },
   copyrightView: {
-    top: WINDOWHEIGHT / 4.7,
+    // top: WINDOWHEIGHT / 4.7,
   },
   pinforgot: (orientation, usePasswordLogin) => ({
     marginTop: 10,
@@ -285,7 +292,7 @@ const Loginstyles = StyleSheet.create({
         ? JustifyContentProps.SPACEBETWEEN
         : orientation === Varaitions.LANDSCAPE
           ? JustifyContentProps.FLEXEND
-          : JustifyContentProps.SPACEAROUND,
+          : JustifyContentProps.FLEXEND,
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     color: Colors.grey12,
   }),
@@ -338,6 +345,9 @@ const Loginstyles = StyleSheet.create({
   inputContainerShadow: {
     borderBottomColor: '#D6D6D6',
     borderBottomWidth: 4,
+    borderWidth:1,
+    borderColor:'#D6D6D6',
+    borderRadius:8,
     borderBottomRightRadius: 8,
     borderBottomLeftRadius: 8,
   },
@@ -405,6 +415,8 @@ const Loginstyles = StyleSheet.create({
 
   Welcome_view: {
     alignSelf: 'center',
+    backgroundColor:'red',
+    // height:'10%'
   },
 
   Service: {

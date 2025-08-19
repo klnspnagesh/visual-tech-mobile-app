@@ -175,7 +175,7 @@ const DynamicAccordion = ({allTablesData, navigation}) => {
   ];
 
   const titleImageMap = {
-    'Work Orders': require('../../assets/Images/wotable.png'),
+    'Work Order': require('../../assets/Images/wotable.png'),
     Tags: require('../../assets/Images/TagTable.png'),
     Customers: require('../../assets/Images/CustTable.png'),
     Equipments: require('../../assets/Images/EqptTable.png'),

@@ -6,7 +6,6 @@ import {
   Dimensions,
   ActivityIndicator,
   Keyboard,
-  Image,
 } from 'react-native';
 import CustomText from '../atoms/CustomText';
 import CustomIcon from '../atoms/CustomIcon';

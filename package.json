@@ -35,7 +35,7 @@
     "@react-navigation/material-top-tabs": "^6.6.14",
     "@react-navigation/native": "^6.1.18",
     "@react-navigation/native-stack": "^6.11.0",
-    "@shopify/react-native-skia": "^2.2.0",
+    "@shopify/react-native-skia": "^2.2.3",
     "@twilio/conversations": "^2.6.1-rc.1",
     "accordion-collapse-react-native": "^1.1.1",
     "axios": "^1.7.9",

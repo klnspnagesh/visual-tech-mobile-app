@@ -46,8 +46,7 @@ const DynamicTableInfo = ({route}) => {
   };
 
   const titleImageMap = {
-    'Work Orders': require('../../assets/Images/wotable.png'),
-
+    'Work Order': require('../../assets/Images/wotable.png'),
     Tags: require('../../assets/Images/TagTable.png'),
 
     Customers: require('../../assets/Images/CustTable.png'),
@@ -91,9 +90,7 @@ const DynamicTableInfo = ({route}) => {
 
     const mapping = {
       Equipments: item?.equipment_type,
-
-      'Work Orders': item?.name,
-
+      'Work Order': item?.name,
       Tags: item?.tag_data,
 
       Customers: item?.name,

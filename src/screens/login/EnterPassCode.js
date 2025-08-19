@@ -452,7 +452,7 @@ const EnterPassCode = ({ navigation, route, routeCallBack }) => {
                   paddingHorizontal: 30,
                   flexDirection: 'row',
                   justifyContent: JustifyContentProps.SPACEBETWEEN,
-                  marginBottom: orientation === Varaitions.LANDSCAPE ? '8%' : '8%',
+                  marginBottom: orientation === Varaitions.LANDSCAPE ? '8%' : '45%',
                   width:
                     orientation === Varaitions.LANDSCAPE
                       ? '80%'
