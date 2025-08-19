@@ -3,7 +3,6 @@ import Strings from '../../utils/Strings';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 
 export const DbContactSave = async (custContact, onlineContact_id, Type) => {
-  console.log(custContact, onlineContact_id, Type,'custContact, onlineContact_id, Type>>>>>>>>>>')
   const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
   return new Promise((resolve, reject) => {
     try {

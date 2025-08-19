@@ -607,20 +607,18 @@ export const getadditionalFields = (wono, additionalFields) => {
 };
 
 const customerContactDetail = async contactId => {
-  console.log(contactId,'contactId>>>>>>>>>>>>')
   try {
     const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          'SELECT * FROM contact',
-          [],
+          'SELECT * FROM contact WHERE contact_id=? AND sponsor_id=?',
+          [contactId, loggedInSponsor],
           (_, {rows}) => {
             const data = [];
             for (let i = 0; i < rows.length; i++) {
               data.push(rows.item(i));
             }
-console.log(data,'datacontact>>>>')
             resolve(data);
           },
           (_, error) => {
@@ -662,7 +660,6 @@ export async function fetchDetails(
       getWoAdditionalFieldsAync(workorder),
     ]);
 
-    console.log(woDetails[0],'woDetails>>>>>>')
 
     const wotechnician =
       woDetails.length > 0
@@ -675,8 +672,6 @@ export async function fetchDetails(
             .then(Contactitem => [Contactitem[0]])
             .catch(() => [])
         : [];
-
-        console.log(contactDetailItem,'contactDetailItem>>>>>>>>>>>>')
 
     const resAdditional = await getadditionalFields(
       workorder,

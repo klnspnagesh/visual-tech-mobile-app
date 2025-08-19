@@ -1,6 +1,6 @@
 import React from 'react';
 import Navigation from './src/navigation/Navigation';
-import { LogBox, StatusBar } from 'react-native';
+import { Alert, LogBox, StatusBar } from 'react-native';
 import { FontSizeProvider } from './src/components/FontSizeContext';
 import { WorkOrderProvider } from './src/screens/workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import { TabDataProvider } from './src/navigation/CreateTopTabContext/TabDataContext';
@@ -9,15 +9,29 @@ import { WebSocketProvider } from './src/screens/WebSocket/WebSocketContext';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import Colors from './src/utils/Colors';
+import RNShake from "react-native-shake";
+import ShakeReportModal from './src/utils/ShakeReportModal';
 
 export default function App() {
   LogBox.ignoreAllLogs();
+    const [visible, setVisible] = React.useState(false);
+  const [shakeEnabled, setShakeEnabled] = React.useState(true);
+
+    React.useEffect(() => {
+    if (shakeEnabled) {
+      const subscription = RNShake.addListener(() => {
+        setVisible(true);
+      });
+      return () => subscription.remove();
+    }
+  }, [shakeEnabled]);
+
+
 
   return (
-    <SafeAreaProvider>
-       
-         <StatusBar
-   barStyle="dark-content"
+  <SafeAreaProvider>   
+  <StatusBar
+  barStyle="dark-content"
   translucent={true}
   backgroundColor={Colors.blue7}
 />
@@ -36,6 +50,12 @@ export default function App() {
         </FontSizeProvider>
        
       </GestureHandlerRootView>
+           <ShakeReportModal
+        visible={visible}
+        onClose={() => setVisible(false)}
+        shakeEnabled={shakeEnabled}
+        setShakeEnabled={setShakeEnabled}
+      />
      
     </SafeAreaProvider>
   );

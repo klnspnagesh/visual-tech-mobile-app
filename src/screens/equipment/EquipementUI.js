@@ -2325,11 +2325,11 @@ const EquipementUI = ({
             onConfirm={handleDateConfirm}
             date={new Date(previousDate)}
             onCancel={() => handleDatePickerModal()}
-            onReset={() => {
-              setInstallDate('');
-              setPreviousDate(new Date());
-              handleDatePickerModal();
-            }} // Your reset function
+            // onReset={() => {
+            //   setInstallDate('');
+            //   setPreviousDate(new Date());
+            //   handleDatePickerModal();
+            // }} // Your reset function
           />
 
           <DateTimePickerModal
@@ -2339,11 +2339,11 @@ const EquipementUI = ({
             date={new Date(previousWarrentyDate)}
             minimumDate={new Date()}
             onCancel={() => handleDatePickerModalWarranty()}
-            onReset={() => {
-              setWarrantyDate('');
-              setPreviousWarrentyDate(new Date());
-              handleDatePickerModalWarranty();
-            }}
+            // onReset={() => {
+            //   setWarrantyDate('');
+            //   setPreviousWarrentyDate(new Date());
+            //   handleDatePickerModalWarranty();
+            // }}
           />
           <DateTimePickerModal
             isVisible={addfieldsDatePickerStatus}
@@ -2352,21 +2352,21 @@ const EquipementUI = ({
             onConfirm={handleAddDateConfirm}
             onCancel={() => handleAddFieldDateModal()}
             date={getSelectedFieldDate()}
-            onReset={() => {
-              setAdditionalFields(prevValues => {
-                const updatedFields = prevValues.map(field => {
-                  if (field.field_id === selectedAddFieldDate?.item?.field_id) {
-                    return {
-                      ...field,
-                      value: '',
-                    };
-                  }
-                  return field;
-                });
-                handleAddFieldDateModal();
-                return updatedFields;
-              });
-            }} // Your reset function
+            // onReset={() => {
+            //   setAdditionalFields(prevValues => {
+            //     const updatedFields = prevValues.map(field => {
+            //       if (field.field_id === selectedAddFieldDate?.item?.field_id) {
+            //         return {
+            //           ...field,
+            //           value: '',
+            //         };
+            //       }
+            //       return field;
+            //     });
+            //     handleAddFieldDateModal();
+            //     return updatedFields;
+            //   });
+            // }} // Your reset function
           />
 
           <WoListImageModal

@@ -744,6 +744,8 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                     workOrderTyperes,
                   ),
                   description: workOrderDetails.description,
+                  work_comment:workOrderDetails.work_comment,
+                  bill_comment:workOrderDetails.bill_comment,
                   created_by: techId,
                   technician_code: technicianId,
                   call_type_code: getCallTypeName(
@@ -1130,36 +1132,36 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
 
 //WoComment
 
-    //   if (
-    //   !workOrderData.work_comment &&
-    //   woShowHideValidation(ORIGINALWOMASTERFIELDS.WOCOMMENT)
-    // ) {
-    //   setvalidationErrors(prevState => ({
-    //     ...prevState,
-    //     woComment_Err: true,
-    //   }));
-    //   setModalErrors(prevState => [
-    //     ...prevState,
-    //     getFieldLabel(ORIGINALWOMASTERFIELDS.WOCOMMENT, 'work_comment'),
-    //   ]);
-    //   Errormsg = Errormsg + 1;
-    // }
-
+      if (
+      !workOrderData.work_comment &&
+      woShowHideValidation(ORIGINALWOMASTERFIELDS.WOCOMMENT)
+    ) {
+      setvalidationErrors(prevState => ({
+        ...prevState,
+        woComment_Err: true,
+      }));
+      setModalErrors(prevState => [
+        ...prevState,
+        getFieldLabel(ORIGINALWOMASTERFIELDS.WOCOMMENT, 'work comment'),
+      ]);
+      Errormsg = Errormsg + 1;
+    }
+{console.log(workOrderData,'workOrderData>>>>>>>>>>>>>>>')}
 //BillComment
-    //   if (
-    //   !workOrderData.reason &&
-    //   woShowHideValidation(ORIGINALWOMASTERFIELDS.WOREASON)
-    // ) {
-    //   setvalidationErrors(prevState => ({
-    //     ...prevState,
-    //     reason_Err: true,
-    //   }));
-    //   setModalErrors(prevState => [
-    //     ...prevState,
-    //     getFieldLabel(ORIGINALWOMASTERFIELDS.WOREASON, 'Reason'),
-    //   ]);
-    //   Errormsg = Errormsg + 1;
-    // }
+      if (
+      !workOrderData.bill_comment &&
+      woShowHideValidation(ORIGINALWOMASTERFIELDS.BILLCOMMENT)
+    ) {
+      setvalidationErrors(prevState => ({
+        ...prevState,
+        billComment_Err: true,
+      }));
+      setModalErrors(prevState => [
+        ...prevState,
+        getFieldLabel(ORIGINALWOMASTERFIELDS.BILLCOMMENT, 'bill_comment'),
+      ]);
+      Errormsg = Errormsg + 1;
+    }
 
     if (
       (workOrderData.technician_code.length === 0 ||
@@ -1719,6 +1721,7 @@ console.log(data,'dOWNwIPREFERENCES>>>>>>>>>>>>')
   );
 
   const getFieldLabel = (fieldName, defaultLabel) => {
+    console.log('asjdgsahgjhasg>>>>>>>>>>',showHideWoFields,fieldName)
     return (
       showHideWoFields?.find(item => item?.master_field === fieldName)?.name ||
       defaultLabel
@@ -2660,14 +2663,14 @@ console.log(data,'dOWNwIPREFERENCES>>>>>>>>>>>>')
                               </View>
 
                               <View
-                                style={CreateWoUiStyles.custReasonView(
+                                style={CreateWoUiStyles.custWoCommentView(
                                   validationErrors.woComment_Err,
                                   orientation,
                                 )}>
                                 <View style={CreateWoUiStyles.textinputIcon}>
                                   <TextInput
                                     multiline={true}
-                                    maxLength={20}
+                                    // maxLength={20}
                                     editable={!Boolean(activeDropdownId)}
                                     style={[
                                       CreateWoUiStyles.custEquipNbrInput(
@@ -3366,7 +3369,7 @@ console.log(data,'dOWNwIPREFERENCES>>>>>>>>>>>>')
           date={new Date(workOrderData?.scheduled || previousDate)}
           onCancel={() => handleDatePickerModal()}
           minimumDate={new Date()}
-          onReset={() => handleDateConfirm(new Date())}
+          // onReset={() => handleDateConfirm(new Date())}
         />
         <DateTimePickerModal
           isVisible={timePickerStatus}
@@ -3386,16 +3389,16 @@ console.log(data,'dOWNwIPREFERENCES>>>>>>>>>>>>')
           onCancel={() => handleAddFieldDateModal()}
           // onReset={() => handleAddDateConfirm(new Date())}
           date={getSelectedFieldDate()}
-          onReset={() => {
-            const formattedDate = '';
-            const updatedFields = getAddFields?.map((field, i) => {
-              return i === selectedAddFieldDate?.index
-                ? { ...field, value: formattedDate }
-                : field;
-            });
-            handleAddFieldDateModal();
-            setgetAddFields(updatedFields);
-          }}
+          // onReset={() => {
+          //   const formattedDate = '';
+          //   const updatedFields = getAddFields?.map((field, i) => {
+          //     return i === selectedAddFieldDate?.index
+          //       ? { ...field, value: formattedDate }
+          //       : field;
+          //   });
+          //   handleAddFieldDateModal();
+          //   setgetAddFields(updatedFields);
+          // }}
         />
 
         <CreateContactModal

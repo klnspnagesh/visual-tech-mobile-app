@@ -424,7 +424,6 @@ export const initialworkorderListAsync = async workOrderNum => {
     TechDate: getFormattedDate(),
     WoNo: workOrderNum ? workOrderNum : 0,
   };
-  console.log(inpObj,'askdgajsgd>>>>>>>>>')
   try {
     const token = await getUserFromStorageAsync(TOKEN);
 
@@ -445,7 +444,6 @@ export const initialworkorderListAsync = async workOrderNum => {
     if (!response.ok) {
       throw new Error('Network response was not ok');
     }
-console.log(responseData,'responseData>>>>>>>>>>>>>JJjJ')
     const responseData = await response.json();
     return responseData;
   } catch (error) {

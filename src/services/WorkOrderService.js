@@ -477,12 +477,10 @@ export const localdbBrowse = async responseData => {
 export const downloadPreferences = async () => {
   try {
     const response = await getPreferenceAync();
-    console.log(response,'responseqUASHD>>>>>>>>>')
     const insert_body = {
       objects: response?.data?.objects,
       tableName: response?.data?.tableName,
     };
-console.log(insert_body,'insert_body>>>>>>>>>>>>>>')
     await insertOrReplaceBulkObjects(insert_body);
   } catch (error) {
     console.error('Error in localdbAllTechnicians:', error.message);

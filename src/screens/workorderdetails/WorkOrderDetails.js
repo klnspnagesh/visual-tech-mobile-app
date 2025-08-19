@@ -507,7 +507,6 @@ const WorkOrderDetails = ({ route, navigation }) => {
         custNo,
         additional_fields,
       );
-      console.log(res,'adhadjhaskjdresRes>>>>>>>>>>>')
       if (res) {
         const workordertechs = await wolinkedTechs(res);
         const uniqueArray = Array.from(
