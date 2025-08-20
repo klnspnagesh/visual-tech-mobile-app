@@ -153,6 +153,8 @@ const WorkFlow = ({
     expandedSteps,
     setExpandedSteps,
     setWorkOrderList,
+    setServiceOrderNotes,
+    setworkodrDetailsTags
   } = useTabData();
 
   const {
@@ -1048,10 +1050,12 @@ const WorkFlow = ({
       sono,
       workflows,
       setworkflows,
-      notesTagsTypes,
       resetFlagForSocketRender,
       expandedSteps,
       setExpandedSteps,
+      setWorkOrderList,
+      setServiceOrderNotes,
+      setworkodrDetailsTags
     });
 
     if (workflows?.length === 0 || parsedTabFlag) {
