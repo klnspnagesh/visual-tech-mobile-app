@@ -172,6 +172,7 @@ export const deleteMemoryBoardNoteAsync = async (
   uuidNo,
 ) => {
   try {
+    console.log(recViewId,woId,'hiiiiiiiiiiiii')
     const token = await getUserFromStorageAsync(TOKEN);
     const requestUrl =
       Environment.ninePackUrl +
@@ -202,6 +203,7 @@ export const deleteMemoryBoardNoteAsync = async (
       .fetch(APIMETHODS.DELETE, requestUrl, headers)
       .then(resp => resp.json())
       .then(async resJson => {
+        console.log(resJson,'hiiiiiiiiiiiii')
         if (resJson.success) {
           await UpdateTransactionFun(
             transId[0]?.transaction_id,

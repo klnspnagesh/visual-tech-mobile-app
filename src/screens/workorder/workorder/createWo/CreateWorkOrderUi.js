@@ -331,11 +331,9 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
         });
         return sanitized;
       };
-
       const sanitizedInpObj = sanitizeInput(createWorkOrderData);
 
       const res = await createWorkOrderasync(sanitizedInpObj, uuid, route);
-      
       if (creationType === creationTypes.DUPLICATE && res?.success && IsConnected === false) {
         const equipmentIds = route?.params.equipIds;
         if (equipmentIds?.length > 0) {
@@ -1146,7 +1144,6 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
       ]);
       Errormsg = Errormsg + 1;
     }
-{console.log(workOrderData,'workOrderData>>>>>>>>>>>>>>>')}
 //BillComment
       if (
       !workOrderData.bill_comment &&
@@ -1582,7 +1579,6 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   const fetchPreferences = React.useCallback(async () => {
     try {
       const data = await getDynamicPreferences(PREFERENCES.WorkOrder);
-console.log(data,'dOWNwIPREFERENCES>>>>>>>>>>>>')
       if (!data?.[0]?.work_order_preferences) {
         console.warn('No preferences found for equipment.');
         return;
@@ -1591,7 +1587,6 @@ console.log(data,'dOWNwIPREFERENCES>>>>>>>>>>>>')
       let parsedPreferences;
       try {
         parsedPreferences = JSON.parse(data[0].work_order_preferences);
-        console.log(parsedPreferences,'parsedPreferences>>>>>>>>>>>')
       } catch (jsonError) {
         console.error(
           'Failed to parse work_order_preferences JSON:',
@@ -1603,7 +1598,6 @@ console.log(data,'dOWNwIPREFERENCES>>>>>>>>>>>>')
       const original_fields = parsedPreferences?.filter(
         item => !item?.additional,
       );
-      console.log(original_fields,'original_fields>>>>>>>>>>>')
       setShowHideWoFields(original_fields);
 
       const getValue = field =>
@@ -1721,7 +1715,6 @@ console.log(data,'dOWNwIPREFERENCES>>>>>>>>>>>>')
   );
 
   const getFieldLabel = (fieldName, defaultLabel) => {
-    console.log('asjdgsahgjhasg>>>>>>>>>>',showHideWoFields,fieldName)
     return (
       showHideWoFields?.find(item => item?.master_field === fieldName)?.name ||
       defaultLabel
@@ -3239,7 +3232,7 @@ console.log(data,'dOWNwIPREFERENCES>>>>>>>>>>>>')
                                                   'Date' ? (
                                                   <TextInput
                                                     multiline={true}
-                                                    maxLength={50}
+                                                    maxLength={100}
                                                     style={[
                                                       CreateWoUiStyles.custEquipNbrInput(
                                                         fontSize,

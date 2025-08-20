@@ -90,6 +90,7 @@ import YesNoIcon from '../../assets/Images/YesNo.svg';
 import StatusListIcon from '../../assets/Images/StatusList.svg';
 import FormIcon from '../../assets/Images/Form.svg';
 import EquipmentIcon from '../../assets/Images/EqptOutline.svg';
+import EyeIcon from '../../assets/Images/Eye.svg';
 
 const DEFAULT_HEIGHT = 500;
 const DEFAULT_WITH = 600;
@@ -2669,6 +2670,13 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
           <Text style={ChildrenworkflowStyles.required(fontSize)}> *</Text>
         )}
       </Text>
+          {item?.resallowCustomerView && (
+            <EyeIcon
+              width={20}
+              height={20}
+              style={{ marginLeft: 5 }} // space between text and icon
+            />
+          )}
     </View>
   );
 
