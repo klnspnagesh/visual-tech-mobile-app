@@ -89,6 +89,11 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
     navigation.navigate(Strings.DBTRANSACTION);
   };
 
+    const reportBugFun = () => {
+    ModalVisible();
+    navigation.navigate(Strings.REPORTBUG);
+  };
+
   const [isDownloading, setIsDownloading] = useState(false);
 
   const downloadCustomers = async () => {
@@ -220,6 +225,16 @@ handleIsFromPinManager(true)
                       />
                     </View>
                   </TouchableOpacity>
+
+
+                          <TouchableOpacity  onPress={reportBugFun}>
+                    <View style={styles.firstView}>
+                      <CustomText
+                        txtStyle={styles.innerTextView(fontSize)}
+                        text={Strings.REPORTABUG}
+                      />
+                    </View>
+                  </TouchableOpacity>
                   {/* .............
                   <TouchableOpacity
                     style={styles.firstView}
@@ -312,7 +327,7 @@ handleIsFromPinManager(true)
 
                 <View style={styles.versionView}>
                   <Text style={styles.profileInfo(fontSize)}>
-                    App Version : Dev-08-08-2025
+                    App Version : Dev-18-08-2025
                   </Text>
                 </View>
               </View>
@@ -360,7 +375,7 @@ const styles = StyleSheet.create({
     width: increaseIconSize(IconSizes.SMALL, iconSize),
   }),
   modalfirst: {
-    height: '105%',
+    flex:1,
     width: '100%',
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,

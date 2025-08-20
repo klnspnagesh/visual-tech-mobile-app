@@ -303,6 +303,15 @@ export const WorkFlowStyles = StyleSheet.create({
     marginLeft: 25,
     paddingHorizontal: 5,
   }),
+    eyeRequired: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    color: Colors.red,
+    // marginTop: 5,
+    marginLeft: 25,
+    marginTop:5,
+    paddingHorizontal: 5,
+  }),
   dateAndTime: {
     marginLeft: 10,
     height: 28,

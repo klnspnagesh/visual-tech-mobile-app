@@ -217,7 +217,6 @@ const Workorder = ({ navigation, route }) => {
 
     try {
       const res = await workorderListAsync();
-
       if (!res?.data)
         throw new Error('workorderListAsync returned no data?>>>>');
 

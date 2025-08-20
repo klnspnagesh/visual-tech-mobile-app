@@ -90,6 +90,7 @@ import YesNoIcon from '../../assets/Images/YesNo.svg';
 import StatusListIcon from '../../assets/Images/StatusList.svg';
 import FormIcon from '../../assets/Images/Form.svg';
 import EquipmentIcon from '../../assets/Images/EqptOutline.svg';
+import EyeIcon from '../../assets/Images/Eye.svg';
 
 const DEFAULT_HEIGHT = 500;
 const DEFAULT_WITH = 600;
@@ -1525,10 +1526,7 @@ const ChildrenSerisSteps = ({
       it: it,
       autoCheck: woItem?.type === ContentTypes.CHECKBOX ? false : true,
     });
-    if (dataFlag && woItem.step_complete === 0) {
-      await backwardworkflowfun({...woItem, step_complete: 1}, false);
-      await updateStepComplete(woItem?.workorder_step_id, false);
-    }
+   
     const masterFieldData = await getAllMasterfields();
     const localFields = masterFieldData?.filter(
       item => String(item?.field_type) === '1',
@@ -1557,6 +1555,10 @@ const ChildrenSerisSteps = ({
           localFields,
           calculationFields,
         );
+ if (response && dataFlag && woItem.step_complete === 0) {
+      await backwardworkflowfun({...woItem, step_complete: 1}, false);
+      await updateStepComplete(woItem?.workorder_step_id, false);
+    }
       } catch (error) {
         console.error('Error in onFormSubmit:', error);
       } finally {
@@ -1791,7 +1793,7 @@ const ChildrenSerisSteps = ({
                 if (result.rows.length > 0) {
                   resolve(result.rows.item(0));
                 } else {
-                  setShowMessage('No mappings found for the master form, please check the workflow in the maintenance.');
+                  setShowMessage('No master form is tied to this workflow. Please contact your administrator or check the workflow in Maintenance.');
                   setMessageModalVisible(true);
                   reject('No mapping found for the provided master_form_id');
                 }
@@ -2228,9 +2230,10 @@ const ChildrenSerisSteps = ({
         //   });
         // } catch (error) {}
       }
-
+return true;
       // return {success: true, data: mappingsFields};
     } catch (error) {
+      return false;
       // return {success: false, data: {}, reason: error.message};
     }
   }
@@ -2667,6 +2670,13 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
           <Text style={ChildrenworkflowStyles.required(fontSize)}> *</Text>
         )}
       </Text>
+          {item?.resallowCustomerView && (
+            <EyeIcon
+              width={20}
+              height={20}
+              style={{ marginLeft: 5 }} // space between text and icon
+            />
+          )}
     </View>
   );
 
@@ -5075,15 +5085,15 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
           // removeLocalDateAndTimeKey('selectedStartTime');
           setStartTimeModalIsVisible(false);
         }}
-        onReset={() => {
-          setLocalDateAndTime({
-            ...localDateAndTime,
-            selectedStartDate: '',
-          });
-          item.content_note = '';
-          addinputFunction(item, '', '');
-          setStartDateModalIsVisible(false);
-        }} // Your reset function
+        // onReset={() => {
+        //   setLocalDateAndTime({
+        //     ...localDateAndTime,
+        //     selectedStartDate: '',
+        //   });
+        //   item.content_note = '';
+        //   addinputFunction(item, '', '');
+        //   setStartDateModalIsVisible(false);
+        // }} // Your reset function
       />
       <DateTimePickerModal
         isVisible={endTimeModalIsVisible}
@@ -5139,7 +5149,7 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
 
           setStartDateModalIsVisible(false);
         }}
-        onReset={() => selectedStartDateFun(new Date())}
+        // onReset={() => selectedStartDateFun(new Date())}
       />
       <DateTimePickerModal
         isVisible={endDateModalIsVisible}
@@ -5167,7 +5177,7 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
 
           setEndDateModalIsVisible(false);
         }}
-        onReset={() => selectedEndDateFun(new Date())}
+        // onReset={() => selectedEndDateFun(new Date())}
       />
       <AddEditNoteNewModal
         isEdited={localdbnotes?.length === 0 ? false : true}
