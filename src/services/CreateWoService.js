@@ -70,7 +70,6 @@ export const createWorkOrderasync = async (
       reference_type: referenceType.WORK_ORDER,
       data: createWorkOrderData,
     };
-
     await UpdateTransactionIdInUUID(
       transId[0].transaction_id, // Client-TransactionId
       route.params.uuid_id ? route.params.uuid_id : uuid,
@@ -100,7 +99,6 @@ export const createWorkOrderasync = async (
       });
 
       const responseData = await response.json();
-
       if (responseData?.success === true) {
         await createandUpdateWoFn(
           responseData?.data?.workOrderResponse?.data,

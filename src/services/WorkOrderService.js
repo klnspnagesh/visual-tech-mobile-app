@@ -481,7 +481,6 @@ export const downloadPreferences = async () => {
       objects: response?.data?.objects,
       tableName: response?.data?.tableName,
     };
-
     await insertOrReplaceBulkObjects(insert_body);
   } catch (error) {
     console.error('Error in localdbAllTechnicians:', error.message);

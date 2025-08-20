@@ -9,20 +9,34 @@ import { WebSocketProvider } from './src/screens/WebSocket/WebSocketContext';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import Colors from './src/utils/Colors';
+import RNShake from "react-native-shake";
+import ShakeReportModal from './src/utils/ShakeReportModal';
 
 export default function App() {
   LogBox.ignoreAllLogs();
+  const [visible, setVisible] = React.useState(false);
+  const [shakeEnabled, setShakeEnabled] = React.useState(true);
+
+  React.useEffect(() => {
+    if (shakeEnabled) {
+      const subscription = RNShake.addListener(() => {
+        setVisible(true);
+      });
+      return () => subscription.remove();
+    }
+  }, [shakeEnabled]);
+
+
 
   return (
     <SafeAreaProvider>
-       
-         <StatusBar
-   barStyle="dark-content"
-  translucent={true}
-  backgroundColor={Colors.blue7}
-/>
+      <StatusBar
+        barStyle="dark-content"
+        translucent={true}
+        backgroundColor={Colors.blue7}
+      />
       <GestureHandlerRootView style={{ flex: 1 }}>
-          
+
         <FontSizeProvider>
           <WorkOrderProvider>
             <WorkflowProvider>
@@ -34,9 +48,15 @@ export default function App() {
             </WorkflowProvider>
           </WorkOrderProvider>
         </FontSizeProvider>
-       
+
       </GestureHandlerRootView>
-     
+      <ShakeReportModal
+        visible={visible}
+        onClose={() => setVisible(false)}
+        shakeEnabled={shakeEnabled}
+        setShakeEnabled={setShakeEnabled}
+      />
+
     </SafeAreaProvider>
   );
 }

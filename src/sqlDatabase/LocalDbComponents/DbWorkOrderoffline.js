@@ -619,7 +619,6 @@ const customerContactDetail = async contactId => {
             for (let i = 0; i < rows.length; i++) {
               data.push(rows.item(i));
             }
-
             resolve(data);
           },
           (_, error) => {
@@ -660,6 +659,7 @@ export async function fetchDetails(
       getwoAttachmentDetails(workorder),
       getWoAdditionalFieldsAync(workorder),
     ]);
+
 
     const wotechnician =
       woDetails.length > 0
@@ -719,6 +719,7 @@ export async function fetchDetails(
       additional_fields: resAdditional,
       contact: contactDetailItem[0] || [],
       work_order_type: woDetails[0]?.work_order_type || '',
+      // work_comment:
       call_type_code: woDetails[0]?.call_type_code || '',
     };
 
