@@ -782,7 +782,6 @@ const PdfComView = ({route, navigation}) => {
         const pdfContent = pdfData?.pdf || '';
 
         setPdfMap(pdfMapping?.success);
-console.log(selectedStep,'selectedStep');
         const attachmentPayload = {
           file_type: 'application/pdf',
           filename: fileName,

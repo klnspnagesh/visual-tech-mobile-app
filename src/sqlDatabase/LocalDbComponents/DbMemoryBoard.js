@@ -1,7 +1,10 @@
+import { getUserFromStorageAsync } from '../../services/LocalStorage';
+import Strings from '../../utils/Strings';
 import db from '../SqliteMainDb';
 
 export const localdbAllMemoryBoardData = async result => {
   let item = result.data.message;
+  const user_id = await getUserFromStorageAsync(Strings.USER_ID);
   try {
     db.transaction(tx => {
       tx.executeSql(
@@ -17,7 +20,7 @@ export const localdbAllMemoryBoardData = async result => {
                 created_by = ?,
                 modified_by = ?,
                 sponsor_id = ?,
-                technician_code = ?,
+                user_id = ?,
                 view_type = ?,
                 reference_type = ?,
                 reference_id = ?,
@@ -31,7 +34,7 @@ export const localdbAllMemoryBoardData = async result => {
                 item.created_by,
                 item.modified_by,
                 item.sponsor_id,
-                item.technician_code,
+                user_id,
                 item.view_type,
                 item.reference_type,
                 item.reference_id,
@@ -49,7 +52,7 @@ export const localdbAllMemoryBoardData = async result => {
           } else {
             // If record doesn't exist, perform insert
             tx.executeSql(
-              'INSERT INTO recent_view (recent_view_id, created_date, modified_date, created_by, modified_by, sponsor_id, technician_code, view_type, reference_type, reference_id, resolve, note,work_order_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?)',
+              'INSERT INTO recent_view (recent_view_id, created_date, modified_date, created_by, modified_by, sponsor_id, user_id, view_type, reference_type, reference_id, resolve, note,work_order_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?)',
               [
                 item.recent_view_id,
                 item.created_date,
@@ -57,7 +60,7 @@ export const localdbAllMemoryBoardData = async result => {
                 item.created_by,
                 item.modified_by,
                 item.sponsor_id,
-                item.technician_code,
+                user_id,
                 item.view_type,
                 item.reference_type,
                 item.reference_id,

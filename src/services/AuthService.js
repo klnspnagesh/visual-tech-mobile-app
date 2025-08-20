@@ -167,6 +167,35 @@ export const resetPasswordApi = async (email, newName) => {
   }
 };
 
+export const reportBugApi = async (summary, description,mode) => {
+  try {
+    const requestUrl = Environment.ninePackUrl + `/pdf/createIssue`;
+    const token = await getUserFromStorageAsync(TOKEN);
+    const response = await fetch(requestUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': CONTENT_TYPE,
+        Accept: ACCEPT,
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        summary: summary,
+        description: description,
+        mode:'MOBILE'
+      }),
+    });
+
+    if (!response.ok) {
+      const errorDetails = await response.json();
+      throw new Error(errorDetails.reason || 'Something went wrong!');
+    }
+
+    return await response.json();
+  } catch (error) {
+    throw error;
+  }
+};
+
 export const forgetPasswordAPI = async userEmail => {
   const url = Environment.ninePackUrl + `/auth/forgotPassword`;
   const headers = {'Content-Type': CONTENT_TYPE};

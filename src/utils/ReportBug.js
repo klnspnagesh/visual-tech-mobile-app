@@ -16,6 +16,8 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import { HandleModeChange } from '../utils/OrientationChange';
 import { useFontSize } from '../components/FontSizeContext';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { reportBugApi } from '../services/AuthService';
+
 
 const ReportBug = ({ navigation }) => {
   const { fontSize } = useFontSize();
@@ -26,11 +28,12 @@ const ReportBug = ({ navigation }) => {
   const [uploadedImage, setUploadedImage] = useState(null);
   const [uploadError, setUploadError] = useState('');
 
+  // error states
+  const [summaryError, setSummaryError] = useState(false);
+  const [descriptionError, setDescriptionError] = useState(false);
+
   const handleImageUpload = () => {
-    // Simulate file pick (in real app, use react-native-image-picker or camera-roll)
     Alert.alert('Upload', 'Select an image from gallery');
-    // In real app:
-    // pickImage().then(image => setUploadedImage(image.uri));
   };
 
   const handleRemoveImage = () => {
@@ -38,18 +41,33 @@ const ReportBug = ({ navigation }) => {
     setUploadError('');
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
+    let hasError = false;
+
     if (!summary.trim()) {
-      Alert.alert('Error', 'Please enter a summary.');
-      return;
-    }
-    if (!description.trim()) {
-      Alert.alert('Error', 'Please enter a description.');
-      return;
+      setSummaryError(true);
+      hasError = true;
+    } else {
+      setSummaryError(false);
     }
 
-    // Submit logic here
-    Alert.alert('Success', 'Bug reported successfully!');
+    if (!description.trim()) {
+      setDescriptionError(true);
+      hasError = true;
+    } else {
+      setDescriptionError(false);
+    }
+
+    if (hasError) return; // stop if error
+
+    try {
+      const response = await reportBugApi(summary, description, 'MOBILE');
+      Alert.alert('Success', 'Bug reported successfully!');
+      console.log('API Response:', response);
+    } catch (error) {
+      Alert.alert('Error', error.message || 'Failed to report bug.');
+      console.error('API Error:', error);
+    }
   };
 
   const isLandscape = orientation === 'LANDSCAPE';
@@ -58,80 +76,84 @@ const ReportBug = ({ navigation }) => {
 
   return (
     <SafeAreaView style={styles.container}>
-    <View >
-      {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Icon name="close" size={24} color={Colors.black}  style={{paddingHorizontal:10}}/>
-        </TouchableOpacity>
-        <Text style={styles.title}>Report technical Problem</Text>
-        <TouchableOpacity onPress={handleSubmit}>
-          <Icon name="send" size={20} color={Colors.black} style={{paddingHorizontal:10}}/>
-        </TouchableOpacity>
-      </View>
-
-      {/* Form */}
-      <View style={[styles.form, { width: containerWidth }]}>
-        {/* Summary */}
-        <View style={styles.field}>
-          <Text style={styles.label}>Summary</Text>
-          <TextInput
-            style={[
-              styles.input,
-              { height: inputHeight },
-          
-            ]}
-            placeholder="Input Value"
-            value={summary}
-            onChangeText={setSummary}
-            maxLength={100}
-          />
+      <View>
+        {/* Header */}
+        <View style={styles.header}>
+          <TouchableOpacity onPress={() => navigation.goBack()}>
+            <Icon name="close" size={24} color={Colors.black} style={{ paddingHorizontal: 10 }} />
+          </TouchableOpacity>
+          <Text style={styles.title}>Report technical Problem</Text>
+          <TouchableOpacity onPress={handleSubmit}>
+            <Icon name="send" size={20} color={Colors.black} style={{ paddingHorizontal: 10 }} />
+          </TouchableOpacity>
         </View>
 
-        {/* Description */}
-        <View style={styles.field}>
-          <Text style={styles.label}>Description</Text>
-          <TextInput
-            style={[
-              styles.textarea,
-           
-            ]}
-            placeholder="Input Value"
-            value={description}
-            onChangeText={setDescription}
-            multiline={true}
-            numberOfLines={4}
-            maxLength={1000}
-          />
-        </View>
+        {/* Form */}
+        <View style={[styles.form, { width: containerWidth }]}>
+          {/* Summary */}
+          <View style={styles.field}>
+            <Text style={styles.label}>Summary</Text>
+            <TextInput
+              style={[
+                styles.input,
+                { height: inputHeight },
+                summaryError && { borderColor: Colors.red2 }, // highlight error
+              ]}
+              placeholder="Input Value"
+              value={summary}
+              onChangeText={text => {
+                setSummary(text);
+                setSummaryError(false); // clear error on typing
+              }}
+              maxLength={100}
+            />
+          </View>
 
-        {/* Upload Section */}
-        <View style={styles.uploadSection}>
-          <Text style={styles.label}>Upload Screenshot</Text>
+          {/* Description */}
+          <View style={styles.field}>
+            <Text style={styles.label}>Description</Text>
+            <TextInput
+              style={[
+                styles.textarea,
+                descriptionError && { borderColor: Colors.red2 }, // highlight error
+              ]}
+              placeholder="Input Value"
+              value={description}
+              onChangeText={text => {
+                setDescription(text);
+                setDescriptionError(false); // clear error on typing
+              }}
+              multiline={true}
+              numberOfLines={4}
+              maxLength={1000}
+            />
+          </View>
 
-          {uploadError && (
-            <Text style={styles.errorText}>{uploadError}</Text>
-          )}
+          {/* Upload Section */}
+          <View style={styles.uploadSection}>
+            <Text style={styles.label}>Upload Screenshot</Text>
 
-          {uploadedImage ? (
-            <View style={styles.imageContainer}>
-              <Image source={{ uri: uploadedImage }} style={styles.previewImage} />
-              <TouchableOpacity onPress={handleRemoveImage} style={styles.removeBtn}>
-                <Icon name="close-circle" size={16} color={Colors.red2} />
+            {uploadError && <Text style={styles.errorText}>{uploadError}</Text>}
+
+            {uploadedImage ? (
+              <View style={styles.imageContainer}>
+                <Image source={{ uri: uploadedImage }} style={styles.previewImage} />
+                <TouchableOpacity onPress={handleRemoveImage} style={styles.removeBtn}>
+                  <Icon name="close-circle" size={16} color={Colors.red2} />
+                </TouchableOpacity>
+              </View>
+            ) : (
+              <TouchableOpacity style={styles.uploadButton} onPress={handleImageUpload}>
+                <Text style={styles.uploadButtonText}>Upload</Text>
               </TouchableOpacity>
-            </View>
-          ) : (
-            <TouchableOpacity style={styles.uploadButton} onPress={handleImageUpload}>
-              <Text style={styles.uploadButtonText}>Upload</Text>
-              {/* <Icon name="upload" size={16} color={Colors.black} /> */}
-            </TouchableOpacity>
-          )}
+            )}
+          </View>
         </View>
       </View>
-    </View>
     </SafeAreaView>
   );
 };
+
 
 export default ReportBug;
 

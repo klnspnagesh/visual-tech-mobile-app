@@ -3,7 +3,6 @@ import db from './SqliteMainDb';
 import {EventRegister} from 'react-native-event-listeners';
 
 const insertOrReplaceBulkObjects = async tableData => {
-  console.log(tableData,'tableData>>>>>>>>>>>>>>')
   const indTable = Array.isArray(tableData) ? tableData : [tableData];
   try {
     // Move to background using InteractionManager
@@ -28,8 +27,6 @@ const insertOrReplaceBulkObjects = async tableData => {
                   sql: insertOrReplaceQuery,
                   args: Object.values(object),
                 }));
-
-                console.log(queries,'queries>>>>>>>>>>>>>')
                 // Execute queries in batch
                 await executeBatch(tx, queries, tableName);
               }
