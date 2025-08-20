@@ -653,42 +653,29 @@ const WorkOrderDetails = ({ route, navigation }) => {
     }
   }, [getFlagForSocketRender]);
 
-const handleSocketUpdate = useCallback(
-  async (shouldFetch, socketPayload) => {
-    try {
-      if (
-        shouldFetch &&
-        Array.isArray(socketPayload) &&
-        socketPayload.length > 0
-      ) {
+const handleSocketUpdate = async (shouldFetch, socketPayload) => {
+  try {
+
+const isArrayPayload = Array.isArray(socketPayload);
+const needWoRender = isArrayPayload
+  ? socketPayload.some(item => {
+      const obj = item.objects?.[0];
+      return (
+        item.tableName === 'work_order' ||
+        (item.tableName === 'tag' && obj?.reference_type === notesTagsTypes.equipment)
+      );
+    })
+  : socketPayload?.tableName === 'tag' &&
+     socketPayload?.objects?.[0]?.reference_type === notesTagsTypes.equipment;
+
+
+    if (needWoRender) {
+      getWorkOrdersDetails();
+      return;
+    }
 
     await processSocketWorkOrderData({
-      fetchFlag: shouldFetch,      // Match fetchFlag
-      workOrderData: socketPayload,
-          sono,
-          workflows,
-          setworkflows,
-          resetFlagForSocketRender,
-          expandedSteps,
-          setExpandedSteps,
-          setWorkOrderList,
-          setServiceOrderNotes,
-          setworkodrDetailsTags
-        });
-        
-      } else if (
-        shouldFetch &&
-        typeof socketPayload === 'object' &&
-        socketPayload.objects?.length > 0
-      ) {
-        const { tableName, operation, objects } = socketPayload;
-        const deletedItem = objects[0];
-        const incomingWorkOrderId = deletedItem?.work_order_id;
-
-        if (String(incomingWorkOrderId) !== String(sono)) return;
-
-    await processSocketWorkOrderData({
-      fetchFlag: shouldFetch, // Match fetchFlag
+      fetchFlag: shouldFetch,
       workOrderData: socketPayload,
       sono,
       workflows,
@@ -700,14 +687,11 @@ const handleSocketUpdate = useCallback(
       setServiceOrderNotes,
       setworkodrDetailsTags,
     });
+  } catch (error) {
+    console.error('Error in handleSocketUpdate:>>>', error);
+  }
+};
 
-      }
-    } catch (error) {
-      console.error('Error in handleSocketUpdate:', error);
-    }
-  },
-  [serviceOrderNotes, workOrderList, getWorkOrdersDetails],
-);
 
   const checkAndUpdateData = useCallback(async () => {
     const showInst = EventRegister.addEventListener(

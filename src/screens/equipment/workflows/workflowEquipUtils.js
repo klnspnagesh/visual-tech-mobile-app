@@ -96,22 +96,11 @@ export const deleteWorkflowEquipFun = async (
 ) => {
   const equipIdStr = equipId.toString();
   let forwardStatus = false;
-  if(woWfId == 0){
-    setworkflows(prev =>
-      prev.map(workflow => ({
-        ...workflow,
-        Equipments:
-          workflow.Equipments?.filter(
-            equip => Number(equip.equipment_id) !== Number(equipId),
-          ) || [], // ✅ Ensure Equipments updates correctly
-      })),
-    );
-  } else{
   setworkflows &&
     setworkflows(prevWorkflows =>
       prevWorkflows.map(workflow => {
            const isTargetWorkflow =
-          workflow.work_order_workflow_id.toString() === woWfId.toString();
+         woWfId == 0 || workflow.work_order_workflow_id.toString() === woWfId.toString();
         if (isTargetWorkflow) {
           const equipments = workflow?.Equipments || [];
           const filteredEquipments = equipments.filter(
@@ -175,7 +164,7 @@ export const deleteWorkflowEquipFun = async (
       prevList.filter(equip => equip.equipment_id.toString() !== equipIdStr),
     );
   }
-}
+
 };
 
 const areAllStepsCompleted = (workflow, index) => {

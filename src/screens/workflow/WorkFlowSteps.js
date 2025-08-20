@@ -3167,7 +3167,6 @@ return true;
   };
 
   const renderStepNameView = (item, orientation, fontSize) => {
-    console.log(item,'item>>>>>>>>>>>>>>>>>')
     return (
 <View style={WorkflowLatestStyles.nameTextView(orientation)}>
   <View style={{ flexDirection: 'row', alignItems: 'center' }}>

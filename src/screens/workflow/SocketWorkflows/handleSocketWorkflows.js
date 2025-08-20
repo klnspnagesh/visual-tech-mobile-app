@@ -69,7 +69,8 @@ export async function processSocketWorkOrderData({
           sono,
           setworkflows,
           setServiceOrderNotes,
-          setWorkOrderList
+          setWorkOrderList,
+          setworkodrDetailsTags
         );
       }
 
@@ -198,7 +199,8 @@ async function handleWorkOrderOperation(
   sono,
   setworkflows,
   setServiceOrderNotes,
-  setWorkOrderList
+  setWorkOrderList,
+  setworkodrDetailsTags
 ) {
   const [record1, record2, record3] = data;
   if (
@@ -421,6 +423,10 @@ setworkflows(prev =>
   } else if (record1?.operation === 'INSERT' && record1?.tableName === 'tag') {
     const refId = record1?.objects[0]?.reference_id;
     const newTagData = record1?.objects[0];
+    const refType = record1?.objects[0]?.reference_type;
+    if(refType === notesTagsTypes.work_order){
+    setworkodrDetailsTags(prevTags => [...prevTags, newTagData]);
+    } else{
     setworkflows(prev =>
       prev.map(workflow => {
         if (parseInt(workflow.work_order_workflow_id) === refId) {
@@ -434,6 +440,7 @@ setworkflows(prev =>
         return workflow;
       }),
     );
+  }
   }
 }
 
@@ -523,6 +530,16 @@ async function handleSingleWorkOrderObject(record, setworkflows, setServiceOrder
     );
   } else if (operation === 'DELETE' && tableName === 'work_order_equipment') {
     const equipId = obj?.equipment_id;
+
+        setworkflows(prev =>
+      prev.map(workflow => ({
+        ...workflow,
+        Equipments:
+          workflow.Equipments?.filter(
+            equip => Number(equip.equipment_id) !== Number(equipId),
+          ) || [], // ✅ Ensure Equipments updates correctly
+      })),
+    );
     await deleteWorkflowEquipFun(
       equipId,
       0,
@@ -548,14 +565,14 @@ async function handleSingleWorkOrderObject(record, setworkflows, setServiceOrder
         return workflow;
       });
     };
-    if (
-      Number(refId) === Number(sono) &&
-      refType === notesTagsTypes.work_order
-    ) {
-      setworkodrDetailsTags(prev =>
-        prev?.filter(({id}) => Number(id) !== Number(tagId)),
-      );
-    } else {
+  if (
+    Number(refId) === Number(sono) &&
+    refType === notesTagsTypes.work_order
+  ) {
+    setworkodrDetailsTags(prev =>
+      prev?.filter(({id}) => Number(id) !== Number(tagId)),
+    );
+  } else {
     setworkflows(prev => removeTagFromWorkflows(prev, tagId, refId));
     }
   }
