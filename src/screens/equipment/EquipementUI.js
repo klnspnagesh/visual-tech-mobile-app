@@ -863,6 +863,7 @@ const EquipementUI = ({
                     multiline={true}
                     paddingVertical={6}
                     editable={!Boolean(activeDropdownId)}
+                    returnKeyType='done'
                     textAlign="left"
                     textAlignVertical="top"
                     placeholder={

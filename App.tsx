@@ -11,13 +11,13 @@ import {SafeAreaProvider, SafeAreaView} from 'react-native-safe-area-context';
 import Colors from './src/utils/Colors';
 import {getUserFromStorageAsync} from './src/services/LocalStorage';
 import Strings from './src/utils/Strings';
-import RNShake from "react-native-shake";
-import ShakeReportModal from './src/utils/ShakeReportModal';
+// import RNShake from "react-native-shake";
+// import ShakeReportModal from './src/utils/ShakeReportModal';
 
 export default function App() {
   LogBox.ignoreAllLogs();
-  const [visible, setVisible] = React.useState(false);
-  const [shakeEnabled, setShakeEnabled] = React.useState(true);
+  // const [visible, setVisible] = React.useState(false);
+  // const [shakeEnabled, setShakeEnabled] = React.useState(true);
   const [navData, setNavData] = React.useState<any>(undefined);
   const get = async () => {
     const state = await getUserFromStorageAsync(Strings.PERSISTENCE_KEY);
@@ -28,14 +28,14 @@ export default function App() {
   useEffect(() => {
     get();
   }, []);
-  React.useEffect(() => {
-    if (shakeEnabled) {
-      const subscription = RNShake.addListener(() => {
-        setVisible(true);
-      });
-      return () => subscription.remove();
-    }
-  }, [shakeEnabled]);
+  // React.useEffect(() => {
+  //   if (shakeEnabled) {
+  //     const subscription = RNShake.addListener(() => {
+  //       setVisible(true);
+  //     });
+  //     return () => subscription.remove();
+  //   }
+  // }, [shakeEnabled]);
 
   return (
   <SafeAreaProvider>   
@@ -59,12 +59,12 @@ export default function App() {
         </FontSizeProvider>
        
       </GestureHandlerRootView>
-           <ShakeReportModal
+           {/* <ShakeReportModal
         visible={visible}
         onClose={() => setVisible(false)}
         shakeEnabled={shakeEnabled}
         setShakeEnabled={setShakeEnabled}
-      />
+      /> */}
      
     </SafeAreaProvider>
   );

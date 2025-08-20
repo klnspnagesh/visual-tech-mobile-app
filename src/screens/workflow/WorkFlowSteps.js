@@ -4682,6 +4682,7 @@ return true;
                             }
                             maxLength={50}
                             numberOfLines={1}
+                            returnKeyType="done"
                             textAlign="left"
                           />
                         </View>
@@ -4727,6 +4728,7 @@ return true;
                             }
                             maxLength={50}
                             numberOfLines={1}
+                            returnKeyType="done"
                             textAlign="left"
                           />
                         </View>
@@ -4801,6 +4803,7 @@ return true;
                             debouncedAddInputFunction(item, sanitizedText, '');
                           }}
                           numberOfLines={1} // Ensures that text doesn't wrap
+                          returnKeyType="done"
                           textAlign="left" // Align text to the left
                           maxLength={
                             item?.numeric_unit === 'Phone number input'

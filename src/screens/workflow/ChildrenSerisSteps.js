@@ -4000,6 +4000,7 @@ return true;
                                 }
                                 maxLength={50}
                                 numberOfLines={1}
+                                returnKeyType="done"
                                 textAlign="left"
                               />
                             </View>
@@ -4036,6 +4037,7 @@ return true;
                                 }
                                 maxLength={50}
                                 numberOfLines={1}
+                                returnKeyType="done"
                                 textAlign="left"
                               />
                             </View>
@@ -4052,6 +4054,7 @@ return true;
                               ]}
                               disableFullscreenUI={true}
                               editable={true}
+                              returnKeyType="done"
                               onChangeText={Inpttext => {
                                 const isNumberPad =
                                   item?.numeric_type !== 'General Fields' ||
