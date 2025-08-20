@@ -1,6 +1,6 @@
 import React from 'react';
 import Navigation from './src/navigation/Navigation';
-import { Alert, LogBox, StatusBar } from 'react-native';
+import { LogBox, StatusBar } from 'react-native';
 import { FontSizeProvider } from './src/components/FontSizeContext';
 import { WorkOrderProvider } from './src/screens/workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import { TabDataProvider } from './src/navigation/CreateTopTabContext/TabDataContext';
@@ -14,10 +14,10 @@ import ShakeReportModal from './src/utils/ShakeReportModal';
 
 export default function App() {
   LogBox.ignoreAllLogs();
-    const [visible, setVisible] = React.useState(false);
+  const [visible, setVisible] = React.useState(false);
   const [shakeEnabled, setShakeEnabled] = React.useState(true);
 
-    React.useEffect(() => {
+  React.useEffect(() => {
     if (shakeEnabled) {
       const subscription = RNShake.addListener(() => {
         setVisible(true);
@@ -29,14 +29,14 @@ export default function App() {
 
 
   return (
-  <SafeAreaProvider>   
-  <StatusBar
-  barStyle="dark-content"
-  translucent={true}
-  backgroundColor={Colors.blue7}
-/>
+    <SafeAreaProvider>
+      <StatusBar
+        barStyle="dark-content"
+        translucent={true}
+        backgroundColor={Colors.blue7}
+      />
       <GestureHandlerRootView style={{ flex: 1 }}>
-          
+
         <FontSizeProvider>
           <WorkOrderProvider>
             <WorkflowProvider>
@@ -48,15 +48,15 @@ export default function App() {
             </WorkflowProvider>
           </WorkOrderProvider>
         </FontSizeProvider>
-       
+
       </GestureHandlerRootView>
-           <ShakeReportModal
+      <ShakeReportModal
         visible={visible}
         onClose={() => setVisible(false)}
         shakeEnabled={shakeEnabled}
         setShakeEnabled={setShakeEnabled}
       />
-     
+
     </SafeAreaProvider>
   );
 }

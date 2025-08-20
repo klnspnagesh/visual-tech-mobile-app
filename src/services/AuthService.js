@@ -171,7 +171,7 @@ export const resetPasswordApi = async (email, newName) => {
 
 export const reportBugApi = async (summary, description,mode) => {
   try {
-    const requestUrl = Environment.ninePackUrl + `/path/createIssue`;
+    const requestUrl = Environment.ninePackUrl + `/pdf/createIssue`;
     const token = await getUserFromStorageAsync(TOKEN);
     const response = await fetch(requestUrl, {
       method: 'POST',
@@ -473,7 +473,6 @@ export const initialworkorderListAsync = async workOrderNum => {
     if (!response.ok) {
       throw new Error('Network response was not ok');
     }
-    console.log(responseData,'respoasasnseData<<<<<<<<<<<')
     const responseData = await response.json();
     return responseData;
   } catch (error) {
