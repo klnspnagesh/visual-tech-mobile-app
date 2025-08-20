@@ -678,8 +678,16 @@ const EquipementUI = ({
       setEquipModel(equipObject?.model_number);
       setEquipSeqNo(equipObject?.serial_number);
       setEquipNote(equipObject?.note);
-      setManfactureID(equipObject?.manufacturer);
-      setEquipType(equipObject?.name);
+      setManfactureID(
+        equipObject?.manufacturer
+        ? equipObject?.manufacturer
+        : manfandEquipTypeData?.manufacturers?.find(item => item.manufacturer_code === equipObject?.manufacturer_code)
+      );
+      setEquipType(
+        equipObject?.name 
+        ? equipObject?.name 
+        : manfandEquipTypeData?.equipTypes?.find(item => item?.equipment_code === equipObject?.equipment_type)
+      );
       setWarrantyDate(equipObject?.warranty_date);
       setInstallDate(equipObject?.installed_date);
       if (typeof equipObject?.active === 'object') {
@@ -784,8 +792,8 @@ const EquipementUI = ({
           },
         ]}>
         {item?.additional &&
-          ((params?.type === 'Add' && item?.create) ||
-            (params?.type === 'Edit' && item?.edit)) && (
+          (((params?.type === 'Add' || params?.screen === 'Duplicate_Equipment') && item?.create) ||
+            (params?.type === 'Edit' && params?.screen !== 'Duplicate_Equipment' && item?.edit)) && (
             <View
               ref={ref => {
                 fieldRefs.current[item?.name] = ref;
@@ -1379,8 +1387,8 @@ const EquipementUI = ({
     return showHideFields?.some(
       item =>
         item?.master_field === fieldName &&
-        ((params?.type === 'Add' && item?.create) ||
-          (params?.type === 'Edit' && item?.edit)),
+        (((params?.type === 'Add' || params?.screen === 'Duplicate_Equipment') && item?.create) ||
+          (params?.type === 'Edit' && params?.screen !== 'Duplicate_Equipment' && item?.edit)),
     );
   };
 

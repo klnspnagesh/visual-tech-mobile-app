@@ -971,7 +971,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
     const check =
       (route?.params?.type === 'Add' || creationType === creationTypes.DUPLICATE)
         ? item?.create && item?.required
-        : route?.params?.type === 'Edit'
+        : (route?.params?.type === 'Edit' && creationType !== creationTypes.DUPLICATE)
           ? item?.edit && item?.required
           : false;
     return check;
@@ -1188,7 +1188,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
     getAddFields.forEach(item => {
       if (
         (((route?.params?.type === 'Add' || creationType === creationTypes.DUPLICATE) && item?.create) ||
-          (route?.params?.type === 'Edit' && item?.edit)) &&
+          (route?.params?.type === 'Edit' && creationType !== creationTypes.DUPLICATE && item?.edit)) &&
         item.required &&
         !item.value
       ) {
@@ -1687,7 +1687,7 @@ console.log(data,'dOWNwIPREFERENCES>>>>>>>>>>>>')
       item =>
         item?.master_field === fieldName &&
         (((route?.params?.type === 'Add' || creationType === creationTypes.DUPLICATE) && item?.create) ||
-          (route?.params?.type === 'Edit' && item?.edit)),
+          (route?.params?.type === 'Edit' && creationType !== creationTypes.DUPLICATE && item?.edit)),
     );
 
   const isCustNameFieldVisible = isFieldVisible(
@@ -3105,7 +3105,7 @@ console.log(data,'dOWNwIPREFERENCES>>>>>>>>>>>>')
                                 {item?.additional &&
                                   (((route?.params?.type === 'Add' || creationType === creationTypes.DUPLICATE) &&
                                     item?.create) ||
-                                    (route?.params?.type === 'Edit' &&
+                                    (route?.params?.type === 'Edit' && creationType !== creationTypes.DUPLICATE &&
                                       item?.edit)) && (
                                     <View
                                       ref={ref => {
