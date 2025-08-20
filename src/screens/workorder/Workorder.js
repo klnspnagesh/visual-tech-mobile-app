@@ -220,7 +220,7 @@ const Workorder = ({navigation, route}) => {
 
     try {
       const res = await workorderListAsync();
-
+console.log(res,'readasd>>>>>>>')
       if (!res?.data)
         throw new Error('workorderListAsync returned no data?>>>>');
 

@@ -1497,7 +1497,9 @@ const handleSocketUpdate = useCallback(
             </CollapseHeader>
             <CollapseBody>
               {Object?.keys(contactDisplayObj)?.length > 0 ? (
+             
                 <View>
+                  
                   <View style={WoDetailsStyles.contactsMainView}>
                     <View style={WoDetailsStyles.contactsSubView}>
                       <View style={WoDetailsStyles.iconTxtView}>

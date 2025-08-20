@@ -1316,11 +1316,12 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
                   marginRight: 10,
                   borderRadius: 7,
                   borderWidth: 0.5,
-                  // height: Math.max(
-                  //   40,
-                  //   5 + inputHeights[item?.workflow_id] || 40,
-                  // ),
+                  height: Math.max(
+                    40,
+                    5 + inputHeights[item?.workflow_id] || 40,
+                  ),
                   // marginBottom: 5,
+                  paddingTop: 10,
                   paddingHorizontal: 10,
                   justifyContent: 'center',
                 }}

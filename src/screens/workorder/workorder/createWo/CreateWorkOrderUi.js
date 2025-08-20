@@ -208,6 +208,8 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
     addFields_Err: false,
     note_Err: false,
     contact_Err: false,
+    woComment_Err:false,
+    billComment_Err:false
   });
   const [workOrderData, setWorkOrderData] = React.useState({
     work_order_id: 0,
@@ -228,6 +230,8 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
     scheduled: '',
     scheduled_time: '',
     contact_id: 0,
+    work_comment:'',
+    bill_comment:'',
   });
   const [bgColorHandle, setBgColorHandle] = useState(null);
   const [activeDropdownId, setActiveDropdownId] = useState(null);
@@ -314,9 +318,11 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
         uuid_id: uuid,
         show_on_grid: true,
         work_order_type:
-          workOrderData?.work_order_type ||
-          defaultDropDownValues.default_work_order_type,
+        workOrderData?.work_order_type ||
+        defaultDropDownValues.default_work_order_type,
         browse_type: workOrderData?.browse_type || '',
+        work_comment:workOrderData.work_comment,
+        bill_comment:workOrderData.bill_comment
       };
       const sanitizeInput = obj => {
         const sanitized = {};
@@ -737,6 +743,8 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                     workOrderTyperes,
                   ),
                   description: workOrderDetails.description,
+                  work_comment:workOrderDetails.work_comment,
+                  bill_comment:workOrderDetails.bill_comment,
                   created_by: techId,
                   technician_code: technicianId,
                   call_type_code: getCallTypeName(
@@ -1117,6 +1125,39 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
       setModalErrors(prevState => [
         ...prevState,
         getFieldLabel(ORIGINALWOMASTERFIELDS.WOREASON, 'Reason'),
+      ]);
+      Errormsg = Errormsg + 1;
+    }
+
+//WoComment
+
+      if (
+      !workOrderData.work_comment &&
+      woShowHideValidation(ORIGINALWOMASTERFIELDS.WOCOMMENT)
+    ) {
+      setvalidationErrors(prevState => ({
+        ...prevState,
+        woComment_Err: true,
+      }));
+      setModalErrors(prevState => [
+        ...prevState,
+        getFieldLabel(ORIGINALWOMASTERFIELDS.WOCOMMENT, 'work comment'),
+      ]);
+      Errormsg = Errormsg + 1;
+    }
+{console.log(workOrderData,'workOrderData>>>>>>>>>>>>>>>')}
+//BillComment
+      if (
+      !workOrderData.bill_comment &&
+      woShowHideValidation(ORIGINALWOMASTERFIELDS.BILLCOMMENT)
+    ) {
+      setvalidationErrors(prevState => ({
+        ...prevState,
+        billComment_Err: true,
+      }));
+      setModalErrors(prevState => [
+        ...prevState,
+        getFieldLabel(ORIGINALWOMASTERFIELDS.BILLCOMMENT, 'bill_comment'),
       ]);
       Errormsg = Errormsg + 1;
     }
@@ -1539,7 +1580,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   const fetchPreferences = React.useCallback(async () => {
     try {
       const data = await getDynamicPreferences(PREFERENCES.WorkOrder);
-
+console.log(data,'dOWNwIPREFERENCES>>>>>>>>>>>>')
       if (!data?.[0]?.work_order_preferences) {
         console.warn('No preferences found for equipment.');
         return;
@@ -1548,6 +1589,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
       let parsedPreferences;
       try {
         parsedPreferences = JSON.parse(data[0].work_order_preferences);
+        console.log(parsedPreferences,'parsedPreferences>>>>>>>>>>>')
       } catch (jsonError) {
         console.error(
           'Failed to parse work_order_preferences JSON:',
@@ -1559,6 +1601,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
       const original_fields = parsedPreferences?.filter(
         item => !item?.additional,
       );
+      console.log(original_fields,'original_fields>>>>>>>>>>>')
       setShowHideWoFields(original_fields);
 
       const getValue = field =>
@@ -1599,6 +1642,8 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
           createworkorderUI_keys.Work_Order,
         reason: getValue(ORIGINALWOMASTERFIELDS.WOREASON),
         description: getValue(ORIGINALWOMASTERFIELDS.WODESCRIPTION),
+        work_comment: getValue(ORIGINALWOMASTERFIELDS.WOCOMMENT),
+        bill_comment: getValue(ORIGINALWOMASTERFIELDS.BILLCOMMENT),
         scheduled:
           getValue(ORIGINALWOMASTERFIELDS.WODATE) || scheduledDateFun(),
         scheduled_time:
@@ -1664,8 +1709,17 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   const isTechniciansFieldVisible = isFieldVisible(
     ORIGINALWOMASTERFIELDS.WOTECHNICIAN,
   );
+  //WorkorderComment
+   const isworkCommentFieldVisible = isFieldVisible(
+      ORIGINALWOMASTERFIELDS.WOCOMMENT
+  );
+  //Billcomment
+   const isbillCommentFieldVisible = isFieldVisible(
+    ORIGINALWOMASTERFIELDS.BILLCOMMENT,
+  );
 
   const getFieldLabel = (fieldName, defaultLabel) => {
+    console.log('asjdgsahgjhasg>>>>>>>>>>',showHideWoFields,fieldName)
     return (
       showHideWoFields?.find(item => item?.master_field === fieldName)?.name ||
       defaultLabel
@@ -2572,7 +2626,153 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                                 </View>
                               </View>
                             )}
+  {/* //Wocomment */}
 
+  {isworkCommentFieldVisible && (
+                            <View
+                              style={CreateWoUiStyles.custEquipNbrView}
+                              onLayout={event => {
+                                fieldRefs.current[
+                                  getFieldLabel(
+                                    ORIGINALWOMASTERFIELDS.WOCOMMENT,
+                                    createworkorderUI_keys.Work_Comment,
+                                  )
+                                ] = event.nativeEvent.layout;
+                              }}>
+                              <View style={{ flexDirection: 'row' }}>
+                                <Text
+                                  style={CreateWoUiStyles.headingText(
+                                    fontSize,
+                                  )}>
+                                  {getFieldLabel(
+                                    ORIGINALWOMASTERFIELDS.WOCOMMENT,
+                                    createworkorderUI_keys.Work_Comment,
+                                  )}
+                                  :
+                                </Text>
+
+                                {isFieldRequired(
+                                  ORIGINALWOMASTERFIELDS.WOCOMMENT,
+                                ) && (
+                                    <View style={CreateWoUiStyles.MarginProp}>
+                                      <Text style={CreateWoUiStyles.starfields}>
+                                        *
+                                      </Text>
+                                    </View>
+                                  )}
+                              </View>
+
+                              <View
+                                style={CreateWoUiStyles.custWoCommentView(
+                                  validationErrors.woComment_Err,
+                                  orientation,
+                                )}>
+                                <View style={CreateWoUiStyles.textinputIcon}>
+                                  <TextInput
+                                    multiline={true}
+                                    // maxLength={20}
+                                    editable={!Boolean(activeDropdownId)}
+                                    style={[
+                                      CreateWoUiStyles.custEquipNbrInput(
+                                        fontSize,
+                                      ),
+                                    ]}
+                                    placeholder={
+                                      createworkorderUI_keys.Work_Comment_Placeholder
+                                    }
+                                    placeholderTextColor={Colors.black}
+                                    value={String(workOrderData?.work_comment)}
+                                    onChangeText={text => {
+                                      setWorkOrderData(prev => ({
+                                        ...prev,
+                                        work_comment: text,
+                                      }));
+                                      setvalidationErrors(prevState => ({
+                                        ...prevState,
+                                        woComment_Err: false,
+                                      }));
+                                      setdataChanged(true);
+                                    }}
+                                  />
+                                </View>
+                              </View>
+                            </View>
+                        
+                         
+                          )}
+
+
+                          {/* //BillComment */}
+                                {isbillCommentFieldVisible && (
+                            <View
+                              style={CreateWoUiStyles.custEquipNbrView}
+                              onLayout={event => {
+                                fieldRefs.current[
+                                  getFieldLabel(
+                                    ORIGINALWOMASTERFIELDS.BILLCOMMENT,
+                                    createworkorderUI_keys.Bill_Comment,
+                                  )
+                                ] = event.nativeEvent.layout;
+                              }}>
+                              <View style={{ flexDirection: 'row' }}>
+                                <Text
+                                  style={CreateWoUiStyles.headingText(
+                                    fontSize,
+                                  )}>
+                                  {getFieldLabel(
+                                    ORIGINALWOMASTERFIELDS.BILLCOMMENT,
+                                    createworkorderUI_keys.Bill_Comment,
+                                  )}
+                                  :
+                                </Text>
+
+                                {isFieldRequired(
+                                  ORIGINALWOMASTERFIELDS.BILLCOMMENT,
+                                ) && (
+                                    <View style={CreateWoUiStyles.MarginProp}>
+                                      <Text style={CreateWoUiStyles.starfields}>
+                                        *
+                                      </Text>
+                                    </View>
+                                  )}
+                              </View>
+
+                              <View
+                                style={CreateWoUiStyles.custReasonView(
+                                  validationErrors.billComment_Err,
+                                  orientation,
+                                )}>
+                                <View style={CreateWoUiStyles.textinputIcon}>
+                                  <TextInput
+                                    multiline={true}
+                                    maxLength={20}
+                                    editable={!Boolean(activeDropdownId)}
+                                    style={[
+                                      CreateWoUiStyles.custEquipNbrInput(
+                                        fontSize,
+                                      ),
+                                    ]}
+                                    placeholder={
+                                      createworkorderUI_keys.Bill_Comment_Placeholder
+                                    }
+                                    placeholderTextColor={Colors.black}
+                                    value={String(workOrderData?.bill_comment)}
+                                    onChangeText={text => {
+                                      setWorkOrderData(prev => ({
+                                        ...prev,
+                                        bill_comment: text,
+                                      }));
+                                      setvalidationErrors(prevState => ({
+                                        ...prevState,
+                                        billComment_Err: false,
+                                      }));
+                                      setdataChanged(true);
+                                    }}
+                                  />
+                                </View>
+                              </View>
+                            </View>
+                          )}
                             {/* technician err */}
                             {isTechniciansFieldVisible && (
                               <View
