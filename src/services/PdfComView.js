@@ -578,16 +578,28 @@ const PdfComView = ({route, navigation}) => {
               }
 
               if (field_stepType === 'CheckBox') {
+                const notRequiredStep =
+                matched_item?.step_required === false &&
+                matched_item?.note_required === false &&
+                matched_item?.image_required === false;
                 if (fieldValue === 'checked') {
-                  check === true
+                  if(notRequiredStep){
+                    await updateStepComplete(
+                      matched_item?.workorder_step_id,
+                      false,
+                    );
+                  }else{
+
+                    check === true
                     ? await updateStepComplete(
-                        matched_item?.workorder_step_id,
-                        false,
-                      )
+                      matched_item?.workorder_step_id,
+                      false,
+                    )
                     : await updateStepComplete(
-                        matched_item?.workorder_step_id,
-                        true,
-                      );
+                      matched_item?.workorder_step_id,
+                      true,
+                    );
+                  }
                 } else if (fieldValue === 'unchecked') {
                   await updateStepComplete(
                     matched_item?.workorder_step_id,
