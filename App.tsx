@@ -34,7 +34,7 @@ export default function App() {
   backgroundColor={Colors.blue7}
 />
       <GestureHandlerRootView style={{ flex: 1 }}>
-          
+
         <FontSizeProvider>
           <WorkOrderProvider>
             <WorkflowProvider>
@@ -46,7 +46,7 @@ export default function App() {
             </WorkflowProvider>
           </WorkOrderProvider>
         </FontSizeProvider>
-       
+
       </GestureHandlerRootView>
      
     </SafeAreaProvider>

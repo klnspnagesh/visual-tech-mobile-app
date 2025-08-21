@@ -376,7 +376,7 @@ const styles = StyleSheet.create({
     width: increaseIconSize(IconSizes.SMALL, iconSize),
   }),
   modalfirst: {
-    height: '110%',
+    flex:1,
     width: '100%',
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,

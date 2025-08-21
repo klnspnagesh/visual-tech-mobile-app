@@ -33,6 +33,7 @@ import StatusListIcon from '../../assets/Images/StatusList.svg';
 import FormIcon from '../../assets/Images/Form.svg';
 import EquipmentIcon from '../../assets/Images/EqptOutline.svg';
 import MenuIcon from '../../assets/Images/menu.svg';
+import EyeIcon from '../../assets/Images/Eye.svg';
 
 import {
   FontsFamily,
@@ -3171,14 +3172,25 @@ return true;
 
   const renderStepNameView = (item, orientation, fontSize) => {
     return (
-      <View style={WorkflowLatestStyles.nameTextView(orientation)}>
-        <Text style={WorkflowLatestStyles.StepName(fontSize)}>
-          {item?.name}
-          {item?.step_required && (
-            <Text style={WorkFlowStyles.required(fontSize)}> *</Text>
-          )}
-        </Text>
-      </View>
+<View style={WorkflowLatestStyles.nameTextView(orientation)}>
+  <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+    <Text style={WorkflowLatestStyles.StepName(fontSize)}>
+      {item?.name}
+      {item?.step_required && (
+        <Text style={WorkFlowStyles.required(fontSize)}> *</Text>
+      )}
+    </Text>
+
+    {item?.resallowCustomerView && (
+      <EyeIcon
+        width={20}
+        height={20}
+        style={{ marginLeft: 5 }} // space between text and icon
+      />
+    )}
+  </View>
+</View>
+
     );
   };
 

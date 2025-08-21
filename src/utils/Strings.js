@@ -4,6 +4,7 @@ export default {
   DIVISION_ID: 'Division_Id',
   TECH_AVATAR: 'technician_avatar',
   TECH_NAME: 'technician_name',
+  USER_ID: 'user_id',
   MSG_TEXT: 'text',
   MSG_MEDIA: 'media',
   OFFLINEDATA: 'offlinedata',

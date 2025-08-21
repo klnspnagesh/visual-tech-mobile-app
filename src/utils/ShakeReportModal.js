@@ -11,7 +11,8 @@ import {
 import { WINDOWWIDTH } from "./constants";
 import { FontsFamily } from "./Values";
 import Colors from "./Colors";
-import LocationIcon from '../assets/Images/Question.svg';
+import QuestionIcon from '../assets/Images/Question.svg';
+import CloseIcon from '../assets/Images/CloseOverlay.svg';
 
 export default function ShakeReportModal({
   visible,
@@ -28,7 +29,13 @@ export default function ShakeReportModal({
               <View style={{flexDirection:'row',justifyContent:'space-between'}}>
                 <Text style={styles.title}>Report a Problem</Text>
                 <TouchableOpacity onPress={onClose}>
-                   <Text>x</Text>
+              <View style={{ paddingHorizontal: 5 }}>
+                  <CloseIcon
+                    width={20}
+                    height={20}
+                    style={{ color: Colors.black }}
+                  />
+                </View>
                 </TouchableOpacity>
               </View>
               
@@ -40,7 +47,7 @@ export default function ShakeReportModal({
               <TouchableOpacity style={styles.button}>
                 <Text style={styles.buttonText}>Report a problem</Text>
                 <View style={{ paddingHorizontal: 5 }}>
-                  <LocationIcon
+                  <QuestionIcon
                     width={20}
                     height={20}
                     style={{ color: Colors.black }}

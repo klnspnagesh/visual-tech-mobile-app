@@ -285,9 +285,7 @@ const CreateContactModal = ({
       setLoading(true);
 
       if (network) {
-        console.log(custdata,'custdata>>>>>>>>>>')
         const responseData = await CustomerContactAsyn(custdata);
-        console.log(responseData,'responseData<>><><<<<<')
         if (responseData?.success) {
           custdata.contact_id = responseData?.data?.contact_id;
           custdata.name = responseData?.data?.name;

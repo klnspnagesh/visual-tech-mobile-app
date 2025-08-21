@@ -303,6 +303,15 @@ export const WorkFlowStyles = StyleSheet.create({
     marginLeft: 25,
     paddingHorizontal: 5,
   }),
+    eyeRequired: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    color: Colors.red,
+    // marginTop: 5,
+    marginLeft: 25,
+    marginTop:5,
+    paddingHorizontal: 5,
+  }),
   dateAndTime: {
     marginLeft: 10,
     height: 28,
@@ -767,14 +776,7 @@ export const WorkFlowStyles = StyleSheet.create({
     marginRight: 10,
     justifyContent: 'center',
     alignItems: 'center',
-    height:
-      orientation === Varaitions.LANDSCAPE
-        ? (WINDOWHEIGHT * 3.5) / 100
-        : (WINDOWHEIGHT * 3.5) / 100,
-    width:
-      orientation === Varaitions.LANDSCAPE
-        ? (WINDOWHEIGHT * 10) / 100
-        : (WINDOWHEIGHT * 10) / 100,
+    paddingRight:4,
     marginBottom: 5,
   }),
 });

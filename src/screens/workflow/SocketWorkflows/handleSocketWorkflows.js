@@ -1,8 +1,9 @@
 import { MathTruncHandler } from '../../../components/MathTruncHandler';
-import {useTabData} from '../../../navigation/CreateTopTabContext/TabDataContext';
 import {saveUserInLocalStorageAsync} from '../../../services/LocalStorage';
 import {getAttachmentDetailsByFilename} from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
 import {woFlowResponse} from '../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
+import { notesTagsTypes } from '../../../utils/constants';
+import { deleteWorkflowEquipFun } from '../../equipment/workflows/workflowEquipUtils';
 
 export async function processSocketWorkOrderData({
   fetchFlag,
@@ -10,10 +11,12 @@ export async function processSocketWorkOrderData({
   sono,
   workflows,
   setworkflows,
-  notesTagsTypes,
   resetFlagForSocketRender,
   expandedSteps,
   setExpandedSteps,
+  setWorkOrderList,
+  setServiceOrderNotes,
+  setworkodrDetailsTags
 }) {
   if (
     fetchFlag &&
@@ -65,19 +68,32 @@ export async function processSocketWorkOrderData({
           workOrderData,
           sono,
           setworkflows,
-          notesTagsTypes,
+          setServiceOrderNotes,
+          setWorkOrderList,
+          setworkodrDetailsTags
         );
       }
 
       resetFlagForSocketRender();
     }
-  } else if (typeof workOrderData === 'object' && workOrderData !== null) {
+  } else if (typeof workOrderData === 'object' &&
+  workOrderData !== null &&
+  !Array.isArray(workOrderData)) {
     const workOrderId = Number(workOrderData?.work_order_id);
     if (workOrderId !== Number(sono)) return;
 
-    await handleSingleWorkOrderObject(workOrderData, setworkflows);
+    await handleSingleWorkOrderObject(workOrderData, setworkflows, setServiceOrderNotes, setWorkOrderList, sono, setworkodrDetailsTags);
 
     resetFlagForSocketRender();
+  } else if( Array.isArray(workOrderData) && workOrderData[0]?.tableName === 'work_order_equipment' && workOrderData[0]?.operation === 'INSERT'){
+          const newEquipment = workOrderData[1]?.objects?.[0];
+          if (newEquipment && typeof newEquipment === 'object') {
+            setWorkOrderList(existingEquipmentList => [
+              ...existingEquipmentList,
+              newEquipment,
+            ]);
+          }
+  } else{
   }
 }
 
@@ -184,15 +200,18 @@ async function handleWorkOrderOperation(
   data,
   sono,
   setworkflows,
-  notesTagsTypes,
+  setServiceOrderNotes,
+  setWorkOrderList,
+  setworkodrDetailsTags
 ) {
   const [record1, record2, record3] = data;
   if (
     (record1?.operation === 'INSERT' || record1?.operation === 'UPDATE') &&
-    record1?.tableName === 'note' &&
-    record1?.objects[0]?.reference_type ===
-      notesTagsTypes.work_order_workflow_step
+    record1?.tableName === 'note' 
   ) {
+    if( record1?.objects[0]?.reference_type ===
+      notesTagsTypes.work_order_workflow_step){
+
     // Note logic
     const stepId = record1?.objects[0]?.reference_id;
     const newNote = record1?.objects[0];
@@ -226,6 +245,32 @@ async function handleWorkOrderOperation(
         }),
       })),
     );
+  } else if (record1?.objects[0]?.reference_type === notesTagsTypes.work_order) {
+    const operation = record1?.operation;
+    setServiceOrderNotes(existingNotes => {
+      const noteOperation = record1;
+      const newNote = noteOperation?.objects?.[0];
+      const newNoteId = newNote?.note_id;
+
+      if (operation === 'INSERT') {
+        return Array.isArray(existingNotes)
+          ? [...existingNotes, newNote]
+          : [newNote];
+      }
+
+      if (operation === 'UPDATE') {
+        return Array.isArray(existingNotes)
+          ? existingNotes.map(note =>
+              String(note.note_id) === String(newNoteId)
+                ? {...note, ...newNote}
+                : note,
+            )
+          : [newNote];
+      }
+
+      return existingNotes;
+    });
+  }
   } else if (
     record1?.operation === 'UPDATE' &&
     record1?.tableName === 'work_order_workflow_step'
@@ -333,6 +378,13 @@ setworkflows(prev =>
         }),
       })),
     );
+              setWorkOrderList(existingEquipmentList =>
+                existingEquipmentList.map(existingEquipment =>
+                  Number(existingEquipment.equipment_id) === Number(incomingEquipmentId)
+                    ? { ...existingEquipment, ...updatedEquipment }
+                    : existingEquipment,
+                ),
+              );
   } else if (
     record1?.operation === 'INSERT' &&
     record1?.tableName === 'attachment'
@@ -374,6 +426,10 @@ setworkflows(prev =>
   } else if (record1?.operation === 'INSERT' && record1?.tableName === 'tag') {
     const refId = record1?.objects[0]?.reference_id;
     const newTagData = record1?.objects[0];
+    const refType = record1?.objects[0]?.reference_type;
+    if(refType === notesTagsTypes.work_order){
+    setworkodrDetailsTags(prevTags => [...prevTags, newTagData]);
+    } else{
     setworkflows(prev =>
       prev.map(workflow => {
         if (parseInt(workflow.work_order_workflow_id) === refId) {
@@ -388,9 +444,10 @@ setworkflows(prev =>
       }),
     );
   }
+  }
 }
 
-async function handleSingleWorkOrderObject(record, setworkflows) {
+async function handleSingleWorkOrderObject(record, setworkflows, setServiceOrderNotes, setWorkOrderList, sono, setworkodrDetailsTags) {
   const {tableName, operation, objects = []} = record;
   const obj = objects[0];
   if (operation === 'DELETE' && tableName === 'work_order_workflow') {
@@ -403,37 +460,46 @@ async function handleSingleWorkOrderObject(record, setworkflows) {
     );
   } else if (operation === 'DELETE' && tableName === 'note') {
     const noteId = obj?.note_id;
+    const refType = obj?.reference_type;
+    if (refType === notesTagsTypes.work_order_workflow_step) {
+      setworkflows(prev =>
+        prev.map(workflow => ({
+          ...workflow,
+          Workflows_steps: workflow.Workflows_steps.map(step => {
+            const filterNotes = notes =>
+              notes?.filter(note => Number(note.note_id) !== Number(noteId)) ||
+              [];
 
-    setworkflows(prev =>
-      prev.map(workflow => ({
-        ...workflow,
-        Workflows_steps: workflow.Workflows_steps.map(step => {
-          const filterNotes = notes =>
-            notes?.filter(note => Number(note.note_id) !== Number(noteId)) ||
-            [];
-
-          return {
-            ...step,
-            notes: {
-              ...step.notes,
-              workorder_workflow_step_notes: filterNotes(
-                step.notes?.workorder_workflow_step_notes,
-              ),
-            },
-            children:
-              step.children?.map(child => ({
-                ...child,
-                notes: {
-                  ...child.notes,
-                  workorder_workflow_step_notes: filterNotes(
-                    child.notes?.workorder_workflow_step_notes,
-                  ),
-                },
-              })) || step.children,
-          };
-        }),
-      })),
-    );
+            return {
+              ...step,
+              notes: {
+                ...step.notes,
+                workorder_workflow_step_notes: filterNotes(
+                  step.notes?.workorder_workflow_step_notes,
+                ),
+              },
+              children:
+                step.children?.map(child => ({
+                  ...child,
+                  notes: {
+                    ...child.notes,
+                    workorder_workflow_step_notes: filterNotes(
+                      child.notes?.workorder_workflow_step_notes,
+                    ),
+                  },
+                })) || step.children,
+            };
+          }),
+        })),
+      );
+    } else if (refType === notesTagsTypes.work_order) {
+      setServiceOrderNotes(prevNotes => {
+        const updatedNotes = prevNotes.filter(
+          note => Number(note.note_id) !== Number(noteId),
+        );
+        return updatedNotes;
+      });
+    }
   } else if (operation === 'DELETE' && tableName === 'attachment') {
     const normalizedId = String(obj?.file_name);
     const refId = parseInt(obj?.reference_id);
@@ -468,7 +534,7 @@ async function handleSingleWorkOrderObject(record, setworkflows) {
   } else if (operation === 'DELETE' && tableName === 'work_order_equipment') {
     const equipId = obj?.equipment_id;
 
-    setworkflows(prev =>
+        setworkflows(prev =>
       prev.map(workflow => ({
         ...workflow,
         Equipments:
@@ -477,9 +543,17 @@ async function handleSingleWorkOrderObject(record, setworkflows) {
           ) || [], // ✅ Ensure Equipments updates correctly
       })),
     );
+    await deleteWorkflowEquipFun(
+      equipId,
+      0,
+      setworkflows,
+      setWorkOrderList,
+      sono,
+    );
   } else if (operation === 'DELETE' && tableName === 'tag') {
     const tagId = obj?.tag_id;
     const refId = obj?.reference_id;
+    const refType = obj?.reference_type;
     const removeTagFromWorkflows = (workflows, tagId, refId) => {
       return workflows.map(workflow => {
         if (parseInt(workflow.work_order_workflow_id) === parseInt(refId)) {
@@ -494,7 +568,15 @@ async function handleSingleWorkOrderObject(record, setworkflows) {
         return workflow;
       });
     };
-
+  if (
+    Number(refId) === Number(sono) &&
+    refType === notesTagsTypes.work_order
+  ) {
+    setworkodrDetailsTags(prev =>
+      prev?.filter(({id}) => Number(id) !== Number(tagId)),
+    );
+  } else {
     setworkflows(prev => removeTagFromWorkflows(prev, tagId, refId));
+    }
   }
 }
