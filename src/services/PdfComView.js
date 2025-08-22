@@ -23,6 +23,7 @@ import {useTabData} from '../navigation/CreateTopTabContext/TabDataContext';
 import useIsConnected from '../components/atoms/useIsConnected';
 import {
   PostAttachMediaAsync,
+  updateLocalDbWorkOrderStep,
   UpdateWorkorderstep,
 } from '../services/WorkFlowService';
 import {NonRequiredStepRules} from '../screens/workflow/NonRequiredStepRules';
@@ -30,6 +31,7 @@ import {updateStepComplete} from '../sqlDatabase/LocalDbComponents/WorkflowsRepo
 import OverlayLoader from '../utils/OverlayLoader';
 import {checkStepRules} from '../screens/workflow/CheckStepRules';
 import ShowMessageModal from '../screens/workflow/WorkFlowModals/ShowMessageModal';
+import { MathTruncHandler } from '../components/MathTruncHandler';
 
 const PdfComView = ({route, navigation}) => {
   const {
@@ -111,7 +113,7 @@ const PdfComView = ({route, navigation}) => {
   const onPageChanged = pageIndex => {};
 
   const saveDocument = async () => {
-    // const result = await readerRef.current?.save();
+    // constr esult = await readerRef.current?.save();
 
     setLoading(true);
     setTimeout(async () => {
@@ -536,7 +538,6 @@ const PdfComView = ({route, navigation}) => {
                   choic?.workflow_step_id === stepId &&
                   choic?.response === field_stepType,
               );
-
               if (woStep && choices) {
                 if (fieldValue === 'checked') {
                   const updatedObject = {
@@ -771,8 +772,6 @@ const PdfComView = ({route, navigation}) => {
 
   const updateDatabaseFields = async () => {
     try {
-      setLoading(true);
-
       const uuid = await generateUuiduuidv4();
 
       const pdfMapping = await extractFieldsFromPdfBase64(
@@ -790,7 +789,7 @@ const PdfComView = ({route, navigation}) => {
         return;
       } else {
         const pdfData = pdfMapping?.data?.[0];
-        const fileName = `${selectedStep?.workorder_step_id}_${pdfData?.name}`;
+        const fileName = `${MathTruncHandler(selectedStep?.workorder_step_id)}_${pdfData?.name}`;
         const pdfContent = pdfData?.pdf || '';
 
         setPdfMap(pdfMapping?.success);
@@ -800,7 +799,7 @@ const PdfComView = ({route, navigation}) => {
           filename: fileName,
           content: pdfContent,
           work_order_id: workorder,
-          reference_id: selectedStep?.workorder_step_id,
+          reference_id: MathTruncHandler(selectedStep?.workorder_step_id),
           reference_type: notesTagsTypes.work_order_step,
           content_original: pdfContent,
           uuid_uuid: uuid,
@@ -1433,29 +1432,11 @@ const PdfComView = ({route, navigation}) => {
           choice_result: inputFrom === 'dropdown' ? addInput : '',
           uuid_id: uuidNO,
         });
-
-        db.transaction(tx => {
-          tx.executeSql(
-            'UPDATE work_order_workflow_step set content_note= ? , choice_result=? WHERE work_order_workflow_step_id = ?',
-            ['', addInput, inputitem?.workorder_step_id],
-            (_tx, res2) => {
-              tx.executeSql(
-                'SELECT * from work_order_workflow_step',
-                [],
-                (_tx2, res) => {
-                  for (let i = 0; i < res.rows.length; i++) {}
-                  resolve();
-                },
-                error => {
-                  reject(error);
-                },
-              );
-            },
-            error => {
-              reject(error);
-            },
-          );
-        });
+        await updateLocalDbWorkOrderStep(
+          MathTruncHandler(inputitem?.workorder_step_id),
+          '',
+          res?.data?.choice_result,
+        );
         const NonReq = NonRequiredStepRules(selectedStep);
         console.log(NonReq, selectedStep, 'NonReq');
         if (NonReq) {

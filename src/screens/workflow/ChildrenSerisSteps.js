@@ -2025,10 +2025,11 @@ const ChildrenSerisSteps = ({
                 if (field_stepType === 'CheckBox') {
                   stepCompl = String(woStep?.step_complete) === '1';
                 } else {
+                  const parsedChoiceResult = JSON.parse(woStep?.choice_result);
                   matched_choice = choicesRes?.filter(
                     item =>
                       Number(item.workflow_step_choice_id) ===
-                      Number(woStep?.choice_result) &&
+                      Number(parsedChoiceResult?.choice_result) &&
                       item?.response?.toLowerCase() ===
                       field_stepType?.toLowerCase(),
                   );
@@ -2043,11 +2044,12 @@ const ChildrenSerisSteps = ({
                   console.warn(`Missing checkBoxObj for ${actual_name}`);
                 }
               } else if (fieldType === 'PDFDropdown') {
+                const parsedChoiceResult = JSON.parse(woStep?.choice_result);
                 const dropdown = form.getDropdown(actual_name);
                 const matched_choice = choicesRes?.filter(
                   item =>
                     Number(item.workflow_step_choice_id) ===
-                    Number(woStep?.choice_result),
+                    Number(parsedChoiceResult?.choice_result),
                 );
                 if (
                   dropdown &&

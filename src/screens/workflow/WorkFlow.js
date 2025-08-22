@@ -1068,7 +1068,7 @@ const WorkFlow = ({
       setLoading(true);
       resetFlagForTabRender();
     }
-  }, [loading, triggerApiIfNeeded, getFlagForSocketRender]);
+  }, [loading, triggerApiIfNeeded, getFlagForSocketRender, getFlagForTabRender]);
 
   const getEnabledvalues = async () => {
     const create_equipment = await getUserFromStorageAsync('create_equipment');
