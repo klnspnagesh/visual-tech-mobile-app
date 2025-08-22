@@ -30,6 +30,7 @@ import {updateStepComplete} from '../sqlDatabase/LocalDbComponents/WorkflowsRepo
 import OverlayLoader from '../utils/OverlayLoader';
 import {checkStepRules} from '../screens/workflow/CheckStepRules';
 import ShowMessageModal from '../screens/workflow/WorkFlowModals/ShowMessageModal';
+import { MathTruncHandler } from '../components/MathTruncHandler';
 
 const PdfComView = ({route, navigation}) => {
   const {
@@ -778,7 +779,7 @@ const PdfComView = ({route, navigation}) => {
         return;
       } else {
         const pdfData = pdfMapping?.data?.[0];
-        const fileName = `${selectedStep?.workorder_step_id}_${pdfData?.name}`;
+        const fileName = `${MathTruncHandler(selectedStep?.workorder_step_id)}_${pdfData?.name}`;
         const pdfContent = pdfData?.pdf || '';
 
         setPdfMap(pdfMapping?.success);
@@ -786,8 +787,8 @@ const PdfComView = ({route, navigation}) => {
           file_type: 'application/pdf',
           filename: fileName,
           content: pdfContent,
-          work_order_id: workorder,
-          reference_id: selectedStep?.workorder_step_id,
+          work_order_id: MathTruncHandler(workorder),
+          reference_id: MathTruncHandler(selectedStep?.workorder_step_id),
           reference_type: notesTagsTypes.work_order_step,
           content_original: pdfContent,
           uuid_uuid: uuid,

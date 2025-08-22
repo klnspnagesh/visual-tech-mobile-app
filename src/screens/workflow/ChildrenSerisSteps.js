@@ -1588,7 +1588,9 @@ const ChildrenSerisSteps = ({
           localFields,
           calculationFields,
         );
+
  if (response && dataFlag && woItem.step_complete === 0) {
+  woItem.step_complete = 1;
       await backwardworkflowfun({...woItem, step_complete: 1}, false);
       await updateStepComplete(woItem?.workorder_step_id, false);
     }
