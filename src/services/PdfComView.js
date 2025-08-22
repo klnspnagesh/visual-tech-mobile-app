@@ -23,6 +23,7 @@ import {useTabData} from '../navigation/CreateTopTabContext/TabDataContext';
 import useIsConnected from '../components/atoms/useIsConnected';
 import {
   PostAttachMediaAsync,
+  updateLocalDbWorkOrderStep,
   UpdateWorkorderstep,
 } from '../services/WorkFlowService';
 import {NonRequiredStepRules} from '../screens/workflow/NonRequiredStepRules';
@@ -248,7 +249,7 @@ const PdfComView = ({route, navigation}) => {
             });
           }),
         ]);
-
+console.log(workOrderWorkflowStep,'choicesRes')
         const choicesRes = workOrderWorkflowStep?.flatMap(item => {
           try {
             const parsed = JSON.parse(item?.choice_attribute || '[]');
@@ -538,8 +539,9 @@ const PdfComView = ({route, navigation}) => {
                   choic?.workflow_step_id === stepId &&
                   choic?.response === field_stepType,
               );
-
+console.log(fieldName,field_stepType,choices,'t4rgenfbjbefjvbe');
               if (woStep && choices) {
+                console.log(fieldName,field_stepType,fieldValue,choices,'dghjvjgfyehgjgk');
                 if (fieldValue === 'checked') {
                   const updatedObject = {
                     ...woStep,
@@ -1426,6 +1428,11 @@ const PdfComView = ({route, navigation}) => {
     uuidNO,
     selectedStep,
   ) => {
+    console.log(inputitem,
+    addInput,
+    inputFrom,
+    uuidNO,
+    selectedStep,'matchedStep>>>>>>>');
     try {
       if (inputFrom === 'dropdown') {
         inputitem.choice_result = addInput;
@@ -1439,29 +1446,35 @@ const PdfComView = ({route, navigation}) => {
           choice_result: inputFrom === 'dropdown' ? addInput : '',
           uuid_id: uuidNO,
         });
-
-        db.transaction(tx => {
-          tx.executeSql(
-            'UPDATE work_order_workflow_step set content_note= ? , choice_result=? WHERE work_order_workflow_step_id = ?',
-            ['', addInput, inputitem?.workorder_step_id],
-            (_tx, res2) => {
-              tx.executeSql(
-                'SELECT * from work_order_workflow_step',
-                [],
-                (_tx2, res) => {
-                  for (let i = 0; i < res.rows.length; i++) {}
-                  resolve();
-                },
-                error => {
-                  reject(error);
-                },
-              );
-            },
-            error => {
-              reject(error);
-            },
-          );
-        });
+console.log(res,addInput,'igeugvefvujefu')
+        await updateLocalDbWorkOrderStep(
+        inputitem?.workorder_step_id,
+        '',
+        res?.data?.choice_result,
+      );
+        // db.transaction(tx => {
+        //   tx.executeSql(
+        //     'UPDATE work_order_workflow_step set content_note= ? , choice_result=? WHERE work_order_workflow_step_id = ?',
+        //     ['', addInput, Number(inputitem?.workorder_step_id)],
+        //     (_tx, res2) => {
+        //       tx.executeSql(
+        //         'SELECT * from work_order_workflow_step',
+        //         [],
+        //         (_tx2, res) => {
+        //           for (let i = 0; i < res.rows.length; i++) {}
+        //           resolve();
+        //         },
+        //         error => {
+        //           console.error(error,'uvwdvwvuwu>>>>>')
+        //           reject(error);
+        //         },
+        //       );
+        //     },
+        //     error => {
+        //       reject(error);
+        //     },
+        //   );
+        // });
         const NonReq = NonRequiredStepRules(selectedStep);
         if (NonReq) {
           const uuidNo = await generateUuiduuidv4();
@@ -1488,7 +1501,9 @@ const PdfComView = ({route, navigation}) => {
           hasTriggered = true;
         }
       });
-    } catch (error) {}
+    } catch (error) {
+      console.error(error,'uvwdvwvuwu>>>>>')
+    }
   };
 
   const frameWhereCondition = async conditions => {
