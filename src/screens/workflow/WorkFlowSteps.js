@@ -30,6 +30,7 @@ import StatusListIcon from '../../assets/Images/StatusList.svg';
 import FormIcon from '../../assets/Images/Form.svg';
 import EquipmentIcon from '../../assets/Images/EqptOutline.svg';
 import MenuIcon from '../../assets/Images/menu.svg';
+import SignatureIcon from '../../assets/Images/signature.svg';
 
 import {
   FontsFamily,
@@ -65,6 +66,7 @@ import AddNoteModal from './WorkFlowModals/AddNoteModal';
 import CameraModal from './CameraModal';
 import VideoModal from './VideoModal';
 import {SubNavigation} from '../../navigation/SubNavigation';
+import SignatureScreen from '../../components/signature/signature';
 
 import {WorkflowLatestStyles} from './WorkflowLatestStyles';
 import RNFS from 'react-native-fs';
@@ -275,6 +277,11 @@ const WorkFlowSteps = ({
   const [messageModalVisible, setMessageModalVisible] = React.useState(false);
 
   const [calendarModalVisible, setCalendarModalVisible] = useState(false);
+
+
+  const [signatureModalVisible, setSignatureModalVisible] = useState(false);
+  const [selectedSignatureStep, setSelectedSignatureStep] = useState(null);
+
   const maxInputRef = React.useRef(null);
   const minInputRef = React.useRef(null);
   NetInfo.fetch().then(state => {
@@ -1052,6 +1059,153 @@ const WorkFlowSteps = ({
     selectedDate;
   };
 
+
+
+
+  // Signature modal handlers
+const handleSignatureSave = async (signatureData) => {
+  try {
+    let selectedSignatureStep = item;
+    console.log('Signature saved for step:', selectedSignatureStep);
+
+    // Generate UUID and get company ID
+    const uuidNo = await generateUuidGlobal();
+    const companyId = await getUserFromStorageAsync('companyId'); // Note: typo fixed (conpanyId → companyId)
+
+    // Create signature object
+    const filename = `signature_${MathTruncHandler(selectedSignatureStep?.workorder_step_id)}.png`;
+    const signatureObj = {
+      file_type: 'image/png',
+      filename,
+      content: signatureData.split(',')[1], // Remove base64 prefix
+      work_order_id: sono,
+      reference_id: MathTruncHandler(selectedSignatureStep?.workorder_step_id),
+      reference_type: notesTagsTypes.work_order_step,
+      uuid_uuid: uuidNo,
+      id: uuidNo,
+      isConnected: internetConnection,
+    };
+
+    console.log(signatureObj, 'signatureObj>>>>>');
+
+    // Save locally
+    const localSignaturePath = await storeLocalDeviceAttachments(
+      signatureObj.filename,
+      signatureObj.content
+    );
+    console.log(localSignaturePath, 'localSignaturePath>>>>>');
+
+    // Build full attachment with thumbnail
+    const signatureAttachment = {
+      ...signatureObj,
+      thumbnail: signatureData,
+      'thumbnail-name': signatureObj.filename,
+      attachment_name: signatureObj.filename,
+      file_path: localSignaturePath,
+      original_file_path: localSignaturePath,
+    };
+
+    // Update attachments list: Replace or Add
+    const currentAttachments = workOrderAttachments || [];
+    console.log('Before update - Attachments count:', currentAttachments.length);
+    console.log('Existing filenames:', currentAttachments.map(a => a.filename));
+
+    const signatureIndex = currentAttachments.findIndex(
+      attachment => attachment.filename === filename
+    );
+
+    let updatedAttachments;
+    if (signatureIndex !== -1) {
+      // Replace existing signature
+      updatedAttachments = [...currentAttachments];
+      updatedAttachments[signatureIndex] = signatureAttachment;
+      console.log('Replaced existing signature:', filename);
+    } else {
+      // Add new signature
+      updatedAttachments = [...currentAttachments, signatureAttachment];
+      console.log('Added new signature:', filename);
+    }
+
+    // Sync both state and item.attachment_list
+    setWorkOrderAttachments(updatedAttachments);
+    if (item) {
+      item.attachment_list = updatedAttachments;
+    }
+
+    // Log final state
+    console.log('Final attachments count:', updatedAttachments.length);
+    console.log('Final filenames:', updatedAttachments.map(a => a.filename));
+
+    // Save to API
+    let apiResult = null;
+    try {
+      apiResult = await PostAttachMediaAsync(signatureAttachment);
+      console.log('API call result:', apiResult);
+    } catch (apiError) {
+      console.error('API call failed (will retry later):', apiError);
+      apiResult = { success: false };
+    }
+
+    // Check and complete step if needed
+    const dataFlag = checkStepRules({
+      item: selectedSignatureStep,
+      flag: true,
+      replaceWorkflowStep: replaceWorkflowStep,
+      it: it,
+      autoCheck: selectedSignatureStep?.type === ContentTypes.CHECKBOX ? false : true,
+    });
+
+    console.log(dataFlag, 'dataFlag234', selectedSignatureStep);
+
+    if (dataFlag) {
+      selectedSignatureStep.step_complete = 1;
+      await updateStepComplete(selectedSignatureStep?.workorder_step_id, false);
+    }
+
+    // Mark step as allowing attachments and complete level
+    selectedSignatureStep.resallowAttachment = true;
+    completeStepLevel(it, selectedSignatureStep);
+    setContentState(true);
+
+    // Feedback based on API result
+    if (apiResult?.success) {
+      console.log('Signature saved to API successfully');
+    } else {
+      console.log('Signature saved locally, will sync when online');
+    }
+
+  } catch (error) {
+    console.error('Error saving signature:', error);
+    Alert.alert(
+      'Signature Saved Locally',
+      'The signature was saved locally but there was an error. It will be synced when the connection is restored.',
+      [{ text: 'OK' }]
+    );
+  } finally {
+    setSignatureModalVisible(false);
+    setSelectedSignatureStep(null);
+  }
+};
+ 
+ 
+  const handleSignatureClose = () => {
+    setSignatureModalVisible(false);
+    setSelectedSignatureStep(null);
+  };
+ 
+  const handleSignatureDiscard = () => {
+    console.log('Signature discarded');
+    setSignatureModalVisible(false);
+    setSelectedSignatureStep(null);
+  };
+ 
+  const handleSignatureButtonPress = (step) => {
+    console.log('Signature button pressed for step:', step?.name);
+    setSelectedSignatureStep(step);
+    setSignatureModalVisible(true);
+  };
+ 
+
   const handleimgChange = async (
     img,
     inpObj,
@@ -1502,19 +1656,21 @@ const WorkFlowSteps = ({
           ),
       );
 
-      const updatedNotes =
-        item?.attachment_list.filter(
-          item =>
-            !(
-              item?.attachment_name?.toString() === normalizedId ||
-              item?.filename?.toString() === normalizedId
-            ),
-        ) || [];
+      item.attachment_list = [...afterDeleteNote];
 
-      item.attachment_list = [...updatedNotes];
+      // const updatedNotes =
+      //   item?.attachment_list.filter(
+      //     item =>
+      //       !(
+      //         item?.attachment_name?.toString() === normalizedId ||
+      //         item?.filename?.toString() === normalizedId
+      //       ),
+      //   ) || [];
+
+      // item.attachment_list = [...updatedNotes];
 
       const needsImageButMissing =
-        item?.image_required && item.attachment_list?.length === 0;
+        (item?.image_required || item?.type === ContentTypes.SIGNATURE) && item.attachment_list?.length === 0;
       const isOptionalContentTypeWithoutImage =
         !item?.step_required &&
         item.type === ContentTypes.CONTENT_TYPE &&
@@ -3261,6 +3417,7 @@ const WorkFlowSteps = ({
     HandleAttachmentDeleteModal,
     setimageViewExpanded,
   }) => {
+    console.log('attachments in expanded view>>>>', attachments);
     return (
       <View style={Workorderstyles.mainexpandimagetagView}>
         {chunkArray(attachments.slice(5), 5).map((chunk, rowIndex) => (
@@ -5562,7 +5719,87 @@ const WorkFlowSteps = ({
                 </ScrollView>
               </View>
             </View>
-          ) : (
+          ) : ContentTypes.SIGNATURE === item.type || item?.type?.toLowerCase().includes('signature') ? (
+            <View>    <View style={getBorderViewStyle(item)}>
+                              <View style={WorkFlowStyles.mainItemView}>
+                                <View style={WorkflowLatestStyles.ImageNameView}>
+                                  <View style={WorkFlowStyles.titleSubView}>
+ 
+                                    <SignatureIcon width={30} height={30}/>
+ 
+                                    <View>{renderStepNameView(item, orientation, fontSize)}</View>
+                                  </View>
+                                  <View style={WorkFlowStyles.stepsIconsContainer}>
+                                    <View>{renderAttachmentIconButton(item)}</View>
+                                    <View>{renderNoteIconButton(item)}</View>
+                                    <TouchableOpacity onPress={() => handleCheckbox(item)}>
+                                      <View>{renderCheckMarkIcon(item, iconSize)}</View>
+                                    </TouchableOpacity>
+                                  </View>
+                                </View>
+                              </View>
+ 
+                              <View>{renderStepInstructions(item, fontSize)}</View>
+ 
+ 
+ 
+                              <View>
+                                <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>
+                                  Content :
+                                </Text>
+                              </View>
+ 
+                              <TouchableOpacity onPress={() => handleSignatureButtonPress(item)}>
+                                <View
+                                  style={{
+                                    flex: 1,
+                                    justifyContent: 'center',
+                                    alignItems: 'center',
+                                    marginBottom: 5,
+                                  }}>
+                                  <View
+                                    style={{
+                                      flex: 1,
+                                      height: 30,
+                                      // width: '30%',
+                                      backgroundColor: Colors.bgColor,
+                                      justifyContent: 'center',
+                                      alignItems: 'center',
+                                      borderRadius: 6,
+                                      borderColor: Colors.gray4,
+                                      borderWidth: 1,
+                                      paddingHorizontal: 15,
+                                      flexDirection: 'row',
+ 
+                                    }}>
+                                    <Text
+                                      style={{
+                                        color: 'black',
+                                        letterSpacing: 0.5,
+                                        fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+                                      }}>
+                                      Sign Workflow
+                                    </Text>
+                                      <View style={{ marginLeft: 6 }}>
+                                        <SignatureIcon width={25} height={25} />
+                                      </View>
+                                  </View>
+                                </View>
+                              </TouchableOpacity>
+ 
+                              <View>{renderNotesTitle()}</View>
+                              <View>{renderNotesList(item)}</View>
+                                <ScrollView>{renderWorkFlowAttachments()}    {imageViewExpanded && workOrderAttachments.length > 1 && (
+                                  <ExpandedAttachments
+                                    attachments={workOrderAttachments}
+                                    iconSize={iconSize}
+                                    NavigateToImage={NavigateToImage}
+                                    HandleAttachmentDeleteModal={HandleAttachmentDeleteModal}
+                                    setimageViewExpanded={setimageViewExpanded}
+                                  />
+                                )}</ScrollView>
+                            </View></View>
+          ):(
             <View>
               <Text>{Strings.NORELATEDSTEPS}</Text>
             </View>
@@ -5812,6 +6049,13 @@ const WorkFlowSteps = ({
           }}
           messageModalVisible={messageModalVisible}
           showMessage={showMessage}
+        />
+           <SignatureScreen
+          isVisible={signatureModalVisible}
+          onClose={handleSignatureClose}
+          onDiscard={handleSignatureDiscard}
+          onSave={handleSignatureSave}
+          workOrderData={selectedSignatureStep}
         />
       </View>
     </KeyboardAvoidingView>

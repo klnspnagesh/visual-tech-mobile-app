@@ -115,6 +115,7 @@ export const ContentTypes = {
   CREATEEQUIPMENT: 'Create Equipment',
   CREATESERIES: 'Create Series',
   CHECKBOX: 'Check Box',
+  SIGNATURE:"Signature",
 };
 
 export const DocumentPickerTabs = {
