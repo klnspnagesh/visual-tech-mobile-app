@@ -1,24 +1,34 @@
 import {transactionTypePriority} from '../../utils/constants';
 import db from '../SqliteMainDb';
 
-export const getTransactionIdFun = clientId => {
-  return new Promise((resolve, reject) => {
-    db.transaction(tx => {
-      tx.executeSql(
-        'SELECT transaction_id FROM Transactions WHERE client_id = ?',
-        [clientId],
-        (_, {rows}) => {
-          const data = rows.raw();
-          resolve(data);
-        },
-        (_, error) => {
-          reject(error);
-          return true;
-        },
-      );
+export const getTransactionIdFun = async clientId => {
+  
+  try {
+    const data = await new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          'SELECT transaction_id FROM Transactions WHERE client_id = ?',
+          [clientId],
+          (_, { rows }) => {
+            const data = rows.raw();
+            resolve(data);
+          },
+          (_, error) => {
+            reject(error);
+            return true;
+          }
+        );
+      });
     });
-  });
+
+    return data;
+  } catch (error) {
+    console.error('Error in getTransactionIdFun:', error);
+    throw error;
+  }
 };
+
+
 
 export const insertTransactionFun = async (
   tablename,
