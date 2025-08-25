@@ -27,7 +27,7 @@ import {
   UpdateWorkorderstep,
 } from '../services/WorkFlowService';
 import {NonRequiredStepRules} from '../screens/workflow/NonRequiredStepRules';
-import {updateStepComplete} from '../sqlDatabase/LocalDbComponents/WorkflowsRepository';
+import {getStepComplete, updateStepComplete} from '../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import OverlayLoader from '../utils/OverlayLoader';
 import {checkStepRules} from '../screens/workflow/CheckStepRules';
 import ShowMessageModal from '../screens/workflow/WorkFlowModals/ShowMessageModal';
@@ -249,7 +249,6 @@ const PdfComView = ({route, navigation}) => {
             });
           }),
         ]);
-console.log(workOrderWorkflowStep,'choicesRes')
         const choicesRes = workOrderWorkflowStep?.flatMap(item => {
           try {
             const parsed = JSON.parse(item?.choice_attribute || '[]');
@@ -375,7 +374,8 @@ console.log(workOrderWorkflowStep,'choicesRes')
                   Number(woStep?.work_order_workflow_step_id),
               );
               }
-
+              const stepCompleted = await getStepComplete(matched_item?.workorder_step_id);
+              const checkBoxStep = matched_item?.type === ContentTypes.CHECKBOX
               if (field_stepType === 'Note') {
                 let note;
                 if (woStep) {
@@ -426,7 +426,7 @@ console.log(workOrderWorkflowStep,'choicesRes')
                       autoCheck: true,
                       isConnected: isConnected,
                     });
-                    if (!check) {
+                    if (!check && !checkBoxStep) {
                       try {
                         await updateStepComplete(
                           matched_item?.workorder_step_id,
@@ -500,7 +500,7 @@ console.log(workOrderWorkflowStep,'choicesRes')
                   } catch (error) {}
                 }
               } else {
-                if (!check) {
+                if (!check && !checkBoxStep) {
                   try {
                     await updateStepComplete(
                       matched_item?.workorder_step_id,
@@ -539,9 +539,8 @@ console.log(workOrderWorkflowStep,'choicesRes')
                   choic?.workflow_step_id === stepId &&
                   choic?.response === field_stepType,
               );
-console.log(fieldName,field_stepType,choices,'t4rgenfbjbefjvbe');
+
               if (woStep && choices) {
-                console.log(fieldName,field_stepType,fieldValue,choices,'dghjvjgfyehgjgk');
                 if (fieldValue === 'checked') {
                   const updatedObject = {
                     ...woStep,
@@ -1427,11 +1426,6 @@ console.log(fieldName,field_stepType,choices,'t4rgenfbjbefjvbe');
     uuidNO,
     selectedStep,
   ) => {
-    console.log(inputitem,
-    addInput,
-    inputFrom,
-    uuidNO,
-    selectedStep,'matchedStep>>>>>>>');
     try {
       if (inputFrom === 'dropdown') {
         inputitem.choice_result = addInput;
@@ -1445,35 +1439,12 @@ console.log(fieldName,field_stepType,choices,'t4rgenfbjbefjvbe');
           choice_result: inputFrom === 'dropdown' ? addInput : '',
           uuid_id: uuidNO,
         });
-console.log(res,addInput,'igeugvefvujefu')
         await updateLocalDbWorkOrderStep(
         inputitem?.workorder_step_id,
         '',
         res?.data?.choice_result,
       );
-        // db.transaction(tx => {
-        //   tx.executeSql(
-        //     'UPDATE work_order_workflow_step set content_note= ? , choice_result=? WHERE work_order_workflow_step_id = ?',
-        //     ['', addInput, Number(inputitem?.workorder_step_id)],
-        //     (_tx, res2) => {
-        //       tx.executeSql(
-        //         'SELECT * from work_order_workflow_step',
-        //         [],
-        //         (_tx2, res) => {
-        //           for (let i = 0; i < res.rows.length; i++) {}
-        //           resolve();
-        //         },
-        //         error => {
-        //           console.error(error,'uvwdvwvuwu>>>>>')
-        //           reject(error);
-        //         },
-        //       );
-        //     },
-        //     error => {
-        //       reject(error);
-        //     },
-        //   );
-        // });
+
         const NonReq = NonRequiredStepRules(selectedStep);
         if (NonReq) {
           const uuidNo = await generateUuiduuidv4();
