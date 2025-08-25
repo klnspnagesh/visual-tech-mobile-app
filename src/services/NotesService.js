@@ -69,8 +69,8 @@ export const addWorkFlowNotesAsync = async (
   refId,
 ) => {
   try {
-    const uuidNo1 = await generateUuidGlobal();
-    await addTransactionInUUID(inpObj, uuidNo1);
+    const uuidNo1 = uuid;
+     addTransactionInUUID(inpObj, uuidNo1);
     const ReferenceType = refType ? refType : type;
     const noteID_exit = noteId_url;
     const referenceId = refId ? refId : wo;
@@ -82,7 +82,7 @@ export const addWorkFlowNotesAsync = async (
         referenceId,
       )}&referenceType=${ReferenceType}&Uuid=${uuidNo1}`;
 
-    await insertTransactionFun(
+     insertTransactionFun(
       'Notes',
       noteID_exit ? 'Edit' : 'Add',
       id, // Zero

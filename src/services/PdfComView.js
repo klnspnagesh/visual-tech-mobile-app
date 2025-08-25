@@ -499,7 +499,8 @@ const PdfComView = ({route, navigation}) => {
                   } catch (error) {}
                 }
               } else {
-                if (!check) {
+                const checkBoxStep = matched_item?.type === ContentTypes.CHECKBOX;
+                if (!check && !checkBoxStep) {
                   try {
                     await updateStepComplete(
                       matched_item?.workorder_step_id,
