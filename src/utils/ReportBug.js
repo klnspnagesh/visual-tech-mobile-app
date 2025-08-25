@@ -63,7 +63,6 @@ const ReportBug = ({ navigation }) => {
     try {
       const response = await reportBugApi(summary, description, 'MOBILE');
       Alert.alert('Success', 'Bug reported successfully!');
-      console.log('API Response:', response);
     } catch (error) {
       Alert.alert('Error', error.message || 'Failed to report bug.');
       console.error('API Error:', error);

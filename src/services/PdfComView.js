@@ -1444,29 +1444,7 @@ const PdfComView = ({route, navigation}) => {
         '',
         res?.data?.choice_result,
       );
-        // db.transaction(tx => {
-        //   tx.executeSql(
-        //     'UPDATE work_order_workflow_step set content_note= ? , choice_result=? WHERE work_order_workflow_step_id = ?',
-        //     ['', addInput, Number(inputitem?.workorder_step_id)],
-        //     (_tx, res2) => {
-        //       tx.executeSql(
-        //         'SELECT * from work_order_workflow_step',
-        //         [],
-        //         (_tx2, res) => {
-        //           for (let i = 0; i < res.rows.length; i++) {}
-        //           resolve();
-        //         },
-        //         error => {
-        //           console.error(error,'uvwdvwvuwu>>>>>')
-        //           reject(error);
-        //         },
-        //       );
-        //     },
-        //     error => {
-        //       reject(error);
-        //     },
-        //   );
-        // });
+
         const NonReq = NonRequiredStepRules(selectedStep);
         if (NonReq) {
           const uuidNo = await generateUuiduuidv4();
