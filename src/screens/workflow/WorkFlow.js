@@ -366,22 +366,22 @@ const WorkFlow = ({
     };
   };
 
-  useEffect(() => {
-    if (isLayoutReady && scrollViewRef.current && scrollVertical > 0) {
-      setTimeout(() => {
-        scrollViewRef.current
-          ?.getScrollResponder()
-          ?.scrollTo({x: 0, y: scrollVertical, animated: true});
-        setIsLayoutReady(false);
-        setInitialScroll(false);
-      }, 1);
-    }
-  }, [
-    isLayoutReady &&
-      scrollViewRef?.current &&
-      scrollVertical > 0 &&
-      initialScroll,
-  ]);
+  // useEffect(() => {
+  //   if (isLayoutReady && scrollViewRef.current && scrollVertical > 0) {
+  //     setTimeout(() => {
+  //       scrollViewRef.current
+  //         ?.getScrollResponder()
+  //         ?.scrollTo({x: 0, y: scrollVertical, animated: true});
+  //       setIsLayoutReady(false);
+  //       setInitialScroll(false);
+  //     }, 1);
+  //   }
+  // }, [
+  //   isLayoutReady &&
+  //     scrollViewRef?.current &&
+  //     scrollVertical > 0 &&
+  //     initialScroll,
+  // ]);
 
   const uuid = useUuid();
 
@@ -2390,37 +2390,37 @@ const completeStepLevel = async (specificWKflow, specificStep) => {
             ListFooterComponent={SectionFooterItems}
             style={WorkFlowStyles.mainView}
             contentContainerStyle={{flexGrow: 1, paddingTop: 4}}
-            onScrollToIndexFailed={({}) => {}} // don't remove this it's a fallback
+            // onScrollToIndexFailed={({}) => {}} // don't remove this it's a fallback
             refreshControl={
               <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
             }
             ref={scrollViewRef}
-            {...Platform.select({
-              ios: {
-                onScrollBeginDrag: () => handleScrollStorage(0),
-                onScrollEndDrag: event =>
-                  handleScrollStorage(event.nativeEvent.contentOffset.y),
-              },
-              android: {
-                onMomentumScrollBegin: () => handleScrollStorage(0),
-                onMomentumScrollEnd: event =>
-                  handleScrollStorage(event.nativeEvent.contentOffset.y),
-              },
-            })}
+            // {...Platform.select({
+            //   ios: {
+            //     onScrollBeginDrag: () => handleScrollStorage(0),
+            //     onScrollEndDrag: event =>
+            //       handleScrollStorage(event.nativeEvent.contentOffset.y),
+            //   },
+            //   android: {
+            //     onMomentumScrollBegin: () => handleScrollStorage(0),
+            //     onMomentumScrollEnd: event =>
+            //       handleScrollStorage(event.nativeEvent.contentOffset.y),
+            //   },
+            // })}
             // onViewableItemsChanged={onViewableItemsChanged}
             // viewabilityConfig={{
             //   // itemVisiblePercentThreshold: 1,
             //    viewAreaCoveragePercentThreshold:100 }}
-            onLayout={() => setIsLayoutReady(true)}
+            // onLayout={() => setIsLayoutReady(true)}
             // onContentSizeChange={handleContentSizeChange}
-            onContentSizeChange={(w, h) => {
-              handleContentSizeChange(w, h);
-              if (lockAutoScroll) {
-                setInitialScroll(true);
-                setIsLayoutReady(true);
-              }
-            }}
-            scrollEventThrottle={16}
+            // onContentSizeChange={(w, h) => {
+            //   handleContentSizeChange(w, h);
+            //   if (lockAutoScroll) {
+            //     setInitialScroll(true);
+            //     setIsLayoutReady(true);
+            //   }
+            // }}
+            // scrollEventThrottle={16}
             keyboardShouldPersistTaps={'always'}
           />
         </View>
