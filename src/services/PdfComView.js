@@ -375,7 +375,7 @@ console.log(workOrderWorkflowStep,'choicesRes')
                   Number(woStep?.work_order_workflow_step_id),
               );
               }
-
+              const checkBoxStep = matched_item?.type === ContentTypes.CHECKBOX 
               if (field_stepType === 'Note') {
                 let note;
                 if (woStep) {
@@ -426,7 +426,7 @@ console.log(workOrderWorkflowStep,'choicesRes')
                       autoCheck: true,
                       isConnected: isConnected,
                     });
-                    if (!check) {
+                    if (!check && !checkBoxStep) {
                       try {
                         await updateStepComplete(
                           matched_item?.workorder_step_id,
@@ -500,7 +500,7 @@ console.log(workOrderWorkflowStep,'choicesRes')
                   } catch (error) {}
                 }
               } else {
-                if (!check) {
+                if (!check && !checkBoxStep) {
                   try {
                     await updateStepComplete(
                       matched_item?.workorder_step_id,
