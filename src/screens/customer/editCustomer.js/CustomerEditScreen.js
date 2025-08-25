@@ -943,17 +943,17 @@ const CustomerEditScreen = ({route, navigation}) => {
         onConfirm={handleAddDateConfirm}
         onCancel={() => handleAddFieldDateModal()}
         date={getSelectedFieldDate()}
-        onReset={() => {
-          const formattedDate = '';
-          const updatedFields = custAdditionalFields?.map((field, i) => {
-            return i === selectedAddFieldDate?.index
-              ? {...field, value: formattedDate}
-              : field;
-          });
+        // onReset={() => {
+        //   const formattedDate = '';
+        //   const updatedFields = custAdditionalFields?.map((field, i) => {
+        //     return i === selectedAddFieldDate?.index
+        //       ? {...field, value: formattedDate}
+        //       : field;
+        //   });
 
-          setcustAdditionalFields(updatedFields);
-          handleAddFieldDateModal();
-        }} // Your reset function
+        //   setcustAdditionalFields(updatedFields);
+        //   handleAddFieldDateModal();
+        // }} // Your reset function
       />
     </KeyboardAvoidingView>
     </SafeAreaView>

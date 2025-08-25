@@ -681,14 +681,7 @@ export const ChildrenworkflowStyles = StyleSheet.create({
     marginRight: 10,
     justifyContent: 'center',
     alignItems: 'center',
-    height:
-      orientation === Varaitions.LANDSCAPE
-        ? (WINDOWHEIGHT * 3.5) / 100
-        : (WINDOWHEIGHT * 3.5) / 100,
-    width:
-      orientation === Varaitions.LANDSCAPE
-        ? (WINDOWHEIGHT * 10) / 100
-        : (WINDOWHEIGHT * 10) / 100,
+    paddingRight:4,
         marginBottom:5
   }),
 });

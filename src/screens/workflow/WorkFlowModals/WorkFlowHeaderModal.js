@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -63,6 +63,7 @@ const WorkFlowHeaderModal = ({
     React.useState(false);
   const [enableInstructions, setenableInstructions] = React.useState(false);
   const [showOpenSteps, setShowOpenSteps] = React.useState(false);
+  const [stepMode, setStepMode] = useState('open');
   const [shareURL, setShareURL] = React.useState('');
   const [sharingModal, setSharingModal] = React.useState(false);
   EsLintIssues && handleClick;
@@ -83,6 +84,20 @@ const WorkFlowHeaderModal = ({
     setShowOpenSteps(!showOpenSteps);
     EventRegister.emit('SHOW_OPEN_STEPS', showOpenSteps);
   };
+
+    const handleCycleStepMode = () => {
+      let nextMode;
+      if (stepMode === 'open') {
+        nextMode = 'all';
+      } else if (stepMode === 'all') {
+        nextMode = 'required';
+      } else {
+        nextMode = 'open';
+      }
+
+      setStepMode(nextMode);
+      EventRegister.emit('SHOW_STEP_MODE', nextMode);
+    };
 
   React.useEffect(() => {
     if (title === Strings.MEDIACENTER2) {
@@ -190,13 +205,17 @@ const WorkFlowHeaderModal = ({
                   }>
                   <TouchableOpacity
                     style={ToggleSwitchStyles.headerModal}
-                    onPress={() => handleShowOpenSteps()}>
+                    onPress={handleCycleStepMode}>
                     <StepInstructionIcon
                       width={iconSizeValue}
                       height={iconSizeValue}
                     />
                     <Text style={styles.shareText(fontSize)}>
-                      {!showOpenSteps ? 'Show Open Steps' : 'Show All Steps'}
+                      {stepMode === 'open'
+                        ? 'Show Open Steps'
+                        : stepMode === 'all'
+                        ? 'Show All Steps'
+                        : 'Show Required Steps'}
                     </Text>
                   </TouchableOpacity>
                 </View>
