@@ -39,7 +39,7 @@ const PdfComView = ({route, navigation}) => {
     workorder_workflow,
     workflow_id,
     item: selectedStep,
-    areAllCompeted,
+    areAllStepsCompleted,
   } = route.params;
   const uuid_id = useUuid();
   const isConnected = useIsConnected();
@@ -798,7 +798,6 @@ console.log(fieldName,field_stepType,choices,'t4rgenfbjbefjvbe');
         const pdfContent = pdfData?.pdf || '';
 
         setPdfMap(pdfMapping?.success);
-
         const attachmentPayload = {
           file_type: 'application/pdf',
           filename: fileName,
@@ -1497,7 +1496,7 @@ console.log(res,addInput,'igeugvefvujefu')
         const contentNote = inputitem?.content_note.trim(); // Get the trimmed content
 
         if (!hasTriggered && (contentNote === '' || contentNote !== '')) {
-          // const result = areAllCompeted(it);
+          // const result = areAllStepsCompleted(it);
           hasTriggered = true;
         }
       });
