@@ -2,6 +2,7 @@ import {transactionTypePriority} from '../../utils/constants';
 import db from '../SqliteMainDb';
 
 export const getTransactionIdFun = async clientId => {
+  
   try {
     const data = await new Promise((resolve, reject) => {
       db.transaction(tx => {
@@ -26,6 +27,8 @@ export const getTransactionIdFun = async clientId => {
     throw error;
   }
 };
+
+
 
 export const insertTransactionFun = async (
   tablename,

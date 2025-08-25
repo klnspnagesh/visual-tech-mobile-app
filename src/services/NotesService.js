@@ -70,7 +70,7 @@ export const addWorkFlowNotesAsync = async (
 ) => {
   try {
     const uuidNo1 = uuid;
-     addTransactionInUUID(inpObj, uuidNo1);
+   addTransactionInUUID(inpObj, uuidNo1);
     const ReferenceType = refType ? refType : type;
     const noteID_exit = noteId_url;
     const referenceId = refId ? refId : wo;
@@ -96,7 +96,6 @@ export const addWorkFlowNotesAsync = async (
     // Check internet connection
     const network = await InternetConnectionCheck();
     const transId = await getTransactionIdFun(uuidNo1);
-
     const obj = {
       device_local_db_id: transId[0]?.transaction_id, //client side transaction id
       device_id: referenceType?.device_id,
@@ -120,7 +119,6 @@ export const addWorkFlowNotesAsync = async (
         disableCache: true,
       }).fetch(APIMETHODS.POST, url, headers, JSON.stringify(obj));
       const resJson = await response.json();
-
       // Return the response immediately after a successful API call
       if (resJson.success && isConnected === true) {
         // Execute other methods in background
@@ -182,7 +180,6 @@ export const addWorkFlowNotesAsync = async (
       return res;
     }
   } catch (error) {
-    console.log(error, 'addWorkFlowNotesAsync');
   }
 };
 

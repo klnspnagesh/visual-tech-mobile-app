@@ -2029,7 +2029,7 @@ const ChildrenSerisSteps = ({
                   matched_choice = choicesRes?.filter(
                     item =>
                       Number(item.workflow_step_choice_id) ===
-                      Number(parsedChoiceResult?.choice_result) &&
+                        Number(parsedChoiceResult?.choice_result) &&
                       item?.response?.toLowerCase() ===
                       field_stepType?.toLowerCase(),
                   );

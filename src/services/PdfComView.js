@@ -248,7 +248,7 @@ const PdfComView = ({route, navigation}) => {
             });
           }),
         ]);
-
+console.log(workOrderWorkflowStep,'choicesRes')
         const choicesRes = workOrderWorkflowStep?.flatMap(item => {
           try {
             const parsed = JSON.parse(item?.choice_attribute || '[]');
@@ -540,6 +540,7 @@ const PdfComView = ({route, navigation}) => {
                   choic?.response === field_stepType,
               );
               if (woStep && choices) {
+                console.log(fieldName,field_stepType,fieldValue,choices,'dghjvjgfyehgjgk');
                 if (fieldValue === 'checked') {
                   const updatedObject = {
                     ...woStep,
@@ -580,9 +581,9 @@ const PdfComView = ({route, navigation}) => {
               }
 
               if (field_stepType === 'CheckBox') {
-                const notRequiredStep =
+                const notRequiredStep = 
                 matched_item?.step_required === false &&
-                matched_item?.note_required === false &&
+                matched_item?.note_required === false && 
                 matched_item?.image_required === false;
                 if (fieldValue === 'checked') {
                   if(notRequiredStep){
@@ -1420,6 +1421,11 @@ const PdfComView = ({route, navigation}) => {
     uuidNO,
     selectedStep,
   ) => {
+    console.log(inputitem,
+    addInput,
+    inputFrom,
+    uuidNO,
+    selectedStep,'matchedStep>>>>>>>');
     try {
       if (inputFrom === 'dropdown') {
         inputitem.choice_result = addInput;
@@ -1465,7 +1471,9 @@ const PdfComView = ({route, navigation}) => {
           hasTriggered = true;
         }
       });
-    } catch (error) {}
+    } catch (error) {
+      console.error(error,'uvwdvwvuwu>>>>>')
+    }
   };
 
   const frameWhereCondition = async conditions => {
