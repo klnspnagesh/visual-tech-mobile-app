@@ -251,15 +251,8 @@ const EnterPassCode = ({navigation, route, routeCallBack}) => {
 
   const handleCancelButton = async () => {
      const state = await getUserFromStorageAsync(Strings.PERSISTENCE_KEY);
-                // refreshTokenFunction();
-                // just replace to Homepage
                 routeCallBack(true,state)
                 handleIsFromPinManager(false)
-    // SubNavigation({
-    //   to: 'Homepage',
-    //   params: storedUser,
-    //   navigation: navigation,
-    // });
   };
   // Reset Pin to allow the user to set a new Pin
 
@@ -268,7 +261,7 @@ const EnterPassCode = ({navigation, route, routeCallBack}) => {
       [1, 2, 3],
       [4, 5, 6],
       [7, 8, 9],
-      [0], // The last row with only one number
+      [0], 
     ];
 
     return (
@@ -350,35 +343,20 @@ const EnterPassCode = ({navigation, route, routeCallBack}) => {
             .then(() => {})
             .catch(error => {});
         }
-
-        // Proceed with navigation immediately
-        // if (res.user_name === user && res.password === pswd) {
-
-        //   SubNavigation({
-        //     to: Strings.HOMEPAGE,
-        //     params: user,
-        //     navigation: navigation,
-        //   });
-        // }
       }
     } catch (error) {}
   };
 
   return (
     <SafeAreaView  edges={["bottom,left,right"]} style={{flex:1}}>
-    <ScrollView 
-    
-      // contentContainerStyle={{flexGrow: 1}}
-      // scrollEnabled={orientation === Varaitions.LANDSCAPE}
-      >
+    <ScrollView>
 
       <StatusBar
         translucent={true}
         backgroundColor={Colors.blue7}
         barStyle={Strings.DARKCONTENT}
       />
-      <View
-      >
+    
         <LoginHeader />
 
         {verifyFailed ? (
@@ -469,7 +447,7 @@ const EnterPassCode = ({navigation, route, routeCallBack}) => {
             </View>
           </View>
         )}
-      </View>
+ 
     </ScrollView>
     </SafeAreaView>
   );

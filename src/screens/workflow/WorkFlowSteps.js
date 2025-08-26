@@ -3168,30 +3168,29 @@ return true;
       : WorkflowLatestStyles.mainBorderView;
   };
 
+  
   const renderStepNameView = (item, orientation, fontSize) => {
-    console.log(item,'item>>>>>>>>>>>>>>>>>')
     return (
-<View style={WorkflowLatestStyles.nameTextView(orientation)}>
-  <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-    <Text style={WorkflowLatestStyles.StepName(fontSize)}>
-      {item?.name}
-      {item?.step_required && (
-        <Text style={WorkFlowStyles.required(fontSize)}> *</Text>
-      )}
-    </Text>
-
-    {item?.resallowCustomerView && (
-      <EyeIcon
-        width={20}
-        height={20}
-        style={{ marginLeft: 5 }} // space between text and icon
-      />
-    )}
-  </View>
-</View>
-
+      <View style={WorkflowLatestStyles.nameTextView(orientation)}>
+        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <Text style={[WorkflowLatestStyles.StepName(fontSize), { textAlignVertical: 'center' }]}>
+            {item?.name}
+            {item?.step_required && (
+              <Text style={[WorkFlowStyles.required(fontSize), { textAlignVertical: 'center' }]}> *</Text>
+            )}
+          </Text>
+          {item?.resallowCustomerView && (
+            <EyeIcon
+              width={20}
+              height={20}
+              style={{ marginLeft: 5, alignSelf: 'center' }} // Space and vertical alignment
+            />
+          )}
+        </View>
+      </View>
     );
   };
+
 
   const renderCheckMarkIcon = (item, iconSize) => {
     const isComplete = item?.step_complete === 1;

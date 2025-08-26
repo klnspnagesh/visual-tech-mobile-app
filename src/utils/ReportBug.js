@@ -7,59 +7,60 @@ import {
   Image,
   StyleSheet,
   Alert,
-  Platform,
 } from 'react-native';
-
+ 
 import Colors from '../utils/Colors';
-import Strings from '../utils/Strings';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { HandleModeChange } from '../utils/OrientationChange';
-import { useFontSize } from '../components/FontSizeContext';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { reportBugApi } from '../services/AuthService';
-
-
+import ShowMessageModal from '../screens/workflow/WorkFlowModals/ShowMessageModal';
+import { alignProps, FlexProps, FontsFamily, JustifyContentProps } from './Values';
+import Strings from './Strings';
+ 
+ 
 const ReportBug = ({ navigation }) => {
-  const { fontSize } = useFontSize();
   const orientation = HandleModeChange();
-
   const [summary, setSummary] = useState('');
   const [description, setDescription] = useState('');
   const [uploadedImage, setUploadedImage] = useState(null);
   const [uploadError, setUploadError] = useState('');
-
+  const [showMessage, setShowMessage] = useState('');
+  const [messageModalVisible, setMessageModalVisible] = useState(false);
+ 
   // error states
   const [summaryError, setSummaryError] = useState(false);
   const [descriptionError, setDescriptionError] = useState(false);
-
+  const [descHeight, setDescHeight] = useState(100);
+ 
   const handleImageUpload = () => {
     Alert.alert('Upload', 'Select an image from gallery');
   };
-
+ 
   const handleRemoveImage = () => {
     setUploadedImage(null);
     setUploadError('');
   };
-
+ 
   const handleSubmit = async () => {
     let hasError = false;
-
+ 
     if (!summary.trim()) {
       setSummaryError(true);
       hasError = true;
     } else {
       setSummaryError(false);
     }
-
+ 
     if (!description.trim()) {
       setDescriptionError(true);
       hasError = true;
     } else {
       setDescriptionError(false);
     }
-
-    if (hasError) return; // stop if error
-
+ 
+    if (hasError) return;
+ 
     try {
       const response = await reportBugApi(summary, description, 'MOBILE');
       Alert.alert('Success', 'Bug reported successfully!');
@@ -68,11 +69,11 @@ const ReportBug = ({ navigation }) => {
       console.error('API Error:', error);
     }
   };
-
+ 
   const isLandscape = orientation === 'LANDSCAPE';
   const containerWidth = isLandscape ? '70%' : '95%';
   const inputHeight = isLandscape ? 40 : 50;
-
+ 
   return (
     <SafeAreaView style={styles.container}>
       <View>
@@ -86,7 +87,7 @@ const ReportBug = ({ navigation }) => {
             <Icon name="send" size={20} color={Colors.black} style={{ paddingHorizontal: 10 }} />
           </TouchableOpacity>
         </View>
-
+ 
         {/* Form */}
         <View style={[styles.form, { width: containerWidth }]}>
           {/* Summary */}
@@ -96,44 +97,46 @@ const ReportBug = ({ navigation }) => {
               style={[
                 styles.input,
                 { height: inputHeight },
-                summaryError && { borderColor: Colors.red2 }, // highlight error
+                summaryError && { borderColor: Colors.red2 },
               ]}
-              placeholder="Input Value"
+              placeholder="Enter Summary"
               value={summary}
               onChangeText={text => {
                 setSummary(text);
-                setSummaryError(false); // clear error on typing
+                setSummaryError(false);
               }}
               maxLength={100}
             />
           </View>
-
+ 
           {/* Description */}
           <View style={styles.field}>
             <Text style={styles.label}>Description</Text>
             <TextInput
               style={[
                 styles.textarea,
-                descriptionError && { borderColor: Colors.red2 }, // highlight error
+                { height: descHeight },
+                descriptionError && { borderColor: Colors.red2 },
               ]}
-              placeholder="Input Value"
+              placeholder="Enter Description"
               value={description}
               onChangeText={text => {
                 setDescription(text);
-                setDescriptionError(false); // clear error on typing
+                setDescriptionError(false);
               }}
               multiline={true}
-              numberOfLines={4}
-              maxLength={1000}
+              onContentSizeChange={(e) =>
+                setDescHeight(Math.max(100, e.nativeEvent.contentSize.height))
+              }
             />
           </View>
-
+ 
           {/* Upload Section */}
           <View style={styles.uploadSection}>
             <Text style={styles.label}>Upload Screenshot</Text>
-
+ 
             {uploadError && <Text style={styles.errorText}>{uploadError}</Text>}
-
+ 
             {uploadedImage ? (
               <View style={styles.imageContainer}>
                 <Image source={{ uri: uploadedImage }} style={styles.previewImage} />
@@ -148,26 +151,30 @@ const ReportBug = ({ navigation }) => {
             )}
           </View>
         </View>
+        <ShowMessageModal
+          handleMessageModal={() => {
+            setMessageModalVisible(false);
+            setShowMessage('');
+          }}
+          messageModalVisible={messageModalVisible}
+          showMessage={showMessage}
+        />
       </View>
     </SafeAreaView>
   );
 };
-
-
+ 
+ 
 export default ReportBug;
-
+ 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: Colors.white,
-    // paddingHorizontal:10,
-    //  paddingHorizontal: 10,
-    // paddingTop: 20,
   },
   header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    // alignItems: 'center',
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent:JustifyContentProps.SPACEBETWEEN,
     paddingVertical: 12,
     borderBottomWidth: 2,
     borderBottomColor: Colors.blue7,
@@ -229,13 +236,13 @@ const styles = StyleSheet.create({
     height: 24,
     borderRadius: 12,
     backgroundColor: Colors.red2,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems:  alignProps.ITEMSCENTER,
   },
   uploadButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
+    flexDirection: FlexProps.DIRECTIONROW,
+    alignItems: alignProps.ITEMSCENTER,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
     borderWidth: 1,
     borderColor: Colors.gray3,
     borderRadius: 8,
@@ -254,4 +261,5 @@ const styles = StyleSheet.create({
     fontSize: 12,
     marginTop: 4,
   },
+  textStyle:{ fontFamily: FontsFamily?.SOFIAPROBOLD, color: Colors?.blue7 }
 });
