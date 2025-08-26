@@ -25,11 +25,7 @@ import {workorderListAsync} from '../../../../services/AuthService';
 import Strings from '../../../../utils/Strings';
 import CustomText from '../../../../components/atoms/CustomText';
 import {HandleModeChange} from '../../../../utils/OrientationChange';
-import {
-  Varaitions,
-  WINDOWHEIGHT,
-  WINDOWWIDTH,
-} from '../../../../utils/constants';
+
 import DuplicateWoCreationModal from './DuplicateWoCreationModal';
 import Colors from '../../../../utils/Colors';
 import {useFontSize} from '../../../../components/FontSizeContext';
@@ -60,7 +56,6 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
     try {
       const user = await getUserFromStorageAsync(Strings.EMPID);
       const res = await workorderListAsync(user);
-
       setWorkOrderList(res?.WorkOrderList);
     } catch (error) {
     } finally {
@@ -68,7 +63,7 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
     }
   }, []);
 
-  React.useEffect(() => {
+useEffect(() => {
     getWorkOrdersList();
   }, [getWorkOrdersList]);
 
@@ -110,7 +105,7 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
   };
 
   return (
-    <SafeAreaView>
+    <SafeAreaView style={{flex:1,}}>
       <View style={styles.mainView}>
         <View style={styles.backButtonView}>
           <TouchableOpacity
@@ -128,12 +123,7 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
         </View>
       </View>
       <View
-        style={{
-          width: '100%',
-          height: 2,
-          backgroundColor: Colors.blue7,
-          marginVertical: 5,
-        }}
+        style={styles.borderLine}
       />
 
       <TouchableOpacity
@@ -179,66 +169,64 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
       </TouchableOpacity>
 
       <View style={styles.descView}>
-        <Text style={styles.descTextView(fontSize)}>{Strings.WODESC}</Text>
+        <Text style={styles.descTextView(fontSize)}>{Strings.DUPLICATEWODESC}</Text>
       </View>
 
-      <ScrollView style={{height: '86%'}}>
-        {loading ? (
+      <ScrollView
+        contentContainerStyle={{
+          paddingBottom: 20,
+        }}
+        showsVerticalScrollIndicator={true}
+      >
+  {loading ? (
+    <WorkOrderSkeleton />
+  ) : (
+    data?.map((item, index) => (
+      <TouchableOpacity
+        key={item.id}
+        style={styles.centeredView}
+        onPress={() => DuplicateWo(item)}>
+        <View style={styles.woViewcreate(orientation)}>
           <View>
-            <WorkOrderSkeleton />
+            <CustomText
+              txtStyle={styles.woNameText(fontSize)}
+              text={`${item?.name || ''} #${item?.interface_number || ''}`}
+            />
           </View>
-        ) : (
-          <View>
-            {data?.map((item, index) => (
-              <TouchableOpacity
-                key={item.id}
-                style={[styles.centeredView]}
-                onPress={() => DuplicateWo(item)}>
-                <View style={styles.woViewcreate(orientation)}>
-                  <View>
-                    <View>
-                      <CustomText
-                        txtStyle={styles.woNameText(fontSize)}
-                        text={`${item?.name || ''} #${
-                          item?.interface_number || ''
-                        }`}
-                      />
-                    </View>
-                  </View>
 
-                  <View style={styles.woCustNameandstatusView}>
-                    <View style={styles.wocustNameView}>
-                      <Text
-                        numberOfLines={1}
-                        style={styles.customerTextHeading(fontSize)}>
-                        Customer Name:
-                      </Text>
-                      <Text
-                        numberOfLines={1}
-                        style={styles.customerText(fontSize, orientation)}>
-                        {''}
-                        {item?.customer_name}
-                      </Text>
-                    </View>
-                  </View>
-                  <View style={styles.woCustNameandstatusView}>
-                    <View style={styles.wocustNameView}>
-                      <Text style={styles.customerTextHeading(fontSize)}>
-                        Description:
-                        <Text
-                          style={styles.customerText(fontSize)}
-                          numberOfLines={2}>
-                          {item?.description}
-                        </Text>
-                      </Text>
-                    </View>
-                  </View>
-                </View>
-              </TouchableOpacity>
-            ))}
+          <View style={styles.woCustNameandstatusView}>
+            <View style={styles.wocustNameView}>
+              <Text
+                numberOfLines={1}
+                style={styles.customerTextHeading(fontSize)}>
+                Customer Name:
+              </Text>
+              <Text
+                numberOfLines={1}
+                style={styles.customerText(fontSize, orientation)}>
+                {item?.customer_name}
+              </Text>
+            </View>
           </View>
-        )}
-      </ScrollView>
+
+          <View style={styles.woCustNameandstatusView}>
+            <View style={styles.wocustNameView}>
+              <Text style={styles.customerTextHeading(fontSize)}>
+                Description:
+                <Text
+                  style={styles.customerText(fontSize)}
+                  numberOfLines={2}>
+                  {item?.description}
+                </Text>
+              </Text>
+            </View>
+          </View>
+        </View>
+      </TouchableOpacity>
+    ))
+  )}
+</ScrollView>
+
 
       {duplicateModalStatus && (
         <DuplicateWoCreationModal
@@ -261,23 +249,16 @@ export default CreateWorkOrderScreen;
 const styles = StyleSheet.create({
   backButtonView: {
     flex: 0.05,
-    // width: (WINDOWWIDTH * 5) / 100,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: alignProps.ITEMSCENTER,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
   },
   mainView: {
-    // width: WINDOWWIDTH,
     height: 30,
     flexDirection: FlexProps.DIRECTIONROW,
     paddingHorizontal: 5,
-    // backgroundColor: 'red',
   },
   headerView: orientation => ({
     flex: 0.95,
-    // width:
-    //   orientation === Varaitions.LANDSCAPE
-    //     ? (WINDOWHEIGHT * 90) / 100
-    //     : (WINDOWWIDTH * 90) / 100,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
   }),
@@ -343,4 +324,10 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
   },
+  borderLine: {
+    width: '100%',
+    height: 2,
+    backgroundColor: Colors.blue7,
+    marginVertical: 5,
+  }
 });

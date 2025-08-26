@@ -533,10 +533,37 @@ export const updateStepComplete = async (work_order_step_id, flag, uuid_id) => {
   });
 };
 
-export const updateWorkflowComplete = async (
-  work_order_workflowid,
-  internetConnection,
-) => {
+export const getStepComplete = async (work_order_step_id) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(
+      tx => {
+        tx.executeSql(
+          `SELECT step_complete 
+           FROM work_order_workflow_step 
+           WHERE work_order_workflow_step_id = ?`,
+          [MathTruncHandler(work_order_step_id)],
+          (_, resultSet) => {
+            if (resultSet.rows.length > 0) {
+              resolve(resultSet.rows.item(0)?.step_complete);
+            } else {
+              resolve(null); // no row found
+            }
+          },
+          (_, error) => {
+            console.error('SQL error', error);
+            reject(error);
+          }
+        );
+      },
+      error => {
+        console.error('Transaction error', error);
+        reject(error);
+      }
+    );
+  });
+};
+
+export const updateWorkflowComplete = async (work_order_workflowid, internetConnection) => {
   const uuidNo = await generateUuiduuidv4();
 
   if (internetConnection) {

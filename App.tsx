@@ -7,7 +7,7 @@ import { TabDataProvider } from './src/navigation/CreateTopTabContext/TabDataCon
 import { WorkflowProvider } from './src/screens/workflow/WorkflowContext';
 import { WebSocketProvider } from './src/screens/WebSocket/WebSocketContext';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import Colors from './src/utils/Colors';
 import {getUserFromStorageAsync} from './src/services/LocalStorage';
 import Strings from './src/utils/Strings';
@@ -29,14 +29,14 @@ export default function App() {
   useEffect(() => {
     get();
   }, []);
-  useEffect(() => {
-    const subscription = RNShake.addEventListener('ShakeEvent', () => {
-      setVisible(true);
-    });
-    return () => {
-      subscription.remove();
-    };
-  }, []);
+  // useEffect(() => {
+  //   const subscription = RNShake.addEventListener('ShakeEvent', () => {
+  //     setVisible(true);
+  //   });
+  //   return () => {
+  //     subscription.remove();
+  //   };
+  // }, []);
 
   return (
     <SafeAreaProvider>
@@ -60,13 +60,6 @@ export default function App() {
         </FontSizeProvider>
 
       </GestureHandlerRootView>
-           <ShakeReportModal
-        visible={visible}
-        onClose={() => setVisible(false)}
-        shakeEnabled={shakeEnabled}
-        setShakeEnabled={setShakeEnabled}
-      />
-     
     </SafeAreaProvider>
   );
 }

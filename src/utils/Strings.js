@@ -474,6 +474,7 @@ export default {
     'You are offline. The data has been modified but not synced to the database. Please refresh the data. Make sure you have a secure network connection otherwise it will upload once you reach a connection.',
   CREATENEWWO: 'Create New Work Order',
   WODESC: 'Select a workflow from below to duplicate a current work order.',
+  DUPLICATEWODESC: 'Select a work order from below to duplicate a current work order.',
   CREATE_WO: 'Create Work Order',
   UPARROW: 'chevron-up-outline',
   ACUNIT: 'Ac Unit',
@@ -529,5 +530,7 @@ export default {
   REQUIRED_FIELDS: 'Please Enter Username or Email or Phone number',
   VALID_EMAIL: 'Please enter a valid email address',
   VALID_USERNAME: 'Please enter a valid username',
-  PERSISTENCE_KEY: 'navigationState'
+  PERSISTENCE_KEY: 'navigationState',
+  REPORTBUGMSG:'  Thank you for reporting the issue. Your support ticket{" "}',
+  HASCREATED:' has been created.',
 };
