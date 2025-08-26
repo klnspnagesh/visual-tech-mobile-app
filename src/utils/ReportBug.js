@@ -63,15 +63,7 @@ const ReportBug = ({ navigation }) => {
  
     try {
       const response = await reportBugApi(summary, description, 'MOBILE');
-      if(response?.success){
-        setShowMessage(
-          <Text>
-          {Strings.REPORTBUGMSG}
-            <Text style={styles.textStyle}>#{response?.data?.key}</Text>{Strings.HASCREATED}
-          </Text>
-        );
-        setMessageModalVisible(true);
-      }
+      Alert.alert('Success', 'Bug reported successfully!');
     } catch (error) {
       Alert.alert('Error', error.message || 'Failed to report bug.');
       console.error('API Error:', error);

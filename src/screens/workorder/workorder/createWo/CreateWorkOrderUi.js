@@ -1375,7 +1375,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
       const now = new Date();
       const hour = now.getHours();
       let minute = now.getMinutes();
- 
+
       if (minute <= 15) {
         minute = 0;
       } else if (minute <= 45) {
@@ -1384,12 +1384,12 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
         minute = 0;
         now.setHours(hour + 1); // move to next hour if >= 46
       }
- 
+
       const roundedDate = new Date(now);
       roundedDate.setMinutes(minute);
       roundedDate.setSeconds(0);
       roundedDate.setMilliseconds(0);
- 
+
       const formattedTime = roundedDate.toTimeString().split(' ')[0];
       const times = convertTo12HourFormat(formattedTime);
       const suffix = roundedDate.getHours() >= 12 ? 'PM' : 'AM';
