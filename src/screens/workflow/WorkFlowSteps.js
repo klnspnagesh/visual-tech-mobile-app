@@ -2299,6 +2299,230 @@ const handleSignatureSave = async (signatureData) => {
   //     setLoading(false);
   //   }
   // };
+  async function getSignFormMappings(
+    workFlowId , workorder_workflow_id ) {
+      workFlowId = 1336;  // Why override here? (optional cleanup)
+  console.log(workFlowId, workorder_workflow_id, 'InPutData');
+
+  // 1. Fetch workOrderWorkflowStep
+  const workOrderWorkflowStep = await new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT * FROM work_order_workflow_step WHERE work_order_id = ? AND work_order_workflow_id = ?',
+        [sono ? sono : 0, workorder_workflow_id ? workorder_workflow_id : 0],
+        (_, results) => resolve(results.rows.raw()),
+        (_, err) => reject(err)
+      );
+    });
+  });
+
+
+  // 2. Parse workflow steps
+  const workflowSteps = workOrderWorkflowStep?.map(item => {
+  try {
+    return {
+      choice_attribute: JSON.parse(item?.attribute)[0],
+      woStepId: item?.work_order_workflow_step_id,
+    };
+  } catch {
+    return null;
+  }
+}).filter(Boolean);
+
+
+  
+  console.log(workflowSteps, 'workflowStepsdata');
+
+  // 3. Fetch master_form mappings
+  const mappings = await new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT * FROM master_form where name=?',
+        ['Residential PDF'],
+        (_, result) => {
+          if (result.rows.length > 0) {
+            const rows = [];
+            for (let i = 0; i < result.rows.length; i++) {
+              rows.push(result.rows.item(i));
+            }
+            resolve(rows);
+          } else {
+            setShowMessage('No mappings found for the master form, please check the workflow in the maintenance.');
+            setMessageModalVisible(true);
+            reject('No mapping found for the provided master_form_id');
+          }
+        },
+        (tx, error) => {
+          reject(error);
+          return false;
+        }
+      );
+    });
+  });
+  console.log(workflowSteps?.woStepId,'wostepiddata');
+  console.log(mappings, 'mappingsdata');
+    const folderName = 'ninepack';
+  
+    const externalDir = RNFS.ExternalDirectoryPath;
+    const folderPath = `${externalDir}/${folderName}`;
+
+    const originalFileName = 'original_' + mappings[0].name;
+    const originalFilePath = `${folderPath}/${originalFileName}`;
+
+
+    const newFileName = 'original_' + `${15966}_${mappings[0].name}`;
+    const newFilePath = `${folderPath}/${newFileName}`;
+
+    const originalExists = await RNFS.exists(originalFilePath);
+    if (!originalExists) {
+      console.warn(`Original file does not exist: ${originalFilePath}`);
+      return;
+    }
+    const newFileExists = await RNFS.exists(newFilePath);
+    if (!newFileExists) {
+      const originalBase64 = await RNFS.readFile(
+        originalFilePath,
+        'base64',
+      );
+      await RNFS.writeFile(newFilePath, originalBase64, 'base64');
+    }
+
+    const existingPdfDoc = await PDFDocument.load(
+      await RNFS.readFile(newFilePath, 'base64'),
+    );
+    const form = existingPdfDoc.getForm();
+    console.log(form,'formdata')
+    form
+      .getFields()
+      .filter(field => field.getName()?.includes('.'))
+      .forEach(async field => {
+        const actual_name = field.getName();
+        let fieldName = field.getName();
+        let field_stepType;
+
+        if (fieldName?.includes('.')) {
+          const lastDotIndex = fieldName.lastIndexOf('.');
+          const fieldBase = fieldName.substring(0, lastDotIndex);
+          const fieldStepType = fieldName.substring(lastDotIndex + 1);
+
+          fieldName = fieldBase;
+          field_stepType = fieldStepType;
+        } else {
+          fieldName = fieldName;
+        }
+        const matchedStep = workflowSteps.choice_attribute?.find(
+          step =>
+            step?.master_form_field?.trim().toLowerCase() ===
+            fieldName?.trim().toLowerCase(),
+        );
+        console.log(fieldName,matchedStep,'matchedData')
+        if (matchedStep.step_type === 'Signature') {
+          console.log('Yesubabu');
+        }
+        // if (!matchedStep) {
+        //   console.warn(
+        //     `Skipping field "${actual_name}" because matchedStep not found`,
+        //   );
+        //   return; // skip to next field
+        // }
+
+        // const stepId = matchedStep ? matchedStep?.workflow_step_id : null;
+
+        // const woStep = workOrderWorkflowStep.find(
+        //   step => step?.workflow_step_id === stepId,
+        // );
+
+        // if (!woStep) {
+        //   console.warn(
+        //     `Skipping field "${actual_name}" because woStep not found`,
+        //   );
+        //   return;
+        // }
+
+        // const fieldType = field.constructor.name;
+
+        try {
+          if (fieldType === 'PDFTextField') {
+            const textField = form.getTextField(actual_name);
+            if (textField) {
+              await HandleUpdateFields(
+                textField,
+                woStep,
+                field_stepType,
+                noteSummary,
+                woStep?.work_order_workflow_step_id,
+              );
+            } else {
+              console.warn(`Missing text field for ${actual_name}`);
+            }
+          } else if (fieldType === 'PDFCheckBox') {
+            const checkBoxObj = form.getCheckBox(actual_name);
+            let stepCompl;
+            let matched_choice = [];
+            if (field_stepType === 'CheckBox') {
+              stepCompl = String(woStep?.step_complete) === '1';
+            } else {
+              const parsedChoiceResult = JSON.parse(woStep?.choice_result);
+              matched_choice = choicesRes?.filter(
+                item =>
+                  Number(item.workflow_step_choice_id) ===
+                  Number(parsedChoiceResult?.choice_result) &&
+                  item?.response?.toLowerCase() ===
+                  field_stepType?.toLowerCase(),
+              );
+            }
+            if (checkBoxObj) {
+              await HandleUpdateCheckBox(
+                checkBoxObj,
+                matched_choice.length > 0 || stepCompl,
+                fieldName,
+              );
+            } else {
+              console.warn(`Missing checkbox for ${actual_name}`);
+            }
+          } else if (fieldType === 'PDFDropdown') {
+            const dropdown = form.getDropdown(actual_name);
+            const parsedChoiceResult = JSON.parse(woStep?.choice_result);
+            const matched_choice = choicesRes?.filter(
+              item =>
+                Number(item.workflow_step_choice_id) ===
+                Number(parsedChoiceResult?.choice_result),
+            );
+            if (
+              dropdown &&
+              matched_choice?.length > 0 &&
+              matched_choice[0].response
+            ) {
+              await Handledropdown(dropdown, matched_choice[0].response);
+            } else {
+              console.warn(`Missing dropdown for ${actual_name}`);
+            }
+          }
+
+          if (typeof field.getAcroField === 'function') {
+            const acroField = field.getAcroField();
+            if (acroField && typeof acroField.setFlag === 'function') {
+              acroField.setFlag('ReadOnly', false);
+            } else {
+              console.warn(
+                `AcroField missing or invalid for field ${field.getName()}`,
+              );
+            }
+          } else {
+            console.warn(
+              `field.getAcroField() is not a function for field ${field.getName()}`,
+            );
+          }
+        } catch (error) {
+          // Handle field errors if needed
+        }
+      });
+
+
+  }
+
+
+
 
   async function getPdfmapping_fields(
     workorderId,
@@ -5125,6 +5349,7 @@ const handleSignatureSave = async (signatureData) => {
                   </View>
                 </TouchableOpacity>
               ) : (
+                <View>
                 <TouchableOpacity
                   onPress={() => {
                     onFormSubmit(
@@ -5171,6 +5396,44 @@ const handleSignatureSave = async (signatureData) => {
                     </View>
                   </View>
                 </TouchableOpacity>
+                <TouchableOpacity
+                    onPress={() => getSignFormMappings(item?.workflow_id, item?.work_order_workflow_id)}
+                    activeOpacity={0.8}>
+                    <View
+                      style={{
+                        flex: 1,
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        marginBottom: 4,
+                        marginTop: 8,
+                      }}>
+                      <View
+                        style={{
+                          flex: 1,
+                          height: 30,
+                          width: 100,
+                          backgroundColor: Colors.bgColor,
+                          justifyContent: 'center',
+                          alignItems: 'center',
+                          borderRadius: 6,
+                          borderColor: Colors.gray4,
+                          borderWidth: 1,
+                        }}>
+                        <Text
+                          style={{
+                            color: 'black',
+                            letterSpacing: 0.5,
+                            fontSize: increaseFontSize(
+                              FontsValues.SMALL,
+                              fontSize,
+                            ),
+                          }}>
+                          Sign Form
+                        </Text>
+                      </View>
+                    </View>
+                  </TouchableOpacity>
+                  </View>
               )}
               <View>{renderNotesTitle()}</View>
 
