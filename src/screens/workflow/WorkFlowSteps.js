@@ -2321,53 +2321,69 @@ const WorkFlowSteps = ({
   //   }
   // };
   async function getSignFormMappings(
-    workFlowId , workorder_workflow_id) {
-      console.log(workFlowId , workorder_workflow_id,'Data');
-    const [
-      workOrderWorkflowStep,
-    ] = await Promise.all([
-      new Promise((resolve, reject) => {
-        db.transaction(tx => {
-          tx.executeSql(
-            'SELECT * FROM work_order_workflow_step WHERE work_order_id = ? AND work_order_workflow_id = ?',
-            [
-              sono ? sono : 0,
-              workorder_workflow_id ? workorder_workflow_id : 0,
-            ],
-            (_, results) => resolve(results.rows.raw()),
-            (_, err) => reject(err),
-          );
-        });
-      })
-    ]);
+    workFlowId , workorder_workflow_id ) {
+      workFlowId = 1336;  // Why override here? (optional cleanup)
+  console.log(workFlowId, workorder_workflow_id, 'InPutData');
 
-
-
-    const workflowSteps = workOrderWorkflowStep?.map(item => {
-      const attribute = JSON.parse(item?.attribute);
-      return attribute[0];
-    });
-    console.log(workflowSteps, 'workflowStepsdata');
-    let mappings = [];
-    mappings = db.transaction(tx => {
+  // 1. Fetch workOrderWorkflowStep
+  const workOrderWorkflowStep = await new Promise((resolve, reject) => {
+    db.transaction(tx => {
       tx.executeSql(
-        'SELECT * FROM master_form WHERE workflow_id = ?',
-        [workFlowId],
+        'SELECT * FROM work_order_workflow_step WHERE work_order_id = ? AND work_order_workflow_id = ?',
+        [sono ? sono : 0, workorder_workflow_id ? workorder_workflow_id : 0],
+        (_, results) => resolve(results.rows.raw()),
+        (_, err) => reject(err)
+      );
+    });
+  });
+
+
+  // 2. Parse workflow steps
+  const workflowSteps = workOrderWorkflowStep?.map(item => {
+  try {
+    return {
+      choice_attribute: JSON.parse(item?.attribute)[0],
+      woStepId: item?.work_order_workflow_step_id,
+    };
+  } catch {
+    return null;
+  }
+}).filter(Boolean);
+
+
+  
+  console.log(workflowSteps, 'workflowStepsdata');
+
+  // 3. Fetch master_form mappings
+  const mappings = await new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT * FROM master_form where name=?',
+        ['Residential PDF'],
         (_, result) => {
           if (result.rows.length > 0) {
-            resolve(result.rows.item(0));
+            const rows = [];
+            for (let i = 0; i < result.rows.length; i++) {
+              rows.push(result.rows.item(i));
+            }
+            resolve(rows);
           } else {
             setShowMessage('No mappings found for the master form, please check the workflow in the maintenance.');
             setMessageModalVisible(true);
             reject('No mapping found for the provided master_form_id');
           }
         },
-        error => reject(error),
+        (tx, error) => {
+          reject(error);
+          return false;
+        }
       );
     });
-
+  });
+  console.log(workflowSteps?.woStepId,'wostepiddata');
+  console.log(mappings, 'mappingsdata');
     const folderName = 'ninepack';
-
+  
     const externalDir = RNFS.ExternalDirectoryPath;
     const folderPath = `${externalDir}/${folderName}`;
 
@@ -2375,7 +2391,7 @@ const WorkFlowSteps = ({
     const originalFilePath = `${folderPath}/${originalFileName}`;
 
 
-    const newFileName = 'original_' + `${wostepid}_${mappings[0].name}`;
+    const newFileName = 'original_' + `${15966}_${mappings[0].name}`;
     const newFilePath = `${folderPath}/${newFileName}`;
 
     const originalExists = await RNFS.exists(originalFilePath);
@@ -2396,7 +2412,7 @@ const WorkFlowSteps = ({
       await RNFS.readFile(newFilePath, 'base64'),
     );
     const form = existingPdfDoc.getForm();
-
+    console.log(form,'formdata')
     form
       .getFields()
       .filter(field => field.getName()?.includes('.'))
@@ -2415,11 +2431,12 @@ const WorkFlowSteps = ({
         } else {
           fieldName = fieldName;
         }
-        const matchedStep = workflowSteps?.find(
+        const matchedStep = workflowSteps.choice_attribute?.find(
           step =>
             step?.master_form_field?.trim().toLowerCase() ===
             fieldName?.trim().toLowerCase(),
         );
+        console.log(fieldName,matchedStep,'matchedData')
         if (matchedStep.step_type === 'Signature') {
           console.log('Yesubabu');
         }
@@ -5356,7 +5373,7 @@ const WorkFlowSteps = ({
                   </View>
                 </TouchableOpacity>
               ) : (
-                <view>
+                <View>
                 <TouchableOpacity
                   onPress={() => {
                     onFormSubmit(
@@ -5440,7 +5457,7 @@ const WorkFlowSteps = ({
                       </View>
                     </View>
                   </TouchableOpacity>
-                  </view>
+                  </View>
               )}
 
               <View>{renderNotesTitle()}</View>
