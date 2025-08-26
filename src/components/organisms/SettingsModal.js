@@ -7,9 +7,7 @@ import {
   TouchableWithoutFeedback,
   StyleSheet,
   ScrollView,
-  Image,
   ActivityIndicator,
-  Alert,
 } from 'react-native';
 
 import {
@@ -422,9 +420,7 @@ const styles = StyleSheet.create({
     color: Colors.black3,
   }),
   centeredView: {
-    // display: 'flex',
     flex:0.6,
-    // height: '53%',
     width: '95%',
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
