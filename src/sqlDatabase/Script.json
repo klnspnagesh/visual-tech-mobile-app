@@ -32,7 +32,7 @@
     "CREATE TABLE IF NOT EXISTS status(sponsor_id INTEGER,status_id INTEGER PRIMARY KEY,status character varying(250),color VARCHAR(20))",
     "CREATE TABLE IF NOT EXISTS call_type(sponsor_id INTEGER,call_type_code character varying(20),call_type_name character varying(100),call_type_id INTEGER PRIMARY KEY)",
     "CREATE TABLE IF NOT EXISTS work_order_type(sponsor_id INTEGER,work_order_type_code character varying(20),work_order_type_description character varying(100),work_order_type_id INTEGER PRIMARY KEY)",
-    "CREATE TABLE IF NOT EXISTS master_form(sponsor_id INTEGER,master_form_id INTEGER,name character varying(100),pdf_mapping_fields TEXT,original_path_url VARCHAR(400))",
+    "CREATE TABLE IF NOT EXISTS master_form(sponsor_id INTEGER,master_form_id INTEGER,name character varying(100),pdf_mapping_fields TEXT,original_path_url VARCHAR(400),workflow_id INTEGER)",
     "CREATE TABLE IF NOT EXISTS browse(browse_id INTEGER PRIMARY KEY,browse_details TEXT)",
     "CREATE TABLE IF NOT EXISTS division(division_id INTEGER PRIMARY KEY,sponsor_id INTEGER,division_name text,work_order_preferences text,equipment_preferences text,customer_preferences text,contact_preferences text)",
     "CREATE TABLE IF NOT EXISTS master_field(master_field_id INTEGER PRIMARY KEY,table_name text,field_name text,pdf_field text,field_type INTEGER)"
