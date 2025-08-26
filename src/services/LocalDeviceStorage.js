@@ -19,7 +19,9 @@ export const storeLocalDeviceAttachments = async (
     // Check if the file exists
     const fileExists = await RNFS.exists(filePath);
 
-    if (!fileExists) {
+    if (fileExists && filePath.includes('signature')) {
+      await RNFS.unlink(filePath)
+    } else{
       // Write the base64 image data to the file
       const stream = await RNFetchBlob.fs.writeStream(filePath, 'base64');
 

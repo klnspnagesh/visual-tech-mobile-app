@@ -1066,7 +1066,6 @@ const WorkFlowSteps = ({
 const handleSignatureSave = async (signatureData) => {
   try {
     let selectedSignatureStep = item;
-    console.log('Signature saved for step:', selectedSignatureStep);
 
     // Generate UUID and get company ID
     const uuidNo = await generateUuidGlobal();
@@ -1086,14 +1085,12 @@ const handleSignatureSave = async (signatureData) => {
       isConnected: internetConnection,
     };
 
-    console.log(signatureObj, 'signatureObj>>>>>');
 
     // Save locally
     const localSignaturePath = await storeLocalDeviceAttachments(
-      signatureObj.filename,
+      'original_' + signatureObj.filename,
       signatureObj.content
     );
-    console.log(localSignaturePath, 'localSignaturePath>>>>>');
 
     // Build full attachment with thumbnail
     const signatureAttachment = {
@@ -1107,11 +1104,9 @@ const handleSignatureSave = async (signatureData) => {
 
     // Update attachments list: Replace or Add
     const currentAttachments = workOrderAttachments || [];
-    console.log('Before update - Attachments count:', currentAttachments.length);
-    console.log('Existing filenames:', currentAttachments.map(a => a.filename));
 
     const signatureIndex = currentAttachments.findIndex(
-      attachment => attachment.filename === filename
+      attachment => (attachment?.filename || attachment?.attachment_name) === filename
     );
 
     let updatedAttachments;
@@ -1119,11 +1114,9 @@ const handleSignatureSave = async (signatureData) => {
       // Replace existing signature
       updatedAttachments = [...currentAttachments];
       updatedAttachments[signatureIndex] = signatureAttachment;
-      console.log('Replaced existing signature:', filename);
     } else {
       // Add new signature
       updatedAttachments = [...currentAttachments, signatureAttachment];
-      console.log('Added new signature:', filename);
     }
 
     // Sync both state and item.attachment_list
@@ -1132,15 +1125,10 @@ const handleSignatureSave = async (signatureData) => {
       item.attachment_list = updatedAttachments;
     }
 
-    // Log final state
-    console.log('Final attachments count:', updatedAttachments.length);
-    console.log('Final filenames:', updatedAttachments.map(a => a.filename));
-
     // Save to API
     let apiResult = null;
     try {
       apiResult = await PostAttachMediaAsync(signatureAttachment);
-      console.log('API call result:', apiResult);
     } catch (apiError) {
       console.error('API call failed (will retry later):', apiError);
       apiResult = { success: false };
@@ -1155,7 +1143,6 @@ const handleSignatureSave = async (signatureData) => {
       autoCheck: selectedSignatureStep?.type === ContentTypes.CHECKBOX ? false : true,
     });
 
-    console.log(dataFlag, 'dataFlag234', selectedSignatureStep);
 
     if (dataFlag) {
       selectedSignatureStep.step_complete = 1;
@@ -1167,12 +1154,6 @@ const handleSignatureSave = async (signatureData) => {
     completeStepLevel(it, selectedSignatureStep);
     setContentState(true);
 
-    // Feedback based on API result
-    if (apiResult?.success) {
-      console.log('Signature saved to API successfully');
-    } else {
-      console.log('Signature saved locally, will sync when online');
-    }
 
   } catch (error) {
     console.error('Error saving signature:', error);
@@ -1194,13 +1175,11 @@ const handleSignatureSave = async (signatureData) => {
   };
  
   const handleSignatureDiscard = () => {
-    console.log('Signature discarded');
     setSignatureModalVisible(false);
     setSelectedSignatureStep(null);
   };
  
   const handleSignatureButtonPress = (step) => {
-    console.log('Signature button pressed for step:', step?.name);
     setSelectedSignatureStep(step);
     setSignatureModalVisible(true);
   };
@@ -2637,8 +2616,6 @@ const handleSignatureSave = async (signatureData) => {
                 textObj.setText(String(calcValue));
               }
             }
-            //             console.log(localFields,calculationFields,fieldName,matchedLocalField,matchedCalculationField,'calculationFields')
-            // console.log(equipmentData,customerData,workOrder,contactData,assignmentData,sponsorData,technicianData,divisionData,fieldName,'equipmentData');
             // If local field matched, get data based on table
             if (matchedLocalField) {
               let fieldValue;
@@ -3417,7 +3394,6 @@ const handleSignatureSave = async (signatureData) => {
     HandleAttachmentDeleteModal,
     setimageViewExpanded,
   }) => {
-    console.log('attachments in expanded view>>>>', attachments);
     return (
       <View style={Workorderstyles.mainexpandimagetagView}>
         {chunkArray(attachments.slice(5), 5).map((chunk, rowIndex) => (
