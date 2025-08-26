@@ -4,6 +4,7 @@ import {
   requestMultiple,
   PERMISSIONS,
   RESULTS,
+  openSettings,
 } from 'react-native-permissions';
 import {Platform, Alert} from 'react-native';
 
@@ -31,10 +32,14 @@ const CheckPermissions = callback => {
         'Error',
         'Permission to access hardware was blocked, please grant manually',
         [
-          {
-            text: 'OK',
-            onPress: () => openSettings().catch(),
-          },
+            {text: 'Cancel', style: 'cancel'},
+            {
+              text: 'Open Settings',
+              onPress: () =>
+                openSettings().catch(() => {
+                  Alert.alert('Error', 'Unable to open settings');
+                }),
+            },
         ],
       );
     } else if (
@@ -49,9 +54,10 @@ const CheckPermissions = callback => {
           newStatuses[AUDIO] === RESULTS.GRANTED
         ) {
           callback && callback();
-        } else {
-          Alert.alert('Error', 'One of the permissions was not granted');
-        }
+        } 
+        // else {
+        //   Alert.alert('Error', 'One of the permissions was not granted');
+        // }
       });
     } else if (
       statuses[CAMERA] === RESULTS.DENIED ||
@@ -82,14 +88,23 @@ export const requestPhotoLibraryPermission = async () => {
     // On iOS, request permissions for both PHOTO_LIBRARY and MEDIA_LIBRARY
     if (Platform.OS === 'ios') {
       const result = await request(PERMISSIONS.IOS.PHOTO_LIBRARY);
-      const mediaResult = await request(PERMISSIONS.IOS.MEDIA_LIBRARY);
+      // const mediaResult = await request(PERMISSIONS.IOS.MEDIA_LIBRARY);
 
-      if (result === RESULTS.GRANTED || mediaResult === RESULTS.GRANTED) {
+      if (result === RESULTS.GRANTED) {
       } else {
         Alert.alert(
-          'Permission Denied',
-          'You need to grant access to the photo library for this feature to work.',
-          [{text: 'OK'}],
+          'Permission Required',
+          'Access to your photo library is needed to continue. Please enable it in Settings.',
+          [
+            {text: 'Cancel', style: 'cancel'},
+            {
+              text: 'Open Settings',
+              onPress: () =>
+                openSettings().catch(() => {
+                  Alert.alert('Error', 'Unable to open settings');
+                }),
+            },
+          ],
         );
       }
     }

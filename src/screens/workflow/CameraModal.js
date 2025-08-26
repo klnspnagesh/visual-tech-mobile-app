@@ -114,8 +114,7 @@ const CameraModal = ({
       } catch (error) { }
     }
   };
-
-  if (device == null && !hasPermission) return <View />;
+  if (device == null || !hasPermission) return <View />;
 
   return (
     <View>

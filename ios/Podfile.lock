@@ -1458,8 +1458,6 @@ PODS:
     - Yoga
   - react-native-sqlite-storage (6.0.1):
     - React-Core
-  - react-native-tracking-transparency (0.1.2):
-    - React
   - react-native-video (6.16.1):
     - DoubleConversion
     - glog
@@ -1999,7 +1997,6 @@ DEPENDENCIES:
   - react-native-safe-area-context (from `../node_modules/react-native-safe-area-context`)
   - "react-native-skia (from `../node_modules/@shopify/react-native-skia`)"
   - react-native-sqlite-storage (from `../node_modules/react-native-sqlite-storage`)
-  - react-native-tracking-transparency (from `../node_modules/react-native-tracking-transparency`)
   - react-native-video (from `../node_modules/react-native-video`)
   - react-native-webview (from `../node_modules/react-native-webview`)
   - React-nativeconfig (from `../node_modules/react-native/ReactCommon`)
@@ -2173,8 +2170,6 @@ EXTERNAL SOURCES:
     :path: "../node_modules/@shopify/react-native-skia"
   react-native-sqlite-storage:
     :path: "../node_modules/react-native-sqlite-storage"
-  react-native-tracking-transparency:
-    :path: "../node_modules/react-native-tracking-transparency"
   react-native-video:
     :path: "../node_modules/react-native-video"
   react-native-webview:
@@ -2334,7 +2329,6 @@ SPEC CHECKSUMS:
   react-native-safe-area-context: 758e894ca5a9bd1868d2a9cfbca7326a2b6bf9dc
   react-native-skia: b7f86dfe173a25bde6868c9bc81540b7a41747b4
   react-native-sqlite-storage: 0c84826214baaa498796c7e46a5ccc9a82e114ed
-  react-native-tracking-transparency: 15eb319f2b982070eb9831582af27d87badfa624
   react-native-video: 5d847768a2307fb809034c8a92c7f47b0ad7b21f
   react-native-webview: 6f8a8a6eff025113d1c81b8c2bb5481401e5f653
   React-nativeconfig: c7743aabd506fc9756e2bc3225b44f6a6f4490c9
