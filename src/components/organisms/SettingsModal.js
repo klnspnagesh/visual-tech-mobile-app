@@ -9,6 +9,7 @@ import {
   ScrollView,
   Image,
   ActivityIndicator,
+  Alert,
 } from 'react-native';
 
 import {
@@ -90,7 +91,8 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   };
 
     const reportBugFun = () => {
-    ModalVisible();
+      Alert.alert('entered')
+     ModalVisible();
     navigation.navigate(Strings.REPORTBUG);
   };
 
@@ -421,8 +423,9 @@ const styles = StyleSheet.create({
     color: Colors.black3,
   }),
   centeredView: {
-    display: 'flex',
-    height: '53%',
+    // display: 'flex',
+    flex:0.6,
+    // height: '53%',
     width: '95%',
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,

@@ -2662,21 +2662,24 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
     }
   };
 
+
   const renderStepNameView = (item, orientation, fontSize) => (
     <View style={ChildSerisStepsStyles.nameTextView(orientation)}>
-      <Text style={ChildSerisStepsStyles.StepName(fontSize)}>
+      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+      <Text style={[ChildSerisStepsStyles.StepName(fontSize), { textAlignVertical: 'center' }]}>
         {item.name}
         {item?.step_required && (
-          <Text style={ChildrenworkflowStyles.required(fontSize)}> *</Text>
+          <Text style={[ChildrenworkflowStyles.required(fontSize),{ textAlignVertical: 'center' }]}> *</Text>
         )}
       </Text>
           {item?.resallowCustomerView && (
             <EyeIcon
               width={20}
               height={20}
-              style={{ marginLeft: 5 }} // space between text and icon
+              style={{ marginLeft: 5,alignSelf: 'center' }}
             />
           )}
+          </View>
     </View>
   );
 

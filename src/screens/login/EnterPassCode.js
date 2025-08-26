@@ -367,7 +367,6 @@ const EnterPassCode = ({navigation, route, routeCallBack}) => {
   return (
     <SafeAreaView  edges={["bottom,left,right"]} style={{flex:1}}>
     <ScrollView 
-    
       // contentContainerStyle={{flexGrow: 1}}
       // scrollEnabled={orientation === Varaitions.LANDSCAPE}
       >
@@ -377,8 +376,7 @@ const EnterPassCode = ({navigation, route, routeCallBack}) => {
         backgroundColor={Colors.blue7}
         barStyle={Strings.DARKCONTENT}
       />
-      <View
-      >
+    
         <LoginHeader />
 
         {verifyFailed ? (
@@ -469,7 +467,7 @@ const EnterPassCode = ({navigation, route, routeCallBack}) => {
             </View>
           </View>
         )}
-      </View>
+ 
     </ScrollView>
     </SafeAreaView>
   );

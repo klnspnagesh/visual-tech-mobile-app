@@ -475,10 +475,10 @@ const styles = StyleSheet.create({
     shadowColor: Colors.shadow,
     height: 'auto',
     paddingVertical: 5,
-    width:
-      orientation === Varaitions.LANDSCAPE
-        ? (WINDOWHEIGHT * 90) / 100
-        : (WINDOWWIDTH * 90) / 100,
+    width:'90%',
+      // orientation === Varaitions.LANDSCAPE
+      //   ? (WINDOWHEIGHT * 90) / 100
+      //   : (WINDOWWIDTH * 90) / 100,
     borderRadius: 5,
     maxHeight: '80%',
   }),
