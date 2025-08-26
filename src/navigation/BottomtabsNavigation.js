@@ -239,6 +239,7 @@ const BottomtabsNavigation = ({navigation, _route}) => {
         <ShakeReportModal
           visible={visible}
           onClose={() => setVisible(false)}
+          navigation={navigation}
           shakeEnabled={shakeEnabled}
           setShakeEnabled={setShakeEnabled}
         />

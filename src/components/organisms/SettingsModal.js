@@ -91,9 +91,8 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   };
 
     const reportBugFun = () => {
-      Alert.alert('entered')
      ModalVisible();
-    navigation.navigate(Strings.REPORTBUG);
+    navigation.navigate(Strings.REPORTABUG);
   };
 
   const [isDownloading, setIsDownloading] = useState(false);

@@ -16,6 +16,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { reportBugApi } from '../services/AuthService';
 import ShowMessageModal from '../screens/workflow/WorkFlowModals/ShowMessageModal';
 import { alignProps, FlexProps, FontsFamily, JustifyContentProps } from './Values';
+import Strings from './Strings';
  
  
 const ReportBug = ({ navigation }) => {
@@ -65,8 +66,8 @@ const ReportBug = ({ navigation }) => {
       if(response?.success){
         setShowMessage(
           <Text>
-          {Strings?.REPORTBUG}
-            <Text style={styles.textStyle}>#{response?.data?.key}</Text>{Strings?.HASCREATED}
+          {Strings.REPORTBUGMSG}
+            <Text style={styles.textStyle}>#{response?.data?.key}</Text>{Strings.HASCREATED}
           </Text>
         );
         setMessageModalVisible(true);

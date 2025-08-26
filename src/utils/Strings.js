@@ -530,6 +530,6 @@ export default {
   VALID_EMAIL: 'Please enter a valid email address',
   VALID_USERNAME: 'Please enter a valid username',
   PERSISTENCE_KEY: 'navigationState',
-  REPORTBUG:'  Thank you for reporting the issue. Your support ticket{" "}',
+  REPORTBUGMSG:'  Thank you for reporting the issue. Your support ticket{" "}',
   HASCREATED:' has been created.',
 };
