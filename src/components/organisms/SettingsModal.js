@@ -7,7 +7,6 @@ import {
   TouchableWithoutFeedback,
   StyleSheet,
   ScrollView,
-  Image,
   ActivityIndicator,
 } from 'react-native';
 
@@ -90,8 +89,8 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   };
 
     const reportBugFun = () => {
-    ModalVisible();
-    navigation.navigate(Strings.REPORTBUG);
+     ModalVisible();
+    navigation.navigate(Strings.REPORTABUG);
   };
 
   const [isDownloading, setIsDownloading] = useState(false);
@@ -327,7 +326,7 @@ handleIsFromPinManager(true)
 
                 <View style={styles.versionView}>
                   <Text style={styles.profileInfo(fontSize)}>
-                    App Version : Dev-18-08-2025
+                    App Version : Release-22-08-2025
                   </Text>
                 </View>
               </View>
@@ -421,8 +420,7 @@ const styles = StyleSheet.create({
     color: Colors.black3,
   }),
   centeredView: {
-    display: 'flex',
-    height: '53%',
+    flex:0.6,
     width: '95%',
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,

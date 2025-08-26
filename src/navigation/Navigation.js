@@ -304,7 +304,7 @@ const HomepageStack = () => (
     />
 
         <Stack.Screen
-      name={REPORTABUG}
+      name={Strings.REPORTABUG}
       component={ReportBug}
       options={{
         headerShown: false,

@@ -22,9 +22,7 @@ export const TagSearchStyles = StyleSheet.create({
   },
   borderLine: orientation => ({
     width:
-      orientation === Varaitions.LANDSCAPE
-        ? Dimensions.get(Varaitions.WINDOW).width
-        : WINDOWWIDTH,
+     '100%',
     height: 2,
     backgroundColor: Colors.blue7,
     marginVertical: 5,

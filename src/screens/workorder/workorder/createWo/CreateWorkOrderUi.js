@@ -1372,23 +1372,29 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
 
   const scheduledTimeFun = () => {
     if (!workOrderData?.scheduled_time) {
-      // const now = new Date();
-      // const hour = now.getHours();
-      // const minute = now.getMinutes();
+      const now = new Date();
+      const hour = now.getHours();
+      let minute = now.getMinutes();
 
-      // const roundedMinute = Math.floor(minute / 10) * 10;
+      if (minute <= 15) {
+        minute = 0;
+      } else if (minute <= 45) {
+        minute = 30;
+      } else {
+        minute = 0;
+        now.setHours(hour + 1); // move to next hour if >= 46
+      }
 
-      // const roundedDate = new Date(now);
-      // roundedDate.setMinutes(roundedMinute);
-      // roundedDate.setSeconds(0);
-      // roundedDate.setMilliseconds(0);
+      const roundedDate = new Date(now);
+      roundedDate.setMinutes(minute);
+      roundedDate.setSeconds(0);
+      roundedDate.setMilliseconds(0);
 
-      // const formattedTime = roundedDate.toTimeString().split(' ')[0];
-
-      // const times = convertTo12HourFormat(formattedTime);
-      // const suffix = hour >= 12 ? 'PM' : 'AM';
-      // const finalTime = `${times} ${suffix}`;
-      const finalTime = moment().format('hh:mm A');
+      const formattedTime = roundedDate.toTimeString().split(' ')[0];
+      const times = convertTo12HourFormat(formattedTime);
+      const suffix = roundedDate.getHours() >= 12 ? 'PM' : 'AM';
+      const finalTime = `${times} ${suffix}`;
+      // const finalTime = moment().format('hh:mm A');
       setWorkOrderData(prev => ({
         ...prev,
         scheduled_time: finalTime,
