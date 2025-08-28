@@ -42,9 +42,11 @@ import {
 } from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
 import {
+  checkForExistedTransaction,
   getTransactionIdFun,
   insertTransactionFun,
   UpdateReqBodyInTransaction,
+  UpdateReqBodyInTransactionBasedOnClientId,
 } from '../../sqlDatabase/LocalDbComponents/CommonTransaction';
 import DraggableFlatList from 'react-native-draggable-flatlist';
 import {
@@ -756,15 +758,51 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
     _Today,
     updatedWorkflows,
   ) => {
+    try{
     const techcode = await getUserFromStorageAsync(Strings.EMPID);
     const filteredLines = combinedWorkflowsRef.current
-      .filter(item => item.work_order_workflow_id && item.line_number)
+      .filter(item => (item.work_order_workflow_id || item?.uuid_id) && item.line_number)
       .map(item => ({
-        work_order_workflow_id: item.work_order_workflow_id,
+        work_order_workflow_id: item?.work_order_workflow_id || item?.uuid_id,
         line_number: item.line_number,
       }));
 
     bulkUpdateUsers(filteredLines);
+
+    for (let i = 0; i < combinedWorkflowsRef.current?.length; i++) {
+      const wflowId =
+        combinedWorkflowsRef.current[i]?.work_order_workflow_id ||
+        combinedWorkflowsRef.current[i]?.uuid_id;
+
+      const transaction = await checkForExistedTransaction(wflowId);
+      if (transaction !== null) {
+        const transaction_data = {
+          ...transaction,
+          data: {
+            ...transaction?.data,
+            line_numbers: transaction?.data?.line_numbers
+              ?.filter(item => item?.work_order_workflow_id === wflowId)
+              ?.map(item => ({
+                ...item,
+                line_number: combinedWorkflowsRef.current[i]?.line_number,
+              })),
+            workflows: transaction?.data?.workflows?.map((wf, idx) => {
+              if (idx === 0) {
+                return {
+                  ...wf,
+                  line_number: combinedWorkflowsRef.current[i]?.line_number,
+                };
+              }
+              return wf; // keep other workflows unchanged
+            }),
+          },
+        };
+
+        await UpdateReqBodyInTransactionBasedOnClientId(wflowId,JSON.stringify(transaction_data));
+      }else{
+        // empty
+      }
+    }
 
     return new Promise(async (resolve, reject) => {
       try {
@@ -864,6 +902,8 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
         reject(error);
       }
     });
+  }catch(err){
+  }
   };
 
   const forEachRemoveWorkflows = React.useCallback(
@@ -1024,7 +1064,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
       type: 'selected',
       line_number: combinedWorkflowsRef.current.length + 1,
     };
-
+    
     combinedWorkflowsRef.current.push(option);
 
     combinedWorkflowsRef.current = combinedWorkflowsRef.current.map(

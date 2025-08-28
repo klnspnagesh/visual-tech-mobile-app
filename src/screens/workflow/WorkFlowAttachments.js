@@ -242,7 +242,14 @@ const WorkFlowAttachments = ({
             onPress={() => NavigateToImage(it, index)}
             onLongPress={() => HandleAttachmentDeleteModal(it)}>
             <Image
-              source={getImageSource(it?.thumbnail)}
+              source={
+                it?.original_file_path.includes('signature')
+                  ? {
+                      uri: `file://${it?.original_file_path}?t=${Date.now()}`,
+                      cache: 'reload',
+                    }
+                  : getImageSource(it?.thumbnail)
+              }
               style={styles.imgStyle(iconSize)}
             />
           </TouchableOpacity>

@@ -1,4 +1,4 @@
-import React, { useEffect,useState } from 'react';
+import React, {useEffect, useState} from 'react';
 import {
   View,
   TouchableOpacity,
@@ -66,7 +66,7 @@ import DeviceInfo from 'react-native-device-info';
 
 const Login = ({ navigation, EsLintIssues }) => {
 
-   const appVersion = DeviceInfo.getVersion();
+  const appVersion = DeviceInfo.getVersion();
   const { fontSize } = useFontSize();
   const [username, setUsername] = useState('');
   const [companyId, setCompanyId] = useState('');
@@ -283,13 +283,12 @@ const Login = ({ navigation, EsLintIssues }) => {
   };
 
   return (
-    
     <SafeAreaView style={{flex:1}} edges={['left','right']}>
-    <KeyboardAwareScrollView style={{flex:1}} contentContainerStyle={{flexGrow:1}} keyboardShouldPersistTaps={'handled'} enableOnAndroid>
-    
-     
-           <LoginHeader /> 
-     
+      <KeyboardAwareScrollView style={{flex:1}} contentContainerStyle={{flexGrow: 1}} keyboardShouldPersistTaps={'handled'} enableOnAndroid>
+
+
+        <LoginHeader /> 
+
 
         <View style={LoginStyles.welcomeStyles}>
 
@@ -302,9 +301,6 @@ const Login = ({ navigation, EsLintIssues }) => {
             text={Strings.SIGININTOCONTINUE}
           />
         </View>
- 
-    
-      
         {isvalid === true &&
         (username.length === 0 || password.length === 0) ? (
           <View style={LoginStyles.errorTextView}>
@@ -407,48 +403,44 @@ const Login = ({ navigation, EsLintIssues }) => {
               <ActivityIndicator size={Strings.LARGE} color={Colors.blue7} />
             </View>
           )}
-
-    
         </View>
 
-      <View style={LoginStyles.poweredByStyles}>
-        <Text style={{ textAlign: 'center' }}>Powered By</Text>
-        <View style={LoginStyles.imageStyles}>
-          <Image
-            source={require('../../assets/Images/nlogo.png')}
-            size={10}
-            style={{ height: 80, width: 100 }}
-            resizeMode='contain'
-          />
-          <Image
-            source={require('../../assets/Images/vtLogo.png')}
-            size={10}
-            style={{ height: 70, width: 100 }}
-            resizeMode='contain'
-          />
+        <View style={LoginStyles.poweredByStyles}>
+          <Text style={{ textAlign: 'center' }}>Powered By</Text>
+          <View style={LoginStyles.imageStyles}>
+            <Image
+              source={require('../../assets/Images/nlogo.png')}
+              size={10}
+              style={{ height: 80, width: 100 }}
+              resizeMode='contain'
+            />
+            <Image
+              source={require('../../assets/Images/vtLogo.png')}
+              size={10}
+              style={{ height: 70, width: 100 }}
+              resizeMode='contain'
+            />
+          </View>
         </View>
-        
+        <View style={{padding: 10}}>
+          <Text style={{
+            textAlign: alignProps.ITEMSCENTER,
+            alignItems: alignProps.ITEMSCENTER,
+            fontFamily: FontsFamily.SOFIAPROREGULAR,
+            color: Colors.grey12,
+          }}>App Version: {appVersion}</Text>
         </View>
-      <View style={{padding:10}}>
-        <Text style={{
-          textAlign: alignProps.ITEMSCENTER,
-          alignItems: alignProps.ITEMSCENTER,
-          fontFamily: FontsFamily.SOFIAPROREGULAR,
-          color: Colors.grey12,
-        }}>App Version: {appVersion}</Text>
-      </View>
 
 
-      <View style={{padding: 0 }}>
-        <Text style={{
-          textAlign: alignProps.ITEMSCENTER,
-          alignItems: alignProps.ITEMSCENTER,
-          fontFamily: FontsFamily.SOFIAPROREGULAR,
-          color: Colors.grey12,
-        }}>{Strings.COPYRIGHT}</Text>
-      </View>
-    
-    </KeyboardAwareScrollView>
+        <View style={{ padding: 0 }}>
+          <Text style={{
+            textAlign: alignProps.ITEMSCENTER,
+            alignItems: alignProps.ITEMSCENTER,
+            fontFamily: FontsFamily.SOFIAPROREGULAR,
+            color: Colors.grey12,
+          }}>{Strings.COPYRIGHT}</Text>
+        </View>
+      </KeyboardAwareScrollView>
     </SafeAreaView>
   );
 };

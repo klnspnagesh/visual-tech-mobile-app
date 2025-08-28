@@ -260,7 +260,7 @@ export const equipAdditionalFieldFun = async () => {
             for (let i = 0; i < result.rows.length; i++) {
               sponsorArray.push(result.rows.item(i));
             }
-            let AdditionalFields = sponsorArray[0]?.equipment_extra_mapping;
+            let AdditionalFields = sponsorArray[0]?.equipment_preferences;
             let n = [];
             const dataArray = JSON.parse(AdditionalFields);
 

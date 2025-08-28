@@ -65,7 +65,7 @@ export const insertOrUpdateAttachment = async (
           `SELECT * FROM attachment WHERE reference_id = ? AND file_name = ?`,
           [MathTruncHandler(attachment?.reference_id), attachment?.filename],
           (_, resultSet) => {
-            if (resultSet.rows.length > 0) {
+            if (resultSet.rows.length > 0 && !attachment?.filename?.toLowerCase().includes('signature')) {
               resolve(false);
               return;
             }
