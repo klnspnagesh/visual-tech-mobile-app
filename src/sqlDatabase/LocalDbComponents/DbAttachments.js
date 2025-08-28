@@ -101,7 +101,8 @@ export const insertOrUpdateAttachment = async (
               updateParams,
               (_, updateResult) => {
                 if (updateResult.rowsAffected > 0) {
-                  handleAttachmentTable();
+                  // handleAttachmentTable();
+                  typeof handleAttachmentTable === 'function' && handleAttachmentTable();
                   resolve('updated');
                 } else {
                   const insertQuery = `
