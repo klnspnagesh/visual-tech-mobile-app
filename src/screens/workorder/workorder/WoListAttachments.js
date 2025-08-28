@@ -299,12 +299,15 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
               ? {
                 uri: it?.thumbnail_content
                   ? `data:${it?.file_type};base64,${it?.thumbnail_content}`
-                  : `file://${it?.file_path}`,
+                  : it?.file_path.includes('signature')
+                    ? `file://${it?.file_path}?t=${Date.now()}`
+                    : `file://${it?.file_path}`, // 👈 Add timestamp here
+                cache: 'reload',
               }
               : fileTypeMapping[fileType]
           }
           style={styles.excelandText(iconSize)}
-        // resizeMode="contain"
+          // resizeMode="contain"
         />
       </TouchableOpacity>
     );
