@@ -9,74 +9,47 @@ export const localdbSponsor = async () => {
   const allSponsors = await getSponsorAync();
   const sponsorData = allSponsors?.data;
 
+  if (!sponsorData) return;
+
   try {
     db.transaction(tx => {
       tx.executeSql(
         `INSERT INTO sponsor (
-                sponsor_id, 
-                company_id, 
-                name, 
-                address, 
-                address_2, 
-                city, 
-                state, 
-                zip_code, 
-                created_date, 
-                modified_date, 
-                created_by, 
-                modified_by, 
-                telephone, 
-                email, 
-                retain_communication, 
-                integration_system, 
-                integration_create_equipment, 
-                common_field_mapping, 
-                extra_field_mapping, 
-                customer_mapping, 
-                customer_extra_mapping, 
-                wo_mapping, 
-                wo_extra_mapping, 
-                equipment_mapping, 
-                equipment_extra_mapping, 
-                card_catelog_order, 
-                history_day, 
-                setting, 
-                country, 
-                logo, 
-                latitude, 
-                longitude
-              ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (sponsor_id) DO UPDATE SET 
-                company_id = excluded.company_id, 
-                name = excluded.name, 
-                address = excluded.address, 
-                address_2 = excluded.address_2, 
-                city = excluded.city, 
-                state = excluded.state, 
-                zip_code = excluded.zip_code, 
-                created_date = excluded.created_date, 
-                modified_date = excluded.modified_date, 
-                created_by = excluded.created_by, 
-                modified_by = excluded.modified_by, 
-                telephone = excluded.telephone, 
-                email = excluded.email, 
-                retain_communication = excluded.retain_communication, 
-                integration_system = excluded.integration_system, 
-                integration_create_equipment = excluded.integration_create_equipment, 
-                common_field_mapping = excluded.common_field_mapping, 
-                extra_field_mapping = excluded.extra_field_mapping, 
-                customer_mapping = excluded.customer_mapping, 
-                customer_extra_mapping = excluded.customer_extra_mapping, 
-                wo_mapping = excluded.wo_mapping, 
-                wo_extra_mapping = excluded.wo_extra_mapping, 
-                equipment_mapping = excluded.equipment_mapping, 
-                equipment_extra_mapping = excluded.equipment_extra_mapping, 
-                card_catelog_order = excluded.card_catelog_order, 
-                history_day = excluded.history_day, 
-                setting = excluded.setting, 
-                country = excluded.country, 
-                logo = excluded.logo, 
-                latitude = excluded.latitude, 
-                longitude = excluded.longitude`,
+          sponsor_id, company_id, name, address, address_2, city, state, zip_code,
+          created_date, modified_date, created_by, modified_by, telephone, email,
+          retain_communication, integration_system, integration_create_equipment,
+          card_catelog_order, history_day, setting, country, logo, latitude, longitude,
+          work_order_preferences, equipment_preferences, customer_preferences, contact_preferences
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT(sponsor_id) DO UPDATE SET 
+          company_id = excluded.company_id,
+          name = excluded.name,
+          address = excluded.address,
+          address_2 = excluded.address_2,
+          city = excluded.city,
+          state = excluded.state,
+          zip_code = excluded.zip_code,
+          created_date = excluded.created_date,
+          modified_date = excluded.modified_date,
+          created_by = excluded.created_by,
+          modified_by = excluded.modified_by,
+          telephone = excluded.telephone,
+          email = excluded.email,
+          retain_communication = excluded.retain_communication,
+          integration_system = excluded.integration_system,
+          integration_create_equipment = excluded.integration_create_equipment,
+          card_catelog_order = excluded.card_catelog_order,
+          history_day = excluded.history_day,
+          setting = excluded.setting,
+          country = excluded.country,
+          logo = excluded.logo,
+          latitude = excluded.latitude,
+          longitude = excluded.longitude,
+          work_order_preferences = excluded.work_order_preferences,
+          equipment_preferences = excluded.equipment_preferences,
+          customer_preferences = excluded.customer_preferences,
+          contact_preferences = excluded.contact_preferences
+        `,
         [
           sponsorData.sponsor_id,
           sponsorData.company_id,
@@ -95,36 +68,26 @@ export const localdbSponsor = async () => {
           sponsorData.retain_communication,
           sponsorData.integration_system,
           sponsorData.integration_create_equipment,
-          JSON.stringify(sponsorData.common_field_mapping),
-          JSON.stringify(sponsorData.extra_field_mapping),
-          JSON.stringify(sponsorData.customer_mapping),
-          JSON.stringify(sponsorData.customer_extra_mapping),
-          JSON.stringify(sponsorData.wo_mapping),
-          JSON.stringify(sponsorData.wo_extra_mapping),
-          JSON.stringify(sponsorData.equipment_mapping),
-          JSON.stringify(sponsorData.equipment_extra_mapping),
-          JSON.stringify(sponsorData.card_catelog_order),
-          sponsorData.history_day,
-          JSON.stringify(sponsorData.setting)
-            ? JSON.stringify(sponsorData.setting)
-            : 0,
-          sponsorData.country ? sponsorData.country : 0,
-          sponsorData.logo ? sponsorData.logo : 0,
-          sponsorData.latitude ? sponsorData.latitude : 0,
-          sponsorData.longitude ? sponsorData.longitude : 0,
+          JSON.stringify(sponsorData.card_catelog_order || {}),
+          sponsorData.history_day || null,
+          sponsorData.setting ? JSON.stringify(sponsorData.setting) : null,
+          sponsorData.country || null,
+          sponsorData.logo || null,
+          sponsorData.latitude || null,
+          sponsorData.longitude || null,
+          JSON.stringify(sponsorData.work_order_preferences || {}),
+          JSON.stringify(sponsorData.equipment_preferences || {}),
+          JSON.stringify(sponsorData.customer_preferences || {}),
+          JSON.stringify(sponsorData.contact_preferences || {})
         ],
         (tx, results) => {
-          tx.executeSql('SELECT * FROM sponsor', [], (_tx, RES) => {
-            const sponsorArray = [];
-            for (let i = 0; i < RES.rows.length; i++) {
-              sponsorArray.push(RES.rows.item(i));
-            }
-          });
         },
-        error => {},
+        error => {
+        }
       );
     });
-  } catch (error) {}
+  } catch (error) {
+  }
 };
 
 export const fetchSponsorCountryDetails = async (onSuccess, onError) => {

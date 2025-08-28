@@ -28,6 +28,7 @@ import useIsConnected from '../../components/atoms/useIsConnected';
 import SaveIcon from '../../assets/Images/save.svg';
 import ArrowIcon from '../../assets/Images/arrow.svg';
 import CameraIcon from '../../assets/Images/Camera.svg';
+import MoleculeIcon from '../../assets/Images/Molecule.svg';
 
 const CreateEQHeader = ({
   route,
@@ -126,9 +127,11 @@ const CreateEQHeader = ({
           </View>
           <View style={styles.rightSideView(orientation)}>
             <View style={styles.rightSideIconButton}>
-              <TouchableOpacity
-                // onPress={handleScanDataFun}
-                onPress={() => {
+              {/* <TouchableOpacity
+                style={styles.rightSideViewStyle}>
+                <MoleculeIcon width={20} height={20}/>
+              </TouchableOpacity> */}
+               <TouchableOpacity  onPress={() => {
                   if (!isConnected) {
                     Alert.alert('Network unavailable');
                   } else {
@@ -137,10 +140,6 @@ const CreateEQHeader = ({
                 }}
                 style={styles.rightSideViewStyle}>
                 <CameraIcon width={28} height={28} />
-                {/* <Image
-                  source={require('../../assets/Images/Cameraimg.png')}
-                  style={styles.backbutton(iconSize)}
-                /> */}
               </TouchableOpacity>
             </View>
             <View style={styles.rightSideButton}>
@@ -191,6 +190,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: '70%',
+    flexDirection: 'row',
   },
   leftSideView: {
     width: '10%',
