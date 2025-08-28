@@ -62,6 +62,7 @@ import {
   PDFCOMVIEW,
   inputErrors,
   ADDEQUIPMENT,
+  EMP_NAME,
 } from '../../utils/constants';
 import { OriginalandCompressedModal } from '../workorder/modals/wolistimagemodal/OriginalandCompressedModal';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
@@ -191,7 +192,10 @@ const WorkFlowSteps = ({
   const [selectedSepTime, setSelectedSepTime] = React.useState(new Date());
   const [selectedStartTime, setSelectedStartTime] = React.useState(new Date());
   const [selectedEndTime, setSelectedEndTime] = React.useState(new Date());
-  const {handleAttachmentTable} = WorkOrderUseContext();
+
+    const [techAvatar, setTechAvatar] = React.useState('');
+      const [techname, settechName] = React.useState('');
+
 
   const [localDateAndTime, setLocalDateAndTime] = React.useState(() => {
     const isValid =
@@ -207,7 +211,7 @@ const WorkFlowSteps = ({
       return {};
     }
   });
-
+const {handleAttachmentTable} = WorkOrderUseContext();
 
   const [selectedNoteId2, setSelectedNoteId2] = React.useState(null);
   const [userId, setUserId] = React.useState('');
@@ -1139,9 +1143,7 @@ console.log(signatureAttachment,'signatureAttachment243442')
     // Save to API
     let apiResult = null;
     try {
-      console.log('checklineon113')
       apiResult = await PostAttachMediaAsync(signatureAttachment,handleAttachmentTable);
-      console.log(apiResult,'apiResultapiResult')
     } catch (apiError) {
       console.error('API call failed (will retry later):', apiError);
       apiResult = { success: false };
@@ -1476,13 +1478,8 @@ console.log(signatureAttachment,'signatureAttachment243442')
     }
 
     if (errors === false) {
-      // const uuidNo = await generateUuidGlobal();
-      // addinputFunction(item, input, extra, uuidNo);
-      if (debounceTimer) clearTimeout(debounceTimer);
-      debounceTimer = setTimeout(async () => {
-        const uuidNo = await generateUuidGlobal();
-        addinputFunction(item, text, extra, uuidNo);
-      }, 3000);
+      const uuidNo = await generateUuidGlobal();
+      addinputFunction(item, input, extra, uuidNo);
     }
   };
 
@@ -5133,7 +5130,6 @@ return true;
                                 item?.numeric_unit,
                               ),
                             );
-                            debouncedAddInputFunction(item, sanitizedText, '');
                           }}
                           value={
                             item?.content_note !==

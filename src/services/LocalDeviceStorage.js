@@ -17,7 +17,7 @@ console.log("storeLocalDeviceAttachments called with fileName:", fileName,base64
 
   const folderPath = `${baseDir}/${folderName}`;
   const filePath = `${folderPath}/${fileName}`;
-
+ 
   try {
     // Make sure the folder exists
     await RNFS.mkdir(folderPath);

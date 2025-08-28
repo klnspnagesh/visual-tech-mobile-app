@@ -104,20 +104,20 @@ export const insertOrUpdateAttachment = async (
                 attachment?.filename,
               ];
 
-              tx.executeSql(
-                updateQuery,
-                updateParams,
-                (_, updateResult) => {
-                  console.log(updateResult,'updateResult')
-                  if (updateResult.rowsAffected > 0) {
-                    typeof handleAttachmentTable === 'function' && handleAttachmentTable();
-                    resolve('updated');
-                  } else {
-                    const insertQuery = `
-                      INSERT INTO attachment 
-                      (id, work_order_id, path_url, original_path_url, type, file_name, file_type, reference_type, reference_id, uuid_id, created_date)
-                      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                    `;
+            tx.executeSql(
+              updateQuery,
+              updateParams,
+              (_, updateResult) => {
+                if (updateResult.rowsAffected > 0) {
+                  // handleAttachmentTable();
+                  typeof handleAttachmentTable === 'function' && handleAttachmentTable();
+                  resolve('updated');
+                } else {
+                  const insertQuery = `
+                  INSERT INTO attachment 
+                  (id, work_order_id, path_url, original_path_url, type, file_name, file_type, reference_type, reference_id, uuid_id,created_date)
+                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?)
+                `;
 
                     const insertParams = [
                       attachment?.uuid_uuid,
