@@ -124,7 +124,7 @@ const BottomtabsNavigation = ({navigation, _route}) => {
       setVisible(true);
     });
     return () => {
-      subscription.remove('ShakeEvent');
+      subscription.remove();
     };
   }
   }, [shakeEnabled]);
