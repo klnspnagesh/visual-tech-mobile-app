@@ -109,7 +109,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     setExpandedSteps,
     expandedSteps,
     setWorkOrderList,
-    handleScrollToEndOnAddWorkflow,
   } = useTabData();
   const {fontSize, iconSize} = useFontSize();
   
@@ -642,7 +641,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             }
           }
         }
-handleScrollToEndOnAddWorkflow(true)
         setSpinnerSave(false);
         navigation.goBack();
         resolve('All operations completed successfully.');
