@@ -124,19 +124,11 @@ const BottomtabsNavigation = ({navigation, _route}) => {
       setVisible(true);
     });
     return () => {
-      subscription.remove();
+      subscription.remove('ShakeEvent');
     };
   }
   }, [shakeEnabled]);
 
-  // React.useEffect(() => {
-  //   if (shakeEnabled) {
-  //     const subscription = RNShake.addListener(() => {
-  //       setVisible(true);
-  //     });
-  //     return () => subscription.remove();
-  //   }
-  // }, [shakeEnabled]);
 
   useEffect(() => {
     const updateCommunication = async () => {
@@ -196,30 +188,6 @@ const BottomtabsNavigation = ({navigation, _route}) => {
           ),
         }}
       />
-      {communicationEnable === true && (
-        <Tab.Screen
-          name={Strings.WORKORDERS}
-          component={Workorder}
-          options={{
-            unmountOnBlur: true,
-            headerShown: false,
-            tabBarIcon: ({focused}) => handleBIcon(focused, WORK_ORDER, iconSize),
-            tabBarButton: props => (
-              <TouchableOpacity
-                {...props}
-                onPress={() => {
-                  SubNavigation({
-                    to: Strings.WORKORDERS,
-                    params: {},
-                    navigation: navigation,
-                  });
-                  handleIconStatusHide();
-                }}
-              />
-            ),
-          }}
-        />
-      )}
         {communicationEnable === true && (
           <Tab.Screen
             name={Strings.COMMUNICATION}

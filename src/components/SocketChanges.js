@@ -23,6 +23,7 @@ export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
     return socketData;
   } else {
     let attachments = data[0]?.objects ? data[0]?.objects : [];
+    console.log(attachments,'attachments??????');
     for (const attachment of attachments) {
       const localfileattachmentsthumbnail = await storeLocalDeviceAttachments(
         attachment.filename,

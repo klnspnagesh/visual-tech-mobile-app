@@ -58,104 +58,121 @@ export const insertOrUpdateAttachment = async (
   attachment,
   handleAttachmentTable,
 ) => {
-  return new Promise((resolve, reject) => {
-    db.transaction(
-      tx => {
-        tx.executeSql(
-          `SELECT * FROM attachment WHERE reference_id = ? AND file_name = ?`,
-          [MathTruncHandler(attachment?.reference_id), attachment?.filename],
-          (_, resultSet) => {
-            if (resultSet.rows.length > 0 && !attachment?.filename?.toLowerCase().includes('signature')) {
-              resolve(false);
-              return;
-            }
+  console.log('insertOrUpdateAttachment')
+  try {
+    return new Promise((resolve, reject) => {
+      db.transaction(
+        tx => {
+          tx.executeSql(
+            `SELECT * FROM attachment WHERE reference_id = ? AND file_name = ?`,
+            [MathTruncHandler(attachment?.reference_id), attachment?.filename],
+            (_, resultSet) => {
+              console.log(resultSet,'resultSet73',attachment,resultSet.rows.length > 0 &&
+                !attachment?.filename?.toLowerCase()?.includes('signature'))
+              if (
+                resultSet.rows.length > 0 &&
+                !attachment?.filename?.toLowerCase()?.includes('signature')
+              ) {
+                console.log('checkline73')
+                resolve(false);
+                return;
+              }
 
-            const updateQuery = `
-            UPDATE attachment
-            SET work_order_id = ?, 
-                path_url = ?, 
-                original_path_url = ?, 
-                type = ?, 
-                file_name = ?, 
-                file_type = ?, 
-                reference_type = ?, 
-                uuid_id = ?
-            WHERE reference_id = ? AND file_name = ?
-          `;
+              const updateQuery = `
+                UPDATE attachment
+                SET work_order_id = ?, 
+                    path_url = ?, 
+                    original_path_url = ?, 
+                    type = ?, 
+                    file_name = ?, 
+                    file_type = ?, 
+                    reference_type = ?, 
+                    uuid_id = ?
+                WHERE reference_id = ? AND file_name = ?
+              `;
 
-            const updateParams = [
-              attachment?.work_order_id,
-              attachment?.file_path,
-              attachment?.original_file_path,
-              attachment?.file_type,
-              attachment?.filename,
-              attachment?.file_type,
-              attachment?.reference_type,
-              attachment?.uuid_uuid,
-              attachment?.reference_id,
-              attachment?.filename,
-            ];
+              const updateParams = [
+                attachment?.work_order_id,
+                attachment?.file_path,
+                attachment?.original_file_path,
+                attachment?.file_type,
+                attachment?.filename,
+                attachment?.file_type,
+                attachment?.reference_type,
+                attachment?.uuid_uuid,
+                attachment?.reference_id,
+                attachment?.filename,
+              ];
 
-            tx.executeSql(
-              updateQuery,
-              updateParams,
-              (_, updateResult) => {
-                if (updateResult.rowsAffected > 0) {
-                  handleAttachmentTable();
-                  resolve('updated');
-                } else {
-                  const insertQuery = `
-                  INSERT INTO attachment 
-                  (id, work_order_id, path_url, original_path_url, type, file_name, file_type, reference_type, reference_id, uuid_id,created_date)
-                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?)
-                `;
+              tx.executeSql(
+                updateQuery,
+                updateParams,
+                (_, updateResult) => {
+                  console.log(updateResult,'updateResult')
+                  if (updateResult.rowsAffected > 0) {
+                    typeof handleAttachmentTable === 'function' && handleAttachmentTable();
+                    resolve('updated');
+                  } else {
+                    const insertQuery = `
+                      INSERT INTO attachment 
+                      (id, work_order_id, path_url, original_path_url, type, file_name, file_type, reference_type, reference_id, uuid_id, created_date)
+                      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    `;
 
-                  const insertParams = [
-                    attachment?.uuid_uuid,
-                    attachment?.work_order_id,
-                    attachment?.file_path,
-                    attachment?.original_file_path,
-                    attachment?.file_type,
-                    attachment?.filename,
-                    attachment?.file_type,
-                    attachment?.reference_type,
-                    attachment?.reference_id,
-                    attachment?.uuid_uuid,
-                    attachment?.created_date
-                  ];
+                    const insertParams = [
+                      attachment?.uuid_uuid,
+                      attachment?.work_order_id,
+                      attachment?.file_path,
+                      attachment?.original_file_path,
+                      attachment?.file_type,
+                      attachment?.filename,
+                      attachment?.file_type,
+                      attachment?.reference_type,
+                      attachment?.reference_id,
+                      attachment?.uuid_uuid,
+                      attachment?.created_date,
+                    ];
 
-                  tx.executeSql(
-                    insertQuery,
-                    insertParams,
-                    (_, insertResult) => {
-                      if (insertResult.rowsAffected > 0) {
-                        resolve('inserted');
-                      } else {
-                        resolve(false);
-                      }
-                    },
-                    (_, insertError) => {
-                      reject(insertError);
-                    },
-                  );
-                }
-              },
-              (_, updateError) => {
-                reject(updateError);
-              },
-            );
-          },
-          (_, selectError) => {
-            reject(selectError);
-          },
-        );
-      },
-      transactionError => {
-        reject(transactionError);
-      },
-    );
-  });
+                    tx.executeSql(
+                      insertQuery,
+                      insertParams,
+                      (_, insertResult) => {
+                        if (insertResult.rowsAffected > 0) {
+                          resolve('inserted');
+                        } else {
+                          resolve(false);
+                        }
+                      },
+                      (_, insertError) => {
+                        reject(insertError);
+                        return false;
+                      },
+                    );
+                  }
+                },
+                (_, updateError) => {
+                  reject(updateError);
+                  return false;
+                },
+              );
+            },
+            (_, selectError) => {
+              reject(selectError);
+              return false;
+            },
+          );
+        },
+        transactionError => {
+          reject(transactionError);
+        },
+      );
+    });
+  } catch (error) {
+    console.error('insertOrUpdateAttachment error:', error);
+    throw error;
+  }
 };
+
 
 export const updateAttachment = async (
   attachment,

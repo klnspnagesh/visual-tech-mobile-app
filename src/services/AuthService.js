@@ -1286,7 +1286,9 @@ export const originalWoDownLoadAttachments = async (inputList, woId) => {
         localFileOriginal,
       );
     }
-  } catch (error) {}
+  } catch (error) {
+    console.log(error)
+  }
 };
 
 export const getCustOriginalEquip = async customerData => {

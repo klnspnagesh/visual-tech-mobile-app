@@ -6,43 +6,40 @@ export const storeLocalDeviceAttachments = async (
   fileName,
   base64ImageData,
 ) => {
+console.log("storeLocalDeviceAttachments called with fileName:", fileName,base64ImageData);
   const folderName = 'ninepack';
 
-  // Get the external storage directory (you can change the location as needed)
-  const isAndroid = Platform.OS === 'android';
-  const baseDir = isAndroid
-    ? RNFS.ExternalDirectoryPath
-    : RNFS.DocumentDirectoryPath;
-  // const externalDir = RNFS.ExternalDirectoryPath;
+  // Use correct base directory per platform
+  const baseDir =
+    Platform.OS === 'android'
+      ? RNFS.ExternalDirectoryPath
+      : RNFS.DocumentDirectoryPath;
+
   const folderPath = `${baseDir}/${folderName}`;
   const filePath = `${folderPath}/${fileName}`;
 
   try {
-    // Check if the folder exists; if not, create it
-    const test = await RNFS.mkdir(folderPath);
+    // Make sure the folder exists
+    await RNFS.mkdir(folderPath);
 
-    // Check if the file exists
+    // If a file exists and is a signature/pdf, delete it first
     const fileExists = await RNFS.exists(filePath);
-
-    if (fileExists && filePath.includes('signature')) {
-      await RNFS.unlink(filePath)
-    } else{
-      // Write the base64 image data to the file
-      const stream = await RNFetchBlob.fs.writeStream(filePath, 'base64');
-
-      if (base64ImageData) {
-        await stream.write(base64ImageData, 'base64');
-        await stream.close();
-      }
+    if (fileExists && (filePath.includes('signature') || filePath.includes('.pdf'))) {
+      await RNFS.unlink(filePath);
     }
 
+    // Write the base64 data to file
+    if (base64ImageData) {
+      await RNFS.writeFile(filePath, base64ImageData, 'base64');
+    }
+console.log(filePath,base64ImageData,'filePath,base64ImageData');
     return filePath;
   } catch (error) {
-    // Handle errors
-
+    console.error('Error saving signature:', error);
     throw error;
   }
 };
+ 
 
 export const ReadFilesFromLocalStorage = async filepath => {
   try {

@@ -2,8 +2,8 @@ PODS:
   - boost (1.84.0)
   - BVLinearGradient (2.8.3):
     - React-Core
-  - ComPDFKit (2.4.3)
-  - ComPDFKit_Tools (2.4.3)
+  - ComPDFKit (2.4.6)
+  - ComPDFKit_Tools (2.4.6)
   - DoubleConversion (1.1.6)
   - FBLazyVector (0.75.5)
   - fmt (9.1.0)
@@ -1308,7 +1308,7 @@ PODS:
     - ReactCommon/turbomodule/bridging
     - ReactCommon/turbomodule/core
     - Yoga
-  - react-native-compdfkit-pdf (2.4.4):
+  - react-native-compdfkit-pdf (2.4.6):
     - ComPDFKit
     - ComPDFKit_Tools
     - DoubleConversion
@@ -1435,7 +1435,7 @@ PODS:
     - React-Core
   - react-native-shake (3.5.2):
     - React-Core
-  - react-native-skia (2.2.3):
+  - react-native-skia (1.12.4):
     - DoubleConversion
     - glog
     - hermes-engine
@@ -1505,7 +1505,7 @@ PODS:
     - ReactCommon/turbomodule/bridging
     - ReactCommon/turbomodule/core
     - Yoga
-  - react-native-webview (13.15.0):
+  - react-native-webview (13.16.0):
     - DoubleConversion
     - glog
     - hermes-engine
@@ -1860,7 +1860,7 @@ PODS:
   - RNQrGenerator (1.4.4):
     - React
     - ZXingObjC
-  - RNReanimated (3.10.0):
+  - RNReanimated (3.12.0):
     - DoubleConversion
     - glog
     - hermes-engine
@@ -1944,8 +1944,8 @@ PODS:
 DEPENDENCIES:
   - boost (from `../node_modules/react-native/third-party-podspecs/boost.podspec`)
   - BVLinearGradient (from `../node_modules/react-native-linear-gradient`)
-  - ComPDFKit (from `https://file.compdf.com/cocoapods/ios/compdfkit_pdf_sdk/2.4.3/ComPDFKit.podspec`)
-  - ComPDFKit_Tools (from `https://file.compdf.com/cocoapods/ios/compdfkit_pdf_sdk/2.4.3/ComPDFKit_Tools.podspec`)
+  - ComPDFKit (from `https://file.compdf.com/cocoapods/ios/compdfkit_pdf_sdk/2.4.6/ComPDFKit.podspec`)
+  - ComPDFKit_Tools (from `https://file.compdf.com/cocoapods/ios/compdfkit_pdf_sdk/2.4.6/ComPDFKit_Tools.podspec`)
   - DoubleConversion (from `../node_modules/react-native/third-party-podspecs/DoubleConversion.podspec`)
   - FBLazyVector (from `../node_modules/react-native/Libraries/FBLazyVector`)
   - fmt (from `../node_modules/react-native/third-party-podspecs/fmt.podspec`)
@@ -2068,9 +2068,9 @@ EXTERNAL SOURCES:
   BVLinearGradient:
     :path: "../node_modules/react-native-linear-gradient"
   ComPDFKit:
-    :podspec: https://file.compdf.com/cocoapods/ios/compdfkit_pdf_sdk/2.4.3/ComPDFKit.podspec
+    :podspec: https://file.compdf.com/cocoapods/ios/compdfkit_pdf_sdk/2.4.6/ComPDFKit.podspec
   ComPDFKit_Tools:
-    :podspec: https://file.compdf.com/cocoapods/ios/compdfkit_pdf_sdk/2.4.3/ComPDFKit_Tools.podspec
+    :podspec: https://file.compdf.com/cocoapods/ios/compdfkit_pdf_sdk/2.4.6/ComPDFKit_Tools.podspec
   DoubleConversion:
     :podspec: "../node_modules/react-native/third-party-podspecs/DoubleConversion.podspec"
   FBLazyVector:
@@ -2282,8 +2282,8 @@ EXTERNAL SOURCES:
 SPEC CHECKSUMS:
   boost: 4cb898d0bf20404aab1850c656dcea009429d6c1
   BVLinearGradient: cb006ba232a1f3e4f341bb62c42d1098c284da70
-  ComPDFKit: 3e8399f49791924299a1b5e9fd973d05c67e292e
-  ComPDFKit_Tools: f10b7af3fbe9f7c61e32e96ea653659baabaff62
+  ComPDFKit: 0ec1bcf6d542053c96c8b5d96799c1f518ea0fa8
+  ComPDFKit_Tools: 68df0076690189052641631588771135692677a1
   DoubleConversion: 76ab83afb40bddeeee456813d9c04f67f78771b5
   FBLazyVector: ee328dc37246cbe6d45ae4472951c0ca0dd6ffbf
   fmt: 4c2741a687cc09f0634a2e2c72a838b99f1ff120
@@ -2323,7 +2323,7 @@ SPEC CHECKSUMS:
   React-microtasksnativemodule: 561ec5488150ce6b021b2631c2bd0a897cec027b
   react-native-background-downloader: 7a76696349e775fabe8e140cd4e9eff46bbce0c5
   react-native-cameraroll: d2d18c26ffb64a1a1defa57d6b201329f3aefbca
-  react-native-compdfkit-pdf: 763abdc0351f9c726415643f8edcf5aa1c96a1b1
+  react-native-compdfkit-pdf: ce208a8c9199f44d290ca991e26918461c4e676c
   react-native-compressor: 9e001a91751ad2a60044f57cb505f45674e7fc42
   react-native-document-picker: 302837be22e5e557340d1d510bddb1c658bd4475
   react-native-document-scanner-plugin: a852d8a2591da259a5610055c1f0fb58e3f40693
@@ -2338,11 +2338,11 @@ SPEC CHECKSUMS:
   react-native-progress-bar-android: 70caf8832e7a6378a3340bc81f361f65ad406a54
   react-native-safe-area-context: 758e894ca5a9bd1868d2a9cfbca7326a2b6bf9dc
   react-native-shake: acf913c9246474a0fef83c79306210a0183a9c64
-  react-native-skia: b7f86dfe173a25bde6868c9bc81540b7a41747b4
+  react-native-skia: 9c00359590e0d5d82134ba92c355699b34b93af3
   react-native-sqlite-storage: 0c84826214baaa498796c7e46a5ccc9a82e114ed
   react-native-tracking-transparency: 15eb319f2b982070eb9831582af27d87badfa624
   react-native-video: 5d847768a2307fb809034c8a92c7f47b0ad7b21f
-  react-native-webview: 6f8a8a6eff025113d1c81b8c2bb5481401e5f653
+  react-native-webview: ee819e34405afee8b279f2182bcbbbc14024bea9
   React-nativeconfig: c7743aabd506fc9756e2bc3225b44f6a6f4490c9
   React-NativeModulesApple: 007ac9ffc5e43040a7e0d70c04ad4a8b845a832c
   React-perflogger: 46ce3b295add69087b7c5ff325b55a6c7af204fc
@@ -2383,7 +2383,7 @@ SPEC CHECKSUMS:
   RNKeychain: 502a10bb4f8ccb6ea5a62561ce9d5022a3575ab4
   RNPermissions: 1535f172e861f01c316ee205b05d0275e5fc667a
   RNQrGenerator: 95feb09b4b2ed65f3a4afe795a20beed4b134ab5
-  RNReanimated: 4826b20153fdba061791d817ebb992c5ebba1680
+  RNReanimated: 2361fcf9f2bd70117c7b52e4bd6f072571aaf5e1
   RNScreens: 9d4263adf1791e32fdc1a7c8aac8a401f75e83da
   RNSoundPlayer: 7961678d02c7339d9e9cfb78b9f3e8fde17f9df2
   RNSVG: a01c9a4296ee3317b686b0067d7b1c3d854e2080
@@ -2394,6 +2394,6 @@ SPEC CHECKSUMS:
   Yoga: 929fa3162dc47b68bdbd4b7b794b6353ef9b53c5
   ZXingObjC: 8898711ab495761b2dbbdec76d90164a6d7e14c5
 
-PODFILE CHECKSUM: b12dd53d8848b1a81405e37a5aef5ba168bb8787
+PODFILE CHECKSUM: 7f6b77ca749295a82736578470184db7d7d069c9
 
 COCOAPODS: 1.16.2

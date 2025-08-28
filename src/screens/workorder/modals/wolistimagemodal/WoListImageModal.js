@@ -496,8 +496,8 @@ export const WoListImageModal = ({
                     <Image
                       source={{
                         uri: activeObject?.original_file_path?.includes('storage')
-                          ? `file://${activeObject.original_file_path}?t=${Date.now()}`
-                          : `${activeObject.original_file_path}?t=${Date.now()}`,
+                          ? `file://${activeObject.original_file_path}`
+                          : `${activeObject.original_file_path}`,
                         cache: 'reload', // or remove 'cache' entirely
                       }}
                       style={{
