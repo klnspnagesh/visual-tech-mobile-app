@@ -124,7 +124,7 @@ export const checkStepRules = ({
       item.attachment_list?.length > 0 &&
       item.notes?.workorder_workflow_step_notes?.length > 0) ||
     (item.type === ContentTypes.MULTIPLECHOICE && item.choice_result) ||
-    (item.type === ContentTypes.YESNO && item.choice_result);
+    (item.type === ContentTypes.YESNO && item.choice_result) || (item.type === ContentTypes.SIGNATURE && item.attachment_list?.length > 0);
 
   // Step not required, no note/image required, not completed, but content is valid
   if (
