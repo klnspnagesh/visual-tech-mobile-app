@@ -54,8 +54,10 @@ import CustomButton from '../../components/atoms/CustomButton';
 import CloseIcon from '../../assets/Images/CloseOverlay.svg';
 import SaveIcon from '../../assets/Images/save.svg';
 import CloseMainIcon from '../../assets/Images/CloseMain.svg';
+import MoleculeIcon from '../../assets/Images/Molecule.svg';
 
 import {Image} from 'react-native';
+import { aiFunction } from '../../components/AIModal/AiHandlers';
 
 const AddEditNoteNewModal = ({
   NoteModalVisible,
@@ -554,6 +556,12 @@ const AddEditNoteNewModal = ({
     }
   }, [NoteModalVisible]);
 
+
+  const aiHandler = async () => {
+    const response = await aiFunction(discription);
+    setDiscription(response);
+  }
+
   const iconSizeValue = increaseIconSize(20, iconSize);
   return (
     <Modal
@@ -580,10 +588,14 @@ const AddEditNoteNewModal = ({
                   txtStyle={styles.headertext(fontSize)}
                   text={isEdited ? `Edit Note` : `Add Note`}
                 />
-
-                <TouchableOpacity onPress={handleCancelButton}>
-                  <CloseIcon width={iconSizeValue} height={iconSizeValue} />
-                </TouchableOpacity>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 15 }}>
+                  <TouchableOpacity onPress={aiHandler}>
+                    <MoleculeIcon width={20} height={20} style={{ marginTop: 2 }} />
+                  </TouchableOpacity>
+                  <TouchableOpacity onPress={handleCancelButton}>
+                    <CloseIcon width={iconSizeValue} height={iconSizeValue} />
+                  </TouchableOpacity>
+                </View>
               </View>
               <View style={styles.memorycontainer}>
                 <View>
