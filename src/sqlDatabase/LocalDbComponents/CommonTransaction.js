@@ -179,9 +179,7 @@ export const checkForExistedTransaction = (client_id) => {
           if (selectResults.rows.length > 0) {
             let row = selectResults.rows.item(0);
             // Fix double-stringified data (just in case)
-            console.log(row?.transaction_data,'geghheefeffe')
             if(typeof row?.transaction_data === 'string'){
-              console.log(row?.transaction_data,'geghheefeffe')
               row = JSON.parse(row?.transaction_data);
             }
             resolve(row); // ✅ return the full row
