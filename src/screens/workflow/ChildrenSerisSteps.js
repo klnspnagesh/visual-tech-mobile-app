@@ -1992,10 +1992,11 @@ const ChildrenSerisSteps = ({
                 if (field_stepType === 'CheckBox') {
                   stepCompl = String(woStep?.step_complete) === '1';
                 } else {
+                  const parsedChoiceResult = JSON.parse(woStep?.choice_result);
                   matched_choice = choicesRes?.filter(
                     item =>
                       Number(item.workflow_step_choice_id) ===
-                        Number(woStep?.choice_result) &&
+                        Number(parsedChoiceResult?.choice_result) &&
                       item?.response?.toLowerCase() ===
                         field_stepType?.toLowerCase(),
                   );
@@ -2011,10 +2012,11 @@ const ChildrenSerisSteps = ({
                 }
               } else if (fieldType === 'PDFDropdown') {
                 const dropdown = form.getDropdown(actual_name);
+                const parsedChoiceResult = JSON.parse(woStep?.choice_result);
                 const matched_choice = choicesRes?.filter(
                   item =>
                     Number(item.workflow_step_choice_id) ===
-                    Number(woStep?.choice_result),
+                    Number(parsedChoiceResult?.choice_result),
                 );
                 if (
                   dropdown &&
@@ -2662,21 +2664,24 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
     }
   };
 
+
   const renderStepNameView = (item, orientation, fontSize) => (
     <View style={ChildSerisStepsStyles.nameTextView(orientation)}>
-      <Text style={ChildSerisStepsStyles.StepName(fontSize)}>
+      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+      <Text style={[ChildSerisStepsStyles.StepName(fontSize), { textAlignVertical: 'center' }]}>
         {item.name}
         {item?.step_required && (
-          <Text style={ChildrenworkflowStyles.required(fontSize)}> *</Text>
+          <Text style={[ChildrenworkflowStyles.required(fontSize),{ textAlignVertical: 'center' }]}> *</Text>
         )}
       </Text>
           {item?.resallowCustomerView && (
             <EyeIcon
               width={20}
               height={20}
-              style={{ marginLeft: 5 }} // space between text and icon
+              style={{ marginLeft: 5,alignSelf: 'center' }}
             />
           )}
+          </View>
     </View>
   );
 

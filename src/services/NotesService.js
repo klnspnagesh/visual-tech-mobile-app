@@ -69,8 +69,8 @@ export const addWorkFlowNotesAsync = async (
   refId,
 ) => {
   try {
-    const uuidNo1 = await generateUuidGlobal();
-    await addTransactionInUUID(inpObj, uuidNo1);
+    const uuidNo1 = uuid;
+   addTransactionInUUID(inpObj, uuidNo1);
     const ReferenceType = refType ? refType : type;
     const noteID_exit = noteId_url;
     const referenceId = refId ? refId : wo;
@@ -79,7 +79,7 @@ export const addWorkFlowNotesAsync = async (
       `/notes/addNoteswithuuid?woId=${MathTruncHandler(sono)}&id=${MathTruncHandler(noteID_exit)}&referenceId=${MathTruncHandler(referenceId)}&referenceType=${ReferenceType}&Uuid=${uuidNo1}`;
 
 
-    await insertTransactionFun(
+     insertTransactionFun(
       'Notes',
       noteID_exit ? 'Edit' : 'Add',
       id, // Zero
@@ -93,7 +93,6 @@ export const addWorkFlowNotesAsync = async (
     // Check internet connection
     const network = await InternetConnectionCheck();
     const transId = await getTransactionIdFun(uuidNo1);
-
     const obj = {
       device_local_db_id:transId[0]?.transaction_id, //client side transaction id
       device_id: referenceType?.device_id,
@@ -102,7 +101,6 @@ export const addWorkFlowNotesAsync = async (
       reference_type: refType ? refType : type,
       data: inpObj,
     };
-
 
     if (network) {
       const token = await getUserFromStorageAsync(TOKEN);
@@ -118,7 +116,6 @@ export const addWorkFlowNotesAsync = async (
         disableCache: true,
       }).fetch(APIMETHODS.POST, url, headers, JSON.stringify(obj));
       const resJson = await response.json();
-
       // Return the response immediately after a successful API call
       if (resJson.success && isConnected === true) {
         // Execute other methods in background
@@ -180,7 +177,8 @@ export const addWorkFlowNotesAsync = async (
 
       return res;
     }
-  } catch (error) {}
+  } catch (error) {
+  }
 };
 
 export const offlinenote = async (

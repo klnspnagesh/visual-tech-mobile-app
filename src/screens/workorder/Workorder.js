@@ -464,7 +464,8 @@ const Workorder = ({ navigation, route }) => {
       const TechId = await getUserFromStorageAsync(Strings.TECH_ID);
       const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
       isFirstLoad.current = true;
-      const res = await getUpdatedWorkOrdersData();
+       const res = await workorderListAsync();
+      // const res = await getUpdatedWorkOrdersData();
       await insertOrReplaceBulkObjects(res?.data);
       await saveUserInLocalStorageAsync(1, 'DownloadCount');
       const Wores = await fetchWoList(TechId, loggedInSponsor);
