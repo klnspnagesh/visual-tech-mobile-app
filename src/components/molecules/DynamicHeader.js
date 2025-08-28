@@ -781,9 +781,7 @@ const styles = StyleSheet.create({
   bottomLine: orientation => ({
     borderBottomWidth: 2,
     width:
-      orientation === Varaitions.LANDSCAPE
-        ? Dimensions.get(Varaitions.WINDOW).width
-        : WINDOWWIDTH,
+    '100%',
     borderBottomColor: Colors.blue7,
   }),
   jobStatusStyle: fontSize => ({

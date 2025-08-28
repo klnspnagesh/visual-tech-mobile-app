@@ -7,11 +7,12 @@ import {storeLocalDeviceAttachments} from '../../services/LocalDeviceStorage';
 export const localdbMultiplePdfs = async () => {
   try {
     const allPdfs = await getMultiplePdfs();
-
+    console.log(allPdfs, 'allPdfs');
     allPdfs?.forEach(async item => {
       // Destructure and check values to ensure they exist
       const masterFormId = item?.master_form_id;
       const pdfName = item?.pdfData?.data?.name;
+      const wflowId = item?.pdfData?.data?.workflow_id;
       const pdfMappingFields = JSON.stringify(
         item?.pdfData?.data?.pdf_mapping_fields,
       );
@@ -30,14 +31,15 @@ export const localdbMultiplePdfs = async () => {
               if (count > 0) {
                 // Record exists, perform an update
                 tx.executeSql(
-                  `UPDATE master_form 
-                   SET sponsor_id = ?, name = ?, pdf_mapping_fields = ? ,original_path_url = ?
+                  `UPDATE master_form
+                   SET sponsor_id = ?, name = ?, pdf_mapping_fields = ? ,original_path_url = ? ,workflow_id = ?
                    WHERE master_form_id = ?`,
                   [
                     1,
                     pdfName,
                     pdfMappingFields,
                     Original_path_url,
+                    wflowId,
                     masterFormId,
                   ],
                   (_tx, results) => {
@@ -49,14 +51,15 @@ export const localdbMultiplePdfs = async () => {
               } else {
                 // Record does not exist, perform an insert
                 tx.executeSql(
-                  `INSERT INTO master_form (sponsor_id, master_form_id, name, pdf_mapping_fields, original_path_url) 
-                   VALUES (?, ?, ?, ?, ?)`,
+                  `INSERT INTO master_form (sponsor_id, master_form_id, name, pdf_mapping_fields, original_path_url, workflow_id)
+                   VALUES (?, ?, ?, ?, ?, ?)`,
                   [
                     1,
                     masterFormId,
                     pdfName,
                     pdfMappingFields,
                     Original_path_url,
+                    wflowId,
                   ],
                   (_tx, results) => {
                     const insertedId = results.insertId; // Get the inserted row's ID

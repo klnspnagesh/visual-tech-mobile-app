@@ -30,6 +30,7 @@ import StatusListIcon from '../../assets/Images/StatusList.svg';
 import FormIcon from '../../assets/Images/Form.svg';
 import EquipmentIcon from '../../assets/Images/EqptOutline.svg';
 import MenuIcon from '../../assets/Images/menu.svg';
+import EyeIcon from '../../assets/Images/Eye.svg';
 import SignatureIcon from '../../assets/Images/signature.svg';
 
 import {
@@ -2161,11 +2162,7 @@ const handleSignatureSave = async (signatureData) => {
       it: it,
       autoCheck: woItem?.type === ContentTypes.CHECKBOX ? false : true,
     });
-    if (dataFlag && woItem.step_complete === 0) {
-      woItem.step_complete = 1;
-      await updateStepComplete(woItem?.workorder_step_id, false);
-      const result = completeStepLevel(it, woItem);
-    }
+   
     const masterFieldData = await getAllMasterfields();
     const localFields = masterFieldData?.filter(
       item => String(item?.field_type) === '1',
@@ -2194,6 +2191,11 @@ const handleSignatureSave = async (signatureData) => {
           localFields,
           calculationFields,
         );
+         if (response && dataFlag && woItem.step_complete === 0) {
+      woItem.step_complete = 1;
+      await updateStepComplete(woItem?.workorder_step_id, false);
+      const result = completeStepLevel(it, woItem);
+    }
       } catch (error) {
         console.error('Error in onFormSubmit:', error);
       } finally {
@@ -2752,7 +2754,7 @@ const handleSignatureSave = async (signatureData) => {
                 if (result.rows.length > 0) {
                   resolve(result.rows.item(0));
                 } else {
-                  setShowMessage('No mappings found for the master form, please check the workflow in the maintenance.');
+                  setShowMessage('No master form is tied to this workflow. Please contact your administrator or check the workflow in Maintenance.');
                   setMessageModalVisible(true);
                   reject('No mapping found for the provided master_form_id');
                 }
@@ -3189,9 +3191,10 @@ const handleSignatureSave = async (signatureData) => {
         //   });
         // } catch (error) {}
       }
-
+return true;
       // return {success: true, data: mappingsFields};
     } catch (error) {
+      return false;
       // return {success: false, data: {}, reason: error.message};
     }
   }
@@ -3522,18 +3525,29 @@ const handleSignatureSave = async (signatureData) => {
       : WorkflowLatestStyles.mainBorderView;
   };
 
+  
   const renderStepNameView = (item, orientation, fontSize) => {
     return (
       <View style={WorkflowLatestStyles.nameTextView(orientation)}>
-        <Text style={WorkflowLatestStyles.StepName(fontSize)}>
-          {item?.name}
-          {item?.step_required && (
-            <Text style={WorkFlowStyles.required(fontSize)}> *</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <Text style={[WorkflowLatestStyles.StepName(fontSize), { textAlignVertical: 'center' }]}>
+            {item?.name}
+            {item?.step_required && (
+              <Text style={[WorkFlowStyles.required(fontSize), { textAlignVertical: 'center' }]}> *</Text>
+            )}
+          </Text>
+          {item?.resallowCustomerView && (
+            <EyeIcon
+              width={20}
+              height={20}
+              style={{ marginLeft: 5, alignSelf: 'center' }} // Space and vertical alignment
+            />
           )}
-        </Text>
+        </View>
       </View>
     );
   };
+
 
   const renderCheckMarkIcon = (item, iconSize) => {
     const isComplete = item?.step_complete === 1;
@@ -6178,15 +6192,15 @@ const handleSignatureSave = async (signatureData) => {
             // removeLocalDateAndTimeKey('selectedStartDate');
             setStartDateModalIsVisible(false);
           }}
-          onReset={() => {
-            setLocalDateAndTime({
-              ...localDateAndTime,
-              selectedStartDate: '',
-            });
-            item.content_note = '';
-            addinputFunction(item, '', '');
-            setStartDateModalIsVisible(false);
-          }} // Your reset function
+          // onReset={() => {
+          //   setLocalDateAndTime({
+          //     ...localDateAndTime,
+          //     selectedStartDate: '',
+          //   });
+          //   item.content_note = '';
+          //   addinputFunction(item, '', '');
+          //   setStartDateModalIsVisible(false);
+          // }} // Your reset function
         />
 
         <DateTimePickerModal
@@ -6215,15 +6229,15 @@ const handleSignatureSave = async (signatureData) => {
             // removeLocalDateAndTimeKey('selectedEndDate');
             setEndDateModalIsVisible(false);
           }}
-          onReset={() => {
-            setLocalDateAndTime({
-              ...localDateAndTime,
-              selectedEndDate: '',
-            });
-            item.content_note = '';
-            addinputFunction(item, '', '');
-            setEndDateModalIsVisible(false);
-          }} // Your reset function
+          // onReset={() => {
+          //   setLocalDateAndTime({
+          //     ...localDateAndTime,
+          //     selectedEndDate: '',
+          //   });
+          //   item.content_note = '';
+          //   addinputFunction(item, '', '');
+          //   setEndDateModalIsVisible(false);
+          // }} // Your reset function
         />
 
         <DateTimePickerModal

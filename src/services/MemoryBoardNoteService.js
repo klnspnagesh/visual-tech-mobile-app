@@ -72,6 +72,7 @@ export const addMemoryBoardNoteAsync = async (InpObj, uuidNo) => {
       let maxRecentViewId = response?.data?.recent_view_id
         ? response?.data?.recent_view_id
         : 0;
+      const user_id = response?.data?.user_id;
 
       db.transaction(tx => {
         tx.executeSql(
@@ -101,7 +102,7 @@ export const addMemoryBoardNoteAsync = async (InpObj, uuidNo) => {
               if (InpObj.recent_view_id === 0) {
                 // Insert the record
                 txInsert.executeSql(
-                  'INSERT INTO recent_view (recent_view_id, view_type, reference_type, reference_id, resolve, note, work_order_id , uuid_id, technician_code,sponsor_id) VALUES (?, ?, ?, ?, ?, ?, ? , ?, ?,?)',
+                  'INSERT INTO recent_view (recent_view_id, view_type, reference_type, reference_id, resolve, note, work_order_id , uuid_id, user_id, sponsor_id) VALUES (?, ?, ?, ?, ?, ?, ? , ?, ?,?)',
                   [
                     offlineData.recent_view_id,
                     offlineData.view_type,
@@ -111,7 +112,7 @@ export const addMemoryBoardNoteAsync = async (InpObj, uuidNo) => {
                     offlineData.note,
                     offlineData.work_order_id,
                     uuidNo,
-                    techId,
+                    user_id,
                     loggedInSponsor,
                   ],
                   (ttxx, result) => {
@@ -127,7 +128,7 @@ export const addMemoryBoardNoteAsync = async (InpObj, uuidNo) => {
               } else {
                 // Update the record
                 txInsert.executeSql(
-                  'UPDATE recent_view SET view_type = ?, reference_type = ?, reference_id = ?, resolve = ?, note = ?, work_order_id = ? , uuid_id = ? , technician_code = ? , sponsor_id = ? WHERE recent_view_id = ?',
+                  'UPDATE recent_view SET view_type = ?, reference_type = ?, reference_id = ?, resolve = ?, note = ?, work_order_id = ? , uuid_id = ? , user_id = ? , sponsor_id = ? WHERE recent_view_id = ?',
                   [
                     offlineData.view_type,
                     offlineData.reference_type,
@@ -136,7 +137,7 @@ export const addMemoryBoardNoteAsync = async (InpObj, uuidNo) => {
                     offlineData.note,
                     offlineData.work_order_id,
                     uuidNo,
-                    techId,
+                    user_id,
                     loggedInSponsor,
                     offlineData.recent_view_id,
                   ],
@@ -174,7 +175,7 @@ export const deleteMemoryBoardNoteAsync = async (
     const token = await getUserFromStorageAsync(TOKEN);
     const requestUrl =
       Environment.ninePackUrl +
-      `/customer/delete/recent/view/${recViewId}?workorder=${MathTruncHandler(woId)}`;
+      `/customer/delete/recent/view/${(recViewId)}/${MathTruncHandler(woId)}`;
     const headers = {
       'Content-Type': CONTENT_TYPE,
       Accept: ACCEPT,

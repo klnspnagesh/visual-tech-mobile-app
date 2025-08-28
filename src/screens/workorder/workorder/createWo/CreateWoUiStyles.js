@@ -621,6 +621,17 @@ const CreateWoUiStyles = StyleSheet.create({
     alignSelf: alignProps.SELFCENTER,
     borderRadius: 7,
   }),
+    custWoCommentView: (woCommentErr, _orientation) => ({
+    marginTop: 4,
+    paddingHorizontal: FontsValues.SMALLSEMI,
+    paddingLeft: 5,
+    height: 36,
+    width: '100%',
+    borderWidth: 1,
+    borderColor: woCommentErr ? Colors.requiredRed : Colors.TXTINPT,
+    alignSelf: alignProps.SELFCENTER,
+    borderRadius: 7,
+  }),
   custdateInputView: (dateErr, _orientation) => ({
     marginTop: 4,
     paddingHorizontal: FontsValues.SMALLSEMI,
