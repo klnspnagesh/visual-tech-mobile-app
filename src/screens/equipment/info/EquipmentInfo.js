@@ -403,14 +403,13 @@ const EquipmentInfo = ({route, navigation}) => {
                 <View style={{flexDirection: 'row'}}>
                   <View
                     style={{
-                      width: '70%',
+                      width: '60%',
                       paddingHorizontal: 5,
                     }}>
                     {visibleFields.shouldShowModelNumber && (
                       <View
                         style={{
-                          flexDirection: 'row',
-                          width: '70%',
+                          flexDirection: 'row',                       // width: '70%',
                           padding: 5,
                         }}>
                         <Text style={styles.labelText(fontSize)}>Model :</Text>
@@ -424,7 +423,7 @@ const EquipmentInfo = ({route, navigation}) => {
                       <View
                         style={{
                           flexDirection: 'row',
-                          width: '70%',
+                          // width: '70%',
                           padding: 3,
                         }}>
                         <Text style={styles.labelText(fontSize)}>
@@ -473,9 +472,9 @@ const EquipmentInfo = ({route, navigation}) => {
 
                   <View
                     style={{
-                      width: '30%',
+                      width: '40%',
                       padding: 8,
-                      alignItems: 'flex-end', // Align text to the right
+                      alignItems: 'flex-end',
                     }}>
                     {visibleFields?.shouldShowEquipmentType &&
                       !!equiObject?.name?.equipment_type_name && (
@@ -487,7 +486,7 @@ const EquipmentInfo = ({route, navigation}) => {
                     {visibleFields?.shouldShowManufacturerCode &&
                       !!equiObject?.manufacturer_code && (
                         <Text style={styles.requiredStyles(fontSize)}>
-                          {equiObject?.manufacturer_code}
+                          {equiObject?.manufacturer?.manufacturer_name}
                         </Text>
                       )}
 

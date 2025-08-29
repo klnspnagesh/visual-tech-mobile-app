@@ -59,6 +59,7 @@ import {
   PDFCOMVIEW,
   inputErrors,
   ADDEQUIPMENT,
+  EMP_NAME,
 } from '../../utils/constants';
 import {OriginalandCompressedModal} from '../workorder/modals/wolistimagemodal/OriginalandCompressedModal';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
@@ -140,6 +141,7 @@ import {
 } from '../../utils/MobileEmailValidations';
 import {MathTruncHandler} from '../../components/MathTruncHandler';
 import { ChildrenworkflowStyles } from './ChildrenworkflowStyles';
+import { WorkOrderUseContext } from '../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 
 let debounceTimer;
 
@@ -187,6 +189,9 @@ const WorkFlowSteps = ({
   const [selectedStartTime, setSelectedStartTime] = React.useState(new Date());
   const [selectedEndTime, setSelectedEndTime] = React.useState(new Date());
 
+    const [techAvatar, setTechAvatar] = React.useState('');
+      const [techname, settechName] = React.useState('');
+
 
   const [localDateAndTime, setLocalDateAndTime] = React.useState(() => {
     const isValid =
@@ -202,7 +207,7 @@ const WorkFlowSteps = ({
       return {};
     }
   });
-
+const {handleAttachmentTable} = WorkOrderUseContext();
 
   const [selectedNoteId2, setSelectedNoteId2] = React.useState(null);
   const [userId, setUserId] = React.useState('');
@@ -1129,7 +1134,7 @@ const handleSignatureSave = async (signatureData) => {
     // Save to API
     let apiResult = null;
     try {
-      apiResult = await PostAttachMediaAsync(signatureAttachment);
+      apiResult = await PostAttachMediaAsync(signatureAttachment,handleAttachmentTable);
     } catch (apiError) {
       console.error('API call failed (will retry later):', apiError);
       apiResult = { success: false };
@@ -1465,13 +1470,8 @@ const handleSignatureSave = async (signatureData) => {
     }
 
     if (errors === false) {
-      // const uuidNo = await generateUuidGlobal();
-      // addinputFunction(item, input, extra, uuidNo);
-      if (debounceTimer) clearTimeout(debounceTimer);
-      debounceTimer = setTimeout(async () => {
-        const uuidNo = await generateUuidGlobal();
-        addinputFunction(item, text, extra, uuidNo);
-      }, 3000);
+      const uuidNo = await generateUuidGlobal();
+      addinputFunction(item, input, extra, uuidNo);
     }
   };
 
@@ -5127,7 +5127,6 @@ return true;
                                 item?.numeric_unit,
                               ),
                             );
-                            debouncedAddInputFunction(item, sanitizedText, '');
                           }}
                           value={
                             item?.content_note !==
@@ -6015,7 +6014,7 @@ return true;
                                   <View
                                     style={{
                                       flex: 1,
-                                      height: 30,
+                                       height: 30,
                                       // width: '30%',
                                       backgroundColor: Colors.bgColor,
                                       justifyContent: 'center',
@@ -6023,7 +6022,8 @@ return true;
                                       borderRadius: 6,
                                       borderColor: Colors.gray4,
                                       borderWidth: 1,
-                                      paddingHorizontal: 15,
+                                       padding:5,
+                                      // paddingHorizontal: 15,
                                       flexDirection: 'row',
  
                                     }}>
@@ -6310,7 +6310,7 @@ return true;
           onClose={handleSignatureClose}
           onDiscard={handleSignatureDiscard}
           onSave={handleSignatureSave}
-          workOrderData={selectedSignatureStep}
+          signatureData={selectedSignatureStep}
         />
       </View>
     </KeyboardAvoidingView>
