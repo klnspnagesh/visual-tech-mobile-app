@@ -80,6 +80,8 @@ const CustDynamicHeader = ({route, navigation, title}) => {
   const {fontSize, iconSize} = useFontSize();
   const [cameraSwitch, setcameraSwitch] = React.useState(false);
   const [custEquipCount, setCustEquipCount] = React.useState(0);
+  const [libraryExpanded, setLibraryExpanded] = React.useState(false);
+
 
   const {saveFlagForTabRender} = useTabData();
   const handleIconPress = () => {
@@ -336,11 +338,21 @@ const CustDynamicHeader = ({route, navigation, title}) => {
     setvideoModalVisible(!videoModalVisible);
     setDetailsHeaderModalVisable(!detailsHeaderModalVisable);
   };
+const toggleLibraryExpand = () => {
+  setLibraryExpanded(prev => {
+    const newValue = !prev;
+    EventRegister.emit('EXPANDED_LIBRARY', newValue);
+    return newValue;
+  });
+};
+const expandAllCustomersHandle = () => {
+  setcollapsableValue(prev => {
+    const newValue = !prev;
+    EventRegister.emit('EXPANDED_ALL_CUSTOMERS', newValue);
+    return newValue;
+  });
+};
 
-  const expandAllCustomersHandle = async () => {
-    setcollapsableValue(!collapsableValue);
-    EventRegister.emit('EXPANDED_ALL_CUSTOMERS', collapsableValue);
-  };
 
   const getActionOnHeader = async () => {
     if (title === 'Library') {
@@ -428,18 +440,36 @@ const CustDynamicHeader = ({route, navigation, title}) => {
                     width: '70%',
                   }}>
                   <View style={styles.custTitleView(orientation)}>
-                    <TouchableOpacity
-                      onPress={() => expandAllCustomersHandle()}>
+                    {(title === Strings.TITLECUSTEQUIPMENTS || title === Strings.TITLECUSTSETTINGS) ? (
+                      // Render without TouchableOpacity
                       <View style={styles.nameView(orientation)}>
                         <Text numberOfLines={1} style={styles.title1(fontSize)}>
                           {item?.name}
                         </Text>
                         <Text numberOfLines={1} style={styles.title2(fontSize)}>
-                          {' '}
                           ({item?.interface_number})
                         </Text>
                       </View>
-                    </TouchableOpacity>
+                    ) : (
+                      // Render with TouchableOpacity
+                      <TouchableOpacity
+                        onPress={() => {
+                          if (title === 'Library') {
+                            toggleLibraryExpand();
+                          } else {
+                            expandAllCustomersHandle();
+                          }
+                        }}>
+                        <View style={styles.nameView(orientation)}>
+                          <Text numberOfLines={1} style={styles.title1(fontSize)}>
+                            {item?.name}
+                          </Text>
+                          <Text numberOfLines={1} style={styles.title2(fontSize)}>
+                            ({item?.interface_number})
+                          </Text>
+                        </View>
+                      </TouchableOpacity>
+                    )}
                   </View>
                 </View>
                 <View style={styles.rightSideView(orientation)}>

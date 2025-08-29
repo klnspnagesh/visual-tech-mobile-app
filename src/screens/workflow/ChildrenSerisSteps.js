@@ -4115,7 +4115,6 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
                                   item?.numeric_unit,
                                 ),
                               );
-                              // debouncedAddInputFunction(item, Inpttext, '');
                             }}
                             value={item.content_note}
                             // onEndEditing={() => addinputFunction(item, text, '')}
