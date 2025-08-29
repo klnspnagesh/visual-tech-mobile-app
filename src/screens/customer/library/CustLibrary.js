@@ -68,6 +68,28 @@ const CustLibrary = ({route, navigation, data}) => {
     }
   };
 
+
+
+    const showCustomerLibraryHandle = React.useCallback(
+      async newStatus => {
+        setGalleryExpanded(newStatus);
+        setdExpanded(newStatus);
+      },
+      [GalleryExpanded, dExpanded],
+    );
+  
+    React.useEffect(() => {
+      const showInst = EventRegister.addEventListener(
+        'EXPANDED_LIBRARY',
+        newStatus => {
+          showCustomerLibraryHandle(newStatus);
+        },
+      );
+      return () => {
+        EventRegister.removeEventListener(showInst);
+      };
+    }, [showCustomerLibraryHandle]);
+
   const showPdfFun = async dataObj => {
     if (dataObj?.file_type.includes(PDF)) {
       FileViewer.open(dataObj?.original_file_path).catch(() => {});

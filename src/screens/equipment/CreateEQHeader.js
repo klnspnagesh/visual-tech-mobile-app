@@ -8,23 +8,17 @@ import {
   FlexProps,
   FontWeight,
   JustifyContentProps,
-  AttachmentDimensions,
   increaseIconSize,
   IconSizes,
   increaseFontSize,
 } from '../../utils/Values';
-import { Image } from 'react-native';
-import { Varaitions, WINDOWHEIGHT, WINDOWWIDTH } from '../../utils/constants';
-import Icon from 'react-native-vector-icons/Ionicons';
+import { Varaitions} from '../../utils/constants';
 import Colors from '../../utils/Colors';
 import { useFontSize } from '../../components/FontSizeContext';
 import WorkflowSaveLoader from '../workflow/WorkFlowModals/WorkflowSaveLoader';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { HandleModeChange } from '../../utils/OrientationChange';
-import Strings from '../../utils/Strings';
 import { getCustomerDataFromDb } from '../../utils/CustomerNameById';
 import useIsConnected from '../../components/atoms/useIsConnected';
-
 import SaveIcon from '../../assets/Images/save.svg';
 import ArrowIcon from '../../assets/Images/arrow.svg';
 import CameraIcon from '../../assets/Images/Camera.svg';
@@ -44,14 +38,12 @@ const CreateEQHeader = ({
   let orientation = HandleModeChange();
 
   const isConnected = useIsConnected();
-  const iconSizeValue = increaseIconSize(22, iconSize);
 
   const getcustName = async () => {
     try {
       const customerNameFromDb = await getCustomerDataFromDb(
         route?.equipObj?.customer_id,
       );
-
       setcustNameFromdb(customerNameFromDb?.name || 'Unknown Customer'); // Use the name field
     } catch (error) { }
   };
@@ -95,35 +87,7 @@ const CreateEQHeader = ({
               </Text>
             </Text>
 
-            {/* <View style={{marginTop: 3}}>
-              {isConnected ? (
-                <Text
-                  numberOfLines={1}
-                  style={{
-                    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-                    fontWeight: 'bold',
-                  }}>
-                  {' '}
-                  (
-                  {route?.equipObj?.unit_reference
-                    ? route?.equipObj?.unit_reference
-                    : route?.equipObj?.interfacenumber}
-                  )
-                </Text>
-              ) : (
-                <View>
-                  {route?.params?.interfacenumber && (
-                    <Text
-                      style={{
-                        fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-                        fontWeight: 'bold',
-                      }}>
-                      ({route?.params?.interfacenumber})
-                    </Text>
-                  )}
-                </View>
-              )}
-            </View> */}
+
           </View>
           <View style={styles.rightSideView(orientation)}>
             <View style={styles.rightSideIconButton}>
@@ -150,10 +114,6 @@ const CreateEQHeader = ({
                     height={26}
                     style={styles.backbuttonsave(iconSize)}
                   />
-                  {/* <Image
-                    source={require('../../assets/Images/saveLarge.png')}
-                    style={styles.backbuttonsave(iconSize)}
-                  /> */}
                 </TouchableOpacity>
               ) : (
                 <View style={styles.saveLoader}>
@@ -199,15 +159,8 @@ const styles = StyleSheet.create({
   rightSideViewStyle: { marginRight: 0 },
   bottomLine: orientation => ({
     borderBottomWidth: 2,
-    // width: orientation === Varaitions.LANDSCAPE ? WINDOWHEIGHT : WINDOWWIDTH,
-    // marginTop: 2,
     borderBottomColor: Colors.blue7,
   }),
-  jobStatusStyle: {
-    alignSelf: alignProps.FLEXEND,
-    marginRight: 1,
-    marginTop: 8,
-  },
   eqinfoDetails: {
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.FLEXEND,
@@ -220,9 +173,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     alignSelf: 'center',
     justifyContent: 'center',
-  },
-  cameraIcon: {
-    flexDirection: FlexProps.DIRECTIONROW,
   },
   eqinfoDetailsText: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
@@ -237,12 +187,6 @@ const styles = StyleSheet.create({
     marginLeft: 30,
   }),
   direction: { flexDirection: FlexProps.DIRECTIONROW },
-  backbutton: iconSize => ({
-    marginTop: 2,
-    resizeMode: 'contain',
-    width: increaseIconSize(IconSizes.MEDIUM, iconSize),
-    height: increaseIconSize(IconSizes.MEDIUM, iconSize),
-  }),
   backbuttonsave: iconSize => ({
     marginTop: 2,
     resizeMode: 'contain',
@@ -261,19 +205,11 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     alignItems: 'center',
   }),
-  filterMain: {
-    marginTop: 2,
-    marginRight: 3,
-    resizeMode: AttachmentDimensions.AttachmentDimensions,
-    width: 20,
-    height: 20,
-  },
   saveLoader: {
     flex: 1,
     marginTop: 3,
     marginRight: 10,
   },
-  filterMainTop: { flexDirection: FlexProps.DIRECTIONROW },
   rightSideView: orientation => ({
     flexDirection: FlexProps.DIRECTIONROW,
     width: '10%',
