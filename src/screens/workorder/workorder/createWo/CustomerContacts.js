@@ -46,26 +46,34 @@ const CustomerContacts = ({ route, navigation, CustomerContacts }) => {
   const [filteredData, setFilteredData] = useState([]);
   const [createContactModal, setCreateContactModal] = useState(false);
   const [customerAllContactsList, setcustomerAllContactsList] = useState([]);
+    const [editContactModal, setEditContactModal] = useState(false);
+     const [editData, setEditData] = useState();
+  
   useEffect(() => {
-    let sortedData = [];
+  let sortedData = [];
 
-    if (searchQuery.trim() === '') {
-      sortedData = [...customerAllContactsList].sort((a, b) =>
-        a?.name?.toLowerCase().localeCompare(b?.name?.toLowerCase()),
-      );
-    } else {
-      const filtered = customerAllContactsList.filter(
-        item =>
-          item?.name &&
-          item?.name?.toLowerCase().includes(searchQuery.toLowerCase()),
-      );
-      sortedData = [...filtered].sort((a, b) =>
-        a?.name?.toLowerCase().localeCompare(b?.name?.toLowerCase()),
-      );
-    }
+  if (searchQuery.trim() === '') {
+    sortedData = [...customerAllContactsList].sort((a, b) =>
+      a?.name?.toLowerCase().localeCompare(b?.name?.toLowerCase()),
+    );
+  } else {
+    const lowerQuery = searchQuery.toLowerCase();
+    const filtered = customerAllContactsList.filter(item => {
+      const nameMatch = item?.name?.toLowerCase().includes(lowerQuery);
+      const phoneMatch = item?.telephone?.toLowerCase?.().includes(lowerQuery);
+      const emailMatch = item?.email?.toLowerCase?.().includes(lowerQuery);
 
-    setFilteredData(sortedData);
-  }, [searchQuery, customerAllContactsList]);
+      return nameMatch || phoneMatch || emailMatch;
+    });
+
+    sortedData = [...filtered].sort((a, b) =>
+      a?.name?.toLowerCase().localeCompare(b?.name?.toLowerCase()),
+    );
+  }
+
+  setFilteredData(sortedData);
+}, [searchQuery, customerAllContactsList]);
+
 
   const getCustomerContactsList = React.useCallback(async () => {
     try {
@@ -86,6 +94,12 @@ const CustomerContacts = ({ route, navigation, CustomerContacts }) => {
   const handleContactPress = selectedItem => {
     route?.params?.getContactFromStorage(selectedItem);
     navigation.goBack();
+  };
+
+
+
+    const handleEditDetails = data => {
+    setEditData(data);
   };
 
 
@@ -125,6 +139,13 @@ const CustomerContacts = ({ route, navigation, CustomerContacts }) => {
                 justifyContent: 'space-between',
               }}>
               <View style={{ flexDirection: 'row' }}>
+
+                {/* <TouchableOpacity onPress={() => {
+                  setEditContactModal(
+                    !editContactModal,
+                  );
+                  handleEditDetails(item);
+                }}> */}
                 <View>
                   {item?.picture ? (
                     <Image
@@ -147,6 +168,7 @@ const CustomerContacts = ({ route, navigation, CustomerContacts }) => {
                       </View>
                     </View>)}
                 </View>
+                {/* </TouchableOpacity> */}
                 <View style={{ marginLeft: 3 }}>
                   <Text style={CreateWoUiStyles.contactMainText(fontSize)}>
                     {item?.name
@@ -215,7 +237,7 @@ const CustomerContacts = ({ route, navigation, CustomerContacts }) => {
       <View style={{ marginTop: 4 }}>
         <Search
           onChangeText={setSearchQuery}
-          placeholder={Strings.SEARCHCUSTOMER}
+          placeholder={Strings.SEARCHCONTACT}
           placeholderTextColor={Colors.black}
           width={'98%'}
           height={SearchDimensions.HEIGHT}
@@ -246,7 +268,6 @@ const CustomerContacts = ({ route, navigation, CustomerContacts }) => {
         handleModal={createContactModal}
         cidNo={route?.params?.customerIdforContact}
         setNewContact={setNewContact}
-        editContactModal={false}
       />
       <View style={{ marginTop: 10 }}></View>
     </SafeAreaView>
