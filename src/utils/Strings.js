@@ -167,7 +167,7 @@ export default {
   WORKORDERCUSTOMER: 'Customer #',
   SEARCHEQPT: 'Search Equipment  ',
   SEARCHCUSTOMER: 'Type a name  or address.',
-  SEARCHCONTACT: 'Type a name  or email.',
+  SEARCHCONTACT: 'Type name, email or telephone.',
 
   // Add note......
   TITLEERROR: 'Title Should not be empty',

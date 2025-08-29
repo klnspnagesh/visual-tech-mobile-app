@@ -83,7 +83,7 @@ const CustomerContacts = ({ route, navigation, CustomerContacts }) => {
     } catch (error) { }
   }, [route?.params?.customerIdforContact]);
 
-  React.useEffect(() => {
+useEffect(() => {
     getCustomerContactsList();
   }, [getCustomerContactsList, createContactModal]);
 

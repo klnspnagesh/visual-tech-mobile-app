@@ -417,7 +417,6 @@ const CustInfo = ({ route, navigation, data }) => {
   };
 
   const handleEditDetails = data => {
-    console.log('edit data>>>>>>>>', data);
     setEditData(data);
   };
 
