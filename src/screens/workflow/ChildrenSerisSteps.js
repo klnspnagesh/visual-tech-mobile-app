@@ -64,6 +64,7 @@ import ImagePicker from 'react-native-image-crop-picker';
 import {ChildSerisStepsStyles} from './ChildSerisStepsStyles';
 import RNFS from 'react-native-fs';
 import db from '../../sqlDatabase/SqliteMainDb';
+import SignatureScreen from '../../components/signature/signature';
 import {
   automationWorkflowsApiCall,
   deleteWorkFlowAsync,
@@ -90,6 +91,7 @@ import StatusListIcon from '../../assets/Images/StatusList.svg';
 import FormIcon from '../../assets/Images/Form.svg';
 import EquipmentIcon from '../../assets/Images/EqptOutline.svg';
 import EyeIcon from '../../assets/Images/Eye.svg';
+import SignatureIcon from '../../assets/Images/signature.svg';
 
 const DEFAULT_HEIGHT = 500;
 const DEFAULT_WITH = 600;
@@ -163,6 +165,7 @@ import {
 } from '../../utils/MobileEmailValidations';
 import {cp} from 'fs';
 import {MathTruncHandler} from '../../components/MathTruncHandler';
+import { WorkOrderUseContext } from '../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 
 let debounceTimer;
 
@@ -213,6 +216,8 @@ const ChildrenSerisSteps = ({
   const [showYesModal, setShowYesModal] = React.useState(false);
   const isConnected = useIsConnected();
   const [isRemoving, setIsRemoving] = React.useState(false);
+
+  const {handleAttachmentTable} = WorkOrderUseContext();
   const [localDateAndTime, setLocalDateAndTime] = React.useState(() => {
     const isValid =
       (item?.numeric_type === 'Date/Time' || item?.numeric_type === 'Date') &&
@@ -335,6 +340,11 @@ const ChildrenSerisSteps = ({
   const [calendarModalVisible, setCalendarModalVisible] = useState(false);
   const [showMessage, setShowMessage] = React.useState('');
   const [messageModalVisible, setMessageModalVisible] = React.useState(false);
+
+
+    const [signatureModalVisible, setSignatureModalVisible] = React.useState(false);
+    const [selectedSignatureStep, setSelectedSignatureStep] = React.useState(null);
+
   const maxInputRef = React.useRef(null);
   const minInputRef = React.useRef(null);
 
@@ -574,6 +584,119 @@ const ChildrenSerisSteps = ({
     setSelectedDate(date);
     selectedDate;
   };
+
+const handleSignatureSave = async (signatureData) => {
+  try {
+    let selectedSignatureStep = item;
+
+    // Generate UUID and get company ID
+    const uuidNo = await generateUuidGlobal();
+    const companyId = await getUserFromStorageAsync('companyId'); // Note: typo fixed (conpanyId → companyId)
+
+    // Create signature object
+    const filename = `signature_${MathTruncHandler(selectedSignatureStep?.workorder_step_id)}.png`;
+    const signatureObj = {
+      file_type: 'image/png',
+      filename,
+      content: signatureData.split(',')[1], // Remove base64 prefix
+      work_order_id: sono,
+      reference_id: MathTruncHandler(selectedSignatureStep?.workorder_step_id),
+      reference_type: notesTagsTypes.work_order_step,
+      uuid_uuid: uuidNo,
+      id: uuidNo,
+      isConnected: internetConnection,
+    };
+
+
+    // Save locally
+    const localSignaturePath = await storeLocalDeviceAttachments(
+      'original_' + signatureObj.filename,
+      signatureObj.content
+    );
+
+    // Build full attachment with thumbnail
+    const signatureAttachment = {
+      ...signatureObj,
+      thumbnail: signatureData,
+      'thumbnail-name': signatureObj.filename,
+      attachment_name: signatureObj.filename,
+      file_path: localSignaturePath,
+      original_file_path: localSignaturePath,
+    };
+
+    // Update attachments list: Replace or Add
+    const currentAttachments = workOrderAttachments || [];
+
+    const signatureIndex = currentAttachments.findIndex(
+      attachment => (attachment?.filename || attachment?.attachment_name) === filename
+    );
+
+    let updatedAttachments;
+    if (signatureIndex !== -1) {
+      // Replace existing signature
+      updatedAttachments = [...currentAttachments];
+      updatedAttachments[signatureIndex] = signatureAttachment;
+    } else {
+      // Add new signature
+      updatedAttachments = [...currentAttachments, signatureAttachment];
+    }
+
+    // Sync both state and item.attachment_list
+    setWorkOrderAttachments(updatedAttachments);
+    if (item) {
+      item.attachment_list = updatedAttachments;
+    }
+
+    // Save to API
+    let apiResult = null;
+    try {
+      apiResult = await PostAttachMediaAsync(signatureAttachment,handleAttachmentTable);
+    } catch (apiError) {
+      console.error('API call failed (will retry later):', apiError);
+      apiResult = { success: false };
+    }
+
+    // Check and complete step if needed
+    const dataFlag = checkStepRules({
+      item: selectedSignatureStep,
+      flag: true,
+      replaceWorkflowStep: replaceWorkflowStep,
+      it: it,
+      autoCheck: selectedSignatureStep?.type === ContentTypes.CHECKBOX ? false : true,
+    });
+
+
+    if (dataFlag) {
+      selectedSignatureStep.step_complete = 1;
+      await updateStepComplete(selectedSignatureStep?.workorder_step_id, false);
+    }
+
+    // Mark step as allowing attachments and complete level
+    selectedSignatureStep.resallowAttachment = true;
+    completeStepLevel(it, selectedSignatureStep);
+    setContentState(true);
+
+
+  } catch (error) {
+    console.error('Error saving signature:', error);
+  } finally {
+   closeSignatureModal()
+  }
+};
+
+
+const closeSignatureModal = () => {
+  setSignatureModalVisible(false);
+  setSelectedSignatureStep(null);
+};
+
+
+ 
+  const handleSignatureButtonPress = (step) => {
+    setSelectedSignatureStep(step);
+    setSignatureModalVisible(true);
+  };
+ 
 
   const handleimgChange = async (
     img,
@@ -5113,6 +5236,94 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
           <View>
             <Text>Series</Text>
           </View>
+        ) : ContentTypes.SIGNATURE === item.type || item?.type?.toLowerCase().includes('signature') ? (
+                              <View style={ChildSerisStepsStyles.mainBorderView}>
+                                <View style={ChildrenworkflowStyles.mainItemView}>
+                                  <View style={ChildSerisStepsStyles.ImageNameView}>
+                                    <View style={ChildrenworkflowStyles.titleSubView}>
+                                      <SignatureIcon width={30} height={30} />
+                                      <View>{renderStepNameView(item, orientation, fontSize)}</View>
+                                    </View>
+
+                                    <View style={ChildrenworkflowStyles.stepsIconsContainer}>
+                                      <View>
+                                        {renderAttachmentIcon(item, iconSize, handleAttachModal)}
+                                      </View>
+
+                                      <View>{renderNoteIcon(item, localdbnotes, iconSize)}</View>
+
+                                      <TouchableOpacity
+                                        onPress={() => handleCheckbox(item)}
+                                        activeOpacity={0.8}>
+                                        <View style={ChildrenworkflowStyles.checkmarkView}>
+                                          {renderStepStatusIcon(item, iconSize)}
+                                        </View>
+                                      </TouchableOpacity>
+                                    </View>
+                                  </View>
+                                </View>
+                                <View>
+                                  <View>{renderStepInstructions(item, fontSize)}</View>
+
+                                  <View>
+                                    <Text style={[ChildSerisStepsStyles.instructionStyle(fontSize)]}>
+                                      Content :
+                                    </Text>
+                                  </View>
+
+                                  <TouchableOpacity onPress={() => handleSignatureButtonPress(item)}>
+                                    <View
+                                      style={{
+                                        flex: 1,
+                                        justifyContent: 'center',
+                                        alignItems: 'center',
+                                        marginBottom: 5,
+                                      }}>
+                                      <View
+                                        style={{
+                                          flex: 1,
+                                          height: 30,
+                                          backgroundColor: Colors.bgColor,
+                                          justifyContent: 'center',
+                                          alignItems: 'center',
+                                          borderRadius: 6,
+                                          borderColor: Colors.gray4,
+                                          borderWidth: 1,
+                                          padding: 5,
+                                          // paddingHorizontal: 15,
+                                          flexDirection: 'row',
+
+                                        }}>
+                                        <Text
+                                          style={{
+                                            color: 'black',
+                                            letterSpacing: 0.5,
+                                            fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+                                          }}>
+                                          Sign Workflow
+                                        </Text>
+                                        <View style={{ marginLeft: 6 }}>
+                                          <SignatureIcon width={25} height={25} />
+                                        </View>
+                                      </View>
+                                    </View>
+                                  </TouchableOpacity>
+                                  <View>{renderNotesTitle()}</View>
+                                  <View>{renderNotesList()}</View>
+
+                                  {renderWorkFlowAttachments()}
+                                  {imageViewExpanded && workOrderAttachments.length > 1 && (
+                                    <ExpandedAttachments
+                                      attachments={workOrderAttachments}
+                                      iconSize={iconSize}
+                                      NavigateToImage={NavigateToImage}
+                                      HandleAttachmentDeleteModal={HandleAttachmentDeleteModal}
+                                      setimageViewExpanded={setimageViewExpanded}
+                                    />
+                                  )}
+
+                                </View>
+                              </View>
         ) : (
           <View>
             <Text>{Strings.NORELATEDSTEPS}</Text>
@@ -5140,7 +5351,15 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
         onConfirm={handleConfirm}
         onCancel={hideDatePicker}
       />)}
-
+    
+      <SignatureScreen
+        isVisible={signatureModalVisible}
+        onClose={closeSignatureModal}
+        onDiscard={closeSignatureModal}
+       onSave={handleSignatureSave}
+       signatureData={selectedSignatureStep}
+      />
+    
       {OriginalAndCompressedModalVisible && (<OriginalandCompressedModal
         ImageModal={() => setOriginalAndCompressedModalVisible(false)}
         handleImage={OriginalAndCompressedModalVisible}
