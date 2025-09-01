@@ -2061,7 +2061,7 @@ const handleSocketUpdate = useCallback(
             deleteTechFormDetails={deleteTechFormDetails}
           />
 
-          <AddEditNoteNewModal
+          {isNoteModalVisible && (<AddEditNoteNewModal
             NoteModalVisible={isNoteModalVisible}
             handleNoteModal={toggleModal}
             sono={sono}
@@ -2080,7 +2080,7 @@ const handleSocketUpdate = useCallback(
             handleDetailsSelectedNoteId={handleDetailsSelectedNoteId}
             handleinstantNotePush={handleinstantNotePush}
             isEdited={false}
-          />
+          />)}
 
           <AddMemoryBoardNote
             ModalVisible={() => setAddMemoryBoardModalVisible(false)}

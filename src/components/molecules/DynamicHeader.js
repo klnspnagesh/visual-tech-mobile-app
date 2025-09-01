@@ -725,7 +725,7 @@ const DynamicHeader = ({
         reference_id={route?.sono}
       />
 
-      <AttachPickerModal
+      {selectedDocPickerModalVisible || custAttachmentsModal && (<AttachPickerModal
         handleAttachPickerModal={() => {
           setSelectedDocPickerModalVisible(false),
             setCustAttachmentsModal(false);
@@ -741,7 +741,7 @@ const DynamicHeader = ({
         reference_type={notesTagsTypes?.work_order}
         wonum={route?.sono}
         attachmentPicker={custAttachmentsModal}
-      />
+      />)}
 
       <CameraModal
         handleCameraModal={() => setcameraModalVisible(false)}
