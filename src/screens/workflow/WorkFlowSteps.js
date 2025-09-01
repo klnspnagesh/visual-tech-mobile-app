@@ -58,7 +58,6 @@ import {
   PDFCOMVIEW,
   inputErrors,
   ADDEQUIPMENT,
-  EMP_NAME,
 } from '../../utils/constants';
 import {OriginalandCompressedModal} from '../workorder/modals/wolistimagemodal/OriginalandCompressedModal';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
@@ -191,8 +190,7 @@ const WorkFlowSteps = ({
   const [selectedStartTime, setSelectedStartTime] = React.useState(new Date());
   const [selectedEndTime, setSelectedEndTime] = React.useState(new Date());
 
-    const [techAvatar, setTechAvatar] = React.useState('');
-      const [techname, settechName] = React.useState('');
+
 
 
   const [localDateAndTime, setLocalDateAndTime] = React.useState(() => {
