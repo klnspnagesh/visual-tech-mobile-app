@@ -123,6 +123,8 @@ import { MathTruncHandler } from '../../components/MathTruncHandler';
 import { checkNonReqStepValidity } from './NonRequiredStepRules';
 import RemoveYesNoWorkFlows from './WorkFlowModals/RemoveYesNoWorkFlows';
 import YesOrNoModal from './WorkFlowModals/YesOrNoModal';
+import AddEditNoteNewModal from '../notes/AddEditNoteNewModal';
+import AttachPickerModal from './WorkFlowModals/AttachPickerModal';
 
 const FADE_DURATION = 100; // in ms
 const FADE_OUT_DELAY = 1000; // in ms
@@ -157,7 +159,20 @@ const WorkFlow = ({
     setExpandedSteps,
     setWorkOrderList,
     setServiceOrderNotes,
-    setworkodrDetailsTags
+    setworkodrDetailsTags,
+
+    /////////////////////////////// WorkFlow Steps Modal Handlers Start////////////////////////////////
+    workflowStepsNoteModal,
+    handleWorkFlowStepNoteModal,
+    workflowStepsAttachPickerModal,
+    handleWorkFlowStepAttachPickerModal,
+    /////////////////////////////// WorkFlow Steps Modal Handlers End////////////////////////////////
+
+
+    /////////////////////////////// WorkFlow Children Steps Modal Handlers Start////////////////////////////////
+    workflowChildrenNoteModal,
+    handleWorkFlowChildrenNoteModal,
+    /////////////////////////////// WorkFlow Children Steps Modal Handlers End////////////////////////////////
   } = useTabData();
 
   const {
@@ -283,11 +298,11 @@ const WorkFlow = ({
     }
   };
 
-  const handleContentSizeChange = (_width, height) => {
+  const handleContentSizeChange = useCallback((_width, height) => {
     if (height !== contentHeight) {
       setContentHeight(height);
     }
-  };
+  },[]);
 
   const iconSizeValue = increaseIconSize(22, iconSize);
 
@@ -2640,6 +2655,41 @@ const handleOpenRequiredStepsModal = async (workflowItem) => {
           status={Status.COMPLETED}
         />
       )}
+
+  {/* Workflow steps Modal Start */}
+      {workflowStepsNoteModal.isOpen && (
+          <AddEditNoteNewModal
+            {...workflowStepsNoteModal.AddEditModalDataState}
+              NoteModalVisible={workflowStepsNoteModal.isOpen}
+              handleNoteModal={()=>{
+                handleWorkFlowStepNoteModal({isOpen:false, AddEditModalDataState:{}})
+              }}
+            />
+        )}
+
+      {workflowStepsAttachPickerModal.isOpen && (<AttachPickerModal
+          {...workflowStepsAttachPickerModal.modalProps}
+          handleAttachPickerModal={() =>{
+            handleWorkFlowStepAttachPickerModal({isOpen:false, modalProps:{}})
+          }}
+          handleAttachPickerCloseModal={workflowStepsAttachPickerModal.isOpen}
+        />)}
+
+{/* Workflow steps Modal End */}
+
+{/* Workflow Chidlren steps Modal Start */}
+          {workflowChildrenNoteModal.isOpen && (
+            <AddEditNoteNewModal
+              NoteModalVisible={workflowChildrenNoteModal.isOpen}
+              {...workflowChildrenNoteModal.AddEditModalDataState}
+              handleNoteModal={()=>{
+                handleWorkFlowChildrenNoteModal({isOpen:false, AddEditModalDataState:{}})
+              }}
+            />
+          )}
+
+{/* Workflow Chidlren steps Modal Start */}
+
       {/* <AddEquipmentModal
         addEquipmentModal={addEquipmentModal}
         HandleModalClose={() => {

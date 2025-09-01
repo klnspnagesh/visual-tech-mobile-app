@@ -342,7 +342,7 @@ const AttachMediaModal = ({
         </View>
       </Modal>
 
-      <AttachPickerModal
+      {selectedDocPickerModalVisible && (<AttachPickerModal
         handleAttachPickerModal={() => setSelectedDocPickerModalVisible(false)}
         handleAttachPickerCloseModal={selectedDocPickerModalVisible}
         navigation={navigation}
@@ -352,7 +352,7 @@ const AttachMediaModal = ({
         handleMediaImg={handleimgChange}
         reference_id={workordStepId}
         reference_type={notesTagsTypes.work_order_step}
-      />
+      />)}
       <WoListImageModal
         ImageModal={() => setImageModalVisible(false)}
         handleImage={ImageModalVisible}

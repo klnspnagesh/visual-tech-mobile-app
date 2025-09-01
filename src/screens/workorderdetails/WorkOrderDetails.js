@@ -1996,7 +1996,7 @@ const needWoRender = isArrayPayload
             deleteTechFormDetails={deleteTechFormDetails}
           />
 
-          <AddEditNoteNewModal
+          {isNoteModalVisible && (<AddEditNoteNewModal
             NoteModalVisible={isNoteModalVisible}
             handleNoteModal={toggleModal}
             sono={sono}
@@ -2015,7 +2015,7 @@ const needWoRender = isArrayPayload
             handleDetailsSelectedNoteId={handleDetailsSelectedNoteId}
             handleinstantNotePush={handleinstantNotePush}
             isEdited={false}
-          />
+          />)}
 
           <AddMemoryBoardNote
             ModalVisible={() => setAddMemoryBoardModalVisible(false)}
