@@ -1607,7 +1607,17 @@ const handleSignatureSave = async (signatureData) => {
     );
     item.notes.workorder_workflow_step_notes = updatedNotes;
 
-    if (item?.note_required === true) {
+     const choiceId = item?.choice_result;
+      const matchedChoice = item?.step_choice.find(
+        item => item.choice_id === choiceId,
+      );
+
+      const yesNoReqStatus = 
+        (item?.type === ContentTypes.YESNO || item?.type === ContentTypes.MULTIPLECHOICE)
+          ? matchedChoice?.note_required ?? item?.note_required
+          : item.note_required === true;
+
+    if (yesNoReqStatus) {
       item.step_complete = 0;
       const result = completeStepLevel(it, item);
       await updateStepComplete(item?.workorder_step_id, true);
@@ -1649,13 +1659,22 @@ const handleSignatureSave = async (signatureData) => {
 
       // item.attachment_list = [...updatedNotes];
 
+      const choiceId = item?.choice_result;
+      const matchedChoice = item?.step_choice.find(
+        item => item.choice_id === choiceId,
+      );
+    const yesNoReqStatus = 
+      (item?.type === ContentTypes.YESNO || item?.type === ContentTypes.MULTIPLECHOICE)
+        ? matchedChoice?.image_required ?? item?.image_required
+        : item.image_required === true;
+
       const needsImageButMissing =
         (item?.image_required || item?.type === ContentTypes.SIGNATURE) && item.attachment_list?.length === 0;
       const isOptionalContentTypeWithoutImage =
         !item?.step_required &&
         item.type === ContentTypes.CONTENT_TYPE &&
         !item?.image_required;
-      if (needsImageButMissing || isOptionalContentTypeWithoutImage) {
+      if (needsImageButMissing || (isOptionalContentTypeWithoutImage || yesNoReqStatus)) {
         item.step_complete = 0;
         await updateStepComplete(item?.workorder_step_id, true);
       }
@@ -1863,20 +1882,10 @@ const handleSignatureSave = async (signatureData) => {
 
 
 
-  const insertWorkFlowForYes = async (choiceId, item) => {
+  const insertWorkFlowForYes = async (updateReqStatus, item) => {
     try {
-      let request_body = {
-        workorder_step_id: MathTruncHandler(item?.workorder_step_id),
-        workorder_id: MathTruncHandler(sono),
-        workorder_workflow_id: MathTruncHandler(item?.work_order_workflow_id),
-        content_note: item?.content_note || '',
-        choice_result: item?.choice_result || null,
-      };
-
-      if (isConnected) {
-        const response = await automationWorkflowsApiCall(request_body);
-
-        if (response?.success === true) {
+      if (updateReqStatus !== null) {
+        if (updateReqStatus?.success === true) {
           handleYesOrNoModalData({isLoadingOrCheck: false});
 
           await updateLocalDbWorkOrderStep(
@@ -1925,6 +1934,34 @@ const handleSignatureSave = async (signatureData) => {
       throw err;
     }
   };
+
+    const updateReqStatusForYesOrNo = async (choiceId, item) => {
+    try {
+      let request_body = {
+        workorder_step_id: MathTruncHandler(item?.workorder_step_id),
+        workorder_id: MathTruncHandler(sono),
+        workorder_workflow_id: MathTruncHandler(item?.work_order_workflow_id),
+        content_note: item?.content_note || '',
+        choice_result: item?.choice_result || null,
+      };
+      if (!isConnected) return;
+        const response = await automationWorkflowsApiCall(request_body);
+        if (response?.success === true) {
+        const choiceAttributes = response?.data.choice_attribute || [];
+        const matchedChoice = choiceAttributes.find(
+          (item) => item.workflow_step_choice_id === choiceId
+        );
+
+        item.image_required = matchedChoice?.image_required ?? item?.image_required;
+        item.note_required = matchedChoice?.note_required ?? item?.note_required;
+        }
+      
+      return response;
+    } catch (err) {
+      throw err;
+    }
+  };
+  
 
   const getResponseWorkflow = async (workflow_step_choice_id) => {
     return new Promise((resolve, reject) => {
@@ -3288,6 +3325,9 @@ return true;
           uuidNo,
           false
         );
+        const updateReqStatus = await updateReqStatusForYesOrNo(
+        choiceId,
+        item);
         let updatedWorkflows =
           Array.isArray(allWfls) && allWfls.length > 0
             ? allWfls
@@ -3316,7 +3356,7 @@ return true;
         }
 
         const insertWorkFlowForYesData = await insertWorkFlowForYes(
-          obj.choice_id,
+          updateReqStatus,
           item,
         );
         const mergedWorkflows = [
@@ -3418,7 +3458,12 @@ return true;
   };
 
   const renderNoteIconButton = item => {
-    const hasNotes = localdbnotes?.length > 0;
+    
+    const choiceId = item?.choice_result
+    const matchedChoice = item?.step_choice.find(
+                          (item) => item.choice_id === choiceId)
+    const isRequired = item?.step_required ? (item?.type === ContentTypes.YESNO || item?.type === ContentTypes.MULTIPLECHOICE) ? matchedChoice?.note_required ?? item?.note_required : item?.note_required : item?.note_required;
+    const hasNotes = localdbnotes?.length > 0 ;
 
     const onPress = hasNotes
       ? () => handleNoteEditPress(item)
@@ -3430,7 +3475,7 @@ return true;
 
     const Icon = hasNotes
       ? EditPencilIcon
-      : item?.note_required
+      : isRequired
       ? AnchorIcon
       : BlackIcon;
 
@@ -3463,10 +3508,13 @@ return true;
 
   const renderAttachmentIconButton = item => {
     const hasAttachments = item?.attachment_list?.length > 0;
+    const choiceId = item?.choice_result
+    const matchedChoice = item?.step_choice.find(
+                          (item) => item.choice_id === choiceId)
     const isRequired =
       item?.type === ContentTypes.CONTENT_TYPE
         ? item?.step_required
-        : item?.image_required;
+        : (item?.type === ContentTypes.YESNO || item?.type === ContentTypes.MULTIPLECHOICE) ? matchedChoice?.image_required ?? item?.image_required : item?.image_required;
 
     const onPress = handleAttachModal;
 
