@@ -5358,6 +5358,13 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
        onSave={handleSignatureSave}
        signatureData={selectedSignatureStep}
       />
+      <SignatureScreen
+        isVisible={signatureModalVisible}
+        onClose={handleSignatureClose}
+        onDiscard={handleSignatureDiscard}
+       onSave={handleSignatureSave}
+       signatureData={selectedSignatureStep}
+      />
 
       {OriginalAndCompressedModalVisible && (<OriginalandCompressedModal
         ImageModal={() => setOriginalAndCompressedModalVisible(false)}
