@@ -220,7 +220,15 @@ const ChildrenSerisSteps = ({
       typeof item?.content_note === 'string';
 
     try {
-      return isValid ? JSON.parse(item?.content_note) : {};
+      const content = item?.content_note?.split(',');
+      return isValid
+        ? {
+          selectedStartDate: content[0] ? content[0] : '',
+          selectedEndDate: content[1] ? content[1] : '',
+          selectedStartTime: content[2] ? content[2]?.split('-') : '',
+          selectedEndTime: content[3] ? content[3]?.split('-') : '',
+        }
+        : {};
     } catch (e) {
       return {};
     }
@@ -947,7 +955,19 @@ const ChildrenSerisSteps = ({
             parts.length === 2 && parts.every(part => part.trim().length > 0)
               ? NonRequiredStepRules(item)
               : false;
-        } else {
+        } else if (
+          item?.numeric_unit === 'Date Range' ||
+          (item?.numeric_type === 'Date/Time' && item?.numeric_unit === 'Time')
+        ) {
+          const parts = (item?.content_note).split(',');
+          
+          const hasEmptyValue = parts?.some(p => p?.trim() === '');
+
+          shouldMarkComplete =
+            hasEmptyValue
+              ? false
+              : NonRequiredStepRules(item);
+        }else {
           shouldMarkComplete = NonRequiredStepRules(item);
         }
         item.step_complete = shouldMarkComplete ? 1 : 0;
@@ -1265,9 +1285,17 @@ const ChildrenSerisSteps = ({
       ...localDateAndTime,
       selectedStartTime: formattedTime.split(' '),
     });
-    item.content_note = stringify;
+    const parsedContent = JSON.parse(stringify);
+    const contents =
+      (parsedContent?.selectedStartDate || '') + ',' +
+      (parsedContent?.selectedEndDate || '') + ',' +
+      (formattedTime.split(' ')[0] + '-' + formattedTime.split(' ')[1]) + ',' +
+      (parsedContent?.selectedEndTime
+        ? parsedContent?.selectedEndTime[0] + '-' + parsedContent?.selectedEndTime[1]
+        : '');
+    item.content_note = contents;
     setSelectedStartTime(date);
-    addinputFunction(item, stringify, '');
+    addinputFunction(item, contents, '');
     setStartTimeModalIsVisible(false);
   };
   const selectedEndTimeFun = date => {
@@ -1280,24 +1308,57 @@ const ChildrenSerisSteps = ({
       ...localDateAndTime,
       selectedEndTime: formattedTime,
     });
-    item.content_note = stringify;
+    const parsedContent = JSON.parse(stringify);
+    const contents =
+      (parsedContent?.selectedStartDate || '') + ',' +
+      (parsedContent?.selectedEndDate || '') + ',' +
+      (parsedContent?.selectedStartTime
+        ? parsedContent?.selectedStartTime[0] + '-' + parsedContent?.selectedStartTime[1]
+        : '')  + ',' +
+      (formattedTime[0] + '-' + formattedTime[1]);
+    item.content_note = contents;
     setSelectedEndTime(date);
-    addinputFunction(item, stringify, '');
+    addinputFunction(item, contents, '');
     setEndTimeModalIsVisible(false);
   };
 
   const selectedStartDateFun = date => {
-    const formattedDate = moment(date).format('M/D/Y');
+    let formattedDate;
+    const numeric_unit = ['Month/Day/Year', 'Day/Month/Year'];
+    if (numeric_unit?.includes(item?.numeric_unit)) {
+      formattedDate = moment(date).format(formatDateUnit(item?.numeric_unit));
+    } else {
+      formattedDate = moment(date).format('M/D/Y');
+    }
     setLocalDateAndTime({
       ...localDateAndTime,
       selectedStartDate: formattedDate,
     });
-    const stringify = JSON.stringify({
+    
+    const parsedContent = {
       ...localDateAndTime,
       selectedStartDate: formattedDate,
-    });
-    item.content_note = stringify;
-    addinputFunction(item, stringify, '');
+    };
+    let contents;
+    const numeric_type = ['Date'];
+    if(numeric_unit?.includes(item?.numeric_unit)){
+     contents = (formattedDate || '');
+    }else if((numeric_type?.includes(item?.numeric_type)) && item?.numeric_unit === 'Date Range'){
+     contents =
+      (formattedDate || '') + ',' + (parsedContent?.selectedEndDate || '');
+    }else{
+     contents =
+      (formattedDate || '') + ',' +
+      (parsedContent?.selectedEndDate || '') + ',' +
+      (parsedContent?.selectedStartTime
+        ? parsedContent?.selectedStartTime[0] + '-' + parsedContent?.selectedStartTime[1]
+        : '')  + ',' +
+      (parsedContent?.selectedEndTime
+        ? parsedContent?.selectedEndTime[0] + '-' + parsedContent?.selectedEndTime[1]
+        : '');
+    }
+    item.content_note = contents;
+    addinputFunction(item, contents, '');
     setStartDateModalIsVisible(false);
   };
 
@@ -1333,12 +1394,29 @@ const ChildrenSerisSteps = ({
       ...localDateAndTime,
       selectedEndDate: formattedDate,
     });
-    const stringify = JSON.stringify({
+    const parsedContent = {
       ...localDateAndTime,
       selectedEndDate: formattedDate,
-    });
-    item.content_note = stringify;
-    addinputFunction(item, stringify, '');
+    };
+    let contents;
+    const numeric_type = ['Date'];
+    if((numeric_type?.includes(item?.numeric_type)) && item?.numeric_unit === 'Date Range'){
+     contents =
+      (parsedContent?.selectedStartDate || '') + ',' + (formattedDate || '');
+    }else{
+       contents =
+      (parsedContent?.selectedStartDate || '') + ',' +
+      (formattedDate || '') + ',' +
+      (parsedContent?.selectedStartTime
+        ? parsedContent?.selectedStartTime[0] + '-' + parsedContent?.selectedStartTime[1]
+        : '')  + ',' +
+      (parsedContent?.selectedEndTime
+        ? parsedContent?.selectedEndTime[0] + '-' + parsedContent?.selectedEndTime[1]
+        : '');
+    }
+
+    item.content_note = contents;
+    addinputFunction(item, contents, '');
     setEndDateModalIsVisible(false);
   };
 
@@ -3029,7 +3107,7 @@ return true;
                                   }}>
                                   {moment(
                                     localDateAndTime?.selectedStartDate,
-                                    'M/D/Y',
+                                    formatDateUnit(item?.numeric_unit),
                                   ).format(formatDateUnit(item?.numeric_unit))}
                                 </Text>
                               ) : (
@@ -5220,6 +5298,11 @@ return true;
             return new Date();
           }
         })()}
+        maximumDate={
+          localDateAndTime?.selectedEndDate
+            ? moment(localDateAndTime?.selectedEndDate, 'M/D/YYYY').toDate()
+            : undefined
+        }
         onConfirm={selectedStartDateFun}
         display="inline"
         themeVariant="light"
@@ -5272,6 +5355,11 @@ return true;
             return new Date();
           }
         })()}
+        minimumDate={
+          localDateAndTime?.selectedStartDate
+            ? moment(localDateAndTime?.selectedStartDate, 'M/D/YYYY').toDate()
+            : undefined
+        }
         onConfirm={selectedEndDateFun}
         display="inline"
         themeVariant="light"

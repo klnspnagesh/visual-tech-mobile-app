@@ -206,7 +206,15 @@ const WorkFlowSteps = ({
       typeof item?.content_note === 'string';
 
     try {
-      return isValid ? JSON.parse(item?.content_note) : {};
+      const content = item?.content_note?.split(',');
+      return isValid 
+      ? {
+        selectedStartDate: content[0] ? content[0] : '',
+        selectedEndDate: content[1] ? content[1] : '',
+        selectedStartTime: content[2] ? content[2]?.split('-') : '',
+        selectedEndTime: content[3] ? content[3]?.split('-') : '',
+      } 
+      : {};
     } catch (e) {
       return {};
     }
@@ -1525,7 +1533,16 @@ console.log(signatureAttachment,'signatureAttachment243442')
 
         stepComplete =
           contentNote.length > 0 && isValid ? (isChecked ? 1 : 0) : 0;
-      } else {
+      }
+      else if (
+        item?.numeric_unit === 'Date Range' ||
+        (item?.numeric_type === 'Date/Time' && item?.numeric_unit === 'Time')
+      ){
+        const parts = (item?.content_note).split(',');
+        const hasEmptyValue = parts?.some(p => p?.trim() === '');
+        stepComplete = hasEmptyValue ? 0 : (NonRequiredStepRules(item) ? 1 : 0);
+      }
+      else {
         stepComplete = NonRequiredStepRules(item) ? 1 : 0;
       }
       item.step_complete = stepComplete;
@@ -1974,9 +1991,19 @@ console.log(signatureAttachment,'signatureAttachment243442')
       ...localDateAndTime,
       selectedStartTime: formattedTime.split(' '),
     });
-    item.content_note = stringify;
+
+    const parsedContent = JSON.parse(stringify);
+    const contents =
+      (parsedContent?.selectedStartDate || '') + ',' +
+      (parsedContent?.selectedEndDate || '') + ',' +
+      (formattedTime.split(' ')[0] + '-' + formattedTime.split(' ')[1]) + ',' +
+      (parsedContent?.selectedEndTime
+        ? parsedContent?.selectedEndTime[0] + '-' + parsedContent?.selectedEndTime[1]
+        : '');
+
+    item.content_note = contents;
     setSelectedStartTime(date);
-    addinputFunction(item, stringify, '');
+    addinputFunction(item, contents, '');
     setStartTimeModalIsVisible(false);
   };
   const selectedEndTimeFun = date => {
@@ -1989,9 +2016,19 @@ console.log(signatureAttachment,'signatureAttachment243442')
       ...localDateAndTime,
       selectedEndTime: formattedTime,
     });
-    item.content_note = stringify;
+
+    const parsedContent = JSON.parse(stringify);
+    const contents =
+      (parsedContent?.selectedStartDate || '') + ',' +
+      (parsedContent?.selectedEndDate || '') + ',' +
+      (parsedContent?.selectedStartTime
+        ? parsedContent?.selectedStartTime[0] + '-' + parsedContent?.selectedStartTime[1]
+        : '')  + ',' +
+      (formattedTime[0] + '-' + formattedTime[1]);
+
+    item.content_note = contents;
     setSelectedEndTime(date);
-    addinputFunction(item, stringify, '');
+    addinputFunction(item, contents, '');
     setEndTimeModalIsVisible(false);
   };
 
@@ -2005,17 +2042,42 @@ console.log(signatureAttachment,'signatureAttachment243442')
   };
 
   const selectedStartDateFun = date => {
-    const formattedDate = moment(date).format('M/D/Y');
+    let formattedDate;
+    const numeric_unit = ['Month/Day/Year','Day/Month/Year'];
+    if (numeric_unit?.includes(item?.numeric_unit)) {
+       formattedDate = moment(date).format(formatDateUnit(item?.numeric_unit));
+    }else{
+      formattedDate = moment(date).format('M/D/Y');
+    }
     setLocalDateAndTime({
       ...localDateAndTime,
       selectedStartDate: formattedDate,
     });
-    const stringify = JSON.stringify({
+    const parsedContent = {
       ...localDateAndTime,
       selectedStartDate: formattedDate,
-    });
-    item.content_note = stringify;
-    addinputFunction(item, stringify, '');
+    };
+    let contents;
+    const numeric_type = ['Date'];
+    if(numeric_unit?.includes(item?.numeric_unit)){
+     contents = (formattedDate || '');
+    }else if((numeric_type?.includes(item?.numeric_type)) && item?.numeric_unit === 'Date Range'){
+     contents =
+      (formattedDate || '') + ',' + (parsedContent?.selectedEndDate || '');
+    }else{
+     contents =
+      (formattedDate || '') + ',' +
+      (parsedContent?.selectedEndDate || '') + ',' +
+      (parsedContent?.selectedStartTime
+        ? parsedContent?.selectedStartTime[0] + '-' + parsedContent?.selectedStartTime[1]
+        : '')  + ',' +
+      (parsedContent?.selectedEndTime
+        ? parsedContent?.selectedEndTime[0] + '-' + parsedContent?.selectedEndTime[1]
+        : '');
+    }
+    
+    item.content_note = contents;
+    addinputFunction(item, contents, '');
     setStartDateModalIsVisible(false);
   };
 
@@ -2051,12 +2113,29 @@ console.log(signatureAttachment,'signatureAttachment243442')
       ...localDateAndTime,
       selectedEndDate: formattedDate,
     });
-    const stringify = JSON.stringify({
+    const parsedContent = {
       ...localDateAndTime,
       selectedEndDate: formattedDate,
-    });
-    item.content_note = stringify;
-    addinputFunction(item, stringify, '');
+    };
+    let contents;
+    const numeric_type = ['Date'];
+    if((numeric_type?.includes(item?.numeric_type)) && item?.numeric_unit === 'Date Range'){
+     contents =
+      (parsedContent?.selectedStartDate || '') + ',' + (formattedDate || '');
+    }else{
+       contents =
+      (parsedContent?.selectedStartDate || '') + ',' +
+      (formattedDate || '') + ',' +
+      (parsedContent?.selectedStartTime
+        ? parsedContent?.selectedStartTime[0] + '-' + parsedContent?.selectedStartTime[1]
+        : '')  + ',' +
+      (parsedContent?.selectedEndTime
+        ? parsedContent?.selectedEndTime[0] + '-' + parsedContent?.selectedEndTime[1]
+        : '');
+    }
+
+    item.content_note = contents;
+    addinputFunction(item, contents, '');
     setEndDateModalIsVisible(false);
   };
 
@@ -3777,7 +3856,7 @@ return true;
                                   }}>
                                   {moment(
                                     localDateAndTime?.selectedStartDate,
-                                    'M/D/Y',
+                                    formatDateUnit(item?.numeric_unit),
                                   ).format(formatDateUnit(item?.numeric_unit))}
                                 </Text>
                               ) : (
@@ -6245,7 +6324,12 @@ return true;
             // removeLocalDateAndTimeKey('selectedStartDate');
             setStartDateModalIsVisible(false);
           }}
-          onReset={() => {
+maximumDate={
+  localDateAndTime?.selectedEndDate
+    ? moment(localDateAndTime?.selectedEndDate, 'M/D/YYYY').toDate()
+    : undefined
+}          
+onReset={() => {
             const fallbackDate = originalSelectedStartDate || '';
 
             setLocalDateAndTime(prev => {
@@ -6313,6 +6397,11 @@ return true;
 
             // Don’t close the modal — keep it open
           }}
+          minimumDate={
+            localDateAndTime?.selectedStartDate
+              ? moment(localDateAndTime?.selectedStartDate, 'M/D/YYYY').toDate()
+              : undefined
+          }
           clearTextIOS="Reset" // Optionally customize the button text
         />
 
