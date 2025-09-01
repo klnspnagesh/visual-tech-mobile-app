@@ -197,7 +197,8 @@ const ChildrenSerisSteps = ({
     yesOrNoModalData,
     setExpandedSteps,
     expandedSteps,
-    handleWorkFlowChildrenNoteModal
+    handleWorkFlowChildrenNoteModal,
+    workflowChildrenNoteModal
   } = useTabData();
   const [endTimeModalIsVisible, setEndTimeModalIsVisible] =
     React.useState(false);
@@ -2501,7 +2502,7 @@ return true;
 
   const handleNoteModalToggle = item => {
      handleWorkFlowChildrenNoteModal
-            ({AddEditModalDataState: {
+            ({isOpen:!workflowChildrenNoteModal.isOpen,AddEditModalDataState: {
             isEdited:localdbnotes?.length === 0 ? false : true,
               route:route,
               params:route.params,
@@ -2525,7 +2526,9 @@ return true;
   };
 
   const handleNoteEditPress = item => {
-     handleWorkFlowChildrenNoteModal({AddEditModalDataState:
+     handleWorkFlowChildrenNoteModal({
+      isOpen:!workflowChildrenNoteModal.isOpen,
+      AddEditModalDataState:
              {
             isEdited:localdbnotes?.length === 0 ? false : true,
               route:route,

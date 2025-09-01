@@ -1120,7 +1120,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   const renderItem = ({ item, drag, isActive }) => {
   const hasWorkOrderId = !!item?.work_order_workflow_id;
   const isAttached = item?.isAttachContent;
-console.log("ddd",JSON.stringify(item))
+
   const onDelete = () => {
     if (hasWorkOrderId) {
       return !isAttached
@@ -1328,7 +1328,7 @@ console.log("ddd",JSON.stringify(item))
       nestedScrollEnabled={true}
       ListEmptyComponent={() => (
         <Text style={{ textAlign: 'center', padding: 20 }}>
-          {specificWorkFlow?.length > 0 && filteredWorkflows.length === 0 ? "dfsdghgdfgd" : Strings.NOWORKFLOW }
+          {specificWorkFlow?.length > 0 && filteredWorkflows.length === 0 ? Strings.NOWORKFLOWSMATCH : Strings.NOWORKFLOW }
         </Text>
       )}
     />
