@@ -144,6 +144,34 @@ export const TabDataProvider = ({children}) => {
     });
   };
 
+/////////////////////////////// WorkFlow Steps Modal Handlers Start////////////////////////////////
+  const handleWorkFlowStepNoteModal = (data) => {
+    dispatch({
+      type: 'WORKFLOW_STEPS_NOTE_MODAL',
+      payload: data,
+    });
+  };
+
+  const handleWorkFlowStepAttachPickerModal = (data) => {
+    dispatch({
+      type: 'WORKFLOW_STEPS_ATTACH_PICKER_MODAL',
+      payload: data,
+    });
+  };
+
+/////////////////////////////// WorkFlow Steps Modal Handlers End////////////////////////////////
+
+
+/////////////////////////////// WorkFlow Children Steps Modal Handlers Start////////////////////////////////
+
+  const handleWorkFlowChildrenNoteModal = (data) => {
+    dispatch({
+      type: 'WORKFLOW_CHILDREN_NOTE_MODAL',
+      payload: data,
+    });
+  };
+  
+/////////////////////////////// WorkFlow Children Steps Modal Handlers End////////////////////////////////
 
   
 
@@ -172,7 +200,18 @@ export const TabDataProvider = ({children}) => {
       resetState, // Include the resetState function
       handleRemovedWorkflowData,
       handleYesOrNoModalData,
-      runModalProceedCallback
+      runModalProceedCallback,
+
+      /////////////////////////////// WorkFlow Steps Modal Handlers Start////////////////////////////////
+      handleWorkFlowStepNoteModal,
+      handleWorkFlowStepAttachPickerModal,
+      /////////////////////////////// WorkFlow Steps Modal Handlers End////////////////////////////////
+
+      /////////////////////////////// WorkFlow Children Steps Modal Handlers Start////////////////////////////////
+      handleWorkFlowChildrenNoteModal
+      /////////////////////////////// WorkFlow Children Steps Modal Handlers End////////////////////////////////
+
+
     }),
     [state],
   );

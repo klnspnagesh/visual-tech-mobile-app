@@ -670,7 +670,7 @@ const EquipDynamicHeader = ({
         handleNewStatusPush={handleNewStatusPush}
       />
 
-      <AttachPickerModal
+      {selectedDocPickerModalVisible && (<AttachPickerModal
         handleAttachPickerModal={() => setSelectedDocPickerModalVisible(false)}
         handleAttachPickerCloseModal={selectedDocPickerModalVisible}
         navigation={navigation}
@@ -681,7 +681,7 @@ const EquipDynamicHeader = ({
         handleVideoPageNavigation={handleTakeaVideo}
         reference_id={MathTruncHandler(route?.params?.equipmentId)}
         reference_type={notesTagsTypes.equipment}
-      />
+      />)}
 
       <CameraModal
         handleCameraModal={() => setcameraModalVisible(false)}

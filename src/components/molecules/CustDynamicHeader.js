@@ -555,7 +555,7 @@ const expandAllCustomersHandle = () => {
         </View>
         <View style={styles.borderLine(orientation)} />
 
-        <AttachPickerModal
+        {detailsHeaderModalVisable && (<AttachPickerModal
           handleAttachPickerModal={() => setDetailsHeaderModalVisable(false)}
           handleAttachPickerCloseModal={detailsHeaderModalVisable}
           navigation={navigation}
@@ -570,7 +570,7 @@ const expandAllCustomersHandle = () => {
           handleVideoPageNavigation={handleTakeaVideo}
           reference_id={route?.custItem}
           reference_type={notesTagsTypes.customer}
-        />
+        />)}
 
         <CameraModal
           handleCameraModal={() => setcameraModalVisible(false)}

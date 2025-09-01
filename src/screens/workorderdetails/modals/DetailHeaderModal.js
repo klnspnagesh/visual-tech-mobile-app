@@ -529,7 +529,7 @@ const DetailHeaderModal = ({
         navigation={navigation}
       />
 
-      <AttachPickerModal
+      {selectedDocPickerModalVisible && (<AttachPickerModal
         handleAttachPickerModal={() => {
           setSelectedDocPickerModalVisible(false),
             setCustAttachmentsModal(false);
@@ -545,7 +545,7 @@ const DetailHeaderModal = ({
         reference_type={reference_type}
         wonum={wonum}
         attachmentPicker={custAttachmentsModal}
-      />
+      />)}
 
       <SharingOptionsModal
         visible={sharingModal}

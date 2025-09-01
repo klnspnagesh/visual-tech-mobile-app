@@ -4,7 +4,6 @@ import {
   Text,
   TouchableOpacity,
   Image,
-  ScrollView,
   FlatList,
   TextInput,
   Alert,
@@ -195,6 +194,7 @@ const ChildrenSerisSteps = ({
     yesOrNoModalData,
     setExpandedSteps,
     expandedSteps,
+    handleWorkFlowChildrenNoteModal
   } = useTabData();
   const [endTimeModalIsVisible, setEndTimeModalIsVisible] =
     React.useState(false);
@@ -292,7 +292,6 @@ const ChildrenSerisSteps = ({
   );
 
   const [selectedWorkflowstepItem, setselectedWorkflowstepItem] = useState('');
-  const [isNoteModalVisible, setNoteModalVisible] = React.useState(false);
   const [selectedDate, setSelectedDate] = React.useState(new Date());
   const [wfAddYesNoLoading, setwfAddYesNoLoading] = useState(false);
   const [cameraSwitch, setcameraSwitch] = React.useState(false);
@@ -1013,7 +1012,7 @@ const ChildrenSerisSteps = ({
 
   const handleRadioYesNoButtonPress = async (choiceId, uuidNo, isSyncApi) => {
     const isAlreadySelected = selectedYesNoChoiceId === choiceId;
-    setSelectedYesNoChoiceId(isAlreadySelected ? '' : choiceId);
+    // setSelectedYesNoChoiceId(isAlreadySelected ? '' : choiceId);
     return await addinputFunction(
       item,
       isAlreadySelected ? '' : choiceId,
@@ -2352,12 +2351,52 @@ return true;
   };
 
   const handleNoteModalToggle = item => {
-    setNoteModalVisible(prev => !prev);
+     handleWorkFlowChildrenNoteModal
+            ({AddEditModalDataState: {
+            isEdited:localdbnotes?.length === 0 ? false : true,
+              route:route,
+              params:route.params,
+              item:selectedWorkflowstepItem,
+              flag:false,
+              isDetailsNotes:true,
+              navigateTwoStop:true,
+              handleDetailsSelectedNoteId:null,
+              newFigmaScreens:newFigmaScreens.NotesScreenVersion,
+              when:() => {},
+              isWorkflows:true,
+              isWorkflowsAdd:localdbnotes?.length === 0 ? true : false,
+              sono:sono,
+              i:item,
+              customerName:'WorkflowStep',
+              addNoteForStepSoftReload:addNoteForStepSoftReload,
+              selectedWorkflowstepItem:selectedWorkflowstepItem,
+              editNoteForStepSoftReload:editNoteForStepSoftReload
+        }})
     setselectedWorkflowstepItem(item);
   };
 
   const handleNoteEditPress = item => {
-    setNoteModalVisible(prev => !prev);
+     handleWorkFlowChildrenNoteModal({AddEditModalDataState:
+             {
+            isEdited:localdbnotes?.length === 0 ? false : true,
+              route:route,
+              params:route.params,
+              item:selectedWorkflowstepItem,
+              flag:false,
+              isDetailsNotes:true,
+              navigateTwoStop:true,
+              handleDetailsSelectedNoteId:null,
+              newFigmaScreens:newFigmaScreens.NotesScreenVersion,
+              when:() => {},
+              isWorkflows:true,
+              isWorkflowsAdd:localdbnotes?.length === 0 ? true : false,
+              sono:sono,
+              i:item,
+              customerName:'WorkflowStep',
+              addNoteForStepSoftReload:addNoteForStepSoftReload,
+              selectedWorkflowstepItem:selectedWorkflowstepItem,
+              editNoteForStepSoftReload:editNoteForStepSoftReload
+        }})
     setselectedWorkflowstepItem(item?.notes?.workorder_workflow_step_notes[0]);
     setNoteState(true);
   };
@@ -2595,6 +2634,8 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
 
   const handleChangeRadioEventsInAutomation = async (obj, item) => {
         try {
+           const isAlreadySelected = selectedYesNoChoiceId === obj.choice_id;
+    setSelectedYesNoChoiceId(isAlreadySelected ? '' : obj.choice_id);
     const getResponseWorkflowData = await getResponseWorkflow(obj.choice_id);
 
     // Set modal text style depending on conditions
@@ -2992,7 +3033,7 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
               <View>{renderNotesTitle()}</View>
               <View>{renderNotesList()}</View>
 
-              <ScrollView>
+              <>
                 {renderWorkFlowAttachments()}
                 {imageViewExpanded && workOrderAttachments.length > 1 && (
                   <ExpandedAttachments
@@ -3003,7 +3044,7 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
                     setimageViewExpanded={setimageViewExpanded}
                   />
                 )}
-              </ScrollView>
+              </>
             </View>
           </View>
         ) : ContentTypes.NUMERIC === item.type ? (
@@ -4278,7 +4319,7 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
               <View>{renderNotesList()}</View>
 
               <View>
-                <ScrollView>
+                <>
                   {renderWorkFlowAttachments()}
                   {imageViewExpanded && workOrderAttachments.length > 1 && (
                     <ExpandedAttachments
@@ -4289,7 +4330,7 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
                       setimageViewExpanded={setimageViewExpanded}
                     />
                   )}
-                </ScrollView>
+                </>
               </View>
             </View>
           </View>
@@ -4395,7 +4436,7 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
               <View>{renderNotesTitle()}</View>
               <View>{renderNotesList()}</View>
 
-              <ScrollView>
+              <>
                 {renderWorkFlowAttachments()}
                 {imageViewExpanded && workOrderAttachments.length > 1 && (
                   <ExpandedAttachments
@@ -4406,7 +4447,7 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
                     setimageViewExpanded={setimageViewExpanded}
                   />
                 )}
-              </ScrollView>
+              </>
             </View>
           </View>
         ) : ContentTypes.TABLE === item.type ? (
@@ -4449,7 +4490,7 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
               ''
             )}
 
-            <ScrollView>
+            <>
               {renderWorkFlowAttachments()}
               {imageViewExpanded && workOrderAttachments.length > 1 && (
                 <ExpandedAttachments
@@ -4460,7 +4501,7 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
                   setimageViewExpanded={setimageViewExpanded}
                 />
               )}
-            </ScrollView>
+            </>
             <View>{renderNotesTitle()}</View>
             <View>{renderNotesList()}</View>
           </View>
@@ -4548,7 +4589,7 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
             <View>{renderNotesList()}</View>
 
             <View>
-              <ScrollView>
+              <>
                 {renderWorkFlowAttachments()}
                 {imageViewExpanded && workOrderAttachments.length > 1 && (
                   <ExpandedAttachments
@@ -4559,7 +4600,7 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
                     setimageViewExpanded={setimageViewExpanded}
                   />
                 )}
-              </ScrollView>
+              </>
             </View>
           </View>
         ) : ContentTypes.YESNO === item.type ? (
@@ -4701,7 +4742,7 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
             <View>{renderNotesTitle()}</View>
 
             <View>{renderNotesList()}</View>
-            <ScrollView>
+            <>
               {renderWorkFlowAttachments()}
               {imageViewExpanded && workOrderAttachments.length > 1 && (
                 <ExpandedAttachments
@@ -4712,7 +4753,7 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
                   setimageViewExpanded={setimageViewExpanded}
                 />
               )}
-            </ScrollView>
+            </>
           </View>
         ) : ContentTypes.CREATEEQUIPMENT === item.type ? (
           <View style={ChildSerisStepsStyles.mainBorderView}>
@@ -4861,7 +4902,7 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
 
             <View>{renderNotesTitle()}</View>
             <View>{renderNotesList()}</View>
-            <ScrollView>
+            <>
               {renderWorkFlowAttachments()}
               {imageViewExpanded && workOrderAttachments.length > 1 && (
                 <ExpandedAttachments
@@ -4872,7 +4913,7 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
                   setimageViewExpanded={setimageViewExpanded}
                 />
               )}
-            </ScrollView>
+            </>
           </View>
         ) : ContentTypes.NOTEONLY === item.type ? (
           <View>
@@ -5051,7 +5092,7 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
               <View>{renderStepInstructions(item, fontSize)}</View>
               <View>{renderNotesTitle()}</View>
               <View>{renderNotesList()}</View>
-              <ScrollView>
+              <>
                 {renderWorkFlowAttachments()}
                 {imageViewExpanded && workOrderAttachments.length > 1 && (
                   <ExpandedAttachments
@@ -5062,7 +5103,7 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
                     setimageViewExpanded={setimageViewExpanded}
                   />
                 )}
-              </ScrollView>
+              </>
             </View>
           </View>
         ) : ContentTypes.CREATESERIES === item.type ? (
@@ -5076,7 +5117,7 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
         )}
       </View>
 
-      <AttachPickerModal
+      {selectedDocPickerModalVisible && (<AttachPickerModal
         handleAttachPickerModal={() => setSelectedDocPickerModalVisible(false)}
         handleAttachPickerCloseModal={selectedDocPickerModalVisible}
         navigation={navigation}
@@ -5087,32 +5128,26 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
         handleVideoPageNavigation={handleTakeaVideo}
         reference_id={item?.workorder_step_id}
         reference_type={notesTagsTypes.work_order_step}
-      />
-      <DateTimePickerModal
+      />)}
+
+      
+      {isDatePickerVisible && (<DateTimePickerModal
         isVisible={isDatePickerVisible}
         mode="date"
         onConfirm={handleConfirm}
         onCancel={hideDatePicker}
-      />
+      />)}
 
-      {/* <RemoveYesNoWorkFlows
-        uuidNO={removeUuid}
-        removeItem={removeStepChoice}
-        RemoveWfModal={removeautomationWfModal}
-        onModalClose={() => setremoveautomationWfModal(false)}
-        removeAutomationWorkFlows={removeAutomationWorkFlows}
-        loading={isRemoving}
-      /> */}
-
-      <OriginalandCompressedModal
+      {OriginalAndCompressedModalVisible && (<OriginalandCompressedModal
         ImageModal={() => setOriginalAndCompressedModalVisible(false)}
         handleImage={OriginalAndCompressedModalVisible}
         activeObject={WoImage}
         customerNum={custNo}
         workOrderAttachments={workOrderAttachments}
         SetActiveObject={SetWoImage}
-      />
-      <AddNoteModal
+      />)}
+
+      {handleAddNoteModalVisible && (<AddNoteModal
         handleAddNoteModal={() => sethandleAddNoteModalVisible(false)}
         handleNoteCloseModal={handleAddNoteModalVisible}
         navigation={navigation}
@@ -5123,9 +5158,9 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
         handleAddedNote2={editNoteForStepSoftReload}
         noteState={noteState}
         noteStateTriggerEditPush={noteStateTriggerEditPush}
-      />
+      />)}
 
-      <CameraModal
+      {cameraModalVisible && (<CameraModal
         handleCameraModal={() => setcameraModalVisible(false)}
         handleCameraCloseModal={cameraModalVisible}
         navigation={navigation}
@@ -5136,8 +5171,9 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
         setcameraSwitch={setcameraSwitch}
         loading={cameraLoading}
         setloading={setcameraLoading}
-      />
-      <VideoModal
+      />)}
+
+      {videoModalVisible && (<VideoModal
         handleVideoModal={() => {
           setvideoModalVisible(false);
           setVideoSwitch(false);
@@ -5148,8 +5184,9 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
         stopRecording={stopRecording}
         RecVideo={RecVideo}
         cameraFlip={videoSwitch}
-      />
-      <DateTimePickerModal
+      />)}
+
+      {startTimeModalIsVisible && (<DateTimePickerModal
         isVisible={startTimeModalIsVisible}
         mode={'time'}
         date={(() => {
@@ -5176,8 +5213,10 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
         //   addinputFunction(item, '', '');
         //   setStartDateModalIsVisible(false);
         // }} // Your reset function
-      />
-      <DateTimePickerModal
+      />)}
+
+
+      {endTimeModalIsVisible && (<DateTimePickerModal
         isVisible={endTimeModalIsVisible}
         mode={'time'}
         date={(() => {
@@ -5204,8 +5243,10 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
           addinputFunction(item, '', '');
           setEndDateModalIsVisible(false);
         }} // Your reset function
-      />
-      <DateTimePickerModal
+      />)}
+
+
+      {startDateModalIsVisible && (<DateTimePickerModal
         isVisible={startDateModalIsVisible}
         mode={'date'}
         date={(() => {
@@ -5237,8 +5278,9 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
           setStartDateModalIsVisible(false);
         }}
         // onReset={() => selectedStartDateFun(new Date())}
-      />
-      <DateTimePickerModal
+      />)}
+
+      {endDateModalIsVisible && (<DateTimePickerModal
         isVisible={endDateModalIsVisible}
         mode={'date'}
         date={(() => {
@@ -5270,37 +5312,10 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
           setEndDateModalIsVisible(false);
         }}
         // onReset={() => selectedEndDateFun(new Date())}
-      />
-      <AddEditNoteNewModal
-        isEdited={localdbnotes?.length === 0 ? false : true}
-        NoteModalVisible={isNoteModalVisible}
-        route={route}
-        params={route.params}
-        item={selectedWorkflowstepItem}
-        flag={false}
-        isDetailsNotes={true}
-        navigateTwoStop={true}
-        handleDetailsSelectedNoteId={null}
-        newFigmaScreens={newFigmaScreens.NotesScreenVersion}
-        when={() => {}}
-        isWorkflows={true}
-        isWorkflowsAdd={localdbnotes?.length === 0 ? true : false}
-        sono={sono}
-        i={item}
-        customerName={'WorkflowStep'}
-        addNoteForStepSoftReload={addNoteForStepSoftReload}
-        selectedWorkflowstepItem={selectedWorkflowstepItem}
-        handleNoteModal={() => setNoteModalVisible(false)}
-        editNoteForStepSoftReload={editNoteForStepSoftReload}
-      />
+      />)}
 
-      {/* <YesOrNoModal
-        visible={showYesModal}
-        onClose={() => setShowYesModal(false)}
-        selectedResponse={selectedYesNoResponse}
-        yesNoLoader={wfAddYesNoLoading}
-      /> */}
-      <DateTimePickerModal
+
+      {seperateTimeModalIsVisible && (<DateTimePickerModal
         isVisible={seperateTimeModalIsVisible}
         mode={'time'}
         date={
@@ -5318,8 +5333,10 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
           // addinputFunction(item, '', '');
           setSeperateTimeModalIsVisible(false);
         }}
-      />
-      <CustomCalendarModal
+      />)}
+
+
+     {calendarModalVisible && ( <CustomCalendarModal
         visible={calendarModalVisible}
         onClose={() => setCalendarModalVisible(false)}
         onConfirm={(allDays, day, month, year) =>
@@ -5328,15 +5345,16 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
         numericUnit={item?.numeric_unit}
         numericType={item?.numeric_type}
         content={item?.content_note}
-      />
-      <ShowMessageModal
+      />)}
+
+      {messageModalVisible && (<ShowMessageModal
         handleMessageModal={() => {
           setMessageModalVisible(false);
           setShowMessage('');
         }}
         messageModalVisible={messageModalVisible}
         showMessage={showMessage}
-      />
+      />)}
     </View>
   );
 };
