@@ -91,7 +91,7 @@ export default {
   SEARCH: 'Search ',
   WORKORDER2: 'Workorder',
   WORKORDERDETAILS: 'WorkOrderDetails',
-  THEREARENOWOTODISPLAY: 'There are no Work orders to display',
+  THEREARENOWOTODISPLAY: 'There are no Work Orders to display',
   DESCRIPTION:
     'This Work Order will be completed on an Ac uni located towards the back of the house',
   WONUMBER: 'Date',
@@ -167,6 +167,7 @@ export default {
   WORKORDERCUSTOMER: 'Customer #',
   SEARCHEQPT: 'Search Equipment  ',
   SEARCHCUSTOMER: 'Type a name  or address.',
+  SEARCHCONTACT: 'Type name, email or telephone.',
 
   // Add note......
   TITLEERROR: 'Title Should not be empty',
