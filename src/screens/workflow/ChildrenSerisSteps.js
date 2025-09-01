@@ -5348,6 +5348,7 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
         onConfirm={handleConfirm}
         onCancel={hideDatePicker}
       />)}
+    
       <SignatureScreen
         isVisible={signatureModalVisible}
         onClose={closeSignatureModal}
@@ -5355,21 +5356,7 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
        onSave={handleSignatureSave}
        signatureData={selectedSignatureStep}
       />
-      <SignatureScreen
-        isVisible={signatureModalVisible}
-        onClose={closeSignatureModal}
-        onDiscard={closeSignatureModal}
-       onSave={handleSignatureSave}
-       signatureData={selectedSignatureStep}
-      />
-      <SignatureScreen
-        isVisible={signatureModalVisible}
-        onClose={closeSignatureModal}
-        onDiscard={closeSignatureModal}
-       onSave={handleSignatureSave}
-       signatureData={selectedSignatureStep}
-      />
-
+    
       {OriginalAndCompressedModalVisible && (<OriginalandCompressedModal
         ImageModal={() => setOriginalAndCompressedModalVisible(false)}
         handleImage={OriginalAndCompressedModalVisible}
