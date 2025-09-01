@@ -643,7 +643,16 @@ const EquipDynamicHeader = ({
           cameraFlip={videoSwitch}
         />
       )}
-      <AttachPickerModal
+      <SoStatusModal
+        props={() => setIsInSelection(false)}
+        props3={isInSelection}
+        status={route?.jobStatus}
+        navigation={navigation}
+        sono={route?.sono}
+        handleNewStatusPush={handleNewStatusPush}
+      />
+
+      {selectedDocPickerModalVisible && (<AttachPickerModal
         handleAttachPickerModal={() => setSelectedDocPickerModalVisible(false)}
         handleAttachPickerCloseModal={selectedDocPickerModalVisible}
         navigation={navigation}
@@ -654,7 +663,7 @@ const EquipDynamicHeader = ({
         handleVideoPageNavigation={handleTakeaVideo}
         reference_id={MathTruncHandler(route?.params?.equipmentId)}
         reference_type={notesTagsTypes.equipment}
-      />
+      />)}
 
       {cameraModalVisible && (
         <CameraModal

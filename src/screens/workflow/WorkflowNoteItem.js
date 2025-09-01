@@ -254,7 +254,7 @@ const WorkflowNoteItem = ({
         removeNoteForStep={removeNoteForStep}
       />
 
-      <AddEditNoteNewModal
+      {isNoteModalVisible && (<AddEditNoteNewModal
         NoteModalVisible={isNoteModalVisible}
         refreshdiscription={selectedNoteItem?.note}
         handleNoteModal={toggleModal}
@@ -273,7 +273,7 @@ const WorkflowNoteItem = ({
         selectedWorkflowstepItem={selectedNoteItem}
         editNoteForStepSoftReload={editNoteForStepSoftReload}
         isEdited={isEdited}
-      />
+      />)}
     </View>
   );
 };

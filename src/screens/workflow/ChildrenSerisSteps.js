@@ -4,7 +4,6 @@ import {
   Text,
   TouchableOpacity,
   Image,
-  ScrollView,
   FlatList,
   TextInput,
   Alert,
@@ -194,6 +193,7 @@ const ChildrenSerisSteps = ({
     yesOrNoModalData,
     setExpandedSteps,
     expandedSteps,
+    handleWorkFlowChildrenNoteModal
   } = useTabData();
   const [endTimeModalIsVisible, setEndTimeModalIsVisible] =
     React.useState(false);
@@ -327,7 +327,6 @@ const ChildrenSerisSteps = ({
   );
 
   const [selectedWorkflowstepItem, setselectedWorkflowstepItem] = useState('');
-  const [isNoteModalVisible, setNoteModalVisible] = React.useState(false);
   const [selectedDate, setSelectedDate] = React.useState(new Date());
   const [wfAddYesNoLoading, setwfAddYesNoLoading] = useState(false);
   const [cameraSwitch, setcameraSwitch] = React.useState(false);
@@ -1043,7 +1042,7 @@ const ChildrenSerisSteps = ({
 
   const handleRadioYesNoButtonPress = async (choiceId, uuidNo, isSyncApi) => {
     const isAlreadySelected = selectedYesNoChoiceId === choiceId;
-    setSelectedYesNoChoiceId(isAlreadySelected ? '' : choiceId);
+    // setSelectedYesNoChoiceId(isAlreadySelected ? '' : choiceId);
     return await addinputFunction(
       item,
       isAlreadySelected ? '' : choiceId,
@@ -2389,12 +2388,52 @@ return true;
   };
 
   const handleNoteModalToggle = item => {
-    setNoteModalVisible(prev => !prev);
+     handleWorkFlowChildrenNoteModal
+            ({AddEditModalDataState: {
+            isEdited:localdbnotes?.length === 0 ? false : true,
+              route:route,
+              params:route.params,
+              item:selectedWorkflowstepItem,
+              flag:false,
+              isDetailsNotes:true,
+              navigateTwoStop:true,
+              handleDetailsSelectedNoteId:null,
+              newFigmaScreens:newFigmaScreens.NotesScreenVersion,
+              when:() => {},
+              isWorkflows:true,
+              isWorkflowsAdd:localdbnotes?.length === 0 ? true : false,
+              sono:sono,
+              i:item,
+              customerName:'WorkflowStep',
+              addNoteForStepSoftReload:addNoteForStepSoftReload,
+              selectedWorkflowstepItem:selectedWorkflowstepItem,
+              editNoteForStepSoftReload:editNoteForStepSoftReload
+        }})
     setselectedWorkflowstepItem(item);
   };
 
   const handleNoteEditPress = item => {
-    setNoteModalVisible(prev => !prev);
+     handleWorkFlowChildrenNoteModal({AddEditModalDataState:
+             {
+            isEdited:localdbnotes?.length === 0 ? false : true,
+              route:route,
+              params:route.params,
+              item:selectedWorkflowstepItem,
+              flag:false,
+              isDetailsNotes:true,
+              navigateTwoStop:true,
+              handleDetailsSelectedNoteId:null,
+              newFigmaScreens:newFigmaScreens.NotesScreenVersion,
+              when:() => {},
+              isWorkflows:true,
+              isWorkflowsAdd:localdbnotes?.length === 0 ? true : false,
+              sono:sono,
+              i:item,
+              customerName:'WorkflowStep',
+              addNoteForStepSoftReload:addNoteForStepSoftReload,
+              selectedWorkflowstepItem:selectedWorkflowstepItem,
+              editNoteForStepSoftReload:editNoteForStepSoftReload
+        }})
     setselectedWorkflowstepItem(item?.notes?.workorder_workflow_step_notes[0]);
     setNoteState(true);
   };
@@ -2625,8 +2664,10 @@ return true;
   };
 
   const handleChangeRadioEventsInAutomation = async (obj, item) => {
-    try {
-      const getResponseWorkflowData = await getResponseWorkflow(obj.choice_id);
+        try {
+           const isAlreadySelected = selectedYesNoChoiceId === obj.choice_id;
+    setSelectedYesNoChoiceId(isAlreadySelected ? '' : obj.choice_id);
+    const getResponseWorkflowData = await getResponseWorkflow(obj.choice_id);
 
       // Set modal text style depending on conditions
       if (getResponseWorkflowData?.[0]?.response_workflow_id?.length > 0) {
@@ -3023,7 +3064,7 @@ return true;
               <View>{renderNotesTitle()}</View>
               <View>{renderNotesList()}</View>
 
-              <ScrollView>
+              <>
                 {renderWorkFlowAttachments()}
                 {imageViewExpanded && workOrderAttachments.length > 1 && (
                   <ExpandedAttachments
@@ -3034,7 +3075,7 @@ return true;
                     setimageViewExpanded={setimageViewExpanded}
                   />
                 )}
-              </ScrollView>
+              </>
             </View>
           </View>
         ) : ContentTypes.NUMERIC === item.type ? (
@@ -4330,7 +4371,7 @@ return true;
               <View>{renderNotesList()}</View>
 
               <View>
-                <ScrollView>
+                <>
                   {renderWorkFlowAttachments()}
                   {imageViewExpanded && workOrderAttachments.length > 1 && (
                     <ExpandedAttachments
@@ -4341,7 +4382,7 @@ return true;
                       setimageViewExpanded={setimageViewExpanded}
                     />
                   )}
-                </ScrollView>
+                </>
               </View>
             </View>
           </View>
@@ -4447,7 +4488,7 @@ return true;
               <View>{renderNotesTitle()}</View>
               <View>{renderNotesList()}</View>
 
-              <ScrollView>
+              <>
                 {renderWorkFlowAttachments()}
                 {imageViewExpanded && workOrderAttachments.length > 1 && (
                   <ExpandedAttachments
@@ -4458,7 +4499,7 @@ return true;
                     setimageViewExpanded={setimageViewExpanded}
                   />
                 )}
-              </ScrollView>
+              </>
             </View>
           </View>
         ) : ContentTypes.TABLE === item.type ? (
@@ -4501,7 +4542,7 @@ return true;
               ''
             )}
 
-            <ScrollView>
+            <>
               {renderWorkFlowAttachments()}
               {imageViewExpanded && workOrderAttachments.length > 1 && (
                 <ExpandedAttachments
@@ -4512,7 +4553,7 @@ return true;
                   setimageViewExpanded={setimageViewExpanded}
                 />
               )}
-            </ScrollView>
+            </>
             <View>{renderNotesTitle()}</View>
             <View>{renderNotesList()}</View>
           </View>
@@ -4600,7 +4641,7 @@ return true;
             <View>{renderNotesList()}</View>
 
             <View>
-              <ScrollView>
+              <>
                 {renderWorkFlowAttachments()}
                 {imageViewExpanded && workOrderAttachments.length > 1 && (
                   <ExpandedAttachments
@@ -4611,7 +4652,7 @@ return true;
                     setimageViewExpanded={setimageViewExpanded}
                   />
                 )}
-              </ScrollView>
+              </>
             </View>
           </View>
         ) : ContentTypes.YESNO === item.type ? (
@@ -4753,7 +4794,7 @@ return true;
             <View>{renderNotesTitle()}</View>
 
             <View>{renderNotesList()}</View>
-            <ScrollView>
+            <>
               {renderWorkFlowAttachments()}
               {imageViewExpanded && workOrderAttachments.length > 1 && (
                 <ExpandedAttachments
@@ -4764,7 +4805,7 @@ return true;
                   setimageViewExpanded={setimageViewExpanded}
                 />
               )}
-            </ScrollView>
+            </>
           </View>
         ) : ContentTypes.CREATEEQUIPMENT === item.type ? (
           <View style={ChildSerisStepsStyles.mainBorderView}>
@@ -4897,7 +4938,7 @@ return true;
 
             <View>{renderNotesTitle()}</View>
             <View>{renderNotesList()}</View>
-            <ScrollView>
+            <>
               {renderWorkFlowAttachments()}
               {imageViewExpanded && workOrderAttachments.length > 1 && (
                 <ExpandedAttachments
@@ -4908,7 +4949,7 @@ return true;
                   setimageViewExpanded={setimageViewExpanded}
                 />
               )}
-            </ScrollView>
+            </>
           </View>
         ) : ContentTypes.NOTEONLY === item.type ? (
           <View>
@@ -5087,7 +5128,7 @@ return true;
               <View>{renderStepInstructions(item, fontSize)}</View>
               <View>{renderNotesTitle()}</View>
               <View>{renderNotesList()}</View>
-              <ScrollView>
+              <>
                 {renderWorkFlowAttachments()}
                 {imageViewExpanded && workOrderAttachments.length > 1 && (
                   <ExpandedAttachments
@@ -5098,7 +5139,7 @@ return true;
                     setimageViewExpanded={setimageViewExpanded}
                   />
                 )}
-              </ScrollView>
+              </>
             </View>
           </View>
         ) : ContentTypes.CREATESERIES === item.type ? (
@@ -5112,7 +5153,7 @@ return true;
         )}
       </View>
 
-      <AttachPickerModal
+      {selectedDocPickerModalVisible && (<AttachPickerModal
         handleAttachPickerModal={() => setSelectedDocPickerModalVisible(false)}
         handleAttachPickerCloseModal={selectedDocPickerModalVisible}
         navigation={navigation}
@@ -5123,33 +5164,27 @@ return true;
         handleVideoPageNavigation={handleTakeaVideo}
         reference_id={item?.workorder_step_id}
         reference_type={notesTagsTypes.work_order_step}
-      />
-      <DateTimePickerModal
+      />)}
+
+      
+      {isDatePickerVisible && (<DateTimePickerModal
         isVisible={isDatePickerVisible}
         mode="date"
         onConfirm={handleConfirm}
         onCancel={hideDatePicker}
         display="inline"
-      />
+      />)}
 
-      {/* <RemoveYesNoWorkFlows
-        uuidNO={removeUuid}
-        removeItem={removeStepChoice}
-        RemoveWfModal={removeautomationWfModal}
-        onModalClose={() => setremoveautomationWfModal(false)}
-        removeAutomationWorkFlows={removeAutomationWorkFlows}
-        loading={isRemoving}
-      /> */}
-
-      <OriginalandCompressedModal
+      {OriginalAndCompressedModalVisible && (<OriginalandCompressedModal
         ImageModal={() => setOriginalAndCompressedModalVisible(false)}
         handleImage={OriginalAndCompressedModalVisible}
         activeObject={WoImage}
         customerNum={custNo}
         workOrderAttachments={workOrderAttachments}
         SetActiveObject={SetWoImage}
-      />
-      <AddNoteModal
+      />)}
+
+      {handleAddNoteModalVisible && (<AddNoteModal
         handleAddNoteModal={() => sethandleAddNoteModalVisible(false)}
         handleNoteCloseModal={handleAddNoteModalVisible}
         navigation={navigation}
@@ -5160,7 +5195,7 @@ return true;
         handleAddedNote2={editNoteForStepSoftReload}
         noteState={noteState}
         noteStateTriggerEditPush={noteStateTriggerEditPush}
-      />
+      />)}
 
       {cameraModalVisible && (
         <CameraModal
@@ -5194,7 +5229,7 @@ return true;
           cameraFlip={videoSwitch}
         />
       )}
-      <DateTimePickerModal
+      {startTimeModalIsVisible && (<DateTimePickerModal
         isVisible={startTimeModalIsVisible}
         modalPropsIOS={{ supportedOrientations: ['portrait', 'landscape'] }}
         pickerStyleIOS={{
@@ -5236,8 +5271,10 @@ return true;
         //   addinputFunction(item, '', '');
         //   setStartDateModalIsVisible(false);
         // }} // Your reset function
-      />
-      <DateTimePickerModal
+      />)}
+
+
+      {endTimeModalIsVisible && (<DateTimePickerModal
         isVisible={endTimeModalIsVisible}
         modalPropsIOS={{ supportedOrientations: ['portrait', 'landscape'] }}
         pickerStyleIOS={{
@@ -5269,8 +5306,8 @@ return true;
           // removeLocalDateAndTimeKey('selectedEndTime');
           setEndTimeModalIsVisible(false);
         }}
-      />
-      <DateTimePickerModal
+      />)}
+      {startDateModalIsVisible && (<DateTimePickerModal
         isVisible={startDateModalIsVisible}
         modalPropsIOS={{ supportedOrientations: ['portrait', 'landscape'] }}
         pickerStyleIOS={{
@@ -5326,8 +5363,8 @@ return true;
           // setStartDateModalIsVisible(false);
         }}
         clearTextIOS="Reset"
-      />
-      <DateTimePickerModal
+      />)}
+      {endDateModalIsVisible && (<DateTimePickerModal
         isVisible={endDateModalIsVisible}
         modalPropsIOS={{ supportedOrientations: ['portrait', 'landscape'] }}
         pickerStyleIOS={{
@@ -5385,7 +5422,7 @@ return true;
           // Don’t close the modal — keep it open
         }}
         clearTextIOS="Reset"
-      />
+      />)}
       <AddEditNoteNewModal
         isEdited={localdbnotes?.length === 0 ? false : true}
         NoteModalVisible={isNoteModalVisible}
@@ -5409,13 +5446,8 @@ return true;
         editNoteForStepSoftReload={editNoteForStepSoftReload}
       />
 
-      {/* <YesOrNoModal
-        visible={showYesModal}
-        onClose={() => setShowYesModal(false)}
-        selectedResponse={selectedYesNoResponse}
-        yesNoLoader={wfAddYesNoLoading}
-      /> */}
-      <DateTimePickerModal
+
+      {seperateTimeModalIsVisible && (<DateTimePickerModal
         isVisible={seperateTimeModalIsVisible}
         modalPropsIOS={{ supportedOrientations: ['portrait', 'landscape'] }}
         pickerStyleIOS={{
@@ -5447,8 +5479,10 @@ return true;
           // addinputFunction(item, '', '');
           setSeperateTimeModalIsVisible(false);
         }}
-      />
-      <CustomCalendarModal
+      />)}
+
+
+     {calendarModalVisible && ( <CustomCalendarModal
         visible={calendarModalVisible}
         onClose={() => setCalendarModalVisible(false)}
         onConfirm={(allDays, day, month, year) =>
@@ -5457,15 +5491,16 @@ return true;
         numericUnit={item?.numeric_unit}
         numericType={item?.numeric_type}
         content={item?.content_note}
-      />
-      <ShowMessageModal
+      />)}
+
+      {messageModalVisible && (<ShowMessageModal
         handleMessageModal={() => {
           setMessageModalVisible(false);
           setShowMessage('');
         }}
         messageModalVisible={messageModalVisible}
         showMessage={showMessage}
-      />
+      />)}
     </View>
   );
 };

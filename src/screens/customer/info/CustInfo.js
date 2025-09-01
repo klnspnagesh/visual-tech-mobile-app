@@ -1176,7 +1176,7 @@ const CustInfo = ({ route, navigation, data }) => {
               setIsInMemoryBoardState={() => setIsInMemoryBoard(true)}
             />
 
-            <AddEditNoteNewModal
+            {isNoteModalVisible && (<AddEditNoteNewModal
               NoteModalVisible={isNoteModalVisible}
               handleNoteModal={toggleModal}
               sono={0}
@@ -1192,7 +1192,7 @@ const CustInfo = ({ route, navigation, data }) => {
               newFigmaScreens={true}
               isdetailsDel={true}
               handleCustomerSelectedNoteId={handleCustomerSelectedNoteId}
-            />
+            />)}
 
             {Object.keys(memoryBoardNote).length > 0 && (
               <MemoryBoardModalPreview
