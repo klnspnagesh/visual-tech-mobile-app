@@ -539,7 +539,7 @@ const AddEquipment = ({route, navigation}) => {
                 ListEmptyComponent={() => (
                   
                 <Text style={styles.noListHeading(fontSize)}>
-                  No Current Equipments found
+                  No Current Equipment found
                 </Text>
                 )}
               />
@@ -571,7 +571,7 @@ const AddEquipment = ({route, navigation}) => {
             contentContainerStyle={{paddingBottom: 180}}
             ListEmptyComponent={() => (
             <Text style={styles.noListHeading(fontSize)}>
-              No Customer Equipments found
+              No Customer Equipment found
             </Text>
             )}
           />
