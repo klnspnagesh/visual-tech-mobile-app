@@ -112,7 +112,7 @@ import {
   generateUuiduuidv4,
   Uuid,
 } from '../../services/Uuid';
-import {PDFDocument} from 'pdf-lib';
+import {PDFDocument, rgb} from 'pdf-lib';
 import RNFetchBlob from 'rn-fetch-blob';
 import AddEditNoteNewModal from '../notes/AddEditNoteNewModal';
 import {addWorkFlowNotesAsync} from '../../services/NotesService';
@@ -1087,102 +1087,202 @@ const {handleAttachmentTable} = WorkOrderUseContext();
 
   // Signature modal handlers
 const handleSignatureSave = async (signatureData) => {
-  try {
-    let selectedSignatureStep = item;
-
-    // Generate UUID and get company ID
-    const uuidNo = await generateUuidGlobal();
-    const companyId = await getUserFromStorageAsync('companyId'); // Note: typo fixed (conpanyId → companyId)
-
-    // Create signature object
-    const filename = `signature_${MathTruncHandler(selectedSignatureStep?.workorder_step_id)}.png`;
-    const signatureObj = {
-      file_type: 'image/png',
-      filename,
-      content: signatureData.split(',')[1], // Remove base64 prefix
-      work_order_id: sono,
-      reference_id: MathTruncHandler(selectedSignatureStep?.workorder_step_id),
-      reference_type: notesTagsTypes.work_order_step,
-      uuid_uuid: uuidNo,
-      id: uuidNo,
-      isConnected: internetConnection,
-    };
-
-
-    // Save locally
-    const localSignaturePath = await storeLocalDeviceAttachments(
-      'original_' + signatureObj.filename,
-      signatureObj.content
-    );
-
-    // Build full attachment with thumbnail
-    const signatureAttachment = {
-      ...signatureObj,
-      thumbnail: signatureData,
-      'thumbnail-name': signatureObj.filename,
-      attachment_name: signatureObj.filename,
-      file_path: localSignaturePath,
-      original_file_path: localSignaturePath,
-    };
-
-    // Update attachments list: Replace or Add
-    const currentAttachments = workOrderAttachments || [];
-
-    const signatureIndex = currentAttachments.findIndex(
-      attachment => (attachment?.filename || attachment?.attachment_name) === filename
-    );
-
-    let updatedAttachments;
-    if (signatureIndex !== -1) {
-      // Replace existing signature
-      updatedAttachments = [...currentAttachments];
-      updatedAttachments[signatureIndex] = signatureAttachment;
-    } else {
-      // Add new signature
-      updatedAttachments = [...currentAttachments, signatureAttachment];
-    }
-
-    // Sync both state and item.attachment_list
-    setWorkOrderAttachments(updatedAttachments);
-    if (item) {
-      item.attachment_list = updatedAttachments;
-    }
-
-    // Save to API
-    let apiResult = null;
     try {
-      apiResult = await PostAttachMediaAsync(signatureAttachment,handleAttachmentTable);
-    } catch (apiError) {
-      console.error('API call failed (will retry later):', apiError);
-      apiResult = { success: false };
+      console.log('signatureSaving');
+      let selectedSignatureStep = item;
+
+      // Generate UUID and get company ID
+      const uuidNo = await generateUuidGlobal();
+      const companyId = await getUserFromStorageAsync('companyId'); // Note: typo fixed (conpanyId → companyId)
+
+      // Create signature object
+      const filename = `signature_${MathTruncHandler(selectedSignatureStep?.workorder_step_id)}.png`;
+      const signatureObj = {
+        file_type: 'image/png',
+        filename,
+        content: signatureData.split(',')[1], // Remove base64 prefix
+        work_order_id: sono,
+        reference_id: MathTruncHandler(selectedSignatureStep?.workorder_step_id),
+        reference_type: notesTagsTypes.work_order_step,
+        uuid_uuid: uuidNo,
+        id: uuidNo,
+        isConnected: internetConnection,
+      };
+
+
+      // Save locally
+      const localSignaturePath = await storeLocalDeviceAttachments(
+        'original_' + signatureObj.filename,
+        signatureObj.content
+      );
+
+      // Build full attachment with thumbnail
+      const signatureAttachment = {
+        ...signatureObj,
+        thumbnail: signatureData,
+        'thumbnail-name': signatureObj.filename,
+        attachment_name: signatureObj.filename,
+        file_path: localSignaturePath,
+        original_file_path: localSignaturePath,
+      };
+
+      // Update attachments list: Replace or Add
+      const currentAttachments = workOrderAttachments || [];
+
+      const signatureIndex = currentAttachments.findIndex(
+        attachment => (attachment?.filename || attachment?.attachment_name) === filename
+      );
+
+      let updatedAttachments;
+      if (signatureIndex !== -1) {
+        // Replace existing signature
+        updatedAttachments = [...currentAttachments];
+        updatedAttachments[signatureIndex] = signatureAttachment;
+      } else {
+        // Add new signature
+        updatedAttachments = [...currentAttachments, signatureAttachment];
+      }
+      console.log('Updated Attachments:', updatedAttachments);
+      // Sync both state and item.attachment_list
+      // setWorkOrderAttachments(updatedAttachments);
+      if (item) {
+        item.attachment_list = updatedAttachments;
+      }
+
+      // Save to API
+      let apiResult = null;
+      try {
+        apiResult = await PostAttachMediaAsync(signatureAttachment);
+      } catch (apiError) {
+        console.error('API call failed (will retry later):', apiError);
+        apiResult = { success: false };
+      }
+
+      // Check and complete step if needed
+      const dataFlag = checkStepRules({
+        item: selectedSignatureStep,
+        flag: true,
+        replaceWorkflowStep: replaceWorkflowStep,
+        it: it,
+        autoCheck: selectedSignatureStep?.type === ContentTypes.CHECKBOX ? false : true,
+      });
+
+
+      if (dataFlag) {
+        selectedSignatureStep.step_complete = 1;
+        await updateStepComplete(selectedSignatureStep?.workorder_step_id, false);
+      }
+
+      // Mark step as allowing attachments and complete level
+      selectedSignatureStep.resallowAttachment = true;
+      completeStepLevel(it, selectedSignatureStep);
+      setContentState(true);
+
+      // If this is a sign form step, automatically execute getSignFormMappings
+      console.log('selectedSignatureStep', selectedSignatureStep);
+      if (selectedSignatureStep?.workflow_id && selectedSignatureStep?.work_order_workflow_id) {
+        try {
+          // Extract base64 data from signature (remove data:image/png;base64, prefix if present)
+          const signatureBase64 = signatureData.includes('data:image/png;base64,')
+            ? signatureData.split('data:image/png;base64,')[1]
+            : signatureData;
+
+          console.log('Signature base64 extracted:', {
+            originalLength: signatureData.length,
+            base64Length: signatureBase64.length,
+            hasPrefix: signatureData.includes('data:image/png;base64,')
+          });
+
+          const pdfResult = await getSignFormMappings(
+            selectedSignatureStep.workflow_id,
+            selectedSignatureStep.work_order_workflow_id,
+            updatedAttachments,
+            signatureBase64
+          );
+
+          // If PDF was successfully updated with signatures, send it to API as attachment
+          if (pdfResult && pdfResult.success && pdfResult.filePath && pdfResult.base64Data) {
+            console.log('PDF updated successfully, sending to API as attachment');
+
+            try {
+              // Generate UUID for the PDF attachment
+              const pdfUuid = await generateUuidGlobal();
+              const companyId = await getUserFromStorageAsync('companyId');
+
+              console.log('PDF Result:', pdfResult.base64Data);
+
+              // Create PDF attachment object
+              const pdfAttachment = {
+                file_type: 'application/pdf',
+                filename: pdfResult.fileName || 'signed_form.pdf',
+                content: pdfResult.base64Data,
+                work_order_id: sono,
+                reference_id: MathTruncHandler(selectedSignatureStep?.workorder_step_id),
+                reference_type: notesTagsTypes.work_order_step,
+                uuid_uuid: pdfUuid,
+                id: pdfUuid,
+                isConnected: internetConnection,
+                attachment_name: pdfResult.fileName || 'signed_form.pdf',
+                file_path: pdfResult.filePath,
+                original_file_path: pdfResult.filePath,
+                thumbnail: `data:application/pdf;base64,${pdfResult.base64Data}`,
+              };
+
+              // Add to local attachments list
+              const pdfExistsIndex = updatedAttachments.findIndex(
+                attachment => (attachment?.filename || attachment?.attachment_name) === pdfResult.fileName
+              );
+              let allAttachments;
+              allAttachments = updatedAttachments || [];
+              if (pdfExistsIndex !== -1) {
+                allAttachments[pdfExistsIndex] = pdfAttachment;
+              } else {
+                allAttachments = [...allAttachments, pdfAttachment];
+              }
+              console.log(pdfAttachment,allAttachments,'allAttachments');
+              setWorkOrderAttachments(allAttachments);
+
+              // Send to API
+              const apiResult = await PostAttachMediaAsync(pdfAttachment);
+              console.log('PDF attachment sent to API:', apiResult);
+
+              // Show success message
+              setShowMessage('PDF form with signatures sent to API successfully!');
+              setMessageModalVisible(true);
+
+            } catch (apiError) {
+              console.error('Error sending PDF attachment to API:', apiError);
+              setShowMessage('PDF updated but failed to send to API. Will retry later.');
+              setMessageModalVisible(true);
+            }
+          } else if (pdfResult && !pdfResult.success) {
+            console.error('PDF processing failed:', pdfResult.error);
+            setShowMessage('Error processing PDF with signatures: ' + (pdfResult.error || 'Unknown error'));
+            setMessageModalVisible(true);
+          } else {
+            console.log('No PDF processing required or no signatures found');
+          }
+
+        } catch (error) {
+          console.error('Error executing getSignFormMappings after signature save:', error);
+          setShowMessage('Error processing PDF form. Please try again.');
+          setMessageModalVisible(true);
+        }
+      }
+
+
+    } catch (error) {
+      console.error('Error saving signature:', error);
+      Alert.alert(
+        'Signature Saved Locally',
+        'The signature was saved locally but there was an error. It will be synced when the connection is restored.',
+        [{ text: 'OK' }]
+      );
+    } finally {
+      setSignatureModalVisible(false);
+      setSelectedSignatureStep(null);
     }
-
-    // Check and complete step if needed
-    const dataFlag = checkStepRules({
-      item: selectedSignatureStep,
-      flag: true,
-      replaceWorkflowStep: replaceWorkflowStep,
-      it: it,
-      autoCheck: selectedSignatureStep?.type === ContentTypes.CHECKBOX ? false : true,
-    });
-
-
-    if (dataFlag) {
-      selectedSignatureStep.step_complete = 1;
-      await updateStepComplete(selectedSignatureStep?.workorder_step_id, false);
-    }
-
-    // Mark step as allowing attachments and complete level
-    selectedSignatureStep.resallowAttachment = true;
-    completeStepLevel(it, selectedSignatureStep);
-    setContentState(true);
-
-
-  } catch (error) {
-  } finally {
- closeSignatureModal()
-  }
-};
+  };
  
  
 const closeSignatureModal = () => {
@@ -2400,8 +2500,15 @@ const closeSignatureModal = () => {
   //   }
   // };
   async function getSignFormMappings(
-    workFlowId, workorder_workflow_id) {
-    workFlowId = 1336;  // Why override here? (optional cleanup)
+    workFlowId, workorder_workflow_id, currentAttachments, signatureBase64) {
+    // workFlowId = 1332;  // Why override here? (optional cleanup)
+    console.log('getSignFormMappings called with:', {
+      workFlowId,
+      workorder_workflow_id,
+      attachmentsCount: currentAttachments?.length || 0,
+      hasSignatureBase64: !!signatureBase64,
+      signatureBase64Length: signatureBase64?.length || 0
+    });
 
     // 1. Fetch workOrderWorkflowStep
     const workOrderWorkflowStep = await new Promise((resolve, reject) => {
@@ -2414,6 +2521,7 @@ const closeSignatureModal = () => {
         );
       });
     });
+    console.log('Fetched workOrderWorkflowStep:', workOrderWorkflowStep);
 
 
     // 2. Parse workflow steps
@@ -2427,16 +2535,14 @@ const closeSignatureModal = () => {
         return null;
       }
     }).filter(Boolean);
-
-
-
+    console.log('Parsed workflowSteps:', workflowSteps);
 
     // 3. Fetch master_form mappings
     const mappings = await new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          'SELECT * FROM master_form where name=?',
-          ['Residential PDF'],
+          'SELECT * FROM master_form where workflow_id=?',
+          [workFlowId],
           (_, result) => {
             if (result.rows.length > 0) {
               const rows = [];
@@ -2457,10 +2563,14 @@ const closeSignatureModal = () => {
         );
       });
     });
+    console.log('Fetched master_form mappings:', {
+      mappingsCount: mappings?.length || 0,
+      mappings: mappings
+    });
 
-    const matchedWorkflowStep = workflowSteps?.find((step)=>
+    const matchedWorkflowStep = workflowSteps?.find((step) =>
       step?.choice_attribute?.step_type === 'Complete Form'
-  )
+    )
     const folderName = 'ninepack';
 
     const externalDir = RNFS.ExternalDirectoryPath;
@@ -2490,12 +2600,14 @@ const closeSignatureModal = () => {
     const existingPdfDoc = await PDFDocument.load(
       await RNFS.readFile(newFilePath, 'base64'),
     );
+    console.log('Loaded PDF Document with', existingPdfDoc, 'pages');
     const form = existingPdfDoc.getForm();
     form
       .getFields()
       .filter(field => field.getName()?.includes('.'))
       .forEach(async field => {
         const actual_name = field.getName();
+        console.log('Processing field:', actual_name);
         let fieldName = field.getName();
         let field_stepType;
 
@@ -2522,8 +2634,9 @@ const closeSignatureModal = () => {
             return; // skip to next field
           }
 
-          const stepId = matchedStep ? matchedStep?.choice_attribute.workflow_step_id : null;
+          console.log('Matched Step:', matchedStep);
 
+          const stepId = matchedStep ? matchedStep?.choice_attribute.workflow_step_id : null;
           const woStep = workOrderWorkflowStep.find(
             step => step?.workflow_step_id === stepId,
           );
@@ -2535,91 +2648,243 @@ const closeSignatureModal = () => {
             return;
           }
 
-          // const fieldType = field.constructor.name;
-
+          // Get signature coordinates from pdf_mappings and add signature to PDF
           try {
-            if (fieldType === 'PDFTextField') {
-              const textField = form.getTextField(actual_name);
-              if (textField) {
-                await HandleUpdateFields(
-                  textField,
-                  woStep,
-                  field_stepType,
-                  noteSummary,
-                  woStep?.work_order_workflow_step_id,
-                );
+            // Look for field coordinates in pdf_mappings
+            let fieldCoordinates = null;
+            // Use coordinates from pdf_mappings if available, otherwise fallback to PDF extraction
+            let rect = null;
+            if (fieldCoordinates && fieldCoordinates.coordinates) {
+              // Validate that coordinates have the required properties
+              const coords = fieldCoordinates.coordinates;
+              if (coords.x !== undefined && coords.y !== undefined &&
+                coords.width !== undefined && coords.height !== undefined) {
+                rect = coords;
+                console.log('Using coordinates from pdf_mappings:', {
+                  name: actual_name,
+                  x: rect.x,
+                  y: rect.y,
+                  width: rect.width,
+                  height: rect.height,
+                  source: 'pdf_mappings'
+                });
               } else {
-                console.warn(`Missing text field for ${actual_name}`);
-              }
-            } else if (fieldType === 'PDFCheckBox') {
-              const checkBoxObj = form.getCheckBox(actual_name);
-              let stepCompl;
-              let matched_choice = [];
-              if (field_stepType === 'CheckBox') {
-                stepCompl = String(woStep?.step_complete) === '1';
-              } else {
-                const parsedChoiceResult = JSON.parse(woStep?.choice_result);
-                matched_choice = choicesRes?.filter(
-                  item =>
-                    Number(item.workflow_step_choice_id) ===
-                    Number(parsedChoiceResult?.choice_result) &&
-                    item?.response?.toLowerCase() ===
-                    field_stepType?.toLowerCase(),
-                );
-              }
-              if (checkBoxObj) {
-                await HandleUpdateCheckBox(
-                  checkBoxObj,
-                  matched_choice.length > 0 || stepCompl,
-                  fieldName,
-                );
-              } else {
-                console.warn(`Missing checkbox for ${actual_name}`);
-              }
-            } else if (fieldType === 'PDFDropdown') {
-              const dropdown = form.getDropdown(actual_name);
-              const parsedChoiceResult = JSON.parse(woStep?.choice_result);
-              const matched_choice = choicesRes?.filter(
-                item =>
-                  Number(item.workflow_step_choice_id) ===
-                  Number(parsedChoiceResult?.choice_result),
-              );
-              if (
-                dropdown &&
-                matched_choice?.length > 0 &&
-                matched_choice[0].response
-              ) {
-                await Handledropdown(dropdown, matched_choice[0].response);
-              } else {
-                console.warn(`Missing dropdown for ${actual_name}`);
-              }
-            }
-
-            if (typeof field.getAcroField === 'function') {
-              const acroField = field.getAcroField();
-              if (acroField && typeof acroField.setFlag === 'function') {
-                acroField.setFlag('ReadOnly', false);
-              } else {
-                console.warn(
-                  `AcroField missing or invalid for field ${field.getName()}`,
-                );
+                console.warn('Invalid coordinates structure in pdf_mappings:', coords);
               }
             } else {
-              console.warn(
-                `field.getAcroField() is not a function for field ${field.getName()}`,
-              );
+              // Fallback to extracting coordinates from PDF field
+              console.log('Falling back to PDF field coordinates for:', actual_name);
+              const acro = typeof field.getAcroField === 'function' ? field.getAcroField() : field.acroField;
+              if (acro && typeof acro.getWidgets === 'function') {
+                const widgets = acro.getWidgets();
+                if (widgets && widgets.length > 0) {
+                  rect = widgets[0].getRectangle && widgets[0].getRectangle();
+                  console.log('Data: ', widgets[0].Rect().asRectangle());
+                  if (rect) {
+                    console.log('Field Coordinates from PDF (fallback):', {
+                      name: actual_name,
+                      x: rect.x,
+                      y: rect.y,
+                      width: rect.width,
+                      height: rect.height,
+                      source: 'PDF_field_extraction'
+                    });
+                  } else {
+                    console.warn('Could not extract rectangle from PDF field widget');
+                  }
+                } else {
+                  console.warn('No widgets found for PDF field');
+                }
+              } else {
+                console.warn('Could not get AcroField from PDF field');
+              }
             }
-          } catch (error) {
-            // Handle field errors if needed
+
+            if (rect) {
+
+              // Use signature base64 directly if provided, otherwise look for attachment
+              let signatureData = null;
+              let signatureImageBuffer = null;
+
+              if (signatureBase64) {
+                // Use the signature base64 directly
+                signatureData = signatureBase64;
+                console.log('Using signature base64 directly for step:', woStep?.work_order_workflow_step_id, {
+                  base64Length: signatureBase64.length,
+                  stepId: woStep?.work_order_workflow_step_id
+                });
+              } else {
+                // Fallback to looking for signature attachment
+                const signatureAttachment = currentAttachments?.find(
+                  attachment =>
+                    attachment?.reference_id === woStep?.work_order_workflow_step_id &&
+                    attachment?.reference_type === notesTagsTypes.work_order_step &&
+                    (attachment?.filename?.toLowerCase().includes('signature') ||
+                      attachment?.attachment_name?.toLowerCase().includes('signature'))
+                );
+console.log(signatureAttachment,currentAttachments,'signatureAttachment')
+                console.log('Looking for signature attachment for step:', {
+                  stepId: woStep?.work_order_workflow_step_id,
+                  found: !!signatureAttachment,
+                  attachmentName: signatureAttachment?.filename || signatureAttachment?.attachment_name
+                });
+
+                if (signatureAttachment) {
+                  // Read the signature image from attachment
+                  const signatureImagePath = signatureAttachment.file_path || signatureAttachment.original_file_path;
+                  if (signatureImagePath && await RNFS.exists(signatureImagePath)) {
+                    const signatureImageBytes = await RNFS.readFile(signatureImagePath, 'base64');
+                    signatureData = signatureImageBytes;
+                  }
+                }
+              }
+              console.log('Signature Data: ', signatureData)
+
+              if (signatureData) {
+                try {
+                  // Validate that we have valid image data
+                  if (!signatureData || signatureData.length === 0) {
+                    console.warn('Empty signature data for step:', woStep?.work_order_workflow_step_id);
+                    return;
+                  }
+
+                  // Convert base64 to buffer
+                  const signatureImageBuffer = Buffer.from(signatureBase64, 'base64');
+
+                  // Validate buffer size
+                  if (signatureImageBuffer.length === 0) {
+                    console.warn('Invalid signature image buffer for step:', woStep?.work_order_workflow_step_id);
+                    return;
+                  }
+
+                  // Embed the signature image in the PDF
+                  const pngImage = await existingPdfDoc.embedPng(signatureImageBuffer);
+
+                  // Get the first page (assuming single page form)
+                  const pages = existingPdfDoc.getPages();
+                  console.log('.......')
+                  if (pages) {
+                    console.log('Field :', field);
+                    console.log('PDF has', pages.length,Number(field.pageNumber), 'pages');
+                    const pageIndex = Number(field.pageNumber) - 1;
+                    console.log('Using page index:', pageIndex);
+                    const page = pages[0];
+                    console.log('PDF Page Dimensions:', field)
+
+                    //  console.log('Field Coordinates from field.coordinates:', { x, y, width, height });
+
+                    // Calculate signature dimensions and position
+                    const imgW = pngImage.width;
+                    const imgH = pngImage.height;
+                    const scaleByHeight = rect.height / imgH; // scale so image height == field height
+
+
+                    const drawWidth = (imgW * scaleByHeight) + 4;
+                    const drawHeight = rect.height;
+                    const drawY = rect.height; // Convert PDF coordinates
+
+                    // Validate coordinates
+                    console.log(drawWidth,drawHeight,rect,drawY,'uytshgfjhfghfge')
+                    if (drawWidth > 0 && drawHeight > 0 && rect.x >= 0 && drawY >= 0) {
+                      // Draw the signature image on the PDF
+                      page.drawRectangle({
+                        x: rect.x + 4,
+                        y: rect.y - 25,
+                        width: drawWidth * 4,
+                        height: drawY * 2.8,
+                        color: rgb(255, 254, 254, 1),
+                      });
+                      page.drawImage(pngImage, {
+                        x: rect.x + 4,
+                        y: rect.y - 25,
+                        width: drawWidth * 4,
+                        height: drawY * 2.8,
+                      });
+
+                      console.log('Signature added to PDF at coordinates:', {
+                        x: rect.x + 4,
+                        y: rect.y + 4,
+                        width: drawWidth,
+                        height: drawHeight * 4,
+                      });
+                    } else {
+                      console.warn('Invalid coordinates for signature placement:', {
+                        x: rect.x + 4,
+                        y: rect.y,
+                        width: drawWidth,
+                        height: drawHeight * 4,
+                      });
+                    }
+                  } else {
+                    console.warn('No pages found in PDF document');
+                  }
+                } catch (signatureError) {
+                  console.error('Error adding signature to PDF:', signatureError);
+                }
+              } else {
+                console.log('No signature data found for step:', woStep?.work_order_workflow_step_id);
+              }
+            } else {
+              console.log('No coordinates available for field:', actual_name);
+            }
+          } catch (coordErr) {
+            console.warn('Unable to read coordinates for', actual_name, coordErr?.message || coordErr);
           }
 
+          // const fieldType = field.constructor.name;
+
         }
-
-
-
       });
 
+    // Save the PDF with embedded signatures
+    try {
+      const pdfBytes = await existingPdfDoc.save();
+      const updatedPdfBase64 = Buffer.from(pdfBytes).toString('base64');
 
+      // Write the updated PDF back to the file
+      const finalPath = `${newFilePath}`;
+      await RNFS.writeFile(finalPath, updatedPdfBase64, 'base64');
+
+      console.log('PDF updated with signatures and saved to:', finalPath);
+
+      // Return the updated PDF information for API upload
+      return {
+        success: true,
+        filePath: finalPath,
+        fileName: `${newFileName}.pdf`,
+        base64Data: updatedPdfBase64,
+      };
+
+    } catch (saveError) {
+      console.error('Error saving PDF with signatures:', saveError);
+      setShowMessage('Error updating PDF with signatures. Please try again.');
+      setMessageModalVisible(true);
+      return {
+        success: false,
+        error: saveError.message
+      };
+    }
+
+
+    // Return default success if no signatures were processed
+    return {
+      success: true,
+      message: 'No signatures to process'
+    };
+
+
+  }
+  const base64ToUint8Array = (base64) => {
+    console.log('hiiiiiiiiiiiii');
+    const binary = atob(base64);
+    console.log(binary, 'hiiiiiiiiiiiii');
+    const len = binary.length;
+    const bytes = new Uint8Array(len);
+    for (let i = 0; i < len; i++) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    console.log(bytes, 'bytes')
+    return bytes;
   }
 
 
@@ -2908,7 +3173,7 @@ const closeSignatureModal = () => {
           );
           await RNFS.writeFile(newFilePath, originalBase64, 'base64');
         }
-
+console.log('PDF updated with signatures and saved to:',newFilePath)
         const existingPdfDoc = await PDFDocument.load(
           await RNFS.readFile(newFilePath, 'base64'),
         );
@@ -3084,7 +3349,53 @@ const closeSignatureModal = () => {
                 } else {
                   console.warn(`Missing dropdown for ${actual_name}`);
                 }
-              }
+              } 
+//               else if (fieldType?.trim() === 'PDFSignature' && workOrderAttachments?.length > 0) {
+//                 const widgets = field.acroField.getWidgets();
+//                 if (!widgets?.length) return;
+
+//                 const rect = widgets[0].getRectangle();
+//                 const { x, y, width, height } = rect;
+
+//                 const attachment = workOrderAttachments?.find(
+//                   it => it?.reference_id === wostepid && it?.file_type === 'image/png'
+//                 );
+//                 if (!attachment?.content) {
+//                   console.warn('No attachment content found for signature field:', field.getName());
+//                   return;
+//                 }
+// console.log(attachment,'attachment')
+//                 const imageBytes = base64ToUint8Array(attachment.content);
+//                 const img = await existingPdfDoc.embedPng(imageBytes);
+//                 const page = existingPdfDoc.getPages()[0];
+
+//                 const { width: imgW, height: imgH } = img.scale(1);
+
+//                 // Scale factor to fit into field but keep proportions
+//                 const scale = Math.min(width / imgW, height / imgH) * 2;
+//                 const drawWidth = imgW * scale;
+//                 const drawHeight = imgH * scale;
+
+//                 // Center inside the signature field
+//                 const drawX = x + (width - drawWidth) / 2;
+//                 const drawY = y + (height - drawHeight) / 2;
+                
+//                 page.drawRectangle({
+//                   x: rect.x + 4,
+//                   y: rect.y - 25,
+//                   width: drawWidth * 4,
+//                   height: drawY * 2.8,
+//                   color: rgba(255, 254, 254, 1),
+//                 });
+//                 // 2️⃣ Draw the new signature
+//                 page.drawImage(img, {
+//                   x: drawX,
+//                   y: drawY,
+//                   width: drawWidth,
+//                   height: drawHeight,
+//                 });
+
+//               }
 
               if (typeof field.getAcroField === 'function') {
                 const acroField = field.getAcroField();
@@ -5555,7 +5866,7 @@ return true;
 
 
                 <TouchableOpacity
-                    onPress={() => getSignFormMappings(item?.workflow_id, item?.work_order_workflow_id)}
+                    onPress={() => handleSignatureButtonPress(item)}
                     activeOpacity={0.8}>
                     <View
                       style={{
