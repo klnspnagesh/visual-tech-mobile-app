@@ -1179,29 +1179,17 @@ const handleSignatureSave = async (signatureData) => {
 
 
   } catch (error) {
-    console.error('Error saving signature:', error);
-    Alert.alert(
-      'Signature Saved Locally',
-      'The signature was saved locally but there was an error. It will be synced when the connection is restored.',
-      [{ text: 'OK' }]
-    );
   } finally {
-    setSignatureModalVisible(false);
-    setSelectedSignatureStep(null);
+ closeSignatureModal()
   }
 };
  
  
-  const handleSignatureClose = () => {
-    setSignatureModalVisible(false);
-    setSelectedSignatureStep(null);
-  };
- 
-  const handleSignatureDiscard = () => {
-    setSignatureModalVisible(false);
-    setSelectedSignatureStep(null);
-  };
- 
+const closeSignatureModal = () => {
+  setSignatureModalVisible(false);
+  setSelectedSignatureStep(null);
+};
+
   const handleSignatureButtonPress = (step) => {
     setSelectedSignatureStep(step);
     setSignatureModalVisible(true);
@@ -6442,8 +6430,8 @@ return true;
         />)}
            {signatureModalVisible && (<SignatureScreen
           isVisible={signatureModalVisible}
-          onClose={handleSignatureClose}
-          onDiscard={handleSignatureDiscard}
+          onClose={closeSignatureModal}
+          onDiscard={closeSignatureModal}
           onSave={handleSignatureSave}
           signatureData={selectedSignatureStep}
         />)}

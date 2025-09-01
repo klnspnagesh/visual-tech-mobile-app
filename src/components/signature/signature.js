@@ -151,16 +151,7 @@ const SignatureScreen = ({
                    `}
                                 penColor="black"
                             />
-                            {/* <View
-                                pointerEvents="none"
-                                style={[styles.guideLine, { top: isLandscape ?  guideLineTop + 2 :  guideLineTop - 100}]}
-                            />
-                            <Text
-                                pointerEvents="none"
-                                style={[styles.guideText, { top:  isLandscape ? guideLineTop + 3 : guideLineTop - 90}]}
-                            >
-                                Sign on the line
-                            </Text> */}
+                          
 
  
                        

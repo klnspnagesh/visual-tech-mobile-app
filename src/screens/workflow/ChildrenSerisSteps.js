@@ -679,21 +679,17 @@ const handleSignatureSave = async (signatureData) => {
   } catch (error) {
     console.error('Error saving signature:', error);
   } finally {
-    setSignatureModalVisible(false);
-    setSelectedSignatureStep(null);
+   closeSignatureModal()
   }
 };
 
 
-    const handleSignatureClose = () => {
-    setSignatureModalVisible(false);
-    setSelectedSignatureStep(null);
-  };
- 
-  const handleSignatureDiscard = () => {
-    setSignatureModalVisible(false);
-    setSelectedSignatureStep(null);
-  };
+const closeSignatureModal = () => {
+  setSignatureModalVisible(false);
+  setSelectedSignatureStep(null);
+};
+
+
  
   const handleSignatureButtonPress = (step) => {
     setSelectedSignatureStep(step);
@@ -5353,15 +5349,15 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
       />)}
       <SignatureScreen
         isVisible={signatureModalVisible}
-        onClose={handleSignatureClose}
-        onDiscard={handleSignatureDiscard}
+        onClose={closeSignatureModal}
+        onDiscard={closeSignatureModal}
        onSave={handleSignatureSave}
        signatureData={selectedSignatureStep}
       />
       <SignatureScreen
         isVisible={signatureModalVisible}
-        onClose={handleSignatureClose}
-        onDiscard={handleSignatureDiscard}
+        onClose={closeSignatureModal}
+        onDiscard={closeSignatureModal}
        onSave={handleSignatureSave}
        signatureData={selectedSignatureStep}
       />
