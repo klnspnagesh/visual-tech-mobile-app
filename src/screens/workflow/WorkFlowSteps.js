@@ -2792,7 +2792,7 @@ console.log(signatureAttachment,currentAttachments,'signatureAttachment')
                         y: rect.y - 25,
                         width: drawWidth * 4,
                         height: drawY * 2.8,
-                        color: rgb(255, 254, 254, 1),
+                        color: rgb(1, 1, 1),
                       });
                       page.drawImage(pngImage, {
                         x: rect.x + 4,

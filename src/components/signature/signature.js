@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { StyleSheet, View, Image, useWindowDimensions, TouchableOpacity, Text, Modal,ActivityIndicator  } from 'react-native';
+import { StyleSheet, View, Image, useWindowDimensions, TouchableOpacity, Text, Modal, ActivityIndicator } from 'react-native';
 import SignatureCanvas from 'react-native-signature-canvas';
 import Colors from '../../utils/Colors';
 import {
@@ -12,13 +12,11 @@ import {
     FontsValues,
     FlexProps,
 } from '../../utils/Values';
-import { Varaitions, WINDOWWIDTH } from '../../utils/constants';
+import { WINDOWWIDTH } from '../../utils/constants';
 import CustomIcon from '../../components/atoms/CustomIcon';
 import { useFontSize } from '../FontSizeContext';
-import { HandleModeChange } from '../../utils/OrientationChange';
-
+import { addUserSignature } from '../../services/TechnicianService';
 const CloseImg = require('../../assets/Images/CloseOverlay.png');
- 
 const SignatureScreen = ({
     isVisible,
     onClose,
@@ -30,15 +28,14 @@ const SignatureScreen = ({
     const [signature, setSignature] = useState(null);
     const [loading, setLoading] = useState(false);
     const ref = useRef();
- 
+
     const { width, height } = useWindowDimensions();
     const isLandscape = width > height;
 
-  const orientation = HandleModeChange();
     const padWidth = isLandscape ? width * 0.4 : width * 0.9;
     const padHeight = isLandscape ? height * 0.4 : height * 0.4;
-    const guideLineTop = padHeight - 30; //
- 
+    const guideLineTop = padHeight * 0.5; // 50% height
+
     const handleSignature = async (signature) => {
         if (!signature || signature === 'data:,') {
             console.warn("Empty sign");
@@ -57,26 +54,34 @@ const SignatureScreen = ({
     const handleEmpty = () => {
         console.log('Empty');
     };
- 
+
     const handleClear = () => {
         console.log('Clear success!');
+    };
+
+    const handleEnd = () => {
+        ref.current.readSignature();
+    };
+
+    const handleDiscardChanges = () => {
+        onDiscard();
     };
 
     const handleGoBack = () => {
         ref.current.clearSignature();
     };
- 
 
     const handleSave = () => {
         if (!signature) {
-            ref.current.readSignature();
+            ref.current.readSignature(); // triggers onOK
         } else {
             setLoading(true);
+            // If you want to re-read signature anyway:
             ref.current.readSignature();
         }
     };
 
- 
+
     return (
         <Modal
             animationType={ModalPositions.FADE}
@@ -84,7 +89,7 @@ const SignatureScreen = ({
             propagateSwipe={true}
             visible={isVisible}>
             <View style={styles.modalContainer}>
-                <View style={styles.modalMain(orientation)}>
+                <View style={styles.modalMain}>
                     <View style={styles.modalHeader}>
                         <Text style={styles.headerText}>Sign Off Workflow</Text>
                         <TouchableOpacity onPress={onClose}>
@@ -110,14 +115,15 @@ const SignatureScreen = ({
                         </View>
                         <View
                             style={{
-                                width: isLandscape ? width * 0.4 : width * 0.9,
-                                height: isLandscape ? height * 0.4 : height * 0.3,
+                                width: padWidth,
+                                height: padHeight,
                                 alignSelf: 'center',
                                 justifyContent: 'space-between',
-                                 borderWidth:1,
-                                 borderStyle:'dashed'
+                                marginTop: -20,
+                                position: 'relative',
+                                // Remove flex: 1 since we’re defining explicit height
                             }}
->
+                        >
                             <SignatureCanvas
                                 ref={ref}
                                 // onEnd={handleEnd}
@@ -128,6 +134,7 @@ const SignatureScreen = ({
                                 descriptionText="Sign here"
                                 clearText="Clear"
                                 confirmText="Save"
+                              //  backgroundColor='#BFBDBD'
                                 webStyle={`
                      .m-signature-pad {
                        box-shadow: none;
@@ -145,22 +152,28 @@ const SignatureScreen = ({
                        height: 100%;
                        margin: 0;
                        padding: 0;
-                       background-color: #FFFFFF;
+                       background-color: #b7b6b6ff;
                        overflow: hidden;
                      }
                    `}
                                 penColor="black"
                             />
-                          
-
- 
-                       
-                        </View>
-                             <View style={styles.buttonContainer}>
+                            {/* Guide line overlay */}
+                            <View
+                                pointerEvents="none"
+                                style={[styles.guideLine, { top: guideLineTop }]}
+                            />
+                            <Text
+                                pointerEvents="none"
+                                style={[styles.guideText, { top: guideLineTop + 6 }]}
+                            >
+                                Sign on the line
+                            </Text>
+                            <View style={styles.buttonContainer}>
                                 <TouchableOpacity
                                     style={[styles.button, loading && { opacity: 0.6 }]}
                                     onPress={handleGoBack}
-                                    disabled={loading}
+                                    disabled={loading}   // disable Clean when loading
                                 >
                                     <Text style={styles.buttonText}>Clear</Text>
                                 </TouchableOpacity>
@@ -170,19 +183,20 @@ const SignatureScreen = ({
                                     disabled={loading}
                                 >
                                     {loading ? (
-                                        <ActivityIndicator size="small" color = {Colors.blue7} />
+                                        <ActivityIndicator size="small" color={Colors.blue7} />
                                     ) : (
                                         <Text style={styles.buttonText}>Save</Text>
                                     )}
                                 </TouchableOpacity>
                             </View>
+                        </View>
                     </View>
                 </View>
             </View>
         </Modal>
     );
 };
- 
+
 const styles = StyleSheet.create({
     container: {
         flex: 1,
@@ -194,20 +208,22 @@ const styles = StyleSheet.create({
         width: '90%',
         height: '10%',
         backgroundColor: '#F8F8F8',
-        justifyContent: JustifyContentProps.CONTENTCENTER,
-        alignContent: alignProps.ITEMSCENTER,
-         marginLeft: 30
+        justifyContent: 'center',
+        alignContent: 'center',
+        // marginTop: 15,
+        /* marginRight:55, */
+        marginLeft: 30
     },
     buttonContainer: {
-        flexDirection: FlexProps.DIRECTIONROW,
-        justifyContent: JustifyContentProps.SPACEAROUND,
+        flexDirection: 'row',
+        justifyContent: 'space-around',
         marginTop: 10,
     },
     button: {
         backgroundColor: '#333',
         paddingVertical: 10,
         paddingHorizontal: 20,
-        borderRadius: 8,    
+        borderRadius: 8,
     },
     buttonText: {
         color: '#fff',
@@ -250,22 +266,22 @@ const styles = StyleSheet.create({
         borderRadius: 5,
         borderWidth: 1,
         borderColor: '#cfcece',
-        // paddingVertical: 20,
+        paddingVertical: 20,
     },
-    modalMain:orientation=>({
+    modalMain: {
         borderRadius: 5,
         borderWidth: 1,
         borderColor: '#ccc',
-        padding:  7,
+        padding: 7,
         backgroundColor: Colors.white,
         shadowColor: Colors.shadow,
-         height:orientation === Varaitions.LANDSCAPE ? '90%' : '60%',
+        height: '70%',
         width: (WINDOWWIDTH * 95) / 100,
         shadowOffset: {
             width: 0,
             height: 2,
         },
-    }),
+    },
     modalHeader: {
         flexDirection: FlexProps.DIRECTIONROW,
         alignItems: alignProps.ITEMSCENTER,
@@ -277,10 +293,13 @@ const styles = StyleSheet.create({
         fontWeight: 'bold',
         color: '#080808',
     },
-    stepName: {
-        textAlign: 'center',
-        fontSize: FontsValues.MEDIUM,
-        fontFamily: FontsFamily.SOFIAPROMEDIUM
+    optionText: {
+        padding: 8,
+        borderRadius: 15,
+        borderWidth: 1,
+        borderColor: '#cfcece',
+        color: '#141414',
+        width: '100%',
     },
     guideLine: {
         position: 'absolute',
@@ -302,7 +321,6 @@ const styles = StyleSheet.create({
         paddingVertical: 2,
         borderRadius: 4,
     },
-
 });
- 
+
 export default SignatureScreen;
