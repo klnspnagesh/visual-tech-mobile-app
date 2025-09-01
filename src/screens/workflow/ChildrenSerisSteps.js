@@ -5287,6 +5287,7 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
                                           borderColor: Colors.gray4,
                                           borderWidth: 1,
                                           padding: 5,
+                                          // paddingHorizontal: 15,
                                           flexDirection: 'row',
 
                                         }}>
@@ -5347,6 +5348,13 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
         onConfirm={handleConfirm}
         onCancel={hideDatePicker}
       />)}
+      <SignatureScreen
+        isVisible={signatureModalVisible}
+        onClose={closeSignatureModal}
+        onDiscard={closeSignatureModal}
+       onSave={handleSignatureSave}
+       signatureData={selectedSignatureStep}
+      />
       <SignatureScreen
         isVisible={signatureModalVisible}
         onClose={closeSignatureModal}
