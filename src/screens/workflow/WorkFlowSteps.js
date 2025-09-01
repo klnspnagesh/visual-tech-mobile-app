@@ -2788,14 +2788,14 @@ console.log(signatureAttachment,currentAttachments,'signatureAttachment')
                     if (drawWidth > 0 && drawHeight > 0 && rect.x >= 0 && drawY >= 0) {
                       // Draw the signature image on the PDF
                       page.drawRectangle({
-                        x: rect.x + 4,
+                        x: rect.x + 40,
                         y: rect.y - 25,
                         width: drawWidth * 4,
                         height: drawY * 2.8,
                         color: rgb(1, 1, 1),
                       });
                       page.drawImage(pngImage, {
-                        x: rect.x + 4,
+                        x: rect.x + 40,
                         y: rect.y - 25,
                         width: drawWidth * 4,
                         height: drawY * 2.8,
@@ -3349,53 +3349,7 @@ console.log('PDF updated with signatures and saved to:',newFilePath)
                 } else {
                   console.warn(`Missing dropdown for ${actual_name}`);
                 }
-              } 
-//               else if (fieldType?.trim() === 'PDFSignature' && workOrderAttachments?.length > 0) {
-//                 const widgets = field.acroField.getWidgets();
-//                 if (!widgets?.length) return;
-
-//                 const rect = widgets[0].getRectangle();
-//                 const { x, y, width, height } = rect;
-
-//                 const attachment = workOrderAttachments?.find(
-//                   it => it?.reference_id === wostepid && it?.file_type === 'image/png'
-//                 );
-//                 if (!attachment?.content) {
-//                   console.warn('No attachment content found for signature field:', field.getName());
-//                   return;
-//                 }
-// console.log(attachment,'attachment')
-//                 const imageBytes = base64ToUint8Array(attachment.content);
-//                 const img = await existingPdfDoc.embedPng(imageBytes);
-//                 const page = existingPdfDoc.getPages()[0];
-
-//                 const { width: imgW, height: imgH } = img.scale(1);
-
-//                 // Scale factor to fit into field but keep proportions
-//                 const scale = Math.min(width / imgW, height / imgH) * 2;
-//                 const drawWidth = imgW * scale;
-//                 const drawHeight = imgH * scale;
-
-//                 // Center inside the signature field
-//                 const drawX = x + (width - drawWidth) / 2;
-//                 const drawY = y + (height - drawHeight) / 2;
-                
-//                 page.drawRectangle({
-//                   x: rect.x + 4,
-//                   y: rect.y - 25,
-//                   width: drawWidth * 4,
-//                   height: drawY * 2.8,
-//                   color: rgba(255, 254, 254, 1),
-//                 });
-//                 // 2️⃣ Draw the new signature
-//                 page.drawImage(img, {
-//                   x: drawX,
-//                   y: drawY,
-//                   width: drawWidth,
-//                   height: drawHeight,
-//                 });
-
-//               }
+              }
 
               if (typeof field.getAcroField === 'function') {
                 const acroField = field.getAcroField();
