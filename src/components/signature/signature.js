@@ -1,13 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { StyleSheet, View, Image, useWindowDimensions, TouchableOpacity, Text, Modal,ActivityIndicator  } from 'react-native';
 import SignatureCanvas from 'react-native-signature-canvas';
-import axios from 'axios';
-import {
-    RegExpMatcher,
-    TextCensor,
-    englishDataset,
-    englishRecommendedTransformers,
-} from 'obscenity';
 import Colors from '../../utils/Colors';
 import {
     ModalPositions,
@@ -16,22 +9,22 @@ import {
     alignProps,
     increaseIconSize,
     FontsFamily,
+    FontsValues,
+    FlexProps,
 } from '../../utils/Values';
 import { WINDOWWIDTH } from '../../utils/constants';
-const CloseImg = require('../../assets/Images/CloseOverlay.png');
-const SaveImg = require('../../assets/Images/save.png');
 import CustomIcon from '../../components/atoms/CustomIcon';
 import { useFontSize } from '../FontSizeContext';
-import { addUserSignature } from '../../services/TechnicianService';
+
+const CloseImg = require('../../assets/Images/CloseOverlay.png');
  
 const SignatureScreen = ({
     isVisible,
     onClose,
-    workOrderData,
+    signatureData,
     onDiscard,
     onSave,
 }) => {
- 
     const { fontSize, iconSize } = useFontSize();
     const [signature, setSignature] = useState(null);
     const [loading, setLoading] = useState(false);
@@ -40,21 +33,21 @@ const SignatureScreen = ({
     const { width, height } = useWindowDimensions();
     const isLandscape = width > height;
  
-const handleSignature = async (signature) => {
-  if (!signature || signature === 'data:,') {
-    console.warn("Empty sign");
-    setLoading(false);
-    return;
-  }
-  try {
-    setSignature(signature);
-    await onSave(signature); // your save logic
-  } catch (e) {
-    console.error("Save failed", e);
-  } finally {
-    setLoading(false);
-  }
-};
+    const handleSignature = async (signature) => {
+        if (!signature || signature === 'data:,') {
+            console.warn("Empty sign");
+            setLoading(false);
+            return;
+        }
+        try {
+            setSignature(signature);
+            await onSave(signature);
+        } catch (e) {
+            console.error("Save failed", e);
+        } finally {
+            setLoading(false);
+        }
+    };
     const handleEmpty = () => {
         console.log('Empty');
     };
@@ -62,33 +55,23 @@ const handleSignature = async (signature) => {
     const handleClear = () => {
         console.log('Clear success!');
     };
- 
-    const handleEnd = () => {
-        ref.current.readSignature();
-    };
- 
-    const handleDiscardChanges = () => {
-        onDiscard();
-    };
- 
+
     const handleGoBack = () => {
         ref.current.clearSignature();
     };
  
 
-const handleSave = () => {
-  if (!signature) {
-    ref.current.readSignature(); // triggers onOK
-  } else {
-    setLoading(true);
-    // If you want to re-read signature anyway:
-    ref.current.readSignature();
-  }
-};
+    const handleSave = () => {
+        if (!signature) {
+            ref.current.readSignature();
+        } else {
+            setLoading(true);
+            ref.current.readSignature();
+        }
+    };
 
  
     return (
- 
         <Modal
             animationType={ModalPositions.FADE}
             transparent={true}
@@ -97,13 +80,17 @@ const handleSave = () => {
             <View style={styles.modalContainer}>
                 <View style={styles.modalMain}>
                     <View style={styles.modalHeader}>
-                        <Text style={styles.headerText}>Signature</Text>
+                        <Text style={styles.headerText}>Sign Off Workflow</Text>
                         <TouchableOpacity onPress={onClose}>
                             <CustomIcon
                                 imageUrl={CloseImg}
                                 imageStyle={styles.closeImgStyle(iconSize)}
                             />
                         </TouchableOpacity>
+                    </View>
+
+                    <View style={{ padding: 5 }}>
+                        <Text style={styles.stepName}>{signatureData?.name}</Text>
                     </View>
                     <View style={styles.container}>
                         <View style={styles.preview}>
@@ -121,7 +108,6 @@ const handleSave = () => {
                                 height: isLandscape ? height * 0.4 : height * 0.4,
                                 alignSelf: 'center',
                                 justifyContent: 'space-between',
-                                // Remove flex: 1 since we’re defining explicit height
                             }}
 >
                             <SignatureCanvas
@@ -163,7 +149,7 @@ const handleSave = () => {
                                     onPress={handleGoBack}
                                     disabled={loading}   // disable Clean when loading
                                 >
-                                    <Text style={styles.buttonText}>Clean</Text>
+                                    <Text style={styles.buttonText}>Clear</Text>
                                 </TouchableOpacity>
                                 <TouchableOpacity
                                     style={[styles.button, loading && { opacity: 0.6 }]}
@@ -188,7 +174,7 @@ const handleSave = () => {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        justifyContent: 'space-between',
+        justifyContent: JustifyContentProps.SPACEBETWEEN,
         paddingVertical: 10,
     },
     preview: {
@@ -196,78 +182,29 @@ const styles = StyleSheet.create({
         width: '90%',
         height: '10%',
         backgroundColor: '#F8F8F8',
-        justifyContent: 'center',
-        alignContent: 'center',
-        // marginTop: 15,
-        /* marginRight:55, */
+        justifyContent: JustifyContentProps.CONTENTCENTER,
+        alignContent: alignProps.ITEMSCENTER,
          marginLeft: 30
     },
-
-
     buttonContainer: {
-        flexDirection: 'row',
-        justifyContent: 'space-around',
+        flexDirection: FlexProps.DIRECTIONROW,
+        justifyContent: JustifyContentProps.SPACEAROUND,
         marginTop: 10,
     },
     button: {
         backgroundColor: '#333',
         paddingVertical: 10,
         paddingHorizontal: 20,
-        borderRadius: 8,
-        
+        borderRadius: 8,    
     },
     buttonText: {
         color: '#fff',
         fontSize: 16,
     },
-    showButton: {
-        backgroundColor: '#007bff',
-        padding: 10,
-        borderRadius: 5,
-    },
-    showButtonText: {
-        color: '#fff',
-        fontSize: 16,
-    },
-    overlay: {
-        flex: 1,
-        backgroundColor: 'rgba(0, 0, 0, 0.5)',
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-    modal: {
-        backgroundColor: '#fff',
-        padding: 20,
-        borderRadius: 8,
-        width: '80%',
-        alignItems: 'center',
-    },
-    title: {
-        fontSize: 20,
-        fontWeight: 'bold',
-        color: 'red',
-        marginBottom: 10,
-    },
-    message: {
-        fontSize: 16,
-        color: '#333',
-        textAlign: 'center',
-        marginBottom: 20,
-    },
-    closeButton: {
-        backgroundColor: 'red',
-        paddingVertical: 10,
-        paddingHorizontal: 20,
-        borderRadius: 5,
-    },
-    closeButtonText: {
-        color: '#fff',
-        fontSize: 16,
-    },
     buttonContainer: {
-        flexDirection: 'row',
+        flexDirection: FlexProps.DIRECTIONROW,
         flexWrap: 'wrap',
-        justifyContent: 'center',
+        justifyContent: JustifyContentProps.CONTENTCENTER,
         marginBottom: 20,
     },
     button: {
@@ -278,7 +215,7 @@ const styles = StyleSheet.create({
         borderWidth: 1,
         borderColor: '#bcbcbc',
         minWidth: '40%',
-        alignItems: 'center',
+        alignItems: alignProps.ITEMSCENTER,
         borderBottomWidth: 3,
         borderBottomColor: '#bcbcbc',
     },
@@ -287,27 +224,11 @@ const styles = StyleSheet.create({
         fontSize: 16,
         fontFamily: FontsFamily.SOFIAPROMEDIUM,
     },
-    iconTextContainer: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        marginLeft: 8,
-    },
     closeImgStyle: iconSize => ({
-        height: increaseIconSize(IconSizes.SMALL, iconSize),
-        width: increaseIconSize(IconSizes.SMALL, iconSize),
+        height: increaseIconSize(IconSizes.MEDIUM, iconSize),
+        width: increaseIconSize(IconSizes.MEDIUM, iconSize),
         marginLeft: 5,
     }),
-    check: {
-        color: '#080808',
-        fontSize: 30,
-        fontWeight: 'bold',
-    },
-    radioButtonContainer: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        padding: 8,
-    },
     modalContainer: {
         backgroundColor: '#f0efef',
         flex: 1,
@@ -334,27 +255,22 @@ const styles = StyleSheet.create({
         },
     },
     modalHeader: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
+        flexDirection: FlexProps.DIRECTIONROW,
+        alignItems: alignProps.ITEMSCENTER,
+        justifyContent: JustifyContentProps.SPACEBETWEEN,
         padding: 10,
-    },
-    optionTextHeader: {
-        color: '#080808',
     },
     headerText: {
         fontSize: 18,
         fontWeight: 'bold',
         color: '#080808',
     },
-    optionText: {
-        padding: 8,
-        borderRadius: 15,
-        borderWidth: 1,
-        borderColor: '#cfcece',
-        color: '#141414',
-        width: '100%',
-    },
+    stepName: {
+        textAlign: 'center',
+        fontSize: FontsValues.MEDIUM,
+        fontFamily: FontsFamily.SOFIAPROMEDIUM
+    }
+
 });
  
 export default SignatureScreen;

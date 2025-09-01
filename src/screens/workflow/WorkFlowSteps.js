@@ -6018,7 +6018,7 @@ return true;
                                   <View
                                     style={{
                                       flex: 1,
-                                      height: 30,
+                                       height: 30,
                                       // width: '30%',
                                       backgroundColor: Colors.bgColor,
                                       justifyContent: 'center',
@@ -6026,7 +6026,8 @@ return true;
                                       borderRadius: 6,
                                       borderColor: Colors.gray4,
                                       borderWidth: 1,
-                                      paddingHorizontal: 15,
+                                       padding:5,
+                                      // paddingHorizontal: 15,
                                       flexDirection: 'row',
  
                                     }}>
@@ -6400,7 +6401,7 @@ return true;
           onClose={handleSignatureClose}
           onDiscard={handleSignatureDiscard}
           onSave={handleSignatureSave}
-          workOrderData={selectedSignatureStep}
+          signatureData={selectedSignatureStep}
         />
       </View>
     </KeyboardAvoidingView>
