@@ -1259,9 +1259,11 @@ const handleSignatureSave = async (signatureData) => {
     await PostAttachMediaAsync(inpObj);
   };
 
-  const handleTakeaPhoto = () => {
+  const handleTakeaPhoto = async() => {
     setcameraModalVisible(!cameraModalVisible);
-    handleWorkFlowStepAttachPickerModal({isOpen: !workflowStepsAttachPickerModal.isOpen, modalProps:{
+    await handleWorkFlowStepAttachPickerModal({isOpen: false})
+    await handleWorkFlowStepAttachPickerModal({
+       modalProps:{
           navigation:navigation,
           route:route,
           selectedStep:item,
@@ -1272,9 +1274,11 @@ const handleSignatureSave = async (signatureData) => {
           reference_type:notesTagsTypes.work_order_step,
     }})
   };
-  const handleTakeaVideo = () => {
+  const handleTakeaVideo = async () => {
     setvideoModalVisible(!videoModalVisible);
-    handleWorkFlowStepAttachPickerModal({isOpen: !workflowStepsAttachPickerModal.isOpen, modalProps:{
+    await handleWorkFlowStepAttachPickerModal({isOpen: false})
+    await handleWorkFlowStepAttachPickerModal({
+       modalProps:{
           navigation:navigation,
           route:route,
           selectedStep:item,
