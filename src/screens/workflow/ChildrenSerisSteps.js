@@ -27,6 +27,7 @@ import {
   increaseFontSize,
   increaseIconSize,
   newFigmaScreens,
+  signTypes,
 } from '../../utils/Values';
 import Icon from 'react-native-vector-icons/Ionicons';
 import AttachPickerModal from './WorkFlowModals/AttachPickerModal';
@@ -346,6 +347,7 @@ const ChildrenSerisSteps = ({
   const [signatureModalVisible, setSignatureModalVisible] = React.useState(false);
   const [selectedSignatureStep, setSelectedSignatureStep] = React.useState(null);
   const [isSignatureSaving, setIsSignatureSaving] = React.useState(false);
+  const [signatureType, setSignatureType] = useState('');
 
   const maxInputRef = React.useRef(null);
   const minInputRef = React.useRef(null);
@@ -682,6 +684,10 @@ const ChildrenSerisSteps = ({
       selectedSignatureStep.resallowAttachment = true;
       completeStepLevel(it, selectedSignatureStep);
       setContentState(true);
+      // stop the execution if the sign is not for the form
+      if (signatureType === signTypes.workflow) {
+        return;
+      }
 
       // If this is a sign form step, automatically execute getSignFormMappings
       if (selectedSignatureStep?.workflow_id && selectedSignatureStep?.work_order_workflow_id) {
@@ -741,26 +747,18 @@ const ChildrenSerisSteps = ({
               const apiResult = await PostAttachMediaAsync(pdfAttachment);
 
               // Show success message
-              setShowMessage('PDF form with signatures sent to API successfully!');
-              setMessageModalVisible(true);
 
             } catch (apiError) {
               console.error('Error sending PDF attachment to API:', apiError);
-              setShowMessage('PDF updated but failed to send to API. Will retry later.');
-              setMessageModalVisible(true);
             }
           } else if (pdfResult && !pdfResult.success) {
             console.error('PDF processing failed:', pdfResult.error);
-            setShowMessage('Error processing PDF with signatures: ' + (pdfResult.error || 'Unknown error'));
-            setMessageModalVisible(true);
           } else {
             //empty
           }
 
         } catch (error) {
           console.error('Error executing getSignFormMappings after signature save:', error);
-          setShowMessage('Error processing PDF form. Please try again.');
-          setMessageModalVisible(true);
         }
       }
 
@@ -794,9 +792,10 @@ const closeSignatureModal = () => {
 
 
  
-  const handleSignatureButtonPress = (step) => {
+  const handleSignatureButtonPress = (step,type) => {
     setSelectedSignatureStep(step);
     setSignatureModalVisible(true);
+    setSignatureType(type);
   };
  
 
@@ -1376,7 +1375,7 @@ const closeSignatureModal = () => {
     flag ? setShowWoListModal(true) : setShowWoListModal(false);
   };
 
-  const renderWorkFlowAttachments = () => {
+  const renderWorkFlowAttachments = useCallback(() => {
     return (
       <View style={ChildrenworkflowStyles.attachmentView}>
         <View key={workOrderAttachments}>
@@ -1393,7 +1392,7 @@ const closeSignatureModal = () => {
         </View>
       </View>
     );
-  };
+  },[workOrderAttachments,showwoListModal]);
 
   const editNoteForStepSoftReload = async (
     target,
@@ -4715,7 +4714,7 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
                 </TouchableOpacity>
 
                         <TouchableOpacity
-                          onPress={() => handleSignatureButtonPress(item)}
+                          onPress={() => handleSignatureButtonPress(item,signTypes.form)}
                           activeOpacity={0.8}
                           disabled={isSignatureSaving}>
                           <View
@@ -5485,7 +5484,7 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
                                     </Text>
                                   </View>
 
-                                  <TouchableOpacity onPress={() => handleSignatureButtonPress(item)}>
+                                  <TouchableOpacity onPress={() => handleSignatureButtonPress(item,signTypes.workflow)}>
                                     <View
                                       style={{
                                         flex: 1,
@@ -5573,6 +5572,7 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
        onSave={handleSignatureSave}
        signatureData={selectedSignatureStep}
        isLoading={isSignatureSaving}
+       signatureType={signatureType}
       />)}
     
       {OriginalAndCompressedModalVisible && (<OriginalandCompressedModal

@@ -11,11 +11,13 @@ import {
     FontsFamily,
     FontsValues,
     FlexProps,
+    signTypes,
 } from '../../utils/Values';
-import { WINDOWWIDTH } from '../../utils/constants';
+import { Varaitions, WINDOWWIDTH } from '../../utils/constants';
 import CustomIcon from '../../components/atoms/CustomIcon';
 import { useFontSize } from '../FontSizeContext';
 import { addUserSignature } from '../../services/TechnicianService';
+import { HandleModeChange } from '../../utils/OrientationChange';
 const CloseImg = require('../../assets/Images/CloseOverlay.png');
 const SignatureScreen = ({
     isVisible,
@@ -24,6 +26,7 @@ const SignatureScreen = ({
     onDiscard,
     onSave,
     isLoading = false,
+    signatureType,
 }) => {
     const { fontSize, iconSize } = useFontSize();
     const [signature, setSignature] = useState(null);
@@ -31,6 +34,8 @@ const SignatureScreen = ({
 
     const { width, height } = useWindowDimensions();
     const isLandscape = width > height;
+
+    const orientation = HandleModeChange();
 
     const padWidth = isLandscape ? width * 0.4 : width * 0.9;
     const padHeight = isLandscape ? height * 0.4 : height * 0.4;
@@ -86,9 +91,16 @@ const SignatureScreen = ({
             propagateSwipe={true}
             visible={isVisible}>
             <View style={styles.modalContainer}>
-                <View style={styles.modalMain}>
+                <View style={styles.modalMain(orientation)}>
                     <View style={styles.modalHeader}>
-                        <Text style={styles.headerText}>Sign Off Workflow</Text>
+                        <Text style={styles.headerText}>
+                        {signatureType === signTypes.workflow 
+                        ? 'Sign Off Workflow'
+                        : signatureType === signTypes.form 
+                        ? 'Sign Form'
+                        : ''
+                        }
+                        </Text>
                         <TouchableOpacity onPress={onClose}>
                             <CustomIcon
                                 imageUrl={CloseImg}
@@ -97,8 +109,13 @@ const SignatureScreen = ({
                         </TouchableOpacity>
                     </View>
 
-                    <View style={{ alignItems: 'center',padding: 5 }}>
-                        <Text style={styles.stepName}>Step Name : {signatureData?.name}</Text>
+                    <View>
+                        <Text style={styles.stepName}>Step Name : <Text style={{fontFamily:FontsFamily.SOFIAPROREGULAR}}>{signatureData?.name}</Text></Text>
+                    </View>
+                
+                    <View>
+                        {signatureData?.step_instructions.length > 0 &&
+                            <Text style={styles.stepName}>Instructions: <Text style={{fontFamily:FontsFamily.SOFIAPROREGULAR}}>{signatureData?.step_instructions}</Text></Text>}
                     </View>
                     <View style={styles.container}>
                         <View style={styles.preview}>
@@ -112,13 +129,13 @@ const SignatureScreen = ({
                         </View>
                         <View
                             style={{
-                                width: padWidth,
-                                height: padHeight,
+                                width: isLandscape ? width * 0.4 : width *0.9,
+                                height: isLandscape ? height * 0.35 : height *0.3,
                                 alignSelf: 'center',
                                 justifyContent: 'space-between',
-                                marginTop: -20,
-                                position: 'relative',
-                                // Remove flex: 1 since we’re defining explicit height
+                                borderWidth:1,
+                                borderStyle:'dashed',
+                                marginTop:10
                             }}
                         >
                             <SignatureCanvas
@@ -155,37 +172,28 @@ const SignatureScreen = ({
                    `}
                                 penColor="black"
                             />
-                            {/* Guide line overlay */}
-                            <View
-                                pointerEvents="none"
-                                style={[styles.guideLine, { top: guideLineTop }]}
-                            />
-                            <Text
-                                pointerEvents="none"
-                                style={[styles.guideText, { top: guideTextTop + 6 }]}
+                           
+                       
+                        </View>
+                        <View style={styles.buttonContainer}>
+                            <TouchableOpacity
+                                style={[styles.button, isLoading && { opacity: 0.6 }]}
+                                onPress={handleGoBack}
+                                disabled={isLoading}   // disable Clean when loading
                             >
-                                Sign on the boxed area
-                            </Text>
-                            <View style={styles.buttonContainer}>
-                                <TouchableOpacity
-                                    style={[styles.button, isLoading && { opacity: 0.6 }]}
-                                    onPress={handleGoBack}
-                                    disabled={isLoading}   // disable Clean when loading
-                                >
-                                    <Text style={styles.buttonText}>Clear</Text>
-                                </TouchableOpacity>
-                                <TouchableOpacity
-                                    style={[styles.button, isLoading && { opacity: 0.6 }]}
-                                    onPress={handleSave}
-                                    disabled={isLoading}
-                                >
-                                    {isLoading ? (
-                                        <ActivityIndicator size="small" color={Colors.blue7} />
-                                    ) : (
-                                        <Text style={styles.buttonText}>Save</Text>
-                                    )}
-                                </TouchableOpacity>
-                            </View>
+                                <Text style={styles.buttonText}>Clear</Text>
+                            </TouchableOpacity>
+                            <TouchableOpacity
+                                style={[styles.button, isLoading && { opacity: 0.6 }]}
+                                onPress={handleSave}
+                                disabled={isLoading}
+                            >
+                                {isLoading ? (
+                                    <ActivityIndicator size="small" color={Colors.blue7} />
+                                ) : (
+                                    <Text style={styles.buttonText}>Save</Text>
+                                )}
+                            </TouchableOpacity>
                         </View>
                     </View>
                 </View>
@@ -198,7 +206,7 @@ const styles = StyleSheet.create({
     container: {
         flex: 1,
         justifyContent: JustifyContentProps.SPACEBETWEEN,
-        paddingVertical: 10,
+         paddingVertical: 5,
     },
     preview: {
         // flex:0.2,
@@ -214,7 +222,7 @@ const styles = StyleSheet.create({
     buttonContainer: {
         flexDirection: 'row',
         justifyContent: 'space-around',
-        marginTop: 10,
+        // marginTop: 10,
     },
     button: {
         backgroundColor: '#333',
@@ -265,25 +273,25 @@ const styles = StyleSheet.create({
         borderColor: '#cfcece',
         paddingVertical: 20,
     },
-    modalMain: {
+    modalMain:orientation =>( {
         borderRadius: 5,
         borderWidth: 1,
         borderColor: '#ccc',
         padding: 7,
         backgroundColor: Colors.white,
         shadowColor: Colors.shadow,
-        height: '70%',
+        height: orientation === Varaitions.LANDSCAPE ? '95%' :'60%',
         width: (WINDOWWIDTH * 95) / 100,
         shadowOffset: {
             width: 0,
             height: 2,
         },
-    },
+    }),
     modalHeader: {
         flexDirection: FlexProps.DIRECTIONROW,
         alignItems: alignProps.ITEMSCENTER,
         justifyContent: JustifyContentProps.SPACEBETWEEN,
-        padding: 10,
+        // padding: 10,
     },
     headerText: {
         fontSize: 18,
@@ -324,8 +332,9 @@ const styles = StyleSheet.create({
         zIndex: 1,
     },
     stepName: {
-        fontSize: 12,
-        fontFamily: FontsFamily.SOFIAPROMEDIUM
+        // fontSize: 12,
+        fontFamily: FontsFamily.SOFIAPROMEDIUM,
+        // fontWeight:"bold"
     }
 });
 

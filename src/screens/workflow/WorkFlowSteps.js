@@ -11,6 +11,7 @@ import {
   ActivityIndicator,
   Keyboard,
   KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import {useIsFocused} from '@react-navigation/native';
 import {WorkFlowStyles} from './WorkFlowStyles';
@@ -41,6 +42,7 @@ import {
   increaseFontSize,
   increaseIconSize,
   newFigmaScreens,
+  signTypes,
 } from '../../utils/Values';
 import Icon from 'react-native-vector-icons/Ionicons';
 import AttachPickerModal from './WorkFlowModals/AttachPickerModal';
@@ -296,6 +298,7 @@ const {handleAttachmentTable} = WorkOrderUseContext();
   const [signatureModalVisible, setSignatureModalVisible] = useState(false);
   const [selectedSignatureStep, setSelectedSignatureStep] = useState(null);
   const [isSignatureSaving, setIsSignatureSaving] = React.useState(false);
+  const [signatureType, setSignatureType] = useState('');
 
   const maxInputRef = React.useRef(null);
   const minInputRef = React.useRef(null);
@@ -1177,6 +1180,10 @@ const {handleAttachmentTable} = WorkOrderUseContext();
       completeStepLevel(it, selectedSignatureStep);
       setContentState(true);
 
+      // stop the execution if the sign is not for the form
+      if (signatureType === signTypes.workflow) {
+        return;
+      }
       // If this is a sign form step, automatically execute getSignFormMappings
       if (selectedSignatureStep?.workflow_id && selectedSignatureStep?.work_order_workflow_id) {
         try {
@@ -1235,26 +1242,18 @@ const {handleAttachmentTable} = WorkOrderUseContext();
               const apiResult = await PostAttachMediaAsync(pdfAttachment);
 
               // Show success message
-              setShowMessage('PDF form with signatures sent to API successfully!');
-              setMessageModalVisible(true);
 
             } catch (apiError) {
               console.error('Error sending PDF attachment to API:', apiError);
-              setShowMessage('PDF updated but failed to send to API. Will retry later.');
-              setMessageModalVisible(true);
             }
           } else if (pdfResult && !pdfResult.success) {
             console.error('PDF processing failed:', pdfResult.error);
-            setShowMessage('Error processing PDF with signatures: ' + (pdfResult.error || 'Unknown error'));
-            setMessageModalVisible(true);
           } else {
             //empty
           }
 
         } catch (error) {
           console.error('Error executing getSignFormMappings after signature save:', error);
-          setShowMessage('Error processing PDF form. Please try again.');
-          setMessageModalVisible(true);
         }
       }
 
@@ -1286,9 +1285,10 @@ const closeSignatureModal = () => {
   setSelectedSignatureStep(null);
 };
 
-  const handleSignatureButtonPress = (step) => {
+  const handleSignatureButtonPress = (step,type) => {
     setSelectedSignatureStep(step);
     setSignatureModalVisible(true);
+    setSignatureType(type);
   };
  
 
@@ -1342,7 +1342,13 @@ const closeSignatureModal = () => {
   };
 
   const handleTakeaPhoto = async() => {
-    setcameraModalVisible(!cameraModalVisible);
+    if (Platform.OS === 'ios') {
+      setTimeout(() => {
+        setcameraModalVisible(!cameraModalVisible);
+      }, 1)
+    } else {
+      setcameraModalVisible(!cameraModalVisible);
+    }
     await handleWorkFlowStepAttachPickerModal({isOpen: false})
     await handleWorkFlowStepAttachPickerModal({
        modalProps:{
@@ -1357,7 +1363,13 @@ const closeSignatureModal = () => {
     }})
   };
   const handleTakeaVideo = async () => {
-    setvideoModalVisible(!videoModalVisible);
+    if (Platform.OS === 'ios') {
+      setTimeout(() => {
+        setvideoModalVisible(!videoModalVisible);
+      }, 1)
+    } else {
+      setvideoModalVisible(!videoModalVisible);
+    }
     await handleWorkFlowStepAttachPickerModal({isOpen: false})
     await handleWorkFlowStepAttachPickerModal({
        modalProps:{
@@ -1836,7 +1848,7 @@ const closeSignatureModal = () => {
     flag ? setShowWoListModal(true) : setShowWoListModal(false);
   };
 
-  const renderWorkFlowAttachments = () => {
+  const renderWorkFlowAttachments = useCallback(() => {
     return (
       <View style={WorkFlowStyles.attachmentView}>
         <View key={workOrderAttachments}>
@@ -1853,7 +1865,7 @@ const closeSignatureModal = () => {
         </View>
       </View>
     );
-  };
+  },[workOrderAttachments,showwoListModal]);
 
   const editNoteForStepSoftReload = async (
     target,
@@ -5483,7 +5495,7 @@ return true;
 
 
                 <TouchableOpacity
-                    onPress={() => handleSignatureButtonPress(item)}
+                    onPress={() => handleSignatureButtonPress(item,signTypes.form)}
                     activeOpacity={0.8}
                     disabled={isSignatureSaving}>
                     <View
@@ -6093,7 +6105,7 @@ return true;
                                 </Text>
                               </View>
  
-                              <TouchableOpacity onPress={() => handleSignatureButtonPress(item)}>
+                              <TouchableOpacity onPress={() => handleSignatureButtonPress(item,signTypes.workflow)}>
                                 <View
                                   style={{
                                     flex: 1,
@@ -6386,6 +6398,7 @@ return true;
           onSave={handleSignatureSave}
           signatureData={selectedSignatureStep}
           isLoading={isSignatureSaving}
+          signatureType={signatureType}
           />)}
       </View>
     </KeyboardAvoidingView>
