@@ -65,7 +65,12 @@ export const getSignFormMappings = async (
     )
     const folderName = 'ninepack';
 
-    const externalDir = RNFS.ExternalDirectoryPath;
+    // const externalDir = RNFS.ExternalDirectoryPath;
+
+    const externalDir =
+          Platform.OS === 'android'
+            ? RNFS.ExternalDirectoryPath
+            : RNFS.DocumentDirectoryPath;
 
     const folderPath = `${externalDir}/${folderName}`;
 
