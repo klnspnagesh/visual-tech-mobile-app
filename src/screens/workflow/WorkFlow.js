@@ -2407,7 +2407,7 @@ const handleOpenRequiredStepsModal = async (workflowItem) => {
         </View>
       </View>
     );
-  },[collapsedSections,expandedSteps]);
+  },[collapsedSections, expandedSteps]);
 
   const SectionItemSeparator = () => {
     return <View style={{ height: 1, width: '100%', backgroundColor: '#fff' }} />;

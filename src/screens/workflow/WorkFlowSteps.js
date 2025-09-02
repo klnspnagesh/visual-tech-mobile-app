@@ -285,7 +285,6 @@ const WorkFlowSteps = ({
   const [internetConnection, setinternetConnection] = React.useState(true);
   const [error, setError] = React.useState('');
   const [loading, setLoading] = useState(false);
-  const [selectedWorkflowstepItem, setselectedWorkflowstepItem] = useState('');
   const [deleteModal, setDeleteModal] = React.useState(false);
   const [attachmentItem, setAttachmentItem] = React.useState({});
   const [showwoListModal, setShowWoListModal] = React.useState(false);
@@ -3305,61 +3304,55 @@ const closeSignatureModal = () => {
   }
 
   const handleNoteModalToggle = item => {
-    setNoteModalVisible(prev => !prev);
-    setselectedWorkflowstepItem(item || null);
-    // handleWorkFlowStepNoteModal({ isOpen: !workflowStepsNoteModal.isOpen })
-    // handleWorkFlowStepNoteModal({
-    //   AddEditModalDataState: {
-    //     isEdited: localdbnotes?.length === 0 ? false : true,
-    //     route: route,
-    //     params: route.params,
-    //     item: selectedWorkflowstepItem,
-    //     flag: true,
-    //     isDetailsNotes: true,
-    //     navigateTwoStop: true,
-    //     handleDetailsSelectedNoteId: null,
-    //     newFigmaScreens: newFigmaScreens.NotesScreenVersion,
-    //     when: () => { },
-    //     isWorkflows: true,
-    //     isWorkflowsAdd: localdbnotes?.length === 0 ? true : false,
-    //     sono: sono,
-    //     i: item,
-    //     customerName: 'WorkflowStep',
-    //     addNoteForStepSoftReload: addNoteForStepSoftReload,
-    //     selectedWorkflowstepItem: selectedWorkflowstepItem,
-    //     editNoteForStepSoftReload: editNoteForStepSoftReload,
-    //   }
-    // })
+      handleWorkFlowStepNoteModal({isOpen:!workflowStepsNoteModal.isOpen})
+      handleWorkFlowStepNoteModal({
+        AddEditModalDataState:{
+       isEdited:localdbnotes?.length === 0 ? false : true,
+         route:route,
+         params:route.params,
+         item:item,
+         flag:false,
+         isDetailsNotes:true,
+         navigateTwoStop:true,
+         handleDetailsSelectedNoteId:null,
+         newFigmaScreens:newFigmaScreens.NotesScreenVersion,
+         when:() => {},
+         isWorkflows:true,
+         isWorkflowsAdd:localdbnotes?.length === 0 ? true : false,
+         sono:sono,
+         i:item,
+         customerName:'WorkflowStep',
+         addNoteForStepSoftReload:addNoteForStepSoftReload,
+         selectedWorkflowstepItem:item,
+         editNoteForStepSoftReload:editNoteForStepSoftReload,
+   }})
   };
 
   const handleNoteEditPress = item => {
-    setNoteModalVisible(prev => !prev);
-    setselectedWorkflowstepItem(item?.notes?.workorder_workflow_step_notes[0] || null);
-    setNoteState(true);
-    
-    // handleWorkFlowStepNoteModal({ isOpen: !workflowStepsNoteModal.isOpen })
-    // handleWorkFlowStepNoteModal({
-    //   AddEditModalDataState: {
-    //     isEdited: localdbnotes?.length === 0 ? false : true,
-    //     route: route,
-    //     params: route.params,
-    //     item: item?.notes?.workorder_workflow_step_notes[0],
-    //     flag: false,
-    //     isDetailsNotes: true,
-    //     navigateTwoStop: true,
-    //     handleDetailsSelectedNoteId: null,
-    //     newFigmaScreens: newFigmaScreens.NotesScreenVersion,
-    //     when: () => { },
-    //     isWorkflows: true,
-    //     isWorkflowsAdd: localdbnotes?.length === 0 ? true : false,
-    //     sono: sono,
-    //     i: item,
-    //     customerName: 'WorkflowStep',
-    //     addNoteForStepSoftReload: addNoteForStepSoftReload,
-    //     selectedWorkflowstepItem: item?.notes?.workorder_workflow_step_notes[0],
-    //     editNoteForStepSoftReload: editNoteForStepSoftReload,
-    //   }
-    // })
+       handleWorkFlowStepNoteModal({isOpen:!workflowStepsNoteModal.isOpen})
+      setNoteState(true);
+ 
+      handleWorkFlowStepNoteModal({
+        AddEditModalDataState:{
+       isEdited:localdbnotes?.length === 0 ? false : true,
+         route:route,
+         params:route.params,
+         item:item?.notes?.workorder_workflow_step_notes[0],
+         flag:false,
+         isDetailsNotes:true,
+         navigateTwoStop:true,
+         handleDetailsSelectedNoteId:null,
+         newFigmaScreens:newFigmaScreens.NotesScreenVersion,
+         when:() => {},
+         isWorkflows:true,
+         isWorkflowsAdd:localdbnotes?.length === 0 ? true : false,
+         sono:sono,
+         i:item,
+         customerName:'WorkflowStep',
+         addNoteForStepSoftReload:addNoteForStepSoftReload,
+         selectedWorkflowstepItem:item?.notes?.workorder_workflow_step_notes[0],
+         editNoteForStepSoftReload:editNoteForStepSoftReload,
+   }})
   };
 
   const HandleAttachmentDeleteModal = item1 => {

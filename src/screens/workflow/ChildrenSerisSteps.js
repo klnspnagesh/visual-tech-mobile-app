@@ -332,7 +332,6 @@ const ChildrenSerisSteps = ({
     item?.attachment_list,
   );
 
-  const [selectedWorkflowstepItem, setselectedWorkflowstepItem] = useState('');
   const [selectedDate, setSelectedDate] = React.useState(new Date());
   const [wfAddYesNoLoading, setwfAddYesNoLoading] = useState(false);
   const [cameraSwitch, setcameraSwitch] = React.useState(false);
@@ -2516,7 +2515,7 @@ return true;
             isEdited:localdbnotes?.length === 0 ? false : true,
               route:route,
               params:route.params,
-              item:selectedWorkflowstepItem,
+              item:item,
               flag:false,
               isDetailsNotes:true,
               navigateTwoStop:true,
@@ -2529,13 +2528,13 @@ return true;
               i:item,
               customerName:'WorkflowStep',
               addNoteForStepSoftReload:addNoteForStepSoftReload,
-              selectedWorkflowstepItem:selectedWorkflowstepItem,
+              selectedWorkflowstepItem:item,
               editNoteForStepSoftReload:editNoteForStepSoftReload
         }})
-    setselectedWorkflowstepItem(item);
   };
 
   const handleNoteEditPress = item => {
+    const noteItem = item?.notes?.workorder_workflow_step_notes[0]
      handleWorkFlowChildrenNoteModal({
       isOpen:!workflowChildrenNoteModal.isOpen,
       AddEditModalDataState:
@@ -2543,7 +2542,7 @@ return true;
             isEdited:localdbnotes?.length === 0 ? false : true,
               route:route,
               params:route.params,
-              item:selectedWorkflowstepItem,
+              item:noteItem,
               flag:false,
               isDetailsNotes:true,
               navigateTwoStop:true,
@@ -2556,10 +2555,9 @@ return true;
               i:item,
               customerName:'WorkflowStep',
               addNoteForStepSoftReload:addNoteForStepSoftReload,
-              selectedWorkflowstepItem:selectedWorkflowstepItem,
+              selectedWorkflowstepItem:noteItem,
               editNoteForStepSoftReload:editNoteForStepSoftReload
         }})
-    setselectedWorkflowstepItem(item?.notes?.workorder_workflow_step_notes[0]);
     setNoteState(true);
   };
 

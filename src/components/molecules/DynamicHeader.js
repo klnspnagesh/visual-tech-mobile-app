@@ -737,7 +737,7 @@ const DynamicHeader = ({
         reference_id={route?.sono}
       />
 
-      {selectedDocPickerModalVisible || custAttachmentsModal && (<AttachPickerModal
+      {(selectedDocPickerModalVisible || custAttachmentsModal) && (<AttachPickerModal
         handleAttachPickerModal={() => {
           setSelectedDocPickerModalVisible(false),
             setCustAttachmentsModal(false);
