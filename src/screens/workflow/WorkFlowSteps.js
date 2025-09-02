@@ -44,6 +44,7 @@ import {
   increaseFontSize,
   increaseIconSize,
   newFigmaScreens,
+  signTypes,
 } from '../../utils/Values';
 import Icon from 'react-native-vector-icons/Ionicons';
 import AttachPickerModal from './WorkFlowModals/AttachPickerModal';
@@ -115,7 +116,7 @@ import {
   generateUuiduuidv4,
   Uuid,
 } from '../../services/Uuid';
-import { PDFDocument } from 'pdf-lib';
+import {PDFDocument, rgb} from 'pdf-lib';
 import RNFetchBlob from 'rn-fetch-blob';
 import AddEditNoteNewModal from '../notes/AddEditNoteNewModal';
 import { addWorkFlowNotesAsync } from '../../services/NotesService';
@@ -144,6 +145,7 @@ import { MathTruncHandler } from '../../components/MathTruncHandler';
 import { addWorkflowSummaryFromUuid } from '../../services/WorkFlowServicesDemo';
 import { ChildrenworkflowStyles } from './ChildrenworkflowStyles';
 import { WorkOrderUseContext } from '../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
+import { getSignFormMappings } from './WorkFlowUtils/viewFormUtils';
 
 let debounceTimer;
 
@@ -297,6 +299,8 @@ const WorkFlowSteps = ({
   const [isNoteModalVisible, setNoteModalVisible] = React.useState(false);
   const [signatureModalVisible, setSignatureModalVisible] = useState(false);
   const [selectedSignatureStep, setSelectedSignatureStep] = useState(null);
+  const [isSignatureSaving, setIsSignatureSaving] = React.useState(false);
+  const [signatureType, setSignatureType] = useState('');
 
   const maxInputRef = React.useRef(null);
   const minInputRef = React.useRef(null);
@@ -1091,8 +1095,9 @@ const WorkFlowSteps = ({
 
 
   // Signature modal handlers
-  const handleSignatureSave = async (signatureData) => {
+ const handleSignatureSave = async (signatureData) => {
     try {
+      setIsSignatureSaving(true);
       let selectedSignatureStep = item;
 
       // Generate UUID and get company ID
@@ -1115,10 +1120,6 @@ const WorkFlowSteps = ({
 
 
       // Save locally
-      const localSignaturePathCompressed = await storeLocalDeviceAttachments(
-        signatureObj.filename,
-        signatureObj.content
-      );
       const localSignaturePath = await storeLocalDeviceAttachments(
         'original_' + signatureObj.filename,
         signatureObj.content
@@ -1130,7 +1131,7 @@ const WorkFlowSteps = ({
         thumbnail: signatureData,
         'thumbnail-name': signatureObj.filename,
         attachment_name: signatureObj.filename,
-        file_path: localSignaturePathCompressed,
+        file_path: localSignaturePath,
         original_file_path: localSignaturePath,
       };
 
@@ -1140,7 +1141,6 @@ const WorkFlowSteps = ({
       const signatureIndex = currentAttachments.findIndex(
         attachment => (attachment?.filename || attachment?.attachment_name) === filename
       );
-      console.log(signatureIndex, 'signatureIndex5245345')
       let updatedAttachments;
       if (signatureIndex !== -1) {
         // Replace existing signature
@@ -1150,9 +1150,7 @@ const WorkFlowSteps = ({
         // Add new signature
         updatedAttachments = [...currentAttachments, signatureAttachment];
       }
-      console.log(signatureAttachment, 'signatureAttachment243442')
       // Sync both state and item.attachment_list
-      setWorkOrderAttachments(updatedAttachments);
       if (item) {
         item.attachment_list = updatedAttachments;
       }
@@ -1160,7 +1158,7 @@ const WorkFlowSteps = ({
       // Save to API
       let apiResult = null;
       try {
-        apiResult = await PostAttachMediaAsync(signatureAttachment, handleAttachmentTable);
+        apiResult = await PostAttachMediaAsync(signatureAttachment);
       } catch (apiError) {
         console.error('API call failed (will retry later):', apiError);
         apiResult = { success: false };
@@ -1175,22 +1173,116 @@ const WorkFlowSteps = ({
         autoCheck: selectedSignatureStep?.type === ContentTypes.CHECKBOX ? false : true,
       });
 
-    if (dataFlag) {
-      selectedSignatureStep.step_complete = 1;
-      await updateStepComplete(selectedSignatureStep?.workorder_step_id, false);
+
+      if (dataFlag) {
+        selectedSignatureStep.step_complete = 1;
+        await updateStepComplete(selectedSignatureStep?.workorder_step_id, false);
+      }
+
+      // Mark step as allowing attachments and complete level
+      selectedSignatureStep.resallowAttachment = true;
+      completeStepLevel(it, selectedSignatureStep);
+      setContentState(true);
+
+      // stop the execution if the sign is not for the form
+      if (signatureType === signTypes.workflow) {
+        setWorkOrderAttachments(updatedAttachments);
+        return;
+      }
+      // If this is a sign form step, automatically execute getSignFormMappings
+      if (selectedSignatureStep?.workflow_id && selectedSignatureStep?.work_order_workflow_id) {
+        try {
+          // Extract base64 data from signature (remove data:image/png;base64, prefix if present)
+          const signatureBase64 = signatureData.includes('data:image/png;base64,')
+            ? signatureData.split('data:image/png;base64,')[1]
+            : signatureData;
+
+          const pdfResult = await getSignFormMappings(
+            selectedSignatureStep.workflow_id,
+            selectedSignatureStep.work_order_workflow_id,
+            updatedAttachments,
+            signatureBase64,
+            sono,
+          );
+
+          // If PDF was successfully updated with signatures, send it to API as attachment
+          if (pdfResult && pdfResult.success && pdfResult.filePath && pdfResult.base64Data) {
+
+            try {
+              // Generate UUID for the PDF attachment
+              const pdfUuid = await generateUuidGlobal();
+              const companyId = await getUserFromStorageAsync('companyId');
+
+              // Create PDF attachment object
+              const pdfAttachment = {
+                file_type: 'application/pdf',
+                filename: pdfResult.fileName || 'signed_form.pdf',
+                content: pdfResult.base64Data,
+                work_order_id: sono,
+                reference_id: MathTruncHandler(selectedSignatureStep?.workorder_step_id),
+                reference_type: notesTagsTypes.work_order_step,
+                uuid_uuid: pdfUuid,
+                id: pdfUuid,
+                isConnected: internetConnection,
+                attachment_name: pdfResult.fileName || 'signed_form.pdf',
+                file_path: pdfResult.filePath,
+                original_file_path: pdfResult.filePath,
+                thumbnail: `data:application/pdf;base64,${pdfResult.base64Data}`,
+              };
+
+              // Add to local attachments list
+              const pdfExistsIndex = updatedAttachments.findIndex(
+                attachment => (attachment?.filename || attachment?.attachment_name) === pdfResult.fileName
+              );
+              let allAttachments;
+              allAttachments = updatedAttachments || [];
+              if (pdfExistsIndex !== -1) {
+                allAttachments[pdfExistsIndex] = pdfAttachment;
+              } else {
+                allAttachments = [...allAttachments, pdfAttachment];
+              }
+              setWorkOrderAttachments(allAttachments);
+
+              // Send to API
+              const apiResult = await PostAttachMediaAsync(pdfAttachment);
+
+              // Show success message
+
+            } catch (apiError) {
+              console.error('Error sending PDF attachment to API:', apiError);
+            }
+          } else if (pdfResult && !pdfResult.success) {
+            console.error('PDF processing failed:', pdfResult.error);
+          } else {
+            //empty
+          }
+
+        } catch (error) {
+          console.error('Error executing getSignFormMappings after signature save:', error);
+        }
+      }
+
+
+    } catch (error) {
+      console.error('Error saving signature:', error);
+      Alert.alert(
+        'Signature Saved Locally',
+        'The signature was saved locally but there was an error. It will be synced when the connection is restored.',
+        [{ text: 'OK' }]
+      );
+    } finally {
+      setIsSignatureSaving(false);
+      setSignatureModalVisible(false);
+      setSelectedSignatureStep(null);
+      onFormSubmit(
+        item?.workflow_step_id,
+        item?.work_order_workflow_id,
+        item?.workflow_id,
+        item?.workorder_step_id,
+        item,
+      );
     }
-
-    // Mark step as allowing attachments and complete level
-    selectedSignatureStep.resallowAttachment = true;
-    completeStepLevel(it, selectedSignatureStep);
-    setContentState(true);
-
-
-  } catch (error) {
-  } finally {
- closeSignatureModal()
-  }
-};
+  };
  
  
 const closeSignatureModal = () => {
@@ -1198,9 +1290,10 @@ const closeSignatureModal = () => {
   setSelectedSignatureStep(null);
 };
 
-  const handleSignatureButtonPress = (step) => {
+  const handleSignatureButtonPress = (step,type) => {
     setSelectedSignatureStep(step);
     setSignatureModalVisible(true);
+    setSignatureType(type);
   };
 
 
@@ -1254,10 +1347,13 @@ const closeSignatureModal = () => {
   };
 
   const handleTakeaPhoto = async() => {
-    setTimeout(()=>{
-
+    if (Platform.OS === 'ios') {
+      setTimeout(() => {
+        setcameraModalVisible(!cameraModalVisible);
+      }, 1)
+    } else {
       setcameraModalVisible(!cameraModalVisible);
-    },1)
+    }
     await handleWorkFlowStepAttachPickerModal({isOpen: false})
     await handleWorkFlowStepAttachPickerModal({
        modalProps:{
@@ -1272,9 +1368,13 @@ const closeSignatureModal = () => {
     }})
   };
   const handleTakeaVideo = async () => {
-    setTimeout(()=>{
+    if (Platform.OS === 'ios') {
+      setTimeout(() => {
+        setvideoModalVisible(!videoModalVisible);
+      }, 1)
+    } else {
       setvideoModalVisible(!videoModalVisible);
-    },1)
+    }
     await handleWorkFlowStepAttachPickerModal({isOpen: false})
     await handleWorkFlowStepAttachPickerModal({
        modalProps:{
@@ -1752,9 +1852,6 @@ const closeSignatureModal = () => {
   };
 
   const renderWorkFlowAttachments = () => {
-    if (!workOrderAttachments || workOrderAttachments.length === 0) {
-      return null; // ✅ Prevent rendering an empty component
-    }
     return (
       <View
         style={WorkFlowStyles.attachmentView}
@@ -1773,7 +1870,8 @@ const closeSignatureModal = () => {
         </View>
       </View>
     );
-  };
+  }
+
   const editNoteForStepSoftReload = async (
     target,
     reference_id,
@@ -2453,229 +2551,6 @@ const closeSignatureModal = () => {
   //     setLoading(false);
   //   }
   // };
-  async function getSignFormMappings(
-    workFlowId, workorder_workflow_id) {
-    workFlowId = 1336;  // Why override here? (optional cleanup)
-
-    // 1. Fetch workOrderWorkflowStep
-    const workOrderWorkflowStep = await new Promise((resolve, reject) => {
-      db.transaction(tx => {
-        tx.executeSql(
-          'SELECT * FROM work_order_workflow_step WHERE work_order_id = ? AND work_order_workflow_id = ?',
-          [sono ? sono : 0, workorder_workflow_id ? workorder_workflow_id : 0],
-          (_, results) => resolve(results.rows.raw()),
-          (_, err) => reject(err)
-        );
-      });
-    });
-
-
-    // 2. Parse workflow steps
-    const workflowSteps = workOrderWorkflowStep?.map(item => {
-      try {
-        return {
-          choice_attribute: JSON.parse(item?.attribute)[0],
-          woStepId: item?.work_order_workflow_step_id,
-        };
-      } catch {
-        return null;
-      }
-    }).filter(Boolean);
-
-
-
-
-    // 3. Fetch master_form mappings
-    const mappings = await new Promise((resolve, reject) => {
-      db.transaction(tx => {
-        tx.executeSql(
-          'SELECT * FROM master_form where name=?',
-          ['Residential PDF'],
-          (_, result) => {
-            if (result.rows.length > 0) {
-              const rows = [];
-              for (let i = 0; i < result.rows.length; i++) {
-                rows.push(result.rows.item(i));
-              }
-              resolve(rows);
-            } else {
-              setShowMessage('No mappings found for the master form, please check the workflow in the maintenance.');
-              setMessageModalVisible(true);
-              reject('No mapping found for the provided master_form_id');
-            }
-          },
-          (tx, error) => {
-            reject(error);
-            return false;
-          }
-        );
-      });
-    });
-
-    const matchedWorkflowStep = workflowSteps?.find((step) =>
-      step?.choice_attribute?.step_type === 'Complete Form'
-    )
-    const folderName = 'ninepack';
-
-    const externalDir = RNFS.ExternalDirectoryPath;
-    const folderPath = `${externalDir}/${folderName}`;
-
-    const originalFileName = 'original_' + mappings[0].name;
-    const originalFilePath = `${folderPath}/${originalFileName}`;
-
-
-    const newFileName = 'original_' + `${matchedWorkflowStep?.woStepId}_${mappings[0].name}`;
-    const newFilePath = `${folderPath}/${newFileName}`;
-
-    const originalExists = await RNFS.exists(originalFilePath);
-    if (!originalExists) {
-      console.warn(`Original file does not exist: ${originalFilePath}`);
-      return;
-    }
-    const newFileExists = await RNFS.exists(newFilePath);
-    if (!newFileExists) {
-      const originalBase64 = await RNFS.readFile(
-        originalFilePath,
-        'base64',
-      );
-      await RNFS.writeFile(newFilePath, originalBase64, 'base64');
-    }
-
-    const existingPdfDoc = await PDFDocument.load(
-      await RNFS.readFile(newFilePath, 'base64'),
-    );
-    const form = existingPdfDoc.getForm();
-    form
-      .getFields()
-      .filter(field => field.getName()?.includes('.'))
-      .forEach(async field => {
-        const actual_name = field.getName();
-        let fieldName = field.getName();
-        let field_stepType;
-
-        if (fieldName?.includes('.')) {
-          const lastDotIndex = fieldName.lastIndexOf('.');
-          const fieldBase = fieldName.substring(0, lastDotIndex);
-          const fieldStepType = fieldName.substring(lastDotIndex + 1);
-
-          fieldName = fieldBase;
-          field_stepType = fieldStepType;
-        } else {
-          fieldName = fieldName;
-        }
-        const matchedStep = workflowSteps.find(
-          step =>
-            step?.choice_attribute.master_form_field?.trim().toLowerCase() ===
-            fieldName?.trim().toLowerCase(),
-        );
-        if (matchedStep.choice_attribute.step_type === 'Signature') {
-          if (!matchedStep) {
-            console.warn(
-              `Skipping field "${actual_name}" because matchedStep not found`,
-            );
-            return; // skip to next field
-          }
-
-          const stepId = matchedStep ? matchedStep?.choice_attribute.workflow_step_id : null;
-
-          const woStep = workOrderWorkflowStep.find(
-            step => step?.workflow_step_id === stepId,
-          );
-
-          if (!woStep) {
-            console.warn(
-              `Skipping field "${actual_name}" because woStep not found`,
-            );
-            return;
-          }
-
-          // const fieldType = field.constructor.name;
-
-          try {
-            if (fieldType === 'PDFTextField') {
-              const textField = form.getTextField(actual_name);
-              if (textField) {
-                await HandleUpdateFields(
-                  textField,
-                  woStep,
-                  field_stepType,
-                  noteSummary,
-                  woStep?.work_order_workflow_step_id,
-                );
-              } else {
-                console.warn(`Missing text field for ${actual_name}`);
-              }
-            } else if (fieldType === 'PDFCheckBox') {
-              const checkBoxObj = form.getCheckBox(actual_name);
-              let stepCompl;
-              let matched_choice = [];
-              if (field_stepType === 'CheckBox') {
-                stepCompl = String(woStep?.step_complete) === '1';
-              } else {
-                const parsedChoiceResult = JSON.parse(woStep?.choice_result);
-                matched_choice = choicesRes?.filter(
-                  item =>
-                    Number(item.workflow_step_choice_id) ===
-                    Number(parsedChoiceResult?.choice_result) &&
-                    item?.response?.toLowerCase() ===
-                    field_stepType?.toLowerCase(),
-                );
-              }
-              if (checkBoxObj) {
-                await HandleUpdateCheckBox(
-                  checkBoxObj,
-                  matched_choice.length > 0 || stepCompl,
-                  fieldName,
-                );
-              } else {
-                console.warn(`Missing checkbox for ${actual_name}`);
-              }
-            } else if (fieldType === 'PDFDropdown') {
-              const dropdown = form.getDropdown(actual_name);
-              const parsedChoiceResult = JSON.parse(woStep?.choice_result);
-              const matched_choice = choicesRes?.filter(
-                item =>
-                  Number(item.workflow_step_choice_id) ===
-                  Number(parsedChoiceResult?.choice_result),
-              );
-              if (
-                dropdown &&
-                matched_choice?.length > 0 &&
-                matched_choice[0].response
-              ) {
-                await Handledropdown(dropdown, matched_choice[0].response);
-              } else {
-                console.warn(`Missing dropdown for ${actual_name}`);
-              }
-            }
-
-            if (typeof field.getAcroField === 'function') {
-              const acroField = field.getAcroField();
-              if (acroField && typeof acroField.setFlag === 'function') {
-                acroField.setFlag('ReadOnly', false);
-              } else {
-                console.warn(
-                  `AcroField missing or invalid for field ${field.getName()}`,
-                );
-              }
-            } else {
-              console.warn(
-                `field.getAcroField() is not a function for field ${field.getName()}`,
-              );
-            }
-          } catch (error) {
-            // Handle field errors if needed
-          }
-
-        }
-
-
-
-      });
-
-
-  }
-
 
 
   async function getPdfmapping_fields(
@@ -2966,7 +2841,6 @@ const closeSignatureModal = () => {
           );
           await RNFS.writeFile(newFilePath, originalBase64, 'base64');
         }
-
         const existingPdfDoc = await PDFDocument.load(
           await RNFS.readFile(newFilePath, 'base64'),
         );
@@ -5618,9 +5492,10 @@ const closeSignatureModal = () => {
                   </TouchableOpacity>
 
 
-                  <TouchableOpacity
-                    onPress={() => getSignFormMappings(item?.workflow_id, item?.work_order_workflow_id)}
-                    activeOpacity={0.8}>
+                <TouchableOpacity
+                    onPress={() => handleSignatureButtonPress(item,signTypes.form)}
+                    activeOpacity={0.8}
+                    disabled={isSignatureSaving}>
                     <View
                       style={{
                         flex: 1,
@@ -5634,24 +5509,42 @@ const closeSignatureModal = () => {
                           flex: 1,
                           height: 30,
                           width: 100,
-                          backgroundColor: Colors.bgColor,
+                          backgroundColor: isSignatureSaving ? '#E9EBEC' : Colors.bgColor,
                           justifyContent: 'center',
                           alignItems: 'center',
                           borderRadius: 6,
                           borderColor: Colors.gray4,
                           borderWidth: 1,
+                          flexDirection: 'row',
                         }}>
-                        <Text
-                          style={{
-                            color: 'black',
-                            letterSpacing: 0.5,
-                            fontSize: increaseFontSize(
-                              FontsValues.SMALL,
-                              fontSize,
-                            ),
-                          }}>
-                          Sign Form
-                        </Text>
+                        {isSignatureSaving ? (
+                          <>
+                            <ActivityIndicator size="small" color={Colors.blue7} style={{ marginRight: 5 }} />
+                            <Text
+                              style={{
+                                color: 'black',
+                                letterSpacing: 0.5,
+                                fontSize: increaseFontSize(
+                                  FontsValues.SMALL,
+                                  fontSize,
+                                ),
+                              }}>
+                              Saving...
+                            </Text>
+                          </>
+                        ) : (
+                          <Text
+                            style={{
+                              color: 'black',
+                              letterSpacing: 0.5,
+                              fontSize: increaseFontSize(
+                                FontsValues.SMALL,
+                                fontSize,
+                              ),
+                            }}>
+                            Sign Form
+                          </Text>
+                        )}
                       </View>
                     </View>
                   </TouchableOpacity>
@@ -6180,87 +6073,92 @@ const closeSignatureModal = () => {
                 </>
               </View>
             </View>
-          ) :
-            ContentTypes.SIGNATURE === item.type || item?.type?.toLowerCase().includes('signature') ? (
-              <View style={getBorderViewStyle(item)}>
-                <View style={WorkFlowStyles.mainItemView}>
-                  <View style={WorkflowLatestStyles.ImageNameView}>
-                    <View style={WorkFlowStyles.titleSubView}>
-                      <SignatureIcon width={30} height={30} />
-                      <View>{renderStepNameView(item, orientation, fontSize)}</View>
-                    </View>
-                    <View style={WorkFlowStyles.stepsIconsContainer}>
-                      <View>{renderAttachmentIconButton(item)}</View>
-                      <View>{renderNoteIconButton(item)}</View>
-                      <TouchableOpacity onPress={() => handleCheckbox(item)}>
-                        <View>{renderCheckMarkIcon(item, iconSize)}</View>
-                      </TouchableOpacity>
-                    </View>
-                  </View>
-                </View>
-                <View>{renderStepInstructions(item, fontSize)}</View>
-                <View>
-                  <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>
-                    Content :
-                  </Text>
-                </View>
-                <TouchableOpacity onPress={() => handleSignatureButtonPress(item)}>
-                  <View
-                    style={{
-                      flex: 1,
-                      justifyContent: 'center',
-                      alignItems: 'center',
-                      marginBottom: 5,
-                    }}>
-                    <View
-                      style={{
-                        flex: 1,
-                        height: 30,
-                        // width: '30%',
-                        backgroundColor: Colors.bgColor,
-                        justifyContent: 'center',
-                        alignItems: 'center',
-                        borderRadius: 6,
-                        borderColor: Colors.gray4,
-                        borderWidth: 1,
-                        padding: 5,
-                        // paddingHorizontal: 15,
-                        flexDirection: 'row',
-                      }}>
-                        <Text
-                        style={{
-                          color: 'black',
-                          letterSpacing: 0.5,
-                          fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-                        }}>
-                        Sign Workflow
-                      </Text>
-                      <View style={{ marginLeft: 6 }}>
-                        <SignatureIcon width={25} height={25} />
-                      </View>
-                    </View>
-                  </View>
-                </TouchableOpacity>
-                <View>{renderNotesTitle()}</View>
-                <View>{renderNotesList(item)}</View>
-                <>{renderWorkFlowAttachments()}
-                {imageViewExpanded && workOrderAttachments.length > 1 && (
-                  <ExpandedAttachments
-                    attachments={workOrderAttachments}
-                    iconSize={iconSize}
-                    NavigateToImage={NavigateToImage}
-                    HandleAttachmentDeleteModal={HandleAttachmentDeleteModal}
-                    setimageViewExpanded={setimageViewExpanded}
-                  />
-                )}</>
-              </View>
-            )
-              :
-              (
-                <View>
-                  <Text>{Strings.NORELATEDSTEPS}</Text>
-                </View>
-              )}
+          ) : ContentTypes.SIGNATURE === item.type || item?.type?.toLowerCase().includes('signature') ? (
+            <View>    <View style={getBorderViewStyle(item)}>
+                              <View style={WorkFlowStyles.mainItemView}>
+                                <View style={WorkflowLatestStyles.ImageNameView}>
+                                  <View style={WorkFlowStyles.titleSubView}>
+ 
+                                    <SignatureIcon width={30} height={30}/>
+ 
+                                    <View>{renderStepNameView(item, orientation, fontSize)}</View>
+                                  </View>
+                                  <View style={WorkFlowStyles.stepsIconsContainer}>
+                                    <View>{renderAttachmentIconButton(item)}</View>
+                                    <View>{renderNoteIconButton(item)}</View>
+                                    <TouchableOpacity onPress={() => handleCheckbox(item)}>
+                                      <View>{renderCheckMarkIcon(item, iconSize)}</View>
+                                    </TouchableOpacity>
+                                  </View>
+                                </View>
+                              </View>
+ 
+                              <View>{renderStepInstructions(item, fontSize)}</View>
+ 
+ 
+ 
+                              <View>
+                                <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>
+                                  Content :
+                                </Text>
+                              </View>
+ 
+                              <TouchableOpacity onPress={() => handleSignatureButtonPress(item,signTypes.workflow)}>
+                                <View
+                                  style={{
+                                    flex: 1,
+                                    justifyContent: 'center',
+                                    alignItems: 'center',
+                                    marginBottom: 5,
+                                  }}>
+                                  <View
+                                    style={{
+                                      flex: 1,
+                                       height: 30,
+                                      // width: '30%',
+                                      backgroundColor: Colors.bgColor,
+                                      justifyContent: 'center',
+                                      alignItems: 'center',
+                                      borderRadius: 6,
+                                      borderColor: Colors.gray4,
+                                      borderWidth: 1,
+                                       padding:5,
+                                      // paddingHorizontal: 15,
+                                      flexDirection: 'row',
+ 
+                                    }}>
+                                    <Text
+                                      style={{
+                                        color: 'black',
+                                        letterSpacing: 0.5,
+                                        fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+                                      }}>
+                                      Sign Workflow
+                                    </Text>
+                                      <View style={{ marginLeft: 6 }}>
+                                        <SignatureIcon width={25} height={25} />
+                                      </View>
+                                  </View>
+                                </View>
+                              </TouchableOpacity>
+ 
+                              <View>{renderNotesTitle()}</View>
+                              <View>{renderNotesList(item)}</View>
+                                <>{renderWorkFlowAttachments()}    {imageViewExpanded && workOrderAttachments.length > 1 && (
+                                  <ExpandedAttachments
+                                    attachments={workOrderAttachments}
+                                    iconSize={iconSize}
+                                    NavigateToImage={NavigateToImage}
+                                    HandleAttachmentDeleteModal={HandleAttachmentDeleteModal}
+                                    setimageViewExpanded={setimageViewExpanded}
+                                  />
+                                )}</>
+                            </View></View>
+          ):(
+            <View>
+              <Text>{Strings.NORELATEDSTEPS}</Text>
+            </View>
+          )}
         </View>
 
         {isDatePickerVisible && (<DateTimePickerModal
@@ -6578,30 +6476,9 @@ const closeSignatureModal = () => {
           onDiscard={closeSignatureModal}
           onSave={handleSignatureSave}
           signatureData={selectedSignatureStep}
-        />)}
-
-{/* {isNoteModalVisible && (<AddEditNoteNewModal
-          isEdited={localdbnotes?.length === 0 ? false : true}
-          NoteModalVisible={isNoteModalVisible}
-          route={route}
-          params={route.params}
-          item={selectedWorkflowstepItem}
-          flag={false}
-          isDetailsNotes={true}
-          navigateTwoStop={true}
-          handleDetailsSelectedNoteId={null}
-          newFigmaScreens={newFigmaScreens.NotesScreenVersion}
-          when={() => {}}
-          isWorkflows={true}
-          isWorkflowsAdd={localdbnotes?.length === 0 ? true : false}
-          sono={sono}
-          i={item}
-          customerName={'WorkflowStep'}
-          addNoteForStepSoftReload={addNoteForStepSoftReload}
-          selectedWorkflowstepItem={selectedWorkflowstepItem}
-          handleNoteModal={() => setNoteModalVisible(false)}
-          editNoteForStepSoftReload={editNoteForStepSoftReload}
-        />)} */}
+          isLoading={isSignatureSaving}
+          signatureType={signatureType}
+          />)}
       </View>
     </KeyboardAvoidingView>
   );

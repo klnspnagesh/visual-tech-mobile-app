@@ -27,6 +27,7 @@ import {
   increaseFontSize,
   increaseIconSize,
   newFigmaScreens,
+  signTypes,
 } from '../../utils/Values';
 import Icon from 'react-native-vector-icons/Ionicons';
 import AttachPickerModal from './WorkFlowModals/AttachPickerModal';
@@ -165,6 +166,7 @@ import {
 import {cp} from 'fs';
 import {MathTruncHandler} from '../../components/MathTruncHandler';
 import { WorkOrderUseContext } from '../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
+import { getSignFormMappings } from './WorkFlowUtils/viewFormUtils';
 
 let debounceTimer;
 
@@ -185,6 +187,7 @@ const ChildrenSerisSteps = ({
   forwardworkflowfun,
   backwardworkflowfun,
   equipmentUpdate,
+  completeStepLevel,
 }) => {
   const [startTimeModalIsVisible, setStartTimeModalIsVisible] =
     React.useState(false);
@@ -376,8 +379,10 @@ const ChildrenSerisSteps = ({
   const [messageModalVisible, setMessageModalVisible] = React.useState(false);
 
 
-    const [signatureModalVisible, setSignatureModalVisible] = React.useState(false);
-    const [selectedSignatureStep, setSelectedSignatureStep] = React.useState(null);
+  const [signatureModalVisible, setSignatureModalVisible] = React.useState(false);
+  const [selectedSignatureStep, setSelectedSignatureStep] = React.useState(null);
+  const [isSignatureSaving, setIsSignatureSaving] = React.useState(false);
+  const [signatureType, setSignatureType] = useState('');
 
   const maxInputRef = React.useRef(null);
   const minInputRef = React.useRef(null);
@@ -620,104 +625,195 @@ const ChildrenSerisSteps = ({
     selectedDate;
   };
 
-const handleSignatureSave = async (signatureData) => {
-  try {
-    let selectedSignatureStep = item;
-
-    // Generate UUID and get company ID
-    const uuidNo = await generateUuidGlobal();
-    const companyId = await getUserFromStorageAsync('companyId'); // Note: typo fixed (conpanyId → companyId)
-
-    // Create signature object
-    const filename = `signature_${MathTruncHandler(selectedSignatureStep?.workorder_step_id)}.png`;
-    const signatureObj = {
-      file_type: 'image/png',
-      filename,
-      content: signatureData.split(',')[1], // Remove base64 prefix
-      work_order_id: sono,
-      reference_id: MathTruncHandler(selectedSignatureStep?.workorder_step_id),
-      reference_type: notesTagsTypes.work_order_step,
-      uuid_uuid: uuidNo,
-      id: uuidNo,
-      isConnected: internetConnection,
-    };
-
-
-    // Save locally
-    const localSignaturePath = await storeLocalDeviceAttachments(
-      'original_' + signatureObj.filename,
-      signatureObj.content
-    );
-
-    // Build full attachment with thumbnail
-    const signatureAttachment = {
-      ...signatureObj,
-      thumbnail: signatureData,
-      'thumbnail-name': signatureObj.filename,
-      attachment_name: signatureObj.filename,
-      file_path: localSignaturePath,
-      original_file_path: localSignaturePath,
-    };
-
-    // Update attachments list: Replace or Add
-    const currentAttachments = workOrderAttachments || [];
-
-    const signatureIndex = currentAttachments.findIndex(
-      attachment => (attachment?.filename || attachment?.attachment_name) === filename
-    );
-
-    let updatedAttachments;
-    if (signatureIndex !== -1) {
-      // Replace existing signature
-      updatedAttachments = [...currentAttachments];
-      updatedAttachments[signatureIndex] = signatureAttachment;
-    } else {
-      // Add new signature
-      updatedAttachments = [...currentAttachments, signatureAttachment];
-    }
-
-    // Sync both state and item.attachment_list
-    setWorkOrderAttachments(updatedAttachments);
-    if (item) {
-      item.attachment_list = updatedAttachments;
-    }
-
-    // Save to API
-    let apiResult = null;
+ const handleSignatureSave = async (signatureData) => {
     try {
-      apiResult = await PostAttachMediaAsync(signatureAttachment,handleAttachmentTable);
-    } catch (apiError) {
-      console.error('API call failed (will retry later):', apiError);
-      apiResult = { success: false };
+      setIsSignatureSaving(true);
+      let selectedSignatureStep = item;
+
+      // Generate UUID and get company ID
+      const uuidNo = await generateUuidGlobal();
+      const companyId = await getUserFromStorageAsync('companyId'); // Note: typo fixed (conpanyId → companyId)
+
+      // Create signature object
+      const filename = `signature_${MathTruncHandler(selectedSignatureStep?.workorder_step_id)}.png`;
+      const signatureObj = {
+        file_type: 'image/png',
+        filename,
+        content: signatureData.split(',')[1], // Remove base64 prefix
+        work_order_id: sono,
+        reference_id: MathTruncHandler(selectedSignatureStep?.workorder_step_id),
+        reference_type: notesTagsTypes.work_order_step,
+        uuid_uuid: uuidNo,
+        id: uuidNo,
+        isConnected: internetConnection,
+      };
+
+
+      // Save locally
+      const localSignaturePath = await storeLocalDeviceAttachments(
+        'original_' + signatureObj.filename,
+        signatureObj.content
+      );
+
+      // Build full attachment with thumbnail
+      const signatureAttachment = {
+        ...signatureObj,
+        thumbnail: signatureData,
+        'thumbnail-name': signatureObj.filename,
+        attachment_name: signatureObj.filename,
+        file_path: localSignaturePath,
+        original_file_path: localSignaturePath,
+      };
+
+      // Update attachments list: Replace or Add
+      const currentAttachments = workOrderAttachments || [];
+
+      const signatureIndex = currentAttachments.findIndex(
+        attachment => (attachment?.filename || attachment?.attachment_name) === filename
+      );
+
+      let updatedAttachments;
+      if (signatureIndex !== -1) {
+        // Replace existing signature
+        updatedAttachments = [...currentAttachments];
+        updatedAttachments[signatureIndex] = signatureAttachment;
+      } else {
+        // Add new signature
+        updatedAttachments = [...currentAttachments, signatureAttachment];
+      }
+      // Sync both state and item.attachment_list
+      if (item) {
+        item.attachment_list = updatedAttachments;
+      }
+
+      // Save to API
+      let apiResult = null;
+      try {
+        apiResult = await PostAttachMediaAsync(signatureAttachment);
+      } catch (apiError) {
+        console.error('API call failed (will retry later):', apiError);
+        apiResult = { success: false };
+      }
+
+      // Check and complete step if needed
+      const dataFlag = checkStepRules({
+        item: selectedSignatureStep,
+        flag: true,
+        replaceWorkflowStep: replaceWorkflowStep,
+        it: it,
+        autoCheck: selectedSignatureStep?.type === ContentTypes.CHECKBOX ? false : true,
+      });
+
+
+      if (dataFlag) {
+        selectedSignatureStep.step_complete = 1;
+        await updateStepComplete(selectedSignatureStep?.workorder_step_id, false);
+      }
+
+      // Mark step as allowing attachments and complete level
+      selectedSignatureStep.resallowAttachment = true;
+      completeStepLevel(it, selectedSignatureStep);
+      setContentState(true);
+      // stop the execution if the sign is not for the form
+      if (signatureType === signTypes.workflow) {
+        setWorkOrderAttachments(updatedAttachments);
+        return;
+      }
+
+      // If this is a sign form step, automatically execute getSignFormMappings
+      if (selectedSignatureStep?.workflow_id && selectedSignatureStep?.work_order_workflow_id) {
+        try {
+          // Extract base64 data from signature (remove data:image/png;base64, prefix if present)
+          const signatureBase64 = signatureData.includes('data:image/png;base64,')
+            ? signatureData.split('data:image/png;base64,')[1]
+            : signatureData;
+
+          const pdfResult = await getSignFormMappings(
+            selectedSignatureStep.workflow_id,
+            selectedSignatureStep.work_order_workflow_id,
+            updatedAttachments,
+            signatureBase64,
+            sono,
+          );
+
+          // If PDF was successfully updated with signatures, send it to API as attachment
+          if (pdfResult && pdfResult.success && pdfResult.filePath && pdfResult.base64Data) {
+
+            try {
+              // Generate UUID for the PDF attachment
+              const pdfUuid = await generateUuidGlobal();
+              const companyId = await getUserFromStorageAsync('companyId');
+
+              // Create PDF attachment object
+              const pdfAttachment = {
+                file_type: 'application/pdf',
+                filename: pdfResult.fileName || 'signed_form.pdf',
+                content: pdfResult.base64Data,
+                work_order_id: sono,
+                reference_id: MathTruncHandler(selectedSignatureStep?.workorder_step_id),
+                reference_type: notesTagsTypes.work_order_step,
+                uuid_uuid: pdfUuid,
+                id: pdfUuid,
+                isConnected: internetConnection,
+                attachment_name: pdfResult.fileName || 'signed_form.pdf',
+                file_path: pdfResult.filePath,
+                original_file_path: pdfResult.filePath,
+                thumbnail: `data:application/pdf;base64,${pdfResult.base64Data}`,
+              };
+
+              // Add to local attachments list
+              const pdfExistsIndex = updatedAttachments.findIndex(
+                attachment => (attachment?.filename || attachment?.attachment_name) === pdfResult.fileName
+              );
+              let allAttachments;
+              allAttachments = updatedAttachments || [];
+              if (pdfExistsIndex !== -1) {
+                allAttachments[pdfExistsIndex] = pdfAttachment;
+              } else {
+                allAttachments = [...allAttachments, pdfAttachment];
+              }
+              setWorkOrderAttachments(allAttachments);
+
+              // Send to API
+              const apiResult = await PostAttachMediaAsync(pdfAttachment);
+
+              // Show success message
+
+            } catch (apiError) {
+              console.error('Error sending PDF attachment to API:', apiError);
+            }
+          } else if (pdfResult && !pdfResult.success) {
+            console.error('PDF processing failed:', pdfResult.error);
+          } else {
+            //empty
+          }
+
+        } catch (error) {
+          console.error('Error executing getSignFormMappings after signature save:', error);
+        }
+      }
+
+
+    } catch (error) {
+      console.error('Error saving signature:', error);
+      Alert.alert(
+        'Signature Saved Locally',
+        'The signature was saved locally but there was an error. It will be synced when the connection is restored.',
+        [{ text: 'OK' }]
+      );
+    } finally {
+      setIsSignatureSaving(false);
+      setSignatureModalVisible(false);
+      setSelectedSignatureStep(null);
+      onFormSubmit(
+        item?.workflow_step_id,
+        item?.work_order_workflow_id,
+        item?.workflow_id,
+        item?.workorder_step_id,
+        item,
+      );
     }
-
-    // Check and complete step if needed
-    const dataFlag = checkStepRules({
-      item: selectedSignatureStep,
-      flag: true,
-      replaceWorkflowStep: replaceWorkflowStep,
-      it: it,
-      autoCheck: selectedSignatureStep?.type === ContentTypes.CHECKBOX ? false : true,
-    });
-
-
-    if (dataFlag) {
-      selectedSignatureStep.step_complete = 1;
-      await updateStepComplete(selectedSignatureStep?.workorder_step_id, false);
-    }
-
-    // Mark step as allowing attachments and complete level
-    selectedSignatureStep.resallowAttachment = true;
-    completeStepLevel(it, selectedSignatureStep);
-    setContentState(true);
-
-
-  } catch (error) {
-    console.error('Error saving signature:', error);
-  } finally {
-   closeSignatureModal()
-  }
-};
+  };
 
 
 const closeSignatureModal = () => {
@@ -727,9 +823,10 @@ const closeSignatureModal = () => {
 
 
  
-  const handleSignatureButtonPress = (step) => {
+  const handleSignatureButtonPress = (step,type) => {
     setSelectedSignatureStep(step);
     setSignatureModalVisible(true);
+    setSignatureType(type);
   };
  
 
@@ -787,11 +884,23 @@ const closeSignatureModal = () => {
   };
 
   const handleTakeaPhoto = () => {
-    setcameraModalVisible(!cameraModalVisible);
+    if (Platform.OS === 'ios') {
+      setTimeout(() => {
+        setcameraModalVisible(!cameraModalVisible);
+      }, 1)
+    } else {
+      setcameraModalVisible(!cameraModalVisible);
+    }
     setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
   };
   const handleTakeaVideo = () => {
-    setvideoModalVisible(!videoModalVisible);
+    if (Platform.OS === 'ios') {
+      setTimeout(() => {
+        setvideoModalVisible(!videoModalVisible);
+      }, 1)
+    } else {
+      setvideoModalVisible(!videoModalVisible);
+    }
     setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
   };
 
@@ -1308,10 +1417,7 @@ const closeSignatureModal = () => {
     flag ? setShowWoListModal(true) : setShowWoListModal(false);
   };
 
-  const renderWorkFlowAttachments = () => {
-    if (!workOrderAttachments || workOrderAttachments.length === 0) {
-      return null; // ✅ Prevent rendering an empty component
-    }
+  const renderWorkFlowAttachments =() => {
     return (
       <View style={ChildrenworkflowStyles.attachmentView}>
         <View key={workOrderAttachments?.attachment_name}>
@@ -1328,7 +1434,7 @@ const closeSignatureModal = () => {
         </View>
       </View>
     );
-  };
+  }
 
   const editNoteForStepSoftReload = async (
     target,
@@ -4628,6 +4734,7 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
                   </View>
                 </TouchableOpacity>
               ) : (
+                <View>
                 <TouchableOpacity
                   onPress={() => {
                     onFormSubmit(
@@ -4664,6 +4771,64 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
                     </View>
                   </View>
                 </TouchableOpacity>
+
+                        <TouchableOpacity
+                          onPress={() => handleSignatureButtonPress(item,signTypes.form)}
+                          activeOpacity={0.8}
+                          disabled={isSignatureSaving}>
+                          <View
+                            style={{
+                              flex: 1,
+                              justifyContent: 'center',
+                              alignItems: 'center',
+                              marginBottom: 4,
+                              marginTop: 8,
+                            }}>
+                            <View
+                              style={{
+                                flex: 1,
+                                height: 30,
+                                width: 100,
+                                backgroundColor: isSignatureSaving ? '#E9EBEC' : Colors.bgColor,
+                                justifyContent: 'center',
+                                alignItems: 'center',
+                                borderRadius: 6,
+                                borderColor: Colors.gray4,
+                                borderWidth: 1,
+                                flexDirection: 'row',
+                              }}>
+                              {isSignatureSaving ? (
+                                <>
+                                  <ActivityIndicator size="small" color={Colors.blue7} style={{ marginRight: 5 }} />
+                                  <Text
+                                    style={{
+                                      color: 'black',
+                                      letterSpacing: 0.5,
+                                      fontSize: increaseFontSize(
+                                        FontsValues.SMALL,
+                                        fontSize,
+                                      ),
+                                    }}>
+                                    Saving...
+                                  </Text>
+                                </>
+                              ) : (
+                                <Text
+                                  style={{
+                                    color: 'black',
+                                    letterSpacing: 0.5,
+                                    fontSize: increaseFontSize(
+                                      FontsValues.SMALL,
+                                      fontSize,
+                                    ),
+                                  }}>
+                                  Sign Form
+                                </Text>
+                              )}
+                            </View>
+                          </View>
+                        </TouchableOpacity>
+                </View>
               )}
 
               <View>{renderNotesTitle()}</View>
@@ -5362,7 +5527,7 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
                                     </Text>
                                   </View>
 
-                                  <TouchableOpacity onPress={() => handleSignatureButtonPress(item)}>
+                                  <TouchableOpacity onPress={() => handleSignatureButtonPress(item,signTypes.workflow)}>
                                     <View
                                       style={{
                                         flex: 1,
@@ -5444,13 +5609,15 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
         display="inline"
       />)}
     
-      <SignatureScreen
+      {signatureModalVisible && (<SignatureScreen
         isVisible={signatureModalVisible}
         onClose={closeSignatureModal}
         onDiscard={closeSignatureModal}
        onSave={handleSignatureSave}
        signatureData={selectedSignatureStep}
-      />
+       isLoading={isSignatureSaving}
+       signatureType={signatureType}
+      />)}
     
       {OriginalAndCompressedModalVisible && (<OriginalandCompressedModal
         ImageModal={() => setOriginalAndCompressedModalVisible(false)}

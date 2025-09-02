@@ -33,7 +33,7 @@ const WorkFlowAttachments = ({
   const [galleryAttachments, setGalleryAttachments] = React.useState([]);
 
   const [imageViewExpanded, setImageViewExpanded] = useState(false);
-  // const [ImageModalVisible, setImageModalVisible] = useState(false);
+  const [ImageModalVisible, setImageModalVisible] = useState(false);
   const [imageindex, setImageindex] = useState(0);
   const [WoImage, SetWoImage] = useState('');
   const [deleteModal, setDeleteModal] = useState(false);
@@ -49,7 +49,7 @@ const WorkFlowAttachments = ({
     }
   }, [media]);
 
-  // const isWfModalOpen = showwoListModal || ImageModalVisible;
+  const isWfModalOpen = showwoListModal || ImageModalVisible;
   useEffect(() => {
     if (
       activeAttachment !== undefined &&
@@ -318,10 +318,10 @@ const WorkFlowAttachments = ({
           );
         })}
       {/* Modals */}
-      {showwoListModal && (
+      {isWfModalOpen && (
         <WoListImageModal
           ImageModal={closeModal}
-          handleImage={showwoListModal}
+          handleImage={isWfModalOpen}
           activeObject={WoImage}
           customerNum={CustNo}
           workOrderAttachments={galleryAttachments?.data}
@@ -336,15 +336,15 @@ const WorkFlowAttachments = ({
           deleteAttachment={deleteAttachment}
         />
       )}
-      <AttachmentDeleteModal
+      {deleteModal && (<AttachmentDeleteModal
         AttachmentCloseModal={AttachmentCloseModal}
         deleteModal={deleteModal}
         attachmentItem={attachmentItem}
         TotalAttachmentsFilter={TotalAttachmentsFilter}
         deleteAttachment={deleteAttachment}
-      />
+      />)}
 
-      <OriginalandCompressedModal
+      {OriginalAndCompressedModalVisible && (<OriginalandCompressedModal
         ImageModal={() => setOriginalAndCompressedModalVisible(false)}
         handleImage={OriginalAndCompressedModalVisible}
         activeObject={WoImage}
@@ -352,7 +352,7 @@ const WorkFlowAttachments = ({
         workOrderAttachments={media}
         SetActiveObject={SetWoImage}
         handleImageIndex={handleImageIndex}
-      />
+      />)}
 
       {/* <View style={{padding: 3}} /> */}
     </View>
