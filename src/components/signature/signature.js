@@ -23,10 +23,10 @@ const SignatureScreen = ({
     signatureData,
     onDiscard,
     onSave,
+    isLoading = false,
 }) => {
     const { fontSize, iconSize } = useFontSize();
     const [signature, setSignature] = useState(null);
-    const [loading, setLoading] = useState(false);
     const ref = useRef();
 
     const { width, height } = useWindowDimensions();
@@ -39,7 +39,6 @@ const SignatureScreen = ({
     const handleSignature = async (signature) => {
         if (!signature || signature === 'data:,') {
             console.warn("Empty sign");
-            setLoading(false);
             return;
         }
         try {
@@ -47,8 +46,6 @@ const SignatureScreen = ({
             await onSave(signature);
         } catch (e) {
             console.error("Save failed", e);
-        } finally {
-            setLoading(false);
         }
     };
     const handleEmpty = () => {
@@ -75,7 +72,6 @@ const SignatureScreen = ({
         if (!signature) {
             ref.current.readSignature(); // triggers onOK
         } else {
-            setLoading(true);
             // If you want to re-read signature anyway:
             ref.current.readSignature();
         }
@@ -171,18 +167,18 @@ const SignatureScreen = ({
                             </Text>
                             <View style={styles.buttonContainer}>
                                 <TouchableOpacity
-                                    style={[styles.button, loading && { opacity: 0.6 }]}
+                                    style={[styles.button, isLoading && { opacity: 0.6 }]}
                                     onPress={handleGoBack}
-                                    disabled={loading}   // disable Clean when loading
+                                    disabled={isLoading}   // disable Clean when loading
                                 >
                                     <Text style={styles.buttonText}>Clear</Text>
                                 </TouchableOpacity>
                                 <TouchableOpacity
-                                    style={[styles.button, loading && { opacity: 0.6 }]}
+                                    style={[styles.button, isLoading && { opacity: 0.6 }]}
                                     onPress={handleSave}
-                                    disabled={loading}
+                                    disabled={isLoading}
                                 >
-                                    {loading ? (
+                                    {isLoading ? (
                                         <ActivityIndicator size="small" color={Colors.blue7} />
                                     ) : (
                                         <Text style={styles.buttonText}>Save</Text>

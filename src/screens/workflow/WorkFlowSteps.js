@@ -295,6 +295,7 @@ const {handleAttachmentTable} = WorkOrderUseContext();
 
   const [signatureModalVisible, setSignatureModalVisible] = useState(false);
   const [selectedSignatureStep, setSelectedSignatureStep] = useState(null);
+  const [isSignatureSaving, setIsSignatureSaving] = React.useState(false);
 
   const maxInputRef = React.useRef(null);
   const minInputRef = React.useRef(null);
@@ -1086,8 +1087,9 @@ const {handleAttachmentTable} = WorkOrderUseContext();
 
 
   // Signature modal handlers
-const handleSignatureSave = async (signatureData) => {
+ const handleSignatureSave = async (signatureData) => {
     try {
+      setIsSignatureSaving(true);
       console.log('signatureSaving');
       let selectedSignatureStep = item;
 
@@ -1279,6 +1281,7 @@ const handleSignatureSave = async (signatureData) => {
         [{ text: 'OK' }]
       );
     } finally {
+      setIsSignatureSaving(false);
       setSignatureModalVisible(false);
       setSelectedSignatureStep(null);
     }
@@ -2571,25 +2574,34 @@ const closeSignatureModal = () => {
     const matchedWorkflowStep = workflowSteps?.find((step) =>
       step?.choice_attribute?.step_type === 'Complete Form'
     )
+    console.log('Matched workflow step for "Complete Form":', matchedWorkflowStep);
     const folderName = 'ninepack';
 
     const externalDir = RNFS.ExternalDirectoryPath;
+    console.log('External Directory Path:', externalDir);
     const folderPath = `${externalDir}/${folderName}`;
+    console.log('Computed folderPath:', folderPath);
 
     const originalFileName = 'original_' + mappings[0].name;
+    console.log('Original file name:', originalFileName);
     const originalFilePath = `${folderPath}/${originalFileName}`;
-
+console.log('Original file path:', originalFilePath);
 
     const newFileName = 'original_' + `${matchedWorkflowStep?.woStepId}_${mappings[0].name}`;
+    console.log('New file name:', newFileName);
     const newFilePath = `${folderPath}/${newFileName}`;
+    console.log('New file path:', newFilePath);
 
     const originalExists = await RNFS.exists(originalFilePath);
+    console.log('Original file exists:', originalExists, originalFilePath);
     if (!originalExists) {
       console.warn(`Original file does not exist: ${originalFilePath}`);
       return;
     }
     const newFileExists = await RNFS.exists(newFilePath);
+    console.log('New file exists:', newFileExists, newFilePath);
     if (!newFileExists) {
+      console.log('Copying original file to new file path');
       const originalBase64 = await RNFS.readFile(
         originalFilePath,
         'base64',
@@ -2597,6 +2609,7 @@ const closeSignatureModal = () => {
       await RNFS.writeFile(newFilePath, originalBase64, 'base64');
     }
 
+    console.log('Loading PDF document from:', newFilePath);
     const existingPdfDoc = await PDFDocument.load(
       await RNFS.readFile(newFilePath, 'base64'),
     );
@@ -2788,14 +2801,14 @@ console.log(signatureAttachment,currentAttachments,'signatureAttachment')
                     if (drawWidth > 0 && drawHeight > 0 && rect.x >= 0 && drawY >= 0) {
                       // Draw the signature image on the PDF
                       page.drawRectangle({
-                        x: rect.x + 4,
+                        x: rect.x + 40,
                         y: rect.y - 25,
                         width: drawWidth * 4,
                         height: drawY * 2.8,
                         color: rgb(1, 1, 1),
                       });
                       page.drawImage(pngImage, {
-                        x: rect.x + 4,
+                        x: rect.x + 40,
                         y: rect.y - 25,
                         width: drawWidth * 4,
                         height: drawY * 2.8,
@@ -3349,53 +3362,7 @@ console.log('PDF updated with signatures and saved to:',newFilePath)
                 } else {
                   console.warn(`Missing dropdown for ${actual_name}`);
                 }
-              } 
-//               else if (fieldType?.trim() === 'PDFSignature' && workOrderAttachments?.length > 0) {
-//                 const widgets = field.acroField.getWidgets();
-//                 if (!widgets?.length) return;
-
-//                 const rect = widgets[0].getRectangle();
-//                 const { x, y, width, height } = rect;
-
-//                 const attachment = workOrderAttachments?.find(
-//                   it => it?.reference_id === wostepid && it?.file_type === 'image/png'
-//                 );
-//                 if (!attachment?.content) {
-//                   console.warn('No attachment content found for signature field:', field.getName());
-//                   return;
-//                 }
-// console.log(attachment,'attachment')
-//                 const imageBytes = base64ToUint8Array(attachment.content);
-//                 const img = await existingPdfDoc.embedPng(imageBytes);
-//                 const page = existingPdfDoc.getPages()[0];
-
-//                 const { width: imgW, height: imgH } = img.scale(1);
-
-//                 // Scale factor to fit into field but keep proportions
-//                 const scale = Math.min(width / imgW, height / imgH) * 2;
-//                 const drawWidth = imgW * scale;
-//                 const drawHeight = imgH * scale;
-
-//                 // Center inside the signature field
-//                 const drawX = x + (width - drawWidth) / 2;
-//                 const drawY = y + (height - drawHeight) / 2;
-                
-//                 page.drawRectangle({
-//                   x: rect.x + 4,
-//                   y: rect.y - 25,
-//                   width: drawWidth * 4,
-//                   height: drawY * 2.8,
-//                   color: rgba(255, 254, 254, 1),
-//                 });
-//                 // 2️⃣ Draw the new signature
-//                 page.drawImage(img, {
-//                   x: drawX,
-//                   y: drawY,
-//                   width: drawWidth,
-//                   height: drawHeight,
-//                 });
-
-//               }
+              }
 
               if (typeof field.getAcroField === 'function') {
                 const acroField = field.getAcroField();
@@ -5867,7 +5834,8 @@ return true;
 
                 <TouchableOpacity
                     onPress={() => handleSignatureButtonPress(item)}
-                    activeOpacity={0.8}>
+                    activeOpacity={0.8}
+                    disabled={isSignatureSaving}>
                     <View
                       style={{
                         flex: 1,
@@ -5881,24 +5849,42 @@ return true;
                           flex: 1,
                           height: 30,
                           width: 100,
-                          backgroundColor: Colors.bgColor,
+                          backgroundColor: isSignatureSaving ? '#E9EBEC' : Colors.bgColor,
                           justifyContent: 'center',
                           alignItems: 'center',
                           borderRadius: 6,
                           borderColor: Colors.gray4,
                           borderWidth: 1,
+                          flexDirection: 'row',
                         }}>
-                        <Text
-                          style={{
-                            color: 'black',
-                            letterSpacing: 0.5,
-                            fontSize: increaseFontSize(
-                              FontsValues.SMALL,
-                              fontSize,
-                            ),
-                          }}>
-                          Sign Form
-                        </Text>
+                        {isSignatureSaving ? (
+                          <>
+                            <ActivityIndicator size="small" color={Colors.blue7} style={{ marginRight: 5 }} />
+                            <Text
+                              style={{
+                                color: 'black',
+                                letterSpacing: 0.5,
+                                fontSize: increaseFontSize(
+                                  FontsValues.SMALL,
+                                  fontSize,
+                                ),
+                              }}>
+                              Saving...
+                            </Text>
+                          </>
+                        ) : (
+                          <Text
+                            style={{
+                              color: 'black',
+                              letterSpacing: 0.5,
+                              fontSize: increaseFontSize(
+                                FontsValues.SMALL,
+                                fontSize,
+                              ),
+                            }}>
+                            Sign Form
+                          </Text>
+                        )}
                       </View>
                     </View>
                   </TouchableOpacity>
@@ -6743,13 +6729,14 @@ return true;
           messageModalVisible={messageModalVisible}
           showMessage={showMessage}
         />)}
-           {signatureModalVisible && (<SignatureScreen
-          isVisible={signatureModalVisible}
-          onClose={closeSignatureModal}
-          onDiscard={closeSignatureModal}
-          onSave={handleSignatureSave}
-          signatureData={selectedSignatureStep}
-        />)}
+                       {signatureModalVisible && (<SignatureScreen
+            isVisible={signatureModalVisible}
+            onClose={closeSignatureModal}
+            onDiscard={closeSignatureModal}
+            onSave={handleSignatureSave}
+            signatureData={selectedSignatureStep}
+            isLoading={isSignatureSaving}
+          />)}
       </View>
     </KeyboardAvoidingView>
   );
