@@ -264,18 +264,15 @@ useEffect(() => {
       />
 
       <CreateContactModal
-        handleModalContact={() => {
-          setCreateContactModal(false);
-          setEditContactModal(false);
+         handleModalContact={() => {
+            setCreateContactModal(false);
+            setEditContactModal(false);
         }}
         handleModal={createContactModal}
         cidNo={route?.params?.customerIdforContact}
         setNewContact={setNewContact}
-        editContactModal={editContactModal}
-        editData={editData}
- 
- 
-             
+         editContactModal={editContactModal}
+        editData={editData} 
       />
       <View style={{ marginTop: 10 }}></View>
     </SafeAreaView>

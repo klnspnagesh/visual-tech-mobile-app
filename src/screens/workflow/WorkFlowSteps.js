@@ -282,7 +282,6 @@ const {handleAttachmentTable} = WorkOrderUseContext();
   const [internetConnection, setinternetConnection] = React.useState(true);
   const [error, setError] = React.useState('');
   const [loading, setLoading] = useState(false);
-  const [selectedWorkflowstepItem, setselectedWorkflowstepItem] = useState('');
   const [deleteModal, setDeleteModal] = React.useState(false);
   const [attachmentItem, setAttachmentItem] = React.useState({});
   const [showwoListModal, setShowWoListModal] = React.useState(false);
@@ -3577,13 +3576,12 @@ return true;
 
   const handleNoteModalToggle = item => {
       handleWorkFlowStepNoteModal({isOpen:!workflowStepsNoteModal.isOpen})
-      setselectedWorkflowstepItem(item || null);
       handleWorkFlowStepNoteModal({
         AddEditModalDataState:{
        isEdited:localdbnotes?.length === 0 ? false : true,
          route:route,
          params:route.params,
-         item:selectedWorkflowstepItem,
+         item:item,
          flag:false,
          isDetailsNotes:true,
          navigateTwoStop:true,
@@ -3596,14 +3594,13 @@ return true;
          i:item,
          customerName:'WorkflowStep',
          addNoteForStepSoftReload:addNoteForStepSoftReload,
-         selectedWorkflowstepItem:selectedWorkflowstepItem,
+         selectedWorkflowstepItem:item,
          editNoteForStepSoftReload:editNoteForStepSoftReload,
    }})
   };
 
   const handleNoteEditPress = item => {
        handleWorkFlowStepNoteModal({isOpen:!workflowStepsNoteModal.isOpen})
-      setselectedWorkflowstepItem(item?.notes?.workorder_workflow_step_notes[0] || null);
       setNoteState(true);
  
       handleWorkFlowStepNoteModal({
