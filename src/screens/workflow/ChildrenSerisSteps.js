@@ -1188,6 +1188,7 @@ const closeSignatureModal = () => {
           : item.note_required === true;
 
     if (yesNoReqStatus) {
+      item.note_required = matchedChoice?.note_required ?? item?.note_required;
       item.step_complete = 0;
       await updateStepComplete(item?.workorder_step_id, true);
       await backwardworkflowfun(item, false);
@@ -1237,7 +1238,7 @@ const closeSignatureModal = () => {
       const yesNoReqStatus = 
         (item?.type === ContentTypes.YESNO || item?.type === ContentTypes.MULTIPLECHOICE)
           ? matchedChoice?.image_required ?? item?.image_required
-          : item.image_required === true;
+          : item.image_required;
       
       const isOptionalContentTypeWithoutImage =
         !item?.step_required &&
@@ -1245,10 +1246,13 @@ const closeSignatureModal = () => {
         !item?.image_required;
 
 
-      if (needsImageButMissing || (isOptionalContentTypeWithoutImage || yesNoReqStatus)) {
-        const shouldBackward = isOptionalContentTypeWithoutImage;
+      if (needsImageButMissing || isOptionalContentTypeWithoutImage || yesNoReqStatus) {
+        const shouldBackward = yesNoReqStatus ? false : isOptionalContentTypeWithoutImage;
         item.step_complete = 0;
-        !yesNoReqStatus && await backwardworkflowfun(item, shouldBackward);
+        if (yesNoReqStatus) {
+          item.image_required = matchedChoice?.image_required ?? item?.image_required;
+        }
+        await backwardworkflowfun(item, shouldBackward);
         await updateStepComplete(item?.workorder_step_id, true);
       }
       if (item?.attachment_list?.length === 0) {

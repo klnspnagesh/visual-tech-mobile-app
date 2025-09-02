@@ -1654,6 +1654,7 @@ const closeSignatureModal = () => {
           : item.note_required === true;
 
     if (yesNoReqStatus) {
+      item.note_required = matchedChoice?.note_required ?? item?.note_required;
       item.step_complete = 0;
       const result = completeStepLevel(it, item);
       await updateStepComplete(item?.workorder_step_id, true);
@@ -1702,7 +1703,7 @@ const closeSignatureModal = () => {
     const yesNoReqStatus = 
       (item?.type === ContentTypes.YESNO || item?.type === ContentTypes.MULTIPLECHOICE)
         ? matchedChoice?.image_required ?? item?.image_required
-        : item.image_required === true;
+        : item.image_required;
 
       const needsImageButMissing =
         (item?.image_required || item?.type === ContentTypes.SIGNATURE) && item.attachment_list?.length === 0;
@@ -1710,7 +1711,10 @@ const closeSignatureModal = () => {
         !item?.step_required &&
         item.type === ContentTypes.CONTENT_TYPE &&
         !item?.image_required;
-      if (needsImageButMissing || (isOptionalContentTypeWithoutImage || yesNoReqStatus)) {
+        if (needsImageButMissing || isOptionalContentTypeWithoutImage || yesNoReqStatus) {
+        if (yesNoReqStatus) {
+          item.image_required = matchedChoice?.image_required ?? item?.image_required;
+        }
         item.step_complete = 0;
         await updateStepComplete(item?.workorder_step_id, true);
       }
