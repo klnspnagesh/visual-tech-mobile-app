@@ -1938,6 +1938,7 @@ const EquipementUI = ({
                               EquipmentUiStyles.eqptIdView(fontSize),
                               {paddingVertical: 0},
                             ]}
+                            id='InstallDate'
                             editable={false}
                             placeholder={'Select Install Date'}
                             placeholderTextColor={Colors.black}
@@ -2015,6 +2016,7 @@ const EquipementUI = ({
                               EquipmentUiStyles.eqptIdView(fontSize),
                               {paddingVertical: 0},
                             ]}
+                            id='WarrentyDate'
                             editable={false}
                             placeholder={'Select Warranty Date'}
                             placeholderTextColor={Colors.black}
