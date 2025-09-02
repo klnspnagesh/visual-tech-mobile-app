@@ -78,7 +78,7 @@ const SignatureScreen = ({
 
  
     return (
-        <Modal
+        <Modal supportedOrientations={['portrait', 'landscape']}
             animationType={ModalPositions.FADE}
             transparent={true}
             propagateSwipe={true}

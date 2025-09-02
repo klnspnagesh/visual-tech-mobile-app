@@ -445,9 +445,15 @@ const ChildrenSerisSteps = ({
   };
 
   React.useEffect(() => {
-    setlocaldbnotes(item?.notes?.workorder_workflow_step_notes);
-    setWorkOrderAttachments(item?.attachment_list);
-  }, [item?.notes?.workorder_workflow_step_notes, item?.attachment_list]);
+    const notes = item?.notes?.workorder_workflow_step_notes ?? [];
+    const attachments = item?.attachment_list ?? [];
+
+    setlocaldbnotes(notes);
+    setWorkOrderAttachments(attachments);
+  }, [
+    item?.notes?.workorder_workflow_step_notes,
+    item?.attachment_list,
+  ]);
 
   const PostAttachmentMedia = async (data, type) => {
     if (!data?.uri) {
@@ -1164,14 +1170,19 @@ const closeSignatureModal = () => {
 
   const handleRadioYesNoButtonPress = async (choiceId, uuidNo, isSyncApi) => {
     const isAlreadySelected = selectedYesNoChoiceId === choiceId;
-    // setSelectedYesNoChoiceId(isAlreadySelected ? '' : choiceId);
-    return await addinputFunction(
+    setSelectedYesNoChoiceId(isAlreadySelected ? '' : choiceId);
+     await addinputFunction(
       item,
       isAlreadySelected ? '' : choiceId,
       'dropdown',
       uuidNo,
       isSyncApi
     );
+      const updateYesNoStatus = await updateReqStatusForYesOrNo(
+      choiceId,
+      item,
+    );
+    return updateYesNoStatus;
   };
 
   const removeNoteForStep = async (
@@ -1200,7 +1211,18 @@ const closeSignatureModal = () => {
     );
     item.notes.workorder_workflow_step_notes = updatedNotes;
 
-    if (item?.note_required === true) {
+     const choiceId = item?.choice_result;
+      const matchedChoice = item?.step_choice.find(
+        item => item.choice_id === choiceId,
+      );
+
+      const yesNoReqStatus = 
+        (item?.type === ContentTypes.YESNO || item?.type === ContentTypes.MULTIPLECHOICE)
+          ? matchedChoice?.note_required ?? item?.note_required
+          : item.note_required === true;
+
+    if (yesNoReqStatus) {
+      item.note_required = matchedChoice?.note_required ?? item?.note_required;
       item.step_complete = 0;
       await updateStepComplete(item?.workorder_step_id, true);
       await backwardworkflowfun(item, false);
@@ -1240,16 +1262,30 @@ const closeSignatureModal = () => {
 
       item.attachment_list = [...updatedNotes];
 
+        const choiceId = item?.choice_result;
+        const matchedChoice = item?.step_choice.find(
+          item => item.choice_id === choiceId,
+        );
       const needsImageButMissing =
-        item?.image_required && item.attachment_list?.length === 0;
+        item?.image_required === true && (!item?.attachment_list || item.attachment_list.length === 0);
+
+      const yesNoReqStatus = 
+        (item?.type === ContentTypes.YESNO || item?.type === ContentTypes.MULTIPLECHOICE)
+          ? matchedChoice?.image_required ?? item?.image_required
+          : item.image_required;
+      
       const isOptionalContentTypeWithoutImage =
         !item?.step_required &&
         item.type === ContentTypes.CONTENT_TYPE &&
         !item?.image_required;
 
-      if (needsImageButMissing || isOptionalContentTypeWithoutImage) {
-        const shouldBackward = isOptionalContentTypeWithoutImage;
+
+      if (needsImageButMissing || isOptionalContentTypeWithoutImage || yesNoReqStatus) {
+        const shouldBackward = yesNoReqStatus ? false : isOptionalContentTypeWithoutImage;
         item.step_complete = 0;
+        if (yesNoReqStatus) {
+          item.image_required = matchedChoice?.image_required ?? item?.image_required;
+        }
         await backwardworkflowfun(item, shouldBackward);
         await updateStepComplete(item?.workorder_step_id, true);
       }
@@ -2693,21 +2729,11 @@ return true;
 
     return uniqueRecords;
   };
-  const insertWorkFlowForYes = async (choiceId, item) => {
+  const insertWorkFlowForYes = async (updateReqStatus, item) => {
     try {
-      let request_body = {
-        workorder_step_id: MathTruncHandler(item?.workorder_step_id),
-        workorder_id: MathTruncHandler(sono),
-        workorder_workflow_id: MathTruncHandler(item?.work_order_workflow_id),
-        content_note: item?.content_note || '',
-        choice_result: item?.choice_result || null,
-      };
-
-      if (isConnected) {
-        const response = await automationWorkflowsApiCall(request_body);
-
-        if (response?.success === true) {
-          handleYesOrNoModalData({ isLoadingOrCheck: false });
+      if (updateReqStatus !== null) {
+        if (updateReqStatus?.success === true) {
+          handleYesOrNoModalData({isLoadingOrCheck: false});
 
           await updateLocalDbWorkOrderStep(
             item?.workorder_step_id,
@@ -2754,27 +2780,52 @@ return true;
     }
   };
 
-  const getResponseWorkflow = async (workflow_step_choice_id) => {
-    return new Promise((resolve, reject) => {
-      try {
-        db.transaction(tx => {
-          tx.executeSql(
-            'SELECT response_workflow_id FROM workflow_step_choice WHERE workflow_step_choice_id = ?',
-            [Number(workflow_step_choice_id)],
-            (txSelect, results) => {
-              const data = [];
-              for (let i = 0; i < results.rows.length; i++) {
-                const row = results.rows.item(i);
-                let parsedRow = { ...row };
-                try {
-                  parsedRow.response_workflow_id = JSON.parse(row.response_workflow_id);
-                } catch (parseError) {
-                  parsedRow.response_workflow_id = []; // fallback if parse fails
-                }
-                data.push(parsedRow);
+    const updateReqStatusForYesOrNo = async (choiceId, item) => {
+    try {
+      let request_body = {
+        workorder_step_id: MathTruncHandler(item?.workorder_step_id),
+        workorder_id: MathTruncHandler(sono),
+        workorder_workflow_id: MathTruncHandler(item?.work_order_workflow_id),
+        content_note: item?.content_note || '',
+        choice_result: item?.choice_result || null,
+      };
+      if (!isConnected) return;
+        const response = await automationWorkflowsApiCall(request_body);
+        if (response?.success === true) {
+        const choiceAttributes = response?.data.choice_attribute || [];
+        const matchedChoice = choiceAttributes.find(
+          (item) => item.workflow_step_choice_id === choiceId
+        );
+
+        item.image_required = matchedChoice?.image_required ?? item?.image_required;
+        item.note_required = matchedChoice?.note_required ?? item?.note_required;
+        }
+      
+      return response;
+    } catch (err) {
+      throw err;
+    }
+  };
+
+const getResponseWorkflow = async (workflow_step_choice_id) => {
+  return new Promise((resolve, reject) => {
+    try {
+      db.transaction(tx => {
+        tx.executeSql(
+          'SELECT response_workflow_id FROM workflow_step_choice WHERE workflow_step_choice_id = ?',
+          [Number(workflow_step_choice_id)],
+          (txSelect, results) => {
+            const data = [];
+            for (let i = 0; i < results.rows.length; i++) {
+              const row = results.rows.item(i);
+              let parsedRow = { ...row };
+              try {
+                parsedRow.response_workflow_id = JSON.parse(row.response_workflow_id);
+              } catch (parseError) {
+                parsedRow.response_workflow_id = []; // fallback if parse fails
               }
               resolve(data);
-            },
+            }},
             (txError, error) => {
               reject(error);
             }
@@ -2857,8 +2908,8 @@ return true;
           item.automation_work_flow_ids.length > 0) ||
         getResponseWorkflowData?.[0]?.response_workflow_id?.length > 0
       ) {
-        await handleYesOrNoModalData({ isOpen: true, isLoadingOrCheck: true });
-        const allWfls = await handleRadioYesNoButtonPress(
+        await handleYesOrNoModalData({isOpen: true, isLoadingOrCheck: true});
+        const updateReqStatus = await handleRadioYesNoButtonPress(
           obj.choice_id,
           uuidNo,
           false
@@ -2888,7 +2939,7 @@ return true;
         }
 
         const insertWorkFlowForYesData = await insertWorkFlowForYes(
-          obj.choice_id,
+          updateReqStatus,
           item,
         );
 
@@ -2961,11 +3012,13 @@ return true;
   const iconSizeValue = increaseIconSize(24, iconSize);
 
   const renderAttachmentIcon = (item, iconSize, handleAttachModal) => {
+    const choiceId = item?.choice_result
+    const matchedChoice = item?.step_choice.find(
+                          (item) => item.choice_id === choiceId)
     const isRequired =
       item?.type === ContentTypes.CONTENT_TYPE
         ? item?.step_required
-        : item?.image_required;
-
+        : (item?.type === ContentTypes.YESNO || item?.type === ContentTypes.MULTIPLECHOICE) ? matchedChoice?.image_required ?? item?.image_required : item?.image_required;
     const hasAttachments = item?.attachment_list?.length > 0;
 
     const getIconComponent = () => {
@@ -2988,7 +3041,12 @@ return true;
   };
 
   const renderNoteIcon = (item, localdbnotes, iconSize) => {
-    const hasNotes = localdbnotes?.length > 0;
+
+    const choiceId = item?.choice_result
+    const matchedChoice = item?.step_choice.find(
+                          (item) => item.choice_id === choiceId)
+    const isRequired = item?.step_required ? (item?.type === ContentTypes.YESNO || item?.type === ContentTypes.MULTIPLECHOICE) ? matchedChoice?.note_required ?? item?.note_required : item?.note_required : item?.note_required;
+    const hasNotes = localdbnotes?.length > 0 ;
 
     const onPress = hasNotes
       ? () => handleNoteEditPress(item)
@@ -3000,9 +3058,9 @@ return true;
 
     const Icon = hasNotes
       ? EditPencilIcon
-      : item?.note_required
-        ? AnchorIcon
-        : BlackIcon;
+      : isRequired
+      ? AnchorIcon
+      : BlackIcon;
 
     const iconStyle = hasNotes
       ? WorkFlowStyles.editimgstyle(iconSize)
@@ -5642,7 +5700,7 @@ return true;
         }}
         clearTextIOS="Reset"
       />)}
-      <AddEditNoteNewModal
+      {/* <AddEditNoteNewModal
         isEdited={localdbnotes?.length === 0 ? false : true}
         NoteModalVisible={isNoteModalVisible}
         route={route}
@@ -5663,7 +5721,7 @@ return true;
         selectedWorkflowstepItem={selectedWorkflowstepItem}
         handleNoteModal={() => setNoteModalVisible(false)}
         editNoteForStepSoftReload={editNoteForStepSoftReload}
-      />
+      /> */}
 
 
       {seperateTimeModalIsVisible && (<DateTimePickerModal

@@ -158,6 +158,8 @@ const WorkFlow = ({
     expandedSteps,
     setExpandedSteps,
     setWorkOrderList,
+    setServiceOrderNotes,
+    setworkodrDetailsTags,
 
     /////////////////////////////// WorkFlow Steps Modal Handlers Start////////////////////////////////
     workflowStepsNoteModal,
@@ -816,6 +818,16 @@ const WorkFlow = ({
     valid_phoneNumber,
   ) => {
     if (item?.step_required === true) {
+      const choiceId = item?.choice_result;
+
+      const matchedChoice = item?.step_choice?.find(
+        (choice) => choice.choice_id === choiceId
+      );
+      if (matchedChoice && (item?.type === EquipmentWorkFlows_Values.YesNo_Selection || item?.type === EquipmentWorkFlows_Values.Create_Drop_Down)) {
+        item.image_required = matchedChoice.image_required ?? item.image_required;
+        item.note_required = matchedChoice.note_required ?? item.note_required;
+      }
+
       if (
         item.note_required === true &&
         item.notes.workorder_workflow_step_notes.length === 0
@@ -858,7 +870,7 @@ const WorkFlow = ({
         AttachContentRules.push(EquipmentWorkFlows_Values.Value_Required);
       } else if (
         item.type === EquipmentWorkFlows_Values.Create_Drop_Down &&
-        (item.choice_result === '' || item.choice_result === null)
+        (item.choice_result == null || item.choice_result === '')
       ) {
         setErrorMsgVisible(!ErrorMsgVisible);
         AttachContentRules.push(EquipmentWorkFlows_Values.Choice_Required);
@@ -1078,10 +1090,12 @@ const WorkFlow = ({
       sono,
       workflows,
       setworkflows,
-      notesTagsTypes,
       resetFlagForSocketRender,
       expandedSteps,
       setExpandedSteps,
+      setWorkOrderList,
+      setServiceOrderNotes,
+      setworkodrDetailsTags
     });
 
     if (workflows?.length === 0 || parsedTabFlag) {

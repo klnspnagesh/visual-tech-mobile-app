@@ -93,8 +93,6 @@ export const deleteWorkflowEquipFun = async (
   woWfId,
   setworkflows,
   setWorkOrderList,
-  sono,
-  internetConnection,
 ) => {
   const equipIdStr = parseInt(equipId);
   let forwardStatus = false;
@@ -167,6 +165,7 @@ export const deleteWorkflowEquipFun = async (
       prevList.filter(equip => parseInt(equip.equipment_id) !== equipIdStr),
     );
   }
+
 };
 
 const areAllStepsCompleted = (workflow, index) => {

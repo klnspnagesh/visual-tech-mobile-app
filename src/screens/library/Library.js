@@ -32,6 +32,7 @@ import {
   SMALLIMAGE,
   SMALLVIDEO,
   SMALLAUDIO,
+  notesTagsTypes,
 } from '../../utils/constants';
 
 import { getWorkOrderAttachments } from '../../sqlDatabase/LocalDbComponents/DbAttachments';
@@ -49,6 +50,8 @@ import { useFontSize } from '../../components/FontSizeContext';
 import { EventRegister } from 'react-native-event-listeners';
 import { useWebSocket } from '../WebSocket/WebSocketContext';
 import AttachmentDeleteModal from '../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
+import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
+import { processSocketWorkOrderData } from '../workflow/SocketWorkflows/handleSocketWorkflows';
 
 const Library = ({ route, navigation }) => {
   const { fontSize, iconSize } = useFontSize();
@@ -75,6 +78,16 @@ const Library = ({ route, navigation }) => {
   const [imageViewExpanded, setimageViewExpanded] = React.useState(false);
   const [deleteModal, setDeleteModal] = React.useState(false);
   const [attachmentItem, setAttachmentItem] = React.useState({});
+
+    const {
+      workflows,
+      setworkflows,
+      expandedSteps,
+      setExpandedSteps,
+      setWorkOrderList,
+      setServiceOrderNotes,
+      setworkodrDetailsTags
+    } = useTabData();
 
   const funExpand = item => {
     switch (item) {
@@ -159,49 +172,101 @@ const Library = ({ route, navigation }) => {
     setSocketUpdate(fetchFlag, workOrderData);
   }, [getFlagForSocketRender]);
 
-  const setSocketUpdate = React.useCallback(
-    async (fetchFlag, workOrderData) => {
-      if (
-        fetchFlag &&
-        Array.isArray(workOrderData) &&
-        workOrderData.length > 0
-      ) {
-        const workOrderId = workOrderData?.[0]?.work_order_id;
-        if (String(workOrderId) !== String(route?.params?.sono)) return;
+const setSocketUpdate = React.useCallback(
+  async (fetchFlag, workOrderData) => {
+    const sono = Number(route?.params?.sono);
 
+    try {
+      // Handle array payloads
+      if (fetchFlag && Array.isArray(workOrderData) && workOrderData.length > 0) {
         const [firstEntry] = workOrderData;
+        const workOrderId = Number(firstEntry?.work_order_id);
 
-        if (
+        if (workOrderId !== sono) return;
+
+        const syncData = firstEntry?.objects?.[0];
+        const isAttachmentInsert =
           firstEntry?.operation === 'INSERT' &&
-          firstEntry?.tableName === 'attachment'
-        ) {
-          const syncData = firstEntry?.objects[0];
+          firstEntry?.tableName === 'attachment' &&
+          syncData?.reference_type === notesTagsTypes.work_order;
+
+        if (isAttachmentInsert) {
           const syncAttachmentName = syncData?.attachment_name?.toString();
 
-          if (syncData?.work_order_id === route?.params?.sono) {
-            const existingAttachment = galleryAttachments?.some(
-              item => item?.attachment_name?.toString() === syncAttachmentName,
-            );
+          const alreadyExists = galleryAttachments?.some(
+            item => item?.attachment_name?.toString() === syncAttachmentName
+          );
 
-            if (!existingAttachment) {
-              const newAttachments = await getWorkOrderAttachments(
-                syncData?.work_order_id,
+          if (!alreadyExists) {
+            const newAttachments = await getWorkOrderAttachments(syncData?.work_order_id);
+
+            setGalleryAttachments(prev => {
+              const existingNames = new Set(
+                prev.map(item => item?.attachment_name?.toString())
               );
-              setGalleryAttachments(prev => [...prev, ...newAttachments]);
-            } else {
-
-            }
+              const uniqueNewAttachments = newAttachments.filter(
+                item => !existingNames.has(item?.attachment_name?.toString())
+              );
+              return [...prev, ...uniqueNewAttachments];
+            });
           }
+        } else {
+          await processSocketWorkOrderData({
+            fetchFlag,
+            workOrderData,
+            sono,
+            workflows,
+            setworkflows,
+            resetFlagForSocketRender,
+            expandedSteps,
+            setExpandedSteps,
+            setWorkOrderList,
+            setServiceOrderNotes,
+            setworkodrDetailsTags,
+          });
         }
-      } else if (typeof workOrderData === 'object' && workOrderData !== null) {
-        const workOrderId = workOrderData?.objects?.[0]?.work_order_id;
-        if (String(workOrderId) !== String(route?.params?.sono)) return;
-        const fileName = workOrderData?.objects?.[0]?.file_name.toString(); // ✅ Ensure objects exist safely
-        TotalAttachmentsFilter(fileName);
+
+        return;
       }
-    },
-    [],
-  );
+
+      // Handle object payloads (non-array)
+      if (
+        typeof workOrderData === 'object' &&
+        workOrderData !== null &&
+        !Array.isArray(workOrderData)
+      ) {
+        const { operation, tableName, objects } = workOrderData;
+        const objectData = objects?.[0];
+        const workOrderId = Number(objectData?.work_order_id);
+
+        if (workOrderId !== sono) return;
+
+        if (operation === 'DELETE' && tableName === 'attachment') {
+          const fileName = objectData?.file_name?.toString();
+          if (fileName) TotalAttachmentsFilter(fileName);
+        } else {
+          await processSocketWorkOrderData({
+            fetchFlag,
+            workOrderData,
+            sono,
+            workflows,
+            setworkflows,
+            resetFlagForSocketRender,
+            expandedSteps,
+            setExpandedSteps,
+            setWorkOrderList,
+            setServiceOrderNotes,
+            setworkodrDetailsTags,
+          });
+        }
+      }
+    } catch (error) {
+      console.error('Error in setSocketUpdate:', error);
+    }
+  },
+  [galleryAttachments, route?.params?.sono]
+);
+
   function chunkArray(arr, size) {
     const chunkedArr = [];
     let index = 0;

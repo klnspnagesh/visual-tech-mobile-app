@@ -78,7 +78,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
   const {fontSize, iconSize} = useFontSize();
   const [cameraSwitch, setcameraSwitch] = React.useState(false);
   const [custEquipCount, setCustEquipCount] = React.useState(0);
-  const [libraryExpanded, setLibraryExpanded] = React.useState(false);
+  const [libraryExpanded, setLibraryExpanded] = React.useState(true);
 
 
   const {saveFlagForTabRender} = useTabData();

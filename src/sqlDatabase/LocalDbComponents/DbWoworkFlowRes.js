@@ -697,6 +697,8 @@ const woresponse = async sono => {
             modified_by: choice.modified_by,
             created_date: choice.created_date,
             modified_date: choice.modified_date,
+            image_required: choice.image_required,
+            note_required: choice.note_required,
           }));
 
           // Push data to work_order_step and workflow_steps arrays
@@ -866,6 +868,8 @@ export const woFlowResponse = async (sono, workflowId) => {
             modified_by: choice.modified_by,
             created_date: choice.created_date,
             modified_date: choice.modified_date,
+            image_required: choice.image_required,
+            note_required: choice.note_required,
           }));
 
           // Push data to work_order_step and workflow_steps arrays
@@ -1084,6 +1088,8 @@ export const woresponseNonComplited = async (sono, stepCompleted, stepRequired) 
                 modified_by: choice.modified_by,
                 created_date: choice.created_date,
                 modified_date: choice.modified_date,
+                image_required: choice.image_required,
+                note_required: choice.note_required,
               }));
             }
             work_order_step.push({
@@ -1291,6 +1297,8 @@ export const getIncompleteStepsByWorkOrderAndWorkflow = async (
                 modified_by: choice.modified_by,
                 created_date: choice.created_date,
                 modified_date: choice.modified_date,
+                image_required: choice.image_required,
+                note_required: choice.note_required,
               }));
             }
             work_order_step.push({
@@ -1476,6 +1484,8 @@ export const getIncompleteStepsBySeriesNumber = async (
           modified_by: choice.modified_by,
           created_date: choice.created_date,
           modified_date: choice.modified_date,
+          image_required: choice.image_required,
+          note_required: choice.note_required,
         }));
 
         const choiceResdata = JSON.parse(step?.choice_result) || {};
