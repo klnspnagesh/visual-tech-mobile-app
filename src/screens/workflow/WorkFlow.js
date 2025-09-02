@@ -2061,6 +2061,7 @@ const handleOpenRequiredStepsModal = async (workflowItem) => {
                             wWfId={it?.work_order_workflow_id}
                             backwardworkflowfun={backwardworkflowfun}
                             equipmentUpdate={equipmentUpdate}
+                            completeStepLevel={completeStepLevel}
                           />
                           <View style={WorkFlowStyles.labelGap} />
                         </View>

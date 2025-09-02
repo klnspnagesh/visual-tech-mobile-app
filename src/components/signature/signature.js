@@ -34,7 +34,8 @@ const SignatureScreen = ({
 
     const padWidth = isLandscape ? width * 0.4 : width * 0.9;
     const padHeight = isLandscape ? height * 0.4 : height * 0.4;
-    const guideLineTop = padHeight * 0.5; // 50% height
+    const guideLineTop = padHeight * 0.001; // 0.9% height
+        const guideTextTop = padHeight * 0.5; // 50% height
 
     const handleSignature = async (signature) => {
         if (!signature || signature === 'data:,') {
@@ -96,8 +97,8 @@ const SignatureScreen = ({
                         </TouchableOpacity>
                     </View>
 
-                    <View style={{ padding: 5 }}>
-                        <Text style={styles.stepName}>{signatureData?.name}</Text>
+                    <View style={{ alignItems: 'center',padding: 5 }}>
+                        <Text style={styles.stepName}>Step Name : {signatureData?.name}</Text>
                     </View>
                     <View style={styles.container}>
                         <View style={styles.preview}>
@@ -161,9 +162,9 @@ const SignatureScreen = ({
                             />
                             <Text
                                 pointerEvents="none"
-                                style={[styles.guideText, { top: guideLineTop + 6 }]}
+                                style={[styles.guideText, { top: guideTextTop + 6 }]}
                             >
-                                Sign on the line
+                                Sign on the boxed area
                             </Text>
                             <View style={styles.buttonContainer}>
                                 <TouchableOpacity
@@ -301,11 +302,15 @@ const styles = StyleSheet.create({
         position: 'absolute',
         left: 0,
         right: 0,
-        height: 0,
+        borderTopWidth:2,
+        height:140,
         borderBottomWidth: 2,
+        borderLeftWidth: 2,
+        borderRightWidth: 2,
         borderStyle: 'dashed',
         borderColor: '#5a5a5a',
         opacity: 0.8,
+        zIndex: 2,
     },
     guideText: {
         position: 'absolute',
@@ -316,7 +321,12 @@ const styles = StyleSheet.create({
         paddingHorizontal: 6,
         paddingVertical: 2,
         borderRadius: 4,
+        zIndex: 1,
     },
+    stepName: {
+        fontSize: 12,
+        fontFamily: FontsFamily.SOFIAPROMEDIUM
+    }
 });
 
 export default SignatureScreen;

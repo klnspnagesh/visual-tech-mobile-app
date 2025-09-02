@@ -817,7 +817,7 @@ const PdfComView = ({route, navigation}) => {
           thumbnail: `data:${attachmentPayload.file_type};base64,${attachmentPayload.content}`,
           // thumbnail_original: `data:${attachmentPayload.file_type};base64,${attachmentPayload.content_original}`,
           'thumbnail-name': attachmentPayload.filename,
-          filename: attachmentPayload.filename,
+          filename: 'original_' + `${attachmentPayload.filename}`,
           file_path: `file://${filedPath}`,
           original_file_path: `file://${filedPath}`,
           file_type: attachmentPayload.file_type,
@@ -1505,7 +1505,7 @@ const PdfComView = ({route, navigation}) => {
         title="Pdf Screen"
         onBackPress={() => {
           navigation.goBack();
-          pdfMap && saveFlagForTabRender(true);
+          saveFlagForTabRender(true);
         }}
       />
       <CPDFReaderView
