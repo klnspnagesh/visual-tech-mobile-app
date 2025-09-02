@@ -80,7 +80,6 @@ export const getSignFormMappings = async (
     const originalExists = await RNFS.exists(originalFilePath);
 
     if (!originalExists) {
-        console.warn(`Original file does not exist: ${originalFilePath}`);
         return;
     }
     const newFileExists = await RNFS.exists(newFilePath);
@@ -122,9 +121,6 @@ export const getSignFormMappings = async (
             );
             if (matchedStep.choice_attribute.step_type === 'Signature') {
                 if (!matchedStep) {
-                    console.warn(
-                        `Skipping field "${actual_name}" because matchedStep not found`,
-                    );
                     return; // skip to next field
                 }
 
@@ -134,9 +130,6 @@ export const getSignFormMappings = async (
                 );
 
                 if (!woStep) {
-                    console.warn(
-                        `Skipping field "${actual_name}" because woStep not found`,
-                    );
                     return;
                 }
 
@@ -153,7 +146,7 @@ export const getSignFormMappings = async (
                             coords.width !== undefined && coords.height !== undefined) {
                             rect = coords;
                         } else {
-                            console.warn('Invalid coordinates structure in pdf_mappings:', coords);
+                            //empty
                         }
                     } else {
                         // Fallback to extracting coordinates from PDF field
@@ -164,10 +157,10 @@ export const getSignFormMappings = async (
                                 rect = widgets[0].getRectangle && widgets[0].getRectangle();
                                 
                             } else {
-                                console.warn('No widgets found for PDF field');
+                                //empty
                             }
                         } else {
-                            console.warn('Could not get AcroField from PDF field');
+                            //empty
                         }
                     }
 
@@ -204,7 +197,6 @@ export const getSignFormMappings = async (
                             try {
                                 // Validate that we have valid image data
                                 if (!signatureData || signatureData.length === 0) {
-                                    console.warn('Empty signature data for step:', woStep?.work_order_workflow_step_id);
                                     return;
                                 }
 
@@ -213,7 +205,6 @@ export const getSignFormMappings = async (
 
                                 // Validate buffer size
                                 if (signatureImageBuffer.length === 0) {
-                                    console.warn('Invalid signature image buffer for step:', woStep?.work_order_workflow_step_id);
                                     return;
                                 }
 
@@ -254,18 +245,13 @@ export const getSignFormMappings = async (
                                             height: drawY * 1.2,
                                         });
                                     } else {
-                                        console.warn('Invalid coordinates for signature placement:', {
-                                            x: rect.x + 4,
-                                            y: rect.y,
-                                            width: drawWidth,
-                                            height: drawHeight * 4,
-                                        });
+                                       //empty
                                     }
                                 } else {
-                                    console.warn('No pages found in PDF document');
+                                    //empty
                                 }
                             } catch (signatureError) {
-                                console.error('Error adding signature to PDF:', signatureError);
+                                //empty
                             }
                         } else {
                             //empty
@@ -274,7 +260,7 @@ export const getSignFormMappings = async (
                         //empty
                     }
                 } catch (coordErr) {
-                    console.warn('Unable to read coordinates for', actual_name, coordErr?.message || coordErr);
+                    //empty
                 }
 
             }

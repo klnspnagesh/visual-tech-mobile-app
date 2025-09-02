@@ -686,6 +686,7 @@ const ChildrenSerisSteps = ({
       setContentState(true);
       // stop the execution if the sign is not for the form
       if (signatureType === signTypes.workflow) {
+        setWorkOrderAttachments(updatedAttachments);
         return;
       }
 

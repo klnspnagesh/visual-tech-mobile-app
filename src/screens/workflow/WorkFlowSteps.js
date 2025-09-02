@@ -1182,6 +1182,7 @@ const {handleAttachmentTable} = WorkOrderUseContext();
 
       // stop the execution if the sign is not for the form
       if (signatureType === signTypes.workflow) {
+        setWorkOrderAttachments(updatedAttachments);
         return;
       }
       // If this is a sign form step, automatically execute getSignFormMappings
