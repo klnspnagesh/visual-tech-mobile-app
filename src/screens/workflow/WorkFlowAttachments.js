@@ -278,7 +278,7 @@ const WorkFlowAttachments = ({
         })}
 
       {/* Modals */}
-      <WoListImageModal
+      {isWfModalOpen && (<WoListImageModal
         ImageModal={closeModal}
         handleImage={isWfModalOpen}
         activeObject={WoImage}
@@ -288,17 +288,17 @@ const WorkFlowAttachments = ({
         Index={imageindex}
         handleImageIndex={handleImageIndex}
         HandleAttachmentDeleteModal={HandleAttachmentDeleteModal}
-      />
+      />)}
 
-      <AttachmentDeleteModal
+      {deleteModal && (<AttachmentDeleteModal
         AttachmentCloseModal={AttachmentCloseModal}
         deleteModal={deleteModal}
         attachmentItem={attachmentItem}
         TotalAttachmentsFilter={TotalAttachmentsFilter}
         deleteAttachment={deleteAttachment}
-      />
+      />)}
 
-      <OriginalandCompressedModal
+      {OriginalAndCompressedModalVisible && (<OriginalandCompressedModal
         ImageModal={() => setOriginalAndCompressedModalVisible(false)}
         handleImage={OriginalAndCompressedModalVisible}
         activeObject={WoImage}
@@ -306,7 +306,7 @@ const WorkFlowAttachments = ({
         workOrderAttachments={media}
         SetActiveObject={SetWoImage}
         handleImageIndex={handleImageIndex}
-      />
+      />)}
 
       {/* <View style={{padding: 3}} /> */}
     </View>
