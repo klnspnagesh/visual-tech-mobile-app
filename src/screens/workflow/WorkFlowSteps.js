@@ -61,7 +61,6 @@ import {
   PDFCOMVIEW,
   inputErrors,
   ADDEQUIPMENT,
-  EMP_NAME,
 } from '../../utils/constants';
 import { OriginalandCompressedModal } from '../workorder/modals/wolistimagemodal/OriginalandCompressedModal';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
@@ -195,8 +194,6 @@ const WorkFlowSteps = ({
   const [selectedStartTime, setSelectedStartTime] = React.useState(new Date());
   const [selectedEndTime, setSelectedEndTime] = React.useState(new Date());
 
-  const [techAvatar, setTechAvatar] = React.useState('');
-  const [techname, settechName] = React.useState('');
 
 
   const [localDateAndTime, setLocalDateAndTime] = React.useState(() => {
@@ -298,7 +295,7 @@ const WorkFlowSteps = ({
 
   const [calendarModalVisible, setCalendarModalVisible] = useState(false);
 
-
+  const [isNoteModalVisible, setNoteModalVisible] = React.useState(false);
   const [signatureModalVisible, setSignatureModalVisible] = useState(false);
   const [selectedSignatureStep, setSelectedSignatureStep] = useState(null);
 
@@ -1179,41 +1176,28 @@ const WorkFlowSteps = ({
         autoCheck: selectedSignatureStep?.type === ContentTypes.CHECKBOX ? false : true,
       });
 
-
-      if (dataFlag) {
-        selectedSignatureStep.step_complete = 1;
-        await updateStepComplete(selectedSignatureStep?.workorder_step_id, false);
-      }
-
-      // Mark step as allowing attachments and complete level
-      selectedSignatureStep.resallowAttachment = true;
-      completeStepLevel(it, selectedSignatureStep);
-      setContentState(true);
-
-
-    } catch (error) {
-      console.error('Error saving signature:', error);
-      Alert.alert(
-        'Signature Saved Locally',
-        'The signature was saved locally but there was an error. It will be synced when the connection is restored.',
-        [{ text: 'OK' }]
-      );
-    } finally {
-      setSignatureModalVisible(false);
-      setSelectedSignatureStep(null);
+    if (dataFlag) {
+      selectedSignatureStep.step_complete = 1;
+      await updateStepComplete(selectedSignatureStep?.workorder_step_id, false);
     }
-  };
+
+    // Mark step as allowing attachments and complete level
+    selectedSignatureStep.resallowAttachment = true;
+    completeStepLevel(it, selectedSignatureStep);
+    setContentState(true);
 
 
-  const handleSignatureClose = () => {
-    setSignatureModalVisible(false);
-    setSelectedSignatureStep(null);
-  };
-
-  const handleSignatureDiscard = () => {
-    setSignatureModalVisible(false);
-    setSelectedSignatureStep(null);
-  };
+  } catch (error) {
+  } finally {
+ closeSignatureModal()
+  }
+};
+ 
+ 
+const closeSignatureModal = () => {
+  setSignatureModalVisible(false);
+  setSelectedSignatureStep(null);
+};
 
   const handleSignatureButtonPress = (step) => {
     setSelectedSignatureStep(step);
@@ -1270,35 +1254,35 @@ const WorkFlowSteps = ({
     await PostAttachMediaAsync(inpObj);
   };
 
-  const handleTakeaPhoto = () => {
+  const handleTakeaPhoto = async() => {
     setcameraModalVisible(!cameraModalVisible);
-    handleWorkFlowStepAttachPickerModal({
-      isOpen: !workflowStepsAttachPickerModal.isOpen, modalProps: {
-        navigation: navigation,
-        route: route,
-        selectedStep: item,
-        handleimg: handleimgChange,
-        handleNextPageNavigation: handleTakeaPhoto,
-        handleVideoPageNavigation: handleTakeaVideo,
-        reference_id: MathTruncHandler(item?.workorder_step_id),
-        reference_type: notesTagsTypes.work_order_step,
-      }
-    })
+    await handleWorkFlowStepAttachPickerModal({isOpen: false})
+    await handleWorkFlowStepAttachPickerModal({
+       modalProps:{
+          navigation:navigation,
+          route:route,
+          selectedStep:item,
+          handleimg:handleimgChange,
+          handleNextPageNavigation:handleTakeaPhoto,
+          handleVideoPageNavigation:handleTakeaVideo,
+          reference_id:MathTruncHandler(item?.workorder_step_id),
+          reference_type:notesTagsTypes.work_order_step,
+    }})
   };
-  const handleTakeaVideo = () => {
+  const handleTakeaVideo = async () => {
     setvideoModalVisible(!videoModalVisible);
-    handleWorkFlowStepAttachPickerModal({
-      isOpen: !workflowStepsAttachPickerModal.isOpen, modalProps: {
-        navigation: navigation,
-        route: route,
-        selectedStep: item,
-        handleimg: handleimgChange,
-        handleNextPageNavigation: handleTakeaPhoto,
-        handleVideoPageNavigation: handleTakeaVideo,
-        reference_id: MathTruncHandler(item?.workorder_step_id),
-        reference_type: notesTagsTypes.work_order_step,
-      }
-    })
+    await handleWorkFlowStepAttachPickerModal({isOpen: false})
+    await handleWorkFlowStepAttachPickerModal({
+       modalProps:{
+          navigation:navigation,
+          route:route,
+          selectedStep:item,
+          handleimg:handleimgChange,
+          handleNextPageNavigation:handleTakeaPhoto,
+          handleVideoPageNavigation:handleTakeaVideo,
+          reference_id:MathTruncHandler(item?.workorder_step_id),
+          reference_type:notesTagsTypes.work_order_step,
+    }})
   };
 
   const hideDatePicker = () => {
@@ -3321,59 +3305,61 @@ const WorkFlowSteps = ({
   }
 
   const handleNoteModalToggle = item => {
-    handleWorkFlowStepNoteModal({ isOpen: !workflowStepsNoteModal.isOpen })
+    setNoteModalVisible(prev => !prev);
     setselectedWorkflowstepItem(item || null);
-    handleWorkFlowStepNoteModal({
-      AddEditModalDataState: {
-        isEdited: localdbnotes?.length === 0 ? false : true,
-        route: route,
-        params: route.params,
-        item: selectedWorkflowstepItem,
-        flag: false,
-        isDetailsNotes: true,
-        navigateTwoStop: true,
-        handleDetailsSelectedNoteId: null,
-        newFigmaScreens: newFigmaScreens.NotesScreenVersion,
-        when: () => { },
-        isWorkflows: true,
-        isWorkflowsAdd: localdbnotes?.length === 0 ? true : false,
-        sono: sono,
-        i: item,
-        customerName: 'WorkflowStep',
-        addNoteForStepSoftReload: addNoteForStepSoftReload,
-        selectedWorkflowstepItem: selectedWorkflowstepItem,
-        editNoteForStepSoftReload: editNoteForStepSoftReload,
-      }
-    })
+    // handleWorkFlowStepNoteModal({ isOpen: !workflowStepsNoteModal.isOpen })
+    // handleWorkFlowStepNoteModal({
+    //   AddEditModalDataState: {
+    //     isEdited: localdbnotes?.length === 0 ? false : true,
+    //     route: route,
+    //     params: route.params,
+    //     item: selectedWorkflowstepItem,
+    //     flag: true,
+    //     isDetailsNotes: true,
+    //     navigateTwoStop: true,
+    //     handleDetailsSelectedNoteId: null,
+    //     newFigmaScreens: newFigmaScreens.NotesScreenVersion,
+    //     when: () => { },
+    //     isWorkflows: true,
+    //     isWorkflowsAdd: localdbnotes?.length === 0 ? true : false,
+    //     sono: sono,
+    //     i: item,
+    //     customerName: 'WorkflowStep',
+    //     addNoteForStepSoftReload: addNoteForStepSoftReload,
+    //     selectedWorkflowstepItem: selectedWorkflowstepItem,
+    //     editNoteForStepSoftReload: editNoteForStepSoftReload,
+    //   }
+    // })
   };
 
   const handleNoteEditPress = item => {
-    handleWorkFlowStepNoteModal({ isOpen: !workflowStepsNoteModal.isOpen })
+    setNoteModalVisible(prev => !prev);
     setselectedWorkflowstepItem(item?.notes?.workorder_workflow_step_notes[0] || null);
     setNoteState(true);
-
-    handleWorkFlowStepNoteModal({
-      AddEditModalDataState: {
-        isEdited: localdbnotes?.length === 0 ? false : true,
-        route: route,
-        params: route.params,
-        item: item?.notes?.workorder_workflow_step_notes[0],
-        flag: false,
-        isDetailsNotes: true,
-        navigateTwoStop: true,
-        handleDetailsSelectedNoteId: null,
-        newFigmaScreens: newFigmaScreens.NotesScreenVersion,
-        when: () => { },
-        isWorkflows: true,
-        isWorkflowsAdd: localdbnotes?.length === 0 ? true : false,
-        sono: sono,
-        i: item,
-        customerName: 'WorkflowStep',
-        addNoteForStepSoftReload: addNoteForStepSoftReload,
-        selectedWorkflowstepItem: item?.notes?.workorder_workflow_step_notes[0],
-        editNoteForStepSoftReload: editNoteForStepSoftReload,
-      }
-    })
+    
+    // handleWorkFlowStepNoteModal({ isOpen: !workflowStepsNoteModal.isOpen })
+    // handleWorkFlowStepNoteModal({
+    //   AddEditModalDataState: {
+    //     isEdited: localdbnotes?.length === 0 ? false : true,
+    //     route: route,
+    //     params: route.params,
+    //     item: item?.notes?.workorder_workflow_step_notes[0],
+    //     flag: false,
+    //     isDetailsNotes: true,
+    //     navigateTwoStop: true,
+    //     handleDetailsSelectedNoteId: null,
+    //     newFigmaScreens: newFigmaScreens.NotesScreenVersion,
+    //     when: () => { },
+    //     isWorkflows: true,
+    //     isWorkflowsAdd: localdbnotes?.length === 0 ? true : false,
+    //     sono: sono,
+    //     i: item,
+    //     customerName: 'WorkflowStep',
+    //     addNoteForStepSoftReload: addNoteForStepSoftReload,
+    //     selectedWorkflowstepItem: item?.notes?.workorder_workflow_step_notes[0],
+    //     editNoteForStepSoftReload: editNoteForStepSoftReload,
+    //   }
+    // })
   };
 
   const HandleAttachmentDeleteModal = item1 => {
@@ -6532,10 +6518,33 @@ const WorkFlowSteps = ({
         />)}
         {signatureModalVisible && (<SignatureScreen
           isVisible={signatureModalVisible}
-          onClose={handleSignatureClose}
-          onDiscard={handleSignatureDiscard}
+          onClose={closeSignatureModal}
+          onDiscard={closeSignatureModal}
           onSave={handleSignatureSave}
           signatureData={selectedSignatureStep}
+        />)}
+
+{isNoteModalVisible && (<AddEditNoteNewModal
+          isEdited={localdbnotes?.length === 0 ? false : true}
+          NoteModalVisible={isNoteModalVisible}
+          route={route}
+          params={route.params}
+          item={selectedWorkflowstepItem}
+          flag={false}
+          isDetailsNotes={true}
+          navigateTwoStop={true}
+          handleDetailsSelectedNoteId={null}
+          newFigmaScreens={newFigmaScreens.NotesScreenVersion}
+          when={() => {}}
+          isWorkflows={true}
+          isWorkflowsAdd={localdbnotes?.length === 0 ? true : false}
+          sono={sono}
+          i={item}
+          customerName={'WorkflowStep'}
+          addNoteForStepSoftReload={addNoteForStepSoftReload}
+          selectedWorkflowstepItem={selectedWorkflowstepItem}
+          handleNoteModal={() => setNoteModalVisible(false)}
+          editNoteForStepSoftReload={editNoteForStepSoftReload}
         />)}
       </View>
     </KeyboardAvoidingView>

@@ -1956,7 +1956,7 @@ const WorkFlow = ({
 };
 
 
-  const handleScrollStorage = async position => {
+  const handleScrollStorage = useCallback(async position => {
     setLockAutoScroll(false);
     const savedState = await getUserFromStorageAsync(
       'WORKFLOW_SCROLL_POSITIONS',
@@ -1989,7 +1989,7 @@ const WorkFlow = ({
     );
 
     handleScrollVerticalPostion(position);
-  };
+  },[]);
 
 const handleOpenRequiredStepsModal = async (workflowItem) => {
   if (jobStatus === Status.COMPLETED) return;
@@ -2150,7 +2150,7 @@ const handleOpenRequiredStepsModal = async (workflowItem) => {
             );
   }
 
-  const SectionHeaderItems = ({section}) => {
+  const SectionHeaderItems = useCallback(({section}) => {
     const it = section.data[0];
     return (
       <View
@@ -2380,9 +2380,9 @@ const handleOpenRequiredStepsModal = async (workflowItem) => {
         </View>
       </View>
     );
-  };
+  },[]);
 
-  const SectionRenderItems = ({item, section}) => {
+  const SectionRenderItems = useCallback(({item, section}) => {
     const sortedSteps = useMemo(() => {
   return item?.Workflows_steps?.slice()?.sort((a, b) => a.line_number - b.line_number) || [];
 }, [item?.Workflows_steps]);
@@ -2407,7 +2407,7 @@ const handleOpenRequiredStepsModal = async (workflowItem) => {
         </View>
       </View>
     );
-  };
+  },[collapsedSections,expandedSteps]);
 
   const SectionItemSeparator = () => {
     return <View style={{ height: 1, width: '100%', backgroundColor: '#fff' }} />;
@@ -2453,16 +2453,34 @@ const handleOpenRequiredStepsModal = async (workflowItem) => {
       </View>
     );
   };
-  console.log(workflows, 'workflows');
+
+  // ✅ Memoize transformed data
+  const WorkFlowsdata = useMemo(() => {
+    return [...workflows]
+      .sort((a, b) => a.line_number - b.line_number)
+      .map((workflow) => ({
+        title: workflow?.workflow_name,
+        id: workflow?.work_order_workflow_id,
+        data: [workflow], // SectionList expects data as an array
+      }));
+  }, [workflows]);
+
+   const keyExtractor = useCallback(
+    (item) =>
+      item?.work_order_step_id?.toString() ||
+      item?.work_order_workflow_id?.toString(),
+    [workflows]
+  );
+
   const SectionsListComponent = () => {
-    const WorkFlowsdata = [...workflows]
-              .sort((a, b) => a.line_number - b.line_number)
-              .map((workflow, index) => ({
-                title: workflow?.workflow_name,
-                id: workflow?.work_order_workflow_id,
-                data: [workflow],
-                index,
-              }))
+    // const WorkFlowsdata = [...workflows]
+    //           .sort((a, b) => a.line_number - b.line_number)
+    //           .map((workflow, index) => ({
+    //             title: workflow?.workflow_name,
+    //             id: workflow?.work_order_workflow_id,
+    //             data: [workflow],
+    //             index,
+    //           }))
     return (
       <KeyboardAvoidingView
         style={{ flex: 1 }}
@@ -2474,7 +2492,8 @@ const handleOpenRequiredStepsModal = async (workflowItem) => {
             getItemLayout={getItemLayout}
             stickySectionHeadersEnabled={true}
             sections={WorkFlowsdata}
-            keyExtractor={({work_order_workflow_id}) => work_order_workflow_id}
+            keyExtractor={keyExtractor}
+            // keyExtractor={({work_order_workflow_id}) => work_order_workflow_id}
             renderSectionHeader={SectionHeaderItems}
             SectionSeparatorComponent={SectionItemSeparator}
             renderItem={SectionRenderItems}

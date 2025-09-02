@@ -12,9 +12,10 @@ import {
     FontsValues,
     FlexProps,
 } from '../../utils/Values';
-import { WINDOWWIDTH } from '../../utils/constants';
+import { Varaitions, WINDOWWIDTH } from '../../utils/constants';
 import CustomIcon from '../../components/atoms/CustomIcon';
 import { useFontSize } from '../FontSizeContext';
+import { HandleModeChange } from '../../utils/OrientationChange';
 
 const CloseImg = require('../../assets/Images/CloseOverlay.png');
  
@@ -32,6 +33,11 @@ const SignatureScreen = ({
  
     const { width, height } = useWindowDimensions();
     const isLandscape = width > height;
+
+  const orientation = HandleModeChange();
+    const padWidth = isLandscape ? width * 0.4 : width * 0.9;
+    const padHeight = isLandscape ? height * 0.4 : height * 0.4;
+    const guideLineTop = padHeight - 30; //
  
     const handleSignature = async (signature) => {
         if (!signature || signature === 'data:,') {
@@ -78,7 +84,7 @@ const SignatureScreen = ({
             propagateSwipe={true}
             visible={isVisible}>
             <View style={styles.modalContainer}>
-                <View style={styles.modalMain}>
+                <View style={styles.modalMain(orientation)}>
                     <View style={styles.modalHeader}>
                         <Text style={styles.headerText}>Sign Off Workflow</Text>
                         <TouchableOpacity onPress={onClose}>
@@ -105,9 +111,11 @@ const SignatureScreen = ({
                         <View
                             style={{
                                 width: isLandscape ? width * 0.4 : width * 0.9,
-                                height: isLandscape ? height * 0.4 : height * 0.4,
+                                height: isLandscape ? height * 0.4 : height * 0.3,
                                 alignSelf: 'center',
                                 justifyContent: 'space-between',
+                                 borderWidth:1,
+                                 borderStyle:'dashed'
                             }}
 >
                             <SignatureCanvas
@@ -143,11 +151,16 @@ const SignatureScreen = ({
                    `}
                                 penColor="black"
                             />
-                            <View style={styles.buttonContainer}>
+                          
+
+ 
+                       
+                        </View>
+                             <View style={styles.buttonContainer}>
                                 <TouchableOpacity
                                     style={[styles.button, loading && { opacity: 0.6 }]}
                                     onPress={handleGoBack}
-                                    disabled={loading}   // disable Clean when loading
+                                    disabled={loading}
                                 >
                                     <Text style={styles.buttonText}>Clear</Text>
                                 </TouchableOpacity>
@@ -163,7 +176,6 @@ const SignatureScreen = ({
                                     )}
                                 </TouchableOpacity>
                             </View>
-                        </View>
                     </View>
                 </View>
             </View>
@@ -238,22 +250,22 @@ const styles = StyleSheet.create({
         borderRadius: 5,
         borderWidth: 1,
         borderColor: '#cfcece',
-        paddingVertical: 20,
+        // paddingVertical: 20,
     },
-    modalMain: {
+    modalMain:orientation=>({
         borderRadius: 5,
         borderWidth: 1,
         borderColor: '#ccc',
-        padding: 7,
+        padding:  7,
         backgroundColor: Colors.white,
         shadowColor: Colors.shadow,
-         height: '70%',
+         height:orientation === Varaitions.LANDSCAPE ? '90%' : '60%',
         width: (WINDOWWIDTH * 95) / 100,
         shadowOffset: {
             width: 0,
             height: 2,
         },
-    },
+    }),
     modalHeader: {
         flexDirection: FlexProps.DIRECTIONROW,
         alignItems: alignProps.ITEMSCENTER,
@@ -269,7 +281,27 @@ const styles = StyleSheet.create({
         textAlign: 'center',
         fontSize: FontsValues.MEDIUM,
         fontFamily: FontsFamily.SOFIAPROMEDIUM
-    }
+    },
+    guideLine: {
+        position: 'absolute',
+        left: 0,
+        right: 0,
+        height: 0,
+        borderBottomWidth: 2,
+        borderStyle: 'dashed',
+        borderColor: '#5a5a5a',
+        opacity: 0.8,
+    },
+    guideText: {
+        position: 'absolute',
+        left: 10,
+        fontSize: 12,
+        color: '#333',
+        backgroundColor: 'rgba(255,255,255,0.7)',
+        paddingHorizontal: 6,
+        paddingVertical: 2,
+        borderRadius: 4,
+    },
 
 });
  
