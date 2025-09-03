@@ -485,10 +485,7 @@ const styles = StyleSheet.create({
     height: 'auto',
     maxHeight: '80%',
     paddingVertical: 5,
-    width:
-      orientation === Varaitions.LANDSCAPE
-        ? (WINDOWHEIGHT * 90) / 100
-        : (WINDOWWIDTH * 90) / 100,
+    width:'90%',
     borderRadius: 5,
   }),
   closebtn: {

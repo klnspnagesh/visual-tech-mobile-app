@@ -115,6 +115,7 @@ export const ContentTypes = {
   CREATEEQUIPMENT: 'Create Equipment',
   CREATESERIES: 'Create Series',
   CHECKBOX: 'Check Box',
+  SIGNATURE:"Signature",
 };
 
 export const DocumentPickerTabs = {
@@ -201,7 +202,6 @@ export const MEDIA_CENTER = 'Media Center';
 export const TABWORKFLOW = 'WorkFlows';
 export const CAMERASCREEN = 'CameraScreen';
 export const DBTRANSACTION = 'DbTransaction';
-export const REPORTABUG = 'ReportBug';
 export const DYNAMICTABLEINFO = 'DynamicTableInfo';
 export const CREATE_EQUIPMENT = 'Equipment ID';
 export const ADD_EQUIPMENT = 'Add Equipment';

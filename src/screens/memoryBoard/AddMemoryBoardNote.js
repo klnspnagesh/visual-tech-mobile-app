@@ -43,7 +43,9 @@ import { useRef } from 'react';
 import CloseIcon from '../../assets/Images/CloseOverlay.svg';
 import SaveIcon from '../../assets/Images/save.svg';
 import CloseMainIcon from '../../assets/Images/CloseMain.svg';
+import MoleculeIcon from '../../assets/Images/Molecule.svg';
 import { MathTruncHandler } from '../../components/MathTruncHandler';
+import { aiFunction } from '../../components/AIModal/AiHandlers';
 
 const AddMemoryBoardNote = ({
   ModalVisible,
@@ -169,6 +171,16 @@ const AddMemoryBoardNote = ({
     }
   };
 
+  const clearDescription = () => {
+    setDescription('');
+  };
+
+
+  const aiHandler = async () => {
+    const response = await aiFunction(description);
+    setDescription(response);
+  }
+
   const handleCancelButton = () => {
     setDescription('');
     ModalVisible();
@@ -201,10 +213,15 @@ const AddMemoryBoardNote = ({
                     txtStyle={styles.headertext(fontSize)}
                     text={`Add Memory Board Note`}
                   />
-
-                  <TouchableOpacity onPress={handleCancelButton}>
-                    <CloseIcon width={iconSizeValue} height={iconSizeValue} />
-                  </TouchableOpacity>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 15 }}>
+                    <TouchableOpacity onPress={aiHandler}>
+                      <MoleculeIcon width={20} height={20} style={{ marginTop: 2 }} />
+                    </TouchableOpacity>
+                    <TouchableOpacity onPress={handleCancelButton}>
+                      <CloseIcon width={iconSizeValue} height={iconSizeValue} />
+                    </TouchableOpacity>
+                  </View>
+              
                 </View>
 
                 <View>

@@ -109,6 +109,7 @@ export const getSpecificWorkFlowsAsync = async () => {
 };
 
 export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
+  console.log('checklineon112')
   const netState = await NetInfo.fetch();
   try {
     let UpdatedDBStatus;
@@ -126,6 +127,7 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
       reference_type: inpObj.reference_type,
       uuid_uuid: inpObj.uuid_uuid,
     };
+    console.log('checklineon130?????',newObj)
     const requestUrl =
       Environment.ninePackUrl + '/attachment/AddAttachmentUUID';
 
@@ -140,7 +142,7 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
       newObj,
       inpObj?.isConnected,
     );
-
+    console.log('checklineon145')
     const transId = await getTransactionIdFun(inpObj?.uuid_uuid);
     await UpdateTransactionIdInUUID(
       transId[0]?.transaction_id,
@@ -150,6 +152,7 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
       inpObj,
       handleAttachmentTable,
     );
+    console.log('checklineon155')
     if (results.rowsAffected > 0) {
       await selectUUID();
     }
@@ -171,6 +174,7 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
           JSON.stringify(newObj),
         );
         const resJson = await response.json();
+        console.log(resJson,'resJsonresJson255')
         // if (inpObj.reference_type === notesTagsTypes.work_order) {
         //   EventRegister.emit('EventListener for Library add', inpObj);
         //   return;

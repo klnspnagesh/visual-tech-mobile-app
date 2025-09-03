@@ -18,7 +18,7 @@
     "release-live": "cross-env MY_ENV=production ./android/gradlew.bat -p android assembleRelease"
   },
   "dependencies": {
-    "@compdfkit_pdf_sdk/react_native": "^2.4.3",
+    "@compdfkit_pdf_sdk/react_native": "^2.4.6",
     "@google/genai": "^1.0.1",
     "@google/generative-ai": "^0.22.0",
     "@kesha-antonov/react-native-background-downloader": "^3.2.6",
@@ -35,7 +35,7 @@
     "@react-navigation/material-top-tabs": "^6.6.14",
     "@react-navigation/native": "^6.1.18",
     "@react-navigation/native-stack": "^6.11.0",
-    "@shopify/react-native-skia": "^2.2.3",
+    "@shopify/react-native-skia": "^1.11.5",
     "@twilio/conversations": "^2.6.1-rc.1",
     "accordion-collapse-react-native": "^1.1.1",
     "axios": "^1.7.9",
@@ -82,7 +82,9 @@
     "react-native-reanimated": "^3.19.0",
     "react-native-safe-area-context": "^5.5.1",
     "react-native-screens": "^4.13.1",
+    "react-native-shake": "^3.2.1",
     "react-native-shimmer-placeholder": "^2.0.9",
+    "react-native-signature-canvas": "^5.0.1",
     "react-native-simple-radio-button": "^2.7.4",
     "react-native-sound-player": "^0.14.3",
     "react-native-sqlite-storage": "^6.0.1",

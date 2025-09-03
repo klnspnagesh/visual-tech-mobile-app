@@ -304,7 +304,6 @@ console.log(flag,'flagflag')
         item.Customer.longitude !== '0.0000' &&
         item.Customer.latitude !== '0.0' &&
         item.Customer.longitude !== '0.0';
-      console.log(isValid, item.Customer, 'coordinates>>>>>>');
       setHasValidCoordinates(isValid);
     };
 

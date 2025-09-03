@@ -84,6 +84,7 @@ const EquipDynamicHeader = ({
   const [attachpickerRoute, setattachpickerRoute] = React.useState({
     params: {sono: route?.params?.sono, eqptId: route?.params?.equipmentId},
   });
+  const [isInSelection, setIsInSelection] = React.useState(false);
   const [prevStatus, setPrevStatus] = React.useState(
     route?.jobStatus ? route?.jobStatus : route?.params?.status,
   );
@@ -643,7 +644,16 @@ const EquipDynamicHeader = ({
           cameraFlip={videoSwitch}
         />
       )}
-      <AttachPickerModal
+      <SoStatusModal
+        props={() => setIsInSelection(false)}
+        props3={isInSelection}
+        status={route?.jobStatus}
+        navigation={navigation}
+        sono={route?.sono}
+        handleNewStatusPush={handleNewStatusPush}
+      />
+
+      {selectedDocPickerModalVisible && (<AttachPickerModal
         handleAttachPickerModal={() => setSelectedDocPickerModalVisible(false)}
         handleAttachPickerCloseModal={selectedDocPickerModalVisible}
         navigation={navigation}
@@ -654,7 +664,7 @@ const EquipDynamicHeader = ({
         handleVideoPageNavigation={handleTakeaVideo}
         reference_id={MathTruncHandler(route?.params?.equipmentId)}
         reference_type={notesTagsTypes.equipment}
-      />
+      />)}
 
       {cameraModalVisible && (
         <CameraModal

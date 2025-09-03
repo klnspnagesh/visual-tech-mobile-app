@@ -357,6 +357,12 @@ export const Flags = {
   isLoginSuccessRunning: false,
 };
 
+export const signTypes = {
+  workflow: 'workflow_sign',
+  form: 'form_sign',
+  workorder: 'workorder_sign',
+}
+
 
 export const getPersistentDeviceId = async () => {
   try {

@@ -104,6 +104,7 @@
    </AnalyzeAction>
    <ArchiveAction
       buildConfiguration = "Release"
+      customArchiveName = "VTMTECH"
       revealArchiveInOrganizer = "YES">
    </ArchiveAction>
 </Scheme>

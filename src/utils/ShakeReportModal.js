@@ -13,12 +13,14 @@ import { FontsFamily } from "./Values";
 import Colors from "./Colors";
 import QuestionIcon from '../assets/Images/Question.svg';
 import CloseIcon from '../assets/Images/CloseOverlay.svg';
+import Strings from "./Strings";
 
 export default function ShakeReportModal({
   visible,
   onClose,
   shakeEnabled,
   setShakeEnabled,
+  navigation
 }) {
   return (
     <Modal visible={visible} transparent animationType="slide">
@@ -44,7 +46,7 @@ export default function ShakeReportModal({
                 provide feedback to help us improve.
               </Text>
 
-              <TouchableOpacity style={styles.button}>
+              <TouchableOpacity style={styles.button} onPress={()=>navigation.navigate(Strings.REPORTABUG)}>
                 <Text style={styles.buttonText}>Report a problem</Text>
                 <View style={{ paddingHorizontal: 5 }}>
                   <QuestionIcon
