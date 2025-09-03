@@ -2,6 +2,7 @@ import db from "../../../sqlDatabase/SqliteMainDb";
 import RNFS from 'react-native-fs';
 import {PDFDocument, rgb} from 'pdf-lib';
 import { Buffer } from 'buffer';
+import { Platform } from "react-native";
 
 
 export const getSignFormMappings = async (
@@ -65,7 +66,7 @@ export const getSignFormMappings = async (
     )
     const folderName = 'ninepack';
 
-    const externalDir = RNFS.ExternalDirectoryPath;
+    const externalDir = Platform.OS === 'android' ? RNFS.ExternalDirectoryPath : RNFS.DocumentDirectoryPath;
 
     const folderPath = `${externalDir}/${folderName}`;
 
