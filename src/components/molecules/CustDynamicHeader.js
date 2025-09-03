@@ -7,6 +7,7 @@ import {
   Image,
   Dimensions,
   Alert,
+  Platform,
 } from 'react-native';
 import RNFS from 'react-native-fs';
 import {
@@ -330,12 +331,24 @@ const CustDynamicHeader = ({route, navigation, title}) => {
   };
 
   const handleTakeaPhoto = () => {
+    if(Platform.OS === "ios") {
+        setTimeout(()=>{
+          setcameraModalVisible(!cameraModalVisible);
+        },1)
+    } else {
     setcameraModalVisible(!cameraModalVisible);
+    }
     setDetailsHeaderModalVisable(!detailsHeaderModalVisable);
   };
 
   const handleTakeaVideo = () => {
-    setvideoModalVisible(!videoModalVisible);
+    if(Platform.OS === "ios") {
+        setTimeout(()=>{
+          setvideoModalVisible(!videoModalVisible);
+        },1)
+    } else {
+      setvideoModalVisible(!videoModalVisible);
+    }
     setDetailsHeaderModalVisable(!detailsHeaderModalVisable);
   };
 const toggleLibraryExpand = () => {
