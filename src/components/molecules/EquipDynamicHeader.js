@@ -7,6 +7,7 @@ import {
   Image,
   Alert,
   Pressable,
+  Platform,
 } from 'react-native';
 import {
   FontsValues,
@@ -334,24 +335,24 @@ const EquipDynamicHeader = ({
   };
 
   const handleTakeaPhoto = () => {
-    if (Platform.OS === 'ios') {
-      setTimeout(() => {
-        setcameraModalVisible(!cameraModalVisible);
-      }, 1)
-    } else {
-      setcameraModalVisible(!cameraModalVisible);
-    }
+    if(Platform.OS === "ios") {
+            setTimeout(()=>{
+              setcameraModalVisible(!cameraModalVisible);
+            },1)
+          } else {
+          setcameraModalVisible(!cameraModalVisible);
+        }
     setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
   };
 
   const handleTakeaVideo = () => {
-    if (Platform.OS === 'ios') {
-      setTimeout(() => {
-        setvideoModalVisible(!videoModalVisible);
-      }, 1)
-    } else {
-      setvideoModalVisible(!videoModalVisible);
-    }
+    if(Platform.OS === "ios") {
+            setTimeout(()=>{
+              setvideoModalVisible(!videoModalVisible);
+            },1)
+        } else {
+          setvideoModalVisible(!videoModalVisible);
+        }
     setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
   };
 
