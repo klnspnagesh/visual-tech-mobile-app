@@ -52,6 +52,9 @@ const AttachmentDeleteModal = ({
       );
       const uuidNo = await generateUuidGlobal();
       await DeleteAttachmnetById(isConnected, uuidNo, parseInt(response?.id));
+      if (specificStepItem === null || specificStepItem === undefined) {
+        await deleteAttachment(attachName);
+        }
       await DeleteAttachmentFromDb(
         response?.id,
         attachmentItem?.reference_type,
@@ -106,9 +109,6 @@ const AttachmentDeleteModal = ({
             };
           }),
         );
-      if (specificStepItem === null || specificStepItem === undefined) {
-        await deleteAttachment(attachName);
-      }
 
       TotalAttachmentsFilter(attachName);
       setAttachDeleteProgress(false);

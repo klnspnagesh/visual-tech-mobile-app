@@ -461,36 +461,50 @@ async function handleSingleWorkOrderObject(record, setworkflows, setServiceOrder
   } else if (operation === 'DELETE' && tableName === 'note') {
     const noteId = obj?.note_id;
     const refType = obj?.reference_type;
+    const refId = obj?.reference_id;
     if (refType === notesTagsTypes.work_order_workflow_step) {
       setworkflows(prev =>
         prev.map(workflow => ({
           ...workflow,
           Workflows_steps: workflow.Workflows_steps.map(step => {
             const filterNotes = notes =>
-              notes?.filter(note => Number(note.note_id) !== Number(noteId)) ||
-              [];
+              notes?.filter(note => Number(note.note_id) !== Number(noteId)) || [];
 
-            return {
+            const stepMatches = Number(step.workorder_step_id) === Number(refId);
+
+            const updatedStep = stepMatches
+          ? {
               ...step,
               notes: {
                 ...step.notes,
                 workorder_workflow_step_notes: filterNotes(
-                  step.notes?.workorder_workflow_step_notes,
+                  step.notes?.workorder_workflow_step_notes
                 ),
               },
-              children:
-                step.children?.map(child => ({
+                }
+              : step;
+
+            const updatedChildren = step.children?.map(child => {
+              const childMatches = Number(child.workorder_step_id) === Number(refId);
+              return childMatches
+              ? {
                   ...child,
                   notes: {
                     ...child.notes,
                     workorder_workflow_step_notes: filterNotes(
-                      child.notes?.workorder_workflow_step_notes,
+                      child.notes?.workorder_workflow_step_notes
                     ),
                   },
-                })) || step.children,
+                  }
+                : child;
+            });
+
+            return {
+              ...updatedStep,
+              children: updatedChildren ?? step.children,
             };
           }),
-        })),
+        }))
       );
     } else if (refType === notesTagsTypes.work_order) {
       setServiceOrderNotes(prevNotes => {
