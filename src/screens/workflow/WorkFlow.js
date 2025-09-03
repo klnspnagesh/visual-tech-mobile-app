@@ -2391,7 +2391,7 @@ const handleOpenRequiredStepsModal = async (workflowItem) => {
         </View>
       </View>
     );
-  },[]);
+  },[custEquipCount]);
 
   const SectionRenderItems = useCallback(({item, section}) => {
     const sortedSteps = useMemo(() => {

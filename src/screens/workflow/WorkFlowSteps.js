@@ -2037,10 +2037,10 @@ const closeSignatureModal = () => {
 
 
 
-  const insertWorkFlowForYes = async (updateReqStatus, item) => {
+  const insertWorkFlowForYes = async (response, item) => {
     try {
-      if (updateReqStatus !== null) {
-        if (updateReqStatus?.success === true) {
+      if (response !== null) {
+        if (response?.success === true) {
           handleYesOrNoModalData({isLoadingOrCheck: false});
 
           await updateLocalDbWorkOrderStep(
@@ -3362,7 +3362,7 @@ return true;
           false
         );
         const updateReqStatus = await updateReqStatusForYesOrNo(
-        choiceId,
+        obj.choice_id,
         item);
         let updatedWorkflows =
           Array.isArray(allWfls) && allWfls.length > 0
@@ -3373,14 +3373,14 @@ return true;
           item.automation_work_flow_ids.length > 0
         ) {
           for (const id of item.automation_work_flow_ids) {
-            const {workflow_id} = await getWorkflowIdByWorkOrderWorkFlowId(id);
+            // const {workflow_id} = await getWorkflowIdByWorkOrderWorkFlowId(id);
             updatedWorkflows = updatedWorkflows.filter(
               wf =>
                 MathTruncHandler(wf.work_order_workflow_id).toString() !==
                 MathTruncHandler(id).toString(),
             );
             const resdel = await deleteWorkFlowAsync(
-              workflow_id,
+              0,
               id,
               sono,
               uuidNo,

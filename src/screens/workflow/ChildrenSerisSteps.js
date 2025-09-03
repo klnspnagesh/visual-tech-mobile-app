@@ -2794,10 +2794,10 @@ return true;
 
     return uniqueRecords;
   };
-  const insertWorkFlowForYes = async (updateReqStatus, item) => {
+  const insertWorkFlowForYes = async (response, item) => {
     try {
-      if (updateReqStatus !== null) {
-        if (updateReqStatus?.success === true) {
+      if (response !== null) {
+        if (response?.success === true) {
           handleYesOrNoModalData({isLoadingOrCheck: false});
 
           await updateLocalDbWorkOrderStep(
@@ -2989,14 +2989,14 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
           item.automation_work_flow_ids.length > 0
         ) {
           for (const id of item.automation_work_flow_ids) {
-            const {workflow_id} = await getWorkflowIdByWorkOrderWorkFlowId(id);
+            // const {workflow_id} = await getWorkflowIdByWorkOrderWorkFlowId(id);
             updatedWorkflows = updatedWorkflows.filter(
               wf =>
                 MathTruncHandler(wf.work_order_workflow_id).toString() !==
                 MathTruncHandler(id).toString(),
             );
             const resdel = await deleteWorkFlowAsync(
-              MathTruncHandler(workflow_id),
+              0,
               MathTruncHandler(id),
               MathTruncHandler(sono),
               uuidNo,
