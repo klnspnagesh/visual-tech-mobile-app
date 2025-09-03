@@ -3026,7 +3026,7 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
           item.automation_work_flow_ids.length > 0
         ) {
           for (const id of item.automation_work_flow_ids) {
-            // const { workflow_id } = await getWorkflowIdByWorkOrderWorkFlowId(id);
+            // const {workflow_id} = await getWorkflowIdByWorkOrderWorkFlowId(id);
             updatedWorkflows = updatedWorkflows.filter(
               wf =>
                 MathTruncHandler(wf.work_order_workflow_id).toString() !==

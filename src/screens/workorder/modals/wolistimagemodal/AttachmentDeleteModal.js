@@ -55,7 +55,7 @@ const AttachmentDeleteModal = ({
       if (specificStepItem === null || specificStepItem === undefined) {
         await deleteAttachment(attachName);
         }
-      await DeleteAttachmentFromDb(
+        await DeleteAttachmentFromDb(
         response?.id,
         attachmentItem?.reference_type,
         attachmentItem?.reference_id,

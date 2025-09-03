@@ -36,8 +36,8 @@ const WorkflowNoteDeleteModal = ({onClose, ...props}) => {
 
   const decisionMaking = async (noteId, referenceId, referenceType) => {
     const uuidNo = await generateUuidGlobal();
-    // if (res) {
-     await props?.removeNoteForStep(noteId, referenceId, referenceType);
+            // if (res) {
+    await props?.removeNoteForStep(noteId, referenceId, referenceType);
     // }
     let res = await deleteNoteAsync(noteId, uuidNo);
     let res2 = await deleteNoteOffline(noteId);
