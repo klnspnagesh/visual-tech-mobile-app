@@ -6074,7 +6074,7 @@ const closeSignatureModal = () => {
               </View>
             </View>
           ) : ContentTypes.SIGNATURE === item.type || item?.type?.toLowerCase().includes('signature') ? (
-            <View>    <View style={getBorderViewStyle(item)}>
+           <View style={getBorderViewStyle(item)}>
                               <View style={WorkFlowStyles.mainItemView}>
                                 <View style={WorkflowLatestStyles.ImageNameView}>
                                   <View style={WorkFlowStyles.titleSubView}>
@@ -6140,11 +6140,11 @@ const closeSignatureModal = () => {
                                       </View>
                                   </View>
                                 </View>
-                              </TouchableOpacity>
- 
+                              </TouchableOpacity> 
                               <View>{renderNotesTitle()}</View>
                               <View>{renderNotesList(item)}</View>
-                                <>{renderWorkFlowAttachments()}    {imageViewExpanded && workOrderAttachments.length > 1 && (
+                                <>{renderWorkFlowAttachments()}
+                                {imageViewExpanded && workOrderAttachments.length > 1 && (
                                   <ExpandedAttachments
                                     attachments={workOrderAttachments}
                                     iconSize={iconSize}
@@ -6153,7 +6153,7 @@ const closeSignatureModal = () => {
                                     setimageViewExpanded={setimageViewExpanded}
                                   />
                                 )}</>
-                            </View></View>
+                            </View>
           ):(
             <View>
               <Text>{Strings.NORELATEDSTEPS}</Text>
