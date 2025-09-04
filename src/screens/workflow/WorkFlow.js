@@ -1311,6 +1311,7 @@ const WorkFlow = ({
         } else if (type === 'header') {
           if (val2 === 'all') {
           await getWoResponse();
+          updateWorkflows = null;
           } else if (val2 === 'open') {
             try {
               const woresult = await woresponseNonComplited(sono, false, false);
@@ -1358,6 +1359,7 @@ const WorkFlow = ({
         } else {
           console.warn('No matching workflow found for ID:', id);
         }
+        console.log(updateWorkflows,'updateWorkflows1234')
        if (updateWorkflows != null) {
          setworkflows(updateWorkflows || []);
        }
