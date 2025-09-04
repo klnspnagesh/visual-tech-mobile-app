@@ -1675,8 +1675,6 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
             contentContainerStyle={{ flexGrow: 1 }}
             keyboardShouldPersistTaps={'handled'}
             automaticallyAdjustKeyboardInsets={true}>
-            <>
-              <View>
                 <View style={CreateWoUiStyles.scrollTopView}>
                   <ScrollView
                     scrollEnabled={!dropdownScrollDisable}
@@ -1753,7 +1751,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                                           CreateWoUiStyles.custEquipNbrInput(
                                             fontSize,
                                           ),
-                                          { height: customerInputHeights },
+                                          // { height: customerInputHeights },
                                         ]}
                                         multiline={true}
                                         editable={false}
@@ -1847,7 +1845,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                                           fontSize,
                                           orientation,
                                         ),
-                                        { height: inputnameHeights },
+                                        // { height: inputnameHeights },
                                       ]}
                                       multiline={true}
                                       placeholder={
@@ -2698,9 +2696,9 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                                           CreateWoUiStyles.custEquipNbrInput(
                                             fontSize,
                                           ),
-                                          {
-                                            height: inputHeight,
-                                          },
+                                          // {
+                                          //   height: inputHeight,
+                                          // },
                                         ]}
                                         placeholder={
                                           createworkorderUI_keys.Technician_Placeholder
@@ -3215,9 +3213,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                       </View>
                     </>
                   </ScrollView>
-                </View>
               </View>
-            </>
 
             <View style={CreateWoUiStyles.buttonSubView} />
           </ScrollView>

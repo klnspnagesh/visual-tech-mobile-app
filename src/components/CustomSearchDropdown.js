@@ -254,9 +254,9 @@ const styles = StyleSheet.create({
         : heightHandlerValues?.spaceAbove ? heightHandlerValues?.spaceBelow - 130 : screenHeight - 120;
     return {
       maxHeight: calulatedHeight,
-      position: 'absolute',
-      top: openAbove ? 'auto' : '100%',
-      bottom: openAbove ? '100%' : 'auto',
+      // position: 'absolute',
+      // top: openAbove ? 'auto' : '100%',
+      // bottom: openAbove ? '100%' : 'auto',
       overflow: 'scroll',
       left: 0,
       right: 0,
