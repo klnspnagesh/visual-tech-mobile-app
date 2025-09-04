@@ -690,7 +690,7 @@ const ChildrenSerisSteps = ({
         return;
       }
 
-      const matchedWorkflowStep =
+      let matchedWorkflowStep =
         [...(it?.Workflows_steps ?? []), ...(it?.intial_Workflows_steps ?? [])]
           .find(step => step?.type === 'Complete Form');
 
@@ -1845,10 +1845,12 @@ const closeSignatureModal = () => {
     const matchedWorkflowStep =
       [...(it?.Workflows_steps ?? []), ...(it?.intial_Workflows_steps ?? [])]
         .find(step => step?.type === 'Complete Form');
-    const stepId = matchedWorkflowStep?.workflow_step_id;
-    const woworkflowId = matchedWorkflowStep?.work_order_workflow_id;
-    const workFlowId = matchedWorkflowStep?.workflow_id;
-    const wostepid = matchedWorkflowStep?.workorder_step_id;
+    const {
+      workflow_step_id: stepId,
+      work_order_workflow_id: woworkflowId,
+      workflow_id: workFlowId,
+      workorder_step_id: wostepid,
+    } = matchedWorkflowStep || {};
     let woItem = matchedWorkflowStep;
     const dataFlag = checkStepRules({
       item: woItem,
