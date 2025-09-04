@@ -730,6 +730,7 @@ const woresponse = async sono => {
             series_number: workflowstepsres[0]?.series_number,
             line_number: workflowstepsres[0]?.line_number,
             isWfStepsRemaining: false,
+            signature_attribute: workflowstepsres[0]?.signature_attributes ? workflowstepsres[0]?.signature_attributes : {},
           });
         });
 
@@ -907,6 +908,7 @@ export const woFlowResponse = async (sono, workflowId) => {
             series_number: workflowstepsres[0].series_number, //added newly
             line_number: workflowstepsres[0]?.line_number, //added newly
             isWfStepsRemaining: false,
+            signature_attribute: workflowstepsres[0]?.signature_attributes ? workflowstepsres[0]?.signature_attributes : {},
           });
         });
 
@@ -1127,6 +1129,7 @@ export const woresponseNonComplited = async (sono, stepCompleted, stepRequired) 
               series_number: workflowsteps?.series_number, //added newly
               line_number: workflowsteps?.line_number, //added newly
               isWfStepsRemaining: false,
+              signature_attribute: workflowsteps?.signature_attributes ? workflowsteps?.signature_attributes : {},
             });
           });
 
@@ -1340,6 +1343,7 @@ export const getIncompleteStepsByWorkOrderAndWorkflow = async (
               isWfStepsRemaining: [0, false, null, undefined].includes(
                 wostepitem?.step_complete,
               ),
+              signature_attribute: workflowsteps?.signature_attributes ? workflowsteps?.signature_attributes : {},
             });
           });
 
@@ -1518,6 +1522,7 @@ export const getIncompleteStepsBySeriesNumber = async (
           isWfStepsRemaining: [0, false, null, undefined].includes(
             step?.step_complete,
           ),
+          signature_attribute: workflowStepDetails?.signature_attributes ? workflowStepDetails?.signature_attributes : {},
         };
       }),
     );

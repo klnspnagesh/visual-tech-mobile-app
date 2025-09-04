@@ -94,9 +94,9 @@ const SignatureScreen = ({
                 <View style={styles.modalMain(orientation)}>
                     <View style={styles.modalHeader}>
                         <Text style={styles.headerText}>
-                        {signatureType === signTypes.workflow 
+                        {signatureType.workflow
                         ? 'Sign Off Workflow'
-                        : signatureType === signTypes.form 
+                        : signatureType.master_form
                         ? 'Sign Form'
                         : ''
                         }
@@ -129,14 +129,14 @@ const SignatureScreen = ({
                         </View>
                         <View
                             style={{
-                                width: isLandscape ? width * 0.4 : width *0.9,
-                                height: isLandscape ? height * 0.35 : height *0.3,
+                                width: isLandscape ? width * 0.4 : width * 0.9,
+                                height: isLandscape ? height * 0.35 : height * 0.3,
                                 alignSelf: 'center',
                                 justifyContent: 'space-between',
-                                borderWidth:1,
-                                borderStyle:'dashed',
-                                marginTop:10
-                            }}
+                                borderWidth: 1,
+                                borderStyle: 'dashed',
+                                marginTop: 10,
+                            }} pointerEvents={isLoading ? 'none' : 'auto'}
                         >
                             <SignatureCanvas
                                 ref={ref}
