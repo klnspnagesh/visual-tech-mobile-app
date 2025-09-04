@@ -775,14 +775,14 @@ export const workflowApiCall = async (
                   data?.WoWorkflow?.work_order_workflow_id != null
                   ? Number(data?.WoWorkflow?.work_order_workflow_id)
                   : 0, // zero
-                request_body?.uuid, // Client-TransactionId
+                  uuid_id,
                 data ? JSON.stringify(data) : null,
               );
 
               await UpdateTransactionInUUID(
                 data,
                 transId[0].transaction_id, // Client-TransactionId
-                request_body?.uuid,
+                uuid_id
               );
             },
           );

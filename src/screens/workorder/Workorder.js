@@ -80,7 +80,7 @@ const Workorder = ({navigation, route}) => {
 
     BackgroundFetch.registerHeadlessTask(backgroundFetchHeadlessTask);
     configureBackgroundFetch();
-    uploadTransactions();
+    // uploadTransactions();
   }
 
   useEffect(() => {

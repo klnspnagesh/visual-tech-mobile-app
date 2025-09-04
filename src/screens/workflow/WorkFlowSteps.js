@@ -2421,9 +2421,14 @@ const closeSignatureModal = () => {
       item =>
         String(item?.field_type) === '2' || String(item?.field_type) === '3',
     );
-    const formattedCalculationFields = calculationFields
-      .map(item => `[${item?.field_name}]`)
-      .join(', ');
+    const formattedCalculationFields = [
+      ...new Map(
+        calculationFields.map(item => {
+          const field = `[${item?.field_name}]`;
+          return [field.toLowerCase(), field]; // key = lowercase, value = original
+        })
+      ).values()
+    ].join(', ');
     setTimeout(async () => {
       try {
         const caliculation_data = await getWoCaliculations(
