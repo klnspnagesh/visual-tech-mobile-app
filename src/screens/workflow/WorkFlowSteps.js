@@ -5450,47 +5450,54 @@ const closeSignatureModal = () => {
                 </TouchableOpacity>
               ) : (
                 <View>
-                  <TouchableOpacity
-                    onPress={() => {
-                      onFormSubmit();
-                      Keyboard.dismiss();
-                    }}>
-                    <View
-                      style={{
-                        flex: 1,
-                        justifyContent: 'center',
-                        alignItems: 'center',
-                        marginBottom: 4,
+                <TouchableOpacity
+                  onPress={() => {
+                    onFormSubmit();
+                    Keyboard.dismiss();
+                  }}>
+                          <View
+                            style={{
+                              flex: 1,
+                              justifyContent: 'center',
+                              alignItems: 'center',
+                              marginBottom: 4,
 
-                      }}>
-                      <View
-                        style={{
-                          flex: 1,
-                          height: 30,
-                          width: 100,
-                          backgroundColor: Colors.bgColor,
-                          justifyContent: 'center',
-                          alignItems: 'center',
-                          borderRadius: 6,
-                          borderColor: Colors.gray4,
-                          borderWidth: 1,
-                          // marginBottom: 4,
-                        }}>
-                        <Text
-                          style={{
-                            color: 'black',
-                            letterSpacing: 0.5,
-                            fontSize: increaseFontSize(
-                              FontsValues.SMALL,
-                              fontSize,
-                            ),
-                          }}>
-                          View Form
-                        </Text>
-                      </View>
-                    </View>
-                 </TouchableOpacity>
-                 </View>
+                            }}>
+                            <View
+                              style={{
+                                flex: 1,
+                                flexDirection: 'row',
+                                height: 30,
+                                width: 120,
+                                backgroundColor: Colors.bgColor,
+                                justifyContent: 'center',
+                                alignItems: 'center',
+                                borderRadius: 6,
+                                borderColor: Colors.gray4,
+                                borderWidth: 1,
+                                // marginBottom: 4,
+                              }}>
+                              <Text
+                                style={{
+                                  color: 'black',
+                                  letterSpacing: 0.5,
+                                  fontSize: increaseFontSize(
+                                    FontsValues.SMALL,
+                                    fontSize,
+                                  ),
+                                }}>
+                                View Form
+                              </Text>
+                              <EyeIcon
+                                width={20}
+                                height={20}
+                                style={{ marginLeft: 5, alignSelf: 'center' }}
+                              />
+
+                            </View>
+                          </View>
+                </TouchableOpacity>
+                  </View>
               )}
               <View>{renderNotesTitle()}</View>
 

@@ -163,7 +163,7 @@ const MemoryBoardModalPreview = ({
         );
       });
     },
-    [],
+    [handleModal],
   );
 
 

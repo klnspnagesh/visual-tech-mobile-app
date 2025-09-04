@@ -211,18 +211,18 @@ const isWeakPassword = (password) => {
 
   const validatePasswords = (newPass, confirmPass) => {
     if (!newPass || !newPass.trim()) {
-      return Strings.PASSWORDS_REQUIRED; // Error: Password is required
+      return Strings.PASSWORDS_REQUIRED;
     }
 
     if (!confirmPass || !confirmPass.trim()) {
-      return Strings.CONFIRM_NEW_PASSWORD; // Error: Confirm password is required
+      return Strings.CONFIRM_NEW_PASSWORD;
     }
 
     if (newPass !== confirmPass) {
-      return Strings.PASSWORDS_MISMATCH; // Error: Passwords do not match
+      return Strings.PASSWORDS_MISMATCH; 
     }
 
-  // Strength: min 8, one upper, one lower, one number, one special, no spaces
+
   const passwordStrengthRegex =
     /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])(?!.*\s).{8,}$/;
   if (!passwordStrengthRegex.test(newPass)) {
@@ -232,26 +232,21 @@ const isWeakPassword = (password) => {
     return Strings.PASSWORD_WEAK;
   }
 
-  // Weak/common checks
   if (isWeakPassword(newPass)) {
     showAlert(
       'Password is too common or easily guessable. Avoid sequences like "123456", "abcdef", or words like "password" and "admin".'
     );
     return Strings.PASSWORD_TOO_COMMON;
   }
-
-
-    return null; // No errors
+    return null;
   };
 
   const handleChangePassword = async () => {
-    // Validate the new password and confirm password
     const passwordValidationError = validatePasswords(
       newUserPassRef.current.newPassword,
       newUserPassRef.current.confirmPassword,
     );
     if (passwordValidationError) {
-      // If there's an error, show the validation error message
       setEmailError(passwordValidationError);
       return;
     }

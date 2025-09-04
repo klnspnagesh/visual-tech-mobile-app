@@ -592,7 +592,6 @@ const CreateWoUiStyles = StyleSheet.create({
     paddingLeft: 5,
     height: 'auto',
     width: '100%',
-
     borderWidth: 1,
     borderColor: TechError ? Colors.requiredRed : Colors.TXTINPT,
     alignSelf: alignProps.SELFCENTER,
@@ -609,13 +608,12 @@ const CreateWoUiStyles = StyleSheet.create({
     alignSelf: alignProps.SELFCENTER,
     borderRadius: 7,
   }),
-  custReasonView: (reasonErr, _orientation) => ({
+  custReasonView: (reasonErr, _orientation, _inputHeights) => ({
     marginTop: 4,
     paddingHorizontal: FontsValues.SMALLSEMI,
     paddingLeft: 5,
-    height: 36,
+    height: 'auto',
     width: '100%',
-
     borderWidth: 1,
     borderColor: reasonErr ? Colors.requiredRed : Colors.TXTINPT,
     alignSelf: alignProps.SELFCENTER,

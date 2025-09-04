@@ -108,7 +108,7 @@ const CreateEQHeader = ({
             </View>
             <View style={styles.rightSideButton}>
               {!spinnerSave ? (
-                <TouchableOpacity onPress={handleSaveFun}>
+                <TouchableOpacity onPress={handleSaveFun} testId='EquipSave'>
                   <SaveIcon
                     width={26}
                     height={26}
