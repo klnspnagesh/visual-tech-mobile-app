@@ -501,12 +501,8 @@ const EquipDynamicHeader = ({
       <View style={{width: '100%'}}>
         <View style={styles.threeViews(orientation)}>
           <View style={styles.backButtonView}>
-            <TouchableOpacity onPress={handleBackButton}>
+            <TouchableOpacity onPress={handleBackButton}   testID='EquipIcon'>
               <ArrowIcon width={28} height={28} />
-              {/* <Image
-                source={require('../../assets/Images/Backimg.png')}
-                style={styles.backButtonIcon(iconSize)}
-              /> */}
             </TouchableOpacity>
           </View>
           <View style={styles.titleView}>

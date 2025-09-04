@@ -58,7 +58,7 @@ import ListIcon from '../../../assets/Images/list.svg';
 import PersonsIcon from '../../../assets/Images/Persons.svg';
 import UserCircleIcon from '../../../assets/Images/UserCircle.svg';
 import AddFieldsIcon from '../../../assets/Images/addFields.svg';
-import { disableBackButton, enableBackButton } from '../../../utils/BackButtonHandler';
+
 
 const CustomerEditScreen = ({route, navigation}) => {
   const {custNo} = route?.params;
@@ -94,8 +94,7 @@ const CustomerEditScreen = ({route, navigation}) => {
     additionalField: useRef(new Map()),
   };
   let orientation = HandleModeChange();
-  const CONTACT_ICON = require('../../../assets/Images/contacts.png');
-  const BACK_ICON = require('../../../assets/Images/backArroweimg.png');
+
 
   const {handleAddFieldDateModal, addfieldsDatePickerStatus} = ContextData;
 
@@ -369,7 +368,7 @@ const CustomerEditScreen = ({route, navigation}) => {
     }
   };
 
-  React.useEffect(() => {
+  useEffect(() => {
     getCustomerDetailsById();
   }, [getCustomerDetailsById]);
 
@@ -483,7 +482,7 @@ const CustomerEditScreen = ({route, navigation}) => {
     }
   };
 
-  React.useEffect(() => {
+  useEffect(() => {
     fetchAndSetPreferences('Edit');
   }, [customerData]);
 
@@ -903,7 +902,7 @@ const CustomerEditScreen = ({route, navigation}) => {
             </>
           )}
 
-          <TouchableOpacity
+          {custAdditionalFields?.length > 0 && (<TouchableOpacity
             disabled={Boolean(activeDropdownId)}
             onPress={() => setAddFieldsViewExpand(!addfieldsViewExpand)}>
             <View style={styles.addViewStyle}>
@@ -916,7 +915,7 @@ const CustomerEditScreen = ({route, navigation}) => {
                 <Text style={styles.StarMandate}> *</Text>
               </View>
             </View>
-          </TouchableOpacity>
+          </TouchableOpacity>)}
 
           {addfieldsViewExpand === true &&
             custAdditionalFields
@@ -1004,11 +1003,7 @@ const styles = StyleSheet.create({
     color: Colors.black,
     marginLeft: 4,
   }),
-  addImageStyle: iconSize => ({
-    width: increaseIconSize(IconSizes.MEDIUM, iconSize),
-    height: increaseIconSize(IconSizes.MEDIUM, iconSize),
-    resizeMode: 'contain',
-  }),
+
   addItemViewStyle: {
     flexDirection: FlexProps.DIRECTIONROW,
     width: '100%',
@@ -1024,22 +1019,7 @@ const styles = StyleSheet.create({
     width: '35%',
     paddingHorizontal: 10,
   }),
-  addInputStyle: (emptyRequiredFields, field, fontSize) => ({
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    letterSpacing: 0.14,
-    color: Colors.details,
-    width: '62%',
-    height: 36,
-    borderRadius: 8,
-    paddingLeft: 10,
-    paddingVertical: 0,
-    borderWidth: 1,
-    borderColor:
-      field?.required && emptyRequiredFields
-        ? Colors.requiredRed
-        : Colors.TXTINPT,
-  }),
+
   custAddInputStyle: (emptyRequiredFields, field, fontSize) => ({
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
@@ -1056,18 +1036,7 @@ const styles = StyleSheet.create({
         ? Colors.requiredRed
         : Colors.TXTINPT,
   }),
-  dropdown: (highlightedFields, field) => ({
-    width: '100%',
-    height: 40,
-    justifyContent: JustifyContentProps.FLEXSTART,
-    borderRadius: 7,
-    alignItems: alignProps.ITEMSCENTER,
-    marginTop: 5,
-    borderWidth: 1,
-    borderColor: highlightedFields?.includes(field)
-      ? Colors.requiredRed
-      : Colors.TXTINPT,
-  }),
+
   custnameInputView: highlightedFields => ({
     marginTop: 4,
     paddingHorizontal: FontsValues.SMALLSEMI,

@@ -1938,7 +1938,7 @@ const EquipementUI = ({
                               EquipmentUiStyles.eqptIdView(fontSize),
                               {paddingVertical: 0},
                             ]}
-                            id='InstallDate'
+                            testId='InstallDate'
                             editable={false}
                             placeholder={'Select Install Date'}
                             placeholderTextColor={Colors.black}
@@ -2016,7 +2016,7 @@ const EquipementUI = ({
                               EquipmentUiStyles.eqptIdView(fontSize),
                               {paddingVertical: 0},
                             ]}
-                            id='WarrentyDate'
+                                  testId='WarrentyDate'
                             editable={false}
                             placeholder={'Select Warranty Date'}
                             placeholderTextColor={Colors.black}
@@ -2111,7 +2111,7 @@ const EquipementUI = ({
               </View>
             )}
 
-            <TouchableOpacity
+            {addtionalFields?.length > 0 && (<TouchableOpacity
               onPress={() => funExpand('ADDFIELDSVIEW')}
               disabled={Boolean(activeDropdownId)}>
               <View style={styles.addViewStyle}>
@@ -2127,7 +2127,7 @@ const EquipementUI = ({
                   <Text style={styles.StarMandate}> *</Text>
                 </View>
               </View>
-            </TouchableOpacity>
+            </TouchableOpacity>)}
 
             {/* Due to dropdown zIndex issue in ios, changed from the FlatList to regular map function*/}
             {/* {AddfieldsExpanded === true && (
@@ -2414,28 +2414,6 @@ const EquipementUI = ({
 export default EquipementUI;
 
 const styles = StyleSheet.create({
-  placeholderStyle: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    alignSelf: alignProps.SELFCENTER,
-    color: Colors.gray6,
-    letterSpacing: 0.5,
-    fontFamily: FontsFamily.SOFIAPRO,
-    paddingLeft: 10,
-  }),
-  selectedTextStyle: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    alignSelf: alignProps.SELFCENTER,
-    color: Colors.black,
-    letterSpacing: 0.5,
-    fontFamily: FontsFamily.SOFIAPRO,
-    paddingLeft: 10,
-  }),
-
-  iconStyle: {
-    width: 30,
-    height: 30,
-    marginRight: 1,
-  },
   addViewStyle: {
     flexDirection: FlexProps.DIRECTIONROW,
     marginTop: 8,
@@ -2470,26 +2448,7 @@ const styles = StyleSheet.create({
     marginTop: 6,
     justifyContent: 'space-between',
   },
-  dropdownItem: orientation => ({
-    padding: 8,
-    paddingHorizontal: 10,
-    borderWidth: 1,
-    marginTop: 4,
-    // width: (WINDOWWIDTH * 92) / 100,
-    width: '100%',
-    height: 38,
-    // orientation === Varaitions.LANDSCAPE
-    //   ? (WINDOWHEIGHT * 40) / 100
-    //   : (WINDOWWIDTH * 92) / 100,
-    alignSelf: 'center',
-    borderRadius: 5,
-    borderColor: Colors.TXTINPT,
 
-    // justifyContent: 'center',
-    // alignItems: 'center',
-    // borderBottomWidth: 1,
-    // borderBottomColor: Colors.TXTINPT,
-  }),
   addInputStyle: (emptyRequiredFields, field, fontSize) => ({
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),

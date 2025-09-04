@@ -1,10 +1,9 @@
-import React from 'react';
+import React ,{useEffect}from 'react';
 import {
   View,
   Text,
   TouchableOpacity,
   StyleSheet,
-  Image,
   Dimensions,
   Alert,
   Platform,
@@ -19,7 +18,6 @@ import {
   IconSizes,
   increaseFontSize,
   increaseIconSize,
-  IconNames,
   alignProps,
 } from '../../utils/Values';
 import {HandleModeChange} from '../../utils/OrientationChange';
@@ -42,7 +40,6 @@ import db from '../../sqlDatabase/SqliteMainDb';
 import {useFontSize} from '../FontSizeContext';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {EventRegister} from 'react-native-event-listeners';
-import DetailHeaderModal from '../../screens/workorderdetails/modals/DetailHeaderModal';
 import {useIsFocused} from '@react-navigation/native';
 import {PostAttachMediaAsync} from '../../services/WorkFlowService';
 import AttachPickerModal from '../../screens/workflow/WorkFlowModals/AttachPickerModal';
@@ -69,7 +66,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
   const [RecVideo, setRecVideo] = React.useState(false);
   const [videoSwitch, setVideoSwitch] = React.useState(false);
 
-  const [collapsableValue, setcollapsableValue] = React.useState(false);
+  const [collapsableValue, setcollapsableValue] = React.useState(true);
   const [detailsHeaderModalVisable, setDetailsHeaderModalVisable] =
     React.useState(false);
   const [attachmentPicker, setAttachmentPicker] = React.useState(false);
@@ -81,7 +78,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
   const {fontSize, iconSize} = useFontSize();
   const [cameraSwitch, setcameraSwitch] = React.useState(false);
   const [custEquipCount, setCustEquipCount] = React.useState(0);
-  const [libraryExpanded, setLibraryExpanded] = React.useState(false);
+  const [libraryExpanded, setLibraryExpanded] = React.useState(true);
 
 
   const {saveFlagForTabRender} = useTabData();
@@ -185,12 +182,12 @@ const CustDynamicHeader = ({route, navigation, title}) => {
     const count = await getCustomerEquipmentCount(route?.custItem);
     setCustEquipCount(count);
   };
-  React.useEffect(() => {
+  useEffect(() => {
     custData();
     getCustomerEquipmentList();
   }, [route]);
 
-  React.useEffect(() => {
+  useEffect(() => {
     setDetailsHeaderModalVisable(false);
   }, [isFocused]);
 
@@ -622,10 +619,7 @@ const styles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     // backgroundColor: 'red,',
   }),
-  line: {
-    borderBottomWidth: 2,
-    width: WINDOWWIDTH,
-  },
+
   nameView: orientation => ({
     flexDirection: 'row',
      marginLeft: orientation === Varaitions.LANDSCAPE ? '0%' : '10%',
@@ -633,12 +627,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   }),
   flexDir: {flexDirection: FlexProps.DIRECTIONROW},
-  bottomView: {
-    flexDirection: FlexProps.DIRECTIONROW,
-    paddingHorizontal: paddingValues.PADDING_10,
-    marginTop: 2,
-    justifyContent: JustifyContentProps.SPACEBETWEEN,
-  },
+
   image: {
     marginTop: 2,
     marginRight: 3,
@@ -677,18 +666,10 @@ const styles = StyleSheet.create({
     marginVertical: 5,
   }),
   mainView: {marginTop: 20},
-  pencilIconView: iconSize => ({
-    width: increaseIconSize(IconSizes.MEDIUM, iconSize),
-    height: increaseIconSize(IconSizes.MEDIUM, iconSize),
-  }),
-  backbutton: iconSize => ({
-    width: increaseIconSize(IconSizes.MEDIUM, iconSize),
-    height: increaseIconSize(IconSizes.MEDIUM, iconSize),
-  }),
+
+
   titileView: {
     justifyContent: JustifyContentProps.SPACEBETWEEN,
-    // backgroundColor: 'pink',
-    // width: '40%',
   },
   backButtonView: {
     height: 30,
@@ -706,15 +687,6 @@ const styles = StyleSheet.create({
     // backgroundColor: 'orange',
     width: 30,
   }),
-  pencilIcon: _orientation => ({
-    height: 40,
-    width: 40,
-  }),
-  customerPlusIcon: {
-    width: 15,
-    height: 19,
-    padding: 9,
-    // marginBottom: 7,
-    resizeMode: 'contain',
-  },
+
+
 });

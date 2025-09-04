@@ -349,7 +349,7 @@ const EnterPassCode = ({navigation, route, routeCallBack}) => {
 
   return (
     <SafeAreaView  edges={["bottom,left,right"]} style={{flex:1}}>
-    <ScrollView>
+    <ScrollView contentContainerStyle={{flexGrow:1}}>
 
       <StatusBar
         translucent={true}

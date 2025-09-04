@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useEffect, useState, useRef}from 'react';
 import {
   View,
   Text,
@@ -37,23 +37,23 @@ const CustLibrary = ({route, navigation, data}) => {
   const ContextData = WorkOrderUseContext();
   const {getFlagForSocketRender} = useWebSocket();
 
-  const [GalleryExpanded, setGalleryExpanded] = React.useState(true);
-  const [dExpanded, setdExpanded] = React.useState(true);
+  const [GalleryExpanded, setGalleryExpanded] = useState(true);
+  const [dExpanded, setdExpanded] = useState(true);
 
-  const [loading, setLoading] = React.useState(true);
-  const [ImageModalVisible, setImageModalVisible] = React.useState(false);
-  const [WoImage, SetWoImage] = React.useState('');
-  const [imageindex, setImageindex] = React.useState(0);
-  const [galleryAttachments, setGalleryAttachments] = React.useState('');
-  const [customerAttachments, setcustomerAttachments] = React.useState([]);
-  const [deleteModal, setDeleteModal] = React.useState(false);
-  const [attachmentItem, setAttachmentItem] = React.useState({});
+  const [loading, setLoading] = useState(true);
+  const [ImageModalVisible, setImageModalVisible] = useState(false);
+  const [WoImage, SetWoImage] = useState('');
+  const [imageindex, setImageindex] = useState(0);
+  const [galleryAttachments, setGalleryAttachments] = useState('');
+  const [customerAttachments, setcustomerAttachments] = useState([]);
+  const [deleteModal, setDeleteModal] = useState(false);
+  const [attachmentItem, setAttachmentItem] = useState({});
 
   const windowWidth = useWindowDimensions().width;
 
   const imageSizeWithPadding = 45 + 6;
 
-  const attachmentsPerRow = Math.floor(windowWidth / imageSizeWithPadding) || 1;
+  const attachmentsPerRow = Math.floor(windowWidth* 90/100 / imageSizeWithPadding) || 1;
 
   const funExpand = item => {
     switch (item) {
@@ -78,7 +78,7 @@ const CustLibrary = ({route, navigation, data}) => {
       [GalleryExpanded, dExpanded],
     );
   
-    React.useEffect(() => {
+    useEffect(() => {
       const showInst = EventRegister.addEventListener(
         'EXPANDED_LIBRARY',
         newStatus => {
@@ -170,7 +170,7 @@ const CustLibrary = ({route, navigation, data}) => {
     ContextData.attachmentTableUpdate,
   ]);
 
-  React.useEffect(() => {
+  useEffect(() => {
     const showInst = EventRegister.addEventListener(
       'EventListener for Customer Library add',
       newStatus => {
@@ -182,7 +182,7 @@ const CustLibrary = ({route, navigation, data}) => {
     };
   }, []);
 
-  React.useEffect(() => {
+  useEffect(() => {
     const {fetchFlag, workOrderData} = getFlagForSocketRender();
     setSocketUpdate(fetchFlag, workOrderData);
   }, [getFlagForSocketRender]);
@@ -208,7 +208,7 @@ const CustLibrary = ({route, navigation, data}) => {
     [customerAttachments],
   );
 
-  React.useEffect(() => {
+  useEffect(() => {
     getCustomerAttachments();
   }, [getCustomerAttachments, route, ContextData.attachmentTableUpdate]);
 
