@@ -467,7 +467,7 @@ const DynamicHeader = ({
     <View style={{width: '100%'}}>
       <View style={styles.threeViews(orientation)}>
         <View style={styles.backButtonView}>
-          <TouchableOpacity
+          <TouchableOpacity testID='WoDetails'
             onPress={() => {
               if (route.screen === Strings.CUSTOMER) {
                 navigation.navigate(TOP_CUST_TABS_NAVIGATION, {

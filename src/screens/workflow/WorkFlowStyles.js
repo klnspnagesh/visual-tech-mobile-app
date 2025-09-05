@@ -613,16 +613,18 @@ export const WorkFlowStyles = StyleSheet.create({
     justifyContent: JustifyContentProps.SPACEEVENLY,
     marginBottom: 4
   },
-  calendarStyles: {
+  calendarStyles:(orientation)=> ({
     height: 28,
-    width: (WINDOWWIDTH * 40) / 100,
+    width:   orientation === Varaitions.LANDSCAPE
+            ? (WINDOWHEIGHT * 40) / 100
+            : (WINDOWWIDTH * 90) / 100,
     borderWidth: 1,
-    // backgroundColor: 'red',
+    backgroundColor:'red',
     justifyContent: 'center',
     borderColor: Colors.bgColor,
     borderRadius: 8,
 
-  },
+  }),
   camMainView: {
     height: 27,
     width: (WINDOWWIDTH * 38) / 100,

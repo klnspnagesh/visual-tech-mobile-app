@@ -3857,7 +3857,7 @@ return true;
                           <TouchableOpacity
                             onPress={() => setStartDateModalIsVisible(true)}>
                             <View
-                              style={WorkFlowStyles.calendarStyles}>
+                              style={WorkFlowStyles.calendarStyles(orientation)}>
                               {localDateAndTime?.selectedStartDate ? (
                                 <Text
                                   style={{
@@ -3909,7 +3909,7 @@ return true;
                           <TouchableOpacity
                             onPress={() => setCalendarModalVisible(true)}>
                             <View
-                              style={WorkFlowStyles.calendarStyles}>
+                              style={WorkFlowStyles.calendarStyles(orientation)}>
                               <Text
                                 style={{
                                   marginHorizontal: 10,
@@ -3945,7 +3945,7 @@ return true;
                           <TouchableOpacity
                             onPress={() => setCalendarModalVisible(true)}>
                             <View
-                              style={WorkFlowStyles.calendarStyles}>
+                              style={WorkFlowStyles.calendarStyles(orientation)}>
                               <Text
                                 style={{
                                   marginHorizontal: 10,
@@ -3980,7 +3980,7 @@ return true;
                         <TouchableOpacity
                           onPress={() => setCalendarModalVisible(true)}>
                           <View
-                            style={WorkFlowStyles.calendarStyles}>
+                            style={WorkFlowStyles.calendarStyles(orientation)}>
                             <Text
                               style={{
                                 marginHorizontal: 10,
@@ -4012,7 +4012,7 @@ return true;
                         <TouchableOpacity
                           onPress={() => setCalendarModalVisible(true)}>
                           <View
-                            style={WorkFlowStyles.calendarStyles}>
+                            style={WorkFlowStyles.calendarStyles(orientation)}>
                             <Text
                               style={{
                                 marginHorizontal: 10,
@@ -4056,7 +4056,7 @@ return true;
                           <TouchableOpacity
                             onPress={() => setCalendarModalVisible(true)}>
                             <View
-                              style={WorkFlowStyles.calendarStyles}>
+                              style={WorkFlowStyles.calendarStyles(orientation)}>
                               <Text
                                 style={{
                                   marginHorizontal: 10,
@@ -4237,7 +4237,7 @@ return true;
                           <TouchableOpacity
                             onPress={() => setStartTimeModalIsVisible(true)}>
                             <View
-                              style={WorkFlowStyles.calendarStyles}>
+                              style={WorkFlowStyles.calendarStyles(orientation)}>
                               {localDateAndTime?.selectedStartTime &&
                               localDateAndTime?.selectedStartTime.length ===
                                 2 ? (

@@ -151,11 +151,7 @@ const ResetPassword = ({navigation}) => {
   const handlePwdEyeIconConfirm = () => {
     setPwdEyeConfirm(!pwdEyeConfirm);
   };
-//  const showAlert = (message) => {
-//     Alert.alert('Weak Password', message, [{ text: 'OK' }], { cancelable: true });
-//   };
 
-  // Regex for common weak patterns
 const weakPatterns = [
   /^password\d*$/i,       // "password", "password1", "password123"
   /^admin\d*$/i,          // "admin", "admin123"
@@ -221,16 +217,10 @@ const isWeakPassword = (password) => {
   const passwordStrengthRegex =
     /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])(?!.*\s).{8,}$/;
   if (!passwordStrengthRegex.test(newPass)) {
-    // showAlert(
-    //   'Password must be at least 8 characters long, include uppercase, lowercase, a number, a special character, and contain no spaces.'
-    // );
     return Strings.PASSWORD_WEAK;
   }
 
   if (isWeakPassword(newPass)) {
-    // showAlert(
-    //   'Password is too common or easily guessable. Avoid sequences like "123456", "abcdef", or words like "password" and "admin".'
-    // );
     return Strings.PASSWORD_TOO_COMMON;
   }
     return null;

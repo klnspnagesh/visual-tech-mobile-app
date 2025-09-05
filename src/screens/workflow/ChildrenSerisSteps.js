@@ -3389,7 +3389,9 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
                             <View
                               style={{
                                 height: 28,
-                                width: (WINDOWWIDTH * 40) / 100,
+                                width:  orientation === Varaitions.LANDSCAPE
+                                            ? (WINDOWHEIGHT * 40) / 100
+                                            : (WINDOWWIDTH * 90) / 100,
                                 borderWidth: 1,
                                 justifyContent: 'center',
                                 borderColor: Colors.bgColor,
@@ -3448,7 +3450,9 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
                           <View
                             style={{
                               height: 28,
-                              width: (WINDOWWIDTH * 40) / 100,
+                                width:  orientation === Varaitions.LANDSCAPE
+                                            ? (WINDOWHEIGHT * 40) / 100
+                                            : (WINDOWWIDTH * 90) / 100,
                               borderWidth: 1,
                               justifyContent: 'center',
                               borderColor: Colors.bgColor,
@@ -3491,7 +3495,9 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
                           <View
                             style={{
                               height: 28,
-                              width: (WINDOWWIDTH * 40) / 100,
+                                 width:  orientation === Varaitions.LANDSCAPE
+                                            ? (WINDOWHEIGHT * 40) / 100
+                                            : (WINDOWWIDTH * 90) / 100,
                               borderWidth: 1,
                               backgroundColor: 'white',
                               justifyContent: 'center',
@@ -3536,7 +3542,9 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
                           <View
                             style={{
                               height: 28,
-                              width: (WINDOWWIDTH * 40) / 100,
+                                width:  orientation === Varaitions.LANDSCAPE
+                                            ? (WINDOWHEIGHT * 40) / 100
+                                            : (WINDOWWIDTH * 90) / 100,
                               borderWidth: 1,
                               backgroundColor: 'white',
                               justifyContent: 'center',
@@ -3579,7 +3587,9 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
                           <View
                             style={{
                               height: 28,
-                              width: (WINDOWWIDTH * 40) / 100,
+                             width:  orientation === Varaitions.LANDSCAPE
+                                            ? (WINDOWHEIGHT * 40) / 100
+                                            : (WINDOWWIDTH * 90) / 100,
                               borderWidth: 1,
                               justifyContent: 'center',
                               borderColor: Colors.bgColor,
@@ -3624,7 +3634,9 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
                           <View
                             style={{
                               height: 28,
-                              width: (WINDOWWIDTH * 40) / 100,
+                               width:  orientation === Varaitions.LANDSCAPE
+                                            ? (WINDOWHEIGHT * 40) / 100
+                                            : (WINDOWWIDTH * 90) / 100,
                               borderWidth: 1,
                               backgroundColor: 'white',
                               justifyContent: 'center',
