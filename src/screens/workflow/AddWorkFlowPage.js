@@ -1257,7 +1257,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
             {!spinnerSave ? (
               <View style={{ width: 25, marginRight: 3 }}>
                 {specificWorkFlow?.length > 0 && (
-                  <TouchableOpacity onPress={handleButtonClick} testId='WorkFlowAdd'>
+                  <TouchableOpacity onPress={handleButtonClick} testID='WorkFlowAdd'>
                     <SaveIcon width={26} height={26} />
                   </TouchableOpacity>
                 )}
