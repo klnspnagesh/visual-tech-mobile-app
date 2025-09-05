@@ -167,7 +167,7 @@ export const resetPasswordApi = async (email, newName) => {
   }
 };
 
-export const reportBugApi = async (summary, description,mode) => {
+export const reportBugApi = async (payload) => {
   try {
     const requestUrl = Environment.ninePackUrl + `/pdf/createIssue`;
     const token = await getUserFromStorageAsync(TOKEN);
@@ -179,18 +179,18 @@ export const reportBugApi = async (summary, description,mode) => {
         Authorization: `Bearer ${token}`,
       },
       body: JSON.stringify({
-        summary: summary,
-        description: description,
-        mode:'MOBILE'
+        summary: payload.summary,
+        description: payload.description,
+        mode: "MOBILE",
+        attachments: payload.attachments,
       }),
     });
-
     if (!response.ok) {
       const errorDetails = await response.json();
       throw new Error(errorDetails.reason || 'Something went wrong!');
     }
-
-    return await response.json();
+    const jsonResponse = await response.json();
+    return jsonResponse;
   } catch (error) {
     throw error;
   }

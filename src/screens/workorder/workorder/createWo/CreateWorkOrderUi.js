@@ -135,7 +135,6 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   const [dynamicFieldErrors, setDynamicFieldErrors] = React.useState({});
   const [iscontactEmpty, setiscontactEmpty] = React.useState(false);
   const [contData, setContData] = useState([]);
-  const [prevTime, setPrevTime] = useState(new Date());
   const [customerAllContactsList, setcustomerAllContactsList] =
     React.useState('');
   const [assignmentsarary, setassignmentsarary] = useState([]);
@@ -167,6 +166,10 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   const [inputnameHeights, setInputnameHeights] = React.useState(
     workOrderData?.name?.length ?? 36,
   );
+    const [inputReasonHeights, setInputReasonHeights] = React.useState(
+    workOrderData?.reason?.length ?? 36,
+  );
+  const [prevTime, setPrevTime] = useState(new Date());
   const {
     handleTimePickerModal,
     timePickerStatus,
@@ -2385,7 +2388,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                                   <View style={CreateWoUiStyles.textinputIcon}>
                                     <TextInput
                                       multiline={true}
-                                      maxLength={20}
+                                      maxLength={150}
                                       editable={!Boolean(activeDropdownId)}
                                       style={[
                                         CreateWoUiStyles.custEquipNbrInput(
@@ -2398,6 +2401,9 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                                       placeholderTextColor={Colors.black}
                                       value={String(workOrderData?.reason)}
                                       onChangeText={text => {
+                                        if (text.length >= 150) {
+                                          Alert.alert('Max Length Exceeded', 'The text cannot exceed 150 characters.');
+                                        }
                                         setWorkOrderData(prev => ({
                                           ...prev,
                                           reason: text,
@@ -2960,7 +2966,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                           </View>
                         )}
 
-                        <TouchableOpacity
+{getAddFields?.length > 0 && <TouchableOpacity
                           onPress={() => setAddFieldsExpanded(!AddFieldsExpanded)}
                           disabled={Boolean(activeDropdownId)}>
                           <View style={CreateWoUiStyles.InfoView}>
@@ -2977,7 +2983,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                               <Text style={CreateWoUiStyles.StarMandate}>*</Text>
                             </View>
                           </View>
-                        </TouchableOpacity>
+                        </TouchableOpacity>}
                         {AddFieldsExpanded === true && (
                           <View>
                             {getAddFields

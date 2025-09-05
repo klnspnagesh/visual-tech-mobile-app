@@ -119,17 +119,30 @@ const BottomtabsNavigation = ({navigation, _route}) => {
 
     const [visible, setVisible] = React.useState(false);
   const [shakeEnabled, setShakeEnabled] = React.useState(true);
-  // React.useEffect(() => {
-  //   if (shakeEnabled) {
-  //   const subscription = RNShake.addEventListener('ShakeEvent', () => {
-  //     setVisible(true);
-  //   });
-  //   return () => {
-  //     subscription.remove();
-  //   };
-  // }
-  // }, [shakeEnabled]);
 
+    React.useEffect(() => {
+        if (!shakeEnabled) return;
+      
+        // Use addListener if available, otherwise fall back to addEventListener
+        const subscription =
+          RNShake.addListener?.(() => {
+            setVisible(true);
+          }) ||
+          RNShake.addEventListener?.('ShakeEvent', () => {
+            setVisible(true);
+          });
+      
+        return () => {
+          // Handle both cases
+          if (subscription) {
+            if (typeof subscription.remove === 'function') {
+              subscription.remove(); // v4/v5 style
+            } else if (typeof subscription === 'function') {
+              subscription(); // very old version returns a function
+            }
+          }
+        };
+      }, [shakeEnabled]);
 
   useEffect(() => {
     const updateCommunication = async () => {

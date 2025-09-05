@@ -190,7 +190,7 @@ const WorkFlowSteps = ({
     handleWorkFlowStepNoteModal,
     workflowStepsNoteModal,
     handleWorkFlowStepAttachPickerModal,
-    workflowStepsAttachPickerModal
+    workflowStepsAttachPickerModal,
   } = useTabData();
   const [selectedSepTime, setSelectedSepTime] = React.useState(new Date());
   const [selectedStartTime, setSelectedStartTime] = React.useState(new Date());
@@ -300,7 +300,6 @@ const WorkFlowSteps = ({
   const [signatureModalVisible, setSignatureModalVisible] = useState(false);
   const [selectedSignatureStep, setSelectedSignatureStep] = useState(null);
   const [isSignatureSaving, setIsSignatureSaving] = React.useState(false);
-  const [signatureType, setSignatureType] = useState('');
 
   const maxInputRef = React.useRef(null);
   const minInputRef = React.useRef(null);
@@ -1185,10 +1184,16 @@ const WorkFlowSteps = ({
       setContentState(true);
 
       // stop the execution if the sign is not for the form
-      if (signatureType === signTypes.workflow) {
+      const signature_attribute = item?.signature_attribute;
+      if (!signature_attribute.master_form && signature_attribute.workflow) {
         setWorkOrderAttachments(updatedAttachments);
         return;
       }
+
+      let matchedWorkflowStep =
+        [...(it?.Workflows_steps ?? []), ...(it?.intial_Workflows_steps ?? [])]
+          .find(step => step?.type === 'Complete Form');
+
       // If this is a sign form step, automatically execute getSignFormMappings
       if (selectedSignatureStep?.workflow_id && selectedSignatureStep?.work_order_workflow_id) {
         try {
@@ -1200,7 +1205,7 @@ const WorkFlowSteps = ({
           const pdfResult = await getSignFormMappings(
             selectedSignatureStep.workflow_id,
             selectedSignatureStep.work_order_workflow_id,
-            updatedAttachments,
+            matchedWorkflowStep?.attachment_list,
             signatureBase64,
             sono,
           );
@@ -1219,7 +1224,7 @@ const WorkFlowSteps = ({
                 filename: pdfResult.fileName || 'signed_form.pdf',
                 content: pdfResult.base64Data,
                 work_order_id: sono,
-                reference_id: MathTruncHandler(selectedSignatureStep?.workorder_step_id),
+                reference_id: MathTruncHandler(matchedWorkflowStep?.workorder_step_id),
                 reference_type: notesTagsTypes.work_order_step,
                 uuid_uuid: pdfUuid,
                 id: pdfUuid,
@@ -1230,21 +1235,21 @@ const WorkFlowSteps = ({
                 thumbnail: `data:application/pdf;base64,${pdfResult.base64Data}`,
               };
 
-              // Add to local attachments list
-              const pdfExistsIndex = updatedAttachments.findIndex(
+              // Add to complete form step attachments list
+              const pdfExistsIndex = matchedWorkflowStep?.attachment_list.findIndex(
                 attachment => (attachment?.filename || attachment?.attachment_name) === pdfResult.fileName
               );
               let allAttachments;
-              allAttachments = updatedAttachments || [];
+              allAttachments = matchedWorkflowStep?.attachment_list || [];
               if (pdfExistsIndex !== -1) {
                 allAttachments[pdfExistsIndex] = pdfAttachment;
               } else {
                 allAttachments = [...allAttachments, pdfAttachment];
               }
-              setWorkOrderAttachments(allAttachments);
+              matchedWorkflowStep.attachment_list = allAttachments;
 
               // Send to API
-              const apiResult = await PostAttachMediaAsync(pdfAttachment);
+              const result = await PostAttachMediaAsync(pdfAttachment);
 
               // Show success message
 
@@ -1274,13 +1279,7 @@ const WorkFlowSteps = ({
       setIsSignatureSaving(false);
       setSignatureModalVisible(false);
       setSelectedSignatureStep(null);
-      onFormSubmit(
-        item?.workflow_step_id,
-        item?.work_order_workflow_id,
-        item?.workflow_id,
-        item?.workorder_step_id,
-        item,
-      );
+      item?.signature_attribute?.master_form && onFormSubmit();
     }
   };
  
@@ -1290,10 +1289,9 @@ const closeSignatureModal = () => {
   setSelectedSignatureStep(null);
 };
 
-  const handleSignatureButtonPress = (step,type) => {
+  const handleSignatureButtonPress = (step) => {
     setSelectedSignatureStep(step);
     setSignatureModalVisible(true);
-    setSignatureType(type);
   };
 
 
@@ -2396,15 +2394,18 @@ const closeSignatureModal = () => {
 
   const [pdfPath, setPdfPath] = useState(null);
 
-  const onFormSubmit = async (
-    stepId,
-    woworkflowId,
-    workFlowId,
-    wostepid,
-    selectedstep,
-  ) => {
+  const onFormSubmit = async () => {
     setLoading(true);
-    let woItem = item;
+    const matchedWorkflowStep =
+      [...(it?.Workflows_steps ?? []), ...(it?.intial_Workflows_steps ?? [])]
+        .find(step => step?.type === 'Complete Form');
+    const {
+      workflow_step_id: stepId,
+      work_order_workflow_id: woworkflowId,
+      workflow_id: workFlowId,
+      workorder_step_id: wostepid,
+    } = matchedWorkflowStep || {};
+    let woItem = matchedWorkflowStep;
     const dataFlag = checkStepRules({
       item: woItem,
       flag: true,
@@ -2421,9 +2422,14 @@ const closeSignatureModal = () => {
       item =>
         String(item?.field_type) === '2' || String(item?.field_type) === '3',
     );
-    const formattedCalculationFields = calculationFields
-      .map(item => `[${item?.field_name}]`)
-      .join(', ');
+    const formattedCalculationFields = [
+      ...new Map(
+        calculationFields.map(item => {
+          const field = `[${item?.field_name}]`;
+          return [field.toLowerCase(), field]; // key = lowercase, value = original
+        })
+      ).values()
+    ].join(', ');
     setTimeout(async () => {
       try {
         const caliculation_data = await getWoCaliculations(
@@ -2436,7 +2442,7 @@ const closeSignatureModal = () => {
           woworkflowId,
           workFlowId,
           wostepid,
-          selectedstep,
+          matchedWorkflowStep,
           caliculation_data,
           localFields,
           calculationFields,
@@ -5444,111 +5450,54 @@ const closeSignatureModal = () => {
                 </TouchableOpacity>
               ) : (
                 <View>
-                  <TouchableOpacity
-                    onPress={() => {
-                      onFormSubmit(
-                        item?.workflow_step_id,
-                        item?.work_order_workflow_id,
-                        item?.workflow_id,
-                        item?.workorder_step_id,
-                        item,
-                      );
-                      Keyboard.dismiss();
-                    }}>
-                    <View
-                      style={{
-                        flex: 1,
-                        justifyContent: 'center',
-                        alignItems: 'center',
-                        marginBottom: 4,
-
-                      }}>
-                      <View
-                        style={{
-                          flex: 1,
-                          height: 30,
-                          width: 100,
-                          backgroundColor: Colors.bgColor,
-                          justifyContent: 'center',
-                          alignItems: 'center',
-                          borderRadius: 6,
-                          borderColor: Colors.gray4,
-                          borderWidth: 1,
-                          // marginBottom: 4,
-                        }}>
-                        <Text
-                          style={{
-                            color: 'black',
-                            letterSpacing: 0.5,
-                            fontSize: increaseFontSize(
-                              FontsValues.SMALL,
-                              fontSize,
-                            ),
-                          }}>
-                          View Form
-                        </Text>
-                      </View>
-                    </View>
-                  </TouchableOpacity>
-
-
                 <TouchableOpacity
-                    onPress={() => handleSignatureButtonPress(item,signTypes.form)}
-                    activeOpacity={0.8}
-                    disabled={isSignatureSaving}>
-                    <View
-                      style={{
-                        flex: 1,
-                        justifyContent: 'center',
-                        alignItems: 'center',
-                        marginBottom: 4,
-                        marginTop: 8,
-                      }}>
-                      <View
-                        style={{
-                          flex: 1,
-                          height: 30,
-                          width: 100,
-                          backgroundColor: isSignatureSaving ? '#E9EBEC' : Colors.bgColor,
-                          justifyContent: 'center',
-                          alignItems: 'center',
-                          borderRadius: 6,
-                          borderColor: Colors.gray4,
-                          borderWidth: 1,
-                          flexDirection: 'row',
-                        }}>
-                        {isSignatureSaving ? (
-                          <>
-                            <ActivityIndicator size="small" color={Colors.blue7} style={{ marginRight: 5 }} />
-                            <Text
-                              style={{
-                                color: 'black',
-                                letterSpacing: 0.5,
-                                fontSize: increaseFontSize(
-                                  FontsValues.SMALL,
-                                  fontSize,
-                                ),
-                              }}>
-                              Saving...
-                            </Text>
-                          </>
-                        ) : (
-                          <Text
+                  onPress={() => {
+                    onFormSubmit();
+                    Keyboard.dismiss();
+                  }}>
+                          <View
                             style={{
-                              color: 'black',
-                              letterSpacing: 0.5,
-                              fontSize: increaseFontSize(
-                                FontsValues.SMALL,
-                                fontSize,
-                              ),
+                              flex: 1,
+                              justifyContent: 'center',
+                              alignItems: 'center',
+                              marginBottom: 4,
+
                             }}>
-                            Sign Form
-                          </Text>
-                        )}
-                      </View>
-                    </View>
-                  </TouchableOpacity>
-                </View>
+                            <View
+                              style={{
+                                flex: 1,
+                                flexDirection: 'row',
+                                height: 30,
+                                width: 120,
+                                backgroundColor: Colors.bgColor,
+                                justifyContent: 'center',
+                                alignItems: 'center',
+                                borderRadius: 6,
+                                borderColor: Colors.gray4,
+                                borderWidth: 1,
+                                // marginBottom: 4,
+                              }}>
+                              <Text
+                                style={{
+                                  color: 'black',
+                                  letterSpacing: 0.5,
+                                  fontSize: increaseFontSize(
+                                    FontsValues.SMALL,
+                                    fontSize,
+                                  ),
+                                }}>
+                                View Form
+                              </Text>
+                              <EyeIcon
+                                width={20}
+                                height={20}
+                                style={{ marginLeft: 5, alignSelf: 'center' }}
+                              />
+
+                            </View>
+                          </View>
+                </TouchableOpacity>
+                  </View>
               )}
               <View>{renderNotesTitle()}</View>
 
@@ -6103,44 +6052,128 @@ const closeSignatureModal = () => {
                                 </Text>
                               </View>
  
-                              <TouchableOpacity onPress={() => handleSignatureButtonPress(item,signTypes.workflow)}>
-                                <View
-                                  style={{
-                                    flex: 1,
-                                    justifyContent: 'center',
-                                    alignItems: 'center',
-                                    marginBottom: 5,
-                                  }}>
-                                  <View
-                                    style={{
-                                      flex: 1,
-                                       height: 30,
-                                      // width: '30%',
-                                      backgroundColor: Colors.bgColor,
-                                      justifyContent: 'center',
-                                      alignItems: 'center',
-                                      borderRadius: 6,
-                                      borderColor: Colors.gray4,
-                                      borderWidth: 1,
-                                       padding:5,
-                                      // paddingHorizontal: 15,
-                                      flexDirection: 'row',
- 
-                                    }}>
-                                    <Text
-                                      style={{
-                                        color: 'black',
-                                        letterSpacing: 0.5,
-                                        fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-                                      }}>
-                                      Sign Workflow
-                                    </Text>
-                                      <View style={{ marginLeft: 6 }}>
-                                        <SignatureIcon width={25} height={25} />
+                                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
+                                  {item?.signature_attribute?.master_form === true &&
+                                    <View style={{ paddingRight: 10 }}>
+                                      {loading ? (
+                                        <TouchableOpacity>
+                                          <View
+                                            style={{
+                                              flex: 1,
+                                              justifyContent: 'center',
+                                              alignItems: 'center',
+                                              marginBottom: 4,
+                                              // marginBottom: 3,
+                                            }}>
+                                            <View
+                                              style={{
+                                                flex: 1,
+                                                height: 30,
+                                                width: 100,
+                                                backgroundColor: '#E9EBEC',
+                                                justifyContent: 'center',
+                                                alignItems: 'center',
+                                                borderRadius: 6,
+                                              }}>
+                                              <ActivityIndicator size="small" color={Colors.blue7} />
+                                            </View>
+                                          </View>
+                                        </TouchableOpacity>
+                                      ) : (
+                                        <View>
+                                          <TouchableOpacity
+                                            onPress={() => {
+                                              onFormSubmit();
+                                              Keyboard.dismiss();
+                                            }}>
+                                            <View
+                                              style={{
+                                                flex: 1,
+                                                justifyContent: 'center',
+                                                alignItems: 'center',
+                                                marginBottom: 4,
+
+                                              }}>
+                                              <View
+                                                style={{
+                                                  flex: 1,
+                                                  flexDirection: 'row',
+                                                  height: 30,
+                                                  width: 120,
+                                                  backgroundColor: Colors.bgColor,
+                                                  justifyContent: 'center',
+                                                  alignItems: 'center',
+                                                  borderRadius: 6,
+                                                  borderColor: Colors.gray4,
+                                                  borderWidth: 1,
+                                                  // marginBottom: 4,
+                                                }}>
+                                                <Text
+                                                  style={{
+                                                    color: 'black',
+                                                    letterSpacing: 0.5,
+                                                    fontSize: increaseFontSize(
+                                                      FontsValues.SMALL,
+                                                      fontSize,
+                                                    ),
+                                                  }}>
+                                                  View Form
+                                                </Text>
+                                                <EyeIcon
+                                                  width={20}
+                                                  height={20}
+                                                  style={{ marginLeft: 5, alignSelf: 'center' }} // Space and vertical alignment
+                                                />
+
+                                              </View>
+                                            </View>
+                                          </TouchableOpacity>
+                                        </View>
+                                      )}
+                                    </View>
+                                  }
+                                  <View>
+                                    <TouchableOpacity onPress={() => handleSignatureButtonPress(item)}>
+                                      <View
+                                        style={{
+                                          flex: 1,
+                                          justifyContent: 'center',
+                                          alignItems: 'center',
+                                          marginBottom: 5,
+                                        }}>
+                                        <View
+                                          style={{
+                                            flex: 1,
+                                            height: 30,
+                                            // width: '30%',
+                                            backgroundColor: Colors.bgColor,
+                                            justifyContent: 'center',
+                                            alignItems: 'center',
+                                            borderRadius: 6,
+                                            borderColor: Colors.gray4,
+                                            borderWidth: 1,
+                                            padding: 5,
+                                            // paddingHorizontal: 15,
+                                            flexDirection: 'row',
+                                          }}>
+                                          <Text
+                                            style={{
+                                              color: 'black',
+                                              letterSpacing: 0.5,
+                                              fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+                                            }}>
+                                            {item?.signature_attribute?.master_form ? 'Sign Form' : item?.signature_attribute?.workflow ? 'Sign Workflow'
+                                              : ''}
+                                          </Text>
+                                          <View style={{ marginLeft: 6 }}>
+                                            <SignatureIcon width={25} height={25} />
+                                          </View>
+                                        </View>
                                       </View>
+                                    </TouchableOpacity>
                                   </View>
                                 </View>
-                              </TouchableOpacity> 
+ 
                               <View>{renderNotesTitle()}</View>
                               <View>{renderNotesList(item)}</View>
                                 <>{renderWorkFlowAttachments()}
@@ -6477,7 +6510,7 @@ const closeSignatureModal = () => {
           onSave={handleSignatureSave}
           signatureData={selectedSignatureStep}
           isLoading={isSignatureSaving}
-          signatureType={signatureType}
+          signatureType={item?.signature_attribute}
           />)}
       </View>
     </KeyboardAvoidingView>

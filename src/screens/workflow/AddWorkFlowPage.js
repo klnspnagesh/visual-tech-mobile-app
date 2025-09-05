@@ -353,7 +353,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
       const inplineObj = {
         wo_workflow_id_and_line_number_array: mappedlineArr,
       };
-
+// 
       const uuid = await generateUuidGlobal();
       await WorkFlowlineAdd(inplineObj, uuid);
     }
@@ -513,7 +513,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
           device_local_db_id: 2,
           device_id: 12,
           action: 'post',
-          uuid: await generateUuid(),
+          uuid: await generateUuidGlobal(),
           reference_type: notesTagsTypes.work_order_work_flow,
           data: {
             workorder_id: wono,
@@ -703,7 +703,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
             device_local_db_id: 2,
             device_id: referenceType?.device_id,
             action: action?.POST,
-            uuid: await generateUuid(), // or use data?.uuid_id if needed
+            uuid: await generateUuidGlobal(), // or use data?.uuid_id if needed
             reference_type: referenceType?.WORK_FLOW,
             data: {
               workorder_id: wono,
@@ -922,7 +922,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
   const handleOptionSelect = async opt => {
     const option = {
       ...opt,
-      uuid_id: await generateUuid(),
+      uuid_id: await generateUuidGlobal(),
       type: 'selected',
       line_number: combinedWorkflowsRef.current.length + 1,
     };
@@ -1257,7 +1257,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
             {!spinnerSave ? (
               <View style={{ width: 25, marginRight: 3 }}>
                 {specificWorkFlow?.length > 0 && (
-                  <TouchableOpacity onPress={handleButtonClick}>
+                  <TouchableOpacity onPress={handleButtonClick} testId='WorkFlowAdd'>
                     <SaveIcon width={26} height={26} />
                   </TouchableOpacity>
                 )}
