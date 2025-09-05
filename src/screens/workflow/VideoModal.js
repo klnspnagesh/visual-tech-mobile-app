@@ -1,5 +1,5 @@
 import React, {useRef} from 'react';
-import {View, Modal, StyleSheet, Alert, TouchableOpacity} from 'react-native';
+import {View, Modal, Text, StyleSheet, Pressable, Alert, TouchableOpacity} from 'react-native';
 import {
   Camera,
   useCameraDevices,
@@ -68,7 +68,7 @@ const VideoModal = ({
               }}
             />
           </View>
-          {/* Close Button */}
+         {/* Close Button */}
          <TouchableOpacity
             style={styles.closeButton}
             onPress={() => {
@@ -76,7 +76,6 @@ const VideoModal = ({
             }}>
             <Icon name="close" size={28} color={Colors.white} />
           </TouchableOpacity>
- 
           {/* Record Button */}
           <TouchableOpacity
             style={styles.recordButton}
@@ -90,7 +89,6 @@ const VideoModal = ({
               ]}
             />
           </TouchableOpacity>
- 
           {/* Switch Camera Button */}
           <TouchableOpacity style={styles.switchButton} onPress={switchCameraFun}>
             <Icon

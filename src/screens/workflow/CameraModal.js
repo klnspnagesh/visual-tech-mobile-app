@@ -75,7 +75,7 @@ const CameraModal = ({
         const photo = await cameraRef.current.takePhoto({
           qualityPrioritization: 'quality',
           flash: 'off',
-          enableShutterSound: false,
+          enableShutterSound: true,
         });
         Exif.getExif(photo.path)
           .then(exifData => {

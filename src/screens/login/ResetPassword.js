@@ -26,9 +26,9 @@ import Environment from '../../config/Environment';
 import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 import Loginstyles from './LoginStyles';
 
+
 const ResetPassword = ({navigation}) => {
   const state = UseAppContext();
-
   const {handleClearPassword, handleHideResetPin,handlePinVerification} = state;
   const {fontSize} = useFontSize();
   const [realName, setRealName] = React.useState('');
@@ -234,6 +234,7 @@ const isWeakPassword = (password) => {
       newUserPassRef.current.newPassword,
       newUserPassRef.current.confirmPassword,
     );
+    console.log(passwordValidationError,'passwordValidationError')
     if (passwordValidationError) {
       setEmailError(passwordValidationError);
       return;
