@@ -3364,9 +3364,12 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
               <View>{renderStepInstructions(item, fontSize)}</View>
 
               <View>
-                <Text style={ChildSerisStepsStyles.instructionStyle(fontSize)}>
-                  Content : {item?.numeric_type} {item?.numeric_unit}
-                </Text>
+                  <Text style={ChildSerisStepsStyles.instructionStyle(fontSize)}>
+                    Content : {' '}
+                    {item?.numeric_type === 'General Fields'
+                      ? item?.numeric_unit
+                      : `${item?.numeric_type} ${item?.numeric_unit}`}
+                  </Text>
                 {(item?.numeric_type === 'Date/Time' ||
                   item?.numeric_type === 'Date') &&
                   (item?.numeric_unit === 'Month/Day/Year' ||
@@ -3386,7 +3389,9 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
                             <View
                               style={{
                                 height: 28,
-                                width: (WINDOWWIDTH * 90) / 100,
+                                width:  orientation === Varaitions.LANDSCAPE
+                                            ? (WINDOWHEIGHT * 40) / 100
+                                            : (WINDOWWIDTH * 90) / 100,
                                 borderWidth: 1,
                                 justifyContent: 'center',
                                 borderColor: Colors.bgColor,
@@ -3445,7 +3450,9 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
                           <View
                             style={{
                               height: 28,
-                              width: (WINDOWWIDTH * 90) / 100,
+                                width:  orientation === Varaitions.LANDSCAPE
+                                            ? (WINDOWHEIGHT * 40) / 100
+                                            : (WINDOWWIDTH * 90) / 100,
                               borderWidth: 1,
                               justifyContent: 'center',
                               borderColor: Colors.bgColor,
@@ -3488,7 +3495,9 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
                           <View
                             style={{
                               height: 28,
-                              width: (WINDOWWIDTH * 90) / 100,
+                                 width:  orientation === Varaitions.LANDSCAPE
+                                            ? (WINDOWHEIGHT * 40) / 100
+                                            : (WINDOWWIDTH * 90) / 100,
                               borderWidth: 1,
                               backgroundColor: 'white',
                               justifyContent: 'center',
@@ -3533,7 +3542,9 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
                           <View
                             style={{
                               height: 28,
-                              width: (WINDOWWIDTH * 90) / 100,
+                                width:  orientation === Varaitions.LANDSCAPE
+                                            ? (WINDOWHEIGHT * 40) / 100
+                                            : (WINDOWWIDTH * 90) / 100,
                               borderWidth: 1,
                               backgroundColor: 'white',
                               justifyContent: 'center',
@@ -3576,7 +3587,9 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
                           <View
                             style={{
                               height: 28,
-                              width: (WINDOWWIDTH * 90) / 100,
+                             width:  orientation === Varaitions.LANDSCAPE
+                                            ? (WINDOWHEIGHT * 40) / 100
+                                            : (WINDOWWIDTH * 90) / 100,
                               borderWidth: 1,
                               justifyContent: 'center',
                               borderColor: Colors.bgColor,
@@ -3621,7 +3634,9 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
                           <View
                             style={{
                               height: 28,
-                              width: (WINDOWWIDTH * 90) / 100,
+                               width:  orientation === Varaitions.LANDSCAPE
+                                            ? (WINDOWHEIGHT * 40) / 100
+                                            : (WINDOWWIDTH * 90) / 100,
                               borderWidth: 1,
                               backgroundColor: 'white',
                               justifyContent: 'center',
@@ -5544,8 +5559,8 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
                                               borderRadius: 6,
                                               borderColor: Colors.gray4,
                                               borderWidth: 1,
-                                              padding: 5,
-                                              // paddingHorizontal: 15,
+                                              // padding: 5,
+                                               paddingHorizontal: 7,
                                               flexDirection: 'row',
                                             }}>
                                             <Text
@@ -5558,7 +5573,7 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
                                                 : ''}
                                             </Text>
                                             <View style={{ marginLeft: 6 }}>
-                                              <SignatureIcon width={25} height={25} />
+                                              <SignatureIcon width={18} height={18} />
                                             </View>
                                           </View>
                                         </View>
