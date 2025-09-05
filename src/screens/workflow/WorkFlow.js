@@ -1310,6 +1310,7 @@ const WorkFlow = ({
         } else if (type === 'header') {
           if (val2 === 'all') {
           await getWoResponse();
+          updateWorkflows = null;
           } else if (val2 === 'open') {
             try {
               const woresult = await woresponseNonComplited(sono, false, false);

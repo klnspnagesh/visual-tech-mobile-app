@@ -1552,13 +1552,13 @@ const needWoRender = isArrayPayload
               )}
             </CollapseBody>
           </Collapse>
-          <AdditionalFields
+          {additionalFieldsRes?.length > 0 && (<AdditionalFields
             additionalFields={additionalFields}
             setAdditionalFields={() => setAdditionalFields(!additionalFields)}
             navigation={navigation}
             funExpand={funExpand}
             additionalFieldsRes={additionalFieldsRes}
-          />
+          />)}
 
           <Collapse
             isExpanded={!EquipmentsExpanded}

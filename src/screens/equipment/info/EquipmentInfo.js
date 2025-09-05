@@ -585,7 +585,7 @@ const EquipmentInfo = ({route, navigation}) => {
                 )}
               </View>
             )}
-            <TouchableOpacity
+            {additionalFields?.length > 0 && (<TouchableOpacity
               onPress={() => {
                 seteqptAdditionalFields(!eqptAdditionalFields);
               }}>
@@ -595,7 +595,7 @@ const EquipmentInfo = ({route, navigation}) => {
                   Additional Fields
                 </Text>
               </View>
-            </TouchableOpacity>
+            </TouchableOpacity>)}
 
             <FlatList
               data={additionalFields?.sort((a, b) => a.field_id - b.field_id)}
