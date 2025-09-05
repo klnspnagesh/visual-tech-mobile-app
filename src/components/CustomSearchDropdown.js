@@ -235,6 +235,7 @@ const styles = StyleSheet.create({
     // width: isLabelRequired ? '95%' : '92%',
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: Colors.black,
+    letterSpacing:0.5,
     backgroundColor: handleDropdown ? '#fff' : undefined,
     textAlignVertical: 'center', // Important for Android
     paddingVertical: Platform.OS === 'ios' ? 6 : 2,

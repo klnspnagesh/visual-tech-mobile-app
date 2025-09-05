@@ -22,10 +22,13 @@ const WorkorderList = ({
   onRefresh,
 }) => {
   const {fontSize} = useFontSize();
+
+
   const filteredWorkOrders =
-    selectedStatus && selectedStatus?.length
-      ? workorderList.filter(order => selectedStatus.includes(order.status))
+    selectedStatus?.length
+      ? workorderList.filter(order => selectedStatus?.includes(order.status))
       : workorderList;
+
 
   return (
     <View style={styles.container}>

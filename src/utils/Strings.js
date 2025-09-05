@@ -167,7 +167,7 @@ export default {
   WORKORDERCUSTOMER: 'Customer #',
   SEARCHEQPT: 'Search Equipment  ',
   SEARCHCUSTOMER: 'Type a name  or address.',
-  SEARCHCONTACT: 'Type name, email or telephone.',
+  SEARCHCONTACT: 'Type a name, phone number, or email',
 
   // Add note......
   TITLEERROR: 'Title Should not be empty',
@@ -534,4 +534,6 @@ export default {
   PERSISTENCE_KEY: 'navigationState',
   REPORTBUGMSG:'  Thank you for reporting the issue. Your support ticket{" "}',
   HASCREATED:' has been created.',
+  PASSWORD_WEAK: 'Password must be at least 8 characters long, include uppercase, lowercase, a number, a special character, and contain no spaces.',
+  PASSWORD_TOO_COMMON:'Password is too common or easily guessable. Avoid sequences like "123456", "abcdef", or words like "password" and "admin".'
 };

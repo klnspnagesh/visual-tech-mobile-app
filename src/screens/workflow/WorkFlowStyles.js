@@ -615,7 +615,7 @@ export const WorkFlowStyles = StyleSheet.create({
   },
   calendarStyles: {
     height: 28,
-    width: (WINDOWWIDTH * 90) / 100,
+    width: (WINDOWWIDTH * 40) / 100,
     borderWidth: 1,
     // backgroundColor: 'red',
     justifyContent: 'center',
