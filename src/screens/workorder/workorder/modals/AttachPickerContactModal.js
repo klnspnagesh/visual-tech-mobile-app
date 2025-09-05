@@ -24,7 +24,7 @@ import {
   IconNames,
   increaseIconSize,
 } from '../../../../utils/Values';
-import CheckPermissions from '../../../../components/organisms/CheckPermissions';
+import CheckPermissions, { requestPhotoLibraryPermission } from '../../../../components/organisms/CheckPermissions';
 
 const AttachPickerContactModal = ({
   handleAttachPickerModal,
@@ -85,6 +85,7 @@ const AttachPickerContactModal = ({
   useEffect(() => {
     if (handleAttachPickerCloseModal) {
       CheckPermissions(() => {});
+      requestPhotoLibraryPermission()
     }
   }, [handleAttachPickerCloseModal]);
 

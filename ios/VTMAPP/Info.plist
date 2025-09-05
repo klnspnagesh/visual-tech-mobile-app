@@ -63,8 +63,6 @@
 	<string>Visual Tech uses your photo library to allow technicians to select images for equipment records, and document uploads.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>This app uses speech recognition to convert your spoken words into text.</string>
-	<key>NSUserTrackingUsageDescription</key>
-	<string>Visual Tech uses this identifier to understand user behavior and optimize task workflows.</string>
 	<key>UIAppFonts</key>
 	<array>
 		<string>SofiaProBold.ttf</string>

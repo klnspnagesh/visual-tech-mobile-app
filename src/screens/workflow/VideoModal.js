@@ -38,7 +38,7 @@ const VideoModal = ({
   const frontCamera = allDevices.find(d => d.position === 'front');
   const device = cameraFlip ? frontCamera : backCamera;
 
-  if (device == null && !hasPermission) return <View />; // Return empty view if device is not yet loaded
+  if (device == null || !hasPermission) return <View />; // Return empty view if device is not yet loaded
 
   return (
     <View>
