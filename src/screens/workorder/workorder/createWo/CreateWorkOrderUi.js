@@ -2802,7 +2802,6 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                                 <View>
                                   <TouchableOpacity
                                   testID='ACC'
-                                  id='ACC123'
                                     onPress={handleCustomerContacts}
                                     disabled={Boolean(activeDropdownId)}>
                                     <AddIcon

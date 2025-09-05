@@ -1938,7 +1938,7 @@ const EquipementUI = ({
                               EquipmentUiStyles.eqptIdView(fontSize),
                               {paddingVertical: 0},
                             ]}
-                            testId='InstallDate'
+                             testID='InstallDate'
                             editable={false}
                             placeholder={'Select Install Date'}
                             placeholderTextColor={Colors.black}
@@ -2016,7 +2016,7 @@ const EquipementUI = ({
                               EquipmentUiStyles.eqptIdView(fontSize),
                               {paddingVertical: 0},
                             ]}
-                                  testId='WarrentyDate'
+                            testID='WarrentyDate'
                             editable={false}
                             placeholder={'Select Warranty Date'}
                             placeholderTextColor={Colors.black}
@@ -2147,7 +2147,7 @@ const EquipementUI = ({
                 ?.sort((a, b) => a.field_id - b.field_id)
                 .map((item, idx) => renderItemFun(item, idx))}
 
-            <TouchableOpacity
+            {galleryAttachments?.length > 0 && (<TouchableOpacity
               onPress={() => funExpand(LibraryCategories.GALLERY)}>
               <View style={styles.addViewStyle}>
                 <Image
@@ -2159,7 +2159,7 @@ const EquipementUI = ({
                   {Strings.GALLERY} ({galleryAttachments?.length})
                 </Text>
               </View>
-            </TouchableOpacity>
+            </TouchableOpacity>)}
             <View style={Workorderstyles.newViewTop}>
               {GalleryExpanded && (
                 <View style={Workorderstyles.imagesView}>
