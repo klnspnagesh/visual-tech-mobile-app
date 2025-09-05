@@ -15,21 +15,21 @@ import Colors from '../../utils/Colors';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import {useFontSize} from '../../components/FontSizeContext';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
-import {LogoutNavigation, SubNavigation} from '../../navigation/SubNavigation';
+import {SubNavigation} from '../../navigation/SubNavigation';
 import {UseAppContext} from '../AppContextLogin/LoginAppContext';
 import {changePasswordApi, resetPasswordApi} from '../../services/AuthService';
 import CustomButton from '../../components/atoms/CustomButton';
 import {BOTTOM_TAB_NAVIGATION, Varaitions} from '../../utils/constants';
 import {Buffer} from 'buffer';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import Loginstyles from './LoginStyles';
 import Environment from '../../config/Environment';
 import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
+import Loginstyles from './LoginStyles';
 
 const ResetPassword = ({navigation}) => {
   const state = UseAppContext();
 
-  const {handleClearPassword, handleHideResetPin} = state;
+  const {handleClearPassword, handleHideResetPin,handlePinVerification} = state;
   const {fontSize} = useFontSize();
   const [realName, setRealName] = React.useState('');
 
@@ -44,7 +44,6 @@ const ResetPassword = ({navigation}) => {
   const [loading, setLoading] = React.useState(false);
   const [pwdEye, setPwdEye] = React.useState(true);
   const [pwdEyeConfirm, setPwdEyeConfirm] = React.useState(true);
-  const [passwordModalVisible, setPasswordModalVisible] = React.useState(false);
   const [techEmailId, setTechEmailId] = React.useState('');
   const [changePWDpage, setCHnagePWDpage] = React.useState(false);
 
@@ -154,11 +153,6 @@ const ResetPassword = ({navigation}) => {
     setPwdEyeConfirm(!pwdEyeConfirm);
   };
 
-  const showAlert = (message) => {
-    Alert.alert('Weak Password', message, [{ text: 'OK' }], { cancelable: true });
-  };
-
-  // Regex for common weak patterns
 const weakPatterns = [
   /^password\d*$/i,       // "password", "password1", "password123"
   /^admin\d*$/i,          // "admin", "admin123"
@@ -226,16 +220,10 @@ const isWeakPassword = (password) => {
   const passwordStrengthRegex =
     /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])(?!.*\s).{8,}$/;
   if (!passwordStrengthRegex.test(newPass)) {
-    showAlert(
-      'Password must be at least 8 characters long, include uppercase, lowercase, a number, a special character, and contain no spaces.'
-    );
     return Strings.PASSWORD_WEAK;
   }
 
   if (isWeakPassword(newPass)) {
-    showAlert(
-      'Password is too common or easily guessable. Avoid sequences like "123456", "abcdef", or words like "password" and "admin".'
-    );
     return Strings.PASSWORD_TOO_COMMON;
   }
     return null;
@@ -271,11 +259,7 @@ const isWeakPassword = (password) => {
 
   const handleLogout = async () => {
     await AsyncStorage.clear();
-    LogoutNavigation({
-      to: Strings.AUTHPAGE,
-      params: '',
-      navigation: navigation,
-    });
+    await handlePinVerification(false);
   };
 
   const renderCancel = () => {

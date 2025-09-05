@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, {useCallback,useState} from 'react';
 import {
   View,
   Text,
@@ -40,11 +40,10 @@ import {
   FontsValues,
   IconNames,
   IconSizes,
-  JustifyContentProps,
+
   increaseFontSize,
   increaseIconSize,
   newFigmaScreens,
-  signTypes,
 } from '../../utils/Values';
 import Icon from 'react-native-vector-icons/Ionicons';
 import AttachPickerModal from './WorkFlowModals/AttachPickerModal';
@@ -3831,7 +3830,10 @@ const closeSignatureModal = () => {
 
               <View>
                 <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>
-                  Content : {item?.numeric_type} {item?.numeric_unit}
+                    Content : {' '}  
+                    {item?.numeric_type === 'General Fields'
+                      ? item?.numeric_unit
+                      : `${item?.numeric_type} ${item?.numeric_unit}`}
                 </Text>
                 {(item?.numeric_type === 'Date/Time' ||
                   item?.numeric_type === 'Date') &&
@@ -3849,7 +3851,7 @@ const closeSignatureModal = () => {
                           <TouchableOpacity
                             onPress={() => setStartDateModalIsVisible(true)}>
                             <View
-                              style={WorkFlowStyles.calendarStyles}>
+                              style={WorkFlowStyles.calendarStyles(orientation)}>
                               {localDateAndTime?.selectedStartDate ? (
                                 <Text
                                   style={{
@@ -3901,7 +3903,7 @@ const closeSignatureModal = () => {
                           <TouchableOpacity
                             onPress={() => setCalendarModalVisible(true)}>
                             <View
-                              style={WorkFlowStyles.calendarStyles}>
+                              style={WorkFlowStyles.calendarStyles(orientation)}>
                               <Text
                                 style={{
                                   marginHorizontal: 10,
@@ -3937,7 +3939,7 @@ const closeSignatureModal = () => {
                           <TouchableOpacity
                             onPress={() => setCalendarModalVisible(true)}>
                             <View
-                              style={WorkFlowStyles.calendarStyles}>
+                              style={WorkFlowStyles.calendarStyles(orientation)}>
                               <Text
                                 style={{
                                   marginHorizontal: 10,
@@ -3972,7 +3974,7 @@ const closeSignatureModal = () => {
                         <TouchableOpacity
                           onPress={() => setCalendarModalVisible(true)}>
                           <View
-                            style={WorkFlowStyles.calendarStyles}>
+                            style={WorkFlowStyles.calendarStyles(orientation)}>
                             <Text
                               style={{
                                 marginHorizontal: 10,
@@ -4004,7 +4006,7 @@ const closeSignatureModal = () => {
                         <TouchableOpacity
                           onPress={() => setCalendarModalVisible(true)}>
                           <View
-                            style={WorkFlowStyles.calendarStyles}>
+                            style={WorkFlowStyles.calendarStyles(orientation)}>
                             <Text
                               style={{
                                 marginHorizontal: 10,
@@ -4048,7 +4050,7 @@ const closeSignatureModal = () => {
                           <TouchableOpacity
                             onPress={() => setCalendarModalVisible(true)}>
                             <View
-                              style={WorkFlowStyles.calendarStyles}>
+                              style={WorkFlowStyles.calendarStyles(orientation)}>
                               <Text
                                 style={{
                                   marginHorizontal: 10,
@@ -4229,7 +4231,7 @@ const closeSignatureModal = () => {
                           <TouchableOpacity
                             onPress={() => setStartTimeModalIsVisible(true)}>
                             <View
-                              style={WorkFlowStyles.calendarStyles}>
+                              style={WorkFlowStyles.calendarStyles(orientation)}>
                               {localDateAndTime?.selectedStartTime &&
                                 localDateAndTime?.selectedStartTime.length ===
                                 2 ? (
@@ -5275,23 +5277,6 @@ const closeSignatureModal = () => {
                       </View>
                     )}
                   </View>
-                  {/* {(item?.numeric_type === 'Area' ||
-                    item?.numeric_type === 'Volume') && (
-                      <TouchableOpacity>
-                        <View style={WorkFlowStyles.customTextInput}>
-                          <Text
-                            style={{
-                              fontSize: increaseFontSize(
-                                FontsValues.SEMISMALL,
-                                fontSize,
-                              ),
-                              textAlign: 'center',
-                            }}>
-                            {item?.numeric_type}
-                          </Text>
-                        </View>
-                      </TouchableOpacity>
-                    )} */}
 
                   {(item?.numeric_type === 'Area' ||
                     item?.numeric_type === 'Volume') && (
@@ -6144,7 +6129,7 @@ const closeSignatureModal = () => {
                                         <View
                                           style={{
                                             flex: 1,
-                                            height: 30,
+                                             height: 30,
                                             // width: '30%',
                                             backgroundColor: Colors.bgColor,
                                             justifyContent: 'center',
@@ -6152,8 +6137,8 @@ const closeSignatureModal = () => {
                                             borderRadius: 6,
                                             borderColor: Colors.gray4,
                                             borderWidth: 1,
-                                            padding: 5,
-                                            // paddingHorizontal: 15,
+                                            // padding: 5,
+                                             paddingHorizontal: 7,
                                             flexDirection: 'row',
                                           }}>
                                           <Text
@@ -6166,7 +6151,7 @@ const closeSignatureModal = () => {
                                               : ''}
                                           </Text>
                                           <View style={{ marginLeft: 6 }}>
-                                            <SignatureIcon width={25} height={25} />
+                                            <SignatureIcon width={18} height={18} />
                                           </View>
                                         </View>
                                       </View>

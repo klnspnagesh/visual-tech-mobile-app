@@ -1,5 +1,5 @@
-import React, { useState, useRef } from 'react';
-import { View, Modal, TouchableOpacity, Text, StyleSheet } from 'react-native';
+import React, {useRef,useState} from 'react';
+import {View, Modal, TouchableOpacity,StyleSheet} from 'react-native';
 import {
   Camera,
   useCameraDevices,
@@ -7,24 +7,14 @@ import {
   useCameraFormat,
 } from 'react-native-vision-camera';
 import Icon from 'react-native-vector-icons/Ionicons';
-import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
-import { WINDOWWIDTH } from '../../utils/constants';
 import Loader from '../../utils/Loader';
 import { useFontSize } from '../../components/FontSizeContext';
 import Exif from 'react-native-exif';
 import ImageResizer from 'react-native-image-resizer';
 import {
-  FlexProps,
-  FontsValues,
-  IconSizes,
-  JustifyContentProps,
   ModalPositions,
-  alignProps,
-  increaseFontSize,
-  increaseIconSize,
 } from '../../utils/Values';
-import { Orientation } from 'react-native-video';
 
 const CameraModal = ({
   handleCameraModal,
@@ -37,11 +27,10 @@ const CameraModal = ({
   loading,
   setloading,
 }) => {
-  const { fontSize, iconSize } = useFontSize();
   const cameraRef = useRef(null);
-
   const devices = useCameraDevices();
-  const { hasPermission } = useCameraPermission();
+  const {hasPermission} = useCameraPermission();
+
   const allDevices = Object.values(devices);
 
   const backCamera = allDevices.find(
@@ -105,13 +94,15 @@ const CameraModal = ({
                   size: resizedImage?.size,
                 };
                 await takePicture(imageData);
-                setcameraSwitch(false);
-                // use resizedImage.uri which has correct orientation
               })
               .catch(err => { });
           })
-          .catch(error => { });
-      } catch (error) { }
+          .catch(error => {});
+      } catch (error) {
+        console.error('Error capturing photo:', error);
+      } finally {
+        setcameraSwitch(false);
+      }
     }
   };
 
@@ -140,33 +131,24 @@ const CameraModal = ({
             outputOrientation="preview"
             zoom={zoom}
           />
-          <View style={styles.flipIconView}>
-            <Icon
-              name="sync"
-              size={increaseIconSize(IconSizes.SIZE30, iconSize)}
-              onPress={switchCameraFun}
-              color={Colors.white}
-            />
-          </View>
+         <TouchableOpacity
+    style={styles.closeButton}
+    onPress={() => {
+      setcameraSwitch(false);
+      handleCameraModal();
+    }}>
+    <Icon name="close" size={28} color={Colors.white} />
+  </TouchableOpacity>
+ 
 
-          <View style={styles.buttonsView}>
-            <TouchableOpacity style={styles.capture} onPress={capturePhoto}>
-              <Text style={styles.cancelbutton(fontSize)}>
-                {scandata === true ? Strings.SCANDATA : Strings.CAPTURE}
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={styles.capture}
-              onPress={() => {
-                setcameraSwitch(false);
-                handleCameraModal();
-              }}>
-              <Text style={styles.cancelbutton(fontSize)}>
-                {Strings.CANCEL}
-              </Text>
-            </TouchableOpacity>
-          </View>
+  <TouchableOpacity style={styles.captureButton} onPress={capturePhoto}>
+    <View style={styles.innerCircle} />
+  </TouchableOpacity>
+ 
 
+  <TouchableOpacity style={styles.switchButton} onPress={switchCameraFun}>
+    <Icon name="camera-reverse" size={30} color={Colors.white} />
+    </TouchableOpacity>
           {loading && (
             <View style={styles.loaderContainer}>
               <Loader />
@@ -181,53 +163,49 @@ const CameraModal = ({
 export default CameraModal;
 
 const styles = StyleSheet.create({
-  previewContainer: {
+  container: {
     flex: 1,
-    justifyContent: JustifyContentProps.FLEXEND,
-    alignItems: alignProps.ITEMSCENTER,
+    backgroundColor: 'black',
   },
   preview: {
     ...StyleSheet.absoluteFillObject,
-    justifyContent: JustifyContentProps.FLEXEND,
-    alignItems: alignProps.ITEMSCENTER,
   },
-  container: {
-    flex: 1,
-    justifyContent: JustifyContentProps.FLEXEND,
-  },
-  capture: {
-    borderRadius: 10,
-    height: 40,
-    width: '30%',
-    marginBottom: 20,
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
-    backgroundColor: Colors.blue7,
-    alignSelf: alignProps.ITEMSCENTER,
-  },
-  cancelbutton: fontSize => ({
-    color: Colors.white,
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
-    fontWeight: 'bold',
-    letterSpacing: 0.5,
-  }),
-  buttonsView: {
+  // Close button at top-right
+  closeButton: {
     position: 'absolute',
-    bottom: 20,
-    width: '100%',
-    flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: JustifyContentProps.SPACEEVENLY,
+    top: 40,
+    right: 20,
+    backgroundColor: 'rgba(0,0,0,0.6)',
+    borderRadius: 20,
+    padding: 8,
+    zIndex: 10,
   },
-  flipIconView: {
-    alignItems: alignProps.ITEMSCENTER,
-    alignSelf: alignProps.FLEXEND,
-    width: '9%',
-    backgroundColor: 'rgba(0,0,0,0.5)',
-    justifyContent: 'flex-start',
-    position: ModalPositions.ABSOLUTE,
-    top: '8%',
-    right: '2%',
-    borderRadius: 50,
+  captureButton: {
+    position: 'absolute',
+    bottom: 30,
+    alignSelf: 'center',
+    width: 70,
+    height: 70,
+    borderRadius: 35,
+    borderWidth: 5,
+    borderColor: Colors.white,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  innerCircle: {
+    width: 55,
+    height: 55,
+    borderRadius: 27.5,
+    backgroundColor: Colors.white,
+  },
+  // Switch button at bottom-right corner
+  switchButton: {
+    position: 'absolute',
+    bottom: 40,
+    right: 30,
+    backgroundColor: 'rgba(0,0,0,0.6)',
+    borderRadius: 30,
+    padding: 10,
   },
   loaderContainer: {
     position: 'absolute',

@@ -662,7 +662,7 @@ const woresponse = async sono => {
         const setPromises = workorderstep.map(async wostepitem => {
           const attributeParse = safeParse(wostepitem?.attribute, []);
           const workflowstepsres = attributeParse || [];
- 
+ console.log(workflowstepsres,'workflowstepsres>>>>>>>>>>>',wostepitem)
           const choiceRes = safeParse(wostepitem?.choice_attribute, []);
 
           const choiceResdata = safeParse(wostepitem?.choice_result, {});
@@ -747,7 +747,7 @@ const woresponse = async sono => {
             resallowNote:
               notesDetails.workorder_workflow_step_notes?.length > 0,
             resallowAttachment: attachmentDetails?.length > 0,
-            resallowCustomerView: true,
+            resallowCustomerView: workflowstepsres[0]?.share_customer,
             step_complete: wostepitem?.step_complete || 0,
             series_number: workflowstepsres[0]?.series_number,
             line_number: workflowstepsres[0]?.line_number,
@@ -921,7 +921,7 @@ export const woFlowResponse = async (sono, workflowId) => {
             step_required: workflowstepsres[0].step_required,
             resallowNote: notesDetails.workorder_workflow_step_notes.length > 0,
             resallowAttachment: attachmentDetails.length > 0,
-            resallowCustomerView: true,
+            resallowCustomerView: workflowstepsres[0]?.share_customer,
             step_complete: wostepitem?.step_complete || 0,
             series_number: workflowstepsres[0].series_number, //added newly
             line_number: workflowstepsres[0]?.line_number, //added newly
@@ -1142,7 +1142,7 @@ export const woresponseNonComplited = async (sono, stepCompleted, stepRequired) 
                   ? true
                   : false,
               resallowAttachment: attachmentDetails.length > 0 ? true : false,
-              resallowCustomerView: true,
+              resallowCustomerView: workflowsteps?.share_customer,
               step_complete: wostepitem?.step_complete,
               series_number: workflowsteps?.series_number, //added newly
               line_number: workflowsteps?.line_number, //added newly
@@ -1352,7 +1352,7 @@ export const getIncompleteStepsByWorkOrderAndWorkflow = async (
                   ? true
                   : false,
               resallowAttachment: attachmentDetails.length > 0 ? true : false,
-              resallowCustomerView: true,
+              resallowCustomerView: workflowsteps?.share_customer,
               step_complete: wostepitem?.step_complete
                 ? wostepitem?.step_complete
                 : 0,
@@ -1533,7 +1533,7 @@ export const getIncompleteStepsBySeriesNumber = async (
           step_required: workflowStepDetails?.step_required,
           resallowNote: notesDetails.workorder_workflow_step_notes.length > 0,
           resallowAttachment: attachmentDetails.length > 0,
-          resallowCustomerView: true,
+          resallowCustomerView: workflowStepDetails?.share_customer,
           step_complete: step.step_complete ?? 0,
           series_number: workflowStepDetails?.series_number,
           line_number: workflowStepDetails?.line_number,
