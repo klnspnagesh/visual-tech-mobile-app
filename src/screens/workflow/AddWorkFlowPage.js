@@ -1408,6 +1408,12 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
         optinalSelected={optinalSelected}
         handleOptionSelect={handleOptionSelect}
       />
+      {spinnerSave && (<Modal
+        visible={spinnerSave}
+        transparent
+      >
+        <View></View>
+      </Modal>)}
     </SafeAreaView>
   );
 };
