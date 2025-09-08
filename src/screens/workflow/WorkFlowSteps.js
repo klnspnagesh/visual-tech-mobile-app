@@ -5394,8 +5394,8 @@ return true;
                   </View>
 
                   <View style={WorkFlowStyles.stepsIconsContainer}>
-                    <View>{renderAttachmentIconButton(item)}</View>
-                    <View>{renderNoteIconButton(item)}</View>
+                    {/* <View>{renderAttachmentIconButton(item)}</View>
+                    <View>{renderNoteIconButton(item)}</View> */}
                     <TouchableOpacity
                       onPress={() => handleCheckbox(item)}
                       activeOpacity={0.8}>
