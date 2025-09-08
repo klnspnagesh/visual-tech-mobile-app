@@ -4647,11 +4647,11 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
                 </View>
 
                 <View style={ChildrenworkflowStyles.stepsIconsContainer}>
-                  <View>
+                  {/* <View>
                     {renderAttachmentIcon(item, iconSize, handleAttachModal)}
                   </View>
 
-                  <View>{renderNoteIcon(item, localdbnotes, iconSize)}</View>
+                  <View>{renderNoteIcon(item, localdbnotes, iconSize)}</View> */}
 
                   <TouchableOpacity
                     onPress={() => handleCheckbox(item)}
