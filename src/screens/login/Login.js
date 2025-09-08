@@ -284,7 +284,9 @@ const Login = ({ navigation, EsLintIssues }) => {
 
   return (
     <SafeAreaView style={{flex:1}} edges={['left','right']}>
-      <KeyboardAwareScrollView style={{flex:1}} contentContainerStyle={{flexGrow: 1}} keyboardShouldPersistTaps={'handled'} enableOnAndroid>
+      <KeyboardAwareScrollView style={{flex:1}} contentContainerStyle={{flexGrow: 1}} 
+      bounces={false}
+      keyboardShouldPersistTaps={'handled'} enableOnAndroid>
 
 
         <LoginHeader /> 

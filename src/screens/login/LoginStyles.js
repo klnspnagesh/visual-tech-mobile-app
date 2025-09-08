@@ -273,8 +273,10 @@ const Loginstyles = StyleSheet.create({
   }),
   errorTextView: {
     // marginTop: 6,
+    width:'90%',
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
+    alignSelf:alignProps.ITEMSCENTER,
   },
   rememberView: {
     marginTop: 8,

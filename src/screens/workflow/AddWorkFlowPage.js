@@ -11,6 +11,7 @@ import {
   KeyboardAvoidingView,
   TouchableWithoutFeedback,
   Keyboard,
+  Modal,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -1257,7 +1258,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
             {!spinnerSave ? (
               <View style={{ width: 25, marginRight: 3 }}>
                 {specificWorkFlow?.length > 0 && (
-                  <TouchableOpacity onPress={handleButtonClick} testId='WorkFlowAdd'>
+                  <TouchableOpacity onPress={handleButtonClick} testID='WorkFlowAdd'>
                     <SaveIcon width={26} height={26} />
                   </TouchableOpacity>
                 )}
@@ -1365,6 +1366,12 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
       )}
       </TouchableWithoutFeedback>
       </KeyboardAvoidingView>
+      {spinnerSave && (<Modal
+      visible={spinnerSave}     
+      transparent
+            >
+              <View></View>
+               </Modal>)}
       <DeleteWorkFlowModal
         handleDeleteWorkFlowModal={() => SetDeleteWorkFlowModalVisible(false)}
         handleDeleteWorkflowCloseModal={DeleteWorkFlowModalVisible}

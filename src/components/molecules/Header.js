@@ -287,7 +287,7 @@ const Header = ({
             </TouchableOpacity>
           ) : (
             <View style={styles.mainView}>
-              <TouchableOpacity onPress={() => setSettingsModalVisible(true)}>
+              <TouchableOpacity onPress={() => setSettingsModalVisible(true)} testID='List'>
                 {techAvatar ? (
                   <UserAvatar
                     size={avatariconSizeValue}
