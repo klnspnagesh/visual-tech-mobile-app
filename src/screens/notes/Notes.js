@@ -483,7 +483,7 @@ const Notes = ({route, navigation}) => {
         screenName={action}
       />
 
-      <AddEditNoteNewModal
+      {isNoteModalVisible && (<AddEditNoteNewModal
         NoteModalVisible={isNoteModalVisible}
         handleNoteModal={toggleModal}
         sono={sono}
@@ -506,7 +506,7 @@ const Notes = ({route, navigation}) => {
         identifier={isCustomerNotes}
         isDetailsNotes={isDetailsNotes}
         handleCustomerSelectedNoteId={handleCustSelectedNoteId}
-      />
+      />)}
     </SafeAreaView>
   );
 };

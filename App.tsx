@@ -7,22 +7,20 @@ import { TabDataProvider } from './src/navigation/CreateTopTabContext/TabDataCon
 import { WorkflowProvider } from './src/screens/workflow/WorkflowContext';
 import { WebSocketProvider } from './src/screens/WebSocket/WebSocketContext';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import Colors from './src/utils/Colors';
-
 export default function App() {
   LogBox.ignoreAllLogs();
 
   return (
     <SafeAreaProvider>
-       
-         <StatusBar
-   barStyle="dark-content"
-  translucent={true}
-  backgroundColor={Colors.blue7}
-/>
+      <StatusBar
+        barStyle="dark-content"
+        translucent={true}
+        backgroundColor={Colors.blue7}
+      />
       <GestureHandlerRootView style={{ flex: 1 }}>
-          
+
         <FontSizeProvider>
           <WorkOrderProvider>
             <WorkflowProvider>
@@ -34,9 +32,9 @@ export default function App() {
             </WorkflowProvider>
           </WorkOrderProvider>
         </FontSizeProvider>
-       
+
       </GestureHandlerRootView>
-     
+
     </SafeAreaProvider>
   );
 }

@@ -1,4 +1,4 @@
-import React, {useCallback, useEffect, useState, useRef} from 'react';
+import React, {useCallback, useEffect, useState, useRef, useMemo} from 'react';
 import {
   View,
   Text,
@@ -12,6 +12,7 @@ import {
   Platform,
   KeyboardAvoidingView,
   Modal,
+  FlatList,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {WorkFlowStyles} from './WorkFlowStyles';
@@ -65,6 +66,8 @@ import woresponse, {
   getIncompleteStepsByWorkOrderAndWorkflow,
   getNonCompletedWorkflowStepLevelForCheck,
   getSeriesCompletedstepsFormatted,
+  getWoFlowStepAndType,
+  getwoworkflowstep,
   woFlowResponse,
   woresponseNonComplited,
 } from '../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
@@ -120,6 +123,8 @@ import { MathTruncHandler } from '../../components/MathTruncHandler';
 import { checkNonReqStepValidity } from './NonRequiredStepRules';
 import RemoveYesNoWorkFlows from './WorkFlowModals/RemoveYesNoWorkFlows';
 import YesOrNoModal from './WorkFlowModals/YesOrNoModal';
+import AddEditNoteNewModal from '../notes/AddEditNoteNewModal';
+import AttachPickerModal from './WorkFlowModals/AttachPickerModal';
 
 const FADE_DURATION = 100; // in ms
 const FADE_OUT_DELAY = 1000; // in ms
@@ -153,6 +158,21 @@ const WorkFlow = ({
     expandedSteps,
     setExpandedSteps,
     setWorkOrderList,
+    setServiceOrderNotes,
+    setworkodrDetailsTags,
+
+    /////////////////////////////// WorkFlow Steps Modal Handlers Start////////////////////////////////
+    workflowStepsNoteModal,
+    handleWorkFlowStepNoteModal,
+    workflowStepsAttachPickerModal,
+    handleWorkFlowStepAttachPickerModal,
+    /////////////////////////////// WorkFlow Steps Modal Handlers End////////////////////////////////
+
+
+    /////////////////////////////// WorkFlow Children Steps Modal Handlers Start////////////////////////////////
+    workflowChildrenNoteModal,
+    handleWorkFlowChildrenNoteModal,
+    /////////////////////////////// WorkFlow Children Steps Modal Handlers End////////////////////////////////
   } = useTabData();
 
   const {
@@ -180,6 +200,7 @@ const WorkFlow = ({
   const [TagNameModalVisible, setTagNameModalVisible] = React.useState(false);
   const [RequiredStepExistModalVisible, setRequiredStepExistModalVisible] =
     React.useState(false);
+    const [workflowStepType, setWorkflowStepType] = useState([]);
   const [DeleteTag, SetDeleteTag] = React.useState({});
   const [TagFullName, SetTagFullName] = React.useState({});
   const [workflowData, setWorkflowData] = React.useState({steps: []});
@@ -277,11 +298,11 @@ const WorkFlow = ({
     }
   };
 
-  const handleContentSizeChange = (_width, height) => {
+  const handleContentSizeChange = useCallback((_width, height) => {
     if (height !== contentHeight) {
       setContentHeight(height);
     }
-  };
+  },[]);
 
   const iconSizeValue = increaseIconSize(22, iconSize);
 
@@ -366,22 +387,22 @@ const WorkFlow = ({
     };
   };
 
-  // useEffect(() => {
-  //   if (isLayoutReady && scrollViewRef.current && scrollVertical > 0) {
-  //     setTimeout(() => {
-  //       scrollViewRef.current
-  //         ?.getScrollResponder()
-  //         ?.scrollTo({x: 0, y: scrollVertical, animated: true});
-  //       setIsLayoutReady(false);
-  //       setInitialScroll(false);
-  //     }, 1);
-  //   }
-  // }, [
-  //   isLayoutReady &&
-  //     scrollViewRef?.current &&
-  //     scrollVertical > 0 &&
-  //     initialScroll,
-  // ]);
+  useEffect(() => {
+    if (isLayoutReady && scrollViewRef.current && scrollVertical > 0) {
+      setTimeout(() => {
+        scrollViewRef.current
+          ?.getScrollResponder()
+          ?.scrollTo({x: 0, y: scrollVertical, animated: true});
+        setIsLayoutReady(false);
+        setInitialScroll(false);
+      }, 1);
+    }
+  }, [
+    isLayoutReady &&
+      scrollViewRef?.current &&
+      scrollVertical > 0 &&
+      initialScroll,
+  ]);
 
   const uuid = useUuid();
 
@@ -558,7 +579,7 @@ const WorkFlow = ({
             Workflows_steps: updatedSteps,
           };
 
-          forwardStatus = await areAllCompeted(updatedWorkflowObject);
+          forwardStatus = await areAllStepsCompleted(updatedWorkflowObject);
 
           rqrdIncmpUpdt =
             forwardStatus &&
@@ -640,20 +661,32 @@ const WorkFlow = ({
     }
   };
 
-  const checkIfAllChidCompleteDone = async step => {
+  const checkIfAllChidCompleteDone = async (step) => {
     try {
-      // ✅ Fetch series steps
-      const seriesSteps = await getNonCompletedWorkflowStepLevelForCheck(
-        step,
-        false,
-        sono,
-      );
-      // ✅ Check if all steps are complete
-      const isParentStepValid = seriesSteps?.every(s => s.step_complete === 1);
-      return isParentStepValid;
+      const seriesSteps = await getNonCompletedWorkflowStepLevelForCheck(step, false, sono);
+
+      const parsedSteps = seriesSteps.flatMap((workflowStep) => {
+        try {
+          const attributes = JSON.parse(workflowStep?.attribute);
+          return Array.isArray(attributes)
+            ? attributes.map(({ step_name, step_type, step_required }) => ({
+                step_name,
+                step_type,
+                step_required,
+              }))
+            : [];
+        } catch (e) {
+          console.warn('Invalid JSON in attribute:', workflowStep?.attribute);
+          return [];
+        }
+      });
+
+      setWorkflowStepType(parsedSteps);
+      const isAllChildStepsComplete = seriesSteps.every(step => step.step_complete === 1);
+      return isAllChildStepsComplete;
     } catch (error) {
-      console.error('Error checking parent step completion:', error);
-      return false; // ✅ Return false in case of an error
+      console.error('Error checking child step completion:', error);
+      return false;
     }
   };
 
@@ -784,6 +817,16 @@ const WorkFlow = ({
     valid_phoneNumber,
   ) => {
     if (item?.step_required === true) {
+      const choiceId = item?.choice_result;
+
+      const matchedChoice = item?.step_choice?.find(
+        (choice) => choice.choice_id === choiceId
+      );
+      if (matchedChoice && (item?.type === EquipmentWorkFlows_Values.YesNo_Selection || item?.type === EquipmentWorkFlows_Values.Create_Drop_Down)) {
+        item.image_required = matchedChoice.image_required ?? item.image_required;
+        item.note_required = matchedChoice.note_required ?? item.note_required;
+      }
+
       if (
         item.note_required === true &&
         item.notes.workorder_workflow_step_notes.length === 0
@@ -826,7 +869,7 @@ const WorkFlow = ({
         AttachContentRules.push(EquipmentWorkFlows_Values.Value_Required);
       } else if (
         item.type === EquipmentWorkFlows_Values.Create_Drop_Down &&
-        (item.choice_result === '' || item.choice_result === null)
+        (item.choice_result == null || item.choice_result === '')
       ) {
         setErrorMsgVisible(!ErrorMsgVisible);
         AttachContentRules.push(EquipmentWorkFlows_Values.Choice_Required);
@@ -982,7 +1025,6 @@ const WorkFlow = ({
       const initialExpandedSteps = {...expSteps};
       if (Object.keys(initialExpandedSteps).length > 0) {
         response[0]?.forEach((workflow, index) => {
-          const result = areAllCompeted(workflow, index);
           workflow?.Workflows_steps?.forEach(step => {
             if (step?.children?.length > 0) {
               if (initialExpandedSteps[step.workorder_step_id] !== undefined) {
@@ -997,7 +1039,6 @@ const WorkFlow = ({
         setExpandedSteps(initialExpandedSteps);
       } else {
         response[0]?.forEach((workflow, index) => {
-          const result = areAllCompeted(workflow, index);
           workflow?.Workflows_steps?.forEach(step => {
             if (step?.children?.length > 0) {
               initialExpandedSteps[step.workorder_step_id] = true;
@@ -1048,10 +1089,12 @@ const WorkFlow = ({
       sono,
       workflows,
       setworkflows,
-      notesTagsTypes,
       resetFlagForSocketRender,
       expandedSteps,
       setExpandedSteps,
+      setWorkOrderList,
+      setServiceOrderNotes,
+      setworkodrDetailsTags
     });
 
     if (workflows?.length === 0 || parsedTabFlag) {
@@ -1217,12 +1260,16 @@ const WorkFlow = ({
   }, [showInstructions]);
 
   React.useEffect(() => {
-    const showInst = EventRegister.addEventListener(
-      'SHOW_OPEN_STEPS',
-      newStatus => {
-        viewRemainingOpenSteps(newStatus, 0, 'header');
-      },
-    );
+    const showInst = EventRegister.addEventListener('SHOW_STEP_MODE', mode => {
+      if (mode === 'open') {
+        viewRemainingOpenSteps(false, 0, 'header', 'required');
+      } else if (mode === 'all') {
+        viewRemainingOpenSteps(true, 0, 'header', 'open');
+      } else if (mode === 'required') {
+        viewRemainingOpenSteps(true, 0, 'header', 'all');
+      }
+    });
+ 
     return () => {
       EventRegister.removeEventListener(showInst);
     };
@@ -1261,16 +1308,27 @@ const WorkFlow = ({
 
           updateWorkflows = workflowsResults?.flatMap(item => item[0]);
         } else if (type === 'header') {
-          if (val) {
-            await getWoResponse();
-          } else {
+          if (val2 === 'all') {
+          await getWoResponse();
+          updateWorkflows = null;
+          } else if (val2 === 'open') {
             try {
-              const woresult = await woresponseNonComplited(sono, false);
+              const woresult = await woresponseNonComplited(sono, false, false);
               updateWorkflows = woresult[0];
               setWWflowsMain(updateWorkflows);
             } catch (_error) {
               console.error('Error fetching non-completed workflows:', _error);
             }
+          } else if (val2 === 'required') {
+            try {
+              const woresult = await woresponseNonComplited(sono, false, true);
+              updateWorkflows = woresult[0];
+              setWWflowsMain(updateWorkflows);
+            } catch (_error) {
+              console.error('Error fetching required workflows:', _error);
+            }
+          } else {
+            console.warn('Unknown val2 mode:', val2);
           }
         } else if (type === 'children') {
           const workflowRes = await getIncompleteStepsBySeriesNumber(
@@ -1279,6 +1337,7 @@ const WorkFlow = ({
             id?.series_number,
             !val,
           );
+          updateWorkflows = null
           setworkflows(prevWorkflows =>
             prevWorkflows.map(workflow =>
               workflow.work_order_workflow_id === id?.work_order_workflow_id
@@ -1299,10 +1358,9 @@ const WorkFlow = ({
         } else {
           console.warn('No matching workflow found for ID:', id);
         }
-
-        if (updateWorkflows.length) {
-          setworkflows(updateWorkflows);
-        }
+       if (updateWorkflows != null) {
+         setworkflows(updateWorkflows || []);
+       }
       } catch (error) {
         console.error('Error in viewRemainingOpenSteps:', error);
       } finally {
@@ -1370,7 +1428,7 @@ const WorkFlow = ({
   const updateSoftCheck = (workflowId, value) => {
     setSoftCheckMap(prevState => ({...prevState, [workflowId]: value}));
   };
-  const areAllCompeted = (workflow, index) => {
+  const areAllStepsCompleted = (workflow, index) => {
     if (softRefersh) {
       const softCheckValue = workflow.Workflows_steps.every(step => {
         const isStepCompleted = step?.step_complete === 1;
@@ -1391,7 +1449,7 @@ const completeStepLevel = async (specificWKflow, specificStep) => {
     const currentWorkflows = workflowsRef.current;
 
     // Evaluate if all steps are completed
-    const forwardStatus = areAllCompeted(specificWKflow);
+    const forwardStatus = areAllStepsCompleted(specificWKflow);
 
     // Check if workflow should be marked complete based on response flag
     const rqrdIncmpUpdt =
@@ -1505,14 +1563,18 @@ const completeStepLevel = async (specificWKflow, specificStep) => {
   const forciblyCompletes = async key => {
     const WoWfId = typeof key === 'object' ? key.work_order_workflow_id : key;
     const WoWfSpId = typeof key === 'object' ? key.workorder_step_id : null;
-
+  if (typeof key === 'object') {
     const updatedWorkflows = await Promise.all(
       workflows.map(async workflow => {
-        if (MathTruncHandler(workflow.work_order_workflow_id) === MathTruncHandler(WoWfId)) {
+        if (
+          MathTruncHandler(workflow.work_order_workflow_id) ===
+          MathTruncHandler(WoWfId)
+        ) {
           const updatedSteps = workflow.Workflows_steps.map(step => {
             const originalStep = step.step_complete;
             const isTargetStep = MathTruncHandler(WoWfSpId)
-              ? MathTruncHandler(step.workorder_step_id) === MathTruncHandler(WoWfSpId)
+              ? MathTruncHandler(step.workorder_step_id) ===
+                MathTruncHandler(WoWfSpId)
               : true;
 
             if (isTargetStep) {
@@ -1564,7 +1626,7 @@ const completeStepLevel = async (specificWKflow, specificStep) => {
             Workflows_steps: updatedSteps,
           };
 
-          const forwardStatus = areAllCompeted(CmplWkfl);
+          const forwardStatus = areAllStepsCompleted(CmplWkfl);
           const rqrdIncmpUpdt =
             forwardStatus &&
             (await getWoFlowResponseFlag(CmplWkfl?.work_order_workflow_id));
@@ -1591,8 +1653,11 @@ const completeStepLevel = async (specificWKflow, specificStep) => {
     setIsAllRequiredStepsAreDone(false);
     setIsAllNonRequiredStepsAreDone(false);
     setRequiredStepExistModalVisible(false);
-    // setSoftRefersh(true);
-  };
+  } else {
+    await completeworkflowLevel(WoWfId, 1);
+  }
+  // setSoftRefersh(true);
+};
 
   const forciblyCompletesFalse = key => {
     if (isforciblyCompletesPrevious.hasOwnProperty(key)) {
@@ -1848,7 +1913,7 @@ const completeStepLevel = async (specificWKflow, specificStep) => {
     }));
   };
 
-  const headerExpandHandler = async id => {
+  const handleOpenCloseWorkFlows = async (id) => {
     const savedState = await getUserFromStorageAsync(
       'WORKFLOW_SCROLL_POSITIONS',
     );
@@ -1878,7 +1943,10 @@ const completeStepLevel = async (specificWKflow, specificStep) => {
       handleHeaderData,
       'WORKFLOW_SCROLL_POSITIONS',
     );
+  }
 
+  const headerExpandHandler = id => {
+  handleOpenCloseWorkFlows(id)
     setCollapsedSections(prev => {
       return {
         ...prev,
@@ -1887,7 +1955,19 @@ const completeStepLevel = async (specificWKflow, specificStep) => {
     });
   };
 
-  const handleScrollStorage = async position => {
+  const resetReqStepModal = () => {
+  setRequiredStepExistModalVisible(false);
+  setIsAllRequiredStepsAreDone(false);
+  setIsAllNonRequiredStepsAreDone(false);
+  setIsReqWWID(null);
+  setNonRequiredCountWorkflow(null);
+  setRequiredCountWorkflow(null);
+  setAllStepsChecked(false);
+  setWorkflowStepType([]);
+};
+
+
+  const handleScrollStorage = useCallback(async position => {
     setLockAutoScroll(false);
     const savedState = await getUserFromStorageAsync(
       'WORKFLOW_SCROLL_POSITIONS',
@@ -1920,9 +2000,169 @@ const completeStepLevel = async (specificWKflow, specificStep) => {
     );
 
     handleScrollVerticalPostion(position);
-  };
+  },[]);
 
-  const SectionHeaderItems = ({section}) => {
+const handleOpenRequiredStepsModal = async (workflowItem) => {
+  if (jobStatus === Status.COMPLETED) return;
+
+  const workflowComplete = workflowItem?.workflow_complete;
+
+  const isIncomplete = 
+    workflowComplete === 0 || workflowComplete === null;
+
+  // const isIncomplete =  !(await getWoFlowResponseFlag(
+  //                         it?.work_order_workflow_id,
+  //                       ))
+  if (isIncomplete) {
+    setRequiredStepExistModalVisible(true);
+    setWorkflowsCounts(workflowItem.work_order_workflow_id);
+    setIsReqWWID(workflowItem.work_order_workflow_id);
+    setIsAllRequiredStepsAreDone(areAllRequiredStepsCompleted(workflowItem));
+    setIsAllNonRequiredStepsAreDone(areAllNonRequiredStepsCompleted(workflowItem));
+
+    try {
+      const wfStepData = await getWoFlowStepAndType(
+        sono,
+        workflowItem.work_order_workflow_id
+      );
+      setWorkflowStepType(wfStepData);
+    } catch (error) {
+      console.error('Failed to fetch workflow step data:>>>>>', error);
+    }
+  } else {
+    completeworkflowLevel(
+      workflowItem.work_order_workflow_id,
+      workflowComplete === 1 ? 0 : 1
+    );
+  }
+};
+
+  const WorkFlowChildrenStepList = ({childItem, it}) => {
+      return (
+        <View
+                          
+                          style={{
+                            width: '100%',
+                            alignItems: 'flex-end',
+                            alignSelf: 'flex-end',
+                             
+
+                          }}>
+                          <ChildrenSerisSteps
+                            item={
+                              showInstructions
+                                ? {
+                                    ...childItem,
+                                    step_instructions: undefined,
+                                  }
+                                : childItem
+                            }
+                            route={route}
+                            forwardworkflowfun={forwardworkflowfun}
+                            customerNum={customerNum}
+                            onChange={handleWorkflowData}
+                            handleCheckbox={handleCheckbox}
+                            navigation={navigation}
+                            workorder_workflow_step_notes={
+                              childItem?.notes?.workorder_workflow_step_notes
+                            }
+                            itemEquipmets={it?.Equipments}
+                            sono={sono}
+                            interfacenumber={route?.params?.interfacenumber}
+                            jobStatus={jobStatus}
+                            it={it}
+                            replaceWorkflowStep={replaceWorkflowStep}
+                            forciblyCompletesFalse={forciblyCompletesFalse}
+                            wWfId={it?.work_order_workflow_id}
+                            backwardworkflowfun={backwardworkflowfun}
+                            equipmentUpdate={equipmentUpdate}
+                            completeStepLevel={completeStepLevel}
+                          />
+                          <View style={WorkFlowStyles.labelGap} />
+                        </View>
+      )
+  }
+
+  const WorkFlowStepsList = ({item, it}) => {
+     const hasChildren = item?.children?.length > 0;
+     const sortedChildren = useMemo(() => {
+    return item?.children.sort((a, b) => a.line_number - b.line_number)
+  }, [item?.children]);
+
+  
+    return (
+              <View
+                style={{
+                  paddingHorizontal: Platform.OS === 'ios' ? 3 : 2,
+                  width: '100%',
+                  borderWidth: item.type === ContentTypes.CREATESERIES ? 3 : 0,
+                  borderColor:
+                    item.type === ContentTypes.CREATESERIES ? '#d9d9d9' : '',
+                  borderRadius: 10,
+                  margin: 2,
+  
+                }}>
+                {/* Parent Workflow Step */}
+                <TouchableOpacity
+                  onPress={
+                    hasChildren
+                      ? () => toggleStep(item?.workorder_step_id, hasChildren)
+                      : null
+                  }
+                  disabled={!hasChildren}>
+                  <WorkFlowSteps
+                    item={
+                      showInstructions
+                        ? {
+                            ...item,
+                            step_instructions: undefined,
+                          }
+                        : item
+                    }
+                    route={route}
+                    forwardworkflowfun={forwardworkflowfun}
+                    customerNum={customerNum}
+                    onChange={handleWorkflowData}
+                    handleCheckbox={handleCheckbox}
+                    navigation={navigation}
+                    workorder_workflow_step_notes={
+                      item?.notes?.workorder_workflow_step_notes
+                    }
+                    itemEquipmets={it?.Equipments}
+                    sono={sono}
+                    interfacenumber={route?.params?.interfacenumber}
+                    jobStatus={jobStatus}
+                    it={it}
+                    replaceWorkflowStep={replaceWorkflowStep}
+                    forciblyCompletesFalse={forciblyCompletesFalse}
+                    wWfId={it?.work_order_workflow_id}
+                    completeStepLevel={completeStepLevel}
+                    equipmentUpdate={equipmentUpdate}
+                  />
+                </TouchableOpacity>
+                
+                {hasChildren && expandedSteps[item?.workorder_step_id] && (
+                  
+                    <FlatList
+                    data={sortedChildren || []}
+                    renderItem={({item:childItem})=>{
+                            return (
+                              <WorkFlowChildrenStepList
+                              childItem={childItem}
+                              it={it}
+                              />
+                            )
+                    }}
+
+                    keyExtractor={(_, i)=> i.toString()}
+                    />
+                )}
+                
+              </View>
+            );
+  }
+
+  const SectionHeaderItems = useCallback(({section}) => {
     const it = section.data[0];
     return (
       <View
@@ -1938,31 +2178,7 @@ const completeStepLevel = async (specificWKflow, specificStep) => {
                   alignItems: 'center',
                 }}>
                 <TouchableOpacity
-                  onPress={async () => {
-                    if (jobStatus !== Status.COMPLETED) {
-                      if (
-                        !(await getWoFlowResponseFlag(
-                          it?.work_order_workflow_id,
-                        ))
-                      ) {
-                        setRequiredStepExistModalVisible(true);
-                        setWorkflowsCounts(it.work_order_workflow_id);
-                        setIsReqWWID(it.work_order_workflow_id);
-                        setIsAllRequiredStepsAreDone(
-                          areAllRequiredStepsCompleted(it),
-                        );
-
-                        setIsAllNonRequiredStepsAreDone(
-                          areAllNonRequiredStepsCompleted(it),
-                        );
-                      } else {
-                        completeworkflowLevel(
-                          it?.work_order_workflow_id,
-                          it?.workflow_complete === 1 ? 0 : 1,
-                        );
-                      }
-                    }
-                  }}
+                    onPress={() => handleOpenRequiredStepsModal(it)}
                   // disabled={
                   //   it?.workflow_complete === 1
                   // }
@@ -2176,137 +2392,34 @@ const completeStepLevel = async (specificWKflow, specificStep) => {
         </View>
       </View>
     );
-  };
+  },[custEquipCount]);
 
-  const SectionRenderItems = ({item, section}) => {
-    const it = item;
+  const SectionRenderItems = useCallback(({item, section}) => {
+    const sortedSteps = useMemo(() => {
+  return item?.Workflows_steps?.slice()?.sort((a, b) => a.line_number - b.line_number) || [];
+}, [item?.Workflows_steps]);
     if (!collapsedSections[section.id]) return null;
     return (
       <View style={styles.renderItemContainerStyles}>
         <View
           style={{
-            justifyContent: 'center',
-            alignItems: 'center',
             width: '100%',
-
-
             paddingHorizontal: 4,
           }}>
-          {it?.Workflows_steps?.sort(
-            (a, b) => a.line_number - b.line_number,
-          ).map((item, i) => {
-            const hasChildren = item?.children?.length > 0;
-
-            return (
-              <View
-                key={i}
-                style={{
-                  paddingHorizontal: Platform.OS === 'ios' ? 3 : 2,
-                  width: '100%',
-                  borderWidth: item.type === ContentTypes.CREATESERIES ? 3 : 0,
-                  borderColor:
-                    item.type === ContentTypes.CREATESERIES ? '#d9d9d9' : '',
-                  borderRadius: 10,
-                  margin: 2,
-                  // padding:3
-               
-  
-                }}>
-                {/* Parent Workflow Step */}
-                <TouchableOpacity
-                  onPress={
-                    hasChildren
-                      ? () => toggleStep(item?.workorder_step_id, hasChildren)
-                      : null
-                  }
-                  disabled={!hasChildren}>
-                  <WorkFlowSteps
-                    item={
-                      showInstructions
-                        ? {
-                            ...item,
-                            step_instructions: undefined,
-                          }
-                        : item
-                    }
-                    route={route}
-                    forwardworkflowfun={forwardworkflowfun}
-                    customerNum={customerNum}
-                    onChange={handleWorkflowData}
-                    handleCheckbox={handleCheckbox}
-                    navigation={navigation}
-                    workorder_workflow_step_notes={
-                      item?.notes?.workorder_workflow_step_notes
-                    }
-                    itemEquipmets={it?.Equipments}
-                    sono={sono}
-                    interfacenumber={route?.params?.interfacenumber}
-                    jobStatus={jobStatus}
-                    it={it}
-                    replaceWorkflowStep={replaceWorkflowStep}
-                    forciblyCompletesFalse={forciblyCompletesFalse}
-                    wWfId={it?.work_order_workflow_id}
-                    completeStepLevel={completeStepLevel}
-                    equipmentUpdate={equipmentUpdate}
-                  />
-                </TouchableOpacity>
-                {/* Children Series Steps (Expanded/Collapsed) */}
-                {hasChildren && expandedSteps[item?.workorder_step_id] && (
-                  <View>
-                    {item?.children
-                      ?.sort((a, b) => a.line_number - b.line_number)
-                      .map((childItem, i) => (
-                        <View
-                          key={i}
-                          style={{
-                            width: '100%',
-                            alignItems: 'flex-end',
-                            alignSelf: 'flex-end',
-                             
-
-                          }}>
-                          <ChildrenSerisSteps
-                            item={
-                              showInstructions
-                                ? {
-                                    ...childItem,
-                                    step_instructions: undefined,
-                                  }
-                                : childItem
-                            }
-                            route={route}
-                            forwardworkflowfun={forwardworkflowfun}
-                            customerNum={customerNum}
-                            onChange={handleWorkflowData}
-                            handleCheckbox={handleCheckbox}
-                            navigation={navigation}
-                            workorder_workflow_step_notes={
-                              childItem?.notes?.workorder_workflow_step_notes
-                            }
-                            itemEquipmets={it?.Equipments}
-                            sono={sono}
-                            interfacenumber={route?.params?.interfacenumber}
-                            jobStatus={jobStatus}
-                            it={it}
-                            replaceWorkflowStep={replaceWorkflowStep}
-                            forciblyCompletesFalse={forciblyCompletesFalse}
-                            wWfId={it?.work_order_workflow_id}
-                            backwardworkflowfun={backwardworkflowfun}
-                            equipmentUpdate={equipmentUpdate}
-                          />
-                          <View style={WorkFlowStyles.labelGap} />
-                        </View>
-                      ))}
-                  </View>
-                )}
-                {/* <View style={WorkFlowStyles.SerislabelGap} /> */}
-              </View>
-            );
-          })}
+            <FlatList
+              data={sortedSteps}
+              renderItem={({item:stepsItem})=>(<WorkFlowStepsList
+                                                  item={stepsItem}
+                                                  it={item}
+                                                  style={{width:"100%"}}
+                                                />)}
+              keyExtractor={(item)=> item?.line_number.toString()}
+            />
+          
         </View>
       </View>
     );
-  };
+  },[collapsedSections, expandedSteps]);
 
   const SectionItemSeparator = () => {
     return <View style={{height: 1, width: '100%', backgroundColor: '#fff'}} />;
@@ -2353,7 +2466,33 @@ const completeStepLevel = async (specificWKflow, specificStep) => {
     );
   };
 
+  // ✅ Memoize transformed data
+  const WorkFlowsdata = useMemo(() => {
+    return [...workflows]
+      .sort((a, b) => a.line_number - b.line_number)
+      .map((workflow) => ({
+        title: workflow?.workflow_name,
+        id: workflow?.work_order_workflow_id,
+        data: [workflow], // SectionList expects data as an array
+      }));
+  }, [workflows]);
+
+   const keyExtractor = useCallback(
+    (item) =>
+      item?.work_order_step_id?.toString() ||
+      item?.work_order_workflow_id?.toString(),
+    [workflows]
+  );
+
   const SectionsListComponent = () => {
+    // const WorkFlowsdata = [...workflows]
+    //           .sort((a, b) => a.line_number - b.line_number)
+    //           .map((workflow, index) => ({
+    //             title: workflow?.workflow_name,
+    //             id: workflow?.work_order_workflow_id,
+    //             data: [workflow],
+    //             index,
+    //           }))
     return (
       <KeyboardAvoidingView
         style={{flex: 1}}
@@ -2364,24 +2503,9 @@ const completeStepLevel = async (specificWKflow, specificStep) => {
           <SectionList
             getItemLayout={getItemLayout}
             stickySectionHeadersEnabled={true}
-            // sections={sectionsData() ?? []}
-            sections={[...workflows]
-              .sort((a, b) => {
-                // if (isConnected) {
-                  return a.line_number - b.line_number;
-                // } else {
-                //   const aValue = String(a.work_order_workflow_id);
-                //   const bValue = String(b.work_order_workflow_id);
-                //   return aValue.localeCompare(bValue);
-                // }
-              })
-              .map((workflow, index) => ({
-                title: workflow?.workflow_name,
-                id: workflow?.work_order_workflow_id,
-                data: [workflow],
-                index,
-              }))}
-            keyExtractor={({work_order_workflow_id}) => work_order_workflow_id}
+            sections={WorkFlowsdata}
+            keyExtractor={keyExtractor}
+            // keyExtractor={({work_order_workflow_id}) => work_order_workflow_id}
             renderSectionHeader={SectionHeaderItems}
             SectionSeparatorComponent={SectionItemSeparator}
             renderItem={SectionRenderItems}
@@ -2390,37 +2514,32 @@ const completeStepLevel = async (specificWKflow, specificStep) => {
             ListFooterComponent={SectionFooterItems}
             style={WorkFlowStyles.mainView}
             contentContainerStyle={{flexGrow: 1, paddingTop: 4}}
-            // onScrollToIndexFailed={({}) => {}} // don't remove this it's a fallback
+            onScrollToIndexFailed={({}) => {}} // don't remove this it's a fallback
             refreshControl={
               <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
             }
             ref={scrollViewRef}
-            // {...Platform.select({
-            //   ios: {
-            //     onScrollBeginDrag: () => handleScrollStorage(0),
-            //     onScrollEndDrag: event =>
-            //       handleScrollStorage(event.nativeEvent.contentOffset.y),
-            //   },
-            //   android: {
-            //     onMomentumScrollBegin: () => handleScrollStorage(0),
-            //     onMomentumScrollEnd: event =>
-            //       handleScrollStorage(event.nativeEvent.contentOffset.y),
-            //   },
-            // })}
-            // onViewableItemsChanged={onViewableItemsChanged}
-            // viewabilityConfig={{
-            //   // itemVisiblePercentThreshold: 1,
-            //    viewAreaCoveragePercentThreshold:100 }}
-            // onLayout={() => setIsLayoutReady(true)}
-            // onContentSizeChange={handleContentSizeChange}
-            // onContentSizeChange={(w, h) => {
-            //   handleContentSizeChange(w, h);
-            //   if (lockAutoScroll) {
-            //     setInitialScroll(true);
-            //     setIsLayoutReady(true);
-            //   }
-            // }}
-            // scrollEventThrottle={16}
+            {...Platform.select({
+              ios: {
+                onScrollBeginDrag: () => handleScrollStorage(0),
+                onScrollEndDrag: event =>
+                  handleScrollStorage(event.nativeEvent.contentOffset.y),
+              },
+              android: {
+                onMomentumScrollBegin: () => handleScrollStorage(0),
+                onMomentumScrollEnd: event =>
+                  handleScrollStorage(event.nativeEvent.contentOffset.y),
+              },
+            })}
+            onLayout={() => setIsLayoutReady(true)}
+            onContentSizeChange={(w, h) => {
+              handleContentSizeChange(w, h);
+              if (lockAutoScroll) {
+                setInitialScroll(true);
+                setIsLayoutReady(true);
+              }
+            }}
+            scrollEventThrottle={16}
             keyboardShouldPersistTaps={'always'}
           />
         </View>
@@ -2485,20 +2604,23 @@ const completeStepLevel = async (specificWKflow, specificStep) => {
         navigation={navigation}
         tagfullname={TagFullName}
       />
-
-      {RequiredStepExistModalVisible && requiredCountWorkflow != null && (
-        <RequiredStepsExistModal
-          props={() => setRequiredStepExistModalVisible(false)}
-          props3={RequiredStepExistModalVisible}
-          viewRemaingOpenStepsFun={viewRemainingOpenSteps}
-          forciblyCompletes={forciblyCompletes}
-          isAllRequiredStepsAreDone={isAllRequiredStepsAreDone}
-          isAllNonRequiredStepsAreDone={isAllNonRequiredStepsAreDone}
-          getIsReqWWID={getIsReqWWID}
-          nonRequiredCountWorkflow={nonRequiredCountWorkflow}
-          requiredCountWorkflow={requiredCountWorkflow}
-          allStepsChecked={allStepsChecked}
-        />
+      {RequiredStepExistModalVisible &&
+        requiredCountWorkflow !== null &&
+        Array.isArray(workflowStepType) &&
+        workflowStepType.length > 0 && (
+          <RequiredStepsExistModal
+            onClose={resetReqStepModal}
+            onVisible={RequiredStepExistModalVisible}
+            viewRemaingOpenStepsFun={viewRemainingOpenSteps}
+            forciblyCompletes={forciblyCompletes}
+            isAllRequiredStepsAreDone={isAllRequiredStepsAreDone}
+            isAllNonRequiredStepsAreDone={isAllNonRequiredStepsAreDone}
+            getIsReqWWID={getIsReqWWID}
+            nonRequiredCountWorkflow={nonRequiredCountWorkflow}
+            requiredCountWorkflow={requiredCountWorkflow}
+            allStepsChecked={allStepsChecked}
+            workflowStepType={workflowStepType}
+          />
       )}
 
       {MemoryBoardPreview && (
@@ -2564,6 +2686,41 @@ const completeStepLevel = async (specificWKflow, specificStep) => {
           status={Status.COMPLETED}
         />
       )}
+
+  {/* Workflow steps Modal Start */}
+      {workflowStepsNoteModal.isOpen && (
+          <AddEditNoteNewModal
+            {...workflowStepsNoteModal.AddEditModalDataState}
+              NoteModalVisible={workflowStepsNoteModal.isOpen}
+              handleNoteModal={()=>{
+                handleWorkFlowStepNoteModal({isOpen:false, AddEditModalDataState:{}})
+              }}
+            />
+        )}
+
+      {workflowStepsAttachPickerModal.isOpen && (<AttachPickerModal
+          {...workflowStepsAttachPickerModal.modalProps}
+          handleAttachPickerModal={() =>{
+            handleWorkFlowStepAttachPickerModal({isOpen:false, modalProps:{}})
+          }}
+          handleAttachPickerCloseModal={workflowStepsAttachPickerModal.isOpen}
+        />)}
+
+{/* Workflow steps Modal End */}
+
+{/* Workflow Chidlren steps Modal Start */}
+          {workflowChildrenNoteModal.isOpen && (
+            <AddEditNoteNewModal
+              NoteModalVisible={workflowChildrenNoteModal.isOpen}
+              {...workflowChildrenNoteModal.AddEditModalDataState}
+              handleNoteModal={()=>{
+                handleWorkFlowChildrenNoteModal({isOpen:false, AddEditModalDataState:{}})
+              }}
+            />
+          )}
+
+{/* Workflow Chidlren steps Modal Start */}
+
       {/* <AddEquipmentModal
         addEquipmentModal={addEquipmentModal}
         HandleModalClose={() => {

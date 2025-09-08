@@ -68,7 +68,7 @@ export const createWorkflowEquipFun = async (
             Workflows_steps: updateStepsWithChildren(workflow.Workflows_steps),
           };
 
-          forwardStatus = areAllCompeted(updatedWorkflow);
+          forwardStatus = areAllStepsCompleted(updatedWorkflow);
           return {...updatedWorkflow, workflow_complete: forwardStatus ? 1 : 0};
         }
         return workflow;
@@ -93,8 +93,6 @@ export const deleteWorkflowEquipFun = async (
   woWfId,
   setworkflows,
   setWorkOrderList,
-  sono,
-  internetConnection,
 ) => {
   const equipIdStr = equipId.toString();
   let forwardStatus = false;
@@ -102,8 +100,7 @@ export const deleteWorkflowEquipFun = async (
     setworkflows(prevWorkflows =>
       prevWorkflows.map(workflow => {
            const isTargetWorkflow =
-          woWfId === 0 ||
-          workflow.work_order_workflow_id.toString() === woWfId.toString();
+         woWfId == 0 || workflow.work_order_workflow_id.toString() === woWfId.toString();
         if (isTargetWorkflow) {
           const equipments = workflow?.Equipments || [];
           const filteredEquipments = equipments.filter(
@@ -146,7 +143,7 @@ export const deleteWorkflowEquipFun = async (
             Workflows_steps: updateStepsWithChildren(workflow.Workflows_steps),
           };
 
-          forwardStatus = areAllCompeted(updatedWorkflow);
+          forwardStatus = areAllStepsCompleted(updatedWorkflow);
           workflowCmpltStatus(
             updatedWorkflow?.work_order_workflow_id,
             forwardStatus ? 1 : 0,
@@ -167,9 +164,10 @@ export const deleteWorkflowEquipFun = async (
       prevList.filter(equip => equip.equipment_id.toString() !== equipIdStr),
     );
   }
+
 };
 
-const areAllCompeted = (workflow, index) => {
+const areAllStepsCompleted = (workflow, index) => {
   const softCheckValue = workflow.Workflows_steps.every(step => {
     const isStepCompleted = step?.step_complete === 1;
     const areChildrenCompleted =

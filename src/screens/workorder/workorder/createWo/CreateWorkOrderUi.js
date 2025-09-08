@@ -76,15 +76,8 @@ import AIModal from '../../../../components/AIModal/AIModal';
 
 import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext';
 import Colors from '../../../../utils/Colors';
-import BrowseDropdown from '../../../../utils/BrowseDropdown';
 import BrowseDropdownTemp from '../../../../utils/BrowseDropdownTemp';
 import WorkOrderErrorModal from '../modals/WorkOrderErrorModal';
-import EMAIL_ICON from '../../../../assets/Images/backArroweimg.png';
-import INFO_ICON from '../../../../assets/Images/detailsImg.png';
-import FIELD_ICON from '../../../../assets/Images/Left_Icon.png';
-import CONTACT_ICON from '../../../../assets/Images/contactsimg.png';
-import ADD_MAIN from '../../../../assets/Images/Addimg.png';
-import AI_ICON from '../../../../assets/Images/AI.png';
 import { convertToBase64, getImageUri } from '../workOrderUtils/WorkOrderUtils';
 import { insertWorkflowData } from '../../../../services/WorkFlowService';
 import CustomSearchDropdown from '../../../../components/CustomSearchDropdown';
@@ -95,7 +88,6 @@ import MoleculeIcon from '../../../../assets/Images/Molecule.svg';
 import SaveIcon from '../../../../assets/Images/save.svg';
 import ListIcon from '../../../../assets/Images/list.svg';
 import PersonsIcon from '../../../../assets/Images/Persons.svg';
-import UserIcon from '../../../../assets/Images/UserCircle.svg';
 import AddFieldsIcon from '../../../../assets/Images/addFields.svg';
 import AddIcon from '../../../../assets/Images/plus.svg';
 import ChatIcon from '../../../../assets/Images/chat.svg';
@@ -132,7 +124,6 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   const [spinnerSave, setSpinnerSave] = React.useState(false);
   const [errorModal, setErrorModal] = useState(false);
   const inputRef = React.useRef(null);
-  const [dropdownError, setdropDownError] = React.useState(false);
   const [createContactModal, setCreateContactModal] = useState(false);
   const [WorkOrderTypeObj, setWorkOrderTypeObj] = React.useState({});
   const [StatusTypeObj, setStatusTypeObj] = React.useState({});
@@ -156,7 +147,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   const [createCnctenable, setCreateCnctenable] = useState(false);
   const [showHideWoFields, setShowHideWoFields] = useState([]);
   const ContextData = WorkOrderUseContext();
-  // const uuid = Uuid();
+
   const DimensionsHeight = useWindowDimensions().height;
   const IsConnected = useIsConnected();
   const { saveFlagForTabRender } = useTabData();
@@ -174,6 +165,9 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   );
   const [inputnameHeights, setInputnameHeights] = React.useState(
     workOrderData?.name?.length ?? 36,
+  );
+    const [inputReasonHeights, setInputReasonHeights] = React.useState(
+    workOrderData?.reason?.length ?? 36,
   );
   const [prevTime, setPrevTime] = useState(new Date());
   const {
@@ -208,6 +202,8 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
     addFields_Err: false,
     note_Err: false,
     contact_Err: false,
+    woComment_Err:false,
+    billComment_Err:false
   });
   const [workOrderData, setWorkOrderData] = React.useState({
     work_order_id: 0,
@@ -228,6 +224,8 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
     scheduled: '',
     scheduled_time: '',
     contact_id: 0,
+    work_comment:'',
+    bill_comment:'',
   });
   const [bgColorHandle, setBgColorHandle] = useState(null);
   const [activeDropdownId, setActiveDropdownId] = useState(null);
@@ -280,7 +278,6 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
       'HH:mm A',
     );
 
-    // const utcScheduledTime = CombinedScheduledTime;
     const formattedscheduledTime = CombinedScheduledTime.format('HH:mm');
 
     try {
@@ -313,9 +310,11 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
         uuid_id: uuid,
         show_on_grid: true,
         work_order_type:
-          workOrderData?.work_order_type ||
-          defaultDropDownValues.default_work_order_type,
+        workOrderData?.work_order_type ||
+        defaultDropDownValues.default_work_order_type,
         browse_type: workOrderData?.browse_type || '',
+        work_comment:workOrderData.work_comment,
+        bill_comment:workOrderData.bill_comment
       };
       const sanitizeInput = obj => {
         const sanitized = {};
@@ -325,11 +324,9 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
         });
         return sanitized;
       };
-
       const sanitizedInpObj = sanitizeInput(createWorkOrderData);
 
       const res = await createWorkOrderasync(sanitizedInpObj, uuid, route);
-      
       if (creationType === creationTypes.DUPLICATE && res?.success && IsConnected === false) {
         const equipmentIds = route?.params.equipIds;
         if (equipmentIds?.length > 0) {
@@ -443,95 +440,6 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
     });
   }, []);
 
-  // const getDefaultDropDownValues = (callTypes, Statuses, workOrderTypes) => {
-  //   return new Promise((resolve, reject) => {
-  //     db.transaction(tx => {
-  //       tx.executeSql('SELECT * FROM sponsor', [], async (_tx, tes) => {
-  //         try {
-  //           const sponsorValues = [];
-  //           for (let i = 0; i < tes.rows.length; i++) {
-  //             sponsorValues.push(tes.rows.item(i));
-  //           }
-  //           const parsedSettings = JSON.parse(
-  //             sponsorValues[0]?.setting || '{}',
-  //           );
-  //           setdefaultDropDownValues(parsedSettings);
-
-  //           const typeResObj = callTypes?.find(
-  //             item =>
-  //               item?.call_type_code === parsedSettings?.default_call_type,
-  //           );
-
-  //           const statusResObj = Statuses?.find(
-  //             item => item?.status === parsedSettings?.default_status,
-  //           );
-
-  //           const workOrderTypesObj = workOrderTypes?.find(
-  //             item =>
-  //               item?.work_order_type_code ===
-  //               parsedSettings?.default_work_order_type,
-  //           );
-
-  //           if (typeResObj === undefined) {
-  //             setCallTypeObj({});
-  //           } else {
-  //             setCallTypeObj(typeResObj);
-  //             setWorkOrderData(prev => ({
-  //               ...prev,
-  //               call_type_code: typeResObj.call_type_code,
-  //             }));
-  //             setvalidationErrors({
-  //               ...validationErrors,
-  //               type_Err: false,
-  //             });
-
-  //             setdropDownError(false);
-  //           }
-
-  //           if (statusResObj === undefined) {
-  //             setStatusTypeObj({});
-  //           } else {
-  //             setStatusTypeObj(statusResObj);
-  //             setWorkOrderData(prev => ({
-  //               ...prev,
-  //               status: statusResObj.status,
-  //             }));
-  //             setvalidationErrors({
-  //               ...validationErrors,
-  //               statusType_Err: false,
-  //             });
-
-  //             setdropDownError(false);
-  //           }
-
-  //           if (workOrderTypesObj === undefined) {
-  //             setWorkOrderTypeObj({});
-  //           } else {
-  //             setWorkOrderTypeObj(workOrderTypesObj);
-
-  //             setWorkOrderData(prev => ({
-  //               ...prev,
-  //               work_order_type: workOrderTypesObj.work_order_type_code,
-  //             }));
-
-  //             setvalidationErrors({
-  //               ...validationErrors,
-  //               workOrder_TypeErr: false,
-  //             });
-  //             setdropDownError(false);
-  //           }
-
-  //           resolve(parsedSettings);
-  //         } catch (error) {
-  //           setCallTypeObj({});
-  //           setWorkOrderTypeObj({});
-  //           setStatusTypeObj({});
-  //           reject(error);
-  //         }
-  //       });
-  //     });
-  //   });
-  // };
 
   React.useEffect(() => {
     getAllAssignments();
@@ -738,6 +646,8 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                     workOrderTyperes,
                   ),
                   description: workOrderDetails.description,
+                  work_comment:workOrderDetails.work_comment,
+                  bill_comment:workOrderDetails.bill_comment,
                   created_by: techId,
                   technician_code: technicianId,
                   call_type_code: getCallTypeName(
@@ -963,7 +873,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
     const check =
       (route?.params?.type === 'Add' || creationType === creationTypes.DUPLICATE)
         ? item?.create && item?.required
-        : route?.params?.type === 'Edit'
+        : (route?.params?.type === 'Edit' && creationType !== creationTypes.DUPLICATE)
           ? item?.edit && item?.required
           : false;
     return check;
@@ -1122,6 +1032,38 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
       Errormsg = Errormsg + 1;
     }
 
+//WoComment
+
+      if (
+      !workOrderData.work_comment &&
+      woShowHideValidation(ORIGINALWOMASTERFIELDS.WOCOMMENT)
+    ) {
+      setvalidationErrors(prevState => ({
+        ...prevState,
+        woComment_Err: true,
+      }));
+      setModalErrors(prevState => [
+        ...prevState,
+        getFieldLabel(ORIGINALWOMASTERFIELDS.WOCOMMENT, 'work comment'),
+      ]);
+      Errormsg = Errormsg + 1;
+    }
+//BillComment
+      if (
+      !workOrderData.bill_comment &&
+      woShowHideValidation(ORIGINALWOMASTERFIELDS.BILLCOMMENT)
+    ) {
+      setvalidationErrors(prevState => ({
+        ...prevState,
+        billComment_Err: true,
+      }));
+      setModalErrors(prevState => [
+        ...prevState,
+        getFieldLabel(ORIGINALWOMASTERFIELDS.BILLCOMMENT, 'bill_comment'),
+      ]);
+      Errormsg = Errormsg + 1;
+    }
+
     if (
       (workOrderData.technician_code.length === 0 ||
         workOrderData.technician_code.length === undefined) &&
@@ -1147,7 +1089,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
     getAddFields.forEach(item => {
       if (
         (((route?.params?.type === 'Add' || creationType === creationTypes.DUPLICATE) && item?.create) ||
-          (route?.params?.type === 'Edit' && item?.edit)) &&
+          (route?.params?.type === 'Edit' && creationType !== creationTypes.DUPLICATE && item?.edit)) &&
         item.required &&
         !item.value
       ) {
@@ -1288,33 +1230,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
       : `${item?.first_name ?? ''} ${item?.last_name ?? ''}`.trim();
   };
 
-  // const scheduledDateFun = () => {
-  //   if (!workOrderData?.scheduled) {
-  //     const today = new Date();
-  //     const year = today.getFullYear();
-  //     const month = String(today.getMonth() + 1).padStart(2, '0'); // Months are 0-indexed
-  //     const date = String(today.getDate()).padStart(2, '0');
-
-  //     const formattedDate = `${month}-${date}-${year}`;
-
-  //     setWorkOrderData(prev => ({
-  //       ...prev,
-  //       scheduled: formattedDate,
-  //     }));
-  //   }
-  // };
-
-  // const scheduledDateFun = () => {
-  //   if (!workOrderData?.scheduled) {
-  //     const today = new Date();
-  //     const formattedDate = today.toISOString().split('T')[0];
-
-  //     setWorkOrderData(prev => ({
-  //       ...prev,
-  //       scheduled: formattedDate,
-  //     }));
-  //   }
-  // };
+ 
 
   const convertTo12HourFormat = time24 => {
     if (!time24 || typeof time24 !== 'string' || !time24.includes(':')) {
@@ -1547,7 +1463,6 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   const fetchPreferences = React.useCallback(async () => {
     try {
       const data = await getDynamicPreferences(PREFERENCES.WorkOrder);
-
       if (!data?.[0]?.work_order_preferences) {
         console.warn('No preferences found for equipment.');
         return;
@@ -1607,6 +1522,8 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
           createworkorderUI_keys.Work_Order,
         reason: getValue(ORIGINALWOMASTERFIELDS.WOREASON),
         description: getValue(ORIGINALWOMASTERFIELDS.WODESCRIPTION),
+        work_comment: getValue(ORIGINALWOMASTERFIELDS.WOCOMMENT),
+        bill_comment: getValue(ORIGINALWOMASTERFIELDS.BILLCOMMENT),
         scheduled:
           getValue(ORIGINALWOMASTERFIELDS.WODATE) || scheduledDateFun(),
         scheduled_time:
@@ -1648,7 +1565,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
       item =>
         item?.master_field === fieldName &&
         (((route?.params?.type === 'Add' || creationType === creationTypes.DUPLICATE) && item?.create) ||
-          (route?.params?.type === 'Edit' && item?.edit)),
+          (route?.params?.type === 'Edit' && creationType !== creationTypes.DUPLICATE && item?.edit)),
     );
 
   const isCustNameFieldVisible = isFieldVisible(
@@ -1671,6 +1588,14 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   );
   const isTechniciansFieldVisible = isFieldVisible(
     ORIGINALWOMASTERFIELDS.WOTECHNICIAN,
+  );
+  //WorkorderComment
+   const isworkCommentFieldVisible = isFieldVisible(
+      ORIGINALWOMASTERFIELDS.WOCOMMENT
+  );
+  //Billcomment
+   const isbillCommentFieldVisible = isFieldVisible(
+    ORIGINALWOMASTERFIELDS.BILLCOMMENT,
   );
 
   const getFieldLabel = (fieldName, defaultLabel) => {
@@ -2458,17 +2383,19 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                               <View
                                 style={CreateWoUiStyles.custReasonView(
                                   validationErrors.reason_Err,
+                                  inputReasonHeights,
                                   orientation,
                                 )}>
                                 <View style={CreateWoUiStyles.textinputIcon}>
                                   <TextInput
                                     multiline={true}
-                                    maxLength={20}
+                                     maxLength={150}
                                     editable={!Boolean(activeDropdownId)}
                                     style={[
                                       CreateWoUiStyles.custEquipNbrInput(
                                         fontSize,
-                                      ),
+                                        orientation
+                                      ),{height:inputReasonHeights}
                                     ]}
                                     placeholder={
                                       createworkorderUI_keys.Reason_Placeholder
@@ -2476,6 +2403,9 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                                     placeholderTextColor={Colors.black}
                                     value={String(workOrderData?.reason)}
                                     onChangeText={text => {
+                                      if (text.length >= 150) {
+                                        Alert.alert('Max Length Exceeded', 'The text cannot exceed 150 characters.');
+                                      }
                                       setWorkOrderData(prev => ({
                                         ...prev,
                                         reason: text,
@@ -2486,6 +2416,16 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                                       }));
                                       setdataChanged(true);
                                     }}
+                                     onContentSizeChange={e => {
+                                      if (workOrderData.reason?.length > 0) {
+                                        setInputReasonHeights(
+                                          17 + e.nativeEvent.contentSize.height,
+                                        );
+                                      } else {
+                                        setInputReasonHeights(36);
+                                      }
+                                    }}
+ 
                                   />
                                 </View>
                               </View>
@@ -2570,6 +2510,155 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                                       } else {
                                         setInputHeights(36);
                                       }
+                                    }}
+                                  />
+                                </View>
+                              </View>
+                            </View>
+                          )}
+
+
+                        {/* //Wocomment */}
+
+                                     {isworkCommentFieldVisible && (
+                            <View
+                              style={CreateWoUiStyles.custEquipNbrView}
+                              onLayout={event => {
+                                fieldRefs.current[
+                                  getFieldLabel(
+                                    ORIGINALWOMASTERFIELDS.WOCOMMENT,
+                                    createworkorderUI_keys.Work_Comment,
+                                  )
+                                ] = event.nativeEvent.layout;
+                              }}>
+                              <View style={{ flexDirection: 'row' }}>
+                                <Text
+                                  style={CreateWoUiStyles.headingText(
+                                    fontSize,
+                                  )}>
+                                  {getFieldLabel(
+                                    ORIGINALWOMASTERFIELDS.WOCOMMENT,
+                                    createworkorderUI_keys.Work_Comment,
+                                  )}
+                                  :
+                                </Text>
+
+                                {isFieldRequired(
+                                  ORIGINALWOMASTERFIELDS.WOCOMMENT,
+                                ) && (
+                                    <View style={CreateWoUiStyles.MarginProp}>
+                                      <Text style={CreateWoUiStyles.starfields}>
+                                        *
+                                      </Text>
+                                    </View>
+                                  )}
+                              </View>
+
+                              <View
+                                style={CreateWoUiStyles.custWoCommentView(
+                                  validationErrors.woComment_Err,
+                                  orientation,
+                                )}>
+                                <View style={CreateWoUiStyles.textinputIcon}>
+                                  <TextInput
+                                    multiline={true}
+                                    // maxLength={20}
+                                    editable={!Boolean(activeDropdownId)}
+                                    style={[
+                                      CreateWoUiStyles.custEquipNbrInput(
+                                        fontSize,
+                                      ),
+                                    ]}
+                                    placeholder={
+                                      createworkorderUI_keys.Work_Comment_Placeholder
+                                    }
+                                    placeholderTextColor={Colors.black}
+                                    value={String(workOrderData?.work_comment)}
+                                    onChangeText={text => {
+                                      setWorkOrderData(prev => ({
+                                        ...prev,
+                                        work_comment: text,
+                                      }));
+                                      setvalidationErrors(prevState => ({
+                                        ...prevState,
+                                        woComment_Err: false,
+                                      }));
+                                      setdataChanged(true);
+                                    }}
+                                  />
+                                </View>
+                              </View>
+                            </View>
+                        
+                         
+                          )}
+
+
+                          {/* //BillComment */}
+                                {isbillCommentFieldVisible && (
+                            <View
+                              style={CreateWoUiStyles.custEquipNbrView}
+                              onLayout={event => {
+                                fieldRefs.current[
+                                  getFieldLabel(
+                                    ORIGINALWOMASTERFIELDS.BILLCOMMENT,
+                                    createworkorderUI_keys.Bill_Comment,
+                                  )
+                                ] = event.nativeEvent.layout;
+                              }}>
+                              <View style={{ flexDirection: 'row' }}>
+                                <Text
+                                  style={CreateWoUiStyles.headingText(
+                                    fontSize,
+                                  )}>
+                                  {getFieldLabel(
+                                    ORIGINALWOMASTERFIELDS.BILLCOMMENT,
+                                    createworkorderUI_keys.Bill_Comment,
+                                  )}
+                                  :
+                                </Text>
+
+                                {isFieldRequired(
+                                  ORIGINALWOMASTERFIELDS.BILLCOMMENT,
+                                ) && (
+                                    <View style={CreateWoUiStyles.MarginProp}>
+                                      <Text style={CreateWoUiStyles.starfields}>
+                                        *
+                                      </Text>
+                                    </View>
+                                  )}
+                              </View>
+
+                              <View
+                                style={CreateWoUiStyles.custReasonView(
+                                  validationErrors.billComment_Err,
+                                  orientation,
+                                )}>
+                                <View style={CreateWoUiStyles.textinputIcon}>
+                                  <TextInput
+                                    multiline={true}
+                                    maxLength={20}
+                                    editable={!Boolean(activeDropdownId)}
+                                    style={[
+                                      CreateWoUiStyles.custEquipNbrInput(
+                                        fontSize,
+                                      ),
+                                    ]}
+                                    placeholder={
+                                      createworkorderUI_keys.Bill_Comment_Placeholder
+                                    }
+                                    placeholderTextColor={Colors.black}
+                                    value={String(workOrderData?.bill_comment)}
+                                    onChangeText={text => {
+                                      setWorkOrderData(prev => ({
+                                        ...prev,
+                                        bill_comment: text,
+                                      }));
+                                      setvalidationErrors(prevState => ({
+                                        ...prevState,
+                                        billComment_Err: false,
+                                      }));
+                                      setdataChanged(true);
                                     }}
                                   />
                                 </View>
@@ -2712,6 +2801,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                               {CustomerId ? (
                                 <View>
                                   <TouchableOpacity
+                                  testID='ACC'
                                     onPress={handleCustomerContacts}
                                     disabled={Boolean(activeDropdownId)}>
                                     <AddIcon
@@ -2881,7 +2971,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                         </View>
                       )}
 
-                      <TouchableOpacity
+                      {getAddFields?.length > 0 && (<TouchableOpacity
                         onPress={() => setAddFieldsExpanded(!AddFieldsExpanded)}
                         disabled={Boolean(activeDropdownId)}>
                         <View style={CreateWoUiStyles.InfoView}>
@@ -2898,7 +2988,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                             <Text style={CreateWoUiStyles.StarMandate}>*</Text>
                           </View>
                         </View>
-                      </TouchableOpacity>
+                      </TouchableOpacity>)}
                       {AddFieldsExpanded === true && (
                         <View>
                           {getAddFields
@@ -2908,7 +2998,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                                 {item?.additional &&
                                   (((route?.params?.type === 'Add' || creationType === creationTypes.DUPLICATE) &&
                                     item?.create) ||
-                                    (route?.params?.type === 'Edit' &&
+                                    (route?.params?.type === 'Edit' && creationType !== creationTypes.DUPLICATE &&
                                       item?.edit)) && (
                                     <View
                                       ref={ref => {
@@ -3042,7 +3132,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                                                   'Date' ? (
                                                   <TextInput
                                                     multiline={true}
-                                                    maxLength={50}
+                                                    maxLength={100}
                                                     style={[
                                                       CreateWoUiStyles.custEquipNbrInput(
                                                         fontSize,
@@ -3172,7 +3262,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
           date={new Date(workOrderData?.scheduled || previousDate)}
           onCancel={() => handleDatePickerModal()}
           minimumDate={new Date()}
-          onReset={() => handleDateConfirm(new Date())}
+          // onReset={() => handleDateConfirm(new Date())}
         />
         <DateTimePickerModal
           isVisible={timePickerStatus}
@@ -3192,16 +3282,16 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
           onCancel={() => handleAddFieldDateModal()}
           // onReset={() => handleAddDateConfirm(new Date())}
           date={getSelectedFieldDate()}
-          onReset={() => {
-            const formattedDate = '';
-            const updatedFields = getAddFields?.map((field, i) => {
-              return i === selectedAddFieldDate?.index
-                ? { ...field, value: formattedDate }
-                : field;
-            });
-            handleAddFieldDateModal();
-            setgetAddFields(updatedFields);
-          }}
+          // onReset={() => {
+          //   const formattedDate = '';
+          //   const updatedFields = getAddFields?.map((field, i) => {
+          //     return i === selectedAddFieldDate?.index
+          //       ? { ...field, value: formattedDate }
+          //       : field;
+          //   });
+          //   handleAddFieldDateModal();
+          //   setgetAddFields(updatedFields);
+          // }}
         />
 
         <CreateContactModal

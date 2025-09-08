@@ -115,6 +115,7 @@ export const ContentTypes = {
   CREATEEQUIPMENT: 'Create Equipment',
   CREATESERIES: 'Create Series',
   CHECKBOX: 'Check Box',
+  SIGNATURE:"Signature",
 };
 
 export const DocumentPickerTabs = {
@@ -431,9 +432,13 @@ export const createworkorderUI_keys = {
   Description_Placeholder: 'Please enter a Description.',
   Name_Placeholder: 'Please enter Work Order Name.',
   Reason_Placeholder: 'Please enter a Reason.',
+  Work_Comment_Placeholder:'Please enter Work Comment',
+  Bill_Comment_Placeholder:'Please enter Bill Comment',
   Technician_Placeholder: 'Please select Technician.',
   Time_Placeholder: 'Please select Time.',
   Work_Order: 'Work Order',
+  Work_Comment:'work_comment',
+  Bill_Comment:'bill_comment'
 };
 
 export const equipmentHeader_values = {
@@ -908,6 +913,9 @@ export const ORIGINALWOMASTERFIELDS = {
   WOREASON: 'reason',
   WODESCRIPTION: 'description',
   WOTECHNICIAN: 'technician_code',
+  WOCOMMENT:'work_comment',
+  BILLCOMMENT:'bill_comment'
+  //billcomment
 };
 
 export const ORIGINALEQPTMASTERFIELDS = {

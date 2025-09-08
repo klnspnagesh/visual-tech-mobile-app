@@ -270,7 +270,7 @@ const NotesItem = ({
         onClose={handleCloseModal}
       />
 
-      <AddEditNoteNewModal
+      {isNoteModalVisible && (<AddEditNoteNewModal
         NoteModalVisible={isNoteModalVisible}
         handleNoteModal={toggleModal}
         sono={params?.sono}
@@ -290,7 +290,7 @@ const NotesItem = ({
         isEdited={isEdited}
         handleinstantNotePush={handleinstantNotePush}
         handleCustomerSelectedNoteId={handleCustomerSelectedNoteId}
-      />
+      />)}
     </View>
   );
 };

@@ -3,7 +3,6 @@ import {
   View,
   Text,
   TouchableOpacity,
-  ScrollView,
   StyleSheet,
   Alert,
   FlatList,
@@ -45,8 +44,6 @@ import { MathTruncHandler } from '../../../components/MathTruncHandler';
 import ArrowIcon from '../../../assets/Images/arrow.svg';
 import UserAvatar from 'react-native-user-avatar';
 
-
-
 const AllCustomers = ({ route, navigation }) => {
   const { fontSize, iconSize } = useFontSize();
   const [loading, setLoading] = React.useState(false);
@@ -66,7 +63,7 @@ const AllCustomers = ({ route, navigation }) => {
         setCustomerList(response);
         setFilteredCustomerList(response);
       }
-    } catch (error) { }
+    } catch (error) {}
     setLoading(false);
   }, []);
 
@@ -79,7 +76,6 @@ const AllCustomers = ({ route, navigation }) => {
       console.warn('Invalid customer or customer_id');
       return;
     }
-
     return new Promise(resolve => {
       db.transaction(tx => {
         tx.executeSql(
@@ -95,11 +91,7 @@ const AllCustomers = ({ route, navigation }) => {
               c => String(c.customer_id) === String(item.customer_id),
             );
 
-            if (exists) {
-              resolve(false);
-            } else {
-              resolve(true);
-            }
+            resolve(!exists);
           },
           (_tx, error) => {
             console.error('SQL error during customer existence check:', error);
@@ -115,7 +107,6 @@ const AllCustomers = ({ route, navigation }) => {
     const filteredAndSorted = customerList
       .filter(item => item?.name?.toLowerCase().includes(text.toLowerCase()))
       .sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
-
     setFilteredCustomerList(filteredAndSorted);
   };
 
@@ -149,24 +140,29 @@ const AllCustomers = ({ route, navigation }) => {
           const custData = await getCustOriginalEquip(customerData);
           await insertOrReplaceBulkObjects(custData);
 
-          const tagNoteMemoryData = await getTagsNotesRecentViewsByReferenceId(MathTruncHandler(item.customer_id));
+          const tagNoteMemoryData =
+            await getTagsNotesRecentViewsByReferenceId(
+              MathTruncHandler(item.customer_id),
+            );
           const tagData = {
             objects: tagNoteMemoryData?.tags,
             tableName: Strings.TAG,
-          }
+          };
           const notesData = {
             objects: tagNoteMemoryData?.notes,
             tableName: Strings.NOTE,
-          }
+          };
           const memoryBoardData = {
             objects: tagNoteMemoryData?.recent_views,
             tableName: 'recent_view',
-          }
-          tagNoteMemoryData?.tags?.length > 0 && await insertOrReplaceBulkObjects(tagData);
-          tagNoteMemoryData?.notes?.length > 0 && await insertOrReplaceBulkObjects(notesData);
-          tagNoteMemoryData?.recent_views?.length > 0 && await insertOrReplaceBulkObjects(memoryBoardData);
-        } catch (err) {
-        }
+          };
+          tagNoteMemoryData?.tags?.length > 0 &&
+            (await insertOrReplaceBulkObjects(tagData));
+          tagNoteMemoryData?.notes?.length > 0 &&
+            (await insertOrReplaceBulkObjects(notesData));
+          tagNoteMemoryData?.recent_views?.length > 0 &&
+            (await insertOrReplaceBulkObjects(memoryBoardData));
+        } catch (err) {}
       }
 
       try {
@@ -174,10 +170,7 @@ const AllCustomers = ({ route, navigation }) => {
           item.customer_id,
         );
         const primaryContactData = primaryById[0].contact_id || [];
-        const contactIdToMatch = primaryContactData ? primaryContactData : null;
-        const contactsArray = primaryContactData ? primaryContactData : null;
-        let contactToSave = null;
-        contactToSave = contactsArray;
+        const contactToSave = primaryContactData || null;
         await Promise.all([
           saveUserInLocalStorageAsync(item?.customer_id, 'CUST_ID'),
           saveUserInLocalStorageAsync(contactToSave, 'CONTACT_ID'),
@@ -194,95 +187,88 @@ const AllCustomers = ({ route, navigation }) => {
     [route.params, navigation],
   );
 
-    const avatariconSizeValue = increaseIconSize(28, iconSize);
+  const avatariconSizeValue = increaseIconSize(28, iconSize);
+
+  const renderCustomer = ({ item }) => (
+    <View style={styles.main}>
+      <TouchableOpacity
+        onPress={() => handleCustomerPress(item)}
+        delayPressIn={0}
+        delayPressOut={0}>
+        <View style={styles.second}>
+          <View style={styles.imageText}>
+            <View style={styles.avatarMainView}>
+              <View style={styles.avatarView}>
+                <UserAvatar
+                  size={avatariconSizeValue}
+                  name={item?.name}
+                  bgColor={Colors.tochableColor}
+                  textColor={Colors.black}
+                />
+              </View>
+            </View>
+            <Text style={styles.nameText(fontSize)}>{item?.name}</Text>
+          </View>
+        </View>
+      </TouchableOpacity>
+    </View>
+  );
 
   return (
     <SafeAreaView style={styles.safeView}>
-      <View>
-        <View style={styles.secondView}>
-          <TouchableOpacity onPress={goBackFun}>
-            <View style={styles.iconView}>
-              <ArrowIcon width={avatariconSizeValue} height={avatariconSizeValue} />
-            </View>
-          </TouchableOpacity>
-          <View style={styles.addcust}>
-            <Text style={styles.addcustText(fontSize)}>Add Customer</Text>
+      <View style={styles.secondView}>
+        <TouchableOpacity onPress={goBackFun}>
+          <View style={styles.iconView}>
+            <ArrowIcon width={avatariconSizeValue} height={avatariconSizeValue} />
           </View>
+        </TouchableOpacity>
+        <View style={styles.addcust}>
+          <Text style={styles.addcustText(fontSize)}>Add Customer</Text>
         </View>
-
-        <View style={styles.blueLine} />
-
-        <View style={WoDetailsStyles.searchTop}>
-          <Search
-            onChangeText={handleSearchChange}
-            placeholder={Strings.SEARCHCUSTOMER}
-            placeholderTextColor={Colors.detailsSearch}
-            width={'98%'}
-            height={SearchDimensions.HEIGHT}
-            inputStyle={{
-              fontFamily: FontsFamily.SOFIAPROMEDIUM,
-              fontSize: 15,
-              height: 42,
-              marginTop: 2,
-            }}
-            borderBottomWidth={3}
-            borderBottomColor={Colors.shadowColor}
-            isIconVisible={true}
-            borderWidth={1}
-            backgroundColor={Colors.white}
-            borderColor={Colors.gray4}
-            iconColor={Colors.iconColor}
-          />
-        </View>
-
-        <ScrollView style={styles.mTop}>
-          {loading && (
-            <View>
-              <WorkOrderSkeleton />
-            </View>
-          )}
-          {!loading && filteredCustomerList?.length === 0 && (
-            <View style={styles.noResultsContainer}>
-              <Text style={styles.noResultsText(fontSize)}>
-                No results found
-              </Text>
-            </View>
-          )}
-          {!loading &&
-            filteredCustomerList
-              ?.sort((a, b) => a?.name?.localeCompare(b?.name))
-              ?.map(item => (
-                <View key={item?.field_id} style={styles.main}>
-                  <TouchableOpacity
-                    onPress={() => handleCustomerPress(item)}
-                    delayPressIn={0}
-                    delayPressOut={0}>
-                    <View style={styles.second}>
-                      <View style={styles.imageText}>
-                        <View>
-                          <View style={styles.avatarMainView}>
-                            <View style={styles.avatarView}>
-                              <UserAvatar
-                                size={avatariconSizeValue}
-                                name={item?.name}
-                                bgColor={Colors.tochableColor}
-                                textColor={Colors.black}
-                              />
-
-                            </View>
-                          </View>
-                        </View>
-                        <Text style={styles.nameText(fontSize)}>
-                          {item?.name}
-                        </Text>
-                      </View>
-                    </View>
-                  </TouchableOpacity>
-                </View>
-              ))}
-          <View style={styles.bottomSpace}></View>
-        </ScrollView>
       </View>
+
+      <View style={styles.blueLine} />
+
+      <View style={WoDetailsStyles.searchTop}>
+        <Search
+          onChangeText={handleSearchChange}
+          placeholder={Strings.SEARCHCUSTOMER}
+          placeholderTextColor={Colors.detailsSearch}
+          width={'98%'}
+          height={SearchDimensions.HEIGHT}
+          inputStyle={{
+            fontFamily: FontsFamily.SOFIAPROMEDIUM,
+            fontSize: 15,
+            height: 42,
+            marginTop: 2,
+          }}
+          borderBottomWidth={3}
+          borderBottomColor={Colors.shadowColor}
+          isIconVisible={true}
+          borderWidth={1}
+          backgroundColor={Colors.white}
+          borderColor={Colors.gray4}
+          iconColor={Colors.iconColor}
+        />
+      </View>
+
+      {loading ? (
+        <WorkOrderSkeleton />
+      ) : filteredCustomerList?.length === 0 ? (
+        <View style={styles.noResultsContainer}>
+          <Text style={styles.noResultsText(fontSize)}>No results found</Text>
+        </View>
+      ) : (
+        <FlatList
+          data={filteredCustomerList.sort((a, b) =>
+            a?.name?.localeCompare(b?.name),
+          )}
+          keyExtractor={item => String(item.customer_id || item.field_id)}
+          renderItem={renderCustomer}
+          showsVerticalScrollIndicator={true}
+          initialNumToRender={20}
+        />
+      )}
     </SafeAreaView>
   );
 };
@@ -300,9 +286,16 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
   },
-  avatarMainView:{ height: 40, width: 40, justifyContent:JustifyContentProps.CONTENTCENTER, alignItems: alignProps.ITEMSCENTER },
-  avatarView:{ flexDirection: FlexProps.DIRECTIONROW, alignItems: alignProps.ITEMSCENTER },
-
+  avatarMainView: {
+    height: 40,
+    width: 40,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+  },
+  avatarView: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    alignItems: alignProps.ITEMSCENTER,
+  },
   addcust: {
     flex: 1,
     marginTop: 1,
@@ -315,7 +308,6 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black,
   }),
-  bottomSpace: { marginBottom: 100 },
   main: {
     flex: 1,
     paddingHorizontal: 10,
@@ -336,17 +328,16 @@ const styles = StyleSheet.create({
     color: Colors.black,
     width: (WINDOWWIDTH * 80) / 100,
   }),
-
   noResultsContainer: {
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
+    marginTop: 20,
   },
   blueLine: {
     width: WINDOWHEIGHT,
     height: 2,
     backgroundColor: Colors.blue7,
   },
-  mTop: { marginTop: 10 },
   noResultsText: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
     color: Colors.black,

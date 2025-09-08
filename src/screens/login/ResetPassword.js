@@ -15,21 +15,20 @@ import Colors from '../../utils/Colors';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import {useFontSize} from '../../components/FontSizeContext';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
-import {LogoutNavigation, SubNavigation} from '../../navigation/SubNavigation';
+import {SubNavigation} from '../../navigation/SubNavigation';
 import {UseAppContext} from '../AppContextLogin/LoginAppContext';
 import {changePasswordApi, resetPasswordApi} from '../../services/AuthService';
 import CustomButton from '../../components/atoms/CustomButton';
 import {BOTTOM_TAB_NAVIGATION, Varaitions} from '../../utils/constants';
 import {Buffer} from 'buffer';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import Loginstyles from './LoginStyles';
 import Environment from '../../config/Environment';
 import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 
 const ResetPassword = ({navigation}) => {
   const state = UseAppContext();
 
-  const {handleClearPassword, handleHideResetPin} = state;
+  const {handleClearPassword, handleHideResetPin,handlePinVerification} = state;
   const {fontSize} = useFontSize();
   const [realName, setRealName] = React.useState('');
 
@@ -44,7 +43,6 @@ const ResetPassword = ({navigation}) => {
   const [loading, setLoading] = React.useState(false);
   const [pwdEye, setPwdEye] = React.useState(true);
   const [pwdEyeConfirm, setPwdEyeConfirm] = React.useState(true);
-  const [passwordModalVisible, setPasswordModalVisible] = React.useState(false);
   const [techEmailId, setTechEmailId] = React.useState('');
   const [changePWDpage, setCHnagePWDpage] = React.useState(false);
 
@@ -154,37 +152,86 @@ const ResetPassword = ({navigation}) => {
     setPwdEyeConfirm(!pwdEyeConfirm);
   };
 
+const weakPatterns = [
+  /^password\d*$/i,       // "password", "password1", "password123"
+  /^admin\d*$/i,          // "admin", "admin123"
+  /^qwerty\d*$/i,         // "qwerty", "qwerty123"
+  /^abc\d*$/i,            // "abc123", "abcd1234"
+  /^letmein$/i,
+  /^welcome$/i,
+  /^login$/i,
+  /^iloveyou$/i,
+  /^guest$/i,
+  /^test$/i,
+  /^111111$/,             // "111111"
+  /^000000$/,             // "000000"
+  /^(\d)\1{5,}$/,         // repeated digits like "222222"
+  /^([A-Za-z])\1{5,}$/,   // repeated letters like "aaaaaa"
+  /^(\d{2,})\1+$/,        // repeated sequences like "121212"
+];
+
+// Detect sequential characters (123456, abcdef, etc.)
+const hasSequential = (password) => {
+  const seq = "abcdefghijklmnopqrstuvwxyz0123456789";
+  const rev = seq.split("").reverse().join("");
+
+  const lower = password.toLowerCase();
+
+  // check forward or reverse sequences of length >= 5
+  for (let i = 0; i <= seq.length - 5; i++) {
+    const forward = seq.substring(i, i + 5);
+    const backward = rev.substring(i, i + 5);
+    if (lower.includes(forward) || lower.includes(backward)) {
+      return true;
+    }
+  }
+  return false;
+};
+
+const isWeakPassword = (password) => {
+  if (weakPatterns.some((regex) => regex.test(password))) {
+    return true;
+  }
+
+  if (hasSequential(password)) {
+    return true;
+  }
+
+  return false;
+};
+
   const validatePasswords = (newPass, confirmPass) => {
     if (!newPass || !newPass.trim()) {
-      return Strings.PASSWORDS_REQUIRED; // Error: Password is required
+      return Strings.PASSWORDS_REQUIRED;
     }
 
     if (!confirmPass || !confirmPass.trim()) {
-      return Strings.CONFIRM_NEW_PASSWORD; // Error: Confirm password is required
+      return Strings.CONFIRM_NEW_PASSWORD;
     }
 
     if (newPass !== confirmPass) {
-      return Strings.PASSWORDS_MISMATCH; // Error: Passwords do not match
+      return Strings.PASSWORDS_MISMATCH; 
     }
 
-    // Optionally, you can add more checks here for password strength
-    const passwordStrengthRegex =
-      /^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
-    if (!passwordStrengthRegex.test(newPass)) {
-      return Strings.PASSWORD_WEAK; // Error: Password is too weak (optional)
-    }
 
-    return null; // No errors
+  const passwordStrengthRegex =
+    /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])(?!.*\s).{8,}$/;
+  if (!passwordStrengthRegex.test(newPass)) {
+    return Strings.PASSWORD_WEAK;
+  }
+
+  if (isWeakPassword(newPass)) {
+    return Strings.PASSWORD_TOO_COMMON;
+  }
+    return null;
   };
 
   const handleChangePassword = async () => {
-    // Validate the new password and confirm password
     const passwordValidationError = validatePasswords(
       newUserPassRef.current.newPassword,
       newUserPassRef.current.confirmPassword,
     );
     if (passwordValidationError) {
-      // If there's an error, show the validation error message
       setEmailError(passwordValidationError);
       return;
     }
@@ -209,11 +256,7 @@ const ResetPassword = ({navigation}) => {
 
   const handleLogout = async () => {
     await AsyncStorage.clear();
-    LogoutNavigation({
-      to: Strings.AUTHPAGE,
-      params: '',
-      navigation: navigation,
-    });
+    await handlePinVerification(false);
   };
 
   const renderCancel = () => {

@@ -113,6 +113,7 @@ import EditPlusIcon from '../../assets/Images/EditPlus.svg';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import { MathTruncHandler } from '../../components/MathTruncHandler';
 import DeviceInfo from 'react-native-device-info';
+import { processSocketWorkOrderData } from '../workflow/SocketWorkflows/handleSocketWorkflows';
 
 const WorkOrderDetails = ({ route, navigation }) => {
   const {
@@ -184,7 +185,10 @@ const WorkOrderDetails = ({ route, navigation }) => {
     setworkodrDetailsTags,
     selectedItem,
     setSelectedItem,
+    workflows,
     setworkflows,
+    expandedSteps,
+    setExpandedSteps,
   } = useTabData();
 
   const { getFlagForSocketRender, resetFlagForSocketRender } = useWebSocket();
@@ -649,111 +653,45 @@ const WorkOrderDetails = ({ route, navigation }) => {
     }
   }, [getFlagForSocketRender]);
 
-const handleSocketUpdate = useCallback(
-  async (shouldFetch, socketPayload) => {
-    try {
-      if (
-        shouldFetch &&
-        Array.isArray(socketPayload) &&
-        socketPayload.length > 0
-      ) {
-        const equipmentData = socketPayload[0]?.objects?.[0];
+const handleSocketUpdate = async (shouldFetch, socketPayload) => {
+  try {
 
-        const operation = socketPayload[0]?.operation;
-        const tableName = socketPayload[0]?.tableName;
+const isArrayPayload = Array.isArray(socketPayload);
+const needWoRender = isArrayPayload
+  ? socketPayload.some(item => {
+      const obj = item.objects?.[0];
+      return (
+        item.tableName === 'work_order' ||
+        (item.tableName === 'tag' && obj?.reference_type === notesTagsTypes.equipment)
+      );
+    })
+  : socketPayload?.tableName === 'tag' &&
+     socketPayload?.objects?.[0]?.reference_type === notesTagsTypes.equipment;
 
-        const incomingWorkOrderId = equipmentData?.work_order_id;
-        if (String(incomingWorkOrderId) !== String(sono) && tableName !== 'equipment') return;
 
-
-        if (['INSERT', 'UPDATE'].includes(operation) && tableName === 'note') {
-          setServiceOrderNotes(existingNotes => {
-            const noteOperation = socketPayload[0];
-            const newNote = noteOperation?.objects?.[0];
-            const newNoteId = newNote?.note_id;
-            const referenceType = newNote?.reference_type;
-
-            if (
-              String(newNote?.work_order_id) !== String(sono) ||
-              referenceType !== notesTagsTypes?.work_order
-            ) {
-              return existingNotes;
-            }
-
-            if (operation === 'INSERT') {
-              return Array.isArray(existingNotes)
-                ? [...existingNotes, newNote]
-                : [newNote];
-            }
-
-            if (operation === 'UPDATE') {
-              return Array.isArray(existingNotes)
-                ? existingNotes.map(note =>
-                    String(note.note_id) === String(newNoteId)
-                      ? { ...note, ...newNote }
-                      : note,
-                  )
-                : [newNote];
-            }
-
-            return existingNotes;
-          });
-        } else if (operation === 'INSERT' && tableName === 'work_order_equipment') {
-          const newEquipment = socketPayload[1]?.objects?.[0];
-          if (newEquipment && typeof newEquipment === 'object') {
-            setWorkOrderList(existingEquipmentList => [
-              ...existingEquipmentList,
-              newEquipment,
-            ]);
-          }
-        } else if (operation === 'UPDATE' && tableName === 'equipment') {
-          const updatedEquipment = socketPayload[0]?.objects?.[0];
-          const incomingEquipmentId = updatedEquipment?.equipment_id;
-
-          setWorkOrderList(existingEquipmentList =>
-            existingEquipmentList.map(existingEquipment =>
-              MathTruncHandler(existingEquipment.equipment_id) === incomingEquipmentId
-                ? { ...existingEquipment, ...updatedEquipment }
-                : existingEquipment,
-            ),
-          );
-        } else {
-          getWorkOrdersDetails();
-        }
-      } else if (
-        shouldFetch &&
-        typeof socketPayload === 'object' &&
-        socketPayload.objects?.length > 0
-      ) {
-        const { tableName, operation, objects } = socketPayload;
-        const deletedItem = objects[0];
-        const incomingWorkOrderId = deletedItem?.work_order_id;
-
-        if (String(incomingWorkOrderId) !== String(sono)) return;
-
-        if (operation === 'DELETE' && tableName === 'note') {
-          handleDeletedNotePush(deletedItem?.note_id.toString());
-        } else if (operation === 'DELETE' && tableName === 'work_order_equipment') {
-          equipmentUpdate(
-            deletedItem?.equipment_id,
-            route?.params?.work_order_workflow_id || 0,
-          );
-        } else if (operation === 'DELETE' && tableName === 'tag') {
-          const referenceId = deletedItem?.reference_id?.toString();
-
-          if (String(sono) === referenceId) {
-            tagUpdated(deletedItem);
-          } else {
-            getWorkOrdersDetails();
-          }
-        }
-      }
-    } catch (error) {
-      console.error('Error in handleSocketUpdate:', error);
+    if (needWoRender) {
+      getWorkOrdersDetails();
+      return;
     }
-  },
-  [serviceOrderNotes, workOrderList, getWorkOrdersDetails],
-);
+
+    await processSocketWorkOrderData({
+      fetchFlag: shouldFetch,
+      workOrderData: socketPayload,
+      sono,
+      workflows,
+      setworkflows,
+      resetFlagForSocketRender,
+      expandedSteps,
+      setExpandedSteps,
+      setWorkOrderList,
+      setServiceOrderNotes,
+      setworkodrDetailsTags,
+    });
+  } catch (error) {
+    console.error('Error in handleSocketUpdate:>>>', error);
+  }
+};
+
 
   const checkAndUpdateData = useCallback(async () => {
     const showInst = EventRegister.addEventListener(
@@ -884,15 +822,12 @@ const handleSocketUpdate = useCallback(
     return targetObj;
   }
   const equipmentUpdate = (equipId, woWfId) => {
-    const internetConnection = NetInfo.fetch().then(state => state.isConnected);
     deleteWorkflowEquipFun(
       equipId,
       woWfId,
       setworkflows,
       setWorkOrderList,
       sono,
-      internetConnection,
-      null,
     );
   };
   useEffect(() => {
@@ -1485,7 +1420,9 @@ const handleSocketUpdate = useCallback(
             </CollapseHeader>
             <CollapseBody>
               {Object?.keys(contactDisplayObj)?.length > 0 ? (
+             
                 <View>
+                  
                   <View style={WoDetailsStyles.contactsMainView}>
                     <View style={WoDetailsStyles.contactsSubView}>
                       <View style={WoDetailsStyles.iconTxtView}>
@@ -1615,13 +1552,13 @@ const handleSocketUpdate = useCallback(
               )}
             </CollapseBody>
           </Collapse>
-          <AdditionalFields
+          {additionalFieldsRes?.length > 0 && (<AdditionalFields
             additionalFields={additionalFields}
             setAdditionalFields={() => setAdditionalFields(!additionalFields)}
             navigation={navigation}
             funExpand={funExpand}
             additionalFieldsRes={additionalFieldsRes}
-          />
+          />)}
 
           <Collapse
             isExpanded={!EquipmentsExpanded}
@@ -2059,7 +1996,7 @@ const handleSocketUpdate = useCallback(
             deleteTechFormDetails={deleteTechFormDetails}
           />
 
-          <AddEditNoteNewModal
+          {isNoteModalVisible && (<AddEditNoteNewModal
             NoteModalVisible={isNoteModalVisible}
             handleNoteModal={toggleModal}
             sono={sono}
@@ -2078,7 +2015,7 @@ const handleSocketUpdate = useCallback(
             handleDetailsSelectedNoteId={handleDetailsSelectedNoteId}
             handleinstantNotePush={handleinstantNotePush}
             isEdited={false}
-          />
+          />)}
 
           <AddMemoryBoardNote
             ModalVisible={() => setAddMemoryBoardModalVisible(false)}

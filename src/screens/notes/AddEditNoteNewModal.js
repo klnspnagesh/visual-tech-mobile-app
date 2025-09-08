@@ -1,4 +1,4 @@
-import React, {useEffect, useRef} from 'react';
+import React, {useEffect, useRef, useState, useCallback} from 'react';
 import {
   View,
   Modal,
@@ -34,7 +34,6 @@ import Colors from '../../utils/Colors';
 import CustomText from '../../components/atoms/CustomText';
 import Strings from '../../utils/Strings';
 import {HandleModeChange} from '../../utils/OrientationChange';
-import CustomIcon from '../../components/atoms/CustomIcon';
 import {generateUuidGlobal, Uuid} from '../../services/Uuid';
 import {useFontSize} from '../../components/FontSizeContext';
 import {
@@ -43,19 +42,14 @@ import {
 } from '../../services/LocalStorage';
 import {addWorkFlowNotesAsync} from '../../services/NotesService';
 import useIsConnected from '../../components/atoms/useIsConnected';
-
 import NoteCannotBeSavedModal from './modals/NoteCannotBeSavedModal';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import {getWorkorderDetailsasync} from '../../services/WorkOrderService';
-import CustomButton from '../../components/atoms/CustomButton';
-
-// const CloseImg = require('../../assets/Images/CloseOverlay.png');
-
 import CloseIcon from '../../assets/Images/CloseOverlay.svg';
 import SaveIcon from '../../assets/Images/save.svg';
 import CloseMainIcon from '../../assets/Images/CloseMain.svg';
-
-import {Image} from 'react-native';
+import MoleculeIcon from '../../assets/Images/Molecule.svg';
+import { aiFunction } from '../../components/AIModal/AiHandlers';
 
 const AddEditNoteNewModal = ({
   NoteModalVisible,
@@ -84,12 +78,11 @@ const AddEditNoteNewModal = ({
   route,
 }) => {
   const {fontSize, iconSize} = useFontSize();
-  const [noteLoading, setNoteLoading] = React.useState(false);
-  const [discription, setDiscription] = React.useState('');
-  const [title, setTitle] = React.useState('');
-  const [noteId, setNoteId] = React.useState(0);
-  const [noteCannotBeSavedModal, setNoteCannotBeSavedModal] =
-    React.useState(false);
+  const [noteLoading, setNoteLoading] = useState(false);
+  const [discription, setDiscription] = useState('');
+  const [title, setTitle] = useState('');
+  const [noteId, setNoteId] = useState(0);
+  const [noteCannotBeSavedModal, setNoteCannotBeSavedModal] = useState(false);
 
 
      const colorScheme = useColorScheme();
@@ -99,12 +92,13 @@ const AddEditNoteNewModal = ({
   const isConnected = useIsConnected();
 
   const noteRef = useRef(null);
-  const getWorkOrdersDetails = React.useCallback(async () => {
+  const getWorkOrdersDetails = useCallback(async () => {
     const user = await getUserFromStorageAsync(Strings.EMPID);
     await getWorkorderDetailsasync(sono, user, custNo);
   }, [sono, custNo]);
-  const [keyboardVisible, setKeyboardVisible] = React.useState(false);
-  const [inputHeight, setInputHeight] = React.useState(100); // initial height
+  const [keyboardVisible, setKeyboardVisible] = useState(false);
+  const [inputHeight, setInputHeight] = useState(100); // initial height
+  const [openModal, setOpenModal] = useState(NoteModalVisible)
 
   useEffect(() => {
     const keyboardDidShowListener = Keyboard.addListener(
@@ -122,7 +116,7 @@ const AddEditNoteNewModal = ({
     };
   }, [keyboardVisible]);
 
-  React.useEffect(() => {
+  useEffect(() => {
     getWorkOrdersDetails();
     setDiscription(flag ? '' : item?.content || item?.note);
     setTitle(item?.title ? item?.title : '');
@@ -337,7 +331,6 @@ const AddEditNoteNewModal = ({
       } catch (err) {}
     } else {
       setNoteLoading(false);
-      // Alert.alert('Description should not be empty.');\
       Alert.alert('Alert', 'Description should not be empty.', [
         {
           text: 'OK',
@@ -547,6 +540,7 @@ const AddEditNoteNewModal = ({
   };
   useEffect(() => {
     if (NoteModalVisible) {
+      setOpenModal(NoteModalVisible)
       const timeout = setTimeout(() => {
         noteRef.current?.focus();
       }, 100); // slight delay to ensure modal is mounted
@@ -554,13 +548,20 @@ const AddEditNoteNewModal = ({
     }
   }, [NoteModalVisible]);
 
+
+  const aiHandler = async () => {
+    const response = await aiFunction(discription);
+    setDiscription(response);
+  }
+
   const iconSizeValue = increaseIconSize(20, iconSize);
   return (
     <Modal
       animationType={Strings.FADE}
       transparent={true}
       propagateSwipe={true}
-      visible={NoteModalVisible}>
+      visible={openModal}
+      style={{flex:1}}>
       <TouchableOpacity
         onPress={handleCancelButton}
         style={styles.modalfirst}
@@ -580,10 +581,14 @@ const AddEditNoteNewModal = ({
                   txtStyle={styles.headertext(fontSize)}
                   text={isEdited ? `Edit Note` : `Add Note`}
                 />
-
-                <TouchableOpacity onPress={handleCancelButton}>
-                  <CloseIcon width={iconSizeValue} height={iconSizeValue} />
-                </TouchableOpacity>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 15 }}>
+                  <TouchableOpacity onPress={aiHandler}>
+                    <MoleculeIcon width={20} height={20} style={{ marginTop: 2 }} />
+                  </TouchableOpacity>
+                  <TouchableOpacity onPress={handleCancelButton}>
+                    <CloseIcon width={iconSizeValue} height={iconSizeValue} />
+                  </TouchableOpacity>
+                </View>
               </View>
               <View style={styles.memorycontainer}>
                 <View>
@@ -603,66 +608,6 @@ const AddEditNoteNewModal = ({
                   />
                 </View>
               </View>
-
-              {/* <View>
-                <View style={styles.btnsView}>
-                  <TouchableOpacity
-                    style={styles.firstBtn}
-                    onPress={handleCancelButton}>
-                    <View style={{flexDirection: 'row'}}>
-                      <Icon
-                        name={'close'}
-                        size={increaseIconSize(IconSizes.VERYSMALL, iconSize)}
-                        style={styles.IconStyle}
-                      />
-                      <Text
-                        style={{
-                          fontSize: increaseFontSize(
-                            FontsValues.SMALLSEMI,
-                            fontSize,
-                          ),
-                          fontFamily: FontsFamily.SOFIAPRO,
-                          color: Colors.black3,
-                        }}>
-                        {'Cancel'}
-                      </Text>
-                    </View>
-                  </TouchableOpacity>
-
-                  <TouchableOpacity
-                    style={styles.secondbtn}
-                    onPress={
-                      isWorkflowsAdd && isWorkflows
-                        ? forWorkflowAddNote
-                        : isWorkflows
-                        ? forWorkflowEditNote
-                        : addEditNoteFun
-                    }>
-                    {!noteLoading ? (
-                      <View style={{flexDirection: 'row'}}>
-                        <Icon
-                          name={IconNames.SAVE}
-                          size={increaseIconSize(IconSizes.VERYSMALL, iconSize)}
-                          style={styles.IconStyle}
-                        />
-                        <Text
-                          style={{
-                            fontSize: increaseFontSize(
-                              FontsValues.SMALLSEMI,
-                              fontSize,
-                            ),
-                            fontFamily: FontsFamily.SOFIAPRO,
-                            color: Colors.black3,
-                          }}>
-                          {Strings.SAVE}
-                        </Text>
-                      </View>
-                    ) : (
-                      <NoteSaveLoader />
-                    )}
-                  </TouchableOpacity>
-                </View>
-              </View> */}
 
               <View style={styles.buttons}>
                 <TouchableOpacity
@@ -704,39 +649,7 @@ const AddEditNoteNewModal = ({
                     <SaveIcon width={iconSizeValue} height={iconSizeValue} />
                   </TouchableOpacity>
                 )}
-                {/*
-                <TouchableOpacity
-                  style={styles.secondbtn}
-                  onPress={
-                    isWorkflowsAdd && isWorkflows
-                      ? forWorkflowAddNote
-                      : isWorkflows
-                      ? forWorkflowEditNote
-                      : addEditNoteFun
-                  }>
-                  {!noteLoading ? (
-                    <View style={{flexDirection: 'row'}}>
-                      <Icon
-                        name={'save'}
-                        size={increaseIconSize(IconSizes.VERYSMALL, iconSize)}
-                        style={styles.IconStyle}
-                      />
-                      <Text
-                        style={{
-                          fontSize: increaseFontSize(
-                            FontsValues.SMALLSEMI,
-                            fontSize,
-                          ),
-                          fontFamily: FontsFamily.SOFIAPRO,
-                          color: Colors.black3,
-                        }}>
-                        {Strings.SAVE}
-                      </Text>
-                    </View>
-                  ) : (
-                    <NoteSaveLoader />
-                  )}
-                </TouchableOpacity> */}
+              
               </View>
             </View>
           </TouchableWithoutFeedback>
@@ -764,14 +677,12 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
     color: Colors.black3,
     letterSpacing: LettersSpacing.EMWIDER,
-    // textTransform: alignProps.UPPERCASE,
   }),
   buttonText: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
     color: Colors.black,
     letterSpacing: LettersSpacing.EMWIDER,
-    // textTransform: alignProps.UPPERCASE,
   }),
   saveButton: {
     width: '48.8%',
@@ -784,7 +695,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     flexDirection: 'row',
     borderBottomWidth: 3,
-    // elevation: 5,
   },
   buttons: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -802,10 +712,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     flexDirection: 'row',
     borderBottomWidth: 3,
-    // elevation: 5,
-  },
-  errorBorder: {
-    borderColor: 'red',
   },
   headertext: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
@@ -841,16 +747,6 @@ const styles = StyleSheet.create({
       overflow: 'hidden',
     };
   },
-  // settingsmodalView: orientation => ({
-  //   backgroundColor: Colors.white,
-  //   shadowColor: Colors.shadow,
-  //   height: orientation === Varaitions.LANDSCAPE ? '50%' : '40%',
-  //   width: orientation === Varaitions.LANDSCAPE ? '60%' : '95%',
-  //   paddingHorizontal: 10,
-  //   paddingVertical: 10,
-  //   borderRadius: 14,
-  //   overflow: 'hidden',
-  // }),
   centeredView: {
     height: '100%',
     width: '100%',
@@ -866,39 +762,5 @@ const styles = StyleSheet.create({
     marginTop: 5,
     backgroundColor: Colors.searchbgColor,
     height: '70%',
-  },
-
-  closeImg: iconSize => ({
-    height: increaseIconSize(20, iconSize),
-    width: increaseIconSize(20, iconSize),
-    marginLeft: 5,
-  }),
-  btnsView: {
-    flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: JustifyContentProps.SPACEAROUND,
-    marginTop: 6,
-  },
-  firstBtn: {
-    flexDirection: FlexProps.DIRECTIONROW,
-    height: 30,
-    width: '48%',
-    borderColor: Colors.black,
-    borderWidth: 1,
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
-    borderRadius: 8,
-    backgroundColor: Colors.searchbgColor,
-  },
-  secondbtn: {
-    flexDirection: FlexProps.DIRECTIONROW,
-    height: 30,
-    width: '48%',
-    borderColor: Colors.black,
-    borderWidth: 1,
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
-    borderRadius: 8,
-    backgroundColor: Colors.searchbgColor,
-  },
-  IconStyle: {marginRight: 3, marginTop: 1},
+  }
 });

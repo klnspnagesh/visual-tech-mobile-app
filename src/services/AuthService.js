@@ -169,6 +169,35 @@ export const resetPasswordApi = async (email, newName) => {
   }
 };
 
+export const reportBugApi = async (payload) => {
+  try {
+    const requestUrl = Environment.ninePackUrl + `/pdf/createIssue`;
+    const token = await getUserFromStorageAsync(TOKEN);
+    const response = await fetch(requestUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': CONTENT_TYPE,
+        Accept: ACCEPT,
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        summary: payload.summary,
+        description: payload.description,
+        mode: "MOBILE",
+        attachments: payload.attachments,
+      }),
+    });
+    if (!response.ok) {
+      const errorDetails = await response.json();
+      throw new Error(errorDetails.reason || 'Something went wrong!');
+    }
+    const jsonResponse = await response.json();
+    return jsonResponse;
+  } catch (error) {
+    throw error;
+  }
+};
+
 export const forgetPasswordAPI = async userEmail => {
   const url = Environment.ninePackUrl + `/auth/forgotPassword`;
   const headers = {'Content-Type': CONTENT_TYPE};
@@ -444,7 +473,6 @@ export const initialworkorderListAsync = async workOrderNum => {
     if (!response.ok) {
       throw new Error('Network response was not ok');
     }
-
     const responseData = await response.json();
     return responseData;
   } catch (error) {

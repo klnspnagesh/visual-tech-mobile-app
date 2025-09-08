@@ -8,7 +8,6 @@ import {
   StyleSheet,
   TextInput,
   Alert,
-  Image,
   Keyboard,
   ActivityIndicator,
 } from 'react-native';
@@ -19,7 +18,7 @@ import {
   WORK_FLOW,
   notesTagsTypes,
 } from '../../utils/constants';
-import Icon from 'react-native-vector-icons/Ionicons';
+
 
 import {
   FontsFamily,
@@ -59,7 +58,9 @@ import UserIcon from '../../assets/Images/user.svg';
 import EquipmentIcon from '../../assets/Images/equipment.svg';
 import WrenchIcon from '../../assets/Images/Wrench.svg';
 import ClipboardIcon from '../../assets/Images/clipboard.svg';
+import MoleculeIcon from '../../assets/Images/Molecule.svg';
 import { MathTruncHandler } from '../../components/MathTruncHandler';
+import { aiFunction } from '../../components/AIModal/AiHandlers';
 
 const MemoryBoardModalPreview = ({
   ModalVisible,
@@ -160,8 +161,15 @@ const MemoryBoardModalPreview = ({
         );
       });
     },
-    [],
+    [handleModal],
   );
+
+
+
+    const aiHandler = async () => {
+      const response = await aiFunction(description);
+      setDescription(response);
+    }
 
   React.useEffect(() => {
     if (preview && preview.type === 'WORKORDER') {
@@ -259,7 +267,7 @@ const MemoryBoardModalPreview = ({
   };
 
   const maxChars = 200;
-  const remainingChars = maxChars - description.length;
+  const remainingChars = maxChars - description?.length;
 
   React.useEffect(() => {
     if (handleModal) {
@@ -365,11 +373,16 @@ const MemoryBoardModalPreview = ({
                       </Text>
                     </View>
 
-                    <TouchableOpacity
-                      onPress={handleCancelButton}
-                      disabled={isRemoveProgress}>
-                      <CloseIcon width={iconSizeValue} height={iconSizeValue} />
-                    </TouchableOpacity>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 15 }}>
+                      {/* <TouchableOpacity onPress={aiHandler}>
+                        <MoleculeIcon width={20} height={20} style={{ marginTop: 2 }} />
+                      </TouchableOpacity> */}
+                      <TouchableOpacity
+                        onPress={handleCancelButton}
+                        disabled={isRemoveProgress}>
+                        <CloseIcon width={iconSizeValue} height={iconSizeValue} />
+                      </TouchableOpacity>
+                    </View>
                   </View>
 
                   <View>
@@ -532,9 +545,14 @@ const MemoryBoardModalPreview = ({
                       </Text>
                     </View>
 
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 15 }}>
+                      {/* <TouchableOpacity onPress={aiHandler}>
+                        <MoleculeIcon width={20} height={20} style={{ marginTop: 2 }} />
+                      </TouchableOpacity> */}
                     <TouchableOpacity onPress={handleCancelButton}>
                       <CloseIcon width={iconSizeValue} height={iconSizeValue} />
                     </TouchableOpacity>
+                    </View>
                   </View>
 
                   <View>
@@ -692,10 +710,14 @@ const MemoryBoardModalPreview = ({
                           : preview?.manufacturer_code}
                       </Text>
                     </View>
-
-                    <TouchableOpacity onPress={handleCancelButton}>
-                      <CloseIcon width={iconSizeValue} height={iconSizeValue} />
-                    </TouchableOpacity>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 15 }}>
+                      {/* <TouchableOpacity onPress={aiHandler}>
+                        <MoleculeIcon width={20} height={20} style={{ marginTop: 2 }} />
+                      </TouchableOpacity> */}
+                      <TouchableOpacity onPress={handleCancelButton}>
+                        <CloseIcon width={iconSizeValue} height={iconSizeValue} />
+                      </TouchableOpacity>
+                    </View>
                   </View>
                   <View style={{paddingHorizontal: 3}}>
                     <Text
@@ -858,10 +880,14 @@ const MemoryBoardModalPreview = ({
                           : preview?.name}
                       </Text>
                     </View>
-
+  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 15 }}>
+                      {/* <TouchableOpacity onPress={aiHandler}>
+                        <MoleculeIcon width={20} height={20} style={{ marginTop: 2 }} />
+                      </TouchableOpacity> */}
                     <TouchableOpacity onPress={handleCancelButton}>
                       <CloseIcon width={iconSizeValue} height={iconSizeValue} />
                     </TouchableOpacity>
+                    </View>
                   </View>
                   <View>
                     <Text

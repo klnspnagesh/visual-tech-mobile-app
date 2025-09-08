@@ -289,7 +289,7 @@ const Header = ({
             </TouchableOpacity>
           ) : (
             <View style={styles.mainView}>
-              <TouchableOpacity onPress={() => setSettingsModalVisible(true)}>
+              <TouchableOpacity onPress={() => setSettingsModalVisible(true)} testID='List'>
                 {techAvatar ? (
                   <UserAvatar size={avatariconSizeValue}
                     name={techAvatar}
@@ -370,10 +370,7 @@ const styles = StyleSheet.create({
   },
 
   borderLine: orientation => ({
-    width:
-      orientation === Varaitions.LANDSCAPE
-        ? Dimensions.get(Varaitions.WINDOW).width
-        : WINDOWWIDTH,
+    width:'100%',
     height: 2,
     backgroundColor: Colors.blue7,
   }),

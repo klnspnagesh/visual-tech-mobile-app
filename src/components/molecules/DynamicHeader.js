@@ -467,7 +467,7 @@ const DynamicHeader = ({
     <View style={{width: '100%'}}>
       <View style={styles.threeViews(orientation)}>
         <View style={styles.backButtonView}>
-          <TouchableOpacity
+          <TouchableOpacity testID='WoDetails'
             onPress={() => {
               if (route.screen === Strings.CUSTOMER) {
                 navigation.navigate(TOP_CUST_TABS_NAVIGATION, {
@@ -725,7 +725,7 @@ const DynamicHeader = ({
         reference_id={route?.sono}
       />
 
-      <AttachPickerModal
+      {(selectedDocPickerModalVisible || custAttachmentsModal) && (<AttachPickerModal
         handleAttachPickerModal={() => {
           setSelectedDocPickerModalVisible(false),
             setCustAttachmentsModal(false);
@@ -741,7 +741,7 @@ const DynamicHeader = ({
         reference_type={notesTagsTypes?.work_order}
         wonum={route?.sono}
         attachmentPicker={custAttachmentsModal}
-      />
+      />)}
 
       <CameraModal
         handleCameraModal={() => setcameraModalVisible(false)}
@@ -781,9 +781,7 @@ const styles = StyleSheet.create({
   bottomLine: orientation => ({
     borderBottomWidth: 2,
     width:
-      orientation === Varaitions.LANDSCAPE
-        ? Dimensions.get(Varaitions.WINDOW).width
-        : WINDOWWIDTH,
+    '100%',
     borderBottomColor: Colors.blue7,
   }),
   jobStatusStyle: fontSize => ({

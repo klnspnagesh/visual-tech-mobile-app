@@ -7,7 +7,6 @@ import {
   TouchableWithoutFeedback,
   StyleSheet,
   ScrollView,
-  Image,
   ActivityIndicator,
 } from 'react-native';
 
@@ -87,6 +86,11 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   const transactionFun = () => {
     ModalVisible();
     navigation.navigate(Strings.DBTRANSACTION);
+  };
+
+    const reportBugFun = () => {
+     ModalVisible();
+    navigation.navigate(Strings.REPORTABUG);
   };
 
   const [isDownloading, setIsDownloading] = useState(false);
@@ -220,6 +224,16 @@ handleIsFromPinManager(true)
                       />
                     </View>
                   </TouchableOpacity>
+
+
+                          <TouchableOpacity  onPress={reportBugFun}>
+                    <View style={styles.firstView}>
+                      <CustomText
+                        txtStyle={styles.innerTextView(fontSize)}
+                        text={Strings.REPORTABUG}
+                      />
+                    </View>
+                  </TouchableOpacity>
                   {/* .............
                   <TouchableOpacity
                     style={styles.firstView}
@@ -312,7 +326,7 @@ handleIsFromPinManager(true)
 
                 <View style={styles.versionView}>
                   <Text style={styles.profileInfo(fontSize)}>
-                    App Version : Release-22-08-2025
+                    App Version : Dev-04-09-2025
                   </Text>
                 </View>
               </View>
@@ -360,7 +374,7 @@ const styles = StyleSheet.create({
     width: increaseIconSize(IconSizes.SMALL, iconSize),
   }),
   modalfirst: {
-    height: '105%',
+    flex:1,
     width: '100%',
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
@@ -406,8 +420,7 @@ const styles = StyleSheet.create({
     color: Colors.black3,
   }),
   centeredView: {
-    display: 'flex',
-    height: '53%',
+    flex:0.6,
     width: '95%',
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
