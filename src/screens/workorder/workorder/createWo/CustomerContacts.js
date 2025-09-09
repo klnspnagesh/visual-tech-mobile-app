@@ -301,9 +301,11 @@ const styles = StyleSheet.create({
     width: increaseIconSize(IconSizes.LITTLELARGE, iconSize),
   }),
   contactUserPic: iconSize => ({
-    height: increaseIconSize(IconSizes.LITTLELARGE, iconSize),
-    width: increaseIconSize(IconSizes.LITTLELARGE, iconSize),
+    height: 30,
+    width: 30,
     borderRadius: 20,
+    marginRight: 8,
+    marginTop:4
   }),
   secondView: {
     display: 'flex',

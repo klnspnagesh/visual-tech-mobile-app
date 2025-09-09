@@ -70,6 +70,8 @@ import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
 
 const CancelIcon = require('../../../../assets/Images/AddMain.png');
 const SaveIcon = require('../../../../assets/Images/saveLarge.png');
+import CloseSVGIcon from '../../../../assets/Images/CloseMain.svg';
+import SaveSVGIcon from '../../../../assets/Images/save.svg';
 
 const CreateContactModal = ({
   handleModalContact,
@@ -926,42 +928,42 @@ const CreateContactModal = ({
 
                 <View style={styles.footerView}>
                   <TouchableOpacity
-                    style={styles.customBtn}
+                    style={[
+                      styles.customBtn,
+                      loading && { opacity: 0.5 }, // show disabled look
+                    ]}
+                    disabled={loading} // disable cancel when loading
                     onPress={() => {
                       closeModalAndNavigateBack();
                       resetFields();
                     }}>
-
                     <Text
                       style={{
                         fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
                         letterSpacing: 0.5,
-                        marginLeft: 5,
                       }}>
                       {Strings.CANCEL}
                     </Text>
-                    <Image
-                      source={CancelIcon}
-                      style={styles.iconStyle}
-                      resizeMode="contain"
-                    />
+                    <CloseSVGIcon width={18} height={18} style={{ color: Colors.black }} />
                   </TouchableOpacity>
 
-                  <CustomButton
-                    btnStyle={styles.customBtn}
-                    IconUrl={loading ? '' : SaveIcon}
-                    text={
-                      loading ? (
-                        <ActivityIndicator size="small" color={Colors.blue7} />
-                      ) : (
-                        Strings.SAVE
-                      )
-                    }
-                    iconStyle={styles.iconSaveStyle}
-                    textStyle={styles.buttonText(fontSize)}
-                    onClick={handleSaveData}
-                  />
+                  <TouchableOpacity
+                    style={styles.customBtn}
+                    onPress={handleSaveData}
+                    activeOpacity={0.7}
+                    disabled={loading}
+                  >
+                    {loading ? (
+                      <ActivityIndicator size="small" color={Colors.blue7} />
+                    ) : (
+                      <>
+                        <Text style={styles.buttonText(fontSize)}>{Strings.SAVE}</Text>
+                        <SaveSVGIcon width={18} height={18} style={{ color: Colors.black }} />
+                      </>
+                    )}
+                  </TouchableOpacity>
                 </View>
+
               </View>
             </TouchableWithoutFeedback>
           </View>
@@ -1027,24 +1029,30 @@ const CreateContactModal = ({
 
                   <View style={styles.footerViewMedia}>
                     <View>
-                      <CustomButton
-                        btnStyle={styles.customBtn}
-                        IconUrl={CancelIcon}
-                        text={Strings.CANCEL}
-                        iconStyle={styles.iconStyle}
-                        textStyle={styles.buttonText(fontSize)}
-                        onClick={closeModalAndNavigateBack}
-                      />
+                      <TouchableOpacity
+                        style={styles.customBtn}
+                        onPress={closeModalAndNavigateBack}
+                        activeOpacity={0.7}
+                      >
+                        <Image source={CancelIcon} style={styles.iconStyle} resizeMode="contain" />
+                        <Text style={styles.buttonText(fontSize)}>
+                          {Strings.CANCEL}
+                        </Text>
+                      </TouchableOpacity>
+
                     </View>
                     <View>
-                      <CustomButton
-                        btnStyle={styles.customBtn}
-                        IconUrl={SaveIcon}
-                        text={Strings.SAVE_AND_UPLOAD}
-                        iconStyle={styles.iconSaveStyle}
-                        textStyle={styles.buttonText(fontSize)}
-                        onClick={() => handleSaveData()}
-                      />
+                      <TouchableOpacity
+                        style={styles.customBtn}
+                        onPress={handleSaveData}
+                        activeOpacity={0.7}
+                      >
+                        <Image source={SaveIcon} style={styles.iconSaveStyle} resizeMode="contain" />
+                        <Text style={styles.buttonText(fontSize)}>
+                          {Strings.SAVE_AND_UPLOAD}
+                        </Text>
+                      </TouchableOpacity>
+
                     </View>
                   </View>
                 </View>
