@@ -27,7 +27,7 @@ import {
 } from '../../../../utils/Values';
 import Colors from '../../../../utils/Colors';
 import CreateWoUiStyles from './CreateWoUiStyles';
-import {useFontSize} from '../../../../components/FontSizeContext';
+import {useFontSize } from '../../../../components/FontSizeContext';
 import CustomButton from '../../../../components/atoms/CustomButton';
 import Strings from '../../../../utils/Strings';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -35,19 +35,17 @@ import {
   CustomerContactAsyn,
   getContactId,
 } from '../../../../services/CustomerService';
-import {WorkOrderUseContext} from './CreateWorkOrderContext/WorkOrderContext';
+import { WorkOrderUseContext } from './CreateWorkOrderContext/WorkOrderContext';
 import ImagePicker from 'react-native-image-crop-picker';
 import InternetConnectionCheck from '../../../../components/molecules/InternetConnectionCheck';
-import {DbContactSave} from '../../../../sqlDatabase/LocalDbComponents/DbContactSave';
+import { DbContactSave } from '../../../../sqlDatabase/LocalDbComponents/DbContactSave';
 import {
   parsePhoneNumberFromString,
   isValidPhoneNumber,
-  getCountryCallingCode,
 } from 'libphonenumber-js';
-import db from '../../../../sqlDatabase/SqliteMainDb';
 import AttachPickerContactModal from '../modals/AttachPickerContactModal';
 import CameraModal from '../../../workflow/CameraModal';
-import {storeLocalDeviceAttachments} from '../../../../services/LocalDeviceStorage';
+import { storeLocalDeviceAttachments } from '../../../../services/LocalDeviceStorage';
 import {
   compressContactImagefun,
   compressImagefun,
@@ -61,16 +59,19 @@ import {
   Varaitions,
   WINDOWHEIGHT,
 } from '../../../../utils/constants';
-import {getUserFromStorageAsync} from '../../../../services/LocalStorage';
-import {HandleModeChange} from '../../../../utils/OrientationChange';
-import {getImageUri} from '../workOrderUtils/WorkOrderUtils';
-import {getDynamicPreferences} from '../../../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
-import {fetchSponsorCountryDetails} from '../../../../sqlDatabase/LocalDbComponents/DbSponsor';
-
+import { getUserFromStorageAsync } from '../../../../services/LocalStorage';
+import { HandleModeChange } from '../../../../utils/OrientationChange';
+import { getImageUri } from '../workOrderUtils/WorkOrderUtils';
+import { getDynamicPreferences } from '../../../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
+import { fetchSponsorCountryDetails } from '../../../../sqlDatabase/LocalDbComponents/DbSponsor';
+import UserAvatar from 'react-native-user-avatar';
 import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
+
 
 const CancelIcon = require('../../../../assets/Images/AddMain.png');
 const SaveIcon = require('../../../../assets/Images/saveLarge.png');
+import CloseSVGIcon from '../../../../assets/Images/CloseMain.svg';
+import SaveSVGIcon from '../../../../assets/Images/save.svg';
 
 const CreateContactModal = ({
   handleModalContact,
@@ -81,9 +82,9 @@ const CreateContactModal = ({
   editContactModal,
   editData,
 }) => {
-  const {fontSize, iconSize} = useFontSize();
-  const [loading, setLoading] = useState(false);
 
+  const { fontSize, iconSize } = useFontSize();
+  const [loading, setLoading] = useState(false);
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [description, setdescription] = useState('');
@@ -91,7 +92,7 @@ const CreateContactModal = ({
   const [email, setEmail] = useState('');
   const [contentHeight, setContentHeight] = useState(0);
   const screenHeight = Dimensions.get('window').height;
-  const [dataPhoto, setDataPhoto] = useState([{id: 1, text: 'Image 1'}]);
+  const [dataPhoto, setDataPhoto] = useState([{ id: 1, text: 'Image 1' }]);
 
   const [showHideFields, setShowHideFields] = useState([]);
   const [validationErrors, setvalidationErrors] = useState({
@@ -109,13 +110,14 @@ const CreateContactModal = ({
   const [cameraSwitch, setcameraSwitch] = React.useState(false);
   const [thumbnail, setThumbnail] = React.useState(false);
   const [cameraLoading, setcameraLoading] = React.useState(false);
-  const {handleMediaModal, mediaStatus} = WorkOrderUseContext();
+  const { handleMediaModal, mediaStatus } = WorkOrderUseContext();
 
   const closeModalAndNavigateBack = () => {
     handleModalContact();
   };
   let orientation = HandleModeChange();
   const handleFirstName = text => {
+    if(text.endsWith (" ")) return;
     setFirstName(text);
     if (text) {
       setvalidationErrors(prev => ({
@@ -126,6 +128,7 @@ const CreateContactModal = ({
   };
 
   const handleLastName = text => {
+    if(text.endsWith (" ")) return;
     setLastName(text);
     if (text) {
       setvalidationErrors(prev => ({
@@ -157,9 +160,9 @@ const CreateContactModal = ({
         let formatted = parsedNumber.formatInternational();
         const [, ...localParts] = formatted.split(' ');
         let localNumber = localParts.join('-');
-        setPhNum(localNumber); // Update the input with formatted number
+        setPhNum(localNumber);
       } else {
-        setPhNum(rawNumber); // Fallback to raw if invalid
+        setPhNum(rawNumber);
       }
     } catch {
       setPhNum(rawNumber);
@@ -311,7 +314,7 @@ const CreateContactModal = ({
     }
   };
 
-  const renderItem = ({item}) => {
+  const renderItem = ({ item }) => {
     return (
       <TouchableOpacity style={styles.item}>
         <Text>{item.text}</Text>
@@ -325,7 +328,7 @@ const CreateContactModal = ({
       height: 400,
       cropping: true,
     })
-      .then(res => {})
+      .then(res => { })
       .catch();
   };
 
@@ -334,14 +337,27 @@ const CreateContactModal = ({
       multiple: false,
       mediaType: 'photo',
     })
-      .then(images => {})
-      .catch(error => {});
+      .then(images => { })
+      .catch(error => { });
   };
 
   useEffect(() => {
     if (editContactModal === true) {
-      setFirstName(editData?.first_name);
-      setLastName(editData?.last_name);
+      const data = {
+        name: editData?.name,
+        first_name: null,
+        last_name: null,
+      };
+
+      if (data?.name) {
+        const parts = data.name.trim().split(" ");
+        data.first_name = parts.shift();
+        data.last_name = parts.join(" ") || "";
+      }
+      setFirstName(data?.first_name ?? '');
+      setLastName(data?.last_name ?? '');
+      // setFirstName(editData?.first_name);
+      // setLastName(editData?.last_name);
       setPhNum(editData?.telephone);
       setEmail(editData?.email);
       setdescription(editData?.note);
@@ -362,7 +378,7 @@ const CreateContactModal = ({
 
   const getSpecificUserDetails = () => {
     fetchSponsorCountryDetails(
-      ({country, callingCode}) => {
+      ({ country, callingCode }) => {
         setCountry(country);
         if (callingCode) {
           setCountryCode(callingCode);
@@ -373,6 +389,14 @@ const CreateContactModal = ({
       },
     );
   };
+
+    const getAvatarInitials = (item) => {
+    return item?.name?.trim()
+      ? item.name
+      : `${item?.first_name ?? ''} ${item?.last_name ?? ''}`.trim();
+  };
+
+
 
   const resetFields = () => {
     setFirstName('');
@@ -413,7 +437,7 @@ const CreateContactModal = ({
       file_type: imageObj.fileType,
       filename: imageObj.fileName,
       content: imageObj.base64,
-        created_date:`${new Date()}`
+      created_date: `${new Date()}`
     };
 
     const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
@@ -432,7 +456,6 @@ const CreateContactModal = ({
       file_path: localfileattachmentscompressed,
       original_file_path: localfileattachmentsoriginal,
     };
-
     setThumbnail(attachmentData.thumbnail);
     setcameraModalVisible(false);
     setcameraLoading(false);
@@ -459,7 +482,7 @@ const CreateContactModal = ({
           DocumentPickerTabs.IMAGE,
         );
         setcameraModalVisible(false);
-      } catch (error) {}
+      } catch (error) { }
     }
   };
 
@@ -601,7 +624,7 @@ const CreateContactModal = ({
         visible={handleModal}
         propagateSwipe>
         <View style={styles.modalfirst}>
-          <View style={[styles.centeredView, {maxHeight: screenHeight * 0.9}]}>
+          <View style={[styles.centeredView, { maxHeight: screenHeight * 0.9 }]}>
             <TouchableWithoutFeedback>
               <View
                 style={[
@@ -629,14 +652,21 @@ const CreateContactModal = ({
                 </View>
 
                 {/* User Image */}
-                <View style={{justifyContent: 'center', alignItems: 'center'}}>
+                <View style={{ justifyContent: 'center', alignItems: 'center' }}>
                   <TouchableOpacity
                     onPress={handleAttachModal}
-                    style={{position: 'relative'}}>
-                    {thumbnail ? (
+                    style={{ position: 'relative' }}>
+                    {thumbnail && thumbnail !== 'null' ? (
                       <Image
-                        source={{uri: getImageUri(thumbnail)}}
+                        source={{ uri: getImageUri(thumbnail) }}
                         style={styles.ThumbView}
+                      />
+                    ) : editContactModal ? (
+                      <UserAvatar
+                        size={60}
+                        name={getAvatarInitials(editData)}
+                        bgColor="#dddddd"
+                        textColor="black"
                       />
                     ) : (
                       <Image
@@ -644,6 +674,7 @@ const CreateContactModal = ({
                         style={styles.OutlineView}
                       />
                     )}
+
                     <View
                       style={{
                         position: 'absolute',
@@ -654,7 +685,7 @@ const CreateContactModal = ({
                         padding: 2,
                         elevation: 5,
                         shadowColor: '#000',
-                        shadowOffset: {width: 0, height: 2},
+                        shadowOffset: { width: 0, height: 2 },
                         shadowOpacity: 0.2,
                         shadowRadius: 3,
                       }}>
@@ -671,15 +702,12 @@ const CreateContactModal = ({
                   </TouchableOpacity>
                 </View>
 
-                {/* Inputs */}
+
                 <ScrollView
                   onLayout={e => setContentHeight(e.nativeEvent.layout.height)}
-                  // contentContainerStyle={{paddingBottom: 20}}
                   showsVerticalScrollIndicator={false}>
-                  {/* First Name */}
-
                   {isFirstNameFieldVisible && (
-                    <View style={{marginTop: 5}}>
+                    <View style={{ marginTop: 5 }}>
                       <Text
                         style={
                           validationErrors.FirstNamErr
@@ -689,15 +717,15 @@ const CreateContactModal = ({
                         {validationErrors.FirstNamErr
                           ? 'Please Enter First Name'
                           : getFieldLabel(
-                              ORIGINALCONTACTMASTERFIELDS.CONTACTFIRSTNAME,
-                              'First Name',
-                            )}
+                            ORIGINALCONTACTMASTERFIELDS.CONTACTFIRSTNAME,
+                            'First Name',
+                          )}
                         {getFieldReq(
                           ORIGINALCONTACTMASTERFIELDS.CONTACTFIRSTNAME,
                           false,
                         ) ? (
-                          <View style={{flexDirection: 'row'}}>
-                            <Text style={{color: 'red'}}> *</Text>
+                          <View style={{ flexDirection: 'row' }}>
+                            <Text style={{ color: 'red' }}> *</Text>
                           </View>
                         ) : (
                           ''
@@ -719,9 +747,9 @@ const CreateContactModal = ({
                     </View>
                   )}
 
-                  {/* Last Name */}
+
                   {isLastNameFieldVisible && (
-                    <View style={{marginTop: 5}}>
+                    <View style={{ marginTop: 5 }}>
                       <Text
                         style={
                           validationErrors.LastNamErr
@@ -731,16 +759,16 @@ const CreateContactModal = ({
                         {validationErrors.LastNamErr
                           ? 'Please Enter Last Name'
                           : getFieldLabel(
-                              ORIGINALCONTACTMASTERFIELDS.CONTACTLASTNAME,
-                              'Last Name',
-                            )}
+                            ORIGINALCONTACTMASTERFIELDS.CONTACTLASTNAME,
+                            'Last Name',
+                          )}
 
                         {getFieldReq(
                           ORIGINALCONTACTMASTERFIELDS.CONTACTLASTNAME,
                           false,
                         ) ? (
-                          <View style={{flexDirection: 'row'}}>
-                            <Text style={{color: 'red'}}> *</Text>
+                          <View style={{ flexDirection: 'row' }}>
+                            <Text style={{ color: 'red' }}> *</Text>
                           </View>
                         ) : (
                           ''
@@ -764,7 +792,7 @@ const CreateContactModal = ({
 
                   {/* Phone */}
                   {isTelephoneFieldVisible && (
-                    <View style={{marginTop: 5}}>
+                    <View style={{ marginTop: 5 }}>
                       <Text style={CreateWoUiStyles.headingTextCc(fontSize)}>
                         {validationErrors.PhoneErr ? (
                           <Text
@@ -782,8 +810,8 @@ const CreateContactModal = ({
                           ORIGINALCONTACTMASTERFIELDS.CONTACTPHONE,
                           false,
                         ) ? (
-                          <View style={{flexDirection: 'row'}}>
-                            <Text style={{color: 'red'}}> *</Text>
+                          <View style={{ flexDirection: 'row' }}>
+                            <Text style={{ color: 'red' }}> *</Text>
                           </View>
                         ) : (
                           ''
@@ -794,7 +822,7 @@ const CreateContactModal = ({
                           validationErrors.PhoneErr,
                         )}>
                         <View style={CreateWoUiStyles.textinputIcon}>
-                          <Text style={{fontSize: 16, alignSelf: 'center'}}>
+                          <Text style={{ fontSize: 16, alignSelf: 'center' }}>
                             {`+${countryCode}`} -{' '}
                           </Text>
                           <TextInput
@@ -815,7 +843,7 @@ const CreateContactModal = ({
 
                   {/* Email */}
                   {isEmailFieldVisible && (
-                    <View style={{marginTop: 5}}>
+                    <View style={{ marginTop: 5 }}>
                       <Text style={CreateWoUiStyles.headingTextCc(fontSize)}>
                         {validationErrors.EmailErr ? (
                           <Text
@@ -833,8 +861,8 @@ const CreateContactModal = ({
                           ORIGINALCONTACTMASTERFIELDS.CONTACTEMAIL,
                           false,
                         ) ? (
-                          <View style={{flexDirection: 'row'}}>
-                            <Text style={{color: 'red'}}> *</Text>
+                          <View style={{ flexDirection: 'row' }}>
+                            <Text style={{ color: 'red' }}> *</Text>
                           </View>
                         ) : (
                           ''
@@ -857,7 +885,7 @@ const CreateContactModal = ({
 
                   {/* Description */}
                   {isNoteFieldVisible && (
-                    <View style={{marginTop: 5}}>
+                    <View style={{ marginTop: 5 }}>
                       <Text style={CreateWoUiStyles.headingTextCc(fontSize)}>
                         {validationErrors.descriptionErr ? (
                           <Text
@@ -875,8 +903,8 @@ const CreateContactModal = ({
                           ORIGINALCONTACTMASTERFIELDS.CONTACTNOTE,
                           false,
                         ) ? (
-                          <View style={{flexDirection: 'row'}}>
-                            <Text style={{color: 'red'}}> *</Text>
+                          <View style={{ flexDirection: 'row' }}>
+                            <Text style={{ color: 'red' }}> *</Text>
                           </View>
                         ) : (
                           ''
@@ -899,35 +927,43 @@ const CreateContactModal = ({
                 </ScrollView>
 
                 <View style={styles.footerView}>
-                  <CustomButton
-                    btnStyle={styles.customBtn}
-                    IconUrl={CancelIcon}
-                    text={Strings.CANCEL}
-                    iconStyle={styles.iconStyle}
-                    textStyle={{
-                      fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-                      letterSpacing: 0.5,
-                    }}
-                    onClick={() => {
+                  <TouchableOpacity
+                    style={[
+                      styles.customBtn,
+                      loading && { opacity: 0.5 }, // show disabled look
+                    ]}
+                    disabled={loading} // disable cancel when loading
+                    onPress={() => {
                       closeModalAndNavigateBack();
                       resetFields();
-                    }}
-                  />
-                  <CustomButton
-                    btnStyle={styles.customBtn}
-                    IconUrl={loading ? '' : SaveIcon}
-                    text={
-                      loading ? (
-                        <ActivityIndicator size="small" color={Colors.blue7} />
-                      ) : (
-                        Strings.SAVE
-                      )
-                    }
-                    iconStyle={styles.iconSaveStyle}
-                    textStyle={styles.buttonText(fontSize)}
-                    onClick={handleSaveData}
-                  />
+                    }}>
+                    <Text
+                      style={{
+                        fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+                        letterSpacing: 0.5,
+                      }}>
+                      {Strings.CANCEL}
+                    </Text>
+                    <CloseSVGIcon width={18} height={18} style={{ color: Colors.black }} />
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    style={styles.customBtn}
+                    onPress={handleSaveData}
+                    activeOpacity={0.7}
+                    disabled={loading}
+                  >
+                    {loading ? (
+                      <ActivityIndicator size="small" color={Colors.blue7} />
+                    ) : (
+                      <>
+                        <Text style={styles.buttonText(fontSize)}>{Strings.SAVE}</Text>
+                        <SaveSVGIcon width={18} height={18} style={{ color: Colors.black }} />
+                      </>
+                    )}
+                  </TouchableOpacity>
                 </View>
+
               </View>
             </TouchableWithoutFeedback>
           </View>
@@ -954,7 +990,7 @@ const CreateContactModal = ({
                     </Text>
                   </View>
 
-                  <TouchableOpacity onPress={() => {}}>
+                  <TouchableOpacity onPress={() => { }}>
                     <Image
                       source={require('../../../../assets/Images/Overlay_Close.png')}
                       style={styles.imageline(iconSize)}
@@ -980,7 +1016,7 @@ const CreateContactModal = ({
                       <Text>Image</Text>
                     </TouchableOpacity>
 
-                    <View style={{height: '69.5%'}}>
+                    <View style={{ height: '69.5%' }}>
                       <FlatList
                         data={dataPhoto}
                         renderItem={renderItem}
@@ -993,24 +1029,30 @@ const CreateContactModal = ({
 
                   <View style={styles.footerViewMedia}>
                     <View>
-                      <CustomButton
-                        btnStyle={styles.customBtn}
-                        IconUrl={CancelIcon}
-                        text={Strings.CANCEL}
-                        iconStyle={styles.iconStyle}
-                        textStyle={styles.buttonText(fontSize)}
-                        onClick={closeModalAndNavigateBack}
-                      />
+                      <TouchableOpacity
+                        style={styles.customBtn}
+                        onPress={closeModalAndNavigateBack}
+                        activeOpacity={0.7}
+                      >
+                        <Image source={CancelIcon} style={styles.iconStyle} resizeMode="contain" />
+                        <Text style={styles.buttonText(fontSize)}>
+                          {Strings.CANCEL}
+                        </Text>
+                      </TouchableOpacity>
+
                     </View>
                     <View>
-                      <CustomButton
-                        btnStyle={styles.customBtn}
-                        IconUrl={SaveIcon}
-                        text={Strings.SAVE_AND_UPLOAD}
-                        iconStyle={styles.iconSaveStyle}
-                        textStyle={styles.buttonText(fontSize)}
-                        onClick={() => handleSaveData()}
-                      />
+                      <TouchableOpacity
+                        style={styles.customBtn}
+                        onPress={handleSaveData}
+                        activeOpacity={0.7}
+                      >
+                        <Image source={SaveIcon} style={styles.iconSaveStyle} resizeMode="contain" />
+                        <Text style={styles.buttonText(fontSize)}>
+                          {Strings.SAVE_AND_UPLOAD}
+                        </Text>
+                      </TouchableOpacity>
+
                     </View>
                   </View>
                 </View>
@@ -1126,7 +1168,7 @@ const styles = StyleSheet.create({
 
   iconStyle: {
     tintColor: Colors.black,
-    transform: [{rotate: '45deg'}],
+    transform: [{ rotate: '45deg' }],
     height: 18,
     width: 18,
     marginTop: 2,
@@ -1147,8 +1189,8 @@ const styles = StyleSheet.create({
     marginLeft: 3,
   },
 
-  ThumbView: {height: 65, width: 65, borderRadius: 35},
-  OutlineView: {height: 65, width: 65},
+  ThumbView: { height: 65, width: 65, borderRadius: 35 },
+  OutlineView: { height: 65, width: 65 },
   container: {
     display: 'flex',
     justifyContent: JustifyContentProps.CONTENTCENTER,

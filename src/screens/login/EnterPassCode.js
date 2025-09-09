@@ -127,9 +127,13 @@ const EnterPassCode = ({navigation, route, routeCallBack}) => {
       navigation: navigation,
     });
     await RNFetchBlob.fs.unlink(RNFS.CachesDirectoryPath).then(data => {});
-    await RNFetchBlob.fs
-      .unlink(RNFS.ExternalDirectoryPath + '/ninepack')
-      .then(data => {});
+    Platform.OS === 'ios'
+      ? await RNFetchBlob.fs
+        .unlink(RNFS.DocumentDirectoryPath + '/ninepack')
+        .then(data => { })
+      : await RNFetchBlob.fs
+        .unlink(RNFS.ExternalDirectoryPath + '/ninepack')
+        .then(data => { });
     handleUsePasswordLoginHide();
     await routeCallBack(false, undefined)
     await handleIsFromPinManager(false);

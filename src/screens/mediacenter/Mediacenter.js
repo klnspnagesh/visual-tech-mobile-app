@@ -4,7 +4,6 @@ import {
   Text,
   ScrollView,
   TouchableOpacity,
-  Image,
   StyleSheet,
   RefreshControl,
 } from 'react-native';
@@ -121,7 +120,7 @@ const Mediacenter = ({route, navigation}) => {
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM recent_view where user_id = ? AND sponsor_id = ?',
-        [user_id, loggedInSponsor],
+        [String(user_id), loggedInSponsor],
         async (_, results) => {
           if (results.rows.length > 0) {
             let memoryNoteData = [];
@@ -130,9 +129,7 @@ const Mediacenter = ({route, navigation}) => {
             }
             setLoading(true);
             const filteredData = memoryNoteData;
-
             let res = await fetchSingeResultSet(filteredData);
-
             setmemoryBoardNote(res);
             setLoading(false);
           } else {
@@ -199,7 +196,7 @@ const Mediacenter = ({route, navigation}) => {
   const onRefresh = async editedNote => {
     setmemoryBoardNote(prevNotes =>
       prevNotes.map(note =>
-        MathTruncHandler(note.recent_view_id) ===
+        Number(MathTruncHandler(note.recent_view_id)) ===
         MathTruncHandler(editedNote.recent_view_id)
           ? {...note, ...editedNote}
           : note,

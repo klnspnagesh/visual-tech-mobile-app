@@ -880,8 +880,9 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   };
 
   const ValidationsFun = async () => {
-    setSpinnerSave(true);
     disableBackButton()
+    setSpinnerSave(true);
+
     let Errormsg = 0;
     if (
       !customername &&
@@ -1363,13 +1364,17 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
     return keyboardTypes[controlType] || 'default';
   };
 
-  const handleBackButtonModal = () => {
-    if (dataChanged === true) {
-      setVisible(true);
-    } else {
-      navigation.goBack();
-    }
-  };
+const handleBackButtonModal = () => {
+  if (spinnerSave) {
+    return; // 👈 stop navigation if saving
+  }
+  if (dataChanged) {
+    setVisible(true);
+  } else {
+    navigation.goBack();
+  }
+};
+
 
   const getSelectedFieldDate = () => {
     const rawValue = getAddFields?.[selectedAddFieldDate?.index]?.value;
@@ -1636,11 +1641,16 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
         <View style={CreateWoUiStyles.mainView}>
           <TouchableOpacity
             onPress={handleBackButtonModal}
-            disabled={Boolean(activeDropdownId)}>
-            <View style={CreateWoUiStyles.emailIcon}>
+            disabled={Boolean(activeDropdownId) || spinnerSave}>
+            <View
+              style={[
+                CreateWoUiStyles.emailIcon,
+                { opacity: spinnerSave ? 0.1 : 1 }, // 👈 decrease opacity
+              ]}>
               <ArrowIcon width={28} height={28} />
             </View>
           </TouchableOpacity>
+
 
           <View style={CreateWoUiStyles.woNumView}>
             <TouchableOpacity
@@ -2864,7 +2874,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                                           disabled={Boolean(activeDropdownId)}>
                                           <View
                                             style={CreateWoUiStyles.iconImg}>
-                                            {customerContact?.picture ? (
+                                            {customerContact?.picture &&   customerContact?.picture !== 'null' ? (
                                               <Image
                                                 source={{
                                                   uri: getImageUri(

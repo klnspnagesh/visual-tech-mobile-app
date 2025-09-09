@@ -640,7 +640,6 @@ const woresponse = async sono => {
         const setPromises = workorderstep.map(async wostepitem => {
           const attributeParse = safeParse(wostepitem?.attribute, []);
           const workflowstepsres = attributeParse || [];
- console.log(workflowstepsres,'workflowstepsres>>>>>>>>>>>',wostepitem)
           const choiceRes = safeParse(wostepitem?.choice_attribute, []);
 
           const choiceResdata = safeParse(wostepitem?.choice_result, {});

@@ -515,7 +515,7 @@ const AddEquipment = ({route, navigation}) => {
         route?.params.creation_type !== 'Duplicate' && (
           <View>
             <Text style={styles.equipListHeading(fontSize)}>
-              Current Equipments:
+              Current Equipment:
             </Text>
           </View>
         )}
@@ -549,7 +549,7 @@ const AddEquipment = ({route, navigation}) => {
         route?.params.creation_type !== 'Duplicate' && (
           <View>
             <Text style={styles.equipListHeading(fontSize)}>
-              Customer Equipments:
+              Customer Equipment:
             </Text>
           </View>
         )}

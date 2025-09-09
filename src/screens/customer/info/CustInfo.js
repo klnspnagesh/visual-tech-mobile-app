@@ -873,7 +873,7 @@ const CustInfo = ({ route, navigation, data }) => {
                                               handleEditDetails(it);
                                             }}>
                                      
-                                            {it?.picture ? (
+                                            {it?.picture && it?.picture !== 'null' ? (
                                               <Image
                                                 source={{
                                                   uri: getImageUri(it?.picture),
