@@ -157,7 +157,7 @@ const PdfComView = ({route, navigation}) => {
             db.transaction(tx => {
               tx.executeSql(
                 'SELECT * FROM work_order_workflow_step WHERE work_order_id = ? AND work_order_workflow_id = ?',
-                [workorderId, workorder_workflow_id],
+                [Number(workorderId), MathTruncHandler(workorder_workflow_id)],
                 (_, results) => resolve(results.rows.raw()),
                 (_, err) => reject(err),
               );
