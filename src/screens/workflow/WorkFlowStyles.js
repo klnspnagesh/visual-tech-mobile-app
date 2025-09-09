@@ -303,6 +303,15 @@ export const WorkFlowStyles = StyleSheet.create({
     marginLeft: 25,
     paddingHorizontal: 5,
   }),
+    eyeRequired: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    color: Colors.red,
+    // marginTop: 5,
+    marginLeft: 25,
+    marginTop:5,
+    paddingHorizontal: 5,
+  }),
   dateAndTime: {
     marginLeft: 10,
     height: 28,
@@ -604,16 +613,18 @@ export const WorkFlowStyles = StyleSheet.create({
     justifyContent: JustifyContentProps.SPACEEVENLY,
     marginBottom: 4
   },
-  calendarStyles: {
+  calendarStyles:(orientation)=> ({
     height: 28,
-    width: (WINDOWWIDTH * 90) / 100,
+    width:   orientation === Varaitions.LANDSCAPE
+            ? (WINDOWHEIGHT * 40) / 100
+            : (WINDOWWIDTH * 90) / 100,
     borderWidth: 1,
-    // backgroundColor: 'red',
+    backgroundColor:'red',
     justifyContent: 'center',
     borderColor: Colors.bgColor,
     borderRadius: 8,
 
-  },
+  }),
   camMainView: {
     height: 27,
     width: (WINDOWWIDTH * 38) / 100,
@@ -767,14 +778,7 @@ export const WorkFlowStyles = StyleSheet.create({
     marginRight: 10,
     justifyContent: 'center',
     alignItems: 'center',
-    height:
-      orientation === Varaitions.LANDSCAPE
-        ? (WINDOWHEIGHT * 3.5) / 100
-        : (WINDOWHEIGHT * 3.5) / 100,
-    width:
-      orientation === Varaitions.LANDSCAPE
-        ? (WINDOWHEIGHT * 10) / 100
-        : (WINDOWHEIGHT * 10) / 100,
+    paddingRight:4,
     marginBottom: 5,
   }),
 });

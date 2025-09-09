@@ -1,13 +1,8 @@
 import React, {useEffect, useState} from 'react';
 import {
-  View,
-  StatusBar,
   StyleSheet,
-  Image,
   TouchableOpacity,
 } from 'react-native';
-import io from 'socket.io-client';
-import Icon from 'react-native-vector-icons/Ionicons';
 import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
 import Workorder from '../screens/workorder/Workorder';
 import Communication from '../screens/communication/Communication';
@@ -30,8 +25,6 @@ import {
 import Colors from '../utils/Colors';
 import Strings from '../utils/Strings';
 import {
-  IconSizes,
-  SearchDimensions,
   increaseIconSize,
   FlexProps,
 } from '../utils/Values';
@@ -39,6 +32,8 @@ import {getUserFromStorageAsync} from '../services/LocalStorage';
 import {SubNavigation} from './SubNavigation';
 import {HandleModeChange} from '../utils/OrientationChange';
 import {UseAppContext} from '../screens/AppContextLogin/LoginAppContext';
+import RNShake from "react-native-shake";
+
 import {useFontSize} from '../components/FontSizeContext';
 import {useWebSocket} from '../screens/WebSocket/WebSocketContext';
 import {
@@ -46,6 +41,7 @@ import {
   SocketDataDeleteFunction,
 } from '../components/SocketChanges';
 import {useSocketInit} from '../screens/WebSocket/UseSocketInit';
+import ShakeReportModal from '../utils/ShakeReportModal';
 
 const Tab = createBottomTabNavigator();
 const handleBIcon = (focused, tabName, iconSize) => {
@@ -119,6 +115,34 @@ const BottomtabsNavigation = ({navigation, _route}) => {
     }
   });
 
+
+    const [visible, setVisible] = React.useState(false);
+  const [shakeEnabled, setShakeEnabled] = React.useState(true);
+
+    React.useEffect(() => {
+        if (!shakeEnabled) return;
+      
+        // Use addListener if available, otherwise fall back to addEventListener
+        const subscription =
+          RNShake.addListener?.(() => {
+            setVisible(true);
+          }) ||
+          RNShake.addEventListener?.('ShakeEvent', () => {
+            setVisible(true);
+          });
+      
+        return () => {
+          // Handle both cases
+          if (subscription) {
+            if (typeof subscription.remove === 'function') {
+              subscription.remove(); // v4/v5 style
+            } else if (typeof subscription === 'function') {
+              subscription(); // very old version returns a function
+            }
+          }
+        };
+      }, [shakeEnabled]);
+
   useEffect(() => {
     const updateCommunication = async () => {
       const communication_enable = await getUserFromStorageAsync(
@@ -133,13 +157,12 @@ const BottomtabsNavigation = ({navigation, _route}) => {
         initializeSocket(token);
       }
     };
-
     setupSocket();
   }, []);
 
   return (
     // <SafeAreaView style={styles.bottomTabContainer}>
-
+<>
     <Tab.Navigator
       sceneContainerStyle={{marginBottom: '-8.5%'}}
       screenOptions={{
@@ -178,21 +201,44 @@ const BottomtabsNavigation = ({navigation, _route}) => {
           ),
         }}
       />
-      {communicationEnable === true && (
+        {communicationEnable === true && (
+          <Tab.Screen
+            name={Strings.COMMUNICATION}
+            component={Communication}
+            options={{
+              unmountOnBlur: true,
+              headerShown: false,
+              tabBarIcon: ({focused}) =>
+                handleBIcon(focused, COMMUNICATION, iconSize),
+              tabBarButton: props => (
+                <TouchableOpacity
+                  {...props}
+                  onPress={() => {
+                    SubNavigation({
+                      to: COMMUNICATION,
+                      params: {},
+                      navigation: navigation,
+                    });
+                    handleIconStatusHide();
+                  }}
+                />
+              ),
+            }}
+          />
+        )}
         <Tab.Screen
-          name={Strings.COMMUNICATION}
-          component={Communication}
+          name={Strings.MEDIACENTER}
+          component={Mediacenter}
           options={{
             unmountOnBlur: true,
             headerShown: false,
-            tabBarIcon: ({focused}) =>
-              handleBIcon(focused, COMMUNICATION, iconSize),
+            tabBarIcon: ({focused}) => handleBIcon(focused, MEDIA_FILE, iconSize),
             tabBarButton: props => (
               <TouchableOpacity
                 {...props}
                 onPress={() => {
                   SubNavigation({
-                    to: COMMUNICATION,
+                    to: Strings.MEDIACENTER,
                     params: {},
                     navigation: navigation,
                   });
@@ -202,30 +248,16 @@ const BottomtabsNavigation = ({navigation, _route}) => {
             ),
           }}
         />
-      )}
-      <Tab.Screen
-        name={Strings.MEDIACENTER}
-        component={Mediacenter}
-        options={{
-          unmountOnBlur: true,
-          headerShown: false,
-          tabBarIcon: ({focused}) => handleBIcon(focused, MEDIA_FILE, iconSize),
-          tabBarButton: props => (
-            <TouchableOpacity
-              {...props}
-              onPress={() => {
-                SubNavigation({
-                  to: Strings.MEDIACENTER,
-                  params: {},
-                  navigation: navigation,
-                });
-                handleIconStatusHide();
-              }}
-            />
-          ),
-        }}
-      />
-    </Tab.Navigator>
+          
+      </Tab.Navigator>
+        <ShakeReportModal
+          visible={visible}
+          onClose={() => setVisible(false)}
+          navigation={navigation}
+          shakeEnabled={shakeEnabled}
+          setShakeEnabled={setShakeEnabled}
+        />
+  </>
     //  </SafeAreaView>
   );
 };
@@ -238,14 +270,4 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.white,
     paddingTop: Platform.OS === 'ios' ? 0 : StatusBar.currentHeight - 10,
   },
-  documentStyle: iconSize => ({
-    height: increaseIconSize(IconSizes.SEMILARGE, iconSize),
-    width: increaseIconSize(IconSizes.SEMISMALL, iconSize),
-    marginTop: 3,
-    resizeMode: 'contain',
-  }),
-  iconStyle: orientation => ({
-    marginTop: 5,
-    width: orientation === Strings.LANDSCAPE ? 25 : SearchDimensions.WIDTHAUTO,
-  }),
 });

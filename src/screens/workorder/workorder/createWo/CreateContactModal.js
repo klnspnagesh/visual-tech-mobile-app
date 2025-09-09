@@ -271,18 +271,11 @@ const CreateContactModal = ({
       contact_id: editData?.contact_id ? editData.contact_id : 0,
       first_name: `${firstName}`,
       last_name: `${lastName}`,
-      address: '',
-      address_2: '',
-      city: '',
-      state: '',
-      zip_code: '',
       telephone: `${phNum}`,
       email: `${email}`,
       note: `${description}`,
       telephone_2: '',
-      country: '',
       picture: `${thumbnail}`,
-      contacts_additional_fields: {},
     };
 
     const network = await InternetConnectionCheck();
@@ -293,7 +286,6 @@ const CreateContactModal = ({
 
       if (network) {
         const responseData = await CustomerContactAsyn(custdata);
-
         if (responseData?.success) {
           custdata.contact_id = responseData?.data?.contact_id;
           custdata.name = responseData?.data?.name;

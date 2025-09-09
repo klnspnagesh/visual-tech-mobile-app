@@ -7,6 +7,7 @@ import {
   Image,
   Alert,
   Pressable,
+  Platform,
 } from 'react-native';
 import {
   FontsValues,
@@ -84,6 +85,7 @@ const EquipDynamicHeader = ({
   const [attachpickerRoute, setattachpickerRoute] = React.useState({
     params: {sono: route?.params?.sono, eqptId: route?.params?.equipmentId},
   });
+  const [isInSelection, setIsInSelection] = React.useState(false);
   const [prevStatus, setPrevStatus] = React.useState(
     route?.jobStatus ? route?.jobStatus : route?.params?.status,
   );
@@ -333,12 +335,24 @@ const EquipDynamicHeader = ({
   };
 
   const handleTakeaPhoto = () => {
-    setcameraModalVisible(!cameraModalVisible);
+    if(Platform.OS === "ios") {
+            setTimeout(()=>{
+              setcameraModalVisible(!cameraModalVisible);
+            },1)
+          } else {
+          setcameraModalVisible(!cameraModalVisible);
+        }
     setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
   };
 
   const handleTakeaVideo = () => {
-    setvideoModalVisible(!videoModalVisible);
+    if(Platform.OS === "ios") {
+            setTimeout(()=>{
+              setvideoModalVisible(!videoModalVisible);
+            },1)
+        } else {
+          setvideoModalVisible(!videoModalVisible);
+        }
     setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
   };
 
@@ -487,12 +501,8 @@ const EquipDynamicHeader = ({
       <View style={{width: '100%'}}>
         <View style={styles.threeViews(orientation)}>
           <View style={styles.backButtonView}>
-            <TouchableOpacity onPress={handleBackButton}>
+            <TouchableOpacity onPress={handleBackButton}   testID='EquipIcon'>
               <ArrowIcon width={28} height={28} />
-              {/* <Image
-                source={require('../../assets/Images/Backimg.png')}
-                style={styles.backButtonIcon(iconSize)}
-              /> */}
             </TouchableOpacity>
           </View>
           <View style={styles.titleView}>
@@ -643,7 +653,16 @@ const EquipDynamicHeader = ({
           cameraFlip={videoSwitch}
         />
       )}
-      <AttachPickerModal
+      <SoStatusModal
+        props={() => setIsInSelection(false)}
+        props3={isInSelection}
+        status={route?.jobStatus}
+        navigation={navigation}
+        sono={route?.sono}
+        handleNewStatusPush={handleNewStatusPush}
+      />
+
+      {selectedDocPickerModalVisible && (<AttachPickerModal
         handleAttachPickerModal={() => setSelectedDocPickerModalVisible(false)}
         handleAttachPickerCloseModal={selectedDocPickerModalVisible}
         navigation={navigation}
@@ -654,7 +673,7 @@ const EquipDynamicHeader = ({
         handleVideoPageNavigation={handleTakeaVideo}
         reference_id={MathTruncHandler(route?.params?.equipmentId)}
         reference_type={notesTagsTypes.equipment}
-      />
+      />)}
 
       {cameraModalVisible && (
         <CameraModal

@@ -86,11 +86,15 @@ export const checkStepRules = ({
   autoCheck,
   isConnected,
 }) => {
+  
+  const choiceId = item?.choice_result
+  const matchedChoice = item?.step_choice.find(
+  (item) => item.choice_id === choiceId)
   // Normalize values to booleans
   const stepRequired = item.step_required === true || item.step_required === 1;
-  const noteRequired = item.note_required === true || item.note_required === 1;
+  const noteRequired = (item?.type === ContentTypes.YESNO || item?.type === ContentTypes.MULTIPLECHOICE) ? matchedChoice?.note_required ?? item?.note_required : item.note_required === true || item.note_required === 1;
   const imageRequired =
-    item.image_required === true || item.image_required === 1;
+    (item?.type === ContentTypes.YESNO || item?.type === ContentTypes.MULTIPLECHOICE) ? matchedChoice?.image_required ?? item?.image_required : item.image_required === true || item.image_required === 1;
 
   // Helper function to recursively check children
   const areChildrenValid = children => {
@@ -124,7 +128,7 @@ export const checkStepRules = ({
       item.attachment_list?.length > 0 &&
       item.notes?.workorder_workflow_step_notes?.length > 0) ||
     (item.type === ContentTypes.MULTIPLECHOICE && item.choice_result) ||
-    (item.type === ContentTypes.YESNO && item.choice_result);
+    (item.type === ContentTypes.YESNO && item.choice_result) || (item.type === ContentTypes.SIGNATURE && item.attachment_list?.length > 0);
 
   // Step not required, no note/image required, not completed, but content is valid
   if (

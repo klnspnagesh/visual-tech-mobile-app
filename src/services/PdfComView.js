@@ -27,7 +27,7 @@ import {
   UpdateWorkorderstep,
 } from '../services/WorkFlowService';
 import {NonRequiredStepRules} from '../screens/workflow/NonRequiredStepRules';
-import {updateStepComplete} from '../sqlDatabase/LocalDbComponents/WorkflowsRepository';
+import {getStepComplete, updateStepComplete} from '../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import OverlayLoader from '../utils/OverlayLoader';
 import {checkStepRules} from '../screens/workflow/CheckStepRules';
 import ShowMessageModal from '../screens/workflow/WorkFlowModals/ShowMessageModal';
@@ -40,7 +40,7 @@ const PdfComView = ({route, navigation}) => {
     workorder_workflow,
     workflow_id,
     item: selectedStep,
-    areAllCompeted,
+    areAllStepsCompleted,
   } = route.params;
   const uuid_id = useUuid();
   const isConnected = useIsConnected();
@@ -248,7 +248,6 @@ const PdfComView = ({route, navigation}) => {
             });
           }),
         ]);
-console.log(workOrderWorkflowStep,'choicesRes')
         const choicesRes = workOrderWorkflowStep?.flatMap(item => {
           try {
             const parsed = JSON.parse(item?.choice_attribute || '[]');
@@ -374,7 +373,8 @@ console.log(workOrderWorkflowStep,'choicesRes')
                   Number(woStep?.work_order_workflow_step_id),
               );
               }
-
+              const stepCompleted = await getStepComplete(matched_item?.workorder_step_id);
+              const checkBoxStep = matched_item?.type === ContentTypes.CHECKBOX
               if (field_stepType === 'Note') {
                 let note;
                 if (woStep) {
@@ -425,7 +425,7 @@ console.log(workOrderWorkflowStep,'choicesRes')
                       autoCheck: true,
                       isConnected: isConnected,
                     });
-                    if (!check) {
+                    if (!check && !checkBoxStep) {
                       try {
                         await updateStepComplete(
                           matched_item?.workorder_step_id,
@@ -499,7 +499,6 @@ console.log(workOrderWorkflowStep,'choicesRes')
                   } catch (error) {}
                 }
               } else {
-                const checkBoxStep = matched_item?.type === ContentTypes.CHECKBOX;
                 if (!check && !checkBoxStep) {
                   try {
                     await updateStepComplete(
@@ -540,7 +539,6 @@ console.log(workOrderWorkflowStep,'choicesRes')
                   choic?.response === field_stepType,
               );
               if (woStep && choices) {
-                console.log(fieldName,field_stepType,fieldValue,choices,'dghjvjgfyehgjgk');
                 if (fieldValue === 'checked') {
                   const updatedObject = {
                     ...woStep,
@@ -795,12 +793,11 @@ console.log(workOrderWorkflowStep,'choicesRes')
         const pdfContent = pdfData?.pdf || '';
 
         setPdfMap(pdfMapping?.success);
-
         const attachmentPayload = {
           file_type: 'application/pdf',
           filename: fileName,
           content: pdfContent,
-          work_order_id: workorder,
+          work_order_id: MathTruncHandler(workorder),
           reference_id: MathTruncHandler(selectedStep?.workorder_step_id),
           reference_type: notesTagsTypes.work_order_step,
           content_original: pdfContent,
@@ -816,7 +813,7 @@ console.log(workOrderWorkflowStep,'choicesRes')
           thumbnail: `data:${attachmentPayload.file_type};base64,${attachmentPayload.content}`,
           // thumbnail_original: `data:${attachmentPayload.file_type};base64,${attachmentPayload.content_original}`,
           'thumbnail-name': attachmentPayload.filename,
-          filename: attachmentPayload.filename,
+          filename: 'original_' + `${attachmentPayload.filename}`,
           file_path: `file://${filedPath}`,
           original_file_path: `file://${filedPath}`,
           file_type: attachmentPayload.file_type,
@@ -1421,11 +1418,6 @@ console.log(workOrderWorkflowStep,'choicesRes')
     uuidNO,
     selectedStep,
   ) => {
-    console.log(inputitem,
-    addInput,
-    inputFrom,
-    uuidNO,
-    selectedStep,'matchedStep>>>>>>>');
     try {
       if (inputFrom === 'dropdown') {
         inputitem.choice_result = addInput;
@@ -1467,7 +1459,7 @@ console.log(workOrderWorkflowStep,'choicesRes')
         const contentNote = inputitem?.content_note.trim(); // Get the trimmed content
 
         if (!hasTriggered && (contentNote === '' || contentNote !== '')) {
-          // const result = areAllCompeted(it);
+          // const result = areAllStepsCompleted(it);
           hasTriggered = true;
         }
       });
@@ -1505,7 +1497,7 @@ console.log(workOrderWorkflowStep,'choicesRes')
         title="Pdf Screen"
         onBackPress={() => {
           navigation.goBack();
-          pdfMap && saveFlagForTabRender(true);
+          saveFlagForTabRender(true);
         }}
       />
       <CPDFReaderView

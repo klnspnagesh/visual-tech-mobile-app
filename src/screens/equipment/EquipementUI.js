@@ -671,8 +671,16 @@ const EquipementUI = ({
       setEquipModel(equipObject?.model_number);
       setEquipSeqNo(equipObject?.serial_number);
       setEquipNote(equipObject?.note);
-      setManfactureID(equipObject?.manufacturer);
-      setEquipType(equipObject?.name);
+      setManfactureID(
+        equipObject?.manufacturer
+        ? equipObject?.manufacturer
+        : manfandEquipTypeData?.manufacturers?.find(item => item.manufacturer_code === equipObject?.manufacturer_code)
+      );
+      setEquipType(
+        equipObject?.name 
+        ? equipObject?.name 
+        : manfandEquipTypeData?.equipTypes?.find(item => item?.equipment_code === equipObject?.equipment_type)
+      );
       setWarrantyDate(equipObject?.warranty_date);
       setInstallDate(equipObject?.installed_date);
       if (typeof equipObject?.active === 'object') {
@@ -777,8 +785,8 @@ const EquipementUI = ({
           },
         ]}>
         {item?.additional &&
-          ((params?.type === 'Add' && item?.create) ||
-            (params?.type === 'Edit' && item?.edit)) && (
+          (((params?.type === 'Add' || params?.screen === 'Duplicate_Equipment') && item?.create) ||
+            (params?.type === 'Edit' && params?.screen !== 'Duplicate_Equipment' && item?.edit)) && (
             <View
               ref={ref => {
                 fieldRefs.current[item?.name] = ref;
@@ -863,6 +871,7 @@ const EquipementUI = ({
                     multiline={true}
                     paddingVertical={6}
                     editable={!Boolean(activeDropdownId)}
+                    returnKeyType='done'
                     textAlign="left"
                     textAlignVertical="top"
                     placeholder={
@@ -1374,8 +1383,8 @@ const EquipementUI = ({
     return showHideFields?.some(
       item =>
         item?.master_field === fieldName &&
-        ((params?.type === 'Add' && item?.create) ||
-          (params?.type === 'Edit' && item?.edit)),
+        (((params?.type === 'Add' || params?.screen === 'Duplicate_Equipment') && item?.create) ||
+          (params?.type === 'Edit' && params?.screen !== 'Duplicate_Equipment' && item?.edit)),
     );
   };
 
@@ -1941,6 +1950,7 @@ const EquipementUI = ({
                               EquipmentUiStyles.eqptIdView(fontSize),
                               { paddingVertical: 0 },
                             ]}
+                             testID='InstallDate'
                             editable={false}
                             placeholder={'Select Install Date'}
                             placeholderTextColor={Colors.black}
@@ -2018,6 +2028,7 @@ const EquipementUI = ({
                               EquipmentUiStyles.eqptIdView(fontSize),
                               { paddingVertical: 0 },
                             ]}
+                            testID='WarrentyDate'
                             editable={false}
                             placeholder={'Select Warranty Date'}
                             placeholderTextColor={Colors.black}
@@ -2119,7 +2130,7 @@ const EquipementUI = ({
               </View>
             )}
 
-            <TouchableOpacity
+            {addtionalFields?.length > 0 && (<TouchableOpacity
               onPress={() => funExpand('ADDFIELDSVIEW')}
               disabled={Boolean(activeDropdownId)}>
               <View style={styles.addViewStyle}>
@@ -2135,7 +2146,7 @@ const EquipementUI = ({
                   <Text style={styles.StarMandate}> *</Text>
                 </View>
               </View>
-            </TouchableOpacity>
+            </TouchableOpacity>)}
 
             {/* Due to dropdown zIndex issue in ios, changed from the FlatList to regular map function*/}
             {/* {AddfieldsExpanded === true && (
@@ -2155,7 +2166,7 @@ const EquipementUI = ({
                 ?.sort((a, b) => a.field_id - b.field_id)
                 .map((item, idx) => renderItemFun(item, idx))}
 
-            <TouchableOpacity
+            {galleryAttachments?.length > 0 && (<TouchableOpacity
               onPress={() => funExpand(LibraryCategories.GALLERY)}>
               <View style={styles.addViewStyle}>
                 <Image
@@ -2167,7 +2178,7 @@ const EquipementUI = ({
                   {Strings.GALLERY} ({galleryAttachments?.length})
                 </Text>
               </View>
-            </TouchableOpacity>
+            </TouchableOpacity>)}
             <View style={Workorderstyles.newViewTop}>
               {GalleryExpanded && (
                 <View style={Workorderstyles.imagesView}>
@@ -2476,39 +2487,6 @@ const EquipementUI = ({
 export default EquipementUI;
 
 const styles = StyleSheet.create({
-  loadingContainer: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: 'rgba(0,0,0,0.5)', // Semi-transparent black background
-    justifyContent: 'center',
-    alignItems: 'center',
-    zIndex: 999, // Ensures it appears above everything
-  },
-  placeholderStyle: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    alignSelf: alignProps.SELFCENTER,
-    color: Colors.gray6,
-    letterSpacing: 0.5,
-    fontFamily: FontsFamily.SOFIAPRO,
-    paddingLeft: 10,
-  }),
-  selectedTextStyle: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    alignSelf: alignProps.SELFCENTER,
-    color: Colors.black,
-    letterSpacing: 0.5,
-    fontFamily: FontsFamily.SOFIAPRO,
-    paddingLeft: 10,
-  }),
-
-  iconStyle: {
-    width: 30,
-    height: 30,
-    marginRight: 1,
-  },
   addViewStyle: {
     flexDirection: FlexProps.DIRECTIONROW,
     marginTop: 8,
@@ -2543,27 +2521,7 @@ const styles = StyleSheet.create({
     marginTop: 6,
     justifyContent: 'space-between',
   },
-  dropdownItem: orientation => ({
-    padding: 8,
-    paddingHorizontal: 10,
-    borderWidth: 1,
-    marginTop: 4,
-    // width: (WINDOWWIDTH * 92) / 100,
-    width: '100%',
-    height: 38,
-    // orientation === Varaitions.LANDSCAPE
-    //   ? (WINDOWHEIGHT * 40) / 100
-    //   : (WINDOWWIDTH * 92) / 100,
-    alignSelf: 'center',
-    borderRadius: 5,
-    borderColor: Colors.TXTINPT,
 
-    // justifyContent: 'center',
-    // alignItems: 'center',
-    // borderBottomWidth: 1,
-    borderBottomColor: Colors.TXTINPT,
-  }),
-  funLnline: { flexDirection: FlexProps.DIRECTIONROW },
   addInputStyle: (emptyRequiredFields, field, fontSize) => ({
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),

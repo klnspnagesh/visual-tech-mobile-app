@@ -46,7 +46,7 @@ export const WorkflowLatestStyles = StyleSheet.create({
     width:
       orientation === Varaitions.LANDSCAPE
         ? WINDOWWIDTH
-        : (WINDOWWIDTH * 53) / 100,
+        : (WINDOWWIDTH * 45) / 100,
     paddingHorizontal: 3,
     // alignItems: 'center',
     // backgroundColor: 'red',

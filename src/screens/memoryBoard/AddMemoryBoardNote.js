@@ -1,4 +1,4 @@
-import React from 'react';
+import React,{useRef} from 'react';
 import {
   View,
   Text,
@@ -12,8 +12,6 @@ import {
   Platform,
   Keyboard,
   ActivityIndicator,
-  Image,
-  useColorScheme,
 } from 'react-native';
 import { notesTagsTypes, Varaitions, ViewType } from '../../utils/constants';
 
@@ -31,19 +29,17 @@ import Colors from '../../utils/Colors';
 import CustomText from '../../components/atoms/CustomText';
 import Strings from '../../utils/Strings';
 import { HandleModeChange } from '../../utils/OrientationChange';
-import CustomIcon from '../../components/atoms/CustomIcon';
 import { addMemoryBoardNoteAsync } from '../../services/MemoryBoardNoteService';
 
 import { findByRecordeRcentViewExists } from '../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
 import { useFontSize } from '../../components/FontSizeContext';
-
 import { generateUuidGlobal } from '../../services/Uuid';
-import { useRef } from 'react';
-
 import CloseIcon from '../../assets/Images/CloseOverlay.svg';
 import SaveIcon from '../../assets/Images/save.svg';
 import CloseMainIcon from '../../assets/Images/CloseMain.svg';
+// import MoleculeIcon from '../../assets/Images/Molecule.svg';
 import { MathTruncHandler } from '../../components/MathTruncHandler';
+import { aiFunction } from '../../components/AIModal/AiHandlers';
 
 const AddMemoryBoardNote = ({
   ModalVisible,
@@ -61,7 +57,7 @@ const AddMemoryBoardNote = ({
   const [descriptionError, setDescriptionError] = React.useState(false);
   const [loading, setLoading] = React.useState(false);
 
-  const colorScheme = useColorScheme();
+    
 
   const memoryNoteRef = useRef(null);
   const handleChange = text => {
@@ -169,6 +165,16 @@ const AddMemoryBoardNote = ({
     }
   };
 
+  const clearDescription = () => {
+    setDescription('');
+  };
+
+
+  const aiHandler = async () => {
+    const response = await aiFunction(description);
+    setDescription(response);
+  }
+
   const handleCancelButton = () => {
     setDescription('');
     ModalVisible();
@@ -201,10 +207,15 @@ const AddMemoryBoardNote = ({
                     txtStyle={styles.headertext(fontSize)}
                     text={`Add Memory Board Note`}
                   />
-
-                  <TouchableOpacity onPress={handleCancelButton}>
-                    <CloseIcon width={iconSizeValue} height={iconSizeValue} />
-                  </TouchableOpacity>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 15 }}>
+                    {/* <TouchableOpacity onPress={aiHandler}>
+                      <MoleculeIcon width={20} height={20} style={{ marginTop: 2 }} />
+                    </TouchableOpacity> */}
+                    <TouchableOpacity onPress={handleCancelButton}>
+                      <CloseIcon width={iconSizeValue} height={iconSizeValue} />
+                    </TouchableOpacity>
+                  </View>
+              
                 </View>
 
                 <View>

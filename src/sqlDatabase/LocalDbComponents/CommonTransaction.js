@@ -152,6 +152,7 @@ export const UpdateReqBodyInTransaction = (transaction_id, transData) => {
           'UPDATE Transactions SET transaction_data = ? WHERE transaction_id = ?',
           [transData, transaction_id],
           (_, results) => {
+            console.log('Transactions Update Successfull:', results);
             resolve(results);
           },
           (_, error) => {
@@ -160,6 +161,57 @@ export const UpdateReqBodyInTransaction = (transaction_id, transData) => {
         );
       },
       error => {
+        reject(error);
+      },
+    );
+  });
+};
+
+export const checkForExistedTransaction = (client_id) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx2 => {
+      tx2.executeSql(
+        'SELECT * FROM Transactions WHERE client_id = ? AND server_sync = ?',
+        [client_id,0],
+        (tx2, selectResults) => {
+          if (selectResults.rows.length > 0) {
+            let row = selectResults.rows.item(0);
+            // Fix double-stringified data (just in case)
+            if(typeof row?.transaction_data === 'string'){
+              row = JSON.parse(row?.transaction_data);
+            }
+            resolve(row); // ✅ return the full row
+          }else{
+            resolve(null);
+          }
+        },
+        error => {
+          reject(error);
+        },
+      );
+    });
+  });
+};
+
+export const UpdateReqBodyInTransactionBasedOnClientId = (client_id, transData) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(
+      tx => {
+        tx.executeSql(
+          'UPDATE Transactions SET transaction_data = ? WHERE client_id = ?',
+          [transData, client_id],
+          (_, results) => {
+            console.log('Transactions Update Successfull:', results);
+            resolve(results);
+          },
+          (_, error) => {
+            console.error('Transactions Update error:', error);
+            reject(error);
+          },
+        );
+      },
+      error => {
+        console.error('Transaction error:', error);
         reject(error);
       },
     );

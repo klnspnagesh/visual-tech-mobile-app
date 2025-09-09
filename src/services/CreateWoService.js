@@ -26,6 +26,7 @@ import {
   UpdateTransactionFun,
 } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 import Environment from '../config/Environment';
+import { Alert } from 'react-native';
 
 export const createWorkOrderasync = async (
   createWorkOrderData,
@@ -70,7 +71,6 @@ export const createWorkOrderasync = async (
       reference_type: referenceType.WORK_ORDER,
       data: createWorkOrderData,
     };
-
     await UpdateTransactionIdInUUID(
       transId[0].transaction_id, // Client-TransactionId
       route.params.uuid_id ? route.params.uuid_id : uuid,
@@ -100,7 +100,6 @@ export const createWorkOrderasync = async (
       });
 
       const responseData = await response.json();
-
       if (responseData?.success === true) {
         await createandUpdateWoFn(
           responseData?.data?.workOrderResponse?.data,
@@ -137,6 +136,7 @@ export const createWorkOrderasync = async (
 export const getWoAdditionalFieldsAync = async () => {
   const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
 
+
   try {
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
@@ -152,8 +152,8 @@ export const getWoAdditionalFieldsAync = async () => {
             }
 
             const AdditionalFields =
-              sponsorArray[0]?.wo_extra_mapping !== 'null'
-                ? sponsorArray[0]?.wo_extra_mapping
+              sponsorArray[0]?.work_order_preferences !== 'null'
+                ? sponsorArray[0]?.work_order_preferences
                 : [];
             const workordersAdditionalField =
               AdditionalFields?.length > 0
@@ -201,7 +201,7 @@ export const getcustomerWoAdditionalFieldsAync = async () => {
             for (let i = 0; i < result.rows.length; i++) {
               sponsorArray.push(result.rows.item(i));
             }
-            const AdditionalFields = sponsorArray[0]?.customer_extra_mapping;
+            const AdditionalFields = sponsorArray[0]?.customer_preferences;
 
             const customerAdditionalField = JSON.parse(
               //after enable this
@@ -247,7 +247,7 @@ export const geteqptAdditionalFieldsAync = async () => {
               sponsorArray.push(result.rows.item(i));
             }
             const EqptAdditionalFields =
-              sponsorArray[0]?.equipment_extra_mapping;
+              sponsorArray[0]?.equipment_preferences;
             const AdditionalFieldForEqpt = JSON.parse(
               EqptAdditionalFields || '[]',
             ).map(field => ({

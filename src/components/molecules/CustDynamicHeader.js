@@ -1,12 +1,12 @@
-import React from 'react';
+import React ,{useEffect}from 'react';
 import {
   View,
   Text,
   TouchableOpacity,
   StyleSheet,
-  Image,
   Dimensions,
   Alert,
+  Platform,
 } from 'react-native';
 import RNFS from 'react-native-fs';
 import {
@@ -18,7 +18,6 @@ import {
   IconSizes,
   increaseFontSize,
   increaseIconSize,
-  IconNames,
   alignProps,
 } from '../../utils/Values';
 import {HandleModeChange} from '../../utils/OrientationChange';
@@ -39,7 +38,6 @@ import db from '../../sqlDatabase/SqliteMainDb';
 import {useFontSize} from '../FontSizeContext';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {EventRegister} from 'react-native-event-listeners';
-import DetailHeaderModal from '../../screens/workorderdetails/modals/DetailHeaderModal';
 import {useIsFocused} from '@react-navigation/native';
 import {PostAttachMediaAsync} from '../../services/WorkFlowService';
 import AttachPickerModal from '../../screens/workflow/WorkFlowModals/AttachPickerModal';
@@ -66,7 +64,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
   const [RecVideo, setRecVideo] = React.useState(false);
   const [videoSwitch, setVideoSwitch] = React.useState(false);
 
-  const [collapsableValue, setcollapsableValue] = React.useState(false);
+  const [collapsableValue, setcollapsableValue] = React.useState(true);
   const [detailsHeaderModalVisable, setDetailsHeaderModalVisable] =
     React.useState(false);
   const [attachmentPicker, setAttachmentPicker] = React.useState(false);
@@ -78,6 +76,8 @@ const CustDynamicHeader = ({route, navigation, title}) => {
   const {fontSize, iconSize} = useFontSize();
   const [cameraSwitch, setcameraSwitch] = React.useState(false);
   const [custEquipCount, setCustEquipCount] = React.useState(0);
+  const [libraryExpanded, setLibraryExpanded] = React.useState(true);
+
 
   const {saveFlagForTabRender} = useTabData();
   const handleIconPress = () => {
@@ -180,12 +180,12 @@ const CustDynamicHeader = ({route, navigation, title}) => {
     const count = await getCustomerEquipmentCount(route?.custItem);
     setCustEquipCount(count);
   };
-  React.useEffect(() => {
+  useEffect(() => {
     custData();
     getCustomerEquipmentList();
   }, [route]);
 
-  React.useEffect(() => {
+  useEffect(() => {
     setDetailsHeaderModalVisable(false);
   }, [isFocused]);
 
@@ -327,19 +327,41 @@ const CustDynamicHeader = ({route, navigation, title}) => {
   };
 
   const handleTakeaPhoto = () => {
+    if(Platform.OS === "ios") {
+        setTimeout(()=>{
+          setcameraModalVisible(!cameraModalVisible);
+        },1)
+    } else {
     setcameraModalVisible(!cameraModalVisible);
+    }
     setDetailsHeaderModalVisable(!detailsHeaderModalVisable);
   };
 
   const handleTakeaVideo = () => {
-    setvideoModalVisible(!videoModalVisible);
+    if(Platform.OS === "ios") {
+        setTimeout(()=>{
+          setvideoModalVisible(!videoModalVisible);
+        },1)
+    } else {
+      setvideoModalVisible(!videoModalVisible);
+    }
     setDetailsHeaderModalVisable(!detailsHeaderModalVisable);
   };
+const toggleLibraryExpand = () => {
+  setLibraryExpanded(prev => {
+    const newValue = !prev;
+    EventRegister.emit('EXPANDED_LIBRARY', newValue);
+    return newValue;
+  });
+};
+const expandAllCustomersHandle = () => {
+  setcollapsableValue(prev => {
+    const newValue = !prev;
+    EventRegister.emit('EXPANDED_ALL_CUSTOMERS', newValue);
+    return newValue;
+  });
+};
 
-  const expandAllCustomersHandle = async () => {
-    setcollapsableValue(!collapsableValue);
-    EventRegister.emit('EXPANDED_ALL_CUSTOMERS', collapsableValue);
-  };
 
   const getActionOnHeader = async () => {
     if (title === 'Library') {
@@ -427,18 +449,36 @@ const CustDynamicHeader = ({route, navigation, title}) => {
                     width: '70%',
                   }}>
                   <View style={styles.custTitleView(orientation)}>
-                    <TouchableOpacity
-                      onPress={() => expandAllCustomersHandle()}>
+                    {(title === Strings.TITLECUSTEQUIPMENTS || title === Strings.TITLECUSTSETTINGS) ? (
+                      // Render without TouchableOpacity
                       <View style={styles.nameView(orientation)}>
                         <Text numberOfLines={1} style={styles.title1(fontSize)}>
                           {item?.name}
                         </Text>
                         <Text numberOfLines={1} style={styles.title2(fontSize)}>
-                          {' '}
                           ({item?.interface_number})
                         </Text>
                       </View>
-                    </TouchableOpacity>
+                    ) : (
+                      // Render with TouchableOpacity
+                      <TouchableOpacity
+                        onPress={() => {
+                          if (title === 'Library') {
+                            toggleLibraryExpand();
+                          } else {
+                            expandAllCustomersHandle();
+                          }
+                        }}>
+                        <View style={styles.nameView(orientation)}>
+                          <Text numberOfLines={1} style={styles.title1(fontSize)}>
+                            {item?.name}
+                          </Text>
+                          <Text numberOfLines={1} style={styles.title2(fontSize)}>
+                            ({item?.interface_number})
+                          </Text>
+                        </View>
+                      </TouchableOpacity>
+                    )}
                   </View>
                 </View>
                 <View style={styles.rightSideView(orientation)}>
@@ -523,7 +563,8 @@ const CustDynamicHeader = ({route, navigation, title}) => {
           </View>
         </View>
         <View style={styles.borderLine(orientation)} />
-        <AttachPickerModal
+
+        {detailsHeaderModalVisable && (<AttachPickerModal
           handleAttachPickerModal={() => setDetailsHeaderModalVisable(false)}
           handleAttachPickerCloseModal={detailsHeaderModalVisable}
           navigation={navigation}
@@ -538,7 +579,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
           handleVideoPageNavigation={handleTakeaVideo}
           reference_id={route?.custItem}
           reference_type={notesTagsTypes.customer}
-        />
+        />)}
 
         <CameraModal
           handleCameraModal={() => setcameraModalVisible(false)}
@@ -577,10 +618,7 @@ const styles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     // backgroundColor: 'red,',
   }),
-  line: {
-    borderBottomWidth: 2,
-    width: WINDOWWIDTH,
-  },
+
   nameView: orientation => ({
     flexDirection: 'row',
      marginLeft: orientation === Varaitions.LANDSCAPE ? '0%' : '10%',
@@ -588,12 +626,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   }),
   flexDir: {flexDirection: FlexProps.DIRECTIONROW},
-  bottomView: {
-    flexDirection: FlexProps.DIRECTIONROW,
-    paddingHorizontal: paddingValues.PADDING_10,
-    marginTop: 2,
-    justifyContent: JustifyContentProps.SPACEBETWEEN,
-  },
+
   image: {
     marginTop: 2,
     marginRight: 3,
@@ -632,18 +665,10 @@ const styles = StyleSheet.create({
     marginVertical: 5,
   }),
   mainView: {marginTop: 20},
-  pencilIconView: iconSize => ({
-    width: increaseIconSize(IconSizes.MEDIUM, iconSize),
-    height: increaseIconSize(IconSizes.MEDIUM, iconSize),
-  }),
-  backbutton: iconSize => ({
-    width: increaseIconSize(IconSizes.MEDIUM, iconSize),
-    height: increaseIconSize(IconSizes.MEDIUM, iconSize),
-  }),
+
+
   titileView: {
     justifyContent: JustifyContentProps.SPACEBETWEEN,
-    // backgroundColor: 'pink',
-    // width: '40%',
   },
   backButtonView: {
     height: 30,
@@ -661,15 +686,6 @@ const styles = StyleSheet.create({
     // backgroundColor: 'orange',
     width: 30,
   }),
-  pencilIcon: _orientation => ({
-    height: 40,
-    width: 40,
-  }),
-  customerPlusIcon: {
-    width: 15,
-    height: 19,
-    padding: 9,
-    // marginBottom: 7,
-    resizeMode: 'contain',
-  },
+
+
 });

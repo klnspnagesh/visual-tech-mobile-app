@@ -546,7 +546,7 @@ const DetailHeaderModal = ({
           RecVideo={RecVideo}
           cameraFlip={videoSwitch}
         />
-        <AttachPickerModal
+        {selectedDocPickerModalVisible && (<AttachPickerModal
           handleAttachPickerModal={() => {
             setSelectedDocPickerModalVisible(false);
             setCustAttachmentsModal(false);
@@ -562,7 +562,7 @@ const DetailHeaderModal = ({
           reference_type={reference_type}
           wonum={wonum}
           attachmentPicker={custAttachmentsModal}
-        />
+        />)}
         <MediaAddModal
           mediamodalVisible={addMediaModalVisible}
           handleCloseModal={() => setaddMediaModalVisible(false)}

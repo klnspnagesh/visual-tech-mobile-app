@@ -26,6 +26,19 @@ export const initialState = {
     isLoadingOrCheck: false,
     isAddOrRemoveText: false,
   },
+  yesOrNoModalData:{isOpen:false, isLoadingOrCheck:false, isAddOrRemoveText:false},
+
+  /////////////////////////////// WorkFlow Steps Modal Handlers Start////////////////////////////////
+  workflowStepsNoteModal:{isOpen:false, AddEditModalDataState:{}},
+  workflowStepsAttachPickerModal:{isOpen:false, modalProps:{}},
+/////////////////////////////// WorkFlow Steps Modal Handlers Start////////////////////////////////
+
+/////////////////////////////// WorkFlow Children Steps Modal Handlers Start////////////////////////////////
+  workflowChildrenNoteModal:{isOpen:false, AddEditModalDataState:{}},
+
+  /////////////////////////////// WorkFlow Children Steps Modal Handlers Start////////////////////////////////
+  
+
 };
 
 export const tabDataReducer = (state, action) => {
@@ -81,6 +94,18 @@ export const tabDataReducer = (state, action) => {
     case 'RESET_STATE':
       return initialState; // Reset state to initial state
 
+    /////////////////////////////// WorkFlow Steps Modal Handlers Start////////////////////////////////
+    case 'WORKFLOW_STEPS_NOTE_MODAL':
+      return {...state, workflowStepsNoteModal:{...state.workflowStepsNoteModal, ...action.payload} }
+
+    case 'WORKFLOW_STEPS_ATTACH_PICKER_MODAL':
+      return {...state, workflowStepsAttachPickerModal:{...state.workflowStepsAttachPickerModal, ...action.payload} }
+    /////////////////////////////// WorkFlow Steps Modal Handlers Start////////////////////////////////
+
+    /////////////////////////////// WorkFlow Children Steps Modal Handlers Start////////////////////////////////
+    case 'WORKFLOW_CHILDREN_NOTE_MODAL':
+      return {...state,workflowChildrenNoteModal:{...state.workflowChildrenNoteModal, ...action.payload}}
+    /////////////////////////////// WorkFlow Children Steps Modal Handlers Start////////////////////////////////
     default:
       return state;
   }

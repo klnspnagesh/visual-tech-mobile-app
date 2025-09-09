@@ -4,6 +4,7 @@ export default {
   DIVISION_ID: 'Division_Id',
   TECH_AVATAR: 'technician_avatar',
   TECH_NAME: 'technician_name',
+  USER_ID: 'user_id',
   MSG_TEXT: 'text',
   MSG_MEDIA: 'media',
   OFFLINEDATA: 'offlinedata',
@@ -90,7 +91,7 @@ export default {
   SEARCH: 'Search ',
   WORKORDER2: 'Workorder',
   WORKORDERDETAILS: 'WorkOrderDetails',
-  THEREARENOWOTODISPLAY: 'There are no Work orders to display',
+  THEREARENOWOTODISPLAY: 'There are no Work Orders to display',
   DESCRIPTION:
     'This Work Order will be completed on an Ac uni located towards the back of the house',
   WONUMBER: 'Date',
@@ -166,6 +167,7 @@ export default {
   WORKORDERCUSTOMER: 'Customer #',
   SEARCHEQPT: 'Search Equipment  ',
   SEARCHCUSTOMER: 'Type a name  or address.',
+  SEARCHCONTACT: 'Type a name, phone number, or email',
 
   // Add note......
   TITLEERROR: 'Title Should not be empty',
@@ -255,6 +257,7 @@ export default {
   PHOTOSCREEN: 'Photoscreen',
   NOWORKFLOWS: 'No Workflows.',
   NOWORKFLOW: 'No workflows available.',
+  NOWORKFLOWSMATCH: 'There are no matching Workflows',
   NORELATEDSTEPS: 'There are no Related Steps',
   ADD_MEM_SEARCH: 'Type a name or number.',
   SUPPORT_CHAT: 'Support Chat',
@@ -411,6 +414,7 @@ export default {
   TAGSEARCHEMPTYMSG: 'Search for messages, people, files and more',
   SELECTCOMMETHOD: 'Please select your communication method',
   TRANSACTIONLOG: 'Transaction Log',
+  REPORTABUG:'Report a Bug',
   LARGE: 'large',
   CHECKED: 'checked',
   UNCHECKED: 'unchecked',
@@ -443,6 +447,7 @@ export default {
   ICONAFO: 'arrow-forward-outline',
   AUTHPAGE: 'Authpage',
   DBTRANSACTION: 'DbTransaction',
+  REPORTBUG:'ReportBug',
   FADE: 'fade',
   PROFILE: 'Profile',
   BASE64: 'base64',
@@ -471,6 +476,7 @@ export default {
     'You are offline. The data has been modified but not synced to the database. Please refresh the data. Make sure you have a secure network connection otherwise it will upload once you reach a connection.',
   CREATENEWWO: 'Create New Work Order',
   WODESC: 'Select a workflow from below to duplicate a current work order.',
+  DUPLICATEWODESC: 'Select a work order from below to duplicate a current work order.',
   CREATE_WO: 'Create Work Order',
   UPARROW: 'chevron-up-outline',
   ACUNIT: 'Ac Unit',
@@ -526,5 +532,9 @@ export default {
   REQUIRED_FIELDS: 'Please Enter Username or Email or Phone number',
   VALID_EMAIL: 'Please enter a valid email address',
   VALID_USERNAME: 'Please enter a valid username',
-  PERSISTENCE_KEY: 'navigationState'
+  PERSISTENCE_KEY: 'navigationState',
+  REPORTBUGMSG:'  Thank you for reporting the issue. Your support ticket{" "}',
+  HASCREATED:' has been created.',
+  PASSWORD_WEAK: 'Password must be at least 8 characters long, include uppercase, lowercase, a number, a special character, and contain no spaces.',
+  PASSWORD_TOO_COMMON:'Password is too common or easily guessable. Avoid sequences like "123456", "abcdef", or words like "password" and "admin".'
 };

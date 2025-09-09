@@ -1007,14 +1007,14 @@ const CustInfo = ({ route, navigation, data }) => {
               </View>
             )}
 
-            <AdditionalFields
+            {customerAdditionalFields?.length > 0 && (<AdditionalFields
               additionalFields={!additionalFields}
               setAdditionalFields={() => setAdditionalFields(!additionalFields)}
               navigation={navigation}
               funExpand={funExpand}
               additionalFieldsRes={customerAdditionalFields}
               custDetails={true}
-            />
+            />)}
             <View>
               <TouchableOpacity
                 onPress={() => {
@@ -1176,7 +1176,7 @@ const CustInfo = ({ route, navigation, data }) => {
               setIsInMemoryBoardState={() => setIsInMemoryBoard(true)}
             />
 
-            <AddEditNoteNewModal
+            {isNoteModalVisible && (<AddEditNoteNewModal
               NoteModalVisible={isNoteModalVisible}
               handleNoteModal={toggleModal}
               sono={0}
@@ -1192,7 +1192,7 @@ const CustInfo = ({ route, navigation, data }) => {
               newFigmaScreens={true}
               isdetailsDel={true}
               handleCustomerSelectedNoteId={handleCustomerSelectedNoteId}
-            />
+            />)}
 
             {Object.keys(memoryBoardNote).length > 0 && (
               <MemoryBoardModalPreview

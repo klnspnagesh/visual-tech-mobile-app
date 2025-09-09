@@ -123,10 +123,20 @@ export const NonRequiredStepRules = (
   replaceWorkflowStep,
   it
 ) => {
+  const choiceId = item?.choice_result;
+  const matchedChoice = item?.step_choice.find(
+    item => item.choice_id === choiceId,
+  );
   // Normalize boolean-like fields
   const stepRequired = item.step_required === true || item.step_required === 1;
-  const noteRequired = item.note_required === true || item.note_required === 1;
-  const imageRequired = item.image_required === true || item.image_required === 1;
+  const noteRequired =
+      (item?.type === ContentTypes.YESNO || item?.type === ContentTypes.MULTIPLECHOICE)
+      ? matchedChoice?.note_required ?? item?.note_required
+      : item?.note_required === true || item?.note_required === 1;
+  const imageRequired =
+      (item?.type === ContentTypes.YESNO || item?.type === ContentTypes.MULTIPLECHOICE)
+      ? matchedChoice?.image_required ?? item?.image_required
+      : item.image_required === true || item.image_required === 1;
  
   // Independent validation for notes and images
   const isNoteValid = noteRequired
