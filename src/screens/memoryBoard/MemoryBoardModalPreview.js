@@ -145,13 +145,9 @@ const MemoryBoardModalPreview = ({
               for (let i = 0; i < results.rows.length; i++) {
                 memoryNoteDataPreview.push(results.rows.item(i));
               }
-
               let mNote = memoryNoteDataPreview[0];
-
               const descText = mNote?.note;
-
               setDescription(descText);
-
               setmemoryBoardNote(mNote);
             } else {
               /* empty */
@@ -276,7 +272,7 @@ const MemoryBoardModalPreview = ({
     if (handleModal) {
       const timeout = setTimeout(() => {
         memoryPreviewNoteRef.current?.focus();
-      }, 100); // slight delay to ensure modal is mounted
+      }, 100);
       return () => clearTimeout(timeout);
     }
   }, [handleModal]);

@@ -47,12 +47,11 @@ const CustomerContacts = ({ route, navigation, CustomerContacts }) => {
   const [filteredData, setFilteredData] = useState([]);
   const [createContactModal, setCreateContactModal] = useState(false);
   const [customerAllContactsList, setcustomerAllContactsList] = useState([]);
-    const [editContactModal, setEditContactModal] = useState(false);
-     const [editData, setEditData] = useState();
+  const [editContactModal, setEditContactModal] = useState(false);
+  const [editData, setEditData] = useState();
   
   useEffect(() => {
   let sortedData = [];
-
   if (searchQuery.trim() === '') {
     sortedData = [...customerAllContactsList].sort((a, b) =>
       a?.name?.toLowerCase().localeCompare(b?.name?.toLowerCase()),
@@ -65,12 +64,10 @@ const CustomerContacts = ({ route, navigation, CustomerContacts }) => {
       const emailMatch = item?.email?.toLowerCase?.().includes(lowerQuery);
       return nameMatch || phoneMatch || emailMatch;
     });
-
     sortedData = [...filtered].sort((a, b) =>
       a?.name?.toLowerCase().localeCompare(b?.name?.toLowerCase()),
     );
   }
-
   setFilteredData(sortedData);
 }, [searchQuery, customerAllContactsList]);
 
@@ -87,10 +84,6 @@ const CustomerContacts = ({ route, navigation, CustomerContacts }) => {
     getCustomerContactsList();
   }, [getCustomerContactsList, createContactModal]);
 
-  // const setNewContact = item => {
-  //   console.log(item,'newIrtene>>>>>')
-  //   setcustomerAllContactsList(contactList => [item, ...contactList]);
-  // };
 
 
   const setNewContact = (item) => {
@@ -105,7 +98,6 @@ const CustomerContacts = ({ route, navigation, CustomerContacts }) => {
       updatedList[index] = item;
       return updatedList;
     }
-
     // Add new contact
     return [item, ...contactList];
   });
@@ -118,11 +110,9 @@ const CustomerContacts = ({ route, navigation, CustomerContacts }) => {
   };
 
 
-
     const handleEditDetails = data => {
     setEditData(data);
   };
-
 
 
   const getAvatarInitials = (item) => {

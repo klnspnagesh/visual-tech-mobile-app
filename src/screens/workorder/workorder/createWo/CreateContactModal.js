@@ -115,6 +115,7 @@ const CreateContactModal = ({
   };
   let orientation = HandleModeChange();
   const handleFirstName = text => {
+    if(text.endsWith (" ")) return;
     setFirstName(text);
     if (text) {
       setvalidationErrors(prev => ({
@@ -125,6 +126,7 @@ const CreateContactModal = ({
   };
 
   const handleLastName = text => {
+    if(text.endsWith (" ")) return;
     setLastName(text);
     if (text) {
       setvalidationErrors(prev => ({
@@ -347,8 +349,8 @@ const CreateContactModal = ({
 
       if (data?.name) {
         const parts = data.name.trim().split(" ");
-        data.first_name = parts.shift(); // first word
-        data.last_name = parts.join(" ") || ""; // rest joined as last name
+        data.first_name = parts.shift();
+        data.last_name = parts.join(" ") || "";
       }
       setFirstName(data?.first_name ?? '');
       setLastName(data?.last_name ?? '');

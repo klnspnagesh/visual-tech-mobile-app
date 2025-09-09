@@ -74,7 +74,7 @@ const VideoModal = ({
             style={styles.recordButton}
             onPress={() =>
               RecVideo ? stopRecording(cameraRef) : takeVideo(cameraRef)
-            }>
+            } testID='Record'>
             <View
               style={[
                 styles.innerCircle,
