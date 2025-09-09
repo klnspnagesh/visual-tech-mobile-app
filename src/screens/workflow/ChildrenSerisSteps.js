@@ -711,7 +711,7 @@ const ChildrenSerisSteps = ({
 
       // Mark step as allowing attachments and complete level
       selectedSignatureStep.resallowAttachment = true;
-      completeStepLevel(it, selectedSignatureStep);
+      // completeStepLevel(it, selectedSignatureStep);
       setContentState(true);
       // stop the execution if the sign is not for the form
        const signature_attribute = item?.signature_attribute;

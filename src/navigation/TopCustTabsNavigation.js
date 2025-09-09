@@ -51,7 +51,7 @@ function MyTabBar({
   iconSize,
 }) {
   const translateX = useRef(new Animated.Value(0)).current;
-  const tabWidth = Dimensions.get('window').width / state.routes.length;
+  const tabWidth = Dimensions.get('window').width *0.9/ state.routes.length;
   useEffect(() => {
     Animated.spring(translateX, {
       toValue: state.index * tabWidth,
@@ -65,44 +65,44 @@ function MyTabBar({
     switch (label) {
       case 'Details':
         return focus ? (
-          <FileIcon height={24} width={24} style={{marginBottom: 3}} />
+          <FileIcon height={20} width={20} style={{marginBottom: 3}} />
         ) : (
-          <FileOutlineIcon height={24} width={24} style={{marginBottom: 3}} />
+          <FileOutlineIcon height={20} width={20} style={{marginBottom: 3}} />
         );
 
       case Strings.TITLECUSTSETTINGS:
         return focus ? (
-          <BriefCaseIcon height={24} width={24} style={{marginBottom: 3}} />
+          <BriefCaseIcon height={20} width={20} style={{marginBottom: 3}} />
         ) : (
           <BriefCaseOutlineIcon
-            height={24}
-            width={24}
+            height={20}
+            width={20}
             style={{marginBottom: 3}}
           />
         );
 
       case Strings.TITLECUSTEQUIPMENTS:
         return focus ? (
-          <EqptIcon height={24} width={24} style={{marginBottom: 3}} />
+          <EqptIcon height={20} width={20} style={{marginBottom: 3}} />
         ) : (
-          <EqptOutlineIcon height={24} width={24} style={{marginBottom: 3}} />
+          <EqptOutlineIcon height={20} width={20} style={{marginBottom: 3}} />
         );
 
       case Strings.TITLELIBRARY:
         return focus ? (
-          <BookShelfIcon height={24} width={24} style={{marginBottom: 3}} />
+          <BookShelfIcon height={20} width={20} style={{marginBottom: 3}} />
         ) : (
           <BookShelfOutlineIcon
-            height={24}
-            width={24}
+            height={20}
+            width={20}
             style={{marginBottom: 3}}
           />
         );
       default:
         return focus ? (
-          <FileIcon height={24} width={24} style={{marginBottom: 3}} />
+          <FileIcon height={20} width={20} style={{marginBottom: 3}} />
         ) : (
-          <FileOutlineIcon height={24} width={24} style={{marginBottom: 3}} />
+          <FileOutlineIcon height={20} width={20} style={{marginBottom: 3}} />
         );
     }
   };
@@ -155,7 +155,7 @@ function MyTabBar({
             accessibilityLabel={options.tabBarAccessibilityLabel}
             onPress={onPress}
             onLongPress={onLongPress}
-            style={styles.tabContainer(isFocused)}>
+            style={[styles.tabContainer(isFocused, tabWidth)]}>
             {getLabelIcon(label, isFocused)}
             <Text style={[styles.detailsText(isFocused, fontSize), {}]}>
               {label === 'Info' ? 'Details' : label}
@@ -356,15 +356,11 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.white,
   },
-  tabContainer: isFocused => ({
-    flexGrow: 1,
-    marginTop: 8,
-    paddingBottom: 2,
-    flexDirection: 'row',
-    justifyContent: 'center',
+  tabContainer: (isFocused, tabWidth) => ({
+    width: '25%',
     alignItems: 'center',
-    // borderBottomWidth: isFocused ? 2 : 0,
-    // borderBottomColor:Colors.LibText
+    justifyContent: 'center',
+    paddingVertical: 6,
   }),
   iconTop: iconSize => ({
     height: increaseIconSize(IconSizes.SMALL, iconSize),
@@ -373,10 +369,11 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   }),
   detailsText: (focused, fontSize) => ({
+    textAlign: 'center',
+    flexWrap: 'wrap',
     fontFamily: focused ? FontsFamily.SOFIAPROBOLD : FontsFamily.SOFIAPRO,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: focused ? Colors.black : Colors.grey35,
-    marginBottom: 2,
-    marginLeft: 3,
+    marginTop: 2,
   }),
 });

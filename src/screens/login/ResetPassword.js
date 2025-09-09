@@ -420,9 +420,9 @@ const isWeakPassword = (password) => {
         backgroundColor={Colors.blue7}
         barStyle={Strings.DARKCONTENT}
       />
-      <KeyboardAwareScrollView
+      <KeyboardAwareScrollView style={{flex:1}}
         contentContainerStyle={{flexGrow: 1}}
-        scrollEnabled={orientation === Varaitions.LANDSCAPE}
+        scrollEnabled={orientation === Varaitions.LANDSCAPE || emailError.length > 0}
         keyboardShouldPersistTaps="always">
         <LoginHeader />
 
