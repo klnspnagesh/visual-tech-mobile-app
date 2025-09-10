@@ -114,7 +114,7 @@ const Mediacenter = ({route, navigation}) => {
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM recent_view where user_id = ? AND sponsor_id = ?',
-        [user_id, loggedInSponsor],
+        [String(user_id), loggedInSponsor],
         async (_, results) => {
           if (results.rows.length > 0) {
             let memoryNoteData = [];
