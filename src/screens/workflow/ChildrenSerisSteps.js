@@ -223,7 +223,8 @@ const ChildrenSerisSteps = ({
   const {handleAttachmentTable} = WorkOrderUseContext();
   const [localDateAndTime, setLocalDateAndTime] = React.useState(() => {
     const isValid =
-      (item?.numeric_type === 'Date/Time' || item?.numeric_type === 'Date') &&
+      (item?.numeric_type === 'Date/Time' || item?.numeric_type === 'Date' ||
+        item?.numeric_unit === 'Timeframe') &&
       item?.numeric_unit !== 'Day of the week selection' &&
       item?.numeric_unit !== 'Month' &&
       item?.numeric_unit !== 'Day' &&
@@ -232,12 +233,17 @@ const ChildrenSerisSteps = ({
     try {
       const content = item?.content_note?.split(',');
       return isValid
-        ? {
-          selectedStartDate: content[0] ? content[0] : '',
-          selectedEndDate: content[1] ? content[1] : '',
-          selectedStartTime: content[2] ? content[2]?.split('-') : '',
-          selectedEndTime: content[3] ? content[3]?.split('-') : '',
-        }
+        ? item?.numeric_unit === 'Timeframe'
+          ? {
+            selectedStartTime: content[0] ? content[0]?.split('-') : '',
+            selectedEndTime: content[1] ? content[1]?.split('-') : '',
+          }
+          : {
+            selectedStartDate: content[0] ? content[0] : '',
+            selectedEndDate: content[1] ? content[1] : '',
+            selectedStartTime: content[2] ? content[2]?.split('-') : '',
+            selectedEndTime: content[3] ? content[3]?.split('-') : '',
+          }
         : {};
     } catch (e) {
       return {};
@@ -350,6 +356,7 @@ const ChildrenSerisSteps = ({
 
   const maxInputRef = React.useRef(null);
   const minInputRef = React.useRef(null);
+  const timeInputRef = React.useRef(null);
 
   NetInfo.fetch().then(state => {
     if (state.isConnected === false) {
@@ -1148,7 +1155,8 @@ const closeSignatureModal = () => {
               : false;
         } else if (
           item?.numeric_unit === 'Date Range' ||
-          (item?.numeric_type === 'Date/Time' && item?.numeric_unit === 'Time')
+          (item?.numeric_type === 'Date/Time' && item?.numeric_unit === 'Time') ||
+          item?.numeric_unit === 'Timeframe'
         ) {
           const parts = (item?.content_note).split(',');
           
@@ -1505,13 +1513,22 @@ const closeSignatureModal = () => {
       selectedStartTime: formattedTime.split(' '),
     });
     const parsedContent = JSON.parse(stringify);
-    const contents =
-      (parsedContent?.selectedStartDate || '') + ',' +
-      (parsedContent?.selectedEndDate || '') + ',' +
-      (formattedTime.split(' ')[0] + '-' + formattedTime.split(' ')[1]) + ',' +
-      (parsedContent?.selectedEndTime
-        ? parsedContent?.selectedEndTime[0] + '-' + parsedContent?.selectedEndTime[1]
-        : '');
+    let contents;
+    if (item?.numeric_unit === 'Timeframe') {
+      contents =
+        (formattedTime.split(' ')[0] + '-' + formattedTime.split(' ')[1]) + ',' +
+        (parsedContent?.selectedEndTime
+          ? parsedContent?.selectedEndTime[0] + '-' + parsedContent?.selectedEndTime[1]
+          : '');
+    } else {
+      contents =
+        (parsedContent?.selectedStartDate || '') + ',' +
+        (parsedContent?.selectedEndDate || '') + ',' +
+        (formattedTime.split(' ')[0] + '-' + formattedTime.split(' ')[1]) + ',' +
+        (parsedContent?.selectedEndTime
+          ? parsedContent?.selectedEndTime[0] + '-' + parsedContent?.selectedEndTime[1]
+          : '');
+      }
     item.content_note = contents;
     setSelectedStartTime(date);
     addinputFunction(item, contents, '');
@@ -1519,6 +1536,33 @@ const closeSignatureModal = () => {
   };
   const selectedEndTimeFun = date => {
     const formattedTime = moment(date).format('hh:mm A').split(' ');
+    if (item?.numeric_unit === 'Timeframe') {
+      const maxMoment = moment('11:59 PM', 'hh:mm A');
+      const endTimeStr = formattedTime.join(' ');
+      const endMoment = moment(endTimeStr, 'hh:mm A')
+
+      // ✅ Condition 1: End must not exceed 11:59 PM today
+      console.log(endMoment, maxMoment, 'maxMoment')
+      if (endMoment.isAfter(maxMoment)) {
+        setShowMessage('End time cannot go past 11:59 PM');
+        setMessageModalVisible(true);
+        setEndTimeModalIsVisible(false);
+        return;
+      }
+
+      // ✅ Condition 2: End must be after start (if start exists)
+      if (localDateAndTime.selectedStartTime) {
+        const startTimeStr = localDateAndTime.selectedStartTime.join(' ');
+        const startMoment = moment(startTimeStr, 'hh:mm A');
+
+        if (endMoment.isSameOrBefore(startMoment)) {
+          setShowMessage('End time must be later than start time');
+          setMessageModalVisible(true);
+          setEndTimeModalIsVisible(false);
+          return;
+        }
+      }
+    }
     setLocalDateAndTime({
       ...localDateAndTime,
       selectedEndTime: formattedTime,
@@ -1528,13 +1572,22 @@ const closeSignatureModal = () => {
       selectedEndTime: formattedTime,
     });
     const parsedContent = JSON.parse(stringify);
-    const contents =
-      (parsedContent?.selectedStartDate || '') + ',' +
-      (parsedContent?.selectedEndDate || '') + ',' +
-      (parsedContent?.selectedStartTime
-        ? parsedContent?.selectedStartTime[0] + '-' + parsedContent?.selectedStartTime[1]
-        : '')  + ',' +
-      (formattedTime[0] + '-' + formattedTime[1]);
+    let contents;
+    if (item?.numeric_unit === 'Timeframe') {
+      contents =
+        (parsedContent?.selectedStartTime
+          ? parsedContent?.selectedStartTime[0] + '-' + parsedContent?.selectedStartTime[1]
+          : '') + ',' +
+        (formattedTime[0] + '-' + formattedTime[1]);
+    } else {
+      contents =
+        (parsedContent?.selectedStartDate || '') + ',' +
+        (parsedContent?.selectedEndDate || '') + ',' +
+        (parsedContent?.selectedStartTime
+          ? parsedContent?.selectedStartTime[0] + '-' + parsedContent?.selectedStartTime[1]
+          : '') + ',' +
+        (formattedTime[0] + '-' + formattedTime[1]);
+    }
     item.content_note = contents;
     setSelectedEndTime(date);
     addinputFunction(item, contents, '');
@@ -1893,10 +1946,54 @@ const closeSignatureModal = () => {
           localFields,
           calculationFields,
         );
- if (response && dataFlag && woItem.step_complete === 0) {
-      await backwardworkflowfun({...woItem, step_complete: 1}, false);
-      await updateStepComplete(woItem?.workorder_step_id, false);
-    }
+      
+        if (response?.success) {
+          try {
+            const uuid = await generateUuiduuidv4();
+            const pdfData = response?.data[0];
+            const fileName = `${pdfData?.name}`;
+            const filedPath = `${pdfData?.path}`;
+            const pdfContent = pdfData?.pdf || '';
+
+            const attachmentPayload = {
+              file_type: 'application/pdf',
+              filename: fileName,
+              content: pdfContent,
+              work_order_id: sono,
+              reference_id: wostepid,
+              reference_type: notesTagsTypes.work_order_step,
+              content_original: pdfContent,
+              uuid_uuid: uuid,
+              id: uuid,
+              isConnected,
+              pdfExists: matchedWorkflowStep?.attachment_list?.some(item =>
+                item.file_path.includes(filedPath),
+              ),
+            };
+
+            const mediaPayload = {
+              thumbnail: `data:${attachmentPayload.file_type};base64,${attachmentPayload.content}`,
+              // thumbnail_original: `data:${attachmentPayload.file_type};base64,${attachmentPayload.content_original}`,
+              'thumbnail-name': attachmentPayload.filename,
+              filename: attachmentPayload.filename,
+              file_path: `file://${filedPath}`,
+              original_file_path: `file://${filedPath}`,
+              file_type: attachmentPayload.file_type,
+            };
+            try {
+              await PostAttachMediaAsync({ ...attachmentPayload, ...mediaPayload });
+            } catch (err) {
+              console.error('Error posting media attachment:', err);
+            }
+            if (dataFlag && woItem.step_complete === 0) {
+              woItem.step_complete = 1;
+              await updateStepComplete(woItem?.workorder_step_id, false);
+              completeStepLevel(it, woItem);
+            }
+          } catch (err) {
+            console.error('Error in PDF step processing:', err);
+          }
+        }
       } catch (error) {
         console.error('Error in onFormSubmit:', error);
       } finally {
@@ -4315,39 +4412,154 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
                     <View style={ChildrenworkflowStyles.searchandtextView}>
                       <View>
                         {item?.numeric_type === 'Time' ? (
-                          <View
-                            style={{
-                              paddingHorizontal: 5,
-                              // backgroundColor: 'red',
-                            }}>
-                            <TouchableOpacity
-                              activeOpacity={0.8}
-                              onPress={() => {
-                                if (item?.numeric_type === 'Time') {
+                          item?.numeric_unit === 'Hours' ||
+                            item?.numeric_unit === 'Minutes' ||
+                            item?.numeric_unit === 'Seconds' ||
+                            item?.numeric_unit === 'Milliseconds' ? (
+                            <View style={{ flex: 1 }}>
+                              <View style={WorkFlowStyles.timeInputFieldView}>
+                                <TextInput
+                                  ref={timeInputRef}
+                                  style={WorkFlowStyles.txtInptStyle4(true)}
+                                  value={item?.content_note || ""}
+                                  keyboardType="numeric"
+                                  onChangeText={text => {
+                                    const sanitized = text.replace(/[^0-9]/g, "");
+                                    handleTextChange(sanitized.toString(), item, "");
+                                  }}
+                                  placeholder="Enter Value"
+                                  placeholderTextColor="#CCCCCC"
+                                  onBlur={() => {
+                                    const sanitizedText = item?.content_note?.replace(/[^0-9]/g, "");
+                                    debouncedAddInputFunction(item, sanitizedText, "");
+                                  }}
+                                />
+
+                                {/* Arrow buttons */}
+                                <View
+                                  style={WorkFlowStyles.timeInputArrowButtonView}
+                                  pointerEvents="box-none"
+                                  onBlur={() => {
+                                    const sanitizedText = item?.content_note?.replace(/[^0-9]/g, "");
+                                    debouncedAddInputFunction(item, sanitizedText, "");
+                                  }}
+                                >
+                                  <TouchableOpacity
+                                    onPress={() => {
+                                      timeInputRef.current?.focus();
+                                      let num = item?.content_note ? Number(item?.content_note) + 1 : 1;
+                                      handleTextChange(num.toString(), item, "");
+                                    }}
+                                  >
+                                    <Text style={WorkFlowStyles.timeArrowButton}>▲</Text>
+                                  </TouchableOpacity>
+
+                                  <TouchableOpacity
+                                    onPress={() => {
+                                      timeInputRef.current?.focus();
+                                      let num = item?.content_note ? Number(item?.content_note) - 1 : 1;
+                                      if (num < 1) num = 1;
+                                      handleTextChange(num.toString(), item, "");
+                                    }}
+                                  >
+                                    <Text style={WorkFlowStyles.timeArrowButton}>▼</Text>
+                                  </TouchableOpacity>
+                                </View>
+                              </View>
+                            </View>
+                          ) : item?.numeric_unit === 'Timeframe' ? (
+                            <View
+                              style={WorkFlowStyles.timeFrameView}>
+                              {/* Start Time */}
+                              <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8 }}>
+                                <TouchableOpacity onPress={() => setStartTimeModalIsVisible(true)}>
+                                  <View
+                                    style={WorkFlowStyles.timeFrameStartEndTime}>
+                                    {localDateAndTime?.selectedStartTime?.length === 2 ? (
+                                      <Text style={{ fontSize: 15, fontFamily: FontsFamily.SOFIAPRO }}>
+                                        {localDateAndTime.selectedStartTime[0]}
+                                      </Text>
+                                    ) : (
+                                      <Text style={{ fontSize: 15, fontFamily: FontsFamily.SOFIAPRO, color: '#CCC' }}>
+                                        Input Time
+                                      </Text>
+                                    )}
+                                  </View>
+                                </TouchableOpacity>
+
+                                <View style={WorkFlowStyles.dateAndTime}>
+                                  {localDateAndTime?.selectedStartTime?.length === 2 ? (
+                                    <Text style={{ fontSize: 15, fontFamily: FontsFamily.SOFIAPRO }}>
+                                      {localDateAndTime.selectedStartTime[1]}
+                                    </Text>
+                                  ) : (
+                                    <Text style={{ fontSize: 15, fontFamily: FontsFamily.SOFIAPRO, color: '#CCC' }}>
+                                      AM/PM
+                                    </Text>
+                                  )}
+                                </View>
+                              </View>
+
+                              <View>
+                                <Text
+                                  style={{
+                                    fontSize: 15,
+                                    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                                  }}>
+                                  Between
+                                </Text>
+                              </View>
+
+                              {/* End Time */}
+                              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                                <TouchableOpacity onPress={() => setEndTimeModalIsVisible(true)}>
+                                  <View
+                                    style={WorkFlowStyles.timeFrameStartEndTime}>
+                                    {localDateAndTime?.selectedEndTime?.length === 2 ? (
+                                      <Text style={{ fontSize: 15, fontFamily: FontsFamily.SOFIAPRO }}>
+                                        {localDateAndTime.selectedEndTime[0]}
+                                      </Text>
+                                    ) : (
+                                      <Text style={{ fontSize: 15, fontFamily: FontsFamily.SOFIAPRO, color: '#CCC' }}>
+                                        Input Time
+                                      </Text>
+                                    )}
+                                  </View>
+                                </TouchableOpacity>
+
+                                <View style={WorkFlowStyles.dateAndTime}>
+                                  {localDateAndTime?.selectedEndTime?.length === 2 ? (
+                                    <Text style={{ fontSize: 15, fontFamily: FontsFamily.SOFIAPRO }}>
+                                      {localDateAndTime.selectedEndTime[1]}
+                                    </Text>
+                                  ) : (
+                                    <Text style={{ fontSize: 15, fontFamily: FontsFamily.SOFIAPRO, color: '#CCC' }}>
+                                      AM/PM
+                                    </Text>
+                                  )}
+                                </View>
+                              </View>
+                            </View>
+                          )
+                            : (
+                              <TouchableOpacity
+                                activeOpacity={0.8}
+                                onPress={() => {
                                   Keyboard.dismiss();
                                   setSeperateTimeModalIsVisible(true);
-                                }
-                              }}>
-                              <TextInput
-                                style={WorkFlowStyles.txtInptStyle4(
-                                  item?.numeric_type === 'Time',
-                                )}
-                                editable={false}
-                                pointerEvents="none"
-                                value={item?.content_note || ''}
-                                placeholder="Enter Time"
-                                placeholderTextColor="#CCCCCC"
-                                keyboardType={
-                                  item?.numeric_type === 'Time'
-                                    ? 'default'
-                                    : 'number-pad'
-                                }
-                              // onBlur={() =>
-                              //   debouncedAddInputFunction(item, text, '')
-                              // }
-                              />
-                            </TouchableOpacity>
-                          </View>
+                                }}
+                              >
+                                <TextInput
+                                  style={WorkFlowStyles.txtInptStyle4(true)}
+                                  editable={false}
+                                  pointerEvents="none"
+                                  value={item?.content_note || ''}
+                                  placeholder="Enter Time"
+                                  placeholderTextColor="#CCCCCC"
+                                  keyboardType="default"
+                                />
+                              </TouchableOpacity>
+                            )
                         ) : item?.numeric_type === 'General Fields' &&
                           item?.numeric_unit === 'Max/Min input' ? (
                           <View style={{ flexDirection: 'row', gap: 12 }}>

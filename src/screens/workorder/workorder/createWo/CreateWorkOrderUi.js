@@ -1615,6 +1615,17 @@ const handleBackButtonModal = () => {
       ?.required;
   };
 
+  const filteredAdditionalFields = getAddFields
+    ?.sort((a, b) => a.field_id - b.field_id)
+    ?.filter(
+      item =>
+        item?.additional &&
+        (
+          ((route?.params?.type === 'Add' || creationType === creationTypes.DUPLICATE) && item?.create) ||
+          (route?.params?.type === 'Edit' && creationType !== creationTypes.DUPLICATE && item?.edit)
+        )
+    );
+
   const formatViewDate = dateStr => {
     if (!dateStr) return 'Select Date';
     const parts = dateStr.split('-');
@@ -2981,7 +2992,7 @@ const handleBackButtonModal = () => {
                         </View>
                       )}
 
-                      {getAddFields?.length > 0 && (<TouchableOpacity
+                      {filteredAdditionalFields?.length > 0 && (<TouchableOpacity
                         onPress={() => setAddFieldsExpanded(!AddFieldsExpanded)}
                         disabled={Boolean(activeDropdownId)}>
                         <View style={CreateWoUiStyles.InfoView}>
@@ -3001,15 +3012,9 @@ const handleBackButtonModal = () => {
                       </TouchableOpacity>)}
                       {AddFieldsExpanded === true && (
                         <View>
-                          {getAddFields
-                            .sort((a, b) => a.field_id - b.field_id)
+                          {filteredAdditionalFields
                             ?.map((item, index) => (
                               <>
-                                {item?.additional &&
-                                  (((route?.params?.type === 'Add' || creationType === creationTypes.DUPLICATE) &&
-                                    item?.create) ||
-                                    (route?.params?.type === 'Edit' && creationType !== creationTypes.DUPLICATE &&
-                                      item?.edit)) && (
                                     <View
                                       ref={ref => {
                                         fieldRefs.current[item?.name] = ref;
@@ -3223,7 +3228,6 @@ const handleBackButtonModal = () => {
                                         )}
                                       </View>
                                     </View>
-                                  )}
                               </>
                             ))}
                         </View>

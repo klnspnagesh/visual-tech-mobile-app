@@ -879,7 +879,17 @@ const WorkFlow = ({
       ) {
         setErrorMsgVisible(!ErrorMsgVisible);
         AttachContentRules.push(EquipmentWorkFlows_Values.Choice_Required);
+      } else if (item.type === EquipmentWorkFlows_Values.Complete_Form) {
+        if (!item?.attachment_list || item.attachment_list.length === 0) {
+          // show error message
+          setErrorMsgVisible(true);
+          AttachContentRules.push(EquipmentWorkFlows_Values.ViewForm_Required);
+        } else {
+          // attachments exist → push rule
+          AttachContentRules.push(EquipmentWorkFlows_Values.ViewForm_Required);
+        }
       }
+      
     } else {
       if (
         item.note_required === true &&
