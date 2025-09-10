@@ -51,7 +51,7 @@ const CustLibrary = ({ route, navigation, data }) => {
 
   const windowWidth = useWindowDimensions().width;
 
-  const imageSizeWithPadding = 45 + 6;
+  const imageSizeWithPadding = 40 + 6;
 
   const attachmentsPerRow = Math.floor(windowWidth* 90/100 / imageSizeWithPadding) || 1;
 

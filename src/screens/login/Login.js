@@ -231,7 +231,7 @@ const Login = ({ navigation, EsLintIssues }) => {
         [Strings.SPONSOR]: responseData?.sponsor,
         [Strings.TECH_ID]: responseData?.techid,
         [Strings.PSWD]: password,
-        [Strings.COMPANYID2]: companyId,
+        [Strings.COMPANYID2]: responseData?.company_id,
         [Strings.ISCHECKED]: isChecked,
         [Strings.EMPID]: responseData?.techcode,
         [Strings.DIVISION_ID]: responseData?.company_id,
@@ -387,7 +387,6 @@ const Login = ({ navigation, EsLintIssues }) => {
                 });
               }}>
               <Text style={LoginStyles.fogotpasTxt(fontSize)}>{Strings.FORGOTPASSWORD}</Text>
-
             </TouchableOpacity>
           </View>
           {!isLoading ? (

@@ -95,7 +95,7 @@ export const shareFun = async item => {
   Share.share({
     message:
       Environment.shareUrl +
-      `#/WoDetails/${item.id}/${item.Customer.id}/${User}/${encodedPass}/0/1`,
+      `#/WoDetails/${item.id}/${item.Customer.id}/${User}/${encodedPass}/${Company}/1`,
   }).catch();
 };
 

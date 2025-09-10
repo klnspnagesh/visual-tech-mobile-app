@@ -44,7 +44,8 @@ const ForgetPassword = ({navigation}) => {
   const validateField = value => {
     const regexPatterns = {
       email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-      username: /^[a-zA-Z0-9._-]{3,16}$/,
+      // username: /^[a-zA-Z0-9._-]{3,16}$/,
+      username: /^[A-Za-z][A-Za-z0-9._-]{2,15}$/,
       phone: /^\+?[1-9]\d{1,14}$/,
     };
 
@@ -84,7 +85,6 @@ const ForgetPassword = ({navigation}) => {
     setisValid(true);
     const trimmedUsername = username.trim();
     const trimmedEmail = userEmail.trim();
-
     if (!trimmedUsername && !trimmedEmail) {
       setEmailError('');
       return;
