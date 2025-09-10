@@ -972,14 +972,14 @@ const CustInfo = ({ route, navigation, data }) => {
               </View>
             )}
 
-            {customerAdditionalFields?.length > 0 && (<AdditionalFields
+            <AdditionalFields
               additionalFields={!additionalFields}
               setAdditionalFields={() => setAdditionalFields(!additionalFields)}
               navigation={navigation}
               funExpand={funExpand}
               additionalFieldsRes={customerAdditionalFields}
               custDetails={true}
-            />)}
+            />
             <View>
               <TouchableOpacity
                 onPress={() => {

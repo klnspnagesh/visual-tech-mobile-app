@@ -498,6 +498,8 @@ export const EquipmentWorkFlows_Values = {
   Static_SONO: '1752',
   Static_custNo: '135',
   Attach_Content: 'Attach Content',
+  Complete_Form :'Complete Form',
+  ViewForm_Required : 'Form not yet viewed'
 };
 
 export const Mediacenter_values = {
