@@ -22,11 +22,12 @@ import {
   TouchableOpacity,
   Dimensions,
   Animated,
+  Platform,
 } from 'react-native';
 import CustDynamicHeader from '../components/molecules/CustDynamicHeader';
 import Colors from '../utils/Colors';
 import CustEquipments from '../screens/customer/equipments/CustEquipments';
-import {Status} from '../utils/constants';
+import {Status, Varaitions} from '../utils/constants';
 import {useFontSize} from '../components/FontSizeContext';
 import {useIsFocused} from '@react-navigation/native';
 
@@ -39,6 +40,7 @@ import EqptIcon from '../assets/Images/equipment.svg';
 import BookShelfIcon from '../assets/Images/bookshelf.svg';
 import BookShelfOutlineIcon from '../assets/Images/BookShelfOutline.svg';
 import {SafeAreaView} from 'react-native-safe-area-context';
+import { HandleModeChange } from '../utils/OrientationChange';
 
 const Tab = createMaterialTopTabNavigator();
 
@@ -51,7 +53,8 @@ function MyTabBar({
   iconSize,
 }) {
   const translateX = useRef(new Animated.Value(0)).current;
-  const tabWidth = Dimensions.get('window').width *0.9/ state.routes.length;
+  const orientation = HandleModeChange();
+  const tabWidth =  orientation === Varaitions.LANDSCAPE ? Dimensions.get('window').width *0.9/ state.routes.length : Dimensions.get('window').width/ state.routes.length;
   useEffect(() => {
     Animated.spring(translateX, {
       toValue: state.index * tabWidth,
@@ -59,50 +62,50 @@ function MyTabBar({
     }).start();
   }, [state.index]);
 
-  const iconSizeValue = increaseIconSize(24, iconSize);
+  const iconSizeValue = increaseIconSize(20, iconSize);
 
   const getLabelIcon = (label, focus) => {
     switch (label) {
       case 'Details':
         return focus ? (
-          <FileIcon height={20} width={20} style={{marginBottom: 3}} />
+          <FileIcon height={iconSizeValue} width={iconSizeValue} style={{marginBottom: 3}} />
         ) : (
-          <FileOutlineIcon height={20} width={20} style={{marginBottom: 3}} />
+          <FileOutlineIcon height={iconSizeValue} width={iconSizeValue} style={{marginBottom: 3}} />
         );
 
       case Strings.TITLECUSTSETTINGS:
         return focus ? (
-          <BriefCaseIcon height={20} width={20} style={{marginBottom: 3}} />
+          <BriefCaseIcon height={iconSizeValue} width={iconSizeValue} style={{marginBottom: 3}} />
         ) : (
           <BriefCaseOutlineIcon
-            height={20}
-            width={20}
+            height={iconSizeValue}
+            width={iconSizeValue}
             style={{marginBottom: 3}}
           />
         );
 
       case Strings.TITLECUSTEQUIPMENTS:
         return focus ? (
-          <EqptIcon height={20} width={20} style={{marginBottom: 3}} />
+          <EqptIcon height={iconSizeValue} width={iconSizeValue} style={{marginBottom: 3}} />
         ) : (
-          <EqptOutlineIcon height={20} width={20} style={{marginBottom: 3}} />
+          <EqptOutlineIcon height={iconSizeValue} width={iconSizeValue} style={{marginBottom: 3}} />
         );
 
       case Strings.TITLELIBRARY:
         return focus ? (
-          <BookShelfIcon height={20} width={20} style={{marginBottom: 3}} />
+          <BookShelfIcon height={iconSizeValue} width={iconSizeValue} style={{marginBottom: 3}} />
         ) : (
           <BookShelfOutlineIcon
-            height={20}
-            width={20}
+            height={iconSizeValue}
+            width={iconSizeValue}
             style={{marginBottom: 3}}
           />
         );
       default:
         return focus ? (
-          <FileIcon height={20} width={20} style={{marginBottom: 3}} />
+          <FileIcon height={iconSizeValue} width={iconSizeValue} style={{marginBottom: 3}} />
         ) : (
-          <FileOutlineIcon height={20} width={20} style={{marginBottom: 3}} />
+          <FileOutlineIcon height={iconSizeValue} width={iconSizeValue} style={{marginBottom: 3}} />
         );
     }
   };
@@ -357,7 +360,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.white,
   },
   tabContainer: (isFocused, tabWidth) => ({
-    width: '25%',
+    width: tabWidth,
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 6,

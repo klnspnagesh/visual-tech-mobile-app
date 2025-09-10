@@ -165,7 +165,7 @@ const CreateEquipment = ({ route, navigation }) => {
   const handleSaveFun = async () => {
     setSpinnerSave(true);
     try {
-      disableBackButton()
+      disableBackButton(navigation)
       const user = await getUserFromStorageAsync(Strings.TECH_ID);
       const { sono, work_order_workflow_id } = route?.params;
       let inpObj = { ...equipObj };
@@ -358,11 +358,11 @@ const CreateEquipment = ({ route, navigation }) => {
           });
           await AsyncStorage.removeItem(Strings.EQUIPMENTIMAGE);
           setSpinnerSave(false);
-          enableBackButton();
+          enableBackButton(navigation);
       } else {
         Alert.alert(resOfAddEquip?.reason);
         setSpinnerSave(false);
-        enableBackButton();
+        enableBackButton(navigation);
       }
     },
     [cusNo, interFaceNo, navigation, route, validateNotNull],

@@ -1242,9 +1242,9 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
               disabled={spinnerSave}
               onPress={() => {
                 if (spinnerSave) {
-                  disableBackButton()
+                  disableBackButton(navigation)
                 } else {
-                  enableBackButton()
+                  enableBackButton(navigation)
                   navigation.goBack();
                 }
               }}>

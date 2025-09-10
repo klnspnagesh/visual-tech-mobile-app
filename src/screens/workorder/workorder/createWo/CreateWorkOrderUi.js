@@ -880,7 +880,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
 
   const ValidationsFun = async () => {
     setSpinnerSave(true);
-    disableBackButton()
+    disableBackButton(navigation)
     let Errormsg = 0;
     if (
       !customername &&
@@ -1130,10 +1130,10 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
         });
         setSpinnerSave(false);
         setdataChanged(false);
-        enableBackButton()
+        enableBackButton(navigation)
       } else {
         setSpinnerSave(false);
-        enableBackButton()
+        enableBackButton(navigation)
         Alert.alert('not success');
       }
     }
