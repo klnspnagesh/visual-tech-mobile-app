@@ -188,7 +188,6 @@ const ChildrenSerisSteps = ({
   forwardworkflowfun,
   backwardworkflowfun,
   equipmentUpdate,
-  completeStepLevel,
 }) => {
   const [startTimeModalIsVisible, setStartTimeModalIsVisible] =
     React.useState(false);
@@ -377,33 +376,6 @@ const ChildrenSerisSteps = ({
   const executeInBackground = async (item, inpObj) => {
     try {
       const res = await PostAttachMediaAsync(inpObj);
-      const checkFlag = checkStepRules({
-        item: item,
-        flag: true,
-        replaceWorkflowStep: replaceWorkflowStep,
-        it: it,
-        autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
-        isConnected: isConnected,
-      });
-      if (checkFlag) {
-        const {numeric_unit, content_note, workorder_step_id} = item;
-        const trimmedNote = content_note?.trim() || '';
-        let isValid = false;
-
-        if (numeric_unit === 'Phone number input') {
-          isValid = await mobileNumberValidation(trimmedNote);
-        } else if (numeric_unit === 'Email input') {
-          isValid = emailValidation(trimmedNote);
-        } else {
-          isValid = true; // Default case: assume valid
-        }
-
-        if (isValid) {
-          item.step_complete = 1;
-          await updateStepComplete(workorder_step_id, false);
-        }
-      }
-
       if (res.success) {
         return true;
       } else {
@@ -651,9 +623,14 @@ const ChildrenSerisSteps = ({
         updatedAttachments = [...currentAttachments, signatureAttachment];
       }
       // Sync both state and item.attachment_list
-      if (item) {
-        item.attachment_list = updatedAttachments;
-      }
+      // if (item) {
+      //   item.attachment_list = updatedAttachments;
+      // }
+      const stepUpdate = {
+        ...selectedSignatureStep,
+        resallowAttachment: true,
+        attachment_list: updatedAttachments,
+      };
 
       // Save to API
       let apiResult = null;
@@ -666,25 +643,31 @@ const ChildrenSerisSteps = ({
 
       // Check and complete step if needed
       const dataFlag = checkStepRules({
-        item: selectedSignatureStep,
+        item: stepUpdate,
         flag: true,
         replaceWorkflowStep: replaceWorkflowStep,
         it: it,
-        autoCheck: selectedSignatureStep?.type === ContentTypes.CHECKBOX ? false : true,
+        autoCheck: stepUpdate?.type === ContentTypes.CHECKBOX ? false : true,
       });
 
 
       if (dataFlag) {
-        selectedSignatureStep.step_complete = 1;
-        await updateStepComplete(selectedSignatureStep?.workorder_step_id, false);
+        const updateItem = {
+          ...stepUpdate,
+          step_complete: 1,
+        };
+        await backwardworkflowfun(updateItem, false);
+        // selectedSignatureStep.step_complete = 1;
+        await updateStepComplete(updateItem?.workorder_step_id, false);
+      } else {
+        await backwardworkflowfun(stepUpdate, false);
       }
 
       // Mark step as allowing attachments and complete level
-      selectedSignatureStep.resallowAttachment = true;
-      completeStepLevel(it, selectedSignatureStep);
+      // selectedSignatureStep.resallowAttachment = true;
       setContentState(true);
       // stop the execution if the sign is not for the form
-       const signature_attribute = item?.signature_attribute;
+       const signature_attribute = stepUpdate?.signature_attribute;
       if (!signature_attribute.master_form && signature_attribute.workflow) {
         setWorkOrderAttachments(updatedAttachments);
         return;
@@ -695,7 +678,7 @@ const ChildrenSerisSteps = ({
           .find(step => step?.type === 'Complete Form');
 
       // If this is a sign form step, automatically execute getSignFormMappings
-      if (selectedSignatureStep?.workflow_id && selectedSignatureStep?.work_order_workflow_id) {
+      if (stepUpdate?.workflow_id && stepUpdate?.work_order_workflow_id) {
         try {
           // Extract base64 data from signature (remove data:image/png;base64, prefix if present)
           const signatureBase64 = signatureData.includes('data:image/png;base64,')
@@ -703,8 +686,8 @@ const ChildrenSerisSteps = ({
             : signatureData;
 
           const pdfResult = await getSignFormMappings(
-            selectedSignatureStep.workflow_id,
-            selectedSignatureStep.work_order_workflow_id,
+            stepUpdate.workflow_id,
+            stepUpdate.work_order_workflow_id,
             matchedWorkflowStep?.attachment_list,
             signatureBase64,
             sono,
@@ -811,20 +794,25 @@ const closeSignatureModal = () => {
       created_date: '',
       modified_date: '',
     };
-    item.resallowAttachment = true;
-    item?.attachment_list?.push(img);
-
+    // item.resallowAttachment = true;
+    // item?.attachment_list?.push(img);
+    const stepUpdate = {
+      ...item,
+      resallowAttachment: true,
+      attachment_list: [...(item.attachment_list || []), img],
+    };
+    setWorkOrderAttachments(stepUpdate?.attachment_list);
     if (
       checkStepRules({
-        item: item,
+        item: stepUpdate,
         flag: true,
         replaceWorkflowStep: replaceWorkflowStep,
         it: it,
-        autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
+        autoCheck: stepUpdate?.type === ContentTypes.CHECKBOX ? false : true,
         isConnected: isConnected,
       })
     ) {
-      const {numeric_unit, content_note, workorder_step_id} = item;
+      const {numeric_unit, content_note, workorder_step_id} = stepUpdate;
       const trimmedNote = content_note?.trim() || '';
       let isValid = false;
 
@@ -837,15 +825,18 @@ const closeSignatureModal = () => {
       }
 
       if (isValid) {
-        item.step_complete = 1;
-        await backwardworkflowfun(item, false);
+        // item.step_complete = 1;
+        const updatedItem = {
+          ...stepUpdate, // Spread the updated step
+          step_complete: 1,
+        };
+        await backwardworkflowfun(updatedItem, false);
         await updateStepComplete(workorder_step_id, false);
-      } else {
-        await backwardworkflowfun(item, false);
       }
+    } else {
+      await backwardworkflowfun(stepUpdate, false);
     }
     setContentState(true);
-    setWorkOrderAttachments(item?.attachment_list);
     setSelectedDocPickerModalVisible(false);
     await PostAttachMediaAsync(inpObj);
   };
@@ -881,19 +872,24 @@ const closeSignatureModal = () => {
     localfileattachmentsoriginal,
     conpanyId,
   ) => {
-    item?.attachment_list?.push(img);
-    setWorkOrderAttachments(item?.attachment_list);
+    // item?.attachment_list?.push(img);
+        const stepUpdate = {
+      ...item,
+      resallowAttachment: true,
+      attachment_list: [...(item.attachment_list || []), img],
+    };
+    setWorkOrderAttachments(stepUpdate?.attachment_list);
     if (
       checkStepRules({
-        item: item,
+        item: stepUpdate,
         flag: true,
         replaceWorkflowStep: replaceWorkflowStep,
         it: it,
-        autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
+        autoCheck: stepUpdate?.type === ContentTypes.CHECKBOX ? false : true,
         isConnected: isConnected,
       })
     ) {
-      const {numeric_unit, content_note, workorder_step_id} = item;
+      const {numeric_unit, content_note, workorder_step_id} = stepUpdate;
       const trimmedNote = content_note?.trim() || '';
       let isValid = false;
 
@@ -906,21 +902,25 @@ const closeSignatureModal = () => {
       }
 
       if (isValid) {
-        item.step_complete = 1;
-        await backwardworkflowfun(item, false);
+        // item.step_complete = 1;
+          const updatedItem = {
+            ...stepUpdate, // ✅ Spread the updated step
+            step_complete: 1,
+          };
+        await backwardworkflowfun(updatedItem, false);
         await updateStepComplete(workorder_step_id, false);
-      } else {
-        await backwardworkflowfun(item, false);
       }
     }
-    item.resallowAttachment = true;
+     else {
+        await backwardworkflowfun(stepUpdate, false);
+      }
     setContentState(true);
     setcameraModalVisible(false);
     setvideoModalVisible(false);
     setcameraLoading(false);
     setVideoSwitch(false);
     executeInBackground(
-      item,
+      stepUpdate,
       img,
       localfileattachmentscompressed,
       localfileattachmentsoriginal,
@@ -1117,88 +1117,97 @@ const closeSignatureModal = () => {
   }, []);
 
   const addinputFunction = async (inputitem, addInput, inputFrom, uuidNO, isSyncApi) => {
-    if (inputFrom === 'dropdown') {
-      inputitem.choice_result = addInput;
-    }
+
+      const isDropdown = inputFrom === 'dropdown';
+      const contentNote = isDropdown ? '' : addInput;
+      const choiceResult = isDropdown ? addInput : null;
+    // if (isDropdown) {
+    //   inputitem.choice_result = addInput;
+    // }
+      const stepUpdate = {
+        ...inputitem,
+        ...(isDropdown && {choice_result: addInput}),
+        content_note: contentNote,
+      };
     return await new Promise(async (resolve, reject) => {
       try {
         const uuidNo = await generateUuidGlobal();
         let shouldMarkComplete;
 
         if (
-          ['Phone number input', 'Email input'].includes(item?.numeric_unit)
+          ['Phone number input', 'Email input'].includes(stepUpdate?.numeric_unit)
         ) {
           const isValid =
-            item.numeric_unit === 'Phone number input'
-              ? await mobileNumberValidation(inputitem?.content_note)
-              : emailValidation(inputitem?.content_note);
+            stepUpdate.numeric_unit === 'Phone number input'
+              ? await mobileNumberValidation(stepUpdate?.content_note)
+              : emailValidation(stepUpdate?.content_note);
 
-          const isChecked = NonRequiredStepRules(item);
+          const isChecked = NonRequiredStepRules(stepUpdate);
 
-          const hasContent = item?.content_note?.trim()?.length > 0;
+          const hasContent = stepUpdate?.content_note?.trim()?.length > 0;
           shouldMarkComplete = hasContent && isValid ? (isChecked ? 1 : 0) : 0;
         } else if (
-          item?.numeric_type === 'General Fields' &&
-          item?.numeric_unit === 'Max/Min input'
+          stepUpdate?.numeric_type === 'General Fields' &&
+          stepUpdate?.numeric_unit === 'Max/Min input'
         ) {
-          const parts = (item?.content_note || '').split('-');
+          const parts = (stepUpdate?.content_note || '').split('-');
           shouldMarkComplete =
             parts.length === 2 && parts.every(part => part.trim().length > 0)
-              ? NonRequiredStepRules(item)
+              ? NonRequiredStepRules(stepUpdate)
               : false;
         } else if (
-          item?.numeric_unit === 'Date Range' ||
-          (item?.numeric_type === 'Date/Time' && item?.numeric_unit === 'Time')
+          stepUpdate?.numeric_unit === 'Date Range' ||
+          (stepUpdate?.numeric_type === 'Date/Time' && stepUpdate?.numeric_unit === 'Time')
         ) {
-          const parts = (item?.content_note).split(',');
+          const parts = (stepUpdate?.content_note).split(',');
           
           const hasEmptyValue = parts?.some(p => p?.trim() === '');
 
           shouldMarkComplete =
             hasEmptyValue
               ? false
-              : NonRequiredStepRules(item);
+              : NonRequiredStepRules(stepUpdate);
         }else {
-          shouldMarkComplete = NonRequiredStepRules(item);
+          shouldMarkComplete = NonRequiredStepRules(stepUpdate);
         }
-        item.step_complete = shouldMarkComplete ? 1 : 0;
-        const resultWfs = await backwardworkflowfun(item, false);
-        await updateStepComplete(item?.workorder_step_id, !shouldMarkComplete);
+        // stepUpdate.step_complete = shouldMarkComplete ? 1 : 0;
+        const resultWfs =  await backwardworkflowfun({...stepUpdate, step_complete: shouldMarkComplete ? 1 : 0}, false);
+        await updateStepComplete(stepUpdate?.workorder_step_id, !shouldMarkComplete);
         // ✅ Pass the updated object directly
 
         // ✅ Update Workorder Step
-        const allowStepContent =  inputitem?.type == ContentTypes.YESNO ||  inputitem?.type ==  ContentTypes.MULTIPLECHOICE;
+        const allowStepContent =  stepUpdate?.type == ContentTypes.YESNO ||  stepUpdate?.type ==  ContentTypes.MULTIPLECHOICE;
           
         if (!allowStepContent) {
           UpdateWorkorderstep({
-            workorder_step_id: inputitem.workorder_step_id,
+            workorder_step_id: stepUpdate.workorder_step_id,
             workorder_id: sono,
-            workorder_workflow_id: inputitem.work_order_workflow_id,
-            content_note: inputFrom === 'dropdown' ? '' : addInput,
-            choice_result: inputFrom === 'dropdown' ? addInput : null,
+            workorder_workflow_id: stepUpdate.work_order_workflow_id,
+            content_note: contentNote,
+            choice_result: choiceResult,
             uuid_id: uuidNo,
           });
           await updateLocalDbWorkOrderStep(
-          inputitem?.workorder_step_id,
+          stepUpdate?.workorder_step_id,
           addInput,
           addInput,
         );
         }
         if (
           allowStepContent && isSyncApi &&
-          (inputitem?.automation_work_flow_ids == null ||
-            inputitem.automation_work_flow_ids.length === 0)
+          (stepUpdate?.automation_work_flow_ids == null ||
+            stepUpdate.automation_work_flow_ids.length === 0)
         ) {
          const choiceObj = await UpdateWorkorderstep({
-            workorder_step_id: inputitem.workorder_step_id,
+            workorder_step_id: stepUpdate.workorder_step_id,
             workorder_id: sono,
-            workorder_workflow_id: inputitem.work_order_workflow_id,
-            content_note: inputFrom === 'dropdown' ? '' : addInput,
-            choice_result: inputFrom === 'dropdown' ? addInput : null,
+            workorder_workflow_id: stepUpdate.work_order_workflow_id,
+            content_note: contentNote,
+            choice_result: choiceResult,
             uuid_id: uuidNo,
           });
         await updateLocalDbWorkOrderStep(
-          inputitem?.workorder_step_id,
+          stepUpdate?.workorder_step_id,
           addInput,
           choiceObj?.data?.choice_result,
         );
@@ -1274,23 +1283,33 @@ const closeSignatureModal = () => {
           note.workorder_step_id === workOrderStepId
         ),
     );
-    item.notes.workorder_workflow_step_notes = updatedNotes;
-
-     const choiceId = item?.choice_result;
-      const matchedChoice = item?.step_choice.find(
-        item => item.choice_id === choiceId,
+    // item.notes.workorder_workflow_step_notes = updatedNotes;
+    const stepUpdate = {
+      ...item,
+      notes: {...item.notes, workorder_workflow_step_notes: updatedNotes},
+    };
+     const choiceId = stepUpdate?.choice_result;
+      const matchedChoice = stepUpdate?.step_choice.find(
+        choiceObj => choiceObj.choice_id === choiceId,
       );
 
       const yesNoReqStatus = 
-        (item?.type === ContentTypes.YESNO || item?.type === ContentTypes.MULTIPLECHOICE)
-          ? matchedChoice?.note_required ?? item?.note_required
-          : item.note_required === true;
+        (stepUpdate?.type === ContentTypes.YESNO || stepUpdate?.type === ContentTypes.MULTIPLECHOICE)
+          ? matchedChoice?.note_required ?? stepUpdate?.note_required
+          : stepUpdate.note_required === true;
 
     if (yesNoReqStatus) {
-      item.note_required = matchedChoice?.note_required ?? item?.note_required;
-      item.step_complete = 0;
-      await updateStepComplete(item?.workorder_step_id, true);
-      await backwardworkflowfun(item, false);
+      // item.note_required = matchedChoice?.note_required ?? item?.note_required;
+      // item.step_complete = 0;
+      const updatedItem = {
+        ...stepUpdate,
+        step_complete: 0,
+        note_required: matchedChoice?.note_required ?? stepUpdate?.note_required,
+      };
+      await backwardworkflowfun(updatedItem, false);
+      await updateStepComplete(updatedItem?.workorder_step_id, true);
+    } else{
+      await backwardworkflowfun(stepUpdate, false);
     }
     setlocaldbnotes(afterDeleteNote);
     setIsNoteDeleteState(true);
@@ -1325,34 +1344,45 @@ const closeSignatureModal = () => {
             ),
         ) || [];
 
-      item.attachment_list = [...updatedNotes];
+      // item.attachment_list = [...updatedNotes];
+        const stepUpdate = {...item, attachment_list: [...afterDeleteNote]};
 
-        const choiceId = item?.choice_result;
-        const matchedChoice = item?.step_choice.find(
-          item => item.choice_id === choiceId,
+        const choiceId = stepUpdate?.choice_result;
+        const matchedChoice = stepUpdate?.step_choice.find(
+          choiceObj => choiceObj.choice_id === choiceId,
         );
       const needsImageButMissing =
-        item?.image_required === true && (!item?.attachment_list || item.attachment_list.length === 0);
+        stepUpdate?.image_required === true && (!stepUpdate?.attachment_list || stepUpdate.attachment_list.length === 0);
 
       const yesNoReqStatus = 
-        (item?.type === ContentTypes.YESNO || item?.type === ContentTypes.MULTIPLECHOICE)
-          ? matchedChoice?.image_required ?? item?.image_required
-          : item.image_required;
+        (stepUpdate?.type === ContentTypes.YESNO || stepUpdate?.type === ContentTypes.MULTIPLECHOICE)
+          ? matchedChoice?.image_required ?? stepUpdate?.image_required
+          : stepUpdate.image_required;
       
       const isOptionalContentTypeWithoutImage =
-        !item?.step_required &&
-        item.type === ContentTypes.CONTENT_TYPE &&
-        !item?.image_required;
+        !stepUpdate?.step_required &&
+        stepUpdate.type === ContentTypes.CONTENT_TYPE &&
+        !stepUpdate?.image_required;
 
 
       if (needsImageButMissing || isOptionalContentTypeWithoutImage || yesNoReqStatus) {
         const shouldBackward = yesNoReqStatus ? false : isOptionalContentTypeWithoutImage;
-        item.step_complete = 0;
-        if (yesNoReqStatus) {
-          item.image_required = matchedChoice?.image_required ?? item?.image_required;
-        }
-        await backwardworkflowfun(item, shouldBackward);
+        // item.step_complete = 0;
+        const updatedItem = {
+          ...stepUpdate,
+          step_complete: 0,
+          ...(yesNoReqStatus && {
+          image_required:
+              matchedChoice?.image_required ?? item?.image_required,
+          }),
+        };
+        // if (yesNoReqStatus) {
+        //   item.image_required = matchedChoice?.image_required ?? item?.image_required;
+        // }
+        await backwardworkflowfun(updatedItem, shouldBackward);
         await updateStepComplete(item?.workorder_step_id, true);
+      } else {
+        await backwardworkflowfun(stepUpdate, false);
       }
       if (item?.attachment_list?.length === 0) {
         setShowWoListModal(false);
@@ -1398,10 +1428,21 @@ const closeSignatureModal = () => {
     reference_type,
     newContent,
   ) => {
-    item.notes.workorder_workflow_step_notes[0] = internetConnection
-      ? newContent
-      : target;
+    // item.notes.workorder_workflow_step_notes[0] = internetConnection
+    //   ? newContent
+    //   : target;
 
+    const stepUpdate = {
+      ...item,
+      notes: {
+        ...item.notes,
+        workorder_workflow_step_notes: [
+          internetConnection ? newContent : target,
+          ...item.notes.workorder_workflow_step_notes.slice(1),
+        ],
+      },
+    };
+    await backwardworkflowfun(stepUpdate, false);
     setSelectedNoteId2(target?.note_id ? target?.note_id : target);
   };
 
@@ -1412,22 +1453,31 @@ const closeSignatureModal = () => {
       setSelectedNoteId2(res?.id);
     }
     // Replace the first element of workorder_workflow_step_notes with res
-    item.notes.workorder_workflow_step_notes[0] = res;
-    // Set localdbnotes to the updated value
+    // item.notes.workorder_workflow_step_notes[0] = res;
+          const stepUpdate = {
+            ...item,
+            notes: {
+              ...item.notes,
+              workorder_workflow_step_notes: [
+                res,
+                ...item.notes.workorder_workflow_step_notes.slice(1),
+              ],
+            },
+          };
+          // Set localdbnotes to the updated value
 
-    setlocaldbnotes(item.notes.workorder_workflow_step_notes);
-
+    setlocaldbnotes(stepUpdate?.notes?.workorder_workflow_step_notes);
     if (
       checkStepRules({
-        item: item,
+        item: stepUpdate,
         flag: true,
         replaceWorkflowStep: replaceWorkflowStep,
         it: it,
-        autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
+        autoCheck: stepUpdate?.type === ContentTypes.CHECKBOX ? false : true,
         isConnected: isConnected,
       })
     ) {
-      const {numeric_unit, content_note, workorder_step_id} = item;
+      const {numeric_unit, content_note, workorder_step_id} = stepUpdate;
       const trimmedNote = content_note?.trim() || '';
       let isValid = false;
 
@@ -1440,13 +1490,18 @@ const closeSignatureModal = () => {
       }
 
       if (isValid) {
-        item.step_complete = 1;
-        await backwardworkflowfun(item, false);
+        // item.step_complete = 1;
+          const updatedItem = {
+            ...stepUpdate, // ✅ Spread the updated step
+            step_complete: 1,
+          };
+        await backwardworkflowfun(updatedItem, false);
         await updateStepComplete(workorder_step_id, false);
-      } else {
-        await backwardworkflowfun(item, false);
       }
     }
+     else {
+        await backwardworkflowfun(stepUpdate, false);
+      }
   };
 
   function getShorterForm(inputField, unit) {

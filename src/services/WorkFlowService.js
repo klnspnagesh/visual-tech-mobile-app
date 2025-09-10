@@ -1613,7 +1613,6 @@ export const workflowCompelteUpdate = async (woWorkflowid, type) => {
           //   uuid, // Client-TransactionId
           //   JSON.stringify(resJson),
           // );
-          await workflowCmpltStatus(woWorkflowid, type);
         } else {
         }
         return resJson;
