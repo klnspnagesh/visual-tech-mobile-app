@@ -15,17 +15,17 @@ const ENV = {
     ninePackUrl:
       'https://pack-live-api-fvd2hmehf8a3d7ex.canadacentral-01.azurewebsites.net',
     middleWareUrl: 'https://vt-script-middleware.azurewebsites.net/api',
-    shareUrl: 'https://green-beach-0a2e8a30f.4.azurestaticapps.net/',
+    shareUrl: 'https://9packvt.com/',
   },
 };
 
 const getEnvVar = () => {
   if (process.env.MY_ENV === 'production') {
-    return ENV.dev;
+    return ENV.staging;
   } else if (process.env.MY_ENV === 'staging') {
-    return ENV.dev;
+    return ENV.staging;
   } else {
-    return ENV.dev;
+    return ENV.staging;
   }
 };
 

@@ -199,23 +199,27 @@ export const reportBugApi = async (payload) => {
 };
 
 export const forgetPasswordAPI = async userEmail => {
+  console.log(userEmail,'userEmail>>>>>')
   const url = Environment.ninePackUrl + `/auth/forgotPassword`;
   const headers = {'Content-Type': CONTENT_TYPE};
   const body = JSON.stringify({
-    email_id_or_user_name_or_phone_number: userEmail.toLowerCase(),
+    // email_id_or_user_name_or_phone_number: userEmail.toLowerCase(),
+      email_id_or_user_name_or_phone_number: userEmail,
   });
-
+console.log(body,'body>>>>>>>')
   try {
     const response = await fetch(url, {
       method: 'PUT',
       headers,
       body,
     });
+    console.log(response,'response>>>>>>')
     if (!response.ok) {
       throw new Error('Invalid Username or Email or Phone number!');
     }
 
     const data = await response.json();
+    console.log(data,'askdjhsakdjh>>>>>>>>>>')
     return data;
   } catch (error) {
     throw error;
