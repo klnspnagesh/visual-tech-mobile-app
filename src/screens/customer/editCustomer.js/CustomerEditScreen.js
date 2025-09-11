@@ -169,7 +169,6 @@ const CustomerEditScreen = ({route, navigation}) => {
             zIndex: item?.name === activeDropdownId ? 999 : 0,
           },
         ]}>
-        {item?.additional === true && item?.edit === true && (
           <Text style={styles.addItemTextStyle(fontSize)}>
             {item?.name}
             {':'}
@@ -177,8 +176,6 @@ const CustomerEditScreen = ({route, navigation}) => {
               <Text style={EquipmentUiStyles.requiredStyles(fontSize)}> *</Text>
             )}
           </Text>
-        )}
-
         {item?.additional === true &&
         item?.edit === true &&
         item?.control_type === 'Date' ? (
@@ -527,6 +524,10 @@ const CustomerEditScreen = ({route, navigation}) => {
         ?.required || false
     );
   };
+
+  const filteredAdditionalFields = custAdditionalFields?.filter((field)=>(
+    field?.additional === true && field?.edit === true
+  ));
 
   return (
     
@@ -911,7 +912,7 @@ const CustomerEditScreen = ({route, navigation}) => {
             </>
           )}
 
-          {custAdditionalFields?.length > 0 && (<TouchableOpacity
+          {filteredAdditionalFields?.length > 0 && (<TouchableOpacity
             disabled={Boolean(activeDropdownId)}
             onPress={() => setAddFieldsViewExpand(!addfieldsViewExpand)}>
             <View style={styles.addViewStyle}>
@@ -927,7 +928,7 @@ const CustomerEditScreen = ({route, navigation}) => {
           </TouchableOpacity>)}
 
           {addfieldsViewExpand === true &&
-            custAdditionalFields
+            filteredAdditionalFields
               ?.sort((a, b) => a.field_id - b.field_id)
               .map((item, index) => renderItemFun({item: item, index: index}))}
           <View style={EquipmentInfoStyles.buttonSubView} />

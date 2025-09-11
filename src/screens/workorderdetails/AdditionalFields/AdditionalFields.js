@@ -31,12 +31,16 @@ const AdditionalFields = ({
   const {fontSize, iconSize} = useFontSize();
 
   const iconSizeValue = increaseIconSize(22, iconSize);
+  const filteredAdditionaFields = additionalFieldsRes?.filter((field)=>(
+    field?.additional === true && field?.view === true &&
+       field?.value?.trim() !== ''
+));
   return (
     <Collapse
       isExpanded={!additionalFields}
       onToggle={isExpanded => setAdditionalFields(isExpanded)}>
       <CollapseHeader>
-        <TouchableOpacity
+        {filteredAdditionaFields?.length > 0 && (<TouchableOpacity
           onPress={() => funExpand(Strings.ADDITIONAL_FIELDS)}
           style={WoDetailsStyles.collapseHeaderView}>
           <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
@@ -75,7 +79,7 @@ const AdditionalFields = ({
               </View>
             </View>
           </View>
-        </TouchableOpacity>
+        </TouchableOpacity>)}
       </CollapseHeader>
       <CollapseBody>
         {additionalFieldsRes?.map((field, index) => (
