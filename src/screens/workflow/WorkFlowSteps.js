@@ -4933,6 +4933,7 @@ const closeSignatureModal = () => {
                                       const sanitizedText = item?.content_note?.replace(/[^0-9]/g, "");
                                       debouncedAddInputFunction(item, sanitizedText, "");
                                     }}
+                                    returnKeyType="done"
                                   />
  
                                   {/* Arrow buttons */}
