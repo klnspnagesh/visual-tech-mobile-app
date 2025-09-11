@@ -2041,10 +2041,8 @@ const closeSignatureModal = () => {
               console.error('Error posting media attachment:', err);
             }
             if (dataFlag && woItem.step_complete === 0) {
-              woItem.step_complete = 1;
+              await backwardworkflowfun({...woItem, step_complete: 1}, false);}
               await updateStepComplete(woItem?.workorder_step_id, false);
-              completeStepLevel(it, woItem);
-            }
           } catch (err) {
             console.error('Error in PDF step processing:', err);
           }
