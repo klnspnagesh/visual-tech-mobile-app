@@ -61,6 +61,7 @@ import ClipboardIcon from '../../assets/Images/clipboard.svg';
 import MoleculeIcon from '../../assets/Images/Molecule.svg';
 import { MathTruncHandler } from '../../components/MathTruncHandler';
 import { aiFunction } from '../../components/AIModal/AiHandlers';
+import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 
 const MemoryBoardModalPreview = ({
   ModalVisible,
@@ -91,6 +92,9 @@ const MemoryBoardModalPreview = ({
   const [memoryBoardNote, setmemoryBoardNote] = React.useState({});
   const [loading, setLoading] = React.useState(false);
   const [isRemoveProgress, setisRemoveProgress] = React.useState(false);
+  const [showMessage, setShowMessage] = React.useState('');
+  const [messageModalVisible, setMessageModalVisible] = React.useState(false);
+
   const IsConnected = useIsConnected();
 
   const [isKeyboardVisible, setKeyboardVisible] = React.useState(false);
@@ -161,12 +165,14 @@ const MemoryBoardModalPreview = ({
   );
 
 
-
-
-  const aiHandler = async () => {
-    const trimmedDescription = description.slice(0, 200);
-    const response = await aiFunction(trimmedDescription);
-    setDescription(response.slice(0, 200));
+    const aiHandler = async () => {
+    const trimmedDescription = description.slice(0, 200)
+    try {
+      const response = await aiFunction(trimmedDescription,setMessageModalVisible,setShowMessage);
+     setDescription(response.slice(0, 200));
+    } catch (error) {
+      console.error(error);
+    }
   };
 
 
@@ -1016,7 +1022,16 @@ const MemoryBoardModalPreview = ({
           </TouchableWithoutFeedback>
         </View>
       </TouchableOpacity>
+       {messageModalVisible && (<ShowMessageModal
+        handleMessageModal={() => {
+          setMessageModalVisible(false);
+          setShowMessage('');
+        }}
+        messageModalVisible={messageModalVisible}
+        showMessage={showMessage}
+      />)}
     </Modal>
+    
   );
 };
 

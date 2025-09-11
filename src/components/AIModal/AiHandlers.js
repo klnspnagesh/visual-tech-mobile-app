@@ -1,6 +1,7 @@
 import { GoogleGenAI } from "@google/genai";
  
-export const aiFunction = async (aiNote) => {
+export const aiFunction = async (aiNote,setMessageModalVisible,
+    setShowMessage) => {
   const ai = new GoogleGenAI({
     apiKey: "AIzaSyA_sVYR4A8Ffzqu1smTtA1YeCtrzNEVrqM",
   });
@@ -28,7 +29,11 @@ if (aiNote && aiNote.trim() !== "") {
   `;
 } else {
   // pick a random technician prompt
-  prompt = technicianPrompts[Math.floor(Math.random() * technicianPrompts.length)];
+  // prompt = technicianPrompts[Math.floor(Math.random() * technicianPrompts.length)];
+  // Alert.alert('Type something in the description to see AI features.')
+   setShowMessage("Type something in the description to see AI features.");
+    setMessageModalVisible(true);
+    return null;
 }
  
   const response = await ai.models.generateContent({
@@ -49,6 +54,6 @@ if (aiNote && aiNote.trim() !== "") {
   } catch (e) {
     console.error("JSON parse error:", e, jsonString);
     // fallback data if AI response is not valid
-    return "Stay positive and keep going!";
+    return ;
   }
 };
