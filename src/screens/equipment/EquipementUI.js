@@ -2050,7 +2050,7 @@ const EquipementUI = ({
                 )}
 
                 {/* STATUS */}
-                {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTSTATUS) && (
+                {/* {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTSTATUS) && (
                   <View
                     onLayout={event => {
                       fieldRefs.current[
@@ -2111,7 +2111,7 @@ const EquipementUI = ({
                       }}
                     />
                   </View>
-                )}
+                )} */}
               </View>
             )}
 
