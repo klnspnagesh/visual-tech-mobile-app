@@ -1818,11 +1818,9 @@ const closeSignatureModal = () => {
       (item?.type === ContentTypes.YESNO || item?.type === ContentTypes.MULTIPLECHOICE)
         ? matchedChoice?.image_required ?? item?.image_required
         : item.image_required;
-
-        const viewFormdeleteAttach = (
-          item?.type === ContentTypes.COMPLETEFORM && item?.step_complete === 1
-        );
-
+      const viewFormdeleteAttach = (
+        item?.type === ContentTypes.COMPLETEFORM && item?.step_complete === 1
+      );
       const needsImageButMissing =
         (item?.image_required || item?.type === ContentTypes.SIGNATURE) && item.attachment_list?.length === 0;
       const isOptionalContentTypeWithoutImage =
@@ -2184,7 +2182,6 @@ const closeSignatureModal = () => {
           ? parsedContent?.selectedEndTime[0] + '-' + parsedContent?.selectedEndTime[1]
           : '');
       }
-
     item.content_note = contents;
     setSelectedStartTime(date);
     addinputFunction(item, contents, '');
@@ -2245,7 +2242,6 @@ const closeSignatureModal = () => {
           : '') + ',' +
         (formattedTime[0] + '-' + formattedTime[1]);
     }
-
     item.content_note = contents;
     setSelectedEndTime(date);
     addinputFunction(item, contents, '');
@@ -2979,6 +2975,7 @@ const closeSignatureModal = () => {
                 textObj.setText(String(calcValue));
               }
             }
+            console.log(matchedLocalField,technicianData,workOrder,assignmentData,fieldName,'matchedLocalField');
             // If local field matched, get data based on table
             if (matchedLocalField) {
               let fieldValue;
@@ -3182,8 +3179,8 @@ const closeSignatureModal = () => {
       });
       return {success: true, data: mappingsFields};
     } catch (error) {
-      return false;
-      // return {success: false, data: {}, reason: error.message};
+      // return false;
+      return {success: false, data: {}, reason: error.message};
     }
   }
 

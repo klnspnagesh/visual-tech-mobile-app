@@ -60,6 +60,7 @@ import ListIcon from '../../../assets/Images/list.svg';
 import PersonsIcon from '../../../assets/Images/Persons.svg';
 import UserCircleIcon from '../../../assets/Images/UserCircle.svg';
 import AddFieldsIcon from '../../../assets/Images/addFields.svg';
+import { disableBackButton, enableBackButton } from '../../../utils/BackButtonHandler';
 
 
 const CustomerEditScreen = ({route, navigation}) => {
@@ -307,6 +308,7 @@ const CustomerEditScreen = ({route, navigation}) => {
 
   const onSaveEditFun = async () => {
     let isValid = true;
+        disableBackButton()
 
     const newValidationErrors = {...validationErrors};
 
@@ -365,6 +367,7 @@ const CustomerEditScreen = ({route, navigation}) => {
 
       if (custRes.success) {
         navigation.goBack();
+        enableBackButton()
         setSpinnerSave(false);
       }
     }
@@ -546,7 +549,7 @@ const CustomerEditScreen = ({route, navigation}) => {
               navigation.goBack();
             }
           }}
-          style={{opacity: spinnerSave ? 0.3 : 1}}>
+          style={{opacity: spinnerSave ? 0.1 : 1 }}>
           <View
             style={{
               alignItems: 'center',

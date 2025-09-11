@@ -1985,7 +1985,6 @@ const closeSignatureModal = () => {
           localFields,
           calculationFields,
         );
-
         if (response?.success) {
           try {
             const uuid = await generateUuiduuidv4();

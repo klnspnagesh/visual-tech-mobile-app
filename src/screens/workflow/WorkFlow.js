@@ -890,6 +890,7 @@ const WorkFlow = ({
           AttachContentRules.push(EquipmentWorkFlows_Values.ViewForm_Required);
         }
       }
+      
     } else {
       if (
         item.note_required === true &&

@@ -1395,6 +1395,14 @@ const EquipementUI = ({
     );
   };
 
+  const filteredAdditionalFields = addtionalFields?.filter(item =>
+    item?.additional &&
+    (
+      ((params?.type === 'Add' || params?.screen === 'Duplicate_Equipment') && item?.create) ||
+      (params?.type === 'Edit' && params?.screen !== 'Duplicate_Equipment' && item?.edit)
+    )
+  );
+
   const handleErrorPress = errorFieldName => {
     HandleCloseErrorModal();
     setTimeout(() => {

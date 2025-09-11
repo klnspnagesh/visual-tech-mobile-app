@@ -1361,13 +1361,17 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
     return keyboardTypes[controlType] || 'default';
   };
 
-  const handleBackButtonModal = () => {
-    if (dataChanged === true) {
-      setVisible(true);
-    } else {
-      navigation.goBack();
-    }
-  };
+const handleBackButtonModal = () => {
+  if (spinnerSave) {
+    return; // 👈 stop navigation if saving
+  }
+  if (dataChanged) {
+    setVisible(true);
+  } else {
+    navigation.goBack();
+  }
+};
+
 
   const getSelectedFieldDate = () => {
     const rawValue = getAddFields?.[selectedAddFieldDate?.index]?.value;

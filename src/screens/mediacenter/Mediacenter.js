@@ -4,7 +4,6 @@ import {
   Text,
   ScrollView,
   TouchableOpacity,
-  Image,
   StyleSheet,
   RefreshControl,
 } from 'react-native';
@@ -109,7 +108,6 @@ const Mediacenter = ({ route, navigation }) => {
   };
 
   const getMemoryInfo = React.useCallback(async () => {
-    console.log('getMemoryInfo');
     try {
       const user_id = await getUserFromStorageAsync(Strings.USER_ID);
       const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);

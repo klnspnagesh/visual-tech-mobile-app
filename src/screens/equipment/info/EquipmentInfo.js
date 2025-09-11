@@ -233,17 +233,17 @@ const EquipmentInfo = ({route, navigation}) => {
                 <View style={{flexDirection: 'row'}}>
                   <Text
                     style={{
-                      width:
-                        orientation === Varaitions.LANDSCAPE
-                          ? (WINDOWHEIGHT * 25) / 100
-                          : (WINDOWWIDTH * 40) / 100,
+                      // width:
+                      //   orientation === Varaitions.LANDSCAPE
+                      //     ? (WINDOWHEIGHT * 25) / 100
+                      //     : (WINDOWWIDTH * 40) / 100,
                       fontFamily: FontsFamily.SOFIAPROMEDIUM,
                       fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
                     }}>
                     {item?.name} :
                     {item?.required === true ? (
                       <View style={{paddingHorizontal: 3}}>
-                        <Text style={{color: 'red'}}>*</Text>
+                        <Text style={{color: 'red'}}> * </Text>
                       </View>
                     ) : (
                       <Text>{'  '}</Text>
