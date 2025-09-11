@@ -322,8 +322,7 @@ const AddMemoryBoardNote = ({
             </TouchableWithoutFeedback>
           </KeyboardAvoidingView>
         </View>
-      </Modal>
-      {messageModalVisible && (<ShowMessageModal
+        {messageModalVisible && (<ShowMessageModal
         handleMessageModal={() => {
           setMessageModalVisible(false);
           setShowMessage('');
@@ -331,6 +330,7 @@ const AddMemoryBoardNote = ({
         messageModalVisible={messageModalVisible}
         showMessage={showMessage}
       />)}
+      </Modal>      
     </View>
   );
 };
