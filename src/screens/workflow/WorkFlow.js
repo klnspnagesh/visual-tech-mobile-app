@@ -2239,7 +2239,7 @@ const handleOpenRequiredStepsModal = async (workflowItem) => {
                           it?.Equipments,
                           it?.work_order_workflow_id,
                         )
-                      }>
+                      } testID='WorkFlowEqptEdit'>
                       <Image
                         source={require('../../assets/Images/EditEqptimg.png')}
                         style={WorkFlowStyles.usericon(iconSize)}
@@ -2291,7 +2291,7 @@ const handleOpenRequiredStepsModal = async (workflowItem) => {
                             },
                           });
                         }
-                      }}>
+                      }} testID='WorkFlowEqpt'>
                       <EquipmentAddIcon
                         width={iconSizeValue}
                         height={iconSizeValue}

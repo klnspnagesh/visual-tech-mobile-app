@@ -50,6 +50,7 @@ import SaveIcon from '../../assets/Images/save.svg';
 import CloseMainIcon from '../../assets/Images/CloseMain.svg';
 import MoleculeIcon from '../../assets/Images/Molecule.svg';
 import { aiFunction } from '../../components/AIModal/AiHandlers';
+import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 
 const AddEditNoteNewModal = ({
   NoteModalVisible,
@@ -99,6 +100,8 @@ const AddEditNoteNewModal = ({
   const [keyboardVisible, setKeyboardVisible] = useState(false);
   const [inputHeight, setInputHeight] = useState(100); // initial height
   const [openModal, setOpenModal] = useState(NoteModalVisible)
+  const [showMessage, setShowMessage] = React.useState('');
+  const [messageModalVisible, setMessageModalVisible] = React.useState(false);
 
   useEffect(() => {
     const keyboardDidShowListener = Keyboard.addListener(
@@ -550,9 +553,14 @@ const AddEditNoteNewModal = ({
 
 
   const aiHandler = async () => {
-    const response = await aiFunction(discription);
+  try {
+    const response = await aiFunction(discription, setMessageModalVisible,
+    setShowMessage);
     setDiscription(response);
+  } catch (error) {
+    console.error(error);
   }
+};
 
   const iconSizeValue = increaseIconSize(20, iconSize);
   return (
@@ -661,6 +669,14 @@ const AddEditNoteNewModal = ({
         props3={noteCannotBeSavedModal}
         navigation={navigation}
       />
+      {messageModalVisible && (<ShowMessageModal
+        handleMessageModal={() => {
+          setMessageModalVisible(false);
+          setShowMessage('');
+        }}
+        messageModalVisible={messageModalVisible}
+        showMessage={showMessage}
+      />)}
     </Modal>
   );
 };
