@@ -1988,7 +1988,7 @@ const closeSignatureModal = () => {
             if (dataFlag && woItem.step_complete === 0) {
               woItem.step_complete = 1;
               await updateStepComplete(woItem?.workorder_step_id, false);
-              completeStepLevel(it, woItem);
+              await backwardworkflowfun({...woItem, step_complete: 1}, false);
             }
           } catch (err) {
             console.error('Error in PDF step processing:', err);
@@ -2218,6 +2218,9 @@ const closeSignatureModal = () => {
       let masterformArr = master_form;
 
       const mappingsFields = [];
+      let pdfContent;
+      let newFileName;
+      let newFilePath;
       for (let master_form_id of masterformArr) {
         const mappings = await new Promise((resolve, reject) => {
           db.transaction(tx => {
@@ -2268,8 +2271,8 @@ const closeSignatureModal = () => {
 
         // const newFileName = 'original_' + `${wostepid}_${item.name}`;
 
-        const newFileName = 'original_' + `${wostepid}_${mappings.name}`;
-        const newFilePath = `${folderPath}/${newFileName}`;
+        newFileName = 'original_' + `${wostepid}_${mappings.name}`;
+        newFilePath = `${folderPath}/${newFileName}`;
 
         const originalExists = await RNFS.exists(originalFilePath);
         if (!originalExists) {
@@ -2490,6 +2493,7 @@ const closeSignatureModal = () => {
 
         const updatedPdfBase64 =
           Buffer.from(updatedPdfBytes).toString('base64');
+        pdfContent = updatedPdfBase64;
         await RNFetchBlob.fs.writeFile(newFilePath, updatedPdfBase64, 'base64');
         SubNavigation({
           to: PDFCOMVIEW,
@@ -2509,169 +2513,19 @@ const closeSignatureModal = () => {
             // completeStepLevel,
           },
         });
-
-        // try {
-        //   pdfMappingFields =
-        //     typeof mappings.pdf_mapping_fields === 'string'
-        //       ? JSON.parse(mappings.pdf_mapping_fields)
-        //       : mappings.pdf_mapping_fields;
-        // } catch (error) {
-        //   return {
-        //     success: false,
-        //     data: {},
-        //     reason: 'Invalid JSON format in pdf_mapping_fields.',
-        //   };
-        // }
-
-        // if (!Array.isArray(pdfMappingFields)) {
-        //   return {
-        //     success: false,
-        //     data: {},
-        //     reason: 'pdf_mapping_fields must be an array.',
-        //   };
-        // }
-        // for (const field of pdfMappingFields) {
-        //   let fieldValue = '';
-        //   const fieldName = field?.name || field;
-
-        //   switch (field?.table_name) {
-        //     case 'customer':
-        //       fieldValue = customerData?.[field.field_name] ?? null;
-        //       break;
-        //     case 'work_order':
-        //       fieldValue = workOrder?.[field.field_name] ?? null;
-        //       break;
-        //     case 'contact':
-        //       fieldValue = contactData?.[field.field_name] ?? null;
-        //       break;
-        //     case 'assignment':
-        //       fieldValue = assignmentData?.[field.field_name] ?? null;
-        //       break;
-        //     case 'sponsor':
-        //       fieldValue = sponsorData?.[field.field_name] ?? null;
-        //       break;
-        //     case 'equipment':
-        //       fieldValue = equipmentData?.[field.field_name] ?? null;
-        //       break;
-        //     case 'workflow':
-        //       let masterFieldName = '';
-        //       // if (
-        //       //   ['Yes', 'No', 'Selections Only'].includes(field.step_type_field)
-        //       // )
-        //       // {
-        //       //   masterFieldName = field.field_name;
-        //       // } else {
-        //       //   masterFieldName = field.name;
-        //       // }
-        //       masterFieldName = field.name;
-        //       const matchedStep = workflowSteps.find(step => {
-        //         let masterformArr = [];
-        //         try {
-        //           if (typeof step.master_form_field === 'string') {
-        //             masterformArr = JSON.parse(step.master_form_field);
-        //           } else if (Array.isArray(step.master_form_field)) {
-        //             masterformArr = JSON.parse(step.master_form_field);
-        //           } else if (
-        //             typeof step.master_form_field === 'object' &&
-        //             step.master_form_field !== null
-        //           ) {
-        //             // Already an object but not in an array
-        //             masterformArr = [step.master_form_field];
-        //           }
-        //         } catch (e) {}
-        //         return (
-        //           Array.isArray(masterformArr) &&
-        //           masterformArr.some(f => f.field_name === masterFieldName)
-        //         );
-        //       });
-
-        //       const stepId = matchedStep ? matchedStep.workflow_step_id : null;
-        //       const woStep = workOrderWorkflowStep.find(
-        //         step => step.workflow_step_id === stepId,
-        //       );
-        //       if (matchedStep) {
-        //         if (
-        //           field.step_type_field === 'Input Value' &&
-        //           woStep?.content_note
-        //         ) {
-        //           fieldValue = woStep.content_note;
-        //         } else if (field.step_type_field === 'Comment') {
-        //           let note;
-        //           if (woStep) {
-        //             note = noteSummary?.find(
-        //               note =>
-        //                 String(note.reference_id) ===
-        //                 String(woStep?.work_order_workflow_step_id),
-        //             );
-        //           }
-        //           fieldValue = note?.note;
-        //         } else if (field.step_type === 'Check Box') {
-        //           fieldValue = woStep?.step_complete === 1 ? 'Checked' : '';
-        //         } else if (
-        //           ['Yes', 'No', 'Selections Only'].includes(
-        //             field.step_type_field,
-        //           )
-        //         ) {
-        //           let choices;
-        //           // if (['Yes', 'No'].includes(field?.step_type_field)) {
-        //           //   choices = choicesRes.find(
-        //           //     choic =>
-        //           //       choic.workflow_step_id === stepId &&
-        //           //       choic.response === field?.step_type_field,
-        //           //   );
-        //           // } else {
-        //           choices = choicesRes.find(
-        //             choic =>
-        //               choic.workflow_step_id === stepId &&
-        //               choic.workflow_step_choice_id ===
-        //                 Number(woStep.choice_result),
-        //           );
-
-        //           // }
-        //           if (woStep && choices) {
-        //             if (['Yes', 'No'].includes(field.step_type_field)) {
-        //               if (
-        //                 choices &&
-        //                 field.step_type_field === choices.response
-        //               ) {
-        //                 fieldValue = 'Checked';
-        //               } else {
-        //                 fieldValue = '';
-        //               }
-        //             } else {
-        //               fieldValue = choices ? choices.response : '';
-        //             }
-        //           }
-        //         }
-        //         break;
-        //       }
-        //   }
-
-        //   field.value = fieldValue;
-        // }
-
-        // try {
-        //   const pdfContent = mappings.original_path_url
-        //     ? await ReadFilesFromLocalStorage(mappings.original_path_url)
-        //     : null;
-
-        //   mappingsFields.push({
-        //     workflows: workflowStepDetails,
-        //     name: mappings.name,
-        //     pdf: pdfContent
-        //       ? pdfContent.toString()
-        //       : mappings.pdf
-        //       ? mappings.pdf.toString()
-        //       : null,
-        //     field_values: pdfMappingFields,
-        //   });
-        // } catch (error) {}
       }
-return true;
-      // return {success: true, data: mappingsFields};
+      // return true;
+      mappingsFields.push({
+        workflows: workflowStepDetails,
+        name: newFileName,
+        path: newFilePath,
+        pdf: pdfContent,
+        // field_values: pdfMappingFields,
+      });
+      return {success: true, data: mappingsFields};
     } catch (error) {
-      return false;
-      // return {success: false, data: {}, reason: error.message};
+      // return false;
+      return {success: false, data: {}, reason: error.message};
     }
   }
 
