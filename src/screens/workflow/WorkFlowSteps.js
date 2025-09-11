@@ -1931,7 +1931,7 @@ const closeSignatureModal = () => {
     return (
       <View style={WorkFlowStyles.attachmentView}>
         <View key={workOrderAttachments}>
-          <WorkFlowAttachments
+          {showwoListModal && (<WorkFlowAttachments
             showwoListModal={showwoListModal}
             key={workOrderAttachments}
             media={workOrderAttachments}
@@ -1940,7 +1940,7 @@ const closeSignatureModal = () => {
             showWoListFun={showWoListFun}
             deleteAttachment={deleteAttachment}
             activeAttachment={activeAttachment}
-          />
+          />)}
         </View>
       </View>
     );
@@ -3633,40 +3633,35 @@ const closeSignatureModal = () => {
     return null;
   };
 
-  const renderNotesList = item => {
-    if (localdbnotes?.length > 0) {
-      return (
-        <View>
-          <FlatList
-            data={localdbnotes}
-            extraData={localdbnotes}
-            keyExtractor={item => item.id?.toString()}
-            initialNumToRender={localdbnotes?.length}
-            renderItem={({item}) => (
-              <WorkflowNoteItem
-                item={item}
-                params={route.params}
-                action={false}
-                refresh={isFocused}
-                selectedNoteId={selectedNoteId2}
-                id={userId}
-                when={() => {}}
-                isDetailsNotes={true}
-                handleDetailsSelectedNoteId={() => {}}
-                numberOfLinesTwo={false}
-                removeNoteForStep={removeNoteForStep}
-                editNoteForStepSoftReload={editNoteForStepSoftReload}
-                sono={sono}
-                isEdited={true}
-              />
-            )}
-            keyboardShouldPersistTaps="always"
+const renderNotesList = item => {
+  if (localdbnotes?.length > 0) {
+    return (
+      <View>
+        {localdbnotes.map(noteItem => (
+          <WorkflowNoteItem
+            key={noteItem.id?.toString()}
+            item={noteItem}
+            params={route.params}
+            action={false}
+            refresh={isFocused}
+            selectedNoteId={selectedNoteId2}
+            id={userId}
+            when={() => {}}
+            isDetailsNotes={true}
+            handleDetailsSelectedNoteId={() => {}}
+            numberOfLinesTwo={false}
+            removeNoteForStep={removeNoteForStep}
+            editNoteForStepSoftReload={editNoteForStepSoftReload}
+            sono={sono}
+            isEdited={true}
           />
-        </View>
-      );
-    }
-    return null;
-  };
+        ))}
+      </View>
+    );
+  }
+  return null;
+};
+
 
   const ExpandedAttachments = ({
     attachments,
@@ -3706,14 +3701,11 @@ const closeSignatureModal = () => {
     );
   };
 
-  return (
-    <KeyboardAvoidingView style={{flex: 1}}>
-      <View
-        key={MathTruncHandler(item.workorder_step_id)}
-        pointerEvents={jobStatus === 'Completed' ? 'none' : 'auto'}>
-        <View key={MathTruncHandler(item.workorder_step_id)}>
-          {ContentTypes.CONTENT_TYPE === item.type ? (
-            <View style={getBorderViewStyle(item)}>
+  const renderItemTypeComponent = (item) => {
+    const {CONTENT_TYPE, NUMERIC, COMPLETEFORM, TABLE, MULTIPLECHOICE, YESNO, CREATEEQUIPMENT, CHECKBOX, CREATESERIES, SIGNATURE} = ContentTypes
+    switch(item.type) {
+        case CONTENT_TYPE:
+          return (<View style={getBorderViewStyle(item)}>
               <View style={WorkFlowStyles.mainItemView}>
                 <View style={WorkflowLatestStyles.ImageNameView}>
                   <View style={WorkFlowStyles.titleSubView}>
@@ -3723,31 +3715,31 @@ const closeSignatureModal = () => {
                       style={{marginTop: 5}}
                       // style={{marginTop: 10}}
                     />
-                    <View>
+                 
                       {renderStepNameView(item, orientation, fontSize)}
-                    </View>
+                  
                   </View>
 
                   <View style={WorkFlowStyles.stepsIconsContainer}>
-                    <View>{renderAttachmentIconButton(item)}</View>
-                    <View>{renderNoteIconButton(item)}</View>
+                    {renderAttachmentIconButton(item)}
+                    {renderNoteIconButton(item)}
 
                     <TouchableOpacity
                       onPress={() => handleCheckbox(item)}
                       activeOpacity={0.8}>
-                      <View>{renderCheckMarkIcon(item, iconSize)}</View>
+                      {renderCheckMarkIcon(item, iconSize)}
                     </TouchableOpacity>
                   </View>
                 </View>
               </View>
 
-              <View>{renderStepInstructions(item, fontSize)}</View>
+              {renderStepInstructions(item, fontSize)}
 
-              <View>{renderNotesTitle()}</View>
+              {renderNotesTitle()}
 
-              <View>{renderNotesList(item)}</View>
+              {renderNotesList(item)}
 
-              <>
+              
                 {renderWorkFlowAttachments()}
                 {imageViewExpanded && workOrderAttachments.length > 1 && (
                   <ExpandedAttachments
@@ -3758,35 +3750,36 @@ const closeSignatureModal = () => {
                     setimageViewExpanded={setimageViewExpanded}
                   />
                 )}
-              </>
-            </View>
-          ) : ContentTypes.NUMERIC === item.type ? (
+            
+            </View>)
+        case NUMERIC:
+          return (
             <View style={WorkFlowStyles.addInpt}>
               <View style={WorkFlowStyles.mainItemView}>
                 <View style={WorkflowLatestStyles.ImageNameView}>
                   <View style={WorkFlowStyles.titleSubView}>
                     <CheildIcon width={30} height={30} />
 
-                    <View>
+                 
                       {renderStepNameView(item, orientation, fontSize)}
-                    </View>
+                   
                   </View>
 
                   <View style={WorkFlowStyles.stepsIconsContainer}>
-                    <View>{renderAttachmentIconButton(item)}</View>
+                   {renderAttachmentIconButton(item)}
 
-                    <View>{renderNoteIconButton(item)}</View>
+                   {renderNoteIconButton(item)}
 
                     <TouchableOpacity
                       onPress={() => handleCheckbox(item)}
                       activeOpacity={0.8}>
-                      <View>{renderCheckMarkIcon(item, iconSize)}</View>
+                      {renderCheckMarkIcon(item, iconSize)}
                     </TouchableOpacity>
                   </View>
                 </View>
               </View>
 
-              <View>{renderStepInstructions(item, fontSize)}</View>
+              {renderStepInstructions(item, fontSize)}
 
               <View>
                 <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>
@@ -3799,8 +3792,8 @@ const closeSignatureModal = () => {
                   item?.numeric_type === 'Date') &&
                   (item?.numeric_unit === 'Month/Day/Year' ||
                     item?.numeric_unit === 'Day/Month/Year') && (
-                    <View>
-                      <View>
+                   
+                  
                         <View
                           style={{
                             flexDirection: 'row',
@@ -3841,8 +3834,8 @@ const closeSignatureModal = () => {
                           </TouchableOpacity>
                         </View>
 
-                      </View>
-                    </View>
+                    
+                   
                   )}
 
                 {(item?.numeric_type === 'Date/Time' ||
@@ -3850,8 +3843,7 @@ const closeSignatureModal = () => {
                   (item?.numeric_unit === 'Day of the week selection' ||
                     item?.numeric_unit === 'Day of the week') && (
                     // item?.numeric_unit === 'Day of the week selection' && (
-                    <View>
-                      <View>
+                   
                         <View
                           style={{
                             flexDirection: 'row',
@@ -3879,15 +3871,13 @@ const closeSignatureModal = () => {
                             </View>
                           </TouchableOpacity>
                         </View>
-                      </View>
-                    </View>
+                    
                   )}
 
                 {(item?.numeric_type === 'Date/Time' ||
                   item?.numeric_type === 'Date') &&
                   item?.numeric_unit === 'Month' && (
-                    <View>
-                      <View>
+                
                         <View
                           style={{
                             flexDirection: 'row',
@@ -3915,15 +3905,13 @@ const closeSignatureModal = () => {
 
                           </TouchableOpacity>
                         </View>
-                      </View>
-                    </View>
+                     
                   )}
 
                 {(item?.numeric_type === 'Date/Time' ||
                   item?.numeric_type === 'Date') &&
                 item?.numeric_unit === 'Month/Year' ? (
-                  <View>
-                    <View>
+               
                       <View
                         style={{
                           flexDirection: 'row',
@@ -3951,11 +3939,9 @@ const closeSignatureModal = () => {
                         </TouchableOpacity>
                       </View>
 
-                    </View>
-                  </View>
+                  
                 ) : item?.numeric_unit === 'Year' ? (
-                  <View>
-                    <View>
+               
                       <View
                         style={{
                           flexDirection: 'row',
@@ -3985,11 +3971,10 @@ const closeSignatureModal = () => {
                           </View>
                         </TouchableOpacity>
                       </View>
-                      {/* Second Line */}
+                    
 
-                      {/* Third Line */}
-                    </View>
-                  </View>
+                 
+                  
                 ) : (
                   ''
                 )}
@@ -3997,8 +3982,7 @@ const closeSignatureModal = () => {
                 {(item?.numeric_type === 'Date/Time' ||
                   item?.numeric_type === 'Date') &&
                   item?.numeric_unit === 'Day' && (
-                    <View>
-                      <View>
+                
                         <View
                           style={{
                             flexDirection: 'row',
@@ -4029,13 +4013,11 @@ const closeSignatureModal = () => {
                             </View>
                           </TouchableOpacity>
                         </View>
-                      </View>
-                    </View>
+                    
                   )}
                 {item?.numeric_type === 'Date/Time' &&
                   item?.numeric_unit === 'Long/Short' && (
-                    <View>
-                      <View>
+                 
                         <View
                           style={{
                             flexDirection: 'row',
@@ -4171,16 +4153,15 @@ const closeSignatureModal = () => {
                             </TouchableOpacity>
                           </View>
                         </View>
-                        {/* Second Line */}
+                       
 
-                        {/* Third Line */}
-                      </View>
-                    </View>
+                     
+                    
                   )}
                 {item?.numeric_type === 'Date/Time' &&
                   item?.numeric_unit === 'Select multiple Dates' && (
                     <View>
-                      <View>
+                   
                         <View
                           style={{
                             flexDirection: 'row',
@@ -4360,7 +4341,7 @@ const closeSignatureModal = () => {
                         </View>
                         {/* Third Line */}
                       </View>
-                    </View>
+                  
                   )}
                 {item?.numeric_type === 'Date/Time' &&
                   item?.numeric_unit === 'Date Range' && (
@@ -5434,12 +5415,12 @@ const closeSignatureModal = () => {
               </View>
               {/* )} */}
 
-              <View>{renderNotesTitle()}</View>
+              {renderNotesTitle()}
 
-              <View>{renderNotesList(item)}</View>
+              {renderNotesList(item)}
 
-              <View>
-                <>
+            
+              
                   {renderWorkFlowAttachments()}
                   {imageViewExpanded && workOrderAttachments.length > 1 && (
                     <ExpandedAttachments
@@ -5450,10 +5431,11 @@ const closeSignatureModal = () => {
                       setimageViewExpanded={setimageViewExpanded}
                     />
                   )}
-                </>
-              </View>
+         
             </View>
-          ) : ContentTypes.COMPLETEFORM === item.type ? (
+          )
+        case COMPLETEFORM:
+          return (
             <View style={getBorderViewStyle(item)}>
               <View style={WorkFlowStyles.mainItemView}>
                 <View style={WorkflowLatestStyles.ImageNameView}>
@@ -5461,9 +5443,9 @@ const closeSignatureModal = () => {
                     <TouchableOpacity>
                       <FormIcon width={30} height={30} />
                     </TouchableOpacity>
-                    <View>
+                 
                       {renderStepNameView(item, orientation, fontSize)}
-                    </View>
+                 
                   </View>
 
                   <View style={WorkFlowStyles.stepsIconsContainer}>
@@ -5472,12 +5454,12 @@ const closeSignatureModal = () => {
                     <TouchableOpacity
                       onPress={() => handleCheckbox(item)}
                       activeOpacity={0.8}>
-                      <View>{renderCheckMarkIcon(item, iconSize)}</View>
+                    {renderCheckMarkIcon(item, iconSize)}
                     </TouchableOpacity>
                   </View>
                 </View>
               </View>
-              <View>{renderStepInstructions(item, fontSize)}</View>
+            {renderStepInstructions(item, fontSize)}
 
               <View>
                 <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>
@@ -5510,7 +5492,7 @@ const closeSignatureModal = () => {
                   </View>
                 </TouchableOpacity>
               ) : (
-                <View>
+            
                 <TouchableOpacity
                   onPress={() => {
                     onFormSubmit();
@@ -5558,13 +5540,13 @@ const closeSignatureModal = () => {
                             </View>
                           </View>
                 </TouchableOpacity>
-                  </View>
+                 
               )}
-              <View>{renderNotesTitle()}</View>
+             {renderNotesTitle()}
 
-              <View>{renderNotesList(item)}</View>
+            {renderNotesList(item)}
 
-              <>
+            
                 {renderWorkFlowAttachments()}
                 {imageViewExpanded && workOrderAttachments.length > 1 && (
                   <ExpandedAttachments
@@ -5575,10 +5557,12 @@ const closeSignatureModal = () => {
                     setimageViewExpanded={setimageViewExpanded}
                   />
                 )}
-              </>
+         
             </View>
-          ) : ContentTypes.TABLE === item.type ? (
-            <View style={getBorderViewStyle(item)}>
+          )
+        case TABLE:
+          return (
+             <View style={getBorderViewStyle(item)}>
               <View style={WorkFlowStyles.mainItemView}>
                 <View style={WorkflowLatestStyles.ImageNameView}>
                   <View style={WorkFlowStyles.titleSubView}>
@@ -5586,25 +5570,25 @@ const closeSignatureModal = () => {
                       source={require('../../assets/Images/Table_light.png')}
                       style={WorkFlowStyles.titleAttachImgView(iconSize)}
                     />
-                    <View>
+                 
                       {renderStepNameView(item, orientation, fontSize)}
-                    </View>
+                
                   </View>
 
                   <View style={WorkFlowStyles.stepsIconsContainer}>
-                    <View>{renderAttachmentIconButton(item)}</View>
-                    <View>{renderNoteIconButton(item)}</View>
+                  {renderAttachmentIconButton(item)}
+                    {renderNoteIconButton(item)}
 
                     <TouchableOpacity
                       onPress={() => handleCheckbox(item)}
                       activeOpacity={0.8}>
-                      <View>{renderCheckMarkIcon(item, iconSize)}</View>
+                     {renderCheckMarkIcon(item, iconSize)}
                     </TouchableOpacity>
                   </View>
                 </View>
               </View>
 
-              <View>{renderStepInstructions(item, fontSize)}</View>
+              {renderStepInstructions(item, fontSize)}
 
               {contentState ? (
                 <View>
@@ -5616,7 +5600,7 @@ const closeSignatureModal = () => {
                 ''
               )}
 
-              <>
+         
                 {renderWorkFlowAttachments()}
                 {imageViewExpanded && workOrderAttachments.length > 1 && (
                   <ExpandedAttachments
@@ -5627,36 +5611,38 @@ const closeSignatureModal = () => {
                     setimageViewExpanded={setimageViewExpanded}
                   />
                 )}
-              </>
-              <View>{renderNotesTitle()}</View>
-              <View>{renderNotesList(item)}</View>
+          
+              {renderNotesTitle()}
+              {renderNotesList(item)}
             </View>
-          ) : ContentTypes.MULTIPLECHOICE === item.type ? (
+          )
+        case MULTIPLECHOICE:
+          return (
             <View style={getBorderViewStyle(item)}>
               <View style={WorkFlowStyles.mainItemView}>
                 <View style={WorkflowLatestStyles.ImageNameView}>
                   <View style={WorkFlowStyles.titleSubView}>
                     <StatusListIcon width={30} height={30} />
-                    <View>
+                   
                       {renderStepNameView(item, orientation, fontSize)}
-                    </View>
+               
                   </View>
 
                   <View style={WorkFlowStyles.stepsIconsContainer}>
-                    <View>{renderAttachmentIconButton(item)}</View>
+                {renderAttachmentIconButton(item)}
 
-                    <View>{renderNoteIconButton(item)}</View>
+                    {renderNoteIconButton(item)}
 
                     <TouchableOpacity
                       onPress={() => handleCheckbox(item)}
                       activeOpacity={0.8}>
-                      <View>{renderCheckMarkIcon(item, iconSize)}</View>
+                   {renderCheckMarkIcon(item, iconSize)}
                     </TouchableOpacity>
                   </View>
                 </View>
               </View>
 
-              <View>{renderStepInstructions(item, fontSize)}</View>
+             {renderStepInstructions(item, fontSize)}
 
               <View>
                 <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>
@@ -5710,11 +5696,11 @@ const closeSignatureModal = () => {
                   </TouchableOpacity>
                 ))}
               </RadioForm>
-              <View>{renderNotesTitle()}</View>
-              <View>{renderNotesList(item)}</View>
+             {renderNotesTitle()}
+            {renderNotesList(item)}
 
-              <View>
-                <>
+        
+            
                   {renderWorkFlowAttachments()}
                   {imageViewExpanded && workOrderAttachments.length > 1 && (
                     <ExpandedAttachments
@@ -5725,34 +5711,35 @@ const closeSignatureModal = () => {
                       setimageViewExpanded={setimageViewExpanded}
                     />
                   )}
-                </>
-              </View>
+              
             </View>
-          ) : ContentTypes.YESNO === item.type ? (
-            <View style={getBorderViewStyle(item)}>
+          )
+        case YESNO:
+          return (
+          <View style={getBorderViewStyle(item)}>
               <View style={WorkFlowStyles.mainItemView}>
                 <View style={WorkflowLatestStyles.ImageNameView}>
                   <View style={WorkFlowStyles.titleSubView}>
                     <YesNoIcon width={30} height={30} />
-                    <View>
+                 
                       {renderStepNameView(item, orientation, fontSize)}
-                    </View>
+                
                   </View>
 
                   <View style={WorkFlowStyles.stepsIconsContainer}>
-                    <View>{renderAttachmentIconButton(item)}</View>
+               {renderAttachmentIconButton(item)}
 
-                    <View>{renderNoteIconButton(item)}</View>
+                   {renderNoteIconButton(item)}
                     <TouchableOpacity
                       onPress={() => handleCheckbox(item)}
                       activeOpacity={0.8}>
-                      <View>{renderCheckMarkIcon(item, iconSize)}</View>
+                 {renderCheckMarkIcon(item, iconSize)}
                     </TouchableOpacity>
                   </View>
                 </View>
               </View>
 
-              <View>{renderStepInstructions(item, fontSize)}</View>
+          {renderStepInstructions(item, fontSize)}
 
               <View>
                 <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>
@@ -5819,10 +5806,10 @@ const closeSignatureModal = () => {
                     </TouchableOpacity>
                   ))}
               </RadioForm>
-              <View>{renderNotesTitle()}</View>
+            {renderNotesTitle()}
 
-              <View>{renderNotesList(item)}</View>
-              <>
+             {renderNotesList(item)}
+             
                 {renderWorkFlowAttachments()}
                 {imageViewExpanded && workOrderAttachments.length > 1 && (
                   <ExpandedAttachments
@@ -5833,9 +5820,11 @@ const closeSignatureModal = () => {
                     setimageViewExpanded={setimageViewExpanded}
                   />
                 )}
-              </>
+             
             </View>
-          ) : ContentTypes.CREATEEQUIPMENT === item.type ? (
+            )
+        case CREATEEQUIPMENT:
+          return (
             <View style={getBorderViewStyle(item)}>
               <View style={WorkFlowStyles.mainItemView}>
                 <View style={WorkflowLatestStyles.ImageNameView}>
@@ -5865,31 +5854,31 @@ const closeSignatureModal = () => {
                         />
                       </View>
                     </TouchableOpacity>
-                    <View>
+                
                       {renderStepNameView(item, orientation, fontSize)}
-                    </View>
+                  
                   </View>
 
                   <View style={WorkFlowStyles.stepsIconsContainer}>
-                    <View>{renderAttachmentIconButton(item)}</View>
-                    <View>{renderNoteIconButton(item)}</View>
+                  {renderAttachmentIconButton(item)}
+                    {renderNoteIconButton(item)}
 
                     <TouchableOpacity
                       onPress={() => handleCheckbox(item, it)}
                       activeOpacity={0.8}>
-                      <View>{renderCheckMarkIcon(item, iconSize)}</View>
+                      {renderCheckMarkIcon(item, iconSize)}
                     </TouchableOpacity>
                   </View>
                 </View>
               </View>
 
-              <View>{renderStepInstructions(item, fontSize)}</View>
+            {renderStepInstructions(item, fontSize)}
 
               <View style={WorkFlowStyles.textInptStyle}>
                 <View style={WorkFlowStyles.searchandtextView} />
               </View>
-              <View>{renderNotesTitle()}</View>
-              <View>{renderNotesList(item)}</View>
+              {renderNotesTitle()}
+            {renderNotesList(item)}
 
               <View style={WorkFlowStyles.scanView}>
                 <Text
@@ -5970,7 +5959,7 @@ const closeSignatureModal = () => {
                   </View>
                 )}
               </View>
-              <>
+          
                 {renderWorkFlowAttachments()}
                 {imageViewExpanded && workOrderAttachments.length > 1 && (
                   <ExpandedAttachments
@@ -5981,9 +5970,11 @@ const closeSignatureModal = () => {
                     setimageViewExpanded={setimageViewExpanded}
                   />
                 )}
-              </>
+          
             </View>
-          ) : ContentTypes.CHECKBOX === item.type ? (
+          )
+        case CHECKBOX:
+          return (
             <View>
               <View style={getBorderViewStyle(item)}>
                 <View style={WorkFlowStyles.mainItemView}>
@@ -5994,32 +5985,31 @@ const closeSignatureModal = () => {
                         size={increaseIconSize(IconSizes.LARGE, iconSize)}
                         style={WorkFlowStyles.titleAttachCheckImgView(iconSize)}
                       />
-                      <View>
+                
                         {renderStepNameView(item, orientation, fontSize)}
-                      </View>
+                  
                     </View>
 
                     <View style={WorkFlowStyles.stepsIconsContainer}>
-                      <View>{renderAttachmentIconButton(item)}</View>
+                    {renderAttachmentIconButton(item)}
 
-                      <View>{renderNoteIconButton(item)}</View>
+                    {renderNoteIconButton(item)}
 
                       <TouchableOpacity
                         onPress={() => handleCheckbox(item)}
                         activeOpacity={0.8}>
-                        <View>{renderCheckMarkIcon(item, iconSize)}</View>
+                   {renderCheckMarkIcon(item, iconSize)}
                       </TouchableOpacity>
                     </View>
                   </View>
                 </View>
 
-                <View>{renderStepInstructions(item, fontSize)}</View>
+                {renderStepInstructions(item, fontSize)}
 
-                <View>{renderNotesTitle()}</View>
+               {renderNotesTitle()}
 
-                <View>{renderNotesList(item)}</View>
+               {renderNotesList(item)}
 
-                <>
                   {renderWorkFlowAttachments()}
                   {imageViewExpanded && workOrderAttachments.length > 1 && (
                     <ExpandedAttachments
@@ -6030,10 +6020,12 @@ const closeSignatureModal = () => {
                       setimageViewExpanded={setimageViewExpanded}
                     />
                   )}
-                </>
+           
               </View>
             </View>
-          ) : ContentTypes.CREATESERIES === item.type ? (
+          )
+        case CREATESERIES:
+          return (
             <View>
               <View style={getBorderViewStyle(item)}>
                 <View style={WorkFlowStyles.mainItemView}>
@@ -6046,30 +6038,30 @@ const closeSignatureModal = () => {
                           style={{marginLeft: 3}}
                         />
                       </View>
-                      <View>
+                 
                         {renderStepNameView(item, orientation, fontSize)}
-                      </View>
+                    
                     </View>
 
                     <View style={WorkFlowStyles.stepsIconsContainer}>
-                      <View>{renderAttachmentIconButton(item)}</View>
+                    {renderAttachmentIconButton(item)}
 
-                      <View>{renderNoteIconButton(item)}</View>
+                     {renderNoteIconButton(item)}
                       <TouchableOpacity
                         onPress={() => handleCheckbox(item)}
                         ity={0.8}>
-                        <View>{renderCheckMarkIcon(item, iconSize)}</View>
+                        {renderCheckMarkIcon(item, iconSize)}
                       </TouchableOpacity>
                     </View>
                   </View>
                 </View>
 
-                <View>{renderStepInstructions(item, fontSize)}</View>
+               {renderStepInstructions(item, fontSize)}
 
-                <View>{renderNotesTitle()}</View>
-                <View>{renderNotesList(item)}</View>
+                {renderNotesTitle()}
+               {renderNotesList(item)}
 
-                <>
+         
                   {renderWorkFlowAttachments()}
                   {imageViewExpanded && workOrderAttachments.length > 1 && (
                     <ExpandedAttachments
@@ -6080,10 +6072,12 @@ const closeSignatureModal = () => {
                       setimageViewExpanded={setimageViewExpanded}
                     />
                   )}
-                </>
+         
               </View>
             </View>
-          ) : ContentTypes.SIGNATURE === item.type || item?.type?.toLowerCase().includes('signature') ? (
+          )
+        case SIGNATURE:
+          return (
             <View>    <View style={getBorderViewStyle(item)}>
                               <View style={WorkFlowStyles.mainItemView}>
                                 <View style={WorkflowLatestStyles.ImageNameView}>
@@ -6091,19 +6085,19 @@ const closeSignatureModal = () => {
  
                                     <SignatureIcon width={30} height={30}/>
  
-                                    <View>{renderStepNameView(item, orientation, fontSize)}</View>
+                                   {renderStepNameView(item, orientation, fontSize)}
                                   </View>
                                   <View style={WorkFlowStyles.stepsIconsContainer}>
-                                    <View>{renderAttachmentIconButton(item)}</View>
-                                    <View>{renderNoteIconButton(item)}</View>
+                                   {renderAttachmentIconButton(item)}
+                                   {renderNoteIconButton(item)}
                                     <TouchableOpacity onPress={() => handleCheckbox(item)}>
-                                      <View>{renderCheckMarkIcon(item, iconSize)}</View>
+                                      {renderCheckMarkIcon(item, iconSize)}
                                     </TouchableOpacity>
                                   </View>
                                 </View>
                               </View>
  
-                              <View>{renderStepInstructions(item, fontSize)}</View>
+                             {renderStepInstructions(item, fontSize)}
  
  
  
@@ -6235,9 +6229,10 @@ const closeSignatureModal = () => {
                                   </View>
                                 </View>
  
-                              <View>{renderNotesTitle()}</View>
-                              <View>{renderNotesList(item)}</View>
-                                <>{renderWorkFlowAttachments()}    {imageViewExpanded && workOrderAttachments.length > 1 && (
+                            {renderNotesTitle()}
+                             {renderNotesList(item)}
+                            {renderWorkFlowAttachments()}   
+                             {imageViewExpanded && workOrderAttachments.length > 1 && (
                                   <ExpandedAttachments
                                     attachments={workOrderAttachments}
                                     iconSize={iconSize}
@@ -6245,15 +6240,33 @@ const closeSignatureModal = () => {
                                     HandleAttachmentDeleteModal={HandleAttachmentDeleteModal}
                                     setimageViewExpanded={setimageViewExpanded}
                                   />
-                                )}</>
+                                )}
                             </View></View>
-          ):(
+          )
+        default:
+          return (
             <View>
               <Text>{Strings.NORELATEDSTEPS}</Text>
             </View>
-          )}
+          )
+    }
+
+  }
+
+
+  return (
+    <>
+      <View
+        style={{flex: 1}}
+        // key={MathTruncHandler(item.workorder_step_id)}
+        pointerEvents={jobStatus === 'Completed' ? 'none' : 'auto'}>
+        <View
+        //  key={MathTruncHandler(item.workorder_step_id)}
+        >
+          {renderItemTypeComponent(item)}
         </View>
 
+      </View>
         {isDatePickerVisible &&(<DateTimePickerModal
           isVisible={isDatePickerVisible}
           mode="date"
@@ -6491,8 +6504,7 @@ const closeSignatureModal = () => {
           isLoading={isSignatureSaving}
           signatureType={item?.signature_attribute}
           />)}
-      </View>
-    </KeyboardAvoidingView>
+      </>
   );
 };
 

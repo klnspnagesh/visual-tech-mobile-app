@@ -264,6 +264,7 @@ const WorkFlow = ({
   const scrollViewRef = useRef(null);
   const timeoutRef = useRef(null);
   const workflowsRef = useRef(workflows);
+   const scrollPosition = useRef(0);
 
 
   const [contentHeight, setContentHeight] = useState(0);
@@ -386,6 +387,11 @@ const WorkFlow = ({
       offset,
     };
   };
+  useEffect(()=>{
+    return ()=>{
+       handleScrollStorage(scrollPosition?.current)
+    }
+  },[])
 
   useEffect(() => {
     if (isLayoutReady && scrollViewRef.current && scrollVertical > 0) {
@@ -394,14 +400,12 @@ const WorkFlow = ({
           ?.getScrollResponder()
           ?.scrollTo({x: 0, y: scrollVertical, animated: true});
         setIsLayoutReady(false);
-        setInitialScroll(false);
+        scrollPosition?.current >= scrollVertical - 20 &&  setInitialScroll(false);
       }, 1);
     }
   }, [
-    isLayoutReady &&
-      scrollViewRef?.current &&
-      scrollVertical > 0 &&
-      initialScroll,
+    isLayoutReady,
+    initialScroll
   ]);
 
   const uuid = useUuid();
@@ -2100,6 +2104,10 @@ const handleOpenRequiredStepsModal = async (workflowItem) => {
   }
 };
 
+const caputeScrollOnUnmount = (event) => {
+    scrollPosition.current = event.nativeEvent.contentOffset.y;
+  };
+
   const WorkFlowChildrenStepList = ({childItem, it}) => {
       return (
         <View
@@ -2224,7 +2232,7 @@ const handleOpenRequiredStepsModal = async (workflowItem) => {
             );
   }
 
-  const SectionHeaderItems = useCallback(({section}) => {
+  const SectionHeaderItems = React.memo(({section}) => {
     const it = section.data[0];
     return (
       <View
@@ -2454,11 +2462,11 @@ const handleOpenRequiredStepsModal = async (workflowItem) => {
         </View>
       </View>
     );
-  },[custEquipCount]);
+  });
 
   const SectionRenderItems = useCallback(({item, section}) => {
     const sortedSteps = useMemo(() => {
-  return item?.Workflows_steps?.slice()?.sort((a, b) => a.line_number - b.line_number) || [];
+  return item?.Workflows_steps?.sort((a, b) => a.line_number - b.line_number) || [];
 }, [item?.Workflows_steps]);
     if (!collapsedSections[section.id]) return null;
     return (
@@ -2476,6 +2484,7 @@ const handleOpenRequiredStepsModal = async (workflowItem) => {
                                                   style={{width:"100%"}}
                                                 />)}
               keyExtractor={(item)=> item?.line_number.toString()}
+              initialNumToRender={sortedSteps.length}
             />
           
         </View>
@@ -2568,7 +2577,8 @@ const handleOpenRequiredStepsModal = async (workflowItem) => {
             sections={WorkFlowsdata}
             keyExtractor={keyExtractor}
             // keyExtractor={({work_order_workflow_id}) => work_order_workflow_id}
-            renderSectionHeader={SectionHeaderItems}
+            // renderSectionHeader={SectionHeaderItems}
+                renderSectionHeader={({section})=> <SectionHeaderItems section={section} />}
             SectionSeparatorComponent={SectionItemSeparator}
             renderItem={SectionRenderItems}
             showsVerticalScrollIndicator={false}
@@ -2581,28 +2591,20 @@ const handleOpenRequiredStepsModal = async (workflowItem) => {
               <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
             }
             ref={scrollViewRef}
-            {...Platform.select({
-              ios: {
-                onScrollBeginDrag: () => handleScrollStorage(0),
-                onScrollEndDrag: event =>
-                  handleScrollStorage(event.nativeEvent.contentOffset.y),
-              },
-              android: {
-                onMomentumScrollBegin: () => handleScrollStorage(0),
-                onMomentumScrollEnd: event =>
-                  handleScrollStorage(event.nativeEvent.contentOffset.y),
-              },
-            })}
-            onLayout={() => setIsLayoutReady(true)}
-            onContentSizeChange={(w, h) => {
-              handleContentSizeChange(w, h);
-              if (lockAutoScroll) {
-                setInitialScroll(true);
-                setIsLayoutReady(true);
+            onScroll={caputeScrollOnUnmount}
+            onLayout={() =>{
+
+              setIsLayoutReady(true)}
               }
-            }}
+            // onContentSizeChange={(w, h) => {
+            //   // handleContentSizeChange(w, h);
+            //   if (lockAutoScroll) {
+            //     setInitialScroll(true);
+            //     setIsLayoutReady(true);
+            //   }
+            // }}
             scrollEventThrottle={16}
-            keyboardShouldPersistTaps={'always'}
+            keyboardShouldPersistTaps={'handled'}
           />
         </View>
       </KeyboardAvoidingView>
