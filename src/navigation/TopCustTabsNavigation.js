@@ -22,14 +22,15 @@ import {
   TouchableOpacity,
   Dimensions,
   Animated,
+  Platform,
 } from 'react-native';
 import CustDynamicHeader from '../components/molecules/CustDynamicHeader';
 import Colors from '../utils/Colors';
 import CustEquipments from '../screens/customer/equipments/CustEquipments';
-import {Status} from '../utils/constants';
+import {Status, Varaitions} from '../utils/constants';
 import {useFontSize} from '../components/FontSizeContext';
 import {useIsFocused} from '@react-navigation/native';
-
+ 
 import FileIcon from '../assets/Images/File.svg';
 import FileOutlineIcon from '../assets/Images/FileOutline.svg';
 import BriefCaseOutlineIcon from '../assets/Images/BriefCaseOutline.svg';
@@ -39,9 +40,10 @@ import EqptIcon from '../assets/Images/equipment.svg';
 import BookShelfIcon from '../assets/Images/bookshelf.svg';
 import BookShelfOutlineIcon from '../assets/Images/BookShelfOutline.svg';
 import {SafeAreaView} from 'react-native-safe-area-context';
-
+import { HandleModeChange } from '../utils/OrientationChange';
+ 
 const Tab = createMaterialTopTabNavigator();
-
+ 
 function MyTabBar({
   state,
   descriptors,
@@ -51,62 +53,63 @@ function MyTabBar({
   iconSize,
 }) {
   const translateX = useRef(new Animated.Value(0)).current;
-  const tabWidth = Dimensions.get('window').width / state.routes.length;
+  const orientation = HandleModeChange();
+  const tabWidth =  orientation === Varaitions.LANDSCAPE ? Dimensions.get('window').width *0.9/ state.routes.length : Dimensions.get('window').width/ state.routes.length;
   useEffect(() => {
     Animated.spring(translateX, {
       toValue: state.index * tabWidth,
       useNativeDriver: true,
     }).start();
   }, [state.index]);
-
-  const iconSizeValue = increaseIconSize(24, iconSize);
-
+ 
+  const iconSizeValue = increaseIconSize(20, iconSize);
+ 
   const getLabelIcon = (label, focus) => {
     switch (label) {
       case 'Details':
         return focus ? (
-          <FileIcon height={24} width={24} style={{marginBottom: 3}} />
+          <FileIcon height={iconSizeValue} width={iconSizeValue} style={{marginBottom: 3}} />
         ) : (
-          <FileOutlineIcon height={24} width={24} style={{marginBottom: 3}} />
+          <FileOutlineIcon height={iconSizeValue} width={iconSizeValue} style={{marginBottom: 3}} />
         );
-
+ 
       case Strings.TITLECUSTSETTINGS:
         return focus ? (
-          <BriefCaseIcon height={24} width={24} style={{marginBottom: 3}} />
+          <BriefCaseIcon height={iconSizeValue} width={iconSizeValue} style={{marginBottom: 3}} />
         ) : (
           <BriefCaseOutlineIcon
-            height={24}
-            width={24}
+            height={iconSizeValue}
+            width={iconSizeValue}
             style={{marginBottom: 3}}
           />
         );
-
+ 
       case Strings.TITLECUSTEQUIPMENTS:
         return focus ? (
-          <EqptIcon height={24} width={24} style={{marginBottom: 3}} />
+          <EqptIcon height={iconSizeValue} width={iconSizeValue} style={{marginBottom: 3}} />
         ) : (
-          <EqptOutlineIcon height={24} width={24} style={{marginBottom: 3}} />
+          <EqptOutlineIcon height={iconSizeValue} width={iconSizeValue} style={{marginBottom: 3}} />
         );
-
+ 
       case Strings.TITLELIBRARY:
         return focus ? (
-          <BookShelfIcon height={24} width={24} style={{marginBottom: 3}} />
+          <BookShelfIcon height={iconSizeValue} width={iconSizeValue} style={{marginBottom: 3}} />
         ) : (
           <BookShelfOutlineIcon
-            height={24}
-            width={24}
+            height={iconSizeValue}
+            width={iconSizeValue}
             style={{marginBottom: 3}}
           />
         );
       default:
         return focus ? (
-          <FileIcon height={24} width={24} style={{marginBottom: 3}} />
+          <FileIcon height={iconSizeValue} width={iconSizeValue} style={{marginBottom: 3}} />
         ) : (
-          <FileOutlineIcon height={24} width={24} style={{marginBottom: 3}} />
+          <FileOutlineIcon height={iconSizeValue} width={iconSizeValue} style={{marginBottom: 3}} />
         );
     }
   };
-
+ 
   return (
     <View style={{flexDirection: 'row', position: 'relative'}}>
       <Animated.View
@@ -127,27 +130,27 @@ function MyTabBar({
             : options.title !== undefined
             ? options.title
             : route.name;
-
+ 
         const isFocused = state.index === index;
-
+ 
         const onPress = () => {
           const event = navigation.emit({
             type: 'tabPress',
             target: route.key,
           });
-
+ 
           if (!isFocused && !event.defaultPrevented) {
             navigation.navigate(route.name);
           }
         };
-
+ 
         const onLongPress = () => {
           navigation.emit({
             type: 'tabLongPress',
             target: route.key,
           });
         };
-
+ 
         return (
           <TouchableOpacity
             accessibilityRole="button"
@@ -155,7 +158,7 @@ function MyTabBar({
             accessibilityLabel={options.tabBarAccessibilityLabel}
             onPress={onPress}
             onLongPress={onLongPress}
-            style={styles.tabContainer(isFocused)}>
+            style={[styles.tabContainer(isFocused, tabWidth)]}>
             {getLabelIcon(label, isFocused)}
             <Text style={[styles.detailsText(isFocused, fontSize), {}]}>
               {label === 'Info' ? 'Details' : label}
@@ -166,7 +169,7 @@ function MyTabBar({
     </View>
   );
 }
-
+ 
 const renderCustInfo = (route, navigation, info) => (
   <CustInfo
     route={route.params.params !== undefined ? route.params : route}
@@ -174,7 +177,7 @@ const renderCustInfo = (route, navigation, info) => (
     data={info}
   />
 );
-
+ 
 const renderCustLibrary = (route, navigation, info) => (
   <CustLibrary
     route={route.params.params !== undefined ? route.params : route}
@@ -189,7 +192,7 @@ const renderSettings = (route, navigation, info) => (
     data={info}
   />
 );
-
+ 
 const renderCustEquipments = (route, navigation, info) => (
   <CustEquipments
     route={route.params.params !== undefined ? route.params : route}
@@ -197,69 +200,69 @@ const renderCustEquipments = (route, navigation, info) => (
     data={info}
   />
 );
-
+ 
 const CustomTabLabel = (label, focused, fontSize) => (
   <Text style={styles.customLabelStyle(focused, fontSize)}>{label}</Text>
 );
-
+ 
 const CustomWoTabLabel = (label, focused, fontSize) => (
   <Text style={styles.customWoLabelStyle(focused, fontSize)}>
     {fontSize > 1.5 ? 'WO' : label}
   </Text>
 );
-
+ 
 const TopCustTabsNavigation = ({route, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
   const [_title, setTitle] = React.useState(
     route?.params?.custItem?.Customer?.name,
   );
-
+ 
   const [info, setInfo] = React.useState('');
-
+ 
   const MemoCustInfoComponent = React.memo(({route, navigation, info}) => {
     const isFocused = useIsFocused();
     const [shouldRender, setShouldRender] = React.useState(false);
-
+ 
     useEffect(() => {
       setShouldRender(isFocused);
     }, [isFocused]);
-
+ 
     return shouldRender ? renderCustInfo(route, navigation, info) : null;
   });
-
+ 
   const MemoCustWorkOrderComponent = React.memo(({route, navigation, info}) => {
     const isFocused = useIsFocused();
     const [shouldRender, setShouldRender] = React.useState(false);
-
+ 
     useEffect(() => {
       setShouldRender(isFocused);
     }, [isFocused]);
-
+ 
     return shouldRender ? renderSettings(route, navigation, info) : null;
   });
-
+ 
   const MemoCustEquipmentComponent = React.memo(({route, navigation, info}) => {
     const isFocused = useIsFocused();
     const [shouldRender, setShouldRender] = React.useState(false);
-
+ 
     useEffect(() => {
       setShouldRender(isFocused);
     }, [isFocused]);
-
+ 
     return shouldRender ? renderCustEquipments(route, navigation, info) : null;
   });
-
+ 
   const MemoCustLibraryComponent = React.memo(({route, navigation, info}) => {
     const isFocused = useIsFocused();
     const [shouldRender, setShouldRender] = React.useState(false);
-
+ 
     useEffect(() => {
       setShouldRender(isFocused);
     }, [isFocused]);
-
+ 
     return shouldRender ? renderCustLibrary(route, navigation, info) : null;
   });
-
+ 
   return (
     <SafeAreaView style={styles.MainView}>
       <CustDynamicHeader
@@ -268,7 +271,7 @@ const TopCustTabsNavigation = ({route, navigation}) => {
         navigation={navigation}
         reload={''}
       />
-
+ 
       <Tab.Navigator
         initialRouteName={
           route.params?.screenName ? Strings.WORKFLOW : Strings.DETAILS
@@ -287,7 +290,7 @@ const TopCustTabsNavigation = ({route, navigation}) => {
           )}
           listeners={() => setTitle(Strings.TITLECUSTINFO)}
         />
-
+ 
         <Tab.Screen
           name={Strings.TITLECUSTSETTINGS}
           children={() => (
@@ -299,7 +302,7 @@ const TopCustTabsNavigation = ({route, navigation}) => {
           )}
           listeners={() => setTitle(Strings.TITLECUSTSETTINGS)}
         />
-
+ 
         <Tab.Screen
           name={Strings.TITLECUSTEQUIPMENTS}
           children={() => (
@@ -311,7 +314,7 @@ const TopCustTabsNavigation = ({route, navigation}) => {
           )}
           listeners={() => setTitle(Strings.TITLECUSTEQUIPMENTS)}
         />
-
+ 
         <Tab.Screen
           name={Strings.TITLELIBRARY}
           children={() => (
@@ -327,9 +330,9 @@ const TopCustTabsNavigation = ({route, navigation}) => {
     </SafeAreaView>
   );
 };
-
+ 
 export default TopCustTabsNavigation;
-
+ 
 const styles = StyleSheet.create({
   customLabelStyle: (focused, fontSize) => ({
     textTransform: Status.NONE,
@@ -341,7 +344,7 @@ const styles = StyleSheet.create({
     marginTop: 6,
     color: focused ? Colors.black : Colors.black,
   }),
-
+ 
   customWoLabelStyle: (focused, fontSize) => ({
     textTransform: Status.NONE,
     fontFamily: focused ? FontsFamily.SOFIAPROBOLD : FontsFamily.SOFIAPRO,
@@ -356,15 +359,11 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.white,
   },
-  tabContainer: isFocused => ({
-    flexGrow: 1,
-    marginTop: 8,
-    paddingBottom: 2,
-    flexDirection: 'row',
-    justifyContent: 'center',
+  tabContainer: (isFocused, tabWidth) => ({
+    width: tabWidth,
     alignItems: 'center',
-    // borderBottomWidth: isFocused ? 2 : 0,
-    // borderBottomColor:Colors.LibText
+    justifyContent: 'center',
+    paddingVertical: 6,
   }),
   iconTop: iconSize => ({
     height: increaseIconSize(IconSizes.SMALL, iconSize),
@@ -373,10 +372,11 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   }),
   detailsText: (focused, fontSize) => ({
+    textAlign: 'center',
+    flexWrap: 'wrap',
     fontFamily: focused ? FontsFamily.SOFIAPROBOLD : FontsFamily.SOFIAPRO,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: focused ? Colors.black : Colors.grey35,
-    marginBottom: 2,
-    marginLeft: 3,
+    marginTop: 2,
   }),
 });
