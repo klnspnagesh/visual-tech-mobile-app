@@ -24,6 +24,7 @@ import {Buffer} from 'buffer';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Environment from '../../config/Environment';
 import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
+import Loginstyles from './LoginStyles';
 
 const ResetPassword = ({navigation}) => {
   const state = UseAppContext();

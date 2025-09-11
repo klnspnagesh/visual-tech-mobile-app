@@ -244,6 +244,7 @@ const WoList = ({ item, params, navigation, isFocused }) => {
     try {
       const User = await getUserFromStorageAsync('EmpID');
       const Password = await getUserFromStorageAsync('pswd');
+      const company = await getUserFromStorageAsync('companyId')
 
       const secretKeyforPin = '1234';
 
@@ -252,9 +253,15 @@ const WoList = ({ item, params, navigation, isFocused }) => {
         secretKeyforPin,
       ).toString();
 
-      const encodedPass = encryptedPin.replace(/\//g, '_').replace(/\+/g, '-');
+      const encryptedUserName = CryptoJS.AES.encrypt(
+        User,
+        secretKeyforPin,
+      ).toString();
 
-      const Url = `${Environment.shareUrl}#/WoDetails/${item.id}/${item.Customer.id}/${User}/${encodedPass}/0/1`;
+      const encodedPass = encryptedPin.replace(/\//g, '_').replace(/\+/g, '-');
+      const encodedUserName = encryptedUserName.replace(/\//g, '_').replace(/\+/g, '-');
+
+      const Url = `${Environment.shareUrl}#/WoDetails/${item?.id}/${item?.Customer.id}/${encodedUserName}/${encodedPass}/${company}/1`;
 
       http: setShareURL(Url);
       setSharingModal(!sharingModal);

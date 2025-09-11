@@ -2236,8 +2236,8 @@ const closeSignatureModal = () => {
       const technicianData = await new Promise((resolve, reject) => {
         db.transaction(tx => {
           tx.executeSql(
-            `SELECT * FROM technician`,
-            [],
+            `SELECT * FROM technician WHERE id = ?`,
+            [techCode],
             (_, result) => {
               if (result.rows.length > 0) {
                 resolve(result.rows.item(0));

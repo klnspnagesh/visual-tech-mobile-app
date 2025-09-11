@@ -90,12 +90,20 @@ export const shareFun = async item => {
     secretKeyforPin,
   ).toString();
 
+    const encryptedUserName = CryptoJS.AES.encrypt(
+    User,
+    secretKeyforPin,
+  ).toString();
+
+
   const encodedPass = encryptedPin.replace(/\//g, '_').replace(/\+/g, '-');
+  
+  const encodedUserName = encryptedUserName.replace(/\//g, '_').replace(/\+/g, '-');
 
   Share.share({
     message:
       Environment.shareUrl +
-      `#/WoDetails/${item.id}/${item.Customer.id}/${User}/${encodedPass}/0/1`,
+      `#/WoDetails/${item?.id}/${item?.Customer.id}/${encodedUserName}/${encodedPass}/${Company}/1`,
   }).catch();
 };
 

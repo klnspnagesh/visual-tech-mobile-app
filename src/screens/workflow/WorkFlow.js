@@ -2148,7 +2148,7 @@ const handleOpenRequiredStepsModal = async (workflowItem) => {
   const WorkFlowStepsList = ({item, it}) => {
      const hasChildren = item?.children?.length > 0;
      const sortedChildren = useMemo(() => {
-    return item?.children.sort((a, b) => a.line_number - b.line_number)
+    return item?.children?.sort((a, b) => a.line_number - b.line_number)
   }, [item?.children]);
 
   
