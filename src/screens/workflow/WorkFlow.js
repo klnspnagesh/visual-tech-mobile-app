@@ -453,7 +453,7 @@ const WorkFlow = ({
 
   EsLintIssues && rerender;
 
-  const evaluateWorkflowCompletion =  (originalWorkflow, updatedSteps, forwardStatus) => {
+  const evaluateWorkflowCompletion =  (originalWorkflow, updatedSteps, forwardStatus, rqrdIncmpUpdt) => {
     const originalStepStatus =  areAllStepsCompleted(originalWorkflow);
     const anyRequiredStepIncomplete = updatedSteps.some(step => {
       const childrenIncomplete =
@@ -465,7 +465,6 @@ const WorkFlow = ({
       (originalStepStatus && !forwardStatus)
         ? false
         : originalWorkflow.workflow_complete === 1;
-
     if (anyRequiredStepIncomplete) return 0;
     if (wasComplete) return 1;
 
@@ -486,8 +485,7 @@ const WorkFlow = ({
         step.children?.some(child => child.step_complete !== 1) ?? false;
       return step.step_complete !== 1 || childrenIncomplete;
     });
-
-    if (allStepsCompleted) return 1;
+    if (allStepsCompleted && rqrdIncmpUpdt) return 1;
     if (anyStepIncomplete) return 0;
 
     return 0;
@@ -635,11 +633,6 @@ const WorkFlow = ({
 
           forwardStatus = await areAllStepsCompleted(updatedWorkflowObject);
 
-          const workflowCompleteStatusFromSteps = evaluateWorkflowCompletion(
-            workflowObject,
-            updatedWorkflowObject.Workflows_steps,
-            forwardStatus
-          );
 
           rqrdIncmpUpdt =
             forwardStatus &&
@@ -647,6 +640,13 @@ const WorkFlow = ({
             (await getWoFlowResponseFlag(
               updatedWorkflowObject.work_order_workflow_id
             ));
+
+          const workflowCompleteStatusFromSteps = evaluateWorkflowCompletion(
+            workflowObject,
+            updatedWorkflowObject.Workflows_steps,
+            forwardStatus, 
+            rqrdIncmpUpdt
+          );
 
           finalWorkflowCompleteStatus = resolveWorkflowComplete(
             stepToUpdate?.isWfStepsRemaining,
@@ -683,10 +683,12 @@ const WorkFlow = ({
   const getWoFlowResponseFlag = async workflowId => {
     try {
       const workflowData = await checkWorkflowCompletion(sono, workflowId);
+      console.log(workflowData, 'workflowData>>>>>')
       // ✅ Check if all steps are complete
       const isWkflComplete = workflowData?.Workflows_steps?.every(
         step => step.step_complete === 1,
       );
+      console.log(isWkflComplete, 'isWkflComplete>>>>>')
       return isWkflComplete;
     } catch (error) {
       console.error('Error fetching workflow response flag:', error);
@@ -1553,8 +1555,8 @@ const completeStepLevel = async (specificWKflow, specificStep) => {
           item,
           updatedSteps,
           forwardStatus,
+          rqrdIncmpUpdt
         );
-
         return {
           ...item,
           Workflows_steps: updatedSteps,
