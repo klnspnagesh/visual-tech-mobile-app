@@ -2062,7 +2062,7 @@ const EquipementUI = ({
                 )}
 
                 {/* STATUS */}
-                {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTSTATUS) && (
+                {/* {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTSTATUS) && (
                   <View
                     style={
                       Platform.OS === 'ios' && {
@@ -2130,7 +2130,7 @@ const EquipementUI = ({
                       }}
                     />
                   </View>
-                )}
+                )} */}
               </View>
             )}
 

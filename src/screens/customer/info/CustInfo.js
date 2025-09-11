@@ -1071,7 +1071,8 @@ const CustInfo = ({ route, navigation, data }) => {
                     <TouchableOpacity
                       onPress={() => {
                         setNoteModalVisible(!isNoteModalVisible);
-                      }}>
+                      }}
+                      testID='CustNotes'>
                       <View style={{ flexDirection: FlexProps.DIRECTIONROW }}>
                         <View style={WoDetailsStyles.servicedateView}>
                           <View style={{ marginRight: 5, marginTop: 2 }}>

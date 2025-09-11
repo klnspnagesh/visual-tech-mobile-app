@@ -511,12 +511,12 @@ const EquipmentInfo = ({route, navigation}) => {
 
                 <View
                   style={{
-                    paddingHorizontal: 10,
+                    paddingHorizontal: 5,
                     marginTop: 5,
                     flexDirection: 'row',
                     justifyContent: 'space-between',
                   }}>
-                  {visibleFields.shouldShowStatus && (
+                  {/* {visibleFields.shouldShowStatus && (
                     <View style={{width: '20%'}}>
                       {equiObject?.active?.statusId === 1 ? (
                         <View
@@ -542,7 +542,20 @@ const EquipmentInfo = ({route, navigation}) => {
                         </View>
                       )}
                     </View>
-                  )}
+                  )}         */}
+
+                      {visibleFields.shouldShowNote && (
+                  <View style={styles.EquipView}>
+                    <View>
+                      <Text style={styles.noteTextStyle(fontSize)}>
+                        {'Note: '}
+                        <Text style={styles.requiredStyles(fontSize)}>
+                          {equiObject?.note}
+                        </Text>
+                      </Text>
+                    </View>
+                  </View>
+                )}
 
                   <View
                     style={{alignItems: 'flex-end'}}
@@ -581,18 +594,7 @@ const EquipmentInfo = ({route, navigation}) => {
                     />
                   ))}
                 </View>
-                {visibleFields.shouldShowNote && (
-                  <View style={styles.EquipView}>
-                    <View>
-                      <Text style={styles.noteTextStyle(fontSize)}>
-                        {'Note: '}
-                        <Text style={styles.requiredStyles(fontSize)}>
-                          {equiObject?.note}
-                        </Text>
-                      </Text>
-                    </View>
-                  </View>
-                )}
+            
               </View>
             )}
             {filteredAdditionalFields?.length > 0 && (<TouchableOpacity
