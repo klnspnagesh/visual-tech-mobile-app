@@ -1411,7 +1411,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
         optinalSelected={optinalSelected}
         handleOptionSelect={handleOptionSelect}
       />
-      {spinnerSave && (<Modal
+      {spinnerSave && !isModalVisible2 && (<Modal
         visible={spinnerSave}
         transparent
       >

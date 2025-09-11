@@ -202,7 +202,8 @@ export const forgetPasswordAPI = async userEmail => {
   const url = Environment.ninePackUrl + `/auth/forgotPassword`;
   const headers = {'Content-Type': CONTENT_TYPE};
   const body = JSON.stringify({
-    email_id_or_user_name_or_phone_number: userEmail.toLowerCase(),
+    // email_id_or_user_name_or_phone_number: userEmail.toLowerCase(),
+  email_id_or_user_name_or_phone_number: userEmail,
   });
 
   try {
