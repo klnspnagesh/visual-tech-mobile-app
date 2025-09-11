@@ -880,7 +880,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
 
   const ValidationsFun = async () => {
     setSpinnerSave(true);
-    disableBackButton()
+    disableBackButton(navigation)
     let Errormsg = 0;
     if (
       !customername &&
@@ -1130,10 +1130,10 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
         });
         setSpinnerSave(false);
         setdataChanged(false);
-        enableBackButton()
+        enableBackButton(navigation)
       } else {
         setSpinnerSave(false);
-        enableBackButton()
+        enableBackButton(navigation)
         Alert.alert('not success');
       }
     }
@@ -1361,13 +1361,17 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
     return keyboardTypes[controlType] || 'default';
   };
 
-  const handleBackButtonModal = () => {
-    if (dataChanged === true) {
-      setVisible(true);
-    } else {
-      navigation.goBack();
-    }
-  };
+const handleBackButtonModal = () => {
+  if (spinnerSave) {
+    return; // 👈 stop navigation if saving
+  }
+  if (dataChanged) {
+    setVisible(true);
+  } else {
+    navigation.goBack();
+  }
+};
+
 
   const getSelectedFieldDate = () => {
     const rawValue = getAddFields?.[selectedAddFieldDate?.index]?.value;
@@ -1607,6 +1611,17 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
     return showHideWoFields?.find(item => item?.master_field === fieldName)
       ?.required;
   };
+
+  const filteredAdditionalFields = getAddFields
+    ?.sort((a, b) => a.field_id - b.field_id)
+    ?.filter(
+      item =>
+        item?.additional &&
+        (
+          ((route?.params?.type === 'Add' || creationType === creationTypes.DUPLICATE) && item?.create) ||
+          (route?.params?.type === 'Edit' && creationType !== creationTypes.DUPLICATE && item?.edit)
+        )
+    );
 
   const formatViewDate = dateStr => {
     if (!dateStr) return 'Select Date';
@@ -2966,7 +2981,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                           </View>
                         )}
 
-{getAddFields?.length > 0 && <TouchableOpacity
+                      {filteredAdditionalFields?.length > 0 && <TouchableOpacity
                           onPress={() => setAddFieldsExpanded(!AddFieldsExpanded)}
                           disabled={Boolean(activeDropdownId)}>
                           <View style={CreateWoUiStyles.InfoView}>
@@ -2986,15 +3001,9 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                         </TouchableOpacity>}
                         {AddFieldsExpanded === true && (
                           <View>
-                            {getAddFields
-                              .sort((a, b) => a.field_id - b.field_id)
+                            {filteredAdditionalFields
                               ?.map((item, index) => (
-                                <>
-                                  {item?.additional &&
-                                    (((route?.params?.type === 'Add' || creationType === creationTypes.DUPLICATE) &&
-                                      item?.create) ||
-                                      (route?.params?.type === 'Edit' && creationType !== creationTypes.DUPLICATE &&
-                                        item?.edit)) && (
+                                <>                              
                                       <View
                                         ref={ref => {
                                           fieldRefs.current[item?.name] = ref;
@@ -3209,7 +3218,6 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                                           )}
                                         </View>
                                       </View>
-                                    )}
                                 </>
                               ))}
                           </View>

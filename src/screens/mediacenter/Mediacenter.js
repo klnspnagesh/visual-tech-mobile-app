@@ -1,10 +1,9 @@
-import React, {useState} from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
   ScrollView,
   TouchableOpacity,
-  Image,
   StyleSheet,
   RefreshControl,
 } from 'react-native';
@@ -14,7 +13,7 @@ import {
   CollapseBody,
 } from 'accordion-collapse-react-native';
 import MediacenterStyles from './MediacenterStyles';
-import {useFocusEffect, useIsFocused} from '@react-navigation/native';
+import { useFocusEffect, useIsFocused } from '@react-navigation/native';
 import Strings from '../../utils/Strings';
 import FileViewer from 'react-native-file-viewer';
 import {
@@ -24,9 +23,9 @@ import {
   increaseIconSize,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
-import {getWorkorderAttachments} from '../../services/WorkOrderService';
-import {LibraryCategories} from '../../utils/Values';
-import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
+import { getWorkorderAttachments } from '../../services/WorkOrderService';
+import { LibraryCategories } from '../../utils/Values';
+import { WoListImageModal } from '../workorder/modals/wolistimagemodal/WoListImageModal';
 import {
   DocumentPickerTabs,
   Mediacenter_values,
@@ -34,21 +33,21 @@ import {
   PICK_MEDIA,
   WINDOWWIDTH,
 } from '../../utils/constants';
-import {SubNavigation} from '../../navigation/SubNavigation';
+import { SubNavigation } from '../../navigation/SubNavigation';
 import Header from '../../components/molecules/Header';
-import {CommunicationsStyles} from '../communication/CommunicationStyles';
+import { CommunicationsStyles } from '../communication/CommunicationStyles';
 import db from '../../sqlDatabase/SqliteMainDb';
 import MemoryBoardNoteItem from '../memoryBoard/MemoryBoardNoteItem';
-import {fetchSingeResultSet} from '../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
-import {useFontSize} from '../../components/FontSizeContext';
-import {getUserFromStorageAsync} from '../../services/LocalStorage';
+import { fetchSingeResultSet } from '../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
+import { useFontSize } from '../../components/FontSizeContext';
+import { getUserFromStorageAsync } from '../../services/LocalStorage';
 import MboardIcon from '../../assets/Images/BlueMemoryBoard.svg';
 import ClipboardIcon from '../../assets/Images/clipboard.svg';
-import {SafeAreaView} from 'react-native-safe-area-context';
-import {MathTruncHandler} from '../../components/MathTruncHandler';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { MathTruncHandler } from '../../components/MathTruncHandler';
 
-const Mediacenter = ({route, navigation}) => {
-  const {fontSize, iconSize} = useFontSize();
+const Mediacenter = ({ route, navigation }) => {
+  const { fontSize, iconSize } = useFontSize();
   const isFocused = useIsFocused();
   const [pExpanded, setpExpanded] = React.useState(false);
   const [GalleryExpanded, setGalleryExpanded] = React.useState(true);
@@ -102,37 +101,54 @@ const Mediacenter = ({route, navigation}) => {
         });
       } else {
         FileViewer.open(res.data.attachment)
-          .then(() => {})
-          .catch(error => {});
+          .then(() => { })
+          .catch(error => { });
       }
     }
   };
 
   const getMemoryInfo = React.useCallback(async () => {
-    const user_id = await getUserFromStorageAsync(Strings.USER_ID);
-    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
-    db.transaction(tx => {
-      tx.executeSql(
-        'SELECT * FROM recent_view where user_id = ? AND sponsor_id = ?',
-        [user_id, loggedInSponsor],
-        async (_, results) => {
-          if (results.rows.length > 0) {
-            let memoryNoteData = [];
-            for (let i = 0; i < results.rows.length; i++) {
-              memoryNoteData.push(results.rows.item(i));
+    try {
+      const user_id = await getUserFromStorageAsync(Strings.USER_ID);
+      const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+
+      db.transaction(tx => {
+        tx.executeSql(
+          'SELECT * FROM recent_view where user_id = ? AND sponsor_id = ?',
+          [String(user_id), loggedInSponsor],
+          async (_, results) => {
+            try {
+              if (results.rows.length > 0) {
+                let memoryNoteData = [];
+                for (let i = 0; i < results.rows.length; i++) {
+                  memoryNoteData.push(results.rows.item(i));
+                }
+
+                setLoading(true);
+
+                const filteredData = memoryNoteData;
+                let res = await fetchSingeResultSet(filteredData);
+                setmemoryBoardNote(res);
+                setLoading(false);
+              } else {
+                console.log('No records found in recent_view');
+              }
+            } catch (innerErr) {
+              console.error('Error inside SQL success callback:', innerErr);
+              setLoading(false);
             }
-            setLoading(true);
-            const filteredData = memoryNoteData;
-            let res = await fetchSingeResultSet(filteredData);
-            setmemoryBoardNote(res);
-            setLoading(false);
-          } else {
-          }
-        },
-        (_, error) => {},
-      );
-    });
+          },
+          (_, error) => {
+            console.error('SQL Execution error:', error);
+          },
+        );
+      });
+    } catch (outerErr) {
+      console.error('Error in getMemoryInfo:', outerErr);
+      setLoading(false);
+    }
   }, []);
+
 
   useFocusEffect(
     React.useCallback(() => {
@@ -175,7 +191,7 @@ const Mediacenter = ({route, navigation}) => {
       return prevNotes.filter(
         note =>
           MathTruncHandler(note.recent_view_id) !==
-            MathTruncHandler(recentViewId) ||
+          MathTruncHandler(recentViewId) ||
           MathTruncHandler(note.work_order_id) !== MathTruncHandler(woId),
       );
     });
@@ -191,8 +207,8 @@ const Mediacenter = ({route, navigation}) => {
     setmemoryBoardNote(prevNotes =>
       prevNotes.map(note =>
         MathTruncHandler(note.recent_view_id) ===
-        MathTruncHandler(editedNote.recent_view_id)
-          ? {...note, ...editedNote}
+          MathTruncHandler(editedNote.recent_view_id)
+          ? { ...note, ...editedNote }
           : note,
       ),
     );
@@ -238,7 +254,7 @@ const Mediacenter = ({route, navigation}) => {
 
           <CollapseBody>
             {memoryBoardNote?.length > 0 ? (
-              <View style={{flex: 1, alignItems: 'center'}}>
+              <View style={{ flex: 1, alignItems: 'center' }}>
                 {memoryBoardNote?.map((item, index) => (
                   <MemoryBoardNoteItem
                     key={index}
@@ -281,8 +297,8 @@ const Mediacenter = ({route, navigation}) => {
 export default Mediacenter;
 
 const styles = StyleSheet.create({
-  documentSubView: {paddingHorizontal: 3},
-  documentView: {paddingHorizontal: 3},
-  gallerySubView: {paddingHorizontal: 4},
-  galleryView: {paddingHorizontal: 4},
+  documentSubView: { paddingHorizontal: 3 },
+  documentView: { paddingHorizontal: 3 },
+  gallerySubView: { paddingHorizontal: 4 },
+  galleryView: { paddingHorizontal: 4 },
 });

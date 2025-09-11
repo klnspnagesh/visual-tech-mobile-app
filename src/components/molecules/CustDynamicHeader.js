@@ -154,7 +154,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
     }
   };
   const refreshnewEquipment = () => {
-    s;
+    navigation.goBack();
   };
   const custData = () => {
     db.transaction(tx => {

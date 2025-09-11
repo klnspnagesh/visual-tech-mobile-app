@@ -5,10 +5,8 @@ import {
   Modal,
   TouchableOpacity,
   TouchableWithoutFeedback,
-  Image,
   StyleSheet,
 } from 'react-native';
-import Icon from 'react-native-vector-icons/Ionicons';
 import {
   ModalPositions,
   IconSizes,
@@ -22,7 +20,6 @@ import {
 import {ToggleSwitchStyles} from '../ToggleSwitchStyles';
 import {Status, TAGSEARCH} from '../../../utils/constants';
 import {SubNavigation} from '../../../navigation/SubNavigation';
-import CustomIcon from '../../../components/atoms/CustomIcon';
 import WoStatusUpdateModal from './WoStatusUpdateModal';
 import {EventRegister} from 'react-native-event-listeners';
 import {getUserFromStorageAsync} from '../../../services/LocalStorage';
@@ -31,7 +28,6 @@ import Colors from '../../../utils/Colors';
 import {useFontSize} from '../../../components/FontSizeContext';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 import SharingOptionsModal from '../../workorder/workorder/modals/SharingOptionsModal';
-const GlobalSearchIcon = '../../../assets/Images/GlobalSearch.png';
 import CryptoJS from 'crypto-js';
 import Environment from '../../../config/Environment';
 
@@ -39,7 +35,9 @@ import ShareIcon from '../../../assets/Images/share.svg';
 import GlobalSearchIcons from '../../../assets/Images/global_search.svg';
 import StatusIcon from '../../../assets/Images/Status.svg';
 import GreytatusIcon from '../../../assets/Images/GreyStatus.svg';
-import StepInstructionIcon from '../../../assets/Images/StepIns.svg';
+import OpenStepsIcon from '../../../assets/Images/OpenSteps.svg';
+import RequiredIcon from '../../../assets/Images/Required.svg';
+import AllStepsIcon from '../../../assets/Images/AllSteps.svg';
 import MenuIcon from '../../../assets/Images/menu.svg';
 
 const WorkFlowHeaderModal = ({
@@ -61,13 +59,12 @@ const WorkFlowHeaderModal = ({
     id: route?.sono,
     Customer: {id: route?.custNo},
   };
-  const [workFlowStatusModalVisible, setWorkFlowStatusModalVisible] =
-    React.useState(false);
-  const [enableInstructions, setenableInstructions] = React.useState(false);
-  const [showOpenSteps, setShowOpenSteps] = React.useState(false);
+  const [workFlowStatusModalVisible, setWorkFlowStatusModalVisible] = useState(false);
+  const [enableInstructions, setenableInstructions] = useState(false);
+  const [showOpenSteps, setShowOpenSteps] = useState(false);
   const [stepMode, setStepMode] = useState('open');
-  const [shareURL, setShareURL] = React.useState('');
-  const [sharingModal, setSharingModal] = React.useState(false);
+  const [shareURL, setShareURL] = useState('');
+  const [sharingModal, setSharingModal] = useState(false);
   EsLintIssues && handleClick;
   const handleClick = () => {
     handleWorkFlowHeaderModal();
@@ -115,19 +112,26 @@ const WorkFlowHeaderModal = ({
   const shareOptionModalFun = async item => {
     const User = await getUserFromStorageAsync('EmpID');
     const Password = await getUserFromStorageAsync('pswd');
-    const Company = await getUserFromStorageAsync('companyId');
+    const company =await getUserFromStorageAsync('companyId')
 
     const secretKeyforPin = '1234';
+
     const encryptedPin = CryptoJS.AES.encrypt(
       Password,
       secretKeyforPin,
     ).toString();
 
+        const encryptedUserName = CryptoJS.AES.encrypt(
+      User,
+      secretKeyforPin,
+    ).toString();
+
     const encodedPass = encryptedPin.replace(/\//g, '_').replace(/\+/g, '-');
+    const encodedUserName = encryptedUserName.replace(/\//g, '_').replace(/\+/g, '-');
 
     const Url =
       Environment.shareUrl +
-      `#/WoDetails/${item.id}/${item.Customer.id}/${User}/${encodedPass}/0/1`;
+      `#/WoDetails/${item?.id}/${item?.Customer?.id}/${encodedUserName}/${encodedPass}/${company}/1`;
 
     http: setShareURL(Url);
     setSharingModal(!sharingModal);
@@ -203,25 +207,42 @@ const WorkFlowHeaderModal = ({
 
                 <View
                   style={ToggleSwitchStyles.headerModal}
-                  pointerEvents={
-                    JobStatusValue === Status.COMPLETED ? 'none' : 'auto'
-                  }>
+                  pointerEvents={JobStatusValue === Status.COMPLETED ? 'none' : 'auto'}>
                   <TouchableOpacity
                     style={ToggleSwitchStyles.headerModal}
                     onPress={handleCycleStepMode}>
-                    <StepInstructionIcon
-                      width={iconSizeValue}
-                      height={iconSizeValue}
-                    />
+
+                    {/* Dynamic Icon */}
+                    {stepMode === 'open' ? (
+                      <OpenStepsIcon
+                        width={iconSizeValue}
+                        height={iconSizeValue}
+                      />
+                    ) : stepMode === 'all' ? (
+                      <AllStepsIcon
+                        width={iconSizeValue}
+                        height={iconSizeValue}
+                      />
+                    ) : (
+                      <RequiredIcon
+                        width={iconSizeValue}
+                        height={iconSizeValue}
+                      />
+                    )}
+
+                    {/* Dynamic Text */}
                     <Text style={styles.shareText(fontSize)}>
                       {stepMode === 'open'
                         ? 'Show Open Steps'
                         : stepMode === 'all'
-                        ? 'Show All Steps'
-                        : 'Show Required Steps'}
+                          ? 'Show All Steps'
+                          : 'Show Required Steps'}
                     </Text>
                   </TouchableOpacity>
                 </View>
+
+
+             
 
                 <TouchableOpacity
                   onPress={() => {
@@ -299,35 +320,10 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     letterSpacing: 0.5,
   }),
-  showOpenStepsTxt: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    marginLeft: 7,
-    fontFamily: FontsFamily.SOFIAPRO,
-    fontWeight: FontWeight.BOLD,
+    openText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+    marginLeft: 10,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
     letterSpacing: 0.5,
-  }),
-  showOpenStepsImg: iconSize => ({
-    marginLeft: 4,
-    width: increaseIconSize(IconSizes.SEMISMALL, iconSize),
-    height: increaseIconSize(IconSizes.SEMISMALL, iconSize),
-    resizeMode: AttachmentDimensions.RESIZEMODE,
-  }),
-  toggleInstTxt: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    marginLeft: 7,
-    fontFamily: FontsFamily.SOFIAPRO,
-    fontWeight: FontWeight.BOLD,
-    letterSpacing: 0.5,
-  }),
-  toggleInstImg: iconSize => ({
-    marginLeft: 5,
-    resizeMode: AttachmentDimensions.RESIZEMODE,
-  }),
-  updateStatusImg: (val, iconSize) => ({
-    marginLeft: 3,
-    width: increaseIconSize(IconSizes.SMALL, iconSize),
-    height: increaseIconSize(IconSizes.SMALL, iconSize),
-    resizeMode: AttachmentDimensions.RESIZEMODE,
-    tintColor: val && Colors.G979797,
   }),
 });

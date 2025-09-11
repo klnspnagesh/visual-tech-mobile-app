@@ -880,7 +880,17 @@ const WorkFlow = ({
       ) {
         setErrorMsgVisible(!ErrorMsgVisible);
         AttachContentRules.push(EquipmentWorkFlows_Values.Choice_Required);
+      } else if (item.type === EquipmentWorkFlows_Values.Complete_Form) {
+        if (!item?.attachment_list || item.attachment_list.length === 0) {
+          // show error message
+          setErrorMsgVisible(true);
+          AttachContentRules.push(EquipmentWorkFlows_Values.ViewForm_Required);
+        } else {
+          // attachments exist → push rule
+          AttachContentRules.push(EquipmentWorkFlows_Values.ViewForm_Required);
+        }
       }
+      
     } else {
       if (
         item.note_required === true &&
@@ -2090,7 +2100,7 @@ const handleOpenRequiredStepsModal = async (workflowItem) => {
   const WorkFlowStepsList = ({item, it}) => {
      const hasChildren = item?.children?.length > 0;
      const sortedChildren = useMemo(() => {
-    return item?.children.sort((a, b) => a.line_number - b.line_number)
+    return item?.children?.sort((a, b) => a.line_number - b.line_number)
   }, [item?.children]);
 
   

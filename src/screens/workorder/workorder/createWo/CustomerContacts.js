@@ -6,6 +6,7 @@ import {
   Image,
   TouchableOpacity,
   StyleSheet,
+  Linking,
 } from 'react-native';
 import CreateWoUiStyles from './CreateWoUiStyles';
 
@@ -46,12 +47,11 @@ const CustomerContacts = ({ route, navigation, CustomerContacts }) => {
   const [filteredData, setFilteredData] = useState([]);
   const [createContactModal, setCreateContactModal] = useState(false);
   const [customerAllContactsList, setcustomerAllContactsList] = useState([]);
-    const [editContactModal, setEditContactModal] = useState(false);
-     const [editData, setEditData] = useState();
+  const [editContactModal, setEditContactModal] = useState(false);
+  const [editData, setEditData] = useState();
   
   useEffect(() => {
   let sortedData = [];
-
   if (searchQuery.trim() === '') {
     sortedData = [...customerAllContactsList].sort((a, b) =>
       a?.name?.toLowerCase().localeCompare(b?.name?.toLowerCase()),
@@ -62,15 +62,12 @@ const CustomerContacts = ({ route, navigation, CustomerContacts }) => {
       const nameMatch = item?.name?.toLowerCase().includes(lowerQuery);
       const phoneMatch = item?.telephone?.toLowerCase?.().includes(lowerQuery);
       const emailMatch = item?.email?.toLowerCase?.().includes(lowerQuery);
-
       return nameMatch || phoneMatch || emailMatch;
     });
-
     sortedData = [...filtered].sort((a, b) =>
       a?.name?.toLowerCase().localeCompare(b?.name?.toLowerCase()),
     );
   }
-
   setFilteredData(sortedData);
 }, [searchQuery, customerAllContactsList]);
 
@@ -83,13 +80,29 @@ const CustomerContacts = ({ route, navigation, CustomerContacts }) => {
     } catch (error) { }
   }, [route?.params?.customerIdforContact]);
 
-useEffect(() => {
+  useEffect(() => {
     getCustomerContactsList();
   }, [getCustomerContactsList, createContactModal]);
 
-  const setNewContact = item => {
-    setcustomerAllContactsList(contactList => [item, ...contactList]);
-  };
+
+
+  const setNewContact = (item) => {
+  setcustomerAllContactsList((contactList) => {
+    const index = contactList.findIndex(
+      (contact) => contact.contact_id === item.contact_id
+    );
+
+    if (index !== -1) {
+      // Update existing contact
+      const updatedList = [...contactList];
+      updatedList[index] = item;
+      return updatedList;
+    }
+    // Add new contact
+    return [item, ...contactList];
+  });
+};
+
 
   const handleContactPress = selectedItem => {
     route?.params?.getContactFromStorage(selectedItem);
@@ -97,11 +110,9 @@ useEffect(() => {
   };
 
 
-
     const handleEditDetails = data => {
     setEditData(data);
   };
-
 
 
   const getAvatarInitials = (item) => {
@@ -140,17 +151,17 @@ useEffect(() => {
               }}>
               <View style={{ flexDirection: 'row' }}>
 
-                {/* <TouchableOpacity onPress={() => {
+                <TouchableOpacity onPress={() => {
                   setEditContactModal(
                     !editContactModal,
                   );
                   handleEditDetails(item);
-                }}> */}
+                }}>
                 <View>
-                  {item?.picture ? (
+                  {item?.picture && item?.picture !== 'null' ?  (
                     <Image
                       source={{
-                        uri: processedPicture, // Fallback image
+                        uri: processedPicture,
                       }}
                       style={styles.contactUserPic(iconSize)}
                     />
@@ -168,7 +179,7 @@ useEffect(() => {
                       </View>
                     </View>)}
                 </View>
-                {/* </TouchableOpacity> */}
+                </TouchableOpacity>
                 <View style={{ marginLeft: 3 }}>
                   <Text style={CreateWoUiStyles.contactMainText(fontSize)}>
                     {item?.name
@@ -195,8 +206,11 @@ useEffect(() => {
                 alignItems: 'center',
               }}>
 
-
-              <PhoneIcon width={iconSizeValue} height={iconSizeValue} style={{ marginRight: 12 }} />
+              <TouchableOpacity onPress={() => {
+                Linking.openURL(`tel:${item?.telephone}`);
+              }}>
+                <PhoneIcon width={iconSizeValue} height={iconSizeValue} style={{ marginRight: 12 }} />
+              </TouchableOpacity>
               <ChatIcon width={iconSizeValue} height={iconSizeValue} />
 
             </View>
@@ -268,7 +282,7 @@ useEffect(() => {
             setCreateContactModal(false);
             setEditContactModal(false);
         }}
-        handleModal={createContactModal}
+        handleModal={createContactModal || editContactModal}
         cidNo={route?.params?.customerIdforContact}
         setNewContact={setNewContact}
          editContactModal={editContactModal}
@@ -282,16 +296,16 @@ useEffect(() => {
 export default CustomerContacts;
 
 const styles = StyleSheet.create({
-
-
   contactUser: iconSize => ({
     height: increaseIconSize(IconSizes.LITTLELARGE, iconSize),
     width: increaseIconSize(IconSizes.LITTLELARGE, iconSize),
   }),
   contactUserPic: iconSize => ({
-    height: increaseIconSize(IconSizes.LITTLELARGE, iconSize),
-    width: increaseIconSize(IconSizes.LITTLELARGE, iconSize),
+    height: 30,
+    width: 30,
     borderRadius: 20,
+    marginRight: 8,
+    marginTop:4
   }),
   secondView: {
     display: 'flex',
@@ -317,7 +331,6 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black,
   }),
-  borderLine: { borderWidth: 0.7, borderColor: Colors.black },
 
   blueLine: {
     width: '100%',

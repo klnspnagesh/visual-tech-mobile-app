@@ -784,9 +784,6 @@ const EquipementUI = ({
             zIndex: item?.name === activeDropdownId ? 999 : 0,
           },
         ]}>
-        {item?.additional &&
-          (((params?.type === 'Add' || params?.screen === 'Duplicate_Equipment') && item?.create) ||
-            (params?.type === 'Edit' && params?.screen !== 'Duplicate_Equipment' && item?.edit)) && (
             <View
               ref={ref => {
                 fieldRefs.current[item?.name] = ref;
@@ -939,7 +936,6 @@ const EquipementUI = ({
                 // </View>
               )}
             </View>
-          )}
       </View>
     );
   };
@@ -1398,6 +1394,14 @@ const EquipementUI = ({
       fallbackName
     );
   };
+
+  const filteredAdditionalFields = addtionalFields?.filter(item =>
+    item?.additional &&
+    (
+      ((params?.type === 'Add' || params?.screen === 'Duplicate_Equipment') && item?.create) ||
+      (params?.type === 'Edit' && params?.screen !== 'Duplicate_Equipment' && item?.edit)
+    )
+  );
 
   const handleErrorPress = errorFieldName => {
     HandleCloseErrorModal();
@@ -2130,7 +2134,7 @@ const EquipementUI = ({
               </View>
             )}
 
-            {addtionalFields?.length > 0 && (<TouchableOpacity
+            {filteredAdditionalFields?.length > 0 && (<TouchableOpacity
               onPress={() => funExpand('ADDFIELDSVIEW')}
               disabled={Boolean(activeDropdownId)}>
               <View style={styles.addViewStyle}>
@@ -2162,7 +2166,7 @@ const EquipementUI = ({
             />
           )} */}
             {AddfieldsExpanded === true &&
-              addtionalFields
+              filteredAdditionalFields
                 ?.sort((a, b) => a.field_id - b.field_id)
                 .map((item, idx) => renderItemFun(item, idx))}
 

@@ -228,25 +228,22 @@ const EquipmentInfo = ({route, navigation}) => {
     return (
       <View style={styles.EquipView}>
         <View>
-          {eqptAdditionalFields === true &&
-            item?.additional === true &&
-            // item?.value?.trim() !== '' &&
-            item?.view && (
+          {eqptAdditionalFields === true &&(
               <View style={{flexDirection: 'row'}}>
                 <View style={{flexDirection: 'row'}}>
                   <Text
                     style={{
-                      width:
-                        orientation === Varaitions.LANDSCAPE
-                          ? (WINDOWHEIGHT * 25) / 100
-                          : (WINDOWWIDTH * 40) / 100,
+                      // width:
+                      //   orientation === Varaitions.LANDSCAPE
+                      //     ? (WINDOWHEIGHT * 25) / 100
+                      //     : (WINDOWWIDTH * 40) / 100,
                       fontFamily: FontsFamily.SOFIAPROMEDIUM,
                       fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
                     }}>
                     {item?.name} :
                     {item?.required === true ? (
                       <View style={{paddingHorizontal: 3}}>
-                        <Text style={{color: 'red'}}>*</Text>
+                        <Text style={{color: 'red'}}> * </Text>
                       </View>
                     ) : (
                       <Text>{'  '}</Text>
@@ -356,6 +353,10 @@ const EquipmentInfo = ({route, navigation}) => {
       shouldShowNote: check(ORIGINALEQPTMASTERFIELDS.EQPTNOTE),
     };
   }, [showHideFields, equiObject]);
+
+  const filteredAdditionalFields = additionalFields?.filter((field) => (
+    field?.additional === true && field?.value?.trim() !== '' && field?.view
+  ))
 
   return (
     <View style={EquipmentInfoStyles.topMainView}>
@@ -594,7 +595,7 @@ const EquipmentInfo = ({route, navigation}) => {
                 )}
               </View>
             )}
-            {additionalFields?.length > 0 && (<TouchableOpacity
+            {filteredAdditionalFields?.length > 0 && (<TouchableOpacity
               onPress={() => {
                 seteqptAdditionalFields(!eqptAdditionalFields);
               }}>
@@ -607,8 +608,8 @@ const EquipmentInfo = ({route, navigation}) => {
             </TouchableOpacity>)}
 
             <FlatList
-              data={additionalFields?.sort((a, b) => a.field_id - b.field_id)}
-              initialNumToRender={additionalFields?.length}
+              data={filteredAdditionalFields?.sort((a, b) => a.field_id - b.field_id)}
+              initialNumToRender={filteredAdditionalFields?.length}
               keyExtractor={item => item?.field_id}
               renderItem={renderItemFun}
             />

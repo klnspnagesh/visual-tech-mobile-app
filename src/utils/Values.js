@@ -171,6 +171,7 @@ export const FlexProps = {
   DIRECTIONROW: 'row',
   FLEX: 'flex',
   NONE: 'none',
+  COLUMN: 'column',
 };
 
 export const AttachmentDimensions = {

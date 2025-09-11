@@ -1242,9 +1242,9 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
               disabled={spinnerSave}
               onPress={() => {
                 if (spinnerSave) {
-                  disableBackButton()
+                  disableBackButton(navigation)
                 } else {
-                  enableBackButton()
+                  enableBackButton(navigation)
                   navigation.goBack();
                 }
               }}>
@@ -1408,7 +1408,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
         optinalSelected={optinalSelected}
         handleOptionSelect={handleOptionSelect}
       />
-      {spinnerSave && (<Modal
+      {spinnerSave && !isModalVisible2 && (<Modal
         visible={spinnerSave}
         transparent
       >
