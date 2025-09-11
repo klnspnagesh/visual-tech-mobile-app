@@ -1419,14 +1419,6 @@ const EquipementUI = ({
     }, 300);
   };
 
-  const filteredAdditionalFields = addtionalFields?.filter(item =>
-    item?.additional &&
-    (
-      ((params?.type === 'Add' || params?.screen === 'Duplicate_Equipment') && item?.create) ||
-      (params?.type === 'Edit' && params?.screen !== 'Duplicate_Equipment' && item?.edit)
-    )
-  );
-
   return (
     <KeyboardAvoidingView style={{ flex: 1 }}
       behavior={Platform.OS === 'ios' ? "padding" : 'height'}
