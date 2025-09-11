@@ -336,7 +336,7 @@ export const WorkFlowStyles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
   },
   timeArrowButton: {
-    fontSize: 18,
+    fontSize: 20,
     color: Colors.details
   },
   timeFrameView: {

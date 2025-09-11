@@ -2026,7 +2026,7 @@ const closeSignatureModal = () => {
             if (dataFlag && woItem.step_complete === 0) {
               woItem.step_complete = 1;
               await updateStepComplete(woItem?.workorder_step_id, false);
-              completeStepLevel(it, woItem);
+              await backwardworkflowfun({...woItem, step_complete: 1}, false);
             }
           } catch (err) {
             console.error('Error in PDF step processing:', err);
