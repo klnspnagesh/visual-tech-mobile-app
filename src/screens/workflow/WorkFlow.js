@@ -394,7 +394,7 @@ const WorkFlow = ({
   },[])
 
   useEffect(() => {
-    if (isLayoutReady && scrollViewRef.current && scrollVertical > 0) {
+    if (isLayoutReady && scrollViewRef.current && initialScroll) {
       setTimeout(() => {
         scrollViewRef.current
           ?.getScrollResponder()
@@ -404,8 +404,7 @@ const WorkFlow = ({
       }, 1);
     }
   }, [
-    isLayoutReady,
-    initialScroll
+    isLayoutReady
   ]);
 
   const uuid = useUuid();
@@ -2223,7 +2222,7 @@ const caputeScrollOnUnmount = (event) => {
                               />
                             )
                     }}
-
+                    contentContainerStyle={{flexGrow: 1,}}
                     keyExtractor={(_, i)=> i.toString()}
                     />
                 )}
@@ -2485,6 +2484,7 @@ const caputeScrollOnUnmount = (event) => {
                                                 />)}
               keyExtractor={(item)=> item?.line_number.toString()}
               initialNumToRender={sortedSteps.length}
+              contentContainerStyle={{flexGrow: 1}}
             />
           
         </View>
@@ -2569,7 +2569,7 @@ const caputeScrollOnUnmount = (event) => {
         style={{flex: 1}}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         keyboardVerticalOffset={Platform.OS === 'ios' ? 133 : 0}
-        enabled={Platform.OS === 'ios'}>
+        >
         <View style={{flex: 1}}>
           <SectionList
             getItemLayout={getItemLayout}

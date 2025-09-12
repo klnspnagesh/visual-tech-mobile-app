@@ -1931,7 +1931,7 @@ const closeSignatureModal = () => {
     return (
       <View style={WorkFlowStyles.attachmentView}>
         <View key={workOrderAttachments}>
-          {showwoListModal && (<WorkFlowAttachments
+          {workOrderAttachments.length > 0  && (<WorkFlowAttachments
             showwoListModal={showwoListModal}
             key={workOrderAttachments}
             media={workOrderAttachments}

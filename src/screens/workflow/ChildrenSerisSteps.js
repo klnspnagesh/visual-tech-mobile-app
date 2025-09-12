@@ -1415,7 +1415,7 @@ const closeSignatureModal = () => {
     return (
       <View style={ChildrenworkflowStyles.attachmentView}>
         <View key={workOrderAttachments}>
-          {showwoListModal && ( <WorkFlowAttachments
+          {workOrderAttachments.length > 0  && ( <WorkFlowAttachments
             showwoListModal={showwoListModal}
             key={workOrderAttachments}
             media={workOrderAttachments}
@@ -5560,8 +5560,6 @@ const renderItemTypeComponent = (item) => {
       pointerEvents={jobStatus === 'Completed' ? 'none' : 'auto'}
       style={{
         width: '100%',
-        alignItems: 'flex-end',
-        justifyContent: 'flex-end',
       }}>
 
         {renderItemTypeComponent(item)}
