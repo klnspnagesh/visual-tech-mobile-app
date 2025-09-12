@@ -7,6 +7,7 @@ import {
   GETEQUIPMENTMANUF_TYPE,
   TOKEN,
   allCallTypesAssignArr,
+  allReasonsAsssignArr,
   allStatusAssignArr,
   allWorkOrderTypesAssignArr,
   equipmentAssignArr,
@@ -40,6 +41,7 @@ export const localEquipAndManufactureTypes = async manufactureTypes => {
           )
           .then(resp => resp.json())
           .then(resJson => {
+            console.log(resJson,'reasdasd>>>>>>>>>>')
             return resJson;
           })
           .catch(_err => {});
@@ -207,6 +209,49 @@ export const selectAllCallTypes = async () => {
     await allCallTypesAssignArr(allCallTypes);
 
     return allCallTypes;
+  } catch (error) {
+    throw error;
+  }
+};
+
+
+export const selectWoReasonTypes = async () => {
+  try {
+    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+    console.log(typeof loggedInSponsor,'loggedInSponsor>>>>>>>')
+    const selectQuery = 'SELECT * FROM reason WHERE sponsor_id=?';
+console.log(selectQuery,'selectQuery>>>>>>>>')
+    const woReasons = await new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          selectQuery,
+          [loggedInSponsor],
+          (_tx, results) => {
+            console.log(results,'results>>>>>>>>>')
+            const len = results.rows.length;
+            let allReasonArr = [];
+            for (let i = 0; i < len; i++) {
+              allReasonArr.push(results.rows.item(i));
+              console.log(results.rows.item(i),'akjsdha>>>>>')
+            }
+            allReasonArr = allReasonArr?.sort((a, b) =>
+              a?.reason
+                ?.trim()
+                .localeCompare(b?.reason?.trim()),
+            );
+            console.log(allReasonArr,'allReasonArr>>>>>>>>>')
+            resolve(allReasonArr);
+          },
+          error => {
+            reject(error);
+          },
+        );
+      });
+    });
+
+    await allReasonsAsssignArr(woReasons);
+console.log(woReasons,'woReasons>>>>>')
+    return woReasons;
   } catch (error) {
     throw error;
   }
