@@ -680,7 +680,7 @@ const WorkFlow = ({
       )?.workflow_complete ?? 0
     );
 
-    return workflowsRef.current;
+    return updatedWorkflows;
   };
 
   const getWoFlowResponseFlag = async workflowId => {
@@ -1578,7 +1578,7 @@ const completeStepLevel = async (specificWKflow, specificStep) => {
     await workflowCmpltStatus(
       specificWKflow.work_order_workflow_id, workflowCompleteStatusFromSteps ? workflowCompleteStatusFromSteps : rqrdIncmpUpdt ? 1 : 0
     );
-     return  workflowsRef.current
+     return updatedWorkflows;
   } catch (error) {
     console.error('❌ Error in completeStepLevel:', error);
   }

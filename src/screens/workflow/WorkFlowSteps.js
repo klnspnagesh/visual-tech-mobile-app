@@ -1663,7 +1663,7 @@ const closeSignatureModal = () => {
       // if (isDropdown) {
       //   inputitem.choice_result = addInput;
       // }
-      const stepUpdate = {
+      let stepUpdate = {
         ...inputitem,
         ...(isDropdown && {choice_result: addInput}),
         content_note: contentNote,
@@ -1716,11 +1716,16 @@ const closeSignatureModal = () => {
         stepComplete = NonRequiredStepRules(stepUpdate) ? 1 : 0;
       }
       // item.step_complete = stepComplete;
+      if (isDropdown && !isSyncApi) {
+        stepUpdate = {...stepUpdate, step_complete: stepComplete};
+      } else {
+        const resultWfs = await completeStepLevel(it, {
+          ...stepUpdate,
+          step_complete: stepComplete,
+        });
+      }
       await updateStepComplete(stepUpdate?.workorder_step_id, !stepComplete);
-      const resultWfs = await completeStepLevel(it, {
-        ...stepUpdate,
-        step_complete: stepComplete,
-      });
+
 
       const allowStepContent =
         stepUpdate?.type == ContentTypes.YESNO ||
@@ -1761,7 +1766,7 @@ const closeSignatureModal = () => {
         );
       }
       const trimmedContent = stepUpdate?.content_note?.trim() ?? '';
-      return resultWfs;
+      return stepUpdate;
     } catch (error) {}
   };
 
@@ -2147,22 +2152,22 @@ const closeSignatureModal = () => {
 
 
 
-  const insertWorkFlowForYes = async (response, item) => {
+  const insertWorkFlowForYes = async (response, stepToUpdate) => {
     try {
       if (response !== null) {
         if (response?.success === true) {
           handleYesOrNoModalData({isLoadingOrCheck: false});
 
           await updateLocalDbWorkOrderStep(
-            item?.workorder_step_id,
+            stepToUpdate?.workorder_step_id,
             '',
             response?.data?.choice_result,
           );
           await bulkUpdateUsers(response?.updated_workflows);
-          item.automation_work_flow_ids =
-            response?.data?.choice_result?.work_order_workflow_ids;
-          item.automation_workflows_name =
-            response?.data?.choice_result?.workflows_name;
+          // item.automation_work_flow_ids =
+          //   response?.data?.choice_result?.work_order_workflow_ids;
+          // item.automation_workflows_name =
+          //   response?.data?.choice_result?.workflows_name;
           const result = await insertWorkflowData(
             response?.workflow_response,
             response?.workflow_response[0]?.Steps,
@@ -2211,15 +2216,6 @@ const closeSignatureModal = () => {
       };
       if (!isConnected) return;
         const response = await automationWorkflowsApiCall(request_body);
-        if (response?.success === true) {
-        const choiceAttributes = response?.data.choice_attribute || [];
-        const matchedChoice = choiceAttributes.find(
-          (item) => item.workflow_step_choice_id === choiceId
-        );
-
-        item.image_required = matchedChoice?.image_required ?? item?.image_required;
-        item.note_required = matchedChoice?.note_required ?? item?.note_required;
-        }
       
       return response;
     } catch (err) {
@@ -2301,7 +2297,6 @@ const closeSignatureModal = () => {
       const endMoment = moment(endTimeStr, 'hh:mm A')
 
       // ✅ Condition 1: End must not exceed 11:59 PM today
-      console.log(endMoment,maxMoment,'maxMoment')
       if (endMoment.isAfter(maxMoment)) {
         setShowMessage('End time cannot go past 11:59 PM');
         setMessageModalVisible(true);
@@ -3334,15 +3329,37 @@ const closeSignatureModal = () => {
           item.automation_work_flow_ids.length > 0) ||
         getResponseWorkflowData?.[0]?.response_workflow_id?.length > 0
       ) {
+        let allWfls = null;
+        const choiceId = obj.choice_id
         await handleYesOrNoModalData({isOpen: true, isLoadingOrCheck: true});
-        const allWfls = await handleRadioYesNoButtonPress(
-          obj.choice_id,
+        const choiceStepItem = await handleRadioYesNoButtonPress(
+          choiceId,
           uuidNo,
-          false
+          false,
         );
         const updateReqStatus = await updateReqStatusForYesOrNo(
-        obj.choice_id,
-        item);
+          choiceId,
+          choiceStepItem,
+        );
+        if (updateReqStatus?.success === true) {
+          const choiceAttributes = updateReqStatus?.data.choice_attribute || [];
+          const matchedChoice = choiceAttributes.find(
+            choiceObj => choiceObj.workflow_step_choice_id === choiceId,
+          );
+          const stepToUpdate = {
+            ...choiceStepItem,
+            image_required:
+              matchedChoice?.image_required ?? item?.image_required,
+            note_required: matchedChoice?.note_required ?? item?.note_required,
+            automation_work_flow_ids:
+              updateReqStatus?.data?.choice_result?.work_order_workflow_ids,
+            automation_workflows_name:
+              updateReqStatus?.data?.choice_result?.workflows_name,
+          };
+          allWfls = await completeStepLevel(it, stepToUpdate);
+          // item.image_required = matchedChoice?.image_required ?? item?.image_required;
+          // item.note_required = matchedChoice?.note_required ?? item?.note_required;
+        }
         let updatedWorkflows =
           Array.isArray(allWfls) && allWfls.length > 0
             ? allWfls
@@ -3382,9 +3399,9 @@ const closeSignatureModal = () => {
 
         // Build a lookup map for faster access (O(1))
         const updatedMap = new Map(
-          updated.map(item => [
-            Number(item.work_order_workflow_id),
-            item.line_number,
+          updated.map(MapItem => [
+            Number(MapItem.work_order_workflow_id),
+            MapItem.line_number,
           ]),
         );
 

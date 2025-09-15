@@ -1124,68 +1124,60 @@ const closeSignatureModal = () => {
   }, []);
 
   const addinputFunction = async (inputitem, addInput, inputFrom, uuidNO, isSyncApi) => {
-
+    try {
       const isDropdown = inputFrom === 'dropdown';
       const contentNote = isDropdown ? '' : addInput;
       const choiceResult = isDropdown ? addInput : null;
-    // if (isDropdown) {
-    //   inputitem.choice_result = addInput;
-    // }
-      const stepUpdate = {
+
+      let stepUpdate = {
         ...inputitem,
-        ...(isDropdown && {choice_result: addInput}),
+        ...(isDropdown && { choice_result: addInput }),
         content_note: contentNote,
       };
-    return await new Promise(async (resolve, reject) => {
-      try {
-        const uuidNo = await generateUuidGlobal();
-        let shouldMarkComplete;
 
-        if (
-          ['Phone number input', 'Email input'].includes(stepUpdate?.numeric_unit)
-        ) {
-          const isValid =
-            stepUpdate.numeric_unit === 'Phone number input'
-              ? await mobileNumberValidation(stepUpdate?.content_note)
-              : emailValidation(stepUpdate?.content_note);
+      let stepComplete;
 
-          const isChecked = NonRequiredStepRules(stepUpdate);
+      if (
+        stepUpdate?.numeric_type === 'General Fields' &&
+        stepUpdate?.numeric_unit === 'Max/Min input'
+      ) {
+        const parts = (stepUpdate?.content_note || '').split('-');
+        const hasBothParts = parts[0]?.trim()?.length > 0 && parts[1]?.trim()?.length > 0;
+        stepComplete = hasBothParts ? (NonRequiredStepRules(stepUpdate) ? 1 : 0) : 0;
+      } else if (
+        stepUpdate?.numeric_unit === 'Phone number input' ||
+        stepUpdate?.numeric_unit === 'Email input'
+      ) {
+        const content = stepUpdate?.content_note?.trim() || '';
+        const isValid = stepUpdate?.numeric_unit === 'Phone number input'
+          ? await mobileNumberValidation(content)
+          : emailValidation(content);
+        stepComplete = content.length > 0 && isValid
+          ? (NonRequiredStepRules(stepUpdate) ? 1 : 0)
+          : 0;
+      } else if (
+        stepUpdate?.numeric_unit === 'Date Range' ||
+        (stepUpdate?.numeric_type === 'Date/Time' && stepUpdate?.numeric_unit === 'Time') ||
+        stepUpdate?.numeric_unit === 'Timeframe'
+      ) {
+        const parts = (stepUpdate?.content_note).split(',');
+        const hasEmptyValue = parts.some(p => p.trim() === '');
+        stepComplete = hasEmptyValue ? 0 : (NonRequiredStepRules(stepUpdate) ? 1 : 0);
+      } else {
+        stepComplete = NonRequiredStepRules(stepUpdate) ? 1 : 0;
+      }
 
-          const hasContent = stepUpdate?.content_note?.trim()?.length > 0;
-          shouldMarkComplete = hasContent && isValid ? (isChecked ? 1 : 0) : 0;
-        } else if (
-          stepUpdate?.numeric_type === 'General Fields' &&
-          stepUpdate?.numeric_unit === 'Max/Min input'
-        ) {
-          const parts = (stepUpdate?.content_note || '').split('-');
-          shouldMarkComplete =
-            parts.length === 2 && parts.every(part => part.trim().length > 0)
-              ? NonRequiredStepRules(stepUpdate)
-              : false;
-        } else if (
-          item?.numeric_unit === 'Date Range' ||
-          (item?.numeric_type === 'Date/Time' && item?.numeric_unit === 'Time') ||
-          item?.numeric_unit === 'Timeframe'
-        ) {
-          const parts = (stepUpdate?.content_note).split(',');
-          
-          const hasEmptyValue = parts?.some(p => p?.trim() === '');
+      if (isDropdown && !isSyncApi) {
+        stepUpdate = { ...stepUpdate, step_complete: stepComplete };
+      } else {
+        await backwardworkflowfun({ ...stepUpdate, step_complete: stepComplete }, false);
+      }
 
-          shouldMarkComplete =
-            hasEmptyValue
-              ? false
-              : NonRequiredStepRules(stepUpdate);
-        }else {
-          shouldMarkComplete = NonRequiredStepRules(stepUpdate);
-        }
-        // stepUpdate.step_complete = shouldMarkComplete ? 1 : 0;
-        const resultWfs =  await backwardworkflowfun({...stepUpdate, step_complete: shouldMarkComplete ? 1 : 0}, false);
-        await updateStepComplete(stepUpdate?.workorder_step_id, !shouldMarkComplete);
-        // ✅ Pass the updated object directly
+      await updateStepComplete(stepUpdate?.workorder_step_id, !stepComplete);
 
-        // ✅ Update Workorder Step
-        const allowStepContent =  stepUpdate?.type == ContentTypes.YESNO ||  stepUpdate?.type ==  ContentTypes.MULTIPLECHOICE;
-          
+      const allowStepContent =
+        stepUpdate?.type === ContentTypes.YESNO || stepUpdate?.type === ContentTypes.MULTIPLECHOICE;
+
         if (!allowStepContent) {
           UpdateWorkorderstep({
             workorder_step_id: stepUpdate.workorder_step_id,
@@ -1193,40 +1185,42 @@ const closeSignatureModal = () => {
             workorder_workflow_id: stepUpdate.work_order_workflow_id,
             content_note: contentNote,
             choice_result: choiceResult,
-            uuid_id: uuidNo,
+            uuid_id: uuidNO,
           });
           await updateLocalDbWorkOrderStep(
           stepUpdate?.workorder_step_id,
-          addInput,
-          addInput,
+          contentNote,
+          choiceResult
         );
         }
+
         if (
-          allowStepContent && isSyncApi &&
-          (stepUpdate?.automation_work_flow_ids == null ||
-            stepUpdate.automation_work_flow_ids.length === 0)
+          allowStepContent &&
+          isSyncApi &&
+          (!stepUpdate?.automation_work_flow_ids || stepUpdate.automation_work_flow_ids.length === 0)
         ) {
-         const choiceObj = await UpdateWorkorderstep({
+          const choiceObj = await UpdateWorkorderstep({
             workorder_step_id: stepUpdate.workorder_step_id,
             workorder_id: sono,
             workorder_workflow_id: stepUpdate.work_order_workflow_id,
             content_note: contentNote,
             choice_result: choiceResult,
-            uuid_id: uuidNo,
+            uuid_id: uuidNO,
           });
+
         await updateLocalDbWorkOrderStep(
           stepUpdate?.workorder_step_id,
           addInput,
-          choiceObj?.data?.choice_result,
+          choiceObj?.data?.choice_result
         );
-        }
-        resolve(resultWfs);
-      } catch (error) {
-        console.error('Error in workflow processing:', error);
-        reject(error);
       }
-    });
+
+      return stepUpdate;
+    } catch (error) {
+      console.error('❌ Error in addinputFunction:', error);
+    }
   };
+
 
   const selectedSeperateTimeFun = date => {
     const formattedTime = moment(date).format('hh:mm A');
@@ -1252,19 +1246,14 @@ const closeSignatureModal = () => {
 
   const handleRadioYesNoButtonPress = async (choiceId, uuidNo, isSyncApi) => {
     const isAlreadySelected = selectedYesNoChoiceId === choiceId;
-    setSelectedYesNoChoiceId(isAlreadySelected ? '' : choiceId);
-     await addinputFunction(
+    // setSelectedYesNoChoiceId(isAlreadySelected ? '' : choiceId);
+    return await addinputFunction(
       item,
       isAlreadySelected ? '' : choiceId,
       'dropdown',
       uuidNo,
       isSyncApi
     );
-      const updateYesNoStatus = await updateReqStatusForYesOrNo(
-      choiceId,
-      item,
-    );
-    return updateYesNoStatus;
   };
 
   const removeNoteForStep = async (
@@ -1597,7 +1586,6 @@ const closeSignatureModal = () => {
       const endMoment = moment(endTimeStr, 'hh:mm A')
 
       // ✅ Condition 1: End must not exceed 11:59 PM today
-      console.log(endMoment, maxMoment, 'maxMoment')
       if (endMoment.isAfter(maxMoment)) {
         setShowMessage('End time cannot go past 11:59 PM');
         setMessageModalVisible(true);
@@ -2823,22 +2811,22 @@ const closeSignatureModal = () => {
 
     return uniqueRecords;
   };
-  const insertWorkFlowForYes = async (response, item) => {
+  const insertWorkFlowForYes = async (response, stepToUpdate) => {
     try {
       if (response !== null) {
         if (response?.success === true) {
           handleYesOrNoModalData({isLoadingOrCheck: false});
 
           await updateLocalDbWorkOrderStep(
-            item?.workorder_step_id,
+            stepToUpdate?.workorder_step_id,
             '',
             response?.data?.choice_result,
           );
           await bulkUpdateUsers(response?.updated_workflows);
-          item.automation_work_flow_ids =
-            response?.data?.choice_result?.work_order_workflow_ids;
-          item.automation_workflows_name =
-            response?.data?.choice_result?.workflows_name;
+          // item.automation_work_flow_ids =
+          //   response?.data?.choice_result?.work_order_workflow_ids;
+          // item.automation_workflows_name =
+          //   response?.data?.choice_result?.workflows_name;
           const result = await insertWorkflowData(
             response?.workflow_response,
             response?.workflow_response[0]?.Steps,
@@ -2876,27 +2864,17 @@ const closeSignatureModal = () => {
     }
   };
 
-    const updateReqStatusForYesOrNo = async (choiceId, item) => {
+    const updateReqStatusForYesOrNo = async (choiceStepItem) => {
     try {
       let request_body = {
-        workorder_step_id: MathTruncHandler(item?.workorder_step_id),
+        workorder_step_id: MathTruncHandler(choiceStepItem?.workorder_step_id),
         workorder_id: MathTruncHandler(sono),
-        workorder_workflow_id: MathTruncHandler(item?.work_order_workflow_id),
-        content_note: item?.content_note || '',
-        choice_result: item?.choice_result || null,
+        workorder_workflow_id: MathTruncHandler(choiceStepItem?.work_order_workflow_id),
+        content_note: choiceStepItem?.content_note || '',
+        choice_result: choiceStepItem?.choice_result || null,
       };
       if (!isConnected) return;
         const response = await automationWorkflowsApiCall(request_body);
-        if (response?.success === true) {
-        const choiceAttributes = response?.data.choice_attribute || [];
-        const matchedChoice = choiceAttributes.find(
-          (item) => item.workflow_step_choice_id === choiceId
-        );
-
-        item.image_required = matchedChoice?.image_required ?? item?.image_required;
-        item.note_required = matchedChoice?.note_required ?? item?.note_required;
-        }
-      
       return response;
     } catch (err) {
       throw err;
@@ -3006,13 +2984,41 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
           item.automation_work_flow_ids.length > 0) ||
         getResponseWorkflowData?.[0]?.response_workflow_id?.length > 0
       ) {
+        let allWfls = null;
+        const choiceId = obj.choice_id
         await handleYesOrNoModalData({isOpen: true, isLoadingOrCheck: true});
-        const updateReqStatus = await handleRadioYesNoButtonPress(
-          obj.choice_id,
+        const choiceStepItem = await handleRadioYesNoButtonPress(
+          choiceId,
           uuidNo,
           false
         );
-        let updatedWorkflows = [...workflows];
+        const updateReqStatus = await updateReqStatusForYesOrNo(
+        choiceStepItem);
+       if (updateReqStatus?.success === true) {
+        const choiceAttributes = updateReqStatus?.data.choice_attribute || [];
+        const matchedChoice = choiceAttributes.find(
+          choiceObj => choiceObj.workflow_step_choice_id === choiceId,
+        );
+        const stepToUpdate = {
+          ...choiceStepItem,
+          image_required: matchedChoice?.image_required ?? item?.image_required,
+          note_required: matchedChoice?.note_required ?? item?.note_required,
+          automation_work_flow_ids:
+            updateReqStatus?.data?.choice_result?.work_order_workflow_ids,
+          automation_workflows_name:
+            updateReqStatus?.data?.choice_result?.workflows_name,
+        };
+        allWfls = await backwardworkflowfun(
+          stepToUpdate,
+          false,
+        );
+        // item.image_required = matchedChoice?.image_required ?? item?.image_required;
+        // item.note_required = matchedChoice?.note_required ?? item?.note_required;
+        }
+        let updatedWorkflows =
+          Array.isArray(allWfls) && allWfls.length > 0
+            ? allWfls
+            : [...workflows];
         if (
           item.automation_work_flow_ids &&
           item.automation_work_flow_ids.length > 0
@@ -3049,9 +3055,9 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
         const updated = insertWorkFlowForYesData?.updatedWorkflows || [];
 
         const updatedMap = new Map(
-          updated.map(item => [
-            Number(item.work_order_workflow_id),
-            item.line_number,
+          updated.map(MapItem => [
+            Number(MapItem.work_order_workflow_id),
+            MapItem.line_number,
           ]),
         );
 
@@ -3081,6 +3087,7 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
         await handleRadioYesNoButtonPress(obj.choice_id, uuidNo, true);
       }
     } catch (error) {
+      console.error(error, 'ebjgrbjgb>>>::::::')
       handleYesOrNoModalData({isOpen: false});
       // Optionally notify user here
     }
