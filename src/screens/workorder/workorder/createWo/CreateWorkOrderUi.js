@@ -3106,94 +3106,94 @@ const handleBackButtonModal = () => {
                                                   setDropdownZIndex(Boolean(bool));
                                                   if (!bool) {
                                                     setDropdownScrollDisable(Boolean(bool))
-                                                  }
-                                                  handleBgColorForDropDown(bool);
-                                                  handleAdditDropdownOpen(
-                                                    bool,
-                                                    dropdownRefs.additionalField.current.get(
-                                                      item?.field_id,
-                                                    ),
-                                                  );
-                                                }}
-                                                heightHandlerValues={
-                                                  heightHandlerValues
                                                 }
-                                              />
-                                            </View>
-                                          ) : (
-                                            item?.additional === true &&
-                                            item?.name && (
+                                                handleBgColorForDropDown(bool);
+                                                handleAdditDropdownOpen(
+                                                  bool,
+                                                  dropdownRefs.additionalField.current.get(
+                                                    item?.field_id,
+                                                  ),
+                                                );
+                                              }}
+                                              heightHandlerValues={
+                                                heightHandlerValues
+                                              }
+                                            />
+                                          </View>
+                                        ) : (
+                                          item?.additional === true &&
+                                          item?.name && (
+                                            <View
+                                              style={CreateWoUiStyles.custAdditionalFields(
+                                                dynamicFieldErrors[
+                                                item.field_id
+                                                ],
+                                                orientation,
+                                              )}>
                                               <View
-                                                style={CreateWoUiStyles.custAdditionalFields(
-                                                  dynamicFieldErrors[
-                                                  item.field_id
-                                                  ],
-                                                  orientation,
-                                                )}>
-                                                <View
-                                                  style={
-                                                    CreateWoUiStyles.textinputIcon
-                                                  }>
-                                                  {item.control_type !==
-                                                    'Date' ? (
-                                                    <TextInput
-                                                      multiline={true}
-                                                      returnKeyType="done"
-                                                      maxLength={100}
-                                                      style={[
-                                                        CreateWoUiStyles.custEquipNbrInput(
-                                                          fontSize,
-                                                        ),
-                                                      ]}
-                                                      placeholder={getPlaceholder(
-                                                        item.control_type,
-                                                      )}
-                                                      editable={
-                                                        !Boolean(activeDropdownId)
-                                                      }
-                                                      placeholderTextColor={
-                                                        Colors.black
-                                                      }
-                                                      keyboardType={getKeyboardType(
-                                                        item.control_type,
-                                                      )}
-                                                      value={item?.value}
-                                                      onChangeText={text =>
-                                                        handleChangeText(
-                                                          text,
-                                                          item,
-                                                        )
-                                                      }
-                                                    />
-                                                  ) : (
-                                                    <TouchableOpacity
-                                                      onPress={() =>
-                                                        showDatePicker(
-                                                          index,
-                                                          item.field_id,
-                                                          item,
-                                                        )
-                                                      }
-                                                      disabled={Boolean(
-                                                        activeDropdownId,
-                                                      )}>
-                                                      <View
+                                                style={
+                                                  CreateWoUiStyles.textinputIcon
+                                                }>
+                                                {item.control_type !==
+                                                  'Date' ? (
+                                                  <TextInput
+                                                    multiline={true}
+                                                    maxLength={100}
+                                                    style={[
+                                                      CreateWoUiStyles.custEquipNbrInput(
+                                                        fontSize,
+                                                      ),
+                                                    ]}
+                                                    placeholder={getPlaceholder(
+                                                      item.control_type,
+                                                    )}
+                                                    editable={
+                                                      !Boolean(activeDropdownId)
+                                                    }
+                                                    placeholderTextColor={
+                                                      Colors.black
+                                                    }
+                                                    keyboardType={getKeyboardType(
+                                                      item.control_type,
+                                                    )}
+                                                    value={item?.value}
+                                                    onChangeText={text =>
+                                                      handleChangeText(
+                                                        text,
+                                                        item,
+                                                      )
+                                                    }
+                                                  />
+                                                ) : (
+                                                  <TouchableOpacity 
+                                                  testID='addFieldsWoDate'
+                                                    onPress={() =>
+                                                      showDatePicker(
+                                                        index,
+                                                        item.field_id,
+                                                        item,
+                                                      )
+                                                    }
+                                                    disabled={Boolean(
+                                                      activeDropdownId,
+                                                    )}>
+                                                    <View
+                                                      style={{
+                                                        flexDirection: 'row',
+                                                        justifyContent:
+                                                          'center',
+                                                        alignItems: 'center',
+                                                        height: 34,
+                                                      }}>
+                                                      <Icon
+                                                        name="calendar"
+                                                        size={18}
+                                                        color="gray"
+                                                      />
+                                                      <Text
                                                         style={{
-                                                          flexDirection: 'row',
-                                                          justifyContent:
-                                                            'center',
-                                                          alignItems: 'center',
-                                                          height: 34,
-                                                        }}>
-                                                        <Icon
-                                                          name="calendar"
-                                                          size={18}
-                                                          color="gray"
-                                                        />
-                                                        <Text
-                                                          style={{
-                                                            marginRight: 8,
-                                                            // marginTop: 2,
+                                                          marginRight: 8,
+                                                          // marginTop: 2,
 
                                                             fontSize:
                                                               increaseFontSize(

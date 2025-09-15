@@ -483,7 +483,7 @@ const EquipmentInfo = ({route, navigation}) => {
                   <View
                     style={{
                       width: '40%',
-                      padding: 8,
+                      paddingHorizontal: 8,
                       alignItems: 'flex-end',
                     }}>
                     {visibleFields?.shouldShowEquipmentType &&
@@ -492,6 +492,14 @@ const EquipmentInfo = ({route, navigation}) => {
                           {equiObject?.name?.equipment_type_name}
                         </Text>
                       )}
+
+                    {visibleFields?.shouldShowManufacturerCode &&
+                      !!equiObject?.manufacturer_code && (
+                        <Text style={styles.requiredStyles(fontSize)}>
+                          {equiObject?.manufacturer?.manufacturer_code}
+                        </Text>
+                      )}
+
 
                     {visibleFields?.shouldShowManufacturerCode &&
                       !!equiObject?.manufacturer_code && (

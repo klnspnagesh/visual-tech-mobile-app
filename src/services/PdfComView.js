@@ -86,30 +86,6 @@ const PdfComView = ({route, navigation}) => {
     } catch (error) {}
   };
 
-  // Pick a PDF file
-  const pickPDFFile = async () => {
-    try {
-      const pickerResult = await DocumentPicker.pick({
-        type: [DocumentPicker.types.pdf],
-      });
-
-      const config = ComPDFKit.getDefaultConfig({
-        modeConfig: {
-          initialViewMode: CPDFViewMode.ANNOTATIONS,
-          availableViewModes: [CPDFViewMode.ANNOTATIONS],
-        },
-      });
-      ComPDFKit.openDocument(pickerResult[0]?.uri, '', config);
-    } catch (err) {}
-  };
-
-  const openSample = () => {
-    const samplePDF =
-      Platform.OS === 'android' ? `file://${filedPath}` : 'PDF_Document.pdf';
-    const config = ComPDFKit.getDefaultConfig({});
-    ComPDFKit.openDocument(samplePDF, '', config);
-  };
-
   const onPageChanged = pageIndex => {};
 
   const saveDocument = async () => {
@@ -1032,80 +1008,6 @@ const PdfComView = ({route, navigation}) => {
           let key = field?.field_name;
           let value = updatedText;
           switch (field?.table_name) {
-            // case 'customer':
-            //   let customerId = customerData.customer_id;
-            //   let conditions = {
-            //     customer_id: customerId,
-            //   }; // Use 'key' here
-            //   data = await frameWhereCondition(conditions);
-            //   await updateRecord(
-            //     field?.table_name,
-            //     field?.field_name,
-            //     updatedText,
-            //     data?.whereCondition,
-            //     data?.whereArgs,
-            //   );
-            //   break;
-
-            // case 'work_order':
-            //   let woid = workOrder.work_order_id;
-            //   let workconditions = {
-            //     work_order_id: woid,
-            //   };
-            //   data = await frameWhereCondition(workconditions);
-
-            //   await updateRecord(
-            //     field?.table_name,
-            //     field?.field_name,
-            //     updatedText,
-            //     data?.whereCondition,
-            //     data?.whereArgs,
-            //   );
-            //   break;
-
-            // case 'contact':
-            //   let contactconditiions = {
-            //     contact_id: contactData?.contact_id,
-            //   };
-            //   data = await frameWhereCondition(contactconditiions);
-            //   await updateRecord(
-            //     field?.table_name,
-            //     field?.field_name,
-            //     updatedText,
-            //     data?.whereCondition,
-            //     data?.whereArgs,
-            //   );
-            //   break;
-
-            // case 'assignment':
-            //   let assignmentconditiions = {
-            //     technician_code: assignmentData?.technician_code,
-            //   };
-            //   data = await frameWhereCondition(assignmentconditiions);
-            //   await updateRecord(
-            //     field?.table_name,
-            //     field?.field_name,
-            //     updatedText,
-            //     data?.whereCondition,
-            //     data?.whereArgs,
-            //   );
-            //   break;
-
-            // case 'sponsor':
-            //   let sponsorconditiions = {
-            //     sponsor_id: sponsorData?.sponsor_id,
-            //   };
-            //   data = await frameWhereCondition(sponsorconditiions);
-
-            //   await updateRecord(
-            //     field?.table_name,
-            //     field.field_name,
-            //     updatedText,
-            //     data?.whereCondition,
-            //     data?.whereArgs,
-            //   );
-            //   break;
-
             case 'workflow':
               let masterFieldName = '';
               masterFieldName = field.name;

@@ -124,24 +124,24 @@ const AuthStack = ({route, routeCallBack}) => {
         />
       )}
 
-      <Stack.Screen
+<Stack.Screen
         name={FORGET_PASSWORD}
-        component={ForgetPassword}
+        initialParams={{route: route?.params}}
         options={{
           headerShown: false,
         }}
-      />
+      >{props => <ForgetPassword {...props} routeCallBack={routeCallBack} />}</Stack.Screen>
       <Stack.Screen
         name={RESET_PASSWORD}
-        component={ResetPassword}
+        initialParams={{route: route?.params}}
         options={{
           headerShown: false,
         }}
-      />
-
-      <Stack.Screen name={'PinLogin'} options={{headerShown: false}}>
-        {props => <PinLogin {...props} routeCallBack={routeCallBack} />}
-      </Stack.Screen>
+      >{props => <ResetPassword {...props} routeCallBack={routeCallBack} />}</Stack.Screen>
+      
+        <Stack.Screen name={'PinLogin'}  options={{headerShown: false,}}>
+                {props => <PinLogin {...props} routeCallBack={routeCallBack} />}
+        </Stack.Screen>
     </Stack.Navigator>
   );
 };

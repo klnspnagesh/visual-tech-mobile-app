@@ -35,26 +35,26 @@ import BookShelfIcon from '../assets/Images/bookshelf.svg';
 import BookShelfOutlineIcon from '../assets/Images/BookShelfOutline.svg';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {HandleModeChange} from '../utils/OrientationChange';
-
+ 
 const Tab = createMaterialTopTabNavigator();
-
+ 
 function MyTabBar({state, descriptors, navigation, fontSize, iconSize}) {
   const translateX = useRef(new Animated.Value(0)).current;
   const orientation = HandleModeChange();
   const screenWidth = Dimensions.get('window').width;
-
+ 
   const tabWidth =
     orientation === Varaitions.LANDSCAPE
       ? (screenWidth * 0.9) / state.routes.length
       : screenWidth / state.routes.length;
-
+ 
   useEffect(() => {
     Animated.spring(translateX, {
       toValue: state.index * tabWidth,
       useNativeDriver: true,
     }).start();
   }, [state.index, tabWidth]);
-
+ 
   const iconSizeValue = increaseIconSize(20, iconSize);
 
   const getLabelIcon = (label, focus) => {
@@ -86,7 +86,7 @@ function MyTabBar({state, descriptors, navigation, fontSize, iconSize}) {
         ) : (
           <BookShelfOutlineIcon height={iconSizeValue} width={iconSizeValue} />
         );
-
+ 
       default:
         return focus ? (
           <FileIcon height={iconSizeValue} width={iconSizeValue} />
@@ -118,8 +118,8 @@ function MyTabBar({state, descriptors, navigation, fontSize, iconSize}) {
             : route.name;
 
         const isFocused = state.index === index;
-        const isLargeScreen = screenWidth > 400; // 👈 iPad threshold
-
+        const isLargeScreen = screenWidth > 500; // 👈 iPad threshold
+ 
         const onPress = () => {
           const event = navigation.emit({
             type: 'tabPress',
@@ -129,7 +129,7 @@ function MyTabBar({state, descriptors, navigation, fontSize, iconSize}) {
             navigation.navigate(route.name);
           }
         };
-
+ 
         return (
           <TouchableOpacity
             key={route.key}
@@ -153,7 +153,7 @@ const renderCustInfo = (route, navigation, info) => (
 const renderCustLibrary = (route, navigation, info) => (
   <CustLibrary route={route.params.params !== undefined ? route.params : route} navigation={navigation} data={info} />
 );
-
+ 
 const renderSettings = (route, navigation, info) => (
   <CustSettings route={route.params.params !== undefined ? route.params : route} navigation={navigation} data={info} />
 );
@@ -237,6 +237,7 @@ const styles = StyleSheet.create({
     width: tabWidth,
     alignItems: 'center',
     justifyContent: 'center',
+    alignSelf:'center',
     paddingVertical: 6,
     paddingHorizontal: 4,
     flexDirection: isLargeScreen ? 'row' : 'column', // 👈 dynamic layout
