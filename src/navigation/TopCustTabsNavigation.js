@@ -24,7 +24,7 @@ import CustEquipments from '../screens/customer/equipments/CustEquipments';
 import {Varaitions} from '../utils/constants';
 import {useFontSize} from '../components/FontSizeContext';
 import {useIsFocused} from '@react-navigation/native';
- 
+
 import FileIcon from '../assets/Images/File.svg';
 import FileOutlineIcon from '../assets/Images/FileOutline.svg';
 import BriefCaseOutlineIcon from '../assets/Images/BriefCaseOutline.svg';
@@ -56,7 +56,7 @@ function MyTabBar({state, descriptors, navigation, fontSize, iconSize}) {
   }, [state.index, tabWidth]);
  
   const iconSizeValue = increaseIconSize(20, iconSize);
- 
+
   const getLabelIcon = (label, focus) => {
     switch (label) {
       case 'Details':
@@ -65,21 +65,21 @@ function MyTabBar({state, descriptors, navigation, fontSize, iconSize}) {
         ) : (
           <FileOutlineIcon height={iconSizeValue} width={iconSizeValue} />
         );
- 
+
       case Strings.TITLECUSTSETTINGS:
         return focus ? (
           <BriefCaseIcon height={iconSizeValue} width={iconSizeValue} />
         ) : (
           <BriefCaseOutlineIcon height={iconSizeValue} width={iconSizeValue} />
         );
- 
+
       case Strings.TITLECUSTEQUIPMENTS:
         return focus ? (
           <EqptIcon height={iconSizeValue} width={iconSizeValue} />
         ) : (
           <EqptOutlineIcon height={iconSizeValue} width={iconSizeValue} />
         );
- 
+
       case Strings.TITLELIBRARY:
         return focus ? (
           <BookShelfIcon height={iconSizeValue} width={iconSizeValue} />
@@ -95,7 +95,7 @@ function MyTabBar({state, descriptors, navigation, fontSize, iconSize}) {
         );
     }
   };
- 
+
   return (
     <View style={{flexDirection: 'row', position: 'relative'}}>
       <Animated.View
@@ -116,7 +116,7 @@ function MyTabBar({state, descriptors, navigation, fontSize, iconSize}) {
             : options.title !== undefined
             ? options.title
             : route.name;
- 
+
         const isFocused = state.index === index;
         const isLargeScreen = screenWidth > 500; // 👈 iPad threshold
  
@@ -145,11 +145,11 @@ function MyTabBar({state, descriptors, navigation, fontSize, iconSize}) {
     </View>
   );
 }
- 
+
 const renderCustInfo = (route, navigation, info) => (
   <CustInfo route={route.params.params !== undefined ? route.params : route} navigation={navigation} data={info} />
 );
- 
+
 const renderCustLibrary = (route, navigation, info) => (
   <CustLibrary route={route.params.params !== undefined ? route.params : route} navigation={navigation} data={info} />
 );
@@ -157,7 +157,7 @@ const renderCustLibrary = (route, navigation, info) => (
 const renderSettings = (route, navigation, info) => (
   <CustSettings route={route.params.params !== undefined ? route.params : route} navigation={navigation} data={info} />
 );
- 
+
 const renderCustEquipments = (route, navigation, info) => (
   <CustEquipments route={route.params.params !== undefined ? route.params : route} navigation={navigation} data={info} />
 );
@@ -166,35 +166,35 @@ const TopCustTabsNavigation = ({route, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
   const [_title, setTitle] = React.useState(route?.params?.custItem?.Customer?.name);
   const [info, setInfo] = React.useState('');
- 
+
   const MemoCustInfoComponent = React.memo(({route, navigation, info}) => {
     const isFocused = useIsFocused();
     const [shouldRender, setShouldRender] = React.useState(false);
     useEffect(() => setShouldRender(isFocused), [isFocused]);
     return shouldRender ? renderCustInfo(route, navigation, info) : null;
   });
- 
+
   const MemoCustWorkOrderComponent = React.memo(({route, navigation, info}) => {
     const isFocused = useIsFocused();
     const [shouldRender, setShouldRender] = React.useState(false);
     useEffect(() => setShouldRender(isFocused), [isFocused]);
     return shouldRender ? renderSettings(route, navigation, info) : null;
   });
- 
+
   const MemoCustEquipmentComponent = React.memo(({route, navigation, info}) => {
     const isFocused = useIsFocused();
     const [shouldRender, setShouldRender] = React.useState(false);
     useEffect(() => setShouldRender(isFocused), [isFocused]);
     return shouldRender ? renderCustEquipments(route, navigation, info) : null;
   });
- 
+
   const MemoCustLibraryComponent = React.memo(({route, navigation, info}) => {
     const isFocused = useIsFocused();
     const [shouldRender, setShouldRender] = React.useState(false);
     useEffect(() => setShouldRender(isFocused), [isFocused]);
     return shouldRender ? renderCustLibrary(route, navigation, info) : null;
   });
- 
+
   return (
     <SafeAreaView style={styles.MainView}>
       <CustDynamicHeader title={_title} route={route.params} navigation={navigation} reload={''} />
@@ -225,9 +225,9 @@ const TopCustTabsNavigation = ({route, navigation}) => {
     </SafeAreaView>
   );
 };
- 
+
 export default TopCustTabsNavigation;
- 
+
 const styles = StyleSheet.create({
   MainView: {
     flex: 1,
@@ -237,6 +237,7 @@ const styles = StyleSheet.create({
     width: tabWidth,
     alignItems: 'center',
     justifyContent: 'center',
+    alignSelf:'center',
     paddingVertical: 6,
     paddingHorizontal: 4,
     flexDirection: isLargeScreen ? 'row' : 'column', // 👈 dynamic layout
