@@ -400,7 +400,8 @@ const WorkFlow = ({
           ?.getScrollResponder()
           ?.scrollTo({x: 0, y: scrollVertical, animated: true});
         setIsLayoutReady(false);
-        scrollPosition?.current >= scrollVertical - 20 &&  setInitialScroll(false);
+        setInitialScroll(false);
+        handleScrollStorage(0)
       }, 1);
     }
   }, [
@@ -2154,9 +2155,6 @@ const caputeScrollOnUnmount = (event) => {
 
   const WorkFlowStepsList = ({item, it}) => {
      const hasChildren = item?.children?.length > 0;
-     const sortedChildren = useMemo(() => {
-    return item?.children?.sort((a, b) => a.line_number - b.line_number)
-  }, [item?.children]);
 
   
     return (
@@ -2213,7 +2211,7 @@ const caputeScrollOnUnmount = (event) => {
                 {hasChildren && expandedSteps[item?.workorder_step_id] && (
                   
                     <FlatList
-                    data={sortedChildren || []}
+                    data={item?.children || []}
                     renderItem={({item:childItem})=>{
                             return (
                               <WorkFlowChildrenStepList
@@ -2224,6 +2222,8 @@ const caputeScrollOnUnmount = (event) => {
                     }}
                     contentContainerStyle={{flexGrow: 1,}}
                     keyExtractor={(_, i)=> i.toString()}
+                    scrollEnabled={false}
+                    initialNumToRender={scrollVertical > 0 && item?.children?.length > 50 ? item?.children.length : Math.ceil(item?.children.length/4) }
                     />
                 )}
                 
@@ -2464,9 +2464,6 @@ const caputeScrollOnUnmount = (event) => {
   });
 
   const SectionRenderItems = useCallback(({item, section}) => {
-    const sortedSteps = useMemo(() => {
-  return item?.Workflows_steps?.sort((a, b) => a.line_number - b.line_number) || [];
-}, [item?.Workflows_steps]);
     if (!collapsedSections[section.id]) return null;
     return (
       <View style={styles.renderItemContainerStyles}>
@@ -2476,15 +2473,16 @@ const caputeScrollOnUnmount = (event) => {
             paddingHorizontal: 4,
           }}>
             <FlatList
-              data={sortedSteps}
+              data={item?.Workflows_steps}
               renderItem={({item:stepsItem})=>(<WorkFlowStepsList
                                                   item={stepsItem}
                                                   it={item}
                                                   style={{width:"100%"}}
                                                 />)}
               keyExtractor={(item)=> item?.line_number.toString()}
-              initialNumToRender={sortedSteps.length}
+              initialNumToRender={scrollVertical > 0 && item?.Workflows_steps.length > 50 ? item?.Workflows_steps.length : Math.ceil(item?.Workflows_steps.length/4) }
               contentContainerStyle={{flexGrow: 1}}
+              scrollEnabled={false}
             />
           
         </View>
@@ -2549,21 +2547,11 @@ const caputeScrollOnUnmount = (event) => {
   }, [workflows]);
 
    const keyExtractor = useCallback(
-    (item) =>
-      item?.work_order_step_id?.toString() ||
-      item?.work_order_workflow_id?.toString(),
+    (item) => item?.work_order_workflow_id?.toString(),
     [workflows]
   );
 
   const SectionsListComponent = () => {
-    // const WorkFlowsdata = [...workflows]
-    //           .sort((a, b) => a.line_number - b.line_number)
-    //           .map((workflow, index) => ({
-    //             title: workflow?.workflow_name,
-    //             id: workflow?.work_order_workflow_id,
-    //             data: [workflow],
-    //             index,
-    //           }))
     return (
       <KeyboardAvoidingView
         style={{flex: 1}}
@@ -2576,8 +2564,6 @@ const caputeScrollOnUnmount = (event) => {
             stickySectionHeadersEnabled={true}
             sections={WorkFlowsdata}
             keyExtractor={keyExtractor}
-            // keyExtractor={({work_order_workflow_id}) => work_order_workflow_id}
-            // renderSectionHeader={SectionHeaderItems}
                 renderSectionHeader={({section})=> <SectionHeaderItems section={section} />}
             SectionSeparatorComponent={SectionItemSeparator}
             renderItem={SectionRenderItems}
@@ -2596,13 +2582,6 @@ const caputeScrollOnUnmount = (event) => {
 
               setIsLayoutReady(true)}
               }
-            // onContentSizeChange={(w, h) => {
-            //   // handleContentSizeChange(w, h);
-            //   if (lockAutoScroll) {
-            //     setInitialScroll(true);
-            //     setIsLayoutReady(true);
-            //   }
-            // }}
             scrollEventThrottle={16}
             keyboardShouldPersistTaps={'handled'}
           />
