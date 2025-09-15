@@ -118,7 +118,7 @@ function MyTabBar({state, descriptors, navigation, fontSize, iconSize}) {
             : route.name;
  
         const isFocused = state.index === index;
-        const isLargeScreen = screenWidth > 400; // 👈 iPad threshold
+        const isLargeScreen = screenWidth > 500; // 👈 iPad threshold
  
         const onPress = () => {
           const event = navigation.emit({
