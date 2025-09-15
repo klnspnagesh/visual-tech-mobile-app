@@ -25,7 +25,7 @@ import CustomButton from '../../components/atoms/CustomButton';
 import PasswordResetModal from './PasswordResetModal';
 import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 
-const ForgetPassword = ({navigation}) => {
+const ForgetPassword = ({ navigation, route, routeCallBack }) => {
   const state = UseAppContext();
   const {handleClearPassword, handleCloseLogoutModal, handleHideResetPin} =
     state;
@@ -210,6 +210,7 @@ const ForgetPassword = ({navigation}) => {
         closeModal={handleCloseModal}
         navigation={navigation}
         TechEmail={resetEmail || userEmail}
+        routeCallBack={routeCallBack}
       />
     </View>
   );
