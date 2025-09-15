@@ -2579,7 +2579,11 @@ const closeSignatureModal = () => {
     );
     const calculationFields = masterFieldData?.filter(
       item =>
-        String(item?.field_type) === '2' || String(item?.field_type) === '3',
+        String(item?.field_type) === '3',
+    );
+    const remoteFields = masterFieldData?.filter(
+      item =>
+        String(item?.field_type) === '2',
     );
     const formattedCalculationFields = [
       ...new Map(
@@ -2605,6 +2609,7 @@ const closeSignatureModal = () => {
           caliculation_data,
           localFields,
           calculationFields,
+          remoteFields,
         );
 
         if (response?.success) {
@@ -2671,6 +2676,7 @@ const closeSignatureModal = () => {
     caliculation_data,
     localFields,
     calculationFields,
+    remoteFields,
   ) {
     const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
     const techCode = await getUserFromStorageAsync(Strings.TECH_ID);
@@ -2952,7 +2958,6 @@ const closeSignatureModal = () => {
           await RNFS.readFile(newFilePath, 'base64'),
         );
         const form = existingPdfDoc.getForm();
-
         form
           .getFields()
           .filter(field => !field.getName()?.includes('.'))
@@ -2970,16 +2975,11 @@ const closeSignatureModal = () => {
             const matchedCalculationField = calculationFields?.find(
               item => item?.pdf_field.toLowerCase() === fieldName.toLowerCase(),
             );
+            const matchedRemoteField = remoteFields?.find(
+              item => item?.pdf_field.toLowerCase() === fieldName.toLowerCase(),
+            );
+            const masterData = JSON.parse(workOrder?.master_data)
 
-            // If calculation field matched, use its value
-            if (matchedCalculationField) {
-              const calcValue =
-                caliculation_data?.[matchedCalculationField?.field_name];
-              if (calcValue !== undefined) {
-                textObj.setText(String(calcValue));
-              }
-            }
-            console.log(matchedLocalField,technicianData,workOrder,assignmentData,fieldName,'matchedLocalField');
             // If local field matched, get data based on table
             if (matchedLocalField) {
               let fieldValue;
@@ -3019,7 +3019,27 @@ const closeSignatureModal = () => {
               if (fieldValue !== undefined) {
                 textObj.setText(String(fieldValue));
               }
+              return;
             }
+            // If calculation field matched, use its value
+            if (matchedCalculationField) {
+              const calcValue =
+                caliculation_data?.[matchedCalculationField?.field_name];
+              if (calcValue !== undefined) {
+                textObj.setText(String(calcValue));
+              }
+              return;
+            }
+            // If remote field matched, get data from maste_data in workorder
+            if (matchedRemoteField) {
+              const remoteValue =
+                masterData?.[matchedRemoteField?.field_name];
+              if (remoteValue !== undefined) {
+                textObj.setText(String(remoteValue));
+              }
+              return;
+            }
+            
           });
 
         form
