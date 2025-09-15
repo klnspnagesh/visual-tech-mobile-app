@@ -900,6 +900,7 @@ const EquipementUI = ({
               ) : (
                 // <View style={{flex:1,  marginRight: 10 }}>
                 <TouchableOpacity
+                  testID='addFieldsEqpDate'
                   onPress={() => {
                     showDatePicker(index, item.field_id, item);
                     Keyboard.dismiss();
