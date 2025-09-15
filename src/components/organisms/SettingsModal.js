@@ -16,7 +16,6 @@ import {
   settingsTechName,
   Varaitions,
 } from '../../utils/constants';
-import ChangePasswordModal from './ChangePasswordModal';
 import UpdateModal from './UpdateModal';
 import LogoutModal from './LogoutModal';
 import {
@@ -326,7 +325,7 @@ handleIsFromPinManager(true)
 
                 <View style={styles.versionView}>
                   <Text style={styles.profileInfo(fontSize)}>
-                    App Version : Dev-04-09-2025
+                    App Version : Dev-12-09-2025-Feature
                   </Text>
                 </View>
               </View>
@@ -334,12 +333,6 @@ handleIsFromPinManager(true)
           </View>
         </TouchableOpacity>
       </Modal>
-
-      <ChangePasswordModal
-        handlePswdModal={() => setchangePswdModalVisible(false)}
-        handleModal={changePswdModalVisible}
-        navigation={navigation}
-      />
 
       <TextManagerModal
         handlePswdModal={() => setTextManagerModal(false)}

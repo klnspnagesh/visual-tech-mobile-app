@@ -3186,6 +3186,7 @@ const handleBackButtonModal = () => {
                                                   />
                                                 ) : (
                                                   <TouchableOpacity
+                                                    testID='addFieldsWoDate'
                                                     onPress={() =>
                                                       showDatePicker(
                                                         index,
