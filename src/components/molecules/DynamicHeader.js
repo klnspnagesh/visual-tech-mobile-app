@@ -436,9 +436,6 @@ useEffect(() => {
   };
 
 
-  const iconSizeValue = increaseIconSize(22, iconSize);
-
-
 const getTitleConfig = () => {
   switch (title) {
     case Strings.WOWORKFLOW:
@@ -462,6 +459,48 @@ const getTitleConfig = () => {
 };
 
 const config = getTitleConfig();
+
+
+  const renderTitleAction = () => {
+    const buttonContainerStyle = {
+      flexDirection: 'row',
+      marginRight: 10,
+    };
+
+    if (route?.jobStatus === Status.COMPLETED) return <View />;
+
+    switch (title) {
+      case Strings.WODETAIL:
+        return (
+          <View style={buttonContainerStyle}>
+            <TouchableOpacity onPress={() => {
+              SubNavigation({
+                to: 'CreateWorkOrderUi',
+                params: { ...route, type: 'Edit', uuid_id: sono },
+                navigation: navigation,
+              });
+            }}>
+              <Icon name={IconNames.PENCIL} size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
+                style={styles.ellipsStyle(iconSize)} />
+            </TouchableOpacity>
+          </View>
+        );
+
+      case Strings.MEDIACENTER2:
+        return (
+          <View style={buttonContainerStyle}>
+            <TouchableOpacity onPress={handleAttachModal}>
+              <AddIcon width={25} height={25} />
+            </TouchableOpacity>
+          </View>
+        );
+
+      default:
+        return <View />;
+    }
+  };
+
+
 
 
   return (
@@ -539,11 +578,12 @@ const config = getTitleConfig();
           )}
         </View>
         <View style={styles.filterMainTop}>
+          
+
           {filterIconVisable && (
             <View
-              pointerEvents={
-                route?.jobStatus === Status.COMPLETED ? 'none' : 'auto'
-              }>
+              pointerEvents={route?.jobStatus === Status.COMPLETED ? 'none' : 'auto'}
+              style={{ opacity: route?.jobStatus === Status.COMPLETED ? 0.5 : 1 }}>
               <TouchableOpacity
                 onPress={() => {
                   SubNavigation({
@@ -552,76 +592,21 @@ const config = getTitleConfig();
                     navigation: navigation,
                   });
                 }}
-                style={{paddingRight: 7}}>
-                {/* <Image
+                style={{ paddingRight: 7 }}>
+                <AddIcon
+                  width={25}
+                  height={25}
+                  color={Colors.shadow}
                   style={styles.filterMain(
                     iconSize,
-                    route?.jobStatus === Status.COMPLETED ? true : false,
+                    route?.jobStatus === Status.COMPLETED
                   )}
-                  source={filterIconVisable && require(FilterMain)}
-                  color={Colors.shadow}
-                /> */}
-
-                {filterIconVisable && (
-                  <AddIcon
-                    width={25}
-                    height={25}
-                    color={Colors.shadow}
-                    style={styles.filterMain(
-                      iconSize,
-                      route?.jobStatus === Status.COMPLETED ? true : false,
-                    )}
-                  />
-                )}
+                />
               </TouchableOpacity>
             </View>
           )}
-          {title === Strings.WODETAIL ? (
-            <View
-              style={{
-                flexDirection: 'row',
-                marginRight: 10,
-              }}>
-              {route?.jobStatus === Status.COMPLETED ? (
-                ''
-              ) : (
-                <TouchableOpacity
-                  onPress={() => {
-                    SubNavigation({
-                      to: 'CreateWorkOrderUi',
-                      params: {...route, type: 'Edit', uuid_id: sono},
-                      navigation: navigation,
-                    });
-                  }}>
-                  <Icon
-                    name={IconNames.PENCIL}
-                    size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
-                    style={styles.ellipsStyle(iconSize)}
-                  />
-                </TouchableOpacity>
-              )}
-            </View>
-          ) : (
-            <View />
-          )}
-
-          {title === Strings.MEDIACENTER2 ? (
-            <View
-              style={{
-                flexDirection: 'row',
-                marginRight: 10,
-              }}>
-              {route?.jobStatus === Status.COMPLETED ? (
-                ''
-              ) : (
-                <TouchableOpacity onPress={handleAttachModal}>
-                  <AddIcon width={25} height={25} />
-                </TouchableOpacity>
-              )}
-            </View>
-          ) : (
-            <View />
-          )}
+        {renderTitleAction()}
+   
           <TouchableOpacity onPress={() => getActionOnHeader()}>
             <Icon
               name={IconNames.ELLIPSISVERTICAL}
@@ -765,13 +750,7 @@ const styles = StyleSheet.create({
     '100%',
     borderBottomColor: Colors.blue7,
   }),
-  jobStatusStyle: fontSize => ({
-    alignSelf: alignProps.FLEXEND,
-    marginRight: 1,
-    marginTop: 3,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    color: Colors.blue7,
-  }),
+
   custName: (orientation, fontSize) => ({
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     fontFamily: FontsFamily.SOFIAPRO,
@@ -797,7 +776,6 @@ const styles = StyleSheet.create({
     width: increaseIconSize(IconSizes.MEDIUM, iconSize),
     height: increaseIconSize(IconSizes.MEDIUM, iconSize),
   }),
-  headerDetails: {marginTop: 45},
 
   threeViews: orientation => ({
     width: orientation === Varaitions.LANDSCAPE ? '100%' : WINDOWWIDTH,
