@@ -633,7 +633,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
 
                 setWorkOrderData(prevWorkOrderData => ({
                   ...prevWorkOrderData,
-                  work_order_id: workOrderDetails.work_order_id,
+                  work_order_id: MathTruncHandler(workOrderDetails.work_order_id),
                   sponsor_id: workOrderDetails.sponsor_id,
                   name: workOrderDetails.name,
                   status: getStatusType(
@@ -1121,10 +1121,10 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
             customerDesc: res?.data?.workOrderResponse?.data?.note || '',
             jobStatus: res?.data?.workOrderResponse?.data?.status || 'No Staus',
             cookies: res?.data?.workOrderResponse?.data?.cookies || '',
-            woObject: workOrderData,
+            woObject: workOrderData || {},
             route: route?.params?.route ? route?.params?.route : {},
             screen: route?.params?.screen ? route?.params?.screen : '',
-            from_screen: route?.params?.from_screen,
+            from_screen: route?.params?.from_screen || '',
           },
           navigation: navigation,
         });

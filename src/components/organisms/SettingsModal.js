@@ -353,7 +353,7 @@ handleIsFromPinManager(true)
         navigation={navigation}
       />
 
-      {logoutModalStatus && (
+      {logoutModal && (
         <LogoutModal
           navigation={navigation}
           handlePswdModal={() => setLogoutModal(false)}
