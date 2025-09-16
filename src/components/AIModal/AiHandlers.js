@@ -1,37 +1,24 @@
 import { GoogleGenAI } from "@google/genai";
+import { secretKeys } from "../../config/Environment";
+import Strings from "../../utils/Strings";
  
 export const aiFunction = async (aiNote,setMessageModalVisible,
     setShowMessage) => {
   const ai = new GoogleGenAI({
-    apiKey: "AIzaSyA_sVYR4A8Ffzqu1smTtA1YeCtrzNEVrqM",
+    apiKey: secretKeys.aiKey,
   });
  
   let prompt = "";
  
-  // if (aiNote && aiNote.trim() !== "") {
-    // Case 1: paraphrase existing note
-
-const technicianPrompts = [
-  `Please generate a JSON with one key "Note". The "Note" value should be a motivational sentence for a technician.`,
-  `Please generate a JSON with one key "Note". The "Note" value should be a troubleshooting reminder for a field technician.`,
-  `Please generate a JSON with one key "Note". The "Note" value should be a safety guideline for a technician.`,
-  `Please generate a JSON with one key "Note". The "Note" value should be a daily work tip for a technician.`,
-  `Please generate a JSON with one key "Note". The "Note" value should be a customer communication tip for a technician.`
-];
- 
 if (aiNote && aiNote.trim() !== "") {
       const aiObject = { Note: aiNote };
-  // paraphrase case
   prompt = `
     I will give you a JSON and I need you to paraphrase each field, avoiding bad words.
     The response must be only a JSON.
     This is the JSON: ${JSON.stringify(aiObject)}
   `;
 } else {
-  // pick a random technician prompt
-  // prompt = technicianPrompts[Math.floor(Math.random() * technicianPrompts.length)];
-  // Alert.alert('Type something in the description to see AI features.')
-   setShowMessage("Type something in the description to see AI features.");
+   setShowMessage(Strings.AINOTE);
     setMessageModalVisible(true);
     return null;
 }
@@ -50,10 +37,9 @@ if (aiNote && aiNote.trim() !== "") {
  
   try {
     const data = JSON.parse(jsonString);
-    return data["Note"]; // always return a usable note
+    return data["Note"];
   } catch (e) {
     console.error("JSON parse error:", e, jsonString);
-    // fallback data if AI response is not valid
     return ;
   }
 };

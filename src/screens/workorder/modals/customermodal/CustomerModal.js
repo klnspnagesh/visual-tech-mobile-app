@@ -43,6 +43,7 @@ const CustomerModal = ({
   custModalVisible,
   customerItem,
 }) => {
+  console.log()
   const {fontSize, iconSize} = useFontSize();
   const [communicationEnable, setCommunicationenable] = useState(false);
   const navigation = useNavigation();

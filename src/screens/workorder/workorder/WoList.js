@@ -59,7 +59,7 @@ import {
 import 'react-native-get-random-values';
 import CryptoJS from 'crypto-js';
 import db from '../../../sqlDatabase/SqliteMainDb';
-import Environment from '../../../config/Environment';
+import Environment, { secretKeys } from '../../../config/Environment';
 
 import LocationIcon from '../../../assets/Images/location.svg';
 import WrenchIcon from '../../../assets/Images/WrenchOutline.svg';
@@ -246,7 +246,7 @@ const WoList = ({ item, params, navigation, isFocused }) => {
       const Password = await getUserFromStorageAsync('pswd');
       const company = await getUserFromStorageAsync('companyId')
 
-      const secretKeyforPin = '1234';
+      const secretKeyforPin = secretKeys.secretPin;
 
       const encryptedPin = CryptoJS.AES.encrypt(
         Password,
