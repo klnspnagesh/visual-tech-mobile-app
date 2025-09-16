@@ -679,11 +679,11 @@ const woresponse = async sono => {
           }));
 
           // Push data to work_order_step and workflow_steps arrays
-          work_order_step.push({
-            work_order_step_id: wostepitem.work_order_workflow_step_id || '',
-            content_note: wostepitem.content_note || '',
-            attachment_list: '',
-          });
+          // work_order_step.push({
+          //   work_order_step_id: wostepitem.work_order_workflow_step_id || '',
+          //   content_note: wostepitem.content_note || '',
+          //   attachment_list: '',
+          // });
  
           workflow_steps.push({
             workflow_step_id: workflowstepsres[0]?.workflow_step_id,
@@ -769,7 +769,7 @@ const woresponse = async sono => {
             name: tagdetail?.tag_data || '',
             color: tagdetail?.color || '',
           })),
-          work_order_steps: work_order_step,
+          // work_order_steps: work_order_step,  //not using anywhere that's why commented
           Workflows_steps: HandleSeriesSubArr(workflow_steps),
           Equipments: woEquipment,
           intial_Workflows_steps: workflow_steps,
@@ -855,11 +855,11 @@ export const woFlowResponse = async (sono, workflowId) => {
           }));
 
           // Push data to work_order_step and workflow_steps arrays
-          work_order_step.push({
-            work_order_step_id: wostepitem.work_order_workflow_step_id || '',
-            content_note: wostepitem.content_note || '',
-            attachment_list: '',
-          });
+          // work_order_step.push({
+          //   work_order_step_id: wostepitem.work_order_workflow_step_id || '',
+          //   content_note: wostepitem.content_note || '',
+          //   attachment_list: '',
+          // });
 
           const choiceResdata = JSON.parse(wostepitem?.choice_result) || {};
 
@@ -950,7 +950,7 @@ export const woFlowResponse = async (sono, workflowId) => {
             name: tagdetail.tag_data || '',
             color: tagdetail.color || '',
           })),
-          work_order_steps: work_order_step,
+          // work_order_steps: work_order_step, //not using anywhere that's why commented
           Workflows_steps: HandleSeriesSubArr(workflow_steps),
           Equipments: woEquipment,
           intial_Workflows_steps: workflow_steps,
@@ -1075,11 +1075,11 @@ export const woresponseNonComplited = async (sono, stepCompleted, stepRequired) 
                 note_required: choice.note_required,
               }));
             }
-            work_order_step.push({
-              work_order_step_id: wostepitem.work_order_workflow_step_id || '',
-              content_note: wostepitem.content_note || '',
-              attachment_list: '',
-            });
+            // work_order_step.push({
+            //   work_order_step_id: wostepitem.work_order_workflow_step_id || '',
+            //   content_note: wostepitem.content_note || '',
+            //   attachment_list: '',
+            // });
             const choiceResdata = JSON.parse(wostepitem?.choice_result) || {};
             workflow_steps.push({
               workflow_step_id: workflowsteps.workflow_step_id,
@@ -1166,7 +1166,7 @@ export const woresponseNonComplited = async (sono, stepCompleted, stepRequired) 
               name: tagdetail.tag_data || '',
               color: tagdetail.color || '',
             })),
-            work_order_steps: work_order_step,
+            // work_order_steps: work_order_step, //not using anywhere that's why commented
             Workflows_steps: HandleSeriesSubArr(workflow_steps).flat(),
             Equipments: woEquipment,
             workflow_complete: woworkflowitem.workflow_complete,
@@ -1381,7 +1381,7 @@ export const getIncompleteStepsByWorkOrderAndWorkflow = async (
               name: tagdetail.tag_data || '',
               color: tagdetail.color || '',
             })),
-            work_order_steps: work_order_step,
+            // work_order_steps: work_order_step, 
             intial_Workflows_steps: workflow_steps,
             // Workflows_steps: workflow_steps,
             Workflows_steps: (() => {
