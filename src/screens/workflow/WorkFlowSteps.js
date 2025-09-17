@@ -1743,6 +1743,7 @@ const closeSignatureModal = () => {
           stepUpdate?.workorder_step_id,
           contentNote,
           choiceResult,
+          isConnected
         );
       }
       if (
@@ -1761,8 +1762,9 @@ const closeSignatureModal = () => {
         });
         await updateLocalDbWorkOrderStep(
           stepUpdate?.workorder_step_id,
-          addInput,
-          choiceObj?.data?.choice_result,
+          '',
+          choiceObj?.data?.choice_result ? choiceObj?.data?.choice_result : choiceResult,
+          isConnected
         );
       }
       const trimmedContent = stepUpdate?.content_note?.trim() ?? '';
@@ -2160,6 +2162,7 @@ const closeSignatureModal = () => {
             stepToUpdate?.workorder_step_id,
             '',
             response?.data?.choice_result,
+            isConnected
           );
           await bulkUpdateUsers(response?.updated_workflows);
           // item.automation_work_flow_ids =
@@ -2584,10 +2587,13 @@ const closeSignatureModal = () => {
     ].join(', ');
     setTimeout(async () => {
       try {
-        const caliculation_data = await getWoCaliculations(
-          Number(interfacenumber),
-          formattedCalculationFields,
-        );
+        let caliculation_data = {};
+        if (isConnected) {
+          caliculation_data = await getWoCaliculations(
+            Number(interfacenumber),
+            formattedCalculationFields,
+          );
+        }
         const response = await getPdfmapping_fields(
           sono,
           stepId,

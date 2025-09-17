@@ -325,8 +325,9 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
         });
         return sanitized;
       };
+     
       const sanitizedInpObj = sanitizeInput(createWorkOrderData);
-
+      console.log(createWorkOrderData,'createWorkOrderData',sanitizedInpObj)
       const res = await createWorkOrderasync(sanitizedInpObj, uuid, route);
       if (creationType === creationTypes.DUPLICATE && res?.success && IsConnected === false) {
         const equipmentIds = route?.params.equipIds;
