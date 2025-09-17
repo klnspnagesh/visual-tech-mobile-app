@@ -221,7 +221,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
     customer_id: CustomerId,
     telephone: '',
     address: '',
-    reason: woReasonType?.reason || '',
+    reason: ReasonTypeObj?.request_code || '',
     work_order_additional_fields: [],
     browse_type: browseData?.name || '',
     scheduled: '',
@@ -307,7 +307,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
           defaultDropDownValues.default_call_type,
         address: workOrderData.address,
         reason:  workOrderData?.reason ||
-          defaultDropDownValues.reason,
+          defaultDropDownValues.request_code,
         scheduled: formattedscheduledDate,
         scheduled_time: formattedscheduledTime,
         description: workOrderData.description,
@@ -457,9 +457,9 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
     return typeObj?.call_type_code;
   };
     const getWoReasonType = (field_setup, resType) => {
-    const typeObj = resType?.find(item => item?.reason === field_setup);
+    const typeObj = resType?.find(item => item?.request_code === field_setup);
     typeObj === undefined ? setReasonTypeObj({}) : setReasonTypeObj(typeObj);
-    return typeObj?.reason;
+    return typeObj?.request_code;
   };
 
   const getWOTypeName = (field_setup, resType) => {
@@ -544,7 +544,6 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
 
   const handleAddDateConfirm = date => {
     const formattedDate = new Intl.DateTimeFormat('en-US').format(date);
-
     setSelectedDate(formattedDate);
     const updatedFields = getAddFields?.map((field, i) => {
       return i === selectedAddFieldDate?.index
@@ -1032,7 +1031,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
 
     if (
      Object.keys(ReasonTypeObj).length === 0  &&
-      woShowHideValidation(ORIGINALWOMASTERFIELDS.WOREASON)
+      woShowHideValidation("request_code")
     ) {
       setvalidationErrors(prevState => ({
         ...prevState,
@@ -1040,7 +1039,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
       }));
       setModalErrors(prevState => [
         ...prevState,
-        getFieldLabel(ORIGINALWOMASTERFIELDS.WOREASON, 'Reason'),
+        getFieldLabel('request_code', 'request_code'),
       ]);
       Errormsg = Errormsg + 1;
     }
@@ -1504,12 +1503,10 @@ const handleBackButtonModal = () => {
       const getValue = field =>
         original_fields?.find(i => i?.master_field === field)?.default_value ||
         '';
-
       const woTypeValue = getValue(ORIGINALWOMASTERFIELDS.WOTYPE);
       const statusValue = getValue(ORIGINALWOMASTERFIELDS.WOSTATUS);
       const callTypeValue = getValue(ORIGINALWOMASTERFIELDS.CALLTYPECODE);
-      const reasonTypeValue = getValue(ORIGINALWOMASTERFIELDS.WOREASON);
-
+      const reasonTypeValue = getValue("reason");   
       const woTypeObj =
         getWoType?.find(
           it =>
@@ -1531,25 +1528,22 @@ const handleBackButtonModal = () => {
       const reasonTypeobj =
         woReasonType?.find(
           it =>
-            it?.reason?.toLowerCase() === reasonTypeValue?.toLowerCase(),
+            it?.request_code?.toLowerCase() === reasonTypeValue?.toLowerCase(),
         ) ?? {};
-
-
-
 
 
       if(creationType !== creationTypes.DUPLICATE){
       setWorkOrderTypeObj(woTypeObj);
       setStatusTypeObj(statusObj);
       setCallTypeObj(callTypeobj);
-
+      setReasonTypeObj(reasonTypeobj)
       setWorkOrderData(prev => ({
         ...prev,
         address: getValue(ORIGINALWOMASTERFIELDS.ADDRESS),
         name:
           getValue(ORIGINALWOMASTERFIELDS.WORKORDERNAME) ||
           createworkorderUI_keys.Work_Order,
-        reason: reasonTypeobj?.reason,
+        reason: reasonTypeobj?.request_code || '',
         description: getValue(ORIGINALWOMASTERFIELDS.WODESCRIPTION),
         work_comment: getValue(ORIGINALWOMASTERFIELDS.WOCOMMENT),
         bill_comment: getValue(ORIGINALWOMASTERFIELDS.BILLCOMMENT),
@@ -1580,7 +1574,7 @@ const handleBackButtonModal = () => {
     } catch (err) {
       console.error('Error while fetching preferences:', err);
     }
-  }, [getWoType, statusType, woCallType]);
+  }, [getWoType, statusType, woCallType,woReasonType]);
 
   React.useEffect(() => {
     setCreationType(route?.params?.creation_type);
@@ -2403,7 +2397,6 @@ const handleBackButtonModal = () => {
                                   )
                                 ] = event.nativeEvent.layout;
                               }}>
-                          {console.log(woReasonType,'woReasonType>>>>>')}
                               <CustomSearchDropdown
                                 isLabelRequired={true}
                                 ref={dropdownRefs.reason}
@@ -2412,9 +2405,9 @@ const handleBackButtonModal = () => {
                                   ORIGINALWOMASTERFIELDS.WOREASON,
                                   createworkorderUI_keys.Reason,
                                 )}
-                                dropdownIdLabel={'reason_id'}
-                                dropdownNameLabel={
-                                  ORIGINALWOMASTERFIELDS.WOREASON
+                                dropdownIdLabel={'request_code'}
+                                dropdownNameLabel={'request_code'
+                                  // ORIGINALWOMASTERFIELDS.WOREASON
                                 }
                                 isHighlight={validationErrors.reason_Err}
                                 isRequired={isFieldRequired(
@@ -2422,7 +2415,8 @@ const handleBackButtonModal = () => {
                                 )}
                                 value={
                                   ReasonTypeObj?.[
-                                  ORIGINALWOMASTERFIELDS.WOREASON
+                                  // ORIGINALWOMASTERFIELDS.WOREASON
+                                  'request_code'
                                   ]
                                 }
                                 placeholder={
@@ -2449,7 +2443,7 @@ const handleBackButtonModal = () => {
                                   setReasonTypeObj(item);
                                   setWorkOrderData(prev => ({
                                     ...prev,
-                                    reason: item?.reason,
+                                    reason: item?.request_code,
                                   }));
                                   setvalidationErrors({
                                     ...validationErrors,
