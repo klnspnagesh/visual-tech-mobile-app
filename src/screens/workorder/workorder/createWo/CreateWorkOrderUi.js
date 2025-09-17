@@ -1124,14 +1124,16 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
             screen: route?.params?.screen ? route?.params?.screen : '',
             from_screen: route?.params?.from_screen || '',
           }
-
+        if (route?.params?.type == 'Add') {
+          SubNavigation({
+            to: TOP_TABS_NAVIGATION,
+            screen: Strings.DETAILS,
+            params: obj,
+            navigation: navigation,
+          });
+        } else {
           SubNavigation({ to: Strings.DETAILS, params: obj, navigation }); //temp fix
-          // SubNavigation({
-          //   to: TOP_TABS_NAVIGATION,
-          //   screen: Strings.DETAILS,
-          //   params: obj,
-          //   navigation: navigation,
-          // });
+          }
         setSpinnerSave(false);
         setdataChanged(false);
         enableBackButton(navigation)
