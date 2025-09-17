@@ -20,7 +20,7 @@ import {
 } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 import {addTransactionInUUID} from './uuidOperations';
 import db from '../sqlDatabase/SqliteMainDb';
-import Environment from '../config/Environment';
+import Environment, { secretKeys } from '../config/Environment';
 import insertOrReplaceBulkObjects from '../sqlDatabase/DownloadWoData';
 import { MathTruncHandler } from '../components/MathTruncHandler';
 
@@ -84,7 +84,7 @@ export const shareFun = async item => {
   const User = await getUserFromStorageAsync('EmpID');
   const Password = await getUserFromStorageAsync('pswd');
   const Company = await getUserFromStorageAsync('companyId');
-  const secretKeyforPin = '1234';
+  const secretKeyforPin = secretKeys.secretPin;
   const encryptedPin = CryptoJS.AES.encrypt(
     Password,
     secretKeyforPin,
