@@ -70,7 +70,6 @@ const executeBatch = (tx, queries, tableName) => {
           sql,
           args,
           (tx, results) => {
- console.log(tx, queries, tableName,'insert_body');
           },
           (tx, error) => {
 

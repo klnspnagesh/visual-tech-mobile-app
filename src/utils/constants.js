@@ -361,10 +361,6 @@ export const allReasonsAsssignArr = async data => {
 };
 
 
-export const allReasonTypesAssignArr = async data => {
-  all_calltypes = [...data];
-};
-
 export const allWorkOrderTypesAssignArr = async data => {
   all_WorkOrdertypes = [...data];
 };
