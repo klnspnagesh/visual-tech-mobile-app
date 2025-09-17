@@ -71,6 +71,7 @@ import {
   selectAllCallTypes,
   selectAllStatus,
   selectAllWorkOrderTypes,
+  selectWoReasonTypes,
 } from '../../../equipment/components/EquipDropDownAPI';
 import AIModal from '../../../../components/AIModal/AIModal';
 
@@ -115,6 +116,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   const [getWoType, setgetWoType] = React.useState([]);
   const [statusType, setstatusType] = React.useState([]);
   const [woCallType, setwoCallType] = React.useState([]);
+    const [woReasonType, setwoReasonType] = React.useState([]);
   const [customername, setcustomerName] = React.useState('');
   const [customerEmail, setcustomerEmail] = React.useState('');
   const [customerPhNum, setcustomerPhNum] = React.useState('');
@@ -128,6 +130,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   const [WorkOrderTypeObj, setWorkOrderTypeObj] = React.useState({});
   const [StatusTypeObj, setStatusTypeObj] = React.useState({});
   const [CallTypeObj, setCallTypeObj] = React.useState({});
+    const [ReasonTypeObj, setReasonTypeObj] = React.useState({});
   const [CustomerId, setCustomerId] = React.useState(0);
   const [cidNo, setCIdNo] = React.useState(null);
   const [contactidNo, setcontactidNo] = React.useState(null);
@@ -218,7 +221,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
     customer_id: CustomerId,
     telephone: '',
     address: '',
-    reason: '',
+    reason: ReasonTypeObj?.request_code || '',
     work_order_additional_fields: [],
     browse_type: browseData?.name || '',
     scheduled: '',
@@ -237,6 +240,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
     workOrderType: useRef(null),
     status: useRef(null),
     callType: useRef(null),
+    reason:useRef(null),
     additionalField: useRef(new Map()),
   };
   const [creationType, setCreationType] = useState(route?.params?.creation_type || '')
@@ -302,7 +306,8 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
           workOrderData?.call_type_code ||
           defaultDropDownValues.default_call_type,
         address: workOrderData.address,
-        reason: workOrderData.reason,
+        reason:  workOrderData?.reason ||
+          defaultDropDownValues.request_code,
         scheduled: formattedscheduledDate,
         scheduled_time: formattedscheduledTime,
         description: workOrderData.description,
@@ -451,6 +456,11 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
     typeObj === undefined ? setCallTypeObj({}) : setCallTypeObj(typeObj);
     return typeObj?.call_type_code;
   };
+    const getWoReasonType = (field_setup, resType) => {
+    const typeObj = resType?.find(item => item?.request_code === field_setup);
+    typeObj === undefined ? setReasonTypeObj({}) : setReasonTypeObj(typeObj);
+    return typeObj?.request_code;
+  };
 
   const getWOTypeName = (field_setup, resType) => {
     const typeObj = resType?.find(
@@ -534,7 +544,6 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
 
   const handleAddDateConfirm = date => {
     const formattedDate = new Intl.DateTimeFormat('en-US').format(date);
-
     setSelectedDate(formattedDate);
     const updatedFields = getAddFields?.map((field, i) => {
       return i === selectedAddFieldDate?.index
@@ -565,7 +574,8 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
 
     const callTyperes = await selectAllCallTypes();
     setwoCallType(callTyperes);
-
+    const reasonTyperes = await selectWoReasonTypes();
+    setwoReasonType(reasonTyperes);
     if (route?.params?.sono) {
       const techId = await getUserFromStorageAsync(Strings.TECH_ID);
       db.transaction(tx => {
@@ -665,9 +675,10 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                     .filter(Boolean)
                     .join(', '),
                   reason:
-                    workOrderDetails.reason === null
-                      ? ''
-                      : workOrderDetails.reason,
+                    getWoReasonType(
+                    workOrderDetails.reason,
+                    reasonTyperes,
+                  ),
                   work_order_additional_fields:
                     route?.params?.type === 'Edit'
                       ? updatedFields
@@ -1019,8 +1030,8 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
     }
 
     if (
-      !workOrderData.reason &&
-      woShowHideValidation(ORIGINALWOMASTERFIELDS.WOREASON)
+     Object.keys(ReasonTypeObj).length === 0  &&
+      woShowHideValidation("request_code")
     ) {
       setvalidationErrors(prevState => ({
         ...prevState,
@@ -1028,7 +1039,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
       }));
       setModalErrors(prevState => [
         ...prevState,
-        getFieldLabel(ORIGINALWOMASTERFIELDS.WOREASON, 'Reason'),
+        getFieldLabel('request_code', 'request_code'),
       ]);
       Errormsg = Errormsg + 1;
     }
@@ -1492,11 +1503,10 @@ const handleBackButtonModal = () => {
       const getValue = field =>
         original_fields?.find(i => i?.master_field === field)?.default_value ||
         '';
-
       const woTypeValue = getValue(ORIGINALWOMASTERFIELDS.WOTYPE);
       const statusValue = getValue(ORIGINALWOMASTERFIELDS.WOSTATUS);
       const callTypeValue = getValue(ORIGINALWOMASTERFIELDS.CALLTYPECODE);
-
+      const reasonTypeValue = getValue("reason");   
       const woTypeObj =
         getWoType?.find(
           it =>
@@ -1514,18 +1524,26 @@ const handleBackButtonModal = () => {
           it =>
             it?.call_type_code?.toLowerCase() === callTypeValue?.toLowerCase(),
         ) ?? {};
+
+      const reasonTypeobj =
+        woReasonType?.find(
+          it =>
+            it?.request_code?.toLowerCase() === reasonTypeValue?.toLowerCase(),
+        ) ?? {};
+
+
       if(creationType !== creationTypes.DUPLICATE){
       setWorkOrderTypeObj(woTypeObj);
       setStatusTypeObj(statusObj);
       setCallTypeObj(callTypeobj);
-
+      setReasonTypeObj(reasonTypeobj)
       setWorkOrderData(prev => ({
         ...prev,
         address: getValue(ORIGINALWOMASTERFIELDS.ADDRESS),
         name:
           getValue(ORIGINALWOMASTERFIELDS.WORKORDERNAME) ||
           createworkorderUI_keys.Work_Order,
-        reason: getValue(ORIGINALWOMASTERFIELDS.WOREASON),
+        reason: reasonTypeobj?.request_code || '',
         description: getValue(ORIGINALWOMASTERFIELDS.WODESCRIPTION),
         work_comment: getValue(ORIGINALWOMASTERFIELDS.WOCOMMENT),
         bill_comment: getValue(ORIGINALWOMASTERFIELDS.BILLCOMMENT),
@@ -1556,7 +1574,7 @@ const handleBackButtonModal = () => {
     } catch (err) {
       console.error('Error while fetching preferences:', err);
     }
-  }, [getWoType, statusType, woCallType]);
+  }, [getWoType, statusType, woCallType,woReasonType]);
 
   React.useEffect(() => {
     setCreationType(route?.params?.creation_type);
@@ -2369,7 +2387,7 @@ const handleBackButtonModal = () => {
                           {/* {reason view} */}
                           {isReasonFieldVisible && (
                             <View
-                              style={CreateWoUiStyles.custEquipNbrView}
+                          
                               onLayout={event => {
                                 fieldRefs.current[
                                   getFieldLabel(
@@ -2378,78 +2396,64 @@ const handleBackButtonModal = () => {
                                   )
                                 ] = event.nativeEvent.layout;
                               }}>
-                              <View style={{ flexDirection: 'row' }}>
-                                <Text
-                                  style={CreateWoUiStyles.headingText(
-                                    fontSize,
-                                  )}>
-                                  {getFieldLabel(
-                                    ORIGINALWOMASTERFIELDS.WOREASON,
-                                    createworkorderUI_keys.Reason,
-                                  )}
-                                  :
-                                </Text>
-
-                                {isFieldRequired(
+                              <CustomSearchDropdown
+                                isLabelRequired={true}
+                                ref={dropdownRefs.reason}
+                                data={woReasonType}
+                                dropDownLabel={getFieldLabel(
                                   ORIGINALWOMASTERFIELDS.WOREASON,
-                                ) && (
-                                    <View style={CreateWoUiStyles.MarginProp}>
-                                      <Text style={CreateWoUiStyles.starfields}>
-                                        *
-                                      </Text>
-                                    </View>
-                                  )}
-                              </View>
-
-                              <View
-                                style={CreateWoUiStyles.custReasonView(
-                                  validationErrors.reason_Err,
-                                  inputReasonHeights,
-                                  orientation,
-                                )}>
-                                <View style={CreateWoUiStyles.textinputIcon}>
-                                  <TextInput
-                                    multiline={true}
-                                     maxLength={150}
-                                    editable={!Boolean(activeDropdownId)}
-                                    style={[
-                                      CreateWoUiStyles.custEquipNbrInput(
-                                        fontSize,
-                                        orientation
-                                      ),{height:inputReasonHeights}
-                                    ]}
-                                    placeholder={
-                                      createworkorderUI_keys.Reason_Placeholder
-                                    }
-                                    placeholderTextColor={Colors.black}
-                                    value={String(workOrderData?.reason)}
-                                    onChangeText={text => {
-                                      if (text.length >= 150) {
-                                        Alert.alert('Max Length Exceeded', 'The text cannot exceed 150 characters.');
-                                      }
-                                      setWorkOrderData(prev => ({
-                                        ...prev,
-                                        reason: text,
-                                      }));
-                                      setvalidationErrors(prevState => ({
-                                        ...prevState,
-                                        reason_Err: false,
-                                      }));
-                                      setdataChanged(true);
-                                    }}
-                                     onContentSizeChange={e => {
-                                      if (workOrderData.reason?.length > 0) {
-                                        setInputReasonHeights(
-                                          17 + e.nativeEvent.contentSize.height,
-                                        );
-                                      } else {
-                                        setInputReasonHeights(36);
-                                      }
-                                    }}
- 
-                                  />
-                                </View>
-                              </View>
+                                  createworkorderUI_keys.Reason,
+                                )}
+                                dropdownIdLabel={'request_code'}
+                                dropdownNameLabel={'request_code'
+                                  // ORIGINALWOMASTERFIELDS.WOREASON
+                                }
+                                isHighlight={validationErrors.reason_Err}
+                                isRequired={isFieldRequired(
+                                  ORIGINALWOMASTERFIELDS.WOREASON,
+                                )}
+                                value={
+                                  ReasonTypeObj?.[
+                                  // ORIGINALWOMASTERFIELDS.WOREASON
+                                  'request_code'
+                                  ]
+                                }
+                                placeholder={
+                                  createworkorderUI_keys.Reason
+                                }
+                                activeDropdownId={activeDropdownId}
+                                setActiveDropdownId={setActiveDropdownId}
+                                openAbove={
+                                  openAboveMap[
+                                  createworkorderUI_keys.Reason
+                                  ]
+                                } // Pass it in
+                                onDropDownActive={label => {
+                                  handleBgColorForDropDown(label);
+                                  if (!label) {
+                                    setDropdownScrollDisable(Boolean(label))
+                                  }
+                                  handleDropdownOpen(
+                                    label,
+                                    dropdownRefs.reason,
+                                  );
+                                }}
+                                onItemSelect={item => {
+                                  setReasonTypeObj(item);
+                                  setWorkOrderData(prev => ({
+                                    ...prev,
+                                    reason: item?.request_code,
+                                  }));
+                                  setvalidationErrors({
+                                    ...validationErrors,
+                                    reason_Err: false,
+                                  });
+                                  setdataChanged(true);
+                                }}
+                                pointerEvents={Boolean(activeDropdownId)}
+                                dropdownMargin={16}
+                              />
+                           
                             </View>
                           )}
 
