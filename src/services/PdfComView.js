@@ -31,6 +31,7 @@ import {getStepComplete, updateStepComplete} from '../sqlDatabase/LocalDbCompone
 import OverlayLoader from '../utils/OverlayLoader';
 import {checkStepRules} from '../screens/workflow/CheckStepRules';
 import ShowMessageModal from '../screens/workflow/WorkFlowModals/ShowMessageModal';
+import Colors from '../utils/Colors';
 
 const PdfComView = ({route, navigation}) => {
   const {
@@ -250,58 +251,132 @@ const PdfComView = ({route, navigation}) => {
           const fieldType = field.constructor.name;
           return fieldType === 'PDFCheckBox';
         });
-        const groupedyesnoFieldsObj = allCheckBoxFields.reduce((acc, field) => {
-          const actual_name = field.getName();
-          const parts = actual_name.split('.');
-          const stepname = parts[0];
-          const option = parts[1];
-          if (!['CheckBox'].includes(option)) {
-            if (!acc[stepname]) {
-              acc[stepname] = [];
+        const allDropdownFields = form.getFields().filter(field => {
+          const fieldType = field.constructor.name;
+          return fieldType === 'PDFDropdown';
+        });
+
+        // Defending multiple checks for yes/no fields
+        try {
+          const groupedyesnoFieldsObj = allCheckBoxFields.reduce((acc, field) => {
+            const actual_name = field.getName();
+            const parts = actual_name.split('.');
+            const stepname = parts[0];
+            const option = parts[1];
+            if (!['CheckBox'].includes(option)) {
+              if (!acc[stepname]) {
+                acc[stepname] = [];
+              }
+              acc[stepname].push(field);
             }
-            acc[stepname].push(field);
+            return acc;
+          }, {});
+          const multipleCheckedFields = [];
+          for (const field of form.getFields()) {
+            let fieldName = field.getName();
+            let field_stepType;
+
+            if (fieldName?.includes('.')) {
+            const lastDotIndex = fieldName.lastIndexOf('.');
+            const fieldBase = fieldName.substring(0, lastDotIndex);
+            const fieldStepType = fieldName.substring(lastDotIndex + 1);
+
+            fieldName = fieldBase;
+            field_stepType = fieldStepType;
+          } else {
+            fieldName = fieldName;
           }
-          return acc;
-        }, {});
 
-        const multipleCheckedFields = [];
-        for (const field of form.getFields()) {
-          let fieldName = field.getName();
-          let field_stepType;
-
-          if (fieldName?.includes('.')) {
-            const parts = fieldName.split('.');
-            fieldName = parts[0];
-            field_stepType = parts[1];
-          }
-
-          if (!['CheckBox'].includes(field_stepType)) {
-            const checkedCount = groupedyesnoFieldsObj[fieldName]?.filter(
-              field => field.isChecked(),
-            ).length;
-            if (checkedCount > 1) {
-              multipleCheckedFields.push(fieldName);
+            if (!['CheckBox'].includes(field_stepType)) {
+              const checkedCount = groupedyesnoFieldsObj[fieldName]?.filter(
+                field => field.isChecked(),
+              ).length;
+              if (checkedCount > 1) {
+                const matchedYesNoStep = workflowSteps?.find(
+                  step =>
+                    step?.master_form_field?.trim().toLowerCase() ===
+                    fieldName?.trim().toLowerCase(),
+                );
+                multipleCheckedFields.push(matchedYesNoStep?.step_name);
+              }
             }
           }
-        }
-        // after the loop
-        if (multipleCheckedFields.length > 0) {
-          const uniqueFields = [...new Set(multipleCheckedFields)];
-          const stepsList = uniqueFields
-            .map((field, index) => `${index + 1}. ${field}`)
-            .join('\n'); // newline between items
+          if (multipleCheckedFields.length > 0) {
+            const uniqueFields = [...new Set(multipleCheckedFields)];
+            const stepsList = uniqueFields
+              .map((field, index) => `${index + 1}. ${field}`)
+              .join('\n'); // newline between items
 
-          setShowMessage(
-            `You should only select one checkbox for the following step(s):\n${stepsList}`,
-          );
-          setMessageModalVisible(true);
-          return {
-            success: false,
-            reason: `multiple checkbox selections happened at: "${uniqueFields.join(
-              ', ',
-            )}"`,
-          };
-        }
+            setShowMessage(
+              <Text>
+                <Text style={{ color: Colors.red}}>
+                  You should only select one checkbox for the following step(s):
+                </Text>
+                {'\n'}
+                {stepsList}
+              </Text>
+            );
+            setMessageModalVisible(true);
+            return {
+              success: false,
+              reason: `multiple checkbox selections happened at: "${uniqueFields.join(
+                ', ',
+              )}"`,
+            };
+          }
+        } catch (err) { }
+
+        // Ensuring dropdown selection is valid
+        try {
+          const unmatchedDropdownFields = [];
+          for (const field of allDropdownFields) {
+            let dropDownFieldName = field.getName();
+            if (dropDownFieldName?.includes('.')) {
+              const lastDotIndex = dropDownFieldName.lastIndexOf('.');
+              const fieldBase = dropDownFieldName.substring(0, lastDotIndex);
+              dropDownFieldName = fieldBase;
+            } else {
+              dropDownFieldName = dropDownFieldName;
+            }
+            const matchedDropdownStep = workflowSteps?.find(
+              step =>
+                step?.master_form_field?.trim().toLowerCase() ===
+                dropDownFieldName?.trim().toLowerCase(),
+            );
+            const selectedValue = field.getSelected() || '';
+            const matchedDropdownChoice = choicesRes?.find(
+              choic =>
+                choic?.workflow_step_id === matchedDropdownStep?.workflow_step_id &&
+                choic?.response === selectedValue[0],
+            );
+            if(selectedValue?.length > 0 && !matchedDropdownChoice){
+              unmatchedDropdownFields?.push(matchedDropdownStep?.step_name);
+            }
+          }
+          if(unmatchedDropdownFields?.length > 0){
+            const uniqueFields = [...new Set(unmatchedDropdownFields)];
+            const stepsList = uniqueFields
+              .map((field, index) => `${index + 1}. ${field}`)
+              .join('\n'); // newline between items
+
+            setShowMessage(
+              <Text>
+                <Text style={{ color: Colors.red}}>
+                  Selected choices are not available for mentioned fields. Please pick a different option.
+                </Text>
+                {'\n'}
+                {stepsList}
+              </Text>
+            );
+            setMessageModalVisible(true);
+            return {
+              success: false,
+              reason: `The selected choice(s) for the dropdown field(s) doesnt exist: "${uniqueFields.join(
+                ', ',
+              )}"`,
+            };
+          }
+        } catch (err) { }
 
         const processedFieldNames = new Set();
         form.getFields().forEach(async field => {
