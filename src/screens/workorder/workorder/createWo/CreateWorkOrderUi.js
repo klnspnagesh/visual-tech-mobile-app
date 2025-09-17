@@ -1622,7 +1622,6 @@ const handleBackButtonModal = () => {
   );
 
   const getFieldLabel = (fieldName, defaultLabel) => {
-    console.log(defaultLabel,fieldName,'askjdgsd>>>>>>>>>')
     return (
       showHideWoFields?.find(item => item?.master_field === fieldName)?.name ||
       defaultLabel
