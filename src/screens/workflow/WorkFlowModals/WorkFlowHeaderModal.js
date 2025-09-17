@@ -12,7 +12,6 @@ import {
   IconSizes,
   AttachmentDimensions,
   FontsFamily,
-  FontWeight,
   increaseIconSize,
   FontsValues,
   increaseFontSize,
@@ -24,11 +23,10 @@ import WoStatusUpdateModal from './WoStatusUpdateModal';
 import {EventRegister} from 'react-native-event-listeners';
 import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import Strings from '../../../utils/Strings';
-import Colors from '../../../utils/Colors';
 import {useFontSize} from '../../../components/FontSizeContext';
 import SharingOptionsModal from '../../workorder/workorder/modals/SharingOptionsModal';
 import CryptoJS from 'crypto-js';
-import Environment from '../../../config/Environment';
+import Environment, { secretKeys } from '../../../config/Environment';
 
 import ShareIcon from '../../../assets/Images/share.svg';
 import GlobalSearchIcons from '../../../assets/Images/global_search.svg';
@@ -112,7 +110,7 @@ const WorkFlowHeaderModal = ({
     const Password = await getUserFromStorageAsync('pswd');
     const company =await getUserFromStorageAsync('companyId')
 
-    const secretKeyforPin = '1234';
+    const secretKeyforPin = secretKeys.secretPin;
 
     const encryptedPin = CryptoJS.AES.encrypt(
       Password,
@@ -228,7 +226,10 @@ const WorkFlowHeaderModal = ({
                     )}
 
                     {/* Dynamic Text */}
-                    <Text style={styles.shareText(fontSize)}>
+                    <Text  style={[
+                        styles.shareText(fontSize),
+                        {minWidth: 170, textAlign: 'left'},
+                      ]}>
                       {stepMode === 'open'
                         ? 'Show Open Steps'
                         : stepMode === 'all'
