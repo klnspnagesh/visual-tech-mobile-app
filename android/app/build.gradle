@@ -25,8 +25,8 @@ android {
         applicationId "com.vtmapp"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 2025053146
-        versionName "0.0.46"
+        versionCode 2025053153
+        versionName "0.0.53"
     }
 
     packagingOptions {
@@ -85,7 +85,9 @@ android {
 
 dependencies {
     implementation("com.facebook.react:react-android")
-    implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.6.10"
+    implementation 'com.google.android.play:app-update:2.1.0'
+    implementation 'com.google.android.play:app-update-ktx:2.1.0' // if using Kotlin coroutines
+    implementation "org.jetbrains.kotlin:kotlin-stdlib:2.0.21"
     implementation project(':react-native-vector-icons')
     implementation project(':rn-qr-generator')
     if (enableHermes) {
