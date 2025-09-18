@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useCallback, useEffect, useMemo, useState} from 'react';
 import {
   FlatList,
   ScrollView,
@@ -12,9 +12,6 @@ import EquipmentInfoStyles from './EquipmentInfoStyles';
 import {
   ORIGINALEQPTMASTERFIELDS,
   PREFERENCES,
-  Varaitions,
-  WINDOWHEIGHT,
-  WINDOWWIDTH,
   notesTagsTypes,
 } from '../../../utils/constants';
 import {useFontSize} from '../../../components/FontSizeContext';
@@ -127,8 +124,6 @@ const EquipmentInfo = ({route, navigation}) => {
     const filteredAndUpdatedFields = additional_fields
       ?.filter(
         item => Object.keys(data).includes(item.master_field),
-        // &&
-        //   data[item.master_field]?.toString().trim() !== '',
       )
       .map(item => ({
         ...item,
@@ -194,7 +189,6 @@ const EquipmentInfo = ({route, navigation}) => {
             for (let i = 0; i < results.rows.length; i++) {
               memoryNoteEqipmentData.push(results.rows.item(i));
             }
-
             setEquipmentObject(prevState => [
               ...prevState,
               ...memoryNoteEqipmentData,
@@ -223,29 +217,26 @@ const EquipmentInfo = ({route, navigation}) => {
     return dateStr;
   };
 
-  const renderItemFun = ({item, index}) => {
+  const renderItemFun = useCallback(({item})  => {
     return (
       <View style={styles.EquipView}>
         <View>
-          {eqptAdditionalFields === true &&
-            item?.additional === true &&
-            // item?.value?.trim() !== '' &&
-            item?.view && (
+          {eqptAdditionalFields === true &&(
               <View style={{flexDirection: 'row'}}>
                 <View style={{flexDirection: 'row'}}>
                   <Text
                     style={{
-                      width:
-                        orientation === Varaitions.LANDSCAPE
-                          ? (WINDOWHEIGHT * 25) / 100
-                          : (WINDOWWIDTH * 40) / 100,
+                      // width:
+                      //   orientation === Varaitions.LANDSCAPE
+                      //     ? (WINDOWHEIGHT * 25) / 100
+                      //     : (WINDOWWIDTH * 40) / 100,
                       fontFamily: FontsFamily.SOFIAPROMEDIUM,
                       fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
                     }}>
                     {item?.name} :
                     {item?.required === true ? (
                       <View style={{paddingHorizontal: 3}}>
-                        <Text style={{color: 'red'}}>*</Text>
+                        <Text style={{color: 'red'}}> * </Text>
                       </View>
                     ) : (
                       <Text>{'  '}</Text>
@@ -270,7 +261,7 @@ const EquipmentInfo = ({route, navigation}) => {
         </View>
       </View>
     );
-  };
+  }, [eqptAdditionalFields, fontSize]);
 
   const handleNewTagPush = tag => {
     setEquipTags(prevTags => [...prevTags, tag]);
@@ -314,47 +305,46 @@ const EquipmentInfo = ({route, navigation}) => {
     setEquipTags(updateTagArr);
   };
 
-  const visibleFields = React.useMemo(() => {
-    const check = (field, objectValueCheck = true) => {
-      const fieldVisible = showHideFields?.some(
-        i => i?.master_field === field && i?.view,
-      );
-      return fieldVisible && (objectValueCheck === true || !!objectValueCheck);
-    };
 
-    return {
-      shouldShowModelNumber: check(
-        ORIGINALEQPTMASTERFIELDS.EQPTMODAL,
-        equiObject?.model_number,
-      ),
-      shouldShowEquipmentType: check(
-        ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE,
-        equiObject?.name?.equipment_type_name,
-      ),
-      shouldShowSerialNumber: check(
-        ORIGINALEQPTMASTERFIELDS.EQPTSERIAL,
-        equiObject?.serial_number,
-      ),
-      shouldShowManufacturerCode: check(
-        ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER,
-        equiObject?.manufacturer_code,
-      ),
-      shouldShowInstallDate: check(
-        ORIGINALEQPTMASTERFIELDS.EQPTINSTALLDATE,
-        equiObject?.installed_date,
-      ),
-      shouldShowLocation: check(
-        ORIGINALEQPTMASTERFIELDS.EQPTLOCATION,
-        equiObject?.location,
-      ),
-      shouldShowWarrantyDate: check(
-        ORIGINALEQPTMASTERFIELDS.EQPTWARRENTYDATE,
-        equiObject?.warranty_date,
-      ),
-      shouldShowStatus: check(ORIGINALEQPTMASTERFIELDS.EQPTSTATUS),
-      shouldShowNote: check(ORIGINALEQPTMASTERFIELDS.EQPTNOTE),
-    };
-  }, [showHideFields, equiObject]);
+  const visibleFields = React.useMemo(() => {
+  if (!showHideFields) return {};
+
+  const visibleSet = new Set(
+    showHideFields.filter(i => i?.view).map(i => i?.master_field),
+  );
+
+  const check = (field, value) =>
+    visibleSet.has(field) && (value === undefined || value === null || value === true || !!value);
+
+  const fieldMap = {
+    shouldShowModelNumber: [ORIGINALEQPTMASTERFIELDS.EQPTMODAL, equiObject?.model_number],
+    shouldShowEquipmentType: [ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE, equiObject?.name?.equipment_type_name],
+    shouldShowSerialNumber: [ORIGINALEQPTMASTERFIELDS.EQPTSERIAL, equiObject?.serial_number],
+    shouldShowManufacturerCode: [ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER, equiObject?.manufacturer_code],
+    shouldShowInstallDate: [ORIGINALEQPTMASTERFIELDS.EQPTINSTALLDATE, equiObject?.installed_date],
+    shouldShowLocation: [ORIGINALEQPTMASTERFIELDS.EQPTLOCATION, equiObject?.location],
+    shouldShowWarrantyDate: [ORIGINALEQPTMASTERFIELDS.EQPTWARRENTYDATE, equiObject?.warranty_date],
+    shouldShowStatus: [ORIGINALEQPTMASTERFIELDS.EQPTSTATUS],
+    shouldShowNote: [ORIGINALEQPTMASTERFIELDS.EQPTNOTE],
+  };
+
+  return Object.fromEntries(
+    Object.entries(fieldMap).map(([key, [field, value]]) => [key, check(field, value)]),
+  );
+}, [showHideFields, equiObject]);
+
+
+
+  const filteredAdditionalFields = useMemo(() => {
+  return additionalFields?.filter(
+    field => field?.additional && field?.value?.trim() !== '' && field?.view
+  ) || [];
+}, [additionalFields]);
+
+
+  const sortedFilteredFields = useMemo(() => {
+  return [...filteredAdditionalFields].sort((a, b) => a.field_id - b.field_id);
+}, [filteredAdditionalFields]);
 
   return (
     <View style={EquipmentInfoStyles.topMainView}>
@@ -417,7 +407,7 @@ const EquipmentInfo = ({route, navigation}) => {
                     {visibleFields.shouldShowModelNumber && (
                       <View
                         style={{
-                          flexDirection: 'row',                       // width: '70%',
+                          flexDirection: 'row',
                           padding: 5,
                         }}>
                         <Text style={styles.labelText(fontSize)}>Model :</Text>
@@ -477,11 +467,10 @@ const EquipmentInfo = ({route, navigation}) => {
                       </View>
                     )}
                   </View>
-
                   <View
                     style={{
-                      width: '40%',
-                      padding: 8,
+                       width: '40%',
+                      paddingRight: 10,
                       alignItems: 'flex-end',
                     }}>
                     {visibleFields?.shouldShowEquipmentType &&
@@ -490,6 +479,14 @@ const EquipmentInfo = ({route, navigation}) => {
                           {equiObject?.name?.equipment_type_name}
                         </Text>
                       )}
+
+                    {visibleFields?.shouldShowManufacturerCode &&
+                      !!equiObject?.manufacturer_code && (
+                        <Text style={styles.requiredStyles(fontSize)}>
+                          {equiObject?.manufacturer?.manufacturer_code}
+                        </Text>
+                      )}
+
 
                     {visibleFields?.shouldShowManufacturerCode &&
                       !!equiObject?.manufacturer_code && (
@@ -509,12 +506,12 @@ const EquipmentInfo = ({route, navigation}) => {
 
                 <View
                   style={{
-                    paddingHorizontal: 10,
+                    paddingHorizontal: 5,
                     marginTop: 5,
                     flexDirection: 'row',
                     justifyContent: 'space-between',
                   }}>
-                  {visibleFields.shouldShowStatus && (
+                  {/* {visibleFields.shouldShowStatus && (
                     <View style={{width: '20%'}}>
                       {equiObject?.active?.statusId === 1 ? (
                         <View
@@ -540,7 +537,20 @@ const EquipmentInfo = ({route, navigation}) => {
                         </View>
                       )}
                     </View>
-                  )}
+                  )}         */}
+
+                      {visibleFields.shouldShowNote && (
+                  <View style={styles.EquipView}>
+                    <View>
+                      <Text style={styles.noteTextStyle(fontSize)}>
+                        {'Note: '}
+                        <Text style={styles.requiredStyles(fontSize)}>
+                          {equiObject?.note}
+                        </Text>
+                      </Text>
+                    </View>
+                  </View>
+                )}
 
                   <View
                     style={{alignItems: 'flex-end'}}
@@ -579,21 +589,10 @@ const EquipmentInfo = ({route, navigation}) => {
                     />
                   ))}
                 </View>
-                {visibleFields.shouldShowNote && (
-                  <View style={styles.EquipView}>
-                    <View>
-                      <Text style={styles.noteTextStyle(fontSize)}>
-                        {'Note: '}
-                        <Text style={styles.requiredStyles(fontSize)}>
-                          {equiObject?.note}
-                        </Text>
-                      </Text>
-                    </View>
-                  </View>
-                )}
+            
               </View>
             )}
-            {additionalFields?.length > 0 && (<TouchableOpacity
+            {filteredAdditionalFields?.length > 0 && (<TouchableOpacity
               onPress={() => {
                 seteqptAdditionalFields(!eqptAdditionalFields);
               }}>
@@ -606,8 +605,9 @@ const EquipmentInfo = ({route, navigation}) => {
             </TouchableOpacity>)}
 
             <FlatList
-              data={additionalFields?.sort((a, b) => a.field_id - b.field_id)}
-              initialNumToRender={additionalFields?.length}
+              data={sortedFilteredFields}
+              // initialNumToRender={filteredAdditionalFields.length}
+              initialNumToRender={5}
               keyExtractor={item => item?.field_id}
               renderItem={renderItemFun}
             />

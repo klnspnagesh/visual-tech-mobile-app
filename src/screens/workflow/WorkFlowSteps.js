@@ -199,23 +199,28 @@ const WorkFlowSteps = ({
 
   const [localDateAndTime, setLocalDateAndTime] = React.useState(() => {
     const isValid =
-      (item?.numeric_type === 'Date/Time' || item?.numeric_type === 'Date') &&
+      (item?.numeric_type === 'Date/Time' || item?.numeric_type === 'Date' || item?.numeric_unit === 'Timeframe') &&
       item?.numeric_unit !== 'Day of the week selection' &&
       item?.numeric_unit !== 'Month' &&
       item?.numeric_unit !== 'Day' &&
       typeof item?.content_note === 'string';
 
-    try {
-      const content = item?.content_note?.split(',');
-      return isValid
-        ? {
-          selectedStartDate: content[0] ? content[0] : '',
-          selectedEndDate: content[1] ? content[1] : '',
-          selectedStartTime: content[2] ? content[2]?.split('-') : '',
-          selectedEndTime: content[3] ? content[3]?.split('-') : '',
-        }
-        : {};
-    } catch (e) {
+      try {
+        const content = item?.content_note?.split(',');
+        return isValid
+          ? item?.numeric_unit === 'Timeframe'
+            ? {
+              selectedStartTime: content[0] ? content[0]?.split('-') : '',
+              selectedEndTime: content[1] ? content[1]?.split('-') : '',
+            }
+            : {
+              selectedStartDate: content[0] ? content[0] : '',
+              selectedEndDate: content[1] ? content[1] : '',
+              selectedStartTime: content[2] ? content[2]?.split('-') : '',
+              selectedEndTime: content[3] ? content[3]?.split('-') : '',
+            }
+          : {};
+      } catch (e) {
       return {};
     }
   });
@@ -302,6 +307,7 @@ const WorkFlowSteps = ({
 
   const maxInputRef = React.useRef(null);
   const minInputRef = React.useRef(null);
+  const timeInputRef = React.useRef(null);
   NetInfo.fetch().then(state => {
     if (state.isConnected === false) {
       setinternetConnection(state.isConnected);
@@ -1149,22 +1155,19 @@ const WorkFlowSteps = ({
         updatedAttachments = [...currentAttachments, signatureAttachment];
       }
       // Sync both state and item.attachment_list
-      if (item) {
-        item.attachment_list = updatedAttachments;
-      }
+      // if (item) {
+      //   item.attachment_list = updatedAttachments;
+      // }
+      const stepUpdate = {
+        ...selectedSignatureStep,
+        resallowAttachment: true,
+        attachment_list: updatedAttachments,
+      };
 
-      // Save to API
-      let apiResult = null;
-      try {
-        apiResult = await PostAttachMediaAsync(signatureAttachment);
-      } catch (apiError) {
-        console.error('API call failed (will retry later):', apiError);
-        apiResult = { success: false };
-      }
 
       // Check and complete step if needed
       const dataFlag = checkStepRules({
-        item: selectedSignatureStep,
+        item: stepUpdate,
         flag: true,
         replaceWorkflowStep: replaceWorkflowStep,
         it: it,
@@ -1173,17 +1176,30 @@ const WorkFlowSteps = ({
 
 
       if (dataFlag) {
-        selectedSignatureStep.step_complete = 1;
+        // selectedSignatureStep.step_complete = 1;
+        await completeStepLevel(it, {
+          ...stepUpdate,
+          step_complete: 1,
+        });
         await updateStepComplete(selectedSignatureStep?.workorder_step_id, false);
+      } else{
+        await completeStepLevel(it, stepUpdate);
+      }
+            // Save to API
+      let apiResult = null;
+      try {
+        apiResult = await PostAttachMediaAsync(signatureAttachment);
+      } catch (apiError) {
+        console.error('API call failed (will retry later):', apiError);
+        apiResult = { success: false };
       }
 
       // Mark step as allowing attachments and complete level
-      selectedSignatureStep.resallowAttachment = true;
-      completeStepLevel(it, selectedSignatureStep);
+      // selectedSignatureStep.resallowAttachment = true;
       setContentState(true);
 
       // stop the execution if the sign is not for the form
-      const signature_attribute = item?.signature_attribute;
+      const signature_attribute = stepUpdate?.signature_attribute;
       if (!signature_attribute.master_form && signature_attribute.workflow) {
         setWorkOrderAttachments(updatedAttachments);
         return;
@@ -1194,7 +1210,7 @@ const WorkFlowSteps = ({
           .find(step => step?.type === 'Complete Form');
 
       // If this is a sign form step, automatically execute getSignFormMappings
-      if (selectedSignatureStep?.workflow_id && selectedSignatureStep?.work_order_workflow_id) {
+      if (stepUpdate?.workflow_id && stepUpdate?.work_order_workflow_id) {
         try {
           // Extract base64 data from signature (remove data:image/png;base64, prefix if present)
           const signatureBase64 = signatureData.includes('data:image/png;base64,')
@@ -1202,8 +1218,8 @@ const WorkFlowSteps = ({
             : signatureData;
 
           const pdfResult = await getSignFormMappings(
-            selectedSignatureStep.workflow_id,
-            selectedSignatureStep.work_order_workflow_id,
+            stepUpdate.workflow_id,
+            stepUpdate.work_order_workflow_id,
             matchedWorkflowStep?.attachment_list,
             signatureBase64,
             sono,
@@ -1308,18 +1324,24 @@ const closeSignatureModal = () => {
       created_date: '',
       modified_date: '',
     };
-    item.resallowAttachment = true;
-    item?.attachment_list?.push(img);
+    // item.resallowAttachment = true;
+    // item?.attachment_list?.push(img);
+    const stepUpdate = {
+      ...item,
+      resallowAttachment: true,
+      attachment_list: [...(item.attachment_list || []), img],
+    };
+    setWorkOrderAttachments(stepUpdate?.attachment_list);
     const dataFlag = checkStepRules({
-      item: item,
+      item: stepUpdate,
       flag: true,
       replaceWorkflowStep: replaceWorkflowStep,
       it: it,
-      autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
+      autoCheck: stepUpdate?.type === ContentTypes.CHECKBOX ? false : true,
     });
 
     if (dataFlag) {
-      const { numeric_unit, content_note, workorder_step_id } = item;
+      const {numeric_unit, content_note, workorder_step_id} = stepUpdate;
       const trimmedNote = content_note?.trim() || '';
       let isValid = false;
 
@@ -1332,14 +1354,20 @@ const closeSignatureModal = () => {
       }
 
       if (isValid) {
-        item.step_complete = 1;
+        // item.step_complete = 1;
+        const updatedItem = {
+          ...stepUpdate, // Spread the updated step
+          step_complete: 1,
+        };
+        await completeStepLevel(it, updatedItem);
         await updateStepComplete(workorder_step_id, false);
-        const result = completeStepLevel(it, item);
       }
+    } else {
+      await completeStepLevel(it, stepUpdate);
     }
     setContentState(true);
-    setWorkOrderAttachments(item?.attachment_list);
-    handleWorkFlowStepAttachPickerModal({ isOpen: false, modalProps: {} })
+    // setWorkOrderAttachments(item?.attachment_list);
+    handleWorkFlowStepAttachPickerModal({isOpen: false, modalProps:{}})
     await PostAttachMediaAsync(inpObj);
   };
 
@@ -1407,11 +1435,16 @@ const closeSignatureModal = () => {
     localfileattachmentsoriginal,
     conpanyId,
   ) => {
-    item?.attachment_list?.push(img);
-    setWorkOrderAttachments(item?.attachment_list);
+    // item?.attachment_list?.push(img);
+    const stepUpdate = {
+      ...item,
+      resallowAttachment: true,
+      attachment_list: [...(item.attachment_list || []), img],
+    };
+    setWorkOrderAttachments(stepUpdate?.attachment_list);
 
     const checkFlag = checkStepRules({
-      item: item,
+      item: stepUpdate,
       flag: true,
       replaceWorkflowStep: replaceWorkflowStep,
       it: it,
@@ -1432,19 +1465,25 @@ const closeSignatureModal = () => {
       }
 
       if (isValid) {
-        item.step_complete = 1;
+        // item.step_complete = 1;
+        const updatedItem = {
+          ...stepUpdate, // ✅ Spread the updated step
+          step_complete: 1,
+        };
+        await completeStepLevel(it, updatedItem);
         await updateStepComplete(workorder_step_id, false);
-        const result = completeStepLevel(it, item);
       }
+    } else {
+      await completeStepLevel(it, stepUpdate);
     }
-    item.resallowAttachment = true;
+    
     setContentState(true);
     setcameraModalVisible(false);
     setvideoModalVisible(false);
     setcameraSwitch(false);
     setcameraLoading(false);
     executeInBackground(
-      item,
+      stepUpdate,
       img,
       localfileattachmentscompressed,
       localfileattachmentsoriginal,
@@ -1621,91 +1660,116 @@ const closeSignatureModal = () => {
       const contentNote = isDropdown ? '' : addInput;
       const choiceResult = isDropdown ? addInput : null;
 
-      if (isDropdown) {
-        inputitem.choice_result = addInput;
-      }
-
+      // if (isDropdown) {
+      //   inputitem.choice_result = addInput;
+      // }
+      let stepUpdate = {
+        ...inputitem,
+        ...(isDropdown && {choice_result: addInput}),
+        content_note: contentNote,
+      };
       let stepComplete;
 
       if (
-        item?.numeric_type === 'General Fields' &&
-        item?.numeric_unit === 'Max/Min input'
+        stepUpdate?.numeric_type === 'General Fields' &&
+        stepUpdate?.numeric_unit === 'Max/Min input'
       ) {
-        const parts = (item?.content_note || '').split('-');
+        const parts = (stepUpdate?.content_note || '').split('-');
         const hasBothParts =
           parts[0]?.trim()?.length > 0 && parts[1]?.trim()?.length > 0;
-        stepComplete = hasBothParts ? (NonRequiredStepRules(item) ? 1 : 0) : 0;
+        stepComplete = hasBothParts
+          ? NonRequiredStepRules(stepUpdate)
+            ? 1
+            : 0
+          : 0;
       } else if (
-        item?.numeric_unit === 'Phone number input' ||
-        item?.numeric_unit === 'Email input'
+        stepUpdate?.numeric_unit === 'Phone number input' ||
+        stepUpdate?.numeric_unit === 'Email input'
       ) {
         let isValid = false;
-        const contentNote = inputitem?.content_note?.trim() || '';
+        const contentNote = stepUpdate?.content_note?.trim() || '';
 
-        if (item?.numeric_unit === 'Phone number input') {
-          isValid = await mobileNumberValidation(inputitem?.content_note);
-        } else if (item?.numeric_unit === 'Email input') {
-          isValid = emailValidation(inputitem?.content_note);
+        if (stepUpdate?.numeric_unit === 'Phone number input') {
+          isValid = await mobileNumberValidation(stepUpdate?.content_note);
+        } else if (stepUpdate?.numeric_unit === 'Email input') {
+          isValid = emailValidation(stepUpdate?.content_note);
         }
 
-        const isChecked = NonRequiredStepRules(item);
+        const isChecked = NonRequiredStepRules(stepUpdate);
 
         stepComplete =
           contentNote.length > 0 && isValid ? (isChecked ? 1 : 0) : 0;
       }
       else if (
         item?.numeric_unit === 'Date Range' ||
-        (item?.numeric_type === 'Date/Time' && item?.numeric_unit === 'Time')
+        (item?.numeric_type === 'Date/Time' && item?.numeric_unit === 'Time') ||
+        item?.numeric_unit === 'Timeframe'
       ) {
         const parts = (item?.content_note).split(',');
         const hasEmptyValue = parts?.some(p => p?.trim() === '');
-        stepComplete = hasEmptyValue ? 0 : (NonRequiredStepRules(item) ? 1 : 0);
+        stepComplete = hasEmptyValue
+          ? 0
+          : NonRequiredStepRules(stepUpdate)
+          ? 1
+          : 0;
+      } else {
+        stepComplete = NonRequiredStepRules(stepUpdate) ? 1 : 0;
       }
-      else {
-        stepComplete = NonRequiredStepRules(item) ? 1 : 0;
+      // item.step_complete = stepComplete;
+      if (isDropdown && !isSyncApi) {
+        stepUpdate = {...stepUpdate, step_complete: stepComplete};
+      } else {
+        const resultWfs = await completeStepLevel(it, {
+          ...stepUpdate,
+          step_complete: stepComplete,
+        });
       }
-      item.step_complete = stepComplete;
-      await updateStepComplete(item?.workorder_step_id, !stepComplete);
-      const resultWfs = await completeStepLevel(it, item);
+      await updateStepComplete(stepUpdate?.workorder_step_id, !stepComplete);
+
+
       const allowStepContent =
-        inputitem?.type == ContentTypes.YESNO || inputitem?.type == ContentTypes.MULTIPLECHOICE;
+        stepUpdate?.type == ContentTypes.YESNO ||
+        stepUpdate?.type == ContentTypes.MULTIPLECHOICE;
       if (!allowStepContent) {
         UpdateWorkorderstep({
-          workorder_step_id: inputitem.workorder_step_id,
+          workorder_step_id: stepUpdate.workorder_step_id,
           workorder_id: sono,
-          workorder_workflow_id: inputitem.work_order_workflow_id,
+          workorder_workflow_id: stepUpdate.work_order_workflow_id,
           content_note: contentNote,
           choice_result: choiceResult,
           uuid_id: uuidNO,
         });
         await updateLocalDbWorkOrderStep(
-          inputitem?.workorder_step_id,
+          stepUpdate?.workorder_step_id,
           contentNote,
           choiceResult,
+          isConnected
         );
       }
       if (
-        allowStepContent && isSyncApi &&
-        (inputitem?.automation_work_flow_ids == null ||
-          inputitem.automation_work_flow_ids.length === 0)
+        allowStepContent &&
+        isSyncApi &&
+        (stepUpdate?.automation_work_flow_ids == null ||
+          stepUpdate.automation_work_flow_ids.length === 0)
       ) {
         const choiceObj = await UpdateWorkorderstep({
-          workorder_step_id: inputitem.workorder_step_id,
+          workorder_step_id: stepUpdate.workorder_step_id,
           workorder_id: sono,
-          workorder_workflow_id: inputitem.work_order_workflow_id,
+          workorder_workflow_id: stepUpdate.work_order_workflow_id,
           content_note: contentNote,
           choice_result: choiceResult,
           uuid_id: uuidNO,
         });
         await updateLocalDbWorkOrderStep(
-          inputitem?.workorder_step_id,
-          addInput,
-          choiceObj?.data?.choice_result,
+          stepUpdate?.workorder_step_id,
+          '',
+          choiceObj?.data?.choice_result ? choiceObj?.data?.choice_result : choiceResult,
+          isConnected
         );
       }
-      const trimmedContent = inputitem?.content_note?.trim() ?? '';
-      return resultWfs;
-    } catch (error) { }
+      const trimmedContent = stepUpdate?.content_note?.trim() ?? '';
+      return stepUpdate;
+    } catch (error) {}
   };
 
 
@@ -1748,23 +1812,33 @@ const closeSignatureModal = () => {
           note.workorder_step_id === workOrderStepId
         ),
     );
-    item.notes.workorder_workflow_step_notes = updatedNotes;
-
-     const choiceId = item?.choice_result;
-      const matchedChoice = item?.step_choice.find(
-        item => item.choice_id === choiceId,
+    // item.notes.workorder_workflow_step_notes = updatedNotes;
+    const stepUpdate = {
+      ...item,
+      notes: {...item.notes, workorder_workflow_step_notes: updatedNotes},
+    };
+    const choiceId = stepUpdate?.choice_result;
+    const matchedChoice = stepUpdate?.step_choice.find(
+        choiceObj => choiceObj.choice_id === choiceId,
       );
 
       const yesNoReqStatus = 
-        (item?.type === ContentTypes.YESNO || item?.type === ContentTypes.MULTIPLECHOICE)
-          ? matchedChoice?.note_required ?? item?.note_required
-          : item.note_required === true;
+        (stepUpdate?.type === ContentTypes.YESNO || stepUpdate?.type === ContentTypes.MULTIPLECHOICE)
+          ? matchedChoice?.note_required ?? stepUpdate?.note_required
+          : stepUpdate.note_required === true;
 
     if (yesNoReqStatus) {
-      item.note_required = matchedChoice?.note_required ?? item?.note_required;
-      item.step_complete = 0;
-      const result = completeStepLevel(it, item);
-      await updateStepComplete(item?.workorder_step_id, true);
+      // item.note_required = matchedChoice?.note_required ?? item?.note_required;
+      // item.step_complete = 0;
+      const updatedItem = {
+        ...stepUpdate,
+        step_complete: 0,
+        note_required: matchedChoice?.note_required ?? stepUpdate?.note_required,
+      };
+      await completeStepLevel(it, updatedItem);
+      await updateStepComplete(updatedItem?.workorder_step_id, true);
+    } else {
+      await completeStepLevel(it, stepUpdate);
     }
     setlocaldbnotes(afterDeleteNote);
     setIsNoteDeleteState(true);
@@ -1790,8 +1864,8 @@ const closeSignatureModal = () => {
           ),
       );
 
-      item.attachment_list = [...afterDeleteNote];
-
+      // item.attachment_list = [...afterDeleteNote];
+      const stepUpdate = {...item, attachment_list: [...afterDeleteNote]};
       // const updatedNotes =
       //   item?.attachment_list.filter(
       //     item =>
@@ -1803,27 +1877,40 @@ const closeSignatureModal = () => {
 
       // item.attachment_list = [...updatedNotes];
 
-      const choiceId = item?.choice_result;
-      const matchedChoice = item?.step_choice.find(
-        item => item.choice_id === choiceId,
+      const choiceId = stepUpdate?.choice_result;
+      const matchedChoice = stepUpdate?.step_choice.find(
+        choiceObj => choiceObj.choice_id === choiceId,
       );
     const yesNoReqStatus = 
-      (item?.type === ContentTypes.YESNO || item?.type === ContentTypes.MULTIPLECHOICE)
-        ? matchedChoice?.image_required ?? item?.image_required
-        : item.image_required;
-
+      (stepUpdate?.type === ContentTypes.YESNO || stepUpdate?.type === ContentTypes.MULTIPLECHOICE)
+        ? matchedChoice?.image_required ?? stepUpdate?.image_required
+        : stepUpdate.image_required;
+       const viewFormdeleteAttach = (
+        item?.type === ContentTypes.COMPLETEFORM && item?.step_complete === 1
+      );
       const needsImageButMissing =
-        (item?.image_required || item?.type === ContentTypes.SIGNATURE) && item.attachment_list?.length === 0;
+        (stepUpdate?.image_required || stepUpdate?.type === ContentTypes.SIGNATURE) && stepUpdate.attachment_list?.length === 0;
       const isOptionalContentTypeWithoutImage =
-        !item?.step_required &&
-        item.type === ContentTypes.CONTENT_TYPE &&
-        !item?.image_required;
-        if (needsImageButMissing || isOptionalContentTypeWithoutImage || yesNoReqStatus) {
-        if (yesNoReqStatus) {
-          item.image_required = matchedChoice?.image_required ?? item?.image_required;
-        }
-        item.step_complete = 0;
+        !stepUpdate?.step_required &&
+        stepUpdate.type === ContentTypes.CONTENT_TYPE &&
+        !stepUpdate?.image_required;
+        if (needsImageButMissing || isOptionalContentTypeWithoutImage || yesNoReqStatus || viewFormdeleteAttach) {
+        // if (yesNoReqStatus) {
+        //   item.image_required = matchedChoice?.image_required ?? item?.image_required;
+        // }
+        // item.step_complete = 0;
+        const updatedItem = {
+          ...stepUpdate,
+          step_complete: 0,
+          ...(yesNoReqStatus && {
+          image_required:
+              matchedChoice?.image_required ?? item?.image_required,
+          }),
+        };
+        await completeStepLevel(it, updatedItem);
         await updateStepComplete(item?.workorder_step_id, true);
+      } else {
+        await completeStepLevel(it, stepUpdate);
       }
 
       if (item?.attachment_list?.length === 0) {
@@ -1837,7 +1924,6 @@ const closeSignatureModal = () => {
         // setShowWoListModal(true);
         setActiveAttachment(nextIndex);
       }
-      await completeStepLevel(it, item);
       setWorkOrderAttachments([...afterDeleteNote]);
       // forwardworkflowfun(it);
     },
@@ -1854,7 +1940,7 @@ const closeSignatureModal = () => {
         style={WorkFlowStyles.attachmentView}
         key={workOrderAttachments?.attachment_name}>
         <View>
-          <WorkFlowAttachments
+        {workOrderAttachments.length > 0  && (<WorkFlowAttachments
             showwoListModal={showwoListModal ?? false} // ✅ Prevent undefined errors
             setShowWoListModal={setShowWoListModal ?? (() => { })} // ✅ Ensure valid function
             media={workOrderAttachments ?? []} // ✅ Ensure media is always an array
@@ -1863,7 +1949,7 @@ const closeSignatureModal = () => {
             showWoListFun={showWoListFun ?? (() => { })}
             deleteAttachment={deleteAttachment ?? (() => { })}
             activeAttachment={activeAttachment ?? null}
-          />
+            />)}
         </View>
       </View>
     );
@@ -1875,30 +1961,47 @@ const closeSignatureModal = () => {
     reference_type,
     newContent,
   ) => {
-    item.notes.workorder_workflow_step_notes[0] = internetConnection
-      ? newContent
-      : target;
+    // item.notes.workorder_workflow_step_notes[0] = internetConnection
+    //   ? newContent
+    //   : target;
+      const stepUpdate = {
+      ...item,
+      notes: {
+        ...item.notes,
+        workorder_workflow_step_notes: [
+          internetConnection ? newContent : target,
+          ...item.notes.workorder_workflow_step_notes.slice(1),
+        ],
+      },
+    };
     setSelectedNoteId2(target?.note_id ? target?.note_id : target);
-    const checkFlag = checkStepRules({
-      item: item,
-      flag: true,
-      replaceWorkflowStep: replaceWorkflowStep,
-      it: it,
-      autoCheck: true,
-      isConnected: isConnected,
-    });
-    if (checkFlag) {
-      if (item?.numeric_unit === 'Phone number input') {
-        const res = await mobileNumberValidation(item?.content_note);
-        res === true && (item.step_complete = 1);
-      } else if (item?.numeric_unit === 'Email input') {
-        const res = emailValidation(item?.content_note);
-        res === true && (item.step_complete = 1);
-      } else {
-        item.step_complete = 1;
-      }
-    }
-    const result = completeStepLevel(it, item);
+    // const checkFlag = checkStepRules({
+    //   item: stepUpdate,
+    //   flag: true,
+    //   replaceWorkflowStep: replaceWorkflowStep,
+    //   it: it,
+    //   autoCheck: true,
+    //   isConnected: isConnected,
+    // });
+    // if (checkFlag) {
+    //   if (item?.numeric_unit === 'Phone number input') {
+    //     const res = await mobileNumberValidation(item?.content_note);
+    //     res === true && (item.step_complete = 1);
+    //   } else if (item?.numeric_unit === 'Email input') {
+    //     const res = emailValidation(item?.content_note);
+    //     res === true && (item.step_complete = 1);
+    //   } else {
+    //     // item.step_complete = 1;
+    //   const updatedItem = {
+    //     ...stepUpdate, // Spread the updated step
+    //     step_complete: 1,
+    //   };
+    //     await completeStepLevel(it, updatedItem);
+    //   }
+    // } else {
+    //   await completeStepLevel(it, stepUpdate);
+    // }
+    await completeStepLevel(it, stepUpdate);
   };
 
   const addNoteForStepSoftReload = async res => {
@@ -1908,20 +2011,29 @@ const closeSignatureModal = () => {
       setSelectedNoteId2(res?.id);
     }
     // Replace the first element of workorder_workflow_step_notes with res
-    item.notes.workorder_workflow_step_notes[0] = res;
+    // item.notes.workorder_workflow_step_notes[0] = res;
     // Set localdbnotes to the updated value
-
-    setlocaldbnotes(item.notes.workorder_workflow_step_notes);
+      const stepUpdate = {
+      ...item,
+      notes: {
+        ...item.notes,
+        workorder_workflow_step_notes: [
+          res,
+          ...item.notes.workorder_workflow_step_notes.slice(1),
+        ],
+      },
+    };
+    setlocaldbnotes(stepUpdate?.notes?.workorder_workflow_step_notes);
     const checkFlag = checkStepRules({
-      item: item,
+      item: stepUpdate,
       flag: true,
       replaceWorkflowStep: replaceWorkflowStep,
       it: it,
-      autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
+      autoCheck: stepUpdate?.type === ContentTypes.CHECKBOX ? false : true,
       isConnected: isConnected,
     });
     if (checkFlag) {
-      const { numeric_unit, content_note, workorder_step_id } = item;
+      const {numeric_unit, content_note, workorder_step_id} = stepUpdate;
       const trimmedNote = content_note?.trim() || '';
       let isValid = false;
 
@@ -1934,10 +2046,16 @@ const closeSignatureModal = () => {
       }
 
       if (isValid) {
-        item.step_complete = 1;
+        // item.step_complete = 1;
+  const updatedItem = {
+    ...stepUpdate, // ✅ Spread the updated step
+    step_complete: 1,
+  };
+        await completeStepLevel(it, updatedItem);
         await updateStepComplete(workorder_step_id, false);
-        const result = completeStepLevel(it, item);
       }
+    } else {
+      await completeStepLevel(it, stepUpdate);
     }
   };
 
@@ -2034,22 +2152,23 @@ const closeSignatureModal = () => {
 
 
 
-  const insertWorkFlowForYes = async (response, item) => {
+  const insertWorkFlowForYes = async (response, stepToUpdate) => {
     try {
       if (response !== null) {
         if (response?.success === true) {
           handleYesOrNoModalData({isLoadingOrCheck: false});
 
           await updateLocalDbWorkOrderStep(
-            item?.workorder_step_id,
+            stepToUpdate?.workorder_step_id,
             '',
             response?.data?.choice_result,
+            isConnected
           );
           await bulkUpdateUsers(response?.updated_workflows);
-          item.automation_work_flow_ids =
-            response?.data?.choice_result?.work_order_workflow_ids;
-          item.automation_workflows_name =
-            response?.data?.choice_result?.workflows_name;
+          // item.automation_work_flow_ids =
+          //   response?.data?.choice_result?.work_order_workflow_ids;
+          // item.automation_workflows_name =
+          //   response?.data?.choice_result?.workflows_name;
           const result = await insertWorkflowData(
             response?.workflow_response,
             response?.workflow_response[0]?.Steps,
@@ -2096,15 +2215,6 @@ const closeSignatureModal = () => {
       };
       if (!isConnected) return;
         const response = await automationWorkflowsApiCall(request_body);
-        if (response?.success === true) {
-        const choiceAttributes = response?.data.choice_attribute || [];
-        const matchedChoice = choiceAttributes.find(
-          (item) => item.workflow_step_choice_id === choiceId
-        );
-
-        item.image_required = matchedChoice?.image_required ?? item?.image_required;
-        item.note_required = matchedChoice?.note_required ?? item?.note_required;
-        }
       
       return response;
     } catch (err) {
@@ -2157,14 +2267,22 @@ const closeSignatureModal = () => {
     });
 
     const parsedContent = JSON.parse(stringify);
-    const contents =
-      (parsedContent?.selectedStartDate || '') + ',' +
-      (parsedContent?.selectedEndDate || '') + ',' +
-      (formattedTime.split(' ')[0] + '-' + formattedTime.split(' ')[1]) + ',' +
-      (parsedContent?.selectedEndTime
-        ? parsedContent?.selectedEndTime[0] + '-' + parsedContent?.selectedEndTime[1]
-        : '');
-
+    let contents;
+    if (item?.numeric_unit === 'Timeframe') {
+      contents =
+        (formattedTime.split(' ')[0] + '-' + formattedTime.split(' ')[1]) + ',' +
+        (parsedContent?.selectedEndTime
+          ? parsedContent?.selectedEndTime[0] + '-' + parsedContent?.selectedEndTime[1]
+          : '');
+    } else {
+      contents =
+        (parsedContent?.selectedStartDate || '') + ',' +
+        (parsedContent?.selectedEndDate || '') + ',' +
+        (formattedTime.split(' ')[0] + '-' + formattedTime.split(' ')[1]) + ',' +
+        (parsedContent?.selectedEndTime
+          ? parsedContent?.selectedEndTime[0] + '-' + parsedContent?.selectedEndTime[1]
+          : '');
+      }
     item.content_note = contents;
     setSelectedStartTime(date);
     addinputFunction(item, contents, '');
@@ -2172,6 +2290,32 @@ const closeSignatureModal = () => {
   };
   const selectedEndTimeFun = date => {
     const formattedTime = moment(date).format('hh:mm A').split(' ');
+    if (item?.numeric_unit === 'Timeframe') {
+      const maxMoment = moment('11:59 PM', 'hh:mm A');
+      const endTimeStr = formattedTime.join(' ');
+      const endMoment = moment(endTimeStr, 'hh:mm A')
+ 
+      // ✅ Condition 1: End must not exceed 11:59 PM today
+      if (endMoment.isAfter(maxMoment)) {
+        setShowMessage('End time cannot go past 11:59 PM');
+        setMessageModalVisible(true);
+        setEndTimeModalIsVisible(false);
+        return;
+      }
+ 
+      // ✅ Condition 2: End must be after start (if start exists)
+      if (localDateAndTime.selectedStartTime) {
+        const startTimeStr = localDateAndTime.selectedStartTime.join(' ');
+        const startMoment = moment(startTimeStr, 'hh:mm A');
+ 
+        if (endMoment.isSameOrBefore(startMoment)) {
+          setShowMessage('End time must be later than start time');
+          setMessageModalVisible(true);
+          setEndTimeModalIsVisible(false);
+          return;
+        }
+      }
+    }
     setLocalDateAndTime({
       ...localDateAndTime,
       selectedEndTime: formattedTime,
@@ -2182,14 +2326,22 @@ const closeSignatureModal = () => {
     });
 
     const parsedContent = JSON.parse(stringify);
-    const contents =
-      (parsedContent?.selectedStartDate || '') + ',' +
-      (parsedContent?.selectedEndDate || '') + ',' +
-      (parsedContent?.selectedStartTime
-        ? parsedContent?.selectedStartTime[0] + '-' + parsedContent?.selectedStartTime[1]
-        : '') + ',' +
-      (formattedTime[0] + '-' + formattedTime[1]);
-
+    let contents;
+    if (item?.numeric_unit === 'Timeframe') {
+      contents =
+        (parsedContent?.selectedStartTime
+          ? parsedContent?.selectedStartTime[0] + '-' + parsedContent?.selectedStartTime[1]
+          : '') + ',' +
+        (formattedTime[0] + '-' + formattedTime[1]);
+    } else {
+      contents =
+        (parsedContent?.selectedStartDate || '') + ',' +
+        (parsedContent?.selectedEndDate || '') + ',' +
+        (parsedContent?.selectedStartTime
+          ? parsedContent?.selectedStartTime[0] + '-' + parsedContent?.selectedStartTime[1]
+          : '') + ',' +
+        (formattedTime[0] + '-' + formattedTime[1]);
+    }
     item.content_note = contents;
     setSelectedEndTime(date);
     addinputFunction(item, contents, '');
@@ -2419,7 +2571,11 @@ const closeSignatureModal = () => {
     );
     const calculationFields = masterFieldData?.filter(
       item =>
-        String(item?.field_type) === '2' || String(item?.field_type) === '3',
+        String(item?.field_type) === '3',
+    );
+    const remoteFields = masterFieldData?.filter(
+      item =>
+        String(item?.field_type) === '2',
     );
     const formattedCalculationFields = [
       ...new Map(
@@ -2431,10 +2587,13 @@ const closeSignatureModal = () => {
     ].join(', ');
     setTimeout(async () => {
       try {
-        const caliculation_data = await getWoCaliculations(
-          Number(interfacenumber),
-          formattedCalculationFields,
-        );
+        let caliculation_data = {};
+        if (isConnected) {
+          caliculation_data = await getWoCaliculations(
+            Number(interfacenumber),
+            formattedCalculationFields,
+          );
+        }
         const response = await getPdfmapping_fields(
           sono,
           stepId,
@@ -2445,11 +2604,54 @@ const closeSignatureModal = () => {
           caliculation_data,
           localFields,
           calculationFields,
+          remoteFields,
         );
-        if (response && dataFlag && woItem.step_complete === 0) {
-          woItem.step_complete = 1;
-          await updateStepComplete(woItem?.workorder_step_id, false);
-          const result = completeStepLevel(it, woItem);
+
+        if (response?.success) {
+          try {
+            const uuid = await generateUuiduuidv4();
+            const pdfData = response?.data[0];
+            const fileName = `${pdfData?.name}`;
+            const filedPath = `${pdfData?.path}`;
+            const pdfContent = pdfData?.pdf || '';
+ 
+            const attachmentPayload = {
+              file_type: 'application/pdf',
+              filename: fileName,
+              content: pdfContent,
+              work_order_id: sono,
+              reference_id: MathTruncHandler(wostepid),
+              reference_type: notesTagsTypes.work_order_step,
+              content_original: pdfContent,
+              uuid_uuid: uuid,
+              id: uuid,
+              isConnected,
+              pdfExists: matchedWorkflowStep?.attachment_list?.some(item =>
+                item.file_path.includes(filedPath),
+              ),
+            };
+ 
+            const mediaPayload = {
+              thumbnail: `data:${attachmentPayload.file_type};base64,${attachmentPayload.content}`,
+              // thumbnail_original: `data:${attachmentPayload.file_type};base64,${attachmentPayload.content_original}`,
+              'thumbnail-name': attachmentPayload.filename,
+              filename: attachmentPayload.filename,
+              file_path: `file://${filedPath}`,
+              original_file_path: `file://${filedPath}`,
+              file_type: attachmentPayload.file_type,
+            };
+            try {
+              await PostAttachMediaAsync({ ...attachmentPayload, ...mediaPayload });
+            } catch (err) {
+              console.error('Error posting media attachment:', err);
+            }
+            if (dataFlag && woItem.step_complete === 0) {
+              await completeStepLevel(it, {...item, step_complete: 1});
+              await updateStepComplete(woItem?.workorder_step_id, false);
+            }
+          } catch (err) {
+            console.error('Error in PDF step processing:', err);
+          }
         }
       } catch (error) {
         console.log(error, 'sdjfsldjf');
@@ -2458,105 +2660,6 @@ const closeSignatureModal = () => {
       }
     }, 500);
   };
-
-  // const onFormSubmit = async (stepId, woworkflowId, workFlowId) => {
-  //   setLoading(true);
-
-  //   try {
-  //     const response = await getPdfmapping_fields(
-  //       sono,
-  //       stepId,
-  //       woworkflowId,
-  //       workFlowId,
-  //     );
-
-  //     if (!response?.success || !response?.data?.length) {
-  //       return;
-  //     }
-
-  //     const folderName = 'ninepack';
-  //     const fileName = 'original_' + response.data[0].name;
-
-  //     const externalDir = RNFS.ExternalDirectoryPath;
-  //     const folderPath = `${externalDir}/${folderName}`;
-  //     const filePath = `${folderPath}/${fileName}`;
-
-  //     // Check if the file exists
-  //     const fileExists = await RNFS.exists(filePath);
-  //     if (!fileExists) {
-  //       return;
-  //     }
-
-  //     // Load the existing PDF from file system
-  //     const existingPdfDoc = await PDFDocument.load(
-  //       await RNFS.readFile(filePath, 'base64'),
-  //     );
-  //     const form = existingPdfDoc.getForm();
-
-  //     // Loop through the fields and update them with the new values
-  //     for (const item of response.data) {
-  //       form.getFields().forEach(field => {
-  //         const fieldName = field.getName();
-  //         const fieldType = field.constructor.name;
-
-  //         try {
-  //           if (fieldType === 'PDFTextField') {
-  //             HandleUpdateFields(
-  //               form.getTextField(fieldName),
-  //               fieldName,
-  //               item?.field_values,
-  //             );
-  //           } else if (fieldType === 'PDFCheckBox') {
-  //             HandleUpdateCheckBox(
-  //               form.getCheckBox(fieldName),
-  //               fieldName,
-  //               item?.field_values,
-  //             );
-  //           }
-  //           else if (fieldType === 'PDFDropdown') {
-  //             Handledropdown(
-  //               form.getDropdown(fieldName),
-  //               fieldName,
-  //               item?.field_values,
-  //             );
-  //           }
-  //           const acroField = field.getAcroField();
-  //           acroField.setFlag('ReadOnly', false); // Make sure it's editable
-  //         } catch (error) { }
-  //       });
-  //     }
-  //     // Save the modified PDF
-  //     const updatedPdfBytes = await existingPdfDoc.save({
-  //       useObjectStreams: false,
-  //       defaultUpdateAppearances: true,
-  //     });
-
-  //     const updatedPdfBase64 = Buffer.from(updatedPdfBytes).toString('base64');
-
-  //     // Save the updated PDF back to the same path
-  //     await RNFetchBlob.fs.writeFile(filePath, updatedPdfBase64, 'base64');
-
-  //     SubNavigation({
-  //       to: PDFCOMVIEW,
-  //       navigation: navigation,
-  //       params: {
-  //         filePath: filePath,
-  //         workorder: sono,
-  //         workflow_step_id: stepId,
-  //         workorder_workflow: woworkflowId,
-  //         workflow_id: workFlowId,
-  //         item: item,
-  //         completeStepLevel,
-  //       },
-  //     });
-  //     // Open the updated PDF with the "Open with" dialog
-  //     // await FileViewer.open(filePath);
-  //   } catch (error) {
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // };
-
 
   async function getPdfmapping_fields(
     workorderId,
@@ -2568,6 +2671,7 @@ const closeSignatureModal = () => {
     caliculation_data,
     localFields,
     calculationFields,
+    remoteFields,
   ) {
     const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
     const techCode = await getUserFromStorageAsync(Strings.TECH_ID);
@@ -2778,6 +2882,9 @@ const closeSignatureModal = () => {
       let masterformArr = master_form;
 
       const mappingsFields = [];
+      let pdfContent;
+      let newFileName;
+      let newFilePath;
       for (let master_form_id of masterformArr) {
         const mappings = await new Promise((resolve, reject) => {
           db.transaction(tx => {
@@ -2830,8 +2937,8 @@ const closeSignatureModal = () => {
         const originalFilePath = `${folderPath}/${originalFileName}`;
 
 
-        const newFileName = 'original_' + `${wostepid}_${mappings.name}`;
-        const newFilePath = `${folderPath}/${newFileName}`;
+        newFileName = 'original_' + `${MathTruncHandler(wostepid)}_${mappings.name}`;
+        newFilePath = `${folderPath}/${newFileName}`;
 
         const originalExists = await RNFS.exists(originalFilePath);
         if (!originalExists) {
@@ -2850,7 +2957,6 @@ const closeSignatureModal = () => {
           await RNFS.readFile(newFilePath, 'base64'),
         );
         const form = existingPdfDoc.getForm();
-
         form
           .getFields()
           .filter(field => !field.getName()?.includes('.'))
@@ -2868,15 +2974,11 @@ const closeSignatureModal = () => {
             const matchedCalculationField = calculationFields?.find(
               item => item?.pdf_field.toLowerCase() === fieldName.toLowerCase(),
             );
+            const matchedRemoteField = remoteFields?.find(
+              item => item?.pdf_field.toLowerCase() === fieldName.toLowerCase(),
+            );
+            const masterData = JSON.parse(workOrder?.master_data)
 
-            // If calculation field matched, use its value
-            if (matchedCalculationField) {
-              const calcValue =
-                caliculation_data?.[matchedCalculationField?.field_name];
-              if (calcValue !== undefined) {
-                textObj.setText(String(calcValue));
-              }
-            }
             // If local field matched, get data based on table
             if (matchedLocalField) {
               let fieldValue;
@@ -2916,7 +3018,27 @@ const closeSignatureModal = () => {
               if (fieldValue !== undefined) {
                 textObj.setText(String(fieldValue));
               }
+              return;
             }
+            // If calculation field matched, use its value
+            if (matchedCalculationField) {
+              const calcValue =
+                caliculation_data?.[matchedCalculationField?.field_name];
+              if (calcValue !== undefined) {
+                textObj.setText(String(calcValue));
+              }
+              return;
+            }
+            // If remote field matched, get data from maste_data in workorder
+            if (matchedRemoteField) {
+              const remoteValue =
+                masterData?.[matchedRemoteField?.field_name];
+              if (remoteValue !== undefined) {
+                textObj.setText(String(remoteValue));
+              }
+              return;
+            }
+            
           });
 
         form
@@ -3049,6 +3171,7 @@ const closeSignatureModal = () => {
 
         const updatedPdfBase64 =
           Buffer.from(updatedPdfBytes).toString('base64');
+        pdfContent = updatedPdfBase64;
         await RNFetchBlob.fs.writeFile(newFilePath, updatedPdfBase64, 'base64');
         SubNavigation({
           to: PDFCOMVIEW,
@@ -3068,169 +3191,19 @@ const closeSignatureModal = () => {
             completeStepLevel,
           },
         });
-
-        // try {
-        //   pdfMappingFields =
-        //     typeof mappings.pdf_mapping_fields === 'string'
-        //       ? JSON.parse(mappings.pdf_mapping_fields)
-        //       : mappings.pdf_mapping_fields;
-        // } catch (error) {
-        //   return {
-        //     success: false,
-        //     data: {},
-        //     reason: 'Invalid JSON format in pdf_mapping_fields.',
-        //   };
-        // }
-
-        // if (!Array.isArray(pdfMappingFields)) {
-        //   return {
-        //     success: false,
-        //     data: {},
-        //     reason: 'pdf_mapping_fields must be an array.',
-        //   };
-        // }
-        // for (const field of pdfMappingFields) {
-        //   let fieldValue = '';
-        //   const fieldName = field?.name || field;
-
-        //   switch (field?.table_name) {
-        //     case 'customer':
-        //       fieldValue = customerData?.[field.field_name] ?? null;
-        //       break;
-        //     case 'work_order':
-        //       fieldValue = workOrder?.[field.field_name] ?? null;
-        //       break;
-        //     case 'contact':
-        //       fieldValue = contactData?.[field.field_name] ?? null;
-        //       break;
-        //     case 'assignment':
-        //       fieldValue = assignmentData?.[field.field_name] ?? null;
-        //       break;
-        //     case 'sponsor':
-        //       fieldValue = sponsorData?.[field.field_name] ?? null;
-        //       break;
-        //     case 'equipment':
-        //       fieldValue = equipmentData?.[field.field_name] ?? null;
-        //       break;
-        //     case 'workflow':
-        //       let masterFieldName = '';
-        //       // if (
-        //       //   ['Yes', 'No', 'Selections Only'].includes(field.step_type_field)
-        //       // )
-        //       // {
-        //       //   masterFieldName = field.field_name;
-        //       // } else {
-        //       //   masterFieldName = field.name;
-        //       // }
-        //       masterFieldName = field.name;
-        //       const matchedStep = workflowSteps.find(step => {
-        //         let masterformArr = [];
-        //         try {
-        //           if (typeof step.master_form_field === 'string') {
-        //             masterformArr = JSON.parse(step.master_form_field);
-        //           } else if (Array.isArray(step.master_form_field)) {
-        //             masterformArr = JSON.parse(step.master_form_field);
-        //           } else if (
-        //             typeof step.master_form_field === 'object' &&
-        //             step.master_form_field !== null
-        //           ) {
-        //             // Already an object but not in an array
-        //             masterformArr = [step.master_form_field];
-        //           }
-        //         } catch (e) {}
-        //         return (
-        //           Array.isArray(masterformArr) &&
-        //           masterformArr.some(f => f.field_name === masterFieldName)
-        //         );
-        //       });
-
-        //       const stepId = matchedStep ? matchedStep.workflow_step_id : null;
-        //       const woStep = workOrderWorkflowStep.find(
-        //         step => step.workflow_step_id === stepId,
-        //       );
-        //       if (matchedStep) {
-        //         if (
-        //           field.step_type_field === 'Input Value' &&
-        //           woStep?.content_note
-        //         ) {
-        //           fieldValue = woStep.content_note;
-        //         } else if (field.step_type_field === 'Comment') {
-        //           let note;
-        //           if (woStep) {
-        //             note = noteSummary?.find(
-        //               note =>
-        //                 String(note.reference_id) ===
-        //                 String(woStep?.work_order_workflow_step_id),
-        //             );
-        //           }
-        //           fieldValue = note?.note;
-        //         } else if (field.step_type === 'Check Box') {
-        //           fieldValue = woStep?.step_complete === 1 ? 'Checked' : '';
-        //         } else if (
-        //           ['Yes', 'No', 'Selections Only'].includes(
-        //             field.step_type_field,
-        //           )
-        //         ) {
-        //           let choices;
-        //           // if (['Yes', 'No'].includes(field?.step_type_field)) {
-        //           //   choices = choicesRes.find(
-        //           //     choic =>
-        //           //       choic.workflow_step_id === stepId &&
-        //           //       choic.response === field?.step_type_field,
-        //           //   );
-        //           // } else {
-        //           choices = choicesRes.find(
-        //             choic =>
-        //               choic.workflow_step_id === stepId &&
-        //               choic.workflow_step_choice_id ===
-        //                 Number(woStep.choice_result),
-        //           );
-
-        //           // }
-        //           if (woStep && choices) {
-        //             if (['Yes', 'No'].includes(field.step_type_field)) {
-        //               if (
-        //                 choices &&
-        //                 field.step_type_field === choices.response
-        //               ) {
-        //                 fieldValue = 'Checked';
-        //               } else {
-        //                 fieldValue = '';
-        //               }
-        //             } else {
-        //               fieldValue = choices ? choices.response : '';
-        //             }
-        //           }
-        //         }
-        //         break;
-        //       }
-        //   }
-
-        //   field.value = fieldValue;
-        // }
-
-        // try {
-        //   const pdfContent = mappings.original_path_url
-        //     ? await ReadFilesFromLocalStorage(mappings.original_path_url)
-        //     : null;
-
-        //   mappingsFields.push({
-        //     workflows: workflowStepDetails,
-        //     name: mappings.name,
-        //     pdf: pdfContent
-        //       ? pdfContent.toString()
-        //       : mappings.pdf
-        //       ? mappings.pdf.toString()
-        //       : null,
-        //     field_values: pdfMappingFields,
-        //   });
-        // } catch (error) {}
       }
-      return true;
-      // return {success: true, data: mappingsFields};
+      // return true;
+      mappingsFields.push({
+        workflows: workflowStepDetails,
+        name: newFileName,
+        path: newFilePath,
+        pdf: pdfContent,
+        // field_values: pdfMappingFields,
+      });
+      return {success: true, data: mappingsFields};
     } catch (error) {
-      return false;
-      // return {success: false, data: {}, reason: error.message};
+      // return false;
+      return {success: false, data: {}, reason: error.message};
     }
   }
 
@@ -3360,15 +3333,37 @@ const closeSignatureModal = () => {
           item.automation_work_flow_ids.length > 0) ||
         getResponseWorkflowData?.[0]?.response_workflow_id?.length > 0
       ) {
-        await handleYesOrNoModalData({ isOpen: true, isLoadingOrCheck: true });
-        const allWfls = await handleRadioYesNoButtonPress(
-          obj.choice_id,
+        let allWfls = null;
+        const choiceId = obj.choice_id
+        await handleYesOrNoModalData({isOpen: true, isLoadingOrCheck: true});
+        const choiceStepItem = await handleRadioYesNoButtonPress(
+          choiceId,
           uuidNo,
-          false
+          false,
         );
         const updateReqStatus = await updateReqStatusForYesOrNo(
-        obj.choice_id,
-        item);
+          choiceId,
+          choiceStepItem,
+        );
+        if (updateReqStatus?.success === true) {
+          const choiceAttributes = updateReqStatus?.data.choice_attribute || [];
+          const matchedChoice = choiceAttributes.find(
+            choiceObj => choiceObj.workflow_step_choice_id === choiceId,
+          );
+          const stepToUpdate = {
+            ...choiceStepItem,
+            image_required:
+              matchedChoice?.image_required ?? item?.image_required,
+            note_required: matchedChoice?.note_required ?? item?.note_required,
+            automation_work_flow_ids:
+              updateReqStatus?.data?.choice_result?.work_order_workflow_ids,
+            automation_workflows_name:
+              updateReqStatus?.data?.choice_result?.workflows_name,
+          };
+          allWfls = await completeStepLevel(it, stepToUpdate);
+          // item.image_required = matchedChoice?.image_required ?? item?.image_required;
+          // item.note_required = matchedChoice?.note_required ?? item?.note_required;
+        }
         let updatedWorkflows =
           Array.isArray(allWfls) && allWfls.length > 0
             ? allWfls
@@ -3408,9 +3403,9 @@ const closeSignatureModal = () => {
 
         // Build a lookup map for faster access (O(1))
         const updatedMap = new Map(
-          updated.map(item => [
-            Number(item.work_order_workflow_id),
-            item.line_number,
+          updated.map(MapItem => [
+            Number(MapItem.work_order_workflow_id),
+            MapItem.line_number,
           ]),
         );
 
@@ -3679,40 +3674,35 @@ const closeSignatureModal = () => {
     return null;
   };
 
-  const renderNotesList = item => {
-    if (localdbnotes?.length > 0) {
-      return (
-        <View>
-          <FlatList
-            data={localdbnotes}
-            extraData={localdbnotes}
-            keyExtractor={item => item.id?.toString()}
-            initialNumToRender={localdbnotes?.length}
-            renderItem={({ item }) => (
-              <WorkflowNoteItem
-                item={item}
-                params={route.params}
-                action={false}
-                refresh={isFocused}
-                selectedNoteId={selectedNoteId2}
-                id={userId}
-                when={() => { }}
-                isDetailsNotes={true}
-                handleDetailsSelectedNoteId={() => { }}
-                numberOfLinesTwo={false}
-                removeNoteForStep={removeNoteForStep}
-                editNoteForStepSoftReload={editNoteForStepSoftReload}
-                sono={sono}
-                isEdited={true}
-              />
-            )}
-            keyboardShouldPersistTaps="always"
+const renderNotesList = item => {
+  if (localdbnotes?.length > 0) {
+    return (
+      <View>
+        {localdbnotes.map(noteItem => (
+          <WorkflowNoteItem
+            key={noteItem.id?.toString()}
+            item={noteItem}
+            params={route.params}
+            action={false}
+            refresh={isFocused}
+            selectedNoteId={selectedNoteId2}
+            id={userId}
+            when={() => {}}
+            isDetailsNotes={true}
+            handleDetailsSelectedNoteId={() => {}}
+            numberOfLinesTwo={false}
+            removeNoteForStep={removeNoteForStep}
+            editNoteForStepSoftReload={editNoteForStepSoftReload}
+            sono={sono}
+            isEdited={true}
           />
-        </View>
-      );
-    }
-    return null;
-  };
+        ))}
+      </View>
+    );
+  }
+  return null;
+};
+
 
   const ExpandedAttachments = ({
     attachments,
@@ -3752,14 +3742,11 @@ const closeSignatureModal = () => {
     );
   };
 
-  return (
-    <KeyboardAvoidingView style={{ flex: 1 }}>
-      <View
-        key={MathTruncHandler(item.workorder_step_id)}
-        pointerEvents={jobStatus === 'Completed' ? 'none' : 'auto'}>
-        <View key={MathTruncHandler(item.workorder_step_id)}>
-          {ContentTypes.CONTENT_TYPE === item.type ? (
-            <View style={getBorderViewStyle(item)}>
+  const renderItemTypeComponent = (item) => {
+    const {CONTENT_TYPE, NUMERIC, COMPLETEFORM, TABLE, MULTIPLECHOICE, YESNO, CREATEEQUIPMENT, CHECKBOX, CREATESERIES, SIGNATURE} = ContentTypes
+    switch(item.type) {
+        case CONTENT_TYPE:
+          return (<View style={getBorderViewStyle(item)}>
               <View style={WorkFlowStyles.mainItemView}>
                 <View style={WorkflowLatestStyles.ImageNameView}>
                   <View style={WorkFlowStyles.titleSubView}>
@@ -3768,26 +3755,30 @@ const closeSignatureModal = () => {
                       height={30}
                       style={{ marginTop: 5 }}
                     />
-                    <View>
+                 
                       {renderStepNameView(item, orientation, fontSize)}
-                    </View>
+                  
                   </View>
                   <View style={WorkFlowStyles.stepsIconsContainer}>
-                    <View>{renderAttachmentIconButton(item)}</View>
-                    <View>{renderNoteIconButton(item)}</View>
+                    {renderAttachmentIconButton(item)}
+                    {renderNoteIconButton(item)}
+
                     <TouchableOpacity
                       onPress={() => handleCheckbox(item)}
                       activeOpacity={0.8}>
-                      <View>{renderCheckMarkIcon(item, iconSize)}</View>
+                      {renderCheckMarkIcon(item, iconSize)}
                     </TouchableOpacity>
                   </View>
                 </View>
               </View>
-              <View>{renderStepInstructions(item, fontSize)}</View>
-              <View>{renderNotesTitle()}</View>
-              <View>{renderNotesList(item)}</View>
 
-              <>
+              {renderStepInstructions(item, fontSize)}
+
+              {renderNotesTitle()}
+
+              {renderNotesList(item)}
+
+              
                 {renderWorkFlowAttachments()}
                 {imageViewExpanded && workOrderAttachments.length > 1 && (
                   <ExpandedAttachments
@@ -3798,35 +3789,36 @@ const closeSignatureModal = () => {
                     setimageViewExpanded={setimageViewExpanded}
                   />
                 )}
-              </>
-            </View>
-          ) : ContentTypes.NUMERIC === item.type ? (
+            
+            </View>)
+        case NUMERIC:
+          return (
             <View style={WorkFlowStyles.addInpt}>
               <View style={WorkFlowStyles.mainItemView}>
                 <View style={WorkflowLatestStyles.ImageNameView}>
                   <View style={WorkFlowStyles.titleSubView}>
                     <CheildIcon width={30} height={30} />
 
-                    <View>
+                 
                       {renderStepNameView(item, orientation, fontSize)}
-                    </View>
+                   
                   </View>
 
                   <View style={WorkFlowStyles.stepsIconsContainer}>
-                    <View>{renderAttachmentIconButton(item)}</View>
+                   {renderAttachmentIconButton(item)}
 
-                    <View>{renderNoteIconButton(item)}</View>
+                   {renderNoteIconButton(item)}
 
                     <TouchableOpacity
                       onPress={() => handleCheckbox(item)}
                       activeOpacity={0.8}>
-                      <View>{renderCheckMarkIcon(item, iconSize)}</View>
+                      {renderCheckMarkIcon(item, iconSize)}
                     </TouchableOpacity>
                   </View>
                 </View>
               </View>
 
-              <View>{renderStepInstructions(item, fontSize)}</View>
+              {renderStepInstructions(item, fontSize)}
 
               <View>
                 <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>
@@ -3839,8 +3831,8 @@ const closeSignatureModal = () => {
                   item?.numeric_type === 'Date') &&
                   (item?.numeric_unit === 'Month/Day/Year' ||
                     item?.numeric_unit === 'Day/Month/Year') && (
-                    <View>
-                      <View>
+                   
+                  
                         <View
                           style={{
                             flexDirection: 'row',
@@ -3881,8 +3873,8 @@ const closeSignatureModal = () => {
                           </TouchableOpacity>
                         </View>
 
-                      </View>
-                    </View>
+                    
+                   
                   )}
 
                 {(item?.numeric_type === 'Date/Time' ||
@@ -3890,8 +3882,7 @@ const closeSignatureModal = () => {
                   (item?.numeric_unit === 'Day of the week selection' ||
                     item?.numeric_unit === 'Day of the week') && (
                     // item?.numeric_unit === 'Day of the week selection' && (
-                    <View>
-                      <View>
+                   
                         <View
                           style={{
                             flexDirection: 'row',
@@ -3919,15 +3910,13 @@ const closeSignatureModal = () => {
                             </View>
                           </TouchableOpacity>
                         </View>
-                      </View>
-                    </View>
+                    
                   )}
 
                 {(item?.numeric_type === 'Date/Time' ||
                   item?.numeric_type === 'Date') &&
                   item?.numeric_unit === 'Month' && (
-                    <View>
-                      <View>
+                
                         <View
                           style={{
                             flexDirection: 'row',
@@ -3955,15 +3944,13 @@ const closeSignatureModal = () => {
 
                           </TouchableOpacity>
                         </View>
-                      </View>
-                    </View>
+                     
                   )}
 
                 {(item?.numeric_type === 'Date/Time' ||
                   item?.numeric_type === 'Date') &&
-                  item?.numeric_unit === 'Month/Year' ? (
-                  <View>
-                    <View>
+                item?.numeric_unit === 'Month/Year' ? (
+               
                       <View
                         style={{
                           flexDirection: 'row',
@@ -3991,11 +3978,9 @@ const closeSignatureModal = () => {
                         </TouchableOpacity>
                       </View>
 
-                    </View>
-                  </View>
+                  
                 ) : item?.numeric_unit === 'Year' ? (
-                  <View>
-                    <View>
+               
                       <View
                         style={{
                           flexDirection: 'row',
@@ -4025,11 +4010,10 @@ const closeSignatureModal = () => {
                           </View>
                         </TouchableOpacity>
                       </View>
-                      {/* Second Line */}
+                    
 
-                      {/* Third Line */}
-                    </View>
-                  </View>
+                 
+                  
                 ) : (
                   ''
                 )}
@@ -4037,8 +4021,7 @@ const closeSignatureModal = () => {
                 {(item?.numeric_type === 'Date/Time' ||
                   item?.numeric_type === 'Date') &&
                   item?.numeric_unit === 'Day' && (
-                    <View>
-                      <View>
+                
                         <View
                           style={{
                             flexDirection: 'row',
@@ -4069,13 +4052,11 @@ const closeSignatureModal = () => {
                             </View>
                           </TouchableOpacity>
                         </View>
-                      </View>
-                    </View>
+                    
                   )}
                 {item?.numeric_type === 'Date/Time' &&
                   item?.numeric_unit === 'Long/Short' && (
-                    <View>
-                      <View>
+                 
                         <View
                           style={{
                             flexDirection: 'row',
@@ -4211,16 +4192,15 @@ const closeSignatureModal = () => {
                             </TouchableOpacity>
                           </View>
                         </View>
-                        {/* Second Line */}
+                       
 
-                        {/* Third Line */}
-                      </View>
-                    </View>
+                     
+                    
                   )}
                 {item?.numeric_type === 'Date/Time' &&
                   item?.numeric_unit === 'Select multiple Dates' && (
                     <View>
-                      <View>
+                   
                         <View
                           style={{
                             flexDirection: 'row',
@@ -4400,7 +4380,7 @@ const closeSignatureModal = () => {
                         </View>
                         {/* Third Line */}
                       </View>
-                    </View>
+                  
                   )}
                 {item?.numeric_type === 'Date/Time' &&
                   item?.numeric_unit === 'Date Range' && (
@@ -5060,37 +5040,157 @@ const closeSignatureModal = () => {
                 ]}>
                 <View style={WorkFlowStyles.searchandtextView}>
                   <View>
-                    {item?.numeric_type === 'Time' ? (
-                      <View>
-                        <TouchableOpacity
-                          activeOpacity={0.8}
-                          onPress={() => {
-                            if (item?.numeric_type === 'Time') {
+                      {item?.numeric_type === 'Time' ? (
+                        item?.numeric_unit === 'Hours' ||
+                          item?.numeric_unit === 'Minutes' ||
+                          item?.numeric_unit === 'Seconds' ||
+                          item?.numeric_unit === 'Milliseconds' ? (
+                              <View style={{ flex: 1 }}>
+                                <View style={WorkFlowStyles.timeInputFieldView}>
+                                  <TextInput
+                                    ref={timeInputRef}
+                                    style={WorkFlowStyles.txtInptStyle4(true)}
+                                    value={item?.content_note || ""}
+                                    keyboardType="numeric"
+                                    onChangeText={text => {
+                                      const sanitized = text.replace(/[^0-9]/g, "");
+                                      handleTextChange(sanitized.toString(), item, "");
+                                    }}
+                                    placeholder="Enter Value"
+                                    placeholderTextColor="#CCCCCC"
+                                    onBlur={() => {
+                                      const sanitizedText = item?.content_note?.replace(/[^0-9]/g, "");
+                                      debouncedAddInputFunction(item, sanitizedText, "");
+                                    }}
+                                    returnKeyType="done"
+                                  />
+ 
+                                  {/* Arrow buttons */}
+                                  <View
+                                    style={WorkFlowStyles.timeInputArrowButtonView}
+                                    pointerEvents="box-none"
+                                    onBlur={() => {
+                                      const sanitizedText = item?.content_note?.replace(/[^0-9]/g, "");
+                                      debouncedAddInputFunction(item, sanitizedText, "");
+                                    }}
+                                  >
+                                    <TouchableOpacity
+                                      onPress={() => {
+                                        timeInputRef.current?.focus();
+                                        let num = item?.content_note ? Number(item?.content_note) + 1 : 1;
+                                        handleTextChange(num.toString(), item, "");
+                                      }}
+                                    >
+                                      <Text style={WorkFlowStyles.timeArrowButton}>▲</Text>
+                                    </TouchableOpacity>
+ 
+                                    <TouchableOpacity
+                                      onPress={() => {
+                                        timeInputRef.current?.focus();
+                                        let num = item?.content_note ? Number(item?.content_note) - 1 : 1;
+                                        if (num < 1) num = 1;
+                                        handleTextChange(num.toString(), item, "");
+                                      }}
+                                    >
+                                      <Text style={WorkFlowStyles.timeArrowButton}>▼</Text>
+                                    </TouchableOpacity>
+                                  </View>
+                                </View>
+                              </View>
+                        ) : item?.numeric_unit === 'Timeframe' ? (
+                            <View
+                              style={WorkFlowStyles.timeFrameView}>
+                              {/* Start Time */}
+                              <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8 }}>
+                                <TouchableOpacity onPress={() => setStartTimeModalIsVisible(true)}>
+                                  <View
+                                    style={WorkFlowStyles.timeFrameStartEndTime}>
+                                    {localDateAndTime?.selectedStartTime?.length === 2 ? (
+                                      <Text style={{ fontSize: 15, fontFamily: FontsFamily.SOFIAPRO }}>
+                                        {localDateAndTime.selectedStartTime[0]}
+                                      </Text>
+                                    ) : (
+                                      <Text style={{ fontSize: 15, fontFamily: FontsFamily.SOFIAPRO, color: '#CCC' }}>
+                                        Input Time
+                                      </Text>
+                                    )}
+                                  </View>
+                                </TouchableOpacity>
+ 
+                                <View style={WorkFlowStyles.dateAndTime}>
+                                  {localDateAndTime?.selectedStartTime?.length === 2 ? (
+                                    <Text style={{ fontSize: 15, fontFamily: FontsFamily.SOFIAPRO }}>
+                                      {localDateAndTime.selectedStartTime[1]}
+                                    </Text>
+                                  ) : (
+                                    <Text style={{ fontSize: 15, fontFamily: FontsFamily.SOFIAPRO, color: '#CCC' }}>
+                                      AM/PM
+                                    </Text>
+                                  )}
+                                </View>
+                              </View>
+ 
+                              <View>
+                                <Text
+                                  style={{
+                                    fontSize: 15,
+                                    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                                  }}>
+                                  Between
+                                </Text>
+                              </View>
+ 
+                              {/* End Time */}
+                              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                                <TouchableOpacity onPress={() => setEndTimeModalIsVisible(true)}>
+                                  <View
+                                    style={WorkFlowStyles.timeFrameStartEndTime}>
+                                    {localDateAndTime?.selectedEndTime?.length === 2 ? (
+                                      <Text style={{ fontSize: 15, fontFamily: FontsFamily.SOFIAPRO }}>
+                                        {localDateAndTime.selectedEndTime[0]}
+                                      </Text>
+                                    ) : (
+                                      <Text style={{ fontSize: 15, fontFamily: FontsFamily.SOFIAPRO, color: '#CCC' }}>
+                                        Input Time
+                                      </Text>
+                                    )}
+                                  </View>
+                                </TouchableOpacity>
+ 
+                                <View style={WorkFlowStyles.dateAndTime}>
+                                  {localDateAndTime?.selectedEndTime?.length === 2 ? (
+                                    <Text style={{ fontSize: 15, fontFamily: FontsFamily.SOFIAPRO }}>
+                                      {localDateAndTime.selectedEndTime[1]}
+                                    </Text>
+                                  ) : (
+                                    <Text style={{ fontSize: 15, fontFamily: FontsFamily.SOFIAPRO, color: '#CCC' }}>
+                                      AM/PM
+                                    </Text>
+                                  )}
+                                </View>
+                              </View>
+                            </View>
+                        )
+                        : (
+                          <TouchableOpacity
+                            activeOpacity={0.8}
+                            onPress={() => {
                               Keyboard.dismiss();
                               setSeperateTimeModalIsVisible(true);
-                            }
-                          }}>
-                          <TextInput
-                            style={WorkFlowStyles.txtInptStyle4(
-                              item?.numeric_type === 'Time',
-                            )}
-                            editable={false}
-                            pointerEvents="none"
-                            value={item?.content_note || ''}
-                            placeholder="Enter Time"
-                            placeholderTextColor="#CCCCCC"
-                            keyboardType={
-                              item?.numeric_type === 'Time'
-                                ? 'default'
-                                : 'number-pad'
-                            }
-                          // onBlur={() =>
-                          //   debouncedAddInputFunction(item, text, '')
-                          // }
-                          />
-                        </TouchableOpacity>
-                      </View>
-                    ) : item?.numeric_type === 'General Fields' &&
+                            }}
+                          >
+                            <TextInput
+                              style={WorkFlowStyles.txtInptStyle4(true)}
+                              editable={false}
+                              pointerEvents="none"
+                              value={item?.content_note || ''}
+                              placeholder="Enter Time"
+                              placeholderTextColor="#CCCCCC"
+                              keyboardType="default"
+                            />
+                          </TouchableOpacity>
+                        )
+                      ) : item?.numeric_type === 'General Fields' &&
                       item?.numeric_unit === 'Max/Min input' ? (
                       <View style={{ flexDirection: 'row', gap: 12 }}>
                         {/* Min Input */}
@@ -5358,12 +5458,12 @@ const closeSignatureModal = () => {
               </View>
               {/* )} */}
 
-              <View>{renderNotesTitle()}</View>
+              {renderNotesTitle()}
 
-              <View>{renderNotesList(item)}</View>
+              {renderNotesList(item)}
 
-              <View>
-                <>
+            
+              
                   {renderWorkFlowAttachments()}
                   {imageViewExpanded && workOrderAttachments.length > 1 && (
                     <ExpandedAttachments
@@ -5374,10 +5474,11 @@ const closeSignatureModal = () => {
                       setimageViewExpanded={setimageViewExpanded}
                     />
                   )}
-                </>
-              </View>
+         
             </View>
-          ) : ContentTypes.COMPLETEFORM === item.type ? (
+          )
+        case COMPLETEFORM:
+          return (
             <View style={getBorderViewStyle(item)}>
               <View style={WorkFlowStyles.mainItemView}>
                 <View style={WorkflowLatestStyles.ImageNameView}>
@@ -5385,9 +5486,9 @@ const closeSignatureModal = () => {
                     <TouchableOpacity>
                       <FormIcon width={30} height={30} />
                     </TouchableOpacity>
-                    <View>
+                 
                       {renderStepNameView(item, orientation, fontSize)}
-                    </View>
+                 
                   </View>
 
                   <View style={WorkFlowStyles.stepsIconsContainer}>
@@ -5396,12 +5497,12 @@ const closeSignatureModal = () => {
                     <TouchableOpacity
                       onPress={() => handleCheckbox(item)}
                       activeOpacity={0.8}>
-                      <View>{renderCheckMarkIcon(item, iconSize)}</View>
+                    {renderCheckMarkIcon(item, iconSize)}
                     </TouchableOpacity>
                   </View>
                 </View>
               </View>
-              <View>{renderStepInstructions(item, fontSize)}</View>
+            {renderStepInstructions(item, fontSize)}
 
               <View>
                 <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>
@@ -5434,12 +5535,15 @@ const closeSignatureModal = () => {
                   </View>
                 </TouchableOpacity>
               ) : (
-                <View>
+            
                 <TouchableOpacity
                   onPress={() => {
                     onFormSubmit();
                     Keyboard.dismiss();
                   }}>
+                    {
+                      console.log(item,'onFormSubmit1234')
+                    }
                           <View
                             style={{
                               flex: 1,
@@ -5482,13 +5586,13 @@ const closeSignatureModal = () => {
                             </View>
                           </View>
                 </TouchableOpacity>
-                  </View>
+                 
               )}
-              <View>{renderNotesTitle()}</View>
+             {renderNotesTitle()}
 
-              <View>{renderNotesList(item)}</View>
+            {renderNotesList(item)}
 
-              <>
+            
                 {renderWorkFlowAttachments()}
                 {imageViewExpanded && workOrderAttachments.length > 1 && (
                   <ExpandedAttachments
@@ -5499,10 +5603,12 @@ const closeSignatureModal = () => {
                     setimageViewExpanded={setimageViewExpanded}
                   />
                 )}
-              </>
+         
             </View>
-          ) : ContentTypes.TABLE === item.type ? (
-            <View style={getBorderViewStyle(item)}>
+          )
+        case TABLE:
+          return (
+             <View style={getBorderViewStyle(item)}>
               <View style={WorkFlowStyles.mainItemView}>
                 <View style={WorkflowLatestStyles.ImageNameView}>
                   <View style={WorkFlowStyles.titleSubView}>
@@ -5510,25 +5616,25 @@ const closeSignatureModal = () => {
                       source={require('../../assets/Images/Table_light.png')}
                       style={WorkFlowStyles.titleAttachImgView(iconSize)}
                     />
-                    <View>
+                 
                       {renderStepNameView(item, orientation, fontSize)}
-                    </View>
+                
                   </View>
 
                   <View style={WorkFlowStyles.stepsIconsContainer}>
-                    <View>{renderAttachmentIconButton(item)}</View>
-                    <View>{renderNoteIconButton(item)}</View>
+                  {renderAttachmentIconButton(item)}
+                    {renderNoteIconButton(item)}
 
                     <TouchableOpacity
                       onPress={() => handleCheckbox(item)}
                       activeOpacity={0.8}>
-                      <View>{renderCheckMarkIcon(item, iconSize)}</View>
+                     {renderCheckMarkIcon(item, iconSize)}
                     </TouchableOpacity>
                   </View>
                 </View>
               </View>
 
-              <View>{renderStepInstructions(item, fontSize)}</View>
+              {renderStepInstructions(item, fontSize)}
 
               {contentState ? (
                 <View>
@@ -5540,7 +5646,7 @@ const closeSignatureModal = () => {
                 ''
               )}
 
-              <>
+         
                 {renderWorkFlowAttachments()}
                 {imageViewExpanded && workOrderAttachments.length > 1 && (
                   <ExpandedAttachments
@@ -5551,36 +5657,38 @@ const closeSignatureModal = () => {
                     setimageViewExpanded={setimageViewExpanded}
                   />
                 )}
-              </>
-              <View>{renderNotesTitle()}</View>
-              <View>{renderNotesList(item)}</View>
+          
+              {renderNotesTitle()}
+              {renderNotesList(item)}
             </View>
-          ) : ContentTypes.MULTIPLECHOICE === item.type ? (
+          )
+        case MULTIPLECHOICE:
+          return (
             <View style={getBorderViewStyle(item)}>
               <View style={WorkFlowStyles.mainItemView}>
                 <View style={WorkflowLatestStyles.ImageNameView}>
                   <View style={WorkFlowStyles.titleSubView}>
                     <StatusListIcon width={30} height={30} />
-                    <View>
+                   
                       {renderStepNameView(item, orientation, fontSize)}
-                    </View>
+               
                   </View>
 
                   <View style={WorkFlowStyles.stepsIconsContainer}>
-                    <View>{renderAttachmentIconButton(item)}</View>
+                {renderAttachmentIconButton(item)}
 
-                    <View>{renderNoteIconButton(item)}</View>
+                    {renderNoteIconButton(item)}
 
                     <TouchableOpacity
                       onPress={() => handleCheckbox(item)}
                       activeOpacity={0.8}>
-                      <View>{renderCheckMarkIcon(item, iconSize)}</View>
+                   {renderCheckMarkIcon(item, iconSize)}
                     </TouchableOpacity>
                   </View>
                 </View>
               </View>
 
-              <View>{renderStepInstructions(item, fontSize)}</View>
+             {renderStepInstructions(item, fontSize)}
 
               <View>
                 <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>
@@ -5634,11 +5742,11 @@ const closeSignatureModal = () => {
                   </TouchableOpacity>
                 ))}
               </RadioForm>
-              <View>{renderNotesTitle()}</View>
-              <View>{renderNotesList(item)}</View>
+             {renderNotesTitle()}
+            {renderNotesList(item)}
 
-              <View>
-                <>
+        
+            
                   {renderWorkFlowAttachments()}
                   {imageViewExpanded && workOrderAttachments.length > 1 && (
                     <ExpandedAttachments
@@ -5649,34 +5757,35 @@ const closeSignatureModal = () => {
                       setimageViewExpanded={setimageViewExpanded}
                     />
                   )}
-                </>
-              </View>
+              
             </View>
-          ) : ContentTypes.YESNO === item.type ? (
-            <View style={getBorderViewStyle(item)}>
+          )
+        case YESNO:
+          return (
+          <View style={getBorderViewStyle(item)}>
               <View style={WorkFlowStyles.mainItemView}>
                 <View style={WorkflowLatestStyles.ImageNameView}>
                   <View style={WorkFlowStyles.titleSubView}>
                     <YesNoIcon width={30} height={30} />
-                    <View>
+                 
                       {renderStepNameView(item, orientation, fontSize)}
-                    </View>
+                
                   </View>
 
                   <View style={WorkFlowStyles.stepsIconsContainer}>
-                    <View>{renderAttachmentIconButton(item)}</View>
+               {renderAttachmentIconButton(item)}
 
-                    <View>{renderNoteIconButton(item)}</View>
+                   {renderNoteIconButton(item)}
                     <TouchableOpacity
                       onPress={() => handleCheckbox(item)}
                       activeOpacity={0.8}>
-                      <View>{renderCheckMarkIcon(item, iconSize)}</View>
+                 {renderCheckMarkIcon(item, iconSize)}
                     </TouchableOpacity>
                   </View>
                 </View>
               </View>
 
-              <View>{renderStepInstructions(item, fontSize)}</View>
+          {renderStepInstructions(item, fontSize)}
 
               <View>
                 <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>
@@ -5743,10 +5852,10 @@ const closeSignatureModal = () => {
                     </TouchableOpacity>
                   ))}
               </RadioForm>
-              <View>{renderNotesTitle()}</View>
+            {renderNotesTitle()}
 
-              <View>{renderNotesList(item)}</View>
-              <>
+             {renderNotesList(item)}
+             
                 {renderWorkFlowAttachments()}
                 {imageViewExpanded && workOrderAttachments.length > 1 && (
                   <ExpandedAttachments
@@ -5757,9 +5866,11 @@ const closeSignatureModal = () => {
                     setimageViewExpanded={setimageViewExpanded}
                   />
                 )}
-              </>
+             
             </View>
-          ) : ContentTypes.CREATEEQUIPMENT === item.type ? (
+            )
+        case CREATEEQUIPMENT:
+          return (
             <View style={getBorderViewStyle(item)}>
               <View style={WorkFlowStyles.mainItemView}>
                 <View style={WorkflowLatestStyles.ImageNameView}>
@@ -5789,31 +5900,31 @@ const closeSignatureModal = () => {
                         />
                       </View>
                     </TouchableOpacity>
-                    <View>
+                
                       {renderStepNameView(item, orientation, fontSize)}
-                    </View>
+                  
                   </View>
 
                   <View style={WorkFlowStyles.stepsIconsContainer}>
-                    <View>{renderAttachmentIconButton(item)}</View>
-                    <View>{renderNoteIconButton(item)}</View>
+                  {renderAttachmentIconButton(item)}
+                    {renderNoteIconButton(item)}
 
                     <TouchableOpacity
                       onPress={() => handleCheckbox(item, it)}
                       activeOpacity={0.8}>
-                      <View>{renderCheckMarkIcon(item, iconSize)}</View>
+                      {renderCheckMarkIcon(item, iconSize)}
                     </TouchableOpacity>
                   </View>
                 </View>
               </View>
 
-              <View>{renderStepInstructions(item, fontSize)}</View>
+            {renderStepInstructions(item, fontSize)}
 
               <View style={WorkFlowStyles.textInptStyle}>
                 <View style={WorkFlowStyles.searchandtextView} />
               </View>
-              <View>{renderNotesTitle()}</View>
-              <View>{renderNotesList(item)}</View>
+              {renderNotesTitle()}
+            {renderNotesList(item)}
 
               <View style={WorkFlowStyles.scanView}>
                 <Text
@@ -5894,7 +6005,7 @@ const closeSignatureModal = () => {
                   </View>
                 )}
               </View>
-              <>
+          
                 {renderWorkFlowAttachments()}
                 {imageViewExpanded && workOrderAttachments.length > 1 && (
                   <ExpandedAttachments
@@ -5905,9 +6016,11 @@ const closeSignatureModal = () => {
                     setimageViewExpanded={setimageViewExpanded}
                   />
                 )}
-              </>
+          
             </View>
-          ) : ContentTypes.CHECKBOX === item.type ? (
+          )
+        case CHECKBOX:
+          return (
             <View>
               <View style={getBorderViewStyle(item)}>
                 <View style={WorkFlowStyles.mainItemView}>
@@ -5918,32 +6031,31 @@ const closeSignatureModal = () => {
                         size={increaseIconSize(IconSizes.LARGE, iconSize)}
                         style={WorkFlowStyles.titleAttachCheckImgView(iconSize)}
                       />
-                      <View>
+                
                         {renderStepNameView(item, orientation, fontSize)}
-                      </View>
+                  
                     </View>
 
                     <View style={WorkFlowStyles.stepsIconsContainer}>
-                      <View>{renderAttachmentIconButton(item)}</View>
+                    {renderAttachmentIconButton(item)}
 
-                      <View>{renderNoteIconButton(item)}</View>
+                    {renderNoteIconButton(item)}
 
                       <TouchableOpacity
                         onPress={() => handleCheckbox(item)}
                         activeOpacity={0.8}>
-                        <View>{renderCheckMarkIcon(item, iconSize)}</View>
+                   {renderCheckMarkIcon(item, iconSize)}
                       </TouchableOpacity>
                     </View>
                   </View>
                 </View>
 
-                <View>{renderStepInstructions(item, fontSize)}</View>
+                {renderStepInstructions(item, fontSize)}
 
-                <View>{renderNotesTitle()}</View>
+               {renderNotesTitle()}
 
-                <View>{renderNotesList(item)}</View>
+               {renderNotesList(item)}
 
-                <>
                   {renderWorkFlowAttachments()}
                   {imageViewExpanded && workOrderAttachments.length > 1 && (
                     <ExpandedAttachments
@@ -5954,10 +6066,12 @@ const closeSignatureModal = () => {
                       setimageViewExpanded={setimageViewExpanded}
                     />
                   )}
-                </>
+           
               </View>
             </View>
-          ) : ContentTypes.CREATESERIES === item.type ? (
+          )
+        case CREATESERIES:
+          return (
             <View>
               <View style={getBorderViewStyle(item)}>
                 <View style={WorkFlowStyles.mainItemView}>
@@ -5970,30 +6084,30 @@ const closeSignatureModal = () => {
                           style={{ marginLeft: 3 }}
                         />
                       </View>
-                      <View style={{ marginTop: 3 }}>
+                 
                         {renderStepNameView(item, orientation, fontSize)}
-                      </View>
+                    
                     </View>
 
                     <View style={WorkFlowStyles.stepsIconsContainer}>
-                      <View>{renderAttachmentIconButton(item)}</View>
+                    {renderAttachmentIconButton(item)}
 
-                      <View>{renderNoteIconButton(item)}</View>
+                     {renderNoteIconButton(item)}
                       <TouchableOpacity
                         onPress={() => handleCheckbox(item)}
                         ity={0.8}>
-                        <View>{renderCheckMarkIcon(item, iconSize)}</View>
+                        {renderCheckMarkIcon(item, iconSize)}
                       </TouchableOpacity>
                     </View>
                   </View>
                 </View>
 
-                <View>{renderStepInstructions(item, fontSize)}</View>
+               {renderStepInstructions(item, fontSize)}
 
-                <View>{renderNotesTitle()}</View>
-                <View>{renderNotesList(item)}</View>
+                {renderNotesTitle()}
+               {renderNotesList(item)}
 
-                <>
+         
                   {renderWorkFlowAttachments()}
                   {imageViewExpanded && workOrderAttachments.length > 1 && (
                     <ExpandedAttachments
@@ -6004,30 +6118,32 @@ const closeSignatureModal = () => {
                       setimageViewExpanded={setimageViewExpanded}
                     />
                   )}
-                </>
+         
               </View>
             </View>
-          ) : ContentTypes.SIGNATURE === item.type || item?.type?.toLowerCase().includes('signature') ? (
-           <View style={getBorderViewStyle(item)}>
+          )
+        case SIGNATURE:
+          return (
+            <View style={getBorderViewStyle(item)}>
                               <View style={WorkFlowStyles.mainItemView}>
                                 <View style={WorkflowLatestStyles.ImageNameView}>
                                   <View style={WorkFlowStyles.titleSubView}>
  
                                     <SignatureIcon width={30} height={30}/>
  
-                                    <View>{renderStepNameView(item, orientation, fontSize)}</View>
+                                   {renderStepNameView(item, orientation, fontSize)}
                                   </View>
                                   <View style={WorkFlowStyles.stepsIconsContainer}>
-                                    <View>{renderAttachmentIconButton(item)}</View>
-                                    <View>{renderNoteIconButton(item)}</View>
+                                   {renderAttachmentIconButton(item)}
+                                   {renderNoteIconButton(item)}
                                     <TouchableOpacity onPress={() => handleCheckbox(item)}>
-                                      <View>{renderCheckMarkIcon(item, iconSize)}</View>
+                                      {renderCheckMarkIcon(item, iconSize)}
                                     </TouchableOpacity>
                                   </View>
                                 </View>
                               </View>
  
-                              <View>{renderStepInstructions(item, fontSize)}</View>
+                             {renderStepInstructions(item, fontSize)}
  
  
  
@@ -6159,10 +6275,10 @@ const closeSignatureModal = () => {
                                   </View>
                                 </View>
  
-                              <View>{renderNotesTitle()}</View>
-                              <View>{renderNotesList(item)}</View>
-                                <>{renderWorkFlowAttachments()}
-                                {imageViewExpanded && workOrderAttachments.length > 1 && (
+                            {renderNotesTitle()}
+                             {renderNotesList(item)}
+                            {renderWorkFlowAttachments()}   
+                             {imageViewExpanded && workOrderAttachments.length > 1 && (
                                   <ExpandedAttachments
                                     attachments={workOrderAttachments}
                                     iconSize={iconSize}
@@ -6170,16 +6286,34 @@ const closeSignatureModal = () => {
                                     HandleAttachmentDeleteModal={HandleAttachmentDeleteModal}
                                     setimageViewExpanded={setimageViewExpanded}
                                   />
-                                )}</>
-                            </View>
-          ):(
+                                )}
+            </View>
+          )
+        default:
+          return (
             <View>
               <Text>{Strings.NORELATEDSTEPS}</Text>
             </View>
-          )}
+          )
+    }
+
+  }
+
+
+  return (
+    <>
+      <View
+        style={{flex: 1}}
+        // key={MathTruncHandler(item.workorder_step_id)}
+        pointerEvents={jobStatus === 'Completed' ? 'none' : 'auto'}>
+        <View
+        //  key={MathTruncHandler(item.workorder_step_id)}
+        >
+          {renderItemTypeComponent(item)}
         </View>
 
-        {isDatePickerVisible && (<DateTimePickerModal
+      </View>
+        {isDatePickerVisible &&(<DateTimePickerModal
           isVisible={isDatePickerVisible}
           mode="date"
           // minimumDate={new Date()}
@@ -6497,8 +6631,7 @@ const closeSignatureModal = () => {
           isLoading={isSignatureSaving}
           signatureType={item?.signature_attribute}
           />)}
-      </View>
-    </KeyboardAvoidingView>
+      </>
   );
 };
 

@@ -633,10 +633,10 @@ export const updateStepCompleteOffline = async data => {
              SET content_note = ?, step_complete = ?, choice_result = ? 
              WHERE work_order_workflow_step_id = ?`,
             [
-              data.content_note,
+              data?.content_note,
               true,
-              data.choice_result,
-              data.work_order_workflow_step_id,
+              JSON.stringify(data?.choice_result),
+              data?.work_order_workflow_step_id,
             ],
             (_, resultSet) => {},
             (_, error) => {},

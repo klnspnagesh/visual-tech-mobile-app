@@ -77,12 +77,13 @@ const MemoryBoardNoteItem = ({item, removeItem, onRefresh}) => {
                 <Text
                   numberOfLines={1}
                   style={{
-                    marginLeft: 5,
+                    // marginLeft: 5,
                     width: '60%',
                     fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
                     fontFamily: FontsFamily.SOFIAPRO,
                     color: 'black',
                     paddingHorizontal: 5,
+                    marginTop:3
                   }}>
                   {item.customer_name}
                 </Text>

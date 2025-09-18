@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, {useCallback, useEffect} from 'react';
 import {
   View,
   Text,
@@ -131,6 +131,26 @@ const Library = ({ route, navigation }) => {
         break;
     }
   };
+
+const showWorkOrderMediaHandle = () => {
+  const shouldExpandAll = !(GalleryExpanded && dExpanded);
+  setGalleryExpanded(shouldExpandAll);
+  setdExpanded(shouldExpandAll);
+};
+
+  useEffect(() => {
+    const showInst = EventRegister.addEventListener(
+      'EXPANDED_ALL_MEDIA',
+      _newStatus => {
+        showWorkOrderMediaHandle();
+      },
+    );
+    return () => {
+      EventRegister.removeEventListener(showInst);
+    };
+  }, [showWorkOrderMediaHandle]);
+  
+
 
   const showPdfFun = async data => {
     if (data.file_type.includes(PDF)) {

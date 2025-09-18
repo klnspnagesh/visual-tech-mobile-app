@@ -202,7 +202,7 @@ export const forgetPasswordAPI = async userEmail => {
   const headers = {'Content-Type': CONTENT_TYPE};
   const body = JSON.stringify({
     // email_id_or_user_name_or_phone_number: userEmail.toLowerCase(),
-      email_id_or_user_name_or_phone_number: userEmail,
+  email_id_or_user_name_or_phone_number: userEmail,
   });
 console.log(body,'body>>>>>>>')
   try {
@@ -1280,7 +1280,7 @@ export const originalWoDownLoadAttachments = async (inputList, woId) => {
       );
 
       const localFileOriginal = await storeLocalDeviceAttachments(
-        'original_' + attachment.filename,
+        attachment?.filename?.includes('original') ? attachment?.filename : 'original_' + attachment.filename,
         attachment.content,
       );
 

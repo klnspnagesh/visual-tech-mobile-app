@@ -59,7 +59,7 @@ import {
 import 'react-native-get-random-values';
 import CryptoJS from 'crypto-js';
 import db from '../../../sqlDatabase/SqliteMainDb';
-import Environment from '../../../config/Environment';
+import Environment, { secretKeys } from '../../../config/Environment';
 
 import LocationIcon from '../../../assets/Images/location.svg';
 import WrenchIcon from '../../../assets/Images/WrenchOutline.svg';
@@ -240,16 +240,16 @@ const WoList = ({item, params, navigation, isFocused}) => {
     try {
       const User = await getUserFromStorageAsync('EmpID');
       const Password = await getUserFromStorageAsync('pswd');
-      const Company = await getUserFromStorageAsync('companyId');
+      const company = await getUserFromStorageAsync('companyId')
 
-      const secretKeyforPin = '1234';
+      const secretKeyforPin = secretKeys.secretPin;
 
       const encryptedPin = CryptoJS.AES.encrypt(
         Password,
         secretKeyforPin,
       ).toString();
 
-     const encryptedUserName = CryptoJS.AES.encrypt(
+      const encryptedUserName = CryptoJS.AES.encrypt(
         User,
         secretKeyforPin,
       ).toString();
@@ -257,9 +257,7 @@ const WoList = ({item, params, navigation, isFocused}) => {
       const encodedPass = encryptedPin.replace(/\//g, '_').replace(/\+/g, '-');
       const encodedUserName = encryptedUserName.replace(/\//g, '_').replace(/\+/g, '-');
 
-      const Url = `${Environment.shareUrl}#/WoDetails/${item.id}/${item.Customer.id}/${encodedUserName}/${encodedPass}/${Company}/1`;
-
-      console.log(Url)
+      const Url = `${Environment.shareUrl}#/WoDetails/${item?.id}/${item?.Customer.id}/${encodedUserName}/${encodedPass}/${company}/1`;
 
       http: setShareURL(Url);
       setSharingModal(!sharingModal);

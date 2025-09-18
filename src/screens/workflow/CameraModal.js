@@ -140,7 +140,7 @@ const CameraModal = ({
   </TouchableOpacity>
  
 
-  <TouchableOpacity style={styles.captureButton} onPress={capturePhoto}>
+  <TouchableOpacity style={styles.captureButton} onPress={capturePhoto} testID='Capture'>
     <View style={styles.innerCircle} />
   </TouchableOpacity>
  

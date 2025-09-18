@@ -37,7 +37,7 @@ const Field = ({field}) => {
   return (
     <View style={styles.autoLayout(orientation)}>
       {field?.additional === true && field?.view === true && (
-        // field?.value?.trim() !== '' &&
+         field?.value?.trim() !== '' &&
         <View
           style={{
             flexDirection: 'row',
@@ -123,10 +123,6 @@ const styles = StyleSheet.create({
   }),
 });
 
-const EquipmentInfoStyles = StyleSheet.create({
-  required: {
-    color: 'red', // Customize as needed
-  },
-});
+
 
 export default Field;

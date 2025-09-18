@@ -48,9 +48,9 @@ import useIsConnected from '../../../components/atoms/useIsConnected';
 import { HandleModeChange } from '../../../utils/OrientationChange';
 import CryptoJS from 'crypto-js';
 import SharingOptionsModal from '../../workorder/workorder/modals/SharingOptionsModal';
-import { WorkOrderUseContext } from '../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
-import Environment from '../../../config/Environment';
-import { checkWorkOrderAttachmentExists } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
+import {WorkOrderUseContext} from '../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
+import Environment, { secretKeys } from '../../../config/Environment';
+import {checkWorkOrderAttachmentExists} from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
 
 import StatusIcon from '../../../assets/Images/Status.svg';
 import GreytatusIcon from '../../../assets/Images/GreyStatus.svg';
@@ -384,9 +384,8 @@ const DetailHeaderModal = ({
   const shareOptionModalFun = async item => {
     const User = await getUserFromStorageAsync('EmpID');
     const Password = await getUserFromStorageAsync('pswd');
-    let Company = await getUserFromStorageAsync('companyId');
-    const secretKeyforPin = '1234';
-
+    const Company = await getUserFromStorageAsync('companyId');
+    const secretKeyforPin = secretKeys.secretPin;
     const encryptedPin = CryptoJS.AES.encrypt(
       Password,
       secretKeyforPin,
@@ -396,14 +395,13 @@ const DetailHeaderModal = ({
       User,
       secretKeyforPin,
     ).toString();
-    
 
     const encodedPass = encryptedPin.replace(/\//g, '_').replace(/\+/g, '-');
     const encodedUserName = encryptedUserName.replace(/\//g, '_').replace(/\+/g, '-');
 
-    const Url = `${Environment.shareUrl}#/WoDetails/${item?.id}/${item?.Customer.id}/${encodedUserName}/${encodedPass}/${Company}/1`;
-
-
+    const Url =
+      Environment.shareUrl +
+      `#/WoDetails/${item?.id}/${item?.Customer?.id}/${encodedUserName}/${encodedPass}/${Company}/1`;
     http: setShareURL(Url);
     setSharingModal(!sharingModal);
   };

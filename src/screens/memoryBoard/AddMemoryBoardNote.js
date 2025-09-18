@@ -37,9 +37,10 @@ import { generateUuidGlobal } from '../../services/Uuid';
 import CloseIcon from '../../assets/Images/CloseOverlay.svg';
 import SaveIcon from '../../assets/Images/save.svg';
 import CloseMainIcon from '../../assets/Images/CloseMain.svg';
-// import MoleculeIcon from '../../assets/Images/Molecule.svg';
+ import MoleculeIcon from '../../assets/Images/Molecule.svg';
 import { MathTruncHandler } from '../../components/MathTruncHandler';
 import { aiFunction } from '../../components/AIModal/AiHandlers';
+import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 
 const AddMemoryBoardNote = ({
   ModalVisible,
@@ -56,6 +57,8 @@ const AddMemoryBoardNote = ({
   const [description, setDescription] = React.useState('');
   const [descriptionError, setDescriptionError] = React.useState(false);
   const [loading, setLoading] = React.useState(false);
+    const [showMessage, setShowMessage] = React.useState('');
+    const [messageModalVisible, setMessageModalVisible] = React.useState(false);
 
     
 
@@ -170,10 +173,24 @@ const AddMemoryBoardNote = ({
   };
 
 
+// const aiHandler = async () => {
+//   const trimmedDescription = description.slice(0, 200);
+//   const response = await aiFunction(trimmedDescription);
+//   setDescription(response.slice(0, 200));
+// };
+
+
+
   const aiHandler = async () => {
-    const response = await aiFunction(description);
-    setDescription(response);
+  const trimmedDescription = description.slice(0, 200)
+  try {
+    const response = await aiFunction(trimmedDescription,setMessageModalVisible,setShowMessage);
+   setDescription(response.slice(0, 200));
+  } catch (error) {
+    console.error(error);
   }
+};
+
 
   const handleCancelButton = () => {
     setDescription('');
@@ -208,9 +225,9 @@ const AddMemoryBoardNote = ({
                     text={`Add Memory Board Note`}
                   />
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 15 }}>
-                    {/* <TouchableOpacity onPress={aiHandler}>
-                      <MoleculeIcon width={20} height={20} style={{ marginTop: 2 }} />
-                    </TouchableOpacity> */}
+                    <TouchableOpacity onPress={aiHandler}>
+                      <MoleculeIcon width={iconSizeValue} height={iconSizeValue}  />
+                    </TouchableOpacity>
                     <TouchableOpacity onPress={handleCancelButton}>
                       <CloseIcon width={iconSizeValue} height={iconSizeValue} />
                     </TouchableOpacity>
@@ -305,7 +322,15 @@ const AddMemoryBoardNote = ({
             </TouchableWithoutFeedback>
           </KeyboardAvoidingView>
         </View>
-      </Modal>
+        {messageModalVisible && (<ShowMessageModal
+        handleMessageModal={() => {
+          setMessageModalVisible(false);
+          setShowMessage('');
+        }}
+        messageModalVisible={messageModalVisible}
+        showMessage={showMessage}
+      />)}
+      </Modal>      
     </View>
   );
 };

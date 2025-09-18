@@ -308,12 +308,20 @@ export const updateLocalDbWorkOrderStep = async (
   wostepId,
   contentNote,
   choiceResult,
+  isConnected
 ) => {
+  if (!isConnected) {
+    choiceResult = {
+      choice_result: Number(choiceResult),
+      work_order_workflow_ids: [],
+      workflows_name: [],
+    }
+  }
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
         'UPDATE work_order_workflow_step SET content_note = ?, choice_result = ? WHERE work_order_workflow_step_id = ?',
-        [contentNote, JSON.stringify(choiceResult), Number(wostepId)],
+        [contentNote, JSON.stringify(choiceResult), MathTruncHandler(wostepId)],
         (_, result) => resolve(result.rowsAffected > 0),
         (_, error) => {
           console.error('DB update error:', error);
@@ -1611,7 +1619,6 @@ export const workflowCompelteUpdate = async (woWorkflowid, type) => {
           //   uuid, // Client-TransactionId
           //   JSON.stringify(resJson),
           // );
-          await workflowCmpltStatus(woWorkflowid, type);
         } else {
         }
         return resJson;

@@ -323,6 +323,39 @@ export const WorkFlowStyles = StyleSheet.create({
     borderRadius: 8,
     borderColor: Colors.bgColor
   },
+  timeInputFieldView: {
+    position: 'relative',
+  },
+  timeInputArrowButtonView: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    position: 'absolute',
+    right: 5,
+    top: 0,
+    bottom: 0,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
+    alignItems: alignProps.ITEMSCENTER,
+    width:33
+  },
+  timeArrowButton: {
+    fontSize: 20,
+    color: Colors.details
+  },
+  timeFrameView: {
+    flexDirection: FlexProps.COLUMN,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    marginTop: 3,
+  },
+  timeFrameStartEndTime:{
+    height: 28,
+    width: 90,
+    borderWidth: 1,
+    backgroundColor: Colors.white,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    borderRadius: 8,
+    borderColor: Colors.bgColor,
+  },
   dateTimeMainView: {
     flexDirection: 'row',
     justifyContent: 'center',
@@ -619,7 +652,7 @@ export const WorkFlowStyles = StyleSheet.create({
             ? (WINDOWHEIGHT * 40) / 100
             : (WINDOWWIDTH * 90) / 100,
     borderWidth: 1,
-    backgroundColor:'red',
+    // backgroundColor:'red',
     justifyContent: 'center',
     borderColor: Colors.bgColor,
     borderRadius: 8,

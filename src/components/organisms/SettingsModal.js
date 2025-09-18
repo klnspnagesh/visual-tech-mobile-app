@@ -16,7 +16,6 @@ import {
   settingsTechName,
   Varaitions,
 } from '../../utils/constants';
-import ChangePasswordModal from './ChangePasswordModal';
 import UpdateModal from './UpdateModal';
 import LogoutModal from './LogoutModal';
 import {
@@ -330,39 +329,37 @@ handleIsFromPinManager(true)
 
                 <View style={styles.versionView}>
                   <Text style={styles.profileInfo(fontSize)}>
-                    App Version : Prod-10-09-2025
+                    App Version : Dev-16-09-2025-Feature
                   </Text>
                 </View>
               </View>
             </TouchableWithoutFeedback>
           </View>
         </TouchableOpacity>
+
+      <TextManagerModal
+        handlePswdModal={() => setTextManagerModal(false)}
+        handleModal={textManagerModal}
+        navigation={navigation}
+      />
+      <UpdateModal
+        handleUpdateModal={() => setupdateModalVisible(false)}
+        handleModal={updateModalVisible}
+        navigation={navigation}
+      />
+      <MessageDialog
+        isVisible={messageDialogVisible}
+        onClose={() => setMessageDialogVisible(false)}
+        navigation={navigation}
+      />
+
+      {logoutModal && (
         <LogoutModal
           navigation={navigation}
           handlePswdModal={() => setLogoutModal(false)}
           ModalVisible={ModalVisible}
           visible={logoutModal}
-        />
-        <ChangePasswordModal
-          handlePswdModal={() => setchangePswdModalVisible(false)}
-          handleModal={changePswdModalVisible}
-          navigation={navigation}
-        />
-        <TextManagerModal
-          handlePswdModal={() => setTextManagerModal(false)}
-          handleModal={textManagerModal}
-          navigation={navigation}
-        />
-        <UpdateModal
-          handleUpdateModal={() => setupdateModalVisible(false)}
-          handleModal={updateModalVisible}
-          navigation={navigation}
-        />
-        <MessageDialog
-          isVisible={messageDialogVisible}
-          onClose={() => setMessageDialogVisible(false)}
-          navigation={navigation}
-        />
+        />)}
       </Modal>
     </ScrollView>
   );
