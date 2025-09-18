@@ -1277,7 +1277,7 @@ export const originalWoDownLoadAttachments = async (inputList, woId) => {
       );
 
       const localFileOriginal = await storeLocalDeviceAttachments(
-        'original_' + attachment.filename,
+        attachment?.filename?.includes('original') ? attachment?.filename : 'original_' + attachment.filename,
         attachment.content,
       );
 

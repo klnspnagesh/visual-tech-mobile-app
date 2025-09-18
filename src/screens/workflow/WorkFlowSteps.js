@@ -2620,7 +2620,7 @@ const closeSignatureModal = () => {
               filename: fileName,
               content: pdfContent,
               work_order_id: sono,
-              reference_id: wostepid,
+              reference_id: MathTruncHandler(wostepid),
               reference_type: notesTagsTypes.work_order_step,
               content_original: pdfContent,
               uuid_uuid: uuid,
@@ -2937,7 +2937,7 @@ const closeSignatureModal = () => {
         const originalFilePath = `${folderPath}/${originalFileName}`;
 
 
-        newFileName = 'original_' + `${wostepid}_${mappings.name}`;
+        newFileName = 'original_' + `${MathTruncHandler(wostepid)}_${mappings.name}`;
         newFilePath = `${folderPath}/${newFileName}`;
 
         const originalExists = await RNFS.exists(originalFilePath);
@@ -5541,6 +5541,9 @@ const renderNotesList = item => {
                     onFormSubmit();
                     Keyboard.dismiss();
                   }}>
+                    {
+                      console.log(item,'onFormSubmit1234')
+                    }
                           <View
                             style={{
                               flex: 1,
@@ -6121,7 +6124,7 @@ const renderNotesList = item => {
           )
         case SIGNATURE:
           return (
-            <View>    <View style={getBorderViewStyle(item)}>
+           <View style={getBorderViewStyle(item)}>
                               <View style={WorkFlowStyles.mainItemView}>
                                 <View style={WorkflowLatestStyles.ImageNameView}>
                                   <View style={WorkFlowStyles.titleSubView}>
@@ -6284,7 +6287,7 @@ const renderNotesList = item => {
                                     setimageViewExpanded={setimageViewExpanded}
                                   />
                                 )}
-                            </View></View>
+                            </View>
           )
         default:
           return (
