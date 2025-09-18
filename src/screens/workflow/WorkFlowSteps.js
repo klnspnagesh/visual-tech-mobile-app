@@ -6124,7 +6124,7 @@ const renderNotesList = item => {
           )
         case SIGNATURE:
           return (
-           <View style={getBorderViewStyle(item)}>
+            <View style={getBorderViewStyle(item)}>
                               <View style={WorkFlowStyles.mainItemView}>
                                 <View style={WorkflowLatestStyles.ImageNameView}>
                                   <View style={WorkFlowStyles.titleSubView}>
@@ -6287,7 +6287,7 @@ const renderNotesList = item => {
                                     setimageViewExpanded={setimageViewExpanded}
                                   />
                                 )}
-                            </View>
+            </View>
           )
         default:
           return (
