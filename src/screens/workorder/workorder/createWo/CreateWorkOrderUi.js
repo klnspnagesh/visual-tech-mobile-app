@@ -2389,7 +2389,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   {/* {reason view} */}
   {isReasonFieldVisible && (
                             <View
-                          
+                            style={Platform.OS === 'ios' && { zIndex: 996 }}
                               onLayout={event => {
                                 fieldRefs.current[
                                   getFieldLabel(
