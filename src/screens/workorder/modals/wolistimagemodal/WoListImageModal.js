@@ -357,6 +357,7 @@ export const WoListImageModal = ({
       transparent={false}
       visible={handleImage}
       onRequestClose={ImageModal}
+      presentationStyle='overFullScreen'
     >
       <View style={styles.container}>
         {/* Header */}
