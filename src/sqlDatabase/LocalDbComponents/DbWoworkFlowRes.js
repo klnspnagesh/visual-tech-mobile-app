@@ -792,7 +792,7 @@ const woresponse = async sono => {
             color: tagdetail?.color || '',
           })),
           // work_order_steps: work_order_step,  //not using anywhere that's why commented
-          Workflows_steps: HandleSeriesSubArr(workflow_steps),
+          Workflows_steps: HandleSeriesSubArr(workflow_steps)?.sort((a,b)=> a?.line_number - b?.line_number),
           Equipments: woEquipment,
           intial_Workflows_steps: workflow_steps,
           workflow_complete: woworkflowitem.workflow_complete,
@@ -969,7 +969,7 @@ export const woFlowResponse = async (sono, workflowId) => {
             color: tagdetail.color || '',
           })),
           // work_order_steps: work_order_step, //not using anywhere that's why commented
-          Workflows_steps: HandleSeriesSubArr(workflow_steps),
+          Workflows_steps: HandleSeriesSubArr(workflow_steps)?.sort((a,b)=> a?.line_number - b?.line_number),
           Equipments: woEquipment,
           intial_Workflows_steps: workflow_steps,
           workflow_complete: woworkflowitem.workflow_complete,
@@ -1185,7 +1185,7 @@ export const woresponseNonComplited = async (sono, stepCompleted, stepRequired) 
               color: tagdetail.color || '',
             })),
             // work_order_steps: work_order_step, //not using anywhere that's why commented
-            Workflows_steps: HandleSeriesSubArr(workflow_steps).flat(),
+            Workflows_steps: HandleSeriesSubArr(workflow_steps).flat()?.sort((a,b)=> a?.line_number - b?.line_number),
             Equipments: woEquipment,
             workflow_complete: woworkflowitem.workflow_complete,
           });
@@ -1403,7 +1403,7 @@ export const getIncompleteStepsByWorkOrderAndWorkflow = async (
             intial_Workflows_steps: workflow_steps,
             // Workflows_steps: workflow_steps,
             Workflows_steps: (() => {
-              const steps = HandleSeriesSubArr(workflow_steps);
+              const steps = HandleSeriesSubArr(workflow_steps)?.sort((a,b)=> a?.line_number - b?.line_number);
               return Array.isArray(steps) &&
                 steps.some(item => Array.isArray(item))
                 ? steps.flat()
