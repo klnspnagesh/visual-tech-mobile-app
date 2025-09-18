@@ -572,12 +572,10 @@ const WorkFlow = ({
   const getWoFlowResponseFlag = async workflowId => {
     try {
       const workflowData = await checkWorkflowCompletion(sono, workflowId);
-      console.log(workflowData, 'workflowData>>>>>')
       // ✅ Check if all steps are complete
       const isWkflComplete = workflowData?.Workflows_steps?.every(
         step => step.step_complete === 1,
       );
-      console.log(isWkflComplete, 'isWkflComplete>>>>>')
       return isWkflComplete;
     } catch (error) {
       console.error('Error fetching workflow response flag:', error);

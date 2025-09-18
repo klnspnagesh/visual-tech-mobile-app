@@ -536,5 +536,6 @@ export default {
   REPORTBUGMSG:'  Thank you for reporting the issue. Your support ticket{" "}',
   HASCREATED:' has been created.',
   PASSWORD_WEAK: 'Password must be at least 8 characters long, include uppercase, lowercase, a number, a special character, and contain no spaces.',
-  PASSWORD_TOO_COMMON:'Password is too common or easily guessable. Avoid sequences like "123456", "abcdef", or words like "password" and "admin".'
+  PASSWORD_TOO_COMMON:'Password is too common or easily guessable. Avoid sequences like "123456", "abcdef", or words like "password" and "admin".',
+  AINOTE:"Type something in the description to see AI features."
 };

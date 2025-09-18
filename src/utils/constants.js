@@ -356,6 +356,11 @@ export const allCallTypesAssignArr = async data => {
   all_calltypes = [...data];
 };
 
+export const allReasonsAsssignArr = async data => {
+  all_Reasons = [...data];
+};
+
+
 export const allWorkOrderTypesAssignArr = async data => {
   all_WorkOrdertypes = [...data];
 };
@@ -426,6 +431,7 @@ export const createworkorderUI_keys = {
   scheduled_date_Placeholder: 'Please select scheduled date.',
   Select_Placeholder: 'Please select Customer.',
   Select_Contact: 'Please select contact.',
+    Select_Reason: 'Please select reason.',
   Select_WoType: 'Please select Work Order Type.',
   Select_WoStatus: 'Please select Work Order Status.',
   Select_WoCallType: 'Please select Call Type.',

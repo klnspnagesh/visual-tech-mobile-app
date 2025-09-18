@@ -651,7 +651,6 @@ const CustInfo = ({ route, navigation, data }) => {
                                 </Text>
                               </View>
                             ) : null}
-
                             {isEmailVisible && item?.name?.trim() && item?.email?.trim() !== '' && (
                               <View style={{ width: '90%' }}>
                                 <Text style={styles.addressView(fontSize)}>{item?.email}</Text>
@@ -672,26 +671,36 @@ const CustInfo = ({ route, navigation, data }) => {
                               </View>
                             )}
 
-
-                            {isAddressVisible &&
-                              item?.name?.trim() !== '' &&
-                              (
-                                item?.address?.trim() !== '' ||
-                                item?.city?.trim() !== '' ||
-                                item?.state?.trim() !== ''
-                              ) ? (
+                                {isAddressVisible && item?.name && item?.address?.trim() !== '' && (
                               <View>
-                                {item?.address?.trim() !== '' && (
+                                <Text style={styles.addressView(fontSize)}>
+                                  {item?.address?.trim() !== '' && (
                                   <Text style={styles.addressView(fontSize)}>{item?.address}</Text>
                                 )}
+                                </Text>
+                              </View>
+                            )}
+
+
+                            {isAddressVisible && item?.name && item?.city?.trim() !== '' && (
+                              <View>
+
                                 {item?.city?.trim() !== '' && (
                                   <Text style={styles.addressView(fontSize)}>{item?.city}</Text>
                                 )}
-                                {item?.state?.trim() !== '' && (
-                                  <Text style={styles.addressView(fontSize)}>{item?.state}</Text>
-                                )}
+                              </View>
+                            )}
+
+                            {isAddressVisible && item?.state?.trim() ? (
+                              <View>
+                                <Text style={styles.addressView(fontSize)}>
+                                  {item?.state}
+                                </Text>
                               </View>
                             ) : null}
+
+
+                           
 
 
                             {isCountryVisible && item?.name?.trim() !== '' && item?.country ? (
@@ -699,12 +708,10 @@ const CustInfo = ({ route, navigation, data }) => {
                                 <Text style={styles.addressView(fontSize)}>{item?.country}</Text>
                               </View>
                             ) : null}
-                            <View
-                              style={{
-                                flex: 1,
-                                flexDirection: 'row',
-                                justifyContent: 'space-between',
-                              }}>
+
+                            
+
+                            <View style={{ flex: 1, flexDirection: 'row', justifyContent: 'space-between' }}>
                               <View>
 
                                 {isZipCodeVisible && item?.name?.trim() !== '' && item?.zip_code ? (
