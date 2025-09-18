@@ -7,6 +7,7 @@ import {
   GETEQUIPMENTMANUF_TYPE,
   TOKEN,
   allCallTypesAssignArr,
+  allReasonsAsssignArr,
   allStatusAssignArr,
   allWorkOrderTypesAssignArr,
   equipmentAssignArr,
@@ -207,6 +208,43 @@ export const selectAllCallTypes = async () => {
     await allCallTypesAssignArr(allCallTypes);
 
     return allCallTypes;
+  } catch (error) {
+    throw error;
+  }
+};
+
+
+export const selectWoReasonTypes = async () => {
+  try {
+    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+    const selectQuery = 'SELECT * FROM reason WHERE sponsor_id=?';
+    const woReasons = await new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          selectQuery,
+          [loggedInSponsor],
+          (_tx, results) => {
+            const len = results.rows.length;
+            let allReasonArr = [];
+            for (let i = 0; i < len; i++) {
+              allReasonArr.push(results.rows.item(i));
+            }
+            allReasonArr = allReasonArr?.sort((a, b) =>
+              a?.reason
+                ?.trim()
+                .localeCompare(b?.reason?.trim()),
+            );
+            resolve(allReasonArr);
+          },
+          error => {
+            reject(error);
+          },
+        );
+      });
+    });
+
+    await allReasonsAsssignArr(woReasons);
+    return woReasons;
   } catch (error) {
     throw error;
   }

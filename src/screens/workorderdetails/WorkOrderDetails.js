@@ -628,23 +628,17 @@ const WorkOrderDetails = ({ route, navigation }) => {
     });
     setIsInMemoryBoard(false);
   };
-  const showWorkOrderDetailsHandle = useCallback(async () => {
-    setDetailsExpanded(!DetailsExpanded);
-    setNotesExpanded(!NotesExpanded);
-    setContactsExpanded(!ContactsExpanded);
-    setAdditionalFields(!additionalFields);
-    setEquipmentsExpanded(!EquipmentsExpanded);
-    setCommunicationsExpanded(!CommunicationsExpanded);
-    setTechniciansExpanded(!TechniciansExpanded);
-  }, [
-    CommunicationsExpanded,
-    ContactsExpanded,
-    DetailsExpanded,
-    EquipmentsExpanded,
-    NotesExpanded,
-    TechniciansExpanded,
-    additionalFields,
-  ]);
+  
+  const showWorkOrderDetailsHandle =  () => {
+     const shouldExpandAll = !(DetailsExpanded && NotesExpanded && ContactsExpanded && additionalFields && EquipmentsExpanded && CommunicationsExpanded &&  TechniciansExpanded);
+    setDetailsExpanded(shouldExpandAll);
+    setNotesExpanded(shouldExpandAll);
+    setContactsExpanded(shouldExpandAll);
+    setAdditionalFields(shouldExpandAll);
+    setEquipmentsExpanded(shouldExpandAll);
+    setCommunicationsExpanded(shouldExpandAll);
+    setTechniciansExpanded(shouldExpandAll);
+  };
 
   useEffect(() => {
     const showInst = EventRegister.addEventListener(

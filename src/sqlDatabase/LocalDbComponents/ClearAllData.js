@@ -1,0 +1,48 @@
+import db from "../SqliteMainDb";
+
+const allTables = [
+    'work_order',
+    'MobileTransLog',
+    'wo_details',
+    'note',
+    'tag',
+    'attachment',
+    'work_order_workflow',
+    'work_order_workflow_step',
+    'work_Flows',
+    'workflow_step_choice',
+    'work_order_equipment',
+    'contact',
+    'recent_view',
+    'customer',
+    'user',
+    'technician',
+    'equipment',
+    'sponsor',
+    'sponsor_form',
+    'integration_third_party',
+    'sponsor_maintenance',
+    'Transactions',
+    'equipment_type',
+    'manufacturer',
+    'workflow_step',
+    'uuid',
+    'assignment',
+    'status',
+    'call_type',
+    'work_order_type',
+    'master_form',
+    'browse',
+    'division',
+  ];
+
+export const clearAllTableData = async () => {
+    try {
+      await db.transaction(async tx => {
+        const deletes = allTables.map(table =>
+          tx.executeSql(`DELETE FROM ${table}`),
+        );
+        await Promise.all(deletes);
+      });
+    } catch (err) { }
+  };

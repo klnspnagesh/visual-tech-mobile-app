@@ -19,6 +19,11 @@ const ENV = {
   },
 };
 
+export const secretKeys = {
+ aiKey:"AIzaSyA_sVYR4A8Ffzqu1smTtA1YeCtrzNEVrqM",
+ secretPin : '1234' //share
+};
+
 const getEnvVar = () => {
   if (process.env.MY_ENV === 'production') {
     return ENV.dev;

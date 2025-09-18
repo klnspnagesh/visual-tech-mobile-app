@@ -897,6 +897,7 @@ const EquipementUI = ({
               ) : (
                 // <View style={{flex:1,  marginRight: 10 }}>
                 <TouchableOpacity
+                  testID='addFieldsEqpDate'
                   onPress={() => {
                     showDatePicker(index, item.field_id, item);
                     Keyboard.dismiss();
@@ -2062,7 +2063,7 @@ const EquipementUI = ({
                 )}
 
                 {/* STATUS */}
-                {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTSTATUS) && (
+                {/* {isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTSTATUS) && (
                   <View
                     style={
                       Platform.OS === 'ios' && {
@@ -2130,7 +2131,7 @@ const EquipementUI = ({
                       }}
                     />
                   </View>
-                )}
+                )} */}
               </View>
             )}
 

@@ -1,16 +1,13 @@
-import React, {useState} from 'react';
+import React, {useState,useEffect} from 'react';
 import {
   View,
   Text,
   TouchableOpacity,
   StyleSheet,
-  Dimensions,
   Pressable,
-  Image,
   Alert,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
-import {getStatusColor} from '../../utils/StatusColors';
 import {
   FontsValues,
   FontsFamily,
@@ -45,7 +42,6 @@ import Strings from '../../utils/Strings';
 import SoStatusModal from './SoStatusModal';
 import WorkFlowHeaderModal from '../../screens/workflow/WorkFlowModals/WorkFlowHeaderModal';
 import DetailHeaderModal from '../../screens/workorderdetails/modals/DetailHeaderModal';
-const FilterMain = '../../assets/Images/Addimg.png';
 import {useIsFocused} from '@react-navigation/native';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import CustomerModal from '../../screens/workorder/modals/customermodal/CustomerModal';
@@ -86,39 +82,25 @@ const DynamicHeader = ({
   const {handleAttachmentTable} = WorkOrderUseContext();
   const {fontSize, iconSize} = useFontSize();
 
-  const [isInSelection, setIsInSelection] = React.useState(false);
-  const [prevStatus, setPrevStatus] = React.useState(route?.jobStatus);
-  const [action, setAction] = React.useState(false);
-  const [detailsHeaderModalVisable, setDetailsHeaderModalVisable] =
-    React.useState(false);
-  const [workFlowsHeaderModalVisable, setWorkFlowsHeaderModalVisable] =
-    React.useState(false);
-  const [custAttachmentsModal, setCustAttachmentsModal] = React.useState('');
-
-  const [filterIconVisable, setFilterIconVisable] = React.useState(false);
-  const [CustomerModalVisible, setCustomerModalVisible] = React.useState(false);
-
-  const [cameraModalVisible, setcameraModalVisible] = React.useState(false);
-
-  const [selectedDocPickerModalVisible, setSelectedDocPickerModalVisible] =
-    React.useState(false);
-  const [CustName, setCustName] = React.useState('');
-  const [CustDesc, setCustDesc] = React.useState('');
-  const [custPhone, setcustPhone] = React.useState('');
-  const [latitude, setLatitude] = React.useState('');
-  const [longitude, setLongitude] = React.useState('');
+  const [isInSelection, setIsInSelection] = useState(false);
+  const [prevStatus, setPrevStatus] = useState(route?.jobStatus);
+  const [action, setAction] = useState(false);
+  const [detailsHeaderModalVisable, setDetailsHeaderModalVisable] = useState(false);
+  const [workFlowsHeaderModalVisable, setWorkFlowsHeaderModalVisable] = useState(false);
+  const [custAttachmentsModal, setCustAttachmentsModal] = useState('');
+  const [filterIconVisable, setFilterIconVisable] = useState(false);
+  const [CustomerModalVisible, setCustomerModalVisible] = useState(false);
+  const [cameraModalVisible, setcameraModalVisible] = useState(false);
+  const [selectedDocPickerModalVisible, setSelectedDocPickerModalVisible] = useState(false);
+  const [CustName, setCustName] = useState('');
   const [sono, setSono] = useState();
-  const [isWorkflowTitleOpacity, setIsWorkflowTitleOpacity] =
-    React.useState(false);
   const [nam, setNam] = useState('');
-  const [statusData, setStatusData] = React.useState('');
-
-  const [cameraLoading, setcameraLoading] = React.useState(false);
-  const [cameraSwitch, setcameraSwitch] = React.useState(false);
-
-  const [RecVideo, setRecVideo] = React.useState(false);
-  const [videoModalVisible, setvideoModalVisible] = React.useState(false);
-  const [videoSwitch, setVideoSwitch] = React.useState(false);
+  const [statusData, setStatusData] = useState('');
+  const [cameraLoading, setcameraLoading] = useState(false);
+  const [cameraSwitch, setcameraSwitch] = useState(false);
+  const [RecVideo, setRecVideo] = useState(false);
+  const [videoModalVisible, setvideoModalVisible] = useState(false);
+  const [videoSwitch, setVideoSwitch] = useState(false);
 
   const {resetState} = useTabData();
   let orientation;
@@ -126,7 +108,6 @@ const DynamicHeader = ({
   EsLintIssue && CustName;
   const isFocused = useIsFocused();
   orientation = HandleModeChange();
-  const BACK_ICON = require('../../assets/Images/Backimg.png');
 
   const handleNewStatusPush = newStatus => {
     setPrevStatus(newStatus.data.status);
@@ -157,39 +138,33 @@ const DynamicHeader = ({
     });
   };
 
-  React.useEffect(() => {
+useEffect(() => {
     getStatusData(route?.jobStatus);
   }, [route?.jobStatus]);
 
   const getActionOnHeader = () => {
     if (title === Strings.WODETAIL) {
-      setIsWorkflowTitleOpacity(false);
       setDetailsHeaderModalVisable(true);
     }
     if (title === Strings.WOWORKFLOW) {
-      setIsWorkflowTitleOpacity(true);
       setWorkFlowsHeaderModalVisable(true);
     }
     if (title === Strings.MEDIACENTER2) {
-      setIsWorkflowTitleOpacity(false);
       setDetailsHeaderModalVisable(true);
     }
   };
 
-  React.useEffect(() => {
+  useEffect(() => {
     route?.jobStatus === Status.TO_DO ? setAction(true) : setAction(false);
 
     if (title === Strings.WOWORKFLOW) {
-      setIsWorkflowTitleOpacity(true);
       setFilterIconVisable(true);
       saveUserInLocalStorageAsync(route?.jobStatus, 'PrevS');
     }
     if (title === Strings.MEDIACENTER2) {
-      setIsWorkflowTitleOpacity(false);
       setFilterIconVisable(false);
     }
     if (title === Strings.WODETAIL) {
-      setIsWorkflowTitleOpacity(false);
       setFilterIconVisable(false);
       setDetailsHeaderModalVisable(false);
     }
@@ -210,8 +185,11 @@ const DynamicHeader = ({
   const expandAllWorkOrderDetailsHandle = async () => {
     EventRegister.emit('EXPANDED_ALL_WORKORDER_DETAILS', true);
   };
+    const expandAllMediaHandle = async () => {
+    EventRegister.emit('EXPANDED_ALL_MEDIA', true);
+  };
 
-  React.useEffect(() => {
+useEffect(() => {
     setCustAttachmentsModal(attachmentPicker);
   }, [attachmentPicker]);
 
@@ -465,12 +443,74 @@ const DynamicHeader = ({
     setCustAttachmentsModal(false);
     // handleWorkFlowHeaderModal();
   };
-  // React.useEffect(() => {
-  //   let routeObj = {params: {sono: route.sono, custNo: route.custNo}};
-  //   setattachpickerRoute(routeObj);
-  // }, [route]);
 
-  const iconSizeValue = increaseIconSize(22, iconSize);
+
+const getTitleConfig = () => {
+  switch (title) {
+    case Strings.WOWORKFLOW:
+      return {
+        onPress: expandAllWorkflowsHandle,
+        label: `${Strings.WORKORDER3}${route?.interfacenumber}`,
+      };
+    case Strings.WODETAIL:
+      return {
+        onPress: expandAllWorkOrderDetailsHandle,
+        label: `${Strings.WORKORDER3}${route?.interfacenumber}`,
+      };
+    case Strings.MEDIACENTER2:
+      return {
+        onPress: expandAllMediaHandle,
+        label: `${Strings.WORKORDER3}${route?.interfacenumber}`,
+      };
+    default:
+      return null;
+  }
+};
+
+const config = getTitleConfig();
+
+
+  const renderTitleAction = () => {
+    const buttonContainerStyle = {
+      flexDirection: 'row',
+      marginRight: 10,
+    };
+
+    if (route?.jobStatus === Status.COMPLETED) return <View />;
+
+    switch (title) {
+      case Strings.WODETAIL:
+        return (
+          <View style={buttonContainerStyle}>
+            <TouchableOpacity onPress={() => {
+              SubNavigation({
+                to: 'CreateWorkOrderUi',
+                params: { ...route, type: 'Edit', uuid_id: sono },
+                navigation: navigation,
+              });
+            }}>
+              <Icon name={IconNames.PENCIL} size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
+                style={styles.ellipsStyle(iconSize)} />
+            </TouchableOpacity>
+          </View>
+        );
+
+      case Strings.MEDIACENTER2:
+        return (
+          <View style={buttonContainerStyle}>
+            <TouchableOpacity onPress={handleAttachModal}>
+              <AddIcon width={25} height={25} />
+            </TouchableOpacity>
+          </View>
+        );
+
+      default:
+        return <View />;
+    }
+  };
+
+
+
 
   return (
     <View style={{width: '100%'}}>
@@ -536,119 +576,47 @@ const DynamicHeader = ({
           </TouchableOpacity>
         </View>
         <View style={styles.titileView}>
-          {isWorkflowTitleOpacity ? (
-            <TouchableOpacity onPress={() => expandAllWorkflowsHandle()}>
+        
+          {config && (
+            <TouchableOpacity onPress={config.onPress}>
               <Text
                 numberOfLines={1}
-                style={[
-                  styles.titleColor(fontSize, orientation),
-                  nam === 'Media Center' ? {marginLeft: 0} : {marginLeft: 0},
-                  nam === 'Workflow' ? {marginLeft: 0} : {marginLeft: 0},
-                ]}>
-                {Strings.WORKORDER3}
-                {route?.interfacenumber}
-              </Text>
-            </TouchableOpacity>
-          ) : (
-            <TouchableOpacity onPress={() => expandAllWorkOrderDetailsHandle()}>
-              <Text
-                numberOfLines={1}
-                style={[
-                  styles.titleColor(fontSize, orientation),
-                  nam === Strings.DETAILS ? {marginLeft: 0} : {marginLeft: 0},
-                ]}>
-                {Strings.WORKORDER3}
-                {route?.interfacenumber}
+                style={[styles.titleColor(fontSize, orientation)]}>
+                {config.label}
               </Text>
             </TouchableOpacity>
           )}
         </View>
         <View style={styles.filterMainTop}>
-          <View>
-            {filterIconVisable && (
-              <View
-                pointerEvents={
-                  route?.jobStatus === Status.COMPLETED ? 'none' : 'auto'
-                }>
-                <TouchableOpacity
-                  onPress={() => {
-                    SubNavigation({
-                      to: ADD_WORKFLOW_PAGE,
-                      params: route,
-                      navigation: navigation,
-                    });
-                  }}
-                  style={{paddingRight: 7}}>
-                  {/* <Image
+          
+
+          {filterIconVisable && (
+            <View
+              pointerEvents={route?.jobStatus === Status.COMPLETED ? 'none' : 'auto'}
+              style={{ opacity: route?.jobStatus === Status.COMPLETED ? 0.5 : 1 }}>
+              <TouchableOpacity
+                onPress={() => {
+                  SubNavigation({
+                    to: ADD_WORKFLOW_PAGE,
+                    params: route,
+                    navigation: navigation,
+                  });
+                }}
+                style={{ paddingRight: 7 }}>
+                <AddIcon
+                  width={25}
+                  height={25}
+                  color={Colors.shadow}
                   style={styles.filterMain(
                     iconSize,
-                    route?.jobStatus === Status.COMPLETED ? true : false,
+                    route?.jobStatus === Status.COMPLETED
                   )}
-                  source={filterIconVisable && require(FilterMain)}
-                  color={Colors.shadow}
-                /> */}
-
-                  {filterIconVisable && (
-                    <AddIcon
-                      width={25}
-                      height={25}
-                      color={Colors.shadow}
-                      style={styles.filterMain(
-                        iconSize,
-                        route?.jobStatus === Status.COMPLETED ? true : false,
-                      )}
-                    />
-                  )}
-                </TouchableOpacity>
-              </View>
-            )}
-            {title === Strings.WODETAIL ? (
-              <View
-                style={{
-                  flexDirection: 'row',
-                  marginRight: 10,
-                }}>
-                {route?.jobStatus === Status.COMPLETED ? (
-                  ''
-                ) : (
-                  <TouchableOpacity
-                    onPress={() => {
-                      SubNavigation({
-                        to: 'CreateWorkOrderUi',
-                        params: {...route, type: 'Edit', uuid_id: sono},
-                        navigation: navigation,
-                      });
-                    }}>
-                    <Icon
-                      name={IconNames.PENCIL}
-                      size={increaseIconSize(IconSizes.SMALL, iconSize)}
-                      style={styles.ellipsStyle(iconSize)}
-                    />
-                  </TouchableOpacity>
-                )}
-              </View>
-            ) : (
-              <View />
-            )}
-          </View>
-
-          {title === Strings.MEDIACENTER2 ? (
-            <View
-              style={{
-                flexDirection: 'row',
-                marginRight: 10,
-              }}>
-              {route?.jobStatus === Status.COMPLETED ? (
-                ''
-              ) : (
-                <TouchableOpacity onPress={handleAttachModal}>
-                  <AddIcon width={25} height={25} />
-                </TouchableOpacity>
-              )}
+                />
+              </TouchableOpacity>
             </View>
-          ) : (
-            <View />
           )}
+        {renderTitleAction()}
+   
           <Pressable onPress={() => getActionOnHeader()}>
             <Icon
               name={IconNames.ELLIPSISVERTICAL}
@@ -707,11 +675,7 @@ const DynamicHeader = ({
         custModalVisible={CustomerModalVisible}
         custItem={route?.woObject}
         customerName={route?.customerName}
-        customerdesc={CustDesc}
         custNo={route?.custNo}
-        Phone={custPhone}
-        latitude={latitude}
-        longitude={longitude}
         params={DYNAMICHEADER}
       />
       <WorkFlowHeaderModal
@@ -796,13 +760,7 @@ const styles = StyleSheet.create({
     '100%',
     borderBottomColor: Colors.blue7,
   }),
-  jobStatusStyle: fontSize => ({
-    alignSelf: alignProps.FLEXEND,
-    marginRight: 1,
-    marginTop: 3,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    color: Colors.blue7,
-  }),
+
   custName: (orientation, fontSize) => ({
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     fontFamily: FontsFamily.SOFIAPRO,
@@ -828,7 +786,6 @@ const styles = StyleSheet.create({
     width: increaseIconSize(IconSizes.LARGE, iconSize),
     height: increaseIconSize(IconSizes.LARGE, iconSize),
   }),
-  headerDetails: {marginTop: 45},
 
   threeViews: orientation => ({
     width: orientation === Varaitions.LANDSCAPE ? '100%' : WINDOWWIDTH,

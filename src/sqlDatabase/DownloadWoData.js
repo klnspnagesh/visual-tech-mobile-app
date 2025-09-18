@@ -69,8 +69,11 @@ const executeBatch = (tx, queries, tableName) => {
         tx.executeSql(
           sql,
           args,
-          (tx, results) => {},
-          (tx, error) => {},
+          (tx, results) => {
+          },
+          (tx, error) => {
+
+          },
         );
       });
       resolve();

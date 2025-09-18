@@ -13,19 +13,33 @@ import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
 import {UseAppContext} from '../AppContextLogin/LoginAppContext';
 import { FontsFamily } from '../../utils/Values';
+import { clearAllTableData } from '../../sqlDatabase/LocalDbComponents/ClearAllData';
+import RNFetchBlob from 'rn-fetch-blob';
 
-const PasswordResetModal = ({visible, closeModal, navigation, TechEmail}) => {
+const PasswordResetModal = ({visible, closeModal, navigation, TechEmail, routeCallBack}) => {
   const state = UseAppContext();
-  const {handleUsePasswordLoginHide} = state;
+  const {handleUsePasswordLoginHide,
+    handleIsFromPinManager} = state;
   const handleLogout = async () => {
+    await clearAllTableData();
     await AsyncStorage.clear();
     closeModal();
-    handleUsePasswordLoginHide();
     LogoutNavigation({
       to: Strings.AUTHPAGE,
       params: '',
       navigation: navigation,
     });
+    await RNFetchBlob.fs.unlink(RNFS.CachesDirectoryPath).then(data => { });
+    Platform.OS === 'ios'
+      ? await RNFetchBlob.fs
+        .unlink(RNFS.DocumentDirectoryPath + '/ninepack')
+        .then(data => { })
+      : await RNFetchBlob.fs
+        .unlink(RNFS.ExternalDirectoryPath + '/ninepack')
+        .then(data => { });
+        handleUsePasswordLoginHide();
+        await routeCallBack(false, undefined);
+        await handleIsFromPinManager(false);
   };
 
   return (

@@ -44,42 +44,8 @@ import {
 import RNFS from 'react-native-fs';
 import RNFetchBlob from 'rn-fetch-blob';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { clearAllTableData } from '../../sqlDatabase/LocalDbComponents/ClearAllData';
 
-const allTables = [
-  'work_order',
-  'MobileTransLog',
-  'wo_details',
-  'note',
-  'tag',
-  'attachment',
-  'work_order_workflow',
-  'work_order_workflow_step',
-  'work_Flows',
-  'workflow_step_choice',
-  'work_order_equipment',
-  'contact',
-  'recent_view',
-  'customer',
-  'user',
-  'technician',
-  'equipment',
-  'sponsor',
-  'sponsor_form',
-  'integration_third_party',
-  'sponsor_maintenance',
-  'Transactions',
-  'equipment_type',
-  'manufacturer',
-  'workflow_step',
-  'uuid',
-  'assignment',
-  'status',
-  'call_type',
-  'work_order_type',
-  'master_form',
-  'browse',
-  'division',
-];
 
 const EnterPassCode = ({ navigation, route, routeCallBack }) => {
   const {
@@ -111,16 +77,6 @@ const EnterPassCode = ({ navigation, route, routeCallBack }) => {
     return () => backHandler.remove();
   }, []);
 
-  const clearAllTableData = async () => {
-    try {
-      await db.transaction(async tx => {
-        const deletes = allTables.map(table =>
-          tx.executeSql(`DELETE FROM ${table}`),
-        );
-        await Promise.all(deletes);
-      });
-    } catch (err) { }
-  };
 
   const handleLogout = async () => {
     await clearAllTableData();

@@ -201,13 +201,13 @@ const ColorModal = ({
   };
 
   React.useEffect(() => {
+    getAllTagsBasedOnSponsorId();
     if (handleCloseModal) {
       const timeout = setTimeout(() => {
         tagNoteRef?.current?.focus();
       }, 100); // slight delay to ensure modal is mounted
       return () => clearTimeout(timeout);
     }
-    getAllTagsBasedOnSponsorId();
   }, [handleCloseModal]);
 
   const getAllTagsBasedOnSponsorId = useCallback(async () => {

@@ -25,13 +25,15 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import Environment from '../../config/Environment';
 import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 import Loginstyles from './LoginStyles';
+import { clearAllTableData } from '../../sqlDatabase/LocalDbComponents/ClearAllData';
+import RNFetchBlob from 'rn-fetch-blob';
 
-const ResetPassword = ({navigation}) => {
+const ResetPassword = ({ navigation, route, routeCallBack }) => {
   const state = UseAppContext();
-  const {handleClearPassword, handleHideResetPin,handlePinVerification} = state;
+  const {handleClearPassword, handleHideResetPin,handlePinVerification, handleUsePasswordLoginHide,
+    handleIsFromPinManager} = state;
   const {fontSize} = useFontSize();
   const [realName, setRealName] = React.useState('');
-
   const userVerifyRef = useRef({newName: '', newEmail: ''});
   const newUserPassRef = useRef({newPassword: '', confirmPassword: ''});
   const [newPassword, setNewPassword] = React.useState('');
@@ -229,6 +231,7 @@ const isWeakPassword = (password) => {
   };
 
   const handleChangePassword = async () => {
+    setLoading(true);
     const passwordValidationError = validatePasswords(
       newUserPassRef.current.newPassword,
       newUserPassRef.current.confirmPassword,
@@ -254,12 +257,26 @@ const isWeakPassword = (password) => {
       }
     } catch (error) {
       Alert.alert('Error', error.message || 'Network error, please try again.');
+    } finally {
+      setLoading(false);
     }
   };
 
   const handleLogout = async () => {
+    await clearAllTableData();
     await AsyncStorage.clear();
     await handlePinVerification(false);
+    await RNFetchBlob.fs.unlink(RNFS.CachesDirectoryPath).then(data => { });
+    Platform.OS === 'ios'
+      ? await RNFetchBlob.fs
+        .unlink(RNFS.DocumentDirectoryPath + '/ninepack')
+        .then(data => { })
+      : await RNFetchBlob.fs
+        .unlink(RNFS.ExternalDirectoryPath + '/ninepack')
+        .then(data => { });
+        handleUsePasswordLoginHide();
+        await routeCallBack(false, undefined);
+        await handleIsFromPinManager(false);
   };
 
   const renderCancel = () => {
