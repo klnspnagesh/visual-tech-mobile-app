@@ -387,7 +387,6 @@ const Login = ({ navigation, EsLintIssues }) => {
                 });
               }}>
               <Text style={LoginStyles.fogotpasTxt(fontSize)}>{Strings.FORGOTPASSWORD}</Text>
-
             </TouchableOpacity>
           </View>
           {!isLoading ? (

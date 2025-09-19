@@ -671,7 +671,6 @@ const WorkFlow = ({
   };
 
   const handleCheckbox = async (item, specificflow) => {
-    console.log(item, 'handleCheckbox>>>>>')
     const AttachContentRules = [];
     setErrorMsg([]);
 
@@ -1216,7 +1215,6 @@ const WorkFlow = ({
         } else {
           console.warn('No matching workflow found for ID:', id);
         }
-        console.log(updateWorkflows,'updateWorkflows1234')
        if (updateWorkflows != null) {
          setworkflows(updateWorkflows || []);
        }

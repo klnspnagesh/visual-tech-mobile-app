@@ -36,9 +36,14 @@ import {
 import {useFontSize} from '../../../components/FontSizeContext';
 import {generateUuidGlobal, Uuid} from '../../../services/Uuid';
 import useIsConnected from '../../../components/atoms/useIsConnected';
-import CheckPermissions from '../../../components/organisms/CheckPermissions';
+import CheckPermissions, { requestPhotoLibraryPermission } from '../../../components/organisms/CheckPermissions';
 import {checkWorkOrderAttachmentExists} from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
 import {MathTruncHandler} from '../../../components/MathTruncHandler';
+import {
+  PERMISSIONS,
+  RESULTS,
+  check,
+} from 'react-native-permissions';
 
 const AttachPickerModal = ({
   handleAttachPickerModal,
@@ -81,6 +86,16 @@ const AttachPickerModal = ({
         //   break;
 
         case PickerTypes.DOCUMENT:
+              const photoPermission = await check(
+                PERMISSIONS.IOS.PHOTO_LIBRARY,
+              );
+              if (photoPermission !== RESULTS.GRANTED) {
+                Alert.alert(
+                  'Permission Required',
+                  'Photo library access is required to pick files.',
+                );
+                return;
+              }
           res = await DocumentPicker.pick({
             type: [
               DocumentPicker.types.images, // public.image
@@ -116,6 +131,15 @@ const AttachPickerModal = ({
 
           break;
         case PickerTypes.PICKERAUDIO:
+              const audioPermission = await check(PERMISSIONS.IOS.MICROPHONE);
+              if (audioPermission !== RESULTS.GRANTED) {
+                Alert.alert(
+                  'Permission Required',
+                  'Microphone access is required to pick files.',
+                );
+                return;
+              }
+
           res = await DocumentPicker.pick({
             type: [DocumentPicker.types.audio],
             copyTo: 'documentDirectory',
@@ -253,6 +277,7 @@ const AttachPickerModal = ({
   useEffect(() => {
     if (handleAttachPickerCloseModal) {
       CheckPermissions(() => {});
+      requestPhotoLibraryPermission()
     }
   }, [handleAttachPickerCloseModal]);
 

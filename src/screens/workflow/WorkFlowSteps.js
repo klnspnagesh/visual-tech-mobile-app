@@ -3127,8 +3127,8 @@ const closeSignatureModal = () => {
                   console.warn(`Missing checkbox for ${actual_name}`);
                 }
               } else if (fieldType === 'PDFDropdown') {
-                const dropdown = form.getDropdown(actual_name);
                 const parsedChoiceResult = JSON.parse(woStep?.choice_result);
+                const dropdown = form.getDropdown(actual_name);
                 const matched_choice = choicesRes?.filter(
                   item =>
                     Number(item.workflow_step_choice_id) ===
