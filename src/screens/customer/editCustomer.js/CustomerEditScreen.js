@@ -59,6 +59,7 @@ import PersonsIcon from '../../../assets/Images/Persons.svg';
 import UserCircleIcon from '../../../assets/Images/UserCircle.svg';
 import AddFieldsIcon from '../../../assets/Images/addFields.svg';
 import { disableBackButton, enableBackButton } from '../../../utils/BackButtonHandler';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 
 const CustomerEditScreen = ({route, navigation}) => {
@@ -211,11 +212,8 @@ const CustomerEditScreen = ({route, navigation}) => {
           item?.control_type === 'Browse' ? (
           <View
             style={{
-              width:
-                orientation === Varaitions.LANDSCAPE
-                  ? (WINDOWHEIGHT * 56) / 100
-                  : (WINDOWWIDTH * 62) / 100,
-            }}>
+              width: "62%",
+             }}>
             <BrowseDropdownTemp
               ref={el => {
                 if (el)
@@ -579,8 +577,8 @@ const CustomerEditScreen = ({route, navigation}) => {
       </View>
 
       <View style={styles.headerBottomLine} />
-
-      <ScrollView
+      <KeyboardAwareScrollView 
+      
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{flexGrow: 1}}
         scrollEnabled={!dropdownZIndex}
@@ -602,7 +600,7 @@ const CustomerEditScreen = ({route, navigation}) => {
               ]}>
               {isCustomerNameFieldVisible && (
                 <View style={{width: '100%'}}>
-                  <View style={EquipmentUiStyles.EquipcustView(orientation)}>
+                  <View >
                     <View>
                       <Text
                         style={EquipmentUiStyles.headingcustText(
@@ -626,7 +624,7 @@ const CustomerEditScreen = ({route, navigation}) => {
                     </View>
 
                     <View
-                      style={styles.custnameInputView(validationErrors.name)}>
+                      style={styles.custnameInputView(validationErrors.name, orientation)}>
                       <View style={EquipmentUiStyles.textinputIcon}>
                         <TextInput
                           style={EquipmentUiStyles.eqptIdViewCustomer(fontSize)}
@@ -647,7 +645,7 @@ const CustomerEditScreen = ({route, navigation}) => {
 
               <View>
                 {isPhoneNumFieldVisible && (
-                  <View style={EquipmentUiStyles.EquipcustView(orientation)}>
+                  <View >
                     <View>
                       <Text
                         style={EquipmentUiStyles.headingcustText(
@@ -672,7 +670,7 @@ const CustomerEditScreen = ({route, navigation}) => {
                     <TouchableOpacity disabled={Boolean(activeDropdownId)}>
                       <View
                         style={styles.custnameInputView(
-                          validationErrors.telephone,
+                          validationErrors.telephone,orientation
                         )}>
                         <View style={EquipmentUiStyles.textinputIcon}>
                           <TextInput
@@ -699,7 +697,7 @@ const CustomerEditScreen = ({route, navigation}) => {
 
               {isEmailFieldVisible && (
                 <View>
-                  <View style={EquipmentUiStyles.EquipcustView(orientation)}>
+                  <View >
                     <View>
                       <Text
                         style={EquipmentUiStyles.headingcustText(
@@ -722,7 +720,7 @@ const CustomerEditScreen = ({route, navigation}) => {
                       </Text>
                     </View>
                     <View
-                      style={styles.custnameInputView(validationErrors.email)}>
+                      style={styles.custnameInputView(validationErrors.email,orientation)}>
                       <View style={EquipmentUiStyles.textinputIcon}>
                         <TextInput
                           style={[EquipmentUiStyles.eqptIdView(fontSize)]}
@@ -743,7 +741,7 @@ const CustomerEditScreen = ({route, navigation}) => {
 
               <View>
                 {isAddressFieldVisible && (
-                  <View style={EquipmentUiStyles.EquipcustView(orientation)}>
+                  <View >
                     <View>
                       <Text
                         style={EquipmentUiStyles.headingcustText(
@@ -767,7 +765,7 @@ const CustomerEditScreen = ({route, navigation}) => {
 
                     <View
                       style={styles.custnameInputView(
-                        validationErrors.address,
+                        validationErrors.address,orientation
                       )}>
                       <View style={EquipmentUiStyles.textinputIcon}>
                         <TextInput
@@ -928,7 +926,8 @@ const CustomerEditScreen = ({route, navigation}) => {
               .map((item, index) => renderItemFun({item: item, index: index}))}
           <View style={EquipmentInfoStyles.buttonSubView} />
         </View>
-      </ScrollView>
+      {/* </ScrollView> */}
+      </KeyboardAwareScrollView>
 
       <CreateContactModal
         handleModalContact={() => {
@@ -1042,12 +1041,12 @@ const styles = StyleSheet.create({
         : Colors.TXTINPT,
   }),
 
-  custnameInputView: highlightedFields => ({
+  custnameInputView: (highlightedFields, orientation) => ({
     marginTop: 4,
     paddingHorizontal: FontsValues.SMALLSEMI,
     paddingLeft: 5,
     height: 37,
-    width: '96%',
+    width: orientation === Varaitions.LANDSCAPE ? '98%' : '96%',
     borderWidth: 1,
     borderColor: highlightedFields ? Colors.requiredRed : Colors.TXTINPT,
     alignSelf: alignProps.SELFCENTER,

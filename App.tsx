@@ -9,11 +9,13 @@ import { WebSocketProvider } from './src/screens/WebSocket/WebSocketContext';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import Colors from './src/utils/Colors';
+import { KeyboardProvider } from "react-native-keyboard-controller";
 export default function App() {
   LogBox.ignoreAllLogs();
 
   return (
     <SafeAreaProvider>
+      <KeyboardProvider>
       <StatusBar
         barStyle="dark-content"
         translucent={true}
@@ -34,7 +36,7 @@ export default function App() {
         </FontSizeProvider>
 
       </GestureHandlerRootView>
-
+      </KeyboardProvider>
     </SafeAreaProvider>
   );
 }

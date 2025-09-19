@@ -12,9 +12,9 @@ import {
   Keyboard,
   useWindowDimensions,
   Platform,
-  KeyboardAvoidingView,
 } from 'react-native';
 import React, {useEffect, useRef, useState} from 'react';
+import {KeyboardAvoidingView} from 'react-native-keyboard-controller';
 import EquipmentInfoStyles from './info/EquipmentInfoStyles';
 import FileViewer from 'react-native-file-viewer';
 import moment from 'moment';

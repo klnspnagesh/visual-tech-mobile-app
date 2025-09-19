@@ -211,7 +211,7 @@ const EquipmentUiStyles = StyleSheet.create({
     letterSpacing: 0.5,
     color: Colors.black,
     fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
-    paddingHorizontal: orientation === Varaitions.LANDSCAPE ? '2%' : '2%',
+    paddingHorizontal: orientation === Varaitions.LANDSCAPE ? '1%' : '2%',
   }),
   requiredStyles: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
