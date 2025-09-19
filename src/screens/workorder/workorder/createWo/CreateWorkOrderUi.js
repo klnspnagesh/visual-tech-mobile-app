@@ -1659,15 +1659,14 @@ const handleBackButtonModal = () => {
   const iconSizeValue = increaseIconSize(22, iconSize);
 
   return (
+    <>
     <SafeAreaView
         style={{
           flex: 1,
           backgroundColor: bgColorHandle ? 'rgba(0,0,0,.2)' : '#fff',
         }}>
-          <KeyboardAvoidingView style={{ flex: 1, }} behavior={Platform.OS === 'ios' ? "padding" : 'height'}
-            keyboardVerticalOffset={0}
-          >
-        <View style={CreateWoUiStyles.mainView}>
+          
+        <View style={CreateWoUiStyles.mainView}> 
           <TouchableOpacity
             onPress={handleBackButtonModal}
             disabled={Boolean(activeDropdownId) || spinnerSave}>
@@ -1711,7 +1710,9 @@ const handleBackButtonModal = () => {
         </View>
 
         <View style={CreateWoUiStyles.verticalLine} />
-
+<KeyboardAvoidingView style={{ flex: 1, }} behavior={Platform.OS === 'ios' ? "padding" : 'height'}
+            keyboardVerticalOffset={0}
+          >
         <ScrollView
           ref={scrollRef}
           scrollEnabled={!dropdownScrollDisable}
@@ -3248,23 +3249,25 @@ const handleBackButtonModal = () => {
 
           <View style={CreateWoUiStyles.buttonSubView} />
         </ScrollView>
-
-        <CreateWoSaveDiscardModal
+    </KeyboardAvoidingView>
+      </SafeAreaView>
+      
+        {isVisible &&(<CreateWoSaveDiscardModal
           isVisible={isVisible}
           onClose={() => setVisible(false)}
           route={route}
           navigation={navigation}
-        />
+        />)}
 
-        <WorkOrderErrorModal
+        {errorModal && (<WorkOrderErrorModal
           errorModal={errorModal}
           HandleCloseErrorModal={HandleCloseErrorModal}
           dynamicFieldErrors={dynamicFieldErrors}
           modalErrors={modalErrors}
           onErrorPress={handleErrorPress}
-        />
+        />)}
 
-        <AIModal
+        {visibleAI && (<AIModal
           isVisible={visibleAI}
           workOrderData={workOrderData}
           onClose={() => setVisibleAI(false)}
@@ -3272,9 +3275,9 @@ const handleBackButtonModal = () => {
           onSave={handleModalSave}
           route={route}
           navigation={navigation}
-        />
+        />)}
 
-        <DateTimePickerModal
+        {datePickerStatus && (<DateTimePickerModal
           isVisible={datePickerStatus}
           mode={Strings.DATEE}
           onConfirm={handleDateConfirm}
@@ -3282,8 +3285,8 @@ const handleBackButtonModal = () => {
           onCancel={() => handleDatePickerModal()}
           minimumDate={new Date()}
           // onReset={() => handleDateConfirm(new Date())}
-        />
-        <DateTimePickerModal
+        />)}
+        {timePickerStatus && (<DateTimePickerModal
           isVisible={timePickerStatus}
           modalPropsIOS={{ supportedOrientations: ['portrait', 'landscape'] }}
           mode={Strings.TIME}
@@ -3291,9 +3294,9 @@ const handleBackButtonModal = () => {
           date={new Date(prevTime)}
           onConfirm={handleTimeConfirm}
           onCancel={() => handleTimePickerModal()}
-        />
+        />)}
 
-        <DateTimePickerModal
+        {addfieldsDatePickerStatus && (<DateTimePickerModal
           isVisible={addfieldsDatePickerStatus}
           mode={Strings.DATEE}
           minimumDate={new Date()}
@@ -3311,9 +3314,9 @@ const handleBackButtonModal = () => {
           //   handleAddFieldDateModal();
           //   setgetAddFields(updatedFields);
           // }}
-        />
+        />)}
 
-        <CreateContactModal
+        {(createContactModal || editContactModal) && (<CreateContactModal
           handleModalContact={() => {
             setCreateContactModal(false);
             setEditContactModal(false);
@@ -3324,9 +3327,8 @@ const handleBackButtonModal = () => {
           setNewContact={setcustomerContact}
           editContactModal={editContactModal}
           editData={contactObj}
-        />
-    </KeyboardAvoidingView>
-      </SafeAreaView>
+        />)}
+</>
   );
 };
 
