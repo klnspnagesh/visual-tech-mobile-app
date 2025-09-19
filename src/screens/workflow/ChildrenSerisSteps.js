@@ -3229,10 +3229,10 @@ const renderNotesList = () => {
   if (localdbnotes?.length > 0) {
     return (
       <View>
-        {localdbnotes.map(item => (
+        {localdbnotes?.map(item => (
           <WorkflowNoteItem
-            key={item?.id?.toString()}
-            item={item}
+            // key={item?.id?.toString()}
+            item={localdbnotes[0]}
             params={route.params}
             action={false}
             refresh={isFocused}

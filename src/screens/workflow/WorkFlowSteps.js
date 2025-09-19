@@ -3676,8 +3676,8 @@ const renderNotesList = item => {
       <View>
         {localdbnotes.map(noteItem => (
           <WorkflowNoteItem
-            key={noteItem.id?.toString()}
-            item={noteItem}
+            // key={noteItem.id?.toString()}
+            item={localdbnotes[0]}
             params={route.params}
             action={false}
             refresh={isFocused}
