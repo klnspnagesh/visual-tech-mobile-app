@@ -2574,6 +2574,7 @@ const closeSignatureModal = () => {
     });
    
     const masterFieldData = await getAllMasterfields();
+    console.log(masterFieldData,'masterFieldData')
     const localFields = masterFieldData?.filter(
       item => String(item?.field_type) === '1',
     );
@@ -2850,7 +2851,7 @@ const closeSignatureModal = () => {
           );
         });
       });
-      console.log(equipmentData,'equipmentData')
+
       const manufacturerData = await new Promise((resolve, reject) => {
         db.transaction(tx => {
           tx.executeSql(
@@ -3000,13 +3001,7 @@ const closeSignatureModal = () => {
               item => item?.pdf_field.toLowerCase() === fieldName.toLowerCase(),
             );
             const masterData = JSON.parse(workOrder?.master_data)
-console.log(localFields,matchedLocalField,
-  calculationFields,matchedCalculationField,
-  remoteFields,matchedRemoteField,
-  fieldName,'gyfgvegfvgegceggdwcg')
-  console.log(masterData,manufacturerData,'masterData')
-  console.log(workOrder,'workOrder')
-  console.log(caliculation_data,'caliculation_data')
+
             // If local field matched, get data based on table
             if (matchedLocalField) {
               let fieldValue;
@@ -3028,7 +3023,6 @@ console.log(localFields,matchedLocalField,
                   fieldValue = sponsorData?.[sourceFieldName];
                   break;
                 case 'equipment':
-                  console.log(equipmentData?.[sourceFieldName],'hgefhvvhvevjue')
                   fieldValue = equipmentData?.[sourceFieldName];
                   break;
                 case 'technician':
@@ -3055,7 +3049,7 @@ console.log(localFields,matchedLocalField,
             // If calculation field matched, use its value
             if (matchedCalculationField) {
               const calcValue =
-                caliculation_data?.[matchedCalculationField?.pdf_field];
+                caliculation_data?.[matchedCalculationField?.field_name];
               if (calcValue !== undefined) {
                 textObj.setText(String(calcValue));
               }

@@ -2235,6 +2235,23 @@ const closeSignatureModal = () => {
           );
         });
       });
+
+      const manufacturerData = await new Promise((resolve, reject) => {
+        db.transaction(tx => {
+          tx.executeSql(
+            `SELECT * FROM manufacturer where manufacturer_code = ?`,
+            [equipmentData?.manufacturer_code],
+            (_, result) => {
+              if (result.rows.length > 0) {
+                resolve(result.rows.item(0));
+              } else {
+                resolve(null);
+              }
+            },
+            error => reject(error),
+          );
+        });
+      });
       const technicianData = await new Promise((resolve, reject) => {
         db.transaction(tx => {
           tx.executeSql(
@@ -2400,6 +2417,9 @@ const closeSignatureModal = () => {
                 case 'division':
                   fieldValue = divisionData?.[sourceFieldName];
                   break;
+                case 'manufacturer':
+                  fieldValue = manufacturerData?.[sourceFieldName];
+                  break;
                 default:
                   console.warn(
                     `Unhandled table name: ${matchedLocalField?.table_name} for field: ${fieldName}`,
@@ -2424,7 +2444,7 @@ const closeSignatureModal = () => {
             // If remote field matched, get data from maste_data in workorder
             if (matchedRemoteField) {
               const remoteValue =
-                masterData?.[matchedRemoteField?.field_name];
+                masterData?.[matchedRemoteField?.pdf_field];
               if (remoteValue !== undefined) {
                 textObj.setText(String(remoteValue));
               }
