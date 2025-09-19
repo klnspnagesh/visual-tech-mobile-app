@@ -84,7 +84,7 @@ import { useUuid} from '../../services/Uuid';
 import ChildrenSerisSteps from './ChildrenSerisSteps';
 import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 import useIsConnected from '../../components/atoms/useIsConnected';
-import { getModifiedWoByDate } from '../../services/AuthService';
+import { getModifiedWoByDate, workorderListAsync } from '../../services/AuthService';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
 import { useWebSocket } from '../WebSocket/WebSocketContext';
 import { deleteWorkflowEquipFun } from '../equipment/workflows/workflowEquipUtils';
@@ -1643,7 +1643,7 @@ const completeStepLevel = async (specificWKflow, specificStep) => {
   const onRefresh = async () => {
     setRefreshing(true);
     try {
-      const workFlowRes = await getModifiedWoByDate(sono);
+      const workFlowRes = await workorderListAsync(sono);
       await insertOrReplaceBulkObjects(workFlowRes);
 
       await getWoResponse();

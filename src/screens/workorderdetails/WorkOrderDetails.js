@@ -63,6 +63,7 @@ import WOCommunicationList from './WOCommunicationList';
 import {
   getModifiedWoByDate,
   readMailsFromCust,
+  workorderListAsync,
 } from '../../services/AuthService';
 // import {Client} from '@twilio/conversations';
 import SelectComTypeModal from './modals/SelectComTypeModal';
@@ -328,7 +329,7 @@ const WorkOrderDetails = ({ route, navigation }) => {
   const onRefresh = async () => {
     setRefreshing(true);
     try {
-      const woRes = await getModifiedWoByDate(sono);
+      const woRes = await workorderListAsync(sono);
       await insertOrReplaceBulkObjects(woRes);
 
       await getWorkOrdersDetails();
@@ -370,7 +371,7 @@ const WorkOrderDetails = ({ route, navigation }) => {
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          'SELECT * FROM tag',
+          'SELECT * FROM tags',
           [],
           (_, { rows }) => {
             const data = rows.raw();

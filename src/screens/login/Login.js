@@ -5,6 +5,7 @@ import {
   ActivityIndicator,
   Text,
   Image,
+  Platform,
 } from 'react-native';
 import LoginStyles from '../login/LoginStyles';
 import CustomTextInput from '../../components/molecules/CustomTextInput';
