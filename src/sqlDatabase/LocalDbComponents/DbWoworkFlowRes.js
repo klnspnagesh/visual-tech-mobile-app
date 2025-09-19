@@ -1544,7 +1544,7 @@ export const getIncompleteStepsBySeriesNumber = async (
       }),
     );
 
-    return HandleSeriesSubArrChildrenOnly(workflowSteps); // Apply handling for series data
+    return HandleSeriesSubArrChildrenOnly(workflowSteps)?.sort((a,b)=> a?.line_number - b?.line_number); // Apply handling for series data
   } catch (error) {
     console.error('Error in getIncompleteStepsByStepIdAndWorkflow:', error);
     throw error;
