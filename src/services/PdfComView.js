@@ -1412,11 +1412,11 @@ const PdfComView = ({route, navigation}) => {
           uuid_id: uuidNO,
         });
         await updateLocalDbWorkOrderStep(
-          inputitem?.workorder_step_id,
-          '',
-          res?.data?.choice_result ? res?.data?.choice_result : choiceResult,
-          isConnected
-        );
+        inputitem?.workorder_step_id,
+        '',
+        res?.data?.choice_result ? res?.data?.choice_result : addInput,
+        isConnected,
+      );
 
         const NonReq = NonRequiredStepRules(selectedStep);
         console.log(NonReq, selectedStep, 'NonReq');
