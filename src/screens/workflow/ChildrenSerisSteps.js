@@ -187,6 +187,7 @@ const ChildrenSerisSteps = ({
   forwardworkflowfun,
   backwardworkflowfun,
   equipmentUpdate,
+  setFormLoad,
 }) => {
   const [startTimeModalIsVisible, setStartTimeModalIsVisible] =
     React.useState(false);
@@ -1232,7 +1233,7 @@ const closeSignatureModal = () => {
           stepUpdate?.workorder_step_id,
           contentNote,
           choiceResult,
-          isConnected
+          isConnected,
         );
         }
 
@@ -1254,7 +1255,7 @@ const closeSignatureModal = () => {
           stepUpdate?.workorder_step_id,
           '',
           choiceObj?.data?.choice_result ? choiceObj?.data?.choice_result : choiceResult,
-          isConnected
+          isConnected,
         );
       }
 
@@ -1980,6 +1981,7 @@ const closeSignatureModal = () => {
 
   const onFormSubmit = async () => {
     setLoading(true);
+    setFormLoad(true);
     const matchedWorkflowStep =
       [...(it?.Workflows_steps ?? []), ...(it?.intial_Workflows_steps ?? [])]
         .find(step => step?.type === 'Complete Form');
@@ -2088,6 +2090,7 @@ const closeSignatureModal = () => {
         console.log(error, 'sdjfsldjf');
       } finally {
         setLoading(false);
+        setFormLoad(false);
       }
     }, 500);
   };
@@ -2271,6 +2274,23 @@ const closeSignatureModal = () => {
           );
         });
       });
+
+      const manufacturerData = await new Promise((resolve, reject) => {
+        db.transaction(tx => {
+          tx.executeSql(
+            `SELECT * FROM manufacturer where manufacturer_code = ?`,
+            [equipmentData?.manufacturer_code],
+            (_, result) => {
+              if (result.rows.length > 0) {
+                resolve(result.rows.item(0));
+              } else {
+                resolve(null);
+              }
+            },
+            error => reject(error),
+          );
+        });
+      });
       const technicianData = await new Promise((resolve, reject) => {
         db.transaction(tx => {
           tx.executeSql(
@@ -2438,6 +2458,9 @@ const closeSignatureModal = () => {
                 case 'division':
                   fieldValue = divisionData?.[sourceFieldName];
                   break;
+                case 'manufacturer':
+                  fieldValue = manufacturerData?.[sourceFieldName];
+                  break;
                 default:
                   console.warn(
                     `Unhandled table name: ${matchedLocalField?.table_name} for field: ${fieldName}`,
@@ -2462,7 +2485,7 @@ const closeSignatureModal = () => {
             // If remote field matched, get data from maste_data in workorder
             if (matchedRemoteField) {
               const remoteValue =
-                masterData?.[matchedRemoteField?.field_name];
+                masterData?.[matchedRemoteField?.pdf_field];
               if (remoteValue !== undefined) {
                 textObj.setText(String(remoteValue));
               }
@@ -2863,7 +2886,7 @@ const closeSignatureModal = () => {
             stepToUpdate?.workorder_step_id,
             '',
             response?.data?.choice_result,
-            isConnected
+            isConnected,
           );
           await bulkUpdateUsers(response?.updated_workflows);
           // item.automation_work_flow_ids =
@@ -5556,13 +5579,16 @@ const renderItemTypeComponent = (item) => {
                                       </View>
                                     }
                                     <View>
-                                      <TouchableOpacity onPress={() => handleSignatureButtonPress(item)}>
+                                      <TouchableOpacity
+                                       disabled={loading}
+                                       onPress={() => handleSignatureButtonPress(item)}>
                                         <View
                                           style={{
                                             flex: 1,
                                             justifyContent: 'center',
                                             alignItems: 'center',
                                             marginBottom: 5,
+                                            opacity: loading ? 0.5 : 1
                                           }}>
                                           <View
                                             style={{

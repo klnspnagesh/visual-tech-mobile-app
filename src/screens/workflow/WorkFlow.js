@@ -8,7 +8,6 @@ import {
   RefreshControl,
   SectionList,
   Platform,
-  KeyboardAvoidingView,
   FlatList,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -220,6 +219,7 @@ const WorkFlow = ({
   const [createEqpenable, setCreateEqpenable] = useState(false);
   const [isLayoutReady, setIsLayoutReady] = useState(scrollVertical > 0);
   const [initialScroll, setInitialScroll] = useState(true);
+  const [formLoad, setFormLoad] = useState(false);
   const isConnected = useIsConnected();
 
   const scrollViewRef = useRef(null);
@@ -1792,7 +1792,7 @@ const caputeScrollOnUnmount = (event) => {
     scrollPosition.current = event.nativeEvent.contentOffset.y;
   };
 
-  const WorkFlowChildrenStepList = ({childItem, it}) => {
+  const WorkFlowChildrenStepList = ({childItem, it, setFormLoad}) => {
       return (
         <View
                           
@@ -1831,13 +1831,14 @@ const caputeScrollOnUnmount = (event) => {
                             wWfId={it?.work_order_workflow_id}
                             backwardworkflowfun={backwardworkflowfun}
                             equipmentUpdate={equipmentUpdate}
+                            setFormLoad={setFormLoad}
                           />
                           <View style={WorkFlowStyles.labelGap} />
                         </View>
       )
   }
 
-  const WorkFlowStepsList = ({item, it}) => {
+  const WorkFlowStepsList = ({item, it, formLoad, setFormLoad}) => {
      const hasChildren = item?.children?.length > 0;
 
   
@@ -1889,6 +1890,7 @@ const caputeScrollOnUnmount = (event) => {
                     wWfId={it?.work_order_workflow_id}
                     completeStepLevel={completeStepLevel}
                     equipmentUpdate={equipmentUpdate}
+                    setFormLoad={setFormLoad}
                   />
                 </TouchableOpacity>
                 
@@ -1901,6 +1903,7 @@ const caputeScrollOnUnmount = (event) => {
                               <WorkFlowChildrenStepList
                               childItem={childItem}
                               it={it}
+                              setFormLoad={setFormLoad}
                               />
                             )
                     }}
@@ -1991,6 +1994,7 @@ const caputeScrollOnUnmount = (event) => {
                     </TouchableOpacity>
                   ) : (
                     <TouchableOpacity
+                      testID = 'wflEqptCreation'
                       onPress={() => {
                         if (custEquipCount <= 0) {
                           SubNavigation({
@@ -2035,7 +2039,7 @@ const caputeScrollOnUnmount = (event) => {
                             },
                           });
                         }
-                      }} testID='WorkFlowEqpt'>
+                      }}>
                       <EquipmentAddIcon
                         width={iconSizeValue}
                         height={iconSizeValue}
@@ -2147,7 +2151,7 @@ const caputeScrollOnUnmount = (event) => {
     );
   });
 
-  const SectionRenderItems = useCallback(({item, section}) => {
+  const SectionRenderItems = useCallback(({item, section, formLoad, setFormLoad}) => {
     if (!collapsedSections[section.id]) return null;
     return (
       <View style={styles.renderItemContainerStyles} collapsable={false}>
@@ -2162,6 +2166,8 @@ const caputeScrollOnUnmount = (event) => {
                                                   item={stepsItem}
                                                   it={item}
                                                   style={{width:"100%"}}
+                                                  formLoad={formLoad}
+                                                  setFormLoad={setFormLoad}
                                                 />)}
               keyExtractor={(step)=> step?.line_number.toString()}
               initialNumToRender={scrollVertical > 0 && item?.Workflows_steps.length > 50 ? item?.Workflows_steps.length : Math.ceil(item?.Workflows_steps.length/4) }
@@ -2238,12 +2244,7 @@ const caputeScrollOnUnmount = (event) => {
 
   const SectionsListComponent = () => {
     return (
-      <KeyboardAvoidingView
-        style={{ flex: 1 }}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        keyboardVerticalOffset={Platform.OS === 'ios' ? 133 : 0}
-        >
-        <View style={{flex: 1}} collapsable={false}>
+        <View style={{flex: 1}} collapsable={false} pointerEvents={formLoad ? 'none' : 'auto'}>
           <SectionList
             getItemLayout={getItemLayout}
             stickySectionHeadersEnabled={true}
@@ -2251,7 +2252,9 @@ const caputeScrollOnUnmount = (event) => {
             keyExtractor={keyExtractor}
             renderSectionHeader={({section})=> <SectionHeaderItems section={section} />}
             SectionSeparatorComponent={SectionItemSeparator}
-            renderItem={SectionRenderItems}
+            renderItem={(props) => (
+              <SectionRenderItems {...props} formLoad={formLoad} setFormLoad={setFormLoad} />
+            )}
             showsVerticalScrollIndicator={false}
             ListEmptyComponent={SectionEmptyItems}
             ListFooterComponent={SectionFooterItems}
@@ -2274,7 +2277,6 @@ const caputeScrollOnUnmount = (event) => {
             keyboardShouldPersistTaps={'handled'}
           />
         </View>
-      </KeyboardAvoidingView>
     );
   };
 

@@ -636,7 +636,7 @@ export const updateStepCompleteOffline = async data => {
               data?.content_note,
               true,
               JSON.stringify(data?.choice_result),
-              data?.work_order_workflow_step_id,
+              data.work_order_workflow_step_id,
             ],
             (_, resultSet) => {},
             (_, error) => {},

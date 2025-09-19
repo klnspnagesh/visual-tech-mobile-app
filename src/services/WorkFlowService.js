@@ -308,7 +308,7 @@ export const updateLocalDbWorkOrderStep = async (
   wostepId,
   contentNote,
   choiceResult,
-  isConnected
+  isConnected,
 ) => {
   if (!isConnected) {
     choiceResult = {
@@ -321,7 +321,7 @@ export const updateLocalDbWorkOrderStep = async (
     db.transaction(tx => {
       tx.executeSql(
         'UPDATE work_order_workflow_step SET content_note = ?, choice_result = ? WHERE work_order_workflow_step_id = ?',
-        [contentNote, JSON.stringify(choiceResult), MathTruncHandler(wostepId)],
+        [contentNote, JSON.stringify(choiceResult),MathTruncHandler(wostepId)],
         (_, result) => resolve(result.rowsAffected > 0),
         (_, error) => {
           console.error('DB update error:', error);
