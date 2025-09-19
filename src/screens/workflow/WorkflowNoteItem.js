@@ -137,7 +137,8 @@ const WorkflowNoteItem = ({
           <View style={WoDetailsStyles.IconNoteView}>
             <View style={WoDetailsStyles.threeiconsView}>
               <View style={WoDetailsStyles.oneView}>
-                {techAvatar ? (
+                <View style={{height:30,width:30}}>
+                   {techAvatar ? (
                   <UserAvatar
                     size={30}
                     name={techAvatar}
@@ -147,10 +148,12 @@ const WorkflowNoteItem = ({
                   />
                 ) : (
                   <UserCircleIcon
-                    width={iconSizeValue}
-                    height={iconSizeValue}
+                    width={30}
+                    height={30}
                   />
                 )}
+                </View>
+               
 
                 <View style={styles.itemTitle}>
                   <Text
@@ -278,7 +281,7 @@ const WorkflowNoteItem = ({
   );
 };
 const styles = StyleSheet.create({
-  custContentView: { marginTop: 3 },
+  custContentView: { paddingHorizontal:2 },
   itemYou: fontSize => ({ marginLeft: 7 }),
   itemTitle: { flexDirection: FlexProps.DIRECTIONROW },
   SelectedNote: {
