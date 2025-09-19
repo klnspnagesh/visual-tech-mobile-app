@@ -135,16 +135,20 @@ const Header = ({
   };
 
   useEffect(() => {
-    const timer = setTimeout(async () => {
-      const data = await getTransData(setIsLoader);
+    let timer;
+     timer = setInterval(async () => {
+      const data = await getTransactions(setIsLoader);
+      setTransData(data);
       if (data.length > 0) {
         setSyncData(true);
       }
-      setTransData(data);
+      if(data?.length <= 0){
+        clearInterval(timer);
+      }
     }, 10000);
 
     return () => {
-      clearTimeout(timer);
+      clearInterval(timer);
     };
   }, [IsConnected, isFocused, isLoader, syncData]);
 
@@ -238,7 +242,7 @@ const Header = ({
         )}
 
         {createWOEnable === true && (
-          <TouchableOpacity onPress={handlePress}>
+          <TouchableOpacity testID = 'woCreation' onPress={handlePress}>
             <View style={styles.addWoImg}>
               <AddIcon width={avatariconSizeValue} height={avatariconSizeValue} />
             </View>

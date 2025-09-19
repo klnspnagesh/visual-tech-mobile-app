@@ -15,12 +15,12 @@ export default function App() {
 
   return (
     <SafeAreaProvider>
-      <KeyboardProvider>
       <StatusBar
         barStyle="dark-content"
         translucent={true}
         backgroundColor={Colors.blue7}
       />
+      <KeyboardProvider>
       <GestureHandlerRootView style={{ flex: 1 }}>
 
         <FontSizeProvider>
