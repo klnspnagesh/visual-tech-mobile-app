@@ -197,7 +197,8 @@ const EquipmentLibrary = ({ route, navigation }) => {
 
   const NavigateToImage = (it, index) => {
     if (it.file_type?.startsWith('application/')) {
-      showPdfFun(it);
+      // showPdfFun(it);
+      AttachmentCloseModal()
     } else {
       setImageModalVisible(true);
       setImageindex(index);

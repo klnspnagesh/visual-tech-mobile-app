@@ -44,6 +44,7 @@ import {
   RESULTS,
   check,
 } from 'react-native-permissions';
+import { requestPickerPermission } from '../../../components/Permissions/permissionPickerHelper';
 
 const AttachPickerModal = ({
   handleAttachPickerModal,
@@ -68,121 +69,107 @@ const AttachPickerModal = ({
   const uuid_id = Uuid();
   const isConnected = useIsConnected();
 
-  const openDocumentPicker = async type => {
-    const companyId = await getUserFromStorageAsync('companyId');
 
-    try {
-      let res;
+const openDocumentPicker = async type => {
+  const companyId = await getUserFromStorageAsync('companyId');
 
-      switch (type) {
-        case PickerTypes.PICKERIMAGE:
-          handleNextPageNavigation();
-          break;
+  try {
+    // ✅ Ask for permission first
+    const granted = await requestPickerPermission(type);
+    if (!granted) return;
 
-        case PickerTypes.DOCUMENT:
-          const photoPermission = await check(
-            PERMISSIONS.IOS.PHOTO_LIBRARY,
-          );
-          if (photoPermission !== RESULTS.GRANTED) {
-            Alert.alert(
-              'Permission Required',
-              'Photo library access is required to pick files.',
-            );
-            return;
-          }
-          res = await pick({
-            type: [
-              types.images,      // public.image
-              types.audio,       // public.audio
-              types.video,       // public.movie
-              types.pdf,         // com.adobe.pdf
-              types.plainText,   // public.plain-text
-            ],
-          });
+    let res;
 
-          const file = res[0];
+    switch (type) {
+      case PickerTypes.PICKERIMAGE:
+        handleNextPageNavigation();
+        break;
 
-          const [localCopy] = await keepLocalCopy({
-            files: [
-              {
-                uri: file.uri,
-                fileName: file.name ?? 'fallbackName',
-              },
-            ],
-            destination: 'cachesDirectory',
-          });
+      case PickerTypes.DOCUMENT:
+        res = await pick({
+          type: [
+            types.images,
+            types.audio,
+            types.video,
+            types.pdf,
+            types.plainText,
+          ],
+        });
 
-          const allowedTypes = [
-            'image/',
-            'audio/',
-            'video/',
-            'application/pdf',
-            'text/plain',
-          ];
+        const file = res[0];
 
-          const isValid = allowedTypes.some(
-            type => file.type?.startsWith(type) || file.type === type,
-          );
+        const [localCopy] = await keepLocalCopy({
+          files: [{ uri: file.uri, fileName: file.name ?? 'fallbackName' }],
+          destination: 'cachesDirectory',
+        });
 
-          if (isValid) {
-            const fileToSend = {
-              ...file,
-              uri: localCopy.uri,
-            };
-            PostAttachmentMedia(fileToSend, companyId);
-          } else {
-            Alert.alert(
-              'Unsupported file',
-              'The selected file type is not allowed.',
-            );
-          }
+        // --- Improved validation ---
+        const mimeType = file.type || file.nativeType || '';
+        const extension = file.name?.split('.').pop()?.toLowerCase();
 
-          break;
+        const allowedTypes = [
+          'image/',
+          'audio/',
+          'video/',
+          'application/pdf',
+          'text/plain',
+        ];
 
-        case PickerTypes.PICKERAUDIO:
-          const audioPermission = await check(PERMISSIONS.IOS.MICROPHONE);
-            if (audioPermission !== RESULTS.GRANTED) {
-              Alert.alert(
-                'Permission Required',
-                'Microphone access is required to pick files.',
+        const allowedExtensions = [
+          'pdf', 'txt', 'jpg', 'jpeg', 'png', 'mp3', 'mp4', 'mov', 'wav'
+        ];
+
+        const isValid =
+          allowedTypes.some(t => mimeType.startsWith(t) || mimeType === t) ||
+          (extension && allowedExtensions.includes(extension));
+
+        if (isValid) {
+             await PostAttachmentMedia(
+                {
+                  ...file,
+                  uri: localCopy.localUri, // for RNFS.readFile fallback
+                  fileCopyUri: localCopy.localUri, // ✅ for compression functions
+                },
+                companyId,
               );
-              return;
-            }
-          res = await pick({
-            type: [types.audio],
-          });
+        } else {
+          Alert.alert('Unsupported file', 'The selected file type is not allowed.');
+        }
+        break;
 
-          const audioFile = res[0];
+      case PickerTypes.PICKERAUDIO:
+        res = await pick({ type: [types.audio] });
 
-          const [audioCopy] = await keepLocalCopy({
-            files: [
-              {
-                uri: audioFile.uri,
-                fileName: audioFile.name ?? 'fallbackName',
-              },
-            ],
-            destination: 'documentDirectory',
-          });
+        const audioFile = res[0];
+        const [audioCopy] = await keepLocalCopy({
+          files: [{ uri: audioFile.uri, fileName: audioFile.name ?? 'fallbackName' }],
+          destination: 'documentDirectory',
+        });
 
-          const audioToSend = {
+        PostAttachmentMedia(
+          {
             ...audioFile,
-            uri: audioCopy.uri,
-          };
+            uri: audioCopy.localUri,
+            fileCopyUri: audioCopy.localUri,
+          },
+          companyId,
+        );
 
-          PostAttachmentMedia(audioToSend, companyId);
-          break;
+        break;
 
-        case PickerTypes.PICKERVIDEO:
-          handleVideoPageNavigation();
-          break;
+      case PickerTypes.PICKERVIDEO:
+        handleVideoPageNavigation();
+        break;
 
-        default:
-          break;
-      }
-    } catch (err) {
-      // You can optionally handle errors here
+      default:
+        break;
     }
-  };
+  } catch (err) {
+    console.error(err);
+  }
+};
+
+
   const closeModal = () => {
     if (selectedDocument) {
       handleAttachPickerModal();
@@ -199,46 +186,46 @@ const AttachPickerModal = ({
       let base64Content_original = '';
       let compressedUri = '';
       let Original_compressedUri = '';
-      if (item.type.includes('image/')) {
-        base64Content = await compressImagefun(item.fileCopyUri);
+      if (item?.type?.includes('image/')) {
+        base64Content = await compressImagefun(item?.fileCopyUri);
         base64Content_original = await originalImageCompressFun(
-          item.fileCopyUri,
+          item?.fileCopyUri,
         );
-      } else if (item.type.includes('video/')) {
-        base64Content = await compressVideoFun(item.fileCopyUri);
+      } else if (item?.type?.includes('video/')) {
+        base64Content = await compressVideoFun(item?.fileCopyUri);
         base64Content_original = await originalVideoCompressFun(
-          item.fileCopyUri,
+          item?.fileCopyUri,
         );
       } else {
         try {
-          base64Content = await RNFS.readFile(item.uri, 'base64');
+          base64Content = await RNFS.readFile(item?.uri, 'base64');
         } catch (error) {}
       }
 
       const localinpObj = {
-        file_type: item.type,
+        file_type: item?.type,
         filename: `${MathTruncHandler(
           selectedStep?.workorder_step_id,
-        )}_${item.name.replace(/\s+/g, '_')}`,
+        )}_${item?.name.replace(/\s+/g, '_')}`,
         content:
-          item.fileCopyUri.includes('.doc') ||
-          item.fileCopyUri.includes('.xls') ||
-          item.fileCopyUri.includes('.txt')
-            ? item.fileCopyUri
-            : item.uri,
+          item?.fileCopyUri?.includes('.doc') ||
+          item?.fileCopyUri?.includes('.xls') ||
+          item?.fileCopyUri?.includes('.txt')
+            ? item?.fileCopyUri
+            : item?.uri,
         technician: typeof user === 'string' ? user : JSON.parse(user),
         customer: custNo,
         workorder: sono,
         equipment: 0,
         workorder_workflow: selectedStep?.work_order_workflow_id,
         workorder_step: MathTruncHandler(selectedStep?.workorder_step_id),
-        file_path: item.fileCopyUri,
+        file_path: item?.fileCopyUri,
         compressed_uri:
-          !item.type.includes('application/') && base64Content?.compressedUri,
+          !item?.type?.includes('application/') && base64Content?.compressedUri,
       };
 
       let localfileattachmentscompressed = '';
-      if (!item.type.includes('application/')) {
+      if (!item?.type?.includes('application/')) {
         localfileattachmentscompressed = await storeLocalDeviceAttachments(
           localinpObj.filename,
           base64Content?.compressedUri,
@@ -247,7 +234,7 @@ const AttachPickerModal = ({
 
       const inpObj = {
         file_type: item?.type,
-        filename: `${reference_id ?? uuid_id}_${item.name.replace(
+        filename: `${reference_id ?? uuid_id}_${item?.name.replace(
           /[^\w.-]/g,
           '_',
         )}`,
@@ -302,12 +289,6 @@ const AttachPickerModal = ({
     }
   };
 
-  useEffect(() => {
-    if (handleAttachPickerCloseModal) {
-      CheckPermissions(() => {});
-      requestPhotoLibraryPermission()
-    }
-  }, [handleAttachPickerCloseModal]);
 
   return (
     <View>

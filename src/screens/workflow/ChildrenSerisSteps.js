@@ -717,7 +717,7 @@ const ChildrenSerisSteps = ({
       if (stepUpdate?.workflow_id && stepUpdate?.work_order_workflow_id) {
         try {
           // Extract base64 data from signature (remove data:image/png;base64, prefix if present)
-          const signatureBase64 = signatureData.includes('data:image/png;base64,')
+          const signatureBase64 = signatureData?.includes('data:image/png;base64,')
             ? signatureData.split('data:image/png;base64,')[1]
             : signatureData;
 
@@ -2059,7 +2059,7 @@ const closeSignatureModal = () => {
               id: uuid,
               isConnected,
               pdfExists: matchedWorkflowStep?.attachment_list?.some(item =>
-                item.file_path.includes(filedPath),
+                item.file_path?.includes(filedPath),
               ),
             };
 

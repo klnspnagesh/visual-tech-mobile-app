@@ -25,6 +25,7 @@ import {
   increaseIconSize,
 } from '../../../../utils/Values';
 import CheckPermissions, { requestPhotoLibraryPermission } from '../../../../components/organisms/CheckPermissions';
+import { requestPickerPermission } from '../../../../components/Permissions/permissionPickerHelper';
 
 const AttachPickerContactModal = ({
   handleAttachPickerModal,
@@ -36,58 +37,61 @@ const AttachPickerContactModal = ({
   const [selectedDocument] = React.useState({});
   const [loading, setLoading] = React.useState(false);
 
-  const openDocumentPicker = async type => {
-    const companyId = await getUserFromStorageAsync('companyId');
-    try {
-      let res;
-      switch (type) {
-        case PickerTypes.PICKERIMAGE:
-          handleNextPageNavigation();
-          break;
 
-        case PickerTypes.DOCUMENT:
-          res = await pick({
-            type: [types.allFiles],
-          });
+const openDocumentPicker = async type => {
+  const companyId = await getUserFromStorageAsync('companyId');
 
-          const file = res[0];
+  try {
+    // ✅ Ask for permission first
+    const granted = await requestPickerPermission(type);
+    if (!granted) return;
 
-          const [localCopy] = await keepLocalCopy({
-            files: [
-              {
-                uri: file.uri,
-                fileName: file.name ?? 'fallbackName',
-              },
-            ],
-            destination: 'documentDirectory',
-          });
+    let res;
 
-          const fileToSend = {
-            ...file,
-            uri: localCopy.uri,
-          };
+    switch (type) {
+      case PickerTypes.PICKERIMAGE:
+        // Permission already granted above
+        handleNextPageNavigation();
+        break;
 
-          PostAttachmentMedia(fileToSend, companyId);
-          break;
-        default:
-          break;
-      }
-    } catch (err) {
-      // Optional: handle errors here
+      case PickerTypes.DOCUMENT:
+        res = await pick({
+          type: [types.allFiles],
+        });
+
+        const file = res[0];
+        const [localCopy] = await keepLocalCopy({
+          files: [
+            {
+              uri: file.uri,
+              fileName: file.name ?? 'fallbackName',
+            },
+          ],
+          destination: 'documentDirectory',
+        });
+
+        const fileToSend = {
+          ...file,
+          uri: localCopy.uri,
+        };
+
+        PostAttachmentMedia(fileToSend, companyId);
+        break;
+
+      default:
+        break;
     }
-  };
+  } catch (err) {
+    console.error(err);
+  }
+};
+
   const closeModal = () => {
     if (selectedDocument) {
       handleAttachPickerModal();
     }
   };
 
-  useEffect(() => {
-    if (handleAttachPickerCloseModal) {
-      CheckPermissions(() => {});
-      requestPhotoLibraryPermission()
-    }
-  }, [handleAttachPickerCloseModal]);
 
   const PostAttachmentMedia = async (item, companyId) => {
     try {

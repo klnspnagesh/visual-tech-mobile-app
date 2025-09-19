@@ -95,6 +95,7 @@ export const PickerTypes = {
   LOCATION: 'DocumentPickerTabs.LOCATION',
   PICKERAUDIO: 'DocumentPickerTabs.AUDIO',
   PICKERVIDEO: 'DocumentPickerTabs.VIDEO',
+  DOCUMENT: 'DocumentPickerTabs.DOCUMENT'
 };
 
 export const Varaitions = {

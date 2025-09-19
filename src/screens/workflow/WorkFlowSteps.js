@@ -1059,7 +1059,7 @@ const WorkFlowSteps = ({
     }
   };
   const showPdfFun = async data => {
-    FileViewer.open(data.original_file_path)
+    FileViewer.open(data?.original_file_path)
       .then(() => { })
       .catch(error => { });
   };
@@ -1213,8 +1213,8 @@ const WorkFlowSteps = ({
       if (stepUpdate?.workflow_id && stepUpdate?.work_order_workflow_id) {
         try {
           // Extract base64 data from signature (remove data:image/png;base64, prefix if present)
-          const signatureBase64 = signatureData.includes('data:image/png;base64,')
-            ? signatureData.split('data:image/png;base64,')[1]
+          const signatureBase64 = signatureData?.includes('data:image/png;base64,')
+            ? signatureData?.split('data:image/png;base64,')[1]
             : signatureData;
 
           const pdfResult = await getSignFormMappings(
@@ -2627,7 +2627,7 @@ const closeSignatureModal = () => {
               id: uuid,
               isConnected,
               pdfExists: matchedWorkflowStep?.attachment_list?.some(item =>
-                item.file_path.includes(filedPath),
+                item?.file_path?.includes(filedPath),
               ),
             };
  
@@ -2654,7 +2654,6 @@ const closeSignatureModal = () => {
           }
         }
       } catch (error) {
-        console.log(error, 'sdjfsldjf');
       } finally {
         setLoading(false);
       }
@@ -5541,9 +5540,6 @@ const renderNotesList = item => {
                     onFormSubmit();
                     Keyboard.dismiss();
                   }}>
-                    {
-                      console.log(item,'onFormSubmit1234')
-                    }
                           <View
                             style={{
                               flex: 1,

@@ -100,7 +100,7 @@ const WorkFlowAttachments = ({
   const numRows = Math.ceil(remainingAttachments?.length / imagesPerRow);
 
   const showPdfFun = async dataObj => {
-    if (dataObj?.file_type.includes('application/pdf')) {
+    if (dataObj?.file_type?.includes('application/pdf')) {
       try {
         await FileViewer.open(dataObj?.original_file_path);
       } catch (error) {
@@ -111,7 +111,8 @@ const WorkFlowAttachments = ({
 
   const NavigateToImage = (it, index) => {
     if (it?.file_type?.startsWith('application/')) {
-      showPdfFun(it);
+      closeModal()
+      // showPdfFun(it);
       return;
     }
     SetWoImage(it);
@@ -214,20 +215,20 @@ const WorkFlowAttachments = ({
   };
 
   const getImageSource = thumbnail => {
-    if (thumbnail.includes('application/pdf'))
+    if (thumbnail?.includes('application/pdf'))
       return require('../../assets/Images/pdfimg.jpg');
-    if (thumbnail.includes('application/msword'))
+    if (thumbnail?.includes('application/msword'))
       return require('../../assets/Images/word.png');
-    if (thumbnail.includes('application/vnd.ms-excel'))
+    if (thumbnail?.includes('application/vnd.ms-excel'))
       return require('../../assets/Images/excel.png');
-    if (thumbnail.includes('video/'))
+    if (thumbnail?.includes('video/'))
       return require('../../assets/Images/videoimage.png');
-    if (thumbnail.includes('audio/'))
+    if (thumbnail?.includes('audio/'))
       return require('../../assets/Images/audio.png');
-    if (thumbnail.includes('text/'))
+    if (thumbnail?.includes('text/'))
       return require('../../assets/Images/Notes.png');
 
-    return thumbnail.includes('storage')
+    return thumbnail?.includes('storage')
       ? { uri: `file://${thumbnail}` }
       : { uri: thumbnail };
   };
@@ -243,7 +244,7 @@ const WorkFlowAttachments = ({
             onLongPress={() => HandleAttachmentDeleteModal(it)}>
             <Image
               source={
-                it?.original_file_path.includes('signature')
+                it?.original_file_path?.includes('signature')
                   ? {
                       uri: `file://${it?.original_file_path}?t=${Date.now()}`,
                       cache: 'reload',

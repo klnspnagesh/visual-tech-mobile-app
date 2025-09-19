@@ -626,10 +626,10 @@ const CreateContactModal = ({
         transparent
         visible={handleModal}
         propagateSwipe>
-        <KeyboardAwareScrollView
-          enableOnAndroid={true}
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={styles.modalfirst}>
+        <KeyboardAvoidingView
+          // enableOnAndroid={true}
+          // keyboardShouldPersistTaps="handled"
+          style={styles.modalfirst}>
           <View style={[styles.centeredView, {maxHeight: screenHeight * 0.9}]}>
             <TouchableWithoutFeedback>
               <View
@@ -988,7 +988,7 @@ const CreateContactModal = ({
               </View>
             </TouchableWithoutFeedback>
           </View>
-        </KeyboardAwareScrollView>
+        </KeyboardAvoidingView>
         <AttachPickerContactModal
           handleAttachPickerModal={() =>
             setSelectedDocPickerModalVisible(false)

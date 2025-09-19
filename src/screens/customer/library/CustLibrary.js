@@ -226,7 +226,8 @@ const CustLibrary = ({ route, navigation, data }) => {
 
   const NavigateToImage = (attachment, fullIndex) => {
     if (attachment?.file_type?.startsWith('application/')) {
-      showPdfFun(attachment);
+      setImageModalVisible(false);
+      // showPdfFun(attachment);
     } else {
       setImageModalVisible(true);
       setImageindex(fullIndex);
