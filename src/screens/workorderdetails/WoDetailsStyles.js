@@ -577,7 +577,8 @@ export const WoDetailsStyles = StyleSheet.create({
     fontStyle: FontWeight.NORMAL,
     letterSpacing: LettersSpacing.EMSMALLWide,
     color: Colors.details,
-    marginLeft: 5,
+    // marginLeft: 5,
+    margin:4,
     width: (WINDOWWIDTH * 90) / 100,
   }),
   NotesDetailItemTextView: (fontSize, orientation) => ({
