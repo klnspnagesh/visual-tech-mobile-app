@@ -242,7 +242,7 @@ const Header = ({
         )}
 
         {createWOEnable === true && (
-          <TouchableOpacity onPress={handlePress}>
+          <TouchableOpacity testID = 'woCreation' onPress={handlePress}>
             <View style={styles.addWoImg}>
               <AddIcon width={avatariconSizeValue} height={avatariconSizeValue} />
             </View>

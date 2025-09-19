@@ -1993,6 +1993,7 @@ const caputeScrollOnUnmount = (event) => {
                     </TouchableOpacity>
                   ) : (
                     <TouchableOpacity
+                      testID = 'wflEqptCreation'
                       onPress={() => {
                         if (custEquipCount <= 0) {
                           SubNavigation({
@@ -2037,7 +2038,7 @@ const caputeScrollOnUnmount = (event) => {
                             },
                           });
                         }
-                      }} testID='WorkFlowEqpt'>
+                      }}>
                       <EquipmentAddIcon
                         width={iconSizeValue}
                         height={iconSizeValue}
