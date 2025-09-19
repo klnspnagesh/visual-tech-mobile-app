@@ -54,15 +54,16 @@ android {
     }
 
     buildTypes {
-          debug {
-            resValue "string", "app_name", project.hasProperty("MY_ENV") && project.MY_ENV == "staging" ? "VTM-QA" :
-                                   project.hasProperty("MY_ENV") && project.MY_ENV == "production" ? "Visual Tech" :
-                                   "VTM-Dev"
+        debug {
+            signingConfig signingConfigs.debug
         }
         release {
-            resValue "string", "app_name", project.hasProperty("MY_ENV") && project.MY_ENV == "staging" ? "VTM-QA" :
-                                   project.hasProperty("MY_ENV") && project.MY_ENV == "production" ? "Visual Tech" :
-                                   "VTM-Dev"
+            resValue "string", "app_name", 
+            project.hasProperty("MY_ENV") &&
+            project.MY_ENV == "staging" ? "VTM-QA" : 
+            project.hasProperty("MY_ENV") && 
+            project.MY_ENV == "dev" ? "VTM-Dev" :
+            "Visual Tech"
         }
         // debug {
         //     signingConfig signingConfigs.debug
