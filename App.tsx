@@ -13,7 +13,7 @@ import {getUserFromStorageAsync} from './src/services/LocalStorage';
 import Strings from './src/utils/Strings';
 import RNShake from "react-native-shake";
 import ShakeReportModal from './src/utils/ShakeReportModal';
-
+import { KeyboardProvider } from "react-native-keyboard-controller";
 
 export default function App() {
   LogBox.ignoreAllLogs();
@@ -45,6 +45,7 @@ export default function App() {
         translucent={true}
         backgroundColor={Colors.blue7}
       />
+      <KeyboardProvider>
       <GestureHandlerRootView style={{ flex: 1 }}>
 
         <FontSizeProvider>
@@ -60,6 +61,7 @@ export default function App() {
         </FontSizeProvider>
 
       </GestureHandlerRootView>
+      </KeyboardProvider>
     </SafeAreaProvider>
   );
 }

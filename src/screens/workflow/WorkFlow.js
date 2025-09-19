@@ -8,7 +8,6 @@ import {
   RefreshControl,
   SectionList,
   Platform,
-  KeyboardAvoidingView,
   FlatList,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -2240,11 +2239,6 @@ const caputeScrollOnUnmount = (event) => {
 
   const SectionsListComponent = () => {
     return (
-      <KeyboardAvoidingView
-        style={{ flex: 1 }}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        keyboardVerticalOffset={Platform.OS === 'ios' ? 133 : 0}
-        >
         <View style={{flex: 1}} collapsable={false}>
           <SectionList
             getItemLayout={getItemLayout}
@@ -2276,7 +2270,6 @@ const caputeScrollOnUnmount = (event) => {
             keyboardShouldPersistTaps={'handled'}
           />
         </View>
-      </KeyboardAvoidingView>
     );
   };
 

@@ -20,7 +20,9 @@ import {
   Text,
   Dimensions,
   Animated,
+  Platform,
 } from 'react-native';
+import {KeyboardAvoidingView} from 'react-native-keyboard-controller';
 import {WORK_ORDER_DETAILS, WORKFLOWS, MEDIA_CENTER} from '../utils/constants';
 import DynamicHeader from '../components/molecules/DynamicHeader';
 import Colors from '../utils/Colors';
@@ -249,7 +251,7 @@ const TopTabsNavigation = ({route, navigation}) => {
     return shouldRender ? renderWoDetails(route, navigation, _title) : null;
   };
 
-  const WorkFlowCompoenent = () => {
+  const WorkFlowComponent = () => {
     const isFocused = useIsFocused();
     const [shouldRender, setShouldRender] = React.useState(false);
 
@@ -280,6 +282,11 @@ const TopTabsNavigation = ({route, navigation}) => {
 
   return (
     <SafeAreaView style={styles.MainView}>
+      <KeyboardAvoidingView
+             style={{flex: 1}}
+             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+             keyboardVerticalOffset={Platform.OS === 'ios' ? 133 : 0}
+             >
       <DynamicHeader
         title={_title}
         route={params}
@@ -301,7 +308,7 @@ const TopTabsNavigation = ({route, navigation}) => {
 
         <Tab.Screen
           name={Strings.WORKFLOW}
-          component={WorkFlowCompoenent}
+          component={WorkFlowComponent}
           listeners={() => setTitle(WORKFLOWS)}
           options={{animationEnabled: false}}
         />
@@ -312,6 +319,7 @@ const TopTabsNavigation = ({route, navigation}) => {
           listeners={() => setTitle(MEDIA_CENTER)}
         />
       </Tab.Navigator>
+    </KeyboardAvoidingView>
     </SafeAreaView>
   );
 };
