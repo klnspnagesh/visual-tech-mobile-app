@@ -3225,34 +3225,28 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
     return null;
   };
 
-const renderNotesList = () => {
-  if (localdbnotes?.length > 0) {
-    return (
-      <View>
-        {localdbnotes.map(item => (
-          <WorkflowNoteItem
-            key={item?.id?.toString()}
-            item={item}
-            params={route.params}
-            action={false}
-            refresh={isFocused}
-            selectedNoteId={selectedNoteId2}
-            id={userId}
-            when={() => {}}
-            isDetailsNotes={true}
-            handleDetailsSelectedNoteId={() => {}}
-            numberOfLinesTwo={false}
-            removeNoteForStep={removeNoteForStep}
-            editNoteForStepSoftReload={editNoteForStepSoftReload}
-            sono={sono}
-            isEdited={true}
-          />
-        ))}
-      </View>
-    );
-  }
-  return null;
-};
+  const renderNotesList = () => {
+    return localdbnotes?.length > 0 &&
+      (
+        <WorkflowNoteItem
+          // key={item?.id?.toString()}
+          item={localdbnotes[0]}
+          params={route.params}
+          action={false}
+          refresh={isFocused}
+          selectedNoteId={selectedNoteId2}
+          id={userId}
+          when={() => { }}
+          isDetailsNotes={true}
+          handleDetailsSelectedNoteId={() => { }}
+          numberOfLinesTwo={false}
+          removeNoteForStep={removeNoteForStep}
+          editNoteForStepSoftReload={editNoteForStepSoftReload}
+          sono={sono}
+          isEdited={true}
+        />
+      );
+  };
 
 
   const ExpandedAttachments = ({

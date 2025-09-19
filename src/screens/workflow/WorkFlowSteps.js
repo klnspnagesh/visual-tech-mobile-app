@@ -3670,34 +3670,28 @@ const closeSignatureModal = () => {
     return null;
   };
 
-const renderNotesList = item => {
-  if (localdbnotes?.length > 0) {
-    return (
-      <View>
-        {localdbnotes.map(noteItem => (
-          <WorkflowNoteItem
-            key={noteItem.id?.toString()}
-            item={noteItem}
-            params={route.params}
-            action={false}
-            refresh={isFocused}
-            selectedNoteId={selectedNoteId2}
-            id={userId}
-            when={() => {}}
-            isDetailsNotes={true}
-            handleDetailsSelectedNoteId={() => {}}
-            numberOfLinesTwo={false}
-            removeNoteForStep={removeNoteForStep}
-            editNoteForStepSoftReload={editNoteForStepSoftReload}
-            sono={sono}
-            isEdited={true}
-          />
-        ))}
-      </View>
-    );
-  }
-  return null;
-};
+  const renderNotesList = item => {
+    return localdbnotes?.length > 0 &&
+      (
+        <WorkflowNoteItem
+          // key={noteItem.id?.toString()}
+          item={localdbnotes[0]}
+          params={route.params}
+          action={false}
+          refresh={isFocused}
+          selectedNoteId={selectedNoteId2}
+          id={userId}
+          when={() => { }}
+          isDetailsNotes={true}
+          handleDetailsSelectedNoteId={() => { }}
+          numberOfLinesTwo={false}
+          removeNoteForStep={removeNoteForStep}
+          editNoteForStepSoftReload={editNoteForStepSoftReload}
+          sono={sono}
+          isEdited={true}
+        />
+      )
+  };
 
 
   const ExpandedAttachments = ({
