@@ -11,6 +11,7 @@ import {
   TextInput,
   Text,
   ScrollView,
+  FlatList,
 } from 'react-native';
 import Colors, { getContrastTextColor } from '../../utils/Colors';
 import {
@@ -91,9 +92,9 @@ const ColorModal = ({
  
   const handleSaveColor = async () => {
     if (title && title.trim() === '') {
+       Alert.alert('Please enter a tag name.');
       return;
     }
- 
     setIsTagSaving(true);
     setShowDropdown(false);
     const uuid = await generateUuid();
@@ -199,7 +200,7 @@ const ColorModal = ({
     handlecolorModal();
   };
  
-  React.useEffect(() => {
+  useEffect(() => {
     getAllTagsBasedOnSponsorId();
     if (handleCloseModal) {
       const timeout = setTimeout(() => {
@@ -229,7 +230,6 @@ const ColorModal = ({
             )?.sort((a, b) =>
               a?.tag_data?.toLowerCase().localeCompare(b?.tag_data?.toLowerCase())
             );
-
             setAllTags(tagsArray);
             resolve(tagsArray);
           },
@@ -298,7 +298,7 @@ const ColorModal = ({
                       setShowDropdown(true);
                     }}
                     onChangeText={text => {
-                      if (text.length <= 2000) {
+                      if (text.length <= 50) {
                         setTitle(text);
                         setIsValid(false);
 
@@ -310,7 +310,7 @@ const ColorModal = ({
                       } else {
                         Alert.alert(
                           'Warning',
-                          'Tag length exceeded 2000 characters!',
+                          'Tag length exceeded 50 characters!',
                         );
                       }
                     }}
@@ -323,41 +323,43 @@ const ColorModal = ({
                         nestedScrollEnabled
                         keyboardShouldPersistTaps="handled"
                         contentContainerStyle={styles.dropdownScroll}>
-                    {filteredTags.map(tag => {
-                      const bgColor = tag?.color || Colors.todostatusbgColor;
-                      const textColor = getContrastTextColor(bgColor);
 
-                      return (
-                        <TouchableOpacity
-                          key={MathTruncHandler(tag?.tag_id)}
-                          style={styles.dropdownItem}
-                          onPress={() => {
-                            setTitle(tag?.tag_data);
-                            setOldColor(tag?.color || Colors.todostatusbgColor); 
-                            setShowDropdown(false);
-                            setIsValid(false);
-                          }}
-                        >
-                          <View
-                            style={styles.tagData(bgColor)}
-                          >
-                            <View>
-                              <Text
-                                style={[
-                                  styles.dropdownText(fontSize),
-                                  { color: textColor }
-                                ]}
+                        <FlatList
+                          data={filteredTags}
+                          keyExtractor={(item) => MathTruncHandler(item?.tag_id)?.toString()}
+                          renderItem={({ item }) => {
+                            const bgColor = item?.color || Colors.todostatusbgColor;
+                            const textColor = getContrastTextColor(bgColor);
+
+                            return (
+                              <TouchableOpacity
+                                style={styles.dropdownItem}
+                                onPress={() => {
+                                  setTitle(item?.tag_data);
+                                  setOldColor(item?.color || Colors.todostatusbgColor);
+                                  setShowDropdown(false);
+                                  setIsValid(false);
+                                }}
                               >
-                                {tag?.tag_data}
-                              </Text>
-                            </View>
-                            <View>
-
-                            </View>
-                          </View>
-                        </TouchableOpacity>
-                      );
-                    })}
+                                <View style={styles.tagData(bgColor)}>
+                                  <View>
+                                    <Text
+                                      style={[
+                                        styles.dropdownText(fontSize),
+                                        { color: textColor }
+                                      ]}
+                                    >
+                                      {item?.tag_data}
+                                    </Text>
+                                  </View>
+                                  <View>
+                                    {/* Extra content can go here */}
+                                  </View>
+                                </View>
+                              </TouchableOpacity>
+                            );
+                          }}
+                        />
 
                       </ScrollView>
                     </View>
