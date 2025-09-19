@@ -8,7 +8,6 @@ import {
   StyleSheet,
   FlatList,
   Platform,
-  KeyboardAvoidingView,
   TouchableWithoutFeedback,
   Keyboard,
   Modal,

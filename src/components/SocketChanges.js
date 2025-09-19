@@ -22,7 +22,7 @@ export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
         attachment.thumbnail_content,
       );
       const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
-        'original_' + attachment.filename,
+        attachment?.filename?.includes('original') ? attachment?.filename : 'original_' + attachment.filename,
         attachment.content,
       );
 

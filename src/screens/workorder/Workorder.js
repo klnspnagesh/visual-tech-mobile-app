@@ -53,6 +53,8 @@ import { Platform, StatusBar, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { getTagsNotesRecentViewsByReferenceId } from '../../services/CustomerService';
 import { MathTruncHandler } from '../../components/MathTruncHandler';
+import useIsConnected from '../../components/atoms/useIsConnected';
+import { getUnsyncTransactions } from '../../services/DbInteractor';
 
 const Workorder = ({ navigation, route }) => {
   const { resetState } = useTabData();
@@ -69,7 +71,7 @@ const Workorder = ({ navigation, route }) => {
   const isFocused = useIsFocused();
   const [isRefreshing, setisRefreshing] = React.useState(false);
   const isFirstLoad = useRef(true);
-
+  const isConnected = useIsConnected();
   const backgroundFetchHeadlessTask = async event => {
     if (event.taskId) {
       // await uploadTransactions();
@@ -196,11 +198,22 @@ const Workorder = ({ navigation, route }) => {
     setSearch(text);
   };
 
-  const getWorkOrdersList = useCallback(async () => {
-    setLoading(true);
-
+  const getWorkOrdersList = async () => {
+    // Call immediately
     filterWorkOrdersByDateRange();
-  }, [filterWorkOrdersByDateRange]);
+    const unsyncedTrans = await getUnsyncTransactions();
+    if (unsyncedTrans?.length <= 0) return;
+    // Then set interval
+    let counter = 0;
+    let timer = setInterval(async () => {
+      counter++;
+      filterWorkOrdersByDateRange();
+      const transactions = await getUnsyncTransactions();
+      if (transactions?.length <= 0 || counter >= 5) {
+        clearInterval(timer);
+      }
+    }, 10000);
+  };
 
   useFocusEffect(
     React.useCallback(() => {
@@ -209,7 +222,7 @@ const Workorder = ({ navigation, route }) => {
       resetState();
       const { fetchFlag, workOrderData } = getFlagForSocketRender();
       setSocketUpdate(fetchFlag, workOrderData);
-    }, [getWorkOrdersList, getFlagForSocketRender]),
+    }, [getFlagForSocketRender, isConnected]),
   );
 
   const startBackgroundTask = async (workorders, resList) => {

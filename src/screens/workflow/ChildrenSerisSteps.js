@@ -188,6 +188,7 @@ const ChildrenSerisSteps = ({
   forwardworkflowfun,
   backwardworkflowfun,
   equipmentUpdate,
+  setFormLoad,
 }) => {
   const [startTimeModalIsVisible, setStartTimeModalIsVisible] =
     React.useState(false);
@@ -1190,7 +1191,8 @@ const closeSignatureModal = () => {
           await updateLocalDbWorkOrderStep(
           stepUpdate?.workorder_step_id,
           contentNote,
-          choiceResult
+          choiceResult,
+          isConnected,
         );
         }
 
@@ -1210,8 +1212,9 @@ const closeSignatureModal = () => {
 
         await updateLocalDbWorkOrderStep(
           stepUpdate?.workorder_step_id,
-          addInput,
-          choiceObj?.data?.choice_result
+          '',
+          choiceObj?.data?.choice_result ? choiceObj?.data?.choice_result : choiceResult,
+          isConnected,
         );
       }
 
@@ -1938,6 +1941,7 @@ const closeSignatureModal = () => {
 
   const onFormSubmit = async () => {
     setLoading(true);
+    setFormLoad(true);
     const matchedWorkflowStep =
       [...(it?.Workflows_steps ?? []), ...(it?.intial_Workflows_steps ?? [])]
         .find(step => step?.type === 'Complete Form');
@@ -1978,10 +1982,13 @@ const closeSignatureModal = () => {
     ].join(', ');
     setTimeout(async () => {
       try {
-        const caliculation_data = await getWoCaliculations(
-          Number(interfacenumber),
-          formattedCalculationFields,
-        );
+        let caliculation_data = {};
+        if (isConnected) {
+          caliculation_data = await getWoCaliculations(
+            Number(interfacenumber),
+            formattedCalculationFields,
+          );
+        }
         const response = await getPdfmapping_fields(
           sono,
           stepId,
@@ -2044,6 +2051,7 @@ const closeSignatureModal = () => {
         console.error('Error in onFormSubmit:', error);
       } finally {
         setLoading(false);
+        setFormLoad(false);
       }
     }, 500);
   };
@@ -2821,6 +2829,7 @@ const closeSignatureModal = () => {
             stepToUpdate?.workorder_step_id,
             '',
             response?.data?.choice_result,
+            isConnected,
           );
           await bulkUpdateUsers(response?.updated_workflows);
           // item.automation_work_flow_ids =
@@ -5510,13 +5519,16 @@ const renderItemTypeComponent = (item) => {
                                       </View>
                                     }
                                     <View>
-                                      <TouchableOpacity onPress={() => handleSignatureButtonPress(item)}>
+                                      <TouchableOpacity
+                                       disabled={loading}
+                                       onPress={() => handleSignatureButtonPress(item)}>
                                         <View
                                           style={{
                                             flex: 1,
                                             justifyContent: 'center',
                                             alignItems: 'center',
                                             marginBottom: 5,
+                                            opacity: loading ? 0.5 : 1
                                           }}>
                                           <View
                                             style={{
