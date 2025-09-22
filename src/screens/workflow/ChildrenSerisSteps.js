@@ -2343,7 +2343,7 @@ const closeSignatureModal = () => {
 
         // const newFileName = 'original_' + `${wostepid}_${item.name}`;
 
-        newFileName = 'original_' + `${wostepid}_${mappings.name}`;
+        newFileName = 'original_' + `${MathTruncHandler(wostepid)}_${mappings.name}`;
         newFilePath = `${folderPath}/${newFileName}`;
 
         const originalExists = await RNFS.exists(originalFilePath);
@@ -2429,6 +2429,8 @@ const closeSignatureModal = () => {
 
               if (fieldValue !== undefined) {
                 textObj.setText(String(fieldValue));
+              }else{
+                textObj.setText('');
               }
               return;
             }
@@ -2438,6 +2440,8 @@ const closeSignatureModal = () => {
                 caliculation_data?.[matchedCalculationField?.field_name];
               if (calcValue !== undefined) {
                 textObj.setText(String(calcValue));
+              }else{
+                textObj.setText('');
               }
               return;
             }
@@ -2447,6 +2451,8 @@ const closeSignatureModal = () => {
                 masterData?.[matchedRemoteField?.pdf_field];
               if (remoteValue !== undefined) {
                 textObj.setText(String(remoteValue));
+              }else{
+                textObj.setText('');
               }
               return;
             }
