@@ -9,6 +9,9 @@ import {
   TextInput,
   Alert,
   ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
+  Keyboard
 } from 'react-native';
 import { notesTagsTypes, Varaitions, ViewType } from '../../utils/constants';
 
@@ -167,6 +170,7 @@ const AddMemoryBoardNote = ({
   };
 
   const clearDescription = () => {
+    Keyboard.dismiss();
     setDescription('');
   };
 
@@ -191,6 +195,7 @@ const AddMemoryBoardNote = ({
 
 
   const handleCancelButton = () => {
+    Keyboard.dismiss();
     setDescription('');
     ModalVisible();
   };
@@ -199,21 +204,27 @@ const AddMemoryBoardNote = ({
   const orientation = HandleModeChange();
   const iconSizeValue = increaseIconSize(20, iconSize);
   return (
-    <View>
+ <>
       <Modal
         animationType={Strings.FADE}
         supportedOrientations={['portrait', 'landscape']}
         transparent={true}
         propagateSwipe={true}
         visible={handleModal}
+        style={{flex: 1,}}
         onRequestClose={clearDescription}>
+                <KeyboardAvoidingView
+             style={{flex: 1}}
+             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+             keyboardVerticalOffset={Platform.OS === 'ios' ? 133 : 0}
+             >
+                  <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+
         <TouchableOpacity
           onPress={handleCancelButton}
           style={styles.modalfirst}
           disabled={loading}>
           <View style={styles.centeredView}>
-            <TouchableWithoutFeedback
-              style={styles.settingsmodalView(orientation)}>
               <View
                 style={styles.settingsmodalView(orientation)}
                 pointerEvents={loading === true ? 'none' : 'auto'}>
@@ -316,9 +327,10 @@ const AddMemoryBoardNote = ({
                   </View>
                 </View>
               </View>
-            </TouchableWithoutFeedback>
           </View>
         </TouchableOpacity>
+        </TouchableWithoutFeedback>
+        </KeyboardAvoidingView>
       </Modal>
       {messageModalVisible && (<ShowMessageModal
         handleMessageModal={() => {
@@ -328,7 +340,7 @@ const AddMemoryBoardNote = ({
         messageModalVisible={messageModalVisible}
         showMessage={showMessage}
       />)}
-    </View>
+    </>
   );
 };
 

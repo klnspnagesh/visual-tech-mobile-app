@@ -1909,6 +1909,7 @@ const caputeScrollOnUnmount = (event) => {
                     contentContainerStyle={{flexGrow: 1,}}
                     keyExtractor={(children)=> children?.line_number.toString()}
                     scrollEnabled={false}
+                     keyboardShouldPersistTaps={'handled'}
                     initialNumToRender={scrollVertical > 0 && item?.children?.length > 50 ? item?.children.length : Math.ceil(item?.children.length/4) }
                     />
                 </View>
@@ -2173,6 +2174,7 @@ const caputeScrollOnUnmount = (event) => {
               contentContainerStyle={{flexGrow: 1}}
               scrollEnabled={false}
               removeClippedSubviews={false}
+               keyboardShouldPersistTaps={'handled'}
             />
           
         </View>

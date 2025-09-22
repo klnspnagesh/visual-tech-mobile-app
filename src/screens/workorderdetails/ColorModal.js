@@ -45,6 +45,8 @@ import CloseMainIcon from '../../assets/Images/CloseMain.svg';
 import db from '../../sqlDatabase/SqliteMainDb';
 import { getUserFromStorageAsync } from '../../services/LocalStorage';
 import { MathTruncHandler } from '../../components/MathTruncHandler';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
+import { Keyboard } from 'react-native';
 
 const ColorModal = ({
   handlecolorModal,
@@ -89,6 +91,11 @@ const ColorModal = ({
     }
     return `${res}${day}${month}${year}${hours}${minutes}${seconds}`;
   };
+  
+  const colorModalPropHandler = () => {
+    Keyboard.dismiss();
+    handlecolorModal();
+  }
  
   const handleSaveColor = async () => {
     if (title && title.trim() === '') {
@@ -103,7 +110,7 @@ const ColorModal = ({
  
     if (!error) {
       const handleSuccessCase = async resp => {
-        handlecolorModal();
+        colorModalPropHandler();
  
         setTitle('');
         seterrTxt('');
@@ -197,7 +204,7 @@ const ColorModal = ({
     handleClearAction();
     setIsTagSaving(false);
     setShowDropdown(false);
-    handlecolorModal();
+    colorModalPropHandler();
   };
  
   useEffect(() => {
@@ -255,11 +262,17 @@ const ColorModal = ({
       transparent={true}
       propagateSwipe={true}
       visible={handleCloseModal}>
+                  <KeyboardAvoidingView
+                             style={{flex: 1}}
+                             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+                             keyboardVerticalOffset={Platform.OS === 'ios' ? 133 : 0}
+                             >
+                              <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
       <TouchableOpacity
-        onPress={handlecolorModal}
+        onPress={colorModalPropHandler}
         style={styles.modalBackground}>
         <View style={styles.centeredView(orientation)}>
-          <TouchableWithoutFeedback>
+          
             <View style={styles.modalContent(orientation)}>
               <View style={styles.headerContainer}>
                 <View style={{flexDirection: 'row'}}>
@@ -404,11 +417,12 @@ const ColorModal = ({
                 </View>
               </View>
             </View>
-          </TouchableWithoutFeedback>
         </View>
       </TouchableOpacity>
+          </TouchableWithoutFeedback>
+      </KeyboardAvoidingView>
       {/* <ColorPickerModal
-        handlecolorModal={() => setColorPickerModalVisible(false)}
+        colorModalPropHandler={() => setColorPickerModalVisible(false)}
         handleCloseModal={ColorPickerModalVisible}
         navigation={navigation}
         onColorChange={handleColorChange}

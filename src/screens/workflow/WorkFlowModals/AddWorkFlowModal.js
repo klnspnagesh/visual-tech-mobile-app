@@ -8,6 +8,8 @@ import {
   ScrollView,
   Alert,
   TextInput,
+  Platform,
+  Keyboard
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {WorkFlowModalStyles} from './WorkFlowModalStyles';
@@ -30,6 +32,7 @@ import db from '../../../sqlDatabase/SqliteMainDb';
 import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import {insertTransactionFun} from '../../../sqlDatabase/LocalDbComponents/CommonTransaction';
 import {useFontSize} from '../../../components/FontSizeContext';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 
 const AddWorkFlowModal = ({
   handleAddWorkFlowModal,
@@ -50,6 +53,11 @@ const AddWorkFlowModal = ({
   NetInfo.fetch().then(state => {
     setinternetConnection(state.isConnected);
   });
+
+  const addWorkFlowModalPropHandler = () => {
+    Keyboard.dismiss();
+    handleAddWorkFlowModal();
+  }
 
   const localdbaddWorkFlows = () => {
     db.transaction(function (tx) {
@@ -91,10 +99,10 @@ const AddWorkFlowModal = ({
 
     insertData(selectedOptions, sono, user, Today).then(() => {
       setSelectedOptions([]);
-      handleAddWorkFlowModal();
+      addWorkFlowModalPropHandler();
       handleWorkFlowHeaderModal();
     }, [
-      handleAddWorkFlowModal,
+      addWorkFlowModalPropHandler,
       handleWorkFlowHeaderModal,
       navigation,
       route.custNo,
@@ -167,7 +175,7 @@ const AddWorkFlowModal = ({
       selOptions.forEach(async (it, index) => {
         let workorder_workflow_id = 0;
         if (internetConnection) {
-          handleAddWorkFlowModal();
+          addWorkFlowModalPropHandler();
           const res = await InsertWorkorderWorkFlow({
             work_order_id: JSON.parse(wono),
             label: it.workflow_name,
@@ -380,8 +388,14 @@ const AddWorkFlowModal = ({
         transparent={true}
         propagateSwipe={true}
         visible={handleAddWorkFlowCloseModal}>
+                <KeyboardAvoidingView
+             style={{flex: 1}}
+             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+             keyboardVerticalOffset={Platform.OS === 'ios' ? 133 : 0}
+             >
+        <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
         <TouchableOpacity
-          onPress={handleAddWorkFlowModal}
+          onPress={addWorkFlowModalPropHandler}
           style={WorkFlowModalStyles.wfaddHeadermodalfirst}>
           <View style={WorkFlowModalStyles.AddworkflowcenteredView}>
             <TouchableWithoutFeedback
@@ -485,7 +499,7 @@ const AddWorkFlowModal = ({
                           </View>
                         </TouchableOpacity>
 
-                        <TouchableOpacity onPress={handleAddWorkFlowModal}>
+                        <TouchableOpacity onPress={addWorkFlowModalPropHandler}>
                           <View style={WorkFlowModalStyles.cancelView}>
                             <Text
                               style={WorkFlowModalStyles.buttonTxt(fontSize)}>
@@ -501,6 +515,8 @@ const AddWorkFlowModal = ({
             </TouchableWithoutFeedback>
           </View>
         </TouchableOpacity>
+        </TouchableWithoutFeedback>
+        </KeyboardAvoidingView>
       </Modal>
     </View>
   );

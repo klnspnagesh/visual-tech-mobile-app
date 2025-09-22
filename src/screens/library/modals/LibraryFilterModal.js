@@ -7,6 +7,8 @@ import {
   StyleSheet,
   Image,
   Text,
+  Platform,
+  Keyboard
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {WINDOWWIDTH} from '../../../utils/constants';
@@ -33,6 +35,7 @@ import Search from '../../workorder/search/Search';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import {FilterStyles} from '../../workorder/filters/FilterStyles';
 import {useFontSize} from '../../../components/FontSizeContext';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 const CloseImg = '../../../assets/Images/close.png';
 const CalendarImg = '../../../assets/Images/Calender.png';
 
@@ -73,7 +76,13 @@ const LibraryFilterModal = ({ModalVisible, handleModal, navigation}) => {
         transparent={true}
         propagateSwipe={true}
         visible={handleModal}>
-        <TouchableOpacity onPress={ModalVisible} style={styles.modalfirst}>
+                <KeyboardAvoidingView
+             style={{flex: 1}}
+             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+             keyboardVerticalOffset={Platform.OS === 'ios' ? 133 : 0}
+             >
+              <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+        <TouchableOpacity onPress={()=>{Keyboard.dismiss();ModalVisible()}} style={styles.modalfirst}>
           <View style={styles.centeredView}>
             <TouchableWithoutFeedback style={styles.settingsmodalView}>
               <View style={styles.settingsmodalView}>
@@ -86,7 +95,7 @@ const LibraryFilterModal = ({ModalVisible, handleModal, navigation}) => {
                       />
                     </View>
                     <View style={styles.closeTopView}>
-                      <TouchableOpacity onPress={() => ModalVisible()}>
+                      <TouchableOpacity onPress={() => {Keyboard.dismiss();ModalVisible();}}>
                         <Image
                           source={require(CloseImg)}
                           style={[styles.img(iconSize), styles.imgMargin]}
@@ -546,7 +555,7 @@ const LibraryFilterModal = ({ModalVisible, handleModal, navigation}) => {
                         </View>
                       </TouchableOpacity>
                     </View>
-                    <TouchableOpacity onPress={() => ModalVisible()}>
+                    <TouchableOpacity onPress={() => {Keyboard.dismiss();ModalVisible();}}>
                       <View style={styles.img2}>
                         <Icon
                           name={'close'}
@@ -562,6 +571,8 @@ const LibraryFilterModal = ({ModalVisible, handleModal, navigation}) => {
             </TouchableWithoutFeedback>
           </View>
         </TouchableOpacity>
+        </TouchableWithoutFeedback>
+        </KeyboardAvoidingView>
       </Modal>
     </View>
   );

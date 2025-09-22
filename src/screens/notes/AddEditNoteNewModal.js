@@ -12,6 +12,7 @@ import {
   Keyboard,
   Text,
   useColorScheme,
+  Platform
 } from 'react-native';
 import {
   EMP_NAME,
@@ -51,6 +52,7 @@ import CloseMainIcon from '../../assets/Images/CloseMain.svg';
 import MoleculeIcon from '../../assets/Images/Molecule.svg';
 import { aiFunction } from '../../components/AIModal/AiHandlers';
 import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 
 const AddEditNoteNewModal = ({
   NoteModalVisible,
@@ -539,6 +541,7 @@ const AddEditNoteNewModal = ({
     } else {
       setDiscription('');
     }
+        Keyboard.dismiss()
     handleNoteModal();
   };
   useEffect(() => {
@@ -570,13 +573,17 @@ const AddEditNoteNewModal = ({
       propagateSwipe={true}
       visible={openModal}
       style={{flex:1}}>
+          <KeyboardAvoidingView
+                     style={{flex: 1}}
+                     behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+                     keyboardVerticalOffset={Platform.OS === 'ios' ? 133 : 0}
+                     >
+          <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
       <TouchableOpacity
         onPress={handleCancelButton}
         style={styles.modalfirst}
         disabled={noteLoading}>
         <View style={styles.centeredView}>
-          <TouchableWithoutFeedback
-            style={styles.settingsmodalView(orientation)}>
             <View
               style={styles.settingsmodalView(
                 orientation,
@@ -660,15 +667,15 @@ const AddEditNoteNewModal = ({
               
               </View>
             </View>
-          </TouchableWithoutFeedback>
         </View>
       </TouchableOpacity>
-
-      <NoteCannotBeSavedModal
+      </TouchableWithoutFeedback>
+</KeyboardAvoidingView>
+      {noteCannotBeSavedModal && (<NoteCannotBeSavedModal
         props={() => setNoteCannotBeSavedModal(false)}
         props3={noteCannotBeSavedModal}
         navigation={navigation}
-      />
+      />)}
       {messageModalVisible && (<ShowMessageModal
         handleMessageModal={() => {
           setMessageModalVisible(false);

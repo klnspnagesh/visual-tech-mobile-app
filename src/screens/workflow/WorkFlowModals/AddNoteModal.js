@@ -5,6 +5,8 @@ import {
   TouchableOpacity,
   TouchableWithoutFeedback,
   Image,
+  Platform,
+  Keyboard,
 } from 'react-native';
 import Strings from '../../../utils/Strings';
 import CustomText from '../../../components/atoms/CustomText';
@@ -19,6 +21,7 @@ import db from '../../../sqlDatabase/SqliteMainDb';
 import {getnotesDetails} from '../../../sqlDatabase/LocalDbComponents/DbNotes';
 import NetInfo from '@react-native-community/netinfo';
 import {useFontSize} from '../../../components/FontSizeContext';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 
 const AddNoteModal = ({
   handleAddNoteModal,
@@ -39,6 +42,10 @@ const AddNoteModal = ({
   const [errTxt, seterrTxt] = React.useState('');
   const [internetConnection, setinternetConnection] = React.useState(false);
 
+  const addNoteModalPropHandler = () => {
+    Keyboard.dismiss();
+    handleAddNoteModal();
+  }
   NetInfo.fetch().then(state => {
     setinternetConnection(state.isConnected);
   });
@@ -60,7 +67,7 @@ const AddNoteModal = ({
           : Item?.notes?.workorder_workflow_step_notes[0]?.notes
         : '',
     );
-    handleAddNoteModal();
+    addNoteModalPropHandler();
   };
 
   function mapNotesOnlineToOffline(res) {
@@ -95,7 +102,7 @@ const AddNoteModal = ({
     } else {
       if (internetConnection) {
         try {
-          handleAddNoteModal();
+          addNoteModalPropHandler();
           const res = await addWorkFlowNotesAsync(
             ItemObj.notes.workorder_workflow_step_notes.length > 0
               ? ItemObj.notes.workorder_workflow_step_notes[0].id
@@ -152,7 +159,7 @@ const AddNoteModal = ({
             setisvalid(false);
             handleAddedNote(res.data, ItemObj);
             setDiscription('');
-            handleAddNoteModal();
+            addNoteModalPropHandler();
           } else {
             setisvalid(true);
             seterrTxt(res.reason);
@@ -217,7 +224,7 @@ const AddNoteModal = ({
                             ItemObj.notes.workorder_workflow_step_notes[0] =
                               server_note_response200;
                           }
-                          handleAddNoteModal();
+                          addNoteModalPropHandler();
                           setisvalid(false);
                           handleAddedNote(
                             notesFinalArr.workorder_workflow_step_notes[0],
@@ -293,7 +300,7 @@ const AddNoteModal = ({
                     } else {
                       ItemObj.notes.workorder_workflow_step_notes[0] = Input2;
                     }
-                    handleAddNoteModal();
+                    addNoteModalPropHandler();
                     setisvalid(false);
                     handleAddedNote(
                       notesFinArray.workorder_workflow_step_notes[0],
@@ -323,8 +330,14 @@ const AddNoteModal = ({
         transparent={true}
         propagateSwipe={true}
         visible={handleNoteCloseModal}>
+                <KeyboardAvoidingView
+             style={{flex: 1}}
+             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+             keyboardVerticalOffset={Platform.OS === 'ios' ? 133 : 0}
+             >
+              <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
         <TouchableOpacity
-          onPress={handleAddNoteModal}
+          onPress={addNoteModalPropHandler}
           style={WorkFlowModalStyles.modalfirstaddnote}>
           <View style={WorkFlowModalStyles.centeredViewaddnote}>
             <TouchableWithoutFeedback
@@ -335,7 +348,7 @@ const AddNoteModal = ({
                     txtStyle={WorkFlowModalStyles.headertextaddnote(fontSize)}
                     text={noteState ? Strings.EDITNOTE : Strings.NEWNOTE}
                   />
-                  <TouchableOpacity onPress={handleAddNoteModal}>
+                  <TouchableOpacity onPress={addNoteModalPropHandler}>
                     <Image
                       source={require('../../../assets/Images/close.png')}
                       style={WorkFlowModalStyles.closeImgaddnote(iconSize)}
@@ -389,6 +402,8 @@ const AddNoteModal = ({
             </TouchableWithoutFeedback>
           </View>
         </TouchableOpacity>
+        </TouchableWithoutFeedback>
+        </KeyboardAvoidingView>
       </Modal>
     </View>
   );
