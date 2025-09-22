@@ -1,5 +1,5 @@
 import React from 'react';
-import {View, Modal, Text, TouchableOpacity, Image} from 'react-native';
+import {View, Modal, Text, TouchableOpacity, Image, Platform, TouchableWithoutFeedback, Keyboard} from 'react-native';
 import {ModalPositions} from '../../../utils/Values';
 import Strings from '../../../utils/Strings';
 import CustomText from '../../../components/atoms/CustomText';
@@ -14,6 +14,7 @@ import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import {getWorkorderDetailsasync} from '../../../services/WorkOrderService';
 import {searchNotesFilter} from '../../../utils/SearchUtils';
 import {useFontSize} from '../../../components/FontSizeContext';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 
 const NotesSearchModal = ({
   handleNotesHistoryModal,
@@ -47,6 +48,12 @@ const NotesSearchModal = ({
       transparent={true}
       propagateSwipe={true}
       visible={handleModal}>
+              <KeyboardAvoidingView
+             style={{flex: 1}}
+             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+             keyboardVerticalOffset={Platform.OS === 'ios' ? 133 : 0}
+             >
+              <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
       <View onPress={handleNotesHistoryModal} style={styles.modalfirst}>
         <View style={styles.centeredView2}>
           <View style={styles.pswdmodalView2}>
@@ -91,6 +98,8 @@ const NotesSearchModal = ({
           </View>
         </View>
       </View>
+      </TouchableWithoutFeedback>
+      </KeyboardAvoidingView>
     </Modal>
   );
 };

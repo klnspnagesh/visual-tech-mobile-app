@@ -12,6 +12,7 @@ import {
   Keyboard,
   Text,
   useColorScheme,
+  Platform
 } from 'react-native';
 import {
   EMP_NAME,
@@ -51,6 +52,7 @@ import CloseMainIcon from '../../assets/Images/CloseMain.svg';
 import MoleculeIcon from '../../assets/Images/Molecule.svg';
 import { aiFunction } from '../../components/AIModal/AiHandlers';
 import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 
 const AddEditNoteNewModal = ({
   NoteModalVisible,
@@ -570,6 +572,12 @@ const AddEditNoteNewModal = ({
       propagateSwipe={true}
       visible={openModal}
       style={{flex:1}}>
+          <KeyboardAvoidingView
+                     style={{flex: 1}}
+                     behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+                     keyboardVerticalOffset={Platform.OS === 'ios' ? 133 : 0}
+                     >
+          <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
       <TouchableOpacity
         onPress={handleCancelButton}
         style={styles.modalfirst}
@@ -663,7 +671,8 @@ const AddEditNoteNewModal = ({
           </TouchableWithoutFeedback>
         </View>
       </TouchableOpacity>
-
+      </TouchableWithoutFeedback>
+</KeyboardAvoidingView>
       <NoteCannotBeSavedModal
         props={() => setNoteCannotBeSavedModal(false)}
         props3={noteCannotBeSavedModal}

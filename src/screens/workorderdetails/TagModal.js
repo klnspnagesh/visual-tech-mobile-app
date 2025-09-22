@@ -7,6 +7,7 @@ import {
   TouchableWithoutFeedback,
   Image,
   TextInput,
+  Platform,
 } from 'react-native';
 import React, {useState} from 'react';
 import {
@@ -25,6 +26,7 @@ import CreateWoUiStyles from '../workorder/workorder/createWo/CreateWoUiStyles';
 import CustomButton from '../../components/atoms/CustomButton';
 import Strings from '../../utils/Strings';
 import {useFontSize} from '../../components/FontSizeContext';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 
 const CancelIcon = require('../../assets/Images/AddMain.png');
 const SaveIcon = require('../../assets/Images/save.png');
@@ -52,6 +54,12 @@ const TagModal = ({ColorModalVisible, handlecolorModal}) => {
         transparent={true}
         propagateSwipe={true}
         visible={ColorModalVisible}>
+                <KeyboardAvoidingView
+             style={{flex: 1}}
+             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+             keyboardVerticalOffset={Platform.OS === 'ios' ? 133 : 0}
+             >
+              <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
         <TouchableOpacity
           onPress={closeModalAndNavigateBack}
           style={styles.modalfirst}>
@@ -112,6 +120,8 @@ const TagModal = ({ColorModalVisible, handlecolorModal}) => {
             </TouchableWithoutFeedback>
           </View>
         </TouchableOpacity>
+        </TouchableWithoutFeedback>
+        </KeyboardAvoidingView>
       </Modal>
     </View>
   );

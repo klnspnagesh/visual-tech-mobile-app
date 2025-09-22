@@ -8,6 +8,8 @@ import {
   ScrollView,
   Alert,
   TextInput,
+  Platform,
+  Keyboard
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {WorkFlowModalStyles} from './WorkFlowModalStyles';
@@ -30,6 +32,7 @@ import db from '../../../sqlDatabase/SqliteMainDb';
 import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import {insertTransactionFun} from '../../../sqlDatabase/LocalDbComponents/CommonTransaction';
 import {useFontSize} from '../../../components/FontSizeContext';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 
 const AddWorkFlowModal = ({
   handleAddWorkFlowModal,
@@ -380,6 +383,12 @@ const AddWorkFlowModal = ({
         transparent={true}
         propagateSwipe={true}
         visible={handleAddWorkFlowCloseModal}>
+                <KeyboardAvoidingView
+             style={{flex: 1}}
+             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+             keyboardVerticalOffset={Platform.OS === 'ios' ? 133 : 0}
+             >
+        <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
         <TouchableOpacity
           onPress={handleAddWorkFlowModal}
           style={WorkFlowModalStyles.wfaddHeadermodalfirst}>
@@ -501,6 +510,8 @@ const AddWorkFlowModal = ({
             </TouchableWithoutFeedback>
           </View>
         </TouchableOpacity>
+        </TouchableWithoutFeedback>
+        </KeyboardAvoidingView>
       </Modal>
     </View>
   );

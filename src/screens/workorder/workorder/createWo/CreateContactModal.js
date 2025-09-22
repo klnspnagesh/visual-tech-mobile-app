@@ -12,6 +12,7 @@ import {
   ScrollView,
   Platform,
   Dimensions,
+  Keyboard,
 } from 'react-native';
 import React, {useEffect, useState} from 'react';
 import {
@@ -72,6 +73,7 @@ const CancelIcon = require('../../../../assets/Images/AddMain.png');
 const SaveIcon = require('../../../../assets/Images/saveLarge.png');
 import CloseSVGIcon from '../../../../assets/Images/CloseMain.svg';
 import SaveSVGIcon from '../../../../assets/Images/save.svg';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 
 const CreateContactModal = ({
   handleModalContact,
@@ -623,9 +625,15 @@ const CreateContactModal = ({
         transparent
         visible={handleModal}
         propagateSwipe>
+           <KeyboardAvoidingView
+             style={{flex: 1}}
+             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+             keyboardVerticalOffset={Platform.OS === 'ios' ? 133 : 0}
+             >
+              <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
         <View style={styles.modalfirst}>
           <View style={[styles.centeredView, { maxHeight: screenHeight * 0.9 }]}>
-            <TouchableWithoutFeedback>
+            
               <View
                 style={[
                   styles.pswdmodalView(orientation),
@@ -965,9 +973,11 @@ const CreateContactModal = ({
                 </View>
 
               </View>
-            </TouchableWithoutFeedback>
+            
           </View>
         </View>
+        </TouchableWithoutFeedback>
+        </KeyboardAvoidingView>
       </Modal>
 
       {mediaStatus && (

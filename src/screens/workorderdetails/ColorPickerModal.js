@@ -5,6 +5,8 @@ import {
   TouchableOpacity,
   TouchableWithoutFeedback,
   StyleSheet,
+  Platform,
+  Keyboard,
 } from 'react-native';
 import Colors from '../../utils/Colors';
 import {
@@ -26,6 +28,7 @@ import {Varaitions, WINDOWWIDTH} from '../../utils/constants';
 // import {BitMapColorPicker as ColorPicker} from 'react-native-bitmap-color-picker';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import {useFontSize} from '../../components/FontSizeContext';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 
 const ColorPickerModal = ({
   handlecolorModal,
@@ -64,6 +67,12 @@ const ColorPickerModal = ({
         transparent={true}
         propagateSwipe={true}
         visible={handleCloseModal}>
+                <KeyboardAvoidingView
+             style={{flex: 1}}
+             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+             keyboardVerticalOffset={Platform.OS === 'ios' ? 133 : 0}
+             >
+               <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
         <TouchableOpacity onPress={handlecolorModal} style={styles.modalfirst}>
           <View style={styles.centeredView}>
             <TouchableWithoutFeedback style={styles.pswdmodalView}>
@@ -107,6 +116,8 @@ const ColorPickerModal = ({
             </TouchableWithoutFeedback>
           </View>
         </TouchableOpacity>
+        </TouchableWithoutFeedback>
+        </KeyboardAvoidingView>
       </Modal>
     </View>
   );

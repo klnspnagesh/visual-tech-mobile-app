@@ -45,6 +45,8 @@ import CloseMainIcon from '../../assets/Images/CloseMain.svg';
 import db from '../../sqlDatabase/SqliteMainDb';
 import { getUserFromStorageAsync } from '../../services/LocalStorage';
 import { MathTruncHandler } from '../../components/MathTruncHandler';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
+import { Keyboard } from 'react-native';
 
 const ColorModal = ({
   handlecolorModal,
@@ -255,11 +257,17 @@ const ColorModal = ({
       transparent={true}
       propagateSwipe={true}
       visible={handleCloseModal}>
+                  <KeyboardAvoidingView
+                             style={{flex: 1}}
+                             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+                             keyboardVerticalOffset={Platform.OS === 'ios' ? 133 : 0}
+                             >
+                              <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
       <TouchableOpacity
         onPress={handlecolorModal}
         style={styles.modalBackground}>
         <View style={styles.centeredView(orientation)}>
-          <TouchableWithoutFeedback>
+          
             <View style={styles.modalContent(orientation)}>
               <View style={styles.headerContainer}>
                 <View style={{flexDirection: 'row'}}>
@@ -404,9 +412,10 @@ const ColorModal = ({
                 </View>
               </View>
             </View>
-          </TouchableWithoutFeedback>
         </View>
       </TouchableOpacity>
+          </TouchableWithoutFeedback>
+      </KeyboardAvoidingView>
       {/* <ColorPickerModal
         handlecolorModal={() => setColorPickerModalVisible(false)}
         handleCloseModal={ColorPickerModalVisible}

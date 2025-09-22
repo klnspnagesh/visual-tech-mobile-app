@@ -5,6 +5,8 @@ import {
   TouchableOpacity,
   TouchableWithoutFeedback,
   Image,
+  Platform,
+  Keyboard,
 } from 'react-native';
 import Strings from '../../../utils/Strings';
 import CustomText from '../../../components/atoms/CustomText';
@@ -19,6 +21,7 @@ import db from '../../../sqlDatabase/SqliteMainDb';
 import {getnotesDetails} from '../../../sqlDatabase/LocalDbComponents/DbNotes';
 import NetInfo from '@react-native-community/netinfo';
 import {useFontSize} from '../../../components/FontSizeContext';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 
 const AddNoteModal = ({
   handleAddNoteModal,
@@ -323,6 +326,12 @@ const AddNoteModal = ({
         transparent={true}
         propagateSwipe={true}
         visible={handleNoteCloseModal}>
+                <KeyboardAvoidingView
+             style={{flex: 1}}
+             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+             keyboardVerticalOffset={Platform.OS === 'ios' ? 133 : 0}
+             >
+              <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
         <TouchableOpacity
           onPress={handleAddNoteModal}
           style={WorkFlowModalStyles.modalfirstaddnote}>
@@ -389,6 +398,8 @@ const AddNoteModal = ({
             </TouchableWithoutFeedback>
           </View>
         </TouchableOpacity>
+        </TouchableWithoutFeedback>
+        </KeyboardAvoidingView>
       </Modal>
     </View>
   );
