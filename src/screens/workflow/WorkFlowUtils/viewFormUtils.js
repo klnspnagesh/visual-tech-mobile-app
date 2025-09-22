@@ -234,14 +234,14 @@ export const getSignFormMappings = async (
                                     if (drawWidth > 0 && drawHeight > 0 && rect.x >= 0 && drawY >= 0) {
                                         // Draw the signature image on the PDF
                                         page.drawRectangle({
-                                            x: rect.x + 80,
+                                            x: rect.x + 50,
                                             y: rect.y - 5,
                                             width: drawWidth * 2,
                                             height: drawY * 1.2,
                                             color: rgb(1, 1, 1),
                                         });
                                         page.drawImage(pngImage, {
-                                            x: rect.x + 80,
+                                            x: rect.x + 50,
                                             y: rect.y - 5,
                                             width: drawWidth * 2,
                                             height: drawY * 1.2,
