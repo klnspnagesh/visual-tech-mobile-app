@@ -3043,6 +3043,8 @@ const closeSignatureModal = () => {
 
               if (fieldValue !== undefined) {
                 textObj.setText(String(fieldValue));
+              }else{
+                textObj.setText('');
               }
               return;
             }
@@ -3052,6 +3054,8 @@ const closeSignatureModal = () => {
                 caliculation_data?.[matchedCalculationField?.field_name];
               if (calcValue !== undefined) {
                 textObj.setText(String(calcValue));
+              }else{
+                textObj.setText('');
               }
               return;
             }
@@ -3061,6 +3065,8 @@ const closeSignatureModal = () => {
                 masterData?.[matchedRemoteField?.pdf_field];
               if (remoteValue !== undefined) {
                 textObj.setText(String(remoteValue));
+              }else{
+                textObj.setText('');
               }
               return;
             }
