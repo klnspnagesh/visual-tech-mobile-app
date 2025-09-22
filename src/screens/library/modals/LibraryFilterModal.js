@@ -82,7 +82,7 @@ const LibraryFilterModal = ({ModalVisible, handleModal, navigation}) => {
              keyboardVerticalOffset={Platform.OS === 'ios' ? 133 : 0}
              >
               <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-        <TouchableOpacity onPress={ModalVisible} style={styles.modalfirst}>
+        <TouchableOpacity onPress={()=>{Keyboard.dismiss();ModalVisible()}} style={styles.modalfirst}>
           <View style={styles.centeredView}>
             <TouchableWithoutFeedback style={styles.settingsmodalView}>
               <View style={styles.settingsmodalView}>
@@ -95,7 +95,7 @@ const LibraryFilterModal = ({ModalVisible, handleModal, navigation}) => {
                       />
                     </View>
                     <View style={styles.closeTopView}>
-                      <TouchableOpacity onPress={() => ModalVisible()}>
+                      <TouchableOpacity onPress={() => {Keyboard.dismiss();ModalVisible();}}>
                         <Image
                           source={require(CloseImg)}
                           style={[styles.img(iconSize), styles.imgMargin]}
@@ -555,7 +555,7 @@ const LibraryFilterModal = ({ModalVisible, handleModal, navigation}) => {
                         </View>
                       </TouchableOpacity>
                     </View>
-                    <TouchableOpacity onPress={() => ModalVisible()}>
+                    <TouchableOpacity onPress={() => {Keyboard.dismiss();ModalVisible();}}>
                       <View style={styles.img2}>
                         <Icon
                           name={'close'}

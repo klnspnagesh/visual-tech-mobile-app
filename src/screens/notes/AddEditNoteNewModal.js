@@ -541,6 +541,7 @@ const AddEditNoteNewModal = ({
     } else {
       setDiscription('');
     }
+        Keyboard.dismiss()
     handleNoteModal();
   };
   useEffect(() => {
@@ -583,8 +584,6 @@ const AddEditNoteNewModal = ({
         style={styles.modalfirst}
         disabled={noteLoading}>
         <View style={styles.centeredView}>
-          <TouchableWithoutFeedback
-            style={styles.settingsmodalView(orientation)}>
             <View
               style={styles.settingsmodalView(
                 orientation,
@@ -668,16 +667,15 @@ const AddEditNoteNewModal = ({
               
               </View>
             </View>
-          </TouchableWithoutFeedback>
         </View>
       </TouchableOpacity>
       </TouchableWithoutFeedback>
 </KeyboardAvoidingView>
-      <NoteCannotBeSavedModal
+      {noteCannotBeSavedModal && (<NoteCannotBeSavedModal
         props={() => setNoteCannotBeSavedModal(false)}
         props3={noteCannotBeSavedModal}
         navigation={navigation}
-      />
+      />)}
       {messageModalVisible && (<ShowMessageModal
         handleMessageModal={() => {
           setMessageModalVisible(false);

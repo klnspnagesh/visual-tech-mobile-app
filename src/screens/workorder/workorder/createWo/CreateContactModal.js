@@ -115,6 +115,7 @@ const CreateContactModal = ({
   const { handleMediaModal, mediaStatus } = WorkOrderUseContext();
 
   const closeModalAndNavigateBack = () => {
+    Keyboard.dismiss();
     handleModalContact();
   };
   let orientation = HandleModeChange();
@@ -713,6 +714,7 @@ const CreateContactModal = ({
 
                 <ScrollView
                   onLayout={e => setContentHeight(e.nativeEvent.layout.height)}
+                  keyboardShouldPersistTaps={"handled"}
                   showsVerticalScrollIndicator={false}>
                   {isFirstNameFieldVisible && (
                     <View style={{ marginTop: 5 }}>
@@ -988,6 +990,7 @@ const CreateContactModal = ({
           visible={handleModal}>
           <TouchableOpacity
             onPress={() => {
+              Keyboard.dismiss();
               handleMediaModal();
             }}
             style={styles.modalfirst}>

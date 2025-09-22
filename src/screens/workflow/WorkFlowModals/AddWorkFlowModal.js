@@ -54,6 +54,11 @@ const AddWorkFlowModal = ({
     setinternetConnection(state.isConnected);
   });
 
+  const addWorkFlowModalPropHandler = () => {
+    Keyboard.dismiss();
+    handleAddWorkFlowModal();
+  }
+
   const localdbaddWorkFlows = () => {
     db.transaction(function (tx) {
       tx.executeSql('SELECT * FROM work_Flows', [], (_, results) => {
@@ -94,10 +99,10 @@ const AddWorkFlowModal = ({
 
     insertData(selectedOptions, sono, user, Today).then(() => {
       setSelectedOptions([]);
-      handleAddWorkFlowModal();
+      addWorkFlowModalPropHandler();
       handleWorkFlowHeaderModal();
     }, [
-      handleAddWorkFlowModal,
+      addWorkFlowModalPropHandler,
       handleWorkFlowHeaderModal,
       navigation,
       route.custNo,
@@ -170,7 +175,7 @@ const AddWorkFlowModal = ({
       selOptions.forEach(async (it, index) => {
         let workorder_workflow_id = 0;
         if (internetConnection) {
-          handleAddWorkFlowModal();
+          addWorkFlowModalPropHandler();
           const res = await InsertWorkorderWorkFlow({
             work_order_id: JSON.parse(wono),
             label: it.workflow_name,
@@ -390,7 +395,7 @@ const AddWorkFlowModal = ({
              >
         <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
         <TouchableOpacity
-          onPress={handleAddWorkFlowModal}
+          onPress={addWorkFlowModalPropHandler}
           style={WorkFlowModalStyles.wfaddHeadermodalfirst}>
           <View style={WorkFlowModalStyles.AddworkflowcenteredView}>
             <TouchableWithoutFeedback
@@ -494,7 +499,7 @@ const AddWorkFlowModal = ({
                           </View>
                         </TouchableOpacity>
 
-                        <TouchableOpacity onPress={handleAddWorkFlowModal}>
+                        <TouchableOpacity onPress={addWorkFlowModalPropHandler}>
                           <View style={WorkFlowModalStyles.cancelView}>
                             <Text
                               style={WorkFlowModalStyles.buttonTxt(fontSize)}>

@@ -201,6 +201,7 @@ const MemoryBoardModalPreview = ({
   }, [preview, getMemoryInfoPreview]);
 
   const clearDescription = () => {
+    Keyboard.dismiss();
     setDescription('');
   };
 
@@ -269,6 +270,7 @@ const MemoryBoardModalPreview = ({
   };
 
   const handleCancelButton = () => {
+    Keyboard.dismiss();
     setDescription('');
     ModalVisible();
   };
@@ -281,7 +283,7 @@ const MemoryBoardModalPreview = ({
       const timeout = setTimeout(() => {
         memoryPreviewNoteRef.current?.focus();
       }, 100);
-      return () => clearTimeout(timeout);
+      return () => {    Keyboard.dismiss(); clearTimeout(timeout)};
     }
   }, [handleModal]);
 

@@ -54,7 +54,7 @@ const NotesSearchModal = ({
              keyboardVerticalOffset={Platform.OS === 'ios' ? 133 : 0}
              >
               <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-      <View onPress={handleNotesHistoryModal} style={styles.modalfirst}>
+      <View onPress={()=>{Keyboard.dismiss();handleNotesHistoryModal()}} style={styles.modalfirst}>
         <View style={styles.centeredView2}>
           <View style={styles.pswdmodalView2}>
             <View contentContainerStyle={styles.scrollViewContent}>
@@ -64,7 +64,7 @@ const NotesSearchModal = ({
                     txtStyle={styles.headertext(fontSize)}
                     text={Strings.NOTEHISEARCH}
                   />
-                  <TouchableOpacity onPress={handleNotesHistoryModal}>
+                  <TouchableOpacity onPress={()=>{Keyboard.dismiss();handleNotesHistoryModal()}}>
                     <Image
                       source={require(CloseImg)}
                       style={styles.img2(iconSize)}

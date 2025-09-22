@@ -50,11 +50,13 @@ const ColorPickerModal = ({
   };
 
   const handleSaveColor = () => {
+    Keyboard.dismiss();
     handlecolorModal();
     setOldColor(oldColor);
     onColorChange(oldColor);
   };
   const handleCancelColor = () => {
+    Keyboard.dismiss()
     handlecolorModal();
     setOldColor(Colors.gray_7);
     onColorChange(Colors.gray_7);
@@ -73,7 +75,7 @@ const ColorPickerModal = ({
              keyboardVerticalOffset={Platform.OS === 'ios' ? 133 : 0}
              >
                <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-        <TouchableOpacity onPress={handlecolorModal} style={styles.modalfirst}>
+        <TouchableOpacity onPress={()=>{Keyboard.dismiss(); handlecolorModal()}} style={styles.modalfirst}>
           <View style={styles.centeredView}>
             <TouchableWithoutFeedback style={styles.pswdmodalView}>
               <View style={styles.pswdmodalView(orientation)}>

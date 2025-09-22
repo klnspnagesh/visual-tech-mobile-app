@@ -170,6 +170,7 @@ const AddMemoryBoardNote = ({
   };
 
   const clearDescription = () => {
+    Keyboard.dismiss();
     setDescription('');
   };
 
@@ -194,6 +195,7 @@ const AddMemoryBoardNote = ({
 
 
   const handleCancelButton = () => {
+    Keyboard.dismiss();
     setDescription('');
     ModalVisible();
   };

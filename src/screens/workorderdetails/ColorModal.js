@@ -91,6 +91,11 @@ const ColorModal = ({
     }
     return `${res}${day}${month}${year}${hours}${minutes}${seconds}`;
   };
+  
+  const colorModalPropHandler = () => {
+    Keyboard.dismiss();
+    handlecolorModal();
+  }
  
   const handleSaveColor = async () => {
     if (title && title.trim() === '') {
@@ -105,7 +110,7 @@ const ColorModal = ({
  
     if (!error) {
       const handleSuccessCase = async resp => {
-        handlecolorModal();
+        colorModalPropHandler();
  
         setTitle('');
         seterrTxt('');
@@ -199,7 +204,7 @@ const ColorModal = ({
     handleClearAction();
     setIsTagSaving(false);
     setShowDropdown(false);
-    handlecolorModal();
+    colorModalPropHandler();
   };
  
   useEffect(() => {
@@ -264,7 +269,7 @@ const ColorModal = ({
                              >
                               <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
       <TouchableOpacity
-        onPress={handlecolorModal}
+        onPress={colorModalPropHandler}
         style={styles.modalBackground}>
         <View style={styles.centeredView(orientation)}>
           
@@ -417,7 +422,7 @@ const ColorModal = ({
           </TouchableWithoutFeedback>
       </KeyboardAvoidingView>
       {/* <ColorPickerModal
-        handlecolorModal={() => setColorPickerModalVisible(false)}
+        colorModalPropHandler={() => setColorPickerModalVisible(false)}
         handleCloseModal={ColorPickerModalVisible}
         navigation={navigation}
         onColorChange={handleColorChange}

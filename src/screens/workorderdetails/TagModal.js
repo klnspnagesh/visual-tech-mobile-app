@@ -27,6 +27,7 @@ import CustomButton from '../../components/atoms/CustomButton';
 import Strings from '../../utils/Strings';
 import {useFontSize} from '../../components/FontSizeContext';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
+import { Keyboard } from 'react-native';
 
 const CancelIcon = require('../../assets/Images/AddMain.png');
 const SaveIcon = require('../../assets/Images/save.png');
@@ -36,6 +37,7 @@ const TagModal = ({ColorModalVisible, handlecolorModal}) => {
   const [firstName, setFirstName] = useState('');
 
   const closeModalAndNavigateBack = () => {
+    Keyboard.dismiss()
     handlecolorModal();
   };
 
