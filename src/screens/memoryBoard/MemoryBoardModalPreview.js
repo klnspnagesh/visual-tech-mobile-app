@@ -10,8 +10,7 @@ import {
   Alert,
   Keyboard,
   ActivityIndicator,
-  KeyboardAvoidingView,
-  Platform,
+  Platform
 } from 'react-native';
 import {
   TOP_TABS_NAVIGATION,
@@ -65,6 +64,7 @@ import MoleculeIcon from '../../assets/Images/Molecule.svg';
 import { MathTruncHandler } from '../../components/MathTruncHandler';
 import { aiFunction } from '../../components/AIModal/AiHandlers';
 import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 
 const MemoryBoardModalPreview = ({
   ModalVisible,
@@ -202,6 +202,7 @@ const MemoryBoardModalPreview = ({
   }, [preview, getMemoryInfoPreview]);
 
   const clearDescription = () => {
+    Keyboard.dismiss();
     setDescription('');
   };
 
@@ -271,6 +272,7 @@ const MemoryBoardModalPreview = ({
   };
 
   const handleCancelButton = () => {
+    Keyboard.dismiss();
     setDescription('');
     ModalVisible();
   };
@@ -283,7 +285,7 @@ const MemoryBoardModalPreview = ({
       const timeout = setTimeout(() => {
         memoryPreviewNoteRef.current?.focus();
       }, 100);
-      return () => clearTimeout(timeout);
+      return () => {    Keyboard.dismiss(); clearTimeout(timeout)};
     }
   }, [handleModal]);
 
@@ -347,6 +349,12 @@ const MemoryBoardModalPreview = ({
       propagateSwipe={true}
       visible={handleModal}
       onRequestClose={clearDescription}>
+              <KeyboardAvoidingView
+            //  style={{flex: 1}}
+             contentContainerStyle={{flexGrow: 1}}
+             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+             keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
+             >
       <TouchableOpacity
         onPress={handleCancelButton}
         style={styles.modalfirst}
@@ -1105,6 +1113,7 @@ const MemoryBoardModalPreview = ({
           </TouchableWithoutFeedback>
         </KeyboardAvoidingView>
       </TouchableOpacity>
+      </KeyboardAvoidingView>
        {messageModalVisible && (<ShowMessageModal
         handleMessageModal={() => {
           setMessageModalVisible(false);

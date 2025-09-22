@@ -1,5 +1,5 @@
 import React from 'react';
-import {View, Modal, Text, TouchableOpacity, Image} from 'react-native';
+import {View, Modal, Text, TouchableOpacity, Image, Platform, TouchableWithoutFeedback, Keyboard} from 'react-native';
 import {ModalPositions} from '../../../utils/Values';
 import Strings from '../../../utils/Strings';
 import CustomText from '../../../components/atoms/CustomText';
@@ -14,6 +14,7 @@ import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import {getWorkorderDetailsasync} from '../../../services/WorkOrderService';
 import {searchNotesFilter} from '../../../utils/SearchUtils';
 import {useFontSize} from '../../../components/FontSizeContext';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 
 const NotesSearchModal = ({
   handleNotesHistoryModal,
@@ -48,7 +49,13 @@ const NotesSearchModal = ({
       transparent={true}
       propagateSwipe={true}
       visible={handleModal}>
-      <View onPress={handleNotesHistoryModal} style={styles.modalfirst}>
+              <KeyboardAvoidingView
+             style={{flex: 1}}
+             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+             keyboardVerticalOffset={Platform.OS === 'ios' ? 133 : 0}
+             >
+              <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+      <View onPress={()=>{Keyboard.dismiss();handleNotesHistoryModal()}} style={styles.modalfirst}>
         <View style={styles.centeredView2}>
           <View style={styles.pswdmodalView2}>
             <View contentContainerStyle={styles.scrollViewContent}>
@@ -58,7 +65,7 @@ const NotesSearchModal = ({
                     txtStyle={styles.headertext(fontSize)}
                     text={Strings.NOTEHISEARCH}
                   />
-                  <TouchableOpacity onPress={handleNotesHistoryModal}>
+                  <TouchableOpacity onPress={()=>{Keyboard.dismiss();handleNotesHistoryModal()}}>
                     <Image
                       source={require(CloseImg)}
                       style={styles.img2(iconSize)}
@@ -92,6 +99,8 @@ const NotesSearchModal = ({
           </View>
         </View>
       </View>
+      </TouchableWithoutFeedback>
+      </KeyboardAvoidingView>
     </Modal>
   );
 };

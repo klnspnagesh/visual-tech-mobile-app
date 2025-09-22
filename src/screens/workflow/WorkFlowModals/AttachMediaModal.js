@@ -7,6 +7,7 @@ import {
   Text,
   ScrollView,
   Alert,
+  Platform,
 } from 'react-native';
 import Strings from '../../../utils/Strings';
 import CustomText from '../../../components/atoms/CustomText';
@@ -29,6 +30,9 @@ import {WoListImageModal} from '../../workorder/modals/wolistimagemodal/WoListIm
 import {notesTagsTypes} from '../../../utils/constants';
 import {useFontSize} from '../../../components/FontSizeContext';
 import {checkWorkOrderAttachmentExists} from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
+import { TouchableWithoutFeedback } from 'react-native';
+import { Keyboard } from 'react-native';
 
 const AttachMediaModal = ({
   handleAttachMediaModal,
@@ -197,6 +201,12 @@ const AttachMediaModal = ({
         transparent={true}
         propagateSwipe={true}
         visible={isVisible}>
+      <KeyboardAvoidingView
+             style={{flex: 1}}
+             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+             keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
+             >
+              <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
         <View style={WorkFlowModalStyles.modalfirstaddnote}>
           <View style={WorkFlowModalStyles.centeredViewaddnote}>
             {!loading ? (
@@ -348,7 +358,8 @@ const AttachMediaModal = ({
             )}
           </View>
         </View>
-
+        </TouchableWithoutFeedback>
+        </KeyboardAvoidingView>
         {selectedDocPickerModalVisible && (<AttachPickerModal
           handleAttachPickerModal={() =>
             setSelectedDocPickerModalVisible(false)
