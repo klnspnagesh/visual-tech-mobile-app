@@ -7,7 +7,6 @@ import {
   StyleSheet,
   TextInput,
   Alert,
-  KeyboardAvoidingView,
   Platform,
   ActivityIndicator,
   Dimensions,
@@ -21,7 +20,7 @@ import {
   Varaitions,
   notesTagsTypes,
 } from '../../utils/constants';
-
+import {KeyboardAvoidingView} from 'react-native-keyboard-controller';
 import {
   FontsFamily,
   LettersSpacing,
@@ -581,9 +580,11 @@ const AddEditNoteNewModal = ({
         onPress={handleCancelButton}
         style={styles.modalfirst}
         disabled={noteLoading}>
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-          style={styles.centeredView}>
+      <KeyboardAvoidingView
+             style={styles.centeredView}
+             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+             keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
+             >
           <TouchableWithoutFeedback
             style={styles.settingsmodalView(orientation)}>
             <View

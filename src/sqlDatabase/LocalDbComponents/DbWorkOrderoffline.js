@@ -12,6 +12,7 @@ import {generateUuiduuidv4} from '../../services/Uuid';
 import {MathTruncHandler} from '../../components/MathTruncHandler';
 
 async function fetchWorkOrders(workorder) {
+  console.log(workorder,'workorderworkorder1234')
   try {
     const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
     return new Promise((resolve, reject) => {
@@ -19,7 +20,7 @@ async function fetchWorkOrders(workorder) {
         tx => {
           tx.executeSql(
             'SELECT * FROM work_order WHERE work_order_id=?',
-            [Number(workorder)],
+            [MathTruncHandler(workorder)],
             async (_, res) => {
               const woDetails = [];
               for (let i = 0; i < res.rows.length; i++) {
@@ -87,7 +88,7 @@ function fetchDetailsPageNotes(workorder) {
       tx => {
         tx.executeSql(
           'SELECT * FROM note WHERE  reference_id=?',
-          [Number(workorder)],
+          [MathTruncHandler(workorder)],
           (_, res) => {
             const detailsPageNotes = [];
             for (let i = 0; i < res.rows.length; i++) {
@@ -117,7 +118,7 @@ async function fetchTagDetails(workorderId) {
         tx => {
           tx.executeSql(
             'SELECT * FROM tag WHERE work_order_id=? AND sponsor_id=?',
-            [Number(workorderId), loggedInSponsor],
+            [MathTruncHandler(workorderId), loggedInSponsor],
             async (_, res) => {
               const tags = [];
               for (let i = 0; i < res.rows.length; i++) {
@@ -151,7 +152,7 @@ async function fetchTechnicians(_techId, workorder) {
         tx => {
           tx.executeSql(
             'SELECT * FROM assignment WHERE work_order_id=? AND sponsor_id=?',
-            [workorder, loggedInSponsor],
+            [MathTruncHandler(workorder), loggedInSponsor],
             async (_, res) => {
               const techs = [];
               for (let i = 0; i < res.rows.length; i++) {
@@ -217,7 +218,7 @@ export async function fetchEquipmentDetails(workorderId) {
             `SELECT * FROM work_order_equipment woEquip
             INNER JOIN equipment equip ON woEquip.equipment_id = equip.equipment_id
             WHERE woEquip.work_order_id=? AND woEquip.sponsor_id=? `,
-            [Number(workorderId), Number(loggedInSponsor)],
+            [MathTruncHandler(workorderId), MathTruncHandler(loggedInSponsor)],
             async (_, res) => {
               const equipments = [];
               for (let i = 0; i < res.rows.length; i++) {
@@ -289,7 +290,7 @@ async function fetchWorkOrderWorkflowDetails(workorderId) {
              FROM work_order_workflow wo_wf
              INNER JOIN work_Flows wf ON wo_wf.workflow_id = wf.workflow_id
              WHERE wo_wf.work_order_id = ? AND wo_wf.sponsor_id = ?`,
-            [Number(workorderId), loggedInSponsor],
+            [MathTruncHandler(workorderId), loggedInSponsor],
             async (_, res) => {
               const woWorkflowResponse = [];
               for (let i = 0; i < res.rows.length; i++) {
@@ -398,7 +399,7 @@ export const getwoAttachmentDetails = async work_order_id => {
         let attachmentArray = [];
         tx.executeSql(
           `SELECT * FROM attachment WHERE work_order_id = ? AND reference_type != ${notesTagsTypes.customer}`,
-          [Number(work_order_id)],
+          [MathTruncHandler(work_order_id)],
           async (innertx, results) => {
             if (results.rows.length > 0) {
               for (let i = 0; i < results.rows.length; i++) {
@@ -581,7 +582,7 @@ export const getadditionalFields = (wono, additionalFields) => {
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM work_order WHERE work_order_id = ?',
-        [Number(wono)],
+        [MathTruncHandler(wono)],
         (_tx, results) => {
           if (results.rows.length > 0) {
             const workOrderDetails = results.rows.item(0);

@@ -3,6 +3,7 @@ import RNFS from 'react-native-fs';
 import {PDFDocument, rgb} from 'pdf-lib';
 import { Buffer } from 'buffer';
 import { Platform } from "react-native";
+import { MathTruncHandler } from "../../../components/MathTruncHandler";
 
 
 export const getSignFormMappings = async (
@@ -74,7 +75,7 @@ export const getSignFormMappings = async (
 
     const originalFilePath = `${folderPath}/${originalFileName}`;
 
-    const newFileName = 'original_' + `${matchedWorkflowStep?.woStepId}_${mappings[0].name}`;
+    const newFileName = 'original_' + `${MathTruncHandler(matchedWorkflowStep?.woStepId)}_${mappings[0].name}`;
 
     const newFilePath = `${folderPath}/${newFileName}`;
 

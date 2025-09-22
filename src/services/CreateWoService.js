@@ -27,6 +27,7 @@ import {
 } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 import Environment from '../config/Environment';
 import { Alert } from 'react-native';
+import { MathTruncHandler } from '../components/MathTruncHandler';
 
 export const createWorkOrderasync = async (
   createWorkOrderData,
@@ -142,7 +143,7 @@ export const getWoAdditionalFieldsAync = async () => {
       db.transaction(tx => {
         tx.executeSql(
           'SELECT * FROM sponsor WHERE sponsor_id = ?',
-          [Number(sponsor_id)],
+          [MathTruncHandler(sponsor_id)],
 
           async (_, result) => {
             const sponsorArray = [];
