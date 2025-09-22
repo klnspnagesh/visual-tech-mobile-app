@@ -198,6 +198,7 @@ const ColorModal = ({
   };
  
   const handleCancelColor = () => {
+    Keyboard.dismiss();
     setTitle('');
     setIsValid(false);
     setOldColor(Colors.TXTINPT);
@@ -332,13 +333,12 @@ const ColorModal = ({
                   {showDropdown &&
                    (filteredTags?.length > 0 ? (
                     <View style={styles.dropdownContainer(orientation)}>
-                      <ScrollView
-                        nestedScrollEnabled
-                        keyboardShouldPersistTaps="handled"
-                        contentContainerStyle={styles.dropdownScroll}>
+                 
 
                         <FlatList
                           data={filteredTags}
+                             keyboardShouldPersistTaps="handled"
+                          contentContainerStyle={styles.dropdownScroll}
                           keyExtractor={(item) => MathTruncHandler(item?.tag_id)?.toString()}
                           renderItem={({ item }) => {
                             const bgColor = item?.color || Colors.todostatusbgColor;
@@ -374,7 +374,6 @@ const ColorModal = ({
                           }}
                         />
 
-                      </ScrollView>
                     </View>
                   ) : (
                       <View>
