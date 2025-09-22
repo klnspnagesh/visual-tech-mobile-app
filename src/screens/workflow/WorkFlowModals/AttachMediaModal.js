@@ -362,7 +362,7 @@ const AttachMediaModal = ({
           reference_id={workordStepId}
           reference_type={notesTagsTypes.work_order_step}
         />)}
-        <WoListImageModal
+        {ImageModalVisible && <WoListImageModal
           ImageModal={() => setImageModalVisible(false)}
           handleImage={ImageModalVisible}
           activeObject={WoImage}
@@ -370,7 +370,7 @@ const AttachMediaModal = ({
           workOrderAttachments={0}
           SetActiveObject={SetWoImage}
           Index={0}
-        />
+        />}
       </Modal>
     </View>
   );

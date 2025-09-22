@@ -44,8 +44,7 @@ const CustLibrary = ({ route, navigation, data }) => {
   const [ImageModalVisible, setImageModalVisible] = useState(false);
   const [WoImage, SetWoImage] = useState('');
   const [imageindex, setImageindex] = useState(0);
-  const [galleryAttachments, setGalleryAttachments] = useState('');
-  const [customerAttachments, setcustomerAttachments] = useState([]);
+  const [galleryAttachments, setGalleryAttachments] = useState([]);
   const [deleteModal, setDeleteModal] = useState(false);
   const [attachmentItem, setAttachmentItem] = useState({});
 
@@ -151,7 +150,7 @@ const CustLibrary = ({ route, navigation, data }) => {
                   created_date: rowItem?.created_date,
                 });
               }
-              setcustomerAttachments(custAttachments);
+              setGalleryAttachments(custAttachments);
               setLoading(false);
             },
             (tx, error) => {
@@ -174,7 +173,7 @@ const CustLibrary = ({ route, navigation, data }) => {
     const showInst = EventRegister.addEventListener(
       'EventListener for Customer Library add',
       newStatus => {
-        setcustomerAttachments(prev => [...prev, newStatus]);
+        setGalleryAttachments(prev => [...prev, newStatus]);
       },
     );
     return () => {
@@ -201,11 +200,11 @@ const CustLibrary = ({ route, navigation, data }) => {
             newNotes?.reference_id,
             newNotes?.filename,
           );
-          setcustomerAttachments(prev => [...prev, attachSocket[0]]);
+          setGalleryAttachments(prev => [...prev, attachSocket[0]]);
         }
       }
     },
-    [customerAttachments],
+    [galleryAttachments],
   );
 
   useEffect(() => {
@@ -232,27 +231,25 @@ const CustLibrary = ({ route, navigation, data }) => {
       setImageModalVisible(true);
       setImageindex(fullIndex);
       SetWoImage(attachment);
-      setGalleryAttachments(customerAttachments);
     }
   };
 
   const handleImageIndex = activeIndex => {
     setImageindex(activeIndex);
-    const currentAttachment = customerAttachments[activeIndex];
+    const currentAttachment = galleryAttachments[activeIndex];
     const isImageOrVideo =
       currentAttachment?.file_type?.startsWith('image/') ||
       currentAttachment?.file_type?.startsWith('video/');
 
     const indexToUse = isImageOrVideo ? activeIndex : activeIndex + 1;
-    SetWoImage(customerAttachments[indexToUse]);
-    setGalleryAttachments(customerAttachments);
+    SetWoImage(galleryAttachments[indexToUse]);
   };
 
-  const galleryCount = customerAttachments.filter(
+  const galleryCount = galleryAttachments.filter(
     attachment => !attachment?.file_type?.startsWith(APPLICATIONSLASH),
   ).length;
 
-  const documentCount = customerAttachments.filter(attachment =>
+  const documentCount = galleryAttachments.filter(attachment =>
     attachment?.file_type?.startsWith(APPLICATIONSLASH),
   ).length;
 
@@ -263,37 +260,50 @@ const CustLibrary = ({ route, navigation, data }) => {
   const AttachmentCloseModal = () => {
     setDeleteModal(false);
   };
-  const TotalAttachmentsFilter = attachName => {
-    if (!attachName) return;
-    const normalizedId = attachName?.toString();
-    try {
-      const currentIndex = customerAttachments.findIndex(
-        item =>
+
+const removeAttachment = (attachName, { updateIndex = false } = {}) => {
+  if (!attachName) return;
+
+  const normalizedId = attachName.toString();
+
+  const filterAttachments = (attachments) =>
+    (attachments || []).filter(
+      item =>
+        !(
           item?.attachment_name?.toString() === normalizedId ||
-          item?.filename?.toString() === normalizedId,
-      );
-      const isLastAttachment = currentIndex === customerAttachments.length - 1;
-      const nextIndex = isLastAttachment ? 0 : currentIndex;
+          item?.filename?.toString() === normalizedId
+        )
+    );
 
-      if (isLastAttachment) {
-        handleImageIndex(nextIndex);
-      }
+  const currentIndex = galleryAttachments.findIndex(
+    item =>
+      item?.attachment_name?.toString() === normalizedId ||
+      item?.filename?.toString() === normalizedId
+  );
 
-      let attachments = customerAttachments?.filter(
-        item =>
-          !(
-            item?.attachment_name?.toString() === normalizedId ||
-            item?.filename?.toString() === normalizedId
-          ),
-      );
-      if (!attachments.length) {
-        setImageModalVisible(false);
-      }
-      setGalleryAttachments(attachments);
-      setcustomerAttachments(attachments);
-      setImageModalVisible(false);
-    } catch (error) { }
-  };
+  const updatedGalleryAttachments = filterAttachments(galleryAttachments);
+  // const updatedDocAttachments = filterAttachments(docAttachments);
+
+  if (updatedGalleryAttachments.length !== galleryAttachments.length) {
+    setGalleryAttachments(updatedGalleryAttachments);
+  }
+  // if (updatedDocAttachments.length !== docAttachments.length) {
+  //   setDocAttachments(updatedDocAttachments);
+  // }
+
+  // 🔹 Always update index if the deleted item was found
+  if (currentIndex !== -1) {
+    const isLastAttachment = currentIndex === galleryAttachments.length - 1;
+    const nextIndex = isLastAttachment ? 0 : currentIndex + 1;
+    handleImageIndex(nextIndex);
+  }
+
+  // 🔹 Close modal if updateIndex is true OR no attachments left
+  if (updateIndex || updatedGalleryAttachments.length === 0) {
+    setTimeout(() => setImageModalVisible(false), 100);
+  }
+};
+
 
   return (
     <View style={CustLibraryStyles.mainView}>
@@ -321,7 +331,7 @@ const CustLibrary = ({ route, navigation, data }) => {
               <View style={Workorderstyles.newViewTop}>
                 <View>
                   <ScrollView>
-                    {chunkArray(customerAttachments, attachmentsPerRow).map(
+                    {chunkArray(galleryAttachments, attachmentsPerRow).map(
                       (row, rowIndex) => (
                         <View
                           key={rowIndex}
@@ -422,9 +432,9 @@ const CustLibrary = ({ route, navigation, data }) => {
             </CollapseHeader>
             <CollapseBody>
               <View style={Workorderstyles.newViewTop}>
-                {customerAttachments?.length > 0 && (
+                {galleryAttachments?.length > 0 && (
                   <View style={Workorderstyles.apiImage}>
-                    {customerAttachments?.map((docAttachItem, index) => (
+                    {galleryAttachments?.map((docAttachItem, index) => (
                       <View
                         style={{ paddingHorizontal: 0.3 }}
                         key={
@@ -465,7 +475,7 @@ const CustLibrary = ({ route, navigation, data }) => {
         <Loader />
       )}
 
-      <WoListImageModal
+      {ImageModalVisible && <WoListImageModal
         ImageModal={() => setImageModalVisible(false)}
         handleImage={ImageModalVisible}
         activeObject={WoImage}
@@ -477,17 +487,17 @@ const CustLibrary = ({ route, navigation, data }) => {
         AttachmentCloseModal={AttachmentCloseModal}
         deleteModal={deleteModal}
         attachmentItem={attachmentItem}
-        TotalAttachmentsFilter={TotalAttachmentsFilter}
+        TotalAttachmentsFilter={(name) => removeAttachment(name, { updateIndex: false })}
         specificStepItem={attachmentItem?.reference_id}
         navigation={navigation}
-      />
-      <AttachmentDeleteModal
+      />}
+      {deleteModal && <AttachmentDeleteModal
         AttachmentCloseModal={AttachmentCloseModal}
         deleteModal={deleteModal}
         attachmentItem={attachmentItem}
-        TotalAttachmentsFilter={TotalAttachmentsFilter}
+        TotalAttachmentsFilter={(name) => removeAttachment(name, { updateIndex: true })}
         specificStepItem={attachmentItem?.reference_id}
-      />
+      />}
     </View>
   );
 };

@@ -2460,7 +2460,7 @@ const EquipementUI = ({
             clearTextIOS="Reset" // Optionally customize the button text
           />
 
-          <WoListImageModal
+          {ImageModalVisible && <WoListImageModal
             ImageModal={() => setImageModalVisible(false)}
             handleImage={ImageModalVisible}
             activeObject={WoImage}
@@ -2474,7 +2474,7 @@ const EquipementUI = ({
             attachmentItem={attachmentItem}
             TotalAttachmentsFilter={TotalAttachmentsFilter}
             specificStepItem={attachmentItem?.reference_id}
-          />
+          />}
           <WorkOrderErrorModal
             errorModal={errorModal}
             HandleCloseErrorModal={HandleCloseErrorModal}

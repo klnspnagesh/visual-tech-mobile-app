@@ -369,46 +369,49 @@ const setSocketUpdate = React.useCallback(
     setDeleteModal(false);
   };
 
-  const TotalAttachmentsFilter = attachName => {
-    if (!attachName) return;
+const removeAttachment = (attachName, { updateIndex = false } = {}) => {
+  if (!attachName) return;
 
-    const normalizedId = attachName?.toString();
-    try {
-      const filterAttachments = attachments =>
-        (attachments || []).filter(
-          item =>
-            !(
-              item?.attachment_name?.toString() === normalizedId ||
-              item?.filename?.toString() === normalizedId
-            ),
-        );
-      const currentIndex = galleryAttachments.findIndex(
-        item =>
+  const normalizedId = attachName.toString();
+
+  const filterAttachments = (attachments) =>
+    (attachments || []).filter(
+      item =>
+        !(
           item?.attachment_name?.toString() === normalizedId ||
-          item?.filename?.toString() === normalizedId,
-      );
+          item?.filename?.toString() === normalizedId
+        )
+    );
 
-      const updatedGalleryAttachments = filterAttachments(galleryAttachments);
-      const updatedDocAttachments = filterAttachments(docAttachments);
+  const currentIndex = galleryAttachments.findIndex(
+    item =>
+      item?.attachment_name?.toString() === normalizedId ||
+      item?.filename?.toString() === normalizedId
+  );
 
-      if (updatedGalleryAttachments.length !== galleryAttachments?.length) {
-        setGalleryAttachments(updatedGalleryAttachments);
-      }
-      if (updatedDocAttachments.length !== docAttachments?.length) {
-        setDocAttachments(updatedDocAttachments);
-      }
-      if (currentIndex !== -1) {
-        const nextIndex =
-          currentIndex === galleryAttachments.length - 1 ? 0 : currentIndex + 1;
-        handleImageIndex(nextIndex);
-      }
+  const updatedGalleryAttachments = filterAttachments(galleryAttachments);
+  const updatedDocAttachments = filterAttachments(docAttachments);
 
-      if (!updatedGalleryAttachments.length) {
-        setTimeout(() => setImageModalVisible(false), 100);
-      }
-      setImageModalVisible(false);
-    } catch (error) { }
-  };
+  if (updatedGalleryAttachments.length !== galleryAttachments.length) {
+    setGalleryAttachments(updatedGalleryAttachments);
+  }
+  if (updatedDocAttachments.length !== docAttachments.length) {
+    setDocAttachments(updatedDocAttachments);
+  }
+
+  if (updateIndex && currentIndex !== -1) {
+    const isLastAttachment = currentIndex === galleryAttachments.length - 1;
+    const nextIndex = isLastAttachment ? 0 : currentIndex + 1;
+    handleImageIndex(nextIndex);
+  }
+
+  // 🔹 New condition: close modal if updateIndex is true OR no attachments left
+  if (updateIndex || updatedGalleryAttachments.length === 0) {
+    setTimeout(() => setImageModalVisible(false), 100);
+  }
+};
+
+
   return (
     <View style={LibraryStyles.mainView}>
       <View style={LibraryStyles.subView} />
@@ -709,7 +712,7 @@ const setSocketUpdate = React.useCallback(
       ) : (
         <Loader />
       )}
-      <WoListImageModal
+      {ImageModalVisible && <WoListImageModal
         ImageModal={() => setImageModalVisible(false)}
         handleImage={ImageModalVisible}
         activeObject={WoImage}
@@ -721,16 +724,17 @@ const setSocketUpdate = React.useCallback(
         AttachmentCloseModal={AttachmentCloseModal}
         deleteModal={deleteModal}
         attachmentItem={attachmentItem}
-        TotalAttachmentsFilter={TotalAttachmentsFilter}
+        TotalAttachmentsFilter={(name) => removeAttachment(name, { updateIndex: false })}
         specificStepItem={attachmentItem?.reference_id}
-      />
-      <AttachmentDeleteModal
+      />}
+
+      {deleteModal && <AttachmentDeleteModal
         AttachmentCloseModal={AttachmentCloseModal}
         deleteModal={deleteModal}
         attachmentItem={attachmentItem}
-        TotalAttachmentsFilter={TotalAttachmentsFilter}
+        TotalAttachmentsFilter={(name) => removeAttachment(name, { updateIndex: true })}
         specificStepItem={attachmentItem?.reference_id}
-      />
+      />}
       <View style={LibraryStyles.bottomLine} />
     </View>
   );

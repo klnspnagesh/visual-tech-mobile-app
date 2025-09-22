@@ -229,7 +229,6 @@ const WoList = ({item, params, navigation, isFocused}) => {
         notesTagsTypes.work_order,
         item.id,
       );
-console.log(flag,'flagflag')
       setIsInMemoryBoard(flag);
     };
     checkMemoryBoard();
@@ -737,7 +736,7 @@ console.log(flag,'flagflag')
         </View>
       </TouchableHighlight>
 
-      <WoListImageModal
+      {ImageModalVisible && <WoListImageModal
         ImageModal={() => setImageModalVisible(false)}
         handleImage={ImageModalVisible}
         activeObject={WoImage}
@@ -755,7 +754,7 @@ console.log(flag,'flagflag')
           screen: LIBRARY,
         }}
         navigation={navigation}
-      />
+      />}
 
       {CustomerModalVisible && (
         <CustomerModal

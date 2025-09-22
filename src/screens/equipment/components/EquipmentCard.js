@@ -94,7 +94,7 @@ const EquipmentCard = ({
   const [serviceId, setServiceId] = React.useState('');
   const [AddMemoryBoardModalVisible, setAddMemoryBoardModalVisible] =
     useState(false);
-  const [eqptWoAttachments, seteqptWoAttachments] = React.useState([]);
+  const [galleryAttachments, setGalleryAttachments] = React.useState([]);
   const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
   const [selectedItem, setSelectedItem] = React.useState(null);
   const [eqptImageModalVisible, seteqptImageModalVisible] =
@@ -266,7 +266,7 @@ const EquipmentCard = ({
                     },
                   ),
                 );
-                seteqptWoAttachments(woEqptAttachments);
+                setGalleryAttachments(woEqptAttachments);
               }
             } catch (error) { }
           },
@@ -501,19 +501,19 @@ const EquipmentCard = ({
       seteqptImageModalVisible(true);
       setImageindex(index);
       setSelectedEqpImage(it);
-      seteqptWoAttachments(eqptWoAttachments);
+      setGalleryAttachments(galleryAttachments);
     }
   };
   const handleImageIndex = activeIndex => {
     setImageindex(activeIndex);
-    const currentAttachment = eqptWoAttachments[activeIndex];
+    const currentAttachment = galleryAttachments[activeIndex];
     const isImageOrVideo =
       currentAttachment?.file_type?.startsWith('image/') ||
       currentAttachment?.file_type?.startsWith('video/');
 
     const indexToUse = isImageOrVideo ? activeIndex : activeIndex + 1;
-    setSelectedEqpImage(eqptWoAttachments[indexToUse]);
-    seteqptWoAttachments(eqptWoAttachments);
+    setSelectedEqpImage(galleryAttachments[indexToUse]);
+    setGalleryAttachments(galleryAttachments);
   };
 
   const HandleAttachmentDeleteModal = item => {
@@ -523,37 +523,43 @@ const EquipmentCard = ({
   const AttachmentCloseModal = () => {
     setDeleteModal(false);
   };
-  const TotalAttachmentsFilter = attachName => {
-    if (!attachName) return;
-    const normalizedId = attachName?.toString();
-    try {
-      const currentIndex = eqptWoAttachments.findIndex(
-        item =>
-          item?.attachment_name?.toString() === normalizedId ||
-          item?.filename?.toString() === normalizedId,
-      );
-      const isLastAttachment = currentIndex === eqptWoAttachments.length - 1;
-      const nextIndex = isLastAttachment ? 0 : currentIndex;
 
-      if (isLastAttachment) {
-        handleImageIndex(nextIndex);
-      }
+  const removeAttachment = (attachName, { updateIndex = false } = {}) => {
+  if (!attachName) return;
 
-      const attachments = eqptWoAttachments?.filter(
-        item =>
-          !(
-            item?.attachment_name?.toString() === normalizedId ||
-            item?.filename?.toString() === normalizedId
-          ),
-      );
+  const normalizedId = attachName.toString();
 
-      if (!attachments.length) {
-        seteqptImageModalVisible(false);
-      }
-      seteqptWoAttachments(attachments);
-      seteqptImageModalVisible(false);
-    } catch (error) { }
-  };
+  // Find the current index before removal
+  const currentIndex = galleryAttachments.findIndex(
+    item =>
+      item?.attachment_name?.toString() === normalizedId ||
+      item?.filename?.toString() === normalizedId
+  );
+
+  // Filter out the matching attachment
+  const updatedAttachments = (galleryAttachments || []).filter(
+    item =>
+      !(
+        item?.attachment_name?.toString() === normalizedId ||
+        item?.filename?.toString() === normalizedId
+      )
+  );
+
+  // Always update index if the deleted item was found
+  if (currentIndex !== -1) {
+    const isLastAttachment = currentIndex === galleryAttachments.length - 1;
+    const nextIndex = isLastAttachment ? 0 : currentIndex + 1;
+    handleImageIndex(nextIndex);
+  }
+
+  // Update state
+  setGalleryAttachments(updatedAttachments);
+
+  // Close modal if updateIndex is true OR no attachments left
+  if (updateIndex || updatedAttachments.length === 0) {
+    setTimeout(() => seteqptImageModalVisible(false), 100);
+  }
+};
 
   const handleManualPress = () => {
     SubNavigation({
@@ -775,7 +781,7 @@ const EquipmentCard = ({
             </View>
           )}
           <View style={styles.equipmentImageContainer}>
-            {eqptWoAttachments?.length > 0 && (
+            {galleryAttachments?.length > 0 && (
               <View
                 style={{
                   flexDirection: 'row',
@@ -783,7 +789,7 @@ const EquipmentCard = ({
                   // gap: 8,
                 }}>
 
-                {eqptWoAttachments.map((item, index) => (
+                {galleryAttachments.map((item, index) => (
                   <TouchableOpacity
                     key={index}
                     onPress={() => NavigateToImage(item, index)}
@@ -911,28 +917,34 @@ const EquipmentCard = ({
             EQUIPMENTID={eqItem.equipment_id}
             setIsInMemoryBoardState={() => setIsInMemoryBoard(true)}
           />
+        {eqptImageModalVisible && (
           <WoListImageModal
             ImageModal={() => seteqptImageModalVisible(false)}
             handleImage={eqptImageModalVisible}
             activeObject={selectedEqpImage}
-            workOrderAttachments={eqptWoAttachments}
+            workOrderAttachments={galleryAttachments}
             SetActiveObject={setSelectedEqpImage}
             Index={imageindex}
             handleImageIndex={handleImageIndex}
             AttachmentCloseModal={AttachmentCloseModal}
             deleteModal={deleteModal}
             attachmentItem={attachmentItem}
-            TotalAttachmentsFilter={TotalAttachmentsFilter}
+            TotalAttachmentsFilter={(name) => removeAttachment(name, { updateIndex: false })}
             specificStepItem={attachmentItem?.reference_id}
             HandleAttachmentDeleteModal={HandleAttachmentDeleteModal}
           />
+        )}
+
+        {deleteModal && (
           <AttachmentDeleteModal
             AttachmentCloseModal={AttachmentCloseModal}
             deleteModal={deleteModal}
             attachmentItem={attachmentItem}
-            TotalAttachmentsFilter={TotalAttachmentsFilter}
+            TotalAttachmentsFilter={(name) => removeAttachment(name, { updateIndex: true })}
             specificStepItem={attachmentItem?.reference_id}
           />
+        )}
+
         </View>
       </TouchableOpacity>
     </View>

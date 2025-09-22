@@ -746,7 +746,7 @@ const CreateContactModal = ({
                             CreateWoUiStyles.custEquipNbrInput(fontSize),
                             {paddingTop: 8},
                           ]}
-                          multiline={true}
+                          // multiline={true}
                           placeholder={Strings.MEDIA_FIRST_NAME}
                           onChangeText={handleFirstName}
                           value={firstName}
@@ -793,7 +793,7 @@ const CreateContactModal = ({
                             CreateWoUiStyles.custEquipNbrInput(fontSize),
                             {paddingTop: 8},
                           ]}
-                          multiline={true}
+                          // multiline={true}
                           placeholder={Strings.MEDIA_LAST_NAME}
                           onChangeText={handleLastName}
                           value={lastName}
@@ -842,7 +842,7 @@ const CreateContactModal = ({
                               CreateWoUiStyles.custEquipNbrInput(fontSize),
                               {paddingTop: 8},
                             ]}
-                            multiline
+                            // multiline
                             placeholder={Strings.MEDIA_PHONE_NUMBER}
                             onChangeText={text => {
                               setPhNum(text);
@@ -892,7 +892,7 @@ const CreateContactModal = ({
                             CreateWoUiStyles.custEquipNbrInput(fontSize),
                             {paddingTop: 8},
                           ]}
-                          multiline={true}
+                          // multiline={true}
                           placeholder={Strings.MEDIA_EMAIL}
                           onChangeText={handleEmail}
                           value={email}
@@ -937,7 +937,7 @@ const CreateContactModal = ({
                             CreateWoUiStyles.custEquipNbrInput(fontSize),
                             {paddingTop: 8},
                           ]}
-                          multiline={true}
+                          // multiline={true}
                           placeholder={Strings.MEDIA_DESCRIPTION}
                           onChangeText={handledescription}
                           value={description}

@@ -280,7 +280,7 @@ const Mediacenter = ({ route, navigation }) => {
 
         <View style={MediacenterStyles.bottomLineTop} />
       </ScrollView>
-      <WoListImageModal
+      {ImageModalVisible && <WoListImageModal
         ImageModal={() => setImageModalVisible(false)}
         handleImage={ImageModalVisible}
         activeObject={WoImage}
@@ -288,7 +288,7 @@ const Mediacenter = ({ route, navigation }) => {
         SetActiveObject={SetWoImage}
         Index={imageindex}
         handleImageIndex={handleImageIndex}
-      />
+      />}
       <View style={MediacenterStyles.bottomLine} />
     </SafeAreaView>
   );

@@ -184,35 +184,43 @@ const WorkFlowAttachments = ({
     setDeleteModal(false);
   };
 
-  const TotalAttachmentsFilter = attachName => {
+  const removeAttachment = (attachName, { updateIndex = false } = {}) => {
     if (!attachName) return;
 
-    const normalizedId = attachName?.toString();
-    try {
-      const attachments = galleryAttachments?.data?.filter(
-        item =>
-          !(
-            item?.attachment_name?.toString() === normalizedId ||
-            item?.filename?.toString() === normalizedId
-          ),
-      );
-      const currentIndex = attachments.findIndex(
-        item =>
+    const normalizedId = attachName.toString();
+
+    // Find index BEFORE removal
+    const currentIndex = galleryAttachments?.data?.findIndex(
+      item =>
+        item?.attachment_name?.toString() === normalizedId ||
+        item?.filename?.toString() === normalizedId
+    );
+
+    // Remove the attachment
+    const updatedAttachments = (galleryAttachments?.data || []).filter(
+      item =>
+        !(
           item?.attachment_name?.toString() === normalizedId ||
-          item?.filename?.toString() === normalizedId,
-      );
+          item?.filename?.toString() === normalizedId
+        )
+    );
 
-      if (currentIndex !== -1) {
-        const nextIndex =
-          currentIndex === attachments.length - 1 ? 0 : currentIndex + 1;
-        handleImageIndex(nextIndex);
-      }
+    // Always update index if the deleted item was found
+    if (currentIndex !== -1) {
+      const isLastAttachment = currentIndex === galleryAttachments.data.length - 1;
+      const nextIndex = isLastAttachment ? 0 : currentIndex + 1;
+      handleImageIndex(nextIndex);
+    }
 
-      setGalleryAttachments({ ...galleryAttachments, data: attachments });
-      setImageModalVisible(false);
-      // Update your media here if needed
-    } catch (error) { }
+    // Update state
+    setGalleryAttachments({ ...galleryAttachments, data: updatedAttachments });
+
+    // Close modal if updateIndex is true OR no attachments left
+    if (updateIndex || updatedAttachments.length === 0) {
+      setTimeout(() => setImageModalVisible(false), 100);
+    }
   };
+
 
   const getImageSource = thumbnail => {
     if (thumbnail?.includes('application/pdf'))
@@ -333,7 +341,7 @@ const WorkFlowAttachments = ({
           AttachmentCloseModal={AttachmentCloseModal}
           deleteModal={deleteModal}
           attachmentItem={attachmentItem}
-          TotalAttachmentsFilter={TotalAttachmentsFilter}
+          TotalAttachmentsFilter={(name) => removeAttachment(name, { updateIndex: false })}
           deleteAttachment={deleteAttachment}
         />
       )}
@@ -341,7 +349,7 @@ const WorkFlowAttachments = ({
         AttachmentCloseModal={AttachmentCloseModal}
         deleteModal={deleteModal}
         attachmentItem={attachmentItem}
-        TotalAttachmentsFilter={TotalAttachmentsFilter}
+        TotalAttachmentsFilter={(name) => removeAttachment(name, { updateIndex: true })}
         deleteAttachment={deleteAttachment}
       />)}
 

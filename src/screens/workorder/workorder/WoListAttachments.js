@@ -40,7 +40,7 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
   const [WoImage, SetWoImage] = React.useState('');
   const [attachApi, setAttachApi] = React.useState([]);
   const [imageindex, setImageindex] = React.useState(0);
-  const [woAttachments, setWOAttachments] = React.useState([]);
+  const [galleryAttachments, setGalleryAttachments] = React.useState([]);
   const [deleteModal, setDeleteModal] = React.useState(false);
   const [attachmentItem, setAttachmentItem] = React.useState({});
   const [deviceName, setDeviceName] = React.useState('');
@@ -75,7 +75,7 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
       setwolistImages(Woattachments);
       try {
         const originalImagesOfWo = await getWoOriginalImages(woId);
-        const updatedAttachments = Woattachments.data.map(attachment => {
+        const updatedAttachments = galleryAttachments.data.map(attachment => {
           const originalImage = originalImagesOfWo.data.find(
             img => img.attachment_id === attachment.attachment_id,
           );
@@ -121,7 +121,7 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
                 created_date: results.rows.item(i).created_date
               });
             }
-            setWOAttachments(attachments);
+            setGalleryAttachments(attachments);
             resolve(attachments || []);
           },
           error => reject(error),
@@ -194,13 +194,13 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
     setImageindex(activeIndex);
 
     // Find next valid image or video starting from activeIndex
-    const nextValidIndex = woAttachments.findIndex((item, index) =>
+    const nextValidIndex = galleryAttachments.findIndex((item, index) =>
       index >= activeIndex &&
       (item.file_type?.startsWith('image/') || item.file_type?.startsWith('video/'))
     );
 
     if (nextValidIndex !== -1) {
-      const selectedAttachment = woAttachments[nextValidIndex];
+      const selectedAttachment = galleryAttachments[nextValidIndex];
       SetWoImage(selectedAttachment);
     } else {
       console.log('No image or video found to display');
@@ -217,24 +217,45 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
     setDeleteModal(false);
   };
 
-  const TotalAttachmentsFilter = attachName => {
+  const removeAttachment = (attachName, { updateIndex = false } = {}) => {
     if (!attachName) return;
-    const normalizedId = attachName?.toString();
-    try {
-      const filteredAttachments = wolistImages.data.filter(
-        item =>
-          !(
-            item?.attachment_name?.toString() === normalizedId ||
-            item?.filename?.toString() === normalizedId
-          ),
-      );
-      setWOAttachments(filteredAttachments);
-      HandleAttachCount(filteredAttachments?.length);
-      if (!filteredAttachments.length) setImageModalVisible(false);
-      setwolistImages({ ...wolistImages, data: filteredAttachments });
-      setImageModalVisible(false);
-    } catch (error) { }
+
+    const normalizedId = attachName.toString();
+
+    // Find index before removal
+    const currentIndex = wolistImages?.data?.findIndex(
+      item =>
+        item?.attachment_name?.toString() === normalizedId ||
+        item?.filename?.toString() === normalizedId
+    );
+
+    // Filter out the attachment
+    const filteredAttachments = (wolistImages?.data || []).filter(
+      item =>
+        !(
+          item?.attachment_name?.toString() === normalizedId ||
+          item?.filename?.toString() === normalizedId
+        )
+    );
+
+    // Always update index if the deleted item was found
+    if (currentIndex !== -1) {
+      const isLastAttachment = currentIndex === wolistImages.data.length - 1;
+      const nextIndex = isLastAttachment ? 0 : currentIndex + 1;
+      handleImageIndex(nextIndex);
+    }
+
+    // Close modal if updateIndex is true OR no attachments left
+    if (updateIndex || filteredAttachments.length === 0) {
+      setTimeout(() => setImageModalVisible(false), 100);
+    }
+
+    // Update state
+    setGalleryAttachments(filteredAttachments);
+    HandleAttachCount(filteredAttachments.length);
+    setwolistImages({ ...wolistImages, data: filteredAttachments });
   };
+
 
   // const {width: screenWidth } = useWindowDimensions();
   const { width: fullWidth } = useWindowDimensions();
@@ -357,11 +378,11 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
           );
         })}
 
-      <WoListImageModal
+      {ImageModalVisible && <WoListImageModal
         ImageModal={() => { setImageModalVisible(false), setAttachApi([]) }}
         handleImage={ImageModalVisible}
         activeObject={WoImage || attachApi}
-        workOrderAttachments={woAttachments}
+        workOrderAttachments={galleryAttachments}
         SetActiveObject={SetWoImage}
         Index={imageindex}
         handleImageIndex={handleImageIndex}
@@ -369,22 +390,17 @@ const WoListAttachments = ({ data, attachmentList, HandleAttachCount, navigation
         AttachmentCloseModal={AttachmentCloseModal}
         deleteModal={deleteModal}
         attachmentItem={attachmentItem}
-        TotalAttachmentsFilter={TotalAttachmentsFilter}
+        TotalAttachmentsFilter={(name) => removeAttachment(name, { updateIndex: false })}
         specificStepItem={attachmentItem?.reference_id}
         navigation={navigation}
-      // customerName={data?.Customer?.name}
-      // customerId={data?.Customer?.id}
-      // interfaceNumber={data?.interfacenumber}
-      // jobStatus={data?.status}
-      // sono={data?.id}
-      />
-      <AttachmentDeleteModal
+      />}
+      {deleteModal && <AttachmentDeleteModal
         AttachmentCloseModal={AttachmentCloseModal}
         deleteModal={deleteModal}
         attachmentItem={attachmentItem}
-        TotalAttachmentsFilter={TotalAttachmentsFilter}
+        TotalAttachmentsFilter={(name) => removeAttachment(name, { updateIndex: true })}
         specificStepItem={attachmentItem?.reference_id}
-      />
+      />}
     </View>
   );
 };

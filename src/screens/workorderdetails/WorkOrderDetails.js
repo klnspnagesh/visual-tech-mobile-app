@@ -1939,14 +1939,14 @@ const needWoRender = isArrayPayload
             referenceType={notesTagsTypes.work_order}
           />
 
-          <WoListImageModal
+          {ImageModalVisible && <WoListImageModal
             ImageModal={() => setImageModalVisible(false)}
             handleImage={ImageModalVisible}
             activeObject={WoImage}
             customerNum={custNo}
             workOrderAttachments={workOrderAttachments}
             SetActiveObject={SetWoImage}
-          />
+          />}
           <DeleteTagModal
             handleDeleteTagModal={() => setDeleteTagModalVisible(false)}
             handleDeleteTagCloseModal={DeleteTagModalVisible}

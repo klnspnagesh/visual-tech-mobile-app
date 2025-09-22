@@ -357,8 +357,7 @@ export const WoListImageModal = ({
       transparent={false}
       visible={handleImage}
       onRequestClose={ImageModal}
-      presentationStyle='overFullScreen'
-    >
+      presentationStyle="overFullScreen">
       <View style={styles.container}>
         {/* Header */}
         <View style={WoListImgModalStyles.headerRow}>
@@ -375,21 +374,20 @@ export const WoListImageModal = ({
               </Text>
             </View>
 
-
             <View style={styles.multipleIcons}>
               <TouchableOpacity
                 style={WoListImgModalStyles.padding}
-                onPress={() => HandleAttachmentDeleteModal(activeObject)}
-              >
+                onPress={() => HandleAttachmentDeleteModal(activeObject)}>
                 <DeleteIcon width={20} height={20} />
               </TouchableOpacity>
               <TouchableOpacity
                 style={WoListImgModalStyles.padding}
-                onPress={() => attachmentDownload()}
-              >
+                onPress={() => attachmentDownload()}>
                 <DownloadIcon width={20} height={20} />
               </TouchableOpacity>
-              <TouchableOpacity style={WoListImgModalStyles.padding} onPress={ImageModal}>
+              <TouchableOpacity
+                style={WoListImgModalStyles.padding}
+                onPress={ImageModal}>
                 <CloseRoundIcon width={20} height={20} />
               </TouchableOpacity>
             </View>
@@ -401,33 +399,50 @@ export const WoListImageModal = ({
         ) : (
           <View style={styles.content}>
             {/* Image Index */}
-            <View style={{ justifyContent: 'center', alignItems: 'center', padding: 10 }}>
-              <Text style={styles.indexText}>{`${Index + 1} / ${workOrderAttachments.length}`}</Text>
+            <View
+              style={{
+                justifyContent: 'center',
+                alignItems: 'center',
+                padding: 10,
+              }}>
+              <Text style={styles.indexText}>{`${Index + 1} / ${
+                workOrderAttachments.length
+              }`}</Text>
             </View>
 
             {/* Media Viewer */}
             {activeObject?.file_type?.includes(PICK_MEDIA.VIDEO) ? (
-              <View style={[styles.imageContainer, { flexDirection: 'row', alignItems: 'center', backgroundColor: Colors.gray4 }]}>
+              <View
+                style={[
+                  styles.imageContainer,
+                  {
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    backgroundColor: Colors.gray4,
+                  },
+                ]}>
                 <TouchableOpacity
                   onPress={handlePrevious}
                   disabled={Index <= 0}
-                  style={[styles.navButton, Index <= 0 && styles.disabledButton]}
-                >
+                  style={[
+                    styles.navButton,
+                    Index <= 0 && styles.disabledButton,
+                  ]}>
                   <RightChevronIcon width={28} height={28} />
                 </TouchableOpacity>
 
                 {/* Video Container */}
 
-
                 <VideoComponent activeObject={activeObject} />
-
 
                 {/* Next Button */}
                 <TouchableOpacity
                   onPress={handleNext}
                   disabled={Index >= lastIndex}
-                  style={[styles.navButton, Index >= lastIndex && styles.disabledButton]}
-                >
+                  style={[
+                    styles.navButton,
+                    Index >= lastIndex && styles.disabledButton,
+                  ]}>
                   <LeftChevronIcon width={28} height={28} />
                 </TouchableOpacity>
               </View>
@@ -438,7 +453,7 @@ export const WoListImageModal = ({
                   {
                     flexDirection: 'row',
                     backgroundColor: Colors.gray4,
-                    ...isFullScreen && {
+                    ...(isFullScreen && {
                       position: 'absolute',
                       top: 0,
                       left: 0,
@@ -446,17 +461,18 @@ export const WoListImageModal = ({
                       height: '100%',
                       zIndex: 1000,
                       backgroundColor: 'black',
-                    },
+                    }),
                   },
-                ]}
-              >
+                ]}>
                 {/* Show nav buttons only if NOT in full screen */}
                 {/* {!isFullScreen && ( */}
                 <TouchableOpacity
                   onPress={handlePrevious}
                   disabled={Index <= 0}
-                  style={[styles.navButton, Index <= 0 && styles.disabledButton]}
-                >
+                  style={[
+                    styles.navButton,
+                    Index <= 0 && styles.disabledButton,
+                  ]}>
                   <RightChevronIcon width={28} height={28} />
                 </TouchableOpacity>
                 {/* // )} */}
@@ -471,8 +487,7 @@ export const WoListImageModal = ({
                       height: '100%',
                       margin: 0,
                     },
-                  ]}
-                >
+                  ]}>
                   <ReactNativeZoomableView
                     key={Index}
                     maxZoom={5}
@@ -481,7 +496,11 @@ export const WoListImageModal = ({
                     zoomStep={0.5}
                     contentWidth={isFullScreen ? '100%' : imageMaxWidth}
                     contentHeight={isFullScreen ? '100%' : imageMaxHeight}
-                    onZoomAfter={(event, gestureState, zoomableViewEventObject) => {
+                    onZoomAfter={(
+                      event,
+                      gestureState,
+                      zoomableViewEventObject,
+                    ) => {
                       const scale = zoomableViewEventObject.zoomLevel;
                       const percentage = Math.round(((scale - 1) / 4) * 100); // max zoom 5 → (5-1)=4
                       setZoomPercentage(Math.min(Math.max(percentage, 0), 100));
@@ -492,11 +511,12 @@ export const WoListImageModal = ({
                         width: '100%',
                         height: '100%',
                       },
-                    ]}
-                  >
+                    ]}>
                     <Image
                       source={{
-                        uri: activeObject?.original_file_path?.includes('storage')
+                        uri: activeObject?.original_file_path?.includes(
+                          'storage',
+                        )
                           ? `file://${activeObject.original_file_path}`
                           : `${activeObject.original_file_path}`,
                         cache: 'reload', // or remove 'cache' entirely
@@ -515,21 +535,27 @@ export const WoListImageModal = ({
                 <TouchableOpacity
                   onPress={handleNext}
                   disabled={Index >= lastIndex}
-                  style={[styles.navButton, Index >= lastIndex && styles.disabledButton]}
-                >
+                  style={[
+                    styles.navButton,
+                    Index >= lastIndex && styles.disabledButton,
+                  ]}>
                   <LeftChevronIcon width={28} height={28} />
                 </TouchableOpacity>
                 {/* )} */}
 
                 {/* Zoom / Exit Button */}
-
               </View>
-
             ) : activeObject?.file_type?.includes(PICK_MEDIA.AUDIOMP3) ? (
               <View style={styles.audioContainer}>
                 <View style={styles.controls}>
-                  <TouchableOpacity onPress={playPauseToggle} style={styles.controlButton}>
-                    <Icon name={isPlaying ? 'pause-circle' : 'play-circle'} size={30} color="#fff" />
+                  <TouchableOpacity
+                    onPress={playPauseToggle}
+                    style={styles.controlButton}>
+                    <Icon
+                      name={isPlaying ? 'pause-circle' : 'play-circle'}
+                      size={30}
+                      color="#fff"
+                    />
                   </TouchableOpacity>
                 </View>
                 <View style={styles.progressView}>
@@ -551,7 +577,6 @@ export const WoListImageModal = ({
 
             {/* Zoom Percentage */}
 
-
             {/* <TouchableOpacity
               onPress={() => setIsFullScreen((prev) => !prev)}
               style={{ padding: 10 }}
@@ -562,53 +587,77 @@ export const WoListImageModal = ({
             </TouchableOpacity> */}
 
             {activeObject?.file_type?.includes(PICK_MEDIA.IMAGE) && (
-              <View style={{ justifyContent: 'center', alignItems: 'center', flexDirection: 'row', marginTop: 10 }}>
-                <Text style={{ marginRight: 10 }}>Zoom: </Text>
-                <View style={{ borderWidth: 1, borderColor: Colors.gray4, borderRadius: 4 }}>
+              <View
+                style={{
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  flexDirection: 'row',
+                  marginTop: 10,
+                }}>
+                <Text style={{marginRight: 10}}>Zoom: </Text>
+                <View
+                  style={{
+                    borderWidth: 1,
+                    borderColor: Colors.gray4,
+                    borderRadius: 4,
+                  }}>
                   <Text style={styles.zoomText}>{zoomPercentage}%</Text>
                 </View>
               </View>
             )}
 
-
             {/* Footer Info */}
             <View style={styles.footer}>
-              <TouchableOpacity style={[styles.footerItem, { borderWidth: 1, borderColor: Colors.gray4 }]}
-              // onPress={() => {
-              //   SubNavigation({
-              //     to: TOP_TABS_NAVIGATION,
-              //     params: {
-              //       sono: sono,
-              //       interfacenumber: interfaceNumber,
-              //       custNo: customerId,
-              //       customerName: customerName,
-              //       jobStatus: jobStatus,
-              //       screen: MEDIA,
-              //     },
-              //     navigation: navigation,
-              //   });
-              // }}
+              <TouchableOpacity
+                style={[
+                  styles.footerItem,
+                  {borderWidth: 1, borderColor: Colors.gray4},
+                ]}
+                // onPress={() => {
+                //   SubNavigation({
+                //     to: TOP_TABS_NAVIGATION,
+                //     params: {
+                //       sono: sono,
+                //       interfacenumber: interfaceNumber,
+                //       custNo: customerId,
+                //       customerName: customerName,
+                //       jobStatus: jobStatus,
+                //       screen: MEDIA,
+                //     },
+                //     navigation: navigation,
+                //   });
+                // }}
               >
-
-                <View >
-                  <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                <View>
+                  <View
+                    style={{
+                      flexDirection: 'row',
+                      justifyContent: 'space-between',
+                    }}>
                     <Text style={styles.footerText}>
-                      WorkOrder #{activeObject?.reference_id}</Text>
-                    <WoIcon width={20} height={20} style={{ marginLeft: 6, marginTop: 3 }} />
+                      WorkOrder #{activeObject?.reference_id}
+                    </Text>
+                    <WoIcon
+                      width={20}
+                      height={20}
+                      style={{marginLeft: 6, marginTop: 3}}
+                    />
                   </View>
-                  <Text>{referenceTypeLabels[activeObject?.reference_type] || 'Unknown'}</Text>
+                  <Text>
+                    {referenceTypeLabels[activeObject?.reference_type] ||
+                      'Unknown'}
+                  </Text>
                 </View>
               </TouchableOpacity>
 
-              <View style={{ paddingHorizontal: 10 }}>
-                <View style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
+              <View style={{paddingHorizontal: 10}}>
+                <View style={{flexDirection: 'row', alignItems: 'flex-start'}}>
                   <Text
                     style={{
                       color: Colors.blue7,
                       fontFamily: FontsFamily.SOFIAPROMEDIUM,
                       flexShrink: 0,
-                    }}
-                  >
+                    }}>
                     Uploaded by :
                   </Text>
                   <Text
@@ -618,35 +667,33 @@ export const WoListImageModal = ({
                       marginLeft: 5,
                       width: '50%',
                       flexWrap: 'wrap',
-                    }}
-                  >
+                    }}>
                     {userName}
                   </Text>
                 </View>
-
 
                 <Text
                   style={{
                     marginTop: 3,
                     // textAlign: 'center',
-                  }}
-                >
+                  }}>
                   {formatedDate(activeObject?.created_date)}
                 </Text>
               </View>
-
             </View>
           </View>
         )}
       </View>
-      <AttachmentDeleteModal
-        AttachmentCloseModal={AttachmentCloseModal}
-        deleteModal={deleteModal}
-        attachmentItem={attachmentItem}
-        TotalAttachmentsFilter={TotalAttachmentsFilter}
-        specificStepItem={specificStepItem}
-        deleteAttachment={deleteAttachment}
-      />
+      {deleteModal && (
+        <AttachmentDeleteModal
+          AttachmentCloseModal={AttachmentCloseModal}
+          deleteModal={deleteModal}
+          attachmentItem={attachmentItem}
+          TotalAttachmentsFilter={TotalAttachmentsFilter}
+          specificStepItem={specificStepItem}
+          deleteAttachment={deleteAttachment}
+        />
+      )}
       {/* Toast */}
       <Toast visible={toastVisible} message={toastMessage} />
     </Modal>

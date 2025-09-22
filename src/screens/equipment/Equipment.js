@@ -416,7 +416,6 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
             <TouchableOpacity
               onPress={() => {
                 const params = route?.route?.params || route?.params;
-                console.log(params, 'asfjklsdjfksdljf');
                 navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
                   screen: 'INFO_CUSTOMER',
                   custItem: params?.custNo || params?.custId,
@@ -610,14 +609,14 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
           tagfullname={TagFullName}
           workordernum={Wonum}
         />
-        <WoListImageModal
+        {ImageModalVisible && <WoListImageModal
           ImageModal={() => setImageModalVisible(false)}
           handleImage={ImageModalVisible}
           activeObject={WoImage}
           customerNum={custId}
           workOrderAttachments={workOrderAttachments}
           SetActiveObject={SetWoImage}
-        />
+        />}
       </View>
     </SafeAreaView>
   );
