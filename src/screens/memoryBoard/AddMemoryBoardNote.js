@@ -12,8 +12,6 @@ import {
   Platform,
   Keyboard,
   ActivityIndicator,
-  Platform,
-  Keyboard
 } from 'react-native';
 import { notesTagsTypes, Varaitions, ViewType } from '../../utils/constants';
 import {

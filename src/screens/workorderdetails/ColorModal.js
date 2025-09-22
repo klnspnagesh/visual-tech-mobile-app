@@ -7,12 +7,12 @@ import {
   StyleSheet,
   Platform,
   ActivityIndicator,
-  KeyboardAvoidingView,
   Alert,
   TextInput,
   Text,
   ScrollView,
   FlatList,
+  Keyboard
 } from 'react-native';
 import Colors, { getContrastTextColor } from '../../utils/Colors';
 import {
@@ -47,7 +47,6 @@ import db from '../../sqlDatabase/SqliteMainDb';
 import { getUserFromStorageAsync } from '../../services/LocalStorage';
 import { MathTruncHandler } from '../../components/MathTruncHandler';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
-import { Keyboard } from 'react-native';
 
 const ColorModal = ({
   handlecolorModal,
