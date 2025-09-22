@@ -166,6 +166,7 @@ const WorkFlowSteps = ({
   completeStepLevel,
   updateSoftCheck,
   equipmentUpdate,
+  setFormLoad,
 }) => {
   const [startTimeModalIsVisible, setStartTimeModalIsVisible] =
     React.useState(false);
@@ -1743,7 +1744,7 @@ const closeSignatureModal = () => {
           stepUpdate?.workorder_step_id,
           contentNote,
           choiceResult,
-          isConnected
+          isConnected,
         );
       }
       if (
@@ -1764,7 +1765,7 @@ const closeSignatureModal = () => {
           stepUpdate?.workorder_step_id,
           '',
           choiceObj?.data?.choice_result ? choiceObj?.data?.choice_result : choiceResult,
-          isConnected
+          isConnected,
         );
       }
       const trimmedContent = stepUpdate?.content_note?.trim() ?? '';
@@ -2162,7 +2163,7 @@ const closeSignatureModal = () => {
             stepToUpdate?.workorder_step_id,
             '',
             response?.data?.choice_result,
-            isConnected
+            isConnected,
           );
           await bulkUpdateUsers(response?.updated_workflows);
           // item.automation_work_flow_ids =
@@ -2547,6 +2548,7 @@ const closeSignatureModal = () => {
 
   const onFormSubmit = async () => {
     setLoading(true);
+    setFormLoad(true);
     const matchedWorkflowStep =
       [...(it?.Workflows_steps ?? []), ...(it?.intial_Workflows_steps ?? [])]
         .find(step => step?.type === 'Complete Form');
@@ -2566,6 +2568,7 @@ const closeSignatureModal = () => {
     });
 
     const masterFieldData = await getAllMasterfields();
+    console.log(masterFieldData,'masterFieldData')
     const localFields = masterFieldData?.filter(
       item => String(item?.field_type) === '1',
     );
@@ -2589,7 +2592,7 @@ const closeSignatureModal = () => {
       try {
         let caliculation_data = {};
         if (isConnected) {
-          caliculation_data = await getWoCaliculations(
+            caliculation_data = await getWoCaliculations(
             Number(interfacenumber),
             formattedCalculationFields,
           );
@@ -2656,6 +2659,7 @@ const closeSignatureModal = () => {
       } catch (error) {
       } finally {
         setLoading(false);
+        setFormLoad(false);
       }
     }, 500);
   };
@@ -2843,6 +2847,23 @@ const closeSignatureModal = () => {
         });
       });
 
+      const manufacturerData = await new Promise((resolve, reject) => {
+        db.transaction(tx => {
+          tx.executeSql(
+            `SELECT * FROM manufacturer where manufacturer_code = ?`,
+            [equipmentData?.manufacturer_code],
+            (_, result) => {
+              if (result.rows.length > 0) {
+                resolve(result.rows.item(0));
+              } else {
+                resolve(null);
+              }
+            },
+            error => reject(error),
+          );
+        });
+      });
+
       const technicianData = await new Promise((resolve, reject) => {
         db.transaction(tx => {
           tx.executeSql(
@@ -3007,6 +3028,9 @@ const closeSignatureModal = () => {
                 case 'division':
                   fieldValue = divisionData?.[sourceFieldName];
                   break;
+                case 'manufacturer':
+                  fieldValue = manufacturerData?.[sourceFieldName];
+                  break;
                 default:
                   console.warn(
                     `Unhandled table name: ${matchedLocalField?.table_name} for field: ${fieldName}`,
@@ -3031,7 +3055,7 @@ const closeSignatureModal = () => {
             // If remote field matched, get data from maste_data in workorder
             if (matchedRemoteField) {
               const remoteValue =
-                masterData?.[matchedRemoteField?.field_name];
+                masterData?.[matchedRemoteField?.pdf_field];
               if (remoteValue !== undefined) {
                 textObj.setText(String(remoteValue));
               }
@@ -3673,34 +3697,28 @@ const closeSignatureModal = () => {
     return null;
   };
 
-const renderNotesList = item => {
-  if (localdbnotes?.length > 0) {
-    return (
-      <View>
-        {localdbnotes.map(noteItem => (
-          <WorkflowNoteItem
-            key={noteItem.id?.toString()}
-            item={noteItem}
-            params={route.params}
-            action={false}
-            refresh={isFocused}
-            selectedNoteId={selectedNoteId2}
-            id={userId}
-            when={() => {}}
-            isDetailsNotes={true}
-            handleDetailsSelectedNoteId={() => {}}
-            numberOfLinesTwo={false}
-            removeNoteForStep={removeNoteForStep}
-            editNoteForStepSoftReload={editNoteForStepSoftReload}
-            sono={sono}
-            isEdited={true}
-          />
-        ))}
-      </View>
-    );
-  }
-  return null;
-};
+  const renderNotesList = item => {
+    return localdbnotes?.length > 0 &&
+      (
+        <WorkflowNoteItem
+          // key={noteItem.id?.toString()}
+          item={localdbnotes[0]}
+          params={route.params}
+          action={false}
+          refresh={isFocused}
+          selectedNoteId={selectedNoteId2}
+          id={userId}
+          when={() => { }}
+          isDetailsNotes={true}
+          handleDetailsSelectedNoteId={() => { }}
+          numberOfLinesTwo={false}
+          removeNoteForStep={removeNoteForStep}
+          editNoteForStepSoftReload={editNoteForStepSoftReload}
+          sono={sono}
+          isEdited={true}
+        />
+      )
+  };
 
 
   const ExpandedAttachments = ({
@@ -6230,13 +6248,16 @@ const renderNotesList = item => {
                                     </View>
                                   }
                                   <View>
-                                    <TouchableOpacity onPress={() => handleSignatureButtonPress(item)}>
+                                    <TouchableOpacity   
+                                     disabled={loading}
+                                     onPress={() => handleSignatureButtonPress(item)}>
                                       <View
                                         style={{
                                           flex: 1,
                                           justifyContent: 'center',
                                           alignItems: 'center',
                                           marginBottom: 5,
+                                          opacity: loading ? 0.5 : 1
                                         }}>
                                         <View
                                           style={{

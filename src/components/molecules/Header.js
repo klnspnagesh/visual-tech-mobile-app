@@ -135,7 +135,6 @@ const Header = ({
   useEffect(() => {
     let timer;
      timer = setInterval(async () => {
-      console.log('hiiiiiiiiii1')
       const data = await getTransactions(setIsLoader);
       setTransData(data);
       if (data.length > 0) {
@@ -239,7 +238,7 @@ const Header = ({
         )}
 
         {createWOEnable === true && (
-          <TouchableOpacity onPress={handlePress}>
+          <TouchableOpacity testID = 'woCreation' onPress={handlePress}>
             <View style={styles.addWoImg}>
               <AddIcon
                 width={avatariconSizeValue}

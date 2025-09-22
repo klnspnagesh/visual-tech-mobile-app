@@ -49,10 +49,10 @@ import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 import {EventRegister} from 'react-native-event-listeners';
 import {useWebSocket} from '../WebSocket/WebSocketContext';
 import DeviceInfo from 'react-native-device-info';
-import {Platform, StatusBar, View} from 'react-native';
-import {SafeAreaView} from 'react-native-safe-area-context';
-import {getTagsNotesRecentViewsByReferenceId} from '../../services/CustomerService';
-import {MathTruncHandler} from '../../components/MathTruncHandler';
+import { Platform, StatusBar, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { getTagsNotesRecentViewsByReferenceId } from '../../services/CustomerService';
+import { MathTruncHandler } from '../../components/MathTruncHandler';
 import useIsConnected from '../../components/atoms/useIsConnected';
 import { getUnsyncTransactions } from '../../services/DbInteractor';
 
@@ -225,7 +225,7 @@ const Workorder = ({navigation, route}) => {
       resetState();
       const {fetchFlag, workOrderData} = getFlagForSocketRender();
       setSocketUpdate(fetchFlag, workOrderData);
-    }, [getFlagForSocketRender,isConnected]),
+    }, [getFlagForSocketRender, isConnected]),
   );
 
   const startBackgroundTask = async (workorders, resList) => {
