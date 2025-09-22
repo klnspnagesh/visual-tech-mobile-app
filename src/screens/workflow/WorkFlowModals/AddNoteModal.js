@@ -334,7 +334,7 @@ const AddNoteModal = ({
                 <KeyboardAvoidingView
              style={{flex: 1}}
              behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-             keyboardVerticalOffset={Platform.OS === 'ios' ? 133 : 0}
+             keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
              >
               <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
         <TouchableOpacity
