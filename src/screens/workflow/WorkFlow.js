@@ -84,7 +84,7 @@ import { useUuid} from '../../services/Uuid';
 import ChildrenSerisSteps from './ChildrenSerisSteps';
 import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 import useIsConnected from '../../components/atoms/useIsConnected';
-import { getModifiedWoByDate } from '../../services/AuthService';
+import { getModifiedWoByDate, workorderListAsync } from '../../services/AuthService';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
 import { useWebSocket } from '../WebSocket/WebSocketContext';
 import { deleteWorkflowEquipFun } from '../equipment/workflows/workflowEquipUtils';
@@ -671,7 +671,6 @@ const WorkFlow = ({
   };
 
   const handleCheckbox = async (item, specificflow) => {
-    console.log(item, 'handleCheckbox>>>>>')
     const AttachContentRules = [];
     setErrorMsg([]);
 
@@ -1644,7 +1643,7 @@ const completeStepLevel = async (specificWKflow, specificStep) => {
   const onRefresh = async () => {
     setRefreshing(true);
     try {
-      const workFlowRes = await getModifiedWoByDate(sono);
+      const workFlowRes = await workorderListAsync(sono);
       await insertOrReplaceBulkObjects(workFlowRes);
 
       await getWoResponse();
@@ -1911,6 +1910,7 @@ const caputeScrollOnUnmount = (event) => {
                     contentContainerStyle={{flexGrow: 1,}}
                     keyExtractor={(children)=> children?.line_number.toString()}
                     scrollEnabled={false}
+                     keyboardShouldPersistTaps={'handled'}
                     initialNumToRender={scrollVertical > 0 && item?.children?.length > 50 ? item?.children.length : Math.ceil(item?.children.length/4) }
                     />
                 </View>
@@ -2175,6 +2175,7 @@ const caputeScrollOnUnmount = (event) => {
               contentContainerStyle={{flexGrow: 1}}
               scrollEnabled={false}
               removeClippedSubviews={false}
+               keyboardShouldPersistTaps={'handled'}
             />
           
         </View>

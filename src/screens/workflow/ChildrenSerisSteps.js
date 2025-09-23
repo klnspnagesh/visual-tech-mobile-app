@@ -167,6 +167,7 @@ import {cp} from 'fs';
 import {MathTruncHandler} from '../../components/MathTruncHandler';
 import { WorkOrderUseContext } from '../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import { getSignFormMappings } from './WorkFlowUtils/viewFormUtils';
+import { match } from 'assert';
 
 let debounceTimer;
 
@@ -2384,7 +2385,7 @@ const closeSignatureModal = () => {
 
         // const newFileName = 'original_' + `${wostepid}_${item.name}`;
 
-        newFileName = 'original_' + `${wostepid}_${mappings.name}`;
+        newFileName = 'original_' + `${MathTruncHandler(wostepid)}_${mappings.name}`;
         newFilePath = `${folderPath}/${newFileName}`;
 
         const originalExists = await RNFS.exists(originalFilePath);
@@ -2470,6 +2471,8 @@ const closeSignatureModal = () => {
 
               if (fieldValue !== undefined) {
                 textObj.setText(String(fieldValue));
+              }else{
+                textObj.setText('');
               }
               return;
             }
@@ -2479,6 +2482,8 @@ const closeSignatureModal = () => {
                 caliculation_data?.[matchedCalculationField?.field_name];
               if (calcValue !== undefined) {
                 textObj.setText(String(calcValue));
+              }else{
+                textObj.setText('');
               }
               return;
             }
@@ -2488,6 +2493,8 @@ const closeSignatureModal = () => {
                 masterData?.[matchedRemoteField?.pdf_field];
               if (remoteValue !== undefined) {
                 textObj.setText(String(remoteValue));
+              }else{
+                textObj.setText('');
               }
               return;
             }
@@ -2579,8 +2586,8 @@ const closeSignatureModal = () => {
                   console.warn(`Missing checkBoxObj for ${actual_name}`);
                 }
               } else if (fieldType === 'PDFDropdown') {
-                const dropdown = form.getDropdown(actual_name);
                 const parsedChoiceResult = JSON.parse(woStep?.choice_result);
+                const dropdown = form.getDropdown(actual_name);
                 const matched_choice = choicesRes?.filter(
                   item =>
                     Number(item.workflow_step_choice_id) ===

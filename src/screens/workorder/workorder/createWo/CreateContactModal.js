@@ -9,10 +9,10 @@ import {
   TextInput,
   FlatList,
   ActivityIndicator,
-  KeyboardAvoidingView,
   Platform,
   ScrollView,
   Dimensions,
+  Keyboard,
 } from 'react-native';
 import React, {useEffect, useState} from 'react';
 import {
@@ -74,6 +74,7 @@ const CancelIcon = require('../../../../assets/Images/AddMain.png');
 const SaveIcon = require('../../../../assets/Images/saveLarge.png');
 import CloseSVGIcon from '../../../../assets/Images/CloseMain.svg';
 import SaveSVGIcon from '../../../../assets/Images/save.svg';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 
 const CreateContactModal = ({
   handleModalContact,
@@ -115,6 +116,7 @@ const CreateContactModal = ({
   const { handleMediaModal, mediaStatus } = WorkOrderUseContext();
 
   const closeModalAndNavigateBack = () => {
+    Keyboard.dismiss();
     handleModalContact();
   };
   let orientation = HandleModeChange();
@@ -626,12 +628,15 @@ const CreateContactModal = ({
         transparent
         visible={handleModal}
         propagateSwipe>
-        <KeyboardAvoidingView
-          // enableOnAndroid={true}
-          // keyboardShouldPersistTaps="handled"
-          style={styles.modalfirst}>
-          <View style={[styles.centeredView, {maxHeight: screenHeight * 0.9}]}>
-            <TouchableWithoutFeedback>
+           <KeyboardAvoidingView
+             style={{flex: 1}}
+             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+             keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
+             >
+              <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+        <View style={styles.modalfirst}>
+          <View style={[styles.centeredView, { maxHeight: screenHeight * 0.9 }]}>
+            
               <View
                 style={[
                   styles.pswdmodalView(orientation),
@@ -711,6 +716,7 @@ const CreateContactModal = ({
 
                 <ScrollView
                   onLayout={e => setContentHeight(e.nativeEvent.layout.height)}
+                  keyboardShouldPersistTaps={"handled"}
                   showsVerticalScrollIndicator={false}>
                   {isFirstNameFieldVisible && (
                     <View style={{ marginTop: 5 }}>
@@ -986,30 +992,11 @@ const CreateContactModal = ({
                 </View>
 
               </View>
-            </TouchableWithoutFeedback>
+            
           </View>
+        </View>
+        </TouchableWithoutFeedback>
         </KeyboardAvoidingView>
-        <AttachPickerContactModal
-          handleAttachPickerModal={() =>
-            setSelectedDocPickerModalVisible(false)
-          }
-          handleAttachPickerCloseModal={selectedDocPickerModalVisible}
-          handleimg={handleimgChange}
-          handleNextPageNavigation={handleTakeaPhoto}
-        />
-        <CameraModal
-          handleCameraModal={() => {
-            setcameraModalVisible(false);
-            setSelectedDocPickerModalVisible(false);
-          }} // Handle camera modal close
-          handleCameraCloseModal={cameraModalVisible} // Directly passing visibility state here
-          takePicture={takePicture}
-          switchCameraFun={switchCameraFun}
-          cameraFlip={cameraSwitch}
-          setcameraSwitch={setcameraSwitch}
-          loading={cameraLoading}
-          setloading={setcameraLoading}
-        />
       </Modal>
 
       {mediaStatus && (
@@ -1021,6 +1008,7 @@ const CreateContactModal = ({
           visible={handleModal}>
           <TouchableOpacity
             onPress={() => {
+              Keyboard.dismiss();
               handleMediaModal();
             }}
             style={styles.modalfirst}>

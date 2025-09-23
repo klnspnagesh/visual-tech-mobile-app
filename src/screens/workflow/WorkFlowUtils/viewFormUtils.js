@@ -3,6 +3,7 @@ import RNFS from 'react-native-fs';
 import {PDFDocument, rgb} from 'pdf-lib';
 import { Buffer } from 'buffer';
 import { Platform } from "react-native";
+import { MathTruncHandler } from "../../../components/MathTruncHandler";
 
 
 export const getSignFormMappings = async (
@@ -74,7 +75,7 @@ export const getSignFormMappings = async (
 
     const originalFilePath = `${folderPath}/${originalFileName}`;
 
-    const newFileName = 'original_' + `${matchedWorkflowStep?.woStepId}_${mappings[0].name}`;
+    const newFileName = 'original_' + `${MathTruncHandler(matchedWorkflowStep?.woStepId)}_${mappings[0].name}`;
 
     const newFilePath = `${folderPath}/${newFileName}`;
 
@@ -233,14 +234,14 @@ export const getSignFormMappings = async (
                                     if (drawWidth > 0 && drawHeight > 0 && rect.x >= 0 && drawY >= 0) {
                                         // Draw the signature image on the PDF
                                         page.drawRectangle({
-                                            x: rect.x + 80,
+                                            x: rect.x + 50,
                                             y: rect.y - 5,
                                             width: drawWidth * 2,
                                             height: drawY * 1.2,
                                             color: rgb(1, 1, 1),
                                         });
                                         page.drawImage(pngImage, {
-                                            x: rect.x + 80,
+                                            x: rect.x + 50,
                                             y: rect.y - 5,
                                             width: drawWidth * 2,
                                             height: drawY * 1.2,

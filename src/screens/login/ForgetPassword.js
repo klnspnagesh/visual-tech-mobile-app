@@ -85,7 +85,6 @@ const ForgetPassword = ({ navigation, route, routeCallBack }) => {
     setisValid(true);
     const trimmedUsername = username.trim();
     const trimmedEmail = userEmail.trim();
-
     if (!trimmedUsername && !trimmedEmail) {
       setEmailError('');
       return;

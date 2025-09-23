@@ -63,6 +63,7 @@ import WOCommunicationList from './WOCommunicationList';
 import {
   getModifiedWoByDate,
   readMailsFromCust,
+  workorderListAsync,
 } from '../../services/AuthService';
 // import {Client} from '@twilio/conversations';
 import SelectComTypeModal from './modals/SelectComTypeModal';
@@ -229,7 +230,7 @@ const WorkOrderDetails = ({ route, navigation }) => {
     setSelectedNoteId2(noteId);
   };
 
-  const [dataArr, setDataArr] = React.useState([]);
+  // const [dataArr, setDataArr] = React.useState([]);
   const [techAvatar, setTechAvatar] = useState('');
   const [selComTypeModal, setSelComTypeModal] = React.useState(false);
   const [totalCountStatus, setTotalCountStatus] = useState(0);
@@ -328,7 +329,7 @@ const WorkOrderDetails = ({ route, navigation }) => {
   const onRefresh = async () => {
     setRefreshing(true);
     try {
-      const woRes = await getModifiedWoByDate(sono);
+      const woRes = await workorderListAsync(sono);
       await insertOrReplaceBulkObjects(woRes);
 
       await getWorkOrdersDetails();
@@ -370,7 +371,7 @@ const WorkOrderDetails = ({ route, navigation }) => {
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          'SELECT * FROM tag',
+          'SELECT * FROM tags',
           [],
           (_, { rows }) => {
             const data = rows.raw();
@@ -497,8 +498,7 @@ const WorkOrderDetails = ({ route, navigation }) => {
   };
   const getWorkOrdersDetails = useCallback(async () => {
     try {
-      const [isConnected, user] = await Promise.all([
-        NetInfo.fetch().then(state => state.isConnected),
+      const [user] = await Promise.all([
         getUserFromStorageAsync(Strings.EMPID),
       ]);
       const avatar = await getUserFromStorageAsync(Strings.TECH_NAME);
@@ -997,7 +997,7 @@ const needWoRender = isArrayPayload
                           </View>
                         </TouchableOpacity>
                       )}
-                      {communicationEnable === true && (
+                      {/* {communicationEnable === true && (
                         <TouchableOpacity
                           onPress={() =>
                             navigation.navigate(BOTTOM_TAB_NAVIGATION, {
@@ -1016,7 +1016,7 @@ const needWoRender = isArrayPayload
                             />
                           </View>
                         </TouchableOpacity>
-                      )}
+                      )} */}
 
                       {isInMemoryBoard ? (
                         <TouchableOpacity
@@ -1515,7 +1515,7 @@ const needWoRender = isArrayPayload
                               </View>
                             )}
 
-                            <TouchableOpacity
+                            {/* <TouchableOpacity
                               onPress={() =>
                                 navigation.navigate(BOTTOM_TAB_NAVIGATION, {
                                   screen: Strings.COMMUNICATION,
@@ -1529,7 +1529,7 @@ const needWoRender = isArrayPayload
                                 width={iconSizeValue}
                                 height={iconSizeValue}
                               />
-                            </TouchableOpacity>
+                            </TouchableOpacity> */}
                           </View>
                         )}
                       </View>
@@ -1852,7 +1852,7 @@ const needWoRender = isArrayPayload
                   style={WoDetailsStyles.collapseHeaderView}>
                   <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
                     <View style={WoDetailsStyles.iconTxtView}>
-                      <TouchableOpacity
+                      {/* <TouchableOpacity
                         onPress={() => {
                           navigation.navigate(BOTTOM_TAB_NAVIGATION, {
                             screen: Strings.COMMUNICATION,
@@ -1872,7 +1872,7 @@ const needWoRender = isArrayPayload
                             color={'black'}
                           />
                         </View>
-                      </TouchableOpacity>
+                      </TouchableOpacity> */}
                       <View>
                         <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
                           {Strings.COMMUNICATION}
@@ -1898,7 +1898,7 @@ const needWoRender = isArrayPayload
                 </TouchableOpacity>
               </CollapseHeader>
               <CollapseBody>
-                {dataArr?.length > 0 ? (
+                {/* {dataArr?.length > 0 ? (
                   <WOCommunicationList
                     navigation={navigation}
                     dataArr={dataArr.slice(0, 3)}
@@ -1907,7 +1907,7 @@ const needWoRender = isArrayPayload
                   <Text style={WoDetailsStyles.noeqptTxt(fontSize)}>
                     {Strings.NOCOMMUNICATION}
                   </Text>
-                )}
+                )} */}
               </CollapseBody>
             </Collapse>
           )}

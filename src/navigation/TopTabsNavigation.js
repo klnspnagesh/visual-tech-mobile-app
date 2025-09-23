@@ -21,6 +21,7 @@ import {
   Dimensions,
   Animated,
   Platform,
+  Keyboard
 } from 'react-native';
 import {KeyboardAvoidingView} from 'react-native-keyboard-controller';
 import {WORK_ORDER_DETAILS, WORKFLOWS, MEDIA_CENTER} from '../utils/constants';
@@ -45,6 +46,7 @@ const UnFilledLibrary = '../assets/Images/bookmarklight.png';
 
 import {useFontSize} from '../components/FontSizeContext';
 import {SafeAreaView} from 'react-native-safe-area-context';
+import { TouchableWithoutFeedback } from 'react-native';
 
 const Tab = createMaterialTopTabNavigator();
 function MyTabBar({
@@ -285,8 +287,10 @@ const TopTabsNavigation = ({route, navigation}) => {
       <KeyboardAvoidingView
              style={{flex: 1}}
              behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-             keyboardVerticalOffset={Platform.OS === 'ios' ? 133 : 0}
+             keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
              >
+              <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+                <>
       <DynamicHeader
         title={_title}
         route={params}
@@ -319,6 +323,8 @@ const TopTabsNavigation = ({route, navigation}) => {
           listeners={() => setTitle(MEDIA_CENTER)}
         />
       </Tab.Navigator>
+      </>
+      </TouchableWithoutFeedback>
     </KeyboardAvoidingView>
     </SafeAreaView>
   );

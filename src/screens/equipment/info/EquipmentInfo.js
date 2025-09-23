@@ -144,7 +144,6 @@ const EquipmentInfo = ({route, navigation}) => {
             for (let i = 0; i < results.rows.length; i++) {
               memoryNoteData.push(results.rows.item(i));
             }
-
             const filteredData = memoryNoteData;
 
             let res = await fetchSingeResultSet(filteredData);
@@ -170,7 +169,7 @@ const EquipmentInfo = ({route, navigation}) => {
     setmemoryBoardNote(prevNotes => {
       return prevNotes.filter(
         note =>
-          note.recent_view_id !== recentViewId || note.work_order_id !== woId,
+          Number(note.recent_view_id) !== recentViewId || Number(note.work_order_id) !== woId,
       );
     });
     setIsInMemoryBoard(false);
