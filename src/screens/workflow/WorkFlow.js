@@ -894,9 +894,9 @@ const WorkFlow = ({
       sectionCollapseExpandHandler();
     }
      return ()=>{
-       handleScrollStorage(scrollPosition?.current)
+       handleScrollStorage(scrollPosition.current)
     }
-  }, []);
+  }, [scrollPosition.current]);
 
 
 

@@ -243,7 +243,7 @@ const WorkFlowAttachments = ({
             onLongPress={() => HandleAttachmentDeleteModal(it)}>
             <Image
               source={
-                it?.original_file_path.includes('signature')
+                it?.original_file_path?.includes('signature')
                   ? {
                       uri: `file://${it?.original_file_path}?t=${Date.now()}`,
                       cache: 'reload',
