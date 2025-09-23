@@ -340,7 +340,7 @@ const ColorModal = ({
                         <FlatList
                           data={filteredTags}
                           extraData={filteredTags}
-                          keyExtractor={(item) => MathTruncHandler(item?.tag_id)?.toString()}
+                          keyExtractor={(item, index) => String(item?.tag_id ?? index)}
                           renderItem={({ item }) => {
                             const bgColor = item?.color || Colors.todostatusbgColor;
                             const textColor = getContrastTextColor(bgColor);
