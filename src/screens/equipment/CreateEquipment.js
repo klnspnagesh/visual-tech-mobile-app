@@ -326,7 +326,7 @@ const CreateEquipment = ({ route, navigation }) => {
           }
 
           SubNavigation({
-            to: route?.params?.type === 'Add' ? Strings.TOP_EQUIP_TABS_NAVIGATION : 'Details',
+            to: Strings.TOP_EQUIP_TABS_NAVIGATION,
             screen: Strings.EQUIPMENT_INFO,
             navigation: navigation,
             params: {

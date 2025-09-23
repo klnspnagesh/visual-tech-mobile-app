@@ -1121,7 +1121,9 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
       const res = await CreateWoFun();
       saveFlagForTabRender(true);
       if (res.success) {
-        
+    
+        enableBackButton(navigation)
+      
           const obj = {
             sono: res?.data?.workOrderResponse?.data?.work_order_id || 0,
             interfacenumber:
@@ -1136,19 +1138,16 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
             screen: route?.params?.screen ? route?.params?.screen : '',
             from_screen: route?.params?.from_screen || '',
           }
-        if (route?.params?.type == 'Add') {
+   
           SubNavigation({
             to: TOP_TABS_NAVIGATION,
             screen: Strings.DETAILS,
             params: obj,
             navigation: navigation,
           });
-        } else {
-          SubNavigation({ to: Strings.DETAILS, params: obj, navigation }); //temp fix
-          }
+       
         setSpinnerSave(false);
         setdataChanged(false);
-        enableBackButton(navigation)
       } else {
         setSpinnerSave(false);
         enableBackButton(navigation)
