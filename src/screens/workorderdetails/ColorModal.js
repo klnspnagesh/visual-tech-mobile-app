@@ -297,49 +297,53 @@ const ColorModal = ({
                 )}
                 <View style={{marginTop: 10}}>
                 
-                  <TextInput
-                    style={[
-                      styles.textInput(fontSize, orientation),
-                      styles.inputStyle(fontSize, orientation),
-                    ]}
-                    placeholder={Strings.TAGNAMEPLACEHOLDER}
-                    value={title}
-                    multiline={true}
-                    ref={tagNoteRef}
-                    onFocus={() => {
-                      setFilteredTags(allTags);
-                      setShowDropdown(true);
-                    }}
-                    onChangeText={text => {
-                      if (text.length <= 50) {
-                        setTitle(text);
-                        setIsValid(false);
+                <TextInput
+  style={[
+    styles.textInput(fontSize, orientation),
+    styles.inputStyle(fontSize, orientation),
+  ]}
+  placeholder={Strings.TAGNAMEPLACEHOLDER}
+  value={title}
+  multiline={true}
+  ref={tagNoteRef}
+  onFocus={() => {
+    setFilteredTags(allTags);
+    setShowDropdown(true);
+  }}
+  onChangeText={text => {
+    if (text.length <= 50) {
+      setTitle(text);
+      setIsValid(false);
 
-                        const filtered = allTags.filter(tag =>
-                          tag?.tag_data?.toLowerCase().includes(text?.toLowerCase()),
-                        );
-                        setFilteredTags(filtered);
-                        setShowDropdown(true);
-                      } else {
-                        Alert.alert(
-                          'Warning',
-                          'Tag length exceeded 50 characters!',
-                        );
-                      }
-                    }}
-                    placeholderTextColor={Colors.gray_7} 
-                  />
+      // ✅ Use text directly, not title state
+      const filtered = allTags.filter(tag =>
+        tag?.tag_data?.toLowerCase().includes(text.toLowerCase())
+      );
+ console.log(text,'texttexttexttexttext',filtered);
+      setFilteredTags(filtered);
+      setShowDropdown(true);
+    } else {
+      Alert.alert(
+        'Warning',
+        'Tag length exceeded 50 characters!',
+      );
+    }
+  }}
+  placeholderTextColor={Colors.gray_7}
+/>
+
                   {showDropdown &&
                    (filteredTags?.length > 0 ? (
                     <View style={styles.dropdownContainer(orientation)}>
-                      <ScrollView
+                      {/* <ScrollView
                         nestedScrollEnabled
                         keyboardShouldPersistTaps="handled"
-                        contentContainerStyle={styles.dropdownScroll}>
+                        contentContainerStyle={styles.dropdownScroll}> */}
 
                         <FlatList
                           data={filteredTags}
-                          keyExtractor={(item) => MathTruncHandler(item?.tag_id)?.toString()}
+                          extraData={filteredTags}
+                          keyExtractor={(item, index) => String(item?.tag_id ?? index)}
                           renderItem={({ item }) => {
                             const bgColor = item?.color || Colors.todostatusbgColor;
                             const textColor = getContrastTextColor(bgColor);
@@ -374,7 +378,7 @@ const ColorModal = ({
                           }}
                         />
 
-                      </ScrollView>
+                      {/* </ScrollView> */}
                     </View>
                   ) : (
                       <View>

@@ -7,6 +7,7 @@ import {BottomTabValues} from '../../utils/constants';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
 import {upsertDivision} from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
+import { processmultiplePdfs, upsertMasterForm } from '../../sqlDatabase/LocalDbComponents/DbMultiplePdfs';
 
 export const useSocketInit = onUpdateEvent => {
   // ✅ Converted to custom hook
@@ -130,7 +131,33 @@ export const useSocketInit = onUpdateEvent => {
             objects,
           },
         ];
-        await insertOrReplaceBulkObjects(bulkData);
+        if(mappedTableName === 'master_form'){
+          const {
+            master_form_id: masterFormId,
+            name: pdfName,
+            workflow_id: wflowId,
+            pdf_mapping_fields,
+            pdf,
+          } = objects[0] || {};
+          const pdfMappingFields = JSON.stringify(pdf_mapping_fields);
+          const Original_path_url = await processmultiplePdfs(pdfName, pdf);
+          if (masterFormId) {
+            try {
+              await upsertMasterForm(
+                masterFormId,
+                pdfName,
+                pdfMappingFields,
+                Original_path_url,
+                wflowId,
+              );
+            } catch (err) {
+              console.error('Upsert error:', err);
+            }
+          } else {
+          }
+        }else{
+          await insertOrReplaceBulkObjects(bulkData);
+        }
       }
     } catch (err) {
       console.error('Error processing workflow batch:', err);

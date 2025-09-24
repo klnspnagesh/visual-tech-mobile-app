@@ -1,4 +1,4 @@
-// // utils/BackButtonHandler.js
+// utils/BackButtonHandler.js
 // import { BackHandler } from 'react-native';
 
 // let backHandlerRef = null;
@@ -15,54 +15,59 @@
 //   }
 // };
 
+
+
 // utils/BackButtonHandler.js
 import { BackHandler, Platform } from 'react-native';
- 
+
 let backHandlerRef = null;
-let navigationListenerRef = null;
- 
+
 /**
-* Disable back navigation on both Android & iOS
-* - Android: blocks hardware back
-* - iOS: blocks swipe gesture & header back button
-*/
+ * Disable back navigation on Android & iOS
+ * - Android: blocks hardware back
+ * - iOS: blocks swipe gesture & header back button
+ */
 export const disableBackButton = (navigation) => {
   // ✅ Android hardware back
   if (!backHandlerRef) {
     backHandlerRef = BackHandler.addEventListener('hardwareBackPress', () => true);
   }
- 
-  if (navigation) {
-    // ✅ Prevent navigation (header back + swipe completion)
-    if (!navigationListenerRef) {
-      navigationListenerRef = navigation.addListener('beforeRemove', (e) => {
-        e.preventDefault();
-      });
-    }
- 
-    // ✅ iOS-specific: disable the swipe gesture entirely
-    if (Platform.OS === 'ios') {
-      navigation.setOptions({ gestureEnabled: false });
-    }
+
+  if (Platform.OS === 'ios' && navigation) {
+    // Save original gestureEnabled to restore later
+    navigation._originalGestureEnabled = navigation?.options?.gestureEnabled ?? true;
+
+    // Disable swipe gesture
+    navigation.setOptions({ gestureEnabled: false });
+
+    // Prevent header back button
+    navigation._beforeRemoveListener = navigation.addListener('beforeRemove', (e) => {
+      e.preventDefault();
+    });
   }
 };
- 
+
 /**
-* Re-enable normal back navigation
-*/
+ * Re-enable back navigation
+ */
 export const enableBackButton = (navigation) => {
+  // ✅ Android: remove hardware back block
   if (backHandlerRef) {
     backHandlerRef.remove();
     backHandlerRef = null;
   }
- 
-  if (navigationListenerRef && navigation) {
-    navigationListenerRef(); // unsubscribe
-    navigationListenerRef = null;
-  }
- 
-  // ✅ Re-enable iOS swipe gesture
-  if (navigation && Platform.OS === 'ios') {
-    navigation.setOptions({ gestureEnabled: true });
+
+  if (Platform.OS === 'ios' && navigation) {
+    // Remove header back prevention
+    if (navigation._beforeRemoveListener) {
+      navigation._beforeRemoveListener();
+      navigation._beforeRemoveListener = null;
+    }
+
+    // Restore swipe gesture
+    if (navigation._originalGestureEnabled !== undefined) {
+      navigation.setOptions({ gestureEnabled: navigation._originalGestureEnabled });
+      delete navigation._originalGestureEnabled;
+    }
   }
 };

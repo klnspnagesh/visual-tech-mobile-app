@@ -55,6 +55,7 @@ import {getCustomerDataFromDb} from '../../../utils/CustomerNameById';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 import {useTabData} from '../../../navigation/CreateTopTabContext/TabDataContext';
 import useIsConnected from '../../../components/atoms/useIsConnected';
+import { MathTruncHandler } from '../../../components/MathTruncHandler';
 
 const EquipmentWorkFlows = ({
   route,
@@ -252,7 +253,7 @@ const EquipmentWorkFlows = ({
         tx => {
           tx.executeSql(
             'SELECT * FROM work_order_equipment woEquip inner join work_order wo on woEquip.work_order_id =wo.work_order_id Where woEquip.equipment_id=?',
-            [equipId],
+            [MathTruncHandler(equipId)],
             async (_, res) => {
               const equipments = [];
               for (let i = 0; i < res.rows.length; i++) {
@@ -449,10 +450,10 @@ const EquipmentWorkFlows = ({
                       screen: Strings.DETAILS,
                       params: {
                         equipmentName: route?.params?.equipmentName,
-                        equipmentId: route?.params?.equipmentId,
-                        id: route?.params?.id,
-                        sono: it.work_order_id,
-                        interfacenumber: it.interface_number,
+                        equipmentId: MathTruncHandler(route?.params?.equipmentId),
+                        id: MathTruncHandler(route?.params?.id),
+                        sono: MathTruncHandler(it.work_order_id),
+                        interfacenumber: MathTruncHandler(it.interface_number),
                         custNo: it.customer_id,
                         customerName: route?.params?.custName,
                         jobStatus: it.status,

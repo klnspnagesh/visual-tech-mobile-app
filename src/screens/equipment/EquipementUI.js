@@ -866,7 +866,8 @@ const EquipementUI = ({
                       ),
                       { paddingTop: 8 },
                     ]}
-                    multiline={true}
+                    multiline={item.control_type === 'Numeric'
+                      ? false : true}
                     paddingVertical={6}
                     editable={!Boolean(activeDropdownId)}
                     returnKeyType='done'
