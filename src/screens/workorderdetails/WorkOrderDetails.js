@@ -230,7 +230,7 @@ const WorkOrderDetails = ({ route, navigation }) => {
     setSelectedNoteId2(noteId);
   };
 
-  // const [dataArr, setDataArr] = React.useState([]);
+  const [dataArr, setDataArr] = React.useState([]);
   const [techAvatar, setTechAvatar] = useState('');
   const [selComTypeModal, setSelComTypeModal] = React.useState(false);
   const [totalCountStatus, setTotalCountStatus] = useState(0);
@@ -556,42 +556,42 @@ const WorkOrderDetails = ({ route, navigation }) => {
     SetTagFullName(tag);
   };
 
-  // const getConverstaionList = useCallback(async () => {
-  //   // setLoading(true);
-  //   if (isConnected) {
-  //     const Ttoken = await getUserFromStorageAsync(TWILIO_TOKEN);
-  //     const client = TwilioClient(Ttoken);
-  //     const conversationList = (await client.getSubscribedConversations())
-  //       .items;
-  //     const targetConversation = conversationList.filter(conversation => {
-  //       if (conversation.attributes.wono === JSON.parse(sono)) {
-  //         return conversation;
-  //       }
-  //     });
-  //     let inpObj = {
-  //       user: EMAIL,
-  //       password: PASSWORD,
-  //     };
-  //     const res = await readMailsFromCust(inpObj);
-  //     let emailArr = res?.data?.emails?.sort(
-  //       (a, b) => new Date(b.date) - new Date(a.date),
-  //     );
-  //     emailArr = emailArr === undefined ? [] : emailArr;
-  //     const conversationArr = targetConversation.toSorted(
-  //       (a, b) => new Date(b.dateCreated) - new Date(a.dateCreated),
-  //     );
-  //     const communicationArr = [...conversationArr, ...emailArr];
-  //     setDataArr(communicationArr);
-  //     setLoading(false);
-  //   } else {
-  //     setDataArr([]);
-  //     setLoading(false);
-  //   }
-  // }, [sono]);
+  const getConverstaionList = useCallback(async () => {
+    // setLoading(true);
+    if (isConnected) {
+      const Ttoken = await getUserFromStorageAsync(TWILIO_TOKEN);
+      const client = TwilioClient(Ttoken);
+      const conversationList = (await client.getSubscribedConversations())
+        .items;
+      const targetConversation = conversationList.filter(conversation => {
+        if (conversation.attributes.wono === JSON.parse(sono)) {
+          return conversation;
+        }
+      });
+      let inpObj = {
+        user: EMAIL,
+        password: PASSWORD,
+      };
+      const res = await readMailsFromCust(inpObj);
+      let emailArr = res?.data?.emails?.sort(
+        (a, b) => new Date(b.date) - new Date(a.date),
+      );
+      emailArr = emailArr === undefined ? [] : emailArr;
+      const conversationArr = targetConversation.toSorted(
+        (a, b) => new Date(b.dateCreated) - new Date(a.dateCreated),
+      );
+      const communicationArr = [...conversationArr, ...emailArr];
+      setDataArr(communicationArr);
+      setLoading(false);
+    } else {
+      setDataArr([]);
+      setLoading(false);
+    }
+  }, [sono]);
 
-  // const TwilioClient = Ttoken => {
-  //   return new Client(Ttoken);
-  // };
+  const TwilioClient = Ttoken => {
+    return new Client(Ttoken);
+  };
 
   const getMemoryInfo = React.useCallback(async () => {
     db.transaction(tx => {
@@ -997,7 +997,7 @@ const needWoRender = isArrayPayload
                           </View>
                         </TouchableOpacity>
                       )}
-                      {/* {communicationEnable === true && (
+                      {communicationEnable === true && (
                         <TouchableOpacity
                           onPress={() =>
                             navigation.navigate(BOTTOM_TAB_NAVIGATION, {
@@ -1016,7 +1016,7 @@ const needWoRender = isArrayPayload
                             />
                           </View>
                         </TouchableOpacity>
-                      )} */}
+                      )}
 
                       {isInMemoryBoard ? (
                         <TouchableOpacity
@@ -1515,7 +1515,7 @@ const needWoRender = isArrayPayload
                               </View>
                             )}
 
-                            {/* <TouchableOpacity
+                            <TouchableOpacity
                               onPress={() =>
                                 navigation.navigate(BOTTOM_TAB_NAVIGATION, {
                                   screen: Strings.COMMUNICATION,
@@ -1529,7 +1529,7 @@ const needWoRender = isArrayPayload
                                 width={iconSizeValue}
                                 height={iconSizeValue}
                               />
-                            </TouchableOpacity> */}
+                            </TouchableOpacity>
                           </View>
                         )}
                       </View>
@@ -1841,7 +1841,6 @@ const needWoRender = isArrayPayload
               )}
             </CollapseBody>
           </Collapse>
-
           {communicationEnable === true && (
             <Collapse
               isExpanded={!CommunicationsExpanded}

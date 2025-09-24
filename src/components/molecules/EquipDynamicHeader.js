@@ -616,14 +616,15 @@ const EquipDynamicHeader = ({
         <View style={styles.eqinfoDetails}>
           <TouchableOpacity
             onPress={() => {
-              const params = route?.params?.custNo ? route?.params : route;
+              let params = route?.params?.custNo ? route?.params : route;
+              params = params.custNo ? params : params?.params;
               navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
                 screen: 'INFO_CUSTOMER',
-                custItem: params?.custNo || params?.custId,
+                custItem: params?.custNo || params?.custId || params?.custItem,
                 wonum: params?.sono,
                 status: params?.jobStatus,
                 interfacenumber: params?.interfacenumber,
-                custName: params?.customerName,
+                custName: params?.customerName || params?.custName,
                 from_screen: 'equipment',
               });
             }}>
