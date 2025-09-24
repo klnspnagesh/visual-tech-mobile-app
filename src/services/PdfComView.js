@@ -635,8 +635,14 @@ const PdfComView = ({route, navigation}) => {
                 matched_item?.step_required === false &&
                 matched_item?.note_required === false && 
                 matched_item?.image_required === false;
+
+                const onlyStepRequired = 
+                matched_item?.step_required === true &&
+                matched_item?.note_required === false &&
+                matched_item?.image_required === false;
+
                 if (fieldValue === 'checked') {
-                  if(notRequiredStep){
+                  if(notRequiredStep || onlyStepRequired){
                     await updateStepComplete(
                       matched_item?.workorder_step_id,
                       false,
