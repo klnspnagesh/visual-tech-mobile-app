@@ -652,14 +652,15 @@ const ChildrenSerisSteps = ({
       );
 
       let updatedAttachments;
-      if (signatureIndex !== -1) {
-        // Replace existing signature
-        updatedAttachments = [...currentAttachments];
-        updatedAttachments[signatureIndex] = signatureAttachment;
-      } else {
-        // Add new signature
-        updatedAttachments = [...currentAttachments, signatureAttachment];
-      }
+      updatedAttachments = [signatureAttachment];
+      // if (signatureIndex !== -1) {
+      //   // Replace existing signature
+      //   updatedAttachments = [...currentAttachments];
+      //   updatedAttachments[signatureIndex] = signatureAttachment;
+      // } else {
+      //   // Add new signature
+      //   updatedAttachments = [...currentAttachments, signatureAttachment];
+      // }
       // Sync both state and item.attachment_list
       // if (item) {
       //   item.attachment_list = updatedAttachments;
@@ -704,10 +705,10 @@ const ChildrenSerisSteps = ({
       // Mark step as allowing attachments and complete level
       // selectedSignatureStep.resallowAttachment = true;
       setContentState(true);
+      setWorkOrderAttachments(updatedAttachments);
       // stop the execution if the sign is not for the form
        const signature_attribute = stepUpdate?.signature_attribute;
       if (!signature_attribute.master_form && signature_attribute.workflow) {
-        setWorkOrderAttachments(updatedAttachments);
         return;
       }
 
@@ -837,7 +838,7 @@ const closeSignatureModal = () => {
     const stepUpdate = {
       ...item,
       resallowAttachment: true,
-      attachment_list: [...(item.attachment_list || []), img],
+      attachment_list: item?.type === 'Signature' ? [img] : [...(item.attachment_list || []), img],
     };
     setWorkOrderAttachments(stepUpdate?.attachment_list);
     if (
@@ -926,7 +927,7 @@ const closeSignatureModal = () => {
         const stepUpdate = {
       ...item,
       resallowAttachment: true,
-      attachment_list: [...(item.attachment_list || []), img],
+      attachment_list: item?.type === 'Signature' ? [img] : [...(item.attachment_list || []), img],
     };
     setWorkOrderAttachments(stepUpdate?.attachment_list);
     if (

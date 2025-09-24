@@ -415,3 +415,47 @@ export const workFlowCount = sono => {
     });
   });
 };
+
+export const getSteptypeBasedOnReferenceId = (reference_id) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT * FROM work_order_workflow_step WHERE work_order_workflow_step_id = ?',
+        [reference_id],
+        (_, results) => {
+          if (results.rows.length > 0) {
+            const parsedItem = JSON.parse(results.rows.item(0).attribute);
+            resolve(parsedItem[0]?.step_type);
+          } else {
+            resolve('');
+          }
+        },
+        (_, error) => {
+          console.error('Error fetching required step:', error);
+        },
+      );
+    });
+  });
+};
+
+export const getAttachCountBasedOnReferenceId = (reference_id) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT * FROM attachment WHERE reference_id = ?',
+        [reference_id],
+        (_, results) => {
+          if (results.rows.length > 0) {
+            resolve(results.rows.item(0));
+          } else {
+            resolve(null);
+          }
+        },
+        (_, error) => {
+          console.error('Error fetching required step:', error);
+          resolve(false);
+        },
+      );
+    });
+  });
+};
