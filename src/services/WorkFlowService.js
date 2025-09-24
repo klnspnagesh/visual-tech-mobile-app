@@ -407,7 +407,7 @@ export const deleteWorkFlowAsync = async (
       Environment.ninePackUrl +
       `/workorder_workflow/workflow/${workflow_id}/workorder_workflow/${MathTruncHandler(
         work_order_workflow_id,
-      )}/workorder_id/${MathTruncHandler(sono)}`;
+      )}/workorder_id/${MathTruncHandler(sono)}/${uuidNo}`;
     await addTransactionInUUID('', uuidNo);
     await insertTransactionFun(
       'workorder_workflow Delete',
@@ -430,6 +430,7 @@ export const deleteWorkFlowAsync = async (
       .fetch(APIMETHODS.DELETE, requestUrl, headers)
       .then(resp => resp.json())
       .then(async resJson => {
+        console.log(resJson,workflow_id,work_order_workflow_id,sono,'resJson')
         if (resJson.success) {
           await UpdateTransactionFun(
             isConnected,
