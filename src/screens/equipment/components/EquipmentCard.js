@@ -495,7 +495,7 @@ const EquipmentCard = ({
   };
   const NavigateToImage = (it, index) => {
     if (it?.file_type?.startsWith(APPLICATIONSLASH)) {
-      // showPdfFun(it);
+      showPdfFun(it);
       AttachmentCloseModal()
     } else {
       seteqptImageModalVisible(true);

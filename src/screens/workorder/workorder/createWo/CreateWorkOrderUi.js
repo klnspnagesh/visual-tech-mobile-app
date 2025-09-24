@@ -1801,7 +1801,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                                         CreateWoUiStyles.custEquipNbrInput(
                                           fontSize,
                                         ),
-                                        { height: customerInputHeights },
+                                        // { height: customerInputHeights },
                                       ]}
                                       multiline={true}
                                       editable={false}
@@ -1974,16 +1974,12 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                                     orientation,
                                   )}>
                                   <View style={CreateWoUiStyles.textinputIcon}>
-                                    <ScrollView
-                                      style={{ flex: 1 }}
-                                      scrollEnabled={!dropdownScrollDisable}
-                                      keyboardShouldPersistTaps={'handled'}>
                                       <TextInput
                                         style={[
                                           CreateWoUiStyles.custEquipNbrInput(
                                             fontSize,
                                           ),
-                                          { height: addressInputHeights },
+                                          // { height: addressInputHeights },
                                           CreateWoUiStyles.textInput,
                                         ]}
                                         placeholder={
@@ -2005,7 +2001,6 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                                           }
                                         }}
                                       />
-                                    </ScrollView>
                                     <View style={CreateWoUiStyles.edgeiconStyle}>
                                       <Icon
                                         name={'location'}

@@ -64,17 +64,11 @@ android {
             project.hasProperty("MY_ENV") && 
             project.MY_ENV == "dev" ? "VTM-Dev" :
             "Visual Tech"
+            signingConfig signingConfigs.release
+            shrinkResources true
+            minifyEnabled enableProguardInReleaseBuilds
+            proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
         }
-        // debug {
-        //     signingConfig signingConfigs.debug
-        // }
-       
-        // release {
-        //     signingConfig signingConfigs.release
-        //     shrinkResources true
-        //     minifyEnabled enableProguardInReleaseBuilds
-        //     proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
-        // }
     }
     externalNativeBuild {
         cmake {

@@ -300,7 +300,7 @@ const setSocketUpdate = React.useCallback(
 
   const NavigateToImage = (it, index) => {
     if (it.file_type?.startsWith(APPLICATIONSLASH)) {
-      // showPdfFun(it);
+      showPdfFun(it);
       setImageModalVisible(false);
     } else {
       setImageModalVisible(true);

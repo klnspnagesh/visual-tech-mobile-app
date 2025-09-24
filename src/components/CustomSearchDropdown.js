@@ -21,6 +21,7 @@ import {
 import { useFontSize } from './FontSizeContext';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Strings from '../utils/Strings';
+import { WINDOWHEIGHT } from '../utils/constants';
 
 const EmptyListComponent = (filteredData, textInput) => {
   if (filteredData?.length === 0 && textInput?.length > 0) {
@@ -231,8 +232,8 @@ const styles = StyleSheet.create({
     backgroundColor: handleDropdown ? '#fff' : undefined,
   }),
   inputSearchStyle: (fontSize, handleDropdown, isLabelRequired) => ({
-    height: 36,
-    // width: isLabelRequired ? '95%' : '92%',
+    height: (WINDOWHEIGHT * 4.2) / 100,
+    width: isLabelRequired ? '90%' : '89%',
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: Colors.black,
     letterSpacing:0.5,

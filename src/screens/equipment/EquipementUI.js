@@ -24,6 +24,7 @@ import {
   ORIGINALEQPTMASTERFIELDS,
   PREFERENCES,
   Varaitions,
+  WINDOWHEIGHT,
   equipementUI_keys,
   equipement_type,
   manufacture_type,
@@ -1716,8 +1717,8 @@ const EquipementUI = ({
                                   fontSize,
                                 ),
                                 color: Colors.black,
-                                paddingVertical: 0,
-                                paddingTop: 10,
+                                // paddingVertical: 0,
+                                // paddingTop: 10,
                               },
                             ]}
                             multiline={true}
@@ -2533,7 +2534,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.14,
     color: Colors.details,
     width: '65%',
-    height: 'auto',
+    height: (WINDOWHEIGHT * 4.3) / 100,
     marginLeft: 10,
     borderRadius: 8,
     paddingLeft: 10,

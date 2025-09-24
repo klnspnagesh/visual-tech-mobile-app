@@ -112,7 +112,7 @@ const WorkFlowAttachments = ({
   const NavigateToImage = (it, index) => {
     if (it?.file_type?.startsWith('application/')) {
       closeModal()
-      // showPdfFun(it);
+      showPdfFun(it);
       return;
     }
     SetWoImage(it);
