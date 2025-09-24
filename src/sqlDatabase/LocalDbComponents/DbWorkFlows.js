@@ -421,7 +421,7 @@ export const getSteptypeBasedOnReferenceId = (reference_id) => {
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM work_order_workflow_step WHERE work_order_workflow_step_id = ?',
-        [reference_id],
+        [MathTruncHandler(reference_id)],
         (_, results) => {
           if (results.rows.length > 0) {
             const parsedItem = JSON.parse(results.rows.item(0).attribute);
@@ -443,7 +443,7 @@ export const getAttachCountBasedOnReferenceId = (reference_id) => {
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM attachment WHERE reference_id = ?',
-        [reference_id],
+        [MathTruncHandler(reference_id)],
         (_, results) => {
           if (results.rows.length > 0) {
             resolve(results.rows.item(0));
