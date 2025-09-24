@@ -125,6 +125,8 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
         : Number(inpObj.reference_id),
       reference_type: inpObj.reference_type,
       uuid_uuid: inpObj.uuid_uuid,
+      device_local_db_id: 2,
+      action: APIMETHODS.POST,
     };
     const requestUrl =
       Environment.ninePackUrl + '/attachment/AddAttachmentUUID';
@@ -151,6 +153,7 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
     UpdatedDBStatus = await insertOrUpdateAttachment(
       inpObj,
       handleAttachmentTable,
+      inpObj?.isConnected
     );
 
     if (results.rowsAffected > 0) {
@@ -263,6 +266,10 @@ export const UpdateWorkorderstep = async inpObj => {
       workorder_workflow_id: MathTruncHandler(inpObj?.workorder_workflow_id),
       content_note: inpObj?.content_note,
       choice_result: inpObj?.choice_result || null,
+      reference_type: notesTagsTypes.work_order_workflow_step,
+      device_local_db_id: 2,
+      action: APIMETHODS.POST,
+      uuid: inpObj?.uuid_id
     };
 
     await insertTransactionFun(
