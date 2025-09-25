@@ -405,7 +405,7 @@ export const deleteWorkFlowAsync = async (
       Environment.ninePackUrl +
       `/workorder_workflow/workflow/${MathTruncHandler(workflow_id)}/workorder_workflow/${MathTruncHandler(
         MathTruncHandler(work_order_workflow_id),
-      )}/workorder_id/${MathTruncHandler(sono)}`;
+      )}/workorder_id/${MathTruncHandler(sono)}/${uuidNo}`;
     await addTransactionInUUID('', uuidNo);
     await insertTransactionFun(
       'workorder_workflow Delete',

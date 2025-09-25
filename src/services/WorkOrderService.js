@@ -164,7 +164,7 @@ export const wostatusasync = async (sono, status) => {
 export const deleteTagAsync = async (tagId, isConnected, tagData, uuidNo) => {
   try {
     const requestUrl =
-      Environment.ninePackUrl + `/tag/${MathTruncHandler(tagId)}`;
+      Environment.ninePackUrl + `/tag/${MathTruncHandler(tagId)}/${uuidNo}`;
     await addTransactionInUUID('', uuidNo);
     await insertTransactionFun(
       'Tag Delete',
