@@ -1215,6 +1215,8 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
       } catch (error) { }
     };
     fetchData();
+
+    return () => { enableBackButton(navigation) };
   }, []);
 
   const convertToDateFormat = date => {
