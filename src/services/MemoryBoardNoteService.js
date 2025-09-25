@@ -20,6 +20,12 @@ export const addMemoryBoardNoteAsync = async (InpObj, uuidNo) => {
   const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
   try {
     let response = {};
+    InpObj = {
+      ...InpObj,
+      uuid: uuidNo,
+      device_local_db_id : 2,
+      action : APIMETHODS.POST,
+      };
     const requestUrl = Environment.ninePackUrl + `/customer/recent/view`;
     await addTransactionInUUID('', uuidNo);
 
@@ -40,7 +46,7 @@ export const addMemoryBoardNoteAsync = async (InpObj, uuidNo) => {
         trusty: true,
       })
         .fetch(
-          'POST',
+          APIMETHODS.POST,
           requestUrl,
           {
             'Content-Type': CONTENT_TYPE,
@@ -56,7 +62,7 @@ export const addMemoryBoardNoteAsync = async (InpObj, uuidNo) => {
               transId[0]?.transaction_id,
               '', // zero''
               JSON.stringify(resJson?.data),
-              resJson?.data?.recent_view_id,
+              resJson?.data?.recentview?.recent_view_id,
             );
           }
           return resJson;
@@ -68,19 +74,18 @@ export const addMemoryBoardNoteAsync = async (InpObj, uuidNo) => {
       response = res;
     }
 
-    return new Promise((resolve, reject) => {
-      let maxRecentViewId = response?.data?.recent_view_id
-        ? response?.data?.recent_view_id
+    return new Promise(async (resolve, reject) => {
+      let maxRecentViewId = response?.data?.recentview?.recent_view_id
+        ? response?.data?.recentview?.recent_view_id
         : 0;
-      const user_id = response?.data?.user_id;
-
+      const user_id = await getUserFromStorageAsync(Strings.USER_ID);
       db.transaction(tx => {
         tx.executeSql(
           'SELECT MAX(recent_view_id) AS maxRecentViewId FROM recent_view',
           [],
           (_tx, result) => {
-            maxRecentViewId = response?.data?.recent_view_id
-              ? response?.data?.recent_view_id
+            maxRecentViewId = response?.data?.recentview?.recent_view_id
+              ? response?.data?.recentview?.recent_view_id
               : result?.rows?.item(0)?.maxRecentViewId
               ? result?.rows?.item(0)?.maxRecentViewId
               : 0;
@@ -175,7 +180,7 @@ export const deleteMemoryBoardNoteAsync = async (
     const token = await getUserFromStorageAsync(TOKEN);
     const requestUrl =
       Environment.ninePackUrl +
-      `/customer/delete/recent/view/${(recViewId)}/${MathTruncHandler(woId)}`;
+      `/customer/delete/recent/view/${MathTruncHandler(recViewId)}/${MathTruncHandler(woId)}/${uuidNo}`;
     const headers = {
       'Content-Type': CONTENT_TYPE,
       Accept: ACCEPT,
