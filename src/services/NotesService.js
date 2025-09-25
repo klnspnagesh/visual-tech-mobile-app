@@ -307,7 +307,7 @@ export const editWONotesAsync = async (noteId, sono, wo, type, inpObj) => {
 export const deleteNoteAsync = async (noteId, uuidNo) => {
   try {
     // Check for internet connection
-    const requestUrl = Environment.ninePackUrl + `/technician/notes/${MathTruncHandler(noteId)}`;
+    const requestUrl = Environment.ninePackUrl + `/technician/notes/${MathTruncHandler(noteId)}/${uuidNo}`;
     const isConnected = await InternetConnectionCheck(); // Replace checkInternetConnection with the approprisate function from your library
 
     await addTransactionInUUID('', uuidNo);

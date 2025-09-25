@@ -512,8 +512,8 @@ const config = getTitleConfig();
               if (route.screen === Strings.CUSTOMER) {
                 navigation.navigate(TOP_CUST_TABS_NAVIGATION, {
                   screen: 'Work Orders',
-                  custItem: route?.route?.custItem,
-                  wonum: route?.route?.wonum,
+                  custItem: route?.route?.custItem || route?.route?.custNo,
+                  wonum: route?.route?.wonum || route?.route?.sono,
                   status: route?.route?.status,
                   interfacenumber:
                     route?.route?.interfacenumber ||
@@ -521,8 +521,8 @@ const config = getTitleConfig();
                   custName: route?.route?.custName,
                   params: {
                     screen: 'Work Orders',
-                    custItem: route?.route?.custItem,
-                    wonum: route?.route?.wonum,
+                    custItem: route?.route?.custItem || route?.route?.custNo,
+                    wonum: route?.route?.wonum || route?.route?.sono,
                     status: route?.route?.status,
                     interfacenumber:
                       route?.route?.interfacenumber ||

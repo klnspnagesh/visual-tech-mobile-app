@@ -15,6 +15,8 @@ import {insertTransactionFun, UpdateTransactionFun} from './CommonTransaction';
 import Environment from '../../config/Environment';
 import {Alert} from 'react-native';
 import { MathTruncHandler } from '../../components/MathTruncHandler';
+import { getAttachCountBasedOnReferenceId, getSteptypeBasedOnReferenceId } from './DbWorkFlows';
+import { generateUuidGlobal } from '../../services/Uuid';
 
 const selectAttachmentByWoWfId =
   'SELECT count(*) FROM attachment WHERE reference_type = ? AND reference_id = ? AND filename = ?';
@@ -57,7 +59,28 @@ const insertattachmentlistFn = async (
 export const insertOrUpdateAttachment = async (
   attachment,
   handleAttachmentTable,
+  isConnected,
 ) => {
+  let step_type = '';
+  let count = 0;
+  if (attachment?.reference_type === notesTagsTypes.work_order_workflow_step) {
+    step_type = await getSteptypeBasedOnReferenceId(attachment?.reference_id);
+    if (step_type === 'Signature') {
+      const item = await getAttachCountBasedOnReferenceId(attachment?.reference_id);
+      if (item) {
+        count = 1;
+        const uuidNo = await generateUuidGlobal();
+        await DeleteAttachmnetById(isConnected, uuidNo, item?.id ? item?.id : item?.attachment_id);
+        await DeleteAttachmentFromDb(
+          item?.id ? item?.id : item?.attachment_id,
+          item?.reference_type,
+          item?.reference_id,
+          item?.file_name,
+        );
+
+      }
+    }
+  }
   return new Promise((resolve, reject) => {
     db.transaction(
       tx => {
@@ -65,11 +88,12 @@ export const insertOrUpdateAttachment = async (
           `SELECT * FROM attachment WHERE reference_id = ? AND file_name = ?`,
           [MathTruncHandler(attachment?.reference_id), attachment?.filename],
           (_, resultSet) => {
-            if (resultSet.rows.length > 0 && !attachment?.filename?.toLowerCase().includes('signature')) {
+            if (resultSet.rows.length > 0 && step_type !== 'Signature') {
               resolve(false);
               return;
             }
 
+            if(resultSet.rows.length > 0){
             const updateQuery = `
             UPDATE attachment
             SET work_order_id = ?, 
@@ -104,45 +128,6 @@ export const insertOrUpdateAttachment = async (
                   // handleAttachmentTable();
                   typeof handleAttachmentTable === 'function' && handleAttachmentTable();
                   resolve('updated');
-                } else {
-                  const insertQuery = `
-                  INSERT INTO attachment 
-                  (id, work_order_id, path_url, original_path_url, type, file_name, file_type, reference_type, reference_id, uuid_id,created_date)
-                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?)
-                `;
-
-                  const insertParams = [
-                    attachment?.uuid_uuid,
-                    attachment?.work_order_id,
-                    attachment?.file_path,
-                    attachment?.original_file_path,
-                    attachment?.file_type,
-                    attachment?.filename,
-                    attachment?.file_type,
-                    attachment?.reference_type,
-                    attachment?.reference_id,
-                    attachment?.uuid_uuid,
-                    attachment?.created_date
-                  ];
-
-                  tx.executeSql(
-                    insertQuery,
-                    insertParams,
-                    (_, insertResult) => {
-                      if (insertResult.rowsAffected > 0) {
-                        resolve('inserted');
-                      } else {
-                        console.warn(
-                          'Insert operation completed, but no rows were affected.',
-                        );
-                        resolve(false);
-                      }
-                    },
-                    (_, insertError) => {
-                      console.error('Insert error:', insertError);
-                      reject(insertError);
-                    },
-                  );
                 }
               },
               (_, updateError) => {
@@ -150,6 +135,45 @@ export const insertOrUpdateAttachment = async (
                 reject(updateError);
               },
             );
+            } else {
+              const insertQuery = `
+                  INSERT INTO attachment 
+                  (id, work_order_id, path_url, original_path_url, type, file_name, file_type, reference_type, reference_id, uuid_id,created_date)
+                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?)
+                `;
+
+              const insertParams = [
+                attachment?.uuid_uuid,
+                attachment?.work_order_id,
+                attachment?.file_path,
+                attachment?.original_file_path,
+                attachment?.file_type,
+                attachment?.filename,
+                attachment?.file_type,
+                attachment?.reference_type,
+                attachment?.reference_id,
+                attachment?.uuid_uuid,
+                attachment?.created_date
+              ];
+
+              tx.executeSql(
+                insertQuery,
+                insertParams,
+                (_, insertResult) => {
+                  if (insertResult.rowsAffected > 0) {
+                    resolve('inserted');
+                  } else {
+                    console.warn(
+                      'Insert operation completed, but no rows were affected.',
+                    );
+                  }
+                },
+                (_, insertError) => {
+                  console.error('Insert error:', insertError);
+                  reject(insertError);
+                },
+              );
+            }
           },
           (_, selectError) => {
             console.error('Select error:', selectError);
