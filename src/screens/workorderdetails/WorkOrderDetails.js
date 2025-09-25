@@ -1608,7 +1608,7 @@ const needWoRender = isArrayPayload
                   ) : (
                     <View style={WoDetailsStyles.eqptViewlatest}>
                       {createEqpenable === true && (
-                        <TouchableOpacity
+                        <TouchableOpacity testID='DetailsEqpt'
                           onPress={() => {
                             if (workOrderList?.length > 0 || equipList > 0) {
                               setAddEquipmentModal(true);
@@ -1770,7 +1770,7 @@ const needWoRender = isArrayPayload
                     ) : (
                       <View>
                         <View style={WoDetailsStyles.communicationadd}>
-                          <TouchableOpacity
+                          <TouchableOpacity testID='DetailsNote'
                             onPress={() => {
                               setNoteModalVisible(!isNoteModalVisible);
                             }}>

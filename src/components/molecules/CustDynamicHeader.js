@@ -494,7 +494,7 @@ const expandAllCustomersHandle = () => {
                         }
                       }>
                       {title === Strings.TITLECUSTINFO ? (
-                        <TouchableOpacity onPress={handleIconPress}>
+                        <TouchableOpacity onPress={handleIconPress} testID='CustInfoEdit'>
                           <Icon
                             name={'pencil'}
                             size={increaseIconSize(IconSizes.SMALL, iconSize)}
@@ -503,11 +503,11 @@ const expandAllCustomersHandle = () => {
                           />
                         </TouchableOpacity>
                       ) : title === 'Library' ? (
-                        <TouchableOpacity onPress={() => getActionOnHeader()}>
+                        <TouchableOpacity onPress={() => getActionOnHeader()} testID='CustLibAdd'>
                           <AddIcon width={26} height={26} />
                         </TouchableOpacity>
                       ) : title === Strings.TITLECUSTEQUIPMENTS ? (
-                        <TouchableOpacity
+                        <TouchableOpacity testID='CustEqptAdd'
                           onPress={() => {
                             if (custEquipCount > 0) {
                               SubNavigation({

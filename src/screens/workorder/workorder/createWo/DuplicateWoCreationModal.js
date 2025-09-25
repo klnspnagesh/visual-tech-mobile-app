@@ -7,7 +7,6 @@ import {
   StyleSheet,
   Alert,
   ScrollView,
-  Image,
   ActivityIndicator,
 } from 'react-native';
 import {CustomerModalStyles} from '../../modals/customermodal/CustomerModalStyles';
@@ -26,7 +25,6 @@ import {
 import CustomText from '../../../../components/atoms/CustomText';
 import Strings from '../../../../utils/Strings';
 import Colors from '../../../../utils/Colors';
-import CustomButton from '../../../../components/atoms/CustomButton';
 import {SubNavigation} from '../../../../navigation/SubNavigation';
 import {
   getWorkOrderEquip,
@@ -37,32 +35,24 @@ import InternetConnectionCheck from '../../../../components/molecules/InternetCo
 import {
   CreateDuplicateAsyn,
   createOfflineDuplicateWorder,
-  insertAssignmentDataDuplicate,
-  insertEquipmentDataDuplicate,
-  insertWorkFlowDataDuplicate,
-  insertWorkoredrDataDuplicate,
 } from '../../../../services/CustomerService';
-
 import {getUserFromStorageAsync} from '../../../../services/LocalStorage';
 import {useFontSize} from '../../../../components/FontSizeContext';
 import {HandleModeChange} from '../../../../utils/OrientationChange';
-
-import Icon from 'react-native-vector-icons/Ionicons';
-import useIsConnected from '../../../../components/atoms/useIsConnected';
 import {workorderListAsync} from '../../../../services/AuthService';
 import insertOrReplaceBulkObjects from '../../../../sqlDatabase/DownloadWoData';
 import {getCustomerDataFromDb} from '../../../../utils/CustomerNameById';
 import {fetchDetails} from '../../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import CustomCheckbox from '../../../../utils/CustomCheckbox';
 import {generateUuidGlobal} from '../../../../services/Uuid';
-
-// import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
+import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
 import SaveIcon from '../../../../assets/Images/save.svg';
 import CloseMainIcon from '../../../../assets/Images/CloseMain.svg';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
 import { getTagsByReferenceId } from '../../../../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
 import { notesTagsTypes } from '../../../../utils/constants';
 import { postTagsAsync } from '../../../../services/TagService';
+
 
 const DuplicateWoCreationModal = ({
   handleDuplicateModal,
@@ -113,10 +103,8 @@ const DuplicateWoCreationModal = ({
     const fetchData = async () => {
       try {
         const res = await getWorkOrderTech(cID);
-
         const res1 = await getWorkOrderWorkFlow(cID);
         const res2 = await getWorkOrderEquip(cID);
-
         if (res || res1 || res2) {
           setTech(res);
           setWork(res1);
@@ -185,7 +173,6 @@ const DuplicateWoCreationModal = ({
               };
               const uuid = await generateUuidGlobal();
               await postTagsAsync(woTagObj, uuid);
-
             }
           }
           if(eqId?.length > 0){
@@ -315,35 +302,37 @@ const DuplicateWoCreationModal = ({
         <View style={CustomerModalStyles.mainView}>
           <View style={CustomerModalStyles.viewAlign1(orientation)}>
             <View style={CustomerModalStyles.viewAlign2(orientation)}>
-              <View style={CustomerModalStyles.viewAlign33(orientation)}>
-                <View style={CustomerModalStyles.fisrtView(orientation)}>
+              <View>
+                <View style={{
+                  flexDirection: 'row',
+                  justifyContent: 'space-between',
+                  paddingHorizontal:5}}>
                   <CustomText
                     txtStyle={CustomerModalStyles.ImageGallerytxt(fontSize)}
                     text={`Duplicate Work Order for #${interfaceNo}`}
                   />
-                </View>
+             
 
-                {/* <View style={{}}>
+                <View style={{}}>
                   <TouchableOpacity
                     onPress={() => {
                       handleDuplicateModal();
                     }}
                     style={
                       {
-                        // height: 40,
-                        // width: 40,
-                        // justifyContent: 'center',
-                        // alignItems: 'center',
+                        height: 30,
+                        width: 30,
+                        justifyContent: 'center',
+                        alignItems: 'center',
                       }
                     }>
-                    <Icon
-                      name={'close'}
-                      size={20}
-                      style={{height: 20, width: 20}}
-                    />
+                      <View>
+                        <CloseIcon width={20} height={20} />
+                      </View>
                   </TouchableOpacity>
-                </View> */}
+                </View>
               </View>
+                 </View>
 
               <View style={styles.copyNote}>
                 <Text>
@@ -555,6 +544,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.gray4,
     borderBottomWidth: 3,
+    marginTop: 5,
   },
 
   iconStyle: {
@@ -589,7 +579,7 @@ const styles = StyleSheet.create({
   },
 
   copyNote: {
-    marginLeft: 20,
+    paddingHorizontal:18
   },
 
   checkBoxMain: {
@@ -603,6 +593,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     marginTop: 10,
+    left:15,
   },
 
   checkBoxView2: {
@@ -610,7 +601,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-start',
     flexDirection: 'row',
     alignItems: 'center',
-    left: 20,
+    left: 40,
     marginTop: 10,
   },
 });
