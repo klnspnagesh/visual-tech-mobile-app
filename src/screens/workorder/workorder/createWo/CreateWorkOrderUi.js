@@ -2921,6 +2921,7 @@ const handleBackButtonModal = () => {
                                           style={
                                             CreateWoUiStyles.customerNameView
                                           }>
+                                            <View style={{width:'60%'}}>
                                           <Text
                                             style={CreateWoUiStyles.headingTextNAME(
                                               fontSize,
@@ -2929,6 +2930,7 @@ const handleBackButtonModal = () => {
                                               ? customerContact?.name
                                               : `${customerContact.first_name} ${customerContact.last_name}`}
                                           </Text>
+                                           </View>
                                           {customerContact?.telephone && (
                                             <Text
                                               style={CreateWoUiStyles.headingPhoneText(
