@@ -333,13 +333,15 @@ const ColorModal = ({
                   {showDropdown &&
                    (filteredTags?.length > 0 ? (
                     <View style={styles.dropdownContainer(orientation)}>
-                 
+                      {/* <ScrollView
+                        nestedScrollEnabled
+                        keyboardShouldPersistTaps="handled"
+                        contentContainerStyle={styles.dropdownScroll}> */}
 
                         <FlatList
                           data={filteredTags}
-                             keyboardShouldPersistTaps="handled"
-                          contentContainerStyle={styles.dropdownScroll}
-                          keyExtractor={(item) => MathTruncHandler(item?.tag_id)?.toString()}
+                          extraData={filteredTags}
+                          keyExtractor={(item, index) => String(item?.tag_id ?? index)}
                           renderItem={({ item }) => {
                             const bgColor = item?.color || Colors.todostatusbgColor;
                             const textColor = getContrastTextColor(bgColor);
@@ -374,6 +376,7 @@ const ColorModal = ({
                           }}
                         />
 
+                      {/* </ScrollView> */}
                     </View>
                   ) : (
                       <View>
