@@ -542,7 +542,7 @@ export const insertAttachment = async (
 export const DeleteAttachmnetById = async (isConnected, uuidNo, attachId) => {
   try {
     const requestUrl =
-      Environment.ninePackUrl + `/attachment/attachment/${attachId}/delete`;
+      Environment.ninePackUrl + `/attachment/attachment/${attachId}/delete/${uuidNo}`;
     await addTransactionInUUID('', uuidNo);
     await insertTransactionFun(
       'Attachment Delete',

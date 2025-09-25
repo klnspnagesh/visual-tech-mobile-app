@@ -292,10 +292,11 @@ export const equipAdditionalFieldFun = async () => {
 };
 
 export const equipmentDelete = async (eqid, woid) => {
-  const requestUrl =
-    Environment.ninePackUrl + `/equipment/delete/${Number(eqid)}?workorder_id=${Number(woid)}`;
-  const isConnected = await InternetConnectionCheck();
+    const isConnected = await InternetConnectionCheck();
   const uuidNo = await generateUuidGlobal();
+  const requestUrl =
+    Environment.ninePackUrl + `/equipment/delete/${MathTruncHandler(eqid)}/${uuidNo}?workorder_id=${MathTruncHandler(woid)}`;
+
   await addTransactionInUUID('', uuidNo);
   await insertTransactionFun(
     'Equipment Delete',
