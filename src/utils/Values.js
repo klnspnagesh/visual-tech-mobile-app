@@ -40,7 +40,7 @@ export const increaseFontSize = (currentSize, increaseSize) => {
 export const FontsFamily = {
   SOFIAPROBOLD: 'Roboto-Bold',
   SOFIAPRO: 'Roboto-Regular',
-  SOFIAPROSEMIBOLD: 'Roboto-Semi-Bold',
+  SOFIAPROSEMIBOLD: 'Roboto-Black',
   SOFIAPROREGULAR: 'Roboto-Regular',
   SOFIAPROMEDIUM: 'Roboto-Medium',
   ROBOTO: 'Roboto',

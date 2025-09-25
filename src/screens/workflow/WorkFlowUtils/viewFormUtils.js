@@ -12,21 +12,22 @@ export const getSignFormMappings = async (
     currentAttachments,
     signatureBase64,
     sono) => {
-
+console.log(sono,'sonoworkorder_workflow_id',workorder_workflow_id)
     // 1. Fetch workOrderWorkflowStep
     const workOrderWorkflowStep = await new Promise((resolve, reject) => {
         db.transaction(tx => {
             tx.executeSql(
                 'SELECT * FROM work_order_workflow_step WHERE work_order_id = ? AND work_order_workflow_id = ?',
-                [sono ? sono : 0, workorder_workflow_id ? workorder_workflow_id : 0],
+                [MathTruncHandler(sono) ? MathTruncHandler(sono) : 0, MathTruncHandler(workorder_workflow_id) ? MathTruncHandler(workorder_workflow_id) : 0],
                 (_, results) => resolve(results.rows.raw()),
                 (_, err) => reject(err)
             );
         });
     });
-
+    console.log(workOrderWorkflowStep,'workOrderWorkflowStep')
     // 2. Parse workflow steps
     const workflowSteps = workOrderWorkflowStep?.map(item => {
+      
         try {
             return {
                 choice_attribute: JSON.parse(item?.attribute)[0],
@@ -65,6 +66,7 @@ export const getSignFormMappings = async (
     const matchedWorkflowStep = workflowSteps?.find((step) =>
         step?.choice_attribute?.step_type === 'Complete Form'
     )
+    console.log(matchedWorkflowStep,workflowSteps,'matchedWorkflowStep')
     const folderName = 'ninepack';
 
     const externalDir = Platform.OS === 'android' ? RNFS.ExternalDirectoryPath : RNFS.DocumentDirectoryPath;

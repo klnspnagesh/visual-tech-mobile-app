@@ -271,6 +271,11 @@ const EquipDynamicHeader = ({
                 route?.params?.custItem ||
                 route?.params?.custNo ||
                 route?.custNo,
+                customerName:
+                route?.params?.customerName ||
+                route?.params?.custName ||
+                route?.customerName ||
+                route?.custName
             },
             navigation,
           });
@@ -616,7 +621,7 @@ const EquipDynamicHeader = ({
         <View style={styles.eqinfoDetails}>
           <TouchableOpacity
             onPress={() => {
-              let params = route?.params?.custNo ? route?.params : route;
+              let params = route.params ? route?.params : route;
               params = params.custNo ? params : params?.params;
               navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
                 screen: 'INFO_CUSTOMER',
