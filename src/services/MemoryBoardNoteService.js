@@ -110,7 +110,6 @@ export const addMemoryBoardNoteAsync = async (InpObj, uuidNo) => {
     );
     const transId = await getTransactionIdFun(uuidNo);
     if (network) {
-      console.log(InpObj,'InpObj')
       const token = await getUserFromStorageAsync(TOKEN);
       const res = await RNFetchBlob.config({
         trusty: true,
@@ -127,7 +126,6 @@ export const addMemoryBoardNoteAsync = async (InpObj, uuidNo) => {
         )
         .then(resp => resp.json())
         .then(async resJson => {
-          console.log(resJson,'InpObj')
           if (resJson.success) {
             await UpdateTransactionFun(
               transId[0]?.transaction_id,
@@ -250,7 +248,7 @@ export const deleteMemoryBoardNoteAsync = async (
     const token = await getUserFromStorageAsync(TOKEN);
     const requestUrl =
       Environment.ninePackUrl +
-      `/customer/delete/recent/view/${(recViewId)}/${MathTruncHandler(woId)}/${uuidNo}`;
+      `/customer/delete/recent/view/${MathTruncHandler(recViewId)}/${MathTruncHandler(woId)}/${uuidNo}`;
     const headers = {
       'Content-Type': CONTENT_TYPE,
       Accept: ACCEPT,
