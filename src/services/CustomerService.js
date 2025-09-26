@@ -1433,3 +1433,42 @@ export const getContactId = async () => {
     throw error;
   }
 };
+
+export const customerCommonDataDownload = async (item) => {
+  try {
+    if (!item) {
+      throw new Error('Customer ID is required');
+    }
+    const token = await getUserFromStorageAsync(TOKEN);
+    const payload = {
+      customer_id: String(item?.customer_id),
+      interface_number: String(item?.interface_number),
+    };
+    console.log(payload,'payload')
+    const response = await fetch(
+      `${Environment.middleWareUrl}/CommonData/Download/ContactsAndEquipments`,
+      {
+        method: APIMETHODS.POST,
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: ACCEPT,
+          Authorization: `${BEARER_VALUE} ${token}`,
+        },
+        body: JSON.stringify(payload),
+      },
+    );
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new Error(
+        `Failed to fetch contacts: ${response.status} ${errorText}`,
+      );
+    }
+
+    const resJson = await response.json();
+    return resJson;
+  } catch (error) {
+    console.error('getCustomerContactsOnlineAsync error:', error);
+    throw error;
+  }
+};

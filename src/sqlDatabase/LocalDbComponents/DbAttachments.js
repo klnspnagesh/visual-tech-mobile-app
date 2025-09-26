@@ -62,13 +62,11 @@ export const insertOrUpdateAttachment = async (
   isConnected,
 ) => {
   let step_type = '';
-  let count = 0;
   if (attachment?.reference_type === notesTagsTypes.work_order_workflow_step) {
     step_type = await getSteptypeBasedOnReferenceId(attachment?.reference_id);
     if (step_type === 'Signature') {
       const item = await getAttachCountBasedOnReferenceId(attachment?.reference_id);
       if (item) {
-        count = 1;
         const uuidNo = await generateUuidGlobal();
         await DeleteAttachmnetById(isConnected, uuidNo, item?.id ? item?.id : item?.attachment_id);
         await DeleteAttachmentFromDb(
