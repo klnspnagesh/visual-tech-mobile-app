@@ -2990,7 +2990,7 @@ const closeSignatureModal = () => {
               console.warn(`No text field found for ${fieldName}`);
               return;
             }
-
+            textObj.enableReadOnly();
             const matchedLocalField = localFields?.find(
               item => item?.pdf_field.toLowerCase() === fieldName.toLowerCase(),
             );
