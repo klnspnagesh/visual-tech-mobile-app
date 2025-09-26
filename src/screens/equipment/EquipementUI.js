@@ -2373,7 +2373,7 @@ const EquipementUI = ({
               justifyContent: 'center',
             }}
             mode={Strings.DATEE}
-            minimumDate={new Date()}
+            // minimumDate={new Date()}
             onConfirm={handleDateConfirm}
             date={new Date(previousDate)}
             display="inline"
@@ -2409,7 +2409,7 @@ const EquipementUI = ({
             onConfirm={handleDateConfirmWarranty}
             display="inline"
             date={new Date(previousWarrentyDate)}
-            minimumDate={new Date()}
+            // minimumDate={new Date()}
             onCancel={() => handleDatePickerModalWarranty()}
             onReset={() => {
               setWarrantyDate('');
