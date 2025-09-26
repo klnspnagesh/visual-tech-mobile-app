@@ -594,6 +594,7 @@ const EquipmentCard = ({
     });
   };
   return (
+    <>
     <View style={EquipmentStyles.equipViewDetails}>
       <TouchableOpacity
         style={{ width: '100%', alignItems: 'center' }}
@@ -725,28 +726,21 @@ const EquipmentCard = ({
           <View
             style={{
               width: '100%',
-              justifyContent: 'flex-end',
+              justifyContent:"space-evenly",
               flexDirection: 'row',
+              flexWrap: 'wrap',
             }}>
-            <View style={{ width: '50%' }}>
               <Text style={{ fontFamily: FontsFamily.SOFIAPROMEDIUM }}>
-                {item?.model_number}
+                Model: {item?.model_number}
               </Text>
-            </View>
-            <View
-              style={{
-                width: '50%',
-                alignItems: 'flex-end',
-              }}>
               <Text
                 style={{
                   textAlign: 'right',
                   alignSelf: 'stretch',
                   fontFamily: FontsFamily.SOFIAPROMEDIUM,
                 }}>
-                {item?.serial_number}
+                Serial No: {item?.serial_number}
               </Text>
-            </View>
           </View>
 
           {cardViewExpanded === true && (
@@ -754,6 +748,7 @@ const EquipmentCard = ({
               <ScrollView
                 contentContainerStyle={{ flexGrow: 1 }}
                 horizontal={false}
+                keyboardShouldPersistTaps={"handled"}
                 showsVerticalScrollIndicator={false}>
                 <View
                   style={{
@@ -836,7 +831,11 @@ const EquipmentCard = ({
           </View>
           <View style={EquipmentStyles.tagsBottomMargin} />
 
-          <ColorModal
+          
+        </View>
+      </TouchableOpacity>
+    </View>
+    {ColorModalVisible && (<ColorModal
             handlecolorModal={() => setColorModalVisible(false)}
             handleCloseModal={ColorModalVisible}
             navigation={navigation}
@@ -849,7 +848,7 @@ const EquipmentCard = ({
             equipmentTag={true}
             referenceType={notesTagsTypes.equipment}
             pageName={route?.params?.pageName}
-          />
+          />)}
 
           {MemoryBoardPreview && (
             <MemoryBoardModalPreview
@@ -877,29 +876,29 @@ const EquipmentCard = ({
               setIsInMemoryBoardState={() => setIsInMemoryBoard(false)}
             />
           )}
-          <DeleteTagModal
+          {DeleteTagModalVisible && (<DeleteTagModal
             handleDeleteTagModal={() => setDeleteTagModalVisible(false)}
             handleDeleteTagCloseModal={DeleteTagModalVisible}
             navigation={navigation}
             tagname={DeleteTag}
             tagupdate={value => tagUpdated(value)}
-          />
-          <EquipmentDeleteModal
+          />)}
+         {eqpDeletemodalVisible && ( <EquipmentDeleteModal
             HandleEquipdelete={HandleEquipdelete}
             HandleModalClose={() => setEqpDeleteModalVisible(false)}
             DeleteItem={eqpDeleteItem}
             eqpDeletemodalVisible={eqpDeletemodalVisible}
             equipDeleteProgress={equipDeleteProgress}
-          />
-          <TagNameModal
+          />)}
+          {TagNameModalVisible && (<TagNameModal
             handleTagNameModal={() => setTagNameModalVisible(false)}
             handleTagNameCloseModal={TagNameModalVisible}
             navigation={navigation}
             tagfullname={TagFullName}
             workordernum={Wonum}
-          />
+          />)}
 
-          <AddMemoryBoardNote
+          {AddMemoryBoardModalVisible && (<AddMemoryBoardNote
             ModalVisible={() => setAddMemoryBoardModalVisible(false)}
             handleModal={AddMemoryBoardModalVisible}
             navigation={navigation}
@@ -910,9 +909,9 @@ const EquipmentCard = ({
             EQUIPMENTINFO={true}
             EQUIPMENTID={eqItem.equipment_id}
             setIsInMemoryBoardState={() => setIsInMemoryBoard(true)}
-          />
+          />)}
 
-          <WoListImageModal
+          {eqptImageModalVisible && (<WoListImageModal
             ImageModal={() => seteqptImageModalVisible(false)}
             handleImage={eqptImageModalVisible}
             activeObject={selectedEqpImage}
@@ -921,17 +920,15 @@ const EquipmentCard = ({
             Index={imageindex}
             handleImageIndex={handleImageIndex}
             HandleAttachmentDeleteModal={HandleAttachmentDeleteModal}
-          />
-          <AttachmentDeleteModal
+          />)}
+         {deleteModal && ( <AttachmentDeleteModal
             AttachmentCloseModal={AttachmentCloseModal}
             deleteModal={deleteModal}
             attachmentItem={attachmentItem}
             TotalAttachmentsFilter={TotalAttachmentsFilter}
             specificStepItem={attachmentItem?.reference_id}
-          />
-        </View>
-      </TouchableOpacity>
-    </View>
+          />)}
+          </>
   );
 };
 
