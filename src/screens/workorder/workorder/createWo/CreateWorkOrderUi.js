@@ -3167,7 +3167,9 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                                               {item.control_type !==
                                                 'Date' ? (
                                                 <TextInput
-                                                  multiline={true}
+                                                multiline={item.control_type === 'Numeric'
+                                                  ? false : true}
+                                                  returnKeyType='done'
                                                   maxLength={100}
                                                   style={[
                                                     CreateWoUiStyles.custEquipNbrInput(
