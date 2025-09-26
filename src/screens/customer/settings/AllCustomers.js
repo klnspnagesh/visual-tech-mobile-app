@@ -19,6 +19,7 @@ import {
   increaseIconSize,
 } from '../../../utils/Values';
 import {
+  customerCommonDataDownload,
   getCustomerContactsOnlineAsync,
   getCustomerPrimaryContactbyId,
   getCustomersOnlineAsync,
@@ -121,6 +122,7 @@ const AllCustomers = ({ route, navigation }) => {
       await insertOneCustomerOnSelect(item);
       if (exists) {
         try {
+          await customerCommonDataDownload(item);
           const response = await getCustomerContactsOnlineAsync(
             Number(item.customer_id),
           );
