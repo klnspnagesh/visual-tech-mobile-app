@@ -94,7 +94,9 @@ const ColorModal = ({
   
   const colorModalPropHandler = () => {
     Keyboard.dismiss();
-    handlecolorModal();
+     setTimeout(() => {
+       handlecolorModal();
+  }, 150);
   }
  
   const handleSaveColor = async () => {
@@ -198,6 +200,8 @@ const ColorModal = ({
   };
 
   const handleCancelColor = () => {
+    Keyboard.dismiss();
+       setTimeout(() => {  
     setTitle('');
     setIsValid(false);
     setOldColor(Colors.TXTINPT);
@@ -205,6 +209,7 @@ const ColorModal = ({
     setIsTagSaving(false);
     setShowDropdown(false);
     colorModalPropHandler();
+        }, 150);
   };
  
   useEffect(() => {
@@ -260,6 +265,7 @@ const ColorModal = ({
       animationOut={ModalPositions.SLIDEOUTRIGHT}
       backdropOpacity={0.3}
       transparent={true}
+      onDismiss={() => Keyboard.dismiss()}
       propagateSwipe={true}
       visible={handleCloseModal}>
                   <KeyboardAvoidingView

@@ -169,7 +169,9 @@ const AddMemoryBoardNote = ({
 
   const clearDescription = () => {
     Keyboard.dismiss();
-    setDescription('');
+    setTimeout(() => {
+      setDescription('');
+    },150)
   };
 
 
@@ -194,8 +196,10 @@ const AddMemoryBoardNote = ({
 
   const handleCancelButton = () => {
     Keyboard.dismiss();
-    setDescription('');
-    ModalVisible();
+    setTimeout(() => {
+      setDescription('');
+      ModalVisible();
+    },150)
   };
   const maxChars = 200;
   const remainingChars = maxChars - description.length;
