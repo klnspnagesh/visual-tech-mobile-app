@@ -376,7 +376,7 @@ const DuplicateWoCreationModal = ({
                             }}
                           />
                           <View style={{width: '87%'}}>
-                            <Text numberOfLines={1} style={{marginLeft: 8}}>
+                            <Text numberOfLines={2} style={{marginLeft: 8}}>
                               {item.workflow_name}
                             </Text>
                           </View>
