@@ -1,5 +1,4 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-// import {SafeAreaView, View} from 'react-native';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import Header from '../../components/molecules/Header';
 import WorkorderList from '../workorder/workorder/WorkorderList';
@@ -42,15 +41,11 @@ import { fetchWoList } from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffl
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 
 import db from '../../sqlDatabase/SqliteMainDb';
-import { uploadTransactions } from '../../services/TransactionUploader';
-
-import BackgroundFetch from 'react-native-background-fetch';
-import { configureBackgroundFetch } from '../../services/BackGroundService';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
 import { EventRegister } from 'react-native-event-listeners';
 import { useWebSocket } from '../WebSocket/WebSocketContext';
 import DeviceInfo from 'react-native-device-info';
-import { Alert, Platform, StatusBar, Text, View } from 'react-native';
+import {Platform, StatusBar,View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { getTagsNotesRecentViewsByReferenceId } from '../../services/CustomerService';
 import { MathTruncHandler } from '../../components/MathTruncHandler';
@@ -487,7 +482,6 @@ const Workorder = ({ navigation, route }) => {
       );
       await saveUserInLocalStorageAsync(1, 'DownloadCount');
       const Wores = await fetchWoList(TechId, loggedInSponsor);
-      console.log(Wores, 'WoresWoresWores')
       setWorkOrderList([...Wores?.WorkOrderList]);
       setWoListforFilter([...Wores?.WorkOrderList]);
     } catch (error) {
