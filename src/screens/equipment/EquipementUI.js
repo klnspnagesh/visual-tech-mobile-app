@@ -2336,7 +2336,7 @@ const EquipementUI = ({
           <DateTimePickerModal
             isVisible={datePickerModalVisible}
             mode={Strings.DATEE}
-            minimumDate={new Date()}
+            // minimumDate={new Date()}
             onConfirm={handleDateConfirm}
             date={new Date(previousDate)}
             onCancel={() => handleDatePickerModal()}
@@ -2352,7 +2352,7 @@ const EquipementUI = ({
             mode={Strings.DATEE}
             onConfirm={handleDateConfirmWarranty}
             date={new Date(previousWarrentyDate)}
-            minimumDate={new Date()}
+            // minimumDate={new Date()}
             onCancel={() => handleDatePickerModalWarranty()}
             // onReset={() => {
             //   setWarrantyDate('');
@@ -2363,7 +2363,7 @@ const EquipementUI = ({
           <DateTimePickerModal
             isVisible={addfieldsDatePickerStatus}
             mode={Strings.DATEE}
-            minimumDate={new Date()}
+            // minimumDate={new Date()}
             onConfirm={handleAddDateConfirm}
             onCancel={() => handleAddFieldDateModal()}
             date={getSelectedFieldDate()}
