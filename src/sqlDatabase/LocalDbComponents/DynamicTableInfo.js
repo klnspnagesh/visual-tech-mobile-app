@@ -52,6 +52,7 @@ const DynamicTableInfo = ({route, navigation}) => {
     assignment: require('../../assets/Images/AssgnmentTable.png'),
     Contact: require('../../assets/Images/ContactTables.png'),
     'Equipment type': require('../../assets/Images/ContactTables.png'),
+     'Work Order type': require('../../assets/Images/ContactTables.png'),
     Division: require('../../assets/Images/WoWoFlowTable.png'),
     master_form: require('../../assets/Images/NotesTable.png'),
   };
@@ -79,6 +80,7 @@ const DynamicTableInfo = ({route, navigation}) => {
       WorkFlows: item?.workflow_name,
       manufacturer: item?.manufacturer_name,
       'Equipment type': item?.equipment_code,
+      'work order type': item?.work_order_type_code,
       'Work Order Step': `Workorder WorkflowStepId : ${item?.work_order_workflow_step_id}`,
       Division: ` ${item?.division_name}  ${item?.division_id}`,
       master_form: `form_id :${item?.master_form_id}`,
@@ -165,7 +167,17 @@ const DynamicTableInfo = ({route, navigation}) => {
               </View>
               {expandedItems.includes(index) && (
                 <Text style={styles.itemDetails(fontSize)}>
-                  {JSON.stringify(masterData, null, 2)}
+                  {JSON.stringify(
+                    Object.keys(masterData)
+                      .sort()
+                      .reduce((obj, key) => {
+                        obj[key] = masterData[key];
+                        return obj;
+                      }, {}),
+                    null,
+                    2
+                  )}
+
                 </Text>
               )}
             </TouchableOpacity>
