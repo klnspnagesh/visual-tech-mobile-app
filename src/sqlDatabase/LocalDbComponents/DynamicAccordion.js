@@ -166,6 +166,12 @@ const DynamicAccordion = ({allTablesData, navigation}) => {
       component: DivisionTypeTable,
       content: allTablesData.division,
     },
+     {
+      id: 19,
+      title: 'work order type',
+      component: EquipmentTypeTables,
+      content: allTablesData.work_order_type,
+    },
     {
       id: 21,
       title: 'master_form',
@@ -194,6 +200,7 @@ const DynamicAccordion = ({allTablesData, navigation}) => {
     Contact: require('../../assets/Images/ContactTables.png'),
     manufacturer: require('../../assets/Images/WoEqptTables.png'),
     'Equipment type': require('../../assets/Images/WoEqptTables.png'),
+    'work order type': require('../../assets/Images/WoEqptTables.png'),
     Division: require('../../assets/Images/woflowTable.png'),
     master_form: require('../../assets/Images/NotesTable.png'),
   };
@@ -219,11 +226,15 @@ const DynamicAccordion = ({allTablesData, navigation}) => {
         // alignItems: 'center',
         // width: '100%',
       }}>
+       
       <FlatList
         data={accordionData}
         keyExtractor={item => item.id.toString()}
         renderItem={({item}) => {
           const isExpanded = expandedId === item.id;
+          if(!item?.content || item?.content?.length === 0){
+            return null
+          }
           return (
             <View
               style={[
