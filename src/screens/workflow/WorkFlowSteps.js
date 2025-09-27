@@ -1199,13 +1199,16 @@ const {handleAttachmentTable} = WorkOrderUseContext();
       setWorkOrderAttachments(updatedAttachments);
       // stop the execution if the sign is not for the form
       const signature_attribute = stepUpdate?.signature_attribute;
-      if (!signature_attribute.master_form && signature_attribute.workflow) {
-        return;
-      }
 
       let matchedWorkflowStep =
         [...(it?.Workflows_steps ?? []), ...(it?.intial_Workflows_steps ?? [])]
           .find(step => step?.type === 'Complete Form');
+
+      if ((!signature_attribute.master_form && signature_attribute.workflow) || !matchedWorkflowStep) {
+        return;
+      }
+
+
 
       // If this is a sign form step, automatically execute getSignFormMappings
       if (stepUpdate?.workflow_id && stepUpdate?.work_order_workflow_id) {
