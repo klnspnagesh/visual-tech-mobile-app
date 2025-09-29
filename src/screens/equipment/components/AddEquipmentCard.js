@@ -188,19 +188,19 @@ const AddEquipmentCard = ({
           )}
         </View>
 
-        <View style={styles.modalNum}>
-          <View style={{width: (WINDOWWIDTH * 47) / 100}}>
-            <Text> {eqItem?.model_number}</Text>
-          </View>
-          <View
-            style={{
-              width: (WINDOWWIDTH * 47) / 100,
-              alignItems: 'flex-end',
-              paddingHorizontal: 5,
-            }}>
-            <Text>{eqItem?.serial_number}</Text>
-          </View>
+
+        <View
+          style={styles.modalSerial}>
+          <Text style={{ fontFamily: FontsFamily.SOFIAPROMEDIUM }}>
+            Model: {eqItem?.model_number}
+          </Text>
+          <Text
+            style={styles.serialText}>
+            Serial No: {eqItem?.serial_number}
+          </Text>
         </View>
+
+   
       </TouchableOpacity>
     </View>
   );
@@ -261,4 +261,15 @@ const styles = StyleSheet.create({
     backgroundColor: 'green',
     width: (WINDOWWIDTH * 50) / 100,
   }),
+  modalSerial:{
+            width: '100%',
+            justifyContent: "space-evenly",
+            flexDirection: 'row',
+            flexWrap: 'wrap',
+          },
+          serialText:{
+              textAlign: 'right',
+              alignSelf: 'stretch',
+              fontFamily: FontsFamily.SOFIAPROMEDIUM,
+            }
 });
