@@ -136,6 +136,17 @@ export const TabDataProvider = ({children}) => {
     }
   };
 
+    const seteqptWoAttachments = eqptWoAttachments => {
+    if (typeof eqptWoAttachments === 'function') {
+      dispatch({
+        type: 'SET_EQUP_ATTACH',
+        payload: eqptWoAttachments(state.eqptWoAttachments),
+      });
+    } else {
+      dispatch({type: 'SET_EQUP_ATTACH', payload: eqptWoAttachments});
+    }
+  };
+
   const handleYesOrNoModalData = (data) => {
     dispatch({
       type: 'YES_OR_NO_MODAL_DATA',
@@ -196,6 +207,7 @@ export const TabDataProvider = ({children}) => {
       saveFlagForTabRender,
       getFlagForTabRender,
       resetFlagForTabRender,
+      seteqptWoAttachments,
       resetState, // Include the resetState function
       handleRemovedWorkflowData,
       handleYesOrNoModalData,

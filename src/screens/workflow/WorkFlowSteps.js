@@ -1101,6 +1101,7 @@ const WorkFlowSteps = ({
 
   // Signature modal handlers
  const handleSignatureSave = async (signatureData) => {
+  let matchedWorkflowStep;
     try {
       setIsSignatureSaving(true);
       let selectedSignatureStep = item;
@@ -1203,7 +1204,7 @@ const WorkFlowSteps = ({
       // stop the execution if the sign is not for the form
       const signature_attribute = stepUpdate?.signature_attribute;
 
-      let matchedWorkflowStep =
+      matchedWorkflowStep =
         [...(it?.Workflows_steps ?? []), ...(it?.intial_Workflows_steps ?? [])]
           .find(step => step?.type === 'Complete Form');
 
@@ -1298,7 +1299,14 @@ const WorkFlowSteps = ({
       setIsSignatureSaving(false);
       setSignatureModalVisible(false);
       setSelectedSignatureStep(null);
-      item?.signature_attribute?.master_form && onFormSubmit();
+      if (item?.signature_attribute?.master_form) {
+        matchedWorkflowStep
+          ? onFormSubmit()
+          : (setShowMessage(
+            'No master form is tied to this workflow. Please contact your administrator or check the workflow in Maintenance.'
+          ),
+            setMessageModalVisible(true));
+      }
     }
   };
  
@@ -2494,7 +2502,7 @@ const closeSignatureModal = () => {
 
     // 👇 Use woStep.content_note or fallback to empty string
     const updatedText = woStep?.content_note ?? '';
-
+    textObj.setFontSize(15.7);
     if (field_stepType !== 'Note') {
       textObj.setText(updatedText);
     } else {
@@ -2571,7 +2579,6 @@ const closeSignatureModal = () => {
     });
 
     const masterFieldData = await getAllMasterfields();
-    console.log(masterFieldData,'masterFieldData')
     const localFields = masterFieldData?.filter(
       item => String(item?.field_type) === '1',
     );
@@ -2891,7 +2898,11 @@ const closeSignatureModal = () => {
             [division_id],
             (_, result) => {
               if (result.rows.length > 0) {
-                resolve(result.rows.item(0));
+                const data = {
+                  ...result.rows.item(0),
+                  name : result.rows.item(0)?.division_name
+                }
+                resolve(data);
               } else {
                 resolve(null);
               }
@@ -3042,7 +3053,7 @@ const closeSignatureModal = () => {
                   break;
               }
 
-              if (fieldValue !== undefined) {
+              if (fieldValue !== undefined && fieldValue !== null) {
                 textObj.setText(String(fieldValue));
               }else{
                 textObj.setText('');
@@ -3053,7 +3064,7 @@ const closeSignatureModal = () => {
             if (matchedCalculationField) {
               const calcValue =
                 caliculation_data?.[matchedCalculationField?.field_name];
-              if (calcValue !== undefined) {
+              if (calcValue !== undefined && calcValue !== null) {
                 textObj.setText(String(calcValue));
               }else{
                 textObj.setText('');
@@ -3064,7 +3075,7 @@ const closeSignatureModal = () => {
             if (matchedRemoteField) {
               const remoteValue =
                 masterData?.[matchedRemoteField?.pdf_field];
-              if (remoteValue !== undefined) {
+              if (remoteValue !== undefined && remoteValue !== null) {
                 textObj.setText(String(remoteValue));
               }else{
                 textObj.setText('');
@@ -3553,15 +3564,10 @@ const closeSignatureModal = () => {
       : WorkFlowStyles.pencilImgstyle(iconSize);
 
     return (
-      <TouchableOpacity onPress={onPress}>
-        <View style={ContainerStyle}>
+        <View style={ContainerStyle} >
+          <TouchableOpacity onPress={onPress}>
           <View
             style={{
-              // height: 30,
-              // width: 30,
-              // justifyContent: 'center',
-              // alignItems: 'center',
-              // marginTop: 1,
               marginRight: 2,
             }}>
             <Icon
@@ -3570,8 +3576,8 @@ const closeSignatureModal = () => {
               height={increaseIconSize(24, iconSize)}
             />
           </View>
+            </TouchableOpacity>
         </View>
-      </TouchableOpacity>
     );
   };
 
@@ -3595,15 +3601,15 @@ const closeSignatureModal = () => {
 
     const containerStyle = hasAttachments
       ? [
-        containerBaseStyle,
-        {
-          // height: 24,
-          // width: 24,
-          marginTop: 2,
-          // justifyContent: 'center',
-          // alignItems: 'center',
-        },
-      ]
+          containerBaseStyle,
+          {
+            height: 24,
+            width: 24,
+            marginTop: 2,
+            justifyContent: 'center',
+            alignItems: 'center',
+          },
+        ]
       : containerBaseStyle;
 
     const Icon = hasAttachments
@@ -3615,24 +3621,20 @@ const closeSignatureModal = () => {
     const iconSizeValue = increaseIconSize(24, iconSize);
 
     return (
-      <TouchableOpacity onPress={onPress}>
-        <View style={containerStyle}>
+      <View style={containerStyle}>
+        <TouchableOpacity onPress={onPress}>
           <View
             style={{
-              // height: 30,
-              // width: 30,
-              // justifyContent: 'center',
-              // alignItems: 'center',
               marginRight: 3,
             }}>
             <Icon
               width={iconSizeValue}
               height={iconSizeValue}
-            // style={{backgroundColor: 'red'}}
             />
           </View>
-        </View>
-      </TouchableOpacity>
+        </TouchableOpacity>
+      </View>
+
     );
   };
 
@@ -3670,12 +3672,16 @@ const closeSignatureModal = () => {
     const isComplete = item?.step_complete === 1;
     return (
       <View style={WorkFlowStyles.checkmarkView}>
-        <Icon
-          name={isComplete ? IconNames.CHECKMARK : IconNames.STOP}
-          size={increaseIconSize(IconSizes.SMALL, iconSize)}
-          style={WorkFlowStyles.checkMark}
-          color={isComplete ? undefined : Colors.white}
-        />
+        <TouchableOpacity
+          onPress={() => handleCheckbox(item)}
+          activeOpacity={0.8}>
+          <Icon
+            name={isComplete ? IconNames.CHECKMARK : IconNames.STOP}
+            size={increaseIconSize(IconSizes.SMALL, iconSize)}
+            style={WorkFlowStyles.checkMark}
+            color={isComplete ? undefined : Colors.white}
+          />
+        </TouchableOpacity>
       </View>
     );
   };
@@ -3789,12 +3795,7 @@ const closeSignatureModal = () => {
                   <View style={WorkFlowStyles.stepsIconsContainer}>
                     {renderAttachmentIconButton(item)}
                     {renderNoteIconButton(item)}
-
-                    <TouchableOpacity
-                      onPress={() => handleCheckbox(item)}
-                      activeOpacity={0.8}>
-                      {renderCheckMarkIcon(item, iconSize)}
-                    </TouchableOpacity>
+                    {renderCheckMarkIcon(item, iconSize)}
                   </View>
                 </View>
               </View>
@@ -3833,14 +3834,8 @@ const closeSignatureModal = () => {
 
                   <View style={WorkFlowStyles.stepsIconsContainer}>
                    {renderAttachmentIconButton(item)}
-
                    {renderNoteIconButton(item)}
-
-                    <TouchableOpacity
-                      onPress={() => handleCheckbox(item)}
-                      activeOpacity={0.8}>
-                      {renderCheckMarkIcon(item, iconSize)}
-                    </TouchableOpacity>
+                   {renderCheckMarkIcon(item, iconSize)}
                   </View>
                 </View>
               </View>
@@ -5521,11 +5516,11 @@ const closeSignatureModal = () => {
                   <View style={WorkFlowStyles.stepsIconsContainer}>
                     {/* <View>{renderAttachmentIconButton(item)}</View>
                     <View>{renderNoteIconButton(item)}</View> */}
-                    <TouchableOpacity
+                    {/* <TouchableOpacity
                       onPress={() => handleCheckbox(item)}
-                      activeOpacity={0.8}>
+                      activeOpacity={0.8}> */}
                     {renderCheckMarkIcon(item, iconSize)}
-                    </TouchableOpacity>
+                    {/* </TouchableOpacity> */}
                   </View>
                 </View>
               </View>
@@ -5649,14 +5644,10 @@ const closeSignatureModal = () => {
                   </View>
 
                   <View style={WorkFlowStyles.stepsIconsContainer}>
-                  {renderAttachmentIconButton(item)}
+                    {renderAttachmentIconButton(item)}
                     {renderNoteIconButton(item)}
-
-                    <TouchableOpacity
-                      onPress={() => handleCheckbox(item)}
-                      activeOpacity={0.8}>
-                     {renderCheckMarkIcon(item, iconSize)}
-                    </TouchableOpacity>
+                    {renderCheckMarkIcon(item, iconSize)}
+                 
                   </View>
                 </View>
               </View>
@@ -5702,15 +5693,10 @@ const closeSignatureModal = () => {
                   </View>
 
                   <View style={WorkFlowStyles.stepsIconsContainer}>
-                {renderAttachmentIconButton(item)}
-
+                    {renderAttachmentIconButton(item)}
                     {renderNoteIconButton(item)}
-
-                    <TouchableOpacity
-                      onPress={() => handleCheckbox(item)}
-                      activeOpacity={0.8}>
-                   {renderCheckMarkIcon(item, iconSize)}
-                    </TouchableOpacity>
+                    {renderCheckMarkIcon(item, iconSize)}
+                  
                   </View>
                 </View>
               </View>
@@ -5794,26 +5780,18 @@ const closeSignatureModal = () => {
                 <View style={WorkflowLatestStyles.ImageNameView}>
                   <View style={WorkFlowStyles.titleSubView}>
                     <YesNoIcon width={30} height={30} />
-                 
                       {renderStepNameView(item, orientation, fontSize)}
-                
                   </View>
 
                   <View style={WorkFlowStyles.stepsIconsContainer}>
-               {renderAttachmentIconButton(item)}
-
-                   {renderNoteIconButton(item)}
-                    <TouchableOpacity
-                      onPress={() => handleCheckbox(item)}
-                      activeOpacity={0.8}>
-                 {renderCheckMarkIcon(item, iconSize)}
-                    </TouchableOpacity>
+                    {renderAttachmentIconButton(item)}
+                    {renderNoteIconButton(item)}
+                    {renderCheckMarkIcon(item, iconSize)}
                   </View>
                 </View>
               </View>
 
           {renderStepInstructions(item, fontSize)}
-
               <View>
                 <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>
                   Content :
@@ -6065,14 +6043,8 @@ const closeSignatureModal = () => {
 
                     <View style={WorkFlowStyles.stepsIconsContainer}>
                     {renderAttachmentIconButton(item)}
-
                     {renderNoteIconButton(item)}
-
-                      <TouchableOpacity
-                        onPress={() => handleCheckbox(item)}
-                        activeOpacity={0.8}>
-                   {renderCheckMarkIcon(item, iconSize)}
-                      </TouchableOpacity>
+                    {renderCheckMarkIcon(item, iconSize)}         
                     </View>
                   </View>
                 </View>
@@ -6117,14 +6089,9 @@ const closeSignatureModal = () => {
                     </View>
 
                     <View style={WorkFlowStyles.stepsIconsContainer}>
-                    {renderAttachmentIconButton(item)}
-
-                     {renderNoteIconButton(item)}
-                      <TouchableOpacity
-                        onPress={() => handleCheckbox(item)}
-                        ity={0.8}>
-                        {renderCheckMarkIcon(item, iconSize)}
-                      </TouchableOpacity>
+                      {renderAttachmentIconButton(item)}
+                      {renderNoteIconButton(item)}
+                      {renderCheckMarkIcon(item, iconSize)}
                     </View>
                   </View>
                 </View>
@@ -6163,9 +6130,7 @@ const closeSignatureModal = () => {
                                   <View style={WorkFlowStyles.stepsIconsContainer}>
                                    {renderAttachmentIconButton(item)}
                                    {renderNoteIconButton(item)}
-                                    <TouchableOpacity onPress={() => handleCheckbox(item)}>
-                                      {renderCheckMarkIcon(item, iconSize)}
-                                    </TouchableOpacity>
+                                   {renderCheckMarkIcon(item, iconSize)}
                                   </View>
                                 </View>
                               </View>

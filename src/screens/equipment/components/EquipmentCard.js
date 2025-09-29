@@ -58,7 +58,7 @@ import { MathTruncHandler } from '../../../components/MathTruncHandler';
 import Colors from '../../../utils/Colors';
 import { deleteTagAsync, deleteTagByIdLocal } from '../../../services/WorkOrderService';
 
-const EquipmentCard = ({
+const EquipmentCard = ({ 
   item,
   index,
   woId,
@@ -94,7 +94,6 @@ const EquipmentCard = ({
   const [serviceId, setServiceId] = React.useState('');
   const [AddMemoryBoardModalVisible, setAddMemoryBoardModalVisible] =
     useState(false);
-  const [eqptWoAttachments, seteqptWoAttachments] = React.useState([]);
   const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
   const [selectedItem, setSelectedItem] = React.useState(null);
   const [eqptImageModalVisible, seteqptImageModalVisible] =
@@ -113,6 +112,8 @@ const EquipmentCard = ({
   const [deleteModal, setDeleteModal] = React.useState(false);
   const [attachmentItem, setAttachmentItem] = React.useState({});
   const [equipDeleteProgress, setEquipDeleteProgress] = React.useState(false);
+
+   const {eqptWoAttachments, seteqptWoAttachments } = useTabData();
 
   const handlerLongClick = tag => {
     setDeleteTagModalVisible(true);
@@ -308,7 +309,7 @@ const EquipmentCard = ({
           (tx, deleteResults) => {
             const equipmentDeleted = deleteResults.rowsAffected > 0;
 
-            if (equipmentDeleted && workOrderWorkflowId !== 0) {
+            if (workOrderWorkflowId) {
               tx.executeSql(
                 `UPDATE work_order_workflow
                SET equipment_id = ?

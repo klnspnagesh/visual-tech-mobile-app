@@ -9,6 +9,7 @@ import {
   SectionList,
   Platform,
   FlatList,
+  Keyboard,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { WorkFlowStyles } from './WorkFlowStyles';
@@ -2431,6 +2432,7 @@ const caputeScrollOnUnmount = (event) => {
             {...workflowStepsNoteModal.AddEditModalDataState}
               NoteModalVisible={workflowStepsNoteModal.isOpen}
               handleNoteModal={()=>{
+                Keyboard.dismiss();
                 handleWorkFlowStepNoteModal({isOpen:false, AddEditModalDataState:{}})
               }}
             />
@@ -2449,6 +2451,7 @@ const caputeScrollOnUnmount = (event) => {
               NoteModalVisible={workflowChildrenNoteModal.isOpen}
               {...workflowChildrenNoteModal.AddEditModalDataState}
               handleNoteModal={()=>{
+                Keyboard.dismiss();
                 handleWorkFlowChildrenNoteModal({isOpen:false, AddEditModalDataState:{}})
               }}
             />
