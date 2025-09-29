@@ -575,6 +575,7 @@ const ChildrenSerisSteps = ({
   };
 
  const handleSignatureSave = async (signatureData) => {
+  let matchedWorkflowStep;
     try {
       setIsSignatureSaving(true);
       let selectedSignatureStep = item;
@@ -678,7 +679,7 @@ const ChildrenSerisSteps = ({
       setWorkOrderAttachments(updatedAttachments);
       // stop the execution if the sign is not for the form
        const signature_attribute = stepUpdate?.signature_attribute;
-       let matchedWorkflowStep =
+      matchedWorkflowStep =
         [...(it?.Workflows_steps ?? []), ...(it?.intial_Workflows_steps ?? [])]
           .find(step => step?.type === 'Complete Form');
 
@@ -771,7 +772,14 @@ const ChildrenSerisSteps = ({
       setIsSignatureSaving(false);
       setSignatureModalVisible(false);
       setSelectedSignatureStep(null);
-      item?.signature_attribute?.master_form && onFormSubmit();
+      if (item?.signature_attribute?.master_form) {
+        matchedWorkflowStep
+          ? onFormSubmit()
+          : (setShowMessage(
+            'No master form is tied to this workflow. Please contact your administrator or check the workflow in Maintenance.'
+          ),
+            setMessageModalVisible(true));
+      }
     }
   };
 
@@ -1888,7 +1896,7 @@ const closeSignatureModal = () => {
 
     // 👇 Use woStep.content_note or fallback to empty string
     const updatedText = woStep?.content_note ?? '';
-
+    textObj.setFontSize(15.7);
     if (field_stepType !== 'Note') {
       textObj.setText(updatedText);
     } else {
@@ -2276,7 +2284,11 @@ const closeSignatureModal = () => {
             [division_id],
             (_, result) => {
               if (result.rows.length > 0) {
-                resolve(result.rows.item(0));
+                const data = {
+                  ...result.rows.item(0),
+                  name : result.rows.item(0)?.division_name
+                }
+                resolve(data);
               } else {
                 resolve(null);
               }
@@ -2428,7 +2440,7 @@ const closeSignatureModal = () => {
                   break;
               }
 
-              if (fieldValue !== undefined) {
+              if (fieldValue !== undefined && fieldValue !== null) {
                 textObj.setText(String(fieldValue));
               }else{
                 textObj.setText('');
@@ -2439,7 +2451,7 @@ const closeSignatureModal = () => {
             if (matchedCalculationField) {
               const calcValue =
                 caliculation_data?.[matchedCalculationField?.field_name];
-              if (calcValue !== undefined) {
+              if (calcValue !== undefined && calcValue !== null) {
                 textObj.setText(String(calcValue));
               }else{
                 textObj.setText('');
@@ -2450,7 +2462,7 @@ const closeSignatureModal = () => {
             if (matchedRemoteField) {
               const remoteValue =
                 masterData?.[matchedRemoteField?.pdf_field];
-              if (remoteValue !== undefined) {
+              if (remoteValue !== undefined && remoteValue !== null) {
                 textObj.setText(String(remoteValue));
               }else{
                 textObj.setText('');
