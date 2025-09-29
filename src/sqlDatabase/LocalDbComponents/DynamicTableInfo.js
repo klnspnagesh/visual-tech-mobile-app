@@ -171,14 +171,15 @@ const DynamicTableInfo = ({route, navigation}) => {
                     Object.keys(masterData)
                       .sort()
                       .reduce((obj, key) => {
-                        obj[key] = masterData[key];
+                        const newKey = key.replace(/_/g, ' '); // replace _ with space
+                        obj[newKey] = masterData[key];
                         return obj;
                       }, {}),
                     null,
                     2
                   )}
-
                 </Text>
+
               )}
             </TouchableOpacity>
           );
