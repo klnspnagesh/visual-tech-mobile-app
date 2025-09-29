@@ -808,15 +808,15 @@ const EquipementUI = ({
                     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
                     color: Colors.black,
                   }}>
-                  {item?.name}{' '}
+                  {item?.name}
                 </Text>
               </View>
-              <View>
+    
                 <Text>
-                  : {!item?.required && ' '}
+                  : {!item?.required && '   '}
                   {item?.required && <Text style={{color: 'red'}}> *</Text>}
                 </Text>
-              </View>
+           
 
               {item.control_type !== 'Date' ? (
                 item?.additional === true && item?.control_type === 'Browse' ? (

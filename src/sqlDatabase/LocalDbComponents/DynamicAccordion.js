@@ -273,8 +273,11 @@ const DynamicAccordion = ({allTablesData, navigation}) => {
                       }}
                     />
                     <Text style={styles.headerTextStyle(fontSize)}>
-                      {item?.title?.toLowerCase().replace(/\s+/g, '_')}
+                      {item?.title
+                        ?.replace(/\s+/g, ' ')
+                        .replace(/^./, (char) => char.toUpperCase())}
                     </Text>
+
                   </View>
                   <Icon
                     name={
