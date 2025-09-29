@@ -62,6 +62,48 @@ export const getCustomersOnlineAsync = async () => {
   }
 };
 
+export const getAllCustomersList = async (custName) => {
+  try {
+
+    const token = await getUserFromStorageAsync(TOKEN);
+
+    const inputObj = {
+      custnameOrId: custName ? custName : "",
+      tags: "",
+      city: "",
+      contact: "",
+      page_no: 1,
+      count: 2000,
+    }
+
+    const response = await fetch(
+      `${Environment.middleWareUrl}/VTSCustomer/GetCustomersList`,
+      {
+        method: APIMETHODS.POST,
+        headers: {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `${BEARER_VALUE} ${token}`,
+        },
+        body : JSON.stringify(inputObj)
+      },
+    );
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new Error(
+        `Failed to fetch customers: ${response.status} ${errorText}`,
+      );
+    }
+
+    const resJson = await response.json();
+    return resJson;
+  } catch (error) {
+    console.error('getAllCustomersList error:', error);
+    throw error;
+  }
+};
+
 export const getCustomerContactsOnlineAsync = async custId => {
   try {
     if (!custId) {
