@@ -3134,7 +3134,7 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
     <View style={ChildSerisStepsStyles.nameTextView(orientation)}>
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
       <Text style={[ChildSerisStepsStyles.StepName(fontSize), { textAlignVertical: 'center' }]}>
-        {item.name}
+        {item.name}       
         {item?.step_required && (
           <Text style={[ChildrenworkflowStyles.required(fontSize),{ textAlignVertical: 'center' }]}> *</Text>
         )}
@@ -3171,13 +3171,14 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
     const IconComponent = getIconComponent();
 
     return (
-      <TouchableOpacity onPress={handleAttachModal}>
-        <View style={WorkFlowStyles.userIconView}>
-          <View style={{marginTop: 2, marginRight: 8}}>
+      <View style={WorkFlowStyles.userIconView}>
+        <View style={{ marginTop: 2, marginRight: 8 }}>
+          <TouchableOpacity onPress={handleAttachModal}>
             <IconComponent width={iconSizeValue} height={iconSizeValue} />
-          </View>
+          </TouchableOpacity>
         </View>
-      </TouchableOpacity>
+      </View>
+
     );
   };
 
@@ -3208,29 +3209,33 @@ const getResponseWorkflow = async (workflow_step_choice_id) => {
       : WorkFlowStyles.pencilImgstyle(iconSize);
 
     return (
-      <TouchableOpacity onPress={onPress}>
-        <View style={ContainerStyle}>
-          <View style={{marginTop: 2, marginRight: 2}}>
+      <View style={ContainerStyle}>
+        <TouchableOpacity onPress={onPress}>
+          <View style={{ marginTop: 2, marginRight: 2 }}>
             <Icon
               style={iconStyle}
               width={iconSizeValue}
               height={iconSizeValue}
             />
           </View>
-        </View>
-      </TouchableOpacity>
+        </TouchableOpacity>
+      </View>
+
     );
   };
 
   const renderStepStatusIcon = (item, iconSize) => {
     const isComplete = item?.step_complete === 1;
     return (
-      <Icon
-        name={isComplete ? IconNames.CHECKMARK : IconNames.STOP}
-        size={increaseIconSize(IconSizes.SMALL, iconSize)}
-        color={isComplete ? undefined : Colors.white}
-        style={ChildrenworkflowStyles.checkMark}
-      />
+      <TouchableOpacity
+        onPress={() => handleCheckbox(item)}
+        activeOpacity={0.8}>
+        <Icon
+          name={isComplete ? IconNames.CHECKMARK : IconNames.STOP}
+          size={increaseIconSize(IconSizes.SMALL, iconSize)}
+          color={isComplete ? undefined : Colors.white}
+          style={ChildrenworkflowStyles.checkMark}
+        /></TouchableOpacity>
     );
   };
 
@@ -3345,25 +3350,19 @@ const renderItemTypeComponent = (item) => {
                   {renderStepNameView(item, orientation, fontSize)}
                 </View>
 
-                <View style={ChildrenworkflowStyles.stepsIconsContainer}>
-                  
+                  <View style={ChildrenworkflowStyles.stepsIconsContainer}>
                     {renderAttachmentIcon(item, iconSize, handleAttachModal)}
-                  
-                  {renderNoteIcon(item, localdbnotes, iconSize)}
+                    {renderNoteIcon(item, localdbnotes, iconSize)}
 
-                  <TouchableOpacity
-                    onPress={() => handleCheckbox(item)}
-                    activeOpacity={0.8}>
                     <View style={ChildrenworkflowStyles.checkmarkView}>
                       {renderStepStatusIcon(item, iconSize)}
                     </View>
-                  </TouchableOpacity>
-                </View>
+
+                  </View>
               </View>
             </View>
             <View>
               {renderStepInstructions(item, fontSize)}
-
               {renderNotesTitle()}
               {renderNotesList()}
 
@@ -3393,19 +3392,15 @@ const renderItemTypeComponent = (item) => {
                   {renderStepNameView(item, orientation, fontSize)}
                 </View>
 
-                <View style={ChildrenworkflowStyles.stepsIconsContainer}>
-                  
+                  <View style={ChildrenworkflowStyles.stepsIconsContainer}>
                     {renderAttachmentIcon(item, iconSize, handleAttachModal)}
-                  
-                  {renderNoteIcon(item, localdbnotes, iconSize)}
-                  <TouchableOpacity
-                    onPress={() => handleCheckbox(item)}
-                    activeOpacity={0.8}>
+                    {renderNoteIcon(item, localdbnotes, iconSize)}
+
                     <View style={ChildrenworkflowStyles.checkmarkView}>
                       {renderStepStatusIcon(item, iconSize)}
                     </View>
-                  </TouchableOpacity>
-                </View>
+
+                  </View>
               </View>
             </View>
             <View>
@@ -4791,13 +4786,11 @@ const renderItemTypeComponent = (item) => {
 
                   <View>{renderNoteIcon(item, localdbnotes, iconSize)}</View> */}
 
-                  <TouchableOpacity
-                    onPress={() => handleCheckbox(item)}
-                    activeOpacity={0.8}>
+             
                     <View style={ChildrenworkflowStyles.checkmarkView}>
                       {renderStepStatusIcon(item, iconSize)}
                     </View>
-                  </TouchableOpacity>
+   
                 </View>
               </View>
             </View>
@@ -4916,20 +4909,15 @@ const renderItemTypeComponent = (item) => {
                   {renderStepNameView(item, orientation, fontSize)}
                 </View>
 
-                <View style={ChildrenworkflowStyles.stepsIconsContainer}>
-                  
+                  <View style={ChildrenworkflowStyles.stepsIconsContainer}>
                     {renderAttachmentIcon(item, iconSize, handleAttachModal)}
-                  
-                  {renderNoteIcon(item, localdbnotes, iconSize)}
+                    {renderNoteIcon(item, localdbnotes, iconSize)}
 
-                  <TouchableOpacity
-                    onPress={() => handleCheckbox(item)}
-                    activeOpacity={0.8}>
                     <View style={ChildrenworkflowStyles.checkmarkView}>
                       {renderStepStatusIcon(item, iconSize)}
                     </View>
-                  </TouchableOpacity>
-                </View>
+
+                  </View>
               </View>
             </View>
 
@@ -4972,20 +4960,14 @@ const renderItemTypeComponent = (item) => {
                   {renderStepNameView(item, orientation, fontSize)}
                 </View>
 
-                <View style={ChildrenworkflowStyles.stepsIconsContainer}>
-                  
+                  <View style={ChildrenworkflowStyles.stepsIconsContainer}>
                     {renderAttachmentIcon(item, iconSize, handleAttachModal)}
-                  
+                    {renderNoteIcon(item, localdbnotes, iconSize)}
 
-                  {renderNoteIcon(item, localdbnotes, iconSize)}
-                  <TouchableOpacity
-                    onPress={() => handleCheckbox(item)}
-                    activeOpacity={0.8}>
                     <View style={ChildrenworkflowStyles.checkmarkView}>
                       {renderStepStatusIcon(item, iconSize)}
                     </View>
-                  </TouchableOpacity>
-                </View>
+                  </View>
               </View>
             </View>
 
@@ -5070,21 +5052,14 @@ const renderItemTypeComponent = (item) => {
                   {renderStepNameView(item, orientation, fontSize)}
                 </View>
 
-                <View style={ChildrenworkflowStyles.stepsIconsContainer}>
-                  
+                  <View style={ChildrenworkflowStyles.stepsIconsContainer}>
                     {renderAttachmentIcon(item, iconSize, handleAttachModal)}
-                  
-
-                  {renderNoteIcon(item, localdbnotes, iconSize)}
-
-                  <TouchableOpacity
-                    onPress={() => handleCheckbox(item)}
-                    activeOpacity={0.8}>
+                    {renderNoteIcon(item, localdbnotes, iconSize)}
                     <View style={ChildrenworkflowStyles.checkmarkView}>
                       {renderStepStatusIcon(item, iconSize)}
                     </View>
-                  </TouchableOpacity>
-                </View>
+
+                  </View>
               </View>
             </View>
 
@@ -5246,9 +5221,7 @@ const renderItemTypeComponent = (item) => {
                 </View>
 
                 <View style={ChildrenworkflowStyles.stepsIconsContainer}>
-                  
-                    {renderAttachmentIcon(item, iconSize, handleAttachModal)}
-                  
+                  {renderAttachmentIcon(item, iconSize, handleAttachModal)}
                   {renderNoteIcon(item, localdbnotes, iconSize)}
 
                   <TouchableOpacity
@@ -5387,21 +5360,13 @@ const renderItemTypeComponent = (item) => {
                  {renderStepNameView(item, orientation, fontSize)}
                 </View>
 
-                <View style={ChildrenworkflowStyles.stepsIconsContainer}>
-                
+                  <View style={ChildrenworkflowStyles.stepsIconsContainer}>
                     {renderAttachmentIcon(item, iconSize, handleAttachModal)}
-                
-
-                 {renderNoteIcon(item, localdbnotes, iconSize)}
-
-                  <TouchableOpacity
-                    onPress={() => handleCheckbox(item)}
-                    activeOpacity={0.8}>
+                    {renderNoteIcon(item, localdbnotes, iconSize)}
                     <View style={ChildrenworkflowStyles.checkmarkView}>
                       {renderStepStatusIcon(item, iconSize)}
                     </View>
-                  </TouchableOpacity>
-                </View>
+                  </View>
               </View>
             </View>
             <View>
@@ -5439,21 +5404,14 @@ const renderItemTypeComponent = (item) => {
                                      {renderStepNameView(item, orientation, fontSize)}
                                     </View>
 
-                                    <View style={ChildrenworkflowStyles.stepsIconsContainer}>
-                                     
-                                        {renderAttachmentIcon(item, iconSize, handleAttachModal)}
-                                     
+                  <View style={ChildrenworkflowStyles.stepsIconsContainer}>
+                    {renderAttachmentIcon(item, iconSize, handleAttachModal)}
+                    {renderNoteIcon(item, localdbnotes, iconSize)}
+                    <View style={ChildrenworkflowStyles.checkmarkView}>
+                      {renderStepStatusIcon(item, iconSize)}
+                    </View>
 
-                                    {renderNoteIcon(item, localdbnotes, iconSize)}
-
-                                      <TouchableOpacity
-                                        onPress={() => handleCheckbox(item)}
-                                        activeOpacity={0.8}>
-                                        <View style={ChildrenworkflowStyles.checkmarkView}>
-                                          {renderStepStatusIcon(item, iconSize)}
-                                        </View>
-                                      </TouchableOpacity>
-                                    </View>
+                  </View>
                                   </View>
                                 </View>
                                 <View>
