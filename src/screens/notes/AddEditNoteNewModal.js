@@ -544,7 +544,7 @@ const AddEditNoteNewModal = ({
     Keyboard.dismiss()
     setTimeout(() => {
       handleNoteModal();
-    }, 250);
+    }, 175);
   };
   useEffect(() => {
     if (NoteModalVisible) {

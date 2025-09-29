@@ -3055,7 +3055,7 @@ const closeSignatureModal = () => {
                   break;
               }
 
-              if (fieldValue !== undefined) {
+              if (fieldValue !== undefined && fieldValue !== null) {
                 textObj.setText(String(fieldValue));
               }else{
                 textObj.setText('');
@@ -3066,7 +3066,7 @@ const closeSignatureModal = () => {
             if (matchedCalculationField) {
               const calcValue =
                 caliculation_data?.[matchedCalculationField?.field_name];
-              if (calcValue !== undefined) {
+              if (calcValue !== undefined && calcValue !== null) {
                 textObj.setText(String(calcValue));
               }else{
                 textObj.setText('');
@@ -3077,7 +3077,7 @@ const closeSignatureModal = () => {
             if (matchedRemoteField) {
               const remoteValue =
                 masterData?.[matchedRemoteField?.pdf_field];
-              if (remoteValue !== undefined) {
+              if (remoteValue !== undefined && remoteValue !== null) {
                 textObj.setText(String(remoteValue));
               }else{
                 textObj.setText('');
@@ -3605,11 +3605,11 @@ const closeSignatureModal = () => {
       ? [
           containerBaseStyle,
           {
-            // height: 24,
-            // width: 24,
+            height: 24,
+            width: 24,
             marginTop: 2,
-            // justifyContent: 'center',
-            // alignItems: 'center',
+            justifyContent: 'center',
+            alignItems: 'center',
           },
         ]
       : containerBaseStyle;
