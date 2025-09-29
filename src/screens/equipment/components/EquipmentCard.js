@@ -309,7 +309,7 @@ const EquipmentCard = ({
           (tx, deleteResults) => {
             const equipmentDeleted = deleteResults.rowsAffected > 0;
 
-            if (equipmentDeleted && workOrderWorkflowId !== 0) {
+            if (workOrderWorkflowId) {
               tx.executeSql(
                 `UPDATE work_order_workflow
                SET equipment_id = ?

@@ -258,6 +258,7 @@ const TopTabsNavigation = ({route, navigation}) => {
     const [shouldRender, setShouldRender] = React.useState(false);
 
     useEffect(() => {
+      Keyboard.dismiss();
       if (isFocused) {
         setShouldRender(true);
       } else {

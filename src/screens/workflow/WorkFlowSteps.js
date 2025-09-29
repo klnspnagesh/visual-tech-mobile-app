@@ -1097,6 +1097,7 @@ const {handleAttachmentTable} = WorkOrderUseContext();
 
   // Signature modal handlers
  const handleSignatureSave = async (signatureData) => {
+  let matchedWorkflowStep;
     try {
       setIsSignatureSaving(true);
       let selectedSignatureStep = item;
@@ -1200,7 +1201,7 @@ const {handleAttachmentTable} = WorkOrderUseContext();
       // stop the execution if the sign is not for the form
       const signature_attribute = stepUpdate?.signature_attribute;
 
-      let matchedWorkflowStep =
+      matchedWorkflowStep =
         [...(it?.Workflows_steps ?? []), ...(it?.intial_Workflows_steps ?? [])]
           .find(step => step?.type === 'Complete Form');
 
@@ -1295,7 +1296,14 @@ const {handleAttachmentTable} = WorkOrderUseContext();
       setIsSignatureSaving(false);
       setSignatureModalVisible(false);
       setSelectedSignatureStep(null);
-      item?.signature_attribute?.master_form && onFormSubmit();
+      if (item?.signature_attribute?.master_form) {
+        matchedWorkflowStep
+          ? onFormSubmit()
+          : (setShowMessage(
+            'No master form is tied to this workflow. Please contact your administrator or check the workflow in Maintenance.'
+          ),
+            setMessageModalVisible(true));
+      }
     }
   };
  
@@ -2500,7 +2508,7 @@ const closeSignatureModal = () => {
 
     // 👇 Use woStep.content_note or fallback to empty string
     const updatedText = woStep?.content_note ?? '';
-
+    textObj.setFontSize(15.7);
     if (field_stepType !== 'Note') {
       textObj.setText(updatedText);
     } else {
@@ -2894,7 +2902,11 @@ const closeSignatureModal = () => {
             [division_id],
             (_, result) => {
               if (result.rows.length > 0) {
-                resolve(result.rows.item(0));
+                const data = {
+                  ...result.rows.item(0),
+                  name : result.rows.item(0)?.division_name
+                }
+                resolve(data);
               } else {
                 resolve(null);
               }
