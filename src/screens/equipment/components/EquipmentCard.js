@@ -57,6 +57,7 @@ import BlueMemoryBoardIcon from '../../../assets/Images/BlueMemoryBoard.svg';
 import { MathTruncHandler } from '../../../components/MathTruncHandler';
 import Colors from '../../../utils/Colors';
 import { deleteTagAsync, deleteTagByIdLocal } from '../../../services/WorkOrderService';
+import { getWoWfIdsByEquipmentId } from '../../../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
 
 const EquipmentCard = ({ 
   item,
@@ -283,7 +284,7 @@ const EquipmentCard = ({
     }
   }, [getWoEquipmentAttachments]);
 
-  const deleteEquipmentByIdLocal = (equipmentId, workOrderWorkflowId) => {
+  const deleteEquipmentByIdLocal = (equipmentId, workOrderWorkflowId, woWfIds) => {
     return new Promise((resolve, reject) => {
       const workOrderId = woId || route?.params?.sono;
       const custId = route?.params?.custNo || route?.params?.custItem;
@@ -306,12 +307,12 @@ const EquipmentCard = ({
           );
         }
         
-        if (workOrderWorkflowId) {
+        for(let i=0; i<woWfIds?.length; i++){
           tx.executeSql(
             `UPDATE work_order_workflow
                SET equipment_id = ?
                WHERE work_order_workflow_id = ?`,
-            ['', workOrderWorkflowId],
+            ['', MathTruncHandler(woWfIds[i])],
             () => {
               resolve({
                 success: true,
@@ -327,6 +328,8 @@ const EquipmentCard = ({
               });
             },
           );
+        }
+        if (workOrderWorkflowId) {
           return;
         }
 
@@ -473,10 +476,13 @@ const EquipmentCard = ({
       await equipmentDelete(
         eqpDeleteItem?.equipment_id,
         eqpDeleteItem?.work_order_id || route?.params?.sono,
+        MathTruncHandler(workorderworkflowid),
       );
+      const woWfIds = await getWoWfIdsByEquipmentId(String(eqpDeleteItem?.equipment_id));
       await deleteEquipmentByIdLocal(
         String(eqpDeleteItem?.equipment_id),
         MathTruncHandler(workorderworkflowid),
+        workorderworkflowid ? [...woWfIds, workorderworkflowid] : woWfIds,
       );
       equipmentUpdate(
         String(eqpDeleteItem?.equipment_id),

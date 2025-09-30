@@ -613,3 +613,26 @@ export const getTagsByReferenceId = id => {
   });
 };
 
+export const getWoWfIdsByEquipmentId = eqpId => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        `SELECT * FROM work_order_workflow WHERE equipment_id = ?`,
+        [eqpId],
+        (tx, selectResults) => {
+          if (selectResults?.rows?.length > 0) {
+            let items = [];
+            for (let i = 0; i < selectResults?.rows?.length; i++) {
+              items.push(selectResults?.rows.item(i).work_order_workflow_id);
+            }
+            resolve(items);
+          } else {
+            resolve([]);
+          }
+        },
+        (tx, error) => ({}),
+      );
+    });
+  });
+};
+
