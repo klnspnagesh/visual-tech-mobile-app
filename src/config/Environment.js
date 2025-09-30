@@ -26,11 +26,11 @@ export const secretKeys = {
 
 const getEnvVar = () => {
   if (process.env.MY_ENV === 'dev') {
-    return ENV.staging;
+    return ENV.dev;
   } else if (process.env.MY_ENV === 'staging') {
     return ENV.staging;
   } else {
-    return ENV.staging;
+    return ENV.production;
   }
 };
 
