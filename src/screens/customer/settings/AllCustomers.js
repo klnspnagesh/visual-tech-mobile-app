@@ -6,6 +6,7 @@ import {
   StyleSheet,
   Alert,
   FlatList,
+  ActivityIndicator,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
@@ -52,6 +53,7 @@ const AllCustomers = ({ route, navigation }) => {
   const [customerList, setCustomerList] = React.useState([]);
   const [searchTerm, setSearchTerm] = React.useState('');
   const [filteredCustomerList, setFilteredCustomerList] = React.useState([]);
+  const [custSearchLoad, setCustSearchLoad] = React.useState(false);
 
   const getCustomersList = React.useCallback(async () => {
     setLoading(true);
@@ -109,9 +111,11 @@ const AllCustomers = ({ route, navigation }) => {
   };
 
   const getCustomerOnSearch = async() => {
+    setCustSearchLoad(true);
     const res = await getAllCustomersList(searchTerm);
     setCustomerList(res?.data);
     setFilteredCustomerList(res?.data);
+    setCustSearchLoad(false);
   }
 
   const goBackFun = () => {
@@ -255,12 +259,17 @@ const AllCustomers = ({ route, navigation }) => {
           borderColor={Colors.gray4}
           iconColor={Colors.iconColor}
         />
-        <TouchableOpacity
-          onPress={() => { getCustomerOnSearch() }}
-        >
-          <View style={styles.searchButton}>
-            <Text style={styles.searchButtonText}>Search</Text>
-          </View>
+
+        <TouchableOpacity onPress={getCustomerOnSearch} disabled={custSearchLoad}>
+          {!custSearchLoad ? (
+            <View style={styles.searchButton}>
+              <Text style={styles.searchButtonText}>Search</Text>
+            </View>
+          ) : (
+            <View style={styles.searchButton}>
+              <ActivityIndicator size="small" color={Colors.white} />
+            </View>
+          )}
         </TouchableOpacity>
  
       </View>
@@ -363,7 +372,8 @@ const styles = StyleSheet.create({
     height: 40,
     justifyContent: 'center',
     alignItems: 'center',
-    marginLeft: 5
+    marginLeft: 5,
+    minWidth: '15%',
   },
   searchButtonText: {
     textAlign: 'center',
