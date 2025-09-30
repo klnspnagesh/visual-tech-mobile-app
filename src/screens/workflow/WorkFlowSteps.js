@@ -144,7 +144,7 @@ import { MathTruncHandler } from '../../components/MathTruncHandler';
 import { addWorkflowSummaryFromUuid } from '../../services/WorkFlowServicesDemo';
 import { ChildrenworkflowStyles } from './ChildrenworkflowStyles';
 import { WorkOrderUseContext } from '../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
-import { getSignFormMappings } from './WorkFlowUtils/viewFormUtils';
+import { formatIfDate, getSignFormMappings } from './WorkFlowUtils/viewFormUtils';
 
 let debounceTimer;
 
@@ -3054,7 +3054,8 @@ const closeSignatureModal = () => {
               }
 
               if (fieldValue !== undefined && fieldValue !== null) {
-                textObj.setText(String(fieldValue));
+                const formattedLocalValue = formatIfDate(fieldValue);
+                textObj.setText(String(formattedLocalValue));
               }else{
                 textObj.setText('');
               }
@@ -3065,7 +3066,8 @@ const closeSignatureModal = () => {
               const calcValue =
                 caliculation_data?.[matchedCalculationField?.field_name];
               if (calcValue !== undefined && calcValue !== null) {
-                textObj.setText(String(calcValue));
+                const formattedCalcValue = formatIfDate(fieldValue);
+                textObj.setText(String(formattedCalcValue));
               }else{
                 textObj.setText('');
               }
@@ -3076,7 +3078,8 @@ const closeSignatureModal = () => {
               const remoteValue =
                 masterData?.[matchedRemoteField?.pdf_field];
               if (remoteValue !== undefined && remoteValue !== null) {
-                textObj.setText(String(remoteValue));
+                const formattedRemoteValue = formatIfDate(fieldValue);
+                textObj.setText(String(formattedRemoteValue));
               }else{
                 textObj.setText('');
               }

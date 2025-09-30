@@ -35,7 +35,7 @@ export const initialState = {
 
 /////////////////////////////// WorkFlow Children Steps Modal Handlers Start////////////////////////////////
   workflowChildrenNoteModal:{isOpen:false, AddEditModalDataState:{}},
-  seteqptWoAttachments: []
+  eqptWoAttachments: []
   /////////////////////////////// WorkFlow Children Steps Modal Handlers Start////////////////////////////////
 
 };

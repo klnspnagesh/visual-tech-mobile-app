@@ -278,7 +278,9 @@ const EquipmentCard = ({
   }, [item?.equipment_id]);
 
   React.useEffect(() => {
-    getWoEquipmentAttachments();
+    if(eqptWoAttachments?.length == 0){
+      getWoEquipmentAttachments();
+    }
   }, [getWoEquipmentAttachments]);
 
   const deleteEquipmentByIdLocal = (equipmentId, workOrderWorkflowId) => {
@@ -303,47 +305,48 @@ const EquipmentCard = ({
             },
           );
         }
+        
+        if (workOrderWorkflowId) {
+          tx.executeSql(
+            `UPDATE work_order_workflow
+               SET equipment_id = ?
+               WHERE work_order_workflow_id = ?`,
+            ['', workOrderWorkflowId],
+            () => {
+              resolve({
+                success: true,
+                message: 'workflow updated',
+              });
+            },
+            (tx, error) => {
+              console.error('workflow Update failed:', error);
+              reject({
+                success: false,
+                message: 'workflow update failed',
+                error,
+              });
+            },
+          );
+          return;
+        }
+
         tx.executeSql(
           'DELETE FROM work_order_equipment WHERE equipment_id = ? AND work_order_id = ?',
           [equipmentId, workOrderId],
           (tx, deleteResults) => {
             const equipmentDeleted = deleteResults.rowsAffected > 0;
-
-            if (workOrderWorkflowId) {
-              tx.executeSql(
-                `UPDATE work_order_workflow
-               SET equipment_id = ?
-               WHERE work_order_workflow_id = ?`,
-                ['', workOrderWorkflowId],
-                () => {
-                  resolve({
-                    success: true,
-                    message: 'Equipment deleted and workflow updated',
-                  });
-                },
-                (tx, error) => {
-                  console.error('Update failed:', error);
-                  reject({
-                    success: false,
-                    message: 'Equipment deleted but workflow update failed',
-                    error,
-                  });
-                },
-              );
-            } else {
+            if(equipmentDeleted){
               resolve({
-                success: equipmentDeleted,
-                message: equipmentDeleted
-                  ? 'Equipment deleted'
-                  : 'No equipment found to delete',
+                success: true,
+                message: 'Equipment Removed',
               });
             }
           },
           (tx, error) => {
-            console.error('Delete failed:', error);
+            console.error('Remove failed:', error);
             reject({
               success: false,
-              message: 'Failed to delete equipment',
+              message: 'Failed to remove equipment',
               error,
             });
           },

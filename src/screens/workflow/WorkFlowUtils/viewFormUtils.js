@@ -295,3 +295,66 @@ console.log(sono,'sonoworkorder_workflow_id',workorder_workflow_id)
         };
     }
 }
+
+export const formatIfDate = (value) => {
+  if (!value) return value;
+
+  if (value instanceof Date && !isNaN(value.getTime())) {
+    return formatToMMDDYY(value);
+  }
+
+  if (typeof value === "string") {
+    value = value.trim();
+
+    // Only treat as ISO if it matches YYYY-MM-DDT... pattern
+    if (/^\d{1,4}-\d{1,4}-\d{1,4}T/.test(value)) {
+      value = value.split('T')[0]; // take date part only
+    }
+
+    // YYYY-MM-DD
+    const isoDashMatch = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(value);
+    if (isoDashMatch) return parseManualDate(isoDashMatch[2], isoDashMatch[3], isoDashMatch[1]);
+
+    // MM-DD-YY or DD-MM-YY / DD-MM-YYYY
+    const dashMatch = /^(\d{1,2})-(\d{1,2})-(\d{2}|\d{4})$/.exec(value);
+    if (dashMatch) return parseManualDate(dashMatch[1], dashMatch[2], dashMatch[3]);
+
+    // MM/DD/YY or DD/MM/YY
+    const slashMatch = /^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/.exec(value);
+    if (slashMatch) return parseManualDate(slashMatch[1], slashMatch[2], slashMatch[3]);
+
+    // YYYY/MM/DD or YY/MM/DD
+    const ymdMatch = /^(\d{2}|\d{4})\/(\d{1,2})\/(\d{1,2})$/.exec(value);
+    if (ymdMatch) return parseManualDate(ymdMatch[2], ymdMatch[3], ymdMatch[1]);
+  }
+
+  return value;
+};
+
+// Parse manually and build Date safely
+const parseManualDate = (p1, p2, yearStr) => {
+  const n1 = parseInt(p1, 10);
+  const n2 = parseInt(p2, 10);
+  const year = parseInt(yearStr.length === 2 ? (parseInt(yearStr) < 50 ? '20'+yearStr : '19'+yearStr) : yearStr, 10);
+
+  // Heuristic: if part >12 → it must be day
+  let month, day;
+  if (n1 > 12 && n2 <= 12) { day = n1; month = n2; }
+  else if (n2 > 12 && n1 <= 12) { month = n1; day = n2; }
+  else { month = n1; day = n2; } // ambiguous → assume MM-DD
+
+  const date = new Date(year, month - 1, day);
+  if (!isNaN(date.getTime())) return formatToMMDDYY(date);
+
+  return `${pad2(month)}-${pad2(day)}-${String(year).slice(-2)}`;
+};
+
+// Format Date to MM-DD-YY
+const formatToMMDDYY = (date) => {
+  const month = String(date.getMonth()+1).padStart(2,'0');
+  const day = String(date.getDate()).padStart(2,'0');
+  const year = String(date.getFullYear());
+  return `${month}-${day}-${year}`;
+};
+
+const pad2 = (n) => String(n).padStart(2,'0');
