@@ -187,7 +187,14 @@ const handleImageUpload = async () => {
 
         <View style={[styles.form, { width: containerWidth }]}>
           <View style={styles.field}>
-            <Text style={styles.label}>Summary</Text>
+            <View style={{ flexDirection: 'row' }}>
+              <Text style={styles.label}>
+                Summary
+                <Text style={{ color: Colors.red }}> *</Text>
+              </Text>
+            </View>
+
+           
             <TextInput
               style={[
                 styles.input,
@@ -205,7 +212,12 @@ const handleImageUpload = async () => {
             />
           </View>
           <View style={styles.field}>
-            <Text style={styles.label}>Description</Text>
+              <View style={{ flexDirection: 'row' }}>
+              <Text style={styles.label}>
+                Description
+                <Text style={{ color: Colors.red }}> *</Text>
+              </Text>
+            </View>
             <TextInput
               style={[
                 styles.textarea,

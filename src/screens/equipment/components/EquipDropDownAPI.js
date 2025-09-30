@@ -229,12 +229,20 @@ export const selectWoReasonTypes = async () => {
             for (let i = 0; i < len; i++) {
               allReasonArr.push(results.rows.item(i));
             }
-            allReasonArr = allReasonArr?.sort((a, b) =>
-              a?.reason
-                ?.trim()
-                .localeCompare(b?.reason?.trim()),
+
+            const uniqueReasonsMap = new Map();
+            allReasonArr.forEach(item => {
+              const key = item.reason?.trim().toLowerCase();
+              if (!uniqueReasonsMap.has(key)) {
+                uniqueReasonsMap.set(key, item);
+              }
+            });
+            const uniqueReasons = Array.from(uniqueReasonsMap.values());
+            const sortedReasons = uniqueReasons.sort((a, b) =>
+              a.reason?.trim().localeCompare(b.reason?.trim())
             );
-            resolve(allReasonArr);
+
+            resolve(sortedReasons);
           },
           error => {
             reject(error);
@@ -249,6 +257,7 @@ export const selectWoReasonTypes = async () => {
     throw error;
   }
 };
+
 
 export const selectAllWorkOrderTypes = async () => {
   try {
