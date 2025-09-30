@@ -965,7 +965,7 @@ const needWoRender = isArrayPayload
                             Linking.openURL(
                               `https://www.google.com/maps?q=${woDetails?.Customer?.latitude},${woDetails?.Customer?.longitude}`,
                             )
-                          }>
+                          } style={{marginRight: 8}}>
                           <LocationIcon
                             width={iconSizeValue}
                             height={iconSizeValue}

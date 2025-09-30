@@ -228,11 +228,13 @@ const DynamicAccordion = ({allTablesData, navigation}) => {
       }}>
        
       <FlatList
-        data={accordionData}
+        data={[...accordionData].sort((a, b) =>
+          a?.title?.toLowerCase().localeCompare(b?.title?.toLowerCase())
+        )}
         keyExtractor={item => item.id.toString()}
-        renderItem={({item}) => {
+        renderItem={({ item }) => {
           const isExpanded = expandedId === item.id;
-          if(!item?.content || item?.content?.length === 0){
+          if (!item?.content || item?.content?.length === 0) {
             return null
           }
           return (
@@ -285,7 +287,7 @@ const DynamicAccordion = ({allTablesData, navigation}) => {
                     }
                     size={increaseIconSize(IconSizes.SMALL, iconSize)}
                     color={Colors.shadow}
-                    style={{marginLeft: 3}}
+                    style={{ marginLeft: 3 }}
                   />
                 </View>
               </TouchableOpacity>
@@ -293,7 +295,7 @@ const DynamicAccordion = ({allTablesData, navigation}) => {
           );
         }}
         showsVerticalScrollIndicator={false}
-        ListFooterComponent={<View style={{marginBottom: 20}} />}
+        ListFooterComponent={<View style={{ marginBottom: 20 }} />}
       />
     </View>
   );
