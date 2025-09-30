@@ -225,20 +225,20 @@ const Workorder = ({ navigation, route }) => {
     EventRegister.emit('LASTWORKORDER', true);
 
     try {
-      const res = await workorderListAsync();
-      if (!res?.data)
-        throw new Error('workorderListAsync returned no data?>>>>');
+      // const res = await workorderListAsync();
+      // if (!res?.data)
+      //   throw new Error('workorderListAsync returned no data?>>>>');
 
-      await insertOrReplaceBulkObjects(res?.data);
+      // await insertOrReplaceBulkObjects(res?.data);
 
-      const assignmentData = res?.data?.find(
-        item => item?.tableName === 'assignment',
-      );
+      // const assignmentData = res?.data?.find(
+      //   item => item?.tableName === 'assignment',
+      // );
 
       const woIds = [
         ...new Set(
-          assignmentData?.objects
-            ?.map(obj => obj?.work_order_id)
+          resList?.data
+            ?.map(obj => obj?.id)
             .filter(Boolean),
         ),
       ];

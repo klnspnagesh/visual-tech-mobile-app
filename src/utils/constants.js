@@ -973,3 +973,12 @@ export const countryNameToCodeMap = {
   Spain: 'ES',
   'United Arab Emirates': 'AE',
 };
+
+export const loadingMessages = [
+  "Initializing Starter data....",
+  "Summoning data from the void…",
+  "Convincing the server to cooperate…",
+  "Loading the bookcase to Narnia.",
+  "Polishing the gears…",
+];
+ 
