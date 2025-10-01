@@ -49,7 +49,7 @@ import { ReadFilesFromLocalStorage } from '../../../services/LocalDeviceStorage'
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import { DeleteAttachmnetById } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
-import { FlexProps, FontsFamily, increaseIconSize } from '../../../utils/Values';
+import { equipmentDeleteProp, FlexProps, FontsFamily, increaseIconSize } from '../../../utils/Values';
 import { SubNavigation } from '../../../navigation/SubNavigation';
 
 import MemoryBoardIcon from '../../../assets/Images/MemoryBoard.svg';
@@ -71,6 +71,7 @@ const EquipmentCard = ({
   referencetype,
   work_order_workflow_id,
   taglistupdate,
+  deleteProp,
 }) => {
   const workorderworkflowid =
     work_order_workflow_id || mBoardProps?.work_order_workflow_id;
@@ -472,11 +473,11 @@ const EquipmentCard = ({
           await taglistupdate(eqptTagsData[i]);
         }
       }
-
+      const wfId = deleteProp === equipmentDeleteProp?.workorder ? 0 : MathTruncHandler(workorderworkflowid)
       await equipmentDelete(
         eqpDeleteItem?.equipment_id,
         eqpDeleteItem?.work_order_id || route?.params?.sono,
-        MathTruncHandler(workorderworkflowid),
+        wfId,
       );
       const woWfIds = await getWoWfIdsByEquipmentId(
         String(eqpDeleteItem?.equipment_id),
@@ -484,12 +485,12 @@ const EquipmentCard = ({
       );
       await deleteEquipmentByIdLocal(
         String(eqpDeleteItem?.equipment_id),
-        MathTruncHandler(workorderworkflowid),
-        workorderworkflowid ? [...woWfIds, workorderworkflowid] : woWfIds,
+        wfId,
+        deleteProp !== equipmentDeleteProp?.workorder ? [...woWfIds, workorderworkflowid] : woWfIds,
       );
       equipmentUpdate(
         String(eqpDeleteItem?.equipment_id),
-        MathTruncHandler(workorderworkflowid),
+        wfId,
       );
       await updateEquipmentRecordInTransactionList(
         String(eqpDeleteItem?.equipment_id),
