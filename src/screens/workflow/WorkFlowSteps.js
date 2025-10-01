@@ -1948,7 +1948,7 @@ const closeSignatureModal = () => {
   const renderWorkFlowAttachments = useCallback(() => {
     return (
       <View style={WorkFlowStyles.attachmentView}>
-        <View key={workOrderAttachments}>
+        <View >
           {workOrderAttachments.length > 0  && (<WorkFlowAttachments
             showwoListModal={showwoListModal}
             key={workOrderAttachments}
@@ -3553,9 +3553,6 @@ const closeSignatureModal = () => {
       ? () => handleNoteEditPress(item)
       : () => handleNoteModalToggle(item);
 
-    const ContainerStyle = hasNotes
-      ? WorkFlowStyles.editIconView2
-      : WorkFlowStyles.pencilView;
 
     const Icon = hasNotes
       ? EditPencilIcon
@@ -3568,12 +3565,10 @@ const closeSignatureModal = () => {
       : WorkFlowStyles.pencilImgstyle(iconSize);
 
     return (
-        <View style={ContainerStyle} >
+        <View style={hasNotes ? WorkFlowStyles.editIconView2 : WorkFlowStyles.pencilView} >
           <TouchableOpacity onPress={onPress}>
           <View
-            style={{
-              marginRight: 2,
-            }}>
+            style={styles.mr2}>
             <Icon
               style={iconStyle}
               width={increaseIconSize(24, iconSize)}
@@ -3597,25 +3592,6 @@ const closeSignatureModal = () => {
 
     const onPress = handleAttachModal;
 
-    const containerBaseStyle = hasAttachments
-      ? isRequired
-        ? WorkFlowStyles.requiredAttachmentView
-        : WorkFlowStyles.attachmentView
-      : WorkFlowStyles.userIconView;
-
-    const containerStyle = hasAttachments
-      ? [
-          containerBaseStyle,
-          {
-            height: 24,
-            width: 24,
-            marginTop: 2,
-            justifyContent: 'center',
-            alignItems: 'center',
-          },
-        ]
-      : containerBaseStyle;
-
     const Icon = hasAttachments
       ? GalleryIcon
       : isRequired
@@ -3625,12 +3601,11 @@ const closeSignatureModal = () => {
     const iconSizeValue = increaseIconSize(24, iconSize);
 
     return (
-      <View style={containerStyle}>
+      <View style={styles.atachmentContainer(hasAttachments)}>
         <TouchableOpacity onPress={onPress}>
           <View
-            style={{
-              marginRight: 3,
-            }}>
+            style={styles.marginRight3}
+            >
             <Icon
               width={iconSizeValue}
               height={iconSizeValue}
@@ -3652,18 +3627,18 @@ const closeSignatureModal = () => {
   const renderStepNameView = (item, orientation, fontSize) => {
     return (
       <View style={WorkflowLatestStyles.nameTextView(orientation)}>
-        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <Text style={[WorkflowLatestStyles.StepName(fontSize), { textAlignVertical: 'center' }]}>
+        <View style={styles.flexRowAlignCenter}>
+          <Text style={WorkflowLatestStyles.StepName(fontSize)}>
             {item?.name}
             {item?.step_required && (
-              <Text style={[WorkFlowStyles.required(fontSize), { textAlignVertical: 'center' }]}> *</Text>
+              <Text style={WorkFlowStyles.required(fontSize)}> *</Text>
             )}
           </Text>
           {item?.resallowCustomerView && (
             <EyeIcon
               width={20}
               height={20}
-              style={{ marginLeft: 5, alignSelf: 'center' }} // Space and vertical alignment
+              style={styles.eyeIcon} // Space and vertical alignment
             />
           )}
         </View>
@@ -3790,8 +3765,7 @@ const closeSignatureModal = () => {
                     <AttachContentIcon
                       width={30}
                       height={30}
-                      style={{marginTop: 5}}
-                      // style={{marginTop: 10}}
+                      style={styles.marginTop5}
                     />
                  
                       {renderStepNameView(item, orientation, fontSize)}
@@ -3862,24 +3836,14 @@ const closeSignatureModal = () => {
                    
                   
                         <View
-                          style={{
-                            flexDirection: 'row',
-                            // alignItems: 'center',
-                            marginTop: 3,
-                            marginBottom: 4
-                          }}>
+                          style={styles.genericFeildContainer}>
                           <TouchableOpacity
                             onPress={() => setStartDateModalIsVisible(true)}>
                             <View
                               style={WorkFlowStyles.calendarStyles(orientation)}>
                               {localDateAndTime?.selectedStartDate ? (
                                 <Text
-                                  style={{
-                                    marginHorizontal: 10,
-                                    fontSize: 15,
-                                    // letterSpacing: 0.5,
-                                    fontFamily: FontsFamily.SOFIAPRO,
-                                  }}>
+                                  style={styles.selectStartDataTxt}>
                                   {moment(
                                     localDateAndTime?.selectedStartDate,
                                     formatDateUnit(item?.numeric_unit),
@@ -3887,13 +3851,7 @@ const closeSignatureModal = () => {
                                 </Text>
                               ) : (
                                 <Text
-                                  style={{
-                                    marginHorizontal: 10,
-                                    fontSize: 15,
-                                    // letterSpacing: 0.5,
-                                    fontFamily: FontsFamily.SOFIAPRO,
-                                    color: '#CCCCCC',
-                                  }}>
+                                  style={[styles.selectStartDataTxt, styles.selectStartDataTxtColor]}>
                                   Input Date ({item?.numeric_unit})
                                 </Text>
                               )}
@@ -3912,25 +3870,14 @@ const closeSignatureModal = () => {
                     // item?.numeric_unit === 'Day of the week selection' && (
                    
                         <View
-                          style={{
-                            flexDirection: 'row',
-                            alignItems: 'center',
-                            marginTop: 5,
-                            marginBottom: 4
-                          }}>
+                          style={styles.dateTimeContainerView}>
 
                           <TouchableOpacity
                             onPress={() => setCalendarModalVisible(true)}>
                             <View
                               style={WorkFlowStyles.calendarStyles(orientation)}>
                               <Text
-                                style={{
-                                  marginHorizontal: 10,
-                                  fontSize: 14,
-                                  color: item?.content_note ? 'black' : '#CCCCCC',
-                                  fontFamily: FontsFamily.SOFIAPRO,
-
-                                }}>
+                                style={styles.weekDayTxt(item?.content_note)}>
                                 {item?.content_note
                                   ? item?.content_note
                                   : 'Input Date (Weekday)'}
@@ -3946,24 +3893,14 @@ const closeSignatureModal = () => {
                   item?.numeric_unit === 'Month' && (
                 
                         <View
-                          style={{
-                            flexDirection: 'row',
-                            alignItems: 'center',
-                            marginTop: 5,
-                            marginBottom: 4
-                          }}>
+                          style={styles.dateTimeContainerView}>
 
                           <TouchableOpacity
                             onPress={() => setCalendarModalVisible(true)}>
                             <View
                               style={WorkFlowStyles.calendarStyles(orientation)}>
                               <Text
-                                style={{
-                                  marginHorizontal: 10,
-                                  fontSize: 14,
-                                  fontFamily: FontsFamily.SOFIAPRO,
-                                  color: item?.content_note ? 'black' : '#CCCCCC',
-                                }}>
+                                style={styles.weekDayTxt(item?.content_note)}>
                                 {item?.content_note
                                   ? item?.content_note
                                   : 'Select Month'}
@@ -3980,24 +3917,13 @@ const closeSignatureModal = () => {
                 item?.numeric_unit === 'Month/Year' ? (
                
                       <View
-                        style={{
-                          flexDirection: 'row',
-                          alignItems: 'center',
-                          marginTop: 3,
-                          marginBottom: 4
-                        }}>
+                        style={styles.monthYearContainer}>
                         <TouchableOpacity
                           onPress={() => setCalendarModalVisible(true)}>
                           <View
                             style={WorkFlowStyles.calendarStyles(orientation)}>
                             <Text
-                              style={{
-                                marginHorizontal: 10,
-                                fontSize: 14,
-                                letterSpacing: 0.5,
-                                fontFamily: FontsFamily.SOFIAPRO,
-                                color: item?.content_note ? 'black' : '#CCCCCC',
-                              }}>
+                              style={[styles.weekDayTxt(item?.content_note), styles.letterSpacing0_5]}>
                               {item?.content_note
                                 ? item?.content_note
                                 : `Input Date (${item?.numeric_unit})`}
@@ -4010,27 +3936,13 @@ const closeSignatureModal = () => {
                 ) : item?.numeric_unit === 'Year' ? (
                
                       <View
-                        style={{
-                          flexDirection: 'row',
-                          alignItems: 'center',
-                          marginTop: 3,
-                          marginBottom: 4
-                        }}>
+                        style={styles.monthYearContainer}>
                         <TouchableOpacity
                           onPress={() => setCalendarModalVisible(true)}>
                           <View
                             style={WorkFlowStyles.calendarStyles(orientation)}>
                             <Text
-                              style={{
-                                marginHorizontal: 10,
-                                fontSize: 14,
-                                letterSpacing: 0.5,
-                                fontFamily: FontsFamily.SOFIAPRO,
-                                // fontFamily: item?.content_note
-                                //   ? FontsFamily.SOFIAPROMEDIUM
-                                //   : FontsFamily.SOFIAPRO,
-                                color: item?.content_note ? 'black' : '#CCCCCC',
-                              }}>
+                            style={[styles.weekDayTxt(item?.content_note), styles.letterSpacing0_5]}>
                               {item?.content_note
                                 ? item?.content_note
                                 : `Input Date (${item?.numeric_unit})`}
@@ -4051,28 +3963,14 @@ const closeSignatureModal = () => {
                   item?.numeric_unit === 'Day' && (
                 
                         <View
-                          style={{
-                            flexDirection: 'row',
-                            alignItems: 'center',
-                            marginTop: 3,
-                            marginBottom: 4,
-                          }}>
+                          style={styles.monthYearContainer}>
 
                           <TouchableOpacity
                             onPress={() => setCalendarModalVisible(true)}>
                             <View
                               style={WorkFlowStyles.calendarStyles(orientation)}>
                               <Text
-                                style={{
-                                  marginHorizontal: 10,
-                                  fontSize: 14,
-                                  // letterSpacing: 0.5,
-                                  fontFamily: FontsFamily.SOFIAPRO,
-                                  // fontFamily: item?.content_note
-                                  //   ? FontsFamily.SOFIAPROMEDIUM
-                                  //   : FontsFamily.SOFIAPRO,
-                                  color: item?.content_note ? 'black' : '#CCCCCC',
-                                }}>
+                                style={styles.weekDayTxt(item?.content_note)}>
                                 {item?.content_note
                                   ? item?.content_note
                                   : 'Select Day'}
@@ -4086,133 +3984,63 @@ const closeSignatureModal = () => {
                   item?.numeric_unit === 'Long/Short' && (
                  
                         <View
-                          style={{
-                            flexDirection: 'row',
-                            alignItems: 'center',
-                            marginTop: 3,
-                            marginBottom: 4
-                          }}>
+                          style={styles.monthYearContainer}>
                           <TouchableOpacity
                             onPress={() => setStartTimeModalIsVisible(true)}>
                             <View
-                              style={{
-                                height: 28,
-                                width: 90,
-                                borderWidth: 1,
-                                backgroundColor: 'white',
-                                justifyContent: 'center',
-                                alignItems: 'center',
-                                borderRadius: 8,
-                                borderColor: Colors.bgColor,
-                              }}>
+                              style={styles.dateLongShort}>
                               {localDateAndTime?.selectedStartTime &&
                               localDateAndTime?.selectedStartTime.length ===
                                 2 ? (
                                 <Text
-                                  style={{
-                                    fontSize: 15,
-                                    letterSpacing: 0.5,
-                                    fontFamily: FontsFamily.SOFIAPRO,
-                                  }}>
+                                  style={styles.selectStartTime}>
                                   {localDateAndTime?.selectedStartTime[0]}
                                 </Text>
                               ) : (
                                 <Text
-                                  style={{
-                                    fontSize: 15,
-                                    letterSpacing: 0.5,
-                                    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-
-                                  }}>
+                                  style={styles.selectStartTimeMedium}>
                                   Input Time
                                 </Text>
                               )}
                             </View>
                           </TouchableOpacity>
                           <View
-                            style={{
-                              marginLeft: 10,
-                              height: 28,
-                              width: 80,
-                              borderWidth: 1,
-                              backgroundColor: 'white',
-                              justifyContent: 'center',
-                              alignItems: 'center',
-                              borderRadius: 8,
-                            }}>
+                            style={styles.selectedStartTimeOne}>
                             {localDateAndTime?.selectedStartTime &&
                             localDateAndTime?.selectedStartTime.length === 2 ? (
                               <Text
-                                style={{
-                                  fontSize: 15,
-                                  letterSpacing: 0.5,
-                                  fontFamily: FontsFamily.SOFIAPRO,
-                                }}>
+                                style={styles.selectStartTime}>
                                 {localDateAndTime?.selectedStartTime[1]}
                               </Text>
                             ) : (
                               <Text
-                                style={{
-                                  fontSize: 15,
-                                  letterSpacing: 0.5,
-                                  fontFamily: FontsFamily.SOFIAPRO,
-                                }}>
+                                style={styles.selectStartTime}>
                                 AM/PM
                               </Text>
                             )}
                           </View>
                           <View
-                            style={{
-                              marginLeft: 8,
-                              justifyContent: 'center',
-                              alignItems: 'center',
-                            }}>
+                            style={styles.contentCenterWithML}>
                             <Text
-                              style={{
-                                fontSize: 15,
-                                letterSpacing: 0.5,
-                                fontFamily: FontsFamily.SOFIAPRO,
-                              }}>
+                              style={styles.selectStartTime}>
                               On
                             </Text>
                           </View>
 
                           <View
-                            style={{
-                              flexDirection: 'row',
-                              justifyContent: 'center',
-                              alignItems: 'center',
-                              marginLeft: 8,
-                            }}>
+                            style={styles.contentCenterWithRowML}>
                             <TouchableOpacity
                               onPress={() => setStartDateModalIsVisible(true)}>
                               <View
-                                style={{
-                                  height: 28,
-                                  width: 148,
-                                  borderWidth: 1,
-                                  backgroundColor: 'white',
-                                  justifyContent: 'center',
-                                  alignItems: 'center',
-                                  borderRadius: 8,
-                                  borderColor: Colors.bgColor,
-                                }}>
+                                style={styles.startDateContainer}>
                                 {localDateAndTime?.selectedStartDate ? (
                                   <Text
-                                    style={{
-                                      fontSize: 15,
-                                      letterSpacing: 0.5,
-                                      fontFamily: FontsFamily.SOFIAPRO,
-                                    }}>
+                                    style={styles.selectStartTime}>
                                     {localDateAndTime?.selectedStartDate}
                                   </Text>
                                 ) : (
                                   <Text
-                                    style={{
-                                      fontSize: 15,
-                                      letterSpacing: 0.5,
-                                      fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                                    }}>
+                                    style={styles.selectStartTimeMedium}>
                                     Input Date (M/D/Y)
                                   </Text>
                                 )}
@@ -4230,12 +4058,7 @@ const closeSignatureModal = () => {
                     <View>
                    
                         <View
-                          style={{
-                            flexDirection: 'row',
-                            paddingHorizontal: 10,
-                            alignItems: 'center',
-                            marginTop: 3,
-                          }}>
+                          style={styles.multipleDatesContainer}>
                           <TouchableOpacity
                             onPress={() => setStartTimeModalIsVisible(true)}>
                             <View
@@ -4244,162 +4067,79 @@ const closeSignatureModal = () => {
                               localDateAndTime?.selectedStartTime.length ===
                                 2 ? (
                                 <Text
-                                  style={{
-                                    fontSize: 15,
-                                    letterSpacing: 0.5,
-                                    fontFamily: FontsFamily.SOFIAPRO,
-                                  }}>
+                                  style={styles.selectStartTime}>
                                   {localDateAndTime?.selectedStartTime[0]}
                                 </Text>
                               ) : (
                                 <Text
-                                  style={{
-                                    fontSize: 15,
-                                    letterSpacing: 0.5,
-                                    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                                  }}>
+                                  style={styles.selectStartTimeMedium}>
                                   Input Time
                                 </Text>
                               )}
                             </View>
                           </TouchableOpacity>
                           <View
-                            style={{
-                              marginLeft: 10,
-                              height: 28,
-                              width: 90,
-                              borderWidth: 1,
-                              backgroundColor: 'white',
-                              justifyContent: 'center',
-                              alignItems: 'center',
-                              borderRadius: 8,
-                            }}>
+                            style={styles.startTimeContainer}>
                             {localDateAndTime?.selectedStartTime &&
                             localDateAndTime?.selectedStartTime.length === 2 ? (
                               <Text
-                                style={{
-                                  fontSize: 15,
-                                  letterSpacing: 0.5,
-                                  fontFamily: FontsFamily.SOFIAPRO,
-                                }}>
+                                style={styles.selectStartTime}>
                                 {localDateAndTime?.selectedStartTime[1]}
                               </Text>
                             ) : (
                               <Text
-                                style={{
-                                  fontSize: 15,
-                                  letterSpacing: 0.5,
-                                  fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                                }}>
+                                style={styles.selectStartTimeMedium}>
                                 AM/PM
                               </Text>
                             )}
                           </View>
                           <View
-                            style={{
-                              marginLeft: 10,
-
-                              justifyContent: 'center',
-                              alignItems: 'center',
-                            }}>
+                            style={styles.contentCenterWithML10}>
                             <Text
-                              style={{
-                                fontSize: 15,
-                                letterSpacing: 0.5,
-                                fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                              }}>
+                              style={styles.selectStartTimeMedium}>
                               Between
                             </Text>
                           </View>
                         </View>
                         {/* Second Line */}
                         <View
-                          style={{
-                            flexDirection: 'row',
-                            justifyContent: 'center',
-                            alignItems: 'center',
-                            marginTop: 8,
-                          }}>
+                          style={styles.contentCenterWithRowMT}>
                           <TouchableOpacity
                             onPress={() => setStartDateModalIsVisible(true)}>
                             <View
-                              style={{
-                                height: 28,
-                                width: 155,
-                                borderWidth: 1,
-                                backgroundColor: 'white',
-                                justifyContent: 'center',
-                                alignItems: 'center',
-                                borderRadius: 8,
-                                borderColor: Colors.bgColor,
-                              }}>
+                              style={styles.selectStartDate}>
                               {localDateAndTime?.selectedStartDate ? (
                                 <Text
-                                  style={{
-                                    fontSize: 15,
-                                    letterSpacing: 0.5,
-                                    fontFamily: FontsFamily.SOFIAPRO,
-                                  }}>
+                                  style={styles.selectStartTime}>
                                   {localDateAndTime?.selectedStartDate}
                                 </Text>
                               ) : (
                                 <Text
-                                  style={{
-                                    fontSize: 15,
-                                    letterSpacing: 0.5,
-                                    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                                  }}>
+                                  style={styles.selectStartTimeMedium}>
                                   Input Date (M/D/Y)
                                 </Text>
                               )}
                             </View>
                           </TouchableOpacity>
                           <View
-                            style={{
-                              marginLeft: 10,
-
-                              justifyContent: 'center',
-                              alignItems: 'center',
-                            }}>
+                            style={styles.contentCenterWithML10}>
                             <Text
-                              style={{
-                                fontSize: 15,
-                                letterSpacing: 0.5,
-                                fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                              }}>
+                              style={styles.selectStartTimeMedium}>
                               And
                             </Text>
                           </View>
                           <TouchableOpacity
                             onPress={() => setEndDateModalIsVisible(true)}>
                             <View
-                              style={{
-                                marginLeft: 10,
-                                height: 28,
-                                width: 155,
-                                borderWidth: 1,
-                                backgroundColor: 'white',
-                                justifyContent: 'center',
-                                alignItems: 'center',
-                                borderRadius: 8,
-                                borderColor: Colors.bgColor,
-                              }}>
+                              style={[styles.selectStartDate, styles.ml10]}>
                               {localDateAndTime?.selectedEndDate ? (
                                 <Text
-                                  style={{
-                                    fontSize: 15,
-                                    letterSpacing: 0.5,
-                                    fontFamily: FontsFamily.SOFIAPRO,
-                                  }}>
+                                  style={styles.selectStartTime}>
                                   {localDateAndTime?.selectedEndDate}
                                 </Text>
                               ) : (
                                 <Text
-                                  style={{
-                                    fontSize: 15,
-                                    letterSpacing: 0.5,
-                                    fontFamily: FontsFamily.SOFIAPRO,
-                                  }}>
+                                  style={styles.selectStartTime}>
                                   Input Date (M/D/Y)
                                 </Text>
                               )}
@@ -4414,44 +4154,20 @@ const closeSignatureModal = () => {
                   item?.numeric_unit === 'Date Range' && (
                     <View>
                       <View
-                        style={{
-                          flexDirection: 'row',
-                          justifyContent: 'center',
-                          alignItems: 'center',
-                          marginTop: 3,
-                          marginBottom: 4
-                        }}>
+                        style={styles.dateRangeContainer}>
                         <TouchableOpacity
                           onPress={() => setStartTimeModalIsVisible(true)}>
                           <View
-                            style={{
-                              height: 28,
-                              width: 90,
-                              borderWidth: 1,
-                              backgroundColor: 'white',
-                              justifyContent: 'center',
-                              alignItems: 'center',
-                              borderRadius: 8,
-                              borderColor: Colors.bgColor,
-                            }}>
+                            style={styles.dateLongShort}>
                             {localDateAndTime?.selectedStartTime &&
                             localDateAndTime?.selectedStartTime.length === 2 ? (
                               <Text
-                                style={{
-                                  fontSize: 15,
-                                  letterSpacing: 0.5,
-                                  fontFamily: FontsFamily.SOFIAPRO,
-                                }}>
+                                style={styles.selectStartTime}>
                                 {localDateAndTime?.selectedStartTime[0]}
                               </Text>
                             ) : (
                               <Text
-                                style={{
-                                  fontSize: 15,
-                                  letterSpacing: 0.5,
-                                  fontFamily: FontsFamily.SOFIAPRO,
-                                  color: '#CCCCCC',
-                                }}>
+                                style={[styles.selectStartTime, styles.selectStartDataTxtColor]}>
                                 Input Time
                               </Text>
                             )}
@@ -4462,73 +4178,36 @@ const closeSignatureModal = () => {
                           {localDateAndTime?.selectedStartTime &&
                           localDateAndTime?.selectedStartTime.length === 2 ? (
                             <Text
-                              style={{
-                                fontSize: 15,
-                                letterSpacing: 0.5,
-                                fontFamily: FontsFamily.SOFIAPRO,
-                              }}>
+                              style={styles.selectStartTime}>
                               {localDateAndTime?.selectedStartTime[1]}
                             </Text>
                           ) : (
                             <Text
-                              style={{
-                                fontSize: 15,
-                                letterSpacing: 0.5,
-                                fontFamily: FontsFamily.SOFIAPRO,
-                                color: '#CCCCCC',
-                              }}>
+                              style={[styles.selectStartTime, styles.selectStartDataTxtColor]}>
                               AM/PM
                             </Text>
                           )}
                         </View>
                         <View
-                          style={{
-                            // marginLeft: 10,
-                            justifyContent: 'center',
-                            alignItems: 'center',
-                            paddingHorizontal: 4,
-                          }}>
+                          style={styles.selectStartTime}>
                           <Text
-                            style={{
-                              fontSize: 15,
-                              letterSpacing: 0.5,
-                              fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                            }}>
+                            style={styles.selectStartTimeMedium}>
                             Between
                           </Text>
                         </View>
                         <TouchableOpacity
                           onPress={() => setEndTimeModalIsVisible(true)}>
                           <View
-                            style={{
-                              // marginLeft: 10,
-                              height: 28,
-                              width: 90,
-                              borderWidth: 1,
-                              backgroundColor: 'white',
-                              justifyContent: 'center',
-                              alignItems: 'center',
-                              borderRadius: 8,
-                              borderColor: Colors.bgColor,
-                            }}>
+                            style={styles.dateLongShort}>
                             {localDateAndTime?.selectedEndTime &&
                             localDateAndTime?.selectedEndTime.length === 2 ? (
                               <Text
-                                style={{
-                                  fontSize: 15,
-                                  letterSpacing: 0.5,
-                                  fontFamily: FontsFamily.SOFIAPRO,
-                                }}>
+                                style={styles.selectStartTime}>
                                 {localDateAndTime?.selectedEndTime[0]}
                               </Text>
                             ) : (
                               <Text
-                                style={{
-                                  fontSize: 15,
-                                  letterSpacing: 0.5,
-                                  fontFamily: FontsFamily.SOFIAPRO,
-                                  color: '#CCCCCC',
-                                }}>
+                                style={[styles.selectStartTime, styles.selectStartDataTxtColor]}>
                                 Input Time
                               </Text>
                             )}
@@ -4543,38 +4222,21 @@ const closeSignatureModal = () => {
                           {localDateAndTime?.selectedEndTime &&
                           localDateAndTime?.selectedEndTime.length === 2 ? (
                             <Text
-                              style={{
-                                fontSize: 15,
-                                letterSpacing: 0.5,
-                                fontFamily: FontsFamily.SOFIAPRO,
-                              }}>
+                              style={styles.selectStartTime}>
                               {localDateAndTime?.selectedEndTime[1]}
                             </Text>
                           ) : (
                             <Text
-                              style={{
-                                fontSize: 15,
-                                letterSpacing: 0.5,
-                                fontFamily: FontsFamily.SOFIAPRO,
-                                color: '#CCCCCC',
-                              }}>
+                              style={[styles.selectStartTime, styles.selectStartDataTxtColor]}>
                               AM/PM
                             </Text>
                           )}
                         </View>
 
                         <View
-                          style={{
-                            marginLeft: 10,
-                            justifyContent: 'center',
-                            alignItems: 'center',
-                          }}>
+                          style={styles.contentCenterWithML10}>
                           <Text
-                            style={{
-                              fontSize: 15,
-                              letterSpacing: 0.5,
-                              fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                            }}>
+                            style={styles.selectStartTimeMedium}>
                             On
                           </Text>
                         </View>
@@ -4582,51 +4244,24 @@ const closeSignatureModal = () => {
                         <TouchableOpacity
                           onPress={() => setStartDateModalIsVisible(true)}>
                           <View
-                            style={{
-                              marginLeft: 10,
-                              height: 28,
-                              width: 155,
-                              borderWidth: 1,
-                              backgroundColor: 'white',
-                              justifyContent: 'center',
-                              alignItems: 'center',
-                              borderRadius: 8,
-                              borderColor: Colors.bgColor,
-                            }}>
+                            style={[styles.selectStartDate, styles.ml10]}>
                             {localDateAndTime?.selectedStartDate ? (
                               <Text
-                                style={{
-                                  fontSize: 15,
-                                  letterSpacing: 0.5,
-                                  fontFamily: FontsFamily.SOFIAPRO,
-                                }}>
+                                style={styles.selectStartTime}>
                                 {localDateAndTime?.selectedStartDate}
                               </Text>
                             ) : (
                               <Text
-                                style={{
-                                  fontSize: 15,
-                                  letterSpacing: 0.5,
-                                  fontFamily: FontsFamily.SOFIAPRO,
-                                  color: '#CCCCCC',
-                                }}>
+                                style={[styles.selectStartTime, styles.selectStartDataTxtColor]}>
                                 Input Date (M/D/Y)
                               </Text>
                             )}
                           </View>
                         </TouchableOpacity>
                         <View
-                          style={{
-                            marginLeft: 10,
-                            justifyContent: 'center',
-                            alignItems: 'center',
-                          }}>
+                          style={styles.contentCenterWithML10}>
                           <Text
-                            style={{
-                              fontSize: 15,
-                              letterSpacing: 0.5,
-                              fontFamily: FontsFamily.SOFIAPRO,
-                            }}>
+                            style={styles.selectStartTime}>
                             And
                           </Text>
                         </View>
@@ -4636,37 +4271,17 @@ const closeSignatureModal = () => {
                       <View
                         style={WorkFlowStyles.dateTimeMainView}>
                         <TouchableOpacity
-                          onPress={() => setEndDateModalIsVisible(true)} style={{ marginTop: 5 }}>
+                          onPress={() => setEndDateModalIsVisible(true)} style={styles.marginTop5}>
                           <View
-                            style={{
-                              marginLeft: 10,
-                              height: 28,
-                              width: 155,
-                              borderWidth: 1,
-                              backgroundColor: 'white',
-                              justifyContent: 'center',
-                              alignItems: 'center',
-                              borderRadius: 8,
-                              borderColor: Colors.bgColor,
-                              marginBottom: 4
-                            }}>
+                            style={[styles.selectStartDate, styles.ml10, styles.mb4]}>
                             {localDateAndTime?.selectedEndDate ? (
                               <Text
-                                style={{
-                                  fontSize: 15,
-                                  letterSpacing: 0.5,
-                                  fontFamily: FontsFamily.SOFIAPRO,
-                                }}>
+                                style={styles.selectStartTime}>
                                 {localDateAndTime?.selectedEndDate}
                               </Text>
                             ) : (
                               <Text
-                                style={{
-                                  fontSize: 15,
-                                  letterSpacing: 0.5,
-                                  fontFamily: FontsFamily.SOFIAPRO,
-                                  color: '#CCCCCC',
-                                }}>
+                                style={[styles.selectStartTime, styles.selectStartDataTxtColor]}>
                                 Input Date (M/D/Y)
                               </Text>
                             )}
@@ -4679,101 +4294,45 @@ const closeSignatureModal = () => {
                 {item?.numeric_type === 'Date' &&
                   item?.numeric_unit === 'Date Range' && (
                     <View
-                      style={{
-                        flexDirection: 'row',
-                        justifyContent: 'center',
-                        alignItems: 'center',
-                        marginBottom: 4
-                      }}>
+                      style={styles.newDataRangeContainer}>
                       <TouchableOpacity
                         onPress={() => setStartDateModalIsVisible(true)}>
                         <View
-                          style={{
-                            // marginLeft: 10,
-                            height: 28,
-                            width: 155,
-                            borderWidth: 1,
-                            backgroundColor: 'white',
-                            borderColor: Colors.bgColor,
-                            justifyContent: 'center',
-                            alignItems: 'center',
-                            borderRadius: 8,
-                          }}>
+                          style={styles.selectStartDate}>
                           {localDateAndTime?.selectedStartDate ? (
                             <Text
-                              style={{
-                                fontSize: 15,
-                                letterSpacing: 0.5,
-                                fontFamily: FontsFamily.SOFIAPRO,
-                              }}>
+                              style={styles.selectStartTime}>
                               {localDateAndTime?.selectedStartDate}
                             </Text>
                           ) : (
                             <Text
-                              style={{
-                                fontSize: 15,
-                                letterSpacing: 0.5,
-                                fontFamily: FontsFamily.SOFIAPRO,
-                                color: '#CCCCCC',
-                              }}>
+                              style={[styles.selectStartTime, styles.selectStartDataTxtColor]}>
                               Input Date (M/D/Y)
                             </Text>
                           )}
                         </View>
                       </TouchableOpacity>
                       <View
-                        style={{
-                          marginLeft: 10,
-                          justifyContent: 'center',
-                          alignItems: 'center',
-                        }}>
+                        style={styles.contentCenterWithML10}>
                         <Text
-                          style={{
-                            fontSize: 15,
-                            letterSpacing: 0.5,
-                            fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                          }}>
+                          style={styles.selectStartTimeMedium}>
                           To
                         </Text>
                       </View>
                       <View
-                        style={{
-                          flexDirection: 'row',
-                          justifyContent: 'center',
-                          alignItems: 'center',
-                          // marginTop: 8,
-                        }}>
+                        style={styles.contentCenterWithRow}>
                         <TouchableOpacity
                           onPress={() => setEndDateModalIsVisible(true)}>
                           <View
-                            style={{
-                              marginLeft: 10,
-                              height: 28,
-                              width: 155,
-                              borderWidth: 1,
-                              backgroundColor: 'white',
-                              justifyContent: 'center',
-                              alignItems: 'center',
-                              borderRadius: 8,
-                              borderColor: Colors.bgColor,
-                            }}>
+                            style={[styles.selectStartDate, styles.ml10]}>
                             {localDateAndTime?.selectedEndDate ? (
                               <Text
-                                style={{
-                                  fontSize: 15,
-                                  letterSpacing: 0.5,
-                                  fontFamily: FontsFamily.SOFIAPRO,
-                                }}>
+                                style={styles.selectStartTime}>
                                 {localDateAndTime?.selectedEndDate}
                               </Text>
                             ) : (
                               <Text
-                                style={{
-                                  fontSize: 15,
-                                  letterSpacing: 0.5,
-                                  fontFamily: FontsFamily.SOFIAPRO,
-                                  color: '#CCCCCC',
-                                }}>
+                                style={[styles.selectStartTime, styles.selectStartDataTxtColor]}>
                                 Input Date (M/D/Y)
                               </Text>
                             )}
@@ -4787,43 +4346,20 @@ const closeSignatureModal = () => {
                   item?.numeric_unit === 'Time' && (
                     <View>
                       <View
-                        style={{
-                          flexDirection: 'row',
-                          justifyContent: 'center',
-                          alignItems: 'center',
-                          marginTop: 3,
-                        }}>
+                        style={styles.dateTimeContainer}>
                         <TouchableOpacity
                           onPress={() => setStartTimeModalIsVisible(true)}>
                           <View
-                            style={{
-                              height: 28,
-                              width: 90,
-                              borderWidth: 1,
-                              backgroundColor: 'white',
-                              justifyContent: 'center',
-                              alignItems: 'center',
-                              borderRadius: 8,
-                              borderColor: Colors.bgColor,
-                            }}>
+                            style={styles.dateLongShort}>
                             {localDateAndTime?.selectedStartTime &&
                             localDateAndTime?.selectedStartTime.length === 2 ? (
                               <Text
-                                style={{
-                                  fontSize: 15,
-                                  letterSpacing: 0.5,
-                                  fontFamily: FontsFamily.SOFIAPRO,
-                                }}>
+                                style={styles.selectStartTime}>
                                 {localDateAndTime?.selectedStartTime[0]}
                               </Text>
                             ) : (
                               <Text
-                                style={{
-                                  fontSize: 15,
-                                  letterSpacing: 0.5,
-                                  fontFamily: FontsFamily.SOFIAPRO,
-                                  color: '#CCCCCC',
-                                }}>
+                                style={[styles.selectStartTime, styles.selectStartDataTxtColor]}>
                                 Input Time
                               </Text>
                             )}
@@ -4834,74 +4370,36 @@ const closeSignatureModal = () => {
                           {localDateAndTime?.selectedStartTime &&
                           localDateAndTime?.selectedStartTime.length === 2 ? (
                             <Text
-                              style={{
-                                fontSize: 15,
-                                letterSpacing: 0.5,
-                                fontFamily: FontsFamily.SOFIAPRO,
-                              }}>
+                              style={selectStartTime}>
                               {localDateAndTime?.selectedStartTime[1]}
                             </Text>
                           ) : (
                             <Text
-                              style={{
-                                fontSize: 15,
-                                letterSpacing: 0.5,
-                                fontFamily: FontsFamily.SOFIAPRO,
-                                color: '#CCCCCC',
-                              }}>
+                              style={[styles.selectStartTime, styles.selectStartDataTxtColor]}>
                               AM/PM
                             </Text>
                           )}
                         </View>
                         <View
-                          style={{
-                            // marginLeft: 3,
-                            justifyContent: 'center',
-                            alignItems: 'center',
-                          }}>
+                          style={styles.alignJustifyCenters}>
                           <Text
-                            style={{
-                              fontSize: 15,
-                              letterSpacing: 0.5,
-                              // marginLeft: 5,
-                              paddingHorizontal: 5,
-                              fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                            }}>
+                            style={[styles.selectStartTimeMedium, styles.ph5]}>
                             Between
                           </Text>
                         </View>
                         <TouchableOpacity
                           onPress={() => setEndTimeModalIsVisible(true)}>
                           <View
-                            style={{
-                              //  marginLeft: 10,
-                              height: 28,
-                              width: 90,
-                              borderWidth: 1,
-                              backgroundColor: 'white',
-                              justifyContent: 'center',
-                              alignItems: 'center',
-                              borderRadius: 8,
-                              borderColor: Colors.bgColor,
-                            }}>
+                            style={styles.dateLongShort}>
                             {localDateAndTime?.selectedEndTime &&
                             localDateAndTime?.selectedEndTime.length === 2 ? (
                               <Text
-                                style={{
-                                  fontSize: 15,
-                                  letterSpacing: 0.5,
-                                  fontFamily: FontsFamily.SOFIAPRO,
-                                }}>
+                                style={styles.selectStartTime}>
                                 {localDateAndTime?.selectedEndTime[0]}
                               </Text>
                             ) : (
                               <Text
-                                style={{
-                                  fontSize: 15,
-                                  letterSpacing: 0.5,
-                                  fontFamily: FontsFamily.SOFIAPRO,
-                                  color: '#CCCCCC',
-                                }}>
+                                style={[styles.selectStartTime, styles.selectStartDataTxtColor]}>
                                 Input Time
                               </Text>
                             )}
@@ -4909,7 +4407,7 @@ const closeSignatureModal = () => {
                         </TouchableOpacity>
                       </View>
                       {/* Second Line */}
-                      <View style={{ marginTop: 4 }}>
+                      <View style={styles.mt4}>
                         <View
                           style={WorkFlowStyles.dateTimeMainView}>
                           <View
@@ -4917,38 +4415,20 @@ const closeSignatureModal = () => {
                             {localDateAndTime?.selectedEndTime &&
                               localDateAndTime?.selectedEndTime.length === 2 ? (
                               <Text
-                                style={{
-                                  fontSize: 15,
-                                  letterSpacing: 0.5,
-                                  fontFamily: FontsFamily.SOFIAPRO,
-                                }}>
+                                style={styles.selectStartTime}>
                                 {localDateAndTime?.selectedEndTime[1]}
                               </Text>
                             ) : (
-                              <Text
-                                style={{
-                                  fontSize: 15,
-                                  letterSpacing: 0.5,
-                                  fontFamily: FontsFamily.SOFIAPRO,
-                                  color: '#CCCCCC',
-                                }}>
+                              <Text style={[styles.selectStartTime, styles.selectStartDataTxtColor]}>
                                 AM/PM
                               </Text>
                             )}
                           </View>
 
                         <View
-                          style={{
-                            marginLeft: 10,
-                            justifyContent: 'center',
-                            alignItems: 'center',
-                          }}>
+                          style={styles.contentCenterWithML10}>
                           <Text
-                            style={{
-                              fontSize: 15,
-                              letterSpacing: 0.5,
-                              fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                            }}>
+                            style={styles.selectStartTimeMedium}>
                             On
                           </Text>
                         </View>
@@ -4956,51 +4436,24 @@ const closeSignatureModal = () => {
                           <TouchableOpacity
                             onPress={() => setStartDateModalIsVisible(true)}>
                             <View
-                              style={{
-                                marginLeft: 10,
-                                height: 28,
-                                width: 155,
-                                borderWidth: 1,
-                                backgroundColor: 'white',
-                                justifyContent: 'center',
-                                alignItems: 'center',
-                                borderRadius: 8,
-                                borderColor: Colors.bgColor,
-                              }}>
+                              style={[styles.selectStartDate, styles.ml10]}>
                               {localDateAndTime?.selectedStartDate ? (
                                 <Text
-                                  style={{
-                                    fontSize: 15,
-                                    letterSpacing: 0.5,
-                                    fontFamily: FontsFamily.SOFIAPRO,
-                                  }}>
+                                  style={styles.selectStartTime}>
                                   {localDateAndTime?.selectedStartDate}
                                 </Text>
                               ) : (
                                 <Text
-                                  style={{
-                                    fontSize: 15,
-                                    letterSpacing: 0.5,
-                                    fontFamily: FontsFamily.SOFIAPRO,
-                                    color: '#CCCCCC',
-                                  }}>
+                                  style={[styles.styles.selectStartTime, styles.selectStartDataTxtColor]}>
                                   Input Date (M/D/Y)
                                 </Text>
                               )}
                             </View>
                           </TouchableOpacity>
                           <View
-                            style={{
-                              marginLeft: 10,
-                              justifyContent: 'center',
-                              alignItems: 'center',
-                            }}>
+                            style={styles.contentCenterWithML10}>
                             <Text
-                              style={{
-                                fontSize: 15,
-                                letterSpacing: 0.5,
-                                fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                              }}>
+                              style={styles.selectStartTimeMedium}>
                               And
                             </Text>
                           </View>
@@ -5008,40 +4461,21 @@ const closeSignatureModal = () => {
                       </View>
                       {/* Third Line */}
 
-                      <View style={{ marginTop: 4, marginBottom: 4 }}>
+                      <View style={[styles.mb4, styles.mt4]}>
                         <View
                           style={WorkFlowStyles.dateTimeMainView}>
                           <TouchableOpacity
                             onPress={() => setEndDateModalIsVisible(true)}>
                             <View
-                              style={{
-                                marginLeft: 10,
-                                height: 28,
-                                width: 155,
-                                borderWidth: 1,
-                                backgroundColor: 'white',
-                                justifyContent: 'center',
-                                alignItems: 'center',
-                                borderRadius: 8,
-                                borderColor: Colors.bgColor,
-                              }}>
+                              style={[styles.selectStartDate, styles.ml10]}>
                               {localDateAndTime?.selectedEndDate ? (
                                 <Text
-                                  style={{
-                                    fontSize: 15,
-                                    letterSpacing: 0.5,
-                                    fontFamily: FontsFamily.SOFIAPRO,
-                                  }}>
+                                  style={styles.styles.selectStartTime}>
                                   {localDateAndTime?.selectedEndDate}
                                 </Text>
                               ) : (
                                 <Text
-                                  style={{
-                                    fontSize: 15,
-                                    letterSpacing: 0.5,
-                                    fontFamily: FontsFamily.SOFIAPRO,
-                                    color: '#CCCCCC',
-                                  }}>
+                                  style={[styles.styles.selectStartTime, styles.selectStartDataTxtColor]}>
                                   Input Date (M/D/Y)
                                 </Text>
                               )}
@@ -5053,18 +4487,12 @@ const closeSignatureModal = () => {
                   )}
               </View>
 
-              {error ? <Text style={{color: 'red'}}>{error}</Text> : null}
+              {error ? <Text style={styles.colorRed}>{error}</Text> : null}
 
               <View
                 style={[
                   WorkFlowStyles.textInptStyle,
-                  {
-                    display:
-                      item?.numeric_type === 'Date' ||
-                      item?.numeric_type === 'Date/Time'
-                        ? 'none'
-                        : 'flex',
-                  },
+                  styles.dateDisplay(item?.numeric_type)
                 ]}>
                 <View style={WorkFlowStyles.searchandtextView}>
                   <View>
@@ -5073,7 +4501,7 @@ const closeSignatureModal = () => {
                           item?.numeric_unit === 'Minutes' ||
                           item?.numeric_unit === 'Seconds' ||
                           item?.numeric_unit === 'Milliseconds' ? (
-                              <View style={{ flex: 1 }}>
+                              <View style={styles.ViewFlex}>
                                 <View style={WorkFlowStyles.timeInputFieldView}>
                                   <TextInput
                                     ref={timeInputRef}
@@ -5128,16 +4556,16 @@ const closeSignatureModal = () => {
                             <View
                               style={WorkFlowStyles.timeFrameView}>
                               {/* Start Time */}
-                              <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8 }}>
+                              <View style={styles.timeFrameInnerView}>
                                 <TouchableOpacity onPress={() => setStartTimeModalIsVisible(true)}>
                                   <View
                                     style={WorkFlowStyles.timeFrameStartEndTime}>
                                     {localDateAndTime?.selectedStartTime?.length === 2 ? (
-                                      <Text style={{ fontSize: 15, fontFamily: FontsFamily.SOFIAPRO }}>
+                                      <Text style={styles.timerFrameText}>
                                         {localDateAndTime.selectedStartTime[0]}
                                       </Text>
                                     ) : (
-                                      <Text style={{ fontSize: 15, fontFamily: FontsFamily.SOFIAPRO, color: '#CCC' }}>
+                                      <Text style={styles.timeFrameTextwithColor}>
                                         Input Time
                                       </Text>
                                     )}
@@ -5146,11 +4574,11 @@ const closeSignatureModal = () => {
  
                                 <View style={WorkFlowStyles.dateAndTime}>
                                   {localDateAndTime?.selectedStartTime?.length === 2 ? (
-                                    <Text style={{ fontSize: 15, fontFamily: FontsFamily.SOFIAPRO }}>
+                                    <Text style={styles.timerFrameText}>
                                       {localDateAndTime.selectedStartTime[1]}
                                     </Text>
                                   ) : (
-                                    <Text style={{ fontSize: 15, fontFamily: FontsFamily.SOFIAPRO, color: '#CCC' }}>
+                                    <Text style={styles.timeFrameTextwithColor}>
                                       AM/PM
                                     </Text>
                                   )}
@@ -5159,25 +4587,22 @@ const closeSignatureModal = () => {
  
                               <View>
                                 <Text
-                                  style={{
-                                    fontSize: 15,
-                                    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                                  }}>
+                                  style={styles.betweenTextStyle}>
                                   Between
                                 </Text>
                               </View>
  
                               {/* End Time */}
-                              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                              <View style={styles.flexRowAlignCenter}>
                                 <TouchableOpacity onPress={() => setEndTimeModalIsVisible(true)}>
                                   <View
                                     style={WorkFlowStyles.timeFrameStartEndTime}>
                                     {localDateAndTime?.selectedEndTime?.length === 2 ? (
-                                      <Text style={{ fontSize: 15, fontFamily: FontsFamily.SOFIAPRO }}>
+                                      <Text style={styles.timerFrameText}>
                                         {localDateAndTime.selectedEndTime[0]}
                                       </Text>
                                     ) : (
-                                      <Text style={{ fontSize: 15, fontFamily: FontsFamily.SOFIAPRO, color: '#CCC' }}>
+                                      <Text style={styles.timeFrameTextwithColor}>
                                         Input Time
                                       </Text>
                                     )}
@@ -5186,11 +4611,11 @@ const closeSignatureModal = () => {
  
                                 <View style={WorkFlowStyles.dateAndTime}>
                                   {localDateAndTime?.selectedEndTime?.length === 2 ? (
-                                    <Text style={{ fontSize: 15, fontFamily: FontsFamily.SOFIAPRO }}>
+                                    <Text style={styles.timerFrameText}>
                                       {localDateAndTime.selectedEndTime[1]}
                                     </Text>
                                   ) : (
-                                    <Text style={{ fontSize: 15, fontFamily: FontsFamily.SOFIAPRO, color: '#CCC' }}>
+                                    <Text style={styles.timeFrameTextwithColor}>
                                       AM/PM
                                     </Text>
                                   )}
@@ -5219,23 +4644,15 @@ const closeSignatureModal = () => {
                         )
                       ) : item?.numeric_type === 'General Fields' &&
                       item?.numeric_unit === 'Max/Min input' ? (
-                      <View style={{flexDirection: 'row', gap: 12}}>
+                      <View style={styles.rowGap}>
                         {/* Min Input */}
                         <View
-                          style={{flexDirection: 'row', alignItems: 'center'}}>
-                          <Text style={{marginRight: 2}}>Min:</Text>
+                          style={styles.flexRowAlignCenter}>
+                          <Text style={styles.mr2}>Min:</Text>
                           <TextInput
                             ref={minInputRef}
-                            style={[
-                              WorkFlowStyles.maxtxtInptStyle(true),
-                              // {
-                              //   fontFamily:
-                              //     ((item?.content_note || '').split('-')[1] || '')
-                              //       .length === 0
-                              //       ? FontsFamily.SOFIAPRO
-                              //       : FontsFamily.SOFIAPROMEDIUM,
-                              // },
-                            ]}
+                            style={
+                              WorkFlowStyles.maxtxtInptStyle(true)}
                             placeholder="Enter Min Value"
                             placeholderTextColor="#CCCCCC"
                             keyboardType="number-pad"
@@ -5266,21 +4683,12 @@ const closeSignatureModal = () => {
                           />
                         </View>
                         <View
-                          style={{flexDirection: 'row', alignItems: 'center'}}>
-                          <Text style={{marginRight: 2}}>Max:</Text>
+                          style={styles.flexRowAlignCenter}>
+                          <Text style={styles.mr2}>Max:</Text>
 
                           <TextInput
                             ref={maxInputRef}
-                            style={[
-                              WorkFlowStyles.maxtxtInptStyle(true),
-                              // {
-                              //   fontFamily:
-                              //     ((item?.content_note || '').split('-')[1] || '')
-                              //       .length === 0
-                              //       ? FontsFamily.SOFIAPRO
-                              //       : FontsFamily.SOFIAPROMEDIUM,
-                              // },
-                            ]}
+                            style={WorkFlowStyles.maxtxtInptStyle(true)}
                             placeholder="Enter Max Value"
                             placeholderTextColor="#CCCCCC"
                             keyboardType="number-pad"
@@ -5314,13 +4722,10 @@ const closeSignatureModal = () => {
                     ) : (
                       <View>
                         <TextInput
-                          style={[
+                          style={
                             WorkFlowStyles.txtInptStyle3(
                               item?.numeric_type === 'Text Field',
-                            ),
-                            // {width: '100%', paddingHorizontal: 10},
-                            // {color: useColorScheme() === 'dark'? 'white' : Colors.black}
-                          ]}
+                            )}
                           disableFullscreenUI={true}
                           editable={true}
                           onChangeText={Inpttext => {
@@ -5389,12 +4794,12 @@ const closeSignatureModal = () => {
                         />
 
                         {genericFieldError.phoneNumber?.length > 0 && (
-                          <Text style={{color: 'red'}}>
+                          <Text style={styles.colorRed}>
                             {genericFieldError.phoneNumber}
                           </Text>
                         )}
                         {genericFieldError.email?.length > 0 && (
-                          <Text style={{color: 'red'}}>
+                          <Text style={styles.colorRed}>
                             {genericFieldError.email}
                           </Text>
                         )}
@@ -5404,70 +4809,32 @@ const closeSignatureModal = () => {
 
                   {(item?.numeric_type === 'Area' ||
                     item?.numeric_type === 'Volume') && (
-                    <View style={{marginLeft: 4}}>
+                    <View style={styles.ml4}>
                       <Text style={WorkFlowStyles.customTextPer(fontSize)}>
                         Per
                       </Text>
                     </View>
                   )}
 
-                  <View style={[WorkFlowStyles.customtxtinptView, { width: "58%" }]}>
+                  <View style={[WorkFlowStyles.customtxtinptView, styles.width58p]}>
                     <TouchableOpacity
-                      style={{
-                        marginLeft: item?.numeric_type === 'Text Field' ? 5 : 0,
-                      }}>
+                      style={styles.dynamicMarginLeft(item?.numeric_type)}>
                       {item?.numeric_type !== 'General Fields' &&
                         (item?.numeric_type === 'Area' ||
                           item?.numeric_type === 'Volume' ? (
                           <View
-                            style={{
-                                   flexWrap: 'wrap',
-                              flexDirection: 'row',
-                              // height: 30,
-                              // maxWidth:'70%',
-                              // // backgroundColor:'blue',
-                              // paddingHorizontal: 8,
-                              // borderWidth: 1,
-                              // borderColor: Colors.bgColor,
-                              // borderRadius: 8,
-                              // justifyContent: JustifyContentProps.CONTENTCENTER,
-                            }}>
+                            style={styles.numericUnitContainer}>
                             <Text
-                              style={{
-                                borderWidth: 1,
-                                padding: 5,
-                                borderRadius: 8,
-                                marginLeft: 1,
-                                borderColor: Colors.bgColor,
-                                fontSize:12
-                              }}>
+                              style={styles.numericUnitText}>
                               {item.numeric_unit}
                             </Text>
                           </View>
                         ) : (
                           <View
-                            style={{
-                              // height:90,
-                              //  borderWidth: 1,
-                              // height: 'auto',
-                              //  maxWidth: 250,
-                              flexWrap: 'wrap',
-                              flexDirection: 'row',
-                              // alignSelf: 'flex-start', // important to prevent full-width stretching
-                              // backgroundColor: 'red',
-                              // margin:5
-                            }}
+                            style={styles.numericUnitContainer}
                           >
                             <Text
-                              style={{
-                                fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
-                                // flexShrink: 1,
-                                borderWidth: 1,
-                                padding: 5,
-                                borderRadius: 8,
-                                marginLeft: 1,
-                                borderColor: Colors.bgColor,
-                              }}
+                              style={styles.numericUnitText}
                             >
                               {item.numeric_unit}
                             </Text>
@@ -5537,23 +4904,9 @@ const closeSignatureModal = () => {
               {loading ? (
                 <TouchableOpacity>
                   <View
-                    style={{
-                      flex: 1,
-                      justifyContent: 'center',
-                      alignItems: 'center',
-                        marginBottom: 4,
-                      // marginBottom: 3,
-                    }}>
+                    style={styles.signatureLoadingContainer}>
                     <View
-                      style={{
-                        flex: 1,
-                        height: 30,
-                        width: 100,
-                        backgroundColor: '#E9EBEC',
-                        justifyContent: 'center',
-                        alignItems: 'center',
-                        borderRadius: 6,
-                      }}>
+                      style={styles.singnatureLoadingInnerView}>
                       <ActivityIndicator size="small" color={Colors.blue7} />
                     </View>
                   </View>
@@ -5566,42 +4919,17 @@ const closeSignatureModal = () => {
                     Keyboard.dismiss();
                   }}>
                           <View
-                            style={{
-                              flex: 1,
-                              justifyContent: 'center',
-                              alignItems: 'center',
-                              marginBottom: 4,
-
-                            }}>
+                            style={styles.viewFormBtnContainer}>
                             <View
-                              style={{
-                                flex: 1,
-                                flexDirection: 'row',
-                                height: 30,
-                                width: 120,
-                                backgroundColor: Colors.bgColor,
-                                justifyContent: 'center',
-                                alignItems: 'center',
-                                borderRadius: 6,
-                                borderColor: Colors.gray4,
-                                borderWidth: 1,
-                                // marginBottom: 4,
-                              }}>
+                              style={styles.viewFormBtnContainerInnerView}>
                               <Text
-                                style={{
-                                  color: 'black',
-                                  letterSpacing: 0.5,
-                                  fontSize: increaseFontSize(
-                                    FontsValues.SMALL,
-                                    fontSize,
-                                  ),
-                                }}>
+                                style={styles.viewFormTxt}>
                                 View Form
                               </Text>
                               <EyeIcon
                                 width={20}
                                 height={20}
-                                style={{ marginLeft: 5, alignSelf: 'center' }}
+                                style={styles.eyeIcon}
                               />
 
                             </View>
@@ -5838,7 +5166,7 @@ const closeSignatureModal = () => {
                             label="testing"
                           />
                         </RadioButton>
-                        <View style={{marginLeft: 5}}>
+                        <View style={styles.ml5}>
                           {orientation === Varaitions.LANDSCAPE ? (
                             <Text style={WorkFlowStyles.onelineText(fontSize)}>
                               {obj.response}
@@ -5900,7 +5228,7 @@ const closeSignatureModal = () => {
                         <EquipmentIcon
                           width={30}
                           height={30}
-                          style={{marginLeft: 3}}
+                          style={styles.ml3}
                         />
                       </View>
                     </TouchableOpacity>
@@ -5932,7 +5260,7 @@ const closeSignatureModal = () => {
 
               <View style={WorkFlowStyles.scanView}>
                 <Text
-                  style={[WorkflowLatestStyles.instructionStyle(fontSize), ,]}>
+                  style={[WorkflowLatestStyles.instructionStyle(fontSize)]}>
                   Content :
                 </Text>
                 {it?.Equipments.length > 0 ? (
@@ -5974,7 +5302,7 @@ const closeSignatureModal = () => {
                             },
                           })
                         }
-                        style={{marginBottom: 1}}>
+                        style={styles.mb1}>
                         <View style={WorkFlowStyles.galleryView}>
                           <Icon
                             name={'add'}
@@ -6079,7 +5407,7 @@ const closeSignatureModal = () => {
                         <MenuIcon
                           width={30}
                           height={30}
-                          style={{marginLeft: 3}}
+                          style={styles.ml3}
                         />
                       </View>
                  
@@ -6144,29 +5472,15 @@ const closeSignatureModal = () => {
                                 </Text>
                               </View>
  
-                                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
+                                <View style={styles.contentCenterWithRow}>
                                   {item?.signature_attribute?.master_form === true &&
-                                    <View style={{ paddingRight: 10 }}>
+                                    <View style={styles.pr10}>
                                       {loading ? (
                                         <TouchableOpacity>
                                           <View
-                                            style={{
-                                              flex: 1,
-                                              justifyContent: 'center',
-                                              alignItems: 'center',
-                                              marginBottom: 4,
-                                              // marginBottom: 3,
-                                            }}>
+                                            style={styles.signatureLoadingContainer}>
                                             <View
-                                              style={{
-                                                flex: 1,
-                                                height: 30,
-                                                width: 100,
-                                                backgroundColor: '#E9EBEC',
-                                                justifyContent: 'center',
-                                                alignItems: 'center',
-                                                borderRadius: 6,
-                                              }}>
+                                              style={styles.singnatureLoadingInnerView}>
                                               <ActivityIndicator size="small" color={Colors.blue7} />
                                             </View>
                                           </View>
@@ -6179,42 +5493,17 @@ const closeSignatureModal = () => {
                                               Keyboard.dismiss();
                                             }}>
                                             <View
-                                              style={{
-                                                flex: 1,
-                                                justifyContent: 'center',
-                                                alignItems: 'center',
-                                                marginBottom: 4,
-
-                                              }}>
+                                              style={styles.viewFormBtnContainer}>
                                               <View
-                                                style={{
-                                                  flex: 1,
-                                                  flexDirection: 'row',
-                                                  height: 30,
-                                                  width: 120,
-                                                  backgroundColor: Colors.bgColor,
-                                                  justifyContent: 'center',
-                                                  alignItems: 'center',
-                                                  borderRadius: 6,
-                                                  borderColor: Colors.gray4,
-                                                  borderWidth: 1,
-                                                  // marginBottom: 4,
-                                                }}>
+                                                style={styles.viewFormBtnContainerInnerView}>
                                                 <Text
-                                                  style={{
-                                                    color: 'black',
-                                                    letterSpacing: 0.5,
-                                                    fontSize: increaseFontSize(
-                                                      FontsValues.SMALL,
-                                                      fontSize,
-                                                    ),
-                                                  }}>
+                                                  style={styles.viewFormTxt}>
                                                   View Form
                                                 </Text>
                                                 <EyeIcon
                                                   width={20}
                                                   height={20}
-                                                  style={{ marginLeft: 5, alignSelf: 'center' }} // Space and vertical alignment
+                                                  style={styles.eyeIcon} // Space and vertical alignment
                                                 />
 
                                               </View>
@@ -6229,38 +5518,15 @@ const closeSignatureModal = () => {
                                      disabled={loading}
                                      onPress={() => handleSignatureButtonPress(item)}>
                                       <View
-                                        style={{
-                                          flex: 1,
-                                          justifyContent: 'center',
-                                          alignItems: 'center',
-                                          marginBottom: 5,
-                                          opacity: loading ? 0.5 : 1
-                                        }}>
+                                        style={styles.signOffWorkflowContainer(loading)}>
                                         <View
-                                          style={{
-                                            flex: 1,
-                                             height: 30,
-                                            // width: '30%',
-                                            backgroundColor: Colors.bgColor,
-                                            justifyContent: 'center',
-                                            alignItems: 'center',
-                                            borderRadius: 6,
-                                            borderColor: Colors.gray4,
-                                            borderWidth: 1,
-                                            // padding: 5,
-                                             paddingHorizontal: 7,
-                                            flexDirection: 'row',
-                                          }}>
+                                          style={styles.signOffWorkflowInnerContainer}>
                                           <Text
-                                            style={{
-                                              color: 'black',
-                                              letterSpacing: 0.5,
-                                              fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-                                            }}>
+                                            style={styles.viewFormTxt}>
                                             {item?.signature_attribute?.master_form ? 'Sign Form' : item?.signature_attribute?.workflow ? 'Sign Workflow'
                                               : ''}
                                           </Text>
-                                          <View style={{ marginLeft: 6 }}>
+                                          <View style={styles.ml6}>
                                             <SignatureIcon width={18} height={18} />
                                           </View>
                                         </View>
@@ -6297,7 +5563,7 @@ const closeSignatureModal = () => {
   return (
     <>
       <View
-        style={{flex: 1}}
+        style={styles.ViewFlex}
         // key={MathTruncHandler(item.workorder_step_id)}
         pointerEvents={jobStatus === 'Completed' ? 'none' : 'auto'}>
         <View
@@ -6551,29 +5817,292 @@ const closeSignatureModal = () => {
 export default WorkFlowSteps;
 
 const styles = StyleSheet.create({
-  newplusImg: iconSize => ({
-    height: increaseIconSize(15, iconSize),
-    width: increaseIconSize(15, iconSize),
-    marginTop: 2,
-    marginLeft: 12,
-    resizeMode: 'contain',
+  ViewFlex: {
+    flex: 1
+  },
+  marginTop5: { marginTop: 5 },
+  flexRowAlignCenter: { flexDirection: 'row', alignItems: 'center' },
+  eyeIcon: { marginLeft: 5, alignSelf: 'center' },
+  atachmentContainer: (hasAttachments) => {
+    if (hasAttachments) {
+      return {
+        marginTop: 2,
+        height: 24,
+        width: 24,
+        borderRadius: 12,
+        borderColor: Colors.gray4,
+        justifyContent: 'center',
+        alignItems: 'center',
+      }
+    } else {
+      return { marginTop: 2, }
+    }
+  },
+  marginRight3: { marginRight: 3 },
+  mr2: {
+    marginRight: 2,
+  },
+  genericFeildContainer: {
+    flexDirection: 'row',
+    // alignItems: 'center',
+    marginTop: 3,
+    marginBottom: 4
+  },
+  selectStartDataTxt: {
+    marginHorizontal: 10,
+    fontSize: 15,
+    // letterSpacing: 0.5,
+    fontFamily: FontsFamily.SOFIAPRO,
+  },
+  selectStartDataTxtColor: {
+    color: "#CCC"
+  },
+  dateTimeContainerView: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 5,
+    marginBottom: 4
+  },
+  weekDayTxt: (content_note) => ({
+
+    marginHorizontal: 10,
+    fontSize: 14,
+    color: content_note ? 'black' : '#CCCCCC',
+    fontFamily: FontsFamily.SOFIAPRO,
+
   }),
-  attachContentFlex: {flexDirection: 'row'},
-  attachContentSub: {
-    height: 36,
-    width: '40%',
+  letterSpacing0_5: { letterSpacing: 0.5, },
+  monthYearContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 3,
+    marginBottom: 4
+  },
+  dateLongShort: {
+    height: 28,
+    width: 90,
     borderWidth: 1,
-    borderColor: '#050709',
+    backgroundColor: 'white',
     justifyContent: 'center',
     alignItems: 'center',
     borderRadius: 8,
+    borderColor: Colors.bgColor,
+  },
+  selectStartTime: {
+    fontSize: 15,
+    letterSpacing: 0.5,
+    fontFamily: FontsFamily.SOFIAPRO,
+  },
+  selectStartTimeMedium: {
+    fontSize: 15,
+    letterSpacing: 0.5,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+
+  },
+  selectedStartTimeOne: {
+    marginLeft: 10,
+    height: 28,
+    width: 80,
+    borderWidth: 1,
+    backgroundColor: 'white',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: 8,
+  },
+  startDateContainer: {
+    height: 28,
+    width: 148,
+    borderWidth: 1,
+    backgroundColor: 'white',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: 8,
+    borderColor: Colors.bgColor,
+  },
+  contentCenterWithML: {
+    marginLeft: 8,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  contentCenterWithRowML: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginLeft: 8,
+  },
+  multipleDatesContainer: {
+    flexDirection: 'row',
+    paddingHorizontal: 10,
+    alignItems: 'center',
+    marginTop: 3,
+  },
+  startTimeContainer: {
+    marginLeft: 10,
+    height: 28,
+    width: 90,
+    borderWidth: 1,
+    backgroundColor: 'white',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: 8,
+  },
+  contentCenterWithML10: {
+    marginLeft: 10,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  contentCenterWithRowMT: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 8,
+  },
+  selectStartDate: {
+
+    height: 28,
+    width: 155,
+    borderWidth: 1,
+    backgroundColor: 'white',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: 8,
+    borderColor: Colors.bgColor,
+  },
+  ml10: {
+    marginLeft: 10,
+  },
+  mb4: {
+    marginBottom: 4,
+  },
+  dateRangeContainer: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 3,
+    marginBottom: 4
+  },
+  newDataRangeContainer: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 4
+  },
+  contentCenterWithRow: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  dateTimeContainer: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 3,
+  },
+  alignJustifyCenters: {
+    alignItems: "center",
+    justifyContent: "center"
+  },
+  ph5: { paddingHorizontal: 5 },
+  mt4: { marginTop: 4 },
+  colorRed: { color: 'red' },
+  dateDisplay: (numeric_type) => ({
+    display: numeric_type === 'Date' ||
+      numeric_type === 'Date/Time'
+      ? 'none' : 'flex',
+  }),
+  timeFrameInnerView: { flexDirection: 'row', alignItems: 'center', marginBottom: 8 },
+  timerFrameText: { fontSize: 15, fontFamily: FontsFamily.SOFIAPRO },
+  timeFrameTextwithColor: { fontSize: 15, fontFamily: FontsFamily.SOFIAPRO, color: '#CCC' },
+  betweenTextStyle: { fontSize: 15, fontFamily: FontsFamily.SOFIAPROMEDIUM, },
+  rowGap: { flexDirection: 'row', gap: 12 },
+  ml4: { marginLeft: 4 },
+  width58p: { width: "58%" },
+  numericUnitContainer: {
+    flexWrap: 'wrap',
+    flexDirection: 'row',
+  },
+  numericUnitText: {
+    borderWidth: 1,
+    padding: 5,
+    borderRadius: 8,
+    marginLeft: 1,
+    borderColor: Colors.bgColor,
+    fontSize: 12
+  },
+  dynamicMarginLeft: (numeric_type) => ({
+    marginLeft: numeric_type === 'Text Field' ? 5 : 0,
+  }),
+  signatureLoadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 4,
+    // marginBottom: 3,
+  },
+  singnatureLoadingInnerView: {
+    flex: 1,
+    height: 30,
+    width: 100,
     backgroundColor: '#E9EBEC',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: 6,
   },
-  attachContentMain: {justifyContent: 'center', alignItems: 'center'},
-  hidden: {
-    display: 'none',
+  pr10: { paddingRight: 10 },
+
+  viewFormBtnContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 4,
+
   },
-  visible: {
-    display: 'flex',
+  viewFormBtnContainerInnerView: {
+    flex: 1,
+    flexDirection: 'row',
+    height: 30,
+    width: 120,
+    backgroundColor: Colors.bgColor,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: 6,
+    borderColor: Colors.gray4,
+    borderWidth: 1,
+    // marginBottom: 4,
   },
+  viewFormTxt: {
+    color: 'black',
+    letterSpacing: 0.5,
+    fontSize: 14,
+  },
+  signOffWorkflowContainer: (loading) => ({
+
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 5,
+    opacity: loading ? 0.5 : 1
+
+  }),
+  signOffWorkflowInnerContainer: {
+    flex: 1,
+    height: 30,
+    // width: '30%',
+    backgroundColor: Colors.bgColor,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: 6,
+    borderColor: Colors.gray4,
+    borderWidth: 1,
+    // padding: 5,
+    paddingHorizontal: 7,
+    flexDirection: 'row',
+  },
+  ml6: { marginLeft: 6 },
+   ml3: { marginLeft: 3 }, 
+   mb1: { marginBottom: 1 }, 
+   ml5: { marginLeft: 5 }
+
+
+
 });
