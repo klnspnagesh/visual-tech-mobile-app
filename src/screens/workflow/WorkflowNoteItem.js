@@ -117,7 +117,6 @@ const WorkflowNoteItem = ({
     setNotesHistoryModalVisible(false);
   };
 
-  const iconSizeValue = increaseIconSize(22, iconSize);
   return (
     <View>
       <View
@@ -137,7 +136,7 @@ const WorkflowNoteItem = ({
           <View style={WoDetailsStyles.IconNoteView}>
             <View style={WoDetailsStyles.threeiconsView}>
               <View style={WoDetailsStyles.oneView}>
-                <View style={{height:30,width:30}}>
+                <View style={styles.imageHW}>
                    {techAvatar ? (
                   <UserAvatar
                     size={30}
@@ -194,7 +193,7 @@ const WorkflowNoteItem = ({
                       name={IconNames.TRASH}
                       size={increaseIconSize(IconSizes.VERYSMALL, iconSize)}
                       color={Colors.shadow}
-                      style={{ marginTop: 5 }}
+                      style={styles.mT5}
                     />
                   </TouchableOpacity>
                 )}
@@ -292,6 +291,8 @@ const styles = StyleSheet.create({
     width: '99%',
     borderRadius: 4,
   },
+  imageHW: {height:30,width:30},
+  mT5:{ marginTop: 5 }
 });
 
 export default WorkflowNoteItem;
