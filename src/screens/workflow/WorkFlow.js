@@ -15,6 +15,7 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import {WorkFlowStyles} from './WorkFlowStyles';
 import Colors from '../../utils/Colors';
 import {
+  equipmentDeleteProp,
   FlexProps,
   IconNames,
   IconSizes,
@@ -2176,6 +2177,7 @@ const caputeScrollOnUnmount = (event) => {
               equipmentUpdate={equipmentUpdate}
               referencetype={'workflows'}
               work_order_workflow_id={it?.work_order_workflow_id}
+              deleteProp={equipmentDeleteProp?.workflow}
             />
           ))}
         </View>
