@@ -1,4 +1,4 @@
-import {MathTruncHandler} from '../../components/MathTruncHandler';
+import { MathTruncHandler } from '../../components/MathTruncHandler';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
@@ -625,6 +625,29 @@ export const getTagsByReferenceId = id => {
             let items = [];
             for (let i = 0; i < selectResults?.rows?.length; i++) {
               items.push(selectResults?.rows.item(i));
+            }
+            resolve(items);
+          } else {
+            resolve([]);
+          }
+        },
+        (tx, error) => ({}),
+      );
+    });
+  });
+};
+
+export const getWoWfIdsByEquipmentId = (eqpId,sono) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        `SELECT * FROM work_order_workflow WHERE equipment_id = ? AND work_order_id = ?`,
+        [eqpId, MathTruncHandler(sono)],
+        (tx, selectResults) => {
+          if (selectResults?.rows?.length > 0) {
+            let items = [];
+            for (let i = 0; i < selectResults?.rows?.length; i++) {
+              items.push(selectResults?.rows.item(i).work_order_workflow_id);
             }
             resolve(items);
           } else {

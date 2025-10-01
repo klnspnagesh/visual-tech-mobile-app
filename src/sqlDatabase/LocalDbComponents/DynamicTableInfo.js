@@ -123,7 +123,7 @@ const DynamicTableInfo = ({route}) => {
       'work order type': item?.work_order_type_code,
       'Work Order Step': `Workorder WorkflowStepId : ${item?.work_order_workflow_step_id}`,
       Division: ` ${item?.division_name}  ${item?.division_id}`,
-      master_form: `form_id :${item?.master_form_id}`,
+      master_form: ` ${item?.name} (${item?.master_form_id})`,
     };
     const textValue = mapping[title]; 
     if (title === 'UUID' || title === 'WorkFlows') {
@@ -146,7 +146,6 @@ const DynamicTableInfo = ({route}) => {
 
   const sortedData = Array.isArray(totalObj?.content)
   ? [...totalObj.content].sort((a, b) => {
-
       const valA = String(a.name || a.equipment_type || a.manufacturer_name || a.tag_data || a.work_order_type_code || a.label_workflow || a.workflow_name || '');
       const valB = String(b.name || b.equipment_type || b.manufacturer_name || b.tag_data || b.work_order_type_code || b.label_workflow || b.workflow_name || '');
       return valA.localeCompare(valB);
@@ -164,20 +163,20 @@ const DynamicTableInfo = ({route}) => {
           <Icon name={Strings.ARROWBACK} size={24} color={Colors.shadow} />
         </TouchableOpacity>
 
-     <View style={styles.titleStyle}>
-  <Text
-    style={{
-      fontSize: 18,
-      fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-    }}
-  >
-    {totalObj?.title
-      ?.trim()
-      .toLowerCase()
-      .replace(/\s+/g, ' ')              // replace multiple spaces with single space
-      .replace(/^./, char => char.toUpperCase())}
-  </Text>
-</View>
+        <View style={styles.titleStyle}>
+          <Text
+            style={{
+              fontSize: 18,
+              fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+            }}
+          >
+            {totalObj?.title
+              ?.trim()
+              .toLowerCase()
+              .replace(/[_\s]+/g, ' ')
+              .replace(/^./, (char) => char.toUpperCase())}
+          </Text>
+        </View>
 
       </View>
 
@@ -188,7 +187,7 @@ const DynamicTableInfo = ({route}) => {
           {totalObj?.title
             ?.trim()
             .toLowerCase()
-            .replace(/\s+/g, ' ')       // replace multiple spaces with a single space
+            .replace(/[_\s]+/g, ' ')
             .replace(/^./, (char) => char.toUpperCase())}
         </Text>
 

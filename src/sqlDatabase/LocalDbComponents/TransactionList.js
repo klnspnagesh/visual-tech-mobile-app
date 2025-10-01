@@ -81,20 +81,31 @@ export default function TransactionList({item}) {
         </View>
       </TouchableOpacity>
 
-      {expanded && (
-        <View style={{marginTop: 10}}>
-          {dataLines.map((line, index) => (
-            <Text
-              key={index}
-              style={[
-                styles.transactionDataValue(fontSize),
-                {marginBottom: 6},
-              ]}>
-              {line.trim()}
-            </Text>
-          ))}
-        </View>
-      )}
+  {expanded && (
+  <View style={{ marginTop: 10 }}>
+    {dataLines
+      .map(line => line.trim())
+      .map(line =>
+        line
+          .replace(/["{}]/g, '')        // Remove ", {, and }
+          .replace(/_/g, ' ')           // Replace _ with space
+          .replace(/:\s*/g, ' : ')       // Ensure exactly one space after colon
+          .trim()
+      )
+      .filter(line => line.length > 0)
+      .sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }))
+      .map((cleanLine, index) => (
+        <Text
+          key={index}
+          style={[
+            styles.transactionDataValue(fontSize),
+            { marginBottom: 6 },
+          ]}>
+          {cleanLine}
+        </Text>
+      ))}
+  </View>
+)}
     </View>
   );
 }

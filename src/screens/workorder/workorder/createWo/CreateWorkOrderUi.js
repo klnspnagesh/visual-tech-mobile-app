@@ -3064,6 +3064,10 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                                             {item?.name}
                                           </Text>
                                         )}
+                                        {/* <ChatIcon
+                                          width={iconSizeValue}
+                                          height={iconSizeValue}
+                                        /> */}
                                       </View>
                                     </View>
                                     {item?.additional === true && (

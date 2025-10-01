@@ -302,6 +302,7 @@ export const WorkFlowStyles = StyleSheet.create({
     // marginTop: 5,
     marginLeft: 25,
     paddingHorizontal: 5,
+    textAlignVertical: 'center' 
   }),
     eyeRequired: fontSize => ({
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
