@@ -4,7 +4,6 @@ import {
   TouchableOpacity,
   Text,
   Image,
-  ActivityIndicator
 } from 'react-native';
 import { ActivityIndicator } from 'react-native-paper';
 import LoginStyles from '../login/LoginStyles';
