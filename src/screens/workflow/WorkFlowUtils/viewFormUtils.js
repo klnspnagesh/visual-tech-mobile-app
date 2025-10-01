@@ -7,11 +7,16 @@ import { MathTruncHandler } from "../../../components/MathTruncHandler";
 
 
 export const getSignFormMappings = async (
-    workFlowId,
-    workorder_workflow_id,
     currentAttachments,
     signatureBase64,
-    sono) => {
+    sono,
+    sinatureStep,
+) => {
+    const {
+        workflow_id: workFlowId,
+        work_order_workflow_id: workorder_workflow_id,
+        workorder_step_id,
+    } = sinatureStep
 
     // 1. Fetch workOrderWorkflowStep
     const workOrderWorkflowStep = await new Promise((resolve, reject) => {
@@ -62,9 +67,12 @@ export const getSignFormMappings = async (
         });
     });
 
-    const matchedWorkflowStep = workflowSteps?.find((step) =>
+    const matchedViewFormStep = workflowSteps?.find((step) =>
         step?.choice_attribute?.step_type === 'Complete Form'
     )
+    const signatureStep = workflowSteps.find(
+        step => String(step?.woStepId) === String(workorder_step_id)
+    );
     const folderName = 'ninepack';
 
     const externalDir = Platform.OS === 'android' ? RNFS.ExternalDirectoryPath : RNFS.DocumentDirectoryPath;
@@ -75,7 +83,7 @@ export const getSignFormMappings = async (
 
     const originalFilePath = `${folderPath}/${originalFileName}`;
 
-    const newFileName = 'original_' + `${MathTruncHandler(matchedWorkflowStep?.woStepId)}_${mappings[0].name}`;
+    const newFileName = 'original_' + `${MathTruncHandler(matchedViewFormStep?.woStepId)}_${mappings[0].name}`;
 
     const newFilePath = `${folderPath}/${newFileName}`;
 
@@ -116,16 +124,14 @@ export const getSignFormMappings = async (
             } else {
                 fieldName = fieldName;
             }
-            const matchedStep = workflowSteps.find(
-                step =>
-                    step?.choice_attribute.master_form_field?.trim().toLowerCase() ===
-                    fieldName?.trim().toLowerCase(),
-            );
+            // compare fieldname with master form field of the desired signature step
+            const fieldNameMatched = signatureStep?.choice_attribute.master_form_field?.trim().toLowerCase() ===
+                fieldName?.trim().toLowerCase();
+            const matchedStep = fieldNameMatched ? signatureStep : null;
+            if (!matchedStep) {
+                return; // skip to next field
+            }
             if (matchedStep.choice_attribute.step_type === 'Signature') {
-                if (!matchedStep) {
-                    return; // skip to next field
-                }
-
                 const stepId = matchedStep ? matchedStep?.choice_attribute.workflow_step_id : null;
                 const woStep = workOrderWorkflowStep.find(
                     step => step?.workflow_step_id === stepId,

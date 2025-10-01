@@ -1220,11 +1220,10 @@ const {handleAttachmentTable} = WorkOrderUseContext();
             : signatureData;
 
           const pdfResult = await getSignFormMappings(
-            stepUpdate.workflow_id,
-            stepUpdate.work_order_workflow_id,
             matchedWorkflowStep?.attachment_list,
             signatureBase64,
             sono,
+            stepUpdate,
           );
 
           // If PDF was successfully updated with signatures, send it to API as attachment

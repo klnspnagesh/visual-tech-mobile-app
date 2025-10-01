@@ -478,7 +478,10 @@ const EquipmentCard = ({
         eqpDeleteItem?.work_order_id || route?.params?.sono,
         MathTruncHandler(workorderworkflowid),
       );
-      const woWfIds = await getWoWfIdsByEquipmentId(String(eqpDeleteItem?.equipment_id));
+      const woWfIds = await getWoWfIdsByEquipmentId(
+        String(eqpDeleteItem?.equipment_id),
+        eqpDeleteItem?.work_order_id || route?.params?.sono,
+      );
       await deleteEquipmentByIdLocal(
         String(eqpDeleteItem?.equipment_id),
         MathTruncHandler(workorderworkflowid),
