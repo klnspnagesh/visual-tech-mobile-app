@@ -325,7 +325,7 @@ handleIsFromPinManager(true)
 
                 <View style={styles.versionView}>
                   <Text style={styles.profileInfo(fontSize)}>
-                    App Version : Dev-26-09-2025
+                    App Version : Dev-30-09-2025
                   </Text>
                 </View>
               </View>

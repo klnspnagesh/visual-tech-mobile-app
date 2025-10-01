@@ -1,3 +1,4 @@
+import { MathTruncHandler } from '../../components/MathTruncHandler';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
@@ -613,12 +614,12 @@ export const getTagsByReferenceId = id => {
   });
 };
 
-export const getWoWfIdsByEquipmentId = eqpId => {
+export const getWoWfIdsByEquipmentId = (eqpId,sono) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        `SELECT * FROM work_order_workflow WHERE equipment_id = ?`,
-        [eqpId],
+        `SELECT * FROM work_order_workflow WHERE equipment_id = ? AND work_order_id = ?`,
+        [eqpId, MathTruncHandler(sono)],
         (tx, selectResults) => {
           if (selectResults?.rows?.length > 0) {
             let items = [];

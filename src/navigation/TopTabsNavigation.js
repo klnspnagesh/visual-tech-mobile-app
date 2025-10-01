@@ -75,13 +75,13 @@ function MyTabBar({
           <FileIcon
             height={iconSizeValue}
             width={iconSizeValue}
-            style={{marginBottom: 3}}
+            style={styles.marginBottom3}
           />
         ) : (
           <FileOutlineIcon
             height={iconSizeValue}
             width={iconSizeValue}
-            style={{marginBottom: 3}}
+            style={styles.marginBottom3}
           />
         );
       case 'Workflows':
@@ -89,13 +89,13 @@ function MyTabBar({
           <WfWrenchIcon
             height={iconSizeValue}
             width={iconSizeValue}
-            style={{marginBottom: 3}}
+            style={styles.marginBottom3}
           />
         ) : (
           <WrenchOutLineIcon
             height={iconSizeValue}
             width={iconSizeValue}
-            style={{marginBottom: 3}}
+            style={styles.marginBottom3}
           />
         );
       case 'Media Center':
@@ -103,13 +103,13 @@ function MyTabBar({
           <ManualsIcon
             height={iconSizeValue}
             width={iconSizeValue}
-            style={{marginBottom: 3, marginRight: 3}}
+            style={styles.marginBottomRight3}
           />
         ) : (
           <MediaIcon
             height={iconSizeValue}
             width={iconSizeValue}
-            style={{marginBottom: 3, marginRight: 3}}
+            style={styles.marginBottomRight3}
           />
         );
       default:
@@ -121,16 +121,9 @@ function MyTabBar({
     }
   };
   return (
-    <View style={{flexDirection: 'row', position: 'relative'}}>
+    <View style={styles.labelContainer}>
       <Animated.View
-        style={{
-          position: 'absolute',
-          height: 2,
-          width: tabWidth,
-          bottom: 0,
-          backgroundColor: Colors.LibText,
-          transform: [{translateX}],
-        }}
+        style={styles.animatedView(translateX, tabWidth)}
       />
       {state.routes.map((route, index) => {
         const {options} = descriptors[route.key];
@@ -171,12 +164,7 @@ function MyTabBar({
             onLongPress={onLongPress}
             style={styles.tabContainer(isFocused)}>
             {getLabelIcon(label, isFocused)}
-            {/* <Image
-              source={getLabelIcon(label, isFocused)}
-              style={styles.iconTop(iconSize)}
-              resizeMode="contain"
-            /> */}
-            <Text style={[styles.detailsText(isFocused, fontSize), {}]}>
+            <Text style={styles.detailsText(isFocused, fontSize)}>
               {label}
             </Text>
           </TouchableOpacity>
@@ -285,7 +273,7 @@ const TopTabsNavigation = ({route, navigation}) => {
   return (
     <SafeAreaView style={styles.MainView}>
       <KeyboardAvoidingView
-             style={{flex: 1}}
+             style={styles.flexView}
              behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
              keyboardVerticalOffset={Platform.OS === 'ios' ? 133 : 0}
              >
@@ -336,6 +324,9 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.white,
   },
+  flexView:{
+    flex:1,
+  },
   tabContainer: isFocused => ({
     flex: 1,
     marginTop: 8,
@@ -358,4 +349,15 @@ const styles = StyleSheet.create({
     color: focused ? Colors.black : Colors.grey35,
     marginBottom: 2,
   }),
+  marginBottom3:{marginBottom: 3},
+  marginBottomRight3:{marginBottom: 3, marginRight: 3},
+  labelContainer:{flexDirection: 'row', position: 'relative'},
+  animatedView:(translateX,tabWidth)=>({
+          position: 'absolute',
+          height: 2,
+          width: tabWidth,
+          bottom: 0,
+          backgroundColor: Colors.LibText,
+          transform: [{translateX:translateX}],
+        })
 });

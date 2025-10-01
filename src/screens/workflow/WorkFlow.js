@@ -364,11 +364,11 @@ const WorkFlow = ({
       return step.step_complete === 1 && childrenComplete;
     });
 
-    const requiredStepsCompleted = updatedSteps.every(step => {
-      const childrenComplete =
-        step.children?.every(child => child.step_complete === 1) ?? true;
-      return !step.step_required || (step.step_complete === 1 && childrenComplete);
-    });
+    // const requiredStepsCompleted = updatedSteps.every(step => {
+    //   const childrenComplete =
+    //     step.children?.every(child => child.step_complete === 1) ?? true;
+    //   return !step.step_required || (step.step_complete === 1 && childrenComplete);
+    // });
 
     const anyStepIncomplete = updatedSteps.some(step => {
       const childrenIncomplete =
@@ -380,6 +380,47 @@ const WorkFlow = ({
 
     return 0;
   };
+  const evaluateStepCompletion = (parentStep, updatedSteps, rqrdIncmpUpdt) => {
+        try {
+          if (!parentStep?.children?.length) {
+            return parentStep.step_complete;
+          }
+      
+          const updatedChildren = parentStep.children.map(child => {
+            const updatedChild = updatedSteps.find(
+              s => s.workflow_step_id === child.workflow_step_id
+            );
+            return updatedChild || child;
+          });
+      
+          const allChildrenComplete = updatedChildren.every(c => c.step_complete === 1);
+          const anyRequiredChildIncomplete = updatedChildren.some(
+            c => c.step_required && c.step_complete !== 1
+          );
+      
+          if (anyRequiredChildIncomplete) return 0;
+      
+          if (parentStep.step_complete === 1) {
+            if (rqrdIncmpUpdt) {
+              return 0;
+            }
+            return 1;
+          }
+      
+          if (allChildrenComplete) {
+            return 1;
+          }
+      
+          if (rqrdIncmpUpdt && allChildrenComplete) {
+            return 1;
+          }
+      
+          return 0;
+        } catch (error) {
+          console.error("Error in evaluateStepCompletion:", error);
+          return parentStep.step_complete;
+        }
+      };
 
   const resolveWorkflowComplete = (
     isWfStepsRemaining,
@@ -448,9 +489,12 @@ const WorkFlow = ({
         }
 
         if ( isSameSeries && isCreateSeries && !isChildExist) {
-          const allChildrenComplete = updatedChildren.every(
-            child => child.step_complete === 1,
-          );
+
+          // const allChildrenComplete = updatedChildren.every(
+          //   child => child.step_complete === 1,
+          // );
+            const rqrdIncmpUpdt =  await checkIfAllChidCompleteDone(step)
+          const seriesStatus = evaluateStepCompletion(step, updatedChildren, rqrdIncmpUpdt);
           const isNoteValid =
             step.note_required === true
               ? step.notes?.workorder_workflow_step_notes?.length > 0
@@ -463,17 +507,32 @@ const WorkFlow = ({
           const isWfStepsRemaining =
             step?.isWfStepsRemaining || stepToUpdate?.isWfStepsRemaining;
 
-          // ✅ Await getSeriesCompletedsteps
+          // // ✅ Await getSeriesCompletedsteps
+          // isParentStepValid =
+          //   stepToUpdate?.step_complete == 1 &&
+          //   (isWfStepsRemaining
+          //     ? await checkIfAllChidCompleteDone(step)
+          //     : await checkParentStepCompletion(step.children, stepToUpdate));
+          // const newStepComplete =
+          //   allChildrenComplete &&
+          //   isNoteValid &&
+          //   isImageValid &&
+          //   isParentStepValid
+          //     ? 1
+          //     : 0;
+
+           // ✅ Await getSeriesCompletedsteps
           isParentStepValid =
+          step.step_complete === 1 ? true :
             stepToUpdate?.step_complete == 1 &&
             (isWfStepsRemaining
-              ? await checkIfAllChidCompleteDone(step)
+              ? rqrdIncmpUpdt
               : await checkParentStepCompletion(step.children, stepToUpdate));
           const newStepComplete =
-            allChildrenComplete &&
-            isNoteValid &&
-            isImageValid &&
-            isParentStepValid
+            seriesStatus &&
+              isNoteValid &&
+              isImageValid &&
+              isParentStepValid
               ? 1
               : 0;
 
@@ -1458,26 +1517,26 @@ const completeStepLevel = async (specificWKflow, specificStep) => {
               const areAllValid = isStepValid && isNoteValid && isImageValid;
               const newStepComplete = areAllValid ? 1 : step.step_complete;
 
-              const updatedChildren = step.children
-                ? step.children.map(child => {
-                    const newChildComplete =
-                      child.step_required === false ? 1 : child.step_complete;
-                    if (newChildComplete !== child.step_complete) {
-                      completeNonRequiredwoStep(child, false);
-                    }
-                    return {
-                      ...child,
-                      step_complete: newChildComplete,
-                    };
-                  })
-                : [];
+              // const updatedChildren = step.children
+              //   ? step.children.map(child => {
+              //       const newChildComplete =
+              //         child.step_required === false ? 1 : child.step_complete;
+              //       if (newChildComplete !== child.step_complete) {
+              //         completeNonRequiredwoStep(child, false);
+              //       }
+              //       return {
+              //         ...child,
+              //         step_complete: newChildComplete,
+              //       };
+              //     })
+              //   : [];
               if (newStepComplete !== originalStep) {
                 completeNonRequiredwoStep(step, false);
               }
               return {
                 ...step,
                 step_complete: newStepComplete,
-                children: updatedChildren,
+                // children: updatedChildren,
               };
             }
 
@@ -1796,13 +1855,7 @@ const caputeScrollOnUnmount = (event) => {
       return (
         <View
                           
-                          style={{
-                            width: '100%',
-                            alignItems: 'flex-end',
-                            alignSelf: 'flex-end',
-                             
-
-                          }}>
+                          style={styles.ChildrenStepsContainer}>
                           <ChildrenSerisSteps
                             item={
                               showInstructions
@@ -1844,16 +1897,7 @@ const caputeScrollOnUnmount = (event) => {
   
     return (
               <View
-                style={{
-                  paddingHorizontal: Platform.OS === 'ios' ? 3 : 2,
-                  width: '100%',
-                  borderWidth: item.type === ContentTypes.CREATESERIES ? 3 : 0,
-                  borderColor:
-                    item.type === ContentTypes.CREATESERIES ? '#d9d9d9' : '',
-                  borderRadius: 10,
-                  margin: 2,
-  
-                }}>
+                style={styles.stepsContainer(item.type)}>
                 {/* Parent Workflow Step */}
                 <TouchableOpacity
                   onPress={
@@ -1895,7 +1939,7 @@ const caputeScrollOnUnmount = (event) => {
                 </TouchableOpacity>
                 
                 {hasChildren && expandedSteps[item?.workorder_step_id] && (
-                    <View collapsable={false} style={{flex:1}} >
+                    <View collapsable={false} style={styles.flexContainer} >
                     <FlatList
                     data={item?.children || []}
                     renderItem={({item:childItem})=>{
@@ -1907,7 +1951,7 @@ const caputeScrollOnUnmount = (event) => {
                               />
                             )
                     }}
-                    contentContainerStyle={{flexGrow: 1,}}
+                    contentContainerStyle={styles.flexGrowContainer}
                     keyExtractor={(children)=> children?.line_number.toString()}
                     scrollEnabled={false}
                      keyboardShouldPersistTaps={'handled'}
@@ -1929,12 +1973,9 @@ const caputeScrollOnUnmount = (event) => {
         )}>
         <TouchableOpacity onPress={() => headerExpandHandler(section.id)}>
           <View style={WorkFlowStyles.wfnameStyle}>
-            <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
+            <View style={styles.flexRow}>
               <View
-                style={{
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                }}>
+                style={styles.justifyAlignCenter}>
                 <TouchableOpacity
                     onPress={() => handleOpenRequiredStepsModal(it)}
                   // disabled={
@@ -1960,12 +2001,7 @@ const caputeScrollOnUnmount = (event) => {
                 </TouchableOpacity>
               </View>
               <View
-                style={{
-                  width:
-                    orientation === Varaitions.LANDSCAPE
-                      ? (WINDOWHEIGHT * 75) / 100
-                      : (WINDOWHEIGHT * 32) / 100,
-                }}>
+                style={styles.orientationBasedWidth(orientation)}>
                 <Text
                   numberOfLines={2}
                   style={WorkFlowStyles.workflownameView(fontSize)}>
@@ -2095,15 +2131,14 @@ const caputeScrollOnUnmount = (event) => {
                   setColorModalVisible(true);
                   setServiceId(sono);
                   setWorkorderworkflowId(it?.work_order_workflow_id);
-                }}
-                style={{}}>
+                }}>
                 <View style={WorkFlowStyles.descTag}>
                   <Text style={WorkFlowStyles.descTagTxt(fontSize)}>Tag</Text>
 
                   <EditPlusIcon
                     width={15}
                     height={15}
-                    style={{color: 'black', marginLeft: 3}}
+                    style={styles.editPlusIcon}
                   />
                 </View>
               </TouchableOpacity>
@@ -2116,11 +2151,7 @@ const caputeScrollOnUnmount = (event) => {
           }>
           <View style={WorkFlowStyles.tagsView}>
             <View
-              style={{
-                flexDirection: 'row',
-                flexWrap: 'wrap',
-                padding: 3,
-              }}>
+              style={styles.flexRowWrap}>
               {it?.tags?.map((it, i) => (
                 <TagItems
                   key={i}
@@ -2134,7 +2165,7 @@ const caputeScrollOnUnmount = (event) => {
             </View>
           </View>
         </View>
-        <View style={{paddingHorizontal: 8}}>
+        <View style={styles.paddingH8}>
           {it?.Equipments?.map((item, eindex) => (
             <EquipmentCard
               key={eindex}
@@ -2157,22 +2188,18 @@ const caputeScrollOnUnmount = (event) => {
     return (
       <View style={styles.renderItemContainerStyles} collapsable={false}>
         <View
-          style={{
-            width: '100%',
-            paddingHorizontal: 4,
-          }}>
+          style={styles.paddingWidth}>
             <FlatList
               data={item?.Workflows_steps}
               renderItem={({item:stepsItem})=>(<WorkFlowStepsList
                                                   item={stepsItem}
                                                   it={item}
-                                                  style={{width:"100%"}}
                                                   formLoad={formLoad}
                                                   setFormLoad={setFormLoad}
                                                 />)}
               keyExtractor={(step)=> step?.line_number.toString()}
               initialNumToRender={scrollVertical > 0 && item?.Workflows_steps.length > 50 ? item?.Workflows_steps.length : Math.ceil(item?.Workflows_steps.length/4) }
-              contentContainerStyle={{flexGrow: 1}}
+              contentContainerStyle={styles.flexGrowContainer}
               scrollEnabled={false}
               removeClippedSubviews={false}
                keyboardShouldPersistTaps={'handled'}
@@ -2184,7 +2211,7 @@ const caputeScrollOnUnmount = (event) => {
   },[collapsedSections, expandedSteps]);
 
   const SectionItemSeparator = () => {
-    return <View style={{height: 1, width: '100%', backgroundColor: '#fff'}} />;
+    return <View style={styles.itemSeparator} />;
   };
 
   const SectionFooterItems = () => {
@@ -2201,7 +2228,7 @@ const caputeScrollOnUnmount = (event) => {
                   onPress={() =>
                     setWorkFlowStatusModalVisible(!workFlowStatusModalVisible)
                   }
-                  style={{flexDirection: FlexProps.DIRECTIONROW}}>
+                  style={styles.flexRow}>
                   <Image
                     source={require('../../assets/Images/UnFilledDoc.png')}
                     style={styles.UnFilledDoc(iconSize)}
@@ -2222,7 +2249,7 @@ const caputeScrollOnUnmount = (event) => {
 
   const SectionEmptyItems = () => {
     return (
-      <View style={{flex: 1, justifyContent: 'center', alignItems: 'center'}}>
+      <View style={styles.sectionEmptyItem}>
         <Text>{Strings.NOWORKFLOWS}</Text>
       </View>
     );
@@ -2246,7 +2273,7 @@ const caputeScrollOnUnmount = (event) => {
 
   const SectionsListComponent = () => {
     return (
-        <View style={{flex: 1}} collapsable={false} pointerEvents={formLoad ? 'none' : 'auto'}>
+        <View style={styles.flexContainer} collapsable={false} pointerEvents={formLoad ? 'none' : 'auto'}>
           <SectionList
             getItemLayout={getItemLayout}
             stickySectionHeadersEnabled={true}
@@ -2283,7 +2310,7 @@ const caputeScrollOnUnmount = (event) => {
   };
 
   return (
-    <View style={{flex: 1}}>
+    <View style={styles.flexContainer}>
       {initialLoading ? (
         <View style={WorkFlowStyles.loaderStyle}>
           <Loader />
@@ -2462,6 +2489,8 @@ const caputeScrollOnUnmount = (event) => {
 export default WorkFlow;
 
 const styles = StyleSheet.create({
+  flexContainer:{flex:1},
+  flexGrowContainer:{flexGrow:1},
   UnFilledDoc: iconSize => ({
     height: increaseIconSize(17, iconSize),
     width: increaseIconSize(13, iconSize),
@@ -2517,4 +2546,46 @@ const styles = StyleSheet.create({
       },
     }),
   }),
+  ChildrenStepsContainer:{
+    width: '100%',
+    alignItems: 'flex-end',
+    alignSelf: 'flex-end',                            
+  },
+  stepsContainer:(type)=>({
+                  paddingHorizontal: Platform.OS === 'ios' ? 3 : 2,
+                  width: '100%',
+                  borderWidth: type === ContentTypes.CREATESERIES ? 3 : 0,
+                  borderColor:
+                    type === ContentTypes.CREATESERIES ? '#d9d9d9' : '',
+                  borderRadius: 10,
+                  margin: 2,
+}),
+justifyAlignCenter:{
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                },
+orientationBasedWidth:(orientation)=>({
+                  width:
+                    orientation === Varaitions.LANDSCAPE
+                      ? (WINDOWHEIGHT * 75) / 100
+                      : (WINDOWHEIGHT * 32) / 100,
+}),
+editPlusIcon:{color: 'black', marginLeft: 3},
+flexRowWrap:{
+                flexDirection: 'row',
+                flexWrap: 'wrap',
+                padding: 3,
+},
+paddingH8:{paddingHorizontal: 8},
+paddingWidth:{
+            width: '100%',
+            paddingHorizontal: 4,
+          },
+itemSeparator:{height: 1, width: '100%', backgroundColor: '#fff'},
+flexRow:{flexDirection: FlexProps.DIRECTIONROW},
+sectionEmptyItem:{flex: 1, justifyContent: 'center', alignItems: 'center'}
+
+
+
+
 });
