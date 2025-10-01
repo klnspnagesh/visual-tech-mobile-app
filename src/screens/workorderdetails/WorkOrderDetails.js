@@ -1480,9 +1480,8 @@ const needWoRender = isArrayPayload
                               )}
                           </View>
                         </View>
-                        {communicationEnable === true && (
-                          <View style={WoDetailsStyles.callUser}>
-                            {contactDisplayObj?.telephone?.length !== 0 ? (
+                        <View style={WoDetailsStyles.callUser}>
+                                {contactDisplayObj?.telephone?.length !== 0 ? (
                               <TouchableOpacity
                                 onPress={() => {
                                   Linking.openURL(
@@ -1505,6 +1504,9 @@ const needWoRender = isArrayPayload
                               </View>
                             )}
 
+                        </View>
+                        {communicationEnable === true && (
+                          <View style={WoDetailsStyles.callUser}>
                             <TouchableOpacity
                               onPress={() =>
                                 navigation.navigate(BOTTOM_TAB_NAVIGATION, {

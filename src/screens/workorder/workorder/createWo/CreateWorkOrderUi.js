@@ -2983,10 +2983,10 @@ const handleBackButtonModal = () => {
                                             />
                                           </View>
                                         )}
-                                        <ChatIcon
+                                        {/* <ChatIcon
                                           width={iconSizeValue}
                                           height={iconSizeValue}
-                                        />
+                                        /> */}
                                       </View>
                                     </View>
                                   </View>

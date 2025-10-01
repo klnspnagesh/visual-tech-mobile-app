@@ -222,9 +222,6 @@ const DynamicAccordion = ({allTablesData, navigation}) => {
       style={{
         flex: 1,
         paddingHorizontal: 10,
-        // justifyContent: 'center',
-        // alignItems: 'center',
-        // width: '100%',
       }}>
        
       <FlatList
@@ -274,11 +271,14 @@ const DynamicAccordion = ({allTablesData, navigation}) => {
                         marginLeft: 6,
                       }}
                     />
+                    {console.log(item,'skdjfdshf')}
                     <Text style={styles.headerTextStyle(fontSize)}>
                       {item?.title
-                        ?.replace(/\s+/g, ' ')
+                        ?.replace(/\s+/g, ' ')              // replace multiple spaces with one
+                        .replace(/[-_]/g, ' ')              // remove dashes and underscores, replace with space
                         .replace(/^./, (char) => char.toUpperCase())}
                     </Text>
+
 
                   </View>
                   <Icon
