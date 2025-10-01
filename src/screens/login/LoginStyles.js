@@ -433,7 +433,7 @@ const Loginstyles = StyleSheet.create({
     fontStyle: FontStyle.NORMAL,
     color: Colors.grey12,
   },
-    overlay: {
+  overlay: {
     flex: 1,
     backgroundColor: 'rgba(255,255,255,0.92)', // or semi-transparent black 'rgba(0,0,0,0.5)'
     justifyContent: 'center',
@@ -448,6 +448,5 @@ const Loginstyles = StyleSheet.create({
     color: Colors.grey12,
     fontFamily: FontsFamily.SOFIAPROREGULAR,
   },
- 
 });
 export default Loginstyles;

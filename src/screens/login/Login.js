@@ -6,7 +6,7 @@ import {
   Image,
   ActivityIndicator
 } from 'react-native';
-// import { ActivityIndicator } from 'react-native-paper';
+import { ActivityIndicator } from 'react-native-paper';
 import LoginStyles from '../login/LoginStyles';
 import CustomTextInput from '../../components/molecules/CustomTextInput';
 import CustomButton from '../../components/atoms/CustomButton';
@@ -84,7 +84,7 @@ const Login = ({ navigation, EsLintIssues }) => {
   const [internetConnection, setinternetConnection] =useState(false);
   const [isChecked, setIsChecked] =useState(false);
   const state = UseAppContext();
-  const { hasPin, usePasswordLogin, handleHideResetPin, handleClearPassword } =
+  const { hasPin, usePasswordLogin, handleHideResetPin, handleClearPassword,handleSetInitialLogin } =
     state;
     const [loadingTextIndex, setLoadingTextIndex] = useState(0);
   const orientation = HandleModeChange();
@@ -191,9 +191,9 @@ const Login = ({ navigation, EsLintIssues }) => {
   // -----------------------------
   const runOnLoginSuccessDirectly = async () => {
     await onLoginSuccessApiHandlers();
-    if (Platform.OS === 'android' && scheduleLoginSuccess) {
-      await scheduleLoginSuccess(); // just schedule future tasks
-    }
+    // if (Platform.OS === 'android' && scheduleLoginSuccess) {
+    //   await scheduleLoginSuccess(); // just schedule future tasks
+    // }
   };
 
   // -----------------------------
@@ -235,6 +235,11 @@ const Login = ({ navigation, EsLintIssues }) => {
     }
 
     const responseData = res?.data;
+    // detect first login → for example, no stored user yet
+  const isFirstLogin = true;  
+
+  // 🔹 update context
+  handleSetInitialLogin(isFirstLogin);
     const storageData = {
       create_work_order: responseData?.create_work_order === '1',
       create_equipment: responseData?.create_equipment === '1',

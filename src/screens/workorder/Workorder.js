@@ -51,6 +51,7 @@ import { getTagsNotesRecentViewsByReferenceId } from '../../services/CustomerSer
 import { MathTruncHandler } from '../../components/MathTruncHandler';
 import useIsConnected from '../../components/atoms/useIsConnected';
 import { getUnsyncTransactions } from '../../services/DbInteractor';
+import { UseAppContext } from '../AppContextLogin/LoginAppContext';
 
 const Workorder = ({ navigation, route }) => {
   const { resetState } = useTabData();
@@ -68,6 +69,8 @@ const Workorder = ({ navigation, route }) => {
   const [isRefreshing, setisRefreshing] = React.useState(false);
   const isFirstLoad = useRef(true);
   const isConnected = useIsConnected();
+  const state = UseAppContext();
+const { isInitialLogin ,handleSetInitialLogin} = state;
   const backgroundFetchHeadlessTask = async event => {
     if (event.taskId) {
       // await uploadTransactions();
@@ -223,13 +226,16 @@ const Workorder = ({ navigation, route }) => {
 
   const startBackgroundTask = async (workorders, resList) => {
     EventRegister.emit('LASTWORKORDER', true);
-
+console.log(isInitialLogin,'isInitialLoginisInitialLogin')
     try {
-      // const res = await workorderListAsync();
-      // if (!res?.data)
-      //   throw new Error('workorderListAsync returned no data?>>>>');
-
-      // await insertOrReplaceBulkObjects(res?.data);
+      if(!isInitialLogin){
+        const res = await workorderListAsync();
+        if (!res?.data)
+          throw new Error('workorderListAsync returned no data?>>>>');
+  
+        await insertOrReplaceBulkObjects(res?.data);
+      }
+      handleSetInitialLogin(false)
 
       // const assignmentData = res?.data?.find(
       //   item => item?.tableName === 'assignment',
