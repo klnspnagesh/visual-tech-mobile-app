@@ -660,3 +660,123 @@ export const getWoWfIdsByEquipmentId = (eqpId,sono) => {
   });
 };
 
+export const getEquipmentBasedOnWoWfId = (wowfid, woid) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        `SELECT * FROM work_order_workflow WHERE work_order_workflow_id = ? AND work_order_id = ?`,
+        [MathTruncHandler(wowfid), MathTruncHandler(woid)],
+        (tx, selectResults) => {
+          if (selectResults?.rows?.length > 0) {
+
+            const eqpId = selectResults?.rows.item(0).equipment_id
+            if (eqpId) {
+              tx.executeSql(
+                `SELECT * FROM equipment WHERE equipment_id = ?`,
+                [MathTruncHandler(eqpId)],
+                (tx, selectResults) => {
+                  if (selectResults?.rows?.length > 0) {
+
+                    const item = [];
+                    item?.push(selectResults?.rows.item(0));
+
+                    resolve(item);
+                  } else {
+                    resolve([]);
+                  }
+                },
+                (tx, error) => ({}),
+              );
+            } else {
+              resolve([]);
+            }
+          } else {
+            resolve([]);
+          }
+        },
+        (tx, error) => ({}),
+      );
+    });
+  });
+};
+
+export const deleteEquipmentByIdLocal = (
+  equipmentId,
+  workOrderWorkflowId,
+  woWfIds,
+  woid,
+  custid,
+) => {
+  return new Promise((resolve, reject) => {
+    const workOrderId = woid;
+    const custId = custid;
+    if (!equipmentId || !workOrderId) {
+      return reject({
+        success: false,
+        message: 'Missing equipmentId or workOrderId',
+      });
+    }
+
+    db.transaction(tx => {
+      const isNumeric = /^\d+$/.test(equipmentId);
+      if (!isNumeric) {
+        tx.executeSql(
+          'DELETE FROM equipment WHERE equipment_id = ? AND customer_id = ?',
+          [equipmentId, custId],
+          (tx, deleteResults) => {
+            const equipmentDeleted = deleteResults.rowsAffected > 0;
+          },
+        );
+      }
+
+      for (let i = 0; i < woWfIds?.length; i++) {
+        tx.executeSql(
+          `UPDATE work_order_workflow
+               SET equipment_id = ?
+               WHERE work_order_workflow_id = ?`,
+          ['', MathTruncHandler(woWfIds[i])],
+          () => {
+            resolve({
+              success: true,
+              message: 'workflow updated',
+            });
+          },
+          (tx, error) => {
+            console.error('workflow Update failed:', error);
+            reject({
+              success: false,
+              message: 'workflow update failed',
+              error,
+            });
+          },
+        );
+      }
+      if (workOrderWorkflowId) {
+        return;
+      }
+
+      tx.executeSql(
+        'DELETE FROM work_order_equipment WHERE equipment_id = ? AND work_order_id = ?',
+        [equipmentId, workOrderId],
+        (tx, deleteResults) => {
+          const equipmentDeleted = deleteResults.rowsAffected > 0;
+          if (equipmentDeleted) {
+            resolve({
+              success: true,
+              message: 'Equipment Removed',
+            });
+          }
+        },
+        (tx, error) => {
+          console.error('Remove failed:', error);
+          reject({
+            success: false,
+            message: 'Failed to remove equipment',
+            error,
+          });
+        },
+      );
+    });
+  });
+};
+
