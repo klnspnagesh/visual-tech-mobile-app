@@ -1384,7 +1384,6 @@ const needWoRender = isArrayPayload
                     </View>
                   </View>
 
-                  {Object?.keys(contactDisplayObj)?.length === 0 && (
                     <TouchableOpacity
                       onPress={() => {
                         setCreateContactModal(!createContactModal);
@@ -1407,7 +1406,7 @@ const needWoRender = isArrayPayload
                         />
                       </View>
                     </TouchableOpacity>
-                  )}
+                  {/* )} */}
                 </View>
               </TouchableOpacity>
             </CollapseHeader>

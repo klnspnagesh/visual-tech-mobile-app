@@ -271,7 +271,6 @@ const DynamicAccordion = ({allTablesData, navigation}) => {
                         marginLeft: 6,
                       }}
                     />
-                    {console.log(item,'skdjfdshf')}
                     <Text style={styles.headerTextStyle(fontSize)}>
                       {item?.title
                         ?.replace(/\s+/g, ' ')              // replace multiple spaces with one
