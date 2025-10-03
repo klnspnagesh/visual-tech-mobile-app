@@ -264,6 +264,7 @@ export const ChildrenworkflowStyles = StyleSheet.create({
     color: Colors.red,
     marginTop: 4,
     paddingHorizontal: 2,
+    textAlignVertical: 'center'
   }),
   mainItemView: {
     flexDirection: FlexProps.DIRECTIONROW,
