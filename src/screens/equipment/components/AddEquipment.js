@@ -22,7 +22,7 @@ import {HandleModeChange} from '../../../utils/OrientationChange';
 import AddEquipmentCard from './AddEquipmentCard';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import {generateUuidGlobal, generateUuiduuidv4} from '../../../services/Uuid';
-import {getTagsByReferenceId, insertWorkorderEquipment} from '../../../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
+import {getEquipmentBasedOnWoWfId, getTagsByReferenceId, insertWorkorderEquipment} from '../../../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
 import {getTransactionIdFun} from '../../../sqlDatabase/LocalDbComponents/CommonTransaction';
 import {useTabData} from '../../../navigation/CreateTopTabContext/TabDataContext';
 import {
@@ -42,6 +42,8 @@ const AddEquipment = ({route, navigation}) => {
   const [equipList, setEquipList] = React.useState([]);
   const [filteredEquipments, setFilteredEquipments] = React.useState([]);
   const [woEquipList, setWoEquipList] = React.useState([]);
+  const [wfEquipment, setWfEquipment] = React.useState([]);
+  const [pageName, setPageName] = React.useState('');
   const [removedEquip, setRemovedEquip] = React.useState([]);
   const [bulkSave, setBulkSave] = React.useState(false);
   const [searchText, setSearchText] = React.useState('');
@@ -77,23 +79,45 @@ const AddEquipment = ({route, navigation}) => {
   // }, [sono]);
 
   const getCustomerEquipmentList = React.useCallback(async (route) => {
-    const isWorkOrder = route?.params?.pageName !== 'workorder';
-
+    const woid = route?.params?.sono;
+    const wowfid = route?.params?.work_order_workflow_id;
     const query =
-      route?.params.creation_type === 'Duplicate' ||
-      route?.params.pageName === 'workflows'
+      route?.params.creation_type === 'Duplicate'
         ? `SELECT * FROM equipment WHERE customer_id = ?`
-        : `SELECT * FROM equipment 
+        : route?.params.pageName === 'workflows'
+          ? `SELECT *
+         FROM equipment
+         WHERE customer_id = ? AND (
+           (SELECT equipment_id 
+            FROM work_order_workflow
+            WHERE work_order_workflow_id = ?
+              AND work_order_id = ?
+           ) IS NULL
+           OR equipment_id != (
+             SELECT equipment_id 
+             FROM work_order_workflow
+             WHERE work_order_workflow_id = ?
+               AND work_order_id = ?
+           )
+         )`
+          : `SELECT * FROM equipment 
           WHERE customer_id = ? 
           AND equipment_id NOT IN (
             SELECT equipment_id FROM work_order_equipment WHERE work_order_id = ?
           )`;
 
     const params =
-      route?.params.creation_type === 'Duplicate' ||
-      route?.params.pageName === 'workflows'
+      route?.params.creation_type === 'Duplicate'
         ? [route?.params?.custNo]
-        : [route?.params?.custNo, route?.params?.sono];
+        : route?.params.pageName === 'workflows'
+          ? [
+            route?.params?.custNo,
+            MathTruncHandler(wowfid),
+            MathTruncHandler(woid),
+            MathTruncHandler(wowfid),
+            MathTruncHandler(woid)         
+          ]
+          : [route?.params?.custNo, woid];
 
     db.transaction(tx => {
       tx.executeSql(
@@ -122,9 +146,17 @@ const AddEquipment = ({route, navigation}) => {
     setWoEquipList(res);
   }, [route]);
 
+  const getWoWfEquipmentList = React.useCallback(async () => {
+    const wowfid = route?.params?.work_order_workflow_id;
+    const equipment = await getEquipmentBasedOnWoWfId(wowfid,route?.params?.sono);
+    setWfEquipment(equipment);
+  }, [route]);
+
   React.useEffect(() => {
+    setPageName(route?.params?.pageName || '');
     getCustomerEquipmentList(route);
     getWoEquipmentList();
+    getWoWfEquipmentList();
   }, [route]);
 
   const updateWorkorderEquipment = async (woId, eqipIds) => {
@@ -151,6 +183,45 @@ const AddEquipment = ({route, navigation}) => {
         );
       });
     } catch (error) {}
+  };
+  const updateWorkorderWorkflowEquipment = async (woId, eqipId) => {
+    try {
+      db.transaction(tx => {
+        tx.executeSql(
+          `select * from work_order_workflow where work_order_id = ? AND equipment_id = ?`,
+          [MathTruncHandler(woId), MathTruncHandler(eqipId)],
+          (_tx, selectResults) => {
+            if (selectResults?.rows?.length > 0) {
+              for(let i = 0; i<selectResults?.rows?.length; i++){
+              const wowfId = selectResults?.rows.item(i)?.work_order_workflow_id;
+
+              tx.executeSql(
+                `UPDATE work_order_workflow
+               SET equipment_id = ?
+               WHERE work_order_workflow_id = ?`,
+                ['', MathTruncHandler(wowfId)],
+                () => {
+                  resolve({
+                    success: true,
+                    message: 'workflow updated',
+                  });
+                },
+                (tx, error) => {
+                  console.error('workflow Update failed:', error);
+                  reject({
+                    success: false,
+                    message: 'workflow update failed',
+                    error,
+                  });
+                },
+              );
+            }
+            }
+          },
+        );
+
+      });
+    } catch (error) { }
   };
   const getTagsEquipment = EquipmentId => {
     return new Promise((resolve, reject) => {
@@ -246,6 +317,9 @@ const AddEquipment = ({route, navigation}) => {
         }
 
         await updateWorkorderEquipment(route?.params?.sono, eqipIds);
+        for(const id of eqipIds){
+        await updateWorkorderWorkflowEquipment(route?.params?.sono,id);
+        }
       }
       const filtered_list = woEquipList?.filter(item => !item?.work_order_id);
 
@@ -334,7 +408,7 @@ const AddEquipment = ({route, navigation}) => {
           customerDesc: route?.params?.customerDesc,
           work_order_workflow_id: route?.params?.work_order_workflow_id || 0,
           workorder_step_id: 0,
-          pageName: route?.params?.pageName,
+          pageName: pageName,
           creation_type: 'Duplicate',
           // route: route,
           // from_screen: route?.from_screen,
@@ -356,7 +430,7 @@ const AddEquipment = ({route, navigation}) => {
           workorder_step_id: 0,
           type: 'Add',
           refreshnewEquipment: refreshnewEquipment,
-          pageName: route?.params?.pageName,
+          pageName: pageName,
           route: route?.params?.route,
           from_screen: route?.params?.from_screen
           ? route?.params?.from_screen
@@ -383,7 +457,7 @@ const AddEquipment = ({route, navigation}) => {
         type: 'Edit',
         refreshnewEquipment: refreshnewEquipment,
         screen: 'Duplicate_Equipment',
-        pageName: route?.params?.pageName,
+        pageName: pageName,
         route: route?.params?.route,
         from_screen: route?.params?.from_screen
           ? route?.params?.from_screen
@@ -397,7 +471,7 @@ const AddEquipment = ({route, navigation}) => {
       item={item}
       fontSize={fontSize}
       handleEqipCard={handleEqipCard}
-      pageName={route?.params?.pageName}
+      pageName={pageName}
       woWfId={route?.params?.work_order_workflow_id}
       navigation={navigation}
       sono={route?.params?.sono}
@@ -408,6 +482,7 @@ const AddEquipment = ({route, navigation}) => {
       backWardItem={route?.params?.backWardItem}
       backwardworkflowfun={route?.params?.backwardworkflowfun}
       creation_type={route?.params.creation_type}
+      custNo={route?.params?.custNo}
     />
   );
 
@@ -416,7 +491,7 @@ const AddEquipment = ({route, navigation}) => {
       item={item}
       fontSize={fontSize}
       handleEqipCard={handleEqipCard}
-      pageName={route?.params?.pageName}
+      pageName={pageName}
       woWfId={route?.params?.work_order_workflow_id}
       navigation={navigation}
       sono={route?.params?.sono}
@@ -424,6 +499,7 @@ const AddEquipment = ({route, navigation}) => {
       setGlobalProcessing={setGlobalProcessing}
       type={'woEpmnt'}
       removeFromCurrentEquipments={removeFromCurrentEquipments}
+      custNo={route?.params?.custNo}
     />
   );
 
@@ -452,7 +528,7 @@ const AddEquipment = ({route, navigation}) => {
         route={route}
         handleAddEquipmentSave={handleAddEquipmentSave}
         bulkSave={bulkSave}
-        pageName={route?.params.pageName}
+        pageName={pageName}
         creation_type={route?.params.creation_type}
       />
       <View style={{height: 37, marginTop: 10}}>
@@ -470,7 +546,7 @@ const AddEquipment = ({route, navigation}) => {
           </View>
         </TouchableOpacity>
       </View>
-      {route?.params.pageName === 'workflows' && route?.params.creation_type !== 'Duplicate' && (
+      {pageName === 'workflows' && route?.params.creation_type !== 'Duplicate' && (
         <View>
           <Text style={styles.descTextView(fontSize)}>
             Select a piece of equipment from below to use on this Workflow.
@@ -511,16 +587,14 @@ const AddEquipment = ({route, navigation}) => {
       )}
 
       {/* woequipment */}
-      {route?.params.pageName === 'workorder' &&
-        route?.params.creation_type !== 'Duplicate' && (
+      {route?.params.creation_type !== 'Duplicate' && (
           <View>
             <Text style={styles.equipListHeading(fontSize)}>
               Current Equipment:
             </Text>
           </View>
         )}
-      {route?.params.pageName === 'workorder' &&
-        route?.params.creation_type !== 'Duplicate' && (
+      {route?.params.creation_type !== 'Duplicate' && (
           <View
             style={{
               maxHeight: '30%',
@@ -531,7 +605,7 @@ const AddEquipment = ({route, navigation}) => {
               justifyContent: 'center',
             }}>
               <FlatList
-                data={woEquipList}
+                data={pageName === 'workorder' ? woEquipList : wfEquipment}
                 keyExtractor={item => {
                   Number(item.equipment_id);
                 }}
@@ -545,8 +619,7 @@ const AddEquipment = ({route, navigation}) => {
               />
           </View>
         )}
-      {route?.params.pageName === 'workorder' &&
-        route?.params.creation_type !== 'Duplicate' && (
+      {route?.params.creation_type !== 'Duplicate' && (
           <View>
             <Text style={styles.equipListHeading(fontSize)}>
               Customer Equipment:
