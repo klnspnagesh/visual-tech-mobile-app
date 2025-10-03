@@ -31,6 +31,7 @@ import {
   IconSizes,
   increaseIconSize,
   JustifyContentProps,
+  equipmentDeleteProp
 } from '../../utils/Values';
 import { SubNavigation } from '../../navigation/SubNavigation';
 import {
@@ -1717,6 +1718,7 @@ const needWoRender = isArrayPayload
                         pageName={'workorder'}
                         equipmentUpdate={equipmentUpdate}
                         taglistupdate={value => tagUpdated(value)}
+                        deleteProp={equipmentDeleteProp?.workorder}
                       />
                     ))}
                 </View>

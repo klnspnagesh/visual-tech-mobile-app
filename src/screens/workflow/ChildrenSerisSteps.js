@@ -24,6 +24,7 @@ import {
   IconNames,
   IconSizes,
   JustifyContentProps,
+  equipmentDeleteProp,
   increaseFontSize,
   increaseIconSize,
   newFigmaScreens,
@@ -5327,6 +5328,7 @@ const renderItemTypeComponent = (item) => {
                       equipmentUpdate={equipmentUpdate}
                       referencetype={'workflows'}
                       work_order_workflow_id={it?.work_order_workflow_id}
+                      deleteProp={equipmentDeleteProp?.workflow}
                     />
                   ))}
                 </>

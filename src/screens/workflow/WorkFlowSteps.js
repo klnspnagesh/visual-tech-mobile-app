@@ -36,6 +36,7 @@ import EyeIcon from '../../assets/Images/Eye.svg';
 import SignatureIcon from '../../assets/Images/signature.svg';
 
 import {
+  equipmentDeleteProp,
   FontsFamily,
   FontsValues,
   IconNames,
@@ -5279,6 +5280,7 @@ const closeSignatureModal = () => {
                         equipmentUpdate={equipmentUpdate}
                         referencetype={'workflows'}
                         work_order_workflow_id={it?.work_order_workflow_id}
+                        deleteProp={equipmentDeleteProp?.workflow}
                       />
                     ))}
                   </View>
